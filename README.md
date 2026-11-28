@@ -2,9 +2,9 @@
 
 Astrograph aims to help Codex and GitHub Copilot answer questions about a local checkout with a small amount of verifiable source. An agent should be able to start with a symptom, discover which code owns the behavior, follow it across files, and cite the lines that settle the question.
 
-The Rust reimplementation is in design. Its first deliverable is a benchmark of how agents answer these questions today. The first executable milestone is exact TypeScript lookup through both clients. Later milestones earn their place by improving answer quality or reducing the total cost of reaching a correct answer.
+The Rust CLI currently supports `--version`. The [first laptop journey and delivery plan](specs/roadmap.md) explains how a developer will connect the executable to Codex or Copilot, ask where a function is defined, and check the answer against the current working tree. The existing [benchmark pilot](benchmarks/README.md) records what both clients can do today.
 
-[Read the design and roadmap](specs/README.md) · [Original TypeScript implementation](https://github.com/mortenbroesby/astrograph/tree/2da8774)
+[Specification index](specs/README.md) · [Original TypeScript implementation](https://github.com/mortenbroesby/astrograph/tree/2da8774)
 
 Developers can start with [the engineering workflow](AGENTS.md) and its [design and evidence](engineering/DESIGN.md).
 
