@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 import sys
 import unittest
@@ -28,6 +29,27 @@ class FullCorpusTests(unittest.TestCase):
 
     def test_both_hops(self):
         score(LABEL, self.answer)
+
+    def test_recorded_outcomes_replay_on_pinned_source(self):
+        path = Path(__file__).resolve().parents[1] / "benchmarks/runs/full-corpus-integrity.json"
+        rows = json.loads(path.read_text())
+        self.assertCountEqual([(r["client"], r["trial"]) for r in rows],
+                              [(c, t) for c in ("codex", "copilot") for t in (1, 2, 3)])
+        for row in rows:
+            with self.subTest(client=row["client"], trial=row["trial"]):
+                for key in ("id", "revision", "tree"):
+                    self.assertEqual(row[key], LABEL[key])
+                if row["process_status"] == "unavailable":
+                    self.assertEqual(row["status"], "unavailable")
+                elif row["process_status"] != 0 or "response" not in row:
+                    self.assertEqual(row["status"], "failed")
+                else:
+                    try:
+                        score(LABEL, row["response"])
+                    except ValueError:
+                        self.assertEqual(row["status"], "failed")
+                    else:
+                        self.assertEqual(row["status"], "passed")
 
     def test_partial_duplicate_and_distractor(self):
         first, second = self.answer["citations"]

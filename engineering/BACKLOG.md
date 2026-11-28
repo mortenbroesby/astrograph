@@ -12,3 +12,9 @@
 | P2 | First improvement experiment | Group recorded friction, select the most costly recurrence, compare before/after trials, publish decision. |
 
 For a new session read the latest run handoff, open draft PR heads, and the runner status in the owning checkout. Local claims survive restarting the agent and terminal. On laptop loss, recover the PR commit and its published evidence. Treat an unreconciled native side effect as unknown before taking another claim. Cross-machine coordination remains a future decision.
+
+The [full-corpus integrity baseline](../benchmarks/README.md#full-repository-cross-file-baseline)
+adds a frozen two-hop development question and six native trials to the Stage 0
+evidence. Next select an independent feature with alternative evidence or
+a scoped abstention, freeze its labels, then compare retrieval methods on
+the same inputs. The legacy citation-replay claim is tracked under #167.
