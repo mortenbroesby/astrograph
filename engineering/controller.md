@@ -6,7 +6,7 @@ Select the full commit approved by the owner. During bootstrap the PR head may b
 test "$(git rev-parse "$APPROVED_HARNESS^{commit}")" = "$APPROVED_HARNESS" || exit 1
 control="$(git rev-parse --path-format=absolute --git-common-dir)/astrograph-controllers/$APPROVED_HARNESS"
 mkdir -p "$control"
-git show "$APPROVED_HARNESS:engineering/runner.py" > "$control/runner.py.tmp" &&
+git show "${APPROVED_HARNESS}:engineering/runner.py" > "$control/runner.py.tmp" &&
   mv "$control/runner.py.tmp" "$control/runner.py"
 python3 -I -B "$control/runner.py" status
 ```
@@ -14,3 +14,9 @@ python3 -I -B "$control/runner.py" status
 Invoke that same absolute script for next, start, attempt, submit, revise and integrate. The contract base is pinned when the claim starts. A changed controller requires a separately reviewed SHA. Git object storage and the controller directory must be outside the worker's write sandbox. A worktree alone provides no OS-level protection. Treat a full-access worker as trusted infrastructure and withhold autonomous advancement.
 
 The local queue is sequential across worktrees belonging to this repository. Do not run a second controller on a different machine for the same issue. A fresh machine can recover the branch, contract, evidence and review state from the draft PR. Reconcile the previous attempt before reissuing a side effect.
+
+After an exact-head CI or review failure, run revise --feedback with a bounded, sanitized failure description. The worker receives that evidence on its next attempt. Run ready with the PR number before requesting a merge. The command reads GitHub, checks the submitted candidate and independently verifies review and CI. After the owner merges, integrate with the same PR number to release the next eligible contract.
+
+An exhausted claim must be reconciled. The owner can authorize archival by posting the exact claim identifier on issue 167 as specified by the runner's abandon command. The controller archives the attempted work and releases the lease without crediting the failed task as a completed dependency. Preserve the issue and PR handoff before archiving.
+
+A read-only verifier may be unable to create fixture directories. After exact-head CI succeeds, run attempt --role verifier --pr NUMBER. The controller checks the GitHub head, workflow and job before giving the reviewer its CI evidence. Keep failed local checks visible. The ready command independently rechecks CI at the merge boundary.

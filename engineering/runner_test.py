@@ -1,5 +1,7 @@
 """Exercise the shipped runner like a new session in an isolated linked worktree."""
 import json
+import fcntl
+import signal
 import os
 from pathlib import Path
 import shutil
@@ -125,12 +127,21 @@ class RunnerTest(unittest.TestCase):
     def test_dead_supervisor_leaves_the_task_claimed(self):
         self.runner("start", "--base", self.base)
         ready = Path(self.temp.name) / "ready"
-        release = Path(self.temp.name) / "release"
-        self.env.update(READY=str(ready), RELEASE=str(release))
-        self.native_script('touch "$READY"\nwhile [ ! -f "$RELEASE" ]; do sleep 0.1; done\n')
+        native_lock = Path(self.temp.name) / "native-lock"
+        self.env.update(READY=str(ready), NATIVE_LOCK=str(native_lock), PYTHON=sys.executable)
+        self.native_script("""exec "$PYTHON" -c '
+import fcntl, os, pathlib, subprocess
+lock = open(os.environ["NATIVE_LOCK"], "w")
+fcntl.flock(lock, fcntl.LOCK_EX)
+child = subprocess.Popen(["sleep", "60"], pass_fds=(lock.fileno(),))
+pathlib.Path(os.environ["READY"]).write_text(str(os.getpgrp()))
+child.wait()
+'
+""")
         worker = subprocess.Popen([sys.executable, "engineering/runner.py", "_supervise"],
                                   cwd=self.cwd, env=self.env, stdout=subprocess.DEVNULL,
                                   stderr=subprocess.DEVNULL)
+        terminated = False
         try:
             deadline = time.monotonic() + 30
             while not ready.exists() and time.monotonic() < deadline:
@@ -138,9 +149,23 @@ class RunnerTest(unittest.TestCase):
             self.assertTrue(ready.exists())
             worker.kill()
             worker.wait(timeout=5)
-            self.runner("attempt", ok=False)
+            with native_lock.open() as handle:
+                deadline = time.monotonic() + 4
+                while time.monotonic() < deadline:
+                    try:
+                        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    except BlockingIOError:
+                        time.sleep(0.05)
+                    else:
+                        terminated = True
+                        break
+            self.assertTrue(terminated, "Native worker or descendant outlived its supervisor.")
         finally:
-            release.touch()
+            if ready.exists() and not terminated:
+                try:
+                    os.killpg(int(ready.read_text()), signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
             if worker.poll() is None:
                 worker.terminate()
                 worker.wait(timeout=5)

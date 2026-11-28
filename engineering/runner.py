@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import signal
+import select as io_select
 import subprocess
 import sys
 import tempfile
@@ -57,6 +58,10 @@ def codex_command(state, role, report):
         prompt += "\nObserved failure to correct:\n" + state["revisions"][-1]["feedback"]
     if state.get("candidate"):
         prompt += "\nCandidate: " + state["candidate"]
+    if role == "verifier" and state.get("verification_ci"):
+        prompt += ("\nController-verified successful exact-head CI job: " + state["verification_ci"]
+                   + "\nDistinguish local observations from CI evidence. Mark any criterion with "
+                     "insufficient evidence unverified.")
     options = ["--ignore-user-config", "--ephemeral", "--disable", "apps", "--disable", "plugins",
                "--disable", "memories", "--disable", "multi_agent", "-c", 'web_search="disabled"',
                "-c", "sandbox_workspace_write.network_access=false"]
@@ -149,6 +154,26 @@ def diagnostic(stream):
     return next((reason for reason in known if reason in tail), "unclassified CLI error")
 
 
+def guarded_exec(deadline, lock_fd, command):
+    # This launcher is already its own session leader. The guard remains in
+    # its process group so that ID stays reserved until completion or cutoff.
+    group = os.getpid()
+    checked(os.getpgrp() == group, "Guarded execution requires a new session.")
+    if os.fork() == 0:
+        os.close(lock_fd)
+        try:
+            readable, _, _ = io_select.select([0], [], [], max(0.0, deadline - time.monotonic()))
+            if readable and os.read(0, 1) == b"D":
+                os._exit(0)
+        finally:
+            os.killpg(group, signal.SIGKILL)
+        os._exit(1)
+    # The native process cannot consume the guard's completion signal.
+    with open(os.devnull, "rb") as empty:
+        os.dup2(empty.fileno(), 0)
+    os.execvp(command[0], command)
+
+
 def execute_attempt(folder, path, state, role, lock_fd):
     contract = state["contract"]
     phase = "awaiting-review" if role == "verifier" else "implementing"
@@ -170,14 +195,22 @@ def execute_attempt(folder, path, state, role, lock_fd):
     try:
         # Native progress streams can include private source and environment details.
         # Keep the final report locally; persist status and timing in the ledger.
+        deadline = started + contract["attempt_seconds"]
+        launch = [sys.executable, "-I", "-B", __file__, "_guarded_exec", str(deadline), str(lock_fd), *command]
         with tempfile.TemporaryFile() as errors, subprocess.Popen(
-                command, start_new_session=True, stdin=subprocess.DEVNULL,
+                launch, start_new_session=True, stdin=subprocess.PIPE,
                 pass_fds=(lock_fd,), stdout=subprocess.DEVNULL, stderr=errors) as child:
             row["process_group"] = child.pid
             save(path, state)
             try:
-                code = child.wait(timeout=contract["attempt_seconds"])
-                row.update(outcome="exited", exit_code=code)
+                code = child.wait(timeout=max(0.0, deadline - time.monotonic()))
+                # The guard can reach the deadline just before wait() times out.
+                expired = code == -signal.SIGKILL and time.monotonic() >= deadline
+                if not expired:
+                    with contextlib.suppress(BrokenPipeError):
+                        child.stdin.write(b"D")
+                        child.stdin.flush()
+                row.update(outcome="timeout" if expired else "exited", exit_code=code)
                 if code:
                     row["diagnostic"] = diagnostic(errors)
                 if role == "verifier" and code == 0:
@@ -233,7 +266,9 @@ def main():
     sub.add_parser("abandon").add_argument("comment", type=int)
     sub.add_parser("integrate").add_argument("pr", type=int)
     for op in ("attempt", "_supervise"):
-        sub.add_parser(op).add_argument("--role", choices=("implementer", "verifier"), default="implementer")
+        role_parser = sub.add_parser(op)
+        role_parser.add_argument("--role", choices=("implementer", "verifier"), default="implementer")
+        role_parser.add_argument("--pr", type=int, help="attach verified exact-head CI evidence to a review")
     args = parser.parse_args()
     if args.action == "attempt":
         # The watchdog survives an abandoned terminal or killed front-end process.
@@ -279,6 +314,14 @@ def main():
                     "Run from the claimed task worktree.")
             checked(git("symbolic-ref", "--short", "HEAD") == state["branch"], "Task branch changed.")
             if args.action == "_supervise":
+                if args.pr is not None:
+                    checked(args.role == "verifier" and state["phase"] == "awaiting-review",
+                            "CI evidence belongs to a submitted verifier attempt.")
+                    pr = github_api(f"pulls/{args.pr}")
+                    checked(pr["head"]["sha"] == state["candidate"], "PR head differs from candidate.")
+                    state["verification_ci"] = successful_ci(state["candidate"], args.pr, pr["base"]["ref"])
+                else:
+                    state.pop("verification_ci", None)
                 execute_attempt(folder, path, state, args.role, lock.fileno())
                 return 0
             if args.action == "revise":
@@ -336,6 +379,8 @@ def main():
 
 if __name__ == "__main__":
     try:
+        if sys.argv[1:2] == ["_guarded_exec"]:
+            guarded_exec(float(sys.argv[2]), int(sys.argv[3]), sys.argv[4:])
         sys.exit(main())
     except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         sys.exit(str(exc))
