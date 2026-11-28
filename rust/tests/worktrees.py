@@ -48,19 +48,20 @@ class WorktreeSearchTests(unittest.TestCase):
         git(self.left, "worktree", "add", "--detach", str(self.right), "HEAD")
 
     def test_checkout_isolation_and_tied_hit_limits(self):
-        for root, order in [(self.left, "cba"), (self.right, "abc")]:
+        names = [f"{letter}.ts" for letter in "abcdefghijk"]
+        for root, order in [(self.left, reversed(names)), (self.right, names)]:
             for name in order:
-                (root / f"{name}.ts").write_bytes(f"// needle {root.name}\r\n".encode())
-        (self.left / "outside.ts").symlink_to(self.right / "a.ts")
+                (root / name).write_bytes(f"// needle {root.name}\r\n".encode())
+        (self.left / "0-outside.ts").symlink_to(self.right / "a.ts")
         limits = [1, 2, 3, 10, 2]
         for root in [self.left, self.right]:
             for limit, hits in zip(limits, searches(self.binary, root, "needle", limits)):
                 with self.subTest(root=root.name, limit=limit):
-                    self.assertEqual([h["path"] for h in hits], ["a.ts", "b.ts", "c.ts"][:limit])
+                    self.assertEqual([h["path"] for h in hits], names[:limit])
                     for hit in hits:
                         self.assertEqual(hit["excerpt"], f"// needle {root.name}\r\n")
         (self.left / "a.ts").unlink()
-        for root, expected in [(self.left, ["b.ts", "c.ts"]), (self.right, ["a.ts", "b.ts", "c.ts"])]:
+        for root, expected in [(self.left, names[1:]), (self.right, names[:10])]:
             hits, = searches(self.binary, root, "needle", [10])
             self.assertEqual([h["path"] for h in hits], expected)
 
