@@ -190,3 +190,45 @@ pub(crate) fn search(root: &Path, query: &str, limit: usize) -> io::Result<Vec<H
     }
     Ok(hits)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::search;
+    use std::{fs, io};
+
+    #[test]
+    fn reported_lines_reproduce_the_ranked_excerpt() -> io::Result<()> {
+        let root = std::env::temp_dir().join(format!("astrograph-ranges-{}", std::process::id()));
+        fs::create_dir(&root)?;
+        let root = root.canonicalize()?;
+        let path = root.join("sample.ts");
+        let result = (|| {
+            for newline in ["\n", "\r\n"] {
+                for final_terminator in ["", newline] {
+                    let lines: Vec<_> = (1..=29)
+                        .map(|i| format!("// café 梨 🍐 needle{i}"))
+                        .collect();
+                    let source = lines.join(newline) + final_terminator;
+                    fs::write(&path, &source)?;
+                    for line in [1, 12, 13, 24, 25, 29] {
+                        let query = format!("needle{line}");
+                        let hits = search(&root, &query, 1)?;
+                        assert_eq!(hits.len(), 1, "{query}");
+                        let hit = &hits[0];
+                        assert_eq!(hit.path, std::path::Path::new("sample.ts"));
+                        assert!((1..=line).contains(&hit.first));
+                        assert!((line..=lines.len()).contains(&hit.last));
+                        let mut expected = lines[hit.first - 1..hit.last].join(newline);
+                        if hit.last < lines.len() || !final_terminator.is_empty() {
+                            expected.push_str(newline);
+                        }
+                        assert_eq!(hit.text.as_bytes(), expected.as_bytes(), "{query}");
+                    }
+                }
+            }
+            Ok(())
+        })();
+        fs::remove_dir_all(root)?;
+        result
+    }
+}
