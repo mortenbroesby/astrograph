@@ -1,15 +1,7 @@
 # Astrograph
 
-## Vision
+Astrograph aims to help Codex and GitHub Copilot answer questions about a local checkout with a small amount of verifiable source. An agent should be able to start with a symptom, discover which code owns the behavior, follow it across files, and cite the lines that settle the question.
 
-Give coding agents a reliable way to navigate a local codebase. An agent should be able to ask where a symbol is defined and read the exact source behind the answer. The code stays on the developer’s machine.
+The Rust reimplementation is in design. Its first deliverable is a benchmark of how agents answer these questions today. The first executable milestone is exact TypeScript lookup through both clients. Later milestones earn their place by improving answer quality or reducing the total cost of reaching a correct answer.
 
-## Rust reimplementation
-
-1. **Find one function.** Start with named TypeScript functions. Given a name, a Rust executable returns each matching file, location, and source excerpt.
-2. **Prove the agent workflow.** Connect the executable to Codex over MCP. Check its answers against the files, including duplicate names and source containing Unicode.
-3. **Try it on a real repository.** Run the same lookup on Astrograph’s original implementation. Use what we learn to choose the next capability and how to distribute the executable.
-
-The [original TypeScript implementation](https://github.com/mortenbroesby/astrograph/tree/main) is available for reference.
-
-See the [specifications](specs/README.md) for the proposed lookup contract and architectural decisions.
+[Read the design and roadmap](specs/README.md) · [Original TypeScript implementation](https://github.com/mortenbroesby/astrograph/tree/2da8774)

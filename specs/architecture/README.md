@@ -1,3 +1,19 @@
 # Architecture
 
 [Core principles](core-principles.md) guide design choices. The [decision log](adrs.md) records significant choices with their context, rationale, and consequences.
+
+## From checkout to answer
+
+A local Rust process serves one selected repository to an agent over MCP stdio. Start with one process and an in-memory index. Give the benchmark driver access to the same retrieval logic as the adapter so it can distinguish engine cost from client behavior.
+
+| Boundary | Owns | Contract with the next stage |
+| --- | --- | --- |
+| Workspace and source reader | Root, worktree identity, ignore rules and live bytes | Accept repository-relative paths inside the selected root. Fingerprint the bytes actually read, including uncommitted edits. |
+| Language analysis | Declarations, signatures, source intervals and later reference evidence | Emit records tied to one file fingerprint. Mark unsupported or incompletely parsed files. |
+| Retrieval | Exact lookup, lexical candidates and later optional semantic or relationship expansion | Return ranked evidence identifiers, match reasons and coverage. Keep exact matches distinguishable from inferred candidates. |
+| Response assembly | Deduplication, excerpts, citations and encoded response size | Choose the smallest evidence for the requested detail. Reserve room for provenance and omission indicators. |
+| Client adapter | Protocol, tool descriptions, request validation and capabilities | Give Codex and Copilot the same evidence. Keep client setup and observed tool use independently testable. |
+
+Dependency direction runs from adapters through retrieval to immutable source records. Language analysis has no knowledge of MCP. A future on-disk cache must prove snapshot isolation and measurable warm-start value before becoming a startup dependency. Semantic models, a watcher, and a shared daemon each require a separate benchmark decision.
+
+[Research behind the design](retrieval-research.md) · [Runtime invariants](../implementation/README.md)

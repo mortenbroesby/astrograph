@@ -1,0 +1,32 @@
+# Measuring the cost of a correct answer
+
+Run the baseline before choosing a parser, storage engine or model. Maintain two suites. A deterministic replay measures retrieval against labeled source evidence. A client study asks Codex and Copilot independently to answer the same questions with citations. A hit in the replay is useful even when the client study shows the agent could not turn it into an answer.
+
+## Version the questions and answers
+
+Start with a tiny hand-verifiable TypeScript fixture and the original Astrograph checkout pinned at 2da8774. Add an unrelated permissively licensed repository before tuning ranking. Record corpus commit, local edit patch, prompt, acceptable paths and byte ranges, alternative valid evidence sets, expected answer facts and reasons to abstain. Review labels manually against source. Split tuning and held-out tasks by repository or feature before running comparisons.
+
+| Task family | Example | Correctness test |
+| --- | --- | --- |
+| Exact definition | Two packages declare the same name | Both matches appear and each selected body agrees byte-for-byte with disk. |
+| Concept discovery | Locate where ignored files are excluded without supplying the function name | The answer identifies the actual filter and cites its decision. |
+| Cross-file behavior | Trace a lookup from client request to source extraction | Citations cover every required hop with the correct relationship type. |
+| Negative and partial | Ask about a missing name or an unsupported file | Report absence only within verified coverage. |
+| Edit and isolation | Rename a declaration in one of two worktrees | Each client sees its own current bytes. Old handles report staleness. |
+
+## Compare equivalent work
+
+1. Capture a targeted ripgrep plus bounded range-read workflow. Include failed searches. Also run each client's ordinary tools with Astrograph disabled to measure its native behavior.
+2. Replay the original TypeScript Astrograph at a pinned revision. Record setup failures and unsupported tasks explicitly. Add pinned Semble and SigMap runs for the task families each supports. Allow their normal discovery and expansion flows.
+3. Hold corpus, prompt, budgets and scorer constant across conditions. For live clients, record client build, model, settings and exposed tools. Start fresh conversations, alternate run order and repeat each condition at least three times. Separate cold process and empty index, warm index with fresh client, and post-edit runs.
+4. Save a machine-readable row per task and run with revisions, tool sequence, raw sizes, token counts, timings, citations, score and failure reason. Keep raw local source and private transcripts off published reports.
+
+## Score and decide
+
+- **Grounded success** requires all required answer facts with supporting current source and no unsupported material claim. Score abstentions separately. Identify acceptable alternate paths before blind review of disputed results.
+- **Retrieval quality** includes recall of required evidence within 512, 2,048 and 8,192 returned tokens, first relevant rank, and complete evidence-set coverage. A multi-hop task needs all required evidence.
+- **Context cost** includes serialized tool schemas once per fresh session, arguments, every result, retries, fallback reads and final answer. Use one pinned tokenizer for portable transcript counts. Record native model usage including cached input separately where available. Mark unavailable counters unknown. Summing visible text does not measure repeated model input.
+- **System cost** includes cold time to first correct answer, warm query latency, edit-to-visible latency, peak memory and index bytes. Record hardware, corpus size and index state. Report median and range for small samples. Use p95 only on a larger repeated query set with its sample count.
+- **Decision rule** compares paired tasks at equal quality. Publish success for all attempts, budget exhaustion and failures, and median token difference on jointly correct tasks. Advance exact retrieval only with zero wrong-source or cross-worktree results on the acceptance fixture and a successful cited answer from both clients. Adopt a ranking change only if held-out evidence coverage improves at a fixed budget or tokens fall at matched success, with regressions and operating costs reviewed. An inconclusive comparison keeps the simpler design.
+
+Milestone zero produces the corpus manifest, executable scorer, baseline transcripts and first per-task report locally. The initial report establishes realistic numerical latency and savings targets for the next milestone. No Rust or comparative performance result exists at this stage.
