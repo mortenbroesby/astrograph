@@ -11,7 +11,7 @@
       "Report this slice separately from empirical Codex and Copilot outcomes."
     ],
     "specs": ["specs/implementation/benchmarks.md", "specs/roadmap.md"],
-    "write_roots": ["bench/", "tests/"],
+    "write_roots": ["benchmarks/", "tests/"],
     "max_attempts": 2,
     "attempt_seconds": 600
   },
@@ -22,7 +22,7 @@
     "goal": "Run independently labeled questions in fresh native Codex and Copilot sessions and capture comparable per-task costs and answers.",
     "acceptance": ["Record model, client, prompt, checkout and timing per attempt.", "Record both failures and successes and independently verify each citation.", "Unavailable native usage counters are recorded as unknown."],
     "specs": ["specs/implementation/benchmarks.md"],
-    "write_roots": ["bench/", "tests/"],
+    "write_roots": ["benchmarks/", "tests/"],
     "max_attempts": 2,
     "attempt_seconds": 600
   }

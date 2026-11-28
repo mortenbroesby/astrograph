@@ -1,0 +1,511 @@
+[
+  {
+    "id": "original-integrity-digest",
+    "revision": "2da87747f1414bc04daf7c1253197310564877ca",
+    "trial": 1,
+    "client": "codex",
+    "version": "codex-cli 0.162.1",
+    "elapsed_seconds": 16.7,
+    "process_status": 0,
+    "status": "passed",
+    "model": null,
+    "native_usage": {
+      "input_tokens": 68488,
+      "cached_input_tokens": 57472,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 137,
+      "reasoning_output_tokens": 0
+    },
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "response": {
+      "answer": "sha256",
+      "path": "src/hash.ts",
+      "start": 26,
+      "end": 28,
+      "excerpt": "  switch (purpose) {\n    case \"integrity\":\n      return \"sha256\";"
+    }
+  },
+  {
+    "id": "original-integrity-digest",
+    "revision": "2da87747f1414bc04daf7c1253197310564877ca",
+    "trial": 2,
+    "client": "codex",
+    "version": "codex-cli 0.162.1",
+    "elapsed_seconds": 18.4,
+    "process_status": 0,
+    "status": "passed",
+    "model": null,
+    "native_usage": {
+      "input_tokens": 68494,
+      "cached_input_tokens": 66048,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 137,
+      "reasoning_output_tokens": 0
+    },
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "response": {
+      "answer": "sha256",
+      "path": "src/hash.ts",
+      "start": 26,
+      "end": 28,
+      "excerpt": "  switch (purpose) {\n    case \"integrity\":\n      return \"sha256\";"
+    }
+  },
+  {
+    "id": "original-integrity-digest",
+    "revision": "2da87747f1414bc04daf7c1253197310564877ca",
+    "trial": 3,
+    "client": "codex",
+    "version": "codex-cli 0.162.1",
+    "elapsed_seconds": 30.4,
+    "process_status": 0,
+    "status": "passed",
+    "model": null,
+    "native_usage": {
+      "input_tokens": 68536,
+      "cached_input_tokens": 57472,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 139,
+      "reasoning_output_tokens": 0
+    },
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "response": {
+      "answer": "sha256",
+      "path": "src/hash.ts",
+      "start": 26,
+      "end": 28,
+      "excerpt": "  switch (purpose) {\n    case \"integrity\":\n      return \"sha256\";"
+    }
+  },
+  {
+    "id": "tiny-unit-price",
+    "revision": "sha256:7b51681aa13b28d81a4d3c539da28c5157b0068f73c1e71afcdd04cf96098a48",
+    "trial": 1,
+    "client": "codex",
+    "version": "codex-cli 0.162.1",
+    "elapsed_seconds": 24.9,
+    "process_status": 0,
+    "status": "passed",
+    "model": null,
+    "native_usage": {
+      "input_tokens": 68160,
+      "cached_input_tokens": 57088,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 122,
+      "reasoning_output_tokens": 0
+    },
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "response": {
+      "answer": "3",
+      "path": "price.ts",
+      "start": 2,
+      "end": 3,
+      "excerpt": "export function price(units: number): number {\n  return units * 3;"
+    }
+  },
+  {
+    "id": "tiny-unit-price",
+    "revision": "sha256:7b51681aa13b28d81a4d3c539da28c5157b0068f73c1e71afcdd04cf96098a48",
+    "trial": 2,
+    "client": "codex",
+    "version": "codex-cli 0.162.1",
+    "elapsed_seconds": 19.7,
+    "process_status": 0,
+    "status": "passed",
+    "model": null,
+    "native_usage": {
+      "input_tokens": 68160,
+      "cached_input_tokens": 65664,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 124,
+      "reasoning_output_tokens": 0
+    },
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "response": {
+      "answer": "3",
+      "path": "price.ts",
+      "start": 2,
+      "end": 4,
+      "excerpt": "export function price(units: number): number {\n  return units * 3;\n}"
+    }
+  },
+  {
+    "id": "tiny-unit-price",
+    "revision": "sha256:7b51681aa13b28d81a4d3c539da28c5157b0068f73c1e71afcdd04cf96098a48",
+    "trial": 3,
+    "client": "codex",
+    "version": "codex-cli 0.162.1",
+    "elapsed_seconds": 19.0,
+    "process_status": 0,
+    "status": "passed",
+    "model": null,
+    "native_usage": {
+      "input_tokens": 68154,
+      "cached_input_tokens": 57216,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 121,
+      "reasoning_output_tokens": 0
+    },
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "response": {
+      "answer": "3",
+      "path": "price.ts",
+      "start": 2,
+      "end": 4,
+      "excerpt": "export function price(units: number): number {\n  return units * 3;\n}"
+    }
+  },
+  {
+    "id": "original-integrity-digest",
+    "revision": "2da87747f1414bc04daf7c1253197310564877ca",
+    "trial": 1,
+    "client": "copilot",
+    "version": "GitHub Copilot CLI 1.0.114",
+    "elapsed_seconds": 22.5,
+    "process_status": 0,
+    "status": "passed",
+    "model": [
+      "gpt-6-luna"
+    ],
+    "native_usage": {
+      "tokenDetails": {
+        "input": {
+          "tokenCount": 12
+        },
+        "cache_read": {
+          "tokenCount": 14212
+        },
+        "cache_write": {
+          "tokenCount": 2746
+        },
+        "output": {
+          "tokenCount": 231
+        }
+      },
+      "totalNanoAiu": 60207000,
+      "totalPremiumRequestCost": 1
+    },
+    "tool_calls": [
+      {
+        "name": "rg"
+      },
+      {
+        "name": "view"
+      },
+      {
+        "name": "rg"
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "response": {
+      "answer": "sha256",
+      "path": "src/hash.ts",
+      "start": 27,
+      "end": 28,
+      "excerpt": "    case \"integrity\":\n      return \"sha256\";"
+    }
+  },
+  {
+    "id": "original-integrity-digest",
+    "revision": "2da87747f1414bc04daf7c1253197310564877ca",
+    "trial": 2,
+    "client": "copilot",
+    "version": "GitHub Copilot CLI 1.0.114",
+    "elapsed_seconds": 21.8,
+    "process_status": 0,
+    "status": "failed",
+    "model": [
+      "gpt-6-luna"
+    ],
+    "native_usage": {
+      "tokenDetails": {
+        "input": {
+          "tokenCount": 9
+        },
+        "cache_read": {
+          "tokenCount": 9769
+        },
+        "cache_write": {
+          "tokenCount": 2578
+        },
+        "output": {
+          "tokenCount": 287
+        }
+      },
+      "totalNanoAiu": 56434000,
+      "totalPremiumRequestCost": 1
+    },
+    "tool_calls": [
+      {
+        "name": "rg"
+      },
+      {
+        "name": "view"
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "reason": "original-integrity-digest: citation misses required evidence",
+    "response": {
+      "answer": "sha256",
+      "path": "src/hash.ts",
+      "start": 29,
+      "end": 30,
+      "excerpt": "    case \"integrity\":\n      return \"sha256\";"
+    }
+  },
+  {
+    "id": "original-integrity-digest",
+    "revision": "2da87747f1414bc04daf7c1253197310564877ca",
+    "trial": 3,
+    "client": "copilot",
+    "version": "GitHub Copilot CLI 1.0.114",
+    "elapsed_seconds": 29.0,
+    "process_status": 0,
+    "status": "failed",
+    "model": [
+      "gpt-6-luna"
+    ],
+    "native_usage": {
+      "tokenDetails": {
+        "input": {
+          "tokenCount": 9
+        },
+        "cache_read": {
+          "tokenCount": 9866
+        },
+        "cache_write": {
+          "tokenCount": 2725
+        },
+        "output": {
+          "tokenCount": 472
+        }
+      },
+      "totalNanoAiu": 67618500,
+      "totalPremiumRequestCost": 1
+    },
+    "tool_calls": [
+      {
+        "name": "glob"
+      },
+      {
+        "name": "rg"
+      },
+      {
+        "name": "view"
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "reason": "original-integrity-digest: citation misses required evidence",
+    "response": {
+      "answer": "sha256",
+      "path": "src/hash.ts",
+      "start": 28,
+      "end": 29,
+      "excerpt": "    case \"integrity\":\n      return \"sha256\";"
+    }
+  },
+  {
+    "id": "tiny-unit-price",
+    "revision": "sha256:7b51681aa13b28d81a4d3c539da28c5157b0068f73c1e71afcdd04cf96098a48",
+    "trial": 1,
+    "client": "copilot",
+    "version": "GitHub Copilot CLI 1.0.114",
+    "elapsed_seconds": 51.1,
+    "process_status": 0,
+    "status": "passed",
+    "model": [
+      "gpt-6-luna"
+    ],
+    "native_usage": {
+      "tokenDetails": {
+        "input": {
+          "tokenCount": 9
+        },
+        "cache_read": {
+          "tokenCount": 7746
+        },
+        "cache_write": {
+          "tokenCount": 4077
+        },
+        "output": {
+          "tokenCount": 234
+        }
+      },
+      "totalNanoAiu": 70498500,
+      "totalPremiumRequestCost": 1
+    },
+    "tool_calls": [
+      {
+        "name": "rg"
+      },
+      {
+        "name": "view"
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "response": {
+      "answer": "3",
+      "path": "price.ts",
+      "start": 2,
+      "end": 3,
+      "excerpt": "export function price(units: number): number {\n  return units * 3;"
+    }
+  },
+  {
+    "id": "tiny-unit-price",
+    "revision": "sha256:7b51681aa13b28d81a4d3c539da28c5157b0068f73c1e71afcdd04cf96098a48",
+    "trial": 2,
+    "client": "copilot",
+    "version": "GitHub Copilot CLI 1.0.114",
+    "elapsed_seconds": 22.2,
+    "process_status": 0,
+    "status": "passed",
+    "model": [
+      "gpt-6-luna"
+    ],
+    "native_usage": {
+      "tokenDetails": {
+        "input": {
+          "tokenCount": 9
+        },
+        "cache_read": {
+          "tokenCount": 9675
+        },
+        "cache_write": {
+          "tokenCount": 2261
+        },
+        "output": {
+          "tokenCount": 223
+        }
+      },
+      "totalNanoAiu": 49177500,
+      "totalPremiumRequestCost": 1
+    },
+    "tool_calls": [
+      {
+        "name": "glob"
+      },
+      {
+        "name": "rg"
+      },
+      {
+        "name": "view"
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "response": {
+      "answer": "3",
+      "path": "price.ts",
+      "start": 3,
+      "end": 3,
+      "excerpt": "  return units * 3;"
+    }
+  },
+  {
+    "id": "tiny-unit-price",
+    "revision": "sha256:7b51681aa13b28d81a4d3c539da28c5157b0068f73c1e71afcdd04cf96098a48",
+    "trial": 3,
+    "client": "copilot",
+    "version": "GitHub Copilot CLI 1.0.114",
+    "elapsed_seconds": 21.3,
+    "process_status": 0,
+    "status": "passed",
+    "model": [
+      "gpt-6-luna"
+    ],
+    "native_usage": {
+      "tokenDetails": {
+        "input": {
+          "tokenCount": 9
+        },
+        "cache_read": {
+          "tokenCount": 9603
+        },
+        "cache_write": {
+          "tokenCount": 2187
+        },
+        "output": {
+          "tokenCount": 200
+        }
+      },
+      "totalNanoAiu": 47030500,
+      "totalPremiumRequestCost": 1
+    },
+    "tool_calls": [
+      {
+        "name": "rg"
+      },
+      {
+        "name": "view"
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "response": {
+      "answer": "3",
+      "path": "price.ts",
+      "start": 3,
+      "end": 3,
+      "excerpt": "  return units * 3;"
+    }
+  }
+]

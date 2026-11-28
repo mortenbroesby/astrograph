@@ -4,8 +4,8 @@ import subprocess
 import sys
 
 PROTECTED = ("AGENTS.md", ".github/*", ".codex/*", ".agents/*", "engineering/*",
-             "specs/*", "tests/*", "bench/questions.json", "bench/corpora/*",
-             "bench/fixtures/*", "bench/replay.py")
+             "specs/*", "tests/*", "benchmarks/questions.json", "benchmarks/corpora/*",
+             "benchmarks/fixtures/*", "benchmarks/replay.py")
 
 
 def protected_changes(base, head):

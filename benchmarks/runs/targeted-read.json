@@ -1,0 +1,64 @@
+[
+  {
+    "id": "tiny-unit-price",
+    "revision": "sha256:7b51681aa13b28d81a4d3c539da28c5157b0068f73c1e71afcdd04cf96098a48",
+    "status": "answered",
+    "answer": "3",
+    "path": "price.ts",
+    "start": 2,
+    "end": 4,
+    "excerpt": "export function price(units: number): number {\n  return units * 3;\n}",
+    "calls": [
+      {
+        "argv": [
+          "grep",
+          "-rnF",
+          "-e",
+          "price",
+          "."
+        ],
+        "output_bytes": 60
+      },
+      {
+        "argv": [
+          "sed",
+          "-n",
+          "2,4p",
+          "price.ts"
+        ],
+        "output_bytes": 69
+      }
+    ]
+  },
+  {
+    "id": "original-integrity-digest",
+    "revision": "2da87747f1414bc04daf7c1253197310564877ca",
+    "status": "answered",
+    "answer": "sha256",
+    "path": "src/hash.ts",
+    "start": 27,
+    "end": 28,
+    "excerpt": "    case \"integrity\":\n      return \"sha256\";",
+    "calls": [
+      {
+        "argv": [
+          "grep",
+          "-rnF",
+          "-e",
+          "case \"integrity\"",
+          "."
+        ],
+        "output_bytes": 39
+      },
+      {
+        "argv": [
+          "sed",
+          "-n",
+          "27,28p",
+          "src/hash.ts"
+        ],
+        "output_bytes": 45
+      }
+    ]
+  }
+]
