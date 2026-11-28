@@ -71,7 +71,5 @@ jobs:
             engineering/openspec status --change "$(basename "$change")" --json | jq -e '.isPlanningComplete'
           done
           if [[ -d openspec/changes/archive ]]; then
-            if grep -RE --include=tasks.md '^[[:space:]]*- \[ \]' openspec/changes/archive; then
-              exit 1
-            fi
+            engineering/openspec validate --archived --strict
           fi
