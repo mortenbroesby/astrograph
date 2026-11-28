@@ -104,6 +104,72 @@ class RunnerTest(unittest.TestCase):
             cmd = runner.codex_command(revised, "implementer", self.work / "report")
         self.assertIn("Return the expected range after a file edit.", cmd[-1])
 
+    def test_squash_merge_recovery_after_restart(self):
+        # Drive separate ready/integrate processes against a real squash merge.
+        self.runner("start", "--base", self.base)
+        self.native_script("exit 0\n")
+        self.runner("attempt")
+        (self.work / "benchmarks").mkdir()
+        (self.work / "benchmarks/result").write_text("fixture")
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "candidate")
+        self.runner("submit")
+        candidate = self.call("git", "rev-parse", "HEAD")
+        criteria = json.loads(self.runner("status"))["contract"]["acceptance"]
+        receipt = {"candidate": candidate, "verdict": "accepted", "criteria": [
+            {"criterion": criterion, "status": "passed", "evidence": "fixture"} for criterion in criteria]}
+        self.native_script('while [ "$1" != "--output-last-message" ]; do shift; done\n'
+                           'shift\ncat > "$1" <<\'EOF\'\n' + json.dumps(receipt) + '\nEOF\n')
+        self.runner("attempt", "--role", "verifier")
+        pr = {"state": "OPEN", "isDraft": False, "mergeStateStatus": "CLEAN", "headRefOid": candidate, "baseRefName": "main", "url": "fixture"}
+        run = {"id": 17, "event": "pull_request", "path": ".github/workflows/engineering.yml",
+               "head_sha": candidate, "run_number": 5, "run_attempt": 1, "status": "completed",
+               "conclusion": "success", "html_url": "fixture/run/17", "pull_requests": [
+                   {"number": 4, "head": {"sha": candidate}, "base": {"ref": "main"}}]}
+        jobs = [{"name": name, "conclusion": "success", "head_sha": candidate} for name in ("verify", "rust")]
+        replies = Path(self.temp.name) / "responses.json"
+        self.env["GH_FIXTURE"] = str(replies)
+        gh = self.native.with_name("gh")
+        gh.write_text("""#!/usr/bin/env python3
+import json, os, sys
+p, runs, jobs = json.load(open(os.environ["GH_FIXTURE"]))
+if sys.argv[1:3] == ["pr", "checks"]: print(json.dumps([{"bucket":"pass"}]))
+elif sys.argv[1:3] == ["pr", "view"]: print(json.dumps(p))
+elif sys.argv[1] == "repo": print("main")
+elif sys.argv[-1].endswith("/jobs"): print(json.dumps({"jobs": jobs}))
+elif "workflows/engineering.yml/runs?" in sys.argv[-1]: print(json.dumps({"workflow_runs": runs}))
+else: sys.exit(2)
+""")
+        gh.chmod(0o700)
+        def respond(*runs):
+            replies.write_text(json.dumps([pr, runs, jobs]))
+        respond(run)
+        self.runner("ready", "4")
+        self.cwd = self.root
+        self.call("git", "merge", "--squash", "fixture")
+        self.call("git", "commit", "-qm", "squash")
+        merge = self.call("git", "rev-parse", "HEAD")
+        self.assertNotEqual(candidate, merge)
+        self.cwd = self.work
+        pr.update(state="MERGED", mergeCommit={"oid": merge}, headRefOid=merge)
+        run["pull_requests"] = []
+        respond(run)
+        self.runner("integrate", "4", ok=False)
+        pr["headRefOid"] = candidate
+        respond(dict(run, id=18))
+        self.runner("integrate", "4", ok=False)
+        respond(run, dict(run, id=18, run_number=6, conclusion="failure"))
+        self.runner("integrate", "4", ok=False)
+        jobs[1]["conclusion"] = "skipped"
+        respond(run)
+        self.runner("integrate", "4", ok=False)
+        self.assertEqual(json.loads(self.runner("status"))["phase"], "awaiting-review")
+        jobs[1]["conclusion"] = "success"
+        respond(run)
+        recovered = json.loads(self.runner("integrate", "4"))
+        self.assertEqual(recovered["phase"], "idle")
+        self.assertEqual(recovered["integrated"]["citation-replay"]["merge_commit"], merge)
+
     def test_overlapping_attempt(self):
         self.runner("start", "--base", self.base)
         self.native_script('touch "$READY"\nwhile [ ! -f "$RELEASE" ]; do sleep 0.1; done\n')
@@ -251,18 +317,24 @@ class ReviewEvidenceTest(unittest.TestCase):
                      "id": 1, "run_number": 1, "run_attempt": 1, "html_url": "url",
                      "pull_requests": [{"number": 3, "head": {"sha": "abc"}, "base": {"ref": "main"}}]}
         job = {"name": "verify", "head_sha": "abc", "conclusion": "success"}
+        rust = dict(job, name="rust")
+        both = [job, rust]
         for runs, jobs, accepted in (
-            ([completed], [job, dict(job, name="rust")], True), ([completed], [job], False), ([], [job], False),
-            ([dict(completed, pull_requests=[])], [job], False),
-            ([dict(completed, pull_requests=[{"number": 4, "head": {"sha": "abc"}, "base": {"ref": "main"}}])], [job], False),
-            ([dict(completed, head_sha="other")], [job], False),
-            ([completed, dict(completed, run_attempt=2, conclusion="failure")], [job], False),
-            ([completed], [dict(job, conclusion="skipped")], False),
+            ([completed], both, True), ([], both, False),
+            ([dict(completed, pull_requests=[])], both, False),
+            ([dict(completed, pull_requests=[{"number": 4, "head": {"sha": "abc"}, "base": {"ref": "main"}}])], both, False),
+            ([dict(completed, head_sha="other")], both, False),
+            ([completed, dict(completed, run_attempt=2, conclusion="failure")], both, False),
+            ([completed], [rust, dict(job, conclusion="skipped")], False),
+            ([completed], [job], False),
+            ([completed], [job, dict(rust, conclusion="skipped")], False),
+            ([completed], [job, dict(rust, conclusion="failure")], False),
+            ([completed], [job, dict(rust, head_sha="old")], False),
         ):
             replies = [json.dumps({"workflow_runs": runs}), json.dumps({"jobs": jobs})]
             with self.subTest(runs=runs, jobs=jobs), patch("runner.subprocess.check_output", side_effect=replies):
                 if accepted:
-                    self.assertEqual(runner.successful_ci("abc", 3, "main"), "url")
+                    self.assertEqual(runner.successful_ci("abc", 3, "main")[0], "url")
                 else:
                     with self.assertRaises(ValueError):
                         runner.successful_ci("abc", 3, "main")

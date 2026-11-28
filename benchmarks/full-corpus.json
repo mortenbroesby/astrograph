@@ -1,0 +1,11 @@
+{
+  "id": "parsed-file-integrity",
+  "revision": "2da87747f1414bc04daf7c1253197310564877ca",
+  "tree": "bfce4130afd528b3fbca3f6548f75867f60f48d5",
+  "question": "When buildParsedFile populates integrityHash, which input expression and purpose literal does it pass, and which algorithm does that purpose select? Return one JSON object with answer as three space-separated values in that order (omit quotes around the individual values), and citations as an array containing the assignment and selection branch. Each citation has path, start, end (one-based inclusive, at most eight lines), and excerpt (exact source lines with original indentation, no final newline). Inspect the supplied repository with local read tools.",
+  "answer": "input.content integrity sha256",
+  "evidence": [
+    {"path": "src/parser/shared.ts", "blob": "63efd40ffe6262f9743da2c7ee132bddab65dea4", "required_lines": [104, 104]},
+    {"path": "src/hash.ts", "blob": "040b959b776edfdb9aecc99ef714706af1787856", "required_lines": [27, 28]}
+  ]
+}

@@ -43,7 +43,7 @@ fn searches_live_files_through_stdio() -> Result<(), Box<dyn std::error::Error>>
     fs::create_dir(root.join(".git"))?;
     fs::write(root.join(".gitignore"), "ignored.ts\n")?;
     for name in ["a.tsx", "b.cs", ".hidden.ts", "ignored.ts", "notes.txt"] {
-        fs::write(root.join(name), "const priceCalculator = 1;\r\n")?;
+        fs::write(root.join(name), "const priceCalculator = \"🍐\";\r\n")?;
     }
     #[cfg(unix)]
     std::os::unix::fs::symlink(root.join("b.cs"), root.join("alias.ts"))?;
@@ -83,7 +83,7 @@ fn searches_live_files_through_stdio() -> Result<(), Box<dyn std::error::Error>>
     assert_eq!(hits.len(), 2);
     assert_eq!(
         hits[0],
-        json!({"path":"a.tsx","start_line":1,"end_line":1,"excerpt":"const priceCalculator = 1;\r\n"})
+        json!({"path":"a.tsx","start_line":1,"end_line":1,"excerpt":"const priceCalculator = \"🍐\";\r\n"})
     );
     fs::write(root.join("a.tsx"), "changed\n")?;
     let next = request("tools/call", params)?;

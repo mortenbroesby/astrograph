@@ -29,7 +29,18 @@ def command(client, prompt, run):
             str(run / "usage"), "--max-ai-credits", "30", "-p", prompt]
 
 
-def summary(client, question, trial, run, process_status, elapsed, version):
+def citation_fields(payload):
+    if not isinstance(payload, dict):
+        raise ValueError("invalid citation")
+    citation = {k: payload.get(k) for k in ("path", "start", "end", "excerpt")}
+    if any(not isinstance(citation[k], str) or len(citation[k]) > 4096 for k in ("path", "excerpt")):
+        raise ValueError("invalid citation text")
+    if any(type(citation[k]) is not int or abs(citation[k]) > 1000000 for k in ("start", "end")):
+        raise ValueError("invalid citation range")
+    return citation
+
+
+def summary(client, question, trial, run, process_status, elapsed, version, score_response=None):
     record = {"id": question["id"], "revision": question["revision"], "trial": trial,
               "client": client, "version": version, "elapsed_seconds": elapsed,
               "process_status": process_status, "status": "unverified", "model": None,
@@ -73,19 +84,45 @@ def summary(client, question, trial, run, process_status, elapsed, version):
         payload = json.loads(answer)
         if not isinstance(payload, dict):
             raise ValueError("answer must be an object")
-        response = {k: payload.get(k) for k in ("answer", "path", "start", "end", "excerpt")}
-        if any(not isinstance(response[k], str) or len(response[k]) > 4096
-               for k in ("answer", "path", "excerpt")) or any(
-                   type(response[k]) is not int or abs(response[k]) > 1000000
-                   for k in ("start", "end")):
-            raise ValueError("invalid response fields")
+        answer = payload.get("answer")
+        if not isinstance(answer, str) or len(answer) > 4096:
+            raise ValueError("invalid answer")
+        if score_response is None:
+            response = dict(citation_fields(payload), answer=answer)
+        else:
+            citations = payload.get("citations")
+            if not isinstance(citations, list) or len(citations) > 8:
+                raise ValueError("invalid citations")
+            response = {"answer": answer, "citations": [citation_fields(c) for c in citations]}
         record["response"] = response
-        row = dict(response, id=question["id"], revision=question["revision"], status="answered")
-        check_question(question, row, ROOT / "corpora")
+        if score_response is None:
+            row = dict(response, id=question["id"], revision=question["revision"], status="answered")
+            check_question(question, row, ROOT / "corpora")
+        else:
+            score_response(question, response)
         record["status"] = "passed"
     except (ValueError, TypeError):
         record.update(status="failed", reason="invalid or incorrect response")
     return record
+
+
+def run_client(client, q, trial, run, workspace, prompt, score_response=None):
+    cmd = command(client, prompt, run)
+    version = None
+    start = time.monotonic()
+    with (run / "events").open("w") as out:
+        try:
+            version = subprocess.check_output([client, "--version"], cwd=workspace,
+                                              stderr=subprocess.DEVNULL, timeout=15,
+                                              text=True).splitlines()[0]
+            status = subprocess.run(cmd, cwd=workspace, stdout=out, stderr=subprocess.DEVNULL,
+                                    timeout=100).returncode
+        except (FileNotFoundError, subprocess.CalledProcessError):
+            status = "unavailable"
+        except subprocess.TimeoutExpired:
+            status = "timeout"
+    return summary(client, q, trial, run, status,
+                     round(time.monotonic() - start, 1), version, score_response)
 
 
 def main():
@@ -100,22 +137,7 @@ def main():
         run = Path(directory)
         workspace = run / "workspace"
         shutil.copytree(ROOT / "corpora" / q["corpus"], workspace)
-        cmd = command(args.client, q["question"] + SUFFIX, run)
-        version = None
-        start = time.monotonic()
-        with (run / "events").open("w") as out:
-            try:
-                version = subprocess.check_output([args.client, "--version"], cwd=workspace,
-                                                  stderr=subprocess.DEVNULL, timeout=15,
-                                                  text=True).splitlines()[0]
-                status = subprocess.run(cmd, cwd=workspace, stdout=out, stderr=subprocess.DEVNULL,
-                                        timeout=100).returncode
-            except (FileNotFoundError, subprocess.CalledProcessError):
-                status = "unavailable"
-            except subprocess.TimeoutExpired:
-                status = "timeout"
-        result = summary(args.client, q, args.trial, run, status,
-                         round(time.monotonic() - start, 1), version)
+        result = run_client(args.client, q, args.trial, run, workspace, q["question"] + SUFFIX)
         print(json.dumps(result, indent=2))
         return int(result["status"] != "passed")
 
