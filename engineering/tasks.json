@@ -19,7 +19,7 @@
     "id": "native-baselines",
     "status": "planned",
     "depends_on": ["citation-replay"],
-    "goal": "Run independently labeled questions in fresh native Codex and Copilot sessions and capture comparable per-task costs and answers.",
+    "goal": "Run independently labeled questions in fresh native Codex CLI sessions and capture comparable per-task costs and answers.",
     "acceptance": ["Record model, client, prompt, checkout and timing per attempt.", "Record both failures and successes and independently verify each citation.", "Unavailable native usage counters are recorded as unknown."],
     "specs": ["specs/implementation/benchmarks.md"],
     "write_roots": ["benchmarks/", "tests/"],
