@@ -12,7 +12,7 @@ A local Rust process serves one selected repository to an agent over MCP stdio. 
 | Language analysis | Declarations, signatures, source intervals and later reference evidence | Emit records tied to one file fingerprint. Mark unsupported or incompletely parsed files. |
 | Retrieval | Exact lookup, lexical candidates and later optional semantic or relationship expansion | Return ranked evidence identifiers, match reasons and coverage. Keep exact matches distinguishable from inferred candidates. |
 | Response assembly | Deduplication, excerpts, citations and encoded response size | Choose the smallest evidence for the requested detail. Reserve room for provenance and omission indicators. |
-| Client adapter | Protocol, tool descriptions, request validation and capabilities | Give Codex and Copilot the same evidence. Keep client setup and observed tool use independently testable. |
+| Client adapter | Protocol, tool descriptions, request validation and capabilities | Keep client registration and usage counters at the boundary. Given the same checkout, query and budget, CLI and MCP callers receive equivalent source evidence independent of agent identity. |
 
 Dependency direction runs from adapters through retrieval to immutable source records. Language analysis has no knowledge of MCP. A future on-disk cache must prove snapshot isolation and measurable warm-start value before becoming a startup dependency. Semantic models, a watcher, and a shared daemon each require a separate benchmark decision.
 
