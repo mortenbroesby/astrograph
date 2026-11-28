@@ -6,3 +6,5 @@
 
 - [ ] 2.1 Exercise a same-length edit between discovery and reading. Verify the old handle reports stale and a fresh lookup returns the edited bytes.
 - [ ] 2.2 Record the fixture revision, verification commands and independent review in the implementation PR.
+
+For the implementation trial, pass a checkout-scoped adapter to `benchmarks.selected_source.run_selected_source(open_adapter)`. The [scenario](../../../benchmarks/selected_source.py) owns the fixture and compares normalized observations against the expected source bytes. Its [self-tests](../../../tests/test_selected_source.py) exercise the verifier in CI. Check the delivery tasks above when the real adapter passes.
