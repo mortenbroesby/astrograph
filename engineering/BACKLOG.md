@@ -37,10 +37,11 @@ The [selected-source pilot](../openspec/changes/verify-selected-source/proposal.
 - [x] Publish implementation and independent review guidance with source provenance. [Exact source](https://github.com/mortenbroesby/astrograph/pull/181) · [Rust review](https://github.com/mortenbroesby/astrograph/pull/182)
 - [x] Exercise generated Unicode line ranges, checkout isolation, deterministic ordering and excerpt limits at the public adapter. [Generated cases](https://github.com/mortenbroesby/astrograph/pull/183) · [Isolation and limits](https://github.com/mortenbroesby/astrograph/pull/184)
 - [x] Record when property tests, fuzzing, dependency checks and performance tools justify their costs in the issue’s tool evaluation.
-- [ ] As #175 contracts land, reject shifted half-open offsets even with correct excerpt text, stale reads after refresh, falsely complete coverage and incorrect serialized budgets at the byte boundary.
+- [x] Reject shifted offsets, falsely complete lexical coverage and serialized budget overruns. [Byte ranges](https://github.com/mortenbroesby/astrograph/pull/187) · [Coverage](https://github.com/mortenbroesby/astrograph/pull/188) · [Serialized budgets](https://github.com/mortenbroesby/astrograph/pull/189)
+- [ ] Run the selected-source stale-read and fresh-discovery cases against the public adapter when the matching #175 contract lands.
 - [x] Record independent verifier outcomes for deliberate failures and compare representative agent friction before and after the guidance change. [Paired implementation and review evidence](https://github.com/mortenbroesby/astrograph/issues/180)
 
-The [source coverage change](../openspec/changes/report-search-source-coverage/proposal.md) defines when the lexical pilot reports a gap. The [serialized budget change](../openspec/changes/bound-search-result-bytes/proposal.md) defines the wire measurement and boundary checks.
+The [source coverage change](../openspec/specs/search-source-coverage/spec.md) defines when the lexical pilot reports a gap. The [serialized budget change](../openspec/specs/search-result-budget/spec.md) defines the wire measurement and boundary checks.
 
 ## Closed issue dispositions
 
