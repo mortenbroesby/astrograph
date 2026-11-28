@@ -16,6 +16,8 @@ Use the [roadmap](../specs/roadmap.md) for product order and the [task queue](ta
 
 ## Baseline and decision evidence · [#174](https://github.com/mortenbroesby/astrograph/issues/174)
 
+- [ ] Complete the [retrieval crate evaluation](../openspec/changes/evaluate-retrieval-crates/tasks.md), from local timing through held-out parser and walker decisions.
+
 - [x] Run the two-task replay pilot and the historical cross-file study. [Pilot](https://github.com/mortenbroesby/astrograph/pull/169) · [Full repository study](https://github.com/mortenbroesby/astrograph/pull/176)
 - [ ] Pin an unrelated permissively licensed corpus. Independently label a held-out question, acceptable alternatives and abstentions before running retrieval.
 - [ ] Run repeated Codex trials and the supported comparators in the [benchmark protocol](../specs/implementation/benchmarks.md). Verify repeatable scoring and inspect one success and one failure against source.

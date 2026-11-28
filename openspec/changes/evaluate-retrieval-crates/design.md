@@ -1,0 +1,30 @@
+## Goals
+
+Deliver refactor evidence from the selected worktree within the caller's budget. Keep product evaluation on a pinned frontend monorepo distinct from engineering measurements of the scanner. The first timing fixture isolates basic local overhead. It cannot predict monorepo latency.
+
+## Dependency decisions and alternatives
+
+| Candidate | Decision and evidence needed |
+| --- | --- |
+| Criterion | Use only for development. Disable default features. Time an existing stdio process and a fresh process separately. Include the existing rg subprocess cost. Inspect the locked build on Rust 1.90. |
+| ignore | Trial after the baseline. Compare against rg on nested and parent ignore files, ignored directories, escaping symlinks, hidden files, non-UTF-8 paths, unreadable files and linked worktrees. Record hit identity, coverage, cold startup, warm time, peak memory, binary size and removal of the external rg prerequisite. |
+| proptest | Add as a development dependency when a generated case finds a gap in the existing deterministic coordinate tests. Preserve minimized counterexamples. |
+| Tree-sitter + the TS/TSX grammar | First parser to trial. The grammars distinguish TS from TSX. Nodes expose byte ranges against the original buffer and incremental reparsing is available. Start with full-file parsing for selected candidates. Measure incremental reuse only when a cache exists. A separate C# grammar leaves a route to .NET. |
+| Oxc | Strongest frontend-specific challenger. Its JS/TS/JSX/TSX parser produces a typed AST with spans. Its semantic layer is useful if lexical binding becomes the bottleneck. Require a compatible crate set on Rust 1.90 and measure equivalent answers before switching. |
+| SWC | Viable typed ECMAScript/TypeScript AST with configurable syntax and TSX. Its compiler ecosystem is attractive if Astrograph later needs transformations. Compare span conversion against original UTF-8 before adoption. |
+| Biome | Its error-tolerant, lossless JS/TS syntax tree is useful for partially edited buffers and trivia. Measure the dependency footprint of its parser and syntax packages if those cases defeat the first candidate. |
+| rmcp / Tantivy | Trial the MCP SDK only for a reproduced protocol or discovery gap. Trial Tantivy if repeated scans dominate after file enumeration improves. Include index build, edit freshness and disk cost. |
+
+Use an existing grammar. A homegrown declaration scanner would need to track comments, strings, nested scopes, JSX and incomplete edits. Keep Astrograph's own logic for query routing, repository-relative identity, ranking, citation verification, capped serialization and ambiguity. A syntax node establishes a declaration span. It does not prove a cross-package caller. Add narrowly scoped import/export and scope resolution with a negative same-name fixture before claiming an edge. Report malformed or unsupported files and retain the lexical path.
+
+## Experiment sequence
+
+First establish that a fresh Codex session can call the current tool, then measure unprompted adoption separately. Compare scan methods on the same pinned source and hardware. For parser trials freeze a held-out picker-to-draft task with a duplicate symbol, a renamed import, a TSX callback, malformed code and a post-edit case. Compare lexical blocks with syntax spans under the same serialized budget. Record required evidence recovered, false links, missed evidence, fallback reads, tokens and latency. Retain or reject each candidate with the raw results. Keep semantic search, persistent indexes and parallel traversal conditional on a measured gap.
+
+## Upstream references
+
+- [PhotoCraft compose development dependencies and benchmark target](https://github.com/storytold/photocraft/blob/81fe7ba5962a8f3715974121a4e85ece26400214/crates/compose/Cargo.toml)
+- [Criterion 0.8.2](https://docs.rs/criterion/0.8.2/criterion/) and [ignore walker](https://docs.rs/ignore/latest/ignore/struct.WalkBuilder.html)
+- [Tree-sitter](https://tree-sitter.github.io/tree-sitter/), [TS and TSX grammars](https://github.com/tree-sitter/tree-sitter-typescript), [C# grammar](https://github.com/tree-sitter/tree-sitter-c-sharp)
+- [Oxc parser](https://oxc.rs/docs/guide/usage/parser), [SWC parser](https://docs.rs/swc_ecma_parser/), [Biome parser](https://docs.rs/biome_js_parser/)
+- [Official MCP Rust SDK](https://github.com/modelcontextprotocol/rust-sdk) and [Tantivy](https://docs.rs/tantivy/)
