@@ -48,9 +48,17 @@ fn handle(root: &Path, msg: &Value) -> Option<Value> {
                 },
             };
             match search::search(root, query, limit) {
-                Ok(hits) => {
-                    let rows: Vec<_> = hits.into_iter().map(|h|json!({"path":h.path,"start_line":h.first,"end_line":h.last,"excerpt":h.text})).collect();
-                    json!({"content":[{"type":"text","text":Value::Array(rows).to_string()}]})
+                Ok(result) => {
+                    let rows: Vec<_> = result.hits.into_iter().map(|h|json!({"path":h.path,"start_line":h.first,"end_line":h.last,"excerpt":h.text})).collect();
+                    let mut content =
+                        vec![json!({"type":"text","text":Value::Array(rows).to_string()})];
+                    let coverage = if result.partial {
+                        content.push(json!({"type":"text","text":"Source coverage is partial: some sources could not be searched or verified."}));
+                        "partial"
+                    } else {
+                        "complete"
+                    };
+                    json!({"content":content,"structuredContent":{"source_coverage":coverage}})
                 }
                 Err(e) => {
                     json!({"isError":true,"content":[{"type":"text","text":format!("Source discovery failed: {e}")}]})

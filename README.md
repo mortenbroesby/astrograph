@@ -19,6 +19,13 @@ tool ranks small source excerpts and returns file paths and line numbers.
 See the [Nemlig trial](benchmarks/nemlig-refactor/README.md) for the question,
 client configuration and scoring criteria.
 
+For successful stdio searches, the first text item contains the JSON hit array.
+Read `structuredContent.source_coverage` to distinguish `complete` from
+`partial`. A partial result also includes a text notice. Coverage describes
+observed reads of eligible files during this search. Ripgrep ignore rules,
+hidden paths and unsupported extensions define the scope. Hit and excerpt
+limits still apply to a complete scan.
+
 ## Rust development
 
 Install rustup, then run `cargo run --locked -- --version` from the repository

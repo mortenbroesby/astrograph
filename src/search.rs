@@ -71,7 +71,13 @@ pub(crate) struct Hit {
     pub text: String,
 }
 
-pub(crate) fn search(root: &Path, query: &str, limit: usize) -> io::Result<Vec<Hit>> {
+pub(crate) struct SearchResult {
+    pub hits: Vec<Hit>,
+    pub partial: bool,
+}
+
+pub(crate) fn search(root: &Path, query: &str, limit: usize) -> io::Result<SearchResult> {
+    let mut partial = false;
     let terms: BTreeSet<_> = words(query).into_iter().collect();
     let terms: Vec<_> = terms.iter().collect();
     let output = Command::new("rg")
@@ -95,6 +101,7 @@ pub(crate) fn search(root: &Path, query: &str, limit: usize) -> io::Result<Vec<H
     let mut total_len = 0_usize;
     for name in output.stdout.split(|b| *b == 0) {
         let Ok(name) = std::str::from_utf8(name) else {
+            partial = true;
             continue;
         };
         let path = Path::new(name);
@@ -105,6 +112,7 @@ pub(crate) fn search(root: &Path, query: &str, limit: usize) -> io::Result<Vec<H
             continue;
         }
         let Some(source) = read_source(root, path) else {
+            partial = true;
             continue;
         };
         let path_words = words(&path.to_string_lossy());
@@ -166,6 +174,7 @@ pub(crate) fn search(root: &Path, query: &str, limit: usize) -> io::Result<Vec<H
             continue;
         }
         let Some(fresh) = read_source(root, &b.path) else {
+            partial = true;
             continue;
         };
         if fresh
@@ -175,6 +184,7 @@ pub(crate) fn search(root: &Path, query: &str, limit: usize) -> io::Result<Vec<H
             .collect::<String>()
             != b.text
         {
+            partial = true;
             continue;
         }
         seen.insert(b.path.clone());
@@ -188,7 +198,7 @@ pub(crate) fn search(root: &Path, query: &str, limit: usize) -> io::Result<Vec<H
             break;
         }
     }
-    Ok(hits)
+    Ok(SearchResult { hits, partial })
 }
 
 #[cfg(test)]
@@ -220,7 +230,7 @@ mod tests {
                 fs::write(&path, &source)?;
                 for line in [1, 12, 13, 24, 25, 29] {
                     let query = format!("needle{line}");
-                    let hits = search(&root, &query, 1)?;
+                    let hits = search(&root, &query, 1)?.hits;
                     assert_eq!(hits.len(), 1, "{query}");
                     let hit = &hits[0];
                     assert_eq!(hit.path, std::path::Path::new("sample.ts"));
