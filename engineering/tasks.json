@@ -8,7 +8,7 @@
       "Verify source identity before scoring and label both corpora with immutable file or Git object identities.",
       "Require the expected file, coverage of the labeled evidence, and exact bytes for the cited range. Reject a plausible wrong line, stale source, and missing evidence.",
       "The same pinned inputs produce the same scores twice. A documented local command reproduces the positive and negative cases.",
-      "Report this slice separately from empirical Codex outcomes."
+      "Report this slice separately from empirical Codex and Copilot outcomes."
     ],
     "specs": ["specs/implementation/benchmarks.md", "specs/roadmap.md"],
     "write_roots": ["benchmarks/", "tests/"],
