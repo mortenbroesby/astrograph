@@ -4,12 +4,13 @@ import json
 from statistics import median
 
 try:
-    from .replay import ROOT, check_question
+    from .replay import ROOT, check_question, verified_source
 except ImportError:
-    from replay import ROOT, check_question
+    from replay import ROOT, check_question, verified_source
 
 
-def summarize(rows, questions):
+def summarize(rows, questions, corpus=ROOT / "corpora"):
+    sources = {key: verified_source(q, corpus) for key, q in questions.items()}
     groups = defaultdict(list)
     for row in rows:
         groups[row["client"], row["id"]].append(row)
@@ -21,7 +22,7 @@ def summarize(rows, questions):
                 continue
             response = dict(trial["response"], revision=trial["revision"], status="answered")
             try:
-                check_question(questions[task], response, ROOT / "corpora")
+                check_question(questions[task], response, corpus, sources[task])
             except ValueError:
                 continue
             correct += 1
