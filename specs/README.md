@@ -12,3 +12,9 @@ Consider an agent asked why a renamed function still appears in search. It needs
 | In what order should we build and decide? | [Delivery milestones](roadmap.md) |
 
 These documents describe intended behavior. Performance targets, client journeys and design hypotheses require evidence from the Rust implementation.
+
+## From a requirement to a checked task
+
+For a new or changed behavior, write a requirement in its owning spec using **MUST** for a binding outcome. Add a named scenario specifying **GIVEN** the starting state, **WHEN** the caller acts and **THEN** an observable result. Include a failure case when the caller needs to distinguish outcomes. Use the [function lookup scenarios](api-design/function-lookup.md#scenario-an-edit-invalidates-the-selected-handle) as an example.
+
+Link the issue to its roadmap stage or [backlog checklist](../engineering/BACKLOG.md). Give each task one verifiable outcome. Mark it complete with a link to the evidence. Promote the next approved slice through the existing engineering task queue. These conventions adapt OpenSpec’s requirements, scenarios and task checklists. [OpenSpec concepts](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md)
