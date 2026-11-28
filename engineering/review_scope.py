@@ -1,11 +1,11 @@
-"""Run from the trusted base. Classify changes that require separate owner review."""
+"""Run from the trusted base. Classify changes that require independent review."""
 import fnmatch
 import subprocess
 import sys
 
 PROTECTED = ("AGENTS.md", ".github/*", ".codex/*", ".agents/*", "engineering/*",
-             "specs/*", "tests/*", "benchmarks/questions.json", "benchmarks/corpora/*",
-             "benchmarks/fixtures/*", "benchmarks/replay.py")
+             "specs/*", "tests/*", "benchmarks/*", "rust/tests/*", "Cargo.toml", "Cargo.lock",
+             ".cargo/*", "rust-toolchain.toml", "rustfmt.toml", "clippy.toml")
 
 
 def protected_changes(base, head):

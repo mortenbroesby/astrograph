@@ -14,9 +14,13 @@ class ReviewScopeTests(unittest.TestCase):
             def git(*args):
                 return subprocess.check_output(["git", "-C", root, *args])
             git("init", "-q")
-            for name in ["engineering/gate.py", "benchmarks/corpora/example.ts"]:
+            protected = ["engineering/gate.py", "benchmarks/corpora/example.ts",
+                         "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "rustfmt.toml",
+                         "clippy.toml", ".cargo/config.toml", "rust/tests/cli.rs",
+                         "benchmarks/runs/targeted-read.json", "benchmarks/targeted_read.py"]
+            for name in protected:
                 file = Path(root, name)
-                file.parent.mkdir(parents=True)
+                file.parent.mkdir(parents=True, exist_ok=True)
                 file.write_text("fixture")
             git("add", ".")
             def commit():
@@ -24,9 +28,9 @@ class ReviewScopeTests(unittest.TestCase):
                     "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture")
             commit()
             git("mv", "benchmarks/corpora/example.ts", "renamed.ts")
-            git("rm", "-q", "engineering/gate.py")
+            git("rm", "-q", *[name for name in protected if name != "benchmarks/corpora/example.ts"])
             commit()
             read = subprocess.check_output
             with patch("review_scope.subprocess.check_output", side_effect=lambda args: read(args, cwd=root)):
                 self.assertEqual(protected_changes("HEAD~1", "HEAD"),
-                                 ["benchmarks/corpora/example.ts", "engineering/gate.py"])
+                                 sorted(protected))
