@@ -216,15 +216,16 @@ class ReviewEvidenceTest(unittest.TestCase):
                 with self.subTest(changes=changes), self.assertRaises(ValueError):
                     runner.accepted_review(report, state)
 
-    def test_owner_approval_bound_to_candidate_and_latest_decision(self):
-        review = {"id": 1, "user": {"login": "mortenbroesby"}, "commit_id": "abc",
-                  "state": "APPROVED", "html_url": "approval"}
-        self.assertEqual(runner.owner_approved([review], "abc"), "approval")
-        for reviews in ([], [dict(review, commit_id="old")], [dict(review, state="COMMENTED")],
-                        [dict(review, user={"login": "implementer"})],
-                        [review, dict(review, id=2, state="DISMISSED")]):
-            with self.subTest(reviews=reviews), self.assertRaises(ValueError):
-                runner.owner_approved(reviews, "abc")
+    def test_merge_requires_green_checks_and_clean_pr(self):
+        pr = {"mergeStateStatus": "CLEAN", "isDraft": False}
+        for checks in ([], [{"bucket": "pending"}], [{"bucket": "skipping"}], [{"bucket": "fail"}]):
+            with patch("runner.subprocess.check_output", return_value=json.dumps(checks)), self.assertRaises(ValueError):
+                runner.check_mergeable(pr, 3)
+        for changed in ({"isDraft": True}, {"mergeStateStatus": "BLOCKED"}):
+            with self.assertRaises(ValueError):
+                runner.check_mergeable(dict(pr, **changed), 3)
+        with patch("runner.subprocess.check_output", return_value='[{"bucket":"pass"}]'):
+            runner.check_mergeable(pr, 3)
 
     def test_abandonment_requires_owner_authorization_and_keeps_history(self):
         state = {"phase": "implementing", "id": "sample", "claim": "unique",
@@ -251,7 +252,7 @@ class ReviewEvidenceTest(unittest.TestCase):
                      "pull_requests": [{"number": 3, "head": {"sha": "abc"}, "base": {"ref": "main"}}]}
         job = {"name": "verify", "head_sha": "abc", "conclusion": "success"}
         for runs, jobs, accepted in (
-            ([completed], [job], True), ([], [job], False),
+            ([completed], [job, dict(job, name="rust")], True), ([completed], [job], False), ([], [job], False),
             ([dict(completed, pull_requests=[])], [job], False),
             ([dict(completed, pull_requests=[{"number": 4, "head": {"sha": "abc"}, "base": {"ref": "main"}}])], [job], False),
             ([dict(completed, head_sha="other")], [job], False),
