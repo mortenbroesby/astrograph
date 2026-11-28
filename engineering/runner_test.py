@@ -197,6 +197,12 @@ child.wait()
 
 
 class ReviewEvidenceTest(unittest.TestCase):
+    def test_attempt_forwards_exact_pr_to_verifier_supervisor(self):
+        with patch.object(sys, "argv", ["runner", "attempt", "--role", "verifier", "--pr", "169"]), patch("runner.subprocess.Popen") as launch:
+            launch.return_value.wait.return_value = 0
+            self.assertEqual(runner.main(), 0)
+            self.assertEqual(launch.call_args.args[0][-4:], ["--role", "verifier", "--pr", "169"])
+
     def test_skipped_incomplete_rejected_or_wrong_revision_receipt(self):
         state = {"candidate": "abc", "contract": {"acceptance": ["criterion"]}}
         criterion = {"criterion": "criterion", "status": "passed", "evidence": "exact lines checked"}

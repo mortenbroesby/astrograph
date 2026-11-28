@@ -162,9 +162,9 @@ def guarded_exec(deadline, lock_fd, command):
     if os.fork() == 0:
         os.close(lock_fd)
         try:
-            readable, _, _ = io_select.select([0], [], [], max(0.0, deadline - time.monotonic()))
-            if readable and os.read(0, 1) == b"D":
-                os._exit(0)
+            # A normal completion signal and supervisor EOF both end the whole
+            # attempt, including same-group descendants of an exited leader.
+            io_select.select([0], [], [], max(0.0, deadline - time.monotonic()))
         finally:
             os.killpg(group, signal.SIGKILL)
         os._exit(1)
@@ -272,8 +272,10 @@ def main():
     args = parser.parse_args()
     if args.action == "attempt":
         # The watchdog survives an abandoned terminal or killed front-end process.
-        process = subprocess.Popen([sys.executable, "-I", "-B", __file__, "_supervise", "--role", args.role],
-                                   start_new_session=True)
+        cmd = [sys.executable, "-I", "-B", __file__, "_supervise", "--role", args.role]
+        if args.pr is not None:
+            cmd += ["--pr", str(args.pr)]
+        process = subprocess.Popen(cmd, start_new_session=True)
         return process.wait()
     root = Path(git("rev-parse", "--show-toplevel")).resolve()
     common = Path(git("rev-parse", "--git-common-dir")).resolve()
