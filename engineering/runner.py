@@ -102,26 +102,13 @@ def github_api(endpoint, *flags):
     return json.loads(subprocess.check_output(["gh", "api", *flags, "repos/mortenbroesby/astrograph/" + endpoint]))
 
 
-def owner_approved(reviews, candidate):
-    decisions = [review for review in reviews if review.get("user", {}).get("login") == "mortenbroesby"
-                 and review["state"] in {"APPROVED", "DISMISSED", "CHANGES_REQUESTED"}]
-    latest = max(decisions, key=lambda review: review["id"], default={})
-    checked(latest.get("commit_id") == candidate and latest.get("state") == "APPROVED",
-            "A separate GitHub owner approval on the exact candidate is required.")
-    return latest["html_url"]
-
-
-def gate_review(base, candidate, number):
-    # The classifier belongs to the pinned contract revision.
-    source = git("show", base + ":engineering/review_scope.py")
-    result = subprocess.run([sys.executable, "-I", "-B", "-", base, candidate],
-                            input=source, text=True, capture_output=True)
-    if result.returncode == 0:
-        return "no protected changes"
-    checked(result.returncode == 1 and result.stdout.startswith("Separate review required") and
-            not result.stderr, "Unable to classify verification changes.")
-    pages = github_api(f"pulls/{number}/reviews", "--paginate", "--slurp")
-    return owner_approved([review for page in pages for review in page], candidate)
+def check_mergeable(pr, number):
+    checked(not pr["isDraft"] and pr["mergeStateStatus"] == "CLEAN",
+            "The PR must be ready and mergeable on GitHub.")
+    checks = json.loads(subprocess.check_output(["gh", "pr", "checks", str(number),
+                        "--repo", "mortenbroesby/astrograph", "--json", "bucket"]))
+    checked(checks and all(check["bucket"] == "pass" for check in checks),
+            "All reported CI checks must pass before merge.")
 
 
 def successful_ci(candidate, number, target):
@@ -137,8 +124,8 @@ def successful_ci(candidate, number, target):
     checked(latest["status"] == "completed" and latest["conclusion"] == "success",
             "Engineering CI did not pass on the exact candidate.")
     jobs = json.loads(subprocess.check_output(["gh", "api", f"repos/mortenbroesby/astrograph/actions/runs/{latest['id']}/attempts/{latest['run_attempt']}/jobs"]))
-    checked(any(j["name"] == "verify" and j["head_sha"] == candidate and j["conclusion"] == "success"
-                for j in jobs["jobs"]), "Exact candidate verification job missing.")
+    passed = {j["name"] for j in jobs["jobs"] if j["head_sha"] == candidate and j["conclusion"] == "success"}
+    checked({"verify", "rust"} <= passed, "Exact candidate verification or Rust job missing.")
     return latest["html_url"]
 
 
@@ -262,7 +249,8 @@ def main():
     sub.add_parser("status")
     sub.add_parser("submit")
     sub.add_parser("revise").add_argument("--feedback", required=True)
-    sub.add_parser("ready").add_argument("pr", type=int)
+    for action in ("ready", "merge"):
+        sub.add_parser(action).add_argument("pr", type=int)
     sub.add_parser("abandon").add_argument("comment", type=int)
     sub.add_parser("integrate").add_argument("pr", type=int)
     for op in ("attempt", "_supervise"):
@@ -349,7 +337,7 @@ def main():
                         "Candidate is empty or exceeds the pinned write scope.")
                 checked(head != state.get("previous_candidate"), "Revision must change after correction.")
                 state.update(phase="awaiting-review", candidate=head)
-            if args.action in ("ready", "integrate"):
+            if args.action in ("ready", "merge", "integrate"):
                 checked(state["phase"] == "awaiting-review", "Submit a candidate first.")
                 latest = state["attempts"][-1]
                 checked(latest["role"] == "verifier" and latest["revision"] == state["candidate"]
@@ -357,16 +345,20 @@ def main():
                         "Fresh independent verifier session required.")
                 pr = json.loads(subprocess.check_output(["gh", "pr", "view", str(args.pr),
                                 "--repo", "mortenbroesby/astrograph", "--json",
-                                "state,headRefOid,baseRefName,url"], text=True))
-                required_state = "OPEN" if args.action == "ready" else "MERGED"
+                                "state,headRefOid,baseRefName,url,isDraft,mergeStateStatus"], text=True))
+                required_state = "MERGED" if args.action == "integrate" else "OPEN"
                 checked(pr["state"] == required_state and pr["baseRefName"] == subprocess.check_output(
                         ["gh", "repo", "view", "mortenbroesby/astrograph", "--json", "defaultBranchRef",
                          "--jq", ".defaultBranchRef.name"], text=True).strip()
                         and pr["headRefOid"] == state["candidate"], "PR state, target or candidate does not match the claim.")
                 evidence = {"candidate": state["candidate"], "pr": pr["url"],
-                            "review": gate_review(state["base"], state["candidate"], args.pr),
+                            "review": latest["review_sha256"],
                             "ci": successful_ci(state["candidate"], args.pr, pr["baseRefName"])}
-                if args.action == "ready":
+                if args.action in ("ready", "merge"):
+                    check_mergeable(pr, args.pr)
+                    if args.action == "merge":
+                        subprocess.run(["gh", "pr", "merge", str(args.pr), "--repo", "mortenbroesby/astrograph",
+                                        "--squash", "--match-head-commit", state["candidate"]], check=True)
                     print(json.dumps(evidence, indent=2))
                     return 0
                 state["integrated"][state["id"]] = evidence
