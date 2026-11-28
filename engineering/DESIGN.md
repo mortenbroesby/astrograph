@@ -27,7 +27,7 @@ A separate evaluator with explicit criteria is an experiment Anthropic reports u
 
 ## Trust and quality gates
 
-The owner approves vision, consequential design and authorization. Planning converts a milestone to a bounded dependency-ordered contract with paths, preconditions, measurable acceptance and limits before execution. A runner binds work to a worktree and a revision. The implementer supplies a candidate. A separate verifier checks the candidate from a clean checkout and records evidence. A draft PR preserves the remote handoff. Human merge accepts the increment.
+The owner approves vision, consequential design and authorization. Planning converts a milestone to a bounded dependency-ordered contract with paths, preconditions, measurable acceptance and limits before execution. A runner binds work to a worktree and a revision. The implementer supplies a candidate. A separate verifier checks the candidate from a clean checkout and records evidence. A draft PR preserves the remote handoff. The controller squash-merges the independently verified commit after exact-head CI passes and records the merged PR before selecting more work.
 
 | When | Required evidence |
 | --- | --- |

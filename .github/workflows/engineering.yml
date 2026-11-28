@@ -32,7 +32,7 @@ jobs:
           if git cat-file -e "$BASE:engineering/review_scope.py" 2>/dev/null; then
             git show "$BASE:engineering/review_scope.py" > "$RUNNER_TEMP/review_scope.py"
             python3 "$RUNNER_TEMP/review_scope.py" "$BASE" "$CANDIDATE" || {
-              echo "::notice::Verification files changed. Separate owner review is required before merge."
+              echo "::notice::Verification files changed. Include these files in the independent candidate review."
             }
           fi
   rust:
@@ -45,6 +45,7 @@ jobs:
           persist-credentials: false
       - name: Check formatting, lint, build and test
         run: |
+          command -v rg || sudo apt-get install -y ripgrep
           cargo fmt --all -- --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo build --locked

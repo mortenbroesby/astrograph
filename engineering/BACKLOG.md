@@ -4,7 +4,7 @@
 
 | Priority | Increment | Dependency and acceptance |
 | --- | --- | --- |
-| P0 | Bootstrap task contracts, role factory, restartable runner and strict gates | Separate review of the verifier itself, exact candidate CI, negative controls, owner merge. |
+| P0 | Bootstrap task contracts, role factory, restartable runner and strict gates | Separate review of the verifier itself, exact candidate CI, negative controls, autonomous merge. |
 | P0 | Stage 0 citation replay | Runner and frozen contract. Two pinned task slices, independently checked source labels, reproducible targeted reads, rejected false citations. |
 | P1 | Complete the native baseline study | Accepted replay. Pinned full repositories, realistic multi-file questions, repeated independent sessions for each client, transcript scoring, client-visible costs or explicit unknowns. |
 | P1 | Recovery and governance trial | Run a second contract on the approved base. Reconcile an interrupted process, verify independent decision and merged head. Obtain approval before making checks or independent reviews mandatory in GitHub. |

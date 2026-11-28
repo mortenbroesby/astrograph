@@ -1,4 +1,4 @@
-"""Run from the trusted base. Classify changes that require separate owner review."""
+"""Run from the trusted base. Classify changes that require independent review."""
 import fnmatch
 import subprocess
 import sys

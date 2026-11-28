@@ -121,7 +121,7 @@ class RunnerTest(unittest.TestCase):
         self.native_script('while [ "$1" != "--output-last-message" ]; do shift; done\n'
                            'shift\ncat > "$1" <<\'EOF\'\n' + json.dumps(receipt) + '\nEOF\n')
         self.runner("attempt", "--role", "verifier")
-        pr = {"state": "OPEN", "headRefOid": candidate, "baseRefName": "main", "url": "fixture"}
+        pr = {"state": "OPEN", "isDraft": False, "mergeStateStatus": "CLEAN", "headRefOid": candidate, "baseRefName": "main", "url": "fixture"}
         run = {"id": 17, "event": "pull_request", "path": ".github/workflows/engineering.yml",
                "head_sha": candidate, "run_number": 5, "run_attempt": 1, "status": "completed",
                "conclusion": "success", "html_url": "fixture/run/17", "pull_requests": [
@@ -133,11 +133,9 @@ class RunnerTest(unittest.TestCase):
         gh.write_text("""#!/usr/bin/env python3
 import json, os, sys
 p, runs, jobs = json.load(open(os.environ["GH_FIXTURE"]))
-if sys.argv[1] == "pr": print(json.dumps(p))
+if sys.argv[1:3] == ["pr", "checks"]: print(json.dumps([{"bucket":"pass"}]))
+elif sys.argv[1:3] == ["pr", "view"]: print(json.dumps(p))
 elif sys.argv[1] == "repo": print("main")
-elif sys.argv[-1].endswith("/reviews"):
-    print(json.dumps([[{"user": {"login": "mortenbroesby"}, "id": 1, "state": "APPROVED",
-                        "commit_id": p["headRefOid"], "html_url": "fixture/review"}]]))
 elif sys.argv[-1].endswith("/jobs"): print(json.dumps({"jobs": jobs}))
 elif "workflows/engineering.yml/runs?" in sys.argv[-1]: print(json.dumps({"workflow_runs": runs}))
 else: sys.exit(2)
@@ -284,15 +282,16 @@ class ReviewEvidenceTest(unittest.TestCase):
                 with self.subTest(changes=changes), self.assertRaises(ValueError):
                     runner.accepted_review(report, state)
 
-    def test_owner_approval_bound_to_candidate_and_latest_decision(self):
-        review = {"id": 1, "user": {"login": "mortenbroesby"}, "commit_id": "abc",
-                  "state": "APPROVED", "html_url": "approval"}
-        self.assertEqual(runner.owner_approved([review], "abc"), "approval")
-        for reviews in ([], [dict(review, commit_id="old")], [dict(review, state="COMMENTED")],
-                        [dict(review, user={"login": "implementer"})],
-                        [review, dict(review, id=2, state="DISMISSED")]):
-            with self.subTest(reviews=reviews), self.assertRaises(ValueError):
-                runner.owner_approved(reviews, "abc")
+    def test_merge_requires_green_checks_and_clean_pr(self):
+        pr = {"mergeStateStatus": "CLEAN", "isDraft": False}
+        for checks in ([], [{"bucket": "pending"}], [{"bucket": "skipping"}], [{"bucket": "fail"}]):
+            with patch("runner.subprocess.check_output", return_value=json.dumps(checks)), self.assertRaises(ValueError):
+                runner.check_mergeable(pr, 3)
+        for changed in ({"isDraft": True}, {"mergeStateStatus": "BLOCKED"}):
+            with self.assertRaises(ValueError):
+                runner.check_mergeable(dict(pr, **changed), 3)
+        with patch("runner.subprocess.check_output", return_value='[{"bucket":"pass"}]'):
+            runner.check_mergeable(pr, 3)
 
     def test_abandonment_requires_owner_authorization_and_keeps_history(self):
         state = {"phase": "implementing", "id": "sample", "claim": "unique",

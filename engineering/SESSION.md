@@ -12,7 +12,7 @@ The owner can run the candidate gate on a clean checkout using Python 3.11+, Git
 
 A fresh reviewer of a500533 identified a permanent claim after retry exhaustion, a controller loaded from worker-mutable source, missing PR identity in CI verification, and an orphan worker when its watchdog dies. The follow-up introduces a retained child lease, explicit owner-authorized archival, a trusted Git-object entry point, exact PR provenance and an affirmative structured verifier receipt. Re-run the negative controls on the final SHA. A reminder hook or an agent's successful exit alone cannot mark a task accepted.
 
-For protected changes, GitHub disallows self-approval on a PR opened with the owner's account. The controller must remain blocked unless a qualifying independent approval exists. Use a separately authorized delivery identity for later tasks requiring owner review. This session authorizes no account or branch rules changes.
+Historical bootstrap policy (superseded by the autonomous merge policy in AGENTS.md): for protected changes, GitHub disallows self-approval on a PR opened with the owner's account. The controller must remain blocked unless a qualifying independent approval exists. Use a separately authorized delivery identity for later tasks requiring owner review. This session authorizes no account or branch rules changes.
 
 ## Session observations
 
