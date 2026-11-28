@@ -8,6 +8,17 @@ The Rust CLI currently supports `--version`. The [first laptop journey and deliv
 
 Developers can start with [the engineering workflow](AGENTS.md) and its [design and evidence](engineering/DESIGN.md).
 
+## Try refactor discovery locally
+
+Build with `cargo build --locked --release` and put ripgrep (`rg`) on your PATH.
+Start a local stdio MCP server by configuring your client to run the absolute
+path to `target/release/astrograph` with the arguments `serve --root` followed
+by the absolute path of the worktree you want to search. No target repository
+configuration or generated index is required. The experimental `search_code`
+tool ranks small source excerpts and returns file paths and line numbers.
+See the [Nemlig trial](benchmarks/nemlig-refactor/README.md) for the question,
+client configuration and scoring criteria.
+
 ## Rust development
 
 Install rustup, then run `cargo run --locked -- --version` from the repository

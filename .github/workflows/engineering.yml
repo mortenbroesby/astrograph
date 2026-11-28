@@ -45,6 +45,7 @@ jobs:
           persist-credentials: false
       - name: Check formatting, lint, build and test
         run: |
+          command -v rg || sudo apt-get install -y ripgrep
           cargo fmt --all -- --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo build --locked
