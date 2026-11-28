@@ -1,5 +1,6 @@
 """Run a fresh native citation trial against a complete pinned Git tree."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -16,7 +17,7 @@ LABEL = json.loads((replay.ROOT / "full-corpus.json").read_text())
 
 
 def git(*args):
-    return subprocess.check_output(["git", *args], cwd=replay.ROOT)
+    return subprocess.check_output(["git", *args], cwd=replay.ROOT.parent)
 
 
 def verify_tree(label):
@@ -41,19 +42,37 @@ def score(label, payload):
         replay.check_question(dict(label, **evidence), row, None, git("cat-file", "blob", obj))
 
 
+def extract_corpus(label, run):
+    verify_tree(label)
+    archive = run / "source.zip"
+    git("archive", "--format=zip", "-o", str(archive), label["revision"])
+    entries = git("ls-tree", "-rz", label["revision"]).decode().split("\0")
+    expected = {}
+    for entry in filter(None, entries):
+        metadata, name = entry.split("\t", 1)
+        expected[name] = metadata.split()[2]
+    workspace = run / "source"
+    with zipfile.ZipFile(archive) as source:
+        files = [entry for entry in source.infolist() if not entry.is_dir()]
+        if {entry.filename for entry in files} != expected.keys():
+            raise ValueError("exported corpus paths differ from pinned tree")
+        for entry in files:
+            data = source.read(entry)
+            header = f"blob {len(data)}\0".encode()
+            if hashlib.sha1(header + data).hexdigest() != expected[entry.filename]:
+                raise ValueError("exported bytes differ from pinned blob")
+        source.extractall(workspace)
+    return workspace
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("client", choices=("codex", "copilot"))
     parser.add_argument("trial", type=int)
     args = parser.parse_args()
-    verify_tree(LABEL)
     with tempfile.TemporaryDirectory(prefix="astrograph-full-") as tmp:
         run = Path(tmp)
-        archive = run / "source.zip"
-        git("archive", "--format=zip", "-o", str(archive), LABEL["revision"])
-        workspace = run / "source"
-        with zipfile.ZipFile(archive) as source:
-            source.extractall(workspace)
+        workspace = extract_corpus(LABEL, run)
         result = native_trial.run_client(args.client, LABEL, args.trial, run, workspace,
                                          LABEL["question"], score)
         result["tree"] = LABEL["tree"]

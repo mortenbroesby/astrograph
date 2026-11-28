@@ -1,10 +1,11 @@
 from pathlib import Path
 import sys
 import unittest
+import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from benchmarks.full_corpus import LABEL, score
+from benchmarks.full_corpus import LABEL, extract_corpus, score
 
 
 class FullCorpusTests(unittest.TestCase):
@@ -18,6 +19,12 @@ class FullCorpusTests(unittest.TestCase):
                  "excerpt": '    integrityHash: hashString(input.content, "integrity"),'},
             ],
         }
+
+    def test_complete_historical_workspace(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            workspace = extract_corpus(LABEL, Path(tmp))
+            self.assertEqual(sum(p.is_file() for p in workspace.rglob("*")), 693)
+            self.assertFalse((workspace / ".git").exists())
 
     def test_both_hops(self):
         score(LABEL, self.answer)
