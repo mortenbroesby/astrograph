@@ -35,3 +35,17 @@ jobs:
               echo "::notice::Verification files changed. Separate owner review is required before merge."
             }
           fi
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Check formatting, lint, build and test
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo build --locked
+          cargo test --locked

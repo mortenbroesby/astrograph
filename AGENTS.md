@@ -9,3 +9,14 @@ Keep merge, deployment, permission changes, irreversible operations and conseque
 For behavior described without a symbol, use [Semble](.agents/instructions/semble-search.md).
 For callers, references and change impact, follow [JCodeMunch routing](.agents/skills/jcodemunch-routing/SKILL.md).
 When running a retrieval benchmark, follow its specified tool and indexing protocol.
+
+## Writing Rust
+
+- Keep argument decoding, output and exit codes at the CLI boundary. When MCP arrives, call the same retrieval functions from both adapters. A retrieval function should return typed data or an error that either caller can handle.
+- Borrow inputs for the duration of a call. Own data that must survive the call, such as an indexed snapshot. When the borrow checker objects, first identify who owns the data and how long it must live before introducing a clone or shared mutable state.
+- Treat an unreadable file, invalid argument or stale source handle as an expected outcome. Propagate errors with `Result` and add the operation and path where they become known. Reserve `expect` for a program invariant you can explain. Document caller-visible errors and panic conditions on public APIs.
+- Preserve source identity. Keep paths as `Path` or `PathBuf` through file access. Derive byte offsets and excerpts from the same source bytes. For a range bug, add the smallest fixture that fails on the old code and assert the exact returned bytes, including multibyte text or CRLF when relevant.
+- Start with safe Rust. If a change needs `unsafe`, isolate it behind a safe interface and explain the invariant at each unsafe operation. Fix Clippy findings at their cause. For a justified local lint exception, use a narrowly scoped `#[expect(..., reason = "...")]` so a stale exception becomes visible.
+- Test the observable contract at its boundary. For CLI behavior, run the built binary and check output and exit status. For a performance change, reproduce the hot path on a pinned input and compare before and after with retrieval correctness held fixed. Run the [Rust checks](README.md#rust-development) before submitting.
+
+References: [PhotoCraft’s agent instructions](https://github.com/storytold/photocraft/blob/6f6225b73a17fddc6cc000411cbaa8cd672b77d8/AGENTS.md), [Rust API guidance on documenting failures](https://rust-lang.github.io/api-guidelines/documentation.html#c-failure), and Microsoft’s guidance on [lint exceptions](https://github.com/microsoft/rust-guidelines/blob/7583ec4ccd9604ba5b2f8669c9f0c89d159aa28e/src/guidelines/universal/M-LINT-OVERRIDE-EXPECT.md) and [hot paths](https://github.com/microsoft/rust-guidelines/blob/7583ec4ccd9604ba5b2f8669c9f0c89d159aa28e/src/guidelines/performance/M-HOTPATH.md).
