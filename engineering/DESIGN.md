@@ -23,6 +23,8 @@ LangGraph describes persistent checkpoints and replay. Vercel documents durable 
 
 Use repeated trials and separate deterministic outcome checks from subjective judgments. Preserve failures and score actual results independently of agent prose. Comparable trials, model pinning and held-out tasks are required before claiming behavioral improvement. [Anthropic evaluation guidance](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) · [Product benchmark protocol](../specs/implementation/benchmarks.md)
 
+A separate evaluator with explicit criteria is an experiment Anthropic reports using for long-running application development. Use it here for the frozen candidate. Its verdict remains one input alongside deterministic checks and GitHub provenance. Retrieve the task contract, linked specifications and small source ranges first. Load deeper evidence only when it settles an open question. Skills keep procedures discoverable with short metadata. [Harness design experiments](https://www.anthropic.com/research/harness-design-long-running-apps) · [Context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) · [Codex skills](https://developers.openai.com/codex/skills/)
+
 ## Trust and quality gates
 
 The owner approves vision, consequential design and authorization. Planning converts a milestone to a bounded dependency-ordered contract with paths, preconditions, measurable acceptance and limits before execution. A runner binds work to a worktree and a revision. The implementer supplies a candidate. A separate verifier checks the candidate from a clean checkout and records evidence. A draft PR preserves the remote handoff. Human merge accepts the increment.

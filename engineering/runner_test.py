@@ -59,13 +59,15 @@ class RunnerTest(unittest.TestCase):
         self.cwd = self.root
         self.runner("attempt", ok=False)
         self.cwd = self.work
-        self.native_script("exit 1\n")
+        self.native_script("echo '401 Unauthorized SECRET' >&2\nexit 1\n")
         for _ in range(2):
             self.runner("attempt", ok=False)
         self.native_script("exit 0\n")
         self.runner("attempt", ok=False)
         state = json.loads(self.runner("status"))
         self.assertEqual(len(state["attempts"]), 2)
+        self.assertEqual(state["attempts"][0]["diagnostic"], "401 unauthorized")
+        self.assertNotIn("SECRET", str(state))
         self.runner("submit", ok=False)
 
     def test_clean_candidate_and_independent_role(self):
@@ -91,29 +93,71 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(state["phase"], "awaiting-review")
         self.assertEqual(state["candidate"], self.call("git", "rev-parse", "HEAD"))
 
-    def test_timeout_and_overlapping_attempt(self):
-        taskfile = self.work / "engineering/tasks.json"
-        tasks = json.loads(taskfile.read_text())
-        tasks[0]["attempt_seconds"] = 4
-        taskfile.write_text(json.dumps(tasks))
-        self.call("git", "add", ".")
-        self.call("git", "-c", "core.hooksPath=/dev/null", "commit", "-qm", "fixture budget")
-        self.runner("start", "--base", self.call("git", "rev-parse", "HEAD"))
-        self.native_script("sleep 30\n")
+        self.runner("revise", "--feedback", " ", ok=False)
+        self.runner("revise", "--feedback", "x" * 2001, ok=False)
+        self.runner("revise", "--feedback", "Return the expected range after a file edit.")
+        revised = json.loads(self.runner("status"))
+        self.assertEqual(revised["revisions"][-1]["candidate"], state["candidate"])
+        with patch("runner.git", return_value='developer_instructions = "Implement"'):
+            cmd = runner.codex_command(revised, "implementer", self.work / "report")
+        self.assertIn("Return the expected range after a file edit.", cmd[-1])
+
+    def test_overlapping_attempt(self):
+        self.runner("start", "--base", self.base)
+        self.native_script('touch "$READY"\nwhile [ ! -f "$RELEASE" ]; do sleep 0.1; done\n')
+        ready, release = (Path(self.temp.name) / name for name in ("ready", "release"))
+        self.env.update(READY=str(ready), RELEASE=str(release))
         process = subprocess.Popen([sys.executable, "engineering/runner.py", "attempt"],
                                    cwd=self.cwd, env=self.env, stdout=subprocess.DEVNULL,
                                    stderr=subprocess.DEVNULL)
         try:
-            for _ in range(30):
-                if json.loads(self.runner("status"))["attempts"]:
-                    break
+            deadline = time.monotonic() + 30
+            while not ready.exists() and time.monotonic() < deadline:
                 time.sleep(0.05)
+            self.assertTrue(ready.exists(), "Native fixture did not start.")
             self.runner("attempt", ok=False)
-            self.assertNotEqual(process.wait(timeout=12), 0)
         finally:
-            if process.poll() is None:
-                process.kill()
-                process.wait()
+            release.touch()
+            process.wait(timeout=20)
+        attempts = json.loads(self.runner("status"))["attempts"]
+        self.assertEqual([row["outcome"] for row in attempts], ["exited"])
+
+    def test_dead_supervisor_leaves_the_task_claimed(self):
+        self.runner("start", "--base", self.base)
+        ready = Path(self.temp.name) / "ready"
+        release = Path(self.temp.name) / "release"
+        self.env.update(READY=str(ready), RELEASE=str(release))
+        self.native_script('touch "$READY"\nwhile [ ! -f "$RELEASE" ]; do sleep 0.1; done\n')
+        worker = subprocess.Popen([sys.executable, "engineering/runner.py", "_supervise"],
+                                  cwd=self.cwd, env=self.env, stdout=subprocess.DEVNULL,
+                                  stderr=subprocess.DEVNULL)
+        try:
+            deadline = time.monotonic() + 30
+            while not ready.exists() and time.monotonic() < deadline:
+                time.sleep(0.05)
+            self.assertTrue(ready.exists())
+            worker.kill()
+            worker.wait(timeout=5)
+            self.runner("attempt", ok=False)
+        finally:
+            release.touch()
+            if worker.poll() is None:
+                worker.terminate()
+                worker.wait(timeout=5)
+        self.runner("attempt", ok=False)
+        state = json.loads(self.runner("status"))
+        self.assertEqual([r["outcome"] for r in state["attempts"]], ["interrupted-or-running"])
+
+    def test_watchdog_terminates_over_budget_process(self):
+        taskfile = self.work / "engineering/tasks.json"
+        tasks = json.loads(taskfile.read_text())
+        tasks[0]["attempt_seconds"] = 1
+        taskfile.write_text(json.dumps(tasks))
+        self.call("git", "add", ".")
+        self.call("git", "-c", "core.hooksPath=/dev/null", "commit", "-qm", "fixture budget")
+        self.runner("start", "--base", self.call("git", "rev-parse", "HEAD"))
+        self.native_script("sleep 60\n")
+        self.runner("attempt", ok=False)
         attempts = json.loads(self.runner("status"))["attempts"]
         self.assertEqual([row["outcome"] for row in attempts], ["timeout"])
 
@@ -141,13 +185,44 @@ class ReviewEvidenceTest(unittest.TestCase):
                 with self.subTest(changes=changes), self.assertRaises(ValueError):
                     runner.accepted_review(report, state)
 
+    def test_owner_approval_bound_to_candidate_and_latest_decision(self):
+        review = {"id": 1, "user": {"login": "mortenbroesby"}, "commit_id": "abc",
+                  "state": "APPROVED", "html_url": "approval"}
+        self.assertEqual(runner.owner_approved([review], "abc"), "approval")
+        for reviews in ([], [dict(review, commit_id="old")], [dict(review, state="COMMENTED")],
+                        [dict(review, user={"login": "implementer"})],
+                        [review, dict(review, id=2, state="DISMISSED")]):
+            with self.subTest(reviews=reviews), self.assertRaises(ValueError):
+                runner.owner_approved(reviews, "abc")
+
+    def test_abandonment_requires_owner_authorization_and_keeps_history(self):
+        state = {"phase": "implementing", "id": "sample", "claim": "unique",
+                 "integrated": {}, "attempts": [{"outcome": "timeout"}]}
+        comment = {"user": {"login": "mortenbroesby"}, "html_url": "approval",
+                   "issue_url": "https://api.github.com/repos/mortenbroesby/astrograph/issues/167",
+                   "body": "Abandon Astrograph claim unique"}
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for invalid in (dict(comment, user={"login": "agent"}), dict(comment, body="ok")):
+                with patch("runner.github_api", return_value=invalid), self.assertRaises(ValueError):
+                    runner.archive_abandoned(folder, state, 1)
+            with patch("runner.github_api", return_value=comment):
+                closed = runner.archive_abandoned(folder, state, 1)
+            self.assertEqual(closed["phase"], "idle")
+            self.assertFalse(closed["integrated"])
+            self.assertIn("sample", closed["abandoned"])
+            self.assertEqual(json.loads((folder / "unique.json").read_text())["attempts"], state["attempts"])
+
     def test_only_current_successful_run_and_verified_job_qualify(self):
         completed = {"status": "completed", "conclusion": "success", "head_sha": "abc",
                      "event": "pull_request", "path": ".github/workflows/engineering.yml",
-                     "id": 1, "run_number": 1, "run_attempt": 1, "html_url": "url"}
+                     "id": 1, "run_number": 1, "run_attempt": 1, "html_url": "url",
+                     "pull_requests": [{"number": 3, "head": {"sha": "abc"}, "base": {"ref": "main"}}]}
         job = {"name": "verify", "head_sha": "abc", "conclusion": "success"}
         for runs, jobs, accepted in (
             ([completed], [job], True), ([], [job], False),
+            ([dict(completed, pull_requests=[])], [job], False),
+            ([dict(completed, pull_requests=[{"number": 4, "head": {"sha": "abc"}, "base": {"ref": "main"}}])], [job], False),
             ([dict(completed, head_sha="other")], [job], False),
             ([completed, dict(completed, run_attempt=2, conclusion="failure")], [job], False),
             ([completed], [dict(job, conclusion="skipped")], False),
@@ -155,10 +230,10 @@ class ReviewEvidenceTest(unittest.TestCase):
             replies = [json.dumps({"workflow_runs": runs}), json.dumps({"jobs": jobs})]
             with self.subTest(runs=runs, jobs=jobs), patch("runner.subprocess.check_output", side_effect=replies):
                 if accepted:
-                    self.assertEqual(runner.successful_ci("abc"), "url")
+                    self.assertEqual(runner.successful_ci("abc", 3, "main"), "url")
                 else:
                     with self.assertRaises(ValueError):
-                        runner.successful_ci("abc")
+                        runner.successful_ci("abc", 3, "main")
 
 
 if __name__ == "__main__":
