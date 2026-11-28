@@ -55,3 +55,12 @@ For each comparable harness task record contract and model, candidate, first att
 | 5 improvement | Two bounded improvements survive held-out repeat trials against a baseline with no critical gate regressions. |
 
 These thresholds are proposal criteria. No authority increases automatically. Review friction at each milestone, choose a bounded experiment and link its outcome to the original observation. Remove a mechanism when its observed cost exceeds its benefit.
+
+The November 28 follow-up audit confirmed that Agentic Workflow Kit is retired
+and Codex Kaizen's personal scheduler is paused. Use the manual Kaizen review
+at milestone boundaries. Everyday Assistants' reminder bounds event input and
+tolerates malformed events. Keep in-task friction capture available when an
+interruption prevents hook delivery.
+[Kit status](https://github.com/mortenbroesby/agentic-workflow-kit/blob/572de7cd1c1b9782c4c152d2be04f7744f4124d3/README.md) ·
+[Kaizen skill](https://github.com/mortenbroesby/codex-kaizen/blob/303c552c0415e70f5aab02ae4b67064b40b185ca/skills/kaizen/SKILL.md) ·
+[Reminder implementation](https://github.com/mortenbroesby/everyday-assistants/blob/0780dc2d357f7c09751db156f3fdbbc922b42edb/.agents/hooks/friction-reminder.mjs)

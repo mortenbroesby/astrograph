@@ -12,6 +12,8 @@ When running a retrieval benchmark, follow its specified tool and indexing proto
 
 ## Writing Rust
 
+For changes to source excerpts, coordinates or reads after edits, implementers and verifiers use the [source correctness skill](.agents/skills/astrograph-source-correctness/SKILL.md).
+
 - Keep argument decoding, output and exit codes at the CLI boundary. When MCP arrives, call the same retrieval functions from both adapters. A retrieval function should return typed data or an error that either caller can handle.
 - Borrow inputs for the duration of a call. Own data that must survive the call, such as an indexed snapshot. When the borrow checker objects, first identify who owns the data and how long it must live before introducing a clone or shared mutable state.
 - Treat an unreadable file, invalid argument or stale source handle as an expected outcome. Propagate errors with `Result` and add the operation and path where they become known. Reserve `expect` for a program invariant you can explain. Document caller-visible errors and panic conditions on public APIs.
