@@ -38,7 +38,7 @@ The [selected-source pilot](../openspec/changes/verify-selected-source/proposal.
 - [ ] As #175 contracts land, reject shifted half-open offsets even with correct excerpt text, stale reads after refresh, falsely complete coverage and incorrect serialized budgets at the byte boundary.
 - [x] Record independent verifier outcomes for deliberate failures and compare representative agent friction before and after the guidance change. [Paired implementation and review evidence](https://github.com/mortenbroesby/astrograph/issues/180)
 
-The [source coverage change](../openspec/changes/report-search-source-coverage/proposal.md) defines when the lexical pilot reports a gap.
+The [source coverage change](../openspec/changes/report-search-source-coverage/proposal.md) defines when the lexical pilot reports a gap. The [serialized budget change](../openspec/changes/bound-search-result-bytes/proposal.md) defines the wire measurement and boundary checks.
 
 ## Closed issue dispositions
 

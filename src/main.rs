@@ -1,3 +1,4 @@
+mod response;
 mod search;
 
 use serde_json::{Value, json};
@@ -24,7 +25,7 @@ fn handle(root: &Path, msg: &Value) -> Option<Value> {
         }
         Some("ping") => json!({}),
         Some("tools/list") => {
-            json!({"tools":[{"name":"search_code","description":"Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets.","inputSchema":{"type":"object","properties":{"query":{"type":"string","minLength":1,"maxLength":512},"limit":{"type":"integer","minimum":1,"maximum":10,"default":5}},"required":["query"],"additionalProperties":false}}]})
+            json!({"tools":[{"name":"search_code","description":"Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets.","inputSchema":{"type":"object","properties":{"query":{"type":"string","minLength":1,"maxLength":512},"limit":{"type":"integer","minimum":1,"maximum":10,"default":5},"max_result_bytes":{"type":"integer","minimum":response::MIN_RESULT_BYTES,"maximum":u32::MAX,"description":"Maximum UTF-8 bytes in the serialized tool result."}},"required":["query"],"additionalProperties":false}}]})
         }
         Some("tools/call") => {
             let args = &msg["params"]["arguments"];
@@ -47,22 +48,21 @@ fn handle(root: &Path, msg: &Value) -> Option<Value> {
                     _ => return Some(error(-32602, "limit must be an integer from 1 to 10")),
                 },
             };
+            let max_result_bytes = match args.get("max_result_bytes") {
+                None => None,
+                Some(value) => match value.as_u64().and_then(|n| u32::try_from(n).ok()) {
+                    Some(n @ response::MIN_RESULT_BYTES..) => Some(n),
+                    _ => {
+                        return Some(error(
+                            -32602,
+                            "max_result_bytes must be an integer from 320 to 4294967295",
+                        ));
+                    }
+                },
+            };
             match search::search(root, query, limit) {
-                Ok(result) => {
-                    let rows: Vec<_> = result.hits.into_iter().map(|h|json!({"path":h.path,"start_line":h.first,"end_line":h.last,"start_byte":h.bytes.start,"end_byte":h.bytes.end,"excerpt":h.text})).collect();
-                    let mut content =
-                        vec![json!({"type":"text","text":Value::Array(rows).to_string()})];
-                    let coverage = if result.partial {
-                        content.push(json!({"type":"text","text":"Source coverage is partial: some sources could not be searched or verified."}));
-                        "partial"
-                    } else {
-                        "complete"
-                    };
-                    json!({"content":content,"structuredContent":{"source_coverage":coverage}})
-                }
-                Err(e) => {
-                    json!({"isError":true,"content":[{"type":"text","text":format!("Source discovery failed: {e}")}]})
-                }
+                Ok(result) => response::search_result(result, max_result_bytes),
+                Err(e) => response::discovery_error(&e, max_result_bytes),
             }
         }
         _ => return Some(error(-32601, "Unknown method")),
