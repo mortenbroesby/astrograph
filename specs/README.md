@@ -12,3 +12,7 @@ Consider an agent asked why a renamed function still appears in search. It needs
 | In what order should we build and decide? | [Delivery milestones](roadmap.md) |
 
 These documents describe intended behavior. Performance targets, client journeys and design hypotheses require evidence from the Rust implementation.
+
+## Changes and completed tasks
+
+Use the [OpenSpec workflow](../openspec/README.md) for proposed capability requirements, designs, task checklists and dated archives. The [issue index](../engineering/BACKLOG.md) links roadmap work to its change and delivery evidence.

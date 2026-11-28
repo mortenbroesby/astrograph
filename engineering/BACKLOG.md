@@ -1,15 +1,52 @@
 # Engineering backlog and handoff
 
-[Issue 167](https://github.com/mortenbroesby/astrograph/issues/167) owns the mission. The executable task queue authorizes a bounded task. This backlog records dependencies and evidence needed to extend it. A draft proposal cannot grant itself authority.
+Use the [roadmap](../specs/roadmap.md) for product order and the [task queue](tasks.json) for approved execution. Each open issue below groups verifiable increments. Check a box when its evidence lands and link the PR, test or report. When an issue closes, record its disposition here. An unchecked item can be planned or blocked.
 
-| Priority | Increment | Dependency and acceptance |
-| --- | --- | --- |
-| P0 | Bootstrap task contracts, role factory, restartable runner and strict gates | Separate review of the verifier itself, exact candidate CI, negative controls, autonomous merge. |
-| P0 | Stage 0 citation replay | Runner and frozen contract. Two pinned task slices, independently checked source labels, reproducible targeted reads, rejected false citations. |
-| P1 | Complete the native baseline study | Accepted replay. Pinned full repositories, realistic multi-file questions, repeated independent sessions for each client, transcript scoring, client-visible costs or explicit unknowns. |
-| P1 | Recovery and governance trial | Run a second contract on the approved base. Reconcile an interrupted process, verify independent decision and merged head. Obtain approval before making checks or independent reviews mandatory in GitHub. |
-| P2 | Qualify the first Rust slice | Complete Stage 0 per product roadmap. Pin Cargo tooling, run exact-source and isolation tests, verify through both clients and compare against the baseline. |
-| P2 | First improvement experiment | Group recorded friction, select the most costly recurrence, compare before/after trials, publish decision. |
+## Delivery and recovery · [#167](https://github.com/mortenbroesby/astrograph/issues/167)
+
+- [x] Establish bounded contracts, isolated execution and verification gates. [Harness foundation](https://github.com/mortenbroesby/astrograph/pull/168)
+- [x] Require Rust CI evidence at delivery and document reviewed autonomous merges. [CI gate](https://github.com/mortenbroesby/astrograph/pull/172) · [Merge workflow](https://github.com/mortenbroesby/astrograph/pull/179)
+- [ ] Rehearse interrupted claim recovery in a disposable checkout. Show that a second worker cannot claim the same task and resume yields a single verified outcome. Use the result to resolve the retained claim below.
+- [ ] Complete a second contract from approved base through reviewed merge and link its commands, revision and handoff. Compare one recurring friction case before and after a harness change.
+
+## Product scope · [#173](https://github.com/mortenbroesby/astrograph/issues/173)
+
+- [x] Publish the first developer journey, staged scope and five measurable drivers. [Laptop journey](https://github.com/mortenbroesby/astrograph/pull/177)
+- [ ] Trace each driver in the [roadmap](../specs/roadmap.md) to a concrete scenario, measurement and milestone. Include negative results and partial coverage. Record owner decisions on scope conflicts and identify thresholds that await baseline evidence.
+
+## Baseline and decision evidence · [#174](https://github.com/mortenbroesby/astrograph/issues/174)
+
+- [x] Run the two-task replay pilot and the historical cross-file study. [Pilot](https://github.com/mortenbroesby/astrograph/pull/169) · [Full repository study](https://github.com/mortenbroesby/astrograph/pull/176)
+- [ ] Pin an unrelated permissively licensed corpus. Independently label a held-out question, acceptable alternatives and abstentions before running retrieval.
+- [ ] Run repeated Codex trials and the supported comparators in the [benchmark protocol](../specs/implementation/benchmarks.md). Verify repeatable scoring and inspect one success and one failure against source.
+- [ ] Publish paired quality, cost and resource measurements with exact inputs, commands, failures and unknown counters. Use those results to propose Stage 1 thresholds and parser/index experiments for review.
+
+## Stage 1 retrieval contracts · [#175](https://github.com/mortenbroesby/astrograph/issues/175)
+
+- [x] Exercise the local stdio lexical discovery prototype on the refactor journey. [Prototype trial](https://github.com/mortenbroesby/astrograph/pull/178)
+- [ ] Use the agreed drivers from #173 and reviewed evidence from #174 to settle the [API](../specs/api-design/README.md) and [architecture](../specs/architecture/README.md). Specify versioning, byte and line coordinates, duplicate selection, refresh, stale handles, partial coverage, invalid roots and serialized budgets.
+- [ ] Record alternatives, costs and reversal criteria for parser/index decisions in the [ADR log](../specs/architecture/adrs.md). Obtain owner review for consequential choices.
+- [ ] Derive dependency-ordered execution contracts with fixtures and fresh Codex acceptance. Link each slice to its driver and benchmark evidence. Revisit Copilot after the post-edit navigation milestone.
+
+The [selected-source pilot](../openspec/changes/verify-selected-source/proposal.md) owns the design and implementation checklist for reading a declaration across edits.
+
+## Rust verification · [#180](https://github.com/mortenbroesby/astrograph/issues/180)
+
+- [x] Publish implementation and independent review guidance with source provenance. [Exact source](https://github.com/mortenbroesby/astrograph/pull/181) · [Rust review](https://github.com/mortenbroesby/astrograph/pull/182)
+- [x] Exercise generated Unicode line ranges, checkout isolation, deterministic ordering and excerpt limits at the public adapter. [Generated cases](https://github.com/mortenbroesby/astrograph/pull/183) · [Isolation and limits](https://github.com/mortenbroesby/astrograph/pull/184)
+- [x] Record when property tests, fuzzing, dependency checks and performance tools justify their costs in the issue’s tool evaluation.
+- [ ] As #175 contracts land, reject shifted half-open offsets even with correct excerpt text, stale reads after refresh, falsely complete coverage and incorrect serialized budgets at the byte boundary.
+- [ ] Record independent verifier outcomes for deliberate failures and compare representative agent friction before and after the guidance change.
+
+## Closed issue dispositions
+
+| Issue | Recorded outcome |
+| --- | --- |
+| [#53](https://github.com/mortenbroesby/astrograph/issues/53) | Closed as not planned. The proposed default npm release on main with a label opt-out belongs to the earlier package. |
+| [#125](https://github.com/mortenbroesby/astrograph/issues/125) | Completed. GitHub records [PR #148](https://github.com/mortenbroesby/astrograph/pull/148) as closing the deprecated transitive prebuild-install dependency issue. |
+| [#164](https://github.com/mortenbroesby/astrograph/issues/164) | Closed as not planned. The issue records no further requirement. |
+
+## Session handoff
 
 For a new session read the latest run handoff, open draft PR heads, and the runner status in the owning checkout. Local claims survive restarting the agent and terminal. On laptop loss, recover the PR commit and its published evidence. Treat an unreconciled native side effect as unknown before taking another claim. Cross-machine coordination remains a future decision.
 

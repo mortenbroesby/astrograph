@@ -51,3 +51,25 @@ jobs:
           cargo build --locked
           cargo test --locked
           python3 rust/tests/worktrees.py target/debug/astrograph
+  openspec:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.1'
+      - name: Validate capabilities and change artifacts
+        shell: bash
+        run: |
+          engineering/openspec validate --all --strict
+          for change in openspec/changes/*/; do
+            [[ -d "$change" && "$change" != openspec/changes/archive/ ]] || continue
+            engineering/openspec status --change "$(basename "$change")" --json | jq -e '.isPlanningComplete'
+          done
+          if [[ -d openspec/changes/archive ]]; then
+            engineering/openspec validate --archived --strict
+          fi

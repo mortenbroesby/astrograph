@@ -2,6 +2,8 @@
 
 Start with the [roadmap](specs/roadmap.md), then open the selected contract in [the task queue](engineering/tasks.json). Use the [engineering task skill](.agents/skills/engineering-task/SKILL.md) for execution. Load only the linked specs, relevant friction, and code required for that contract.
 
+Use the [OpenSpec change workflow](openspec/README.md) for capability proposals, design, tasks and archival.
+
 The Rust roadmap owns product priorities. Work one approved contract at a time in a linked worktree. Codex can compose project roles from .codex/agents. In Copilot, open the task skill directly and use a fresh read-only review session for verification. Both clients use the same commands and evidence.
 
 Merge reviewed pull requests autonomously when every reported CI check passes on the exact head. Prefer a fresh read-only reviewer and squash with `--match-head-commit`. Verify GitHub reports the PR merged before selecting the next task. Keep deployment, permission changes, irreversible operations and consequential architecture decisions with the owner. Report missing evidence before advancing. Record real friction when it occurs, including interrupted work.
@@ -9,6 +11,12 @@ Merge reviewed pull requests autonomously when every reported CI check passes on
 For behavior described without a symbol, use [Semble](.agents/instructions/semble-search.md).
 For callers, references and change impact, follow [JCodeMunch routing](.agents/skills/jcodemunch-routing/SKILL.md).
 When running a retrieval benchmark, follow its specified tool and indexing protocol.
+
+## Ground decisions in evidence
+
+Verify claims about behavior and tool capabilities against the relevant source, official documentation or a reproducible check. Distinguish an observed result from a proposal. When evidence is missing, say what is unknown and what would settle it.
+
+Before designing a custom solution, check for an existing implementation in the repository, the standard library and installed dependencies. For a substantial, well-understood problem, investigate established libraries as well. In Rust, reusable packages are called crates and Cargo manages dependencies. For example, when a feature needs a state machine, examine an existing state-machine crate against the required transitions and error cases before building a general-purpose engine. Choose the approach that fits the actual problem. Record the decisive tradeoff in the change design, including compatibility, maintenance or dependency cost when material.
 
 ## Writing Rust
 

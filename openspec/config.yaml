@@ -1,0 +1,9 @@
+schema: spec-driven
+context: |
+  Astrograph is a local Rust code retrieval engine. specs/roadmap.md owns priorities.
+  Work one approved engineering/tasks.json contract at a time. Codex CLI is the first acceptance client.
+rules:
+  design:
+    - Identify source identity, adapter boundaries and failure behavior where relevant.
+  tasks:
+    - Use ordered Markdown checkboxes. Give each task an observable verification and link evidence when complete.
