@@ -7,7 +7,10 @@ import tempfile
 import time
 from pathlib import Path
 
-from replay import ROOT, check_question
+if __package__:
+    from .replay import ROOT, check_question
+else:
+    from replay import ROOT, check_question
 
 SUFFIX = (" Inspect only the current directory with local read tools. Return a single JSON object "
           "with string answer, path relative to the current directory, integer start and end "
@@ -35,36 +38,53 @@ def summary(client, question, trial, run, process_status, elapsed, version):
         record["status"] = "unavailable" if process_status == "unavailable" else "failed"
         return record
     answer = ""
-    for line in (run / "events").read_text().splitlines():
-        event = json.loads(line)
-        kind = event.get("type")
-        data = event.get("data", {})
-        item = event.get("item", {})
-        if kind == "item.completed" and item.get("type") == "command_execution":
-            record["tool_calls"].append({"name": "command_execution", "ok": item.get("exit_code") == 0})
-        if kind == "turn.completed":
-            record["native_usage"] = event.get("usage")
-        if kind == "tool.execution_start":
-            record["tool_calls"].append({"name": data["toolName"]})
-        if kind == "assistant.message" and data.get("content"):
-            answer = data["content"]
-    if client == "codex":
-        answer = (run / "answer").read_text()
-    elif (run / "usage").exists():
-        usage = json.loads((run / "usage").read_text())
-        record["model"] = sorted(usage.get("modelMetrics", {}))
-        record["native_usage"] = {k: usage.get(k) for k in
-                                  ("tokenDetails", "totalNanoAiu", "totalPremiumRequestCost")}
+    try:
+        for line in (run / "events").read_text().splitlines():
+            event = json.loads(line)
+            if not isinstance(event, dict):
+                raise ValueError("invalid event")
+            kind = event.get("type")
+            data = event.get("data", {})
+            item = event.get("item", {})
+            if not isinstance(data, dict) or not isinstance(item, dict):
+                raise ValueError("invalid event")
+            if kind == "item.completed" and item.get("type") == "command_execution":
+                record["tool_calls"].append({"name": "command_execution", "ok": item.get("exit_code") == 0})
+            if kind == "turn.completed":
+                record["native_usage"] = event.get("usage")
+            if kind == "tool.execution_start":
+                name = data.get("toolName")
+                if not isinstance(name, str) or len(name) > 128:
+                    raise ValueError("invalid event")
+                record["tool_calls"].append({"name": name})
+            if kind == "assistant.message" and data.get("content"):
+                answer = data["content"]
+        if client == "codex":
+            answer = (run / "answer").read_text()
+        elif (run / "usage").exists():
+            usage = json.loads((run / "usage").read_text())
+            record["model"] = sorted(usage.get("modelMetrics", {}))
+            record["native_usage"] = {k: usage.get(k) for k in
+                                      ("tokenDetails", "totalNanoAiu", "totalPremiumRequestCost")}
+    except (OSError, ValueError, TypeError, AttributeError):
+        record.update(status="failed", reason="invalid or missing trial output")
+        return record
     try:
         payload = json.loads(answer)
         if not isinstance(payload, dict):
             raise ValueError("answer must be an object")
         response = {k: payload.get(k) for k in ("answer", "path", "start", "end", "excerpt")}
+        if any(not isinstance(response[k], str) or len(response[k]) > 4096
+               for k in ("answer", "path", "excerpt")) or any(
+                   type(response[k]) is not int or abs(response[k]) > 1000000
+                   for k in ("start", "end")):
+            raise ValueError("invalid response fields")
+        record["response"] = response
         row = dict(response, id=question["id"], revision=question["revision"], status="answered")
         check_question(question, row, ROOT / "corpora")
-        record.update(status="passed", response=response)
-    except ValueError as error:
-        record.update(status="failed", reason=str(error))
+        record["status"] = "passed"
+    except (ValueError, TypeError):
+        record.update(status="failed", reason="invalid or incorrect response")
     return record
 
 
