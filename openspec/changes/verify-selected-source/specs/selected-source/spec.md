@@ -1,3 +1,7 @@
+## Purpose
+
+Let an agent cite the declaration it selected and detect a source edit before reading it.
+
 ## ADDED Requirements
 
 ### Requirement: Read the selected source revision
