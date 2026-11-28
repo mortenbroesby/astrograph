@@ -2,7 +2,7 @@
 
 ## The first useful session
 
-A developer opens a frontend monorepo in Codex CLI or Copilot CLI and asks, “When I choose an alternative product, how does that choice get from the picker into the draft list?” The first trial uses the [public Everyday Assistants checkout](https://github.com/mortenbroesby/everyday-assistants/tree/0780dc2d357f7c09751db156f3fdbbc922b42edb). The agent should discover the relevant code automatically, follow the transitions, and cite the lines supporting its answer. The second journey is refactor discovery across app and shared folders. The private workplace blocker example illustrated that question style and is outside the corpus.
+A developer opens a frontend monorepo in Codex CLI or Copilot CLI and asks, “Can we simplify how Nemlig handles product selection? Find what belongs in shared code and what needs to stay Nemlig-specific.” The first trial uses the [public Everyday Assistants checkout](https://github.com/mortenbroesby/everyday-assistants/tree/0780dc2d357f7c09751db156f3fdbbc922b42edb). The agent should discover app and shared implementations automatically, identify callers and existing ownership, and cite evidence for a bounded recommendation. A defensible recommendation to keep behavior local counts. Score evidence and reasoning independently of which refactor is proposed. The second journey traces an alternative-product choice from picker to draft. The private workplace blocker example illustrated that question style and is outside the corpus.
 
 **Owner-selected priority.** Reduce total tokens to a correct cited answer, with elapsed time a close second. Start with the two CLIs. Verify any Copilot app integration separately. Frontend TypeScript/React is first; .NET support follows its own corpus and tests.
 
@@ -27,11 +27,11 @@ The [architecture](architecture/README.md) owns the boundary between workspace r
 
 | Order and owner issue | Deliverable | Decision or evidence before advancing |
 | --- | --- | --- |
-| 1. [#173 — product direction](https://github.com/mortenbroesby/astrograph/issues/173) | Use the Nemlig behavior trace and the priorities above as the first product journey. | An independent reader can identify the picker-to-draft path and score citations against the pinned checkout. |
+| 1. [#173 — product direction](https://github.com/mortenbroesby/astrograph/issues/173) | Use Nemlig refactor discovery and the priorities above as the first product journey. | An independent reader can identify shared and app-specific responsibilities and verify the cited code against the pinned checkout. |
 | 2. [#174 — baseline pilot](https://github.com/mortenbroesby/astrograph/issues/174) | Run both native CLIs before introducing the tool. Retain the existing [historical cross-file study](https://github.com/mortenbroesby/astrograph/pull/176) as a separate corpus. | Freeze prompt, labels, source revision and per-client outcomes, including unavailable counters. |
 | 3. [#175 — working prototype](https://github.com/mortenbroesby/astrograph/issues/175) | Connect bounded lexical source discovery to a local stdio server and repeat the ordinary question through both clients. | Show tool adoption, pinpoint citations, observed token counts and elapsed time alongside each baseline. Investigate failures before broadening scope. |
 | 4. Harden the useful path | Evaluate exact declaration lookup, duplicate names, saved edits, stale handles, symlink boundaries, worktrees and serialized response limits. Select parser and caching designs using measured needs. | Exact-source fixtures and fresh-client trials pass on the same artifact. |
-| 5. Expand evaluation | Add refactor discovery, an unrelated held-out repository, repetitions, and later a .NET task set. | Compare quality and total cost at matched success across realistic questions before publishing performance claims. |
+| 5. Expand evaluation | Add the picker-to-draft behavior trace, an unrelated held-out repository, repetitions, and later a .NET task set. | Compare quality and total cost at matched success across realistic questions before publishing performance claims. |
 
 The engineering harness ([#167](https://github.com/mortenbroesby/astrograph/issues/167), [PR #172](https://github.com/mortenbroesby/astrograph/pull/172)) supplies delivery and verification. Its work can continue independently of product design. Create each implementation contract when its predecessor's evidence is accepted. Keep only the next eligible contract active.
 

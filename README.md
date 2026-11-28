@@ -2,7 +2,7 @@
 
 Astrograph aims to help Codex and GitHub Copilot answer questions about a local checkout with a small amount of verifiable source. An agent should be able to start with a symptom, discover which code owns the behavior, follow it across files, and cite the lines that settle the question.
 
-The Rust CLI currently supports `--version`. The [first laptop journey and delivery plan](specs/roadmap.md) explains how a developer will connect the executable to Codex or Copilot, trace a behavior across frontend files, and check the answer against the current working tree. The existing [benchmark pilot](benchmarks/README.md) records what both clients can do today.
+The Rust CLI currently supports `--version`. The [first laptop journey and delivery plan](specs/roadmap.md) explains how a developer will connect the executable to Codex or Copilot, discover a refactoring opportunity across frontend app and shared code, and check the answer against the current working tree. The existing [benchmark pilot](benchmarks/README.md) records what both clients can do today.
 
 [Specification index](specs/README.md) · [Original TypeScript implementation](https://github.com/mortenbroesby/astrograph/tree/2da8774)
 
