@@ -68,6 +68,7 @@ pub(crate) struct Hit {
     pub path: PathBuf,
     pub first: usize,
     pub last: usize,
+    pub bytes: std::ops::Range<usize>,
     pub text: String,
 }
 
@@ -168,13 +169,11 @@ pub(crate) fn search(root: &Path, query: &str, limit: usize) -> io::Result<Vec<H
         let Some(fresh) = read_source(root, &b.path) else {
             continue;
         };
-        if fresh
-            .split_inclusive('\n')
-            .skip(b.first - 1)
-            .take(BLOCK)
-            .collect::<String>()
-            != b.text
-        {
+        let mut lines = fresh.split_inclusive('\n');
+        let start: usize = lines.by_ref().take(b.first - 1).map(str::len).sum();
+        let length: usize = lines.take(BLOCK).map(str::len).sum();
+        let bytes = start..start + length;
+        if fresh.get(bytes.clone()) != Some(b.text.as_str()) {
             continue;
         }
         seen.insert(b.path.clone());
@@ -182,6 +181,7 @@ pub(crate) fn search(root: &Path, query: &str, limit: usize) -> io::Result<Vec<H
             path: b.path,
             first: b.first,
             last: b.first + b.text.lines().count() - 1,
+            bytes,
             text: b.text,
         });
         if hits.len() == limit {

@@ -24,7 +24,7 @@ fn handle(root: &Path, msg: &Value) -> Option<Value> {
         }
         Some("ping") => json!({}),
         Some("tools/list") => {
-            json!({"tools":[{"name":"search_code","description":"Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths and line numbers.","inputSchema":{"type":"object","properties":{"query":{"type":"string","minLength":1,"maxLength":512},"limit":{"type":"integer","minimum":1,"maximum":10,"default":5}},"required":["query"],"additionalProperties":false}}]})
+            json!({"tools":[{"name":"search_code","description":"Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets.","inputSchema":{"type":"object","properties":{"query":{"type":"string","minLength":1,"maxLength":512},"limit":{"type":"integer","minimum":1,"maximum":10,"default":5}},"required":["query"],"additionalProperties":false}}]})
         }
         Some("tools/call") => {
             let args = &msg["params"]["arguments"];
@@ -49,7 +49,7 @@ fn handle(root: &Path, msg: &Value) -> Option<Value> {
             };
             match search::search(root, query, limit) {
                 Ok(hits) => {
-                    let rows: Vec<_> = hits.into_iter().map(|h|json!({"path":h.path,"start_line":h.first,"end_line":h.last,"excerpt":h.text})).collect();
+                    let rows: Vec<_> = hits.into_iter().map(|h|json!({"path":h.path,"start_line":h.first,"end_line":h.last,"start_byte":h.bytes.start,"end_byte":h.bytes.end,"excerpt":h.text})).collect();
                     json!({"content":[{"type":"text","text":Value::Array(rows).to_string()}]})
                 }
                 Err(e) => {
