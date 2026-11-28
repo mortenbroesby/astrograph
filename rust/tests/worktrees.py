@@ -15,10 +15,10 @@ def git(checkout, *args):
                    env=env, check=True, capture_output=True)
 
 
-def search_results(binary, checkout, query, limits):
+def search_results(binary, checkout, query, limits, **arguments):
     requests = [
         {"jsonrpc": "2.0", "id": i, "method": "tools/call", "params": {
-            "name": "search_code", "arguments": {"query": query, "limit": limit}}}
+            "name": "search_code", "arguments": {"query": query, "limit": limit, **arguments}}}
         for i, limit in enumerate(limits)
     ]
     output = subprocess.run(
@@ -74,6 +74,56 @@ class WorktreeSearchTests(unittest.TestCase):
                 self.assertEqual([h["path"] for h in json.loads(content[0]["text"])], paths)
                 if expected_status == "partial":
                     self.assertIn("partial", content[1]["text"])
+
+    def test_budget_validation_and_bounded_discovery_error(self):
+        fake_rg = self.left / "rg"
+        fake_rg.write_text("#!/bin/sh\nprintf '%s' '" + "x" * 1024 + "' >&2\nexit 2\n")
+        fake_rg.chmod(0o700)
+        budgets = [319, True, "320", 3.5, None, 2**32, 320]
+        requests = [
+            {"jsonrpc": "2.0", "id": i, "method": "tools/call", "params": {
+                "name": "search_code", "arguments": {"query": "needle", "max_result_bytes": n}}}
+            for i, n in enumerate(budgets)
+        ]
+        output = subprocess.run(
+            [self.binary, "serve", "--root", self.left], check=True, timeout=15,
+            input="".join(json.dumps(row) + "\n" for row in requests),
+            env=dict(os.environ, PATH=str(self.left)), capture_output=True, text=True)
+        responses = [json.loads(line) for line in output.stdout.splitlines()]
+        self.assertEqual([r["id"] for r in responses], list(range(len(budgets))))
+        for response in responses[:-1]:
+            self.assertEqual(response["error"]["code"], -32602)
+        error = responses[-1]["result"]
+        self.assertIs(error["isError"], True)
+        self.assertLessEqual(len(json.dumps(error, separators=(",", ":")).encode()), 320)
+
+    def test_serialized_result_budget(self):
+        source = ('// needle 🍐 "quoted" \\ ' * 24 + '\r\n').encode()
+        for name in ["a.ts", "b.ts"]:
+            (self.left / name).write_bytes(source)
+        (self.left / "gap.ts").write_bytes(b"\xff")
+
+        def call(budget=None):
+            args = {} if budget is None else {"max_result_bytes": budget}
+            result, = search_results(self.binary, self.left, "needle", [10], **args)
+            return result
+
+        def size(result):
+            return len(json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode())
+
+        full = call()
+        total = size(full)
+        self.assertEqual(call(total), full)
+        self.assertEqual(call(total + 1), full)
+        rows = json.loads(full["content"][0]["text"])
+        self.assertEqual([hit["path"] for hit in rows], ["a.ts", "b.ts"])
+        for ceiling, count in [(total - 1, 1), (320, 0)]:
+            result = call(ceiling)
+            self.assertLessEqual(size(result), ceiling)
+            self.assertEqual(json.loads(result["content"][0]["text"]), rows[:count])
+            self.assertEqual(result["structuredContent"]["source_coverage"], "partial")
+            self.assertIs(result["structuredContent"]["budget_truncated"], True)
+            self.assertGreater(len(result["content"]), 1)
 
     def test_byte_offsets_select_the_exact_excerpt(self):
         prefix = ("// før 🍐\r\n" * 12).encode()
