@@ -36,7 +36,9 @@ The [selected-source pilot](../openspec/changes/verify-selected-source/proposal.
 - [x] Exercise generated Unicode line ranges, checkout isolation, deterministic ordering and excerpt limits at the public adapter. [Generated cases](https://github.com/mortenbroesby/astrograph/pull/183) · [Isolation and limits](https://github.com/mortenbroesby/astrograph/pull/184)
 - [x] Record when property tests, fuzzing, dependency checks and performance tools justify their costs in the issue’s tool evaluation.
 - [ ] As #175 contracts land, reject shifted half-open offsets even with correct excerpt text, stale reads after refresh, falsely complete coverage and incorrect serialized budgets at the byte boundary.
-- [ ] Record independent verifier outcomes for deliberate failures and compare representative agent friction before and after the guidance change.
+- [x] Record independent verifier outcomes for deliberate failures and compare representative agent friction before and after the guidance change. [Paired implementation and review evidence](https://github.com/mortenbroesby/astrograph/issues/180)
+
+The [source coverage change](../openspec/changes/report-search-source-coverage/proposal.md) defines when the lexical pilot reports a gap.
 
 ## Closed issue dispositions
 

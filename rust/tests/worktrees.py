@@ -15,7 +15,7 @@ def git(checkout, *args):
                    env=env, check=True, capture_output=True)
 
 
-def searches(binary, checkout, query, limits):
+def search_results(binary, checkout, query, limits):
     requests = [
         {"jsonrpc": "2.0", "id": i, "method": "tools/call", "params": {
             "name": "search_code", "arguments": {"query": query, "limit": limit}}}
@@ -26,12 +26,17 @@ def searches(binary, checkout, query, limits):
         input="".join(json.dumps(row) + "\n" for row in requests),
         capture_output=True, text=True)
     responses = [json.loads(line) for line in output.stdout.splitlines()]
-    hits = []
+    results = []
     for request, response in zip(requests, responses, strict=True):
         if response["id"] != request["id"] or response["result"].get("isError"):
             raise AssertionError(response)
-        hits.append(json.loads(response["result"]["content"][0]["text"]))
-    return hits
+        results.append(response["result"])
+    return results
+
+
+def searches(binary, checkout, query, limits):
+    return [json.loads(result["content"][0]["text"])
+            for result in search_results(binary, checkout, query, limits)]
 
 
 class WorktreeSearchTests(unittest.TestCase):
@@ -46,6 +51,29 @@ class WorktreeSearchTests(unittest.TestCase):
         git(self.left, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
             "commit", "--allow-empty", "-qm", "fixture")
         git(self.left, "worktree", "add", "--detach", str(self.right), "HEAD")
+
+    def test_partial_coverage_preserves_hits_and_recovers(self):
+        source = self.left / "good.ts"
+        gap = self.left / "gap.ts"
+        for stage, expected_status, paths in [
+            ("empty", "complete", []),
+            ("gap", "partial", []),
+            ("mixed", "partial", ["good.ts"]),
+            ("repaired", "complete", ["good.ts"]),
+        ]:
+            with self.subTest(stage=stage):
+                if stage == "gap":
+                    gap.write_bytes(b"\xff")
+                elif stage == "mixed":
+                    source.write_text("needle")
+                elif stage == "repaired":
+                    gap.write_text("other")
+                result, = search_results(self.binary, self.left, "needle", [10])
+                self.assertEqual(result["structuredContent"]["source_coverage"], expected_status)
+                content = result["content"]
+                self.assertEqual([h["path"] for h in json.loads(content[0]["text"])], paths)
+                if expected_status == "partial":
+                    self.assertIn("partial", content[1]["text"])
 
     def test_byte_offsets_select_the_exact_excerpt(self):
         prefix = ("// før 🍐\r\n" * 12).encode()
