@@ -1,0 +1,369 @@
+[
+  {
+    "id": "parsed-file-integrity",
+    "revision": "2da87747f1414bc04daf7c1253197310564877ca",
+    "trial": 1,
+    "client": "codex",
+    "version": "codex-cli 0.162.1",
+    "elapsed_seconds": 37.5,
+    "process_status": 0,
+    "status": "passed",
+    "model": null,
+    "native_usage": {
+      "input_tokens": 100010,
+      "cached_input_tokens": 85632,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 421,
+      "reasoning_output_tokens": 22
+    },
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "response": {
+      "answer": "input.content integrity sha256",
+      "citations": [
+        {
+          "path": "src/parser/shared.ts",
+          "start": 104,
+          "end": 104,
+          "excerpt": "    integrityHash: hashString(input.content, \"integrity\"),"
+        },
+        {
+          "path": "src/hash.ts",
+          "start": 25,
+          "end": 28,
+          "excerpt": "function algorithmForPurpose(purpose: HashPurpose): \"sha256\" | \"xxh64\" {\n  switch (purpose) {\n    case \"integrity\":\n      return \"sha256\";"
+        }
+      ]
+    },
+    "tree": "bfce4130afd528b3fbca3f6548f75867f60f48d5"
+  },
+  {
+    "id": "parsed-file-integrity",
+    "revision": "2da87747f1414bc04daf7c1253197310564877ca",
+    "trial": 1,
+    "client": "copilot",
+    "version": "GitHub Copilot CLI 1.0.114.",
+    "elapsed_seconds": 30.1,
+    "process_status": 0,
+    "status": "passed",
+    "model": [
+      "gpt-6-luna"
+    ],
+    "native_usage": {
+      "tokenDetails": {
+        "input": {
+          "tokenCount": 12
+        },
+        "cache_read": {
+          "tokenCount": 24816
+        },
+        "cache_write": {
+          "tokenCount": 11556
+        },
+        "output": {
+          "tokenCount": 752
+        }
+      },
+      "totalNanoAiu": 206986000,
+      "totalPremiumRequestCost": 1
+    },
+    "tool_calls": [
+      {
+        "name": "rg"
+      },
+      {
+        "name": "glob"
+      },
+      {
+        "name": "view"
+      },
+      {
+        "name": "view"
+      },
+      {
+        "name": "rg"
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "response": {
+      "answer": "input.content integrity sha256",
+      "citations": [
+        {
+          "path": "src/parser/shared.ts",
+          "start": 104,
+          "end": 104,
+          "excerpt": "    integrityHash: hashString(input.content, \"integrity\"),"
+        },
+        {
+          "path": "src/hash.ts",
+          "start": 27,
+          "end": 28,
+          "excerpt": "    case \"integrity\":\n      return \"sha256\";"
+        }
+      ]
+    },
+    "tree": "bfce4130afd528b3fbca3f6548f75867f60f48d5"
+  },
+  {
+    "id": "parsed-file-integrity",
+    "revision": "2da87747f1414bc04daf7c1253197310564877ca",
+    "trial": 2,
+    "client": "copilot",
+    "version": "GitHub Copilot CLI 1.0.114.",
+    "elapsed_seconds": 17.9,
+    "process_status": 0,
+    "status": "failed",
+    "model": [
+      "gpt-6-luna"
+    ],
+    "native_usage": {
+      "tokenDetails": {
+        "input": {
+          "tokenCount": 12
+        },
+        "cache_read": {
+          "tokenCount": 15328
+        },
+        "cache_write": {
+          "tokenCount": 3676
+        },
+        "output": {
+          "tokenCount": 701
+        }
+      },
+      "totalNanoAiu": 96448000,
+      "totalPremiumRequestCost": 1
+    },
+    "tool_calls": [
+      {
+        "name": "rg"
+      },
+      {
+        "name": "view"
+      },
+      {
+        "name": "rg"
+      },
+      {
+        "name": "view"
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "response": {
+      "answer": "input.content integrity sha256",
+      "citations": [
+        {
+          "path": "src/parser/shared.ts",
+          "start": 104,
+          "end": 104,
+          "excerpt": "    integrityHash: hashString(input.content, \"integrity\","
+        },
+        {
+          "path": "src/hash.ts",
+          "start": 27,
+          "end": 28,
+          "excerpt": "    case \"integrity\":\n      return \"sha256\";"
+        }
+      ]
+    },
+    "reason": "invalid or incorrect response",
+    "tree": "bfce4130afd528b3fbca3f6548f75867f60f48d5"
+  },
+  {
+    "id": "parsed-file-integrity",
+    "revision": "2da87747f1414bc04daf7c1253197310564877ca",
+    "trial": 2,
+    "client": "codex",
+    "version": "codex-cli 0.162.1",
+    "elapsed_seconds": 24.7,
+    "process_status": 0,
+    "status": "passed",
+    "model": null,
+    "native_usage": {
+      "input_tokens": 125419,
+      "cached_input_tokens": 111360,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 397,
+      "reasoning_output_tokens": 8
+    },
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "response": {
+      "answer": "input.content integrity sha256",
+      "citations": [
+        {
+          "path": "src/parser/shared.ts",
+          "start": 104,
+          "end": 104,
+          "excerpt": "    integrityHash: hashString(input.content, \"integrity\"),"
+        },
+        {
+          "path": "src/hash.ts",
+          "start": 25,
+          "end": 28,
+          "excerpt": "function algorithmForPurpose(purpose: HashPurpose): \"sha256\" | \"xxh64\" {\n  switch (purpose) {\n    case \"integrity\":\n      return \"sha256\";"
+        }
+      ]
+    },
+    "tree": "bfce4130afd528b3fbca3f6548f75867f60f48d5"
+  },
+  {
+    "id": "parsed-file-integrity",
+    "revision": "2da87747f1414bc04daf7c1253197310564877ca",
+    "trial": 3,
+    "client": "codex",
+    "version": "codex-cli 0.162.1",
+    "elapsed_seconds": 28.2,
+    "process_status": 0,
+    "status": "passed",
+    "model": null,
+    "native_usage": {
+      "input_tokens": 128005,
+      "cached_input_tokens": 112128,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 432,
+      "reasoning_output_tokens": 9
+    },
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "response": {
+      "answer": "input.content integrity sha256",
+      "citations": [
+        {
+          "path": "src/parser/shared.ts",
+          "start": 104,
+          "end": 104,
+          "excerpt": "    integrityHash: hashString(input.content, \"integrity\"),"
+        },
+        {
+          "path": "src/hash.ts",
+          "start": 25,
+          "end": 28,
+          "excerpt": "function algorithmForPurpose(purpose: HashPurpose): \"sha256\" | \"xxh64\" {\n  switch (purpose) {\n    case \"integrity\":\n      return \"sha256\";"
+        }
+      ]
+    },
+    "tree": "bfce4130afd528b3fbca3f6548f75867f60f48d5"
+  },
+  {
+    "id": "parsed-file-integrity",
+    "revision": "2da87747f1414bc04daf7c1253197310564877ca",
+    "trial": 3,
+    "client": "copilot",
+    "version": "GitHub Copilot CLI 1.0.114.",
+    "elapsed_seconds": 28.8,
+    "process_status": 0,
+    "status": "passed",
+    "model": [
+      "gpt-6-luna"
+    ],
+    "native_usage": {
+      "tokenDetails": {
+        "input": {
+          "tokenCount": 12
+        },
+        "cache_read": {
+          "tokenCount": 28164
+        },
+        "cache_write": {
+          "tokenCount": 11130
+        },
+        "output": {
+          "tokenCount": 732
+        }
+      },
+      "totalNanoAiu": 204009000,
+      "totalPremiumRequestCost": 1
+    },
+    "tool_calls": [
+      {
+        "name": "rg"
+      },
+      {
+        "name": "glob"
+      },
+      {
+        "name": "view"
+      },
+      {
+        "name": "view"
+      },
+      {
+        "name": "rg"
+      },
+      {
+        "name": "rg"
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "response": {
+      "answer": "input.content integrity sha256",
+      "citations": [
+        {
+          "path": "src/parser/shared.ts",
+          "start": 104,
+          "end": 104,
+          "excerpt": "    integrityHash: hashString(input.content, \"integrity\"),"
+        },
+        {
+          "path": "src/hash.ts",
+          "start": 27,
+          "end": 28,
+          "excerpt": "    case \"integrity\":\n      return \"sha256\";"
+        }
+      ]
+    },
+    "tree": "bfce4130afd528b3fbca3f6548f75867f60f48d5"
+  }
+]

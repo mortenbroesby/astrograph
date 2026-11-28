@@ -51,3 +51,67 @@ Run `python3 benchmarks/report.py` to rescore the saved citations and report eac
 Semble evaluates ranked results against annotated source locations, reports NDCG@10, and plots recovery at fixed token budgets. It times cold indexing separately from warm queries and reruns retrieval variants on the same questions. For Astrograph’s first ranked retriever, save ordered results and cumulative serialized-result tokens per query. Count distinct required evidence spans reached at 512, 2,048 and 8,192 tokens, retain misses in the denominator, and report warm query and cold indexing times separately. Use the same tokenizer, checkout and labels across lexical and hybrid runs. Native session token totals cannot reconstruct that curve. [Semble methodology](https://github.com/MinishLab/semble/blob/9e4271eeeffb2073b7177105444f28aee8f4c121/benchmarks/README.md) · [Semble ranking metrics](https://github.com/MinishLab/semble/blob/9e4271eeeffb2073b7177105444f28aee8f4c121/benchmarks/metrics.py)
 
 The root-level `bench` symlink lets the frozen verifier on the preceding main revision replay this migration. All benchmark files and current commands use `benchmarks/`.
+
+## Full-repository cross-file baseline
+
+The [frozen prompt and labels](full-corpus.json) trace the parsed-file integrity
+hash through an assignment in the parser and a branch in the hash module.
+The adjacent content fingerprint is a distractor. An independent labeler
+selected both spans before client execution. The scorer requires the three
+answer facts in the requested format and exact source evidence for both hops.
+This task shares the historical hash feature with the pilot. Treat it as a
+development task when selecting future held-out features.
+
+Each fresh trial receives the 693 tracked files at the pinned commit. The
+exporter verifies every file's Git blob identity before launching the client.
+The exported directory excludes Git history and the current labels. Trials
+inspect source contents and do not execute the historical application.
+A local checkout must contain the historical commit. Hosted verification
+fetches the full history.
+
+Run one native trial from the repository root. Both clients use the existing
+pilot command, permissions, timeout and accounting. Copilot on the development
+Mac uses the Node selection documented above.
+
+```sh
+python3 -B benchmarks/full_corpus.py codex 1
+ASDF_NODEJS_VERSION=22.23.1 python3 -B benchmarks/full_corpus.py copilot 1
+```
+
+For a deterministic lexical comparison, these two searches return the required
+source spans on the frozen tree. Their queries were selected with knowledge
+of the implementation. They measure a targeted lookup with no discovery
+or language-model overhead.
+
+```sh
+git grep -n -F 'integrityHash: hashString(' 2da87747f1414bc04daf7c1253197310564877ca -- '*.ts'
+git grep -n -A1 -F 'case "integrity":' 2da87747f1414bc04daf7c1253197310564877ca -- '*.ts'
+```
+
+### Observations from six native sessions
+
+Task and labels were frozen at 74b2f308. All six native sessions used the
+exporter at 3e6eb366. The order was Codex/Copilot, Copilot/Codex, Codex/Copilot.
+Each started with a fresh source snapshot. The two scripted searches above
+returned 125 and 157 bytes respectively, including filenames and line numbers.
+
+| Client | Grounded answers | Observed tool calls across attempts | Median session time (range) |
+| --- | --- | --- | --- |
+| Codex CLI 0.162.1 | 3/3 | 12 | 28.2 s (24.7–37.5) |
+| Copilot CLI 1.0.114 | 2/3 | 15 | 28.8 s (17.9–30.1) |
+
+All six returned the three correct facts. Copilot trial 2 omitted the closing
+parenthesis of the parser assignment from its excerpt. Its failed response
+remains in the [trial records](runs/full-corpus-integrity.json). Re-score
+the records offline with the command below. The test also exercises a
+partial answer, a duplicate citation and the adjacent fingerprint assignment.
+
+```sh
+python3 -B -m unittest discover -s tests -p test_full_corpus.py
+```
+
+Native usage is provider-specific, and portable transcript counts and monetary
+costs are unknown. The clients used their default model selectors. Copilot
+reported its model and the Codex recorder did not capture one. This measures
+ordinary client tools on one historical feature. A comparison with Astrograph
+and a held-out task family are still needed to estimate a retrieval benefit.
