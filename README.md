@@ -11,3 +11,5 @@ Give coding agents a reliable way to navigate a local codebase. An agent should 
 3. **Try it on a real repository.** Run the same lookup on Astrograph’s original implementation. Use what we learn to choose the next capability and how to distribute the executable.
 
 The [original TypeScript implementation](https://github.com/mortenbroesby/astrograph/tree/main) is available for reference.
+
+See the [specifications](specs/README.md) for the proposed lookup contract and architectural decisions.
