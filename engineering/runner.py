@@ -124,16 +124,20 @@ def gate_review(base, candidate, number):
     return owner_approved([review for page in pages for review in page], candidate)
 
 
-def successful_ci(candidate, number, target):
+def successful_ci(candidate, number, target, prior=None):
 
     api = "repos/mortenbroesby/astrograph/actions/workflows/engineering.yml/runs"
     result = json.loads(subprocess.check_output(["gh", "api", f"{api}?event=pull_request&head_sha={candidate}"]))
     runs = [run for run in result["workflow_runs"] if run["head_sha"] == candidate and
             run["path"] == ".github/workflows/engineering.yml" and run["event"] == "pull_request" and
-            any(pr["number"] == number and pr["head"]["sha"] == candidate and pr["base"]["ref"] == target
-                for pr in run["pull_requests"])]
+            (not run["pull_requests"] or any(
+                pr["number"] == number and pr["head"]["sha"] == candidate and pr["base"]["ref"] == target
+                for pr in run["pull_requests"]))]
     checked(runs, "Engineering CI unavailable for exact candidate.")
     latest = max(runs, key=lambda run: (run["run_number"], run["run_attempt"]))
+    binding = {"candidate": candidate, "pr": number, "target": target, "run_id": latest["id"]}
+    checked(latest["pull_requests"] or prior == binding,
+            "Missing PR association for the latest run and no matching pre-merge evidence.")
     checked(latest["status"] == "completed" and latest["conclusion"] == "success",
             "Engineering CI did not pass on the exact candidate.")
     jobs = json.loads(subprocess.check_output(["gh", "api", f"repos/mortenbroesby/astrograph/actions/runs/{latest['id']}/attempts/{latest['run_attempt']}/jobs"]))
@@ -142,7 +146,7 @@ def successful_ci(candidate, number, target):
         checked(len(matches) == 1 and matches[0]["head_sha"] == candidate and
                 matches[0]["conclusion"] == "success",
                 f"Expected one successful exact-candidate {name} job.")
-    return latest["html_url"]
+    return latest["html_url"], binding
 
 
 def diagnostic(stream):
@@ -324,7 +328,7 @@ def main():
                             "CI evidence belongs to a submitted verifier attempt.")
                     pr = github_api(f"pulls/{args.pr}")
                     checked(pr["head"]["sha"] == state["candidate"], "PR head differs from candidate.")
-                    state["verification_ci"] = successful_ci(state["candidate"], args.pr, pr["base"]["ref"])
+                    state["verification_ci"], _ = successful_ci(state["candidate"], args.pr, pr["base"]["ref"])
                 else:
                     state.pop("verification_ci", None)
                 execute_attempt(folder, path, state, args.role, lock.fileno())
@@ -360,18 +364,24 @@ def main():
                         "Fresh independent verifier session required.")
                 pr = json.loads(subprocess.check_output(["gh", "pr", "view", str(args.pr),
                                 "--repo", "mortenbroesby/astrograph", "--json",
-                                "state,headRefOid,baseRefName,url"], text=True))
+                                "state,headRefOid,baseRefName,url,mergeCommit"], text=True))
                 required_state = "OPEN" if args.action == "ready" else "MERGED"
                 checked(pr["state"] == required_state and pr["baseRefName"] == subprocess.check_output(
                         ["gh", "repo", "view", "mortenbroesby/astrograph", "--json", "defaultBranchRef",
                          "--jq", ".defaultBranchRef.name"], text=True).strip()
                         and pr["headRefOid"] == state["candidate"], "PR state, target or candidate does not match the claim.")
+                previous = state.get("ready_ci") if args.action == "integrate" else None
+                url, binding = successful_ci(state["candidate"], args.pr, pr["baseRefName"], previous)
                 evidence = {"candidate": state["candidate"], "pr": pr["url"],
-                            "review": gate_review(state["base"], state["candidate"], args.pr),
-                            "ci": successful_ci(state["candidate"], args.pr, pr["baseRefName"])}
+                            "review": gate_review(state["base"], state["candidate"], args.pr), "ci": url}
                 if args.action == "ready":
+                    state["ready_ci"] = binding
+                    save(path, state)
                     print(json.dumps(evidence, indent=2))
                     return 0
+                merge = (pr.get("mergeCommit") or {}).get("oid", "")
+                checked(re.fullmatch(r"[0-9a-f]{40}", merge), "Merged commit identity unavailable.")
+                evidence["merge_commit"] = merge
                 state["integrated"][state["id"]] = evidence
                 archive = folder / (state["id"] + "-" + state["candidate"] + ".json")
                 save(archive, state)

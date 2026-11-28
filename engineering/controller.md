@@ -20,3 +20,12 @@ After an exact-head CI or review failure, run revise --feedback with a bounded, 
 An exhausted claim must be reconciled. The owner can authorize archival by posting the exact claim identifier on issue 167 as specified by the runner's abandon command. The controller archives the attempted work and releases the lease without crediting the failed task as a completed dependency. Preserve the issue and PR handoff before archiving.
 
 A read-only verifier may be unable to create fixture directories. After exact-head CI succeeds, run attempt --role verifier --pr NUMBER. The controller checks the GitHub head, workflow and job before giving the reviewer its CI evidence. Keep failed local checks visible. The ready command independently rechecks CI at the merge boundary.
+
+A successful `ready` saves the candidate, PR number, target branch and CI run
+ID in the claim ledger. After a squash merge GitHub may return an empty PR
+association on the workflow run. In that case `integrate` can use the saved
+association for that same run. It still queries the latest attempt and both
+jobs and checks the merged PR, independent receipt and required owner review.
+The archived evidence records the candidate and the GitHub merge commit.
+A changed PR head requires fresh verification. An older claim missing this
+checkpoint needs live PR association evidence or explicit archival.
