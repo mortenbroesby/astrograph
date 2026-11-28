@@ -53,6 +53,8 @@ class WorktreeSearchTests(unittest.TestCase):
             for name in order:
                 (root / name).write_bytes(f"// needle {root.name}\r\n".encode())
         (self.left / "0-outside.ts").symlink_to(self.right / "a.ts")
+        outside_hits, = searches(self.binary, self.left, "right", [10])
+        self.assertEqual(outside_hits, [])
         limits = [1, 2, 3, 10, 2]
         for root in [self.left, self.right]:
             for limit, hits in zip(limits, searches(self.binary, root, "needle", limits)):
