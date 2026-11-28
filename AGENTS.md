@@ -6,6 +6,10 @@ The Rust roadmap owns product priorities. Work one approved contract at a time i
 
 Keep merge, deployment, permission changes, irreversible operations and consequential architecture decisions with the owner. Report missing evidence before advancing. Record real friction when it occurs, including interrupted work.
 
+For behavior described without a symbol, use [Semble](.agents/instructions/semble-search.md).
+For callers, references and change impact, follow [JCodeMunch routing](.agents/skills/jcodemunch-routing/SKILL.md).
+When running a retrieval benchmark, follow its specified tool and indexing protocol.
+
 ## Writing Rust
 
 - Keep argument decoding, output and exit codes at the CLI boundary. When MCP arrives, call the same retrieval functions from both adapters. A retrieval function should return typed data or an error that either caller can handle.
