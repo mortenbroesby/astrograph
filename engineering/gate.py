@@ -32,6 +32,7 @@ def main():
         parser.error("clean checkout at the full requested SHA required")
     sys.dont_write_bytecode = True
     os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+    sys.path.insert(0, str(Path.cwd()))
     sys.path.insert(0, str(Path("engineering").resolve()))
     suites = {"gate": unittest.defaultTestLoader.discover("engineering/checks")}
     runner_tests = list(Path("engineering").glob("runner*test*.py"))

@@ -8,11 +8,13 @@ import os
 from pathlib import Path
 import re
 import signal
+import select as io_select
 import subprocess
 import sys
 import tempfile
 import time
 import tomllib
+import uuid
 
 
 def git(*args):
@@ -32,13 +34,13 @@ def save(path, state):
     os.replace(handle.name, path)
 
 
-def select(base, completed):
+def select(base, completed, abandoned):
     checked(base and re.fullmatch(r"[0-9a-f]{40}", base), "Pass the full approved contract commit with --base.")
     checked(git("rev-parse", base + "^{commit}") == base, "Invalid contract revision.")
     tasks = json.loads(git("show", base + ":engineering/tasks.json"))
     for task in tasks:
         if (task["status"] == "approved" and task["id"] not in completed
-                and set(task["depends_on"]).issubset(completed)):
+                and task["id"] not in abandoned and set(task["depends_on"]).issubset(completed)):
             return task
     raise ValueError("No eligible approved task.")
 
@@ -52,8 +54,14 @@ def codex_command(state, role, report):
     instructions = tomllib.loads(role_text)["developer_instructions"]
     prompt = (instructions + "\nContract:\n" + json.dumps(state["contract"], indent=2)
               + "\nBase: " + state["base"])
+    if role == "implementer" and state.get("revisions"):
+        prompt += "\nObserved failure to correct:\n" + state["revisions"][-1]["feedback"]
     if state.get("candidate"):
         prompt += "\nCandidate: " + state["candidate"]
+    if role == "verifier" and state.get("verification_ci"):
+        prompt += ("\nController-verified successful exact-head CI job: " + state["verification_ci"]
+                   + "\nDistinguish local observations from CI evidence. Mark any criterion with "
+                     "insufficient evidence unverified.")
     options = ["--ignore-user-config", "--ephemeral", "--disable", "apps", "--disable", "plugins",
                "--disable", "memories", "--disable", "multi_agent", "-c", 'web_search="disabled"',
                "-c", "sandbox_workspace_write.network_access=false"]
@@ -90,11 +98,40 @@ def accepted_review(report, state):
     return hashlib.sha256(report.read_bytes()).hexdigest()
 
 
-def successful_ci(candidate):
+def github_api(endpoint, *flags):
+    return json.loads(subprocess.check_output(["gh", "api", *flags, "repos/mortenbroesby/astrograph/" + endpoint]))
+
+
+def owner_approved(reviews, candidate):
+    decisions = [review for review in reviews if review.get("user", {}).get("login") == "mortenbroesby"
+                 and review["state"] in {"APPROVED", "DISMISSED", "CHANGES_REQUESTED"}]
+    latest = max(decisions, key=lambda review: review["id"], default={})
+    checked(latest.get("commit_id") == candidate and latest.get("state") == "APPROVED",
+            "A separate GitHub owner approval on the exact candidate is required.")
+    return latest["html_url"]
+
+
+def gate_review(base, candidate, number):
+    # The classifier belongs to the pinned contract revision.
+    source = git("show", base + ":engineering/review_scope.py")
+    result = subprocess.run([sys.executable, "-I", "-B", "-", base, candidate],
+                            input=source, text=True, capture_output=True)
+    if result.returncode == 0:
+        return "no protected changes"
+    checked(result.returncode == 1 and result.stdout.startswith("Separate review required") and
+            not result.stderr, "Unable to classify verification changes.")
+    pages = github_api(f"pulls/{number}/reviews", "--paginate", "--slurp")
+    return owner_approved([review for page in pages for review in page], candidate)
+
+
+def successful_ci(candidate, number, target):
+
     api = "repos/mortenbroesby/astrograph/actions/workflows/engineering.yml/runs"
     result = json.loads(subprocess.check_output(["gh", "api", f"{api}?event=pull_request&head_sha={candidate}"]))
     runs = [run for run in result["workflow_runs"] if run["head_sha"] == candidate and
-            run["path"] == ".github/workflows/engineering.yml" and run["event"] == "pull_request"]
+            run["path"] == ".github/workflows/engineering.yml" and run["event"] == "pull_request" and
+            any(pr["number"] == number and pr["head"]["sha"] == candidate and pr["base"]["ref"] == target
+                for pr in run["pull_requests"])]
     checked(runs, "Engineering CI unavailable for exact candidate.")
     latest = max(runs, key=lambda run: (run["run_number"], run["run_attempt"]))
     checked(latest["status"] == "completed" and latest["conclusion"] == "success",
@@ -105,10 +142,44 @@ def successful_ci(candidate):
     return latest["html_url"]
 
 
-def execute_attempt(folder, path, state, role):
+def diagnostic(stream):
+    # Never put raw model output, environment or repository paths in the ledger.
+    stream.seek(max(0, stream.seek(0, os.SEEK_END) - 16384))
+    tail = stream.read().decode("utf-8", errors="replace").lower()
+    known = ("invalid_grant", "invalid_api_key", "unsupported_model", "model_not_found",
+             "usage_limit_reached", "insufficient_quota", "rate_limit_exceeded", "401 unauthorized",
+             "403 forbidden", "429 too many requests", "quota exceeded", "not logged in",
+             "authentication required", "failed to connect", "stream disconnected",
+             "operation not permitted", "unknown variant", "invalid config", "error loading configuration")
+    return next((reason for reason in known if reason in tail), "unclassified CLI error")
+
+
+def guarded_exec(deadline, lock_fd, command):
+    # This launcher is already its own session leader. The guard remains in
+    # its process group so that ID stays reserved until completion or cutoff.
+    group = os.getpid()
+    checked(os.getpgrp() == group, "Guarded execution requires a new session.")
+    if os.fork() == 0:
+        os.close(lock_fd)
+        try:
+            # A normal completion signal and supervisor EOF both end the whole
+            # attempt, including same-group descendants of an exited leader.
+            io_select.select([0], [], [], max(0.0, deadline - time.monotonic()))
+        finally:
+            os.killpg(group, signal.SIGKILL)
+        os._exit(1)
+    # The native process cannot consume the guard's completion signal.
+    with open(os.devnull, "rb") as empty:
+        os.dup2(empty.fileno(), 0)
+    os.execvp(command[0], command)
+
+
+def execute_attempt(folder, path, state, role, lock_fd):
     contract = state["contract"]
     phase = "awaiting-review" if role == "verifier" else "implementing"
     checked(state["phase"] == phase, "Task phase does not permit this role.")
+    checked(all(row["outcome"] != "interrupted-or-running" for row in state["attempts"]),
+            "An earlier supervisor stopped without a result. Reconcile its process before owner archival.")
     if role == "verifier":
         checked(clean() and git("rev-parse", "HEAD") == state["candidate"], "Candidate changed.")
     attempts = [row for row in state["attempts"] if row["role"] == role]
@@ -124,11 +195,24 @@ def execute_attempt(folder, path, state, role):
     try:
         # Native progress streams can include private source and environment details.
         # Keep the final report locally; persist status and timing in the ledger.
-        with subprocess.Popen(command, start_new_session=True, stdin=subprocess.DEVNULL,
-                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as child:
+        deadline = started + contract["attempt_seconds"]
+        launch = [sys.executable, "-I", "-B", __file__, "_guarded_exec", str(deadline), str(lock_fd), *command]
+        with tempfile.TemporaryFile() as errors, subprocess.Popen(
+                launch, start_new_session=True, stdin=subprocess.PIPE,
+                pass_fds=(lock_fd,), stdout=subprocess.DEVNULL, stderr=errors) as child:
+            row["process_group"] = child.pid
+            save(path, state)
             try:
-                code = child.wait(timeout=contract["attempt_seconds"])
-                row.update(outcome="exited", exit_code=code)
+                code = child.wait(timeout=max(0.0, deadline - time.monotonic()))
+                # The guard can reach the deadline just before wait() times out.
+                expired = code == -signal.SIGKILL and time.monotonic() >= deadline
+                if not expired:
+                    with contextlib.suppress(BrokenPipeError):
+                        child.stdin.write(b"D")
+                        child.stdin.flush()
+                row.update(outcome="timeout" if expired else "exited", exit_code=code)
+                if code:
+                    row["diagnostic"] = diagnostic(errors)
                 if role == "verifier" and code == 0:
                     try:
                         row["review_sha256"] = accepted_review(report, state)
@@ -148,6 +232,28 @@ def execute_attempt(folder, path, state, role):
     print(json.dumps(row))
 
 
+def archive_abandoned(folder, state, comment):
+    checked(state["phase"] != "idle", "There is no active claim.")
+    for row in state["attempts"]:
+        if row["outcome"] == "interrupted-or-running" and row.get("process_group"):
+            try:
+                os.killpg(row["process_group"], 0)
+            except ProcessLookupError:
+                continue
+            raise ValueError("Reconcile the surviving process group before closing its claim.")
+    approval = github_api(f"issues/comments/{comment}")
+    claim = state["claim"]
+    checked(approval.get("user", {}).get("login") == "mortenbroesby"
+            and approval.get("issue_url") == "https://api.github.com/repos/mortenbroesby/astrograph/issues/167"
+            and approval["body"].strip() == f"Abandon Astrograph claim {claim}",
+            "Issue 167 needs the owner's explicit instruction naming this claim.")
+    closed = dict(state, phase="abandoned", authorization=approval["html_url"])
+    save(folder / (claim + ".json"), closed)
+    abandoned = dict(state.get("abandoned", {}))
+    abandoned[state["id"]] = {"claim": claim, "approval": approval["html_url"]}
+    return {"phase": "idle", "integrated": state["integrated"], "abandoned": abandoned}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
@@ -155,15 +261,21 @@ def main():
         sub.add_parser(op).add_argument("--base", required=True)
     sub.add_parser("status")
     sub.add_parser("submit")
-    sub.add_parser("revise")
+    sub.add_parser("revise").add_argument("--feedback", required=True)
+    sub.add_parser("ready").add_argument("pr", type=int)
+    sub.add_parser("abandon").add_argument("comment", type=int)
     sub.add_parser("integrate").add_argument("pr", type=int)
     for op in ("attempt", "_supervise"):
-        sub.add_parser(op).add_argument("--role", choices=("implementer", "verifier"), default="implementer")
+        role_parser = sub.add_parser(op)
+        role_parser.add_argument("--role", choices=("implementer", "verifier"), default="implementer")
+        role_parser.add_argument("--pr", type=int, help="attach verified exact-head CI evidence to a review")
     args = parser.parse_args()
     if args.action == "attempt":
         # The watchdog survives an abandoned terminal or killed front-end process.
-        process = subprocess.Popen([sys.executable, __file__, "_supervise", "--role", args.role],
-                                   start_new_session=True)
+        cmd = [sys.executable, "-I", "-B", __file__, "_supervise", "--role", args.role]
+        if args.pr is not None:
+            cmd += ["--pr", str(args.pr)]
+        process = subprocess.Popen(cmd, start_new_session=True)
         return process.wait()
     root = Path(git("rev-parse", "--show-toplevel")).resolve()
     common = Path(git("rev-parse", "--git-common-dir")).resolve()
@@ -177,12 +289,18 @@ def main():
             except BlockingIOError:
                 raise ValueError("Another task operation is running.") from None
         state = json.loads(path.read_text()) if path.exists() else {"phase": "idle", "integrated": {}}
+        if state["phase"] != "idle" and "claim" not in state:
+            # Older interrupted runs already store these immutable identity fields.
+            identity = [state[k] for k in ("id", "base", "branch", "worktree")]
+            state["claim"] = hashlib.sha256(json.dumps(identity).encode()).hexdigest()[:32]
         if args.action == "status":
             print(json.dumps(state, indent=2))
             return 0
-        if args.action in ("next", "start"):
+        if args.action == "abandon":
+            state = archive_abandoned(folder, state, args.comment)
+        elif args.action in ("next", "start"):
             checked(state["phase"] == "idle", "Resume the claimed task with status.")
-            contract = select(args.base, state["integrated"])
+            contract = select(args.base, state["integrated"], state.get("abandoned", {}))
             if args.action == "next":
                 print(json.dumps(contract, indent=2))
                 return 0
@@ -192,19 +310,30 @@ def main():
             branch = git("symbolic-ref", "--short", "HEAD")
             checked(branch not in {"main", "master", "reimplementation"}, "Use an isolated task branch.")
             state.update(id=contract["id"], contract=contract, base=args.base, worktree=str(root),
-                         branch=branch, phase="implementing", attempts=[])
+                         branch=branch, phase="implementing", claim=uuid.uuid4().hex, attempts=[])
         else:
             checked(state["phase"] != "idle" and state["worktree"] == str(root),
                     "Run from the claimed task worktree.")
             checked(git("symbolic-ref", "--short", "HEAD") == state["branch"], "Task branch changed.")
             if args.action == "_supervise":
-                execute_attempt(folder, path, state, args.role)
+                if args.pr is not None:
+                    checked(args.role == "verifier" and state["phase"] == "awaiting-review",
+                            "CI evidence belongs to a submitted verifier attempt.")
+                    pr = github_api(f"pulls/{args.pr}")
+                    checked(pr["head"]["sha"] == state["candidate"], "PR head differs from candidate.")
+                    state["verification_ci"] = successful_ci(state["candidate"], args.pr, pr["base"]["ref"])
+                else:
+                    state.pop("verification_ci", None)
+                execute_attempt(folder, path, state, args.role, lock.fileno())
                 return 0
             if args.action == "revise":
                 checked(state["phase"] == "awaiting-review" and clean()
                         and git("rev-parse", "HEAD") == state["candidate"], "Resume at submitted candidate.")
                 checked(sum(r["role"] == "implementer" for r in state["attempts"])
                         < state["contract"]["max_attempts"], "Implementation budget exhausted.")
+                feedback = args.feedback.strip()
+                checked(0 < len(feedback) <= 2000, "Provide 1 to 2000 characters of sanitized failure evidence.")
+                state.setdefault("revisions", []).append({"candidate": state["candidate"], "feedback": feedback})
                 state.update(phase="implementing", previous_candidate=state.pop("candidate"))
             if args.action == "submit":
                 checked(state["phase"] == "implementing" and clean(), "Commit the clean candidate first.")
@@ -220,7 +349,7 @@ def main():
                         "Candidate is empty or exceeds the pinned write scope.")
                 checked(head != state.get("previous_candidate"), "Revision must change after correction.")
                 state.update(phase="awaiting-review", candidate=head)
-            if args.action == "integrate":
+            if args.action in ("ready", "integrate"):
                 checked(state["phase"] == "awaiting-review", "Submit a candidate first.")
                 latest = state["attempts"][-1]
                 checked(latest["role"] == "verifier" and latest["revision"] == state["candidate"]
@@ -229,15 +358,22 @@ def main():
                 pr = json.loads(subprocess.check_output(["gh", "pr", "view", str(args.pr),
                                 "--repo", "mortenbroesby/astrograph", "--json",
                                 "state,headRefOid,baseRefName,url"], text=True))
-                checked(pr["state"] == "MERGED" and pr["baseRefName"] == subprocess.check_output(
+                required_state = "OPEN" if args.action == "ready" else "MERGED"
+                checked(pr["state"] == required_state and pr["baseRefName"] == subprocess.check_output(
                         ["gh", "repo", "view", "mortenbroesby/astrograph", "--json", "defaultBranchRef",
                          "--jq", ".defaultBranchRef.name"], text=True).strip()
-                        and pr["headRefOid"] == state["candidate"], "Exact candidate merge is unverified.")
-                state["integrated"][state["id"]] = {"candidate": state["candidate"], "pr": pr["url"],
-                                                   "ci": successful_ci(state["candidate"])}
+                        and pr["headRefOid"] == state["candidate"], "PR state, target or candidate does not match the claim.")
+                evidence = {"candidate": state["candidate"], "pr": pr["url"],
+                            "review": gate_review(state["base"], state["candidate"], args.pr),
+                            "ci": successful_ci(state["candidate"], args.pr, pr["baseRefName"])}
+                if args.action == "ready":
+                    print(json.dumps(evidence, indent=2))
+                    return 0
+                state["integrated"][state["id"]] = evidence
                 archive = folder / (state["id"] + "-" + state["candidate"] + ".json")
                 save(archive, state)
-                state = {"phase": "idle", "integrated": state["integrated"]}
+                state = {"phase": "idle", "integrated": state["integrated"],
+                         "abandoned": state.get("abandoned", {})}
         save(path, state)
         print(json.dumps(state, indent=2))
     return 0
@@ -245,6 +381,8 @@ def main():
 
 if __name__ == "__main__":
     try:
+        if sys.argv[1:2] == ["_guarded_exec"]:
+            guarded_exec(float(sys.argv[2]), int(sys.argv[3]), sys.argv[4:])
         sys.exit(main())
     except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         sys.exit(str(exc))
