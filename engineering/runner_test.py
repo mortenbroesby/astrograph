@@ -250,13 +250,19 @@ class ReviewEvidenceTest(unittest.TestCase):
                      "id": 1, "run_number": 1, "run_attempt": 1, "html_url": "url",
                      "pull_requests": [{"number": 3, "head": {"sha": "abc"}, "base": {"ref": "main"}}]}
         job = {"name": "verify", "head_sha": "abc", "conclusion": "success"}
+        rust = dict(job, name="rust")
+        both = [job, rust]
         for runs, jobs, accepted in (
-            ([completed], [job], True), ([], [job], False),
-            ([dict(completed, pull_requests=[])], [job], False),
-            ([dict(completed, pull_requests=[{"number": 4, "head": {"sha": "abc"}, "base": {"ref": "main"}}])], [job], False),
-            ([dict(completed, head_sha="other")], [job], False),
-            ([completed, dict(completed, run_attempt=2, conclusion="failure")], [job], False),
-            ([completed], [dict(job, conclusion="skipped")], False),
+            ([completed], both, True), ([], both, False),
+            ([dict(completed, pull_requests=[])], both, False),
+            ([dict(completed, pull_requests=[{"number": 4, "head": {"sha": "abc"}, "base": {"ref": "main"}}])], both, False),
+            ([dict(completed, head_sha="other")], both, False),
+            ([completed, dict(completed, run_attempt=2, conclusion="failure")], both, False),
+            ([completed], [rust, dict(job, conclusion="skipped")], False),
+            ([completed], [job], False),
+            ([completed], [job, dict(rust, conclusion="skipped")], False),
+            ([completed], [job, dict(rust, conclusion="failure")], False),
+            ([completed], [job, dict(rust, head_sha="old")], False),
         ):
             replies = [json.dumps({"workflow_runs": runs}), json.dumps({"jobs": jobs})]
             with self.subTest(runs=runs, jobs=jobs), patch("runner.subprocess.check_output", side_effect=replies):

@@ -137,8 +137,11 @@ def successful_ci(candidate, number, target):
     checked(latest["status"] == "completed" and latest["conclusion"] == "success",
             "Engineering CI did not pass on the exact candidate.")
     jobs = json.loads(subprocess.check_output(["gh", "api", f"repos/mortenbroesby/astrograph/actions/runs/{latest['id']}/attempts/{latest['run_attempt']}/jobs"]))
-    checked(any(j["name"] == "verify" and j["head_sha"] == candidate and j["conclusion"] == "success"
-                for j in jobs["jobs"]), "Exact candidate verification job missing.")
+    for name in ("verify", "rust"):
+        matches = [job for job in jobs["jobs"] if job["name"] == name]
+        checked(len(matches) == 1 and matches[0]["head_sha"] == candidate and
+                matches[0]["conclusion"] == "success",
+                f"Expected one successful exact-candidate {name} job.")
     return latest["html_url"]
 
 
