@@ -1,5 +1,11 @@
 # From a local checkout to a cited answer
 
+## Product goal
+
+Astrograph is a local, deterministic code context engine. An agent entering an unfamiliar checkout should be able to see what has been indexed, find an implementation from a name or a description, follow its relationships, and retrieve enough exact source to answer a question within a caller-supplied budget. The original product exposed these capabilities through progressive discovery and ranked context assembly. The Rust lexical pilot tests the first part of that journey. [Original Astrograph README](https://github.com/mortenbroesby/astrograph/blob/0e0a308f/README.md)
+
+Use the picker-to-draft journey to decide when the broader workflow is ready. Starting without a filename, the agent must locate the picker, distinguish its selection handler from a same-name distractor, and follow the change into the draft. Its answer must cite the decision and the update. Repeat after editing the update site. Score the full interaction, including any source the agent had to fetch after the initial bundle. The [navigation contract](api-design/README.md#navigating-from-a-question-to-source) defines the evidence at each step.
+
 ## The first useful session
 
 A developer opens a frontend monorepo in Codex CLI or Copilot CLI and asks, “Can we simplify how Nemlig handles product selection? Find what belongs in shared code and what needs to stay Nemlig-specific.” The first trial uses the [public Everyday Assistants checkout](https://github.com/mortenbroesby/everyday-assistants/tree/0780dc2d357f7c09751db156f3fdbbc922b42edb). The agent should discover app and shared implementations automatically, identify callers and existing ownership, and cite evidence for a bounded recommendation. A defensible recommendation to keep behavior local counts. Score evidence and reasoning independently of which refactor is proposed. The second journey traces an alternative-product choice from picker to draft. The private workplace blocker example illustrated that question style and is outside the corpus.
