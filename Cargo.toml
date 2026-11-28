@@ -2,7 +2,15 @@
 name = "astrograph"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.90"
+license = "MIT"
+repository = "https://github.com/mortenbroesby/astrograph"
+description = "Local source retrieval for coding agents"
 publish = false
+
+[lints.clippy]
+unwrap_used = "warn"
+panic = "warn"
 
 [[test]]
 name = "cli"

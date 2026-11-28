@@ -22,3 +22,5 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo build --locked
 cargo test --locked
 ```
+
+See [Contributing](CONTRIBUTING.md) for toolchain and review conventions, [Security](SECURITY.md) for reporting concerns, and [LICENSE](LICENSE) for Astrograph’s MIT license.
