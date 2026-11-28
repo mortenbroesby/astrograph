@@ -39,18 +39,18 @@ def main():
     if len(runner_tests) != 1:
         parser.error("runner test module missing or ambiguous")
     suites["runner"] = unittest.TestLoader().discover("engineering", pattern=runner_tests[0].name)
-    if args.product or git("ls-files", "bench", "tests"):
+    if args.product or git("ls-files", "benchmarks", "tests"):
         suites["product"] = unittest.TestLoader().discover("tests")
     report = {name: run_suite(suite) for name, suite in suites.items()}
     print(json.dumps({"revision": revision, "checks": report}, indent=2))
     if not all(result["passed"] for result in report.values()):
         return 1
     if "product" in report:
-        replay = Path("bench/runs/targeted-read.json")
-        generated = subprocess.check_output([sys.executable, "bench/targeted_read.py"])
+        replay = Path("benchmarks/runs/targeted-read.json")
+        generated = subprocess.check_output([sys.executable, "benchmarks/targeted_read.py"])
         if replay.read_bytes() != generated:
             sys.exit("failed: targeted replay differs from the pinned result")
-        subprocess.run([sys.executable, "bench/replay.py", str(replay)], check=True)
+        subprocess.run([sys.executable, "benchmarks/replay.py", str(replay)], check=True)
     return 0
 
 

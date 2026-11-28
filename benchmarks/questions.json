@@ -1,0 +1,22 @@
+[
+  {
+    "id": "tiny-unit-price",
+    "corpus": "tiny",
+    "revision": "sha256:7b51681aa13b28d81a4d3c539da28c5157b0068f73c1e71afcdd04cf96098a48",
+    "path": "price.ts",
+    "sha256": "7b51681aa13b28d81a4d3c539da28c5157b0068f73c1e71afcdd04cf96098a48",
+    "question": "What integer does price multiply its input by? Give only the integer as your answer value.",
+    "answer": "3",
+    "required_lines": [3, 3]
+  },
+  {
+    "id": "original-integrity-digest",
+    "corpus": "astrograph",
+    "revision": "2da87747f1414bc04daf7c1253197310564877ca",
+    "path": "src/hash.ts",
+    "sha256": "78ff1d2ea702b9a7db6af692c2e53292f91487a9f08deef93c19291d681342f8",
+    "question": "Which digest does the purpose switch select for integrity? Give only the lowercase algorithm name as your answer value.",
+    "answer": "sha256",
+    "required_lines": [27, 28]
+  }
+]
