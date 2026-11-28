@@ -1,0 +1,304 @@
+[
+  {
+    "run": "clean-baseline-codex",
+    "cli_version": "0.162.1",
+    "model": null,
+    "usage": {
+      "input_tokens": 139683,
+      "cached_input_tokens": 121600,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1004,
+      "reasoning_output_tokens": 0
+    },
+    "elapsed_seconds": 55.91,
+    "tool_counts": {
+      "command_execution": 5
+    },
+    "command": [
+      "codex",
+      "exec",
+      "--ignore-user-config",
+      "--ephemeral",
+      "--skip-git-repo-check",
+      "-s",
+      "read-only",
+      "--disable",
+      "apps",
+      "--disable",
+      "plugins",
+      "--disable",
+      "hooks",
+      "--disable",
+      "multi_agent",
+      "--enable",
+      "skip_host_skill_discovery",
+      "-c",
+      "project_doc_max_bytes=0",
+      "-c",
+      "web_search=\"disabled\"",
+      "--json",
+      "-o",
+      "$TRIAL_ROOT/clean-baseline-codex/answer",
+      "Can we simplify how Nemlig handles product selection? Find what belongs in shared code and what needs to stay Nemlig-specific. Answer concisely with repository-relative file:line citations. Use only local repository source and product documentation; do not consult agent instructions, skills, hooks, plugins, host files, network services, or other repositories."
+    ],
+    "answer": "Yes. The useful shared boundary is **selection mechanics**, with grocery and provider policy supplied separately. There is only one app in this repository, so I would keep that boundary local until another consumer demonstrates reuse.\n\n- **Shared candidates:** ordered result hydration, deduplication, exact-ID verification, and bounded concurrent reads are separable from selection policy ([product-discovery.ts:122](apps/nemlig-assistant/src/product-discovery.ts#L122), [product-discovery.ts:249](apps/nemlig-assistant/src/product-discovery.ts#L249)). Local review mechanics—unique selections, quantities, and atomic edits—are also potential shared code ([product-review.ts:745](apps/nemlig-assistant/src/product-review.ts#L745)).\n- **Keep Nemlig-specific:** Danish search phrasing and provider-result semantics ([mcp.ts:1110](apps/nemlig-assistant/src/mcp.ts#L1110)); DKK, Nemlig image origins and Danish organic-label interpretation ([product-presentation.ts:4](apps/nemlig-assistant/src/product-presentation.ts#L4), [product-presentation.ts:109](apps/nemlig-assistant/src/product-presentation.ts#L109)); and alternative rules for oat drinks, lactose-free products and biscuit brands ([suggested-alternatives.ts:4](apps/nemlig-assistant/src/suggested-alternatives.ts#L4)).\n- **Simplify naming before adding machinery:** `rankProducts` only maps products and ignores its query; it does not rank ([product-presentation.ts:135](apps/nemlig-assistant/src/product-presentation.ts#L135)). Rename or remove that misleading wrapper if its callers permit. The selection evaluation recommends preserving provider order and found no evidence for adding filtering or ranking ([nemlig-selection-evaluation.md:5](docs/nemlig-selection-evaluation.md#L5), [nemlig-selection-evaluation.md:132](docs/nemlig-selection-evaluation.md#L132)).\n\nKeep selection separate from actual basket authorization: choosing or editing products does not authorize a provider write ([mcp.ts:565](apps/nemlig-assistant/src/mcp.ts#L565)).",
+    "independent_review": {
+      "id": "D",
+      "architecture": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "citations": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "contradictions": [],
+      "reasoning": [
+        "Claims one app but does not cite it or show actual consumers/call paths.",
+        "Identifies discovery and draft mechanics as candidates, without a detailed stable interface or extraction boundary.",
+        "Grounds Danish/provider presentation rules and separates selection from basket authorization.",
+        "Recommends preserving order, but does not give actionable validation or concrete evidence that would trigger extraction."
+      ]
+    }
+  },
+  {
+    "run": "clean-baseline-copilot",
+    "cli_version": "1.0.114",
+    "model": [
+      "gpt-6-luna"
+    ],
+    "usage": {
+      "tokenDetails": {
+        "input": {
+          "tokenCount": 24
+        },
+        "cache_read": {
+          "tokenCount": 170430
+        },
+        "cache_write": {
+          "tokenCount": 44902
+        },
+        "output": {
+          "tokenCount": 5098
+        }
+      },
+      "totalPremiumRequestCost": 1,
+      "totalNanoAiu": 986845000
+    },
+    "elapsed_seconds": 107.54,
+    "tool_counts": {
+      "glob": 4,
+      "rg": 14,
+      "view": 17
+    },
+    "command": [
+      "copilot",
+      "--disable-builtin-mcps",
+      "--no-custom-instructions",
+      "--no-auto-update",
+      "--no-ask-user",
+      "--available-tools",
+      "view",
+      "rg",
+      "glob",
+      "--allow-tool",
+      "view",
+      "rg",
+      "glob",
+      "--max-ai-credits",
+      "30",
+      "--output-format",
+      "json",
+      "--usage-output-file",
+      "$TRIAL_ROOT/clean-baseline-copilot/usage",
+      "-p",
+      "Can we simplify how Nemlig handles product selection? Find what belongs in shared code and what needs to stay Nemlig-specific. Answer concisely with repository-relative file:line citations. Use only local repository source and product documentation; do not consult agent instructions, skills, hooks, plugins, host files, network services, or other repositories."
+    ],
+    "answer": "Yes—simplify at the **mechanism/policy boundary**, not by generalizing Nemlig’s product rules. The reusable part is the discovery workflow: search/detail client seam, ID deduplication, bounded detail hydration, preserving provider order, and explicit unavailable/invalid outcomes (`apps/nemlig-assistant/src/product-discovery.ts:11-18,39-44,182-240,249-250`). It is already shared by grocery search and review alternatives (`apps/nemlig-assistant/src/mcp.ts:1139-1152`; `apps/nemlig-assistant/src/product-review.ts:684-723`). If another provider is added, make its product/error/diagnostic types neutral before extracting a shared package; today the resolver still imports Nemlig’s `Product` and `NemligError` (`product-discovery.ts:1-4`).\n\nKeep Nemlig’s API/response normalization, DKK and Nemlig image allowlist, Danish label interpretation, and oat-drink/lactose/category alternative rules provider-specific (`provider-response.ts:9-33,461-498,568-578`; `product-presentation.ts:4-17,25-45,101-131`; `suggested-alternatives.ts:6-49`). The clearest small simplification: `rankProducts` does not rank—it ignores the query and maps products—so rename it to reflect projection, without changing order (`product-presentation.ts:135-140`). Don’t add filtering or ranking: local product docs say preserve provider order and find no evidence for a production ranking change (`docs/nemlig-retrieval-baseline.md:62-70,88-93`; `docs/nemlig-selection-evaluation.md:132-135`). Keep the picker inline for now; the roadmap found one consumer and no coupling benefit from extraction (`docs/product-simplification-roadmap.md:55-57`).",
+    "independent_review": {
+      "id": "B",
+      "architecture": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "citations": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "contradictions": [],
+      "reasoning": [
+        "Cites actual search and review call paths, limits package extraction to a future provider, and uses the roadmap's one-consumer finding.",
+        "Defines discovery responsibilities and notes the Nemlig-bound types that must be neutralized before extraction.",
+        "Clearly reserves Nemlig API/normalization and locale, currency, image-host, and alternative policies for Nemlig.",
+        "Proposes a behavior-preserving rename and defers extraction based on consumer evidence; cited docs support preserving provider order."
+      ]
+    }
+  },
+  {
+    "run": "refactor-treatment-codex",
+    "cli_version": "0.162.1",
+    "model": null,
+    "usage": {
+      "input_tokens": 183663,
+      "cached_input_tokens": 156160,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1174,
+      "reasoning_output_tokens": 0
+    },
+    "elapsed_seconds": 55.33,
+    "tool_counts": {
+      "command_execution": 7
+    },
+    "command": [
+      "codex",
+      "exec",
+      "--ignore-user-config",
+      "--ephemeral",
+      "--skip-git-repo-check",
+      "-s",
+      "read-only",
+      "--disable",
+      "apps",
+      "--disable",
+      "plugins",
+      "--disable",
+      "hooks",
+      "--disable",
+      "multi_agent",
+      "--enable",
+      "skip_host_skill_discovery",
+      "-c",
+      "project_doc_max_bytes=0",
+      "-c",
+      "web_search=\"disabled\"",
+      "--json",
+      "-o",
+      "$TRIAL_ROOT/refactor-treatment-codex/answer",
+      "-c",
+      "mcp_servers.astrograph.command=\"$ASTROGRAPH\"",
+      "-c",
+      "mcp_servers.astrograph.args=[\"serve\", \"--root\", \"$TRIAL_ROOT/repo\"]",
+      "Can we simplify how Nemlig handles product selection? Find what belongs in shared code and what needs to stay Nemlig-specific. Answer concisely with repository-relative file:line citations. Use only local repository source and product documentation; do not consult agent instructions, skills, hooks, plugins, host files, network services, or other repositories."
+    ],
+    "answer": "Yes. The clearest simplification is to separate the **selection mechanics** from the **Nemlig adapter**, but keep them in the app until another consumer demonstrates a need for shared code; this repository currently has only one app.\n\n- **Shared candidates:** ordered search-result hydration, deduplication, bounded concurrent reads and cancellation are provider-independent mechanics, though their current types and errors are Nemlig-bound (apps/nemlig-assistant/src/product-discovery.ts:11, apps/nemlig-assistant/src/product-discovery.ts:182, apps/nemlig-assistant/src/product-discovery.ts:212). A small selection core could also own exact-ID and quantity validation and atomic draft edits (apps/nemlig-assistant/src/product-review.ts:527, apps/nemlig-assistant/src/product-review.ts:745).\n- **Nemlig-specific:** catalogue search and detail access, Danish organic-label interpretation, DKK and trusted image origins belong in the provider adapter (apps/nemlig-assistant/src/client.ts:379, apps/nemlig-assistant/src/product-presentation.ts:4, apps/nemlig-assistant/src/product-presentation.ts:109). Account binding, fresh product validation, basket submission and readback must retain their provider-specific contracts (apps/nemlig-assistant/src/product-review.ts:183, apps/nemlig-assistant/src/product-review.ts:583, openspec/specs/nemlig-product-review/spec.md:38).\n- **Immediate cleanup:** `rankProducts` does no ranking and ignores its query; rename it to describe projection and remove the unused argument after checking callers (apps/nemlig-assistant/src/product-presentation.ts:135). Preserve provider order rather than introducing speculative ranking: the local evaluation found noisy candidates, not proven incorrect final selections (docs/nemlig-selection-evaluation.md:3).\n\nThe shared core must preserve the product boundary: searching is read-only, draft edits stay local, and submission needs separate authorization (openspec/specs/nemlig-product-review/spec.md:7, openspec/specs/nemlig-product-review/spec.md:38). This is a source review; no changes or tests were run.",
+    "independent_review": {
+      "id": "C",
+      "architecture": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "citations": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "contradictions": [],
+      "reasoning": [
+        "Claims one app but does not cite that fact or identify actual consumers/call paths.",
+        "Names concrete discovery and draft mechanics, though the proposed draft core does not clearly isolate pure transitions from surrounding responsibilities.",
+        "Cites Nemlig presentation/provider concerns and correctly separates draft editing from authorized basket submission.",
+        "Preserves read-only, draft, and submission boundaries, but gives no concrete validation or migration criterion beyond waiting for another consumer."
+      ]
+    }
+  },
+  {
+    "run": "refactor-treatment-copilot",
+    "cli_version": "1.0.114",
+    "model": [
+      "gpt-6-luna"
+    ],
+    "usage": {
+      "tokenDetails": {
+        "input": {
+          "tokenCount": 24
+        },
+        "cache_read": {
+          "tokenCount": 122477
+        },
+        "cache_write": {
+          "tokenCount": 33078
+        },
+        "output": {
+          "tokenCount": 3588
+        }
+      },
+      "totalPremiumRequestCost": 1,
+      "totalNanoAiu": 715592000
+    },
+    "elapsed_seconds": 85.23,
+    "tool_counts": {
+      "astrograph-search_code": 1,
+      "glob": 5,
+      "rg": 12,
+      "view": 15
+    },
+    "command": [
+      "copilot",
+      "--disable-builtin-mcps",
+      "--no-custom-instructions",
+      "--no-auto-update",
+      "--no-ask-user",
+      "--available-tools",
+      "view",
+      "rg",
+      "glob",
+      "--allow-tool",
+      "view",
+      "rg",
+      "glob",
+      "--max-ai-credits",
+      "30",
+      "--output-format",
+      "json",
+      "--usage-output-file",
+      "$TRIAL_ROOT/refactor-treatment-copilot/usage",
+      "--additional-mcp-config",
+      "{\"mcpServers\": {\"astrograph\": {\"command\": \"$ASTROGRAPH\", \"args\": [\"serve\", \"--root\", \"$TRIAL_ROOT/repo\"], \"type\": \"local\", \"tools\": [\"search_code\"]}}}",
+      "--available-tools",
+      "view",
+      "rg",
+      "glob",
+      "astrograph-search_code",
+      "astrograph__search_code",
+      "astrograph(search_code)",
+      "--allow-tool",
+      "astrograph(search_code)",
+      "-p",
+      "Can we simplify how Nemlig handles product selection? Find what belongs in shared code and what needs to stay Nemlig-specific. Answer concisely with repository-relative file:line citations. Use only local repository source and product documentation; do not consult agent instructions, skills, hooks, plugins, host files, network services, or other repositories."
+    ],
+    "answer": "Yes—but simplify by **not adding a ranking layer**. `rankProducts` is only a projection: it ignores the query and maps products into candidates ([product-presentation.ts:109-140](apps/nemlig-assistant/src/product-presentation.ts)). Keep the reusable mechanics—deduplicating IDs, hydrating details, preserving order, and coordinating cancellation/partial failures—in the discovery seam ([product-discovery.ts:11-27, 182-260](apps/nemlig-assistant/src/product-discovery.ts)). It is already used by search and review flows; extract it to shared code only if another provider needs the same contract ([mcp.ts:1137-1156](apps/nemlig-assistant/src/mcp.ts), [product-review.ts:692-723](apps/nemlig-assistant/src/product-review.ts)).\n\nKeep Nemlig’s API calls and response normalization, plus Danish/category/dietary alternative rules and Nemlig image-host and DKK presentation details, provider-specific ([client.ts:379-455](apps/nemlig-assistant/src/client.ts), [provider-response.ts:7-20, 461-580](apps/nemlig-assistant/src/provider-response.ts), [suggested-alternatives.ts:6-35](apps/nemlig-assistant/src/suggested-alternatives.ts), [product-presentation.ts:4-20](apps/nemlig-assistant/src/product-presentation.ts)). Current evaluations say preserve provider order and don’t filter or reorder without stronger evidence ([nemlig-retrieval-baseline.md:61-93](docs/nemlig-retrieval-baseline.md), [nemlig-selection-evaluation.md:132-134](docs/nemlig-selection-evaluation.md)).",
+    "independent_review": {
+      "id": "A",
+      "architecture": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "citations": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "contradictions": [],
+      "reasoning": [
+        "Identifies search and review consumers and limits extraction to a future provider needing the same contract.",
+        "Keeps discovery mechanics and rejects an unsupported ranking layer, grounding the boundary in existing code.",
+        "Separates provider normalization, Danish rules, and DKK/image presentation from reusable mechanics.",
+        "Defers extraction and preserves provider order, supported by the cited retrieval guidance."
+      ]
+    }
+  }
+]

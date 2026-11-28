@@ -74,6 +74,7 @@ fn searches_live_files_through_stdio() -> Result<(), Box<dyn std::error::Error>>
     );
     let params = json!({"name":"search_code","arguments":{"query":"price calculator"}});
     let response = request("tools/call", params.clone())?;
+    assert_ne!(response["result"]["isError"], true, "{response}");
     let hits: Vec<Value> = serde_json::from_str(
         response["result"]["content"][0]["text"]
             .as_str()
