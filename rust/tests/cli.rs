@@ -83,7 +83,7 @@ fn searches_live_files_through_stdio() -> Result<(), Box<dyn std::error::Error>>
     assert_eq!(hits.len(), 2);
     assert_eq!(
         hits[0],
-        json!({"path":"a.tsx","start_line":1,"end_line":1,"excerpt":"const priceCalculator = \"🍐\";\r\n"})
+        json!({"path":"a.tsx","start_line":1,"end_line":1,"start_byte":0,"end_byte":33,"excerpt":"const priceCalculator = \"🍐\";\r\n"})
     );
     fs::write(root.join("a.tsx"), "changed\n")?;
     let next = request("tools/call", params)?;

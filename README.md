@@ -15,7 +15,7 @@ Start a local stdio MCP server by configuring your client to run the absolute
 path to `target/release/astrograph` with the arguments `serve --root` followed
 by the absolute path of the worktree you want to search. No target repository
 configuration or generated index is required. The experimental `search_code`
-tool ranks small source excerpts and returns file paths and line numbers.
+tool ranks small source excerpts and returns file paths, inclusive one-based line numbers and zero-based UTF-8 byte offsets. Slicing the file bytes from `start_byte` up to (excluding) `end_byte` reproduces the excerpt for that read.
 See the [Nemlig trial](benchmarks/nemlig-refactor/README.md) for the question,
 client configuration and scoring criteria.
 

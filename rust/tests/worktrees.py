@@ -75,6 +75,19 @@ class WorktreeSearchTests(unittest.TestCase):
                 if expected_status == "partial":
                     self.assertIn("partial", content[1]["text"])
 
+    def test_byte_offsets_select_the_exact_excerpt(self):
+        prefix = ("// før 🍐\r\n" * 12).encode()
+        excerpt = "// unique 梨\r\n// café".encode()
+        path = self.left / "range.ts"
+        path.write_bytes(prefix + excerpt)
+        hits, = searches(self.binary, self.left, "unique", [1])
+        hit, = hits
+        self.assertEqual((hit["start_line"], hit["end_line"]), (13, 14))
+        start, end = hit["start_byte"], hit["end_byte"]
+        self.assertEqual((start, end), (len(prefix), len(prefix + excerpt)))
+        self.assertEqual(path.read_bytes()[start:end], hit["excerpt"].encode())
+        self.assertEqual(hit["excerpt"].encode(), excerpt)
+
     def test_checkout_isolation_and_tied_hit_limits(self):
         names = [f"{letter}.ts" for letter in "abcdefghijk"]
         for root, order in [(self.left, reversed(names)), (self.right, names)]:
