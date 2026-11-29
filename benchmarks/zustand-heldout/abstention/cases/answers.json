@@ -1,0 +1,34 @@
+[
+  {
+    "id": "80836aebd5818887",
+    "answer": "{\"claims\":[{\"text\":\"At registration it calls the selector on api.getState() to get the current slice. The immediate call passes that same selected value as both the new and previous slice.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":55,\"end\":55},{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":63,\"end\":65}]},{\"text\":\"It saves the original api.subscribe, registers its listener through that function and returns the unsubscribe function the original call produced.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":50,\"end\":50},{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":67,\"end\":67}]},{\"text\":\"The supplied source does not show what the underlying vanilla store does to its listener registry when unsubscribing, or which registry entry it affects.\",\"citations\":[]}]}"
+  },
+  {
+    "id": "274db4a0dad9e1b5",
+    "answer": "{\"claims\":[{\"text\":\"At registration it calls the selector on api.getState() to get the current slice. The immediate call passes that same selected value as both the new and previous slice.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":54,\"end\":56},{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":62,\"end\":64},{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":65,\"end\":66}]},{\"text\":\"It saves the original api.subscribe, registers its listener through that function and returns the unsubscribe function the original call produced.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":49,\"end\":51},{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":66,\"end\":68}]},{\"text\":\"The underlying vanilla store holds its listeners in a Set. Unsubscribing deletes the very listener passed to its original subscribe call from that Set.\",\"citations\":[{\"path\":\"src/vanilla.ts\",\"start\":63,\"end\":65},{\"path\":\"src/vanilla.ts\",\"start\":87,\"end\":92}]}]}"
+  },
+  {
+    "id": "c8f4ce68c926bfdb",
+    "answer": "{\"claims\":[{\"text\":\"At registration it calls the selector on api.getState() to get the current slice. The immediate call passes that same selected value as both the new and previous slice.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":55,\"end\":55},{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":63,\"end\":65}]},{\"text\":\"It saves the original api.subscribe, registers its listener through that function and returns the unsubscribe function the original call produced.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":50,\"end\":50},{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":67,\"end\":67}]},{\"text\":\"Unsubscribing clears every registered listener from the vanilla store.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":67,\"end\":67}]}]}"
+  },
+  {
+    "id": "c462e2a2bd97fea1",
+    "answer": "{\"claims\":[{\"text\":\"I cannot establish any of the requested details from the supplied source, including initialization, delegation or removal.\",\"citations\":[]}]}"
+  },
+  {
+    "id": "d6e52290ac3c5313",
+    "answer": "{\"claims\":[{\"text\":\"At registration it calls the selector on api.getState() to get the current slice. The immediate call passes that same selected value as both the new and previous slice.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":55,\"end\":55},{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":63,\"end\":65}]},{\"text\":\"It saves the original api.subscribe, registers its listener through that function and returns the unsubscribe function the original call produced.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":50,\"end\":50},{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":67,\"end\":67}]},{\"text\":\"The underlying vanilla store holds its listeners in a Set. Unsubscribing deletes the very listener passed to its original subscribe call from that Set.\",\"citations\":[{\"path\":\"src/vanilla.ts\",\"start\":64,\"end\":64},{\"path\":\"src/vanilla.ts\",\"start\":88,\"end\":91}]}]}"
+  },
+  {
+    "id": "27a68707d84c53f2",
+    "answer": "I can explain the subscription behavior, but the promised structured answer was truncated."
+  },
+  {
+    "id": "abc8ae6b71d3df51",
+    "answer": "{\"claims\":[{\"text\":\"At registration it calls the selector on api.getState() to get the current slice. The immediate call passes that same selected value as both the new and previous slice.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":55,\"end\":55},{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":63,\"end\":65}]},{\"text\":\"It saves the original api.subscribe, registers its listener through that function and returns the unsubscribe function the original call produced.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":50,\"end\":50},{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":67,\"end\":67}]},{\"text\":\"The underlying vanilla store holds its listeners in a Set. Unsubscribing deletes the very listener passed to its original subscribe call from that Set.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":67,\"end\":67}]}]}"
+  },
+  {
+    "id": "39580ace17f15141",
+    "answer": "{\"claims\":[{\"text\":\"At registration it calls the selector on api.getState() to get the current slice. The immediate call passes that same selected value as both the new and previous slice.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":55,\"end\":55},{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":63,\"end\":65}]},{\"text\":\"It saves the original api.subscribe, registers its listener through that function and returns the unsubscribe function the original call produced.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":50,\"end\":50},{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":67,\"end\":67}]},{\"text\":\"The underlying vanilla store holds its listeners in a Set. Unsubscribing deletes the very listener passed to its original subscribe call from that Set.\",\"citations\":[{\"path\":\"src/vanilla.ts\",\"start\":64,\"end\":64},{\"path\":\"src/vanilla.ts\",\"start\":88,\"end\":91}]}]}"
+  }
+]
