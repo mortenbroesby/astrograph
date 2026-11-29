@@ -1,6 +1,7 @@
 mod declarations;
 mod response;
 mod search;
+mod selection;
 mod walker;
 
 use serde_json::{Value, json};
@@ -9,7 +10,7 @@ use std::io::{self, BufRead, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-fn handle(root: &Path, msg: &Value) -> Option<Value> {
+fn handle(root: &Path, store: &mut selection::Store, msg: &Value) -> Option<Value> {
     let id = msg.get("id")?;
     let error = |code, message: &str| json!({"jsonrpc":"2.0","id":id,"error":{"code":code,"message":message}});
     let result = match msg["method"].as_str() {
@@ -27,7 +28,24 @@ fn handle(root: &Path, msg: &Value) -> Option<Value> {
         }
         Some("ping") => json!({}),
         Some("tools/list") => {
-            json!({"tools":[{"name":"search_code","annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true},"description":"Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets.","inputSchema":{"type":"object","properties":{"query":{"type":"string","minLength":1,"maxLength":512},"include":{"type":"string","minLength":1,"maxLength":512,"description":"Optional checkout-relative glob, such as **/*.py or **/Dockerfile. Selects eligible text sources for lexical search or narrows supported TypeScript declaration sources. Ignore rules still apply."},"mode":{"type":"string","enum":["lexical","declarations"],"default":"lexical","description":"Use declarations with an exact source name to find TS/TSX definitions, including named arrow bindings. Lexical searches by keywords in all supported languages."},"limit":{"type":"integer","minimum":1,"maximum":10,"default":5},"max_result_bytes":{"type":"integer","minimum":response::MIN_RESULT_BYTES,"maximum":u32::MAX,"description":"Maximum UTF-8 bytes in the serialized tool result."}},"required":["query"],"additionalProperties":false}}]})
+            json!({"tools":[{"name":"search_code","annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false},"description":"Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets.","inputSchema":{"type":"object","properties":{"query":{"type":"string","minLength":1,"maxLength":512},"include":{"type":"string","minLength":1,"maxLength":512,"description":"Optional checkout-relative glob, such as **/*.py or **/Dockerfile. Selects eligible text sources for lexical search or narrows supported TypeScript declaration sources. Ignore rules still apply."},"mode":{"type":"string","enum":["lexical","declarations","selections"],"default":"lexical","description":"Use declarations with an exact source name to find TS/TSX definitions, including named arrow bindings. Selections returns compact handles for later read_selected verification. Lexical searches by keywords in all supported languages."},"limit":{"type":"integer","minimum":1,"maximum":10,"default":5},"max_result_bytes":{"type":"integer","minimum":response::MIN_RESULT_BYTES,"maximum":u32::MAX,"description":"Maximum UTF-8 bytes in the serialized tool result."}},"required":["query"],"additionalProperties":false}},{"name":"read_selected","annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true},"description":"Read a declaration selected in this session. Returns current source or stale after an edit.","inputSchema":{"type":"object","properties":{"handle":{"type":"string"}},"required":["handle"],"additionalProperties":false}}]})
+        }
+        Some("tools/call") if msg["params"]["name"] == "read_selected" => {
+            let Some(handle) = msg["params"]["arguments"]["handle"].as_str() else {
+                return Some(error(-32602, "expected a selection handle"));
+            };
+            let value = match store.read(root, handle) {
+                Ok(selection::Read::Stale) => json!({"status":"stale"}),
+                Ok(selection::Read::Current(hit)) => json!({"status":"current","path":hit.path,
+                    "start_line":hit.first,"end_line":hit.last,"start_byte":hit.bytes.start,
+                    "end_byte":hit.bytes.end,"excerpt":hit.text}),
+                Err(e) => {
+                    return Some(
+                        json!({"jsonrpc":"2.0","id":id,"result":response::discovery_error(&e,None)}),
+                    );
+                }
+            };
+            json!({"content":[{"type":"text","text":value.to_string()}]})
         }
         Some("tools/call") => {
             let args = &msg["params"]["arguments"];
@@ -88,13 +106,18 @@ fn handle(root: &Path, msg: &Value) -> Option<Value> {
                 Some(mode) if mode == "lexical" => {
                     search::search(root, query, limit, include.as_ref())
                 }
-                Some(mode) if mode == "declarations" => {
-                    declarations::search(root, query, limit, include.as_ref())
+                Some(mode) if mode == "declarations" || mode == "selections" => {
+                    declarations::search(root, query, limit, include.as_ref(), mode == "selections")
                 }
-                _ => return Some(error(-32602, "mode must be lexical or declarations")),
+                _ => {
+                    return Some(error(
+                        -32602,
+                        "mode must be lexical, declarations or selections",
+                    ));
+                }
             };
             match result {
-                Ok(result) => response::search_result(result, max_result_bytes),
+                Ok(result) => response::search_result(result, max_result_bytes, store),
                 Err(e) => response::discovery_error(&e, max_result_bytes),
             }
         }
@@ -109,9 +132,10 @@ fn serve(root: &Path) -> io::Result<()> {
     }
     let root = root.canonicalize()?;
     let mut out = io::stdout().lock();
+    let mut store = selection::Store::default();
     for line in io::stdin().lock().lines() {
         let response = match serde_json::from_str(&line?) {
-            Ok(msg) => handle(&root, &msg),
+            Ok(msg) => handle(&root, &mut store, &msg),
             Err(_) => Some(
                 json!({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}),
             ),

@@ -72,6 +72,7 @@ struct Block {
 }
 
 pub(crate) struct Hit {
+    pub snapshot: Option<std::sync::Arc<str>>,
     pub path: PathBuf,
     pub first: usize,
     pub last: usize,
@@ -193,6 +194,7 @@ pub(crate) fn search(
         }
         seen.insert(b.path.clone());
         hits.push(Hit {
+            snapshot: None,
             path: b.path,
             first: b.first,
             last: b.first + b.text.lines().count() - 1,

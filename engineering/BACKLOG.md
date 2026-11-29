@@ -38,7 +38,7 @@ The [selected-source pilot](../openspec/changes/verify-selected-source/proposal.
 - [x] Exercise generated Unicode line ranges, checkout isolation, deterministic ordering and excerpt limits at the public adapter. [Generated cases](https://github.com/mortenbroesby/astrograph/pull/183) · [Isolation and limits](https://github.com/mortenbroesby/astrograph/pull/184)
 - [x] Record when property tests, fuzzing, dependency checks and performance tools justify their costs in the issue’s tool evaluation.
 - [x] Reject shifted offsets, falsely complete lexical coverage and serialized budget overruns. [Byte ranges](https://github.com/mortenbroesby/astrograph/pull/187) · [Coverage](https://github.com/mortenbroesby/astrograph/pull/188) · [Serialized budgets](https://github.com/mortenbroesby/astrograph/pull/189)
-- [ ] Run the selected-source stale-read and fresh-discovery cases against the public adapter when the matching #175 contract lands.
+- [x] Run the [selected-source stale-read and fresh-discovery cases](../benchmarks/selected_stdio.py) against the public stdio adapter in CI.
 - [x] Record independent verifier outcomes for deliberate failures and compare representative agent friction before and after the guidance change. [Paired implementation and review evidence](https://github.com/mortenbroesby/astrograph/issues/180)
 
 The [source coverage change](../openspec/specs/search-source-coverage/spec.md) defines when the lexical pilot reports a gap. The [serialized budget change](../openspec/specs/search-result-budget/spec.md) defines the wire measurement and boundary checks.

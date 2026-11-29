@@ -35,6 +35,7 @@ pub(crate) fn search(
     name: &str,
     limit: usize,
     include: Option<&GlobMatcher>,
+    select: bool,
 ) -> io::Result<SearchResult> {
     let mut parser = Parser::new();
     let ts = tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into();
@@ -94,6 +95,7 @@ pub(crate) fn search(
                     let text = &source[bytes.clone()];
                     let first = node.start_position().row + 1;
                     result.hits.push(Hit {
+                        snapshot: None,
                         path: path.clone(),
                         first,
                         last: first + text.lines().count() - 1,
@@ -111,9 +113,16 @@ pub(crate) fn search(
                 }
             }
         }
-        if result.hits.len() > previous && read_source(root, &path).as_deref() != Some(&source) {
-            result.hits.truncate(previous);
-            result.partial = true;
+        if result.hits.len() > previous {
+            if read_source(root, &path).as_deref() != Some(&source) {
+                result.hits.truncate(previous);
+                result.partial = true;
+            } else if select {
+                let snapshot: std::sync::Arc<str> = source.into();
+                for hit in &mut result.hits[previous..] {
+                    hit.snapshot = Some(snapshot.clone());
+                }
+            }
         }
     }
     Ok(result)
@@ -146,7 +155,7 @@ mod tests {
             let source = format!("{prefix}export const {binding};{newline}");
             let path = root.join(if jsx { "picker.tsx" } else { "picker.ts" });
             fs::write(&path, &source)?;
-            let found = search(&root, &name, 2, None)?;
+            let found = search(&root, &name, 2, None, false)?;
             fs::remove_file(path)?;
             prop_assert!(!found.partial);
             prop_assert_eq!(found.hits.len(), 1);
