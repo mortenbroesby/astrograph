@@ -355,10 +355,13 @@ def recovery_digest():
 
 def verified_recovery_resources():
     # The original plain-text receipt format carries no remote provenance.
-    raw = (REVIEW_DIR / "recovery.txt").read_text()
+    raw = (REVIEW_DIR / "recovery.txt").read_bytes().decode("utf-8", errors="replace")
     if not raw.lstrip().startswith("{"):
         return []
-    receipt = json.loads(raw)
+    try:
+        receipt = json.loads(raw)
+    except json.JSONDecodeError:
+        return []  # Formatted logs and JSON lines remain unverified text.
     resources = receipt.get("github", {}) if isinstance(receipt, dict) else {}
     checked(isinstance(resources, dict) and len(resources) <= 4, "Invalid recovery resource inventory.")
     for endpoint, expected in resources.items():

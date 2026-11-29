@@ -708,8 +708,9 @@ class ReviewEvidenceTest(unittest.TestCase):
             with patch("runner.github_api") as api, self.assertRaises(ValueError):
                 runner.verified_recovery_resources()
             api.assert_not_called()
-            path.write_text("original text receipt")
-            self.assertEqual(runner.verified_recovery_resources(), [])
+            for raw in (b"original text receipt", b'{"sample": 1}\nadditional log', b"raw byte \xff"):
+                path.write_bytes(raw)
+                self.assertEqual(runner.verified_recovery_resources(), [])
 
     def test_abandonment_requires_owner_authorization_and_keeps_history(self):
         state = {"phase": "implementing", "id": "sample", "claim": "unique",
