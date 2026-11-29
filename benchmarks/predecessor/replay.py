@@ -5,7 +5,7 @@ from pathlib import Path
 
 from benchmarks.comparators.replay import decode, require, targets
 from benchmarks.comparators.source import source_bytes
-from .capture import HERE, PROTOCOL, TOOL_TREE, sha
+from .capture import HERE, PROTOCOL, TOOL_TREE, sha, valid_index, valid_discovery
 
 
 def validate_roster(record):
@@ -53,7 +53,7 @@ def grade(row, slot, objects):
     bounds = {key: (sum(map(len, lines[:lo-1])), sum(map(len, lines[:hi-1]))+len(lines[hi-1].rstrip(b"\r\n")))
               for key, (lo, hi) in labels.items()}
     events = iter(row["events"])
-    ranks, covered, failures = [], set(), []
+    ranks, covered, failures = [], None, []
     counters = None
 
     class Interrupted(Exception):
@@ -81,11 +81,18 @@ def grade(row, slot, objects):
     try:
         counters = command("index")
         if counters is not None:
-            search = command("discovery",slot["query"])
+            if not valid_index(counters):
+                require(row["error"] == "invalid index output", "invalid index counters or status")
+                counters = None
+                raise Interrupted
+            search = command("discovery", slot["query"])
             if search is not None:
+                if not valid_discovery(search):
+                    require(row['error'] is not None, 'invalid discovery output')
+                    raise Interrupted
                 hits = search["items"]
-                require(isinstance(hits, list) and len(hits) <= 5, "discovery exceeds budget")
                 ranks = [hit["filePath"] for hit in hits]
+                covered = set()
                 seen = set()
                 for hit in hits:
                     if hit["id"] in seen:
@@ -103,9 +110,9 @@ def grade(row, slot, objects):
         pass
     require(next(events, None) is None, "unexpected extra command")
     return dict(task=slot["task"], discovery_rank=ranks.index(path)+1 if path in ranks else None,
-                covered=sorted(covered), required=sorted(bounds), index=counters,
+                covered=sorted(covered) if covered is not None else None, required=sorted(bounds), index=counters,
                 failures=failures, workflow_error=row["error"],
-                elapsed_ns=sum(e["elapsed_ns"] for e in row["events"]), agent_seconds=None, provider_tokens=None)
+                elapsed_ns=sum(e["elapsed_ns"] for e in row["events"]) if row['events'] else None, agent_seconds=None, provider_tokens=None)
 
 
 def replay(record, objects):

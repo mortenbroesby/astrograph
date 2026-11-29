@@ -4,6 +4,47 @@ from benchmarks.predecessor import replay
 
 
 class PredecessorComparisonTest(unittest.TestCase):
+    def test_partial_setup_and_malformed_outputs(self):
+        import json
+        from benchmarks.comparators.workflow import artifact
+        record = json.loads((replay.HERE / 'attempts.json').read_bytes())
+        row = record['attempts'][0]
+        row['events'] = []
+        row['error'] = 'FileNotFoundError'
+        result = replay.replay(record, replay.read_objects())[0]
+        self.assertIsNone(result['elapsed_ns'])
+        self.assertIsNone(result['covered'])
+        record = json.loads((replay.HERE / 'attempts.json').read_bytes())
+        row = record['attempts'][0]
+        row['events'] = row['events'][:2]
+        row['events'][1]['stdout'] = artifact(b'{}')
+        row['error'] = 'KeyError'
+        result = replay.replay(record, replay.read_objects())[0]
+        self.assertIsNone(result['covered'])
+        self.assertEqual(result['index']['indexedFiles'], 61)
+        row['error'] = None
+        with self.assertRaisesRegex(ValueError, 'discovery'):
+            replay.replay(record, replay.read_objects())
+        row['error'] = 'KeyError'
+        counters = json.loads(replay.decode(row['events'][0]['stdout']))
+        counters['indexedFiles'] = -1
+        row['events'][0]['stdout'] = artifact(json.dumps(counters).encode())
+        with self.assertRaisesRegex(ValueError, 'index'):
+            replay.replay(record, replay.read_objects())
+
+    def test_export_inside_git_worktree_is_rejected(self):
+        import subprocess
+        import tempfile
+        from pathlib import Path
+        from benchmarks.predecessor.capture import ensure_isolated_export
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(['git', 'init', '-q', str(root)], check=True)
+            export = root / 'export'
+            export.mkdir()
+            with self.assertRaisesRegex(ValueError, 'surrounding Git'):
+                ensure_isolated_export(export)
+
     def test_incomplete_roster_is_rejected(self):
         with self.assertRaisesRegex(ValueError, 'roster'):
             replay.validate_roster({'attempts': [{'task': 'development'}]})

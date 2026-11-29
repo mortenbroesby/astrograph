@@ -53,6 +53,27 @@ def empty_attempt(slot):
                 provider_tokens=None, grounded_success=None, agent_seconds=None)
 
 
+def ensure_isolated_export(corpus):
+    probe = subprocess.run(['git', 'rev-parse', '--show-toplevel'], cwd=corpus,
+                           capture_output=True, text=True, check=False)
+    if probe.returncode == 0:
+        raise ValueError('export is inside a surrounding Git worktree')
+
+
+def valid_index(value):
+    fields = ("indexedFiles", "indexedSymbols", "reusedFiles", "parsedFiles", "removedFiles")
+    return (isinstance(value, dict)
+            and all(type(value.get(k)) is int and value[k] >= 0 for k in fields)
+            and value.get("staleStatus") in ("stale", "fresh", "unknown"))
+
+
+def valid_discovery(value):
+    hits = value.get("items") if isinstance(value, dict) else None
+    return (isinstance(hits, list) and len(hits) <= 5 and all(
+            isinstance(hit, dict) and isinstance(hit.get("id"), str)
+            and isinstance(hit.get("filePath"), str) for hit in hits))
+
+
 def collect(args, record, save):
     node, modules = args.node.resolve(), args.modules.resolve()
     installed = dependency_identity(modules)
@@ -81,6 +102,7 @@ def collect(args, record, save):
                 directory.mkdir()
                 label = dict(revision=PROTOCOL["corpus_revision"], tree=PROTOCOL["corpus_tree"])
                 corpus = full_corpus.extract_corpus(label, directory, args.corpus_repo)
+                ensure_isolated_export(corpus)
                 paths = {"{node}": str(node), "CORPUS": str(corpus)}
 
                 def run(stage, value=None):
@@ -91,7 +113,12 @@ def collect(args, record, save):
                     save()
                     if event["error"] or event["returncode"] != 0:
                         return None
-                    return json.loads(out)
+                    result = json.loads(out)
+                    if stage == "index" and not valid_index(result):
+                        raise ValueError("invalid index output")
+                    if stage == "discovery" and not valid_discovery(result):
+                        raise ValueError("invalid discovery output")
+                    return result
 
                 if run("index") is None:
                     continue
@@ -101,7 +128,7 @@ def collect(args, record, save):
                     for symbol in list(ids)[:5]:
                         run("expansion", symbol)
             except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
-                row["error"] = type(exc).__name__
+                row["error"] = str(exc) if type(exc) is ValueError else type(exc).__name__
             save()
 
 
