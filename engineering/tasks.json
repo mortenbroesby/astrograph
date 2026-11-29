@@ -75,7 +75,7 @@
     ],
     "specs": [
       "openspec/changes/trace-frontend-behavior/specs/behavior-tracing/spec.md",
-      "openspec/changes/diagnose-behavior-discovery/tasks.md",
+      "openspec/changes/archive/2026-11-29-diagnose-behavior-discovery/tasks.md",
       "benchmarks/frontend-lab/birthday-house-oracle.json",
       "specs/implementation/benchmarks.md"
     ],

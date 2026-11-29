@@ -1,4 +1,4 @@
-The [discovery diagnosis](../diagnose-behavior-discovery/tasks.md) owns the replay and labels for 1.1–1.2. The [local import slice](../verify-local-import-step/tasks.md) supplies the first relationship fixture for section 2 when diagnosis warrants it. Record shared evidence here as those slices land.
+The [discovery diagnosis](../archive/2026-11-29-diagnose-behavior-discovery/tasks.md) records the verified replay and labels for 1.1–1.2. The [local import slice](../verify-local-import-step/tasks.md) supplies the first relationship fixture for section 2 when diagnosis warrants it. Record shared evidence here as those slices land.
 
 ## 1. Reproduce and label
 

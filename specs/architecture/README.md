@@ -11,7 +11,7 @@ Given “What happens when I press Down on the last row?”, Codex should be abl
 3. **Read and cite.** Let the caller expand selected evidence to exact bytes. Count metadata and excerpts against the serialized budget. A caller can assemble a multi-step explanation by repeating these operations and can see which evidence was omitted.
 4. **Repeat after an edit.** Recheck checkout membership and the source identities that justified each hop, including intermediate re-exports. Reject stale selections. Fresh discovery can then follow a different destination even when the original endpoint bytes still match.
 
-Use the existing per-checkout stdio process, Rust search and verified reads as the starting point. How relationships are stored and whether an outline improves discovery are decisions for measured trials. The first engineering question is where the two missing Canvas TV steps disappeared. [Discovery diagnosis](../../openspec/changes/diagnose-behavior-discovery/proposal.md) · [First relationship slice](../../openspec/changes/verify-local-import-step/proposal.md)
+Use the existing per-checkout stdio process, Rust search and verified reads as the starting point. How relationships are stored and whether an outline improves discovery are decisions for measured trials. The shipped scoped occurrence read recovers matching sites in an eligible file with bounded context. The first unresolved relationship is a local named import from a use site to the exported declaration. [Discovery diagnosis](../../openspec/changes/archive/2026-11-29-diagnose-behavior-discovery/proposal.md) · [First relationship slice](../../openspec/changes/verify-local-import-step/proposal.md)
 
 ## Token efficiency
 
