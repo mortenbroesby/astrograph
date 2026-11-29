@@ -1,7 +1,9 @@
 """Exercise the built stdio server against two linked Git worktrees."""
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -15,16 +17,20 @@ def git(checkout, *args):
                    env=env, check=True, capture_output=True)
 
 
-def search_results(binary, checkout, query, limits, **arguments):
+def search_results(binary, checkout, query, limits, *, cache=None, **arguments):
     requests = [
         {"jsonrpc": "2.0", "id": i, "method": "tools/call", "params": {
             "name": "search_code", "arguments": {"query": query, "limit": limit, **arguments}}}
         for i, limit in enumerate(limits)
     ]
+    env = os.environ.copy()
+    env.pop("ASTROGRAPH_CACHE_DIR", None)
+    if cache is not None:
+        env["ASTROGRAPH_CACHE_DIR"] = str(cache)
     output = subprocess.run(
         [binary, "serve", "--root", checkout], check=True, timeout=15,
         input="".join(json.dumps(row) + "\n" for row in requests),
-        capture_output=True, text=True)
+        capture_output=True, text=True, env=env)
     responses = [json.loads(line) for line in output.stdout.splitlines()]
     results = []
     for request, response in zip(requests, responses, strict=True):
@@ -51,6 +57,91 @@ class WorktreeSearchTests(unittest.TestCase):
         git(self.left, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
             "commit", "--allow-empty", "-qm", "fixture")
         git(self.left, "worktree", "add", "--detach", str(self.right), "HEAD")
+
+    def assert_indexed_scan(self, root, cache, expected, coverage="complete"):
+        def lookup(directory):
+            result, = search_results(self.binary, root, "price", [10], mode="declarations",
+                                     cache=directory)
+            return result
+        indexed = lookup(cache)
+        self.assertEqual(indexed, lookup(None))
+        self.assertEqual(indexed["structuredContent"]["source_coverage"], coverage)
+        hits = json.loads(indexed["content"][0]["text"])
+        self.assertEqual([hit["path"] for hit in hits], sorted(expected))
+        for hit in hits:
+            source = (root / hit["path"]).read_bytes()
+            span = source[hit["start_byte"]:hit["end_byte"]]
+            self.assertEqual(span, expected[hit["path"]])
+            self.assertEqual(hit["excerpt"].encode(), span)
+
+    def test_incremental_declarations_in_concurrent_worktrees(self):
+        cache = self.left.with_name("cache")
+        cache.mkdir()
+        path = self.left / "item.ts"
+        original = b"function price() { return 1 }"
+        edited = original.replace(b"1", b"2")
+        sibling = original.replace(b"1", b"3")
+        self.assert_indexed_scan(self.left, cache, {})
+        path.write_bytes(original)
+        (self.right / path.name).write_bytes(sibling)
+        with ThreadPoolExecutor(2) as pool:
+            pending = [pool.submit(self.assert_indexed_scan, root, cache, {path.name: source})
+                       for root, source in [(self.left, original), (self.right, sibling)]]
+            for future in pending:
+                future.result()
+        stamp = path.stat()
+        path.write_bytes(edited)
+        os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+        self.assert_indexed_scan(self.left, cache, {path.name: edited})
+        self.assert_indexed_scan(self.right, cache, {path.name: sibling})
+        moved = path.rename(self.left / "moved.ts")
+        self.assert_indexed_scan(self.left, cache, {moved.name: edited})
+        ignore = self.left / ".gitignore"
+        ignore.write_text("moved.ts\n")
+        self.assert_indexed_scan(self.left, cache, {})
+        ignore.unlink()
+        moved.write_bytes(b"function (")
+        self.assert_indexed_scan(self.left, cache, {}, "partial")
+        moved.write_bytes(original)
+        self.assert_indexed_scan(self.left, cache, {moved.name: original})
+        moved.unlink()
+        self.assert_indexed_scan(self.left, cache, {})
+
+    def test_index_writer_interruption_and_disposable_rebuild(self):
+        cache = self.left.with_name("cache")
+        cache.mkdir()
+        source = b"function price() { return 4 }"
+        (self.left / "item.ts").write_bytes(source)
+        expected = {"item.ts": source}
+        self.assert_indexed_scan(self.left, cache, expected)
+        db = cache / "declarations-v1.sqlite3"
+        self.assertTrue(db.is_file())
+        # Hold an uncommitted exclusive SQLite transaction and terminate its owner.
+        writer = """
+import sqlite3, sys
+db = sqlite3.connect(sys.argv[1])
+db.execute("BEGIN EXCLUSIVE")
+db.execute("DELETE FROM declarations")
+print("locked", flush=True)
+sys.stdin.readline()
+"""
+        with subprocess.Popen([sys.executable, "-c", writer, db], stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE, text=True) as child:
+            try:
+                self.assertEqual(child.stdout.readline().strip(), "locked")
+                self.assert_indexed_scan(self.left, cache, expected)
+            finally:
+                child.kill()
+                child.communicate(timeout=10)
+        with sqlite3.connect(db) as connection:
+            self.assertEqual(connection.execute("SELECT count(*) FROM declarations").fetchone(), (1,))
+        self.assert_indexed_scan(self.left, cache, expected)
+        db.write_bytes(b"unreadable database")
+        self.assert_indexed_scan(self.left, cache, expected)
+        db.unlink()
+        self.assert_indexed_scan(self.left, cache, expected)
+        with sqlite3.connect(db) as connection:
+            self.assertEqual(connection.execute("SELECT count(*) FROM declarations").fetchone(), (1,))
 
     def test_partial_coverage_preserves_hits_and_recovers(self):
         source = self.left / "good.ts"
