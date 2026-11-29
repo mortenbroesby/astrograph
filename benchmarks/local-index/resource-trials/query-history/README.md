@@ -2,6 +2,23 @@
 
 Does an immediate identical search do less work than another prime followed by the same target? The study holds the second query fixed within each pair, runs Astrograph release `0959554b` on pinned Zustand, and uses the original declaration-mode search and unchanged line/byte fingerprints. The eight primary pairs and two separate diagnostic pairs were [frozen before collection](https://github.com/mortenbroesby/astrograph/commit/c4da52275ec6a1e7ec78c0536d93afb13a738a6e). Each target appears four times in each primary condition with balanced order. See the [protocol](protocol.json) for the schedule, case, units and cache boundaries.
 
+## Measured results
+
+All 64 primary responses and all 16 separate diagnostic responses matched the unchanged ordered source/freshness fingerprints, including each partial-coverage notice. Identical immediate searches repeated foreground declaration parsing. In the diagnostic matched pairs, the immediate repeat parsed 12 of 33 files for useShallow and 19 of 33 for shallow. The changed-prime counterparts parsed 15 and 17 respectively. All four diagnostic cold searches parsed 33. All four restart searches parsed zero and reused 33. All four post-edit searches parsed one and reused 32 while returning fresh source.
+
+| Target | Prime history | Cold median ms | Immediate median ms | Restart median ms | Post-edit median ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| useShallow | Identical | 720.4 | 989.4 | 106.3 | 51.0 |
+| useShallow | Different | 948.2 | 706.7 | 59.8 | 41.8 |
+| shallow | Identical | 1,070.9 | 1,543.1 | 74.0 | 34.3 |
+| shallow | Different | 901.2 | 1,046.0 | 51.7 | 22.9 |
+
+Each cell is a median of four absolute observations through source grading. The immediate differences paired by slot (changed minus repeat) had medians of −190.4 ms for useShallow (range −717.8 to +307.1) and +5.4 ms for shallow (range −659.9 to +775.4). Both ranges cross zero. These runs establish repeated parse work and do not establish a consistent repeat-query speed advantage. The record contains absolute wait4 CPU/RSS, page faults and scheduler counters for both processes. Across the four target/history groups, median cold-process peak RSS was 10.30–10.90 MiB, versus 4.49–5.10 MiB after restart.
+
+Observed portable token counts for evidence alone were 119 for useShallow, 260 for shallow and 120 for the edited useShalloZ. Each response also emitted a 14-token partial-coverage notice, giving respective sums of 133, 274 and 134 across the two text parts. There were no agent answers or provider counters.
+
+A measurable next hypothesis is that background cache population races the immediate query. These foreground counters do not identify the cause. A separate experiment could synchronize or observe cache publication and compare the same frozen pairs while holding source quality fixed.
+
 ## Reproduction
 
 From the repository root set `study=benchmarks/local-index/resource-trials/query-history`. The default replay requires the complete roster and uses Python’s standard library. A missing or stale source fingerprint invalidates a nominally fast result.
