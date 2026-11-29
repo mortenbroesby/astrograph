@@ -1048,5 +1048,40 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
+  },
+  {
+    "id": "measure-repeated-query-work",
+    "status": "approved",
+    "publication_issue": 238,
+    "depends_on": [
+      "paired-wait4-resource-counters"
+    ],
+    "goal": "Determine whether an identical immediate Astrograph follow-up changes measured work when the target, product build and process/cache boundaries match.",
+    "alignment": {
+      "kind": "evaluation",
+      "observed_gap": "The prior same-release macOS study changed the query between first and immediate requests, confounding query identity with state.",
+      "developer_benefit": "Expose how much work is measurable after a repeated search while retaining source quality and freshness.",
+      "priority": "Owner requested Astrograph retrieval attribution on the existing Intel Mac baseline in #238."
+    },
+    "acceptance": [
+      "Precommit an eight-pair balanced repeated/changed prime and same-target schedule, the #290 release identity, Zustand revision, unchanged source oracle, timeouts and boundaries before collection. Preserve historical defaults and grading behavior.",
+      "Run the complete native macOS roster and record absolute stage timing, source grades, response-text tokens where measurable and existing process-lifetime resources. Separate empty cache, warm process, persistent-cache restart and unchanged-oracle edit; preserve failures and mark internal counters and agent costs unknown where unobserved.",
+      "Replay twice offline, independently reproduce one matched pair and reject missing/reversed slots and faster stale post-edit output. Publish reviewed absolute and paired observations, denominator and limits on #238."
+    ],
+    "specs": [
+      "openspec/changes/measure-repeated-query-work/design.md",
+      "openspec/changes/measure-repeated-query-work/specs/repeated-query-work/spec.md",
+      "benchmarks/local-index/protocol.json",
+      "benchmarks/local-index/scan-oracle.json",
+      "benchmarks/local-index/resource-trials/scheduler/protocol.json"
+    ],
+    "write_roots": [
+      "benchmarks/local-index/paired_resources.py",
+      "benchmarks/local-index/resource-trials/query-history/",
+      "tests/test_query_history.py",
+      "openspec/changes/measure-repeated-query-work/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1500
   }
 ]

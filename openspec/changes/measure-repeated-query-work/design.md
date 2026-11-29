@@ -1,0 +1,17 @@
+## Product question and workload
+
+On the identical x86_64 macOS release from #290 (0959554b15cbbe97bc32b2b9633b3290953e0393, SHA-256 a1c41f6d5bfe064515b4e8969d45e35d4a994e85364360fba5e0ba4309ada230), does an immediate identical retrieval do less work than a different prior query? Reuse the pinned public Zustand revision, declaration mode, response budget, two existing queries, fixed source fingerprints and same-size timestamp-preserved edit from benchmarks/local-index. No product change or external tool comparison is required.
+
+Let A be useShallow, B be shallow. For a target A compare A→A with B→A. For target B compare B→B with A→B. Each journey starts in its own exported corpus and empty application cache. Both immediate requests share one process. Restart the process on that same populated persistent cache, request the pair target, then perform the original edit and search the original replacement useShalloZ. Keep the edit and source oracle unchanged independently of prime query. OS cache state is unknown. The first process fills the cache; the restarted process is a distinct observation, not another empty-cache run.
+
+Precommit an outcome-independent eight-pair roster (four matched pairs per target) before native trials. Alternate target order and balance repeat/changed first separately per target. Pin binaries, corpus, mode, limits, prior grading fingerprints, deadline and measurement boundaries. Preserve attempts, failures, incomplete pairs and cleanup. Run sequentially on Mac after coordinating the host with sibling owners.
+
+## Measurements and interpretation
+
+Extend the original paired_resources trial only where needed to select the prime/target independently of the edit and observe the exact MCP result.content text. Preserve existing defaults, records and validation. Reuse graded_hits and the fixed scan oracle. Record absolute spawn, send-to-receipt and through-grade boundaries as available; distinguish harness source grading from server work. Measure token counts only from actual response text using the repository's pinned o200k_base tokenizer in an offline pass, outside timed boundaries. Bind text bytes to the original response and retain an unknown with reason if counting is unavailable. These are response-content counts, not input billing, agent outcomes or model reasoning.
+
+Reuse existing per-process wait4 CPU, peak RSS, paging, block I/O and scheduling fields with scope/units that match #290. Do not infer per-query internal reads, hashes, parse counts or OS cache hits from whole-process rusage. Coordinate those missing internal counters with #230. Show absolute observations by stage and query, all paired second-response differences, eligible denominators, medians/range and explicit correctness outcomes. Tiny shared-host samples are descriptive; there is no CI speed threshold. Report observed repeated work and what the boundaries cannot resolve. Preserve post-edit correctness and wrong-source/stale/faster negative controls. A future optimization needs a new contract and independent acceptance using tokens and seconds per grounded success.
+
+## Independent verification
+
+Replay immutable evidence twice without a native binary. Independently repeat at least one same-target pair on Intel Mac using the same source rules, and reject missing or reversed slots and a faster stale post-edit response. Publish the independently reviewed findings on #238. Normal CI runs deterministic controls only.
