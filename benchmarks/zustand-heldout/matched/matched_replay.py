@@ -72,7 +72,7 @@ def grade(row,decision,oracle,files,protocol_verified):
     observed=row["source_audit"]["scope"]=="only_corpus"
     passed=(claims is not None and all(v["correct"] and v["source_complete"] for v in checks.values())
             and not decision["contradiction"] and row["launched"] and row["process_status"]==0 and
-            row["timeout"] is False and observed)
+            row["timeout"] is False and observed and protocol_verified)
     return dict(grounded=passed,strict_format=claims is not None,facts=checks,
                 contradiction=decision["contradiction"],appropriate_abstention=decision["appropriate_abstention"])
 
