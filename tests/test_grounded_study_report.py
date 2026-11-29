@@ -150,21 +150,3 @@ class StudyReportTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
-
-class PublicationReceiptTest(unittest.TestCase):
-    @unittest.skipUnless(__import__('os').environ.get('GITHUB_ACTIONS') == 'true', 'one-time hosted attestation')
-    def test_published_report_on_issue_239(self):
-        import hashlib
-        import urllib.request
-        endpoint = 'https://api.github.com/repos/mortenbroesby/astrograph/issues'
-        address = endpoint + '/comments/7257097833'
-        request = urllib.request.Request(address, headers={'User-Agent': 'Astrograph publication verification'})
-        with urllib.request.urlopen(request, timeout=15) as response:
-            self.assertEqual((response.status, response.url), (200, address))
-            comment = json.loads(response.read(65537))
-        self.assertEqual(comment['issue_url'], endpoint + '/239')
-        fields = {k: comment[k] for k in ('id','html_url','issue_url','body','updated_at')}
-        raw = json.dumps(fields, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()
-        digest = hashlib.sha256(raw).hexdigest()
-        self.assertEqual(digest, 'bba8943ad4ae67c85cfe005287ff38552319f43981be0db94b1bd1441c802ed2')
-        print(f"Verified published results {comment['html_url']} SHA256 {digest}", flush=True)

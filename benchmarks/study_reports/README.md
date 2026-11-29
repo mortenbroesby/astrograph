@@ -13,16 +13,24 @@ Run focused checks with `python3 -B -m unittest discover -s tests -p test_ground
 
 The Markdown summary shows the four arm denominators, measurements, within-study spread, controls, limitations and next action. The JSON retains exact counter values, every attempt's quality, reasons, private-versus-public verification scope and source hashes. Study 274's rejected wrong-source and omitted-slot checks execute the original public functions without private receipts. Study 284's original replay exercises wrong-source and missing-treatment controls. A changed or missing study returns a scoped reason and a null decision while keeping other verified studies available.
 
-For the independent read-only verification, run both outputs twice and compare their bytes. The following focused test directly mutates the reported wrong-source disposition in memory, requires rejection, and checks an incompatible quality decision without starting a provider session or writing an artifact.
-
-For the prepared depth-one checkout, run this read-only byte comparison from the repository root:
-
-```sh
-cd target/replay-review/study-report/shallow && python3 -B -c 'import subprocess, sys; assert subprocess.check_output(["git", "rev-parse", "--is-shallow-repository"]).strip() == b"true"; cmd = [sys.executable, "-B", "benchmarks/study_reports/report.py"]; outputs = [(subprocess.check_output(cmd + args), subprocess.check_output(cmd + args)) for args in ([], ["--format", "markdown"])]; assert all(a == b and a for a, b in outputs); print("JSON and Markdown: repeated bytes match")'
-```
-
-The [#239 publication receipt](https://github.com/mortenbroesby/astrograph/issues/239#issuecomment-7257097833) is also available in the prepared local evidence as `cat target/replay-review/study-report/issue239.json` from the repository root.
+A read-only reviewer can exercise the incorrect negative control directly in the checkout.
 
 ```sh
 python3 -B tests/test_grounded_study_report.py StudyReportTest.test_rejects_bad_control_and_schema
 ```
+
+The automated depth-one checkout test runs the two output formats twice and verifies their bytes. For a read-only verifier, the controller workspace can supply a pre-created depth-one checkout at `target/replay-review/study-report/shallow`. Run these commands together in a subshell from the repository root. Each format must print one digest twice.
+
+```sh
+(
+  cd target/replay-review/study-report/shallow || exit 1
+  git rev-parse HEAD --is-shallow-repository
+  for format in json markdown; do
+    for repeat in 1 2; do
+      python3 -B benchmarks/study_reports/report.py --format "$format" | openssl dgst -sha256
+    done
+  done
+)
+```
+
+The results were published on [issue 239](https://github.com/mortenbroesby/astrograph/issues/239#issuecomment-7257097833). The prepared reviewer workspace includes the GitHub API response at `target/replay-review/study-report/issue239.json` and the hosted verification log at `target/replay-review/study-report/attestation.log`. The task checklist records the hosted job and verified receipt digest.
