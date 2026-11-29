@@ -15,6 +15,7 @@ import tempfile
 import time
 import tomllib
 import uuid
+from urllib.parse import quote
 
 
 def git(*args):
@@ -64,6 +65,8 @@ def codex_command(state, role, report):
     instructions = tomllib.loads(role_text)["developer_instructions"]
     prompt = (instructions + "\nContract:\n" + json.dumps(state["contract"], indent=2)
               + "\nBase: " + state["base"])
+    if state.get("integration_base"):
+        prompt += "\nReviewed integration base for candidate diff: " + state["integration_base"]
     if role == "implementer" and state.get("revisions"):
         prompt += "\nObserved failure to correct:\n" + state["revisions"][-1]["feedback"]
     if state.get("candidate"):
@@ -108,8 +111,42 @@ def accepted_review(report, state):
     return hashlib.sha256(report.read_bytes()).hexdigest()
 
 
-def github_api(endpoint, *flags):
-    return json.loads(subprocess.check_output(["gh", "api", *flags, "repos/mortenbroesby/astrograph/" + endpoint]))
+def github_api(endpoint="", *flags):
+    resource = "repos/mortenbroesby/astrograph"
+    if endpoint:
+        resource += "/" + endpoint
+    return json.loads(subprocess.check_output(["gh", "api", *flags, resource]))
+
+
+def verify_integration_base(state, integration_base, head):
+    checked(re.fullmatch(r"[0-9a-f]{40}", integration_base), "Pass a full integration commit SHA.")
+    default = github_api()["default_branch"]
+    tip = github_api("git/ref/heads/" + quote(default, safe="/"))["object"]["sha"]
+    checked(re.fullmatch(r"[0-9a-f]{40}", tip), "GitHub returned an invalid default branch tip.")
+    checked(subprocess.run(["git", "cat-file", "-e", tip + "^{commit}"],
+                           stderr=subprocess.DEVNULL).returncode == 0,
+            "Fetch the current default branch to verify its tip: " + tip)
+    original = state["base"]
+    for ancestor, descendant, failure in (
+        (integration_base, tip, "Integration base is outside the GitHub default branch history."),
+        (original, integration_base, "Integration base misses the original claim base."),
+        (integration_base, head, "Candidate misses the reviewed integration base."),
+    ):
+        checked(subprocess.run(["git", "merge-base", "--is-ancestor", ancestor, descendant]).returncode == 0,
+                failure)
+    frozen = state["contract"]
+    revisions = tuple(dict.fromkeys((integration_base, head, tip)))
+    for revision in revisions:
+        tasks = json.loads(git("show", revision + ":engineering/tasks.json"))
+        checked([task for task in tasks if task["id"] == frozen["id"]] == [frozen],
+                "Pinned contract changed. Reconcile the claim before submitting.")
+    for path in frozen["specs"]:
+        literal = ":(literal)" + path
+        original_entry = git("ls-tree", original, "--", literal)
+        checked(original_entry and all(git("ls-tree", revision, "--", literal) == original_entry
+                                       for revision in revisions),
+                "Pinned acceptance input changed or missing: " + path)
+    return tip
 
 
 def check_mergeable(pr, number):
@@ -334,7 +371,8 @@ def main():
         command.add_argument("--task", help="select this eligible contract")
     sub.add_parser("migrate")
     sub.add_parser("status")
-    sub.add_parser("submit")
+    sub.add_parser("submit").add_argument("--integration-base",
+                                          help="reviewed default branch commit included in the candidate")
     sub.add_parser("revise").add_argument("--feedback", required=True)
     for action in ("ready", "merge"):
         sub.add_parser(action).add_argument("pr", type=int)
@@ -440,7 +478,11 @@ def main():
                         < state["contract"]["max_attempts"], "Implementation budget exhausted.")
                 feedback = args.feedback.strip()
                 checked(0 < len(feedback) <= 2000, "Provide 1 to 2000 characters of sanitized failure evidence.")
-                state.setdefault("revisions", []).append({"candidate": state["candidate"], "feedback": feedback})
+                revision = {"candidate": state["candidate"], "feedback": feedback}
+                if "integration_base" in state:
+                    revision["integration_base"] = state.pop("integration_base")
+                    revision["integration_tip"] = state.pop("integration_tip")
+                state.setdefault("revisions", []).append(revision)
                 state.update(phase="implementing", previous_candidate=state.pop("candidate"))
             if args.action == "submit":
                 checked(state["phase"] == "implementing" and clean(), "Commit the clean candidate first.")
@@ -448,11 +490,21 @@ def main():
                         state["attempts"][-1].get("exit_code") == 0,
                         "A successful implementation session is required.")
                 head = git("rev-parse", "HEAD")
-                checked(git("merge-base", state["base"], head) == state["base"], "Candidate misses base.")
+                base = state["base"]
+                if args.integration_base is not None:
+                    state["integration_tip"] = verify_integration_base(state, args.integration_base, head)
+                    base = args.integration_base
+                    state["integration_base"] = base
+                else:
+                    checked(git("merge-base", base, head) == base, "Candidate misses base.")
                 changed = subprocess.check_output(["git", "diff", "--no-renames", "--name-only", "-z",
-                                                   state["base"], head]).split(b"\0")[:-1]
+                                                   base, head]).split(b"\0")[:-1]
                 scopes = tuple(state["contract"]["write_roots"])
-                checked(changed and all(os.fsdecode(p).startswith(scopes) for p in changed),
+                # The historical submit contract used literal prefixes. For an
+                # explicit refreshed base, file roots select the named file only.
+                prefixes = scopes if args.integration_base is None else tuple(s for s in scopes if s.endswith("/"))
+                paths = [os.fsdecode(name) for name in changed]
+                checked(paths and all(path in scopes or path.startswith(prefixes) for path in paths),
                         "Candidate is empty or exceeds the pinned write scope.")
                 checked(head != state.get("previous_candidate"), "Revision must change after correction.")
                 state.update(phase="awaiting-review", candidate=head)
@@ -475,6 +527,9 @@ def main():
                 evidence = {"candidate": state["candidate"], "pr": pr["url"],
                             "review": latest["review_sha256"],
                             "ci": url}
+                if "integration_base" in state:
+                    evidence["integration_base"] = state["integration_base"]
+                    evidence["integration_tip"] = state["integration_tip"]
                 if args.action in ("ready", "merge"):
                     check_mergeable(pr, args.pr)
                     state["ready_ci"] = binding
