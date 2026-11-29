@@ -12,6 +12,31 @@ Developers can start with [the engineering workflow](AGENTS.md) and its [design 
 
 ## Try refactor discovery locally
 
+On macOS or Linux with Codex CLI, Python 3, rustup and a C compiler, install
+the local Rust pilot and launcher from this checkout:
+
+```sh
+cargo build --locked --release
+mkdir -p "$HOME/.local/bin"
+install -m 755 target/release/astrograph "$HOME/.local/bin/astrograph-local"
+install -m 755 bin/astrograph-codex "$HOME/.local/bin/astrograph-codex"
+```
+
+From the root of the repository or worktree you want to explore, run
+`~/.local/bin/astrograph-codex .`. You can also pass an explicit checkout path,
+including a plain directory, then any Codex options. Use the first path argument
+to select the workspace. For example, `astrograph-codex . -m MODEL` selects an
+available Codex model. The launcher sets the server executable, root and tool
+allowlist for that process. It requires no target-repository files or global MCP
+registration.
+
+Try a known function name first: “Use Astrograph to find declarations named
+`myFunction`, then read the selected declaration and cite the exact lines.”
+For a broader question, try “Where is this behavior implemented? Use Astrograph
+to find the relevant source.” Lexical lookup and TS/TSX declaration reads are
+available today. Resolving import aliases or enumerating every caller still
+requires checking the references separately.
+
 Build with `cargo build --locked --release`. The build requires a C compiler for the bundled TypeScript grammars. The executable walks the checkout in-process.
 Start a local stdio MCP server by configuring your client to run the absolute
 path to `target/release/astrograph` with the arguments `serve --root` followed

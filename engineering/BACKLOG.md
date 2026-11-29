@@ -31,7 +31,7 @@ Use the [roadmap](../specs/roadmap.md) for product order and the [task queue](ta
 - [ ] Record alternatives, costs and reversal criteria for parser/index decisions in the [ADR log](../specs/architecture/adrs.md). Obtain owner review for consequential choices.
 - [ ] Derive dependency-ordered execution contracts with fixtures and fresh Codex acceptance. Link each slice to its driver and benchmark evidence. Revisit Copilot after the post-edit navigation milestone.
 
-The [selected-source pilot](../openspec/changes/verify-selected-source/proposal.md) owns the design and implementation checklist for reading a declaration across edits.
+The [selected-source capability](../openspec/specs/selected-source/spec.md) verifies a declaration across edits. [Delivery and acceptance evidence](https://github.com/mortenbroesby/astrograph/pull/198).
 
 ## Rust verification · [#180](https://github.com/mortenbroesby/astrograph/issues/180)
 
