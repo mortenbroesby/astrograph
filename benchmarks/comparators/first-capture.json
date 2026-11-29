@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "protocol_sha256": "04e84e010ff0d6095379f605a41471678d85eaa43563220817b72c55b312ec2d",
+  "workflow_sha256": "72efb0578ccbd5fe5750471bbc03303a67fe5e987ae19e3f2e11a74194819862",
+  "revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+  "tree": "675dfd895848533c6a984399f45fb8a43067e204",
+  "host": {
+    "system": "Darwin",
+    "machine": "x86_64"
+  },
+  "attempts": [
+    {
+      "tool": "rg",
+      "task": "development",
+      "identity": {
+        "version": "ripgrep 15.2.0 (rev e89fff89ac)",
+        "executable_sha256": "cf9c6fd1e0ea11c169197aa9e08f304eaae9bd0526bff2b40b563d8226152b05",
+        "revision": "e89fff89ac9af12e8d4ce9d5fd07beb408ca730f"
+      },
+      "setup_error": null,
+      "events": [
+        {
+          "stage": "discovery",
+          "argv": [
+            "{rg}",
+            "--no-config",
+            "--sort",
+            "path",
+            "-l",
+            "-F",
+            "--",
+            "createStoreImpl",
+            "src"
+          ],
+          "returncode": 0,
+          "error": null,
+          "elapsed_ns": 94035426,
+          "stdout": {
+            "sha256": "fbceaa2d0535bc3f501758134d6aac767dae0bdae4f8102dffdbfa59ed0fbbc4",
+            "bytes": 15,
+            "base64": "c3JjL3ZhbmlsbGEudHMK"
+          },
+          "stderr": {
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "bytes": 0,
+            "base64": ""
+          }
+        },
+        {
+          "stage": "source-read",
+          "path": "src/vanilla.ts",
+          "first": 1,
+          "last": 100,
+          "source": {
+            "sha256": "396aea7a580862e283f533afc74b26e0f2a9899a1e666c8b1d494aeebe20e7bc",
+            "bytes": 3338,
+            "base64": "dHlwZSBTZXRTdGF0ZUludGVybmFsPFQ+ID0gewogIF8oCiAgICBwYXJ0aWFsOiBUIHwgUGFydGlhbDxUPiB8IHsgXyhzdGF0ZTogVCk6IFQgfCBQYXJ0aWFsPFQ+IH1bJ18nXSwKICAgIHJlcGxhY2U/OiBmYWxzZSwKICApOiB2b2lkCiAgXyhzdGF0ZTogVCB8IHsgXyhzdGF0ZTogVCk6IFQgfVsnXyddLCByZXBsYWNlOiB0cnVlKTogdm9pZAp9WydfJ10KCmV4cG9ydCBpbnRlcmZhY2UgU3RvcmVBcGk8VD4gewogIHNldFN0YXRlOiBTZXRTdGF0ZUludGVybmFsPFQ+CiAgZ2V0U3RhdGU6ICgpID0+IFQKICBnZXRJbml0aWFsU3RhdGU6ICgpID0+IFQKICBzdWJzY3JpYmU6IChsaXN0ZW5lcjogKHN0YXRlOiBULCBwcmV2U3RhdGU6IFQpID0+IHZvaWQpID0+ICgpID0+IHZvaWQKfQoKZXhwb3J0IHR5cGUgRXh0cmFjdFN0YXRlPFM+ID0gUyBleHRlbmRzIHsgZ2V0U3RhdGU6ICgpID0+IGluZmVyIFQgfSA/IFQgOiBuZXZlcgoKdHlwZSBHZXQ8VCwgSywgRj4gPSBLIGV4dGVuZHMga2V5b2YgVCA/IFRbS10gOiBGCgpleHBvcnQgdHlwZSBNdXRhdGU8UywgTXM+ID0gbnVtYmVyIGV4dGVuZHMgTXNbJ2xlbmd0aCcgJiBrZXlvZiBNc10KICA/IFMKICA6IE1zIGV4dGVuZHMgW10KICAgID8gUwogICAgOiBNcyBleHRlbmRzIFtbaW5mZXIgTWksIGluZmVyIE1hXSwgLi4uaW5mZXIgTXJzXQogICAgICA/IE11dGF0ZTxTdG9yZU11dGF0b3JzPFMsIE1hPltNaSAmIFN0b3JlTXV0YXRvcklkZW50aWZpZXJdLCBNcnM+CiAgICAgIDogbmV2ZXIKCmV4cG9ydCB0eXBlIFN0YXRlQ3JlYXRvcjwKICBULAogIE1pcyBleHRlbmRzIFtTdG9yZU11dGF0b3JJZGVudGlmaWVyLCB1bmtub3duXVtdID0gW10sCiAgTW9zIGV4dGVuZHMgW1N0b3JlTXV0YXRvcklkZW50aWZpZXIsIHVua25vd25dW10gPSBbXSwKICBVID0gVCwKPiA9ICgoCiAgc2V0U3RhdGU6IEdldDxNdXRhdGU8U3RvcmVBcGk8VD4sIE1pcz4sICdzZXRTdGF0ZScsIG5ldmVyPiwKICBnZXRTdGF0ZTogR2V0PE11dGF0ZTxTdG9yZUFwaTxUPiwgTWlzPiwgJ2dldFN0YXRlJywgbmV2ZXI+LAogIHN0b3JlOiBNdXRhdGU8U3RvcmVBcGk8VD4sIE1pcz4sCikgPT4gVSkgJiB7ICQkc3RvcmVNdXRhdG9ycz86IE1vcyB9CgovLyBlc2xpbnQtZGlzYWJsZS1uZXh0LWxpbmUgQHR5cGVzY3JpcHQtZXNsaW50L25vLXVudXNlZC12YXJzLCBAdHlwZXNjcmlwdC1lc2xpbnQvbm8tZW1wdHktb2JqZWN0LXR5cGUKZXhwb3J0IGludGVyZmFjZSBTdG9yZU11dGF0b3JzPFMsIEE+IHt9CmV4cG9ydCB0eXBlIFN0b3JlTXV0YXRvcklkZW50aWZpZXIgPSBrZXlvZiBTdG9yZU11dGF0b3JzPHVua25vd24sIHVua25vd24+Cgp0eXBlIENyZWF0ZVN0b3JlID0gewogIDxULCBNb3MgZXh0ZW5kcyBbU3RvcmVNdXRhdG9ySWRlbnRpZmllciwgdW5rbm93bl1bXSA9IFtdPigKICAgIGluaXRpYWxpemVyOiBTdGF0ZUNyZWF0b3I8VCwgW10sIE1vcz4sCiAgKTogTXV0YXRlPFN0b3JlQXBpPFQ+LCBNb3M+CgogIDxUPigpOiA8TW9zIGV4dGVuZHMgW1N0b3JlTXV0YXRvcklkZW50aWZpZXIsIHVua25vd25dW10gPSBbXT4oCiAgICBpbml0aWFsaXplcjogU3RhdGVDcmVhdG9yPFQsIFtdLCBNb3M+LAogICkgPT4gTXV0YXRlPFN0b3JlQXBpPFQ+LCBNb3M+Cn0KCnR5cGUgQ3JlYXRlU3RvcmVJbXBsID0gPAogIFQsCiAgTW9zIGV4dGVuZHMgW1N0b3JlTXV0YXRvcklkZW50aWZpZXIsIHVua25vd25dW10gPSBbXSwKPigKICBpbml0aWFsaXplcjogU3RhdGVDcmVhdG9yPFQsIFtdLCBNb3M+LAopID0+IE11dGF0ZTxTdG9yZUFwaTxUPiwgTW9zPgoKY29uc3QgY3JlYXRlU3RvcmVJbXBsOiBDcmVhdGVTdG9yZUltcGwgPSAoY3JlYXRlU3RhdGUpID0+IHsKICB0eXBlIFRTdGF0ZSA9IFJldHVyblR5cGU8dHlwZW9mIGNyZWF0ZVN0YXRlPgogIHR5cGUgTGlzdGVuZXIgPSAoc3RhdGU6IFRTdGF0ZSwgcHJldlN0YXRlOiBUU3RhdGUpID0+IHZvaWQKICBsZXQgc3RhdGU6IFRTdGF0ZQogIGNvbnN0IGxpc3RlbmVyczogU2V0PExpc3RlbmVyPiA9IG5ldyBTZXQoKQoKICBjb25zdCBzZXRTdGF0ZTogU3RvcmVBcGk8VFN0YXRlPlsnc2V0U3RhdGUnXSA9IChwYXJ0aWFsLCByZXBsYWNlKSA9PiB7CiAgICAvLyBUT0RPOiBSZW1vdmUgdHlwZSBhc3NlcnRpb24gb25jZSBodHRwczovL2dpdGh1Yi5jb20vbWljcm9zb2Z0L1R5cGVTY3JpcHQvaXNzdWVzLzM3NjYzIGlzIHJlc29sdmVkCiAgICAvLyBodHRwczovL2dpdGh1Yi5jb20vbWljcm9zb2Z0L1R5cGVTY3JpcHQvaXNzdWVzLzM3NjYzI2lzc3VlY29tbWVudC03NTk3MjgzNDIKICAgIGNvbnN0IG5leHRTdGF0ZSA9CiAgICAgIHR5cGVvZiBwYXJ0aWFsID09PSAnZnVuY3Rpb24nCiAgICAgICAgPyAocGFydGlhbCBhcyAoc3RhdGU6IFRTdGF0ZSkgPT4gVFN0YXRlKShzdGF0ZSkKICAgICAgICA6IHBhcnRpYWwKICAgIGlmICghT2JqZWN0LmlzKG5leHRTdGF0ZSwgc3RhdGUpKSB7CiAgICAgIGNvbnN0IHByZXZpb3VzU3RhdGUgPSBzdGF0ZQogICAgICBzdGF0ZSA9CiAgICAgICAgKHJlcGxhY2UgPz8gKHR5cGVvZiBuZXh0U3RhdGUgIT09ICdvYmplY3QnIHx8IG5leHRTdGF0ZSA9PT0gbnVsbCkpCiAgICAgICAgICA/IChuZXh0U3RhdGUgYXMgVFN0YXRlKQogICAgICAgICAgOiBPYmplY3QuYXNzaWduKHt9LCBzdGF0ZSwgbmV4dFN0YXRlKQogICAgICBsaXN0ZW5lcnMuZm9yRWFjaCgobGlzdGVuZXIpID0+IGxpc3RlbmVyKHN0YXRlLCBwcmV2aW91c1N0YXRlKSkKICAgIH0KICB9CgogIGNvbnN0IGdldFN0YXRlOiBTdG9yZUFwaTxUU3RhdGU+WydnZXRTdGF0ZSddID0gKCkgPT4gc3RhdGUKCiAgY29uc3QgZ2V0SW5pdGlhbFN0YXRlOiBTdG9yZUFwaTxUU3RhdGU+WydnZXRJbml0aWFsU3RhdGUnXSA9ICgpID0+CiAgICBpbml0aWFsU3RhdGUKCiAgY29uc3Qgc3Vic2NyaWJlOiBTdG9yZUFwaTxUU3RhdGU+WydzdWJzY3JpYmUnXSA9IChsaXN0ZW5lcikgPT4gewogICAgbGlzdGVuZXJzLmFkZChsaXN0ZW5lcikKICAgIC8vIFVuc3Vic2NyaWJlCiAgICByZXR1cm4gKCkgPT4gbGlzdGVuZXJzLmRlbGV0ZShsaXN0ZW5lcikKICB9CgogIGNvbnN0IGFwaSA9IHsgc2V0U3RhdGUsIGdldFN0YXRlLCBnZXRJbml0aWFsU3RhdGUsIHN1YnNjcmliZSB9CiAgY29uc3QgaW5pdGlhbFN0YXRlID0gKHN0YXRlID0gY3JlYXRlU3RhdGUoc2V0U3RhdGUsIGdldFN0YXRlLCBhcGkpKQogIHJldHVybiBhcGkgYXMgYW55Cn0KCmV4cG9ydCBjb25zdCBjcmVhdGVTdG9yZSA9ICgoY3JlYXRlU3RhdGUpID0+CiAgY3JlYXRlU3RhdGUgPyBjcmVhdGVTdG9yZUltcGwoY3JlYXRlU3RhdGUpIDogY3JlYXRlU3RvcmVJbXBsKSBhcyBDcmVhdGVTdG9yZQo="
+          },
+          "error": null,
+          "elapsed_ns": 1226155
+        }
+      ],
+      "application_state": "fresh-export",
+      "os_cache": null,
+      "provider_tokens": null,
+      "agent_seconds": null,
+      "grounded_success": null
+    },
+    {
+      "tool": "rg",
+      "task": "heldout",
+      "identity": {
+        "version": "ripgrep 15.2.0 (rev e89fff89ac)",
+        "executable_sha256": "cf9c6fd1e0ea11c169197aa9e08f304eaae9bd0526bff2b40b563d8226152b05",
+        "revision": "e89fff89ac9af12e8d4ce9d5fd07beb408ca730f"
+      },
+      "setup_error": null,
+      "events": [
+        {
+          "stage": "discovery",
+          "argv": [
+            "{rg}",
+            "--no-config",
+            "--sort",
+            "path",
+            "-l",
+            "-F",
+            "--",
+            "useShallow",
+            "src"
+          ],
+          "returncode": 0,
+          "error": null,
+          "elapsed_ns": 19306526,
+          "stdout": {
+            "sha256": "b2c6d1df400f4e4cc7f536318b67524ab106f271be04cb1e8efcc4f01d6b5943",
+            "bytes": 36,
+            "base64": "c3JjL3JlYWN0L3NoYWxsb3cudHMKc3JjL3NoYWxsb3cudHMK"
+          },
+          "stderr": {
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "bytes": 0,
+            "base64": ""
+          }
+        },
+        {
+          "stage": "source-read",
+          "path": "src/react/shallow.ts",
+          "first": 1,
+          "last": 12,
+          "source": {
+            "sha256": "edfe467e7bccaf32cd63ce9875a357cb08f9ada95bef594d3d2fdc4dbe885e3e",
+            "bytes": 354,
+            "base64": "aW1wb3J0IFJlYWN0IGZyb20gJ3JlYWN0JwppbXBvcnQgeyBzaGFsbG93IH0gZnJvbSAnLi4vdmFuaWxsYS9zaGFsbG93LnRzJwoKZXhwb3J0IGZ1bmN0aW9uIHVzZVNoYWxsb3c8UywgVT4oc2VsZWN0b3I6IChzdGF0ZTogUykgPT4gVSk6IChzdGF0ZTogUykgPT4gVSB7CiAgY29uc3QgcHJldiA9IFJlYWN0LnVzZVJlZjxVPih1bmRlZmluZWQpCiAgcmV0dXJuIChzdGF0ZSkgPT4gewogICAgY29uc3QgbmV4dCA9IHNlbGVjdG9yKHN0YXRlKQogICAgcmV0dXJuIHNoYWxsb3cocHJldi5jdXJyZW50LCBuZXh0KQogICAgICA/IChwcmV2LmN1cnJlbnQgYXMgVSkKICAgICAgOiAocHJldi5jdXJyZW50ID0gbmV4dCkKICB9Cn0K"
+          },
+          "error": null,
+          "elapsed_ns": 1755286
+        },
+        {
+          "stage": "source-read",
+          "path": "src/shallow.ts",
+          "first": 1,
+          "last": 2,
+          "source": {
+            "sha256": "40a8e406fb5653b0ebcc76260f82350e0138ed2904e4d0b23d0cef8e3de47766",
+            "bytes": 95,
+            "base64": "ZXhwb3J0IHsgc2hhbGxvdyB9IGZyb20gJy4vdmFuaWxsYS9zaGFsbG93LnRzJwpleHBvcnQgeyB1c2VTaGFsbG93IH0gZnJvbSAnLi9yZWFjdC9zaGFsbG93LnRzJwo="
+          },
+          "error": null,
+          "elapsed_ns": 502892
+        }
+      ],
+      "application_state": "fresh-export",
+      "os_cache": null,
+      "provider_tokens": null,
+      "agent_seconds": null,
+      "grounded_success": null
+    },
+    {
+      "tool": "sigmap",
+      "task": "development",
+      "identity": null,
+      "setup_error": "CalledProcessError",
+      "events": [],
+      "application_state": "fresh-export",
+      "os_cache": null,
+      "provider_tokens": null,
+      "agent_seconds": null,
+      "grounded_success": null
+    },
+    {
+      "tool": "sigmap",
+      "task": "heldout",
+      "identity": null,
+      "setup_error": "CalledProcessError",
+      "events": [],
+      "application_state": "fresh-export",
+      "os_cache": null,
+      "provider_tokens": null,
+      "agent_seconds": null,
+      "grounded_success": null
+    }
+  ]
+}
