@@ -113,7 +113,7 @@ def smoke(spec, runner_os, runner_cpu, package):
         with tarfile.open(package, "r:gz") as archive:
             expected = archive.extractfile("package/bin/astrograph").read()
         require(exe.read_bytes() == expected, "npm bin differs from the verified universal executable")
-        subprocess.run(["lipo", "-verify_arch", "arm64", "x86_64", str(exe)], check=True)
+        subprocess.run(["lipo", str(exe), "-verify_arch", "arm64", "x86_64"], check=True)
         reported = subprocess.check_output([str(exe), "--version"], text=True).strip().split()
         require(reported and reported[-1] == VERSION, "Wrong executable version")
         subprocess.run(["python3", "rust/tests/native_stdio.py", str(exe)], check=True)
