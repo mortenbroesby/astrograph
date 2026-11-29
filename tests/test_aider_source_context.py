@@ -1,0 +1,55 @@
+import copy
+import json
+import unittest
+
+from benchmarks.aider.capture import HERE, P, identity, sections
+from benchmarks.aider.replay import replay
+
+
+class AiderReplayTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.record = json.loads((HERE / "record.json").read_bytes())
+        cls.objects = json.loads((HERE.parent / "comparators/source-objects.json").read_bytes())
+        cls.objects.update(json.loads((HERE / "extra-source-objects.json").read_bytes()))
+
+    def test_repeat_replay(self):
+        first = replay(self.record, self.objects)
+        self.assertEqual(first, replay(self.record, self.objects))
+        self.assertEqual([r["task"] for r in first["attempts"]], P["order"])
+        self.assertEqual(first["shared_setup_attempts"], len(self.record["setup"]))
+        self.assertTrue(any(r["recovered_facts"] for r in first["attempts"]))
+        self.assertTrue(all(r["provider_tokens"] is None for r in first["attempts"]))
+
+    def test_wrong_file_as_selected(self):
+        record = copy.deepcopy(self.record)
+        event = next(e for row in record["attempts"] for e in row["events"] if e.get("sections"))
+        path, block = next(iter(event["sections"].items()))
+        event["sections"][path] = block.replace("USER " + path + "\n", "USER src/not-selected.ts\n",1)
+        with self.assertRaisesRegex(ValueError,"source artifact"):
+            replay(record, self.objects)
+
+    def test_rehashed_wrong_source(self):
+        record = copy.deepcopy(self.record)
+        event = next(e for row in record["attempts"] for e in row["events"] if e.get("sections"))
+        path, block = next(iter(event["sections"].items()))
+        lines = block.splitlines(keepends=True)
+        lines[2] = "USER alternate file content\n"
+        event["sections"][path] = "".join(lines)
+        event["stdout"] = identity(event["sections"][path].encode())
+        with self.assertRaisesRegex(ValueError,"wrong source bytes"):
+            replay(record, self.objects)
+
+    def test_missing_rows_and_modified_map(self):
+        record = copy.deepcopy(self.record)
+        record["attempts"].pop()
+        with self.assertRaisesRegex(ValueError,"roster"):
+            replay(record, self.objects)
+        record = copy.deepcopy(self.record)
+        event = next(e for e in record["setup"] if "display" in e)
+        event["display"] += "src/synthetic.ts:\n"
+        with self.assertRaisesRegex(ValueError,"map artifact"):
+            replay(record, self.objects)
+
+    def test_partial_render_cannot_create_complete_section(self):
+        self.assertEqual(sections(b"USER a.ts\nUSER ```\nUSER partial\n", ["a.ts"]), {})

@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "protocol_sha256": "d537419175b801a2fe0a6be517748dfb4940e4b601431d10f06ecb6aadccb969",
+  "setup": [
+    {
+      "name": "map-cold",
+      "argv": [
+        "--config",
+        "<empty-yaml-object>",
+        "--model",
+        "gpt-4o",
+        "--map-tokens",
+        "1024",
+        "--map-multiplier-no-files",
+        "1",
+        "--analytics-disable",
+        "--no-check-update",
+        "--no-auto-commits",
+        "--no-gitignore",
+        "--no-pretty",
+        "--yes-always",
+        "--show-repo-map"
+      ],
+      "elapsed_ns": 360085746240,
+      "exit_code": null,
+      "error": "timeout",
+      "stdout": {
+        "bytes": 1348,
+        "sha256": "1ce5245bf1fa1e513a582566ebaf714408c3923d54a63e2bce7152b3c44409cc"
+      },
+      "stderr": {
+        "bytes": 1910,
+        "sha256": "8c3674a99b7895b1c0241ec2afa039a7ee2e09991c9a21e0bc8ceaa12a2efbb1"
+      }
+    },
+    {
+      "name": "map-warm-retry-on-failure",
+      "argv": [
+        "--config",
+        "<empty-yaml-object>",
+        "--model",
+        "gpt-4o",
+        "--map-tokens",
+        "1024",
+        "--map-multiplier-no-files",
+        "1",
+        "--analytics-disable",
+        "--no-check-update",
+        "--no-auto-commits",
+        "--no-gitignore",
+        "--no-pretty",
+        "--yes-always",
+        "--show-repo-map"
+      ],
+      "elapsed_ns": 124887767983,
+      "exit_code": 0,
+      "error": null,
+      "stdout": {
+        "bytes": 4700,
+        "sha256": "ca5f80acdc39348a0fc4fab80385e8257ecbb6cbc83bc6a192bc352219d257e2"
+      },
+      "stderr": {
+        "bytes": 41,
+        "sha256": "dd7e4edb84ed0988e73d9fef5f031910be61df17b9bc3ca63a7eac522f1e5a4d"
+      },
+      "display": "Here are summaries of some files present in my git repository.\nDo not propose changes to these files, treat them as *read-only*.\nIf you need to edit any of these files, ask me to *add them to the chat* first.\n\nexamples/demo/src/components/Details.jsx:\n\u2502export default function Details() {\n\u22ee\n\nexamples/demo/src/components/Fireflies.jsx:\n\u22ee\n\u2502const r = () => Math.max(0.2, Math.random())\n\u2502\n\u22ee\n\nsrc/middleware/immer.ts:\n\u22ee\n\u2502type ImmerImpl = <T>(\n\u2502  storeInitializer: StateCreator<T, [], []>,\n\u22ee\n\u2502const immerImpl: ImmerImpl = (initializer) => (set, get, store) => {\n\u2502  type T = ReturnType<typeof initializer>\n\u2502\n\u2502  store.setState = (updater, replace, ...args) => {\n\u2502    const nextState = (\n\u2502      typeof updater === 'function' ? produce(updater as any) : updater\n\u2502    ) as ((s: T) => T) | T | Partial<T>\n\u2502\n\u2502    return set(nextState, replace as any, ...args)\n\u2502  }\n\u2502\n\u22ee\n\nsrc/middleware/persist.ts:\n\u22ee\n\u2502type JsonStorageOptions = {\n\u2502  reviver?: (key: string, value: unknown) => unknown\n\u2502  replacer?: (key: string, value: unknown) => unknown\n\u22ee\n\u2502const persistImpl: PersistImpl = (config, baseOptions) => (set, get, api) => {\n\u2502  type S = ReturnType<typeof config>\n\u2502  let options = {\n\u2502    storage: createJSONStorage<S, void>(() => localStorage),\n\u2502    partialize: (state: S) => state,\n\u2502    version: 0,\n\u2502    merge: (persistedState: unknown, currentState: S) => ({\n\u2502      ...currentState,\n\u2502      ...(persistedState as object),\n\u2502    }),\n\u22ee\n\u2502type PersistImpl = <T>(\n\u2502  storeInitializer: StateCreator<T, [], []>,\n\u2502  options: PersistOptions<T, T>,\n\u22ee\n\nsrc/middleware/redux.ts:\n\u22ee\n\u2502type ReduxImpl = <T, A extends Action>(\n\u2502  reducer: (state: T, action: A) => T,\n\u2502  initialState: T,\n\u22ee\n\nsrc/react.ts:\n\u22ee\n\u2502export function useStore<S extends ReadonlyStoreApi<unknown>>(\n\u2502  api: S,\n\u22ee\n\u2502export function useStore<S extends ReadonlyStoreApi<unknown>, U>(\n\u2502  api: S,\n\u2502  selector: (state: ExtractState<S>) => U,\n\u22ee\n\u2502export function useStore<TState, StateSlice>(\n\u2502  api: ReadonlyStoreApi<TState>,\n\u2502  selector: (state: TState) => StateSlice = identity as any,\n\u22ee\n\nsrc/types.d.ts:\n\u2502declare interface ImportMeta {\n\u22ee\n\nsrc/vanilla.ts:\n\u22ee\n\u2502type CreateStoreImpl = <\n\u2502  T,\n\u2502  Mos extends [StoreMutatorIdentifier, unknown][] = [],\n\u22ee\n\ntests/persistAsync.test.tsx:\n\u22ee\n\u2502    function MapDisplay() {\n\u2502      const { map } = useBoundStore()\n\u22ee\n\u2502    function MapDisplay() {\n\u2502      const { map } = useBoundStore()\n\u22ee\n\ntests/test-utils.ts:\n\u2502type ReplacedMap = {\n\u22ee\n\ntests/types.test.tsx:\n\u22ee\n\u2502it('can use exposed types', () => {\n\u2502  type ExampleState = {\n\u2502    num: number\n\u2502    numGet: () => number\n\u2502    numGetState: () => number\n\u2502    numSet: (v: number) => void\n\u2502    numSetState: (v: number) => void\n\u2502  }\n\u2502\n\u2502  const listener = (state: ExampleState) => {\n\u22ee\n\ntests/vanilla/shallow.test.tsx:\n\u22ee\n\u2502describe('shallow', () => {\n\u2502  it('compares primitive values', () => {\n\u2502    expect(shallow(true, true)).toBe(true)\n\u2502    expect(shallow(true, false)).toBe(false)\n\u2502\n\u2502    expect(shallow(1, 1)).toBe(true)\n\u2502    expect(shallow(1, 2)).toBe(false)\n\u2502\n\u2502    expect(shallow('zustand', 'zustand')).toBe(true)\n\u2502    expect(shallow('zustand', 'redux')).toBe(false)\n\u22ee\n\u2502  it('compares functions', () => {\n\u2502    function firstFnCompare() {\n\u2502      return { foo: 'bar' }\n\u2502    }\n\u2502\n\u2502    function secondFnCompare() {\n\u2502      return { foo: 'bar' }\n\u2502    }\n\u2502\n\u2502    expect(shallow(firstFnCompare, firstFnCompare)).toBe(true)\n\u2502\n\u22ee\n\n",
+      "display_identity": {
+        "bytes": 3540,
+        "sha256": "4ad357bf5a0a32a46144e06ab65188f85e9a610b5571493080a4af3a5a8ea816"
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "task": "development",
+      "setup_ref": "shared-map",
+      "events": [
+        {
+          "name": "development-lookup",
+          "argv": [
+            "--no-config",
+            "--sort",
+            "path",
+            "-l",
+            "-F",
+            "--",
+            "createStoreImpl",
+            "src/middleware/immer.ts",
+            "src/middleware/persist.ts",
+            "src/middleware/redux.ts",
+            "src/react.ts",
+            "src/types.d.ts",
+            "src/vanilla.ts"
+          ],
+          "elapsed_ns": 62525691,
+          "exit_code": 0,
+          "error": null,
+          "stdout": {
+            "bytes": 15,
+            "sha256": "fbceaa2d0535bc3f501758134d6aac767dae0bdae4f8102dffdbfa59ed0fbbc4"
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "matches": [
+            "src/vanilla.ts"
+          ]
+        },
+        {
+          "name": "development-context",
+          "argv": [
+            "--config",
+            "<empty-yaml-object>",
+            "--model",
+            "gpt-4o",
+            "--map-tokens",
+            "1024",
+            "--map-multiplier-no-files",
+            "1",
+            "--analytics-disable",
+            "--no-check-update",
+            "--no-auto-commits",
+            "--no-gitignore",
+            "--no-pretty",
+            "--yes-always",
+            "--read",
+            "src/vanilla.ts",
+            "--show-prompts"
+          ],
+          "elapsed_ns": 22929563425,
+          "exit_code": 0,
+          "error": null,
+          "stdout": {
+            "bytes": 21697,
+            "sha256": "cd2750fb21b054a7eac78615df042fae68461ad729efbc1cb4a34928407283c1"
+          },
+          "stderr": {
+            "bytes": 41,
+            "sha256": "dd7e4edb84ed0988e73d9fef5f031910be61df17b9bc3ca63a7eac522f1e5a4d"
+          },
+          "sections": {
+            "src/vanilla.ts": "USER src/vanilla.ts\nUSER ```\nUSER type SetStateInternal<T> = {\nUSER   _(\nUSER     partial: T | Partial<T> | { _(state: T): T | Partial<T> }['_'],\nUSER     replace?: false,\nUSER   ): void\nUSER   _(state: T | { _(state: T): T }['_'], replace: true): void\nUSER }['_']\nUSER \nUSER export interface StoreApi<T> {\nUSER   setState: SetStateInternal<T>\nUSER   getState: () => T\nUSER   getInitialState: () => T\nUSER   subscribe: (listener: (state: T, prevState: T) => void) => () => void\nUSER }\nUSER \nUSER export type ExtractState<S> = S extends { getState: () => infer T } ? T : never\nUSER \nUSER type Get<T, K, F> = K extends keyof T ? T[K] : F\nUSER \nUSER export type Mutate<S, Ms> = number extends Ms['length' & keyof Ms]\nUSER   ? S\nUSER   : Ms extends []\nUSER     ? S\nUSER     : Ms extends [[infer Mi, infer Ma], ...infer Mrs]\nUSER       ? Mutate<StoreMutators<S, Ma>[Mi & StoreMutatorIdentifier], Mrs>\nUSER       : never\nUSER \nUSER export type StateCreator<\nUSER   T,\nUSER   Mis extends [StoreMutatorIdentifier, unknown][] = [],\nUSER   Mos extends [StoreMutatorIdentifier, unknown][] = [],\nUSER   U = T,\nUSER > = ((\nUSER   setState: Get<Mutate<StoreApi<T>, Mis>, 'setState', never>,\nUSER   getState: Get<Mutate<StoreApi<T>, Mis>, 'getState', never>,\nUSER   store: Mutate<StoreApi<T>, Mis>,\nUSER ) => U) & { $$storeMutators?: Mos }\nUSER \nUSER // eslint-disable-next-line @typescript-eslint/no-unused-vars, @typescript-eslint/no-empty-object-type\nUSER export interface StoreMutators<S, A> {}\nUSER export type StoreMutatorIdentifier = keyof StoreMutators<unknown, unknown>\nUSER \nUSER type CreateStore = {\nUSER   <T, Mos extends [StoreMutatorIdentifier, unknown][] = []>(\nUSER     initializer: StateCreator<T, [], Mos>,\nUSER   ): Mutate<StoreApi<T>, Mos>\nUSER \nUSER   <T>(): <Mos extends [StoreMutatorIdentifier, unknown][] = []>(\nUSER     initializer: StateCreator<T, [], Mos>,\nUSER   ) => Mutate<StoreApi<T>, Mos>\nUSER }\nUSER \nUSER type CreateStoreImpl = <\nUSER   T,\nUSER   Mos extends [StoreMutatorIdentifier, unknown][] = [],\nUSER >(\nUSER   initializer: StateCreator<T, [], Mos>,\nUSER ) => Mutate<StoreApi<T>, Mos>\nUSER \nUSER const createStoreImpl: CreateStoreImpl = (createState) => {\nUSER   type TState = ReturnType<typeof createState>\nUSER   type Listener = (state: TState, prevState: TState) => void\nUSER   let state: TState\nUSER   const listeners: Set<Listener> = new Set()\nUSER \nUSER   const setState: StoreApi<TState>['setState'] = (partial, replace) => {\nUSER     // TODO: Remove type assertion once https://github.com/microsoft/TypeScript/issues/37663 is resolved\nUSER     // https://github.com/microsoft/TypeScript/issues/37663#issuecomment-759728342\nUSER     const nextState =\nUSER       typeof partial === 'function'\nUSER         ? (partial as (state: TState) => TState)(state)\nUSER         : partial\nUSER     if (!Object.is(nextState, state)) {\nUSER       const previousState = state\nUSER       state =\nUSER         (replace ?? (typeof nextState !== 'object' || nextState === null))\nUSER           ? (nextState as TState)\nUSER           : Object.assign({}, state, nextState)\nUSER       listeners.forEach((listener) => listener(state, previousState))\nUSER     }\nUSER   }\nUSER \nUSER   const getState: StoreApi<TState>['getState'] = () => state\nUSER \nUSER   const getInitialState: StoreApi<TState>['getInitialState'] = () =>\nUSER     initialState\nUSER \nUSER   const subscribe: StoreApi<TState>['subscribe'] = (listener) => {\nUSER     listeners.add(listener)\nUSER     // Unsubscribe\nUSER     return () => listeners.delete(listener)\nUSER   }\nUSER \nUSER   const api = { setState, getState, getInitialState, subscribe }\nUSER   const initialState = (state = createState(setState, getState, api))\nUSER   return api as any\nUSER }\nUSER \nUSER export const createStore = ((createState) =>\nUSER   createState ? createStoreImpl(createState) : createStoreImpl) as CreateStore\nUSER ```\n"
+          }
+        }
+      ],
+      "provider_tokens": null,
+      "grounded_success": null,
+      "agent_seconds": null,
+      "os_cache": null
+    },
+    {
+      "task": "heldout",
+      "setup_ref": "shared-map",
+      "events": [
+        {
+          "name": "heldout-lookup",
+          "argv": [
+            "--no-config",
+            "--sort",
+            "path",
+            "-l",
+            "-F",
+            "--",
+            "useShallow",
+            "src/middleware/immer.ts",
+            "src/middleware/persist.ts",
+            "src/middleware/redux.ts",
+            "src/react.ts",
+            "src/types.d.ts",
+            "src/vanilla.ts"
+          ],
+          "elapsed_ns": 43460508,
+          "exit_code": 1,
+          "error": null,
+          "stdout": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "stderr": {
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      ],
+      "provider_tokens": null,
+      "grounded_success": null,
+      "agent_seconds": null,
+      "os_cache": null
+    }
+  ]
+}
