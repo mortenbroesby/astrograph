@@ -11,6 +11,8 @@ Use the [roadmap](../specs/roadmap.md) for product order and the [task queue](ta
 - [x] Ran the [approved Frontend Lab repeat](https://github.com/mortenbroesby/astrograph/pull/219) from base `0e5446f2`. The trusted controller ran `start`, an implementer attempt, `submit`, a read-only verifier attempt, then `ready 220`, `merge 220` and `integrate 220`. The verifier accepted all three criteria for `e41301d5`. [CI](https://github.com/mortenbroesby/astrograph/actions/runs/46237255545) passed and [PR #220](https://github.com/mortenbroesby/astrograph/pull/220) merged as `b9fd511d`. The ledger returned to idle with one integration and the earlier abandoned claim. [Trial commands and results](../benchmarks/frontend-lab/native-repeat.md)
 - [x] Compared missing or invalid Rust CI evidence before and after [PR #172](https://github.com/mortenbroesby/astrograph/pull/172). The earlier controller accepted four invalid cases. The updated controller rejected all four. During #220 it also refused readiness while the new CI run was pending. Running the same command after all checks passed succeeded. [Before-and-after evidence](SESSION.md#post-cli-reconciliation-at-144b5f2a)
 
+- [ ] Authenticate a contract-pinned publication on an ordinary offline verifier’s first attempt and reject stale or mismatched receipts before charging the attempt. [Controller evidence](../openspec/changes/verify-publication-receipts/design.md) · [#279](https://github.com/mortenbroesby/astrograph/issues/279)
+
 ## Product scope · [#173](https://github.com/mortenbroesby/astrograph/issues/173)
 
 - [x] Publish the first developer journey, staged scope and five measurable drivers. [Laptop journey](https://github.com/mortenbroesby/astrograph/pull/177)
