@@ -14,3 +14,5 @@ Exercise the public adapter with a fixture whose bytes you control. Include mult
 As verifier, inspect the frozen candidate and replay the boundary test. In a disposable copy, substitute a character count for a byte length or shift one coordinate while keeping the excerpt plausible. Record which assertion rejects the change and rerun on the unmodified candidate. If the contract includes edits or checkout isolation, repeat the read after changing one checkout and check the result against the specific source the handle identifies.
 
 For selected reads, run the [freshness scenario](../../../benchmarks/selected_source.py) with the candidate adapter bound to its temporary checkout. The [harness tests](../../../tests/test_selected_source.py) use scripted observations to verify the checks themselves. Record a separate result when the production adapter is exercised.
+
+For coverage, serialized budgets, checkout isolation or index refresh, select the corresponding boundary test in the [Rust verification guide](../../../docs/rust-verification.md).
