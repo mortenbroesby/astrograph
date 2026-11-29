@@ -1,0 +1,322 @@
+[
+  {
+    "pair": 1,
+    "condition": "scan",
+    "corpus": "nemlig",
+    "seconds": {
+      "cold": 0.24169,
+      "different": 0.246807,
+      "restart": 0.230116,
+      "edit": 0.224814
+    },
+    "cache_file_bytes": 0,
+    "shutdown_seconds": [
+      0.00089,
+      0.009308
+    ]
+  },
+  {
+    "pair": 1,
+    "condition": "lazy",
+    "corpus": "nemlig",
+    "seconds": {
+      "cold": 2.277469,
+      "different": 0.344435,
+      "restart": 0.291885,
+      "edit": 0.198233
+    },
+    "cache_file_bytes": 1908736,
+    "shutdown_seconds": [
+      0.604692,
+      0.003018
+    ]
+  },
+  {
+    "pair": 1,
+    "condition": "scan",
+    "corpus": "zustand",
+    "seconds": {
+      "cold": 0.064281,
+      "different": 0.037047,
+      "restart": 0.088069,
+      "edit": 0.034678
+    },
+    "cache_file_bytes": 0,
+    "shutdown_seconds": [
+      0.000559,
+      0.000562
+    ]
+  },
+  {
+    "pair": 1,
+    "condition": "lazy",
+    "corpus": "zustand",
+    "seconds": {
+      "cold": 0.06826,
+      "different": 0.062265,
+      "restart": 0.068017,
+      "edit": 0.03707
+    },
+    "cache_file_bytes": 299008,
+    "shutdown_seconds": [
+      0.060606,
+      0.00203
+    ]
+  },
+  {
+    "pair": 2,
+    "condition": "lazy",
+    "corpus": "nemlig",
+    "seconds": {
+      "cold": 0.223664,
+      "different": 0.285963,
+      "restart": 0.201094,
+      "edit": 0.219095
+    },
+    "cache_file_bytes": 1912832,
+    "shutdown_seconds": [
+      0.485185,
+      0.010045
+    ]
+  },
+  {
+    "pair": 2,
+    "condition": "scan",
+    "corpus": "nemlig",
+    "seconds": {
+      "cold": 0.21453,
+      "different": 0.209363,
+      "restart": 0.196907,
+      "edit": 0.205311
+    },
+    "cache_file_bytes": 0,
+    "shutdown_seconds": [
+      0.000821,
+      0.000733
+    ]
+  },
+  {
+    "pair": 2,
+    "condition": "lazy",
+    "corpus": "zustand",
+    "seconds": {
+      "cold": 0.062533,
+      "different": 0.038928,
+      "restart": 0.064832,
+      "edit": 0.032875
+    },
+    "cache_file_bytes": 303104,
+    "shutdown_seconds": [
+      0.09942,
+      0.007013
+    ]
+  },
+  {
+    "pair": 2,
+    "condition": "scan",
+    "corpus": "zustand",
+    "seconds": {
+      "cold": 0.077391,
+      "different": 0.036782,
+      "restart": 0.062865,
+      "edit": 0.037499
+    },
+    "cache_file_bytes": 0,
+    "shutdown_seconds": [
+      0.000515,
+      0.000679
+    ]
+  },
+  {
+    "pair": 3,
+    "condition": "scan",
+    "corpus": "nemlig",
+    "seconds": {
+      "cold": 0.25917,
+      "different": 0.328108,
+      "restart": 0.425208,
+      "edit": 0.270057
+    },
+    "cache_file_bytes": 0,
+    "shutdown_seconds": [
+      0.000923,
+      0.00079
+    ]
+  },
+  {
+    "pair": 3,
+    "condition": "lazy",
+    "corpus": "nemlig",
+    "seconds": {
+      "cold": 0.364171,
+      "different": 0.2904,
+      "restart": 0.195168,
+      "edit": 0.664564
+    },
+    "cache_file_bytes": 1900544,
+    "shutdown_seconds": [
+      0.410677,
+      0.014856
+    ]
+  },
+  {
+    "pair": 3,
+    "condition": "scan",
+    "corpus": "zustand",
+    "seconds": {
+      "cold": 0.117536,
+      "different": 0.042483,
+      "restart": 0.070198,
+      "edit": 0.434939
+    },
+    "cache_file_bytes": 0,
+    "shutdown_seconds": [
+      0.000672,
+      0.005427
+    ]
+  },
+  {
+    "pair": 3,
+    "condition": "lazy",
+    "corpus": "zustand",
+    "seconds": {
+      "cold": 0.079425,
+      "different": 0.116069,
+      "restart": 0.104453,
+      "edit": 0.052178
+    },
+    "cache_file_bytes": 303104,
+    "shutdown_seconds": [
+      0.137189,
+      0.002091
+    ]
+  },
+  {
+    "pair": 4,
+    "condition": "lazy",
+    "corpus": "nemlig",
+    "seconds": {
+      "cold": 0.378522,
+      "different": 0.35859,
+      "restart": 0.299356,
+      "edit": 0.328265
+    },
+    "cache_file_bytes": 1908736,
+    "shutdown_seconds": [
+      0.339651,
+      0.013468
+    ]
+  },
+  {
+    "pair": 4,
+    "condition": "scan",
+    "corpus": "nemlig",
+    "seconds": {
+      "cold": 0.432719,
+      "different": 0.223693,
+      "restart": 0.280733,
+      "edit": 0.336034
+    },
+    "cache_file_bytes": 0,
+    "shutdown_seconds": [
+      0.001158,
+      0.001064
+    ]
+  },
+  {
+    "pair": 4,
+    "condition": "lazy",
+    "corpus": "zustand",
+    "seconds": {
+      "cold": 0.077315,
+      "different": 0.04182,
+      "restart": 0.096904,
+      "edit": 0.045025
+    },
+    "cache_file_bytes": 307200,
+    "shutdown_seconds": [
+      0.083327,
+      0.002025
+    ]
+  },
+  {
+    "pair": 4,
+    "condition": "scan",
+    "corpus": "zustand",
+    "seconds": {
+      "cold": 0.073514,
+      "different": 0.040436,
+      "restart": 0.075413,
+      "edit": 0.030696
+    },
+    "cache_file_bytes": 0,
+    "shutdown_seconds": [
+      0.000647,
+      0.00063
+    ]
+  },
+  {
+    "pair": 5,
+    "condition": "scan",
+    "corpus": "nemlig",
+    "seconds": {
+      "cold": 0.251264,
+      "different": 0.65287,
+      "restart": 0.845637,
+      "edit": 0.553904
+    },
+    "cache_file_bytes": 0,
+    "shutdown_seconds": [
+      0.001447,
+      0.001701
+    ]
+  },
+  {
+    "pair": 5,
+    "condition": "lazy",
+    "corpus": "nemlig",
+    "seconds": {
+      "cold": 0.472538,
+      "different": 0.920286,
+      "restart": 0.480468,
+      "edit": 0.286164
+    },
+    "cache_file_bytes": 1912832,
+    "shutdown_seconds": [
+      0.415474,
+      0.002712
+    ]
+  },
+  {
+    "pair": 5,
+    "condition": "scan",
+    "corpus": "zustand",
+    "seconds": {
+      "cold": 0.069093,
+      "different": 0.065986,
+      "restart": 0.12701,
+      "edit": 0.085419
+    },
+    "cache_file_bytes": 0,
+    "shutdown_seconds": [
+      0.000702,
+      0.007085
+    ]
+  },
+  {
+    "pair": 5,
+    "condition": "lazy",
+    "corpus": "zustand",
+    "seconds": {
+      "cold": 0.078215,
+      "different": 0.057881,
+      "restart": 0.076244,
+      "edit": 0.052696
+    },
+    "cache_file_bytes": 299008,
+    "shutdown_seconds": [
+      0.074462,
+      0.002008
+    ]
+  }
+]

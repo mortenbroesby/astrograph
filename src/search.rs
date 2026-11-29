@@ -1,6 +1,6 @@
 use crate::walker;
 use globset::GlobMatcher;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io;
 use std::path::{Component, Path, PathBuf};
@@ -63,6 +63,119 @@ pub(crate) fn read_source(root: &Path, path: &Path) -> Option<String> {
     String::from_utf8(bytes).ok()
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
+struct FilePostings {
+    // Immutable per-content contributions to the live, filtered corpus.
+    token_total: usize,
+    passages: Vec<(std::ops::Range<usize>, usize)>,
+    terms: BTreeMap<String, Vec<(usize, usize)>>,
+}
+
+impl FilePostings {
+    fn build(source: &str) -> Self {
+        let mut index = Self {
+            token_total: 0,
+            passages: Vec::new(),
+            terms: BTreeMap::new(),
+        };
+        let mut offset = 0;
+        let lines: Vec<_> = source.split_inclusive('\n').collect();
+        for (id, chunk) in lines.chunks(BLOCK).enumerate() {
+            let end = offset + chunk.iter().map(|line| line.len()).sum::<usize>();
+            let tokens = words(&source[offset..end]);
+            index.token_total += tokens.len();
+            index.passages.push((offset..end, tokens.len()));
+            for token in tokens {
+                let postings = index.terms.entry(token).or_default();
+                match postings.last_mut() {
+                    Some((last, frequency)) if *last == id => *frequency += 1,
+                    _ => postings.push((id, 1)),
+                }
+            }
+            offset = end;
+        }
+        index
+    }
+
+    fn score_inputs(
+        &self,
+        terms: &[&String],
+        path_counts: &[usize],
+        df: &mut [usize],
+    ) -> BTreeMap<usize, Vec<usize>> {
+        let mut matches = BTreeMap::new();
+        for (j, term) in terms.iter().enumerate() {
+            let postings = self
+                .terms
+                .get(term.as_str())
+                .map(Vec::as_slice)
+                .unwrap_or_default();
+            df[j] += if path_counts[j] > 0 {
+                for id in 0..self.passages.len() {
+                    matches.entry(id).or_insert_with(|| path_counts.to_vec());
+                }
+                self.passages.len()
+            } else {
+                postings.len()
+            };
+            for &(id, frequency) in postings {
+                matches.entry(id).or_insert_with(|| path_counts.to_vec())[j] += frequency;
+            }
+        }
+        matches
+    }
+}
+
+#[derive(Default)]
+pub(crate) struct Warmup {
+    sources: Vec<String>,
+    bytes: usize,
+    worker: Option<std::thread::JoinHandle<()>>,
+}
+
+impl Warmup {
+    fn retain(&mut self, source: String) {
+        if self
+            .worker
+            .as_ref()
+            .is_some_and(|worker| !worker.is_finished())
+            || self.sources.len() >= 4096
+            || self.bytes + source.len() > 8 * 1024 * 1024
+        {
+            return;
+        }
+        self.bytes += source.len();
+        self.sources.push(source);
+    }
+
+    pub(crate) fn after_flush(&mut self, root: &Path) {
+        if self.sources.is_empty() {
+            return;
+        }
+        let sources = std::mem::take(&mut self.sources);
+        self.bytes = 0;
+        let root = root.to_owned();
+        self.worker = std::thread::Builder::new()
+            .name("lexical-index".into())
+            .spawn(move || {
+                let Some(index) = crate::index::Index::lexical(&root, true) else {
+                    return;
+                };
+                for source in sources {
+                    let key = index.key(false, &source);
+                    index.write(&key, &FilePostings::build(&source));
+                }
+            })
+            .ok();
+    }
+
+    pub(crate) fn finish(self) {
+        if let Some(worker) = self.worker {
+            let _ = worker.join();
+        }
+    }
+}
+
 struct Block {
     path: PathBuf,
     first: usize,
@@ -90,7 +203,14 @@ pub(crate) fn search(
     query: &str,
     limit: usize,
     include: Option<&GlobMatcher>,
+    warmup: &mut Warmup,
 ) -> io::Result<SearchResult> {
+    let enabled = std::env::var_os("ASTROGRAPH_CACHE_DIR").is_some();
+    let index = enabled
+        .then(|| crate::index::Index::lexical(root, false))
+        .flatten();
+    let mut reused = 0usize;
+    let mut scanned = 0usize;
     let mut partial = false;
     let terms: BTreeSet<_> = words(query).into_iter().collect();
     let terms: Vec<_> = terms.iter().collect();
@@ -123,19 +243,48 @@ pub(crate) fn search(
             continue;
         };
         let path_words = words(&path.to_string_lossy());
+        let cached: Option<FilePostings> = index
+            .as_ref()
+            .and_then(|db| db.read(&db.key(false, &source)));
+        let mut path_counts = vec![0; terms.len()];
+        for token in &path_words {
+            if let Ok(j) = terms.binary_search(&token) {
+                path_counts[j] += 1;
+            }
+        }
+        if let Some(cached) = cached {
+            reused += 1;
+            documents += cached.passages.len();
+            total_len += cached.token_total + cached.passages.len() * path_words.len();
+            for (id, counts) in cached.score_inputs(&terms, &path_counts, &mut df) {
+                let (span, token_len) = &cached.passages[id];
+                if span.len() <= MAX_EXCERPT {
+                    candidates.push(Block {
+                        path: path.to_owned(),
+                        first: id * BLOCK + 1,
+                        text: source[span.clone()].to_owned(),
+                        counts,
+                        len: token_len + path_words.len(),
+                    });
+                }
+            }
+            continue;
+        }
+        scanned += 1;
         let lines: Vec<_> = source.split_inclusive('\n').collect();
         for (i, chunk) in lines.chunks(BLOCK).enumerate() {
             let text = chunk.concat();
+            let mut counts = path_counts.clone();
             let tokens = words(&text);
-            let len = tokens.len() + path_words.len();
-            total_len += len;
-            documents += 1;
-            let mut counts = vec![0; terms.len()];
-            for token in tokens.iter().chain(&path_words) {
+            let token_count = tokens.len();
+            for token in &tokens {
                 if let Ok(j) = terms.binary_search(&token) {
                     counts[j] += 1;
                 }
             }
+            let len = token_count + path_words.len();
+            total_len += len;
+            documents += 1;
             if counts.iter().any(|n| *n > 0) {
                 for (j, n) in counts.iter().enumerate() {
                     df[j] += usize::from(*n > 0);
@@ -151,6 +300,12 @@ pub(crate) fn search(
                 }
             }
         }
+        if enabled {
+            warmup.retain(source);
+        }
+    }
+    if std::env::var_os("ASTROGRAPH_INDEX_STATS").as_deref() == Some(std::ffi::OsStr::new("1")) {
+        eprintln!("astrograph lexical scanned={scanned} reused={reused}");
     }
     let avg = total_len as f64 / documents.max(1) as f64;
     let mut ranked: Vec<_> = candidates
@@ -237,7 +392,7 @@ mod tests {
                 fs::write(&path, &source)?;
                 for line in [1, 12, 13, 24, 25, 29] {
                     let query = format!("needle{line}");
-                    let hits = search(&root, &query, 1, None)?.hits;
+                    let hits = search(&root, &query, 1, None, &mut super::Warmup::default())?.hits;
                     assert_eq!(hits.len(), 1, "{query}");
                     let hit = &hits[0];
                     assert_eq!(hit.path, std::path::Path::new("sample.ts"));

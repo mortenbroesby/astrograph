@@ -48,6 +48,7 @@ def trial(binary, repo, case, mode):
             archive.seek(0)
             subprocess.run(["tar", "-xf", "-", "-C", root], stdin=archive, check=True)
         elapsed, fingerprints = {}, {}
+        shutdown_seconds = []
         for stages in (("cold", "different"), ("restart", "edit")):
             start = time.perf_counter()
             with subprocess.Popen([binary, "serve", "--root", root], stdin=subprocess.PIPE,
@@ -71,13 +72,16 @@ def trial(binary, repo, case, mode):
                     elapsed[stage] = round(end - start, 6)
                     if stage != "different" and not any(h["path"] == case["path"] for h in hits):
                         raise ValueError(f"missing labeled source for {stage}")
+                shutdown_start = time.perf_counter()
                 server.stdin.close()
+            shutdown_seconds.append(round(time.perf_counter() - shutdown_start, 6))
             if server.returncode:
                 raise ValueError(f"server exited {server.returncode}")
         if fingerprints["restart"] != fingerprints["cold"]:
             raise ValueError("fresh process changed search results")
         size = sum(p.stat().st_size for p in cache.rglob("*") if p.is_file())
-        return dict(seconds=elapsed, fingerprints=fingerprints, cache_file_bytes=size)
+        return dict(seconds=elapsed, fingerprints=fingerprints, cache_file_bytes=size,
+                    shutdown_seconds=shutdown_seconds)
 
 
 if __name__ == "__main__":
@@ -87,13 +91,20 @@ if __name__ == "__main__":
     parser.add_argument("repository", type=Path)
     parser.add_argument("mode", choices=["declarations", "lexical"])
     parser.add_argument("--repeat", type=int, default=5)
+    parser.add_argument("--compare-with", type=Path, help="scan binary for alternating paired trials")
     args = parser.parse_args()
     case = json.loads((HERE / "protocol.json").read_text())[args.corpus]
     if args.repeat < 1:
         parser.error("--repeat must be positive")
     oracle = json.loads((HERE / "scan-oracle.json").read_text())[args.corpus][args.mode]
-    for _ in range(args.repeat):
-        row = trial(args.binary.resolve(), args.repository, case, args.mode)
-        if row["fingerprints"] != oracle:
-            raise ValueError("ordered hits, coordinates, excerpts or coverage differ from scan oracle")
-        print(json.dumps(dict(corpus=args.corpus, mode=args.mode, **row)), flush=True)
+    conditions = [("candidate", args.binary.resolve())]
+    if args.compare_with:
+        conditions.insert(0, ("scan", args.compare_with.resolve()))
+    for pair in range(args.repeat):
+        order = conditions if pair % 2 == 0 else reversed(conditions)
+        for condition, binary in order:
+            row = trial(binary, args.repository, case, args.mode)
+            if row["fingerprints"] != oracle:
+                raise ValueError("ordered hits, coordinates, excerpts or coverage differ from scan oracle")
+            print(json.dumps(dict(pair=pair + 1, condition=condition, corpus=args.corpus,
+                                  mode=args.mode, **row)), flush=True)
