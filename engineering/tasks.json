@@ -562,5 +562,38 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
+  },
+  {
+    "id": "replay-rg-sigmap-evidence",
+    "status": "approved",
+    "depends_on": [
+      "historical-measurement-replay"
+    ],
+    "goal": "Reproduce where two directed developer workflows discover a file and where they actually recover the source needed to explain it.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Find the implementation from a description",
+      "observed_gap": "A manual SigMap development probe ranked the right file fourth but its expanded context omitted the target declaration.",
+      "developer_benefit": "Determine which additional reads produce grounded evidence and where a competing workflow stops short.",
+      "priority": "First bounded comparator artifact replay under #174 and #237, after the common historical measurement format."
+    },
+    "acceptance": [
+      "Freeze the pinned public Zustand corpus, exact rg and SigMap inputs, two-tool by two-question roster, query translations and expansion rules. Use createStoreImpl for development and the independently labeled useShallow prompt/ranges for evaluation. Keep label paths, ranges and expected facts out of the drivers.",
+      "Run both tools in their native discovery and source-expansion workflows. Record setup, state reuse, order, argv, source identity, fallback reads and every failed or unavailable attempt. Grade file discovery separately from exact source coverage. Report unmeasured agent and provider costs as null.",
+      "Publish versioned records with safe public artifacts or digests and exact rebuild recipes. Two offline replays must agree on every grade. An independent reviewer repeats one adapter, verifies one source span and independently rejects a wrong-source mutation, modified artifact and missing roster row against the frozen oracle."
+    ],
+    "specs": [
+      "openspec/changes/replay-comparator-evidence/design.md",
+      "openspec/changes/replay-comparator-evidence/specs/comparator-evidence/spec.md",
+      "specs/implementation/benchmarks.md",
+      "benchmarks/zustand-heldout/oracle.json"
+    ],
+    "write_roots": [
+      "benchmarks/comparators/",
+      "tests/test_comparator_replay.py",
+      "openspec/changes/replay-comparator-evidence/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1500
   }
 ]
