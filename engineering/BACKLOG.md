@@ -28,12 +28,13 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 | P0 | [#304](backlog/304.md) | Stage npm 2.0.0 first | `stage-native-npm-release` | [Design](../openspec/changes/distribute-native-npm/design.md) |
 | P1 | [#229](backlog/229.md) | Prove native platform parity | `verify-native-parity-receipts` | [Design](../specs/implementation/native-worktree-parity.md) |
 | P1 | [#224](backlog/224.md) | Follow the Birthday House import to its current export before and after retargeting | `local-import-binding` | [Design](../openspec/changes/verify-local-import-step/design.md) |
-| P1 | [#231](backlog/231.md) | Compare binding infrastructure before expanding supported syntax | `binding-infrastructure-trial` | [Design](../openspec/changes/verify-local-import-step/design.md) |
-| P1 | [#175](backlog/175.md) | Freeze Stage 1 API decisions against observed traces | `grounded-trace-pairs` | [Design](../openspec/changes/trace-frontend-behavior/design.md) |
+| P1 | [#224](backlog/224.md) | Discover and use the verified import step through the installed Codex launcher | `codex-launcher-follow-import` | [Design](../openspec/changes/verify-local-import-step/design.md) |
+| P1 | [#175](backlog/175.md) | Verify the complete projector trace in the original and edited trees | `birthday-house-behavior-trace` | [Design](../openspec/changes/trace-frontend-behavior/design.md) |
 | P1 | [#299](backlog/299.md) | Calibrate corroborating citations prospectively | `calibrate-citation-grading` | [Design](../openspec/changes/calibrate-citation-grading/design.md) |
-| P1 | [#225](backlog/225.md) | Compare cost per independently grounded answer | `grounded-journey-comparison` | [Design](../openspec/changes/compare-matched-codex-journeys/design.md) |
+| P1 | [#225](backlog/225.md) | Compare cost per independently grounded answer | `grounded-trace-pairs` | [Design](../openspec/changes/trace-frontend-behavior/design.md) |
 | P1 | [#174](backlog/174.md) | Establish comparable Stage 0 baselines | `native-baselines` | [Design](../openspec/changes/replay-comparator-evidence/design.md) |
 | P1 | [#230](backlog/230.md) | Verify portable source identity and private cache behavior | `portable-source-cache` | [Design](../specs/architecture/README.md) |
+| P2 | [#231](backlog/231.md) | Compare binding infrastructure before expanding supported syntax | `binding-infrastructure-trial` | [Design](../openspec/changes/verify-local-import-step/design.md) |
 | P2 | [#245](backlog/245.md) | Distribute the same binary through Homebrew after npm | `macos-homebrew-retrieval` | [Design](../specs/implementation/native-distribution.md) |
 | P2 | [#238](backlog/238.md) | Measure repeat queries and scaling before optimization | `measure-repeated-query-work` | [Design](../openspec/changes/measure-repeated-query-work/design.md) |
 | P2 | [#239](backlog/239.md) | Gate comparisons on grounded results and report failed trials | `offline-grounded-study-report` | [Design](../openspec/changes/report-grounded-agent-studies/design.md) |
