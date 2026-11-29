@@ -1,0 +1,15 @@
+{
+  "protocol_version": 1,
+  "binary_revision": "0959554b15cbbe97bc32b2b9633b3290953e0393",
+  "binary_sha256": "a1c41f6d5bfe064515b4e8969d45e35d4a994e85364360fba5e0ba4309ada230",
+  "corpus_revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+  "mode": "declarations",
+  "pairs": 6,
+  "order": "Use the unchanged paired_resources.order alternation. Both arms use identical release bytes and collect wait4 counters.",
+  "source_grade": "Use the existing frozen scan-oracle fingerprints for cold, different, restart and edit. A failed arm excludes both arms from the paired diagnostic.",
+  "wall_boundary": "Use cold or restart graded_seconds for the first correctly grounded retrieval following process start. Interpret wait4 CPU and counters across the entire corresponding server lifetime, including the later different or edit request.",
+  "cpu_boundary": "Compare summed user and system CPU seconds for the two corresponding process lifetimes.",
+  "similar_cpu": "Both totals must be positive and the absolute CPU difference must be at most 10 percent of the larger total. This is a descriptive filter chosen before collection.",
+  "interpretation": "Within cold and restart separately, include all six ordered pair deltas. Count missing data, failed pairs, exact time ties, CPU-ineligible pairs, and slower observations with greater, equal or lower involuntary switches. Fewer than two CPU-eligible nontied pairs with both counters make the association inconclusive. With two or more such pairs, report consistent positive coincidence only when every slower observation had more involuntary switches. Otherwise report mixed or absent coincidence. Neither result establishes a scheduling cause.",
+  "exit_policy": "Never gate CI, claim a product speed change or declare a memory/disk bottleneck from elapsed values. A zero count is a measured value; a missing count remains unknown."
+}
