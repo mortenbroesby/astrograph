@@ -849,32 +849,3 @@ class ReviewEvidenceTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
-class PublicationEvidenceExperiment(unittest.TestCase):
-    """One-time hosted attestation. The final candidate removes this network check."""
-
-    @unittest.skipUnless(os.environ.get("GITHUB_ACTIONS") == "true", "hosted publication evidence experiment")
-    def test_published_279_receipts(self):
-        import urllib.request
-
-        expected = {
-            7256758717: "101c15b13d0c500d979ce56b1e786ee5336ada49907213b44484a2f96c6fdac3",
-            7256763566: "bc625cbb74fc561818fb4e7ddf920931cd0787d8d5e1b34744d1ddbf65dd8f49",
-        }
-        endpoint = "https://api.github.com/repos/mortenbroesby/astrograph/issues"
-        for number, digest in expected.items():
-            url = f"{endpoint}/comments/{number}"
-            request = urllib.request.Request(url, headers={"User-Agent": "astrograph-publication-evidence"})
-            with urllib.request.urlopen(request, timeout=15) as response:
-                self.assertEqual(response.status, 200)
-                self.assertEqual(response.url, url)
-                data = json.loads(response.read(65537))
-            self.assertEqual(data["id"], number)
-            self.assertEqual(data["issue_url"], f"{endpoint}/279")
-            self.assertEqual(data["html_url"], f"https://github.com/mortenbroesby/astrograph/issues/279#issuecomment-{number}")
-            projection = {key: data[key] for key in ("id", "html_url", "issue_url", "body", "updated_at")}
-            raw = json.dumps(projection, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
-            actual = hashlib.sha256(raw).hexdigest()
-            self.assertEqual(actual, digest)
-            print(f"GitHub live publication verified: {data['html_url']} canonical SHA256 {actual}", flush=True)
