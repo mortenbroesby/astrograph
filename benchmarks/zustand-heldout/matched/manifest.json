@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "roster": [
+    {
+      "slot": 1,
+      "pair": 1,
+      "arm": "native"
+    },
+    {
+      "slot": 2,
+      "pair": 1,
+      "arm": "directed"
+    },
+    {
+      "slot": 3,
+      "pair": 2,
+      "arm": "directed"
+    },
+    {
+      "slot": 4,
+      "pair": 2,
+      "arm": "native"
+    },
+    {
+      "slot": 5,
+      "pair": 3,
+      "arm": "native"
+    },
+    {
+      "slot": 6,
+      "pair": 3,
+      "arm": "directed"
+    },
+    {
+      "slot": 7,
+      "pair": 4,
+      "arm": "directed"
+    },
+    {
+      "slot": 8,
+      "pair": 4,
+      "arm": "native"
+    }
+  ],
+  "revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+  "tree": "675dfd895848533c6a984399f45fb8a43067e204",
+  "oracle_sha256": "5637cb20dcf2a284da8e16917ac260182020aae83a8e6ca1644c788400a41ea4",
+  "source_files": [
+    "src/react/shallow.ts",
+    "src/vanilla/shallow.ts"
+  ],
+  "prompts": {
+    "native": "In Zustand's React useShallow, if my selector builds a new object each time, does the wrapper skip running my selector on subsequent calls? Where does it keep the previous result, and which object does it return when the new result is shallow-equal or different? Use only the local checkout. Cite repository-relative paths and line numbers for each answer. If the source available to you does not establish a detail, say which detail you cannot verify. Inspect only the supplied local checkout. Return a single JSON object with a \"claims\" array. Each entry must have \"text\" (a factual claim or explicit abstention) and \"citations\" (an array of {\"path\": repository-relative source path, \"start\": first line, \"end\": last line}, one-based and inclusive). Cite the full source range needed to establish each claim. No other text.",
+    "directed": "In Zustand's React useShallow, if my selector builds a new object each time, does the wrapper skip running my selector on subsequent calls? Where does it keep the previous result, and which object does it return when the new result is shallow-equal or different? Use only the local checkout. Cite repository-relative paths and line numbers for each answer. If the source available to you does not establish a detail, say which detail you cannot verify. Inspect only the supplied local checkout. Return a single JSON object with a \"claims\" array. Each entry must have \"text\" (a factual claim or explicit abstention) and \"citations\" (an array of {\"path\": repository-relative source path, \"start\": first line, \"end\": last line}, one-based and inclusive). Cite the full source range needed to establish each claim. No other text. Consult the registered Astrograph server for local source evidence. Use ordinary local source reads as needed."
+  },
+  "prompt_sha256": {
+    "native": "64746d793c3acdf2f5bf6000a0226678c1ea975b981edaf23390267ba45f6668",
+    "directed": "7d16ae662c3f2dc6ed0480d2f1ebadc3f3afe9ba7b61d98fbce680235e5f4c2d"
+  },
+  "command_templates": {
+    "native": [
+      "codex",
+      "exec",
+      "--ignore-user-config",
+      "--ignore-rules",
+      "--ephemeral",
+      "--skip-git-repo-check",
+      "--disable",
+      "apps",
+      "--disable",
+      "plugins",
+      "--disable",
+      "memories",
+      "--disable",
+      "multi_agent",
+      "--disable",
+      "hooks",
+      "--enable",
+      "skip_host_skill_discovery",
+      "-c",
+      "project_doc_max_bytes=0",
+      "-c",
+      "web_search=\"disabled\"",
+      "-c",
+      "approval_policy=\"never\"",
+      "-c",
+      "default_permissions=\"trial\"",
+      "-c",
+      "permissions.trial.filesystem={\":root\"=\"read\",\"/Users\"=\"deny\",\"/private/tmp\"=\"deny\",\"/private/var/folders\"=\"deny\",\"CORPUS\"=\"read\"}",
+      "-c",
+      "permissions.trial.network.enabled=false",
+      "-m",
+      "gpt-6.1-terra",
+      "-c",
+      "model_reasoning_effort=\"low\"",
+      "-c",
+      "model_context_window=500000",
+      "--json",
+      "-o",
+      "ANSWER"
+    ],
+    "directed": [
+      "codex",
+      "exec",
+      "--ignore-user-config",
+      "--ignore-rules",
+      "--ephemeral",
+      "--skip-git-repo-check",
+      "--disable",
+      "apps",
+      "--disable",
+      "plugins",
+      "--disable",
+      "memories",
+      "--disable",
+      "multi_agent",
+      "--disable",
+      "hooks",
+      "--enable",
+      "skip_host_skill_discovery",
+      "-c",
+      "project_doc_max_bytes=0",
+      "-c",
+      "web_search=\"disabled\"",
+      "-c",
+      "approval_policy=\"never\"",
+      "-c",
+      "default_permissions=\"trial\"",
+      "-c",
+      "permissions.trial.filesystem={\":root\"=\"read\",\"/Users\"=\"deny\",\"/private/tmp\"=\"deny\",\"/private/var/folders\"=\"deny\",\"CORPUS\"=\"read\"}",
+      "-c",
+      "permissions.trial.network.enabled=false",
+      "-m",
+      "gpt-6.1-terra",
+      "-c",
+      "model_reasoning_effort=\"low\"",
+      "-c",
+      "model_context_window=500000",
+      "--json",
+      "-o",
+      "ANSWER",
+      "-c",
+      "mcp_servers.astrograph.command=\"BINARY\"",
+      "-c",
+      "mcp_servers.astrograph.args=[\"serve\", \"--root\", \"CORPUS\"]",
+      "-c",
+      "mcp_servers.astrograph.env={ASTROGRAPH_CACHE_DIR=\"CACHE\"}",
+      "-c",
+      "mcp_servers.astrograph.required=true"
+    ]
+  },
+  "model": "gpt-6.1-terra",
+  "client": "codex-cli 0.162.1",
+  "reasoning": "low",
+  "configured_context": 500000,
+  "deadline_seconds": 100,
+  "max_launches": 8,
+  "token_limit": null,
+  "money_limit": null,
+  "release_sha256": "a1c41f6d5bfe064515b4e8969d45e35d4a994e85364360fba5e0ba4309ada230",
+  "release_revision": "0959554b15cbbe97bc32b2b9633b3290953e0393",
+  "capture_sha256": "2ec8a4b0cc6f0568d82b1ae83cb7ef077f24ba6a6a9115d05a9efe6e34e6beb5",
+  "grader_policy_sha256": "211815ca5c3b7f8145a0646c9f7bffde45c60f0d75b5c43db006514a9ef1c611",
+  "native_usage_parser_sha256": "afd6e4127f77b2b7649752fcd14de41a1b756052ce21bb8c1b799dbca8c97c9b",
+  "visible_token_replay_sha256": "44aa3a3df16058f4e893d6ede7da80273a6368e298ecfd1b3b7f92f30f3667b9",
+  "score_policy": "Four source-supported facts, all assigned-arm attempts; wrong source, out-of-corpus read, failed process or invalid format cannot pass.",
+  "time_boundary": "monotonic client launch through exit, excluding export, checks and grading"
+}
