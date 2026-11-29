@@ -45,3 +45,46 @@ Run the comparison twice against a local Git store containing the pinned Fronten
 python3 -B benchmarks/frontend-lab/scoped_comparison.py target/debug/astrograph /path/to/frontend-lab
 python3 -B benchmarks/frontend-lab/scoped_comparison.py target/debug/astrograph target/scoped-review/frontend-lab --export target/scoped-review/corpus | cmp - benchmarks/frontend-lab/scoped-observations.jsonl
 ```
+
+## Read-only scoped review
+
+The controller prepares two linked worktrees and a mutant binary outside the reviewer session. The check below reads them without modifying the worktrees or enabling the index. It checks exact byte slices and line coordinates on CRLF and multibyte text, distinct live worktree contents, a 320-byte serialized budget, row omission, oversized-file coverage, and rejection of ignored, unsupported and unsafe paths. It retrieves the Birthday House `darkroom` excerpt and checks the frozen wrong anchor against the required `beamDistance` range in the same file. The surrounding excerpt may contain both functions; the labeled darkroom anchor itself is the distractor. This is source evidence, not import binding resolution.
+
+For a disposable fixture, the controller can prepare the exact inputs as follows (choose new absolute paths; `LEFT` and `RIGHT` must not already exist):
+
+```sh
+LEFT="$PWD/target/scoped-review/left"
+RIGHT="$PWD/target/scoped-review/right"
+mkdir "$LEFT"
+git -C "$LEFT" init -q
+git -C "$LEFT" -c user.name=Fixture -c user.email=fixture@example.invalid commit --allow-empty -qm fixture
+git -C "$LEFT" worktree add --detach "$RIGHT" HEAD
+LEFT="$LEFT" RIGHT="$RIGHT" python3 - <<'PY'
+import os
+from pathlib import Path
+left, right = Path(os.environ['LEFT']), Path(os.environ['RIGHT'])
+(left / 'sample.ts').write_bytes(('// café\r\nneedle first\r\n' + 'padding\r\n' * 20 + 'needle second\r\n').encode())
+(right / 'sample.ts').write_bytes(b'needle other worktree\n')
+(left / 'many.ts').write_bytes(b'needle\n' * 12)
+(left / 'large.ts').write_bytes(b'x' * (512 * 1024 + 1))
+(left / '.ignore').write_text('ignored.ts\n')
+(left / 'ignored.ts').write_bytes(b'needle\n')
+(left / 'unsupported.bin').write_bytes(b'needle\n')
+PY
+```
+
+Build the candidate normally. In a disposable copy of the same candidate, the controller builds the mutant after changing only `start_byte: hit.bytes.start` to `start_byte: hit.bytes.start + 1` in the response serialization. Retain the patch, build log, CI jobs and local check logs under `target/scoped-review`. Supply the verified pinned corpus export and its Git store as described above. The reviewer can run these commands without writing fixture files:
+
+```sh
+LEFT="$PWD/target/scoped-review/left"
+RIGHT="$PWD/target/scoped-review/right"
+cmp "$LEFT/sample.ts" "$RIGHT/sample.ts"  # expected: differ
+python3 -B benchmarks/frontend-lab/scoped_comparison.py target/debug/astrograph target/scoped-review/frontend-lab --export target/scoped-review/corpus | cmp - benchmarks/frontend-lab/scoped-observations.jsonl
+python3 -B rust/tests/scoped_review.py target/debug/astrograph "$LEFT" "$RIGHT" target/scoped-review/corpus
+python3 -B rust/tests/scoped_review.py target/scoped-review/shifted-astrograph "$LEFT" "$RIGHT" target/scoped-review/corpus  # expected: nonzero, excerpt byte range assertion
+python3 -B rust/tests/scoped_review.py target/debug/astrograph "$LEFT" "$RIGHT" target/scoped-review/corpus
+```
+
+The mutable `rust/tests/worktrees.py` test additionally edits a worktree between reads and runs in Rust CI. This read-only check compares pre-edited siblings; it cannot establish the timing of those edits. The replay uses scripted probes and independently grades returned spans, and the separate client evaluation and named-import contracts remain open. The Canvas TV improvement and Orbit control above are retrieval measurements, not unprompted client success; the unprompted pilot chose ordinary shell reads, while the directed pilot used Astrograph and had three failed calls.
+
+For exact-head CI evidence, inspect the Rust job steps and log saved by the controller in `target/scoped-review/ci-jobs.json` and `target/scoped-review/rust-ci.log`. The Rust job runs the mutable worktree test and checks formatting, Clippy, compilation and tests on Linux. The mutation diff and build log in the same directory identify the deliberately shifted adapter.
