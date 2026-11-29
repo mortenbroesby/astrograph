@@ -1048,5 +1048,39 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
+  },
+  {
+    "id": "stage-native-npm-preview",
+    "status": "approved",
+    "depends_on": [
+      "macos-linux-worktree-parity"
+    ],
+    "goal": "Stage an installable Rust 2.0.0-alpha.0 preview under the existing npm command.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Install Astrograph on the developer laptop",
+      "observed_gap": "npm latest installs the JavaScript predecessor.",
+      "developer_benefit": "Install with npm and query a worktree without Rust tooling.",
+      "priority": "Owner selected npm as the first public installer in #304."
+    },
+    "acceptance": [
+      "Pack version-matched wrapper and native packages. Install in a clean prefix from a disposable registry with scripts disabled. Verify version, native executable identity and existing stdio source/coverage/budget/EOF scenario on both Mac architectures and every advertised Linux target.",
+      "Reject a missing platform package on invocation with an actionable error. Verify install, upgrade and rollback using staged versions and document commands and actual coverage. Keep public registry tags and permissions unchanged."
+    ],
+    "specs": [
+      "openspec/changes/distribute-native-npm/design.md",
+      "openspec/changes/distribute-native-npm/specs/native-npm-install/spec.md"
+    ],
+    "write_roots": [
+      "packaging/npm/",
+      "rust/tests/npm_install.py",
+      "Cargo.toml",
+      "Cargo.lock",
+      ".github/workflows/engineering.yml",
+      "README.md",
+      "openspec/changes/distribute-native-npm/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
   }
 ]
