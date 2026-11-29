@@ -1,6 +1,6 @@
 # Astrograph specifications
 
-Start with the [product goal and release scope](roadmap.md#product-goal). The [journey and driver table](roadmap.md#what-determines-whether-the-prototype-works) connects each user question to a response, measurement and milestone.
+Start with the [product goal and release scope](roadmap.md#product-goal). The [acceptance scenarios](implementation/acceptance.md) connect each product requirement to a response, measurement and milestone.
 
 | Design question | Specification |
 | --- | --- |

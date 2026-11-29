@@ -1,14 +1,8 @@
 # Astrograph
 
-Astrograph aims to help coding agents answer questions about a local checkout with a small amount of verifiable source. An agent should be able to start with a symptom, discover which code owns the behavior, follow it across files, and cite the lines that settle the question.
+Astrograph helps coding agents find and cite source in a local checkout. Its Rust server searches source text, locates TypeScript and TSX declarations, and checks whether a selected declaration is still current after an edit.
 
-The [product goal and release scope](specs/roadmap.md#product-goal) define the intended users, outcomes and non-goals.
-
-The Rust CLI provides `--version` and a local stdio search server, `serve --root`. The [first laptop journey and delivery plan](specs/roadmap.md) explains how a developer will connect the executable to Codex CLI, discover a refactoring opportunity across frontend app and shared code, and check the answer against the current working tree. The existing [benchmark pilot](benchmarks/README.md) records earlier Codex and Copilot observations.
-
-[Specification index](specs/README.md) · [Original TypeScript implementation](https://github.com/mortenbroesby/astrograph/tree/2da8774)
-
-Developers can start with [the engineering workflow](AGENTS.md) and its [design and evidence](engineering/DESIGN.md).
+Start with the Codex walkthrough below. For product direction, read the [roadmap](specs/roadmap.md). For design decisions and measured results, see the [specification index](specs/README.md) and [benchmarks](benchmarks/README.md). The [original TypeScript implementation](https://github.com/mortenbroesby/astrograph/tree/2da8774) is available separately.
 
 ## Try refactor discovery locally
 
@@ -37,8 +31,9 @@ to find the relevant source.” Lexical lookup and TS/TSX declaration reads are
 available today. Resolving import aliases or enumerating every caller still
 requires checking the references separately.
 
-Build with `cargo build --locked --release`. The build requires a C compiler for the bundled TypeScript grammars. The executable walks the checkout in-process.
-Start a local stdio MCP server by configuring your client to run the absolute
+## Search and source verification
+
+To connect another MCP client, configure it to run the absolute
 path to `target/release/astrograph` with the arguments `serve --root` followed
 by the absolute path of the worktree you want to search. No target repository
 configuration or generated index is required. The experimental `search_code`
@@ -101,7 +96,7 @@ python3 rust/tests/worktrees.py target/debug/astrograph
 See [Contributing](CONTRIBUTING.md) for toolchain and review conventions, [Security](SECURITY.md) for reporting concerns, and [LICENSE](LICENSE) for Astrograph’s MIT license.
 
 <a id="opt-in-to-local-indexing"></a>
-### Automatic local indexing
+## Automatic local indexing
 
 Start the Astrograph MCP server with `serve --root ABSOLUTE_WORKTREE`. Codex and Copilot automatically share a lazy SQLite cache across sessions. Each process discovers its own live files and verifies excerpts before returning them. No target repository configuration file or indexing command is required once the client is connected.
 
