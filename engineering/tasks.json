@@ -663,5 +663,42 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "unified-benchmark-entrypoint",
+    "status": "approved",
+    "depends_on": [
+      "historical-measurement-replay",
+      "fresh-native-provider-capture",
+      "grounded-journey-comparison",
+      "paired-macos-resource-trials"
+    ],
+    "goal": "Expose existing deterministic, native and paired resource workflows through one discoverable benchmark entrypoint.",
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Make measurements independently reproducible",
+      "observed_gap": "Five existing runner interfaces require different commands and record kinds. A caller cannot list supported workflows or tell which operations launch a client from one entrypoint.",
+      "developer_benefit": "Run, replay and compare a selected benchmark task without searching for its implementation or duplicating scoring.",
+      "priority": "Consolidate the existing verified workflows under #237."
+    },
+    "acceptance": [
+      "One documented standard-library entrypoint lists supported suites/tasks, operations, inputs and live-client requirements without running a provider. It supports the historical, native and paired resource workflows and rejects unsupported operations before launching.",
+      "Compatible run, replay and compare operations delegate to the existing runners, preserving argv, paths with spaces, stdout, stderr, output records and exit codes. Keep historical entrypoints and oracles intact.",
+      "Two deterministic replays agree, a committed native record replays offline, and a controlled client fixture exercises the live route without making a paid test call. A cheaper wrong citation and an omitted attempt preserve the existing distinct comparison outcomes.",
+      "An independent reviewer repeats documented positive and negative commands, checks help/list offline and the extension example. Record remaining suite gaps on #237."
+    ],
+    "specs": [
+      "openspec/changes/unify-benchmark-entrypoint/design.md",
+      "openspec/changes/unify-benchmark-entrypoint/specs/benchmark-entrypoint/spec.md",
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "benchmarks/harness.py",
+      "benchmarks/README.md",
+      "tests/test_benchmark_entrypoint.py",
+      "openspec/changes/unify-benchmark-entrypoint/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1500
   }
 ]
