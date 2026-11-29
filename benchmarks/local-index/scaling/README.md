@@ -14,7 +14,7 @@ The 32-file fixtures cover a 16-fold change in bytes with the same cold parse co
 
 ## Replay or repeat
 
-Run from the repository root. Replay uses the standard library, regenerates the fixture identities and grades the retained response lines against the expected anchor. Exit zero means all included arms passed, one means at least one failed arm, and two means invalid or incomplete evidence. Summary output includes arm medians, ranges, paired timing differences and excluded arms. A failed arm excludes its entire pair from the paired summaries.
+Run from the repository root. Replay uses the standard library, regenerates the fixture identities and grades the retained response lines against the expected anchor. Exit zero means all included arms passed, one means at least one failed arm, and two means invalid or incomplete evidence. Summary output includes arm medians, ranges, paired timing differences, excluded arms and the number of unavailable diagnostics-on counts among valid pairs. A failed arm excludes its entire pair from the paired summaries.
 
 ```sh
 suite=benchmarks/local-index/scaling

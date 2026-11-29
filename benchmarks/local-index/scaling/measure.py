@@ -43,6 +43,7 @@ def source_verdict(raw):
         name, source = next(files(MANIFEST["shapes"][0]))
         return (reply.get("id") == 1 and not result.get("isError")
                 and name == expected["path"] and count == 1 and hits == [expected]
+                and all(type(hits[0][k]) is int for k in ("start_line", "end_line", "start_byte", "end_byte"))
                 and source[expected["start_byte"]:expected["end_byte"]] == expected["excerpt"].encode()
                 and result["structuredContent"]["source_coverage"] == coverage)
     except (TypeError, ValueError, KeyError, IndexError, AttributeError):
@@ -199,7 +200,14 @@ def replay(path):
                       "changed invalid response bytes")
             else:
                 check(sample["response_sha256"] is None, "missing response bytes")
+            check(isinstance(sample["diagnostics"], list)
+                  and all(isinstance(line, str) and re.fullmatch(r"astrograph declarations parsed=\d+ reused=\d+", line)
+                          for line in sample["diagnostics"]), "invalid diagnostics")
+            check(condition != "off" or not sample["diagnostics"], "diagnostics present in an off arm")
             check(counts(sample["diagnostics"],condition)==sample["counts"], "changed counter record")
+            if "eligible" in sec:
+                check(math.isclose(sec["eligible"], sec["spawn"] + sec["request"],
+                                   rel_tol=1e-12, abs_tol=1e-12), "inconsistent eligible interval")
             if not sample["error"]:
                 check(set(sec)==set(TIMES) and sec["graded"]>=sec["eligible"], "missing or invalid boundary")
             valid = valid and not sample["error"] and source_verdict(raw)
@@ -222,6 +230,7 @@ def replay(path):
                     arm_costs[condition][field] = dict(**summary(available), missing=len(arm)-len(available))
             report[key][phase]=dict(valid_pairs=len(usable), arm_costs=arm_costs, diagnostics_on_parsed=[p["on"][i]["counts"]["parsed"] for p in usable],
                                     diagnostics_on_reused=[p["on"][i]["counts"]["reused"] for p in usable],
+                                    diagnostics_on_missing=sum(p["on"][i]["counts"]["parsed"] is None for p in usable),
                                     on_minus_off_seconds={k:summary([p["on"][i]["seconds"][k]-p["off"][i]["seconds"][k] for p in usable]) for k in TIMES})
     return dict(shapes=report,excluded=excluded)
 
