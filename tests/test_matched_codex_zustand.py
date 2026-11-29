@@ -1,0 +1,75 @@
+"""Public-study replay regressions. No client, network, or filesystem writes required."""
+import json
+import sys
+import unittest
+from pathlib import Path
+
+MATCHED=Path(__file__).resolve().parents[1]/"benchmarks/zustand-heldout/matched"
+sys.path.insert(0,str(MATCHED))
+import capture
+import matched_replay as matched
+
+
+class MatchedStudy(unittest.TestCase):
+    def setUp(self):
+        self.inputs=[json.loads((MATCHED/name).read_bytes()) for name in ("observations.json","grades.json","manifest.json")]
+        self.oracle=json.loads((MATCHED.parent/"oracle.json").read_bytes())
+        self.files=matched.sources(MATCHED)
+
+    def report(self):
+        return matched.compute(*self.inputs,self.oracle,self.files)
+
+    def test_real_artifact_inventory_and_full_roster(self):
+        result=matched.replay(MATCHED)
+        self.assertEqual(len(result["attempts"]),8)
+        self.assertEqual(sum(v["scheduled"] for v in result["arms"].values()),8)
+
+    def test_omitted_trial_is_rejected(self):
+        self.inputs[0].pop()
+        with self.assertRaisesRegex(ValueError,"roster"):
+            self.report()
+
+    def test_counter_forgery_is_rejected(self):
+        row=next(r for r in self.inputs[0] if r["normalized_tokens"])
+        row["normalized_tokens"]["total"]-=1
+        with self.assertRaisesRegex(ValueError,"normalization"):
+            self.report()
+
+    def test_changed_answer_requires_fresh_independent_judgment(self):
+        self.inputs[0][0]["answer"]+=" "
+        with self.assertRaisesRegex(ValueError,"blind review"):
+            self.report()
+
+    def test_forged_pass_over_comparator_only_source(self):
+        row=self.inputs[0][0]
+        row["answer"]=json.dumps({"claims":[{"text":"all four claims","citations":[
+            {"path":"src/vanilla/shallow.ts","start":1,"end":10}]}]})
+        grade=self.inputs[1][row["blind"]]
+        grade.update(answer_sha256=capture.sha(row["answer"].encode()),contradiction=False)
+        grade["facts"]={f["id"]:{"correct":True,"claims":[0]} for f in self.oracle["facts"]}
+        result=self.report()["attempts"][0]["quality"]
+        self.assertFalse(result["grounded"])
+        self.assertFalse(any(f["source_complete"] for f in result["facts"].values()))
+
+    def test_a_failed_attempt_still_contributes_elapsed_and_unknown_usage(self):
+        row=self.inputs[0][0]
+        row.update(process_status=-9,timeout=True,seconds=100,normalized_tokens=None)
+        report=self.report()
+        arm=report["arms"][row["arm"]]
+        self.assertIn(100,arm["seconds"]["components"])
+        self.assertIsNone(arm["tokens"]["per_grounded"])
+        self.assertEqual(arm["tokens"]["reason"],"incomplete numerator")
+        self.assertFalse(report["attempts"][0]["quality"]["grounded"])
+
+    def test_zero_measurement_and_zero_grounded_are_distinct(self):
+        row={"quality":{"grounded":False},"launched":True,"tokens":0,"seconds":0}
+        summary=matched.arm_report([row])
+        self.assertEqual(summary["seconds"]["total"],0)
+        self.assertEqual(summary["seconds"]["reason"],"zero grounded successes")
+        self.assertIsNone(summary["seconds"]["per_grounded"])
+
+    def test_changed_frozen_source_is_rejected(self):
+        from unittest.mock import patch
+        with patch.object(Path,"read_bytes",return_value=b"changed"):
+            with self.assertRaisesRegex(ValueError,"source evidence"):
+                matched.sources(MATCHED)

@@ -1,0 +1,258 @@
+{
+  "3a2d017bf03355da": {
+    "answer_sha256": "46b59bc9f2d3182845fc24e59732ab200d60adbed9fe69bf854904ad17c10011",
+    "facts": {
+      "cache": {
+        "correct": true,
+        "claims": [
+          1
+        ]
+      },
+      "invoke": {
+        "correct": true,
+        "claims": [
+          0
+        ]
+      },
+      "equal": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      },
+      "different": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      }
+    },
+    "contradiction": false,
+    "appropriate_abstention": false,
+    "rationale": "The cited hook initializes the ref on line 5, invokes the selector on lines 6–7 and returns the previous or newly stored object on lines 8–10."
+  },
+  "92887dfdd0ce737f": {
+    "answer_sha256": "ca5c01d0b163c2c7929a682ccc81c8f187114b4deaf14f0e9db0ad74ae5cfec5",
+    "facts": {
+      "cache": {
+        "correct": true,
+        "claims": [
+          1
+        ]
+      },
+      "invoke": {
+        "correct": true,
+        "claims": [
+          0
+        ]
+      },
+      "equal": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      },
+      "different": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      }
+    },
+    "contradiction": false,
+    "appropriate_abstention": false,
+    "rationale": "Lines 5–10 support the stated ref initialization, selector call on every invocation and both return branches."
+  },
+  "94f7899a7d60c187": {
+    "answer_sha256": "67cf7e17de570a397ea96500d5a571fcbd306fb08ea677b3961c70b001d4f3a2",
+    "facts": {
+      "cache": {
+        "correct": true,
+        "claims": [
+          1
+        ]
+      },
+      "invoke": {
+        "correct": true,
+        "claims": [
+          0
+        ]
+      },
+      "equal": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      },
+      "different": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      }
+    },
+    "contradiction": false,
+    "appropriate_abstention": false,
+    "rationale": "The cited ranges cover the ref, unconditional selector call and both comparison outcomes in the hook."
+  },
+  "c517730827e5af3b": {
+    "answer_sha256": "0d2730a2a4c7e26293807acf8807bc68adee2374473d650b0611efccea16d430",
+    "facts": {
+      "cache": {
+        "correct": true,
+        "claims": [
+          1
+        ]
+      },
+      "invoke": {
+        "correct": true,
+        "claims": [
+          0
+        ]
+      },
+      "equal": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      },
+      "different": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      }
+    },
+    "contradiction": false,
+    "appropriate_abstention": false,
+    "rationale": "The hook at the cited ranges initializes prev, invokes selector(state), returns prev.current on equality and otherwise stores and returns next."
+  },
+  "dabe309b899ef584": {
+    "answer_sha256": "5d624d039436ebbac40393ade6c8358662c400e5429acde7262245bc1f5e3831",
+    "facts": {
+      "cache": {
+        "correct": true,
+        "claims": [
+          1
+        ]
+      },
+      "invoke": {
+        "correct": true,
+        "claims": [
+          0
+        ]
+      },
+      "equal": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      },
+      "different": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      }
+    },
+    "contradiction": false,
+    "appropriate_abstention": false,
+    "rationale": "Each claim cites the implementation lines that establish the call, retained ref value and returned object."
+  },
+  "db584577d27f0028": {
+    "answer_sha256": "db0502f49befaafb834b1e2343cdf7e406dc8796079b93abd032f157468deea9",
+    "facts": {
+      "cache": {
+        "correct": true,
+        "claims": [
+          1
+        ]
+      },
+      "invoke": {
+        "correct": true,
+        "claims": [
+          0
+        ]
+      },
+      "equal": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      },
+      "different": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      }
+    },
+    "contradiction": false,
+    "appropriate_abstention": false,
+    "rationale": "The cited selector call precedes comparison, the ref starts undefined, and the return expression preserves or updates it as described."
+  },
+  "db65a12604753281": {
+    "answer_sha256": "a1484fdbf57c937de9dd9a64e40361c4bb2d2f53669b490106b194950919331e",
+    "facts": {
+      "cache": {
+        "correct": true,
+        "claims": [
+          1
+        ]
+      },
+      "invoke": {
+        "correct": true,
+        "claims": [
+          0
+        ]
+      },
+      "equal": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      },
+      "different": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      }
+    },
+    "contradiction": false,
+    "appropriate_abstention": false,
+    "rationale": "Lines 4–7 include the selector invocation, line 5 establishes the ref and lines 8–10 establish both branch results."
+  },
+  "eeb55b4d33b4c729": {
+    "answer_sha256": "a1f38a1829be44611acf8e856f7f307333b277c5c37648a270135ad84ea689c1",
+    "facts": {
+      "cache": {
+        "correct": true,
+        "claims": [
+          1
+        ]
+      },
+      "invoke": {
+        "correct": true,
+        "claims": [
+          0
+        ]
+      },
+      "equal": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      },
+      "different": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      }
+    },
+    "contradiction": false,
+    "appropriate_abstention": false,
+    "rationale": "The cited hook initializes the ref, computes next before comparison and returns the old reference or the assigned new reference."
+  }
+}
