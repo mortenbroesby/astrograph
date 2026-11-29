@@ -148,3 +148,5 @@ The [offline grounded study report](../openspec/changes/report-grounded-agent-st
 The [per-process counter study](../openspec/changes/attribute-wait4-resource-counters/design.md) extends #238 with scheduler and page-fault observations from the existing wait4 call. It retains the source-quality gates and historical report compatibility while testing one explanation for same-binary timing variation.
 
 The [portable comparator budget study](../openspec/changes/replay-evidence-budget-curves/design.md) extends the original directed retrieval replay under #225. It measures the cost of reaching independently labelled source facts through complete responses at three fixed budgets.
+
+The [directed limit-description replication](../openspec/changes/replicate-directed-limit-description/design.md) tests #284’s treatment on #292’s independently labelled sufficient-source question with the original proxy, isolated two-file workflows and eight freshly graded real attempts. It depends on both original contracts and retains distinct study denominators.
