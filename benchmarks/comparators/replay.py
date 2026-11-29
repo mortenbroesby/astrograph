@@ -41,7 +41,7 @@ def targets(task, objects):
     return oracle["path"], {f["id"]: f["lines"] for f in oracle["facts"]}
 
 
-def grade_attempt(a, objects):
+def grade_attempt(a, objects, on_coverage=None):
     tool, task = a["tool"], a["task"]
     prompt = PROTOCOL["prompts"][task]
     path, spans = targets(task, objects)
@@ -49,6 +49,7 @@ def grade_attempt(a, objects):
     coverage = {"native-expansion": set(), "source-read": set()}
     errors = []
     events = iter(a["events"])
+    current_event = None
     require(a["application_state"] == "fresh-export" and all(a[k] is None for k in
             ("os_cache", "grounded_success", "provider_tokens", "agent_seconds")), "invalid measurement boundary")
 
@@ -61,7 +62,9 @@ def grade_attempt(a, objects):
         pass
 
     def next_observation():
+        nonlocal current_event
         event = next(events, None)
+        current_event = event
         if event is None and workflow_error:
             raise EndOfFailedWorkflow
         return event
@@ -86,7 +89,10 @@ def grade_attempt(a, objects):
                 "invalid source range")
         require(b"".join(lines[first-1:last]) == data, "wrong source bytes or coordinates")
         if candidate == path:
-            coverage[stage].update(name for name, (lo, hi) in spans.items() if first <= lo and hi <= last)
+            labels = {name for name, (lo, hi) in spans.items() if first <= lo and hi <= last}
+            coverage[stage].update(labels)
+            if on_coverage is not None:
+                on_coverage(current_event, labels)
 
     try:
         if a["setup_error"] is not None:
@@ -144,7 +150,7 @@ def grade_attempt(a, objects):
             "provider_tokens": None, "agent_seconds": None, "grounded_success": None}
 
 
-def replay(record, objects):
+def replay(record, objects, on_coverage=None):
     require(record["version"] == 1 and record["revision"] == PROTOCOL["revision"]
             and record["tree"] == PROTOCOL["tree"], "incorrect corpus or record version")
     require(digest((HERE / "protocol.json").read_bytes()) == record["protocol_sha256"], "changed protocol")
@@ -154,7 +160,7 @@ def replay(record, objects):
             "unknown workflow identity")
     roster = [(tool, task) for tool in PROTOCOL["tools"] for task in PROTOCOL["prompts"]]
     require([(a["tool"], a["task"]) for a in record["attempts"]] == roster, "incomplete or reordered roster")
-    return [grade_attempt(a, objects) for a in record["attempts"]]
+    return [grade_attempt(a, objects, on_coverage) for a in record["attempts"]]
 
 
 if __name__ == "__main__":
