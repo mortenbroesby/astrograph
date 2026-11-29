@@ -694,6 +694,24 @@ class ReviewEvidenceTest(unittest.TestCase):
         with patch("runner.subprocess.check_output", return_value='[{"bucket":"pass"}]'):
             runner.check_mergeable(pr, 3)
 
+    def test_recovery_resources_require_exact_live_values(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(runner, "REVIEW_DIR", Path(tmp)):
+            path = Path(tmp) / "recovery.txt"
+            comment = dict(id=17, html_url="link", issue_url="issue", body="handoff", updated_at="time")
+            resources = {"issues/comments/17": comment, "releases": []}
+            path.write_text(json.dumps({"github": resources}))
+            with patch("runner.github_api", side_effect=[dict(comment, user={}), []]):
+                self.assertEqual(runner.verified_recovery_resources(), sorted(resources))
+            with patch("runner.github_api", return_value=dict(comment, body="other")), self.assertRaises(ValueError):
+                runner.verified_recovery_resources()
+            path.write_text(json.dumps({"github": {"issues/comments/../actions": {}}}))
+            with patch("runner.github_api") as api, self.assertRaises(ValueError):
+                runner.verified_recovery_resources()
+            api.assert_not_called()
+            for raw in (b"original text receipt", b'{"sample": 1}\nadditional log', b"raw byte \xff"):
+                path.write_bytes(raw)
+                self.assertEqual(runner.verified_recovery_resources(), [])
+
     def test_abandonment_requires_owner_authorization_and_keeps_history(self):
         state = {"phase": "implementing", "id": "sample", "claim": "unique",
                  "integrated": {}, "attempts": [{"outcome": "timeout"}]}
