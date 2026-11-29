@@ -1,0 +1,36 @@
+{
+  "id": "tiny-unit-price",
+  "revision": "sha256:7b51681aa13b28d81a4d3c539da28c5157b0068f73c1e71afcdd04cf96098a48",
+  "trial": 1,
+  "client": "codex",
+  "version": "codex-cli 0.162.1",
+  "elapsed_seconds": 24.3,
+  "process_status": 0,
+  "status": "passed",
+  "model": null,
+  "native_usage": {
+    "input_tokens": 68082,
+    "cached_input_tokens": 57216,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 119,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": [
+    {
+      "name": "command_execution",
+      "ok": true
+    },
+    {
+      "name": "command_execution",
+      "ok": true
+    }
+  ],
+  "portable_transcript_tokens": null,
+  "response": {
+    "path": "price.ts",
+    "start": 2,
+    "end": 3,
+    "excerpt": "export function price(units: number): number {\n  return units * 3;",
+    "answer": "3"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "id": "tiny-unit-price",
+  "revision": "sha256:7b51681aa13b28d81a4d3c539da28c5157b0068f73c1e71afcdd04cf96098a48",
+  "trial": 2,
+  "client": "codex",
+  "version": "codex-cli 0.162.1",
+  "elapsed_seconds": 26.7,
+  "process_status": 0,
+  "status": "passed",
+  "reason": null,
+  "model": null,
+  "native_usage": {
+    "input_tokens": 68082,
+    "cached_input_tokens": 65792,
+    "output_tokens": 119,
+    "reasoning_output_tokens": 0,
+    "cache_write_input_tokens": 0
+  },
+  "tool_calls": [
+    {
+      "name": "command_execution",
+      "ok": true
+    },
+    {
+      "name": "command_execution",
+      "ok": true
+    }
+  ],
+  "portable_transcript_tokens": null,
+  "schema_version": 1,
+  "suite": "native-fresh",
+  "question": "tiny-unit-price",
+  "source_revision": "sha256:7b51681aa13b28d81a4d3c539da28c5157b0068f73c1e71afcdd04cf96098a48",
+  "source_sha256": "7b51681aa13b28d81a4d3c539da28c5157b0068f73c1e71afcdd04cf96098a48",
+  "scorer_revision": "8417eca5ed995809cff804b5d8ffa6b0d0fe8fbb",
+  "timing_boundary": "version-probe-and-model-command-excluding-grading",
+  "usage_observations": [
+    {
+      "input_tokens": 68082,
+      "cached_input_tokens": 65792,
+      "output_tokens": 119,
+      "reasoning_output_tokens": 0,
+      "cache_write_input_tokens": 0
+    }
+  ],
+  "event_stream_complete": true,
+  "final_usage_observed": true,
+  "monetary_cost": null,
+  "usage_semantics_revision": "092d3acd6bec3e3a14bdc7e7a2810ab628ab759d",
+  "session": "ephemeral",
+  "config": {
+    "arguments": [
+      "exec",
+      "--ignore-user-config",
+      "--ephemeral",
+      "--skip-git-repo-check",
+      "-s",
+      "read-only",
+      "--json",
+      "-o",
+      "<answer-file>"
+    ]
+  },
+  "normalized_tokens": {
+    "total": 68201,
+    "input": 68082,
+    "output": 119,
+    "uncached_input": 2290,
+    "cache_read_input": 65792,
+    "cache_write_input": 0,
+    "reasoning_output": 0
+  },
+  "usage_complete": true,
+  "response": {
+    "path": "price.ts",
+    "start": 2,
+    "end": 3,
+    "excerpt": "export function price(units: number): number {\n  return units * 3;",
+    "answer": "3"
+  },
+  "version_probe_seconds": 0.161142,
+  "model_command_seconds": 26.52276,
+  "probe_and_command_seconds": 26.684602,
+  "verdict": "passed",
+  "launcher_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+  "platform": "Darwin",
+  "architecture": "x86_64",
+  "artifact": null
+}

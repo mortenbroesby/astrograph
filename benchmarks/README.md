@@ -155,3 +155,20 @@ and a held-out task family are still needed to estimate a retrieval benefit.
 ## Cross-package traversal in Frontend Lab
 
 Two four-hop questions run against all 566 tracked files of a pinned public frontend monorepo. Canvas TV connects shared UI input to app navigation. Orbit connects a presentation command to an effect in an embedded demo. The fixture supports both direct Astrograph retrieval and fresh native-client answer trials. [Setup, scoring and baseline](frontend-lab/README.md)
+
+## Replay fresh provider usage
+
+Each `native_trial.py` invocation prints one version-1 attempt, including on timeout, missing client or a rejected answer. Capture separate trials to separate files and pass every attempt in the comparison to the offline command. The runner exits nonzero for failed trials. Keep the JSON it printed.
+
+```sh
+python3 -B benchmarks/native_trial.py codex tiny-unit-price 1 > /tmp/astrograph-trial-1.json
+python3 -B benchmarks/fresh_native_replay.py /tmp/astrograph-trial-1.json
+```
+
+Replay checks the task, source, scorer and provider accounting. It groups by question, revision, command settings, observed client, launcher hash, model, host platform and timing boundary. Each group reports all supplied attempts and failures. The complete token rate requires a known normalized total for every attempt and at least one grounded success. A new group can form if a version probe or launcher is unavailable. The report cannot detect an attempt file omitted from the command.
+
+The legacy `elapsed_seconds` retains probe and command time rounded to tenths of a second. Fresh records also expose `probe_and_command_seconds`, `version_probe_seconds` and `model_command_seconds`; all exclude source preparation, launcher hashing and offline scoring. The complete journey rate uses the higher-resolution probe-and-command observation. A version-probe failure has a null model-command interval. `launcher_sha256` identifies the resolved executable or launcher bytes read by the harness. External wrapper targets, configured model selection and provider-side settings can remain unknown.
+
+For Codex CLI 0.162.1, the writer emits cumulative thread usage. The final complete snapshot supplies total input plus output. Cache reads and reasoning output are subsets. An all-zero default, unsupported version, decreasing counter, invalid bucket, malformed stream or interrupted process leaves complete consumption unknown. A normally exited process can still consume measurable tokens when its answer fails the frozen scorer. Fresh results retain known numerical counter fields and command-call outcomes. Raw event streams and stderr stay out of published records. Portable context counts and monetary cost remain unknown.
+
+The [macOS capture evidence](runs/fresh-native-capture/README.md) includes a passing real Codex session and a failed synthetic subprocess for read-only replay.
