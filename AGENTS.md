@@ -42,9 +42,9 @@ Before designing a custom solution, check for an existing implementation in the 
 
 ## Writing Rust
 
-For changes to source excerpts, coordinates, retrieval ordering or reads after edits, implementers and verifiers use the [source correctness skill](.agents/skills/astrograph-source-correctness/SKILL.md).
+Use the [Rust development skill](.agents/skills/rust-development-review/SKILL.md) for design and review decisions and the [source correctness skill](.agents/skills/astrograph-source-correctness/SKILL.md) for retrieval and indexing changes. Select the affected invariant in the [verification guide](docs/rust-verification.md).
 
-- Keep argument decoding, output and exit codes at the CLI boundary. When MCP arrives, call the same retrieval functions from both adapters. A retrieval function should return typed data or an error that either caller can handle.
+- Keep argument decoding, output and exit codes at the CLI boundary. Share retrieval logic across CLI and MCP boundaries. A retrieval function should return typed data or an error that either caller can handle.
 - Borrow inputs for the duration of a call. Own data that must survive the call, such as an indexed snapshot. When the borrow checker objects, first identify who owns the data and how long it must live before introducing a clone or shared mutable state.
 - Treat an unreadable file, invalid argument or stale source handle as an expected outcome. Propagate errors with `Result` and add the operation and path where they become known. Reserve `expect` for a program invariant you can explain. Document caller-visible errors and panic conditions on public APIs.
 - Preserve source identity. Keep paths as `Path` or `PathBuf` through file access. Derive byte offsets and excerpts from the same source bytes. For a range bug, add the smallest fixture that fails on the old code and assert the exact returned bytes, including multibyte text or CRLF when relevant.

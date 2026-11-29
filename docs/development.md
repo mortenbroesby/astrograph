@@ -1,5 +1,7 @@
 # Rust development
 
+Choose a focused boundary test using the [Rust verification guide](rust-verification.md).
+
 Install rustup, then run `cargo run --locked -- --version` from the repository
 root to build the CLI and print its version. Rustup reads the toolchain and
 component versions from `rust-toolchain.toml`.

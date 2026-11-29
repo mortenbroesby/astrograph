@@ -17,6 +17,10 @@ For a performance claim, pin the source revision, corpus, query set, build profi
 
 As implementer, carry the smallest failing case through the normal caller and run the repository’s [Rust checks](../../../docs/development.md). As independent verifier, derive the expected result from the contract and fixture, challenge the highest-risk assumption with a negative case, and report the exact revision, assertion and remaining uncertainty. Identify the evidence required for any proposed improvement in latency or allocation count.
 
+When the change crosses a trust boundary, trace the supplied path or size through validation and I/O. Check the observable error and resource bound. For an unsafe operation, identify its safety contract, the owner that maintains it, and the smallest safe interface. For a worker or shared cache, trace cancellation, shutdown and publication of partially written state. Select an existing isolation or recovery test from the [verification guide](../../../docs/rust-verification.md).
+
+For API evolution, review caller-visible types, errors and CLI or MCP shapes against one existing caller. Prefer a standard conversion or a small enum when it expresses the states directly. The [Rust Design Patterns catalogue](https://rust-unofficial.github.io/patterns/) supplies alternatives when a concrete design needs them. Use the [Clippy catalogue](https://rust-lang.github.io/rust-clippy/master/index.html) to understand an individual diagnostic and its tradeoffs before proposing a new lint.
+
 ### Reuse decision
 
 Apollo’s Rust skill covers borrowing, dispatch, testing and error design. Its quick reference also prescribes application and library error crates. Astrograph’s retrieval and adapter contracts determine which error information is needed, so consult the relevant chapter when that decision arises. This local procedure adds the checkout, stdio and benchmark evidence needed here. [Reviewed Apollo skill, version 1.1.2](https://github.com/apollographql/skills/blob/5f02fcfcebec678e2e55777b639e32346622a963/skills/rust-best-practices/SKILL.md)
