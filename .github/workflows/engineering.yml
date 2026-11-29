@@ -95,6 +95,17 @@ jobs:
         run: cargo build --locked --release
       - name: Exercise native stdio
         run: ${{ matrix.python }} rust/tests/native_stdio.py "${{ matrix.binary }}"
+  homebrew-install:
+    name: Homebrew installed stdio (arm64 macOS)
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Install, retrieve, reinstall, upgrade and uninstall
+        run: python3 rust/tests/homebrew.py Formula/astrograph.rb
   openspec:
     runs-on: ubuntu-latest
     timeout-minutes: 5
