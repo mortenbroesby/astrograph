@@ -1,0 +1,30 @@
+[package]
+name = "astrograph-rmcp-trial"
+version = "2.0.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+
+[dependencies]
+schemars = "1.2.3"
+serde_json = "1"
+globset = "0.4"
+ignore = "0.4"
+tree-sitter = "0.27.2"
+tree-sitter-typescript = "0.23.2"
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+blake3 = "1.8.8"
+serde = { version = "1.0.229", features = ["derive"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+
+[dependencies.rmcp]
+version = "=3.12.0"
+default-features = false
+features = ["server", "transport-io"]
+
+[dependencies.tokio]
+version = "1"
+features = ["rt"]

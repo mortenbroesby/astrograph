@@ -1,0 +1,692 @@
+{
+  "resources": [
+    {
+      "binary": "astrograph",
+      "bytes": 8231768,
+      "platform": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+      "samples_ms_rss": [
+        [
+          10.338192,
+          1105920
+        ],
+        [
+          23.021112,
+          1097728
+        ],
+        [
+          14.988482,
+          1093632
+        ],
+        [
+          15.691312,
+          1118208
+        ],
+        [
+          10.668834,
+          1097728
+        ],
+        [
+          11.454234,
+          1110016
+        ],
+        [
+          10.259257,
+          1122304
+        ],
+        [
+          11.972421,
+          1081344
+        ],
+        [
+          14.404632,
+          1101824
+        ],
+        [
+          18.880669,
+          1069056
+        ]
+      ],
+      "median_ms": 13.1885265,
+      "median_rss": 1099776.0,
+      "rss_unit": "bytes",
+      "sha256": "50f2bf247c60e3228d566a7014cd94f2debd037db976781d60023e8753c01112"
+    },
+    {
+      "binary": "astrograph-rmcp-trial",
+      "bytes": 11125016,
+      "platform": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+      "samples_ms_rss": [
+        [
+          15.611655,
+          2396160
+        ],
+        [
+          15.493616,
+          2412544
+        ],
+        [
+          13.487372,
+          2404352
+        ],
+        [
+          11.136453,
+          2379776
+        ],
+        [
+          10.606049,
+          2404352
+        ],
+        [
+          14.353172,
+          2396160
+        ],
+        [
+          22.226154,
+          2400256
+        ],
+        [
+          35.251013,
+          2408448
+        ],
+        [
+          16.283298,
+          2404352
+        ],
+        [
+          11.244214,
+          2400256
+        ]
+      ],
+      "median_ms": 14.923394,
+      "median_rss": 2402304.0,
+      "rss_unit": "bytes",
+      "sha256": "d157928fcde24bda47c90e84058d5772e039e6a9609226552a5ff8b546da0ee7"
+    }
+  ],
+  "lifecycle": {
+    "native": {
+      "empty-eof": {
+        "code": 0,
+        "replies": [],
+        "stderr": false
+      },
+      "pre-init-ping": {
+        "code": 0,
+        "replies": [
+          [
+            2,
+            null,
+            true
+          ]
+        ],
+        "stderr": false
+      },
+      "bad-json-then-init": {
+        "code": 0,
+        "replies": [
+          [
+            null,
+            -32700,
+            false
+          ],
+          [
+            1,
+            null,
+            true
+          ],
+          [
+            2,
+            null,
+            true
+          ]
+        ],
+        "stderr": false
+      },
+      "pipelined-eof": {
+        "code": 0,
+        "replies": [
+          [
+            1,
+            null,
+            true
+          ],
+          [
+            2,
+            null,
+            true
+          ]
+        ],
+        "stderr": false
+      },
+      "cancel-after-send": {
+        "replies": {
+          "2": "result",
+          "3": "result"
+        },
+        "exit": 0
+      },
+      "bad-root": {
+        "code": 2,
+        "stdout": false,
+        "stderr": true
+      }
+    },
+    "sdk": {
+      "empty-eof": {
+        "code": 1,
+        "replies": [],
+        "stderr": true
+      },
+      "pre-init-ping": {
+        "code": 1,
+        "replies": [
+          [
+            2,
+            null,
+            true
+          ]
+        ],
+        "stderr": true
+      },
+      "bad-json-then-init": {
+        "code": 0,
+        "replies": [
+          [
+            1,
+            null,
+            true
+          ],
+          [
+            2,
+            null,
+            true
+          ]
+        ],
+        "stderr": false
+      },
+      "pipelined-eof": {
+        "code": 0,
+        "replies": [
+          [
+            1,
+            null,
+            true
+          ],
+          [
+            2,
+            null,
+            true
+          ]
+        ],
+        "stderr": false
+      },
+      "cancel-after-send": {
+        "replies": {
+          "3": "result"
+        },
+        "exit": 0
+      },
+      "bad-root": {
+        "code": 1,
+        "stdout": false,
+        "stderr": true
+      }
+    }
+  },
+  "clients": {
+    "native": {
+      "codex": [
+        {
+          "direction": "request",
+          "id": 0,
+          "method": "initialize",
+          "client": {
+            "name": "codex-mcp-client",
+            "title": "Codex",
+            "version": "0.162.1"
+          },
+          "version": "2025-06-18"
+        },
+        {
+          "direction": "response",
+          "id": 0,
+          "method": null,
+          "version": "2025-06-18",
+          "result_keys": [
+            "capabilities",
+            "protocolVersion",
+            "serverInfo"
+          ]
+        },
+        {
+          "direction": "request",
+          "id": null,
+          "method": "notifications/initialized"
+        },
+        {
+          "direction": "request",
+          "id": 1,
+          "method": "tools/list"
+        },
+        {
+          "direction": "response",
+          "id": 1,
+          "method": null,
+          "version": null,
+          "result_keys": [
+            "tools"
+          ]
+        },
+        {
+          "direction": "request",
+          "id": 2,
+          "method": "tools/call",
+          "tool": "search_code"
+        },
+        {
+          "direction": "response",
+          "id": 2,
+          "method": null,
+          "version": null,
+          "result_keys": [
+            "content",
+            "structuredContent"
+          ]
+        },
+        {
+          "direction": "request",
+          "id": 3,
+          "method": "tools/call",
+          "tool": "read_selected",
+          "uses_returned_handle": true
+        },
+        {
+          "direction": "response",
+          "id": 3,
+          "method": null,
+          "read_current_fixture": true,
+          "version": null,
+          "result_keys": [
+            "content"
+          ]
+        },
+        {
+          "direction": "request",
+          "id": 4,
+          "method": "tools/call",
+          "tool": "follow_import"
+        },
+        {
+          "direction": "response",
+          "id": 4,
+          "method": null,
+          "resolved_fixture": true,
+          "version": null,
+          "result_keys": [
+            "content"
+          ]
+        },
+        {
+          "summary": {
+            "client": "codex",
+            "exit": 0,
+            "calls": [
+              "search_code",
+              "read_selected",
+              "follow_import"
+            ],
+            "literal_in_answer": true,
+            "used_returned_handle": true,
+            "read_current_fixture": true,
+            "resolved_fixture": true
+          }
+        }
+      ],
+      "copilot": [
+        {
+          "direction": "request",
+          "id": 0,
+          "method": "server/discover",
+          "metadata_version": "2026-07-28"
+        },
+        {
+          "direction": "response",
+          "id": 0,
+          "method": null,
+          "error": -32601
+        },
+        {
+          "direction": "request",
+          "id": 1,
+          "method": "initialize",
+          "client": {
+            "name": "copilot-cli",
+            "version": "1.0.117"
+          },
+          "version": "2025-11-25"
+        },
+        {
+          "direction": "response",
+          "id": 1,
+          "method": null,
+          "version": "2025-11-25",
+          "result_keys": [
+            "capabilities",
+            "protocolVersion",
+            "serverInfo"
+          ]
+        },
+        {
+          "direction": "request",
+          "id": null,
+          "method": "notifications/initialized"
+        },
+        {
+          "direction": "request",
+          "id": 2,
+          "method": "tools/list"
+        },
+        {
+          "direction": "response",
+          "id": 2,
+          "method": null,
+          "version": null,
+          "result_keys": [
+            "tools"
+          ]
+        },
+        {
+          "direction": "request",
+          "id": 3,
+          "method": "tools/call",
+          "tool": "search_code"
+        },
+        {
+          "direction": "response",
+          "id": 3,
+          "method": null,
+          "version": null,
+          "result_keys": [
+            "content",
+            "structuredContent"
+          ]
+        },
+        {
+          "direction": "request",
+          "id": 4,
+          "method": "tools/call",
+          "tool": "read_selected",
+          "uses_returned_handle": true
+        },
+        {
+          "direction": "response",
+          "id": 4,
+          "method": null,
+          "read_current_fixture": true,
+          "version": null,
+          "result_keys": [
+            "content"
+          ]
+        },
+        {
+          "direction": "request",
+          "id": 5,
+          "method": "tools/call",
+          "tool": "follow_import"
+        },
+        {
+          "direction": "response",
+          "id": 5,
+          "method": null,
+          "resolved_fixture": true,
+          "version": null,
+          "result_keys": [
+            "content"
+          ]
+        },
+        {
+          "summary": {
+            "client": "copilot",
+            "exit": 0,
+            "calls": [
+              "search_code",
+              "read_selected",
+              "follow_import"
+            ],
+            "literal_in_answer": true,
+            "used_returned_handle": true,
+            "read_current_fixture": true,
+            "resolved_fixture": true
+          }
+        }
+      ]
+    },
+    "sdk": {
+      "codex": [
+        {
+          "direction": "request",
+          "id": 0,
+          "method": "initialize",
+          "client": {
+            "name": "codex-mcp-client",
+            "title": "Codex",
+            "version": "0.162.1"
+          },
+          "version": "2025-06-18"
+        },
+        {
+          "direction": "response",
+          "id": 0,
+          "method": null,
+          "version": "2025-06-18",
+          "result_keys": [
+            "protocolVersion",
+            "capabilities",
+            "serverInfo"
+          ]
+        },
+        {
+          "direction": "request",
+          "id": null,
+          "method": "notifications/initialized"
+        },
+        {
+          "direction": "request",
+          "id": 1,
+          "method": "tools/list"
+        },
+        {
+          "direction": "response",
+          "id": 1,
+          "method": null,
+          "version": null,
+          "result_keys": [
+            "tools"
+          ]
+        },
+        {
+          "direction": "request",
+          "id": 2,
+          "method": "tools/call",
+          "tool": "search_code"
+        },
+        {
+          "direction": "response",
+          "id": 2,
+          "method": null,
+          "version": null,
+          "result_keys": [
+            "content",
+            "structuredContent"
+          ]
+        },
+        {
+          "direction": "request",
+          "id": 3,
+          "method": "tools/call",
+          "tool": "read_selected",
+          "uses_returned_handle": true
+        },
+        {
+          "direction": "response",
+          "id": 3,
+          "method": null,
+          "read_current_fixture": true,
+          "version": null,
+          "result_keys": [
+            "content"
+          ]
+        },
+        {
+          "direction": "request",
+          "id": 4,
+          "method": "tools/call",
+          "tool": "follow_import"
+        },
+        {
+          "direction": "response",
+          "id": 4,
+          "method": null,
+          "resolved_fixture": true,
+          "version": null,
+          "result_keys": [
+            "content"
+          ]
+        },
+        {
+          "summary": {
+            "client": "codex",
+            "exit": 0,
+            "calls": [
+              "search_code",
+              "read_selected",
+              "follow_import"
+            ],
+            "literal_in_answer": true,
+            "used_returned_handle": true,
+            "read_current_fixture": true,
+            "resolved_fixture": true
+          }
+        }
+      ],
+      "copilot": [
+        {
+          "direction": "request",
+          "id": 0,
+          "method": "server/discover",
+          "metadata_version": "2026-07-28"
+        },
+        {
+          "direction": "response",
+          "id": 0,
+          "method": null,
+          "error": -32022
+        },
+        {
+          "direction": "request",
+          "id": 1,
+          "method": "initialize",
+          "client": {
+            "name": "copilot-cli",
+            "version": "1.0.117"
+          },
+          "version": "2025-11-25"
+        },
+        {
+          "direction": "response",
+          "id": 1,
+          "method": null,
+          "version": "2025-11-25",
+          "result_keys": [
+            "protocolVersion",
+            "capabilities",
+            "serverInfo"
+          ]
+        },
+        {
+          "direction": "request",
+          "id": null,
+          "method": "notifications/initialized"
+        },
+        {
+          "direction": "request",
+          "id": 2,
+          "method": "tools/list"
+        },
+        {
+          "direction": "response",
+          "id": 2,
+          "method": null,
+          "version": null,
+          "result_keys": [
+            "tools"
+          ]
+        },
+        {
+          "direction": "request",
+          "id": 3,
+          "method": "tools/call",
+          "tool": "search_code"
+        },
+        {
+          "direction": "response",
+          "id": 3,
+          "method": null,
+          "version": null,
+          "result_keys": [
+            "content",
+            "structuredContent"
+          ]
+        },
+        {
+          "direction": "request",
+          "id": 4,
+          "method": "tools/call",
+          "tool": "read_selected",
+          "uses_returned_handle": true
+        },
+        {
+          "direction": "response",
+          "id": 4,
+          "method": null,
+          "read_current_fixture": true,
+          "version": null,
+          "result_keys": [
+            "content"
+          ]
+        },
+        {
+          "direction": "request",
+          "id": 5,
+          "method": "tools/call",
+          "tool": "follow_import"
+        },
+        {
+          "direction": "response",
+          "id": 5,
+          "method": null,
+          "resolved_fixture": true,
+          "version": null,
+          "result_keys": [
+            "content"
+          ]
+        },
+        {
+          "summary": {
+            "client": "copilot",
+            "exit": 0,
+            "calls": [
+              "search_code",
+              "read_selected",
+              "follow_import"
+            ],
+            "literal_in_answer": true,
+            "used_returned_handle": true,
+            "read_current_fixture": true,
+            "resolved_fixture": true
+          }
+        }
+      ]
+    }
+  }
+}
