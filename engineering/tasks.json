@@ -246,10 +246,38 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "verify-native-parity-receipts",
+    "status": "approved",
+    "depends_on": [
+      "native-release-stdio"
+    ],
+    "goal": "Independently compare native source evidence from the same candidate across the three supported CI hosts.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Install Astrograph on the developer laptop",
+      "observed_gap": "The #307 squash delivered a parity replay without an integrated controller receipt.",
+      "developer_benefit": "Establish whether a staged binary can preserve worktree-specific source evidence and budgets on native hosts.",
+      "priority": "The owner requires verified parity before npm release staging in #304."
+    },
+    "acceptance": [
+      "Implement and exercise the offline cross-host comparator and all negative controls in the pinned native-worktree-parity specification.",
+      "Verify all native acceptance cases on the exact submitted candidate with the existing authenticated hosted logs. Record host and skip differences, source bytes, coverage, budgets and fixture library decision."
+    ],
+    "specs": [
+      "specs/implementation/native-worktree-parity.md"
+    ],
+    "write_roots": [
+      "rust/tests/verify_native_parity.py",
+      "tests/test_native_parity_receipts.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "stage-native-npm-release",
     "status": "approved",
     "depends_on": [
-      "macos-linux-worktree-parity"
+      "verify-native-parity-receipts"
     ],
     "goal": "Stage an installable Rust 2.0.0 release under the existing npm command.",
     "alignment": {
@@ -283,7 +311,7 @@
     "id": "portable-source-cache",
     "status": "planned",
     "depends_on": [
-      "macos-linux-worktree-parity"
+      "verify-native-parity-receipts"
     ],
     "goal": "Verify portable source reads and private, worktree-isolated cache use.",
     "alignment": {
@@ -408,7 +436,7 @@
     "status": "planned",
     "depends_on": [
       "grounded-trace-pairs",
-      "macos-linux-worktree-parity"
+      "verify-native-parity-receipts"
     ],
     "goal": "Compare existing ranking with SQLite FTS5 and Tantivy on the agreed evidence-recovery workload.",
     "alignment": {
