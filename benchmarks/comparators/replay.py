@@ -52,8 +52,22 @@ def grade_attempt(a, objects):
     require(a["application_state"] == "fresh-export" and all(a[k] is None for k in
             ("os_cache", "grounded_success", "provider_tokens", "agent_seconds")), "invalid measurement boundary")
 
-    def command(stage, argv):
+    workflow_error = a.get("workflow_error")
+    if workflow_error is not None:
+        require(isinstance(workflow_error, str) and workflow_error and a["events"]
+                and a["setup_error"] is None, "invalid interrupted workflow")
+
+    class EndOfFailedWorkflow(Exception):
+        pass
+
+    def next_observation():
         event = next(events, None)
+        if event is None and workflow_error:
+            raise EndOfFailedWorkflow
+        return event
+
+    def command(stage, argv):
+        event = next_observation()
         require(event and event["stage"] == stage and event["argv"] == argv, "missing or unexpected command")
         require(type(event["elapsed_ns"]) is int and event["elapsed_ns"] >= 0, "invalid elapsed time")
         stdout = decode(event["stdout"])
@@ -74,44 +88,50 @@ def grade_attempt(a, objects):
         if candidate == path:
             coverage[stage].update(name for name, (lo, hi) in spans.items() if first <= lo and hi <= last)
 
-    if a["setup_error"] is not None:
-        require(isinstance(a["setup_error"], str) and a["setup_error"] and not a["events"],
-                "invalid unavailable attempt")
-        errors.append(["input-setup", a["setup_error"], None])
-    else:
-        identity = a["identity"]
-        expected = PROTOCOL[tool]
-        for key, value in expected.items():
-            require(identity.get(key) == value, "incorrect tool identity")
-        binary_digest = identity["node_sha256" if tool == "sigmap" else "executable_sha256"]
-        require(re.fullmatch("[0-9a-f]{64}", binary_digest), "missing executable digest")
-        if tool == "rg":
-            identifier = re.search(r"\b[a-z]+(?:[A-Z][a-zA-Z]*)+\b", prompt).group()
-            listing = command("discovery", ["{rg}", "--no-config", "--sort", "path", "-l", "-F", "--",
-                                            identifier, "src"])
-            found = listing.decode().splitlines() if listing else []
-        elif command("setup", ["{node}", "{sigmap}"]) is not None:
-            argv = ["{node}", "{sigmap}", "ask", prompt]
-            listing = command("discovery", argv)
-            found = ranked_paths(listing) if listing else []
-            expanded = command("native-expansion", [*argv, "--with-source"])
-            for candidate, first, last, data in expansion_spans(expanded or b""):
-                check_span("native-expansion", candidate, first, last, data)
-        for candidate in dict.fromkeys(found[:LIMIT_FILES]):
-            event = next(events, None)
-            require(event and event["stage"] == "source-read" and event["path"] == candidate,
-                    "missing or reordered discovered source read")
-            require(type(event["elapsed_ns"]) is int and event["elapsed_ns"] >= 0, "invalid source read time")
-            if event["error"]:
-                require("source" not in event, "failed read supplied source")
-                errors.append(["source-read", event["error"], None])
-            else:
-                first, last = event["first"], event["last"]
-                require(first == 1 and last <= LIMIT_LINES, "read outside frozen budget")
-                require(last == min(len(source_bytes(objects, candidate).splitlines()), LIMIT_LINES),
-                        "incomplete bounded source read")
-                check_span("source-read", candidate, first, last, decode(event["source"]))
-        require(next(events, None) is None, "unexpected additional event")
+    try:
+        if a["setup_error"] is not None:
+            require(isinstance(a["setup_error"], str) and a["setup_error"] and not a["events"],
+                    "invalid unavailable attempt")
+            errors.append(["input-setup", a["setup_error"], None])
+        else:
+            identity = a["identity"]
+            expected = PROTOCOL[tool]
+            for key, value in expected.items():
+                require(identity.get(key) == value, "incorrect tool identity")
+            binary_digest = identity["node_sha256" if tool == "sigmap" else "executable_sha256"]
+            require(re.fullmatch("[0-9a-f]{64}", binary_digest), "missing executable digest")
+            if tool == "rg":
+                identifier = re.search(r"\b[a-z]+(?:[A-Z][a-zA-Z]*)+\b", prompt).group()
+                listing = command("discovery", ["{rg}", "--no-config", "--sort", "path", "-l", "-F", "--",
+                                                identifier, "src"])
+                found = listing.decode().splitlines() if listing else []
+            elif command("setup", ["{node}", "{sigmap}"]) is not None:
+                argv = ["{node}", "{sigmap}", "ask", prompt]
+                listing = command("discovery", argv)
+                found = ranked_paths(listing) if listing else []
+                expanded = command("native-expansion", [*argv, "--with-source"])
+                for candidate, first, last, data in expansion_spans(expanded or b""):
+                    check_span("native-expansion", candidate, first, last, data)
+            for candidate in dict.fromkeys(found[:LIMIT_FILES]):
+                event = next_observation()
+                require(event and event["stage"] == "source-read" and event["path"] == candidate,
+                        "missing or reordered discovered source read")
+                require(type(event["elapsed_ns"]) is int and event["elapsed_ns"] >= 0, "invalid source read time")
+                if event["error"]:
+                    require("source" not in event, "failed read supplied source")
+                    errors.append(["source-read", event["error"], None])
+                else:
+                    first, last = event["first"], event["last"]
+                    require(first == 1 and last <= LIMIT_LINES, "read outside frozen budget")
+                    require(last == min(len(source_bytes(objects, candidate).splitlines()), LIMIT_LINES),
+                            "incomplete bounded source read")
+                    check_span("source-read", candidate, first, last, decode(event["source"]))
+
+    except EndOfFailedWorkflow:
+        pass
+    require(next(events, None) is None, "unexpected additional event")
+    if workflow_error:
+        errors.append(["workflow", workflow_error, None])
     seen = coverage["native-expansion"] | coverage["source-read"]
     return {"tool": tool, "task": task, "discovered": path in found,
             "relevance_rank": found.index(path) + 1 if tool == "sigmap" and path in found else None,
@@ -123,8 +143,11 @@ def grade_attempt(a, objects):
 def replay(record, objects):
     require(record["version"] == 1 and record["revision"] == PROTOCOL["revision"]
             and record["tree"] == PROTOCOL["tree"], "incorrect corpus or record version")
-    for filename, key in (("protocol.json", "protocol_sha256"), ("workflow.py", "workflow_sha256")):
-        require(digest((HERE / filename).read_bytes()) == record[key], "changed frozen workflow")
+    require(digest((HERE / "protocol.json").read_bytes()) == record["protocol_sha256"], "changed protocol")
+    # Original published captures predate retention of interrupted workflow prefixes.
+    original = "72efb0578ccbd5fe5750471bbc03303a67fe5e987ae19e3f2e11a74194819862"
+    require(record["workflow_sha256"] in (original, digest((HERE / "workflow.py").read_bytes())),
+            "unknown workflow identity")
     roster = [(tool, task) for tool in PROTOCOL["tools"] for task in PROTOCOL["prompts"]]
     require([(a["tool"], a["task"]) for a in record["attempts"]] == roster, "incomplete or reordered roster")
     return [grade_attempt(a, objects) for a in record["attempts"]]

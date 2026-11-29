@@ -56,9 +56,12 @@ def capture(repo, binaries, tools):
                 attempt["identity"] = identity(tool, binaries)
                 with tempfile.TemporaryDirectory() as scratch:
                     root = full_corpus.extract_corpus(PROTOCOL, Path(scratch), repo)
-                    attempt["events"] = run(tool, prompt, root, binaries)
+                    run(tool, prompt, root, binaries, events=attempt["events"])
             except (OSError, subprocess.SubprocessError, ValueError) as exc:
-                attempt["setup_error"] = type(exc).__name__
+                if attempt["events"]:
+                    attempt["workflow_error"] = type(exc).__name__
+                else:
+                    attempt["setup_error"] = type(exc).__name__
     return record
 
 

@@ -49,8 +49,10 @@ def expansion_spans(data):
                 data, re.M | re.S)]
 
 
-def run(tool, prompt, root, binaries):
-    events = []
+def run(tool, prompt, root, binaries, events=None):
+    # The caller retains completed operations even if a later observation cannot be processed.
+    if events is None:
+        events = []
     identifier = re.search(r"\b[a-z]+(?:[A-Z][a-zA-Z]*)+\b", prompt).group()
     if tool == "rg":
         event, text = step(events, "discovery", ["{rg}", "--no-config", "--sort", "path", "-l",
@@ -65,7 +67,11 @@ def run(tool, prompt, root, binaries):
                 output.unlink(missing_ok=True)
                 event, _ = step(events, stage, ["{node}", "{sigmap}", "ask", prompt, *flags], binaries, root)
                 if event["returncode"] == 0 and output.is_file():
-                    data = output.read_bytes()
+                    try:
+                        data = output.read_bytes()
+                    except OSError as exc:
+                        event["error"] = type(exc).__name__
+                        continue
                     event["query_context"] = artifact(data)
                     if stage == "discovery":
                         paths = ranked_paths(data)

@@ -1,8 +1,11 @@
 import copy
 import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
-from benchmarks.comparators import replay
+from benchmarks.comparators import capture, replay
 from benchmarks.comparators.source import source_bytes
 from benchmarks.comparators.workflow import artifact
 
@@ -52,6 +55,37 @@ class ComparatorReplay(unittest.TestCase):
         self.assertEqual(grades[-1]["errors"], [["input-setup", "CalledProcessError", None]])
         self.assertFalse(grades[-1]["discovered"])
         self.assertEqual(len(grades[-1]["missing"]), 4)
+
+    def test_partial_real_workflow_preserves_and_validates_completed_reads(self):
+        original = self.record["attempts"][1]
+        discovery = original["events"][0]
+        # The held-out match list names two files. A later read escapes the export,
+        # after the first file was successfully read.
+        def discovery_step(events, *_):
+            events.append(copy.deepcopy(discovery))
+            return events[-1], replay.decode(discovery["stdout"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "corpus"
+            first = root / "src/react/shallow.ts"
+            first.parent.mkdir(parents=True)
+            first.write_bytes(source_bytes(self.objects, "src/react/shallow.ts"))
+            (root / "src/shallow.ts").symlink_to(Path(tmp) / "outside.ts")
+            with patch.object(capture, "identity", return_value=original["identity"]), \
+                 patch.object(capture.full_corpus, "extract_corpus", return_value=root), \
+                 patch("benchmarks.comparators.workflow.step", side_effect=discovery_step):
+                partial = capture.capture(root, {}, ["rg"])["attempts"][1]
+
+        self.assertIsNone(partial["setup_error"])
+        self.assertEqual(partial["workflow_error"], "ValueError")
+        self.assertEqual([e["stage"] for e in partial["events"]], ["discovery", "source-read"])
+        grade = replay.grade_attempt(partial, self.objects)
+        self.assertTrue(grade["discovered"])
+        self.assertEqual(grade["source_read"], ["cache", "different", "equal", "invoke"])
+        self.assertEqual(grade["errors"], [["workflow", "ValueError", None]])
+        partial["events"][1]["source"]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            replay.grade_attempt(partial, self.objects)
 
     def test_corrupt_git_objects_are_rejected(self):
         objects = {**self.objects, replay.PROTOCOL["tree"]: ""}
