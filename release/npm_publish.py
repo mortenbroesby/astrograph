@@ -1,4 +1,4 @@
-"""Publish the reviewed Astrograph 2.0.0 tarballs and verify registry bytes."""
+"""Publish the reviewed Astrograph 2.0.0 tarball and verify registry bytes."""
 import argparse
 import base64
 import hashlib
@@ -24,41 +24,24 @@ def require(condition, message):
 
 
 def read_bundle(root):
-    packages = {}
-    targets = []
-    deps = {}
-    for folder in sorted(root.glob("native-npm-*")):
-        target = folder.name.removeprefix("native-npm-")
-        require(target in RUNNERS, f"Unsupported release target {target}")
-        platform = "astrograph-" + target
-        found = []
-        for path in sorted(folder.rglob("*.tgz")):
-            with tarfile.open(path, "r:gz") as archive:
-                manifest = json.load(archive.extractfile("package/package.json"))
-            name = manifest["name"]
-            require(manifest["version"] == VERSION, f"Wrong version in {path}")
-            require(manifest.get("publishConfig", {}) in ({}, {"access": "public"}), f"Unexpected publish override in {path}")
-            if name == "astrograph":
-                deps = manifest["optionalDependencies"]
-            else:
-                os_name, cpu = target.split("-")
-                require(name == platform and manifest["os"] == [os_name] and manifest["cpu"] == [cpu],
-                        f"Wrong native package for {target}")
-            found.append(name)
-            if name in packages:
-                require(path.read_bytes() == packages[name].read_bytes(), f"Conflicting tarballs for {name}")
-            packages[name] = path
-        require(sorted(found) == ["astrograph", platform], f"Expected wrapper and native package for {target}")
-        targets.append(target)
-    require({"darwin-arm64", "darwin-x64"}.issubset(targets), "Both verified Mac targets are required")
-    require(deps == {"astrograph-" + t: VERSION for t in targets}, "Wrapper dependencies differ from verified targets")
-    return packages, targets
-
-
-def bundle_fingerprint(packages):
-    digests = {name: hashlib.sha512(path.read_bytes()).hexdigest() for name, path in packages.items()}
-    receipt = json.dumps(digests, sort_keys=True, separators=(",", ":")).encode()
-    return hashlib.sha256(receipt).hexdigest()
+    copies = []
+    for target in RUNNERS:
+        files = list((root / ("native-npm-" + target)).rglob("*.tgz"))
+        require(len(files) == 1, f"Expected the single tested astrograph tarball for {target}")
+        copies.append(files[0])
+    require(copies[0].read_bytes() == copies[1].read_bytes(), "Mac hosts tested different tarballs")
+    with tarfile.open(copies[0], "r:gz") as archive:
+        manifest = json.load(archive.extractfile("package/package.json"))
+        require((manifest["name"], manifest["version"]) == ("astrograph", VERSION), "Unexpected release package")
+        require(not manifest.get("optionalDependencies") and not manifest.get("dependencies"),
+                "The native package must be self-contained")
+        require(manifest.get("publishConfig", {}) in ({}, {"access": "public"}), "Unexpected publish override")
+        require(manifest.get("bin") == {"astrograph": "bin/astrograph"}, "Expose the universal executable directly")
+        require(set(manifest.get("os", [])) == {"darwin"} and set(manifest.get("cpu", [])) == {"x64", "arm64"},
+                "Advertise both supported Mac architectures")
+        member = archive.getmember("package/bin/astrograph")
+        require(member.isfile() and member.mode & 0o111, "Missing executable bit on bin/astrograph")
+    return copies[0]
 
 
 def metadata(name):
@@ -83,7 +66,7 @@ def registry_digest(name):
     return digest
 
 
-def verify_bindings(names):
+def verify_binding():
     # Use the same package-specific, short-lived exchange as npm's OIDC publisher.
     endpoint = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
     separator = "&" if urlsplit(endpoint).query else "?"
@@ -91,31 +74,20 @@ def verify_bindings(names):
                       headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
     with urlopen(request, timeout=30) as response:
         identity = json.load(response)["value"]
-    failures = []
-    for name in names:
-        exchange = Request(REGISTRY + "-/npm/v1/oidc/token/exchange/package/" + name, method="POST",
-                           headers={"Authorization": "Bearer " + identity})
-        try:
-            with urlopen(exchange, timeout=30) as response:
-                require(json.load(response).get("token"), f"No publisher binding for {name}")
-        except HTTPError as error:
-            failures.append(f"{name} (HTTP {error.code})")
-        else:
-            print(f"npm accepted the ci.yml identity for {name}")
-    require(not failures, "npm rejected the ci.yml identity for: " + ", ".join(failures))
+    exchange = Request(REGISTRY + "-/npm/v1/oidc/token/exchange/package/astrograph", method="POST",
+                       headers={"Authorization": "Bearer " + identity})
+    with urlopen(exchange, timeout=30) as response:
+        require(json.load(response).get("token"), "npm rejected the astrograph publisher")
+    print("npm accepted the ci.yml identity for astrograph")
 
 
-def publish_group(packages, read_digest, publish):
-    pending = []
-    for name, path in packages.items():
-        expected = hashlib.sha512(path.read_bytes()).digest()
-        existing = read_digest(name)
-        require(existing is None or existing == expected, f"Already-published bytes differ for {name}")
-        if existing is None:
-            pending.append((name, path, expected))
-    for name, path, expected in pending:
-        publish(name, path)
-        require(read_digest(name) == expected, f"Registry readback differs for {name}")
+def publish_verified(path):
+    expected = hashlib.sha512(path.read_bytes()).digest()
+    existing = registry_digest("astrograph")
+    require(existing is None or existing == expected, "Already-published astrograph bytes differ")
+    if existing is None:
+        npm_publish("astrograph", path)
+        require(registry_digest("astrograph") == expected, "Registry readback differs for astrograph")
 
 
 def npm_publish(name, path):
@@ -128,17 +100,20 @@ def npm_publish(name, path):
     raise ValueError(f"Timed out waiting for {name}@{VERSION}")
 
 
-def smoke(spec, runner_os, runner_cpu):
+def smoke(spec, runner_os, runner_cpu, package):
     host = subprocess.check_output(["node", "-p", "process.platform + '-' + process.arch"], text=True).strip()
     require(host == runner_os + "-" + runner_cpu, f"Unexpected native host {host}")
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["npm", "install", "--prefix", tmp, "--cache", str(Path(tmp) / "cache"),
                         "--ignore-scripts", "--no-audit", "--registry", REGISTRY, spec], check=True)
         node_modules = Path(tmp) / "node_modules"
-        for name in ("astrograph", "astrograph-" + host):
-            manifest = json.loads((node_modules / name / "package.json").read_text())
-            require(manifest["version"] == VERSION, f"Wrong installed version of {name}")
+        manifest = json.loads((node_modules / "astrograph/package.json").read_text())
+        require(manifest["version"] == VERSION, "Wrong installed version of astrograph")
         exe = node_modules / ".bin/astrograph"
+        with tarfile.open(package, "r:gz") as archive:
+            expected = archive.extractfile("package/bin/astrograph").read()
+        require(exe.read_bytes() == expected, "npm bin differs from the verified universal executable")
+        subprocess.run(["lipo", str(exe), "-verify_arch", "arm64", "x86_64"], check=True)
         reported = subprocess.check_output([str(exe), "--version"], text=True).strip().split()
         require(reported and reported[-1] == VERSION, "Wrong executable version")
         subprocess.run(["python3", "rust/tests/native_stdio.py", str(exe)], check=True)
@@ -146,36 +121,28 @@ def smoke(spec, runner_os, runner_cpu):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=["inspect", "bindings", "platforms", "candidate", "wrapper", "latest"])
+    parser.add_argument("step", choices=["inspect", "bindings", "candidate", "publish", "latest"])
     parser.add_argument("directory", type=Path, nargs="?")
     parser.add_argument("--target", choices=RUNNERS)
     args = parser.parse_args()
     if args.step == "bindings":
-        verify_bindings(["astrograph", *("astrograph-" + target for target in RUNNERS)])
+        verify_binding()
         return
     if args.directory is None:
         parser.error("staged tarball directory required")
-    packages, targets = read_bundle(args.directory)
+    package = read_bundle(args.directory)
     if args.step == "inspect":
-        print(bundle_fingerprint(packages))
+        print(hashlib.sha256(package.read_bytes()).hexdigest())
         return
     if args.step in ("candidate", "latest"):
-        require(args.target in targets, "Select a staged target")
-        spec = str(packages["astrograph"].resolve()) if args.step == "candidate" else "astrograph"
-        smoke(spec, *args.target.split("-"))
+        require(args.target in RUNNERS, "Select a staged target")
+        spec = str(package.resolve()) if args.step == "candidate" else "astrograph"
+        smoke(spec, *args.target.split("-"), package)
         return
-    wrapper = packages.pop("astrograph")
     latest = metadata("astrograph").get("dist-tags", {}).get("latest")
     require(latest in ("1.0.4-alpha.255", VERSION), f"Unexpected current astrograph latest: {latest}")
-    wrapper_digest = registry_digest("astrograph")
-    require(wrapper_digest in (None, hashlib.sha512(wrapper.read_bytes()).digest()), "Existing wrapper differs")
-    if args.step == "platforms":
-        publish_group(packages, registry_digest, npm_publish)
-    else:
-        for name, path in packages.items():
-            require(registry_digest(name) == hashlib.sha512(path.read_bytes()).digest(), f"Unverified platform {name}")
-        publish_group({"astrograph": wrapper}, registry_digest, npm_publish)
-        require(metadata("astrograph")["dist-tags"].get("latest") == VERSION, "Wrapper latest did not resolve to 2.0.0")
+    publish_verified(package)
+    require(metadata("astrograph")["dist-tags"].get("latest") == VERSION, "npm latest did not resolve to 2.0.0")
 
 
 if __name__ == "__main__":

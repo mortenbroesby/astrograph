@@ -1,47 +1,29 @@
 import hashlib
-import io
 from pathlib import Path
-import struct
 import tarfile
 import tempfile
 import unittest
-from unittest.mock import patch
+from test_native_npm_publish import stage_package
 
-from release.github_release import CPU, binary_bytes, check_assets, make_assets
+from release.github_release import check_assets, make_assets
 
 
 class GitHubReleaseTest(unittest.TestCase):
     def test_assets_are_reproducible_and_preserve_each_staged_binary(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            wrapper = root / "wrapper.tgz"
-            wrapper.write_bytes(b"same npm wrapper")
-            packages = {"astrograph": wrapper}
-            for target, architecture in CPU.items():
-                path = root / f"{target}.tgz"
-                binary = struct.pack("<II", 0xFEEDFACF, architecture) + target.encode()
-                with tarfile.open(path, "w:gz") as archive:
-                    member = tarfile.TarInfo("package/bin/astrograph")
-                    member.size = len(binary)
-                    archive.addfile(member, io.BytesIO(binary))
-                packages["astrograph-" + target] = path
-            with self.assertRaisesRegex(ValueError, "does not match"):
-                binary_bytes(path, "darwin-arm64")
+            package, _ = stage_package(root)
             outputs = []
             for i in range(2):
                 output = root / str(i)
                 output.mkdir()
-                with patch("release.github_release.read_bundle", return_value=(packages, list(CPU))):
-                    make_assets(root, output)
+                make_assets(root, output)
                 outputs.append({p.name: p.read_bytes() for p in output.iterdir()})
             self.assertEqual(outputs[0], outputs[1])
-            self.assertEqual(len(outputs[0]), 6)
-            for target in CPU:
-                with tarfile.open(output / f"astrograph-2.0.0-{target}.tar.gz") as archive:
-                    member = archive.getmember("astrograph")
-                    self.assertEqual(member.mode, 0o755)
-                    self.assertEqual(archive.extractfile(member).read(),
-                                     binary_bytes(packages["astrograph-" + target], target))
+            self.assertEqual(len(outputs[0]), 3)
+            with tarfile.open(output / "astrograph-2.0.0-macos-universal.tar.gz") as standalone, tarfile.open(package) as npm:
+                self.assertEqual(standalone.getmember("astrograph").mode, 0o755)
+                self.assertEqual(standalone.extractfile("astrograph").read(), npm.extractfile("package/bin/astrograph").read())
             for line in (output / "SHA256SUMS").read_text().splitlines():
                 sha, filename = line.split("  ")
                 self.assertEqual(hashlib.sha256(outputs[0][filename]).hexdigest(), sha)
