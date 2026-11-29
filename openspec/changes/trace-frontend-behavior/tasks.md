@@ -11,11 +11,11 @@ The [discovery diagnosis](../archive/2026-11-29-diagnose-behavior-discovery/task
 
 - [x] 2.1 Add a failing public-boundary fixture for the observed cause, implement the correction and verify exact source bytes under the existing budget.
 - [ ] 2.2 Exercise a confirmed cross-file step, duplicate names, unsupported targets and budget truncation. Check for false links and explicit omissions. Reject a trace that cites the right file and the wrong sibling export. Require source evidence for the connection as well as both endpoints.
-- [ ] 2.3 Trace the full journey before and after an import retarget and destination edit, across a restart and two divergent linked worktrees.
+- [ ] 2.3 Under `birthday-house-behavior-trace`, trace the full journey before and after an import retarget and destination edit, across a restart and two divergent linked worktrees.
 
 ## 3. Decide daily-use readiness
 
-- [ ] 3.1 Run order-balanced fresh Codex sessions on both features with native tools and with Astrograph available. Score every required hop and retain failures, fallback reads and zero tool use.
+- [ ] 3.1 After 2.3, use `grounded-trace-pairs` to run order-balanced fresh Codex sessions on both features with native tools and with Astrograph available. Score every required hop and retain failures, fallback reads and zero tool use.
 - [ ] 3.2 Report adoption, citation passes, tokens among passing answers, elapsed time, cold and warm latency, edit visibility and peak memory. Record unknown counters and recommend readiness thresholds from the paired baseline.
 
 ## 4. Verify the boundaries identified in the comparator review
