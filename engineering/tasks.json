@@ -10,36 +10,19 @@
       "The same pinned inputs produce the same scores twice. A documented local command reproduces the positive and negative cases.",
       "Report this slice separately from empirical Codex and Copilot outcomes."
     ],
-    "specs": [
-      "specs/implementation/benchmarks.md",
-      "specs/roadmap.md"
-    ],
-    "write_roots": [
-      "benchmarks/",
-      "tests/"
-    ],
+    "specs": ["specs/implementation/benchmarks.md", "specs/roadmap.md"],
+    "write_roots": ["benchmarks/", "tests/"],
     "max_attempts": 2,
     "attempt_seconds": 600
   },
   {
     "id": "native-baselines",
     "status": "planned",
-    "depends_on": [
-      "citation-replay"
-    ],
+    "depends_on": ["citation-replay"],
     "goal": "Run independently labeled questions in fresh native Codex CLI sessions and capture comparable per-task costs and answers.",
-    "acceptance": [
-      "Record model, client, prompt, checkout and timing per attempt.",
-      "Record both failures and successes and independently verify each citation.",
-      "Unavailable native usage counters are recorded as unknown."
-    ],
-    "specs": [
-      "specs/implementation/benchmarks.md"
-    ],
-    "write_roots": [
-      "benchmarks/",
-      "tests/"
-    ],
+    "acceptance": ["Record model, client, prompt, checkout and timing per attempt.", "Record both failures and successes and independently verify each citation.", "Unavailable native usage counters are recorded as unknown."],
+    "specs": ["specs/implementation/benchmarks.md"],
+    "write_roots": ["benchmarks/", "tests/"],
     "max_attempts": 2,
     "attempt_seconds": 600
   },
@@ -53,13 +36,8 @@
       "Check the cited paths and line ranges against the pinned source. Explain any citation failure and compare with the original native smoke record.",
       "Keep raw transcripts local. Report unavailable counters and failed or interrupted trials explicitly. Claim no comparative retrieval benefit."
     ],
-    "specs": [
-      "benchmarks/frontend-lab/README.md",
-      "specs/implementation/benchmarks.md"
-    ],
-    "write_roots": [
-      "benchmarks/frontend-lab/"
-    ],
+    "specs": ["benchmarks/frontend-lab/README.md", "specs/implementation/benchmarks.md"],
+    "write_roots": ["benchmarks/frontend-lab/"],
     "max_attempts": 2,
     "attempt_seconds": 600
   },
@@ -73,18 +51,8 @@
       "Verify actual compact responses with the pinned JCodeMunch gen1 decoder, including selection handles and exact source coordinates. Exercise empty, partial, truncated, Unicode, multiline, quoted and invalid-format cases and lossless fallback.",
       "Record equivalent JSON and MUNCH wire bytes and model-visible token counts with a named tokenizer and reproducible fixture. Run the Rust development checks and document the format."
     ],
-    "specs": [
-      "openspec/changes/compact-search-results/design.md",
-      "openspec/changes/compact-search-results/tasks.md"
-    ],
-    "write_roots": [
-      "src/",
-      "tests/",
-      "rust/tests/",
-      "benchmarks/",
-      "README.md",
-      "openspec/changes/compact-search-results/tasks.md"
-    ],
+    "specs": ["openspec/changes/compact-search-results/design.md", "openspec/changes/compact-search-results/tasks.md"],
+    "write_roots": ["src/", "tests/", "rust/tests/", "benchmarks/", "README.md", "openspec/changes/compact-search-results/tasks.md"],
     "max_attempts": 3,
     "attempt_seconds": 1200
   },
