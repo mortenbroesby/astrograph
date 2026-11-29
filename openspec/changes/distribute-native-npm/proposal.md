@@ -4,7 +4,7 @@ The published JavaScript CLI ends at astrograph@1.0.4-alpha.255. A developer sho
 
 ## What Changes
 
-Introduce the Rust implementation on the 2.0.0 release line. Stage 2.0.0-alpha.0 for the first preview. Reuse the verified npm deployment workflow for public delivery after native package selection and installed retrieval pass.
+Release the Rust implementation as 2.0.0. Use major.minor.patch for all subsequent releases. Reuse the verified npm deployment workflow for public delivery after native package selection and installed retrieval pass.
 
 ## Capabilities
 

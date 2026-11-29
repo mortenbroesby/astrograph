@@ -246,12 +246,12 @@
     "attempt_seconds": 1200
   },
   {
-    "id": "stage-native-npm-preview",
+    "id": "stage-native-npm-release",
     "status": "approved",
     "depends_on": [
       "macos-linux-worktree-parity"
     ],
-    "goal": "Stage an installable Rust 2.0.0-alpha.0 preview under the existing npm command.",
+    "goal": "Stage an installable Rust 2.0.0 release under the existing npm command.",
     "alignment": {
       "kind": "product",
       "milestone": "Install Astrograph on the developer laptop",
@@ -260,7 +260,7 @@
       "priority": "Owner selected npm as the first public installer in #304."
     },
     "acceptance": [
-      "Pack version-matched wrapper and native packages. Install in a clean prefix from a disposable registry with scripts disabled. Verify version, native executable identity and existing stdio source/coverage/budget/EOF scenario on both Mac architectures and every advertised Linux target.",
+      "Pack the wrapper and native packages at 2.0.0. Validate major.minor.patch version numbers and reject prerelease suffixes and build metadata before packing. Install in a clean prefix from a disposable registry with scripts disabled. Verify version, native executable identity and existing stdio source/coverage/budget/EOF scenario on both Mac architectures and every advertised Linux target.",
       "Reject a missing platform package on invocation with an actionable error. Verify install, upgrade and rollback using staged versions and document commands and actual coverage. Keep public registry tags and permissions unchanged."
     ],
     "specs": [
