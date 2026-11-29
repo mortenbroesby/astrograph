@@ -725,6 +725,32 @@ class ReviewEvidenceTest(unittest.TestCase):
                 path.write_bytes(raw)
                 self.assertEqual(runner.verified_recovery_resources(), [])
 
+    def test_native_job_log_is_bound_to_bytes_and_revision(self):
+        head = "a" * 40
+        base = "b" * 40
+        binding = dict(candidate=head, run_id=24)
+        job = dict(id=10, head_sha=head, status="completed", conclusion="success", run_id=24)
+        run = dict(event="pull_request", path=".github/workflows/engineering.yml", head_sha=head, id=24)
+        with tempfile.TemporaryDirectory() as folder, patch.object(runner, "REVIEW_DIR", Path(folder).resolve()):
+            self.assertEqual(runner.verified_job_logs(base, binding), [])
+            Path(folder, "jobs.json").write_text("[10]")
+            Path(folder, "job-10.log").write_bytes(b"hosted")
+            def download(args, **kwargs):
+                kwargs["stdout"].write(b"hosted")
+            def verify(data):
+                with patch("runner.github_api", side_effect=[job, data]), patch("runner.git", side_effect=[base, head]), \
+                        patch("runner.subprocess.run", side_effect=download):
+                    return runner.verified_job_logs(base, binding)
+            self.assertEqual(verify(run)[0]["revision"], head)
+            with self.assertRaises(ValueError):
+                verify(dict(run, id=25))
+            Path(folder, "job-10.log").write_bytes(b"altered")
+            with self.assertRaises(ValueError):
+                verify(run)
+            Path(folder, "jobs.json").write_text('["../10"]')
+            with self.assertRaises(ValueError):
+                verify(run)
+
     def test_abandonment_requires_owner_authorization_and_keeps_history(self):
         state = {"phase": "implementing", "id": "sample", "claim": "unique",
                  "integrated": {}, "attempts": [{"outcome": "timeout"}]}
