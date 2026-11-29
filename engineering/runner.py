@@ -112,6 +112,34 @@ def review_inventory(binding, verify_job):
     return names
 
 
+def matching_job_digest(path, number):
+    size = path.stat().st_size
+    digest = hashlib.sha256()
+    remaining = size
+    deadline = time.monotonic() + 60
+    with subprocess.Popen(["gh", "api", f"repos/mortenbroesby/astrograph/actions/jobs/{number}/logs"],
+                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as child:
+        try:
+            while True:
+                readable, _, _ = io_select.select([child.stdout], [], [], max(0, deadline - time.monotonic()))
+                checked(readable, "Timed out reading hosted job log.")
+                chunk = os.read(child.stdout.fileno(), min(65536, remaining + 1))
+                if not chunk:
+                    break
+                remaining -= len(chunk)
+                checked(remaining >= 0, "Hosted job log exceeds local length.")
+                digest.update(chunk)
+            checked(child.wait(timeout=max(0, deadline - time.monotonic())) == 0 and remaining == 0,
+                    "Incomplete hosted job log.")
+        finally:
+            if child.poll() is None:
+                child.kill()
+    with path.open("rb") as local:
+        checked(hashlib.file_digest(local, "sha256").digest() == digest.digest(),
+                "Local job log differs from GitHub.")
+    return digest.hexdigest()
+
+
 def verified_job_logs(base, binding):
     """Match optional offline log copies to completed jobs in the contract history."""
     manifest = REVIEW_DIR / "jobs.json"
@@ -140,15 +168,10 @@ def verified_job_logs(base, binding):
                 "Job is outside the submitted candidate history.")
         run = github_api(f"actions/runs/{job['run_id']}")
         checked(run["event"] == "pull_request" and run["path"] == ".github/workflows/engineering.yml"
-                and run["head_sha"] == sha and (sha != binding["candidate"] or run["id"] == binding["run_id"]),
+                and run["head_sha"] == sha and (sha != binding["candidate"] or
+                    (run["id"] == binding["run_id"] and job["run_attempt"] == run["run_attempt"])),
                 "Job does not belong to the expected engineering run.")
-        with tempfile.TemporaryFile() as hosted, path.open("rb") as local:
-            subprocess.run(["gh", "api", f"repos/mortenbroesby/astrograph/actions/jobs/{number}/logs"],
-                           stdout=hosted, stderr=subprocess.DEVNULL, check=True, timeout=60)
-            hosted.seek(0)
-            digest = hashlib.file_digest(local, "sha256").hexdigest()
-            checked(hashlib.file_digest(hosted, "sha256").hexdigest() == digest,
-                    "Local job log differs from GitHub.")
+        digest = matching_job_digest(path, number)
         receipts.append(dict(file=name, revision=sha, conclusion=job["conclusion"], sha256=digest))
     return receipts
 
