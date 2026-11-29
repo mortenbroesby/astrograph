@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 import capture
+from check_private import checked_payload
 sys.path.insert(0,str(capture.HERE.parents[1]))
 import native_trial
 import visible_tokens
@@ -56,10 +57,9 @@ def observations(directory, encoder):
         event=json.loads(line)["payload"]
         kind=event["type"]
         def payload(key):
-            ref=(bundle/event[key]["path"]).resolve()
-            if not ref.is_relative_to((bundle/"payloads").resolve()):
-                raise ValueError("bad private payload reference")
-            return read(ref)
+            kinds={"request_payload":"inference_request","invocation_payload":"tool_invocation",
+                   "result_payload":"tool_result"}
+            return checked_payload(bundle,event[key],kinds[key])
         if kind=="inference_started":
             request=payload("request_payload")
             discovery.extend(discover_limit(request,len(models)+1))

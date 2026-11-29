@@ -1,5 +1,6 @@
 """Public-study replay regressions. No client, network, or filesystem writes required."""
 import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -8,6 +9,7 @@ MATCHED=Path(__file__).resolve().parents[1]/"benchmarks/zustand-heldout/matched"
 sys.path.insert(0,str(MATCHED))
 import capture
 import matched_replay as matched
+import check_private
 
 
 class MatchedStudy(unittest.TestCase):
@@ -23,6 +25,35 @@ class MatchedStudy(unittest.TestCase):
         result=matched.replay(MATCHED)
         self.assertEqual(len(result["attempts"]),8)
         self.assertEqual(sum(v["scheduled"] for v in result["arms"].values()),8)
+
+    def test_optimized_private_verifier_rejects_wrong_git_tree(self):
+        program = """from pathlib import Path
+from unittest.mock import patch
+import check_private
+with patch.object(check_private.subprocess, 'check_output', return_value=b'wrong-tree'):
+    try:
+        check_private.check(Path('.'), Path('.'))
+    except ValueError as failure:
+        print(str(failure))
+"""
+        run = subprocess.run([sys.executable, "-O", "-B", "-c", program], cwd=MATCHED,
+                             capture_output=True, text=True, check=True)
+        self.assertEqual(run.stdout.strip(), "private evidence mismatch")
+
+    def test_private_ref_cannot_escape_or_follow_symlink(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            bundle = Path(directory)
+            (bundle / "payloads").mkdir()
+            outside = bundle / "secret"
+            outside.write_text('{"sentinel":true}')
+            ref = {"raw_payload_id":"raw_payload:1","kind":{"type":"tool_invocation"}}
+            for path in ("../secret", str(outside), "payloads/../secret"):
+                with self.subTest(path=path), self.assertRaisesRegex(ValueError,"evidence mismatch"):
+                    check_private.checked_payload(bundle,dict(ref,path=path),"tool_invocation")
+            (bundle / "payloads/1.json").symlink_to(outside)
+            with self.assertRaisesRegex(ValueError,"evidence mismatch"):
+                check_private.checked_payload(bundle,dict(ref,path="payloads/1.json"),"tool_invocation")
 
     def test_omitted_trial_is_rejected(self):
         self.inputs[0].pop()
