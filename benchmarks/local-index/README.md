@@ -87,3 +87,30 @@ Five alternating release pairs used the pinned Nemlig inputs above. Both binarie
 Values are median seconds under shared laptop load. All 80 responses matched the frozen oracle. The declaration journey was faster in this sample, while its cold and edit stages were slower. Lexical journey times were similar. These runs predate the final Unix cache-directory permission guard. They do not measure model tokens or end-to-end agent answers.
 
 [Raw timings, binary identities, result fingerprints and storage](automatic-index-pairs.json)
+
+## Equal-mode resource comparison (experimental)
+
+`paired_resources.py` is a separate, versioned runner; the historical command above and its intervals are unchanged. It exports the pinned Zustand revision separately for every condition, fixes the mode and request settings, uses a private empty cache per condition and preserves that cache over the restart. It checks each response against live source bytes and the frozen scan fingerprint, including after the same-size, restored-mtime edit. It records failures and kills the process group on a response or shutdown deadline. Both conditions set `ASTROGRAPH_NO_CACHE=0`; other inherited environment and OS page caches must be controlled or disclosed by the operator.
+
+On a macOS host with two independently built locked release binaries and a clone containing the pinned Zustand commit, retain both JSON outputs and the executable build provenance:
+
+```sh
+python3 -B benchmarks/local-index/paired_resources.py /path/to/baseline /path/to/candidate /path/to/zustand declarations --baseline-revision BASE_SHA --candidate-revision CANDIDATE_SHA --build-flags 'cargo build --release --locked' --host-activity 'describe concurrent activity' > paired.json
+python3 -B benchmarks/local-index/paired_resources.py /path/to/candidate /path/to/candidate /path/to/zustand declarations --baseline-revision CANDIDATE_SHA --candidate-revision CANDIDATE_SHA --build-flags 'cargo build --release --locked' --host-activity 'describe concurrent activity' --control > collector-control.json
+```
+
+Each command defaults to four alternating AB/BA pairs. Use the full 40-character build commits for both revision arguments. The binary SHA-256 values identify the actual executables. Preserve the build commands with each run. The collector-overhead control checks for identical executable hashes and disables collection for its baseline. Each observation records 1/5/15-minute host load averages at entry and exit. The operator records other activity. These measurements cannot identify a particular competing process.
+
+`seconds.cold_spawn` and `seconds.restart_spawn` measure process creation through return of Popen, including local pipe setup. Cold and restart request times start before spawn. Live follow-up and post-edit request times start immediately before sending the request. They stop on receipt of a complete response line. Only a response with valid current source bytes and the frozen hit/coverage fingerprint contributes a usable-evidence time. The corresponding `graded_seconds` includes sender-side parsing, source reads and the oracle check. Shutdown runs from closing stdin through process exit observation. Edit preparation is outside request intervals. Failures record the stage, raw receipt duration when available, and duration through cleanup. A failed pair is excluded from paired comparisons. These are scripted retrieval measurements.
+
+The collector reaps each server PID with wait4. The two processes in each condition report independently under `cold` and `restart`. User and system CPU are seconds. Darwin reports ru_maxrss in bytes. Linux reports KiB, converted using 1024 bytes/KiB. The report retains the native RSS value and units. The kernel accounts for each waited process. Separate attribution to parsers, descendants or individual requests is unknown. Each condition uses the same polling interval of at most 1 ms to observe exit, including the control's waitpid path. Inspect the control's paired deltas to estimate collector overhead under the observed host load.
+
+Replay either archived JSON report offline. The command checks the expected corpus, protocol, roster, oracle fingerprints, resource units, durations, and paired summaries. It prints raw-pair differences with contributing/excluded pair numbers, median and range. Exit 0 indicates all pairs passed, 1 preserves a recorded failure, and 2 identifies invalid report evidence. Raw observed timings cannot be independently recovered from hashes alone. Re-running the release binaries is a separate experiment.
+
+```sh
+python3 -B benchmarks/local-index/paired_resources.py --replay paired.json
+python3 -B benchmarks/local-index/paired_resources.py --replay collector-control.json
+python3 -B -m unittest discover -s tests -p test_paired_resources.py
+```
+
+[Reproduce the macOS release builds, paired trials and stale-answer control](resource-trials/README.md).

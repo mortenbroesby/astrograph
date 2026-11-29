@@ -1,12 +1,13 @@
 """Run a fresh, repeat, restart and edit journey against an archived Git revision."""
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
 import tempfile
 import time
+
+from search_grade import graded_hits
 
 HERE = Path(__file__).resolve().parent
 
@@ -19,21 +20,7 @@ def search(server, root, name, mode):
     server.stdin.flush()
     reply = json.loads(server.stdout.readline())
     end = time.perf_counter()
-    result = reply["result"]
-    if result.get("isError"):
-        raise ValueError(result)
-    hits = json.loads(result["content"][0]["text"])
-    for hit in hits:
-        source = (root / hit["path"]).read_bytes()
-        start, stop = hit["start_byte"], hit["end_byte"]
-        if not (0 <= start < stop <= len(source) and source[start:stop] == hit["excerpt"].encode()
-                and hit["start_line"] == 1 + source[:start].count(b"\n")
-                and hit["end_line"] == 1 + source[:stop-1].count(b"\n")):
-            raise ValueError(f"wrong citation in {hit['path']}")
-    if not hits:
-        raise ValueError(f"no hits for {name}")
-    identity = dict(hits=hits, coverage=result["structuredContent"]["source_coverage"])
-    digest = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+    digest, hits = graded_hits(reply, root)
     return end, digest, hits
 
 
