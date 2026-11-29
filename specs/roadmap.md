@@ -28,6 +28,12 @@ Throughout, require exact source bytes, worktree isolation and truthful reportin
 
 Use the [acceptance scenarios](implementation/acceptance.md) to design a trial and the [benchmark protocol](implementation/benchmarks.md) to score it. The [engineering backlog](../engineering/BACKLOG.md) tracks outstanding decisions and delivery evidence. The [task queue](../engineering/tasks.json) defines individual execution contracts.
 
-## Next product decision
+## Current delivery priority
+
+Finish staging the npm installer for Rust 2.0.0. This is the owner’s first public distribution channel. The exit check is a clean install that lets Codex search a separate checkout and return an exact citation on both supported Mac architectures. Public promotion is a separate owner decision. [Distribution acceptance](implementation/native-distribution.md)
+
+After staging, prioritize the Birthday House named-import journey below. Calibrate the grader before using revised whole-answer scores to choose optimizations. The [open issue index](../engineering/BACKLOG.md#open-issue-index) records the dependency and contract for each workstream.
+
+## Next retrieval decision
 
 The November 29 replay located both missing Canvas TV files in the first ten results. A developer can reach the right file yet miss the expression that explains it. The scoped follow-up now recovers those sites and their surrounding lines. The scripted replay reaches Canvas TV 4/4, and the ordinary Codex pilot chose shell reads. Next verify one local named binding on the independently labeled Birthday House interaction. Use paired client trials to decide whether these operations help an agent complete the investigation. [Decision and delivery order](../engineering/BACKLOG.md#current-product-contracts)

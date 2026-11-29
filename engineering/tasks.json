@@ -1154,5 +1154,35 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "calibrate-citation-grading",
+    "status": "planned",
+    "depends_on": [
+      "replicate-scoped-limit-description"
+    ],
+    "goal": "Measure prospective agreement between anchor scoring and independent source adjudication.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Measure cost per grounded answer",
+      "observed_gap": "Issue #299 identifies corroborating source outside the frozen anchors.",
+      "developer_benefit": "Compare retrieval changes using inspectable source grades.",
+      "priority": "Required before adopting a revised grader."
+    },
+    "acceptance": [
+      "Freeze a fresh held-out claim and citation set before changing the scorer. Include required and corroborating evidence, irrelevant lines, shifted or fabricated coordinates, out-of-view evidence, unsupported facts and justified abstentions.",
+      "Blind independent adjudication to tool, arm and prior grade. Preserve disagreements and predeclare whole-answer treatment of core facts, elaborations and extra citations.",
+      "Report agreement and error counts with denominators by evidence type. Independently replay the frozen cases and reject deliberately wrong evidence before proposing adoption. Preserve the published #292 and #294 grades and costs."
+    ],
+    "specs": [
+      "openspec/changes/calibrate-citation-grading/design.md",
+      "openspec/changes/calibrate-citation-grading/specs/citation-grade-calibration/spec.md"
+    ],
+    "write_roots": [
+      "benchmarks/",
+      "openspec/changes/calibrate-citation-grading/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]

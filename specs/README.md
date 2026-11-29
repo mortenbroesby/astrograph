@@ -4,6 +4,7 @@ Start with the [product goal and release scope](roadmap.md#product-goal). The [a
 
 | Design question | Specification |
 | --- | --- |
+| How does a developer install the Rust CLI for Codex? | [Native distribution](implementation/native-distribution.md) |
 | What did the earlier tools teach us? | [Predecessor and comparison research](architecture/retrieval-research.md) |
 | What principles and decisions govern the system? | [Architecture](architecture/README.md) |
 | What can an agent ask and what evidence does it receive? | [API design](api-design/README.md) |

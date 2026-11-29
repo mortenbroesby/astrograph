@@ -2,6 +2,42 @@
 
 Use the [roadmap](../specs/roadmap.md) for product order and the [task queue](tasks.json) for approved execution. Each open issue below groups verifiable increments. Check a box when its evidence lands and link the PR, test or report. When an issue closes, record its disposition here. An unchecked item can be planned or blocked.
 
+## Open issue index
+
+P0 is the highest priority. Read top to bottom within each tier. Issue titles retain their historical priorities. This table owns the current order.
+
+- **P0 — current delivery.** Finish the npm staging contract. Release publication requires an owner decision.
+- **P1 — next product work and prerequisites.** Close platform evidence needed by P0 first. Then follow the Birthday House import and verify the answer. Calibration precedes any change to comparative grading.
+- **P2 — supporting work.** Advance when the higher-priority journey needs the result.
+- **P3 — deferred evaluations.** Revisit when a measured limitation justifies an SDK or retrieval-engine comparison.
+
+### How agents select work
+
+1. Read the [roadmap](../specs/roadmap.md) for the outcome and this index for the ordered issues. Finish existing claims first. An owner hold pauses new claims across every tier.
+2. Follow the row to its standing spec or OpenSpec change. Standing specs describe durable behavior. OpenSpec records a proposed delta, its design, acceptance scenarios and implementation checklist.
+3. Locate the named contract in [tasks.json](tasks.json). Check its status, dependencies and controller ledger. Use the trusted controller’s `next --base SHA --task ID` to test the chosen contract. The default selector uses queue order. An approved historical contract may already be integrated.
+4. If a higher row is blocked, record why and what unlocks it. Seek review to promote a planned contract. Start an eligible contract only when new claims are authorized. On integration, update the issue evidence and OpenSpec checklist, then reassess the order.
+
+| Priority | Issue | Decision or deliverable | Queue contract | Specification or change |
+| --- | --- | --- | --- | --- |
+| P0 | [#304](https://github.com/mortenbroesby/astrograph/issues/304) | Stage npm 2.0.0 first | `stage-native-npm-release` | [Design](../openspec/changes/distribute-native-npm/design.md) |
+| P1 | [#229](https://github.com/mortenbroesby/astrograph/issues/229) | Prove native platform parity | `macos-linux-worktree-parity` | [Design](../specs/implementation/native-distribution.md) |
+| P1 | [#224](https://github.com/mortenbroesby/astrograph/issues/224) | Verify the Birthday House named import | `local-import-binding` | [Design](../openspec/changes/verify-local-import-step/design.md) |
+| P1 | [#231](https://github.com/mortenbroesby/astrograph/issues/231) | Compare binding infrastructure before expanding supported syntax | `binding-infrastructure-trial` | [Design](../openspec/changes/verify-local-import-step/design.md) |
+| P1 | [#175](https://github.com/mortenbroesby/astrograph/issues/175) | Freeze Stage 1 API decisions against observed traces | `grounded-trace-pairs` | [Design](../openspec/changes/trace-frontend-behavior/design.md) |
+| P1 | [#299](https://github.com/mortenbroesby/astrograph/issues/299) | Calibrate corroborating citations prospectively | `calibrate-citation-grading` | [Design](../openspec/changes/calibrate-citation-grading/design.md) |
+| P1 | [#225](https://github.com/mortenbroesby/astrograph/issues/225) | Compare cost per independently grounded answer | `grounded-journey-comparison` | [Design](../openspec/changes/compare-matched-codex-journeys/design.md) |
+| P1 | [#174](https://github.com/mortenbroesby/astrograph/issues/174) | Establish comparable Stage 0 baselines | `native-baselines` | [Design](../openspec/changes/replay-comparator-evidence/design.md) |
+| P1 | [#296](https://github.com/mortenbroesby/astrograph/issues/296) | Complete the owned Aider replay | `replay-aider-source-context` | [Design](../openspec/changes/replay-aider-source-context/design.md) |
+| P1 | [#230](https://github.com/mortenbroesby/astrograph/issues/230) | Verify portable source identity and private cache behavior | `portable-source-cache` | [Design](../specs/architecture/README.md) |
+| P2 | [#245](https://github.com/mortenbroesby/astrograph/issues/245) | Distribute the same binary through Homebrew after npm | `macos-homebrew-retrieval` | [Design](../specs/implementation/native-distribution.md) |
+| P2 | [#237](https://github.com/mortenbroesby/astrograph/issues/237) | Bring retained studies under a reproducible entrypoint | `extend-offline-benchmark-catalogue` | [Design](../openspec/changes/extend-offline-benchmark-catalogue/design.md) |
+| P2 | [#238](https://github.com/mortenbroesby/astrograph/issues/238) | Measure repeat queries and scaling before optimization | `measure-repeated-query-work` | [Design](../openspec/changes/measure-repeated-query-work/design.md) |
+| P2 | [#239](https://github.com/mortenbroesby/astrograph/issues/239) | Gate comparisons on grounded results and report failed trials | `offline-grounded-study-report` | [Design](../openspec/changes/report-grounded-agent-studies/design.md) |
+| P2 | [#233](https://github.com/mortenbroesby/astrograph/issues/233) | Review dependency selection before adopting new crates | `rust-dependency-gates` | [Design](../openspec/changes/evaluate-retrieval-crates/design.md) |
+| P3 | [#232](https://github.com/mortenbroesby/astrograph/issues/232) | Compare typed MCP compatibility before choosing an SDK | `typed-mcp-sdk-trial` | [Design](../specs/api-design/README.md) |
+| P3 | [#234](https://github.com/mortenbroesby/astrograph/issues/234) | Compare lexical engines after freezing the workload | `lexical-engine-comparison` | [Design](../openspec/changes/evaluate-retrieval-crates/design.md) |
+
 ## Delivery and recovery · [#167](https://github.com/mortenbroesby/astrograph/issues/167)
 
 - [x] Establish bounded contracts, isolated execution and verification gates. [Harness foundation](https://github.com/mortenbroesby/astrograph/pull/168)
@@ -78,7 +114,7 @@ evidence. Next select an independent feature with alternative evidence or
 a scoped abstention, freeze its labels, then compare retrieval methods on
 the same inputs. The legacy citation-replay claim is tracked under #167.
 
-### Current eligibility after PR #170
+### Historical eligibility after PR #170
 
 The original citation-replay claim was archived. Its dependent native-baselines contract remains planned. The independent Frontend Lab repeat uses the frozen question, scorer and corpus exporter delivered in [PR #218](https://github.com/mortenbroesby/astrograph/pull/218). The controller integrated the repeat in PR #220.
 
