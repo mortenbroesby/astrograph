@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "release": "0959554b15cbbe97bc32b2b9633b3290953e0393",
+  "executable_sha256": "a1c41f6d5bfe064515b4e8969d45e35d4a994e85364360fba5e0ba4309ada230",
+  "query": "resolveAnchor",
+  "mode": "declarations",
+  "condition_order": "alternate diagnostics-off/on then on/off across 4 pairs at each shape",
+  "anchor_line": "export function resolveAnchor() { return 7 }\n",
+  "distractor_line_template": "export function distractor{index:03}() { return 7 }\n",
+  "oracle": {
+    "path": "anchor.ts",
+    "start_byte": 7,
+    "end_byte": 44,
+    "start_line": 1,
+    "end_line": 1,
+    "excerpt": "function resolveAnchor() { return 7 }",
+    "coverage": "complete",
+    "ordered_hit_count": 1
+  },
+  "shapes": [
+    {
+      "file_count": 8,
+      "bytes_per_file": 4096,
+      "total_bytes": 32768
+    },
+    {
+      "file_count": 32,
+      "bytes_per_file": 1024,
+      "total_bytes": 32768
+    },
+    {
+      "file_count": 128,
+      "bytes_per_file": 256,
+      "total_bytes": 32768
+    },
+    {
+      "file_count": 32,
+      "bytes_per_file": 256,
+      "total_bytes": 8192
+    },
+    {
+      "file_count": 32,
+      "bytes_per_file": 4096,
+      "total_bytes": 131072
+    }
+  ],
+  "counters": "foreground parsed/reused, always null with reason in diagnostics-off arm",
+  "repetitions_per_shape": 4
+}
