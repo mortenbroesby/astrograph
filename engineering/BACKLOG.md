@@ -20,6 +20,8 @@ Use the [roadmap](../specs/roadmap.md) for product order and the [task queue](ta
 
 ## Baseline and decision evidence · [#174](https://github.com/mortenbroesby/astrograph/issues/174)
 
+- [ ] Replay Aider’s native unranked repository map and bounded, developer-selected source context on the two public comparator questions. [Contract](../openspec/changes/replay-aider-source-context/design.md) · [#296](https://github.com/mortenbroesby/astrograph/issues/296)
+
 - [ ] Grade the same independently labeled mixed-evidence question on sufficient and restricted Zustand source views, with separate grounded-answer and scoped-abstention denominators. [Frozen contract](../openspec/changes/grade-scoped-abstention/design.md) · [#225](https://github.com/mortenbroesby/astrograph/issues/225)
 
 Completed [discovery diagnosis](../openspec/changes/archive/2026-11-29-diagnose-behavior-discovery/tasks.md) and [scoped follow-up delivery](https://github.com/mortenbroesby/astrograph/pull/235).
