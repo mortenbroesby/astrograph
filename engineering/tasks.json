@@ -494,5 +494,40 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
+  },
+  {
+    "id": "paired-macos-resource-trials",
+    "status": "approved",
+    "depends_on": [
+      "historical-measurement-replay"
+    ],
+    "goal": "Compare two locked release builds under equal cache and correctness conditions on a pinned macOS Zustand journey.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Make repeated use practical",
+      "observed_gap": "The historical paired runner changes baseline cache behavior and lacks attributed CPU and peak memory.",
+      "developer_benefit": "Locate expensive public retrieval boundaries and distinguish faster valid evidence from stale results.",
+      "priority": "First public-boundary resource slice under #238 after versioned measurement replay."
+    },
+    "acceptance": [
+      "Preserve historical local-index/Criterion behavior and oracles. New equal-mode comparison uses identical frozen workload, mode, settings and edit, private cache per condition, isolated source and recorded release/corpus hashes, platform and order.",
+      "Report monotonic launch to first graded response, reused-process follow-up, persistent-cache restart, post-edit response and shutdown with exact boundaries. Record user/system CPU and peak RSS on macOS for an identified process scope and original units. Missing or unsupported counters are null with reasons.",
+      "Exercise at least four AB/BA-balanced pairs and a separate identical-release collector-on/off control. Publish versioned raw pairs, median/range paired deltas, failures, collection overhead and cache/host limitations. Keep agent grounded-success metrics distinct from retrieval timings.",
+      "A bounded hung or failed trial produces an auditable failure and cleanup. An independently injected wrong-source or stale post-edit response rejects a nominally faster candidate; fixtures and oracle remain frozen. Independent reviewer reproduces one valid pair and negative control."
+    ],
+    "specs": [
+      "openspec/changes/compare-paired-resource-trials/design.md",
+      "openspec/changes/compare-paired-resource-trials/specs/paired-resource-measurement/spec.md",
+      "benchmarks/local-index/README.md",
+      "benchmarks/retrieval-timing.md"
+    ],
+    "write_roots": [
+      "benchmarks/local-index/",
+      "tests/",
+      "benchmarks/README.md",
+      "openspec/changes/compare-paired-resource-trials/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1500
   }
 ]
