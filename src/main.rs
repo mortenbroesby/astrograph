@@ -27,7 +27,7 @@ fn handle(root: &Path, msg: &Value) -> Option<Value> {
         }
         Some("ping") => json!({}),
         Some("tools/list") => {
-            json!({"tools":[{"name":"search_code","annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true},"description":"Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets.","inputSchema":{"type":"object","properties":{"query":{"type":"string","minLength":1,"maxLength":512},"mode":{"type":"string","enum":["lexical","declarations"],"default":"lexical","description":"Use declarations with an exact source name to find TS/TSX definitions, including named arrow bindings. Lexical searches by keywords in all supported languages."},"limit":{"type":"integer","minimum":1,"maximum":10,"default":5},"max_result_bytes":{"type":"integer","minimum":response::MIN_RESULT_BYTES,"maximum":u32::MAX,"description":"Maximum UTF-8 bytes in the serialized tool result."}},"required":["query"],"additionalProperties":false}}]})
+            json!({"tools":[{"name":"search_code","annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true},"description":"Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets.","inputSchema":{"type":"object","properties":{"query":{"type":"string","minLength":1,"maxLength":512},"include":{"type":"string","minLength":1,"maxLength":512,"description":"Optional checkout-relative glob, such as **/*.py or **/Dockerfile. Selects eligible text sources for lexical search or narrows supported TypeScript declaration sources. Ignore rules still apply."},"mode":{"type":"string","enum":["lexical","declarations"],"default":"lexical","description":"Use declarations with an exact source name to find TS/TSX definitions, including named arrow bindings. Lexical searches by keywords in all supported languages."},"limit":{"type":"integer","minimum":1,"maximum":10,"default":5},"max_result_bytes":{"type":"integer","minimum":response::MIN_RESULT_BYTES,"maximum":u32::MAX,"description":"Maximum UTF-8 bytes in the serialized tool result."}},"required":["query"],"additionalProperties":false}}]})
         }
         Some("tools/call") => {
             let args = &msg["params"]["arguments"];
@@ -62,10 +62,35 @@ fn handle(root: &Path, msg: &Value) -> Option<Value> {
                     }
                 },
             };
+            let include = match args.get("include") {
+                None => None,
+                Some(value) => {
+                    let Some(pattern) = value
+                        .as_str()
+                        .filter(|s| !s.is_empty() && s.chars().count() <= 512)
+                    else {
+                        return Some(error(
+                            -32602,
+                            "include must be a glob of 1 to 512 characters",
+                        ));
+                    };
+                    match globset::GlobBuilder::new(pattern)
+                        .literal_separator(true)
+                        .build()
+                    {
+                        Ok(glob) => Some(glob.compile_matcher()),
+                        Err(_) => return Some(error(-32602, "invalid include glob")),
+                    }
+                }
+            };
             let result = match args.get("mode") {
-                None => search::search(root, query, limit),
-                Some(mode) if mode == "lexical" => search::search(root, query, limit),
-                Some(mode) if mode == "declarations" => declarations::search(root, query, limit),
+                None => search::search(root, query, limit, include.as_ref()),
+                Some(mode) if mode == "lexical" => {
+                    search::search(root, query, limit, include.as_ref())
+                }
+                Some(mode) if mode == "declarations" => {
+                    declarations::search(root, query, limit, include.as_ref())
+                }
                 _ => return Some(error(-32602, "mode must be lexical or declarations")),
             };
             match result {

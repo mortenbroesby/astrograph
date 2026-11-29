@@ -1,11 +1,17 @@
 use crate::walker;
+use globset::GlobMatcher;
 use std::collections::BTreeSet;
-use std::ffi::OsStr;
 use std::fs;
 use std::io;
 use std::path::{Component, Path, PathBuf};
 
 pub(crate) const MAX_EXCERPT: usize = 4096;
+// Unlisted text formats can be selected with the caller's include glob.
+const SOURCE_EXTENSIONS: &[&str] = &[
+    "js", "jsx", "ts", "tsx", "mjs", "cjs", "mts", "cts", "vue", "svelte", "cs", "fs", "fsx", "vb",
+    "razor", "cshtml", "rs", "py", "go", "java", "kt", "kts", "rb", "php", "swift", "c", "h",
+    "cpp", "hpp",
+];
 const BLOCK: usize = 12;
 const MAX_FILE: usize = 512 * 1024;
 
@@ -78,7 +84,12 @@ pub(crate) struct SearchResult {
     pub partial: bool,
 }
 
-pub(crate) fn search(root: &Path, query: &str, limit: usize) -> io::Result<SearchResult> {
+pub(crate) fn search(
+    root: &Path,
+    query: &str,
+    limit: usize,
+    include: Option<&GlobMatcher>,
+) -> io::Result<SearchResult> {
     let mut partial = false;
     let terms: BTreeSet<_> = words(query).into_iter().collect();
     let terms: Vec<_> = terms.iter().collect();
@@ -92,10 +103,18 @@ pub(crate) fn search(root: &Path, query: &str, limit: usize) -> io::Result<Searc
             partial = true;
             continue;
         }
-        if !matches!(
-            path.extension().and_then(OsStr::to_str),
-            Some("js" | "jsx" | "ts" | "tsx" | "cs" | "mjs" | "cjs" | "mts" | "cts")
-        ) {
+        let eligible = match include {
+            Some(pattern) => pattern.is_match(path),
+            None => path
+                .extension()
+                .and_then(|ext| ext.to_str())
+                .is_some_and(|ext| {
+                    SOURCE_EXTENSIONS
+                        .iter()
+                        .any(|value| ext.eq_ignore_ascii_case(value))
+                }),
+        };
+        if !eligible {
             continue;
         }
         let Some(source) = read_source(root, path) else {
@@ -216,7 +235,7 @@ mod tests {
                 fs::write(&path, &source)?;
                 for line in [1, 12, 13, 24, 25, 29] {
                     let query = format!("needle{line}");
-                    let hits = search(&root, &query, 1)?.hits;
+                    let hits = search(&root, &query, 1, None)?.hits;
                     assert_eq!(hits.len(), 1, "{query}");
                     let hit = &hits[0];
                     assert_eq!(hit.path, std::path::Path::new("sample.ts"));

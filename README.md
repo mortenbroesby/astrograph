@@ -16,6 +16,14 @@ path to `target/release/astrograph` with the arguments `serve --root` followed
 by the absolute path of the worktree you want to search. No target repository
 configuration or generated index is required. The experimental `search_code`
 tool ranks small source excerpts and returns file paths, inclusive one-based line numbers and zero-based UTF-8 byte offsets. Slicing the file bytes from `start_byte` up to (excluding) `end_byte` reproduces the excerpt for that read.
+The server recursively searches the supplied checkout at any directory depth. A
+monorepo package, a linked worktree and a plain source directory all use the
+same entry point. No application name, package manager or `src` layout is required.
+Lexical search recognizes common frontend, .NET, Rust, Python, Go, JVM and other source extensions by default. For other text formats or a narrower search, pass a
+checkout-relative glob such as `{"query":"audit","include":"**/*.rs"}` or
+`{"query":"FROM","include":"**/Dockerfile"}`. Ignore rules, symlink exclusions,
+UTF-8 validation and size limits apply to these requests too.
+
 Use `search_code({"query":"selectPear","mode":"declarations"})` for a case-sensitive
 TS/TSX declaration lookup. Results include duplicate names in source order within
 each file, with paths sorted across files. Functions, methods, classes, types,

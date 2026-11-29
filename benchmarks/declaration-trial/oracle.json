@@ -1,0 +1,13 @@
+{
+  "budget": 2048,
+  "limit": 10,
+  "cases": [
+    {"id":"same-name", "query":"selectPear", "definitions":[["picker.ts","selectPear","return \"picker:\" + code;"],["draft.ts","selectPear","return \"draft:\" + code;"]]},
+    {"id":"alias-reference", "query":"chooseFruit", "definitions":[]},
+    {"id":"tsx-callback", "query":"FruitCard", "definitions":[["card.tsx","FruitCard","onClick={() => chooseFruit(\"pear\")}"]]},
+    {"id":"wrong-case", "query":"selectpear", "definitions":[]},
+    {"id":"broken-declaration", "query":"damaged", "definitions":[]},
+    {"id":"old-name-after-edit", "edit":true, "query":"selectPear", "definitions":[["draft.ts","selectPear","return \"draft:\" + code;"]]},
+    {"id":"new-name-after-edit", "query":"commitPear", "definitions":[["picker.ts","commitPear","return \"picker:\" + code;"]]}
+  ]
+}

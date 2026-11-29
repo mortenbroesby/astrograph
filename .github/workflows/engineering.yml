@@ -50,6 +50,8 @@ jobs:
           cargo build --locked
           cargo test --locked
           python3 rust/tests/worktrees.py target/debug/astrograph
+          python3 benchmarks/declaration-trial/run.py target/debug/astrograph
+          python3 -m unittest discover -s benchmarks/declaration-trial
   openspec:
     runs-on: ubuntu-latest
     timeout-minutes: 5

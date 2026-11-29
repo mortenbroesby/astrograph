@@ -1,22 +1,42 @@
-use ignore::WalkBuilder;
+use ignore::{WalkBuilder, WalkState};
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
 /// Enumerate regular files under a canonical checkout, honoring ripgrep's ignore files.
 pub(crate) fn discover(root: &Path) -> io::Result<Vec<PathBuf>> {
     let mut builder = WalkBuilder::new(root);
     builder
         .current_dir(root)
-        .add_custom_ignore_filename(".rgignore");
-    let mut paths = Vec::new();
-    for entry in builder.build() {
-        let entry = entry.map_err(io::Error::other)?;
-        if entry.file_type().is_some_and(|kind| kind.is_file()) {
-            let relative = entry.path().strip_prefix(root).map_err(io::Error::other)?;
-            paths.push(relative.to_owned());
-        }
-    }
-    Ok(paths)
+        .add_custom_ignore_filename(".rgignore")
+        .threads(4);
+    let result = Mutex::new(Ok(Vec::new()));
+    builder.build_parallel().run(|| {
+        Box::new(|entry| {
+            let path = match entry {
+                Ok(file) if file.file_type().is_some_and(|kind| kind.is_file()) => file
+                    .path()
+                    .strip_prefix(root)
+                    .map(Path::to_owned)
+                    .map_err(io::Error::other),
+                Ok(_) => return WalkState::Continue,
+                Err(error) => Err(io::Error::other(error)),
+            };
+            let mut result = result.lock().expect("walker worker panicked");
+            match (path, result.as_mut()) {
+                (Ok(path), Ok(paths)) => {
+                    paths.push(path);
+                    WalkState::Continue
+                }
+                (Err(error), Ok(_)) => {
+                    *result = Err(error);
+                    WalkState::Quit
+                }
+                (_, Err(_)) => WalkState::Quit,
+            }
+        })
+    });
+    result.into_inner().expect("walker worker panicked")
 }
 
 #[cfg(test)]

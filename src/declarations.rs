@@ -1,6 +1,7 @@
 //! Exact source-spelling lookup of named TS and TSX declarations.
 use crate::search::{Hit, MAX_EXCERPT, SearchResult, read_source};
 use crate::walker;
+use globset::GlobMatcher;
 use std::{io, path::Path};
 use tree_sitter::{Node, Parser};
 
@@ -29,7 +30,12 @@ fn declaration_name(node: Node<'_>) -> Option<Node<'_>> {
     }
 }
 
-pub(crate) fn search(root: &Path, name: &str, limit: usize) -> io::Result<SearchResult> {
+pub(crate) fn search(
+    root: &Path,
+    name: &str,
+    limit: usize,
+    include: Option<&GlobMatcher>,
+) -> io::Result<SearchResult> {
     let mut parser = Parser::new();
     let ts = tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into();
     let tsx = tree_sitter_typescript::LANGUAGE_TSX.into();
@@ -44,10 +50,21 @@ pub(crate) fn search(root: &Path, name: &str, limit: usize) -> io::Result<Search
             result.partial = true;
             continue;
         }
-        let language = match path.extension().and_then(|ext| ext.to_str()) {
-            Some("tsx") => &tsx,
-            Some("ts" | "cts" | "mts") => &ts,
-            _ => continue,
+        if include.is_some_and(|pattern| !pattern.is_match(&path)) {
+            continue;
+        }
+        let Some(ext) = path.extension().and_then(|ext| ext.to_str()) else {
+            continue;
+        };
+        let language = if ext.eq_ignore_ascii_case("tsx") {
+            &tsx
+        } else if ["ts", "cts", "mts"]
+            .iter()
+            .any(|value| ext.eq_ignore_ascii_case(value))
+        {
+            &ts
+        } else {
+            continue;
         };
         let Some(source) = read_source(root, &path) else {
             result.partial = true;
@@ -129,7 +146,7 @@ mod tests {
             let source = format!("{prefix}export const {binding};{newline}");
             let path = root.join(if jsx { "picker.tsx" } else { "picker.ts" });
             fs::write(&path, &source)?;
-            let found = search(&root, &name, 2)?;
+            let found = search(&root, &name, 2, None)?;
             fs::remove_file(path)?;
             prop_assert!(!found.partial);
             prop_assert_eq!(found.hits.len(), 1);

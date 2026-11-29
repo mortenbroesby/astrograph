@@ -18,3 +18,13 @@ The search tool MUST support lexical search by default and an explicit declarati
 
 - **WHEN** a developer starts the built binary on a linked worktree with no ripgrep executable on PATH
 - **THEN** discovery honors its ignore files, omits hidden and symlinked files and searches that worktree
+
+#### Scenario: Discover sources under an unfamiliar layout
+
+- **WHEN** a caller searches a checkout containing nested packages or arbitrary directory names
+- **THEN** source discovery depends on checkout-relative paths and ignore rules, with case-insensitive default source extensions and no hardcoded directory or project names
+
+#### Scenario: Search other text formats
+
+- **WHEN** a lexical request supplies an include glob for another extension or an extensionless file
+- **THEN** matching text sources are eligible anywhere under the selected root and ignored, hidden and symlinked files remain excluded
