@@ -125,10 +125,69 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "codex-launcher-follow-import",
+    "status": "approved",
+    "depends_on": [
+      "local-import-binding"
+    ],
+    "goal": "Expose the verified local import step to Codex through the installed checkout launcher.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "The launcher explicitly enables search_code and read_selected. Its allowlist hides the new follow_import operation.",
+      "developer_benefit": "A developer can launch Codex on a checkout and follow a named import using the same session.",
+      "priority": "Verify installed client discovery immediately after native binding integration and before the complete trace."
+    },
+    "acceptance": [
+      "Capture the installed launcher configuration for interactive and exec invocations. Check the checkout and executable paths, argument forwarding, and inclusion of search_code, read_selected and follow_import. Keep the original pilot allowlists frozen.",
+      "In a fresh Codex session using the installed launcher, verify actual discovery of all three tools and call follow_import on a local named import. Verify both cited endpoints against the checkout. Exercise the previous two-tool allowlist as a negative control for client discovery."
+    ],
+    "specs": [
+      "openspec/changes/verify-local-import-step/design.md"
+    ],
+    "write_roots": [
+      "bin/astrograph-codex",
+      "tests/test_codex_launcher.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
+    "id": "birthday-house-behavior-trace",
+    "status": "planned",
+    "depends_on": [
+      "codex-launcher-follow-import"
+    ],
+    "goal": "Reproduce the complete Birthday House projector explanation through public stdio before and after a local edit.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "A verified binding establishes only one step of the five-site projector oracle.",
+      "developer_benefit": "Explain release, feedback, projection and preserved dial settings with current source for each fact.",
+      "priority": "After the binding slice, verify the whole journey before spending matched client trials on it."
+    },
+    "acceptance": [
+      "Before tuning, independently label the retarget and destination edit with expected facts and byte spans in each tree. Pin the original oracle and edited fixture. Keep labels outside retrieval inputs.",
+      "Replay from the behavior question through public stdio with a deterministic policy and a fixed budget. Use checkout-relative paths and identifiers discovered in returned evidence. Verify every required fact, the connection and both endpoints. Record calls, returned bytes and explicit omissions.",
+      "Repeat after restart in both divergent linked worktrees. Verify the changed behavior and exact current citations in the edited tree and original evidence in its sibling. Reject a wrong sibling export, stale pre-edit citation and omitted required fact. Retain failures and the smallest missing operation for follow-up."
+    ],
+    "specs": [
+      "openspec/changes/trace-frontend-behavior/specs/behavior-tracing/spec.md",
+      "benchmarks/frontend-lab/birthday-house-oracle.json"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/behavior-trace/",
+      "tests/test_birthday_house_trace.py",
+      "openspec/changes/trace-frontend-behavior/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "grounded-trace-pairs",
     "status": "planned",
     "depends_on": [
-      "local-import-binding"
+      "birthday-house-behavior-trace"
     ],
     "goal": "Evaluate a complete pre/post-edit behavior investigation under equivalent client conditions.",
     "alignment": {
@@ -378,7 +437,7 @@
     "id": "binding-infrastructure-trial",
     "status": "planned",
     "depends_on": [
-      "scoped-occurrence-evidence"
+      "local-import-binding"
     ],
     "goal": "Evaluate infrastructure for the existing local binding proposal.",
     "alignment": {
