@@ -18,3 +18,11 @@ path = "rust/tests/cli.rs"
 
 [dependencies]
 serde_json = "1"
+
+[dev-dependencies]
+criterion = { version = "0.8.2", default-features = false }
+
+[[bench]]
+name = "retrieval"
+path = "benchmarks/retrieval.rs"
+harness = false
