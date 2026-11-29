@@ -399,6 +399,70 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "fresh-native-provider-capture",
+    "status": "approved",
+    "depends_on": [
+      "historical-measurement-replay"
+    ],
+    "goal": "Record fresh bounded native Codex attempts in the common measurement format.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Measure cost per grounded answer",
+      "developer_benefit": "Include failed and fallback journeys when evaluating retrieval cost.",
+      "observed_gap": "The existing nonzero/timeout path discards already emitted usage.",
+      "priority": "Depends on historical-measurement-replay producing independently accepted records."
+    },
+    "acceptance": [
+      "Run the real runner against fake native processes for success, wrong answer, malformed output, missing executable, nonzero exit and timeout after usage. Preserve all attempted journeys, exact historical scoring, partial observations and comparable elapsed boundaries.",
+      "Use pinned provider semantics, retain raw counter fields, distinguish cumulative totals from deltas, cache and reasoning subsets and default zero. Reject invalid counters for complete rates. Verify 11/2 then 20/4 cumulative tokens yields 24 total on complete evidence. Partial totals cannot produce complete group rates.",
+      "Record client identity, session/model/config, source identity, timing boundaries, exit status and failure reason with unknowns explicit. Verify a bounded live macOS Codex invocation on the public fixture and reproduce its verdict offline. Independent reviewer checks one success and one failure."
+    ],
+    "specs": [
+      "openspec/changes/capture-native-measurements/design.md",
+      "openspec/changes/capture-native-measurements/specs/native-trial-capture/spec.md",
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "benchmarks/",
+      "tests/",
+      "openspec/changes/capture-native-measurements/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
+    "id": "native-visible-token-replay",
+    "status": "approved",
+    "depends_on": [
+      "fresh-native-provider-capture"
+    ],
+    "goal": "Replay portable token counts for observed model-visible components of a native journey.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Measure cost per grounded answer",
+      "developer_benefit": "Include failed and fallback journeys when evaluating retrieval cost.",
+      "observed_gap": "Native summaries retain tool names without the schema, arguments or exact model-visible results.",
+      "priority": "Depends on fresh-native-provider-capture producing independently accepted records."
+    },
+    "acceptance": [
+      "Capture supported exact model-visible content privately with user opt-in retention and reproducible cleanup. Default and exported summaries exclude private content including diagnostics. Verify a private sentinel is absent from published data.",
+      "Use pinned tokenizer and encoding per component. Attribute actual schemas, arguments, responses, failed/retried searches and fallback reads with sequence and call/round identity where observable. Preserve truncation and visible errors. Missing components and full totals dependent on them are unknown. Keep provider and portable totals separate.",
+      "Compare replay twice with independently encoded fixture content and a live public-fixture macOS journey. Include a multi-call round, missing component, malformed event and bounded fallback. Report coverage, uncovered client surfaces and suggested next measurement on #225."
+    ],
+    "specs": [
+      "openspec/changes/capture-native-measurements/design.md",
+      "openspec/changes/capture-native-measurements/specs/native-trial-capture/spec.md",
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "benchmarks/",
+      "tests/",
+      "openspec/changes/capture-native-measurements/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "macos-homebrew-retrieval",
     "status": "approved",
     "depends_on": [
