@@ -131,6 +131,8 @@ The [directed comparator replay](../openspec/changes/replay-comparator-evidence/
 
 The [matched macOS Codex study](../openspec/changes/compare-matched-codex-journeys/design.md) under [#225](https://github.com/mortenbroesby/astrograph/issues/225) schedules four native/directed pairs on the pinned public Zustand hook question. Its result can establish a bounded empirical comparison on that workload. Product retains pre/post-edit behavior tracing and unprompted adoption.
 
+The [limit-description experiment](../openspec/changes/evaluate-limit-description/design.md) tests whether a model-visible range and default can reduce tokens and seconds per grounded success without losing source quality. The grounded run and verified discovery observation are recorded under [#225](https://github.com/mortenbroesby/astrograph/issues/225#issuecomment-7256113050).
+
 The [synthetic scaling study](../openspec/changes/measure-synthetic-retrieval-scaling/design.md) under [#238](https://github.com/mortenbroesby/astrograph/issues/238) varies file count and total source bytes independently. Its pilot observed 8, 32 and 128 foreground parses for the same exact answer at 32,768 source bytes. The registered study measures cold and restarted work with diagnostics-off/on controls.
 
 The [benchmark entrypoint contract](../openspec/changes/unify-benchmark-entrypoint/design.md) under [#237](https://github.com/mortenbroesby/astrograph/issues/237) consolidates discovery and operation selection for the existing historical, native and paired resource workflows. Their original scorers and record formats continue to own correctness.
