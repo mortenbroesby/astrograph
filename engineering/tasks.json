@@ -904,5 +904,40 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
+  },
+  {
+    "id": "comparator-evidence-budget-curves",
+    "status": "approved",
+    "depends_on": [
+      "replay-rg-sigmap-evidence",
+      "native-visible-token-replay"
+    ],
+    "goal": "Reproduce how much authenticated source evidence fits in portable retrieval budgets using the two existing directed comparators.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Attribute retrieval tokens to grounded evidence",
+      "observed_gap": "The historical replay reports final fact coverage but lacks an ordered payload cost and coverage curve.",
+      "developer_benefit": "Locate the first complete response establishing each fact and the cost of redundant follow-ups.",
+      "priority": "Offline measurement under #225 and #239; no paid trials or production surface."
+    },
+    "acceptance": [
+      "Freeze both existing capture hashes, evidence source, delivery order, tokenizer and complete-response cutoffs before calculating results. Reuse original source grading and the pinned tokenizer. Unknown provider and model-visible costs remain unknown.",
+      "Replay each original four-arm roster, including failed or superseded observations. At 512, 2048 and 8192 tokens and unlimited, report distinct facts recovered and missed, complete event costs, cumulative tokens, duplicate evidence and first delivery. Never charge bytes as tokens or count repeated evidence twice.",
+      "An independent reviewer retokenizes one retained payload and authenticates one span, verifies exact below/at/above delivery boundaries, unlimited agreement with the original replay, and rejection of omitted, reordered or wrong-source observations. Two offline runs on pinned inputs agree. Document limitations and publish findings under #225."
+    ],
+    "publication_issue": 225,
+    "specs": [
+      "openspec/changes/replay-evidence-budget-curves/design.md",
+      "openspec/changes/replay-evidence-budget-curves/specs/comparator-evidence-budget/spec.md",
+      "benchmarks/comparators/README.md"
+    ],
+    "write_roots": [
+      "benchmarks/comparators/budget/",
+      "benchmarks/comparators/replay.py",
+      "tests/test_comparator_budget.py",
+      "openspec/changes/replay-evidence-budget-curves/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1500
   }
 ]
