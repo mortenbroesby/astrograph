@@ -8,7 +8,8 @@ Use the [roadmap](../specs/roadmap.md) for product order and the [task queue](ta
 - [x] Require Rust CI evidence at delivery and document reviewed autonomous merges. [CI gate](https://github.com/mortenbroesby/astrograph/pull/172) · [Merge workflow](https://github.com/mortenbroesby/astrograph/pull/179)
 - [x] Rehearse interrupted claim recovery in a disposable checkout. The [rehearsal](SESSION.md#disposable-controller-recovery-rehearsal) rejected a second claim and a second integration.
 - [x] Archived the retained citation-replay claim with all four attempts after [owner authorization](https://github.com/mortenbroesby/astrograph/issues/167#issuecomment-7252230436). The idle ledger records zero integrations.
-- [ ] Complete a second contract from approved base through reviewed merge and link its commands, revision and handoff. Compare one recurring friction case before and after a harness change.
+- [x] Ran the [approved Frontend Lab repeat](https://github.com/mortenbroesby/astrograph/pull/219) from base `0e5446f2`. The trusted controller ran `start`, an implementer attempt, `submit`, a read-only verifier attempt, then `ready 220`, `merge 220` and `integrate 220`. The verifier accepted all three criteria for `e41301d5`. [CI](https://github.com/mortenbroesby/astrograph/actions/runs/46237255545) passed and [PR #220](https://github.com/mortenbroesby/astrograph/pull/220) merged as `b9fd511d`. The ledger returned to idle with one integration and the earlier abandoned claim. [Trial commands and results](../benchmarks/frontend-lab/native-repeat.md)
+- [x] Compared missing or invalid Rust CI evidence before and after [PR #172](https://github.com/mortenbroesby/astrograph/pull/172). The earlier controller accepted four invalid cases. The updated controller rejected all four. During #220 it also refused readiness while the new CI run was pending. Running the same command after all checks passed succeeded. [Before-and-after evidence](SESSION.md#post-cli-reconciliation-at-144b5f2a)
 
 ## Product scope · [#173](https://github.com/mortenbroesby/astrograph/issues/173)
 
@@ -48,6 +49,7 @@ The [source coverage change](../openspec/specs/search-source-coverage/spec.md) d
 
 | Issue | Recorded outcome |
 | --- | --- |
+| [#167](https://github.com/mortenbroesby/astrograph/issues/167) | Completed the harness bootstrap and recovery rehearsal, archived the historical claim and integrated the independent Frontend Lab contract. Stage 0 benchmark coverage continues under #174. |
 | [#53](https://github.com/mortenbroesby/astrograph/issues/53) | Closed as not planned. The proposed default npm release on main with a label opt-out belongs to the earlier package. |
 | [#125](https://github.com/mortenbroesby/astrograph/issues/125) | Completed. GitHub records [PR #148](https://github.com/mortenbroesby/astrograph/pull/148) as closing the deprecated transitive prebuild-install dependency issue. |
 | [#164](https://github.com/mortenbroesby/astrograph/issues/164) | Closed as not planned. The issue records no further requirement. |
@@ -64,7 +66,7 @@ the same inputs. The legacy citation-replay claim is tracked under #167.
 
 ### Current eligibility after PR #170
 
-The original citation-replay claim was archived. Its dependent native-baselines contract remains planned. The independent Frontend Lab repeat uses the frozen question, scorer and corpus exporter delivered in [PR #218](https://github.com/mortenbroesby/astrograph/pull/218). The new contract can start from the reviewed queue revision after merge.
+The original citation-replay claim was archived. Its dependent native-baselines contract remains planned. The independent Frontend Lab repeat uses the frozen question, scorer and corpus exporter delivered in [PR #218](https://github.com/mortenbroesby/astrograph/pull/218). The controller integrated the repeat in PR #220.
 
 ## Persistent local index · [#203](https://github.com/mortenbroesby/astrograph/issues/203)
 
