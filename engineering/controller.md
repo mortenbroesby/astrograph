@@ -52,3 +52,13 @@ controller, then `attempt --role verifier --pr NUMBER`. The original claim
 and rejected reports remain archived. The new claim permits one read-only
 attempt on the same revision and keeps the original acceptance criteria.
 Normal review, CI, merge and integration gates apply.
+
+For recovery criteria that rely on GitHub metadata, the evidence file can
+instead contain a JSON object with an optional `github` map. Keys name up to
+four REST resources in this repository. For `issues/comments/ID`, include
+the exact `id`, `html_url`, `issue_url`, `body` and `updated_at` fields.
+For `releases`, include the first page of releases visible to the controller,
+retaining `id`, `tag_name`, `draft` and `prerelease` for each. The controller
+compares these fields with fresh GitHub responses before consuming a verifier
+attempt. The reviewer receives the names of the matched resources. Other
+evidence in the file retains its original provenance.

@@ -138,6 +138,11 @@ def codex_command(state, role, report):
         prompt += ("\nInspect target/replay-review/recovery.txt only after confirming its SHA-256 equals "
                    + state["recovery_evidence"] + ". It contains supplemental job and handoff receipts. "
                    "Assess their provenance and all original criteria independently.")
+        if state.get("verified_resources"):
+            prompt += ("\nThe controller fetched these GitHub REST resources from mortenbroesby/astrograph "
+                       "and independently matched the fields in recovery.txt (github object) to their live values: "
+                       + ", ".join(state["verified_resources"])
+                       + ". Other supplemental claims still require independent support.")
     options = ["--ignore-user-config", "--ephemeral", "--disable", "apps", "--disable", "plugins",
                "--disable", "memories", "--disable", "multi_agent", "-c", 'web_search="disabled"',
                "-c", "sandbox_workspace_write.network_access=false"]
@@ -346,6 +351,28 @@ def recovery_digest():
             and 0 < evidence.stat().st_size <= 1024 * 1024,
             "Prepare a bounded regular recovery evidence file.")
     return hashlib.sha256(evidence.read_bytes()).hexdigest()
+
+
+def verified_recovery_resources():
+    # The original plain-text receipt format carries no remote provenance.
+    raw = (REVIEW_DIR / "recovery.txt").read_text()
+    if not raw.lstrip().startswith("{"):
+        return []
+    receipt = json.loads(raw)
+    resources = receipt.get("github", {}) if isinstance(receipt, dict) else {}
+    checked(isinstance(resources, dict) and len(resources) <= 4, "Invalid recovery resource inventory.")
+    for endpoint, expected in resources.items():
+        if endpoint == "releases":
+            releases = github_api(endpoint)
+            actual = [{k: r[k] for k in ("id", "tag_name", "draft", "prerelease")} for r in releases]
+        else:
+            checked(re.fullmatch(r"issues/comments/[1-9][0-9]{0,19}", endpoint),
+                    "Unsupported recovery resource.")
+            comment = github_api(endpoint)
+            actual = {k: comment[k] for k in ("id", "html_url", "issue_url", "body", "updated_at")}
+        checked(json.dumps(actual, sort_keys=True) == json.dumps(expected, sort_keys=True),
+                f"Recovery receipt differs from GitHub: {endpoint}")
+    return sorted(resources)
 
 
 def reissue_review(folder, idle, claim, comment, active, integrated):
@@ -571,6 +598,7 @@ def main():
                     checked(args.role == "verifier" and args.pr is not None
                             and recovery_digest() == state["recovery_evidence"],
                             "Recovery needs matching evidence and a verified exact-head PR.")
+                    state["verified_resources"] = verified_recovery_resources()
                 state.pop("verification_files", None)
                 if args.pr is not None:
                     checked(args.role == "verifier" and state["phase"] == "awaiting-review",
