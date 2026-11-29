@@ -4,6 +4,8 @@
 - [ ] 1.2 Verify installation with lifecycle scripts disabled on both Mac architectures and each advertised Linux target. Check live stdio retrieval and a missing package.
 - [ ] 1.3 Test upgrades and rollback in a temporary registry. Document the preview install and observed host coverage.
 
+After the parity contract releases its pinned engineering backlog, link the installer result there at integration.
+
 ## 2. Deliver through the existing trusted publishing pipeline
 
 - [ ] 2.1 Adapt ci.yml from the last published tag. Test partial publication retries and digest conflicts before enabling public writes.

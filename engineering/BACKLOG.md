@@ -154,7 +154,3 @@ The [portable comparator budget study](../openspec/changes/replay-evidence-budge
 The [directed limit-description replication](../openspec/changes/replicate-directed-limit-description/design.md) tests #284’s treatment on #292’s independently labelled sufficient-source question with the original proxy, isolated two-file workflows and eight freshly graded real attempts. It depends on both original contracts and retains distinct study denominators.
 
 The [offline catalogue extension](../openspec/changes/extend-offline-benchmark-catalogue/design.md) brings the six new source, cost and resource replays under the common command and corrects the paired measurement schema advertised in its help. It follows #237.
-
-### npm distribution
-
-[#304](https://github.com/mortenbroesby/astrograph/issues/304) is the first public installer priority. The [native npm change](../openspec/changes/distribute-native-npm/proposal.md) stages the Rust 2.0.0 line and reuses the prior trusted publishing pipeline after native installation is verified.
