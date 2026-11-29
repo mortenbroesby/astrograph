@@ -186,9 +186,10 @@
   },
   {
     "id": "grounded-trace-pairs",
-    "status": "planned",
+    "status": "approved",
     "depends_on": [
-      "birthday-house-behavior-trace"
+      "birthday-house-behavior-trace",
+      "calibrate-citation-grading"
     ],
     "goal": "Evaluate a complete pre/post-edit behavior investigation under equivalent client conditions.",
     "alignment": {
@@ -207,8 +208,8 @@
       "openspec/changes/trace-frontend-behavior/tasks.md"
     ],
     "write_roots": [
-      "benchmarks/",
-      "tests/"
+      "benchmarks/frontend-lab/grounded-trace-pairs/",
+      "tests/test_grounded_trace_pairs.py"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
@@ -1248,9 +1249,10 @@
   },
   {
     "id": "calibrate-citation-grading",
-    "status": "planned",
+    "status": "approved",
     "depends_on": [
-      "replicate-scoped-limit-description"
+      "replicate-scoped-limit-description",
+      "birthday-house-behavior-trace"
     ],
     "goal": "Measure prospective agreement between anchor scoring and independent source adjudication.",
     "alignment": {
@@ -1261,7 +1263,7 @@
       "priority": "Required before adopting a revised grader."
     },
     "acceptance": [
-      "Freeze a fresh held-out claim and citation set before changing the scorer. Include required and corroborating evidence, irrelevant lines, shifted or fabricated coordinates, out-of-view evidence, unsupported facts and justified abstentions.",
+      "Freeze a fresh held-out claim and citation set before changing the scorer. Include required and corroborating evidence, irrelevant lines, shifted or fabricated coordinates, out-of-view evidence, unsupported facts and justified abstentions. Verify and reuse the prior sealed packet commitment on #299 before opening the cases; keep answer keys and arm information out of adjudicator inputs.",
       "Blind independent adjudication to tool, arm and prior grade. Preserve disagreements and predeclare whole-answer treatment of core facts, elaborations and extra citations.",
       "Report agreement and error counts with denominators by evidence type. Independently replay the frozen cases and reject deliberately wrong evidence before proposing adoption. Preserve the published #292 and #294 grades and costs."
     ],
@@ -1270,7 +1272,8 @@
       "openspec/changes/calibrate-citation-grading/specs/citation-grade-calibration/spec.md"
     ],
     "write_roots": [
-      "benchmarks/",
+      "benchmarks/citation-calibration/",
+      "tests/test_citation_calibration.py",
       "openspec/changes/calibrate-citation-grading/tasks.md"
     ],
     "max_attempts": 3,
