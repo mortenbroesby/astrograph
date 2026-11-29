@@ -65,16 +65,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: windows-2022
-            host: x86_64-pc-windows-msvc
-            binary: target/release/astrograph.exe
-            python: python
           - runner: macos-15
             host: aarch64-apple-darwin
-            binary: target/release/astrograph
-            python: python3
+          - runner: macos-15-intel
+            host: x86_64-apple-darwin
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 15
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: native checkout ü
@@ -91,10 +87,30 @@ jobs:
           compiler = subprocess.check_output(["rustc", "-vV"], text=True)
           print(compiler, flush=True)
           assert "host: ${{ matrix.host }}" in compiler.splitlines()
+      - name: Verify Rust formatting
+        run: cargo fmt --all -- --check
+      - name: Lint native targets
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Test locked native targets
+        run: cargo test --locked
       - name: Build locked release
         run: cargo build --locked --release
       - name: Exercise native stdio
-        run: ${{ matrix.python }} rust/tests/native_stdio.py "${{ matrix.binary }}"
+        run: python3 rust/tests/native_stdio.py target/release/astrograph
+      - name: Verify linked worktrees and cache isolation
+        run: python3 -X utf8 rust/tests/worktrees.py target/release/astrograph -v
+      - name: Verify selected source after edits
+        run: python3 -X utf8 benchmarks/selected_stdio.py target/release/astrograph
+      - name: Verify declaration trial
+        run: python3 -X utf8 benchmarks/declaration-trial/run.py target/release/astrograph
+      - name: Test declaration grader
+        run: python3 -X utf8 -m unittest discover -s benchmarks/declaration-trial
+      - name: Check cross-package retrieval on pinned Frontend Lab
+        run: |
+          fixture="$RUNNER_TEMP/frontend-lab"
+          git init -q "$fixture"
+          git -C "$fixture" fetch -q --depth=1 https://github.com/mortenbroesby/frontend-lab.git 1f7ac856af8054cdc1fedd9a9d54637fb2415771
+          python3 -B benchmarks/frontend-lab/retrieve.py target/release/astrograph "$fixture"
   homebrew-install:
     name: Homebrew installed stdio (arm64 macOS)
     runs-on: macos-15

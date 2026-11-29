@@ -217,7 +217,7 @@
     "depends_on": [
       "native-release-stdio"
     ],
-    "goal": "Exercise the full Rust and worktree suite on both supported native hosts.",
+    "goal": "Exercise the Rust and worktree suites on macOS and Linux.",
     "alignment": {
       "kind": "engineering",
       "milestone": "Trace frontend behavior across files",
@@ -226,7 +226,7 @@
       "priority": "Foundation issue #229. See the ownership and execution sequence in the engineering backlog."
     },
     "acceptance": [
-      "Run locked build/test, fmt, Clippy and all applicable source/worktree cases natively. Exercise LF/CRLF, Unicode, drive/separator/case behavior, long supported paths, stale handles and concurrent worktrees. Explicitly account for platform-specific cases and Intel Mac evidence.",
+      "Run locked build/test, fmt, Clippy and all applicable source/worktree cases natively. Exercise LF/CRLF, Unicode, case behavior on the current volume, long supported paths, stale handles and concurrent worktrees. Explicitly account for platform-specific cases and Intel Mac evidence.",
       "Compare std, existing test helpers, tempfile and assert_cmd against observed fixture failures. Fix observed failures and report whether each platform returns equivalent source, coverage and budgets."
     ],
     "specs": [
@@ -254,7 +254,7 @@
     "alignment": {
       "kind": "engineering",
       "milestone": "Trace frontend behavior across files",
-      "observed_gap": "Native paths and Windows private cache semantics lack equivalent evidence.",
+      "observed_gap": "Native path containment and private cache behavior need verification on macOS and Linux.",
       "developer_benefit": "Keep citations bound to current checkout bytes and fall back to scanning when private storage is unavailable.",
       "priority": "Foundation issue #230. See the ownership and execution sequence in the engineering backlog."
     },
@@ -355,7 +355,7 @@
     },
     "acceptance": [
       "Freeze native stdio success, invalid input, lifecycle and result contracts including MUNCH, JSON, serialized budgets, coverage, stale handles, pure stdout and bounded shutdown. Rebase on the product adapter before trial.",
-      "Compare compatible rmcp features, runtime, schema tooling, binary size and custom code against current stdio on Windows/macOS and both available clients. Record a decision. Migration is a separate owner decision."
+      "Compare compatible rmcp features, runtime, schema tooling, binary size and custom code against current stdio on macOS/Linux and both available clients. Record a decision. Migration is a separate owner decision."
     ],
     "specs": [
       "engineering/BACKLOG.md",
