@@ -35,4 +35,4 @@ The npm archive contains `bin/astrograph`, `package.json`, `README.md` and
 `LICENSE`. The matching GitHub release provides the standalone Mac executable
 in a tar archive, the npm tarball and their SHA-256 checksums.
 
-[GitHub releases](https://github.com/mortenbroesby/astrograph/releases) · [Source build and other setup options](https://github.com/mortenbroesby/astrograph#try-refactor-discovery-locally)
+[GitHub releases](https://github.com/mortenbroesby/astrograph/releases) · [Source build and other setup options](https://github.com/mortenbroesby/astrograph/blob/main/docs/installation.md#build-from-source-and-connect-a-client)

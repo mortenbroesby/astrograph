@@ -15,7 +15,7 @@ For an architecture change, compare the proposed dependency direction and public
 
 For a performance claim, pin the source revision, corpus, query set, build profile and machine. Record the metric that motivated the change, repeat the baseline and candidate under the same conditions, and compare returned paths, order and exact excerpts. Use a profiler to locate the cost before choosing an optimization. [Microsoft hot-path guidance](https://github.com/microsoft/rust-guidelines/blob/7583ec4ccd9604ba5b2f8669c9f0c89d159aa28e/src/guidelines/performance/M-HOTPATH.md)
 
-As implementer, carry the smallest failing case through the normal caller and run the repository’s [Rust checks](../../../README.md#rust-development). As independent verifier, derive the expected result from the contract and fixture, challenge the highest-risk assumption with a negative case, and report the exact revision, assertion and remaining uncertainty. Identify the evidence required for any proposed improvement in latency or allocation count.
+As implementer, carry the smallest failing case through the normal caller and run the repository’s [Rust checks](../../../docs/development.md). As independent verifier, derive the expected result from the contract and fixture, challenge the highest-risk assumption with a negative case, and report the exact revision, assertion and remaining uncertainty. Identify the evidence required for any proposed improvement in latency or allocation count.
 
 ### Reuse decision
 
