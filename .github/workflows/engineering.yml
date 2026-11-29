@@ -59,6 +59,9 @@ jobs:
           git init -q "$fixture"
           git -C "$fixture" fetch -q --depth=1 https://github.com/mortenbroesby/frontend-lab.git 1f7ac856af8054cdc1fedd9a9d54637fb2415771
           python3 -B benchmarks/frontend-lab/retrieve.py target/debug/astrograph "$fixture"
+          if [[ -f src/local_import.rs || -f benchmarks/frontend-lab/local_import.py ]]; then
+            python3 -B benchmarks/frontend-lab/local_import.py target/debug/astrograph "$fixture"
+          fi
   native-release:
     name: Native release stdio (${{ matrix.host }})
     strategy:
