@@ -13,17 +13,21 @@ pub(crate) fn enabled() -> bool {
     env::var_os("ASTROGRAPH_NO_CACHE").as_deref() != Some(std::ffi::OsStr::new("1"))
 }
 
+#[cfg(unix)]
 fn default_directory() -> Option<PathBuf> {
     #[cfg(target_os = "macos")]
     let base = PathBuf::from(env::var_os("HOME")?).join("Library/Caches");
-    #[cfg(windows)]
-    let base = PathBuf::from(env::var_os("LOCALAPPDATA")?);
-    #[cfg(not(any(target_os = "macos", windows)))]
+    #[cfg(not(target_os = "macos"))]
     let base = env::var_os("XDG_CACHE_HOME")
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
         .or_else(|| Some(PathBuf::from(env::var_os("HOME")?).join(".cache")))?;
     Some(base.join("astrograph"))
+}
+
+#[cfg(not(unix))]
+fn default_directory() -> Option<PathBuf> {
+    None
 }
 
 fn cache_directory(root: &Path, write: bool) -> Option<PathBuf> {

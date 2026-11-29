@@ -1,5 +1,7 @@
 """Exercise the built stdio server against two linked Git worktrees."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -89,7 +91,8 @@ class WorktreeSearchTests(unittest.TestCase):
         self.assertEqual(lookup(self.left)['structuredContent']['source_coverage'], 'partial')
         (self.left / '.ignore').write_text('ignored.ts\n')
         (self.left / 'ignored.ts').write_text('needle\n')
-        for path in ['../right/sample.ts', '/tmp/sample.ts', 'ignored.ts']:
+        invalid_paths = ['../right/sample.ts', str(self.right / 'sample.ts'), 'ignored.ts']
+        for path in invalid_paths:
             request = {'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {
                 'name': 'search_code', 'arguments': {'query': 'needle', 'mode': 'occurrences', 'path': path}}}
             output = subprocess.run([self.binary, 'serve', '--root', self.left],
@@ -118,11 +121,10 @@ class WorktreeSearchTests(unittest.TestCase):
         profile = self.left.with_name("profile")
         profile.mkdir()
         env = dict(os.environ, HOME=str(profile), XDG_CACHE_HOME=str(profile / "xdg"),
-                   LOCALAPPDATA=str(profile / "local"), ASTROGRAPH_INDEX_STATS="1")
+                   ASTROGRAPH_INDEX_STATS="1")
         env.pop("ASTROGRAPH_CACHE_DIR", None)
         env.pop("ASTROGRAPH_NO_CACHE", None)
-        base = profile / ("Library/Caches" if sys.platform == "darwin" else
-                          "local" if os.name == "nt" else "xdg")
+        base = profile / ("Library/Caches" if sys.platform == "darwin" else "xdg")
         directory = base / "astrograph"
         (self.left / "item.ts").write_text("function price() { return 4 }")
         for mode, cold, warm in [("declarations", "parsed=1 reused=0", "parsed=0 reused=1"),
@@ -228,14 +230,14 @@ sys.stdin.readline()
             finally:
                 child.kill()
                 child.communicate(timeout=10)
-        with sqlite3.connect(db) as connection:
+        with closing(sqlite3.connect(db)) as connection:
             self.assertEqual(connection.execute("SELECT count(*) FROM declarations").fetchone(), (1,))
         self.assert_indexed_scan(self.left, cache, expected)
         db.write_bytes(b"unreadable database")
         self.assert_indexed_scan(self.left, cache, expected)
         db.unlink()
         self.assert_indexed_scan(self.left, cache, expected)
-        with sqlite3.connect(db) as connection:
+        with closing(sqlite3.connect(db)) as connection:
             self.assertEqual(connection.execute("SELECT count(*) FROM declarations").fetchone(), (1,))
 
     def test_killed_server_recovers_after_undelivered_cache_writes(self):
@@ -247,7 +249,7 @@ sys.stdin.readline()
         path.write_bytes(old)
         self.assert_indexed_scan(self.left, cache, {path.name: old})
         db = cache / "declarations-v1.sqlite3"
-        with sqlite3.connect(db) as connection:
+        with closing(sqlite3.connect(db)) as connection:
             connection.execute("BEGIN EXCLUSIVE")
             path.write_bytes(new)
             with subprocess.Popen([self.binary, "serve", "--root", self.left],
@@ -268,7 +270,7 @@ sys.stdin.readline()
                     child.kill()
                     child.communicate(timeout=10)
         self.assert_indexed_scan(self.left, cache, {path.name: new})
-        with sqlite3.connect(db) as connection:
+        with closing(sqlite3.connect(db)) as connection:
             self.assertEqual(connection.execute("SELECT count(*) FROM declarations").fetchone(), (2,))
 
     def test_partial_coverage_preserves_hits_and_recovers(self):
@@ -423,6 +425,46 @@ sys.stdin.readline()
             hits, = searches(self.binary, root, "needle", [10])
             self.assertEqual([h["path"] for h in hits], expected)
 
+    def test_long_native_paths_preserve_source_identity(self):
+        relative = Path(*["module-" + "x" * 39] * 5, "子 component", "Case.ts")
+        payloads = {self.left: "// café\r\nneedle left\r\n".encode(),
+                    self.right: "// 梨\nneedle right\n".encode()}
+        for root, payload in payloads.items():
+            file = root / relative
+            self.assertGreater(len(str(file)), 260)
+            file.parent.mkdir(parents=True)
+            file.write_bytes(payload)
+            # On case-sensitive volumes this is a distinct eligible file.
+            alternate = file.with_name("case.ts")
+            if not alternate.exists():
+                alternate.write_bytes(b"needle different case\n")
+                self.assertFalse(alternate.samefile(file))
+                self.assertNotEqual(alternate.read_bytes(), file.read_bytes())
+                case_result, = search_results(self.binary, root, "needle", [1],
+                                               mode="occurrences", path=str(relative.with_name("case.ts")))
+                case_hit, = json.loads(case_result["content"][0]["text"])
+                self.assertEqual(case_hit["excerpt"].encode(), alternate.read_bytes())
+                print(f"case volume={root.name} distinct=true", flush=True)
+            else:
+                self.assertTrue(alternate.samefile(file))
+                print(f"case volume={root.name} distinct=false", flush=True)
+        for root, expected in payloads.items():
+            with self.subTest(root=root.name):
+                result, = search_results(self.binary, root, "needle", [1],
+                                         mode="occurrences", path=relative.as_posix(), max_result_bytes=1200)
+                self.assertEqual(result["structuredContent"]["source_coverage"], "complete")
+                hit, = json.loads(result["content"][0]["text"])
+                self.assertEqual(hit["path"], relative.as_posix())
+                self.assertTrue((root / hit["path"]).samefile(root / relative))
+                self.assertEqual((hit["start_byte"], hit["end_byte"]), (0, len(expected)))
+                self.assertEqual(hit["excerpt"].encode(), expected)
+                size = len(json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode())
+                self.assertLessEqual(size, 1200)
+                print(f"long-path root={root.name} sha256={hashlib.sha256(expected).hexdigest()} "
+                      f"offsets={hit['start_byte']}:{hit['end_byte']} "
+                      f"coverage={result['structuredContent']['source_coverage']} "
+                      f"bytes={size} budget=1200", flush=True)
+
     def test_excerpt_size_boundary_counts_utf8_bytes(self):
         prefix = "// boundary 🍐 ".encode()
         for size in [4095, 4096, 4097]:
@@ -435,4 +477,4 @@ sys.stdin.readline()
 
 
 if __name__ == "__main__":
-    unittest.main(argv=[sys.argv[0]])
+    unittest.main(argv=[sys.argv[0], *sys.argv[2:]])
