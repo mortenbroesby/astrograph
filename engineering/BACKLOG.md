@@ -64,7 +64,7 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 
 ## Baseline and decision evidence · [#174](https://github.com/mortenbroesby/astrograph/issues/174)
 
-- [ ] Replay Aider’s native unranked repository map and bounded, developer-selected source context on the two public comparator questions. [Contract](../openspec/changes/replay-aider-source-context/design.md) · [#296](https://github.com/mortenbroesby/astrograph/issues/296)
+- [x] Replay Aider’s native unranked repository map and bounded, developer-selected source context on the two public comparator questions. [Contract](../openspec/changes/replay-aider-source-context/design.md) · [#296](https://github.com/mortenbroesby/astrograph/issues/296) · [Merged PR #301](https://github.com/mortenbroesby/astrograph/pull/301)
 
 - [ ] Grade the same independently labeled mixed-evidence question on sufficient and restricted Zustand source views, with separate grounded-answer and scoped-abstention denominators. [Frozen contract](../openspec/changes/grade-scoped-abstention/design.md) · [#225](https://github.com/mortenbroesby/astrograph/issues/225)
 
@@ -199,6 +199,6 @@ The [directed limit-description replication](../openspec/changes/replicate-direc
 
 The [offline catalogue extension](../openspec/changes/extend-offline-benchmark-catalogue/design.md) brings the six new source, cost and resource replays under the common command and corrects the paired measurement schema advertised in its help. It follows #237.
 
-- [ ] Measure repeated versus changed query history on the same Astrograph release and pinned Zustand source. [Contract](../openspec/changes/measure-repeated-query-work/design.md) · [#238](https://github.com/mortenbroesby/astrograph/issues/238#issuecomment-7258006986)
+- [x] Measure repeated versus changed query history on the same Astrograph release and pinned Zustand source. [Contract](../openspec/changes/measure-repeated-query-work/design.md) · [#238](https://github.com/mortenbroesby/astrograph/issues/238#issuecomment-7258006986) · [Merged PR #309](https://github.com/mortenbroesby/astrograph/pull/309)
 
 [Runtime delivery attribution](../openspec/changes/attribute-runtime-deliveries/design.md) extends #225 using the eight retained Astrograph #284 sessions. It attaches actual search/read and shell invocations to delivered model-visible output while keeping shared and unmatched tokens explicit and preserving the original records.
