@@ -349,8 +349,9 @@
       "priority": "Owner selected npm as the first public installer in #304."
     },
     "acceptance": [
-      "Pack the wrapper and native packages at 2.0.0. Validate major.minor.patch version numbers and reject prerelease suffixes and build metadata before packing. Install in a clean prefix from a disposable registry with scripts disabled. Verify version, native executable identity and existing stdio source/coverage/budget/EOF scenario on both Mac architectures and every advertised Linux target.",
-      "Reject a missing platform package on invocation with an actionable error. Verify install, upgrade and rollback using staged versions and document commands and actual coverage. Keep public registry tags and permissions unchanged."
+      "Pack astrograph@2.0.0 once with the reviewed Darwin arm64 and x64 executables at bin/darwin-arm64/astrograph and bin/darwin-x64/astrograph. Validate plain major.minor.patch versions across package and binaries before packing. Reject prerelease suffixes, build metadata and malformed or incomplete bundles.",
+      "On native Apple Silicon and Intel hosts install the exact same tgz in clean prefixes from a disposable registry with lifecycle scripts disabled. Verify its digest, the installed selected binary bytes against the corresponding build, CLI version and the existing stdio source, coverage, budget and EOF scenario. Each host uploads the identical tested tgz under its respective artifact name native-npm-darwin-arm64 or native-npm-darwin-x64.",
+      "Verify actionable nonzero failures for an unsupported host and an unavailable bundled executable. Exercise install, upgrade and rollback using staged versions in a disposable registry. Document commands and observed host coverage. Public promotion requires separate owner authorization."
     ],
     "specs": [
       "openspec/changes/distribute-native-npm/design.md",
