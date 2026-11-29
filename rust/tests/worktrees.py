@@ -296,6 +296,35 @@ sys.stdin.readline()
                 if expected_status == "partial":
                     self.assertIn("partial", content[1]["text"])
 
+    def test_permission_denied_preserves_hits_and_reports_partial(self):
+        good = self.left / "good.ts"
+        blocked = self.left / "blocked.ts"
+        good.write_text("needle readable")
+        blocked.write_text("needle restored")
+        mode = blocked.stat().st_mode & 0o777
+        try:
+            blocked.chmod(0)
+            try:
+                blocked.read_bytes()
+            except PermissionError:
+                pass
+            else:
+                if os.environ.get("GITHUB_ACTIONS") == "true":
+                    self.fail("Hosted runner must exercise an actual read denial")
+                self.skipTest("Current filesystem credentials can read a mode-000 file")
+            partial, = search_results(self.binary, self.left, "needle", [10])
+            self.assertEqual(partial["structuredContent"]["source_coverage"], "partial")
+            self.assertIn("partial", partial["content"][1]["text"])
+            hits = json.loads(partial["content"][0]["text"])
+            self.assertEqual([hit["path"] for hit in hits], ["good.ts"])
+        finally:
+            blocked.chmod(mode)
+
+        repaired, = search_results(self.binary, self.left, "needle", [10])
+        self.assertEqual(repaired["structuredContent"]["source_coverage"], "complete")
+        hits = json.loads(repaired["content"][0]["text"])
+        self.assertCountEqual([hit["path"] for hit in hits], ["good.ts", "blocked.ts"])
+
     def test_budget_validation_and_bounded_discovery_error(self):
         budgets = [319, True, "320", 3.5, None, 2**32, 320]
         requests = [
