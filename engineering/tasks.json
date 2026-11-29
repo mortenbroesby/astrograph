@@ -939,5 +939,44 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
+  },
+  {
+    "id": "extend-offline-benchmark-catalogue",
+    "status": "approved",
+    "depends_on": [
+      "unified-benchmark-entrypoint",
+      "replay-rg-sigmap-evidence",
+      "typescript-predecessor-comparison",
+      "paired-wait4-resource-counters",
+      "offline-grounded-study-report",
+      "replay-scoped-abstention",
+      "comparator-evidence-budget-curves"
+    ],
+    "goal": "Discover and execute the six newly merged offline workflows through the same benchmark entrypoint.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Use one reproducible benchmark harness",
+      "observed_gap": "The catalogue omits six offline operations and labels new paired resource reports as v1.",
+      "developer_benefit": "Find and replay source-graded results without memorizing package paths.",
+      "priority": "Maintain the existing common benchmark entrypoint under #237."
+    },
+    "acceptance": [
+      "Expose the existing ripgrep/SigMap replay, TypeScript predecessor replay, scheduler comparison, scoped-abstention replay, portable budget curves and JSON/Markdown cross-study report. Keep the original routes and historical reports usable and describe resource v2 capture/v1 replay correctly.",
+      "Use the same scorer, output and exit behavior as direct execution. Show useful help without loading optional dependencies. Preserve caller-relative path semantics and run from outside the repository, including paths with spaces. Offline commands cannot call paid providers or install dependencies.",
+      "Independently run all six routes and compare direct outputs, an invalid input and both report formats. Reproduce actual pinned-tokenizer output on a prepared offline host and check standard-library discovery without a tokenizer. Publish evidence and residual gaps on #237."
+    ],
+    "publication_issue": 237,
+    "specs": [
+      "openspec/changes/extend-offline-benchmark-catalogue/design.md",
+      "openspec/changes/extend-offline-benchmark-catalogue/specs/benchmark-offline-catalogue/spec.md"
+    ],
+    "write_roots": [
+      "benchmarks/harness.py",
+      "benchmarks/README.md",
+      "tests/test_benchmark_entrypoint.py",
+      "openspec/changes/extend-offline-benchmark-catalogue/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1500
   }
 ]
