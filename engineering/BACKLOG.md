@@ -146,3 +146,5 @@ The [pinned predecessor comparison](../openspec/changes/benchmark-typescript-pre
 The [offline grounded study report](../openspec/changes/report-grounded-agent-studies/design.md) under [#239](https://github.com/mortenbroesby/astrograph/issues/239) will present the [matched pilot](../benchmarks/zustand-heldout/matched/README.md) and [controlled description experiment](../benchmarks/zustand-heldout/limit-description/README.md) with separate denominators, quality safeguards, source pins and next steps.
 
 The [per-process counter study](../openspec/changes/attribute-wait4-resource-counters/design.md) extends #238 with scheduler and page-fault observations from the existing wait4 call. It retains the source-quality gates and historical report compatibility while testing one explanation for same-binary timing variation.
+
+The [portable comparator budget study](../openspec/changes/replay-evidence-budget-curves/design.md) extends the original directed retrieval replay under #225. It measures the cost of reaching independently labelled source facts through complete responses at three fixed budgets.
