@@ -119,7 +119,7 @@ The owner prioritised a macOS Homebrew install and first retrieval in #245 ahead
 
 ## Benchmark measurement
 
-The [historical replay contract](../openspec/changes/replay-benchmark-measurements/design.md) starts [#237](https://github.com/mortenbroesby/astrograph/issues/237) using the Stage 0 targeted-read and native-pilot artifacts. It follows the existing native release stdio queue slot. The benchmark session owns historical measurement records. Product owns the grounded trace protocol and foundation owns native CI.
+[PR #248](https://github.com/mortenbroesby/astrograph/pull/248) delivered [historical measurement replay](../openspec/specs/benchmark-measurement/spec.md) at `66983bf0`. Offline replay reproduced two deterministic passes and all 12 native verdicts, including both failed citations. Copilot's integrity trials consumed 73.3 seconds for one grounded success. The historical client logs lack portable transcript counts, verified Copilot token-bucket semantics and reliable pricing. The replay covers the frozen workloads. Comparative benefit on fresh clients remains open under [#225](https://github.com/mortenbroesby/astrograph/issues/225). [Archived design and review record](../openspec/changes/archive/2026-11-29-replay-benchmark-measurements/tasks.md)
 
 The [fresh native measurement design](../openspec/changes/capture-native-measurements/design.md) follows historical replay with two contracts. First preserve actual provider usage across failures. Then capture the observed model-visible tool journey for private portable replay. The benchmark session owns these measurement paths under [#225](https://github.com/mortenbroesby/astrograph/issues/225).
 

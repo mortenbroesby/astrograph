@@ -199,14 +199,14 @@
       "Reject malformed artifacts and incorrect source identity. Demonstrate that the original rubric rejects a wrong citation. Have an independent verifier trace one pass and one failure and confirm historical artifacts and oracles are unchanged."
     ],
     "specs": [
-      "openspec/changes/replay-benchmark-measurements/design.md",
-      "openspec/changes/replay-benchmark-measurements/specs/benchmark-measurement/spec.md",
+      "openspec/changes/archive/2026-11-29-replay-benchmark-measurements/design.md",
+      "openspec/changes/archive/2026-11-29-replay-benchmark-measurements/specs/benchmark-measurement/spec.md",
       "specs/implementation/benchmarks.md"
     ],
     "write_roots": [
       "benchmarks/",
       "tests/",
-      "openspec/changes/replay-benchmark-measurements/tasks.md"
+      "openspec/changes/archive/2026-11-29-replay-benchmark-measurements/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
