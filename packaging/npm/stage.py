@@ -74,7 +74,7 @@ def validate_archive(archive, version):
         if len(names) != len(set(names)):
             raise ValueError("Duplicate archive entries")
         allowed = {"package/package.json", "package/bin/astrograph"}
-        metadata = re.compile(r"package/(?:readme|licen[sc]e|copying|notice|changelog)(?:\.(?:md|txt|rst|markdown))?", re.I)
+        metadata = re.compile(r"package/(?:readme|licen[sc]e|copying|notice|changelog)(?:[-_][a-z0-9]+)*(?:\.(?:md|txt|rst|mdown|markdown))?", re.I)
         for member in members:
             name = member.name
             if not member.isfile() or (name not in allowed and not metadata.fullmatch(name)):
