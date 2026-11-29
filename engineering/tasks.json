@@ -516,8 +516,8 @@
       "A bounded hung or failed trial produces an auditable failure and cleanup. An independently injected wrong-source or stale post-edit response rejects a nominally faster candidate; fixtures and oracle remain frozen. Independent reviewer reproduces one valid pair and negative control."
     ],
     "specs": [
-      "openspec/changes/compare-paired-resource-trials/design.md",
-      "openspec/changes/compare-paired-resource-trials/specs/paired-resource-measurement/spec.md",
+      "openspec/changes/archive/2026-11-29-compare-paired-resource-trials/design.md",
+      "openspec/changes/archive/2026-11-29-compare-paired-resource-trials/specs/paired-resource-measurement/spec.md",
       "benchmarks/local-index/README.md",
       "benchmarks/retrieval-timing.md"
     ],
@@ -525,7 +525,7 @@
       "benchmarks/local-index/",
       "tests/",
       "benchmarks/README.md",
-      "openspec/changes/compare-paired-resource-trials/tasks.md"
+      "openspec/changes/archive/2026-11-29-compare-paired-resource-trials/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
