@@ -1,0 +1,11 @@
+# Install the native CLI for Codex
+
+The first public installer is npm. A developer installs Astrograph once, launches it from Codex against a separate checkout and receives an exact cited result without compiling Rust. macOS on Apple Silicon and Intel is the first platform requirement. Advertise Linux targets only after equivalent native evidence. Windows is deferred.
+
+## Acceptance
+
+1. Stage the wrapper, exact-version optional platform packages and Rust binary at 2.0.0 from one reviewed revision. In a clean prefix install packed artifacts with lifecycle scripts disabled and compare installed binary bytes with the staged artifact.
+2. From a checkout with spaces and Unicode in its path, verify version, MCP initialization, budgeted search, exact citation and EOF shutdown. Verify argv, pipes, signals and exit status. Exercise unsupported targets and omitted platform packages.
+3. Rehearse upgrade and rollback. Preserve the existing JavaScript latest tag during staging. Public promotion requires owner authorization, verified package access, complete platform artifacts and registry installation evidence. Reuse the same binary bytes for checksummed archives and Homebrew.
+
+See [npm delivery requirements](https://github.com/mortenbroesby/astrograph/issues/304) and the [staging change](https://github.com/mortenbroesby/astrograph/pull/305).
