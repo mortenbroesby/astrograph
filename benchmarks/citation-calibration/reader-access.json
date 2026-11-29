@@ -1,0 +1,44 @@
+{
+  "primary_reader_agreement": 16,
+  "readers": [
+    {
+      "assignment_and_tools_sha256": "32dad813939fbf00ca9b9f090732a860d07f0e0c3c13a1f3db904892972aad88",
+      "case_count": 16,
+      "first_tool_at": "2026-11-29T20:57:05.546Z",
+      "judgments_sha256": "e7d3e65f4b901ca5ed7a8cc32a6bfee2dd2334b7d22eb2473b297e25ac6e00cf",
+      "last_tool_at": "2026-11-29T21:00:25.871Z",
+      "reader": "first",
+      "reader_manifest_sha256": "6ce9f2d801975380f204eae7244f164c2fde8ad708a22c7d226deb3ac0d1969c",
+      "source_session_sha256": "46bffadf0865b87663490e144668cc615530e57ac2f420e8a003ea54c7147630",
+      "started_at": "2026-11-29T20:55:40.509Z",
+      "tool_calls": 4
+    },
+    {
+      "assignment_and_tools_sha256": "868037a44c61c1fa1262156830d9ee22c764c28238048caf9b6d4438426609b7",
+      "case_count": 16,
+      "first_tool_at": "2026-11-29T20:59:21.416Z",
+      "judgments_sha256": "b9f323c1cee1a80cd2c4ec0701af3f955cf70b5d900eddb9c45d10bdfde53f30",
+      "last_tool_at": "2026-11-29T21:00:22.577Z",
+      "reader": "second",
+      "reader_manifest_sha256": "6ce9f2d801975380f204eae7244f164c2fde8ad708a22c7d226deb3ac0d1969c",
+      "source_session_sha256": "312b7b2b06a37525ec0d588bd24a5e5872cecbbaf41c4719efc22b5dfab22621",
+      "started_at": "2026-11-29T20:57:22.209Z",
+      "tool_calls": 4
+    },
+    {
+      "assignment_and_tools_sha256": "8a9a07f32c82c0b19c98272d461133c3f96ecc9b6f35b1f4d22b9718fe26b613",
+      "case_count": 16,
+      "first_tool_at": "2026-11-29T21:37:00.588Z",
+      "judgments_sha256": "d0f01d2f657e265f52bdf8e221eca8bdc9e87c7312455f8dc6945f7acffd9c1c",
+      "last_tool_at": "2026-11-29T21:38:12.080Z",
+      "reader": "third",
+      "reader_manifest_sha256": "6ce9f2d801975380f204eae7244f164c2fde8ad708a22c7d226deb3ac0d1969c",
+      "source_session_sha256": "f25bfae69381a92df34f4082ba01373c9f0e97f83c8a4c045feb6f6b5bd77348",
+      "started_at": "2026-11-29T21:34:17.333Z",
+      "tool_calls": 5
+    }
+  ],
+  "supplemental_replay_agreement": 16,
+  "supplemental_replay_answers": 16,
+  "supplemental_replay_disagreements": []
+}

@@ -22,16 +22,30 @@ class CitationCalibrationTests(unittest.TestCase):
         core = dict(path=source, start=2, end=2)
         extra = dict(path=source, start=3, end=3)
         case = dict(
-            view=[source], required=["rate"], unknown=[],
-            claims=[dict(text="The rate is two.", kind="assertion", facts=["rate"],
-                         citations=[core, extra])],
+            view=[source],
+            required=["rate"],
+            unknown=[],
+            claims=[
+                dict(
+                    text="The rate is two.",
+                    kind="assertion",
+                    facts=["rate"],
+                    citations=[core, extra],
+                )
+            ],
         )
         facts = {"rate": {"core": [[core]]}}
         for extra_line in (b"# The rate is two", b"# unrelated"):
             with self.subTest(extra_line=extra_line):
-                result = anchor_grade(case, facts, {source: [b"def widget():", b"    return 2", extra_line]})
+                result = anchor_grade(
+                    case,
+                    facts,
+                    {source: [b"def widget():", b"    return 2", extra_line]},
+                )
                 self.assertFalse(result["success"])
-                self.assertIn([0, "citation does not support this claim"], result["problems"])
+                self.assertIn(
+                    [0, "citation does not support this claim"], result["problems"]
+                )
 
     def test_wrong_evidence_changes_the_same_answer_to_failure(self):
         source = "widget.py"
@@ -99,3 +113,42 @@ class CitationCalibrationTests(unittest.TestCase):
             ),
             (0, 0, 0),
         )
+
+
+class CitationCommitmentTests(unittest.TestCase):
+    def test_reader_start_receipt_must_match_audit(self):
+        module = runpy.run_path(str(Path(__file__).resolve().parents[1] /
+                                    "benchmarks/citation-calibration/verify_readers.py"))
+        with self.assertRaisesRegex(ValueError, "session start"):
+            module["check_session_start"](
+                {"started_at": "2026-11-29T20:55:40Z"},
+                {"session_started": "2026-11-29T20:56:40Z"},
+            )
+
+    def test_issue_299_public_commitments(self):
+        provenance = runpy.run_path(
+            str(
+                Path(__file__).resolve().parents[1]
+                / "benchmarks/citation-calibration/provenance.py"
+            )
+        )
+        proof = provenance["check"](provenance["changed_on_host"]())
+        self.assertEqual(len(proof["receipts"]), 3)
+        print(json.dumps(proof, sort_keys=True), flush=True)
+
+    def test_public_rules_and_edited_record_rejected(self):
+        provenance = runpy.run_path(
+            str(
+                Path(__file__).resolve().parents[1]
+                / "benchmarks/citation-calibration/provenance.py"
+            )
+        )
+        folder = provenance["HERE"]
+        records = json.loads((folder / "public-records.json").read_bytes())
+        protocol = (folder / "protocol.md").read_text(encoding="utf-8")
+        seals = json.loads((folder / "report.json").read_bytes())["seals"]
+        with self.assertRaisesRegex(ValueError, "rules differ"):
+            provenance["validate"](records, protocol + "Changed", seals)
+        records[0]["body"] += "Changed"
+        with self.assertRaisesRegex(ValueError, "digest changed"):
+            provenance["validate"](records, protocol, seals)
