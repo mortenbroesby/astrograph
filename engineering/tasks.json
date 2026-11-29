@@ -529,5 +529,38 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
+  },
+  {
+    "id": "grounded-journey-comparison",
+    "status": "approved",
+    "depends_on": [
+      "historical-measurement-replay"
+    ],
+    "goal": "Reject a cheaper candidate that regresses grounded quality through a deterministic comparison of matched attempts.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Measure cost per grounded answer",
+      "observed_gap": "The #239 synthetic timing rehearsal improves seconds per success 25% while losing a grounded answer.",
+      "developer_benefit": "Inspect why a candidate passed, failed or lacked comparable measurement evidence.",
+      "priority": "First deterministic engineering-gate slice following historical measurement replay."
+    },
+    "acceptance": [
+      "Use the v1 replay records, verified source artifacts and frozen expected roster. Compare actual source, rubric, settings and timing/token boundaries. Reject omitted/duplicate attempts, forged grades and mismatched workloads.",
+      "Expose one documented offline compare entrypoint with versioned machine-readable reasons, pair identities and outcomes, all-attempt rates, jointly passing deltas and unknowns. Test exit codes 0 for no quality regression, 1 for regression and 2 for insufficient required evidence.",
+      "Run the original scorer on three Codex tiny-unit-price trials. In a disposable synthetic candidate, replace the first path and halve all times; preserve the 2/3 vs 3/3 outcome and 15.90 vs 21.20 seconds per grounded success, reject with exit 1 and reproduce the unchanged baseline. Reject a lost pass even when aggregate success is unchanged.",
+      "Integrate deterministic checks through tests discovered by engineering/gate.py. Document larger controlled-host and live-agent tiers. An independent reviewer replays one acceptance, one regression and one incomparable result on the exact candidate."
+    ],
+    "specs": [
+      "openspec/changes/compare-grounded-journeys/design.md",
+      "openspec/changes/compare-grounded-journeys/specs/grounded-journey-comparison/spec.md",
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "benchmarks/",
+      "tests/",
+      "openspec/changes/compare-grounded-journeys/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
   }
 ]
