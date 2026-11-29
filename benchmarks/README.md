@@ -2,7 +2,7 @@
 
 This local benchmark asks two literal questions whose answers can be checked directly against pinned source. It supplies a small end-to-end test of citation scoring and native client evidence collection before a Rust retriever exists.
 
-For Rust server startup and repeated search latency, run the [Criterion benchmark](retrieval-timing.md).
+For Rust server startup and repeated search latency, run the [Criterion benchmark](retrieval-timing.md). For paired release CPU, peak RSS and source-graded latency, use the [macOS resource trials](local-index/resource-trials/README.md).
 
 | Corpus and question | Independent source label |
 | --- | --- |

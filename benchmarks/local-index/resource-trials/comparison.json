@@ -1,0 +1,997 @@
+{
+  "schema_version": 1,
+  "kind": "equal-mode",
+  "revisions": {
+    "baseline": "1c26f55333f4a48c577acc233ab2dc65c2cb0a64",
+    "candidate": "0959554b15cbbe97bc32b2b9633b3290953e0393"
+  },
+  "executable_sha256": {
+    "baseline": "3c9432280b5355aff18e6dd13b06b2044d3794b2dab54b1539af71c987865128",
+    "candidate": "a1c41f6d5bfe064515b4e8969d45e35d4a994e85364360fba5e0ba4309ada230"
+  },
+  "build_profile": "release (operator supplied)",
+  "build_flags": "cargo +1.90.0 build --offline --locked --release --bin astrograph --message-format=json; CARGO_BUILD_JOBS=1",
+  "corpus_revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+  "oracle_sha256": "f08a67fd999146f067b82fa1e7e57f47a11246b5461f7d46310ba275180eb4fe",
+  "protocol_sha256": "390068335a90ea36683fd689c13cce7e041655910fc70469ed5252682e8e4c06",
+  "mode": "declarations",
+  "platform": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+  "hardware": "x86_64",
+  "logical_cpu_count": 4,
+  "repeat": 4,
+  "timeout_seconds": 120.0,
+  "host_activity": "Shared Intel Mac with active engineering and interactive workloads; OS cache, thermal and power state uncontrolled. Per-observation host load is included.",
+  "warmup": "none",
+  "cache": "private empty cache per condition; persistent across its two processes; index diagnostics disabled; OS page cache uncontrolled",
+  "boundaries": "monotonic: before spawn to complete response line; request write to complete line; EOF to exit. Parsing and grading excluded; edit outside interval.",
+  "resources": "wait4 per server PID at exit, 1 ms polling for both conditions; load_before/after are 1/5/15-minute host load averages",
+  "pairs": [
+    {
+      "number": 1,
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "observations": {
+        "baseline": {
+          "status": "passed",
+          "seconds": {
+            "cold_spawn": 0.00904414989054203,
+            "cold": 4.21043580584228,
+            "different": 0.45776468235999346,
+            "cold_shutdown": 0.008105789311230183,
+            "restart_spawn": 0.007171125151216984,
+            "restart": 0.03094696905463934,
+            "edit": 0.01810581423342228,
+            "restart_shutdown": 0.0022324230521917343
+          },
+          "graded_seconds": {
+            "cold": 4.217408891767263,
+            "different": 0.45875367522239685,
+            "restart": 0.03204948827624321,
+            "edit": 0.018831918947398663
+          },
+          "fingerprints": {
+            "cold": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "different": "b956df4a886b1733a269f5f5ff87b3a4b0f19699f8fef8f3beb89a8d2ddf9335",
+            "restart": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "edit": "c6c447c73af8d6b1792871a7e7e1a681d59ea4de7452c8e6e630872dc3cc8880"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": 0.33788599999999996,
+              "system_seconds": 0.070754,
+              "peak_rss_bytes": 10915840,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 10915840,
+              "rss_byte_multiplier": 1
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": 0.018043999999999998,
+              "system_seconds": 0.022816,
+              "peak_rss_bytes": 4739072,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 4739072,
+              "rss_byte_multiplier": 1
+            }
+          ],
+          "error": null,
+          "failure": null,
+          "load_before": [
+            27.330078125,
+            66.890625,
+            141.1328125
+          ],
+          "cache_file_bytes": 131072,
+          "load_after": [
+            28.10400390625,
+            66.39404296875,
+            140.5224609375
+          ]
+        },
+        "candidate": {
+          "status": "passed",
+          "seconds": {
+            "cold_spawn": 0.00768599659204483,
+            "cold": 2.1448436696082354,
+            "different": 0.3904140191152692,
+            "cold_shutdown": 0.0039170728996396065,
+            "restart_spawn": 0.01209338940680027,
+            "restart": 0.036002885550260544,
+            "edit": 0.032953618094325066,
+            "restart_shutdown": 0.0026248395442962646
+          },
+          "graded_seconds": {
+            "cold": 2.146030228585005,
+            "different": 0.3943170430138707,
+            "restart": 0.037178369238972664,
+            "edit": 0.03395819943398237
+          },
+          "fingerprints": {
+            "cold": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "different": "b956df4a886b1733a269f5f5ff87b3a4b0f19699f8fef8f3beb89a8d2ddf9335",
+            "restart": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "edit": "c6c447c73af8d6b1792871a7e7e1a681d59ea4de7452c8e6e630872dc3cc8880"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": 0.32445999999999997,
+              "system_seconds": 0.072272,
+              "peak_rss_bytes": 11751424,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 11751424,
+              "rss_byte_multiplier": 1
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": 0.018784,
+              "system_seconds": 0.025681,
+              "peak_rss_bytes": 4780032,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 4780032,
+              "rss_byte_multiplier": 1
+            }
+          ],
+          "error": null,
+          "failure": null,
+          "load_before": [
+            28.10400390625,
+            66.39404296875,
+            140.5224609375
+          ],
+          "cache_file_bytes": 131072,
+          "load_after": [
+            26.41357421875,
+            65.40771484375,
+            139.73974609375
+          ]
+        }
+      }
+    },
+    {
+      "number": 2,
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "observations": {
+        "candidate": {
+          "status": "passed",
+          "seconds": {
+            "cold_spawn": 0.07610293198376894,
+            "cold": 0.5775674907490611,
+            "different": 0.8372577670961618,
+            "cold_shutdown": 0.005690854974091053,
+            "restart_spawn": 0.007350649684667587,
+            "restart": 0.035860064439475536,
+            "edit": 0.021704277023673058,
+            "restart_shutdown": 0.0037238523364067078
+          },
+          "graded_seconds": {
+            "cold": 0.5787662798538804,
+            "different": 0.8383764633908868,
+            "restart": 0.0367027185857296,
+            "edit": 0.022365733981132507
+          },
+          "fingerprints": {
+            "cold": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "different": "b956df4a886b1733a269f5f5ff87b3a4b0f19699f8fef8f3beb89a8d2ddf9335",
+            "restart": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "edit": "c6c447c73af8d6b1792871a7e7e1a681d59ea4de7452c8e6e630872dc3cc8880"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": 0.346922,
+              "system_seconds": 0.074719,
+              "peak_rss_bytes": 11227136,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 11227136,
+              "rss_byte_multiplier": 1
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": 0.019458,
+              "system_seconds": 0.026567,
+              "peak_rss_bytes": 4673536,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 4673536,
+              "rss_byte_multiplier": 1
+            }
+          ],
+          "error": null,
+          "failure": null,
+          "load_before": [
+            26.41357421875,
+            65.40771484375,
+            139.73974609375
+          ],
+          "cache_file_bytes": 131072,
+          "load_after": [
+            26.41357421875,
+            65.40771484375,
+            139.73974609375
+          ]
+        },
+        "baseline": {
+          "status": "passed",
+          "seconds": {
+            "cold_spawn": 0.009075753390789032,
+            "cold": 0.3266749009490013,
+            "different": 0.4335629213601351,
+            "cold_shutdown": 0.008970077149569988,
+            "restart_spawn": 0.007136315107345581,
+            "restart": 0.0387171832844615,
+            "edit": 0.10643321368843317,
+            "restart_shutdown": 0.003997938707470894
+          },
+          "graded_seconds": {
+            "cold": 0.32751144748181105,
+            "different": 0.4342776741832495,
+            "restart": 0.039686018601059914,
+            "edit": 0.1071418970823288
+          },
+          "fingerprints": {
+            "cold": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "different": "b956df4a886b1733a269f5f5ff87b3a4b0f19699f8fef8f3beb89a8d2ddf9335",
+            "restart": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "edit": "c6c447c73af8d6b1792871a7e7e1a681d59ea4de7452c8e6e630872dc3cc8880"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": 0.343026,
+              "system_seconds": 0.07278,
+              "peak_rss_bytes": 11329536,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 11329536,
+              "rss_byte_multiplier": 1
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": 0.018535,
+              "system_seconds": 0.024687,
+              "peak_rss_bytes": 4710400,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 4710400,
+              "rss_byte_multiplier": 1
+            }
+          ],
+          "error": null,
+          "failure": null,
+          "load_before": [
+            26.41357421875,
+            65.40771484375,
+            139.73974609375
+          ],
+          "cache_file_bytes": 131072,
+          "load_after": [
+            26.41357421875,
+            65.40771484375,
+            139.73974609375
+          ]
+        }
+      }
+    },
+    {
+      "number": 3,
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "observations": {
+        "baseline": {
+          "status": "passed",
+          "seconds": {
+            "cold_spawn": 0.008110038936138153,
+            "cold": 0.1817329665645957,
+            "different": 0.45279993675649166,
+            "cold_shutdown": 0.002975787967443466,
+            "restart_spawn": 0.0075477492064237595,
+            "restart": 0.03088712226599455,
+            "edit": 0.015305510722100735,
+            "restart_shutdown": 0.005951042287051678
+          },
+          "graded_seconds": {
+            "cold": 0.1826800024136901,
+            "different": 0.4536893153563142,
+            "restart": 0.0317894471809268,
+            "edit": 0.015919414348900318
+          },
+          "fingerprints": {
+            "cold": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "different": "b956df4a886b1733a269f5f5ff87b3a4b0f19699f8fef8f3beb89a8d2ddf9335",
+            "restart": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "edit": "c6c447c73af8d6b1792871a7e7e1a681d59ea4de7452c8e6e630872dc3cc8880"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": 0.320343,
+              "system_seconds": 0.070782,
+              "peak_rss_bytes": 11653120,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 11653120,
+              "rss_byte_multiplier": 1
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": 0.017268,
+              "system_seconds": 0.02196,
+              "peak_rss_bytes": 4653056,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 4653056,
+              "rss_byte_multiplier": 1
+            }
+          ],
+          "error": null,
+          "failure": null,
+          "load_before": [
+            26.41357421875,
+            65.40771484375,
+            139.73974609375
+          ],
+          "cache_file_bytes": 131072,
+          "load_after": [
+            25.41943359375,
+            64.55419921875,
+            139.0029296875
+          ]
+        },
+        "candidate": {
+          "status": "passed",
+          "seconds": {
+            "cold_spawn": 0.011370341293513775,
+            "cold": 0.2938496442511678,
+            "different": 0.2683848002925515,
+            "cold_shutdown": 0.01343455072492361,
+            "restart_spawn": 0.008554919622838497,
+            "restart": 0.051011279225349426,
+            "edit": 0.022739608772099018,
+            "restart_shutdown": 0.0013091741129755974
+          },
+          "graded_seconds": {
+            "cold": 0.29474866669625044,
+            "different": 0.2692069374024868,
+            "restart": 0.05187961272895336,
+            "edit": 0.023644376546144485
+          },
+          "fingerprints": {
+            "cold": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "different": "b956df4a886b1733a269f5f5ff87b3a4b0f19699f8fef8f3beb89a8d2ddf9335",
+            "restart": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "edit": "c6c447c73af8d6b1792871a7e7e1a681d59ea4de7452c8e6e630872dc3cc8880"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": 0.309303,
+              "system_seconds": 0.06946999999999999,
+              "peak_rss_bytes": 10629120,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 10629120,
+              "rss_byte_multiplier": 1
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": 0.032576,
+              "system_seconds": 0.032986,
+              "peak_rss_bytes": 5787648,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 5787648,
+              "rss_byte_multiplier": 1
+            }
+          ],
+          "error": null,
+          "failure": null,
+          "load_before": [
+            25.41943359375,
+            64.55419921875,
+            139.0029296875
+          ],
+          "cache_file_bytes": 131072,
+          "load_after": [
+            25.41943359375,
+            64.55419921875,
+            139.0029296875
+          ]
+        }
+      }
+    },
+    {
+      "number": 4,
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "observations": {
+        "candidate": {
+          "status": "passed",
+          "seconds": {
+            "cold_spawn": 0.005265667103230953,
+            "cold": 0.3514299839735031,
+            "different": 0.3509828681126237,
+            "cold_shutdown": 0.01089886762201786,
+            "restart_spawn": 0.00651806965470314,
+            "restart": 0.032625528052449226,
+            "edit": 0.03048040345311165,
+            "restart_shutdown": 0.0027208710089325905
+          },
+          "graded_seconds": {
+            "cold": 0.35231598000973463,
+            "different": 0.3517684005200863,
+            "restart": 0.03359171375632286,
+            "edit": 0.03114946372807026
+          },
+          "fingerprints": {
+            "cold": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "different": "b956df4a886b1733a269f5f5ff87b3a4b0f19699f8fef8f3beb89a8d2ddf9335",
+            "restart": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "edit": "c6c447c73af8d6b1792871a7e7e1a681d59ea4de7452c8e6e630872dc3cc8880"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": 0.324352,
+              "system_seconds": 0.06911199999999999,
+              "peak_rss_bytes": 11448320,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 11448320,
+              "rss_byte_multiplier": 1
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": 0.019319,
+              "system_seconds": 0.024898,
+              "peak_rss_bytes": 4812800,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 4812800,
+              "rss_byte_multiplier": 1
+            }
+          ],
+          "error": null,
+          "failure": null,
+          "load_before": [
+            25.41943359375,
+            64.55419921875,
+            139.0029296875
+          ],
+          "cache_file_bytes": 131072,
+          "load_after": [
+            25.41943359375,
+            64.55419921875,
+            139.0029296875
+          ]
+        },
+        "baseline": {
+          "status": "passed",
+          "seconds": {
+            "cold_spawn": 0.027277865447103977,
+            "cold": 0.17803775053471327,
+            "different": 0.3437181757763028,
+            "cold_shutdown": 0.008815955370664597,
+            "restart_spawn": 0.00644221156835556,
+            "restart": 0.031333718448877335,
+            "edit": 0.015540415421128273,
+            "restart_shutdown": 0.0026056943461298943
+          },
+          "graded_seconds": {
+            "cold": 0.1791133601218462,
+            "different": 0.3446482112631202,
+            "restart": 0.03221450373530388,
+            "edit": 0.016243629157543182
+          },
+          "fingerprints": {
+            "cold": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "different": "b956df4a886b1733a269f5f5ff87b3a4b0f19699f8fef8f3beb89a8d2ddf9335",
+            "restart": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "edit": "c6c447c73af8d6b1792871a7e7e1a681d59ea4de7452c8e6e630872dc3cc8880"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": 0.325003,
+              "system_seconds": 0.065909,
+              "peak_rss_bytes": 11829248,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 11829248,
+              "rss_byte_multiplier": 1
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": 0.01814,
+              "system_seconds": 0.023712,
+              "peak_rss_bytes": 4706304,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 4706304,
+              "rss_byte_multiplier": 1
+            }
+          ],
+          "error": null,
+          "failure": null,
+          "load_before": [
+            25.41943359375,
+            64.55419921875,
+            139.0029296875
+          ],
+          "cache_file_bytes": 131072,
+          "load_after": [
+            25.41943359375,
+            64.55419921875,
+            139.0029296875
+          ]
+        }
+      }
+    }
+  ],
+  "paired_deltas_candidate_minus_baseline_seconds": {
+    "cold": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        -2.065592136234045,
+        0.2508925898000598,
+        0.11211667768657207,
+        0.17339223343878984
+      ],
+      "median": 0.14275445556268096,
+      "range": [
+        -2.065592136234045,
+        0.2508925898000598
+      ]
+    },
+    "different": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        -0.06735066324472427,
+        0.40369484573602676,
+        -0.18441513646394014,
+        0.007264692336320877
+      ],
+      "median": -0.0300429854542017,
+      "range": [
+        -0.18441513646394014,
+        0.40369484573602676
+      ]
+    },
+    "restart": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        0.005055916495621204,
+        -0.002857118844985962,
+        0.020124156959354877,
+        0.0012918096035718918
+      ],
+      "median": 0.003173863049596548,
+      "range": [
+        -0.002857118844985962,
+        0.020124156959354877
+      ]
+    },
+    "edit": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        0.014847803860902786,
+        -0.08472893666476011,
+        0.007434098049998283,
+        0.014939988031983376
+      ],
+      "median": 0.011140950955450535,
+      "range": [
+        -0.08472893666476011,
+        0.014939988031983376
+      ]
+    },
+    "cold_spawn": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        -0.0013581532984972,
+        0.06702717859297991,
+        0.003260302357375622,
+        -0.022012198343873024
+      ],
+      "median": 0.0009510745294392109,
+      "range": [
+        -0.022012198343873024,
+        0.06702717859297991
+      ]
+    },
+    "restart_spawn": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        0.004922264255583286,
+        0.00021433457732200623,
+        0.0010071704164147377,
+        7.585808634757996e-05
+      ],
+      "median": 0.000610752496868372,
+      "range": [
+        7.585808634757996e-05,
+        0.004922264255583286
+      ]
+    },
+    "cold_shutdown": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        -0.004188716411590576,
+        -0.0032792221754789352,
+        0.010458762757480145,
+        0.002082912251353264
+      ],
+      "median": -0.0005981549620628357,
+      "range": [
+        -0.004188716411590576,
+        0.010458762757480145
+      ]
+    },
+    "restart_shutdown": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        0.00039241649210453033,
+        -0.0002740863710641861,
+        -0.00464186817407608,
+        0.00011517666280269623
+      ],
+      "median": -7.945485413074493e-05,
+      "range": [
+        -0.00464186817407608,
+        0.00039241649210453033
+      ]
+    }
+  },
+  "paired_graded_deltas_seconds": {
+    "cold": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        -2.0713786631822586,
+        0.25125483237206936,
+        0.11206866428256035,
+        0.17320261988788843
+      ],
+      "median": 0.1426356420852244,
+      "range": [
+        -2.0713786631822586,
+        0.25125483237206936
+      ]
+    },
+    "different": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        -0.06443663220852613,
+        0.4040987892076373,
+        -0.18448237795382738,
+        0.007120189256966114
+      ],
+      "median": -0.02865822147578001,
+      "range": [
+        -0.18448237795382738,
+        0.4040987892076373
+      ]
+    },
+    "restart": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        0.005128880962729454,
+        -0.0029833000153303146,
+        0.020090165548026562,
+        0.001377210021018982
+      ],
+      "median": 0.003253045491874218,
+      "range": [
+        -0.0029833000153303146,
+        0.020090165548026562
+      ]
+    },
+    "edit": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        0.01512628048658371,
+        -0.08477616310119629,
+        0.007724962197244167,
+        0.014905834570527077
+      ],
+      "median": 0.011315398383885622,
+      "range": [
+        -0.08477616310119629,
+        0.01512628048658371
+      ]
+    }
+  },
+  "paired_resource_deltas": {
+    "cold": {
+      "user_seconds": {
+        "pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "excluded_pair_ids": [],
+        "samples": [
+          -0.013425999999999993,
+          0.0038960000000000106,
+          -0.011039999999999994,
+          -0.0006510000000000127
+        ],
+        "median": -0.0058455000000000035,
+        "range": [
+          -0.013425999999999993,
+          0.0038960000000000106
+        ]
+      },
+      "system_seconds": {
+        "pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "excluded_pair_ids": [],
+        "samples": [
+          0.0015180000000000055,
+          0.0019389999999999963,
+          -0.0013120000000000076,
+          0.0032029999999999975
+        ],
+        "median": 0.0017285000000000009,
+        "range": [
+          -0.0013120000000000076,
+          0.0032029999999999975
+        ]
+      },
+      "peak_rss_bytes": {
+        "pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "excluded_pair_ids": [],
+        "samples": [
+          835584,
+          -102400,
+          -1024000,
+          -380928
+        ],
+        "median": -241664.0,
+        "range": [
+          -1024000,
+          835584
+        ]
+      }
+    },
+    "restart": {
+      "user_seconds": {
+        "pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "excluded_pair_ids": [],
+        "samples": [
+          0.0007400000000000011,
+          0.0009230000000000002,
+          0.015308000000000002,
+          0.0011789999999999995
+        ],
+        "median": 0.0010509999999999999,
+        "range": [
+          0.0007400000000000011,
+          0.015308000000000002
+        ]
+      },
+      "system_seconds": {
+        "pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "excluded_pair_ids": [],
+        "samples": [
+          0.0028649999999999995,
+          0.0018799999999999997,
+          0.011026000000000001,
+          0.0011859999999999996
+        ],
+        "median": 0.0023724999999999996,
+        "range": [
+          0.0011859999999999996,
+          0.011026000000000001
+        ]
+      },
+      "peak_rss_bytes": {
+        "pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "excluded_pair_ids": [],
+        "samples": [
+          40960,
+          -36864,
+          1134592,
+          106496
+        ],
+        "median": 73728.0,
+        "range": [
+          -36864,
+          1134592
+        ]
+      }
+    }
+  },
+  "failed_pairs": []
+}
