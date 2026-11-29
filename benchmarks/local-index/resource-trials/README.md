@@ -1,6 +1,14 @@
 # Reproducing the paired macOS release measurements
 
-These trials exercise the public stdio retrieval server on the labelled Zustand declaration workload. Each release receives the same two queries, restart and timestamp-preserving edit. See the [runner documentation](../README.md) for the measurement boundaries.
+These trials exercise the public stdio retrieval server on the labelled Zustand declaration workload. Each release receives the same two queries, restart and timestamp-preserving edit.
+
+## Measurement boundaries
+
+Each arm uses an isolated source export and an empty private cache that persists across its two server processes. Cold and restart intervals begin immediately before process creation. Spawn times end when the local process and pipes are ready. Follow-up and post-edit intervals start before sending the request. Receipt ends at the complete response line. Eligibility requires current source bytes, coordinates, ordered hits and coverage to match the grader. The separate graded interval also includes parsing, source reads and grading. Shutdown runs from EOF through observed process exit. The edit takes place outside the request interval.
+
+The runner obtains user/system CPU time and peak RSS when it reaps the server PID with wait4. CPU is in seconds. Darwin provides RSS in bytes and Linux provides KiB, converted to bytes. Descendant costs are not separately attributable. Both collector states poll for exit at the same 1 ms interval. Raw records include load averages before and after each condition. Missing counters carry a reason. The two server invocations have distinct process totals.
+
+Replay with `python3 -B benchmarks/local-index/paired_resources.py --replay REPORT.json`. It checks the roster, inputs, oracle fingerprints, units, durations and paired summaries. Exit zero indicates every pair passed, one indicates a recorded failure, and two indicates invalid evidence. Run deterministic tests with `python3 -B -m unittest discover -s tests -p test_paired_resources.py`.
 
 ## Build the two binaries
 
