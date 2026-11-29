@@ -387,18 +387,34 @@ def reissue_review(folder, idle, claim, comment, active, integrated):
             and old["id"] not in integrated and not any(conflicts(old["contract"], a["contract"]) for a in active),
             "Archived claim is unavailable or conflicts with current work.")
     head = git("rev-parse", "HEAD")
-    checked(old.get("candidate") == head and old["branch"] == git("symbolic-ref", "--short", "HEAD")
+    checked(old.get("candidate") and old["branch"] == git("symbolic-ref", "--short", "HEAD")
             and clean() and old["attempts"] and old["attempts"][-1]["role"] == "verifier",
             "Recovery requires the archived clean submitted candidate on its original branch.")
+    original = old["candidate"]
+    instruction = f"Reverify Astrograph claim {claim} at {head}"
+    if head != original:
+        checked(git("merge-base", original, head) == original, "Correction must retain the submitted candidate.")
+
+        def changed_paths(base, tip):
+            data = subprocess.check_output(["git", "diff", "--no-renames", "--name-only", "-z", base, tip])
+            return {os.fsdecode(path) for path in data.split(b"\0") if path}
+
+        changes = changed_paths(original, head)
+        submitted = changed_paths(old.get("integration_base", old["base"]), original)
+        roots = old["contract"]["write_roots"]
+        checked(changes and changes <= submitted and all(
+            any(path == root or (root.endswith("/") and path.startswith(root)) for root in roots)
+            for path in changes), "Recovery correction exceeds the previously submitted scope.")
+        instruction = f"Reverify Astrograph claim {claim} corrected from {original} to {head}"
     digest = recovery_digest()
     approval = github_api(f"issues/comments/{comment}")
     checked(approval.get("user", {}).get("login") == "mortenbroesby"
             and approval.get("issue_url") == "https://api.github.com/repos/mortenbroesby/astrograph/issues/167"
-            and approval["body"].strip() == f"Reverify Astrograph claim {claim} at {head} with evidence {digest}",
+            and approval["body"].strip() == f"{instruction} with evidence {digest}",
             "Issue 167 needs owner authorization for this claim, revision and evidence digest.")
     return {**idle, **{k: old[k] for k in ("id", "branch", "workspace", "owner", "base", "contract",
                                             "candidate", "integration_base", "integration_tip") if k in old},
-            "worktree": str(Path(git("rev-parse", "--show-toplevel")).resolve()), "phase": "awaiting-review",
+            "candidate": head, "worktree": str(Path(git("rev-parse", "--show-toplevel")).resolve()), "phase": "awaiting-review",
             "claim": uuid.uuid4().hex, "attempts": [], "reissued_from": claim,
             "recovery_authorization": approval["html_url"], "recovery_evidence": digest}
 
