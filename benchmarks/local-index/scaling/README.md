@@ -28,3 +28,26 @@ The published release is the Intel macOS candidate in the [locked release build 
 Spawn covers launch through return of Popen. Request covers write through complete line receipt. Eligible latency starts before spawn and ends at receipt of a response that subsequently passes source grading. Graded latency additionally includes client-side parsing and checking the source. Shutdown covers EOF through observed exit. Both conditions collect wait4 CPU and peak RSS for the waited PID, including kernel-accounted descendant work where applicable. Darwin reports RSS in bytes. Parsed/reused counts come from the existing foreground declaration diagnostic, available only in the on arm. Missing counters carry an explicit reason.
 
 A next experiment can hold file count and bytes fixed, vary the fraction of edited files between cold and restart, and observe which entries reparse. Distinguishing discovery, live reading and hashing requires additional measurement at the source-reader boundary. The present data cannot attribute those costs.
+
+## Review the publication
+
+From the repository root, the existing review artifacts under `target/replay-review` provide an offline probe and a recovered receipt (they are local artifacts, not tracked files):
+
+```sh
+python3 -IB target/replay-review/probe.py
+python3 -B benchmarks/local-index/scaling/measure.py replay benchmarks/local-index/scaling/intel-macos.jsonl
+python3 -IB - <<'PY'
+import hashlib, json
+from pathlib import Path
+receipt = json.loads(Path('target/replay-review/recovery.txt').read_text())
+comment = receipt['github']['issues/comments/7256436142']
+assert comment['id'] == 7256436142
+assert comment['html_url'] == 'https://github.com/mortenbroesby/astrograph/issues/238#issuecomment-7256436142'
+assert hashlib.sha256(comment['body'].encode('utf-8')).hexdigest() == 'e745848ea05ab22fd5f33afdb30213d3bf7ee909cc7f81a2419742b9088fcf78'
+print(comment['body'])
+PY
+```
+
+The probe checks the first generated tree, a genuine response and a byte-shifted citation. Replay reconciles the roster and summaries. The receipt check hashes the exact UTF-8 bytes of the JSON `body` string, including its final newline. These offline checks verify consistency with the pinned digest; they do not establish that GitHub published the receipt.
+
+For independent online provenance, fetch `https://api.github.com/repos/mortenbroesby/astrograph/issues/comments/7256436142` using a networked client, check its `id`, `html_url`, `issue_url` and `updated_at` fields, and hash its decoded `body` string in the same way. Compare it with the digest above and inspect the [public comment](https://github.com/mortenbroesby/astrograph/issues/238#issuecomment-7256436142). A missing local receipt requires obtaining the artifact from the controller or fetching the public comment; an edited or unavailable comment requires investigation rather than treating a mismatch as proof of publication.
