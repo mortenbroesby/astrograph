@@ -143,6 +143,9 @@ def replay(report, pair_id=None):
                     require(notice in content, "unbound additional response text")
                     seen.add(notice)
                 raw = content[ref]["text"]
+                observed = [raw, *(content[k]["text"] for k in item["additional_refs"])]
+                require(item["parts_sha256"] == sha(json.dumps(observed,ensure_ascii=False,separators=(",",":"))),
+                        "ordered response content differs")
                 fingerprint = sha(json.dumps(dict(hits=json.loads(raw),coverage=item["coverage"]), sort_keys=True))
                 require(row["fingerprints"].get(key, fingerprint) == fingerprint, "response content differs from grade")
             require(("declaration_diagnostics" in row) == slot["diagnostic"], "wrong diagnostic channel")
