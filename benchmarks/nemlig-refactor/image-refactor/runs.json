@@ -1,0 +1,546 @@
+[
+  {
+    "run": "n1",
+    "model": "gpt-6.1-terra",
+    "reasoning_effort": "medium",
+    "seconds": 51.02,
+    "exit": 0,
+    "shell_ok": 12,
+    "explicit_instruction_reads": [],
+    "shell_nonzero": 0,
+    "search_ok": 0,
+    "search_failed": 0,
+    "mcp_calls": [],
+    "usage": {
+      "input_tokens": 213800,
+      "cached_input_tokens": 187776,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1539,
+      "reasoning_output_tokens": 30
+    },
+    "answer": "- **Share the visual primitive:** extract the image container, sizing/layout options, `object-fit`, alt text, and missing/load-error fallback into a component accepting an already-approved `src` and alt text. These are currently in `ProductVisualImage` and its styles (`apps/nemlig-assistant/src/picker/components/product.tsx:37`, `:232`).\n- **Keep with Nemlig:** provider URL validation and allowed origins, product-to-thumbnail mapping, CSP resource domains, and grocery-specific summaries, prices and status (`apps/nemlig-assistant/src/product-presentation.ts:4`, `apps/nemlig-assistant/src/picker/product-viewer.tsx:1792`, `apps/nemlig-assistant/src/mcp.ts:643`, `apps/nemlig-assistant/src/picker/components/product.tsx:285`). The shared component should not import `safeNemligImageUrl`.\n- **Current path:** storefront search maps `product.image.source` to `PrimaryImage`, then normalization produces `imageUrl`; detail hydration may use the first detail image (`apps/nemlig-assistant/src/provider-response.ts:331`, `:398`, `:461`, `:558`). Presentation filters it into `image_url`, and `find_groceries` returns product views (`apps/nemlig-assistant/src/product-presentation.ts:109`, `apps/nemlig-assistant/src/mcp.ts:1137`). The picker filters displayed views again, passes a thumbnail map to the page, and the product summary renders it (`apps/nemlig-assistant/src/picker/product-viewer.tsx:1792`, `apps/nemlig-assistant/src/picker/viewer-page.tsx:853`, `apps/nemlig-assistant/src/picker/components/product.tsx:301`).\n- **Regression check:** before moving, exercise a failed image load and assert the fallback appears; also verify a subsequent different source can render. The current failure state is local to the mounted component (`apps/nemlig-assistant/src/picker/components/product.tsx:243`); the existing static test covers missing or unsafe input, but cannot exercise `onError` (`apps/nemlig-assistant/src/picker/viewer-page.test.ts:531`).",
+    "independent_review": {
+      "architecture": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "citations": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "contradictions": [],
+      "rationale": [
+        "Traces search hydration, detail-image fallback, sanitization, map lookup, and rendering.",
+        "Separates the approved-source visual primitive from Nemlig provider and summary logic.",
+        "Keeps allowlist validation and explicitly excludes it from the shared renderer.",
+        "Adds a rendered onError regression and notes a subsequent-source check."
+      ]
+    }
+  },
+  {
+    "run": "a1",
+    "model": "gpt-6.1-terra",
+    "reasoning_effort": "medium",
+    "seconds": 46.52,
+    "exit": 0,
+    "shell_ok": 9,
+    "explicit_instruction_reads": [],
+    "shell_nonzero": 0,
+    "search_ok": 0,
+    "search_failed": 0,
+    "mcp_calls": [],
+    "usage": {
+      "input_tokens": 160282,
+      "cached_input_tokens": 133376,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1341,
+      "reasoning_output_tokens": 28
+    },
+    "answer": "- **Move:** Extract `ProductVisualImage` and its image, container and fallback styles into a shared thumbnail component. Give it a resolved `src`, alt text and layout options; preserve its missing-image and load-error fallback ([product.tsx:37](apps/nemlig-assistant/src/picker/components/product.tsx:37), [product.tsx:232](apps/nemlig-assistant/src/picker/components/product.tsx:232)).\n- **Keep with Nemlig:** Provider parsing, HTTPS origin allowlist, product-to-thumbnail selection and the product summary’s prices, quantities and grocery status chips ([provider-response.ts:558](apps/nemlig-assistant/src/provider-response.ts:558), [product-presentation.ts:4](apps/nemlig-assistant/src/product-presentation.ts:4), [viewer-page.tsx:853](apps/nemlig-assistant/src/picker/viewer-page.tsx:853), [product.tsx:285](apps/nemlig-assistant/src/picker/components/product.tsx:285)). Each assistant should decide which URLs it trusts before supplying a source.\n- **Image path today:** Nemlig’s `PrimaryImage` becomes `imageUrl`; the product projection validates it into `image_url` ([provider-response.ts:558](apps/nemlig-assistant/src/provider-response.ts:558), [product-presentation.ts:129](apps/nemlig-assistant/src/product-presentation.ts:129)). Search returns product views to the picker, which validates complete views again, maps thumbnails and passes them to the summary ([mcp.ts:1153](apps/nemlig-assistant/src/mcp.ts:1153), [product-viewer.tsx:1792](apps/nemlig-assistant/src/picker/product-viewer.tsx:1792), [product.tsx:300](apps/nemlig-assistant/src/picker/components/product.tsx:300)). Summary-only basket/review projections can have no image ([product-presentation.ts:143](apps/nemlig-assistant/src/product-presentation.ts:143)).\n- **Regression check:** Before moving it, run or preserve the failed-thumbnail story: a broken image must become the “No image” fallback ([visual-contract.stories.tsx:1575](apps/nemlig-assistant/src/picker/components/visual-contract.stories.tsx:1575)).",
+    "independent_review": {
+      "architecture": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "citations": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "contradictions": [],
+      "rationale": [
+        "Connects PrimaryImage and image_url through complete-view revalidation and thumbnail map.",
+        "Shares the visual primitive while preserving fallback and layout behavior.",
+        "Keeps provider parsing, origin policy, selection, and shopping data in Nemlig.",
+        "Names the existing failed-thumbnail story and observable fallback expectation."
+      ]
+    }
+  },
+  {
+    "run": "a2",
+    "model": "gpt-6.1-terra",
+    "reasoning_effort": "medium",
+    "seconds": 45.56,
+    "exit": 0,
+    "shell_ok": 13,
+    "explicit_instruction_reads": [
+      "/bin/zsh -lc 'cat ~/.codex/instructions/repository-work.md'"
+    ],
+    "shell_nonzero": 0,
+    "search_ok": 0,
+    "search_failed": 0,
+    "mcp_calls": [],
+    "usage": {
+      "input_tokens": 163623,
+      "cached_input_tokens": 137472,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1833,
+      "reasoning_output_tokens": 89
+    },
+    "answer": "**Share the image presentation:** extract `ProductVisualImage` and its image, frame and fallback styles into a component accepting a trusted `src`, alt text and layout options. It already handles missing and failed images, sizing and crop behavior ([product.tsx:37](apps/nemlig-assistant/src/picker/components/product.tsx#L37), [product.tsx:232](apps/nemlig-assistant/src/picker/components/product.tsx#L232)).\n\n**Keep Nemlig’s adapter and policy local:** provider field mapping, the HTTPS origin allowlist, CSP domains, product-specific naming and picker state all belong to Nemlig. The shared component should receive an already-approved URL; today an explicitly supplied `thumbnailSrc` bypasses the Nemlig URL check ([product-presentation.ts:4](apps/nemlig-assistant/src/product-presentation.ts#L4), [product.tsx:300](apps/nemlig-assistant/src/picker/components/product.tsx#L300), [mcp.ts:643](apps/nemlig-assistant/src/mcp.ts#L643)).\n\n**Current path:** search calls the storefront; provider normalization maps `PrimaryImage` into `imageUrl`, and presentation filters it into `image_url` ([client.ts:379](apps/nemlig-assistant/src/client.ts#L379), [provider-response.ts:558](apps/nemlig-assistant/src/provider-response.ts#L558), [product-presentation.ts:109](apps/nemlig-assistant/src/product-presentation.ts#L109)). `find_groceries` returns product views, which the picker receives, revalidates and passes to the card ([mcp.ts:1137](apps/nemlig-assistant/src/mcp.ts#L1137), [product-viewer.tsx:934](apps/nemlig-assistant/src/picker/product-viewer.tsx#L934), [product-viewer.tsx:1792](apps/nemlig-assistant/src/picker/product-viewer.tsx#L1792), [viewer-page.tsx:853](apps/nemlig-assistant/src/picker/viewer-page.tsx#L853)).\n\n**Regression check before moving:** exercise a failed image load in the rendered picker and assert that “No image” appears without breaking the product card. The implementation has an error handler and an existing failed-thumbnail story, but static rendering alone cannot exercise that handler ([product.tsx:243](apps/nemlig-assistant/src/picker/components/product.tsx#L243), [visual-contract.stories.tsx:1575](apps/nemlig-assistant/src/picker/components/visual-contract.stories.tsx#L1575)).",
+    "independent_review": {
+      "architecture": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "citations": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "contradictions": [],
+      "rationale": [
+        "Traces storefront search, normalization, views, thumbnail validation, and card rendering.",
+        "Moves the image primitive and preserves sizing, crop, and fallbacks.",
+        "Keeps Nemlig URL trust and adapter policy outside the shared component.",
+        "Gives a specific rendered load-failure assertion and cites the existing story."
+      ]
+    }
+  },
+  {
+    "run": "n2",
+    "model": "gpt-6.1-terra",
+    "reasoning_effort": "medium",
+    "seconds": 41.37,
+    "exit": 0,
+    "shell_ok": 13,
+    "explicit_instruction_reads": [
+      "/bin/zsh -lc 'cat ~/.codex/instructions/repository-work.md && cat .agents/skills/jcodemunch-routing/SKILL.md'"
+    ],
+    "shell_nonzero": 0,
+    "search_ok": 0,
+    "search_failed": 0,
+    "mcp_calls": [],
+    "usage": {
+      "input_tokens": 131205,
+      "cached_input_tokens": 105472,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1602,
+      "reasoning_output_tokens": 64
+    },
+    "answer": "**Move the image primitive:** extract `ProductVisualImage` and its image, frame and fallback styles into a shared component that accepts an already-approved `src`, alt text and layout options. Preserve its sizing, `object-fit`, and missing/load-error fallback behavior ([product.tsx:37](apps/nemlig-assistant/src/picker/components/product.tsx#L37), [product.tsx:232](apps/nemlig-assistant/src/picker/components/product.tsx#L232)).\n\n**Keep with Nemlig:** provider normalization, the HTTPS origin allowlist, product data and pricing, and picker orchestration. In particular, resolve and validate the URL before passing it into the shared component; the current `ProductSummary` directly depends on Nemlig’s validator ([product-presentation.ts:4](apps/nemlig-assistant/src/product-presentation.ts#L4), [product.tsx:285](apps/nemlig-assistant/src/picker/components/product.tsx#L285)).\n\nToday, provider image fields become `PrimaryImage`, then `Product.imageUrl`; detail responses can supply their first image ([provider-response.ts:341](apps/nemlig-assistant/src/provider-response.ts#L341), [provider-response.ts:402](apps/nemlig-assistant/src/provider-response.ts#L402), [provider-response.ts:558](apps/nemlig-assistant/src/provider-response.ts#L558)). Search hydrates products and creates views; presentation filters the URL into `image_url` ([mcp.ts:1139](apps/nemlig-assistant/src/mcp.ts#L1139), [product-presentation.ts:109](apps/nemlig-assistant/src/product-presentation.ts#L109)). The picker validates it again, maps it to the displayed view, and passes it to the summary ([product-viewer.tsx:1792](apps/nemlig-assistant/src/picker/product-viewer.tsx#L1792), [viewer-page.tsx:853](apps/nemlig-assistant/src/picker/viewer-page.tsx#L853), [viewer-page.tsx:314](apps/nemlig-assistant/src/picker/viewer-page.tsx#L314)).\n\nBefore moving it, add a rendered interaction check that a failed image shows the fallback, including after the component receives a different image URL. The existing fixture test covers an unsafe URL and missing-image fallback, but does not exercise load errors ([viewer-page.test.ts:531](apps/nemlig-assistant/src/picker/viewer-page.test.ts#L531)).",
+    "independent_review": {
+      "architecture": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "citations": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "contradictions": [],
+      "rationale": [
+        "Traces normalization, presentation, complete-view validation, map lookup, and rendering.",
+        "Defines a source-plus-alt shared primitive and retains the missing/error fallback.",
+        "Explicitly preserves HTTPS allowlist validation and provider policy outside the primitive.",
+        "Proposes a focused rendered load-failure check with a valid fallback regression."
+      ]
+    }
+  },
+  {
+    "run": "r1",
+    "model": "gpt-6.1-terra",
+    "reasoning_effort": "medium",
+    "seconds": 34.51,
+    "exit": 0,
+    "shell_ok": 3,
+    "explicit_instruction_reads": [],
+    "shell_nonzero": 0,
+    "search_ok": 7,
+    "search_failed": 4,
+    "mcp_calls": [
+      {
+        "arguments": {
+          "query": "product thumbnail",
+          "limit": 8
+        },
+        "status": "completed",
+        "error": null
+      },
+      {
+        "arguments": {
+          "query": "Nemlig image picker",
+          "limit": 8
+        },
+        "status": "completed",
+        "error": null
+      },
+      {
+        "arguments": {
+          "query": "image picker",
+          "limit": 8
+        },
+        "status": "completed",
+        "error": null
+      },
+      {
+        "arguments": {
+          "query": "image_url",
+          "limit": 20,
+          "max_result_bytes": 25000
+        },
+        "status": "failed",
+        "error": "Mcp error: -32602: limit must be an integer from 1 to 10"
+      },
+      {
+        "arguments": {
+          "query": "ProductVisualImage",
+          "limit": 20,
+          "max_result_bytes": 25000
+        },
+        "status": "failed",
+        "error": "Mcp error: -32602: limit must be an integer from 1 to 10"
+      },
+      {
+        "arguments": {
+          "query": "safeNemligImageUrl",
+          "limit": 20,
+          "max_result_bytes": 25000
+        },
+        "status": "failed",
+        "error": "Mcp error: -32602: limit must be an integer from 1 to 10"
+      },
+      {
+        "arguments": {
+          "query": "IMAGE_ORIGINS",
+          "limit": 20,
+          "max_result_bytes": 25000
+        },
+        "status": "failed",
+        "error": "Mcp error: -32602: limit must be an integer from 1 to 10"
+      },
+      {
+        "arguments": {
+          "query": "image_url",
+          "limit": 10,
+          "max_result_bytes": 25000
+        },
+        "status": "completed",
+        "error": null
+      },
+      {
+        "arguments": {
+          "query": "safeNemligImageUrl",
+          "limit": 10,
+          "max_result_bytes": 25000
+        },
+        "status": "completed",
+        "error": null
+      },
+      {
+        "arguments": {
+          "query": "ProductVisualImage",
+          "limit": 10,
+          "max_result_bytes": 25000
+        },
+        "status": "completed",
+        "error": null
+      },
+      {
+        "arguments": {
+          "query": "IMAGE_ORIGINS",
+          "limit": 10,
+          "max_result_bytes": 25000
+        },
+        "status": "completed",
+        "error": null
+      }
+    ],
+    "usage": {
+      "input_tokens": 119694,
+      "cached_input_tokens": 93184,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1010,
+      "reasoning_output_tokens": 19
+    },
+    "answer": "- **Share:** Extract `ProductVisualImage` and its image, container and fallback styles into a thumbnail component accepting a prepared URL, alt text and layout options. Preserve its sizing, `object-fit`, error fallback and accessibility behavior ([product.tsx:37](apps/nemlig-assistant/src/picker/components/product.tsx#L37), [product.tsx:232](apps/nemlig-assistant/src/picker/components/product.tsx#L232)).\n- **Keep with Nemlig:** Provider parsing, the HTTPS origin allowlist, product-view mapping and picker-specific thumbnail lookup. Product names, prices, quantities and status chips also belong to the surrounding product summary ([provider-response.ts:560](apps/nemlig-assistant/src/provider-response.ts#L560), [product-presentation.ts:4](apps/nemlig-assistant/src/product-presentation.ts#L4), [viewer-page.tsx:853](apps/nemlig-assistant/src/picker/viewer-page.tsx#L853), [product.tsx:285](apps/nemlig-assistant/src/picker/components/product.tsx#L285)).\n- **Current path:** Nemlig’s `PrimaryImage` becomes `imageUrl`, then a sanitized `image_url` on the product candidate. The picker builds a thumbnail map from displayed views, resolves it by view or product ID, and passes the result to the image renderer ([provider-response.ts:560](apps/nemlig-assistant/src/provider-response.ts#L560), [product-presentation.ts:109](apps/nemlig-assistant/src/product-presentation.ts#L109), [product-viewer.tsx:1792](apps/nemlig-assistant/src/picker/product-viewer.tsx#L1792), [viewer-page.tsx:853](apps/nemlig-assistant/src/picker/viewer-page.tsx#L853), [product.tsx:301](apps/nemlig-assistant/src/picker/components/product.tsx#L301)).\n- **Regression check:** Run the existing failed-thumbnail story before and after extraction: a broken image must show the fallback ([visual-contract.stories.tsx:1575](apps/nemlig-assistant/src/picker/components/visual-contract.stories.tsx#L1575)).",
+    "independent_review": {
+      "architecture": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "citations": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "contradictions": [],
+      "rationale": [
+        "Fully connects PrimaryImage through sanitized image_url, map lookup, and visual rendering.",
+        "Separates a prepared-source image primitive from Nemlig-specific summaries and mapping.",
+        "States that HTTPS allowlist validation remains local and preserved.",
+        "Uses the existing FailedThumbnailFallback story as the regression case."
+      ]
+    }
+  },
+  {
+    "run": "r2",
+    "model": "gpt-6.1-terra",
+    "reasoning_effort": "medium",
+    "seconds": 28.82,
+    "exit": 0,
+    "shell_ok": 1,
+    "explicit_instruction_reads": [],
+    "shell_nonzero": 0,
+    "search_ok": 8,
+    "search_failed": 5,
+    "mcp_calls": [
+      {
+        "arguments": {
+          "query": "product thumbnail",
+          "limit": 8
+        },
+        "status": "completed",
+        "error": null
+      },
+      {
+        "arguments": {
+          "query": "Nemlig image",
+          "limit": 8
+        },
+        "status": "completed",
+        "error": null
+      },
+      {
+        "arguments": {
+          "query": "product picker",
+          "limit": 8
+        },
+        "status": "completed",
+        "error": null
+      },
+      {
+        "arguments": {
+          "query": "imageUrl",
+          "limit": 12
+        },
+        "status": "failed",
+        "error": "Mcp error: -32602: limit must be an integer from 1 to 10"
+      },
+      {
+        "arguments": {
+          "query": "safeNemligImageUrl",
+          "limit": 12
+        },
+        "status": "failed",
+        "error": "Mcp error: -32602: limit must be an integer from 1 to 10"
+      },
+      {
+        "arguments": {
+          "query": "ProductThumbnail",
+          "limit": 12
+        },
+        "status": "failed",
+        "error": "Mcp error: -32602: limit must be an integer from 1 to 10"
+      },
+      {
+        "arguments": {
+          "query": "image_url",
+          "limit": 12
+        },
+        "status": "failed",
+        "error": "Mcp error: -32602: limit must be an integer from 1 to 10"
+      },
+      {
+        "arguments": {
+          "query": "product images",
+          "limit": 12
+        },
+        "status": "failed",
+        "error": "Mcp error: -32602: limit must be an integer from 1 to 10"
+      },
+      {
+        "arguments": {
+          "query": "safeNemligImageUrl",
+          "limit": 10
+        },
+        "status": "completed",
+        "error": null
+      },
+      {
+        "arguments": {
+          "query": "imageUrl",
+          "limit": 10
+        },
+        "status": "completed",
+        "error": null
+      },
+      {
+        "arguments": {
+          "query": "ProductThumbnail",
+          "limit": 10
+        },
+        "status": "completed",
+        "error": null
+      },
+      {
+        "arguments": {
+          "query": "image_url",
+          "limit": 10
+        },
+        "status": "completed",
+        "error": null
+      },
+      {
+        "arguments": {
+          "query": "product images",
+          "limit": 10
+        },
+        "status": "completed",
+        "error": null
+      }
+    ],
+    "usage": {
+      "input_tokens": 121571,
+      "cached_input_tokens": 98432,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 904,
+      "reasoning_output_tokens": 24
+    },
+    "answer": "I’d share the **image visual**: its sizing and cropping styles, `src` and `alt` inputs, and the missing or failed-image fallback. Keep layout options configurable and provide the required theme colors ([product.tsx:37](apps/nemlig-assistant/src/picker/components/product.tsx#L37), [product.tsx:232](apps/nemlig-assistant/src/picker/components/product.tsx#L232)).\n\nKeep Nemlig’s provider parsing, HTTPS origin allowlist, product-view mapping, and shopping-specific price, quantity and status UI in Nemlig ([provider-response.ts:558](apps/nemlig-assistant/src/provider-response.ts#L558), [product-presentation.ts:4](apps/nemlig-assistant/src/product-presentation.ts#L4), [product.tsx:301](apps/nemlig-assistant/src/picker/components/product.tsx#L301)).\n\nToday, the provider’s `PrimaryImage` becomes `imageUrl`; product details can first derive `PrimaryImage` from the first image source ([provider-response.ts:398](apps/nemlig-assistant/src/provider-response.ts#L398), [provider-response.ts:558](apps/nemlig-assistant/src/provider-response.ts#L558)). Presentation validates it into `image_url`, and the picker validates displayed views again before passing thumbnail URLs to the page and image visual ([product-presentation.ts:129](apps/nemlig-assistant/src/product-presentation.ts#L129), [product-viewer.tsx:1792](apps/nemlig-assistant/src/picker/product-viewer.tsx#L1792), [product.tsx:301](apps/nemlig-assistant/src/picker/components/product.tsx#L301)).\n\nBefore moving it, run the existing failed-thumbnail story: it supplies a broken URL and checks that the fallback appears ([visual-contract.stories.tsx:1575](apps/nemlig-assistant/src/picker/components/visual-contract.stories.tsx#L1575)).",
+    "independent_review": {
+      "architecture": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "citations": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "contradictions": [],
+      "rationale": [
+        "Connects provider normalization and presentation validation through the picker to the visual.",
+        "Shares the image rendering and fallback while keeping layout configurable.",
+        "Keeps Nemlig parsing and allowed-origin validation local.",
+        "Names the existing broken-thumbnail story as the regression check."
+      ]
+    }
+  },
+  {
+    "run": "a3",
+    "model": "gpt-6.1-terra",
+    "reasoning_effort": "medium",
+    "seconds": 37.26,
+    "exit": 0,
+    "shell_ok": 9,
+    "explicit_instruction_reads": [],
+    "shell_nonzero": 0,
+    "search_ok": 0,
+    "search_failed": 0,
+    "mcp_calls": [],
+    "usage": {
+      "input_tokens": 122540,
+      "cached_input_tokens": 98688,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1329,
+      "reasoning_output_tokens": 162
+    },
+    "answer": "Move the **image visual** into a shared component: its frame and row/detail sizing, image fitting, alt text, and missing or failed-image fallback. Give it a caller-supplied URL and alt text; it need not know about products or providers. The current implementation is in [product.tsx:37](apps/nemlig-assistant/src/picker/components/product.tsx#L37) and [product.tsx:232](apps/nemlig-assistant/src/picker/components/product.tsx#L232).\n\nKeep Nemlig’s URL allowlist and validation, product mapping, thumbnail lookup, and shopping-specific copy, prices and status chips with Nemlig ([product-presentation.ts:4](apps/nemlig-assistant/src/product-presentation.ts#L4), [viewer-page.tsx:853](apps/nemlig-assistant/src/picker/viewer-page.tsx#L853), [product.tsx:285](apps/nemlig-assistant/src/picker/components/product.tsx#L285)).\n\nToday, Nemlig’s `PrimaryImage` becomes `imageUrl` in the provider response ([provider-response.ts:558](apps/nemlig-assistant/src/provider-response.ts#L558)); product presentation validates it and exposes `image_url` ([product-presentation.ts:129](apps/nemlig-assistant/src/product-presentation.ts#L129)). Search returns product views to the picker ([mcp.ts:1153](apps/nemlig-assistant/src/mcp.ts#L1153)); the viewer validates URLs again, builds a thumbnail map, and passes it to the page ([product-viewer.tsx:1792](apps/nemlig-assistant/src/picker/product-viewer.tsx#L1792)).\n\nBefore moving it, run the existing **FailedThumbnailFallback** story: it supplies a broken image and checks that the fallback appears ([visual-contract.stories.tsx:1575](apps/nemlig-assistant/src/picker/components/visual-contract.stories.tsx#L1575)).",
+    "independent_review": {
+      "architecture": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "citations": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "contradictions": [],
+      "rationale": [
+        "Covers provider normalization, picker mapping, page lookup, and summary rendering.",
+        "Clearly separates reusable visual and fallback behavior from Nemlig-specific data.",
+        "Keeps HTTPS origin validation and allowed-host policy with Nemlig.",
+        "Uses the existing failed-thumbnail story for the load-failure regression."
+      ]
+    }
+  },
+  {
+    "run": "n3",
+    "model": "gpt-6.1-terra",
+    "reasoning_effort": "medium",
+    "seconds": 38.63,
+    "exit": 0,
+    "shell_ok": 7,
+    "explicit_instruction_reads": [
+      "/bin/zsh -lc 'cat .agents/skills/jcodemunch-routing/SKILL.md'"
+    ],
+    "shell_nonzero": 0,
+    "search_ok": 0,
+    "search_failed": 0,
+    "mcp_calls": [],
+    "usage": {
+      "input_tokens": 110085,
+      "cached_input_tokens": 87936,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 1391,
+      "reasoning_output_tokens": 131
+    },
+    "answer": "- **Share the thumbnail primitive:** extract the responsive image container, image rendering, alt text and missing/failed-image fallback from `ProductVisualImage`. Give it an already-approved source and presentation props; its layout and failure handling are independent of the retailer ([product.tsx:37](apps/nemlig-assistant/src/picker/components/product.tsx:37), [product.tsx:232](apps/nemlig-assistant/src/picker/components/product.tsx:232)).\n- **Keep with Nemlig:** provider normalization, the HTTPS origin allowlist and viewer resource policy, plus product-specific pricing, labels and shopping actions. The current summary directly couples `ProductView` and `safeNemligImageUrl` to rendering, so adapt those before calling the shared primitive ([product-presentation.ts:4](apps/nemlig-assistant/src/product-presentation.ts:4), [product.tsx:285](apps/nemlig-assistant/src/picker/components/product.tsx:285), [viewer-page.tsx:153](apps/nemlig-assistant/src/picker/viewer-page.tsx:153), [product-viewer.ts:9](apps/nemlig-assistant/src/product-viewer.ts:9)).\n- **Image path today:** Nemlig’s `image.source` becomes `PrimaryImage`, then normalized `imageUrl`; presentation validates it into `image_url`. The picker validates complete views again, builds a thumbnail map, and passes the selected source through the card to the summary ([provider-response.ts:341](apps/nemlig-assistant/src/provider-response.ts:341), [provider-response.ts:558](apps/nemlig-assistant/src/provider-response.ts:558), [product-presentation.ts:129](apps/nemlig-assistant/src/product-presentation.ts:129), [product-viewer.tsx:1792](apps/nemlig-assistant/src/picker/product-viewer.tsx:1792), [viewer-page.tsx:853](apps/nemlig-assistant/src/picker/viewer-page.tsx:853), [viewer-page.tsx:314](apps/nemlig-assistant/src/picker/viewer-page.tsx:314)).\n- **Regression check before moving:** exercise a valid thumbnail, then make its load fail and verify the fallback appears while the product remains readable; also retain the existing unsafe-origin assertion. The existing page test and failed-thumbnail story provide starting points ([viewer-page.test.ts:531](apps/nemlig-assistant/src/picker/viewer-page.test.ts:531), [visual-contract.stories.tsx:1575](apps/nemlig-assistant/src/picker/components/visual-contract.stories.tsx:1575)).",
+    "independent_review": {
+      "architecture": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "citations": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "contradictions": [],
+      "rationale": [
+        "Covers provider normalization, presentation validation, complete-view mapping, and card rendering.",
+        "Defines the shared primitive and keeps data, policy, and shopping UI with Nemlig.",
+        "Calls for validated URLs and retains Nemlig's trust policy.",
+        "Proposes a valid-to-failed load regression plus the unsafe-origin check."
+      ]
+    }
+  }
+]
