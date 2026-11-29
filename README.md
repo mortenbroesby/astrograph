@@ -64,7 +64,16 @@ source. A changed, missing, ignored, expired or foreign selection returns
 See the [Nemlig trial](benchmarks/nemlig-refactor/README.md) for the question,
 client configuration and scoring criteria.
 
-For successful stdio searches, the first text item contains the JSON hit array.
+For successful stdio searches, the first text item contains the JSON hit array by
+default (also `format: "json"`). Request `format: "compact"` for a MUNCH/1
+`gen1` table whose decoded object has a `hits` array; `format: "auto"` chooses
+it only when the complete serialized tool result is at least 15% smaller than
+JSON for the same rows. Clients can decode it with the [MUNCH specification](https://github.com/jgravelle/jcodemunch-mcp/blob/42935709115e8b74b0b5f33164360785912c79e4/SPEC_MUNCH.md).
+The server falls back to JSON when the pinned decoder cannot preserve a value,
+or when an empty compact result cannot fit the byte budget. The format may
+therefore vary even for an explicit compact request; inspect the text header.
+See the [stdio fixture and measurements](benchmarks/compact-search-results.md).
+
 Read `structuredContent.source_coverage` to distinguish `complete` from
 `partial`. A partial result also includes a text notice. Coverage describes
 observed reads of eligible files during this search. Ripgrep ignore rules,

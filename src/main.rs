@@ -34,7 +34,7 @@ fn handle(
         }
         Some("ping") => json!({}),
         Some("tools/list") => {
-            json!({"tools":[{"name":"search_code","annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false},"description":"Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets.","inputSchema":{"type":"object","properties":{"query":{"type":"string","minLength":1,"maxLength":512},"include":{"type":"string","minLength":1,"maxLength":512,"description":"Optional checkout-relative glob, such as **/*.py or **/Dockerfile. Selects eligible text sources for lexical search or narrows supported TypeScript declaration sources. Ignore rules still apply."},"mode":{"type":"string","enum":["lexical","declarations","selections"],"default":"lexical","description":"Use declarations with an exact source name to find TS/TSX definitions, including named arrow bindings. Selections returns compact handles for later read_selected verification. Lexical searches by keywords in all supported languages."},"limit":{"type":"integer","minimum":1,"maximum":10,"default":5},"max_result_bytes":{"type":"integer","minimum":response::MIN_RESULT_BYTES,"maximum":u32::MAX,"description":"Maximum UTF-8 bytes in the serialized tool result."}},"required":["query"],"additionalProperties":false}},{"name":"read_selected","annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true},"description":"Read a declaration selected in this session. Returns current source or stale after an edit.","inputSchema":{"type":"object","properties":{"handle":{"type":"string"}},"required":["handle"],"additionalProperties":false}}]})
+            json!({"tools":[{"name":"search_code","annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false},"description":"Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets.","inputSchema":{"type":"object","properties":{"query":{"type":"string","minLength":1,"maxLength":512},"include":{"type":"string","minLength":1,"maxLength":512,"description":"Optional checkout-relative glob, such as **/*.py or **/Dockerfile. Selects eligible text sources for lexical search or narrows supported TypeScript declaration sources. Ignore rules still apply."},"mode":{"type":"string","enum":["lexical","declarations","selections"],"default":"lexical","description":"Use declarations with an exact source name to find TS/TSX definitions, including named arrow bindings. Selections returns compact handles for later read_selected verification. Lexical searches by keywords in all supported languages."},"format":{"type":"string","enum":["json","compact","auto"],"default":"json"},"limit":{"type":"integer","minimum":1,"maximum":10,"default":5},"max_result_bytes":{"type":"integer","minimum":response::MIN_RESULT_BYTES,"maximum":u32::MAX,"description":"Maximum UTF-8 bytes in the serialized tool result."}},"required":["query"],"additionalProperties":false}},{"name":"read_selected","annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true},"description":"Read a declaration selected in this session. Returns current source or stale after an edit.","inputSchema":{"type":"object","properties":{"handle":{"type":"string"}},"required":["handle"],"additionalProperties":false}}]})
         }
         Some("tools/call") if msg["params"]["name"] == "read_selected" => {
             let Some(handle) = msg["params"]["arguments"]["handle"].as_str() else {
@@ -66,6 +66,13 @@ fn handle(
                     -32602,
                     "Expected a nonempty query up to 512 characters",
                 ));
+            };
+            let format = match args.get("format") {
+                None => response::Format::Json,
+                Some(value) if value == "json" => response::Format::Json,
+                Some(value) if value == "compact" => response::Format::Compact,
+                Some(value) if value == "auto" => response::Format::Auto,
+                _ => return Some(error(-32602, "format must be json, compact or auto")),
             };
             let limit = match args.get("limit") {
                 None => 5,
@@ -130,7 +137,7 @@ fn handle(
                 }
             };
             match result {
-                Ok(result) => response::search_result(result, max_result_bytes, store),
+                Ok(result) => response::search_result(result, max_result_bytes, store, format),
                 Err(e) => response::discovery_error(&e, max_result_bytes),
             }
         }
