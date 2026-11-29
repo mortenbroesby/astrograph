@@ -117,9 +117,8 @@
     ],
     "write_roots": [
       "src/",
-      "rust/tests/",
+      "rust/tests/cli.rs",
       "benchmarks/frontend-lab/local_import.py",
-      "README.md",
       "openspec/changes/verify-local-import-step/tasks.md"
     ],
     "max_attempts": 3,
