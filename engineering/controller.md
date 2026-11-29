@@ -68,3 +68,12 @@ descendant with `Reverify Astrograph claim CLAIM corrected from ORIGINAL to HEAD
 Its diff from ORIGINAL must be nonempty and limited to already submitted
 paths inside the frozen write scope. The original branch, contract, history,
 one-attempt budget and fresh exact-head CI and independent review still apply.
+
+For criteria depending on individual native jobs, save up to four numeric
+GitHub job IDs in `target/replay-review/jobs.json` as a JSON array. Save each
+raw `gh api repos/mortenbroesby/astrograph/actions/jobs/ID/logs` response as
+`job-ID.log` alongside it (up to 4 MiB per file). The controller checks each
+against GitHub before consuming the verifier attempt. Baseline jobs may come
+from an earlier submitted commit between the contract base and candidate.
+Candidate jobs must come from the verified engineering run. The verifier gets
+the filename, revision, conclusion and SHA-256 of each matching log.
