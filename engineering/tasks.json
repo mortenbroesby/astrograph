@@ -872,6 +872,7 @@
   {
     "id": "replay-scoped-abstention",
     "status": "approved",
+    "publication_issue": 225,
     "depends_on": [
       "matched-macos-codex-zustand",
       "replay-rg-sigmap-evidence"
@@ -886,7 +887,7 @@
     "acceptance": [
       "Authenticate the independently frozen new Zustand question and sufficient/restricted source allowlists against the pinned tree. Reuse existing export and source checks and blind answer ID/digest conventions. No hidden files, labels or condition identifiers enter the supplied source-only inputs.",
       "Commit the generic grading rules using an unrelated fixture before releasing the held-out oracle. Verify frozen bytes before grading. Use blind per-claim judgments and exact authenticated citations, accepting permitted equivalent coverage. Keep fully grounded answer and appropriate scoped abstention successes, attempts and denominators separate. Retain every scheduled failure and leave unmeasured provider usage unknown.",
-      "Replay the fixed roster twice without a provider. An independent reviewer verifies authenticated views and grades, accepts a supported full answer and scoped partial answer, rejects an unsupported assertion, an out-of-view citation, wrong-source support and a blanket refusal, and detects an absent row, changed answer digest or view leakage. Record results and limitations on #174/#225."
+      "Replay the fixed roster twice without a provider. An independent reviewer verifies authenticated views and grades, accepts a supported full answer and scoped partial answer, rejects an unsupported assertion, an out-of-view citation, wrong-source support and a blanket refusal, and detects an absent row, changed answer digest or view leakage. Publish the verified results and limitations on #225 using the ordinary issue receipt. Cross-link #174 during integration handoff."
     ],
     "specs": [
       "openspec/changes/grade-scoped-abstention/design.md",
