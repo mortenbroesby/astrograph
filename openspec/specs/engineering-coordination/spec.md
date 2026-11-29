@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change coordinate-worktree-controllers. Update Purpose after archive.
+Allow independent engineering contracts to run concurrently in linked worktrees while preserving shared task ownership, dependency receipts and review evidence.
 
 ## Requirements
 
