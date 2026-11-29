@@ -13,6 +13,10 @@ Given “What happens when I press Down on the last row?”, Codex should be abl
 
 Use the existing per-checkout stdio process, Rust search and verified reads as the starting point. How relationships are stored and whether an outline improves discovery are decisions for measured trials. The first engineering question is where the two missing Canvas TV steps disappeared. [Discovery diagnosis](../../openspec/changes/diagnose-behavior-discovery/proposal.md) · [First relationship slice](../../openspec/changes/verify-local-import-step/proposal.md)
 
+## Token efficiency
+
+Spend tokens in two places deliberately. During discovery, rank candidates and fetch source only for the selected steps. During response assembly, encode repeated rows once with a typed column schema and send row values compactly. Compare formats on identical evidence, including notices and outer MCP framing. Use a named tokenizer for model-visible text and count follow-up reads, retries and tool schemas in the full journey. A cheaper response only improves daily use when Codex still produces a correct cited answer. [MUNCH delivery proposal](../../openspec/changes/compact-search-results/proposal.md)
+
 ## From checkout to answer
 
 A local Rust process serves one selected repository to an agent over MCP stdio. Each client starts its own process. Each server scans live membership and shares content-addressed SQLite records across processes by default. Give the benchmark driver access to the same retrieval logic as the adapter so it can distinguish engine cost from client behavior.

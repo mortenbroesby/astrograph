@@ -31,6 +31,8 @@ First proposed slice: [diagnose behavior discovery](../openspec/changes/diagnose
 
 Active proposal: [Trace frontend behavior](../openspec/changes/trace-frontend-behavior/proposal.md).
 
+Token-efficiency slice: [compact search results with MUNCH](../openspec/changes/compact-search-results/proposal.md).
+
 Conditional implementation slice: [verify one local import step](../openspec/changes/verify-local-import-step/proposal.md).
 
 - [x] Exercise the local stdio lexical discovery prototype on the refactor journey. [Prototype trial](https://github.com/mortenbroesby/astrograph/pull/178)
