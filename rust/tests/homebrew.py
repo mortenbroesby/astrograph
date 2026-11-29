@@ -61,6 +61,17 @@ def main(formula):
         assert binary.resolve(strict=True).parent.parent.name == "0.1.0_1"
         native_stdio.main(binary)
         print(f"Homebrew upgrade: {initial} -> {installed}", flush=True)
+        # Rebuild the previously pinned formula from a clean Astrograph Cellar.
+        run("uninstall", "--force", name)
+        assert not (cellar / "astrograph").exists()
+        shutil.copyfile(formula, dest)
+        run("install", "--build-from-source", name)
+        restored = output("list", "--versions", name)
+        assert restored == initial, (initial, restored)
+        assert binary.resolve(strict=True).parent.parent.name == "0.1.0"
+        run("test", name)
+        native_stdio.main(binary)
+        print(f"Homebrew rollback: {installed} -> {restored}", flush=True)
     finally:
         try:
             if (cellar / "astrograph").is_dir():

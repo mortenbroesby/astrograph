@@ -32,6 +32,16 @@ The same registration arguments work with `copilot mcp add`. To remove the
 evaluation install, run `brew uninstall local/astrograph-evaluation/astrograph`
 and `brew untap local/astrograph-evaluation`.
 
+To roll the evaluation tap back from a later packaging revision to `0.1.0`,
+first repeat the download and checksum check above for the pinned formula.
+Once the checksum passes, remove the installed Astrograph kegs with
+`brew uninstall --force local/astrograph-evaluation/astrograph`, then run
+`brew install --build-from-source local/astrograph-evaluation/astrograph`.
+Confirm that `brew list --versions local/astrograph-evaluation/astrograph`
+lists only `0.1.0` and run `brew test local/astrograph-evaluation/astrograph`.
+The registered MCP command uses the formula prefix and resolves the restored
+executable there.
+
 The [formula](Formula/astrograph.rb) pins source revision
 `bfa7ba78f66c4a3451226793af01acc57e2beea3`, which passed native stdio
 verification in PR #244. The SHA-256 in the formula identifies the source archive.
