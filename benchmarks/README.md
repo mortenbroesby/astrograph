@@ -56,6 +56,32 @@ Run `python3 -B benchmarks/measurement_replay.py > /tmp/measurement.json` from t
 
 The native timing boundary is the historical model command, including client startup and provider latency, but excluding the later runner's version probe. Targeted reads have no recorded elapsed time. Neither measures time to first evidence. The Copilot integrity group has durations 22.5, 21.8 and 29.0 seconds, one success and two citation failures: 73.3 seconds per grounded success. The original median is 22.5 seconds. For Codex 0.162.1 the report uses the final recorded cumulative input plus output. Cached input and reasoning output are breakdowns within those counters. Copilot’s raw buckets are preserved with a null normalized total because their historical overlap is unverified. [Pinned Codex JSONL writer](https://github.com/openai/codex/blob/092d3acd6bec3e3a14bdc7e7a2810ab628ab759d/codex-rs/exec/src/event_processor_with_jsonl_output.rs#L118-L129) · [Provider usage definitions](https://developers.openai.com/api/reference/resources/responses/methods/retrieve) Portable transcript counts and monetary costs are also null. A missing numerator or zero successes leaves the corresponding rate null.
 
+For independent read-only verification, run from the repository root (the `-B` option prevents bytecode writes):
+
+```sh
+python3 -B benchmarks/measurement_replay.py | python3 -B -c 'import json,sys; r=json.load(sys.stdin); print(next(g for g in r["groups"] if g["client"] == "copilot" and g["question"] == "original-integrity-digest"))'
+python3 -B -m unittest tests.test_measurement_replay.MeasurementReplayTests.test_read_only_negative_inputs tests.test_measurement_replay.MeasurementReplayTests.test_copied_root_also_checks_loaded_scorers tests.test_measurement_replay.MeasurementReplayTests.test_original_rubric_rejects_plausible_wrong_citation
+```
+
+The negative tests substitute bytes in memory and require no fixture writes. If the controller supplies the prepared ignored `target/replay-review` directory, these additional commands exercise the actual bad copies; each must exit nonzero and identify respectively the source fingerprint or artifact identity:
+
+```sh
+python3 -B -c 'from benchmarks.measurement_replay import replay_all; replay_all("target/replay-review/bad-source")'
+python3 -B -c 'from benchmarks.measurement_replay import replay_all; replay_all("target/replay-review/bad-artifact")'
+```
+
+For offline inspection of provider evidence in that directory, verify its Git blob identities and inspect the source and documentation without writing:
+
+```sh
+git hash-object target/replay-review/event_processor_with_jsonl_output.rs target/replay-review/protocol.rs target/replay-review/exec_events.rs
+sed -n '118,129p;505,512p' target/replay-review/event_processor_with_jsonl_output.rs
+sed -n '2268,2284p;2452,2465p' target/replay-review/protocol.rs
+sed -n '60,73p' target/replay-review/exec_events.rs
+sed -n '1590,1604p' target/replay-review/openai-usage.html
+```
+
+In order, the expected blobs are `73e0c9d911c82aae67c44e6b1a4ce54c7092b6be`, `841c794d4d46bb5f9da771b88c05fe09c13826bb`, and `06565c097b28d3bf2ad592943cc30c776b45e236`, from Codex commit `092d3acd6bec3e3a14bdc7e7a2810ab628ab759d`. The writer copies the latest thread total into its usage event; the protocol subtracts cached input from input for its non-cached count. The provider documentation explicitly says cached tokens are included in input tokens and reasoning tokens in output tokens. The downloaded documentation is inspection evidence, not a pinned historical API response. The original scorer files and labels used by the imported scorers are checked as well as those in a copied root.
+
 This replay covers two single-file questions, not the frontend cross-file task. The separate [Canvas TV evidence](frontend-lab/native-repeat.md) records an initial failed citation and two later passing traces; reproducing those scores requires the pinned external Git objects. The historical sample does not establish a retrieval improvement or replace fallback source reads when evidence is incomplete.
 
 Semble evaluates ranked results against annotated source locations, reports NDCG@10, and plots recovery at fixed token budgets. It times cold indexing separately from warm queries and reruns retrieval variants on the same questions. For Astrograph’s first ranked retriever, save ordered results and cumulative serialized-result tokens per query. Count distinct required evidence spans reached at 512, 2,048 and 8,192 tokens, retain misses in the denominator, and report warm query and cold indexing times separately. Use the same tokenizer, checkout and labels across lexical and hybrid runs. Native session token totals cannot reconstruct that curve. [Semble methodology](https://github.com/MinishLab/semble/blob/9e4271eeeffb2073b7177105444f28aee8f4c121/benchmarks/README.md) · [Semble ranking metrics](https://github.com/MinishLab/semble/blob/9e4271eeeffb2073b7177105444f28aee8f4c121/benchmarks/metrics.py)

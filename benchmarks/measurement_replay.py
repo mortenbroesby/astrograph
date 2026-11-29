@@ -49,6 +49,10 @@ def replay_all(root=ROOT):
     for path, digest in PINS.items():
         if hashlib.sha256((root / path).read_bytes()).hexdigest() != digest:
             raise ValueError(f"invalid input identity: {path}")
+    # The imported scorers execute from this checkout even for a copied root.
+    for module, path in ((replay, 'replay.py'), (report, 'report.py')):
+        if hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest() != PINS[path]:
+            raise ValueError(f"invalid loaded scorer identity: {path}")
     questions_list = json.loads((root / "questions.json").read_text())
     questions = {q['id']: q for q in questions_list}
     corpus = root / 'corpora'

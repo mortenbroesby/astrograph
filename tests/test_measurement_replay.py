@@ -4,12 +4,39 @@ import json
 import shutil
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 from benchmarks import measurement_replay as measurement
 from benchmarks import replay
 
 
 class MeasurementReplayTests(unittest.TestCase):
+    def test_copied_root_also_checks_loaded_scorers(self):
+        read_bytes = Path.read_bytes
+        copied_root = measurement.ROOT / '..' / 'benchmarks'
+        for scorer in ('replay.py', 'report.py'):
+            with self.subTest(scorer=scorer):
+                def altered(path):
+                    if path == measurement.ROOT / scorer:
+                        return b'altered loaded scorer'
+                    return read_bytes(path)
+                with patch.object(Path, 'read_bytes', altered):
+                    with self.assertRaisesRegex(ValueError, scorer):
+                        measurement.replay_all(copied_root)
+
+    def test_read_only_negative_inputs(self):
+        read_bytes = Path.read_bytes
+        for relative, message in (('runs/native-pilot.json', 'native-pilot.json'),
+                                  ('corpora/tiny/price.ts', 'fingerprint')):
+            with self.subTest(relative=relative):
+                def altered(path):
+                    if path == measurement.ROOT / relative:
+                        return b'{bad input'
+                    return read_bytes(path)
+                with patch.object(Path, 'read_bytes', altered):
+                    with self.assertRaisesRegex(ValueError, message):
+                        measurement.replay_all()
+
     def test_historical_cost_includes_failures(self):
         result = measurement.replay_all()
         group = next(g for g in result['groups'] if g['client'] == 'copilot'
