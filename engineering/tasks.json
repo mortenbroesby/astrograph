@@ -461,5 +461,38 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
+  },
+  {
+    "id": "macos-homebrew-retrieval",
+    "status": "approved",
+    "depends_on": [
+      "native-release-stdio"
+    ],
+    "goal": "Install a pinned Astrograph release using Homebrew on macOS and retrieve exact source through the installed executable.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "From checkout to a cited answer",
+      "observed_gap": "The native release passed #244 on arm64, but currently a developer must build it in a Rust development checkout.",
+      "developer_benefit": "Get the first verified local search from a Homebrew installation without setting up a development clone.",
+      "priority": "Owner prioritised macOS and Homebrew in #229 and #245. Keep Windows launch evidence and the independent benchmark replay."
+    },
+    "acceptance": [
+      "Inspect existing distribution, published releases, Rust toolchain and Homebrew formula conventions. Trial an isolated local tap or similarly reversible install of a formula pinned to an immutable source revision and verified archive SHA-256. Keep external tap creation, release publication and permission changes with the owner.",
+      "On a clean Apple Silicon host, install the formula, record the exact input revision, archive hash, brew version, architecture and installed version. Use the installed executable in the existing native stdio scenario. Verify an upgrade/reinstall distinction and uninstall behavior without touching unrelated packages; report unavailable coverage, including Intel where unavailable.",
+      "Document reproducible setup, release input selection, rollback and the remaining publication decision. Preserve existing native Windows and macOS gates and hand installed-binary evidence to #237; grounded-answer cost evaluation stays with its owner."
+    ],
+    "specs": [
+      "engineering/BACKLOG.md",
+      "README.md",
+      "openspec/specs/selected-source/spec.md"
+    ],
+    "write_roots": [
+      "Formula/",
+      "rust/tests/",
+      ".github/workflows/engineering.yml",
+      "README.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
   }
 ]

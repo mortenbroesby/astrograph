@@ -111,6 +111,12 @@ The foundation session owns [#229–#234 coordination](https://github.com/morten
 
 Native success means the caller can start the release directly and recover the correct source from the chosen worktree within budget. Each contract carries its own outcome and verification evidence. Native builds alone do not demonstrate faster answers.
 
+### Native launch verified
+
+PR #244 integrated the native release contract at bfa7ba78. The Apple Silicon and x64 MSVC jobs built the locked release and exercised a budgeted search with a Unicode root, multibyte UTF-8 and CRLF. Both negative citation controls were rejected. The Intel macOS development build also passed. The initial read-only review lacked individual native job evidence. Exact candidate receipts and a local executable enabled the independent repeat to verify all criteria. [Native verification](https://github.com/mortenbroesby/astrograph/pull/244)
+
+The owner prioritised a macOS Homebrew install and first retrieval in #245 ahead of additional Windows-specific work. Use the existing source smoke to verify the installed executable, with an isolated tap during evaluation. Public tap ownership and distribution require a separate owner decision. The benchmark owner retains the installed-binary cost evaluation. [Priority decision](https://github.com/mortenbroesby/astrograph/issues/229) · [Installation contract](https://github.com/mortenbroesby/astrograph/issues/245)
+
 ## Benchmark measurement
 
 The [historical replay contract](../openspec/changes/replay-benchmark-measurements/design.md) starts [#237](https://github.com/mortenbroesby/astrograph/issues/237) using the Stage 0 targeted-read and native-pilot artifacts. It follows the existing native release stdio queue slot. The benchmark session owns historical measurement records. Product owns the grounded trace protocol and foundation owns native CI.
