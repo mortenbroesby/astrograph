@@ -1,0 +1,16 @@
+{
+  "nemlig": {
+    "revision": "0780dc2d357f7c09751db156f3fdbbc922b42edb",
+    "first": "rankProducts",
+    "second": "createProductViewFromSummary",
+    "path": "apps/nemlig-assistant/src/product-presentation.ts",
+    "replacement": "rankProductZ"
+  },
+  "zustand": {
+    "revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+    "first": "useShallow",
+    "second": "shallow",
+    "path": "src/react/shallow.ts",
+    "replacement": "useShalloZ"
+  }
+}

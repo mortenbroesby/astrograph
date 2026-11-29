@@ -70,3 +70,7 @@ before another native attempt. The disposable rehearsal passed. Keep the real
 claim intact pending a reviewed recovery decision.
 Then freeze independent multi-file labels for the planned native-baselines
 contract. See the post-CLI entry in SESSION.md for the observed revisions.
+
+## Persistent local index · [#203](https://github.com/mortenbroesby/astrograph/issues/203)
+
+Follow the six linked stories in issue order. [OpenSpec tasks](../openspec/changes/persistent-local-index/tasks.md) · [Scan baseline and replay](../benchmarks/local-index/README.md)

@@ -1,0 +1,222 @@
+[
+  {
+    "corpus": "nemlig",
+    "mode": "declarations",
+    "seconds": {
+      "cold": 1.445776,
+      "different": 2.419268,
+      "restart": 1.433244,
+      "edit": 1.248919
+    },
+    "cache_file_bytes": 0
+  },
+  {
+    "corpus": "nemlig",
+    "mode": "declarations",
+    "seconds": {
+      "cold": 1.257352,
+      "different": 1.019751,
+      "restart": 1.177574,
+      "edit": 0.976434
+    },
+    "cache_file_bytes": 0
+  },
+  {
+    "corpus": "nemlig",
+    "mode": "declarations",
+    "seconds": {
+      "cold": 0.973497,
+      "different": 1.384833,
+      "restart": 1.352012,
+      "edit": 0.961772
+    },
+    "cache_file_bytes": 0
+  },
+  {
+    "corpus": "nemlig",
+    "mode": "declarations",
+    "seconds": {
+      "cold": 0.990488,
+      "different": 1.025987,
+      "restart": 1.058585,
+      "edit": 1.053833
+    },
+    "cache_file_bytes": 0
+  },
+  {
+    "corpus": "nemlig",
+    "mode": "declarations",
+    "seconds": {
+      "cold": 1.064049,
+      "different": 1.249444,
+      "restart": 0.937033,
+      "edit": 0.875737
+    },
+    "cache_file_bytes": 0
+  },
+  {
+    "corpus": "nemlig",
+    "mode": "lexical",
+    "seconds": {
+      "cold": 0.231996,
+      "different": 0.25579,
+      "restart": 0.199245,
+      "edit": 0.381331
+    },
+    "cache_file_bytes": 0
+  },
+  {
+    "corpus": "nemlig",
+    "mode": "lexical",
+    "seconds": {
+      "cold": 0.195086,
+      "different": 0.42997,
+      "restart": 0.20902,
+      "edit": 0.436804
+    },
+    "cache_file_bytes": 0
+  },
+  {
+    "corpus": "nemlig",
+    "mode": "lexical",
+    "seconds": {
+      "cold": 0.186825,
+      "different": 0.205729,
+      "restart": 0.222883,
+      "edit": 0.181355
+    },
+    "cache_file_bytes": 0
+  },
+  {
+    "corpus": "nemlig",
+    "mode": "lexical",
+    "seconds": {
+      "cold": 0.198394,
+      "different": 0.190947,
+      "restart": 0.217534,
+      "edit": 0.185171
+    },
+    "cache_file_bytes": 0
+  },
+  {
+    "corpus": "nemlig",
+    "mode": "lexical",
+    "seconds": {
+      "cold": 0.336638,
+      "different": 0.203597,
+      "restart": 0.186376,
+      "edit": 0.218165
+    },
+    "cache_file_bytes": 0
+  },
+  {
+    "corpus": "zustand",
+    "mode": "declarations",
+    "seconds": {
+      "cold": 0.152941,
+      "different": 0.211646,
+      "restart": 0.151761,
+      "edit": 0.250687
+    },
+    "cache_file_bytes": 0
+  },
+  {
+    "corpus": "zustand",
+    "mode": "declarations",
+    "seconds": {
+      "cold": 0.169523,
+      "different": 0.183561,
+      "restart": 0.21296,
+      "edit": 0.211695
+    },
+    "cache_file_bytes": 0
+  },
+  {
+    "corpus": "zustand",
+    "mode": "declarations",
+    "seconds": {
+      "cold": 0.208533,
+      "different": 0.180887,
+      "restart": 0.178176,
+      "edit": 0.216872
+    },
+    "cache_file_bytes": 0
+  },
+  {
+    "corpus": "zustand",
+    "mode": "declarations",
+    "seconds": {
+      "cold": 0.156354,
+      "different": 0.274182,
+      "restart": 0.196346,
+      "edit": 0.2907
+    },
+    "cache_file_bytes": 0
+  },
+  {
+    "corpus": "zustand",
+    "mode": "declarations",
+    "seconds": {
+      "cold": 0.158985,
+      "different": 0.169647,
+      "restart": 0.164763,
+      "edit": 0.14786
+    },
+    "cache_file_bytes": 0
+  },
+  {
+    "corpus": "zustand",
+    "mode": "lexical",
+    "seconds": {
+      "cold": 0.050166,
+      "different": 0.032933,
+      "restart": 0.044835,
+      "edit": 0.033753
+    },
+    "cache_file_bytes": 0
+  },
+  {
+    "corpus": "zustand",
+    "mode": "lexical",
+    "seconds": {
+      "cold": 0.059888,
+      "different": 0.048674,
+      "restart": 0.048338,
+      "edit": 0.033429
+    },
+    "cache_file_bytes": 0
+  },
+  {
+    "corpus": "zustand",
+    "mode": "lexical",
+    "seconds": {
+      "cold": 0.051795,
+      "different": 0.031994,
+      "restart": 0.04829,
+      "edit": 0.035354
+    },
+    "cache_file_bytes": 0
+  },
+  {
+    "corpus": "zustand",
+    "mode": "lexical",
+    "seconds": {
+      "cold": 0.044558,
+      "different": 0.033865,
+      "restart": 0.047039,
+      "edit": 0.035479
+    },
+    "cache_file_bytes": 0
+  },
+  {
+    "corpus": "zustand",
+    "mode": "lexical",
+    "seconds": {
+      "cold": 0.050676,
+      "different": 0.052042,
+      "restart": 0.051512,
+      "edit": 0.033675
+    },
+    "cache_file_bytes": 0
+  }
+]
