@@ -197,3 +197,67 @@ fn ignored_module_prevents_confirmation_of_its_same_name_sibling()
     std::fs::remove_dir_all(root)?;
     Ok(())
 }
+
+#[test]
+fn declines_ambiguous_paths_and_configured_suffixes() -> Result<(), Box<dyn std::error::Error>> {
+    let root = std::env::temp_dir().join(format!("astrograph-resolution-{}", std::process::id()));
+    std::fs::create_dir_all(root.join(".git"))?;
+    std::fs::create_dir_all(root.join("game"))?;
+    std::fs::write(root.join("game.ts"), "export function target() {}")?;
+    std::fs::write(root.join("game/index.ts"), "export function target() {}")?;
+    std::fs::write(root.join("game.native.ts"), "export function target() {}")?;
+    for specifier in ["./game/", "./game/.", "./game/..", "./other/../game"] {
+        std::fs::write(
+            root.join("ui.ts"),
+            format!("import {{ target }} from '{specifier}';"),
+        )?;
+        let result = follow_import(&root, "ui.ts", "target")?;
+        assert_eq!(result["status"], "unresolved", "{specifier}: {result}");
+        assert_eq!(result["import"]["path"], "ui.ts");
+    }
+    std::fs::write(root.join("ui.ts"), "import { target } from './game';")?;
+    assert_eq!(
+        follow_import(&root, "ui.ts", "target")?["status"],
+        "resolved"
+    );
+    for suffixes in [r#"[".native", ""]"#, r#"[".native"]"#] {
+        std::fs::write(
+            root.join("tsconfig.json"),
+            format!(r#"{{"compilerOptions":{{"moduleSuffixes":{suffixes}}}}}"#),
+        )?;
+        let direct = follow_import(&root, "ui.ts", "target")?;
+        assert_eq!(direct["status"], "unresolved", "{suffixes}: {direct}");
+        assert_eq!(direct["import"]["path"], "ui.ts");
+        std::fs::write(
+            root.join("base.json"),
+            format!(r#"{{"compilerOptions":{{"moduleSuffixes":{suffixes}}}}}"#),
+        )?;
+        std::fs::write(root.join("tsconfig.json"), r#"{"extends":"./base.json"}"#)?;
+        let result = follow_import(&root, "ui.ts", "target")?;
+        assert_eq!(result["status"], "unresolved", "{suffixes}: {result}");
+        assert_eq!(result["import"]["path"], "ui.ts");
+    }
+    std::fs::write(
+        root.join("base.json"),
+        r#"{"compilerOptions":{"moduleResolution":"Bundler"}}"#,
+    )?;
+    assert_eq!(
+        follow_import(&root, "ui.ts", "target")?["status"],
+        "resolved"
+    );
+    for base in [
+        r#"{"compilerOptions":{"rootDirs":["."]}}"#,
+        r#"{"extends":"./base.json"}"#,
+        "{// JSONC\n}",
+        r#"{"extends":"package/config"}"#,
+    ] {
+        std::fs::write(root.join("base.json"), base)?;
+        assert_eq!(
+            follow_import(&root, "ui.ts", "target")?["status"],
+            "unresolved",
+            "{base}"
+        );
+    }
+    std::fs::remove_dir_all(root)?;
+    Ok(())
+}

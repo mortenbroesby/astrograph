@@ -3,7 +3,7 @@ use crate::{search, walker};
 use serde_json::{Value, json};
 use std::{
     io,
-    path::{Component, Path, PathBuf},
+    path::{Path, PathBuf},
 };
 use tree_sitter::{Node, Parser};
 
@@ -30,19 +30,95 @@ fn target_path(importer: &Path, specifier: &str) -> Option<PathBuf> {
         return None;
     }
     let mut path = importer.parent()?.to_path_buf();
-    for component in Path::new(specifier).components() {
+    let mut saw_name = false;
+    for component in specifier.strip_prefix("./").unwrap_or(specifier).split('/') {
         match component {
-            Component::CurDir => (),
-            Component::ParentDir => {
-                if !path.pop() {
-                    return None;
-                }
+            ".." if !saw_name && path.pop() => {}
+            name if !name.is_empty() && !name.starts_with('.') => {
+                path.push(name);
+                saw_name = true;
             }
-            Component::Normal(part) if !part.to_string_lossy().starts_with('.') => path.push(part),
             _ => return None,
         }
     }
+    if !saw_name {
+        return None;
+    }
     Some(path)
+}
+
+// Only plain, local JSON configurations with settings compatible with this
+// direct-file lookup can establish a binding. Never follow a config outside
+// the checkout or through a symlink; read_source also bounds each read.
+fn config_allows_lookup(root: &Path, importer: &Path) -> bool {
+    let mut directory = importer.parent();
+    let mut config = None;
+    while let Some(dir) = directory {
+        let candidate = dir.join("tsconfig.json");
+        match root.join(&candidate).symlink_metadata() {
+            Ok(_) => {
+                config = Some(candidate);
+                break;
+            }
+            Err(error) if error.kind() == io::ErrorKind::NotFound => (),
+            Err(_) => return false,
+        }
+        directory = dir.parent();
+    }
+    let mut seen = Vec::new();
+    while let Some(path) = config {
+        if seen.len() == 16 || seen.contains(&path) {
+            return false;
+        }
+        seen.push(path.clone());
+        let Some(source) = search::read_source(root, &path) else {
+            return false;
+        };
+        let Ok(value) = serde_json::from_str::<Value>(&source) else {
+            return false;
+        };
+        let Some(object) = value.as_object() else {
+            return false;
+        };
+        if object.contains_key("references") {
+            return false;
+        }
+        if let Some(options) = object.get("compilerOptions") {
+            let Some(options) = options.as_object() else {
+                return false;
+            };
+            if [
+                "moduleSuffixes",
+                "rootDirs",
+                "customConditions",
+                "allowArbitraryExtensions",
+                "rewriteRelativeImportExtensions",
+            ]
+            .iter()
+            .any(|key| options.contains_key(*key))
+                || options.get("moduleResolution").is_some_and(|v| {
+                    !v.as_str()
+                        .is_some_and(|s| s.eq_ignore_ascii_case("bundler"))
+                })
+            {
+                return false;
+            }
+        }
+        config = match object.get("extends") {
+            None => None,
+            Some(Value::String(base)) if base.starts_with("./") || base.starts_with("../") => {
+                let Some(mut next) = target_path(&path, base) else {
+                    return false;
+                };
+                if next.extension().is_none() {
+                    next.set_extension("json");
+                }
+                Some(next)
+            }
+            _ => return false,
+        };
+    }
+    true
 }
 
 pub(crate) fn follow(root: &Path, path: &Path, name: &str) -> io::Result<Value> {
@@ -103,6 +179,9 @@ pub(crate) fn follow(root: &Path, path: &Path, name: &str) -> io::Result<Value> 
     let Some(base) = target_path(path, specifier) else {
         return Ok(unresolved());
     };
+    if !config_allows_lookup(root, path) {
+        return Ok(unresolved());
+    }
     let candidates: Vec<_> = if base.extension().is_some() {
         vec![base]
     } else {
