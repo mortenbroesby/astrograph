@@ -33,7 +33,6 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 | P1 | [#299](backlog/299.md) | Calibrate corroborating citations prospectively | `calibrate-citation-grading` | [Design](../openspec/changes/calibrate-citation-grading/design.md) |
 | P1 | [#225](backlog/225.md) | Compare cost per independently grounded answer | `grounded-journey-comparison` | [Design](../openspec/changes/compare-matched-codex-journeys/design.md) |
 | P1 | [#174](backlog/174.md) | Establish comparable Stage 0 baselines | `native-baselines` | [Design](../openspec/changes/replay-comparator-evidence/design.md) |
-| P1 | [#296](backlog/296.md) | Complete the owned Aider replay | `replay-aider-source-context` | [Design](../openspec/changes/replay-aider-source-context/design.md) |
 | P1 | [#230](backlog/230.md) | Verify portable source identity and private cache behavior | `portable-source-cache` | [Design](../specs/architecture/README.md) |
 | P2 | [#245](backlog/245.md) | Distribute the same binary through Homebrew after npm | `macos-homebrew-retrieval` | [Design](../specs/implementation/native-distribution.md) |
 | P2 | [#238](backlog/238.md) | Measure repeat queries and scaling before optimization | `measure-repeated-query-work` | [Design](../openspec/changes/measure-repeated-query-work/design.md) |
@@ -42,6 +41,10 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 | P3 | [#232](backlog/232.md) | Compare typed MCP compatibility before choosing an SDK | `typed-mcp-sdk-trial` | [Design](../specs/api-design/README.md) |
 | P4 | [#237](backlog/237.md) | Resume the deferred catalogue only for a concrete Astrograph measurement | `extend-offline-benchmark-catalogue` | [Design](../openspec/changes/extend-offline-benchmark-catalogue/design.md) |
 | P4 | [#234](backlog/234.md) | Compare lexical engines after freezing the workload | `lexical-engine-comparison` | [Design](../openspec/changes/evaluate-retrieval-crates/design.md) |
+
+### Integrated intake records
+
+- [#296 · Aider directed replay](backlog/296.md) completed through [PR #301](https://github.com/mortenbroesby/astrograph/pull/301).
 
 ## Delivery and recovery · [#167](https://github.com/mortenbroesby/astrograph/issues/167)
 
