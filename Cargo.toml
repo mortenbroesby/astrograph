@@ -18,8 +18,12 @@ path = "rust/tests/cli.rs"
 
 [dependencies]
 serde_json = "1"
+ignore = "0.4"
+tree-sitter = "0.27.2"
+tree-sitter-typescript = "0.23.2"
 
 [dev-dependencies]
+proptest = { version = "1", default-features = false, features = ["std"] }
 criterion = { version = "0.8.2", default-features = false }
 
 [[bench]]

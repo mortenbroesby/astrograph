@@ -76,20 +76,24 @@ class WorktreeSearchTests(unittest.TestCase):
                     self.assertIn("partial", content[1]["text"])
 
     def test_budget_validation_and_bounded_discovery_error(self):
-        fake_rg = self.left / "rg"
-        fake_rg.write_text("#!/bin/sh\nprintf '%s' '" + "x" * 1024 + "' >&2\nexit 2\n")
-        fake_rg.chmod(0o700)
         budgets = [319, True, "320", 3.5, None, 2**32, 320]
         requests = [
             {"jsonrpc": "2.0", "id": i, "method": "tools/call", "params": {
                 "name": "search_code", "arguments": {"query": "needle", "max_result_bytes": n}}}
             for i, n in enumerate(budgets)
         ]
-        output = subprocess.run(
-            [self.binary, "serve", "--root", self.left], check=True, timeout=15,
-            input="".join(json.dumps(row) + "\n" for row in requests),
-            env=dict(os.environ, PATH=str(self.left)), capture_output=True, text=True)
-        responses = [json.loads(line) for line in output.stdout.splitlines()]
+        with subprocess.Popen(
+            [self.binary, "serve", "--root", self.left], stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE, text=True, env=dict(os.environ, PATH=""),
+        ) as server:
+            server.stdin.write(json.dumps({"jsonrpc":"2.0","id":99,"method":"ping"}) + "\n")
+            server.stdin.flush()
+            self.assertEqual(json.loads(server.stdout.readline())["id"], 99)
+            self.left.rename(self.left.with_name("moved"))
+            output, _ = server.communicate(
+                "".join(json.dumps(row) + "\n" for row in requests), timeout=15)
+            self.assertEqual(server.returncode, 0)
+        responses = [json.loads(line) for line in output.splitlines()]
         self.assertEqual([r["id"] for r in responses], list(range(len(budgets))))
         for response in responses[:-1]:
             self.assertEqual(response["error"]["code"], -32602)
