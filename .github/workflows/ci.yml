@@ -60,6 +60,8 @@ jobs:
         with:
           staging-run: ${{ inputs.staging_run }}
           fingerprint: ${{ inputs.fingerprint }}
+      - name: Verify that release archives can be assembled before publishing to npm
+        run: python3 -B -m release.github_release "$RUNNER_TEMP/native-release"
       - run: python3 -B release/npm_publish.py platforms "$RUNNER_TEMP/native-release"
   candidate:
     needs: platforms
@@ -124,3 +126,24 @@ jobs:
           staging-run: ${{ inputs.staging_run }}
           fingerprint: ${{ inputs.fingerprint }}
       - run: python3 -B release/npm_publish.py latest "$RUNNER_TEMP/native-release" --target "${{ matrix.target }}"
+
+  github-release:
+    needs: latest
+    if: inputs.operation == 'publish'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/staged-npm
+        with:
+          staging-run: ${{ inputs.staging_run }}
+          fingerprint: ${{ inputs.fingerprint }}
+      - name: Publish checksummed archives from the verified npm tarballs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B -m release.github_release "$RUNNER_TEMP/native-release" --publish
