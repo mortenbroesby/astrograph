@@ -154,7 +154,7 @@
   },
   {
     "id": "birthday-house-behavior-trace",
-    "status": "planned",
+    "status": "approved",
     "depends_on": [
       "codex-launcher-follow-import"
     ],
@@ -164,19 +164,20 @@
       "milestone": "Trace frontend behavior across files",
       "observed_gap": "A verified binding establishes only one step of the five-site projector oracle.",
       "developer_benefit": "Explain release, feedback, projection and preserved dial settings with current source for each fact.",
-      "priority": "After the binding slice, verify the whole journey before spending matched client trials on it."
+      "priority": "Stage npm first whenever eligible. After installed launcher discovery integrates, run this deterministic trace before matched client trials."
     },
     "acceptance": [
-      "Before tuning, independently label the retarget and destination edit with expected facts and byte spans in each tree. Pin the original oracle and edited fixture. Keep labels outside retrieval inputs.",
-      "Replay from the behavior question through public stdio with a deterministic policy and a fixed budget. Use checkout-relative paths and identifiers discovered in returned evidence. Verify every required fact, the connection and both endpoints. Record calls, returned bytes and explicit omissions.",
-      "Repeat after restart in both divergent linked worktrees. Verify the changed behavior and exact current citations in the edited tree and original evidence in its sibling. Reject a wrong sibling export, stale pre-edit citation and omitted required fact. Retain failures and the smallest missing operation for follow-up."
+      "Verify the pinned original and independently labeled edited fixtures against their Git blobs before replay. Keep the labels, mutation recipe and expected paths outside the retrieval inputs. Freeze the deterministic query policy and serialized budget before grading.",
+      "Replay from the behavior question through public stdio with a deterministic policy and a fixed budget. Use checkout-relative paths and identifiers discovered in returned evidence. Verify every required fact, the connection and both endpoints. Record calls, returned bytes and explicit omissions. Use tools/list and tools/call on the normal serve --root stdio entry point. Show the action dispatch and state decision, and distinguish observed source from unresolved dynamic behavior.",
+      "Repeat after restart in both divergent linked worktrees. Verify the changed behavior and exact current citations in the edited tree and original evidence in its sibling. Verify that the status readout renders aimingMessage(game, miss). Reject a wrong sibling export, stale pre-edit citation, omitted required fact and a trace claiming visible feedback after that render call is replaced with constant text. Retain failures and the smallest missing operation for follow-up. Exercise a constrained budget and report omitted evidence. Run the same policy on both versions and verify that invalidated selections report stale."
     ],
     "specs": [
       "openspec/changes/trace-frontend-behavior/specs/behavior-tracing/spec.md",
-      "benchmarks/frontend-lab/birthday-house-oracle.json"
+      "benchmarks/frontend-lab/birthday-house-oracle.json",
+      "openspec/changes/trace-frontend-behavior/projector-trace-labels.md"
     ],
     "write_roots": [
-      "benchmarks/frontend-lab/behavior-trace/",
+      "benchmarks/frontend-lab/behavior-trace/replay.py",
       "tests/test_birthday_house_trace.py",
       "openspec/changes/trace-frontend-behavior/tasks.md"
     ],
