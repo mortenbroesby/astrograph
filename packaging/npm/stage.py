@@ -6,6 +6,7 @@ import re
 import shutil
 import struct
 import subprocess
+import sys
 import tarfile
 import tempfile
 import tomllib
@@ -45,25 +46,22 @@ def check_universal(binary):
             raise ValueError("Invalid Mach-O slice table")
         cpus.add(cpu)
         regions.append((start, end))
-        magic, thin_cpu, thin_subtype, kind, count, length = struct.unpack_from("<6I", binary, start)
+        magic, thin_cpu, thin_subtype, kind = struct.unpack_from("<4I", binary, start)
         if (magic, thin_cpu, thin_subtype, kind) != (0xfeedfacf, cpu, subtype, 2):
             raise ValueError("Invalid executable slice header")
-        cursor = start + 32
-        limit = cursor + length
-        if limit > end or not 0 < count <= length // 8:
-            raise ValueError("Invalid Mach-O load commands")
-        for _ in range(count):
-            if cursor + 8 > limit:
-                raise ValueError("Truncated Mach-O command")
-            _, command_size = struct.unpack_from("<II", binary, cursor)
-            if command_size < 8 or command_size % 8 or cursor + command_size > limit:
-                raise ValueError("Invalid Mach-O command size")
-            cursor += command_size
-        if cursor != limit:
-            raise ValueError("Inconsistent Mach-O command count")
     first, second = sorted(regions)
     if first[1] > second[0]:
         raise ValueError("Overlapping Mach-O slices")
+
+    reader = ["xcrun", "llvm-objdump"] if sys.platform == "darwin" else ["llvm-objdump"]
+    for arch in CPUS:
+        parsed = subprocess.run([*reader, "--macho", "--arch=" + arch, "--private-headers", "-"],
+                                input=binary, capture_output=True)
+        if parsed.returncode:
+            raise ValueError(f"LLVM rejected {arch} Mach-O: {parsed.stderr.decode(errors='replace')}")
+        fields = {line.strip() for line in parsed.stdout.splitlines()}
+        if not {b"cmd LC_MAIN", b"sectname __text", b"segname __TEXT"} <= fields:
+            raise ValueError(f"Missing executable entry or text section in {arch} slice")
 
 
 def validate_archive(archive, version):

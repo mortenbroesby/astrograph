@@ -210,6 +210,8 @@ jobs:
         with:
           name: universal-npm-candidate
           path: packed
+      - name: Ensure LLVM can inspect the Mac executable
+        run: command -v llvm-objdump || (sudo apt-get update && sudo apt-get install -y llvm)
       - name: Verify npm rejects the Mac package on Linux
         run: python3 -B rust/tests/npm_install.py packed/*.tgz linux
   homebrew-install:
