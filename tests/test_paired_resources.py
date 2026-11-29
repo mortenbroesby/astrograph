@@ -118,6 +118,29 @@ class PairedResourceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 paired.validate_report(report)
 
+    def test_scheduler_rejects_disabled_collection_but_keeps_unknown_counter(self):
+        scheduler = paired.HERE / 'resource-trials/scheduler'
+        report = json.loads((scheduler / 'study.json').read_bytes())
+        proc = report['pairs'][0]['observations']['candidate']['processes'][0]
+        proc.update(paired.missing_resources('collector disabled'))
+        report.update(paired.summaries(report))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'study.json'
+            path.write_text(json.dumps(report))
+            result = subprocess.run([sys.executable, '-B', str(scheduler / 'compare.py'), str(path)],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2, result.stdout)
+            self.assertIn('disabled', result.stderr)
+
+            report = json.loads((scheduler / 'study.json').read_bytes())
+            report['pairs'][0]['observations']['candidate']['processes'][0]['involuntary_switches'] = None
+            report.update(paired.summaries(report))
+            path.write_text(json.dumps(report))
+            result = subprocess.run([sys.executable, '-B', str(scheduler / 'compare.py'), str(path)],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)['cold']['pairs'][0]['outcome'], 'missing')
+
     def test_cleanup_when_exited_leader_leaves_pipe_open(self):
         import os
         import time

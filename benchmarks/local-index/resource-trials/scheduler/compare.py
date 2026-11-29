@@ -53,6 +53,10 @@ def compare(report):
             or set(report["executable_sha256"].values()) != {protocol["binary_sha256"]}
             or set(report["revisions"].values()) != {protocol["binary_revision"]}):
         raise ValueError("study identity differs from frozen protocol")
+    if any(proc["reason"] == "collector disabled"
+           for pair in report["pairs"] for row in pair["observations"].values()
+           for proc in row["processes"]):
+        raise ValueError("collector disabled in frozen scheduler study")
     phases = {}
     for i, phase in enumerate(("cold", "restart")):
         rows = [classify(pair, phase, i) for pair in report["pairs"]]
