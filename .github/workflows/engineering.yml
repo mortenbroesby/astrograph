@@ -59,6 +59,42 @@ jobs:
           git init -q "$fixture"
           git -C "$fixture" fetch -q --depth=1 https://github.com/mortenbroesby/frontend-lab.git 1f7ac856af8054cdc1fedd9a9d54637fb2415771
           python3 -B benchmarks/frontend-lab/retrieve.py target/debug/astrograph "$fixture"
+  native-release:
+    name: Native release stdio (${{ matrix.host }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2022
+            host: x86_64-pc-windows-msvc
+            binary: target/release/astrograph.exe
+            python: python
+          - runner: macos-15
+            host: aarch64-apple-darwin
+            binary: target/release/astrograph
+            python: python3
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: native checkout ü
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: native checkout ü
+          persist-credentials: false
+      - name: Verify compiler host
+        shell: python {0}
+        run: |
+          import subprocess
+          compiler = subprocess.check_output(["rustc", "-vV"], text=True)
+          print(compiler, flush=True)
+          assert "host: ${{ matrix.host }}" in compiler.splitlines()
+      - name: Build locked release
+        run: cargo build --locked --release
+      - name: Exercise native stdio
+        run: ${{ matrix.python }} rust/tests/native_stdio.py "${{ matrix.binary }}"
   openspec:
     runs-on: ubuntu-latest
     timeout-minutes: 5

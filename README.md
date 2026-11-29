@@ -6,11 +6,40 @@ Start with the Codex walkthrough below. For product direction, read the [roadmap
 
 ## Try refactor discovery locally
 
-On macOS or Linux with Codex CLI, Python 3, rustup and a C compiler, install
-the local Rust pilot and launcher from this checkout:
+On macOS, Windows or Linux with rustup and a C compiler, build the locked
+release from this checkout:
 
 ```sh
 cargo build --locked --release
+```
+
+By default the executable is `target/release/astrograph` on macOS and Linux and
+`target/release/astrograph.exe` on Windows. Register that absolute binary path
+in a stdio MCP client with the arguments `serve`, `--root`, and the absolute
+path of the checkout to search. Pass each argument separately in client configuration. For example, in PowerShell
+with the MSVC C++ build tools installed, register the release for a chosen checkout:
+
+```powershell
+$binary = (Resolve-Path .\target\release\astrograph.exe).Path
+$checkout = (Resolve-Path 'C:\work\frontend app').Path
+codex mcp add astrograph -- $binary serve --root $checkout
+```
+
+On macOS with the Xcode Command Line Tools installed:
+
+```sh
+codex mcp add astrograph -- "$PWD/target/release/astrograph" serve --root "/absolute/path/to/frontend app"
+```
+
+Copilot CLI accepts the same command and arguments with `copilot mcp add`.
+These commands register a fixed checkout in the client's user configuration.
+If `CARGO_TARGET_DIR` is set, use the corresponding release path below that
+directory instead.
+
+On macOS or Linux with Codex CLI and Python 3, you can instead install the
+release and the local launcher:
+
+```sh
 mkdir -p "$HOME/.local/bin"
 install -m 755 target/release/astrograph "$HOME/.local/bin/astrograph-local"
 install -m 755 bin/astrograph-codex "$HOME/.local/bin/astrograph-codex"
