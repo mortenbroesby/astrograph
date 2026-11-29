@@ -1,10 +1,14 @@
 import json
+import importlib.util
+import io
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 HARNESS = ROOT / 'benchmarks/harness.py'
@@ -16,6 +20,24 @@ def call(*args, cwd=None, env=None):
 
 
 class EntrypointTests(unittest.TestCase):
+    def test_extension_example(self):
+        spec = importlib.util.spec_from_file_location('benchmark_harness', HARNESS)
+        harness = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(harness)
+        harness.SUITES['example'] = {
+            'replay': ('example_replay.py', (), 'example record', 'example report', 'Python', False),
+        }
+        output = io.StringIO()
+        with patch.object(sys, 'argv', ['harness.py', 'list']), redirect_stdout(output):
+            self.assertEqual(harness.main(), 0)
+        self.assertIn('example replay: inputs=example record; output=example report; '
+                      'environment=Python; live-client/process=no', output.getvalue())
+        with patch.object(sys, 'argv', ['harness.py', 'example', 'replay', 'record with spaces']), \
+                patch.object(harness.os, 'execv') as execute:
+            harness.main()
+        execute.assert_called_once_with(sys.executable, [sys.executable, '-B',
+                                       str(harness.HERE / 'example_replay.py'), 'record with spaces'])
+
     def test_catalogue_and_rejection(self):
         result = call('list')
         self.assertEqual(result.returncode, 0, result.stderr)
