@@ -29,6 +29,10 @@ An exhausted claim must be reconciled. For a removed worktree, use repository-wi
 
 A read-only verifier may be unable to create fixture directories. After exact-head CI succeeds, run attempt --role verifier --pr NUMBER. The controller checks the GitHub head, workflow and job before giving the reviewer its CI evidence. Keep failed local checks visible. The ready command independently rechecks CI at the merge boundary.
 
+To supply local evidence for an offline verifier, prepare ignored regular files under `target/replay-review/` in the claimed worktree before the attempt. For the current successful run, save `gh run view RUN --repo mortenbroesby/astrograph --json headSha,conclusion,jobs` as `ci.json`. Save `gh run view --repo mortenbroesby/astrograph --job VERIFY_JOB_ID --log` as `verify.log`. The controller matches the head, run and verify job against its live PR check. It names the log only when its bytes match the hosted job. Missing or stale metadata falls back to the verified CI URL.
+
+For the Stage 0 replay, the controller also identifies available provider sources and named JSON trial fixtures under `matrix/`. Use the published source pins and frozen grader to validate those inputs. The verifier receives fixed relative names and reads evidence locally. See the [benchmark replay checks](../benchmarks/README.md) for the expected source identities.
+
 A successful `ready` saves the candidate, PR number, target branch and CI run
 ID in the claim ledger. After a squash merge GitHub may return an empty PR
 association on the workflow run. In that case `integrate` can use the saved

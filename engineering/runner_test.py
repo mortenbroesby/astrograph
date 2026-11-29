@@ -72,6 +72,62 @@ class RunnerTest(unittest.TestCase):
         self.assertNotIn("SECRET", str(state))
         self.runner("submit", ok=False)
 
+    def test_hosted_verifier_receives_only_current_local_evidence(self):
+        (self.work / ".gitignore").write_text("/target/\n")
+        self.call("git", "add", ".gitignore")
+        self.call("git", "commit", "-qm", "ignore local evidence")
+        base = self.call("git", "rev-parse", "HEAD")
+        self.runner("start", "--base", base)
+        self.native_script("exit 0\n")
+        self.runner("attempt")
+        (self.work / "benchmarks").mkdir()
+        (self.work / "benchmarks/result").write_text("candidate")
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "candidate")
+        self.runner("submit")
+        candidate = self.call("git", "rev-parse", "HEAD")
+        evidence = self.work / "target/replay-review"
+        evidence.mkdir(parents=True)
+        (evidence / "matrix").mkdir()
+        (evidence / "matrix/wrong.json").write_text("private fixture sentinel")
+        (evidence / "event_processor_with_jsonl_output.rs").write_text("private source sentinel")
+        (evidence / "unexpected-secret").write_text("secret")
+        (evidence / "protocol.rs").symlink_to(evidence / "unexpected-secret")
+        (evidence / "verify.log").write_text("private fixture log\n")
+        verify_url = "https://github.com/mortenbroesby/astrograph/actions/runs/17/job/51"
+        (evidence / "ci.json").write_text(json.dumps({"headSha": candidate, "conclusion": "success", "jobs": [
+            {"databaseId": 51, "name": "verify", "status": "completed", "conclusion": "success", "url": verify_url}]}))
+        self.env.update(HEAD_FIXTURE=candidate, SAVED_PROMPT=str(self.work.with_name("prompt")))
+        gh = self.native.with_name("gh")
+        gh.write_text("""#!/usr/bin/env python3
+import os, sys, json
+head = os.environ["HEAD_FIXTURE"]
+if sys.argv[-1].endswith("pulls/4"):
+    print(json.dumps({"head":{"sha":head},"base":{"ref":"main"}}))
+elif sys.argv[-1].endswith("/jobs"):
+    print(json.dumps({"jobs":[{"name":n,"id":i,"head_sha":head,"conclusion":"success"} for n,i in (("verify",51),("rust",52))]}))
+elif "engineering.yml/runs?" in sys.argv[-1]:
+    print(json.dumps({"workflow_runs":[{"head_sha":head,"path":".github/workflows/engineering.yml",
+        "event":"pull_request","id":17,"run_number":1,"run_attempt":2,"status":"completed","conclusion":"success",
+        "html_url":"https://github.com/mortenbroesby/astrograph/actions/runs/17",
+        "pull_requests":[{"number":4,"head":{"sha":head},"base":{"ref":"main"}}]}]}))
+elif sys.argv[1:3] == ["run","view"] and "--job" in sys.argv and sys.argv[sys.argv.index("--job")+1] == "51":
+    print("private fixture log")
+else: sys.exit(2)
+""")
+        gh.chmod(0o700)
+        self.native_script('for arg do last="$arg"; done\nprintf "%s" "$last" > "$SAVED_PROMPT"\nexit 1\n')
+        self.runner("attempt", "--role", "verifier", "--pr", "4", ok=False)
+        prompt = Path(self.env["SAVED_PROMPT"]).read_text()
+        for name in ("target/replay-review", "ci.json", "verify.log", "matrix/wrong.json",
+                     "event_processor_with_jsonl_output.rs"):
+            self.assertIn(name, prompt)
+        for excluded in ("unexpected-secret", "protocol.rs", "private fixture", "private source"):
+            self.assertNotIn(excluded, prompt)
+        (evidence / "ci.json").write_text('{"headSha":"stale"}')
+        self.runner("attempt", "--role", "verifier", "--pr", "4", ok=False)
+        self.assertNotIn("matrix/wrong.json", Path(self.env["SAVED_PROMPT"]).read_text())
+
     def test_clean_candidate_and_independent_role(self):
         self.runner("start", "--base", self.base)
         self.native_script("exit 0\n")
@@ -540,6 +596,29 @@ esac
 
 
 class ReviewEvidenceTest(unittest.TestCase):
+    def test_unavailable_or_stale_local_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # Patch the fixed directory only for this helper-level fixture.
+            root = Path(tmp).resolve() / "replay-review"
+            binding = {"run_id": 7, "candidate": "a" * 40}
+            with patch("runner.REVIEW_DIR", root), patch("runner.git", return_value=""):
+                self.assertEqual(runner.review_inventory(binding, 8), [])
+                root.mkdir()
+                (root / "verify.log").write_text("stale local bytes")
+                (root / "exec_events.rs").write_text("supplemental bytes")
+                job = {"name": "verify", "status": "completed", "conclusion": "success", "databaseId": 8,
+                       "url": "https://github.com/mortenbroesby/astrograph/actions/runs/7/job/8"}
+                meta = {"conclusion": "success", "headSha": binding["candidate"], "jobs": [job]}
+                (root / "ci.json").write_text(json.dumps(meta))
+                def simulate(command, **kwargs):
+                    if command[0] == "gh":
+                        kwargs["stdout"].write(b"current hosted bytes")
+                    return subprocess.CompletedProcess(command, 0)
+                with patch("runner.subprocess.run", side_effect=simulate):
+                    self.assertEqual(runner.review_inventory(binding, 8), ["ci.json", "exec_events.rs"])
+                    self.assertEqual(runner.review_inventory(binding, 9), [])
+                    self.assertEqual(runner.review_inventory(dict(binding, run_id=17), 8), [])
+
     def test_attempt_forwards_exact_pr_to_verifier_supervisor(self):
         with patch.object(sys, "argv", ["runner", "attempt", "--role", "verifier", "--pr", "169"]), patch("runner.subprocess.Popen") as launch:
             launch.return_value.wait.return_value = 0
