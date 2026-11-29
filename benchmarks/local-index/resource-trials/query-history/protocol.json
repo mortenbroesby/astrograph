@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "binary_revision": "0959554b15cbbe97bc32b2b9633b3290953e0393",
+  "binary_sha256": "a1c41f6d5bfe064515b4e8969d45e35d4a994e85364360fba5e0ba4309ada230",
+  "mode": "declarations",
+  "case": {
+    "revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+    "first": "useShallow",
+    "second": "shallow",
+    "path": "src/react/shallow.ts",
+    "replacement": "useShalloZ"
+  },
+  "tree": "675dfd895848533c6a984399f45fb8a43067e204",
+  "oracle_sha256": "f08a67fd999146f067b82fa1e7e57f47a11246b5461f7d46310ba275180eb4fe",
+  "case_sha256": "390068335a90ea36683fd689c13cce7e041655910fc70469ed5252682e8e4c06",
+  "limit": 5,
+  "max_result_bytes": 4096,
+  "timeout_seconds": 30,
+  "schedule": [
+    {
+      "id": "primary-1",
+      "target": "useShallow",
+      "order": [
+        "repeat",
+        "changed"
+      ],
+      "diagnostic": false
+    },
+    {
+      "id": "primary-2",
+      "target": "shallow",
+      "order": [
+        "changed",
+        "repeat"
+      ],
+      "diagnostic": false
+    },
+    {
+      "id": "primary-3",
+      "target": "shallow",
+      "order": [
+        "repeat",
+        "changed"
+      ],
+      "diagnostic": false
+    },
+    {
+      "id": "primary-4",
+      "target": "useShallow",
+      "order": [
+        "changed",
+        "repeat"
+      ],
+      "diagnostic": false
+    },
+    {
+      "id": "primary-5",
+      "target": "useShallow",
+      "order": [
+        "repeat",
+        "changed"
+      ],
+      "diagnostic": false
+    },
+    {
+      "id": "primary-6",
+      "target": "shallow",
+      "order": [
+        "changed",
+        "repeat"
+      ],
+      "diagnostic": false
+    },
+    {
+      "id": "primary-7",
+      "target": "shallow",
+      "order": [
+        "repeat",
+        "changed"
+      ],
+      "diagnostic": false
+    },
+    {
+      "id": "primary-8",
+      "target": "useShallow",
+      "order": [
+        "changed",
+        "repeat"
+      ],
+      "diagnostic": false
+    },
+    {
+      "id": "diagnostic-1",
+      "target": "useShallow",
+      "order": [
+        "repeat",
+        "changed"
+      ],
+      "diagnostic": true
+    },
+    {
+      "id": "diagnostic-2",
+      "target": "shallow",
+      "order": [
+        "changed",
+        "repeat"
+      ],
+      "diagnostic": true
+    }
+  ],
+  "stages": [
+    "cold",
+    "different",
+    "restart",
+    "edit"
+  ],
+  "query_sequence": "cold=target for repeat or the other query for changed; different=target in same process; restart=target on populated cache; edit=useShalloZ after exact original same-size mtime-preserved edit",
+  "scope": "Intel macOS; new exported corpus and empty cache per journey, shared cache across its two processes; OS cache unknown. One foreground process at a time. Only integration owner launches timed collection after host coordination.",
+  "primary": "Report absolute spawn, request-to-receipt, start-to-receipt and through-source-grade durations, process CPU/RSS/fault/switch counters and complete exact response-text token counts where measured. Per-target paired differences are changed-minus-repeat for the warm second response, by receipt and through-grade. Denominators include all scheduled pairs; failed arms exclude both arms from performance deltas; report all failed attempts. Show median and observed range; no timing gate.",
+  "diagnostics": "Enable ASTROGRAPH_INDEX_STATS=1 only for two matched diagnostic pairs. Snapshot already emitted stderr at request boundaries; report parsed/reused foreground file counters only for exactly one parseable expected row per request, otherwise unknown with reason. Exclude both diagnostic pairs from primary timing.",
+  "tokens": "Count actual UTF-8 MCP result.content[0].text; tiktoken 0.14.0 o200k_base after timing. No provider or agent call. Never estimate tokens from bytes.",
+  "unobserved": [
+    "OS page-cache state",
+    "per-query bytes read or hashed",
+    "per-query CPU or peak RSS",
+    "block I/O",
+    "agent grounded success",
+    "provider usage",
+    "time to grounded agent answer"
+  ]
+}
