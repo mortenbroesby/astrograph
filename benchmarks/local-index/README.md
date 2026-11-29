@@ -34,3 +34,24 @@ python3 benchmarks/selected_stdio.py target/debug/astrograph
 The declaration scenario compares complete protocol results with a cache-disabled scan after each mutation and independently checks expected live paths and excerpt bytes. Two linked checkouts search concurrently against one cache. Other cases cover a same-size edit with restored mtime, rename, delete, ignore changes and syntax repair. The selected-read scenario runs in both modes and checks stale handles, cross-process handle rejection and re-discovery.
 
 The recovery fixture kills a separate SQLite writer after it deletes records inside an uncommitted exclusive transaction. It checks availability during contention and verifies the original row after rollback. A damaged database falls back to scanning. Removing the disposable database permits the next request to rebuild it. These tests cover process termination and logical corruption. Power-loss and filesystem durability remain unmeasured.
+
+## Response-first lexical trial
+
+Five paired trials per corpus alternated which release binary ran first. Each trial used the four stages, pinned inputs and exact scan oracle above. The candidate starts a single bounded population worker after flushing the first response. A normal shutdown waits for that worker. Times below are median seconds on the shared Intel Mac. The journey column is the median sum of the four foreground measurements per trial. Shutdown sums the two process exits per trial.
+
+| Corpus | Implementation | Cold | Different | Restart | Edit | Journey | Shutdown |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Nemlig | Scan | 0.251 | 0.247 | 0.281 | 0.270 | 1.273 | 0.002 |
+| Nemlig | Lazy postings | 0.379 | 0.344 | 0.292 | 0.286 | 1.514 | 0.426 |
+| Zustand | Scan | 0.074 | 0.040 | 0.075 | 0.037 | 0.224 | 0.001 |
+| Zustand | Lazy postings | 0.077 | 0.058 | 0.076 | 0.045 | 0.261 | 0.085 |
+
+All 80 responses matched the frozen ordered hits, coordinates, excerpts and coverage. Cache files occupied 1,900,544–1,912,832 bytes for Nemlig and 299,008–307,200 bytes for Zustand. Scan storage was zero. Peak RSS, model time and tokens were unavailable. Both median restart and foreground journey times missed the frozen adoption criteria on both corpora. Keep lexical persistence experimental and opt-in. Background work can overlap the second query. These measurements cannot isolate the cause of the observed cold timing difference.
+
+The scan executable was built before lexical indexing (merged product revision e90d6255, SHA-256 85242aefd23b2329c6142c787c673d7a825c7d266e24c9668699b6e975051915). Candidate product revision c16b6b17 produced SHA-256 412abceb653b3a8c5d0aa948af23c5c15c6ec11232b3dd9e18bcb3d84adc51e2. Reproduce each corpus with the command below, substituting its name and repository path. The recorded run interleaved corpora per pair. Filesystem caches and other host activity were uncontrolled.
+
+```sh
+python3 benchmarks/local-index/run.py /path/to/candidate nemlig /path/to/everyday-assistants lexical --compare-with /path/to/scan --repeat 5
+```
+
+[Raw paired samples](lexical-pairs.json)
