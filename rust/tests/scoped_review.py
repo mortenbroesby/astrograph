@@ -1,5 +1,6 @@
 """Read-only checks against controller-prepared worktrees and pinned corpus."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -9,6 +10,7 @@ from worktrees import search_results
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "benchmarks/frontend-lab"))
 from scoped_comparison import covers
+from replay import check_question
 
 LEFT = ('// café\r\nneedle first\r\n' + 'padding\r\n' * 20 + 'needle second\r\n').encode()
 RIGHT = b'needle other worktree\n'
@@ -40,6 +42,27 @@ def rejected(binary, root, path):
                               env=dict(os.environ, ASTROGRAPH_NO_CACHE='1'))
     reply = json.loads(response.stdout)
     assert 'error' in reply or reply['result'].get('isError'), reply
+
+
+def check_answer_citation(binary, root, oracle, function):
+    binding = oracle['required'][3]
+    path = binding['path']
+    query = 'function ' + function + '('
+    hits = rows(call(binary, root, query=query, path=path), root)
+    source = (root / path).read_bytes()
+    assert hashlib.sha1(f"blob {len(source)}\0".encode() + source).hexdigest() == binding['blob']
+    question = dict(id=oracle['id'], revision=oracle['revision'], path=path,
+                    answer='beamDistance', required_lines=binding['lines'])
+    for hit in hits:
+        lines = hit['excerpt'].splitlines(keepends=True)
+        for offset, line in enumerate(lines):
+            if query in line and offset + 3 <= len(lines):
+                start = hit['start_line'] + offset
+                answer = dict(status='answered', answer='beamDistance', revision=oracle['revision'],
+                              path=hit['path'], start=start, end=start + 2,
+                              excerpt=''.join(lines[offset:offset + 3]).removesuffix('\n'))
+                return check_question(question, answer, None, source)
+    raise AssertionError(f'No three-line citation for {function}')
 
 
 def main():
@@ -81,6 +104,13 @@ def main():
     assert anchor['path'] == target['path'] and not covers(anchor, target['path'], target['lines'])
     definitions = rows(call(binary, corpus, query='function beamDistance', path=target['path']), corpus)
     assert any(covers(hit, target['path'], target['lines']) for hit in definitions)
+    assert check_answer_citation(binary, corpus, oracle, 'beamDistance')['status'] == 'passed'
+    try:
+        check_answer_citation(binary, corpus, oracle, 'darkroom')
+    except ValueError as error:
+        assert str(error) == oracle['id'] + ': citation misses required evidence'
+    else:
+        raise AssertionError('Answer scorer accepted the wrong same-file citation')
     print('PASS: divergent bytes, exact ranges, limits, rejected scopes and retrieved wrong anchor')
 
 

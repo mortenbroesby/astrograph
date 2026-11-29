@@ -18,7 +18,7 @@ Use the [roadmap](../specs/roadmap.md) for product order and the [task queue](ta
 
 ## Baseline and decision evidence · [#174](https://github.com/mortenbroesby/astrograph/issues/174)
 
-First proposed slice: [diagnose behavior discovery](../openspec/changes/diagnose-behavior-discovery/proposal.md).
+Completed [discovery diagnosis](../openspec/changes/archive/2026-11-29-diagnose-behavior-discovery/tasks.md) and [scoped follow-up delivery](https://github.com/mortenbroesby/astrograph/pull/235).
 
 - [ ] Complete the [retrieval crate evaluation](../openspec/changes/evaluate-retrieval-crates/tasks.md), from local timing through held-out parser and walker decisions.
 
@@ -86,9 +86,13 @@ Reconciled on main at `1c26f553` against [#224](https://github.com/mortenbroesby
 
 | Order | Developer outcome | Evidence to advance |
 | --- | --- | --- |
-| 1. Inspect later occurrences in a discovered file | Answer the Canvas TV question when the first excerpt shows an import or omits the condition. | Public stdio replay on the pinned full checkout reproduced Canvas TV 2/4 and Orbit 4/4. The adapter at rank 2 returned lines 1–12, missing use at 15. Navigation at rank 9 returned 37–48, missing condition at 36. Exact-file filtering produced the same spans. Exercise one bounded follow-up, verify exact bytes, negative cases, and record cumulative cost. |
+| 1. Shipped in #235. Inspect later occurrences in a discovered file | Answer the Canvas TV question when the first excerpt shows an import or omits the condition. | Public stdio replay on the pinned full checkout reproduced Canvas TV 2/4 and Orbit 4/4. The adapter at rank 2 returned lines 1–12, missing use at 15. Navigation at rank 9 returned 37–48, missing condition at 36. Exact-file filtering produced the same spans. Exercise one bounded follow-up, verify exact bytes, negative cases, and record cumulative cost. |
 | 2. Verify a local binding | Follow the projector UI's distance function into the correct module. | Use the [independently frozen Birthday House rubric](../benchmarks/frontend-lab/birthday-house-oracle.json), including the adjacent wrong function and acceptable test evidence. Run the existing local-import proposal. Expand to re-exports after a demonstrated gap. |
 | 3. Measure the grounded journey | Find out when Codex chooses Astrograph and whether it completes the explanation more cheaply. | Apply the existing benchmark protocol to pre/post-edit tasks, score supported comparator runs and report failures under #225. |
+
+The controller integrated product candidate `2b8b4082` as `0959554b`. Independent review rejected the deliberately shifted byte offset and the same-file wrong citation. All four Canvas TV hops were recovered for 6,248 additional result bytes. Orbit gained no hop for its 813 extra bytes. The ordinary client used zero Astrograph calls; the directed run returned four supported facts using 12 successful calls and three failed calls. Use these findings when judging the value of another lookup or a larger context bundle. [Replay](../benchmarks/frontend-lab/README.md#scoped-occurrence-replay) · [Client observations](../benchmarks/frontend-lab/scoped-client/README.md) · [Exact-head CI](https://github.com/mortenbroesby/astrograph/actions/runs/46244739458)
+
+The next product decision belongs to the existing named-import proposal. Use the Birthday House import as a positive case, prove same-name and retarget behavior, and use the comparison in #231 before choosing a resolver. The contract remains planned pending that evidence. #225 retains repeated order-balanced pre/post-edit trials and supported comparators. #226's alignment process was exercised from selection through integration. Consult the live ledger before claiming work from the shared queue.
 
 Scope all three contracts to local frontend source. A verified import relationship, a cited runtime state change and an end-to-end client benefit require different evidence. The first contract can ship independently. Full multi-hop navigation and provider savings remain open.
 
