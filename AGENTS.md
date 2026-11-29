@@ -8,6 +8,8 @@ The Rust roadmap owns product priorities. Work one approved contract at a time i
 
 The agent that opens a pull request owns it through confirmed merge. Monitor CI and reviews, address failures, feedback and conflicts, and mark the draft ready when its review prerequisites are met. If only the owner can clear a blocker, request the specific decision and resume the same PR when it arrives. Merge reviewed pull requests autonomously when every reported CI check passes on the exact head. Prefer a fresh read-only reviewer and squash with `--match-head-commit`. Verify GitHub reports the PR merged before selecting the next task. Keep deployment, permission changes, irreversible operations and consequential architecture decisions with the owner. Report missing evidence before advancing. Record real friction when it occurs, including interrupted work.
 
+When a new request arrives during active work, keep the existing goal, claim, worktree and PR unless the owner explicitly cancels or replaces them. Record the new request and its dependency in the existing issue or handoff. Continue monitoring active checks and address failures through confirmed integration. After an interruption, check the live process, controller and GitHub state before resuming or retrying.
+
 For behavior described without a symbol, use [Semble](.agents/instructions/semble-search.md).
 For callers, references and change impact, follow [JCodeMunch routing](.agents/skills/jcodemunch-routing/SKILL.md).
 When running a retrieval benchmark, follow its specified tool and indexing protocol.
