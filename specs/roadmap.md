@@ -32,8 +32,10 @@ Use the [acceptance scenarios](implementation/acceptance.md) to design a trial a
 
 Astrograph 2.0.0 shipped through npm and GitHub Releases. Clean public npm installations passed on Apple Silicon and Intel Macs, including stdio source retrieval. [Deployment receipt](../engineering/backlog/304.md#verified-delivery)
 
-The next developer journey is to expose the verified import step in the installed Codex launcher and check the complete projector answer. Calibrate the grader before using revised whole-answer scores to choose optimizations. The [ranked backlog](../engineering/BACKLOG.md#priority-index) records the dependency and contract for each workstream.
+Installed tool discovery and directed invocation passed in [#327](https://github.com/mortenbroesby/astrograph/pull/327). The complete scripted projector trace passed on the original and edited worktrees in [#335](https://github.com/mortenbroesby/astrograph/pull/335).
+
+**P0 is natural Codex adoption and grounded success.** Finish the prospective citation calibration, then run the existing order-balanced shell-only, Astrograph-available and directed trials. Preserve failed attempts, zero tool use and shell fallbacks. Score answers against the independent labels before comparing cost. [Ranked backlog](../engineering/BACKLOG.md#priority-index)
 
 ## Next retrieval decision
 
-The November 29 replay located both missing Canvas TV files in the first ten results. A developer can reach the right file yet miss the expression that explains it. The scoped follow-up now recovers those sites and their surrounding lines. The scripted replay reaches Canvas TV 4/4, and the ordinary Codex pilot chose shell reads. The public binding tool now follows the projector import to its current definition. Verify its discovery through the installed Codex launcher, then verify the complete projector trace before and after a worktree-local edit. Run repeated, order-balanced client trials against those independently labeled traces to measure tool choice, grounded success and cost. [Decision and delivery order](../engineering/BACKLOG.md#current-product-contracts)
+Use the measured source gaps, repeated calls and agent choices to select the first interface experiment. Compare the official Rust MCP SDK against current stdio behavior, one-shot CLI retrieval against shell and persistent MCP, and one bounded native traversal against individual calls. Schema optimization and additional client or platform coverage follow the baseline. [Local interface plan and decision criteria](architecture/agent-interfaces.md)

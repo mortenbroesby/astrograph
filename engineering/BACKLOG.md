@@ -10,8 +10,8 @@ GitHub Issues is the inbox. Use the [issue template](../.github/ISSUE_TEMPLATE/i
 
 P0 is the highest priority. Read top to bottom within each tier. Issue titles retain their historical priorities. This table owns the current order.
 
-- **P0 — current delivery.** The first native npm release shipped. No further P0 is currently designated.
-- **P1 — next product work and prerequisites.** Use the verified native platform evidence to expose the integrated binding through the installed Codex launcher and verify the complete projector answer. Calibration precedes any change to comparative grading.
+- **P0 — current delivery.** Measure natural tool selection and grounded success in Codex. Complete prospective grading calibration before the paired runs.
+- **P1 — next product work and prerequisites.** Compare local interfaces against the measured baseline. Keep production adoption of an SDK, CLI or composed operation as a separate decision.
 - **P2 — supporting work.** Advance when the higher-priority journey needs the result.
 - **P3 — conditional engineering work.** Review when a concrete integration or dependency decision needs evidence.
 - **P4 — parked work.** Reconsider when a measured product limitation or changed owner priority justifies the experiment.
@@ -25,11 +25,11 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 
 | Priority | Backlog record | Decision or deliverable | Queue contract | Specification or change |
 | --- | --- | --- | --- | --- |
-| P1 | [#229](backlog/229.md) | Prove native platform parity | `verify-native-parity-receipts` | [Design](../specs/implementation/native-worktree-parity.md) |
-| P1 | [#224](backlog/224.md) | Discover and use the verified import step through the installed Codex launcher | `codex-launcher-follow-import` | [Design](../openspec/changes/verify-local-import-step/design.md) |
-| P1 | [#175](backlog/175.md) | Verify the complete projector trace in the original and edited trees | `birthday-house-behavior-trace` | [Design](../openspec/changes/trace-frontend-behavior/design.md) |
-| P1 | [#299](backlog/299.md) | Calibrate corroborating citations prospectively | `calibrate-citation-grading` | [Design](../openspec/changes/calibrate-citation-grading/design.md) |
-| P1 | [#225](backlog/225.md) | Compare cost per independently grounded answer | `grounded-trace-pairs` | [Design](../openspec/changes/trace-frontend-behavior/design.md) |
+| P0 | [#299](backlog/299.md) | Calibrate scoring on fresh held-out claims | `calibrate-citation-grading` | [Design](../openspec/changes/calibrate-citation-grading/design.md) |
+| P0 | [#225](backlog/225.md) | Measure unprompted selection, grounded success and total cost | `grounded-trace-pairs` | [Protocol](../specs/architecture/agent-interfaces.md) |
+| P1 | [#232](backlog/232.md) | Measure typed SDK compatibility and overhead | `typed-mcp-sdk-trial` | [Interface trials](../specs/architecture/agent-interfaces.md) |
+| P1 | [#225](backlog/225.md) | Compare one-shot CLI retrieval, MCP and shell | `native-cli-retrieval-trial` | [Interface trials](../specs/architecture/agent-interfaces.md) |
+| P1 | [#224](backlog/224.md) | Test one bounded, evidence-backed traversal | `bounded-traversal-trial` | [Interface trials](../specs/architecture/agent-interfaces.md) |
 | P1 | [#174](backlog/174.md) | Establish comparable Stage 0 baselines | `native-baselines` | [Design](../openspec/changes/replay-comparator-evidence/design.md) |
 | P1 | [#230](backlog/230.md) | Verify portable source identity and private cache behavior | `portable-source-cache` | [Design](../specs/architecture/README.md) |
 | P2 | [#231](backlog/231.md) | Compare binding infrastructure before expanding supported syntax | `binding-infrastructure-trial` | [Design](../openspec/changes/verify-local-import-step/design.md) |
@@ -37,11 +37,20 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 | P2 | [#238](backlog/238.md) | Measure repeat queries and scaling before optimization | `measure-repeated-query-work` | [Design](../openspec/changes/measure-repeated-query-work/design.md) |
 | P2 | [#239](backlog/239.md) | Gate comparisons on grounded results and report failed trials | `offline-grounded-study-report` | [Design](../openspec/changes/report-grounded-agent-studies/design.md) |
 | P3 | [#233](backlog/233.md) | Review dependency selection before adopting new crates | `rust-dependency-gates` | [Design](../openspec/changes/evaluate-retrieval-crates/design.md) |
-| P3 | [#232](backlog/232.md) | Compare typed MCP compatibility before choosing an SDK | `typed-mcp-sdk-trial` | [Design](../specs/api-design/README.md) |
 | P4 | [#237](backlog/237.md) | Resume the deferred catalogue only for a concrete Astrograph measurement | `extend-offline-benchmark-catalogue` | [Design](../openspec/changes/extend-offline-benchmark-catalogue/design.md) |
 | P4 | [#234](backlog/234.md) | Compare lexical engines after freezing the workload | `lexical-engine-comparison` | [Design](../openspec/changes/evaluate-retrieval-crates/design.md) |
 
+### Deferred follow-ups from integrated slices
+
+| Priority | Record | Trigger for another contract |
+| --- | --- | --- |
+| P2 | [#229 · Client and platform coverage](backlog/229.md) | After the Codex adoption baseline, specify the next client/OS pairing and its install, discovery, post-edit citation and shutdown checks. Windows distribution needs a separate release decision. |
+| P3 | [#175 · Remaining architecture and API decisions](backlog/175.md) | Revisit unresolved public contracts when the paired client results identify a specific missing or ambiguous operation. The completed projector replay supplies the fixture. |
+
 ### Integrated intake records
+
+- [#229 · Native parity](backlog/229.md) has a verified release matrix in [#322](https://github.com/mortenbroesby/astrograph/pull/322). Additional platforms remain P2.
+- [#175 · Scripted projector trace](backlog/175.md) passed on the original and edited trees in [#335](https://github.com/mortenbroesby/astrograph/pull/335). The real-client comparison remains with #225.
 
 - [#304 · Native npm distribution](backlog/304.md) shipped as [Astrograph 2.0.0](https://github.com/mortenbroesby/astrograph/releases/tag/v2.0.0).
 
@@ -143,7 +152,7 @@ Reconciled on main at `1c26f553` against [#224](https://github.com/mortenbroesby
 
 The controller integrated product candidate `2b8b4082` as `0959554b`. Independent review rejected the deliberately shifted byte offset and the same-file wrong citation. All four Canvas TV hops were recovered for 6,248 additional result bytes. Orbit gained no hop for its 813 extra bytes. The ordinary client used zero Astrograph calls; the directed run returned four supported facts using 12 successful calls and three failed calls. Use these findings when judging the value of another lookup or a larger context bundle. [Replay](../benchmarks/frontend-lab/README.md#scoped-occurrence-replay) · [Client observations](../benchmarks/frontend-lab/scoped-client/README.md) · [Exact-head CI](https://github.com/mortenbroesby/astrograph/actions/runs/46244739458)
 
-The controller integrated the named import at `5081385f`. Verify discovery through the installed launcher, then follow the complete projector trace against the [original and edited labels](../openspec/changes/trace-frontend-behavior/projector-trace-labels.md). #225 retains repeated order-balanced trials and supported comparators. Consult the live ledger before claiming work. [Reconciliation #314](https://github.com/mortenbroesby/astrograph/issues/314)
+The controller integrated the named import at `5081385f`. Installed discovery passed in #327 and the scripted trace passed in #335 against the [original and edited labels](../openspec/changes/trace-frontend-behavior/projector-trace-labels.md). #225 retains repeated order-balanced trials and supported comparators. Consult the live ledger before claiming work. [Reconciliation #314](https://github.com/mortenbroesby/astrograph/issues/314)
 
 Scope all three contracts to local frontend source. A verified import relationship, a cited runtime state change and an end-to-end client benefit require different evidence. The first contract can ship independently. Full multi-hop navigation and provider savings remain open.
 
