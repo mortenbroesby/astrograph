@@ -630,5 +630,38 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "synthetic-retrieval-scaling",
+    "status": "approved",
+    "depends_on": [
+      "paired-macos-resource-trials"
+    ],
+    "goal": "Measure retrieval work across independently controlled file counts and source bytes on pinned macOS release workloads.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Make repeated use practical",
+      "observed_gap": "The pinned real-world study holds corpus shape fixed. The equal-byte scaling pilot observed more foreground parses as file count increased.",
+      "developer_benefit": "Distinguish work that varies with file count from work that varies with source bytes before selecting a product optimization.",
+      "priority": "Follow the verified paired resource and counter pilot under #238."
+    },
+    "acceptance": [
+      "Freeze independently labelled synthetic TypeScript fixtures with at least three points on each of the fixed-file-count and fixed-total-byte axes. Record executable, generated source identity, dimensions, exact range and request settings.",
+      "Run at least four balanced diagnostics-off/on pairs per unique shape on macOS with a cold private cache and restarted process. Retain graded response, foreground parsed/reused counts where available, process CPU/RSS, startup/request/shutdown boundaries, raw observations, failures and host limitations.",
+      "An offline entrypoint checks generator and raw response identity, source grades, roster, paired summaries and missing counters. Reject a deliberately faster wrong citation and a missing observation. Do not use elapsed-time thresholds in shared CI.",
+      "Independent review regenerates one fixture, checks an actual raw response and a corrupted control, and reconciles published outcomes with the roster. Record measured trends, uncertainty, and the next experiment on #238."
+    ],
+    "specs": [
+      "openspec/changes/measure-synthetic-retrieval-scaling/design.md",
+      "openspec/changes/measure-synthetic-retrieval-scaling/specs/synthetic-retrieval-scaling/spec.md",
+      "benchmarks/local-index/resource-trials/README.md"
+    ],
+    "write_roots": [
+      "benchmarks/local-index/scaling/",
+      "tests/test_synthetic_retrieval_scaling.py",
+      "openspec/changes/measure-synthetic-retrieval-scaling/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
