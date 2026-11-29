@@ -25,5 +25,20 @@
     "write_roots": ["benchmarks/", "tests/"],
     "max_attempts": 2,
     "attempt_seconds": 600
+  },
+  {
+    "id": "frontend-lab-native-repeat",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Repeat the native Codex Canvas TV trial on the frozen Frontend Lab corpus using the merged exporter, labels and citation scorer from PR #218.",
+    "acceptance": [
+      "Run two fresh native Codex sessions with the existing canvas-tv-remote question and pinned corpus. Record the command, revisions, client version, elapsed time, available usage and scorer verdict for each attempt.",
+      "Check the cited paths and line ranges against the pinned source. Explain any citation failure and compare with the original native smoke record.",
+      "Keep raw transcripts local. Report unavailable counters and failed or interrupted trials explicitly. Claim no comparative retrieval benefit."
+    ],
+    "specs": ["benchmarks/frontend-lab/README.md", "specs/implementation/benchmarks.md"],
+    "write_roots": ["benchmarks/frontend-lab/"],
+    "max_attempts": 2,
+    "attempt_seconds": 600
   }
 ]

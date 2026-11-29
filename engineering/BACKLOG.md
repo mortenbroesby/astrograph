@@ -7,7 +7,7 @@ Use the [roadmap](../specs/roadmap.md) for product order and the [task queue](ta
 - [x] Establish bounded contracts, isolated execution and verification gates. [Harness foundation](https://github.com/mortenbroesby/astrograph/pull/168)
 - [x] Require Rust CI evidence at delivery and document reviewed autonomous merges. [CI gate](https://github.com/mortenbroesby/astrograph/pull/172) · [Merge workflow](https://github.com/mortenbroesby/astrograph/pull/179)
 - [x] Rehearse interrupted claim recovery in a disposable checkout. The [rehearsal](SESSION.md#disposable-controller-recovery-rehearsal) rejected a second claim and a second integration.
-- [ ] Reconcile the retained claim with the owner. The original and merged candidate revisions differ.
+- [x] Archived the retained citation-replay claim with all four attempts after [owner authorization](https://github.com/mortenbroesby/astrograph/issues/167#issuecomment-7252230436). The idle ledger records zero integrations.
 - [ ] Complete a second contract from approved base through reviewed merge and link its commands, revision and handoff. Compare one recurring friction case before and after a harness change.
 
 ## Product scope · [#173](https://github.com/mortenbroesby/astrograph/issues/173)
@@ -64,12 +64,7 @@ the same inputs. The legacy citation-replay claim is tracked under #167.
 
 ### Current eligibility after PR #170
 
-Foundation, the Stage 0 pilot and the initial Rust CLI are on main. Resolve
-the [retained claim](../.friction/active/2026-11-28-merged-claim-mismatch.md)
-before another native attempt. The disposable rehearsal passed. Keep the real
-claim intact pending a reviewed recovery decision.
-Then freeze independent multi-file labels for the planned native-baselines
-contract. See the post-CLI entry in SESSION.md for the observed revisions.
+The original citation-replay claim was archived. Its dependent native-baselines contract remains planned. The independent Frontend Lab repeat uses the frozen question, scorer and corpus exporter delivered in [PR #218](https://github.com/mortenbroesby/astrograph/pull/218). The new contract can start from the reviewed queue revision after merge.
 
 ## Persistent local index · [#203](https://github.com/mortenbroesby/astrograph/issues/203)
 
