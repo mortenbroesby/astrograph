@@ -23,6 +23,42 @@ class AiderReplayTests(unittest.TestCase):
         self.assertTrue(any(r["recovered_facts"] for r in first["attempts"]))
         self.assertTrue(all(r["provider_tokens"] is None for r in first["attempts"]))
 
+    def test_explicit_checkpoint_after_lookup_and_completed_removal(self):
+        record = copy.deepcopy(self.record)
+        record["attempts"] = record["attempts"][:1]
+        record["attempts"][0]["events"].pop()
+        record["checkpoint"] = "development-context-pending"
+        report = replay(record, self.objects)
+        self.assertEqual(report["status"], "incomplete")
+        self.assertEqual(report["attempts"][0]["outcome"], "context-pending")
+        del record["attempts"][0]["events"][0]["matches"]
+        self.assertEqual(replay(record, self.objects)["status"], "incomplete")
+        del record["checkpoint"]
+        with self.assertRaises(ValueError):
+            replay(record, self.objects)
+        record = copy.deepcopy(self.record)
+        record["attempts"][0]["events"].pop()
+        with self.assertRaisesRegex(ValueError, "missing selected-source"):
+            replay(record, self.objects)
+
+    def test_map_retry_and_pending_lookup_preserve_the_observed_prefix(self):
+        for count, state in enumerate(P["map"]["schedule"]):
+            record = copy.deepcopy(self.record)
+            record.update(setup=record["setup"][:count], attempts=[], checkpoint="map-" + state + "-pending")
+            report = replay(record, self.objects)
+            self.assertEqual((report["status"], report["shared_setup_attempts"]), ("incomplete", count))
+        for i, task in enumerate(P["order"]):
+            record = copy.deepcopy(self.record)
+            record["attempts"] = record["attempts"][:i + 1]
+            record["attempts"][-1]["events"] = []
+            record["checkpoint"] = task + "-lookup-pending"
+            result = replay(record, self.objects)
+            self.assertEqual(result["attempts"][-1]["outcome"], "lookup-pending")
+            self.assertEqual(len(result["attempts"]), i + 1)
+            record["checkpoint"] = task + "-context-pending"
+            with self.assertRaisesRegex(ValueError, "missing lookup"):
+                replay(record, self.objects)
+
     def test_wrong_file_as_selected(self):
         record = copy.deepcopy(self.record)
         event = next(e for row in record["attempts"] for e in row["events"] if e.get("sections"))

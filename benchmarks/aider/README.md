@@ -19,6 +19,14 @@ python3 -m unittest tests.test_aider_source_context
 
 Only public repository-map text and the selected read-only USER sections are distributed. The raw output boundaries cover the entire native stdout and stderr. Their digest and size are recorded separately. Source objects exist for verification only and may not supply missing output. This release uses the original [Zustand license](../comparators/ZUSTAND-LICENSE).
 
+Capture saves an atomic checkpoint before each native map, lookup and context command. An interrupted record replays the completed prefix and identifies the pending operation. Its ungraded source and provider outcomes remain unknown. The original full roster and all selected source operations are required for a completed result. Historical context checkpoints may lack parsed lookup matches. When explicitly identified as interrupted, replay verifies the lookup digest against pinned source before recovering its selection. The original streams check the completed events; unfinished streams for the single pending invocation remain ungraded.
+
+At capture, the driver checked the installed distribution metadata, versions and dependency list. A retrospective check compared all 225 retained package files against the released wheel, SHA-256 `386be777c7197494a020337f18c15660fe32a5b4a350123e583bd07ad25365d8`. Of these, 224 matched the frozen upstream commit byte for byte, with sorted path/hash manifest SHA-256 `15716935390b69c66cdd2ecf32b8b28da8d8d6d63cfab94cd7c58fb1f5e8c4ce`. The wheel supplied the generated file `aider/_version.py`. This later check authenticates the retained installation. [Published wheel and SHA-256](https://pypi.org/project/aider-chat/0.86.0/#files)
+
+```sh
+python3 -m benchmarks.aider.authenticate_install /path/to/aider-upstream /path/to/venv/lib/python3.12/site-packages /path/to/aider_chat-0.86.0-py3-none-any.whl
+```
+
 ## Rebuild the native capture
 
 The reference environment was Intel macOS with CPython 3.12.13, Aider 0.86.0, and ripgrep 15.2.0. The driver checks the installed distribution metadata, complete resolved package list, ripgrep executable bytes, two tokenizer resources and Git tree. The observed rg binary is the Intel macOS executable shipped with Codex. A nominal 1,024-token map budget configures Aider. It is not a measured token count.

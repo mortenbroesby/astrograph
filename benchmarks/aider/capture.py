@@ -129,12 +129,19 @@ def capture(a, out, stage):
     common = [str(config) if x=="<empty-yaml-object>" else x for x in P["common_argv"]]
     cli = [py, "-m","aider"] + common
     record = dict(schema=1,protocol_sha256=sha((HERE/"protocol.json").read_bytes()),setup=[],attempts=[])
-    def save():
-        (out/"record.json").write_text(json.dumps(record,indent=2)+"\n")
+    def save(checkpoint=None):
+        if checkpoint is None:
+            record.pop("checkpoint", None)
+        else:
+            record["checkpoint"] = checkpoint
+        temporary = out / "record.json.tmp"
+        temporary.write_text(json.dumps(record, indent=2) + "\n")
+        temporary.replace(out / "record.json")
     display = ""
     for state in P["map"]["schedule"]:
         name = "map-" + state
         stage["name"] = name
+        save(name + "-pending")
         args = P["map"]["argv"]
         event, stdout = run(out,name,cli+args,P["common_argv"]+args,checkout,env,P["map"]["timeout_seconds"])
         record["setup"].append(event)
@@ -143,7 +150,6 @@ def capture(a, out, stage):
             display = stdout[stdout.index(marker):].decode()
             event["display"] = display
             event["display_identity"] = identity(display.encode())
-        save()
         if display:
             break
     candidates = [p for p in advertised(display) if p in tracked][:P["lookup"]["path_limit"]]
@@ -151,14 +157,13 @@ def capture(a, out, stage):
         stage["name"] = task
         row = dict(task=task,setup_ref="shared-map",events=[],provider_tokens=None,grounded_success=None,agent_seconds=None,os_cache=None)
         record["attempts"].append(row)
-        save()
         if not candidates:
             continue
         query = identifier(P["prompts"][task])
         args = [*P["lookup"]["argv"][:-2],query,*candidates]
+        save(task + "-lookup-pending")
         event, stdout = run(out,task+"-lookup",[rg,*args],args,checkout,env,P["lookup"]["timeout_seconds"])
         row["events"].append(event)
-        save()
         if event["exit_code"] != 0:
             continue
         matches = stdout.decode().splitlines()
@@ -166,13 +171,13 @@ def capture(a, out, stage):
             raise ValueError("unexpected path in lookup")
         event["matches"] = matches
         selected = [path for path in matches if (checkout/path).stat().st_size <= P["context"]["max_file_bytes"]][:P["context"]["file_limit"]]
-        save()
         if selected:
+            save(task + "-context-pending")
             args = [word for path in selected for word in ("--read",path)] + ["--show-prompts"]
             event, stdout = run(out,task+"-context",cli+args,P["common_argv"]+args,checkout,env,P["context"]["timeout_seconds"])
             event["sections"] = sections(stdout, selected)
             row["events"].append(event)
-        save()
+    save()
 
 
 if __name__ == "__main__":

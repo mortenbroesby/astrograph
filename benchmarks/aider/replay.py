@@ -26,9 +26,22 @@ def check_event(event, name, args):
 def replay(record, objects):
     require(record["schema"] == 1 and record["protocol_sha256"] == sha((HERE/"protocol.json").read_bytes()),
             "wrong protocol")
-    require([row["task"] for row in record["attempts"]] == P["order"], "incomplete task roster")
+    checkpoint = record.get("checkpoint")
+    tasks = [row["task"] for row in record["attempts"]]
+    if checkpoint is None:
+        require(tasks == P["order"], "incomplete task roster")
+    else:
+        require(tasks == P["order"][:len(tasks)], "invalid checkpoint roster")
+        if tasks:
+            require(checkpoint in (tasks[-1] + "-lookup-pending", tasks[-1] + "-context-pending"),
+                    "invalid task checkpoint")
+        else:
+            index = len(record["setup"])
+            require(index < len(P["map"]["schedule"])
+                    and checkpoint == "map-" + P["map"]["schedule"][index] + "-pending",
+                    "invalid map checkpoint")
     display = ""
-    require(1 <= len(record["setup"]) <= len(P["map"]["schedule"]), "missing setup")
+    require(len(record["setup"]) <= len(P["map"]["schedule"]), "unexpected setup")
     for event, state in zip(record["setup"], P["map"]["schedule"]):
         require(not display, "unexpected setup retry")
         check_event(event, "map-" + state, P["common_argv"] + P["map"]["argv"])
@@ -37,6 +50,9 @@ def replay(record, objects):
             require(event["exit_code"] == 0 and display.splitlines()[0] == P["map"]["visible_start"]
                     and identity(display.encode()) == event["display_identity"]
                     and len(display.encode()) <= event["stdout"]["bytes"], "invalid map artifact")
+    if checkpoint and not tasks:
+        require(not display, "unexpected setup retry")
+        return dict(status="incomplete", shared_setup_attempts=len(record["setup"]), attempts=[])
     require(display or len(record["setup"]) == len(P["map"]["schedule"]), "missing warm retry")
     paths = advertised(display)
     # In this public frozen map all advertised source paths are tracked; require their tree proofs.
@@ -55,12 +71,19 @@ def replay(record, objects):
         if eligible:
             needle = identifier(P["prompts"][task])
             event = next(events,None)
+            if event is None and checkpoint == task + "-lookup-pending":
+                reports.append(dict(task=task, outcome="lookup-pending", selected=[], observed_source_paths=[],
+                                    recovered_facts=[], total_facts=len(facts), map_contains_target=path in paths,
+                                    provider_tokens=None, grounded_success=None, agent_seconds=None))
+                continue
             require(event is not None, "missing lookup")
             check_event(event,task+"-lookup",[*P["lookup"]["argv"][:-2],needle,*eligible])
             matches = sorted(p for p, data in sources.items() if needle.encode() in data)
             if event["exit_code"] in (0,1):
                 expected = "".join(p+"\n" for p in matches).encode()
-                require(event.get("matches",[]) == matches and event["stdout"] == identity(expected)
+                recorded_matches = event.get("matches", [] if not matches else None)
+                require((recorded_matches == matches or (recorded_matches is None and
+                        checkpoint == task + "-context-pending")) and event["stdout"] == identity(expected)
                         and event["exit_code"] == (0 if matches else 1), "lookup contradicts tracked source")
                 selected = [p for p in matches if len(sources[p]) <= P["context"]["max_file_bytes"]][:P["context"]["file_limit"]]
                 outcome = "no-match" if not matches else "no-bounded-source"
@@ -69,6 +92,12 @@ def replay(record, objects):
                 outcome = "lookup-failed"
         if selected:
             event = next(events,None)
+            if event is None and checkpoint == task + "-context-pending":
+                outcome = "context-pending"
+                reports.append(dict(task=task,map_contains_target=path in paths,selected=selected,
+                                    observed_source_paths=[],outcome=outcome,recovered_facts=[],
+                                    total_facts=len(facts),provider_tokens=None,grounded_success=None,agent_seconds=None))
+                continue
             require(event is not None, "missing selected-source operation")
             args = [word for p in selected for word in ("--read",p)] + ["--show-prompts"]
             check_event(event,task+"-context",P["common_argv"]+args)
@@ -90,7 +119,9 @@ def replay(record, objects):
                             observed_source_paths=sorted(shown),outcome=outcome,
                             recovered_facts=sorted(facts) if path in shown else [],
                             total_facts=len(facts),provider_tokens=None,grounded_success=None,agent_seconds=None))
-    return dict(shared_setup_attempts=len(record["setup"]),attempts=reports)
+    if checkpoint is not None:
+        require(checkpoint == tasks[-1] + "-" + reports[-1]["outcome"], "invalid checkpoint state")
+    return dict(status="incomplete" if checkpoint else "complete", shared_setup_attempts=len(record["setup"]),attempts=reports)
 
 
 def verify_raw(record, directory):
@@ -115,7 +146,10 @@ def verify_raw(record, directory):
                 require(sections(data, selected) == event["sections"], "source differs from native output")
     expected_files = {e["name"] + "." + stream for e in events for stream in ("stdout", "stderr")}
     actual_files = {path.name for path in directory.iterdir() if path.suffix in (".stdout", ".stderr")}
-    require(actual_files == expected_files, "raw command roster differs")
+    pending = record.get("checkpoint")
+    unfinished = ({pending.removesuffix("-pending") + "." + stream for stream in ("stdout", "stderr")}
+                  if pending else set())
+    require(expected_files <= actual_files <= expected_files | unfinished, "raw command roster differs")
 
 
 def main():
