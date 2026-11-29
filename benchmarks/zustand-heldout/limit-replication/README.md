@@ -42,3 +42,13 @@ On a capture host with the pinned package and o200k_base vocabulary already cach
 ```sh
 uv run --offline --python 3.12 --no-project --with tiktoken==0.14.0 python -B benchmarks/zustand-heldout/limit-replication/collect_replication.py verify target/replay-review/replication-private
 ```
+
+### Controller verification with writes and network denied
+
+Run this command from the prepared claimed worktree. It compares the immutable Git launch files and prelaunch timestamp to the actual trace chronology, validates all source blobs and blind grade commitments, negotiates real stdio with the original release directly and through both unchanged adapters using the null device, and reconstructs all portable costs with an already installed Python interpreter and pinned vocabulary. It needs no temporary directory or uv invocation.
+
+```sh
+python3 -B -O benchmarks/zustand-heldout/limit-replication/check_roundtrip.py --complete target/replay-review/matrix/passed.json
+```
+
+The independently witnessed [integration handoff](https://github.com/mortenbroesby/astrograph/issues/239#issuecomment-7257890597) records grading roles, the blind grade digest and the verified #225 and #239 publications. Its canonical comment projection is supplied in the controller-authenticated `target/replay-review/publication.json`.
