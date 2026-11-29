@@ -1,0 +1,9 @@
+# Prospective citation calibration
+
+Issue #299 compares the frozen anchor rule from #292/#294 with independent source judgments on sixteen new cases. The reader manifest SHA-256 is `6ce9f2d801975380f204eae7244f164c2fde8ad708a22c7d226deb3ac0d1969c`. The separate custodian manifest SHA-256 is `e8eb9df6e853059d809c076b28931ec4d3f4a4047134b59e1273cef4fb9d70eb`. Verify both before opening cases.
+
+Two readers independently inspect only the blind packet. Each records a case ID, verdict and source-based reason. Accept a supported claim when its cited lines in the assigned view substantiate the asserted behavior. Accept corroborating evidence under the same rule. Reject a wrong coordinate, irrelevant citation, out-of-view source, unsupported assertion or missing evidence for a positive claim. Accept an explicit abstention only when the assigned view leaves that point unresolved and the answer stays within what is known. Use disputed when the evidence genuinely leaves the judgment unresolved.
+
+For a whole answer every required fact needs supporting evidence or a justified abstention if the view makes it unknowable. Grade each added factual elaboration and extra citation. An unsupported elaboration or invalid extra citation fails whole-answer grounding even when a core fact is correct. Formatting gets a separate disposition. Where the unit is a single claim, report claim-level agreement only.
+
+Seal each reader's judgments before comparison. Retain each disagreement and unresolved case. Report agreement among readers, agreement of the frozen rule with consensus, false accepts, false rejects and disputed counts by evidence type with denominators. Keep held-back type and answer-key fields out of reader inputs. An independent replay must reproduce the counts and reject adjacent irrelevant, fabricated and out-of-view evidence. No historical grade changes. Adoption is a separate decision.
