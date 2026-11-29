@@ -551,14 +551,14 @@
       "Integrate deterministic checks through tests discovered by engineering/gate.py. Document larger controlled-host and live-agent tiers. An independent reviewer replays one acceptance, one regression and one incomparable result on the exact candidate."
     ],
     "specs": [
-      "openspec/changes/compare-grounded-journeys/design.md",
-      "openspec/changes/compare-grounded-journeys/specs/grounded-journey-comparison/spec.md",
+      "openspec/changes/archive/2026-11-29-compare-grounded-journeys/design.md",
+      "openspec/changes/archive/2026-11-29-compare-grounded-journeys/specs/grounded-journey-comparison/spec.md",
       "specs/implementation/benchmarks.md"
     ],
     "write_roots": [
       "benchmarks/",
       "tests/",
-      "openspec/changes/compare-grounded-journeys/tasks.md"
+      "openspec/changes/archive/2026-11-29-compare-grounded-journeys/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
