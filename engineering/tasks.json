@@ -834,5 +834,39 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "paired-wait4-resource-counters",
+    "status": "approved",
+    "depends_on": [
+      "paired-macos-resource-trials"
+    ],
+    "goal": "Retain and independently verify per-process context-switch and page-fault counts in paired source-graded measurements.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Attribute elapsed time and resource use",
+      "observed_gap": "Mac wait4 already reports four resource counters but the paired runner discards them while same-binary wall times vary.",
+      "developer_benefit": "Inspect CPU, scheduling and fault evidence for equivalent source-graded processes.",
+      "priority": "Incremental macOS attribution under #238, without a production or source-reader interface change."
+    },
+    "acceptance": [
+      "Record voluntary/involuntary switches and minor/major faults where supported by the existing wait4 collector. Distinguish zero, disabled, absent and historical fields. Use the same per-process boundary; do not sample another process or invent missing data.",
+      "Independently replay existing positive, control and deliberately stale reports through their original verdicts. New schema validation rejects negative or noninteger counts and contradictory availability. A failed source grade still excludes that pair from benefit.",
+      "Freeze the same-release workload and decision rule, run at least four balanced pairs on macOS, retain raw counters/CPU/timings and source grades, and report whether slower observations coincide with more involuntary switches under the specified CPU comparison. Preserve noise, ties, counter scope, and unsupported causal conclusions.",
+      "An independent reviewer checks one genuine waited process, recomputes the study comparison and reproduces historical, missing-counter and deliberately invalid or quality-regressed controls. Timing remains diagnostic in shared CI."
+    ],
+    "specs": [
+      "openspec/changes/attribute-wait4-resource-counters/design.md",
+      "openspec/changes/attribute-wait4-resource-counters/specs/paired-resource-counters/spec.md",
+      "benchmarks/local-index/resource-trials/README.md"
+    ],
+    "write_roots": [
+      "benchmarks/local-index/paired_resources.py",
+      "benchmarks/local-index/resource-trials/scheduler/",
+      "tests/test_paired_resources.py",
+      "openspec/changes/attribute-wait4-resource-counters/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1500
   }
 ]
