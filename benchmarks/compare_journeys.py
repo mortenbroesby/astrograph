@@ -8,16 +8,22 @@ from pathlib import Path
 
 if __package__:
     from . import measurement_replay as historical
+    from . import native_trial
 else:
     import measurement_replay as historical
+    import native_trial
 
 PILOT = historical.ROOT / "runs/native-pilot.json"
 POLICY = "stage0-native-quality-v1"
 
 
+class InvalidEvidence(ValueError):
+    """A controlled diagnostic safe to include in the public decision."""
+
+
 def check(condition, reason):
     if not condition:
-        raise ValueError(reason)
+        raise InvalidEvidence(reason)
 
 
 def identity(row):
@@ -35,13 +41,55 @@ def keyed(rows):
     return result
 
 
+def validate_usage(client, usage):
+    if usage is None:
+        return
+    if client == "codex":
+        check(isinstance(usage, dict) and usage.keys() <= set(native_trial.USAGE_FIELDS)
+              and all(v is None or native_trial.counter(v) is not None for v in usage.values()),
+              "invalid Codex usage")
+        for subset, total in (("cached_input_tokens", "input_tokens"), ("reasoning_output_tokens", "output_tokens")):
+            if usage.get(subset) is not None and usage.get(total) is not None:
+                check(usage[subset] <= usage[total], "inconsistent Codex usage subset")
+        return
+    amounts = {"totalNanoAiu", "totalPremiumRequestCost"}
+    check(isinstance(usage, dict) and usage.keys() <= amounts | {"tokenDetails"}
+          and all(usage.get(key) is None or native_trial.counter(usage[key]) is not None for key in amounts),
+          "invalid Copilot usage")
+    details = usage.get("tokenDetails")
+    if details is None:
+        return
+    check(isinstance(details, dict) and details.keys() <= {"input", "output", "cache_read", "cache_write"},
+          "invalid Copilot tokenDetails")
+    for bucket in details.values():
+        check(bucket is None or (isinstance(bucket, dict) and bucket.keys() <= {"tokenCount"}
+              and (bucket.get("tokenCount") is None or native_trial.counter(bucket["tokenCount"]) is not None)),
+              "invalid Copilot token bucket")
+
+
+def validate_tool_calls(client, calls):
+    check(isinstance(calls, list), "invalid tool_calls")
+    for call in calls:
+        if client == "codex":
+            check(isinstance(call, dict) and call.keys() == {"name", "ok"}
+                  and call["name"] == "command_execution" and type(call["ok"]) is bool, "invalid Codex tool_calls")
+        else:
+            check(isinstance(call, dict) and call.keys() == {"name"} and call["name"] in ("view", "glob", "grep", "rg"),
+                  "invalid Copilot tool_calls")
+
+
 def validate(raw, frozen):
     expected = set(frozen)
     check(not expected.difference(raw), "missing scheduled attempt")
     check(not set(raw).difference(expected), "unexpected attempt")
     fields = set.union(*(set(x) for x in frozen.values()))
+    # All frozen sessions produced an answer, but future failed sessions can end without one.
+    required_fields = fields - {"response", "reason"}
     for key, row in raw.items():
         check(not set(row).difference(fields), "unexpected field in raw evidence")
+        missing = required_fields.difference(row)
+        check(not missing, f"missing required fields: {', '.join(sorted(missing))}")
+        validate_tool_calls(row["client"], row["tool_calls"])
         check(all(row[k] == frozen[key][k] for k in ("version", "model", "revision")),
               "incompatible client version, model or source revision")
         elapsed = row["elapsed_seconds"]
@@ -50,13 +98,7 @@ def validate(raw, frozen):
         check(row["portable_transcript_tokens"] is None, "unexpected portable counter for historical protocol")
         check(type(row["process_status"]) is int or row["process_status"] in ("unavailable", "timeout"),
               "invalid process outcome")
-        if row["client"] == "codex" and row["native_usage"] is not None:
-            usage = row["native_usage"]
-            check(isinstance(usage, dict) and all(v is None or type(v) is int and v >= 0 for v in usage.values()),
-                  "invalid Codex usage")
-            for subset, total in (("cached_input_tokens", "input_tokens"), ("reasoning_output_tokens", "output_tokens")):
-                if usage.get(subset) is not None and usage.get(total) is not None:
-                    check(usage[subset] <= usage[total], "inconsistent Codex usage subset")
+        validate_usage(row["client"], row["native_usage"])
 
 
 def control_rows(rows, control):
@@ -207,10 +249,15 @@ def main():
         report = compare(args)
         print(json.dumps(report, allow_nan=False, indent=2))
         return {"no-regression": 0, "regression": 1, "incomparable": 2}[report["decision"]]
-    except (OSError, KeyError, TypeError, AttributeError, OverflowError, ValueError) as error:
-        print(json.dumps(dict(schema_version=1, policy=POLICY, required_costs=sorted(set(args.require or [])),
-                              decision="incomparable", reason=str(error))))
-        return 2
+    except InvalidEvidence as error:
+        reason = str(error)
+    except OSError:
+        reason = "evidence file unavailable"
+    except (KeyError, TypeError, AttributeError, OverflowError, RecursionError, ValueError):
+        reason = "malformed or unverifiable evidence"
+    print(json.dumps(dict(schema_version=1, policy=POLICY, required_costs=sorted(set(args.require or [])),
+                          decision="incomparable", reason=reason)))
+    return 2
 
 
 if __name__ == "__main__":

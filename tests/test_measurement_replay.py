@@ -62,6 +62,15 @@ class MeasurementReplayTests(unittest.TestCase):
         self.assertIsNone(measurement.rate([1, None], 1))
         self.assertIsNone(measurement.rate([1, 2], 0))
 
+    def test_original_scorer_runs_with_missing_timing(self):
+        rows = json.loads((measurement.ROOT / 'runs/native-pilot.json').read_text())
+        rows[0]['elapsed_seconds'] = None
+        with patch.object(measurement.report, 'summarize', wraps=measurement.report.summarize) as scorer:
+            result = measurement.build_report(measurement.ROOT, rows, measurement.PINS)
+        scorer.assert_called_once()
+        attempt = next(r for r in result['attempts'] if r['suite'] == 'native-pilot')
+        self.assertIsNone(attempt['elapsed_seconds'])
+
     def test_reproducible_and_matches_recorded_verdicts(self):
         first = measurement.replay_all()
         self.assertEqual(first, measurement.replay_all())

@@ -34,16 +34,17 @@ def normalized_usage(row):
     if row['version'] != 'codex-cli 0.162.1' or row['client'] != 'codex' or row['process_status'] != 0:
         return None
     usage = row['native_usage']
-    required = ('input_tokens', 'output_tokens', 'cached_input_tokens', 'cache_write_input_tokens', 'reasoning_output_tokens')
+    required = ('input_tokens', 'output_tokens')
     if (not usage or any(usage.get(key) is None for key in required)
             or not (usage['input_tokens'] or usage['output_tokens'])):
         return None
+    cached = usage.get('cached_input_tokens')
     return dict(total=usage['input_tokens'] + usage['output_tokens'],
                 input=usage['input_tokens'], output=usage['output_tokens'],
-                uncached_input=usage['input_tokens'] - usage['cached_input_tokens'],
-                cache_read_input=usage['cached_input_tokens'],
-                cache_write_input=usage['cache_write_input_tokens'],
-                reasoning_output=usage['reasoning_output_tokens'])
+                uncached_input=usage['input_tokens'] - cached if cached is not None else None,
+                cache_read_input=cached,
+                cache_write_input=usage.get('cache_write_input_tokens'),
+                reasoning_output=usage.get('reasoning_output_tokens'))
 
 
 def replay_all(root=ROOT):
@@ -100,10 +101,11 @@ def build_report(root, native, pins):
                             normalized_tokens=normalized_usage(row), monetary_cost=None, version=row['version'],
                             model=row['model'], source_revision=row['revision']))
     # Compare against the original aggregate scorer, independently of saved status.
-    # The original native report expects a measured duration on every row.
-    # External pilot-shaped evidence can lack durations and still be graded.
-    originals = (report.summarize(native, questions, corpus)
-                 if all(row['elapsed_seconds'] is not None for row in native) else None)
+    # The original scorer requires numeric durations only to calculate a median.
+    # Substitute a disposable value for that unused statistic, never for the report.
+    scorer_rows = [dict(row, elapsed_seconds=0 if row['elapsed_seconds'] is None else row['elapsed_seconds'])
+                   for row in native]
+    originals = report.summarize(scorer_rows, questions, corpus)
     grouped = defaultdict(list)
     for record in records:
         key = (record['suite'], record['client'], record['question'], record['timing_boundary'],
@@ -121,7 +123,7 @@ def build_report(root, native, pins):
                                [r['normalized_tokens']['total'] if r['normalized_tokens'] else None for r in rows],
                                successes),
                            monetary_cost_per_grounded_success=None))
-        if suite == 'native-pilot' and originals is not None:
+        if suite == 'native-pilot':
             original = next(o for o in originals if o['client'] == client and o['question'] == question)
             if (original['trials'], original['grounded_answers']) != (len(rows), successes):
                 raise ValueError(f'{client}/{question}: historical scorer disagreement')
