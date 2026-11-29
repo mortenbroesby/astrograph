@@ -4,6 +4,8 @@
 - [ ] 1.2 On native Apple Silicon and Intel, install the same tgz with lifecycle scripts disabled in a clean prefix from a disposable registry. Verify its digest, installed universal executable bytes, native argv and exit status, version and live stdio retrieval through EOF. Verify npm rejects installation on unsupported hosts.
 - [ ] 1.3 Upload the exact tested tgz from each job as native-npm-darwin-arm64 and native-npm-darwin-x64 respectively. Compare both with the original packed bytes. Verify upgrade and rollback in the disposable registry. Document coverage.
 
+The engineering workflow packs once, installs on both native macOS runners, and tests Linux platform rejection. Its two Mac artifacts are the inputs to manual promotion.
+
 Record staging evidence in backlog #304 after the verified parity prerequisite integrates.
 
 ## 2. Deliver through the existing trusted publishing pipeline

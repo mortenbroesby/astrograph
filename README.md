@@ -4,6 +4,14 @@ Astrograph helps coding agents find and cite source in a local checkout. Its Rus
 
 Start with the Codex walkthrough below. For product direction, read the [roadmap](specs/roadmap.md). For design decisions and measured results, see the [specification index](specs/README.md) and [benchmarks](benchmarks/README.md). The [original TypeScript implementation](https://github.com/mortenbroesby/astrograph/tree/2da8774) is available separately.
 
+## Install with npm on macOS
+
+On Apple Silicon or Intel, run `npm install --global astrograph@2.0.0`, then
+`astrograph --version`. The package ships one universal native executable,
+including when npm lifecycle scripts are disabled. Staging installs the same
+tarball on both Mac architectures and tests stdio, upgrade and rollback before
+manual promotion to npm and the matching GitHub release.
+
 ## Install the pinned Rust build with Homebrew on macOS
 
 With Homebrew installed, create a local tap and copy the formula into it. Use

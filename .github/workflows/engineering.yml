@@ -122,6 +122,96 @@ jobs:
           git init -q "$fixture"
           git -C "$fixture" fetch -q --depth=1 https://github.com/mortenbroesby/frontend-lab.git 1f7ac856af8054cdc1fedd9a9d54637fb2415771
           python3 -B benchmarks/frontend-lab/retrieve.py target/release/astrograph "$fixture"
+      - name: Check native package version
+        run: test "$(target/release/astrograph --version)" = "astrograph $(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-input-${{ matrix.host }}
+          path: native checkout ü/target/release/astrograph
+          if-no-files-found: error
+  npm-pack:
+    needs: native-release
+    runs-on: macos-15
+    outputs:
+      digest: ${{ steps.pack.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.13.0'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: native-input-*
+          path: inputs
+      - id: pack
+        run: |
+          python3 -B -m unittest discover -s packaging/npm
+          python3 -B packaging/npm/stage.py inputs/native-input-aarch64-apple-darwin/astrograph inputs/native-input-x86_64-apple-darwin/astrograph packed
+          echo "digest=$(shasum -a 256 packed/*.tgz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: universal-npm-candidate
+          path: packed/*.tgz
+          if-no-files-found: error
+  npm-install:
+    name: Native npm install (${{ matrix.cpu }})
+    needs: npm-pack
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            cpu: arm64
+          - runner: macos-15-intel
+            cpu: x64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.13.0'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: universal-npm-candidate
+          path: packed
+      - name: Install and verify immutable package bytes
+        env:
+          EXPECTED: ${{ needs.npm-pack.outputs.digest }}
+          CPU: ${{ matrix.cpu }}
+        run: |
+          files=(packed/*.tgz)
+          test "${#files[@]}" = 1
+          echo "$EXPECTED  ${files[0]}" | shasum -a 256 -c -
+          python3 -B rust/tests/npm_install.py "${files[0]}" "$CPU"
+          echo "$EXPECTED  ${files[0]}" | shasum -a 256 -c -
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-npm-darwin-${{ matrix.cpu }}
+          path: packed/*.tgz
+          if-no-files-found: error
+  npm-unsupported:
+    needs: npm-pack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.13.0'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: universal-npm-candidate
+          path: packed
+      - name: Verify npm rejects the Mac package on Linux
+        run: python3 -B rust/tests/npm_install.py packed/*.tgz linux
   homebrew-install:
     name: Homebrew installed stdio (arm64 macOS)
     runs-on: macos-15
