@@ -96,3 +96,24 @@ class RuntimeAttribution(unittest.TestCase):
         self.assertEqual(result['groups']['unknown']['delivered_tokens'],7)
         self.assertEqual(result['unresolved_operations'],1)
         self.assertEqual(result['outcomes']['unknown'],1)
+
+    def test_unlinked_observed_delivery_counted_once_in_unknown_group(self):
+        self.inference({'input':[{'type':'function_call_output','call_id':'unobserved','output':'1234567'}]},
+                       {'output_items':[]})
+        self.event('rollout_ended',status='completed')
+        attr=visible.measure(self.root,len,runtime_attribution=True)['runtime_attribution']
+        bucket=attr['groups']['unknown']
+        self.assertEqual((bucket['parents'],bucket['deliveries'],bucket['delivered_tokens']),(0,1,7))
+        self.assertEqual(sum(g['deliveries'] for g in attr['groups'].values()),1)
+        self.assertEqual(attr['unlinked_deliveries'],[{'request':1,'event':1,'part_tokens':[7]}])
+
+    def test_missing_request_input_withholds_complete_cohort_cost(self):
+        self.inference({'input':[]},{'output_items':[{'type':'function_call','call_id':'a','arguments':'{}'}]})
+        self.inference({'input':[{'type':'function_call_output','call_id':'a','output':'1234567'}]},
+                       {'output_items':[]})
+        self.inference({}, {'output_items':[]})
+        self.event('rollout_ended',status='completed')
+        attr=visible.measure(self.root,len,runtime_attribution=True)['runtime_attribution']
+        self.assertEqual(attr['delivery_coverage_omissions'],['request_input'])
+        self.assertEqual(attr['groups']['unmatched']['known_delivered_tokens'],7)
+        self.assertTrue(all(g['delivered_tokens'] is None and g['partial'] for g in attr['groups'].values()))

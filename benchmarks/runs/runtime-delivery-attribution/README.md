@@ -28,3 +28,5 @@ From the repository root, `python3 -B benchmarks/runs/runtime-delivery-attributi
 ```sh
 python3 -B -O benchmarks/runs/runtime-delivery-attribution/verify.py --prepared target/replay-review/matrix/passed.json
 ```
+
+An observed output without a corresponding visible call belongs once in the unknown group with no invented parent. When a request's input or the remainder of a rollout is missing, unseen redeliveries cannot be excluded. All groups retain their observed subtotals and return null for complete result-token totals.

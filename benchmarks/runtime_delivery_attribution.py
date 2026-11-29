@@ -109,8 +109,17 @@ class Attribution:
                     bucket['known_delivered_tokens'] += sum(delivery['part_tokens'])
             records.append(dict(ordinal=call['call'], request=call['request'], event=self.parents[identity],
                                 group=group, deliveries=deliveries, operations=operations, missing_delivery=not deliveries))
+        unknown = groups['unknown']
+        for delivery in self.unlinked_deliveries:
+            unknown['deliveries'] += 1
+            if delivery['part_tokens'] is None:
+                unknown['unknown_deliveries'] += 1
+            else:
+                unknown['known_delivered_tokens'] += sum(delivery['part_tokens'])
+
+        missing_inputs = sorted(omissions.intersection({'request_input','incomplete_rollout'}))
         for bucket in groups.values():
-            bucket['partial'] = bool(bucket['unknown_deliveries'] or bucket['missing_deliveries'])
+            bucket['partial'] = bool(missing_inputs or bucket['unknown_deliveries'] or bucket['missing_deliveries'])
             bucket['delivered_tokens'] = None if bucket['partial'] else bucket['known_delivered_tokens']
         return dict(schema_version=1, parents=records, groups=groups,
                     operations={key:labels[key] for key in LABELS},
@@ -119,5 +128,6 @@ class Attribution:
                     duplicate_start_ids=len(self.invalid_start_ids), orphan_terminal_ids=orphan_ends,
                     root_rollout_complete='incomplete_rollout' not in omissions,
                     source_grounding=None,
-                    unlinked_deliveries=self.unlinked_deliveries, starts_before_parent=early,
+                    unlinked_deliveries=self.unlinked_deliveries, delivery_coverage_omissions=missing_inputs,
+                    starts_before_parent=early,
                     invocation_payloads_sha256=self.digest.hexdigest())
