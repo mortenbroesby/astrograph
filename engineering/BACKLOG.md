@@ -4,7 +4,7 @@ Use the [roadmap](../specs/roadmap.md) for product order and the [task queue](ta
 
 ## Intake and triage
 
-GitHub Issues is the inbox. Leave new reports open until there is capacity to triage them. At triage, merge a repository record that captures the problem, acceptance criteria, outstanding work, dependencies, evidence and priority. For a duplicate, link the existing record and add any new criteria there. Link the merged record from the issue and close the intake as transferred. Keep outstanding work unchecked until delivery evidence lands.
+GitHub Issues is the inbox. Use the [issue template](../.github/ISSUE_TEMPLATE/intake.md) for new reports. Leave new reports open until there is capacity to triage them. At triage, copy the [backlog template](backlog/TEMPLATE.md) into this folder’s backlog directory, name it after the intake number, and merge a record that captures the problem, acceptance criteria, outstanding work, dependencies, evidence and priority. For a duplicate, link the existing record and add any new criteria there. Link the merged record from the issue and close the intake as transferred. Keep outstanding work unchecked until delivery evidence lands.
 
 ## Priority index
 
