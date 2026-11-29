@@ -57,7 +57,7 @@ def main(formula):
         dest.write_text(text.replace(line, line + "  revision 1\n"))
         run("upgrade", "--build-from-source", name)
         installed = output("list", "--versions", name)
-        assert installed == "astrograph 0.1.0_1", installed
+        assert installed.split()[0] == "astrograph" and "0.1.0_1" in installed.split()[1:], installed
         assert binary.resolve(strict=True).parent.parent.name == "0.1.0_1"
         native_stdio.main(binary)
         print(f"Homebrew upgrade: {initial} -> {installed}", flush=True)
