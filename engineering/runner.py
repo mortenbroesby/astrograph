@@ -114,6 +114,7 @@ def review_inventory(binding, verify_job):
 
 def matching_job_digest(path, number):
     size = path.stat().st_size
+    checked(0 < size <= 4 * 1024 * 1024, "Invalid local job log length.")
     digest = hashlib.sha256()
     remaining = size
     deadline = time.monotonic() + 60
@@ -121,7 +122,9 @@ def matching_job_digest(path, number):
                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as child:
         try:
             while True:
-                readable, _, _ = io_select.select([child.stdout], [], [], max(0, deadline - time.monotonic()))
+                timeout = deadline - time.monotonic()
+                checked(timeout > 0, "Timed out reading hosted job log.")
+                readable, _, _ = io_select.select([child.stdout], [], [], timeout)
                 checked(readable, "Timed out reading hosted job log.")
                 chunk = os.read(child.stdout.fileno(), min(65536, remaining + 1))
                 if not chunk:
