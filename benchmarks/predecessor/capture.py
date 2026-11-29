@@ -22,6 +22,8 @@ def sha(data):
 
 def dependency_identity(modules):
     """Hash installed module bytes and relative symlink targets, excluding test caches and host metadata."""
+    if not modules.is_dir():
+        raise FileNotFoundError("installed module directory is unavailable")
     digest = hashlib.sha256()
     counts = {"files": 0, "links": 0}
     for directory, dirs, files in os.walk(modules):
@@ -46,63 +48,101 @@ def dependency_identity(modules):
     return {**counts, "sha256": digest.hexdigest()}
 
 
-def capture(args):
+def empty_attempt(slot):
+    return dict(task=slot["task"], events=[], error=None, os_cache=None,
+                provider_tokens=None, grounded_success=None, agent_seconds=None)
+
+
+def collect(args, record, save):
     node, modules = args.node.resolve(), args.modules.resolve()
-    pin = json.loads((HERE / "installed.json").read_bytes())
-    if dependency_identity(modules) != pin or sha((modules / ".pnpm/lock.yaml").read_bytes()) != PROTOCOL["dependency_lock_sha256"]:
-        raise ValueError("installed dependency identity differs")
+    installed = dependency_identity(modules)
+    record["installed"] = installed
+    lock_hash = sha((modules / ".pnpm/lock.yaml").read_bytes())
+    if lock_hash != PROTOCOL["dependency_lock_sha256"]:
+        raise ValueError("installed lock differs")
+    if installed != json.loads((HERE / "installed.json").read_bytes()):
+        raise ValueError("installed module bytes differ")
     if subprocess.check_output([node, "--version"], text=True).strip() != PROTOCOL["node"]:
         raise ValueError("Node version differs")
-    record = dict(version=1, protocol_sha256=sha((HERE/"protocol.json").read_bytes()),
-                  installed=pin, predecessor_tree=TOOL_TREE, node_sha256=sha(node.read_bytes()),
-                  host=dict(system=platform.system(), machine=platform.machine()), attempts=[])
-    # Exclusive creation prevents accidentally replacing a completed or partial capture.
-    with args.output.open("x") as output:
-        def save():
-            output.seek(0)
-            output.write(json.dumps(record, indent=2)+"\n")
-            output.truncate()
-            output.flush()
+    record["node_sha256"] = sha(node.read_bytes())
+    with tempfile.TemporaryDirectory() as tmp:
+        scratch = Path(tmp).resolve()
+        tool = full_corpus.extract_corpus(dict(revision=PROTOCOL["predecessor"], tree=TOOL_TREE),
+                                          scratch, args.tool_repo)
+        if sha((tool / "pnpm-lock.yaml").read_bytes()) != lock_hash:
+            raise ValueError("source dependency lock differs")
+        (tool / "node_modules").symlink_to(modules, target_is_directory=True)
+        for slot in PROTOCOL["roster"]:
+            row = empty_attempt(slot)
+            record["attempts"].append(row)
+            save()
+            try:
+                directory = scratch / slot["task"]
+                directory.mkdir()
+                label = dict(revision=PROTOCOL["corpus_revision"], tree=PROTOCOL["corpus_tree"])
+                corpus = full_corpus.extract_corpus(label, directory, args.corpus_repo)
+                paths = {"{node}": str(node), "CORPUS": str(corpus)}
 
+                def run(stage, value=None):
+                    suffix = [value if x in ("QUERY", "RETURNED_ID") else x
+                              for x in PROTOCOL["commands"][stage]]
+                    argv = ["{node}", "--import=tsx", "src/cli.ts", *suffix]
+                    event, out = step(row["events"], stage, argv, paths, tool)
+                    save()
+                    if event["error"] or event["returncode"] != 0:
+                        return None
+                    return json.loads(out)
+
+                if run("index") is None:
+                    continue
+                found = run("discovery", slot["query"])
+                if found is not None:
+                    ids = dict.fromkeys(item["id"] for item in found["items"])
+                    for symbol in list(ids)[:5]:
+                        run("expansion", symbol)
+            except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+                row["error"] = type(exc).__name__
+            save()
+
+
+def capture(args):
+    record = dict(version=1, protocol_sha256=sha((HERE / "protocol.json").read_bytes()),
+                  installed=None, predecessor_tree=TOOL_TREE, node_sha256=None,
+                  host=dict(system=platform.system(), machine=platform.machine()), attempts=[])
+    # Reserve this destination once. Later snapshots replace only our own reservation.
+    args.output.touch(exist_ok=False)
+
+    def save():
+        with tempfile.NamedTemporaryFile(mode="w", dir=args.output.parent, delete=False) as tmp:
+            staged = Path(tmp.name)
+            try:
+                json.dump(record, tmp, indent=2)
+                tmp.write("\n")
+                tmp.flush()
+                os.fsync(tmp.fileno())
+            except BaseException:
+                staged.unlink(missing_ok=True)
+                raise
+        try:
+            staged.replace(args.output)
+        finally:
+            staged.unlink(missing_ok=True)
+
+    save()
+    try:
+        collect(args, record, save)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        if record["attempts"]:
+            raise
+        record["setup_error"] = str(exc) if type(exc) is ValueError else type(exc).__name__
+        record["attempts"] = [empty_attempt(slot) for slot in PROTOCOL["roster"]]
         save()
-        with tempfile.TemporaryDirectory() as tmp:
-            scratch=Path(tmp).resolve()
-            tool=full_corpus.extract_corpus(dict(revision=PROTOCOL["predecessor"], tree=TOOL_TREE),scratch,args.tool_repo)
-            if sha((tool/"pnpm-lock.yaml").read_bytes()) != PROTOCOL["dependency_lock_sha256"]:
-                raise ValueError("source dependency lock differs")
-            (tool/"node_modules").symlink_to(modules, target_is_directory=True)
-            for slot in PROTOCOL["roster"]:
-                row=dict(task=slot["task"], events=[], error=None, os_cache=None, provider_tokens=None, grounded_success=None, agent_seconds=None)
-                record["attempts"].append(row)
-                save()
-                try:
-                    directory=scratch/slot["task"]
-                    directory.mkdir()
-                    label=dict(revision=PROTOCOL["corpus_revision"],tree=PROTOCOL["corpus_tree"])
-                    corpus=full_corpus.extract_corpus(label,directory,args.corpus_repo)
-                    paths={"{node}":str(node), "CORPUS":str(corpus)}
-                    def run(stage, value=None):
-                        suffix=[value if x in ("QUERY","RETURNED_ID") else x for x in PROTOCOL["commands"][stage]]
-                        argv=["{node}","--import=tsx","src/cli.ts",*suffix]
-                        event, out=step(row["events"],stage,argv,paths,tool)
-                        save()
-                        if event["error"] or event["returncode"] != 0:
-                            return None
-                        return json.loads(out)
-                    if run("index") is None:
-                        continue
-                    found=run("discovery",slot["query"])
-                    if found is not None:
-                        ids=dict.fromkeys(item["id"] for item in found["items"])
-                        for symbol in list(ids)[:5]:
-                            run("expansion",symbol)
-                except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
-                    row["error"]=type(exc).__name__
-                save()
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     for key in ("node","modules","tool-repo","corpus-repo","output"):
         parser.add_argument("--"+key,type=Path,required=True)
-    capture(parser.parse_args())
+    raise SystemExit(capture(parser.parse_args()))
