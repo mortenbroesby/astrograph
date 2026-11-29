@@ -25,6 +25,7 @@ def search_results(binary, checkout, query, limits, *, cache=None, **arguments):
     ]
     env = os.environ.copy()
     env.pop("ASTROGRAPH_CACHE_DIR", None)
+    env["ASTROGRAPH_NO_CACHE"] = "1" if cache is None else "0"
     if cache is not None:
         env["ASTROGRAPH_CACHE_DIR"] = str(cache)
     output = subprocess.run(
@@ -73,6 +74,43 @@ class WorktreeSearchTests(unittest.TestCase):
             span = source[hit["start_byte"]:hit["end_byte"]]
             self.assertEqual(span, expected[hit["path"]])
             self.assertEqual(hit["excerpt"].encode(), span)
+
+    def test_default_cache_and_scan_only(self):
+        profile = self.left.with_name("profile")
+        profile.mkdir()
+        env = dict(os.environ, HOME=str(profile), XDG_CACHE_HOME=str(profile / "xdg"),
+                   LOCALAPPDATA=str(profile / "local"), ASTROGRAPH_INDEX_STATS="1")
+        env.pop("ASTROGRAPH_CACHE_DIR", None)
+        env.pop("ASTROGRAPH_NO_CACHE", None)
+        base = profile / ("Library/Caches" if sys.platform == "darwin" else
+                          "local" if os.name == "nt" else "xdg")
+        directory = base / "astrograph"
+        (self.left / "item.ts").write_text("function price() { return 4 }")
+        for mode, cold, warm in [("declarations", "parsed=1 reused=0", "parsed=0 reused=1"),
+                                 ("lexical", "scanned=1 reused=0", "scanned=0 reused=1")]:
+            request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+                "name": "search_code", "arguments": {"mode": mode, "query": "price"}}}
+
+            def run(**overrides):
+                return subprocess.run([self.binary, "serve", "--root", self.left],
+                                      input=json.dumps(request) + "\n", capture_output=True,
+                                      text=True, env=dict(env, **overrides), check=True, timeout=15)
+
+            disabled = run(ASTROGRAPH_NO_CACHE="1")
+            self.assertIn(cold, disabled.stderr)
+            self.assertFalse((directory / f"{mode}-v1.sqlite3").exists())
+            first = run()
+            self.assertIn(cold, first.stderr)
+            self.assertTrue((directory / f"{mode}-v1.sqlite3").is_file())
+            second = run()
+            self.assertIn(warm, second.stderr)
+            self.assertEqual(first.stdout, disabled.stdout)
+            self.assertEqual(second.stdout, first.stdout)
+            self.assertIn(cold, run(ASTROGRAPH_NO_CACHE="1").stderr)
+            self.assertIn(cold, run(ASTROGRAPH_CACHE_DIR=str(self.left / "cache")).stderr)
+            self.assertFalse((self.left / "cache").exists())
+        if os.name == "posix":
+            self.assertEqual(directory.stat().st_mode & 0o777, 0o700)
 
     def test_incremental_declarations_in_concurrent_worktrees(self):
         cache = self.left.with_name("cache")

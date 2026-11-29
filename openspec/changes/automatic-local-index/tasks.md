@@ -1,0 +1,4 @@
+- [x] Resolve private platform storage and an explicit scan-only fallback.
+- [x] Reuse extracted declaration records under the existing background-work budget.
+- [x] Exercise two fresh processes, cache disablement, permissions and checkout cleanliness.
+- [x] Update client setup and rerun the pinned scan-parity workload.

@@ -1,7 +1,82 @@
 //! Disposable derived data. Worktree membership always comes from the live walker.
 use rusqlite::{Connection, OpenFlags, params};
 use serde::{Serialize, de::DeserializeOwned};
-use std::{env, path::Path, time::Duration};
+#[cfg(unix)]
+use std::os::unix::fs::DirBuilderExt;
+use std::{
+    env, fs,
+    path::{Component, Path, PathBuf},
+    time::Duration,
+};
+
+pub(crate) fn enabled() -> bool {
+    env::var_os("ASTROGRAPH_NO_CACHE").as_deref() != Some(std::ffi::OsStr::new("1"))
+}
+
+fn default_directory() -> Option<PathBuf> {
+    #[cfg(target_os = "macos")]
+    let base = PathBuf::from(env::var_os("HOME")?).join("Library/Caches");
+    #[cfg(windows)]
+    let base = PathBuf::from(env::var_os("LOCALAPPDATA")?);
+    #[cfg(not(any(target_os = "macos", windows)))]
+    let base = env::var_os("XDG_CACHE_HOME")
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .or_else(|| Some(PathBuf::from(env::var_os("HOME")?).join(".cache")))?;
+    Some(base.join("astrograph"))
+}
+
+fn cache_directory(root: &Path, write: bool) -> Option<PathBuf> {
+    if !enabled() {
+        return None;
+    }
+    let directory = env::var_os("ASTROGRAPH_CACHE_DIR")
+        .map(PathBuf::from)
+        .or_else(default_directory)?;
+    if !directory.is_absolute() || directory.components().any(|c| c == Component::ParentDir) {
+        return None;
+    }
+    let root = root.canonicalize().ok()?;
+    if directory.starts_with(&root) {
+        return None;
+    }
+    // Resolve existing ancestors before creating a missing directory. A symlink
+    // in the configured cache base may resolve into the selected checkout.
+    let mut ancestor = directory.as_path();
+    let mut missing = Vec::new();
+    while ancestor.symlink_metadata().is_err() {
+        if !write {
+            return None;
+        }
+        missing.push(ancestor.file_name()?);
+        ancestor = ancestor.parent()?;
+    }
+    let mut resolved = ancestor.canonicalize().ok()?;
+    if !resolved.is_dir() || resolved.starts_with(&root) {
+        return None;
+    }
+    for name in missing.into_iter().rev() {
+        resolved.push(name);
+        if resolved.starts_with(&root) {
+            return None;
+        }
+        #[cfg(unix)]
+        let created = fs::DirBuilder::new().mode(0o700).create(&resolved);
+        #[cfg(not(unix))]
+        let created = fs::create_dir(&resolved);
+        if let Err(error) = created
+            && error.kind() != std::io::ErrorKind::AlreadyExists
+        {
+            return None;
+        }
+        // Require the newly observed component to be a directory, including
+        // when another process created it first.
+        if !resolved.symlink_metadata().ok()?.is_dir() {
+            return None;
+        }
+    }
+    Some(resolved)
+}
 
 pub(crate) struct Index {
     db: Connection,
@@ -19,10 +94,7 @@ impl Index {
     }
 
     fn connect(root: &Path, lexical: bool, write: bool) -> Option<Self> {
-        let dir = std::fs::canonicalize(env::var_os("ASTROGRAPH_CACHE_DIR")?).ok()?;
-        if !dir.is_dir() || dir.starts_with(root.canonicalize().ok()?) {
-            return None;
-        }
+        let dir = cache_directory(root, write)?;
         let flags = if write {
             OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_CREATE
         } else {
