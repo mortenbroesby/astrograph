@@ -297,12 +297,14 @@
           "direction": "request",
           "id": 3,
           "method": "tools/call",
-          "tool": "read_selected"
+          "tool": "read_selected",
+          "uses_returned_handle": true
         },
         {
           "direction": "response",
           "id": 3,
           "method": null,
+          "read_current_fixture": true,
           "version": null,
           "result_keys": [
             "content"
@@ -318,17 +320,34 @@
           "direction": "response",
           "id": 4,
           "method": null,
+          "resolved_fixture": true,
           "version": null,
           "result_keys": [
             "content"
           ]
+        },
+        {
+          "summary": {
+            "client": "codex",
+            "exit": 0,
+            "calls": [
+              "search_code",
+              "read_selected",
+              "follow_import"
+            ],
+            "literal_in_answer": true,
+            "used_returned_handle": true,
+            "read_current_fixture": true,
+            "resolved_fixture": true
+          }
         }
       ],
       "copilot": [
         {
           "direction": "request",
           "id": 0,
-          "method": "server/discover"
+          "method": "server/discover",
+          "metadata_version": "2026-07-28"
         },
         {
           "direction": "response",
@@ -396,12 +415,14 @@
           "direction": "request",
           "id": 4,
           "method": "tools/call",
-          "tool": "read_selected"
+          "tool": "read_selected",
+          "uses_returned_handle": true
         },
         {
           "direction": "response",
           "id": 4,
           "method": null,
+          "read_current_fixture": true,
           "version": null,
           "result_keys": [
             "content"
@@ -417,10 +438,26 @@
           "direction": "response",
           "id": 5,
           "method": null,
+          "resolved_fixture": true,
           "version": null,
           "result_keys": [
             "content"
           ]
+        },
+        {
+          "summary": {
+            "client": "copilot",
+            "exit": 0,
+            "calls": [
+              "search_code",
+              "read_selected",
+              "follow_import"
+            ],
+            "literal_in_answer": true,
+            "used_returned_handle": true,
+            "read_current_fixture": true,
+            "resolved_fixture": true
+          }
         }
       ]
     },
@@ -487,12 +524,14 @@
           "direction": "request",
           "id": 3,
           "method": "tools/call",
-          "tool": "read_selected"
+          "tool": "read_selected",
+          "uses_returned_handle": true
         },
         {
           "direction": "response",
           "id": 3,
           "method": null,
+          "read_current_fixture": true,
           "version": null,
           "result_keys": [
             "content"
@@ -508,10 +547,26 @@
           "direction": "response",
           "id": 4,
           "method": null,
+          "resolved_fixture": true,
           "version": null,
           "result_keys": [
             "content"
           ]
+        },
+        {
+          "summary": {
+            "client": "codex",
+            "exit": 0,
+            "calls": [
+              "search_code",
+              "read_selected",
+              "follow_import"
+            ],
+            "literal_in_answer": true,
+            "used_returned_handle": true,
+            "read_current_fixture": true,
+            "resolved_fixture": true
+          }
         }
       ],
       "copilot": [
@@ -587,12 +642,14 @@
           "direction": "request",
           "id": 4,
           "method": "tools/call",
-          "tool": "read_selected"
+          "tool": "read_selected",
+          "uses_returned_handle": true
         },
         {
           "direction": "response",
           "id": 4,
           "method": null,
+          "read_current_fixture": true,
           "version": null,
           "result_keys": [
             "content"
@@ -608,10 +665,26 @@
           "direction": "response",
           "id": 5,
           "method": null,
+          "resolved_fixture": true,
           "version": null,
           "result_keys": [
             "content"
           ]
+        },
+        {
+          "summary": {
+            "client": "copilot",
+            "exit": 0,
+            "calls": [
+              "search_code",
+              "read_selected",
+              "follow_import"
+            ],
+            "literal_in_answer": true,
+            "used_returned_handle": true,
+            "read_current_fixture": true,
+            "resolved_fixture": true
+          }
         }
       ]
     }

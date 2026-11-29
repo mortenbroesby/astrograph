@@ -78,3 +78,7 @@ if __name__ == "__main__":
         native, sdk = [observe(Path(arg).resolve(strict=True), folder) for arg in sys.argv[1:]]
     assert native["bad-json-then-init"]["replies"] == [[None, -32700, False], [1, None, True], [2, None, True]]
     print(json.dumps({"native": native, "sdk": sdk}))
+    for result in (native, sdk):
+        assert not any(row.get("timeout") for row in result.values()), result
+        assert result["pipelined-eof"] == {"code": 0, "replies": [[1, None, True], [2, None, True]], "stderr": False}
+        assert result["cancel-after-send"]["exit"] == 0 and result["cancel-after-send"]["replies"][3] == "result"
