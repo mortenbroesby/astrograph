@@ -26,7 +26,7 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 | Priority | Backlog record | Decision or deliverable | Queue contract | Specification or change |
 | --- | --- | --- | --- | --- |
 | P0 | [#304](backlog/304.md) | Stage npm 2.0.0 first | `stage-native-npm-release` | [Design](../openspec/changes/distribute-native-npm/design.md) |
-| P1 | [#229](backlog/229.md) | Prove native platform parity | `macos-linux-worktree-parity` | [Design](../specs/implementation/native-distribution.md) |
+| P1 | [#229](backlog/229.md) | Prove native platform parity | `verify-native-parity-receipts` | [Design](../specs/implementation/native-worktree-parity.md) |
 | P1 | [#224](backlog/224.md) | Verify the Birthday House named import | `local-import-binding` | [Design](../openspec/changes/verify-local-import-step/design.md) |
 | P1 | [#231](backlog/231.md) | Compare binding infrastructure before expanding supported syntax | `binding-infrastructure-trial` | [Design](../openspec/changes/verify-local-import-step/design.md) |
 | P1 | [#175](backlog/175.md) | Freeze Stage 1 API decisions against observed traces | `grounded-trace-pairs` | [Design](../openspec/changes/trace-frontend-behavior/design.md) |
