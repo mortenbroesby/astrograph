@@ -22,3 +22,5 @@ The [discovery diagnosis](../diagnose-behavior-discovery/tasks.md) owns the repl
 
 - [ ] 4.1 Include a named re-export with two destinations, a local alias, an earlier quoted specifier and a computed import in the fixtures for 2.2. Verify each reported relationship kind, range and unresolved site.
 - [ ] 4.2 Alongside 3.1 run JCodeMunch on the same pinned checkouts with its indexing configuration recorded. Compare grounded answers, false links and setup cost under the same rubric.
+
+For 2.1 the first product contract is `scoped-occurrence-evidence` in [the queue](../../../engineering/tasks.json). Its measured failure and counterexamples are recorded in [the backlog](../../../engineering/BACKLOG.md#current-product-contracts). The named-import contract follows an independently labeled caller-to-declaration case. The two Canvas TV misses alone do not establish a need for a resolver.
