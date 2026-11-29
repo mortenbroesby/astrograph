@@ -1,6 +1,12 @@
 ## 1. Replay and report
 
-- [ ] 1.1 Confirm original inputs, scorers, source and identity pins and add the two study adapters.
-- [ ] 1.2 Generate deterministic machine and human reports showing original quality, counter coverage, uncertainty, decision and next action.
-- [ ] 1.3 Verify genuine results plus missing, incompatible, zero and adverse controls without provider or platform dependencies.
-- [ ] 1.4 Independently reproduce four arm rates, exercise rejection, record limitations and publish the evidence on #239.
+- [x] 1.1 Confirm original inputs, scorers, source and identity pins and add the two study adapters.
+- [x] 1.2 Generate deterministic machine and human reports showing original quality, counter coverage, uncertainty, decision and next action.
+- [x] 1.3 Verify genuine results plus missing, incompatible, zero and adverse controls without provider or platform dependencies.
+- [x] 1.4 Independently reproduce four arm rates, exercise rejection, record limitations and publish the evidence on #239.
+
+Local implementation evidence: `python3 -B -m unittest discover -s tests -p test_grounded_study_report.py -v` checks repeated output, independently sums the four public observation totals, rejects modified and missing evidence, incompatible schema and a falsely passing wrong-source control, and retains the intact study. The source replays' original test suites also pass. The new command replaces two separate replay invocations with one offline entrypoint; it does not change the measured studies. Native local-source fallback remains allowed and occurred in the intervention study. Four pairs, one public question, host load and possible provider cache sharing limit inference; the adverse first study remains visible. The [issue #239 report](https://github.com/mortenbroesby/astrograph/issues/239#issuecomment-7257097833) records all four rates and limitations. The pull request records independent exact-head verification.
+
+Reviewer friction: the previous focused checks did not independently clone at depth one or repeat Markdown, and the publication receipt was not visible from the report README. The focused suite now covers a local depth-one clone and repeated bytes for both formats; the README identifies the prepared checkout reproduction and local receipt. The prepared checkout comparison passed for both formats. This measures reproducibility and reviewer access, not a new study outcome; native local-source fallback and the study limitations above remain.
+
+The [hosted publication check](https://github.com/mortenbroesby/astrograph/actions/runs/46272638564/job/141376745081) fetched comment 7257097833 from GitHub at ancestor `055cf616e7d8e93530ba81614b3d286a081ffb14`. It verified issue 239 and canonical SHA-256 `bba8943ad4ae67c85cfe005287ff38552319f43981be0db94b1bd1441c802ed2` over the id, URLs, body and update time. The final suite runs offline. The prepared reviewer can inspect the hosted check with `rg -o 'Verified published results [^ ]+ SHA256 [a-f0-9]{64}' target/replay-review/study-report/attestation.log`.
