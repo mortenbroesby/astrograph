@@ -1,0 +1,295 @@
+{
+  "schema": 1,
+  "protocol_sha256": "db59b3c8816efc72dcb59dd14c533cda61ec05a1100fc9e09e18a366feca3625",
+  "binary_sha256": "a1c41f6d5bfe064515b4e8969d45e35d4a994e85364360fba5e0ba4309ada230",
+  "tree": "675dfd895848533c6a984399f45fb8a43067e204",
+  "host": {
+    "system": "Darwin",
+    "release": "22.6.0",
+    "machine": "x86_64"
+  },
+  "contents": {
+    "a61768dd30267ff0f82ea04c77dbdc940ce0338484667ce8e47dd01d4f7fd58e": {
+      "text": "[{\"end_byte\":353,\"end_line\":12,\"excerpt\":\"function useShallow<S, U>(selector: (state: S) => U): (state: S) => U {\\n  const prev = React.useRef<U>(undefined)\\n  return (state) => {\\n    const next = selector(state)\\n    return shallow(prev.current, next)\\n      ? (prev.current as U)\\n      : (prev.current = next)\\n  }\\n}\",\"path\":\"src/react/shallow.ts\",\"start_byte\":82,\"start_line\":4}]",
+      "tokens": 119
+    },
+    "812ca33b3047f5d92375a33580e22d506e901642bcb2f6dc73ba28969a59ea87": {
+      "text": "Source coverage is partial: some sources could not be searched or verified.",
+      "tokens": 14
+    },
+    "67ae29938ef8a2e3e614f0d490171b2ad70289ad8396e7d30918ffcef4ee1400": {
+      "text": "[{\"end_byte\":353,\"end_line\":12,\"excerpt\":\"function useShalloZ<S, U>(selector: (state: S) => U): (state: S) => U {\\n  const prev = React.useRef<U>(undefined)\\n  return (state) => {\\n    const next = selector(state)\\n    return shallow(prev.current, next)\\n      ? (prev.current as U)\\n      : (prev.current = next)\\n  }\\n}\",\"path\":\"src/react/shallow.ts\",\"start_byte\":82,\"start_line\":4}]",
+      "tokens": 120
+    },
+    "8ea11a8e30238bb926384fe64ee2d1dcfca4f3087d6c5dd334599db37b3cf911": {
+      "text": "[{\"end_byte\":1978,\"end_line\":74,\"excerpt\":\"function shallow<T>(valueA: T, valueB: T): boolean {\\n  if (Object.is(valueA, valueB)) {\\n    return true\\n  }\\n  if (\\n    typeof valueA !== 'object' ||\\n    valueA === null ||\\n    typeof valueB !== 'object' ||\\n    valueB === null\\n  ) {\\n    return false\\n  }\\n  if (Object.getPrototypeOf(valueA) !== Object.getPrototypeOf(valueB)) {\\n    return false\\n  }\\n  if (isIterable(valueA) && isIterable(valueB)) {\\n    if (hasIterableEntries(valueA) && hasIterableEntries(valueB)) {\\n      return compareEntries(valueA, valueB)\\n    }\\n    return compareIterables(valueA, valueB)\\n  }\\n  // assume plain objects\\n  return compareEntries(\\n    { entries: () => Object.entries(valueA) },\\n    { entries: () => Object.entries(valueB) },\\n  )\\n}\",\"path\":\"src/vanilla/shallow.ts\",\"start_byte\":1265,\"start_line\":48}]",
+      "tokens": 260
+    }
+  },
+  "pairs": [
+    {
+      "id": "primary-1",
+      "observations": [
+        {
+          "condition": "repeat",
+          "row": {
+            "status": "passed",
+            "seconds": {
+              "cold_spawn": 0.00936029851436615,
+              "cold": 0.6093281786888838,
+              "different": 0.48314896132797003,
+              "cold_shutdown": 0.03227450978010893,
+              "restart_spawn": 0.00878160260617733,
+              "restart": 0.03720046579837799,
+              "edit": 0.022819538600742817,
+              "restart_shutdown": 0.0024624578654766083
+            },
+            "graded_seconds": {
+              "cold": 0.6101944772526622,
+              "different": 0.4837158164009452,
+              "restart": 0.0382695309817791,
+              "edit": 0.023592539131641388
+            },
+            "fingerprints": {
+              "cold": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+              "different": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+              "restart": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+              "edit": "c6c447c73af8d6b1792871a7e7e1a681d59ea4de7452c8e6e630872dc3cc8880"
+            },
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": 0.310173,
+                "system_seconds": 0.06817999999999999,
+                "peak_rss_bytes": 11300864,
+                "reason": null,
+                "collector": "wait4",
+                "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+                "original_units": {
+                  "cpu": "seconds",
+                  "maximum_resident_set_size": "bytes"
+                },
+                "voluntary_switches": 103,
+                "involuntary_switches": 1117,
+                "minor_faults": 3148,
+                "major_faults": 0,
+                "raw_peak_rss": 11300864,
+                "rss_byte_multiplier": 1
+              },
+              {
+                "invocation": "restart",
+                "user_seconds": 0.022184,
+                "system_seconds": 0.026917,
+                "peak_rss_bytes": 5038080,
+                "reason": null,
+                "collector": "wait4",
+                "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+                "original_units": {
+                  "cpu": "seconds",
+                  "maximum_resident_set_size": "bytes"
+                },
+                "voluntary_switches": 15,
+                "involuntary_switches": 163,
+                "minor_faults": 1622,
+                "major_faults": 0,
+                "raw_peak_rss": 5038080,
+                "rss_byte_multiplier": 1
+              }
+            ],
+            "error": null,
+            "failure": null,
+            "load_before": [
+              145.0205078125,
+              151.8818359375,
+              147.40771484375
+            ],
+            "cache_file_bytes": 131072,
+            "queries": {
+              "cold": "useShallow",
+              "different": "useShallow",
+              "restart": "useShallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {
+                "coverage": "partial",
+                "sha256": "a61768dd30267ff0f82ea04c77dbdc940ce0338484667ce8e47dd01d4f7fd58e",
+                "parts_sha256": "08e879b6c12e9073ad2b39a4fa0c9ea55db69099de5bcdee3b21498e277a5286",
+                "additional_refs": [
+                  "812ca33b3047f5d92375a33580e22d506e901642bcb2f6dc73ba28969a59ea87"
+                ]
+              },
+              "different": {
+                "coverage": "partial",
+                "sha256": "a61768dd30267ff0f82ea04c77dbdc940ce0338484667ce8e47dd01d4f7fd58e",
+                "parts_sha256": "08e879b6c12e9073ad2b39a4fa0c9ea55db69099de5bcdee3b21498e277a5286",
+                "additional_refs": [
+                  "812ca33b3047f5d92375a33580e22d506e901642bcb2f6dc73ba28969a59ea87"
+                ]
+              },
+              "restart": {
+                "coverage": "partial",
+                "sha256": "a61768dd30267ff0f82ea04c77dbdc940ce0338484667ce8e47dd01d4f7fd58e",
+                "parts_sha256": "08e879b6c12e9073ad2b39a4fa0c9ea55db69099de5bcdee3b21498e277a5286",
+                "additional_refs": [
+                  "812ca33b3047f5d92375a33580e22d506e901642bcb2f6dc73ba28969a59ea87"
+                ]
+              },
+              "edit": {
+                "coverage": "partial",
+                "sha256": "67ae29938ef8a2e3e614f0d490171b2ad70289ad8396e7d30918ffcef4ee1400",
+                "parts_sha256": "20015c7d5c480cc018c13ae63bd08224bf515d1887c96032bf60c98fe6471006",
+                "additional_refs": [
+                  "812ca33b3047f5d92375a33580e22d506e901642bcb2f6dc73ba28969a59ea87"
+                ]
+              }
+            },
+            "request_seconds": {
+              "cold": 0.5999518753960729,
+              "different": 0.48314713314175606,
+              "restart": 0.02840848732739687,
+              "edit": 0.022817201912403107
+            },
+            "load_after": [
+              145.0205078125,
+              151.8818359375,
+              147.40771484375
+            ]
+          }
+        },
+        {
+          "condition": "changed",
+          "row": {
+            "status": "passed",
+            "seconds": {
+              "cold_spawn": 0.008141770958900452,
+              "cold": 0.5889159124344587,
+              "different": 0.6545949932187796,
+              "cold_shutdown": 0.003637799061834812,
+              "restart_spawn": 0.00718802772462368,
+              "restart": 0.029464918188750744,
+              "edit": 0.01626041904091835,
+              "restart_shutdown": 0.0015462245792150497
+            },
+            "graded_seconds": {
+              "cold": 0.5899266684427857,
+              "different": 0.6554350759834051,
+              "restart": 0.030240661464631557,
+              "edit": 0.017079885117709637
+            },
+            "fingerprints": {
+              "cold": "b956df4a886b1733a269f5f5ff87b3a4b0f19699f8fef8f3beb89a8d2ddf9335",
+              "different": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+              "restart": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+              "edit": "c6c447c73af8d6b1792871a7e7e1a681d59ea4de7452c8e6e630872dc3cc8880"
+            },
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": 0.29706699999999997,
+                "system_seconds": 0.066367,
+                "peak_rss_bytes": 11808768,
+                "reason": null,
+                "collector": "wait4",
+                "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+                "original_units": {
+                  "cpu": "seconds",
+                  "maximum_resident_set_size": "bytes"
+                },
+                "voluntary_switches": 105,
+                "involuntary_switches": 1031,
+                "minor_faults": 3276,
+                "major_faults": 0,
+                "raw_peak_rss": 11808768,
+                "rss_byte_multiplier": 1
+              },
+              {
+                "invocation": "restart",
+                "user_seconds": 0.017471999999999998,
+                "system_seconds": 0.022716,
+                "peak_rss_bytes": 4657152,
+                "reason": null,
+                "collector": "wait4",
+                "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+                "original_units": {
+                  "cpu": "seconds",
+                  "maximum_resident_set_size": "bytes"
+                },
+                "voluntary_switches": 5,
+                "involuntary_switches": 95,
+                "minor_faults": 1539,
+                "major_faults": 0,
+                "raw_peak_rss": 4657152,
+                "rss_byte_multiplier": 1
+              }
+            ],
+            "error": null,
+            "failure": null,
+            "load_before": [
+              145.0205078125,
+              151.8818359375,
+              147.40771484375
+            ],
+            "cache_file_bytes": 131072,
+            "queries": {
+              "cold": "shallow",
+              "different": "useShallow",
+              "restart": "useShallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {
+                "coverage": "partial",
+                "sha256": "8ea11a8e30238bb926384fe64ee2d1dcfca4f3087d6c5dd334599db37b3cf911",
+                "parts_sha256": "7b96bfc27ad18a07537eb885ffa17d01051bb8fcfd18a4bc09d27daefaac7b92",
+                "additional_refs": [
+                  "812ca33b3047f5d92375a33580e22d506e901642bcb2f6dc73ba28969a59ea87"
+                ]
+              },
+              "different": {
+                "coverage": "partial",
+                "sha256": "a61768dd30267ff0f82ea04c77dbdc940ce0338484667ce8e47dd01d4f7fd58e",
+                "parts_sha256": "08e879b6c12e9073ad2b39a4fa0c9ea55db69099de5bcdee3b21498e277a5286",
+                "additional_refs": [
+                  "812ca33b3047f5d92375a33580e22d506e901642bcb2f6dc73ba28969a59ea87"
+                ]
+              },
+              "restart": {
+                "coverage": "partial",
+                "sha256": "a61768dd30267ff0f82ea04c77dbdc940ce0338484667ce8e47dd01d4f7fd58e",
+                "parts_sha256": "08e879b6c12e9073ad2b39a4fa0c9ea55db69099de5bcdee3b21498e277a5286",
+                "additional_refs": [
+                  "812ca33b3047f5d92375a33580e22d506e901642bcb2f6dc73ba28969a59ea87"
+                ]
+              },
+              "edit": {
+                "coverage": "partial",
+                "sha256": "67ae29938ef8a2e3e614f0d490171b2ad70289ad8396e7d30918ffcef4ee1400",
+                "parts_sha256": "20015c7d5c480cc018c13ae63bd08224bf515d1887c96032bf60c98fe6471006",
+                "additional_refs": [
+                  "812ca33b3047f5d92375a33580e22d506e901642bcb2f6dc73ba28969a59ea87"
+                ]
+              }
+            },
+            "request_seconds": {
+              "cold": 0.5807561306282878,
+              "different": 0.6545937722548842,
+              "restart": 0.022263587452471256,
+              "edit": 0.016257540322840214
+            },
+            "load_after": [
+              145.0205078125,
+              151.8818359375,
+              147.40771484375
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "tokenizer": {
+    "package": "tiktoken",
+    "version": "0.14.0",
+    "encoding": "o200k_base"
+  }
+}

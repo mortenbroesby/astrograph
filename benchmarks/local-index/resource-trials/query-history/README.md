@@ -19,6 +19,8 @@ Observed portable token counts for evidence alone were 119 for useShallow, 260 f
 
 A measurable next hypothesis is that background cache population races the immediate query. These foreground counters do not identify the cause. A separate experiment could synchronize or observe cache publication and compare the same frozen pairs while holding source quality fixed.
 
+The [independent primary-1 repeat](independent-primary-1.json) reproduced all eight source/freshness grades. Its immediate repeat/changed receipt times were 483.149/654.595 ms. This extra pair is excluded from the main results. The reviewer independently rejected missing and reversed slots and an artificially faster stale post-edit result. [Published findings](https://github.com/mortenbroesby/astrograph/issues/238#issuecomment-7258412930).
+
 ## Reproduction
 
 From the repository root set `study=benchmarks/local-index/resource-trials/query-history`. The default replay requires the complete roster and uses Python’s standard library. A missing or stale source fingerprint invalidates a nominally fast result.
@@ -26,6 +28,7 @@ From the repository root set `study=benchmarks/local-index/resource-trials/query
 ```sh
 python3 "$study/study.py" replay
 python3 "$study/study.py" replay "$study/initial-multipart-failure.json"
+python3 "$study/study.py" replay "$study/independent-primary-1.json" --pair primary-1
 python3 -m unittest tests.test_query_history
 ```
 
