@@ -1,0 +1,100 @@
+[
+  {
+    "id": "canvas-tv-remote",
+    "revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+    "tree": "48cf57078af22a87803f92059ccc4e4478211380",
+    "question": "In Canvas TV, trace a click on the on-screen down arrow while browsing the last programme row. Give the shared button callback prop, the adapter\u2019s key-conversion function, the resulting key, and whether the row stays or wraps. Cite the shared button, TV adapter, key mapping and row bound. Return only JSON with answer (the four values separated by single spaces) and citations (one per hop, each with path, start, end and excerpt). Use one-based inclusive lines, at most eight per citation. Copy exact source lines, preserving indentation and omitting the final newline.",
+    "answer": "onDirection focusKey ArrowDown stays",
+    "evidence": [
+      {
+        "path": "shared/ui/src/direction-pad.tsx",
+        "blob": "80b7d38e5b163f847daefbf6df28f54f92b38f1f",
+        "required_lines": [
+          45,
+          45
+        ],
+        "search": "onDirection",
+        "baseline_hit": true
+      },
+      {
+        "path": "demos/canvas-tv/remote-pad.tsx",
+        "blob": "484dc728b8efb1b8b42eb0ccedfb88555c443e6b",
+        "required_lines": [
+          15,
+          15
+        ],
+        "search": "focusKey",
+        "baseline_hit": false
+      },
+      {
+        "path": "gallery/demo-kit/focus.ts",
+        "blob": "95d758d60e576abddd2bf725f8274a4ee8b34a84",
+        "required_lines": [
+          4,
+          4
+        ],
+        "search": "ArrowDown",
+        "baseline_hit": true
+      },
+      {
+        "path": "demos/canvas-tv/navigation.ts",
+        "blob": "ecf1db21d391cd7045f14b4f8823a994a120e6d5",
+        "required_lines": [
+          36,
+          39
+        ],
+        "search": "ArrowDown",
+        "baseline_hit": false
+      }
+    ]
+  },
+  {
+    "id": "orbit-frame-next",
+    "revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+    "tree": "48cf57078af22a87803f92059ccc4e4478211380",
+    "question": "Trace one forward walkthrough step sent by the presentation to an embedded Orbit demo with reduced motion enabled. Give the posted message type, the receiver\u2019s event-validation function, the playing boolean used when applying the next step, and the scroll behavior Orbit requests. Cite the sender, receiver, walkthrough state transition and Orbit effect. Return only JSON with answer (the four values separated by single spaces) and citations (one per hop, each with path, start, end and excerpt). Use one-based inclusive lines, at most eight per citation. Copy exact source lines, preserving indentation and omitting the final newline.",
+    "answer": "lab:walkthrough-command isEmbedMessage false instant",
+    "evidence": [
+      {
+        "path": "presentation/use-frame-walkthrough.ts",
+        "blob": "22624dff00a674c99939974180a4107a1207724c",
+        "required_lines": [
+          19,
+          21
+        ],
+        "search": "lab:walkthrough-command",
+        "baseline_hit": true
+      },
+      {
+        "path": "gallery/demo-kit/use-walkthrough.ts",
+        "blob": "48be885c5a949eb19abba43cf9ccedc003f9dcbd",
+        "required_lines": [
+          21,
+          23
+        ],
+        "search": "lab:walkthrough-command",
+        "baseline_hit": true
+      },
+      {
+        "path": "gallery/demo-kit/walkthrough.ts",
+        "blob": "cc76f6d2c906fb9f62d1c91abff364feab824344",
+        "required_lines": [
+          89,
+          90
+        ],
+        "search": "labels.length",
+        "baseline_hit": true
+      },
+      {
+        "path": "demos/orbit/index.tsx",
+        "blob": "607e949f86cd2909a29b50fa517945e63c1964dd",
+        "required_lines": [
+          81,
+          82
+        ],
+        "search": "scrollIntoView",
+        "baseline_hit": true
+      }
+    ]
+  }
+]

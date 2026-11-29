@@ -16,17 +16,20 @@ else:
 LABEL = json.loads((replay.ROOT / "full-corpus.json").read_text())
 
 
-def git(*args):
-    return subprocess.check_output(["git", *args], cwd=replay.ROOT.parent)
+DEFAULT_REPO = replay.ROOT.parent
 
 
-def verify_tree(label):
-    if git("rev-parse", label["revision"] + "^{tree}").decode().strip() != label["tree"]:
+def git(*args, repo=DEFAULT_REPO):
+    return subprocess.check_output(["git", *args], cwd=repo)
+
+
+def verify_tree(label, repo):
+    if git("rev-parse", label["revision"] + "^{tree}", repo=repo).decode().strip() != label["tree"]:
         raise ValueError("wrong corpus tree")
 
 
-def score(label, payload):
-    verify_tree(label)
+def score(label, payload, repo=DEFAULT_REPO):
+    verify_tree(label, repo)
     citations = payload.get("citations")
     if not isinstance(citations, list) or len(citations) != len(label["evidence"]):
         raise ValueError("expected one citation per required hop")
@@ -36,17 +39,17 @@ def score(label, payload):
             raise ValueError("missing or duplicate citation")
         citation = {k: matches[0].get(k) for k in ("path", "start", "end", "excerpt")}
         obj = label["revision"] + ":" + evidence["path"]
-        if git("rev-parse", obj).decode().strip() != evidence["blob"]:
+        if git("rev-parse", obj, repo=repo).decode().strip() != evidence["blob"]:
             raise ValueError("source blob differs from label")
         row = dict(citation, revision=label["revision"], answer=payload.get("answer"), status="answered")
-        replay.check_question(dict(label, **evidence), row, None, git("cat-file", "blob", obj))
+        replay.check_question(dict(label, **evidence), row, None, git("cat-file", "blob", obj, repo=repo))
 
 
-def extract_corpus(label, run):
-    verify_tree(label)
+def extract_corpus(label, run, repo=DEFAULT_REPO):
+    verify_tree(label, repo)
     archive = run / "source.zip"
-    git("archive", "--format=zip", "-o", str(archive), label["revision"])
-    entries = git("ls-tree", "-rz", label["revision"]).decode().split("\0")
+    git("archive", "--format=zip", "-o", str(archive), label["revision"], repo=repo)
+    entries = git("ls-tree", "-rz", label["revision"], repo=repo).decode().split("\0")
     expected = {}
     for entry in filter(None, entries):
         metadata, name = entry.split("\t", 1)
@@ -69,13 +72,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("client", choices=("codex", "copilot"))
     parser.add_argument("trial", type=int)
+    challenges = json.loads((replay.ROOT / "frontend-lab" / "questions.json").read_text())
+    labels = {item["id"]: item for item in [LABEL, *challenges]}
+    parser.add_argument("--fixture", choices=labels, default=LABEL["id"])
+    parser.add_argument("--repo", type=Path, default=DEFAULT_REPO,
+                        help="Local clone containing the fixture commit")
     args = parser.parse_args()
+    label = labels[args.fixture]
+    repo = args.repo.resolve()
     with tempfile.TemporaryDirectory(prefix="astrograph-full-") as tmp:
         run = Path(tmp)
-        workspace = extract_corpus(LABEL, run)
-        result = native_trial.run_client(args.client, LABEL, args.trial, run, workspace,
-                                         LABEL["question"], score)
-        result["tree"] = LABEL["tree"]
+        workspace = extract_corpus(label, run, repo)
+        result = native_trial.run_client(args.client, label, args.trial, run, workspace,
+                                         label["question"], lambda q, answer: score(q, answer, repo))
+        result["tree"] = label["tree"]
         print(json.dumps(result, indent=2))
         return int(result["status"] != "passed")
 

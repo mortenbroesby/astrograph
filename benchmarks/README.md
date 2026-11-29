@@ -117,3 +117,7 @@ costs are unknown. The clients used their default model selectors. Copilot
 reported its model and the Codex recorder did not capture one. This measures
 ordinary client tools on one historical feature. A comparison with Astrograph
 and a held-out task family are still needed to estimate a retrieval benefit.
+
+## Cross-package traversal in Frontend Lab
+
+Two four-hop questions run against all 566 tracked files of a pinned public frontend monorepo. Canvas TV connects shared UI input to app navigation. Orbit connects a presentation command to an effect in an embedded demo. The fixture supports both direct Astrograph retrieval and fresh native-client answer trials. [Setup, scoring and baseline](frontend-lab/README.md)

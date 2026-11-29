@@ -53,6 +53,12 @@ jobs:
           python3 benchmarks/selected_stdio.py target/debug/astrograph
           python3 benchmarks/declaration-trial/run.py target/debug/astrograph
           python3 -m unittest discover -s benchmarks/declaration-trial
+      - name: Check cross-package retrieval on pinned Frontend Lab
+        run: |
+          fixture="$RUNNER_TEMP/frontend-lab"
+          git init -q "$fixture"
+          git -C "$fixture" fetch -q --depth=1 https://github.com/mortenbroesby/frontend-lab.git 1f7ac856af8054cdc1fedd9a9d54637fb2415771
+          python3 -B benchmarks/frontend-lab/retrieve.py target/debug/astrograph "$fixture"
   openspec:
     runs-on: ubuntu-latest
     timeout-minutes: 5
