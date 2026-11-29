@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "corpus": "https://github.com/pmndrs/zustand",
+  "revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+  "tree": "675dfd895848533c6a984399f45fb8a43067e204",
+  "oracle_sha256": "5637cb20dcf2a284da8e16917ac260182020aae83a8e6ca1644c788400a41ea4",
+  "tools": ["rg", "sigmap"],
+  "prompts": {
+    "development": "Where is createStoreImpl declared?",
+    "heldout": "In Zustand's React useShallow, if my selector builds a new object each time, does the wrapper skip running my selector on subsequent calls? Where does it keep the previous result, and which object does it return when the new result is shallow-equal or different? Use only the local checkout. Cite repository-relative paths and line numbers for each answer. If the source available to you does not establish a detail, say which detail you cannot verify."
+  },
+  "budgets": {"discovered_files": 5, "first_lines_per_file": 120},
+  "rg": {"version": "ripgrep 15.2.0 (rev e89fff89ac)", "revision": "e89fff89ac9af12e8d4ce9d5fd07beb408ca730f"},
+  "sigmap": {"version": "8.88.0", "revision": "27e6c0c6c61cc5a61535e1f2ad54ac2a29d2d70f", "tree": "332f5f49c450e8ebd5ced6ddb2c554eea6448b17", "node": "v24.13.0"}
+}
