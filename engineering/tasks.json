@@ -150,5 +150,221 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
+  },
+  {
+    "id": "native-release-stdio",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Start the release executable directly from a native Windows or macOS checkout and receive source-exact evidence.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "Current PR CI only runs Ubuntu.",
+      "developer_benefit": "Enable the same first search in native Codex or Copilot on both laptops.",
+      "priority": "Foundation issue #229. See the ownership and execution sequence in the engineering backlog."
+    },
+    "acceptance": [
+      "Extend the existing PR workflow. Print and verify the native x86_64-pc-windows-msvc and aarch64-apple-darwin compiler host, build the locked release and exercise that executable on each hosted OS. Retain Linux jobs.",
+      "Use native argv and pipes from a checkout containing spaces and Unicode. Verify initialize, a budgeted search of multibyte CRLF source and clean EOF. Assert the correct checkout-relative file, bytes, lines, coverage and serialized budget. A deliberately shifted coordinate or wrong excerpt must fail.",
+      "Document native build and stdio registration using the tested binary path and arguments. Record unavailable checks and exact-head hosted CI evidence."
+    ],
+    "specs": [
+      "engineering/BACKLOG.md",
+      "specs/roadmap.md"
+    ],
+    "write_roots": [
+      ".github/workflows/engineering.yml",
+      "rust/tests/",
+      "README.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
+    "id": "native-worktree-parity",
+    "status": "planned",
+    "depends_on": [
+      "native-release-stdio"
+    ],
+    "goal": "Exercise the full Rust and worktree suite on both supported native hosts.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "Local smoke coverage is narrower than the Linux gate.",
+      "developer_benefit": "Preserve current code and stale-handle evidence across native worktrees.",
+      "priority": "Foundation issue #229. See the ownership and execution sequence in the engineering backlog."
+    },
+    "acceptance": [
+      "Run locked build/test, fmt, Clippy and all applicable source/worktree cases natively. Exercise LF/CRLF, Unicode, drive/separator/case behavior, long supported paths, stale handles and concurrent worktrees. Explicitly account for platform-specific cases and Intel Mac evidence.",
+      "Compare std, existing test helpers, tempfile and assert_cmd against observed fixture failures. Fix observed failures and report whether each platform returns equivalent source, coverage and budgets."
+    ],
+    "specs": [
+      "engineering/BACKLOG.md",
+      "specs/roadmap.md"
+    ],
+    "write_roots": [
+      ".github/workflows/engineering.yml",
+      "rust/tests/",
+      "src/",
+      "README.md",
+      "Cargo.toml",
+      "Cargo.lock"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
+    "id": "portable-source-cache",
+    "status": "planned",
+    "depends_on": [
+      "native-worktree-parity"
+    ],
+    "goal": "Verify portable source reads and private, worktree-isolated cache use.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "Native paths and Windows private cache semantics lack equivalent evidence.",
+      "developer_benefit": "Keep citations bound to current checkout bytes and fall back to scanning when private storage is unavailable.",
+      "priority": "Foundation issue #230. See the ownership and execution sequence in the engineering backlog."
+    },
+    "acceptance": [
+      "Agree source-reader ownership with the product session. Compare std, existing walker, capability-relative access and native cache APIs against the required trust model. Record residual risks.",
+      "Exercise native containment, redirected storage, corrupt cache, concurrent worktrees and edited source. Preserve glob policy, byte limits, stale results and honest partial coverage."
+    ],
+    "specs": [
+      "engineering/BACKLOG.md",
+      "specs/roadmap.md"
+    ],
+    "write_roots": [
+      "src/",
+      "rust/tests/",
+      "openspec/",
+      "README.md",
+      "Cargo.toml",
+      "Cargo.lock"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
+    "id": "rust-dependency-gates",
+    "status": "planned",
+    "depends_on": [
+      "native-release-stdio"
+    ],
+    "goal": "Enforce an actionable dependency policy using the existing engineering gate.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "Existing crate review guidance lacks executable supply-chain evidence.",
+      "developer_benefit": "Keep the native binary buildable and evaluate the real cost and risk of new dependencies.",
+      "priority": "Foundation issue #233. See the ownership and execution sequence in the engineering backlog."
+    },
+    "acceptance": [
+      "Reuse the crate decision section in the Rust review skill. Compare Cargo tooling, cargo-deny, audit and one unused-dependency checker on the locked graph. Record MSRV, licenses, sources, supported targets and measured cost.",
+      "Demonstrate one accepted and one rejected policy fixture, document justified exceptions and verify locked native builds. Escalate consequential toolchain policy before adoption."
+    ],
+    "specs": [
+      "engineering/BACKLOG.md",
+      "specs/roadmap.md"
+    ],
+    "write_roots": [
+      ".agents/skills/rust-development-review/",
+      ".github/workflows/engineering.yml",
+      "engineering/",
+      "deny.toml",
+      "README.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
+    "id": "binding-infrastructure-trial",
+    "status": "planned",
+    "depends_on": [
+      "scoped-occurrence-evidence"
+    ],
+    "goal": "Evaluate infrastructure for the existing local binding proposal.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "Syntax names alone cannot establish project-wide semantic identity.",
+      "developer_benefit": "Choose the smallest reliable way to verify a local relationship and abstain on unsupported targets.",
+      "priority": "Foundation issue #231. See the ownership and execution sequence in the engineering backlog."
+    },
+    "acceptance": [
+      "Use the Birthday House oracle and existing verify-local-import-step design. Compare Tree-sitter, Oxc resolution and binding, TypeScript service and SCIP according to their actual roles. Verify exact endpoints, shadowing, aliases, edits and worktree divergence.",
+      "Measure accuracy, unresolved cases, cold/warm time, RSS, build size, MSRV and target support or mark unavailable. Publish a retain/adopt recommendation; coordinate any new production dependency with the product owner."
+    ],
+    "specs": [
+      "engineering/BACKLOG.md",
+      "specs/roadmap.md"
+    ],
+    "write_roots": [
+      "openspec/changes/verify-local-import-step/",
+      "benchmarks/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
+    "id": "typed-mcp-sdk-trial",
+    "status": "planned",
+    "depends_on": [
+      "native-release-stdio",
+      "scoped-occurrence-evidence"
+    ],
+    "goal": "Measure whether official Rust MCP infrastructure improves the existing adapter.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "Public dispatch and schema checks are handwritten.",
+      "developer_benefit": "Keep clients compatible while reducing measured protocol maintenance cost.",
+      "priority": "Foundation issue #232. See the ownership and execution sequence in the engineering backlog."
+    },
+    "acceptance": [
+      "Freeze native stdio success, invalid input, lifecycle and result contracts including MUNCH, JSON, serialized budgets, coverage, stale handles, pure stdout and bounded shutdown. Rebase on the product adapter before trial.",
+      "Compare compatible rmcp features, runtime, schema tooling, binary size and custom code against current stdio on Windows/macOS and both available clients. Record a decision. Migration is a separate owner decision."
+    ],
+    "specs": [
+      "engineering/BACKLOG.md",
+      "specs/roadmap.md"
+    ],
+    "write_roots": [
+      "benchmarks/",
+      "specs/architecture/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
+    "id": "lexical-engine-comparison",
+    "status": "planned",
+    "depends_on": [
+      "grounded-trace-pairs",
+      "native-worktree-parity"
+    ],
+    "goal": "Compare existing ranking with SQLite FTS5 and Tantivy on the agreed evidence-recovery workload.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "Missed displayed expressions have not been attributed to the lexical engine.",
+      "developer_benefit": "Only invest in a replacement that improves the cost of grounded answers.",
+      "priority": "Foundation issue #234. See the ownership and execution sequence in the engineering backlog."
+    },
+    "acceptance": [
+      "Use the existing retrieval crate trial and #225 protocol with pinned equal-budget inputs. Verify SQLite features, code-aware ranking, exact citations, rename/edit/restart and divergent worktrees.",
+      "Report recall, cold/warm cost, disk, memory, build cost and native viability. Relate measured differences to grounded answers, preserve negative evidence and state reversal criteria."
+    ],
+    "specs": [
+      "engineering/BACKLOG.md",
+      "specs/roadmap.md"
+    ],
+    "write_roots": [
+      "benchmarks/",
+      "openspec/changes/evaluate-retrieval-crates/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
   }
 ]
