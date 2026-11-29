@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "protocol_commit": "cd9091f1d41876e4a5d8fb7b1313702ce8c6e1c8",
+  "name": "git-clone",
+  "command": ["git","clone","--quiet","--no-local","--no-checkout","<older local bare comparator cache>","<new private checkout>"],
+  "exit_code": 128,
+  "observed_error": "git upload-pack: git-pack-objects died with error. remote: fatal: unable to read 6631955f30de5d26ad79ea3bf2968a61bd5d08eb",
+  "attempts": [
+    {"task":"development","status":"not-started","reason":"checkout failed"},
+    {"task":"heldout","status":"not-started","reason":"checkout failed"}
+  ],
+  "elapsed_ns": null,
+  "recovery": "Repeat frozen collection with a second local pinned public checkout as the source of Git objects. Do not reuse its application cache."
+}

@@ -1,4 +1,5 @@
 """Compare isolated, oracle-graded public stdio journeys on a pinned Git tree."""
+from contextlib import nullcontext
 import argparse
 import hashlib
 import json
@@ -74,7 +75,7 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def response(process, root, query, mode, timeout):
+def response(process, root, query, mode, timeout, capture=None):
     request = dict(jsonrpc='2.0', id=1, method='tools/call', params=dict(name='search_code',
                    arguments=dict(query=query, mode=mode, limit=5, max_result_bytes=4096)))
     process.stdin.write((json.dumps(request) + '\n').encode())
@@ -83,8 +84,20 @@ def response(process, root, query, mode, timeout):
     end = time.monotonic()
     try:
         reply = json.loads(line)
+        if capture is not None:
+            result = reply.get("result", {}) if isinstance(reply, dict) else {}
+            parts = result.get("content") if isinstance(result, dict) else None
+            text = parts[0].get("text") if isinstance(parts, list) and parts and isinstance(parts[0], dict) else None
+            if not isinstance(text, str):
+                raise ValueError('response text is not a string')
+            additional = [part.get("text") for part in parts[1:] if isinstance(part, dict)]
+            if len(additional) != len(parts)-1 or not all(isinstance(part, str) for part in additional):
+                raise GradeError("invalid additional MCP text content")
+            metadata = result.get("structuredContent")
+            capture.update(text=text, additional_text=additional,
+                           coverage=metadata.get('source_coverage') if isinstance(metadata, dict) else None)
         fingerprint, hits = graded_hits(reply, root)
-    except ValueError as error:
+    except (ValueError, KeyError, IndexError, TypeError) as error:
         failure = GradeError(str(error) if isinstance(error, GradeError) else "invalid response JSON")
         failure.received_at = end
         raise failure from error
@@ -125,14 +138,33 @@ def load_sample():
         return None
 
 
-def trial(binary, repo, case, mode, oracle, timeout, collect):
+def query_history(case, oracle, target, repeat):
+    """Select prime and target without changing the edit or source oracle."""
+    if target not in (case['first'], case['second']) or type(repeat) is not bool:
+        raise ValueError('invalid target or prime condition')
+    prime = target if repeat else (case['second'] if target == case['first'] else case['first'])
+    queries = dict(cold=prime, different=target, restart=target, edit=case['replacement'])
+    expected = {stage: oracle['cold' if query == case['first'] else 'different']
+                for stage, query in queries.items() if stage != 'edit'}
+    expected['edit'] = oracle['edit']
+    return queries, expected
+
+
+def trial(binary, repo, case, mode, oracle, timeout, collect, *, target=None, repeat=None, diagnostics=False):
     row = dict(status="failed", seconds={}, graded_seconds={}, fingerprints={}, processes=[],
                error=None, failure=None, load_before=load_sample(), cache_file_bytes=None)
+    queries = None
+    if target is not None or repeat is not None:
+        queries, oracle = query_history(case, oracle, target, repeat)
+        row.update(queries=queries, response_text={}, request_seconds={})
+        if diagnostics:
+            row['declaration_diagnostics'] = {}
     received_at = None
     stage = "corpus_setup"
     start = time.monotonic()
     try:
-        with tempfile.TemporaryDirectory() as directory:
+        with (tempfile.TemporaryDirectory() as directory,
+              (tempfile.TemporaryFile() if diagnostics else nullcontext()) as stats):
             root, cache = Path(directory) / "source", Path(directory) / "cache"
             root.mkdir()
             cache.mkdir()
@@ -146,8 +178,8 @@ def trial(binary, repo, case, mode, oracle, timeout, collect):
                 stage = stages[0] + "_spawn"
                 start = time.monotonic()
                 process = subprocess.Popen([str(binary), "serve", "--root", str(root)], stdin=subprocess.PIPE,
-                                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True,
-                                           env=dict(os.environ, ASTROGRAPH_CACHE_DIR=str(cache), ASTROGRAPH_NO_CACHE="0", ASTROGRAPH_INDEX_STATS="0"))
+                                           stdout=subprocess.PIPE, stderr=stats if diagnostics else subprocess.DEVNULL, start_new_session=True,
+                                           env=dict(os.environ, ASTROGRAPH_CACHE_DIR=str(cache), ASTROGRAPH_NO_CACHE="0", ASTROGRAPH_INDEX_STATS="1" if diagnostics else "0"))
                 proc = dict(invocation=stages[0], **missing_resources("process did not complete"))
                 row["processes"].append(proc)
                 finished = False
@@ -155,7 +187,7 @@ def trial(binary, repo, case, mode, oracle, timeout, collect):
                     row["seconds"][stage] = time.monotonic() - start
                     for stage in stages:
                         received_at = None
-                        name = case["second"] if stage == "different" else case["first"]
+                        name = queries[stage] if queries else (case["second"] if stage == "different" else case["first"])
                         if stage == "edit":
                             stage = "edit_setup"
                             start = time.monotonic()
@@ -171,15 +203,33 @@ def trial(binary, repo, case, mode, oracle, timeout, collect):
                             stage = "edit"
                         if stage in ("different", "edit"):
                             start = time.monotonic()
-                        end, fingerprint, hits = response(process, root, name, mode, timeout)
+                        capture = {} if queries else None
+                        if capture is not None:
+                            row['response_text'][stage] = capture
+                        offset = os.fstat(stats.fileno()).st_size if diagnostics else 0
+                        request_start = time.monotonic() if queries else None
+                        if capture is None:
+                            end, fingerprint, hits = response(process, root, name, mode, timeout)
+                        else:
+                            end, fingerprint, hits = response(process, root, name, mode, timeout, capture)
+                            row['request_seconds'][stage] = end - request_start
                         received_at = end
                         row["fingerprints"][stage] = fingerprint
-                        if stage != "different" and not any(h["path"] == case["path"] for h in hits):
+                        if ((stage != 'different' if queries is None else name in (case['first'], case['replacement']))
+                                and not any(h["path"] == case["path"] for h in hits)):
                             raise GradeError("missing labeled source")
                         if fingerprint != oracle[stage]:
                             raise GradeError("response differs from oracle")
                         row["seconds"][stage] = end - start
                         row["graded_seconds"][stage] = time.monotonic() - start
+                        if diagnostics:
+                            size = os.fstat(stats.fileno()).st_size - offset
+                            data = os.pread(stats.fileno(), min(size, 4096), offset)
+                            match = re.fullmatch(rb"astrograph declarations parsed=(\d+) reused=(\d+)\n", data)
+                            counts = dict(parsed=int(match[1]), reused=int(match[2])) if match and size == len(data) else None
+                            row['declaration_diagnostics'][stage] = dict(counts=counts, stderr_bytes=size,
+                                sha256=hashlib.sha256(data).hexdigest(), captured_bytes=len(data),
+                                reason=None if counts is not None else "absent or ambiguous request stderr")
                     received_at = None
                     stage = stages[0] + "_shutdown"
                     start = time.monotonic()
@@ -203,6 +253,13 @@ def trial(binary, repo, case, mode, oracle, timeout, collect):
         row["failure"] = dict(stage=stage, seconds_through_cleanup=time.monotonic() - start,
                               receipt_seconds=received_at - start if received_at is not None else None)
     row["load_after"] = load_sample()
+    # Hash after both native processes exit so content accounting cannot inflate the paired receipt clock.
+    for item in row.get("response_text", {}).values():
+        if "text" in item:
+            item["sha256"] = hashlib.sha256(item["text"].encode()).hexdigest()
+            parts = [item["text"], *item["additional_text"]]
+            encoded = json.dumps(parts, ensure_ascii=False, separators=(",", ":")).encode()
+            item["parts_sha256"] = hashlib.sha256(encoded).hexdigest()
     return row
 
 
