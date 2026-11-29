@@ -4,6 +4,40 @@ Astrograph helps coding agents find and cite source in a local checkout. Its Rus
 
 Start with the Codex walkthrough below. For product direction, read the [roadmap](specs/roadmap.md). For design decisions and measured results, see the [specification index](specs/README.md) and [benchmarks](benchmarks/README.md). The [original TypeScript implementation](https://github.com/mortenbroesby/astrograph/tree/2da8774) is available separately.
 
+## Install the pinned Rust build with Homebrew on macOS
+
+With Homebrew installed, create a local tap and copy the formula into it. Use
+the folder printed by Homebrew. The formula fetches the upstream source
+archive, checks its SHA-256 and builds with the committed Cargo lockfile.
+Homebrew supplies Rust as a build dependency.
+
+```sh
+brew tap-new --no-git local/astrograph-evaluation
+formula_dir="$(brew --repository local/astrograph-evaluation)/Formula"
+mkdir -p "$formula_dir"
+curl -fLsS https://raw.githubusercontent.com/mortenbroesby/astrograph/main/Formula/astrograph.rb -o "$formula_dir/astrograph.rb"
+brew install --build-from-source local/astrograph-evaluation/astrograph
+astrograph --version
+```
+
+Register the installed binary with the checkout you want to search:
+
+```sh
+codex mcp add astrograph -- "$(brew --prefix local/astrograph-evaluation/astrograph)/bin/astrograph" serve --root "/absolute/path/to/frontend app"
+```
+
+The same registration arguments work with `copilot mcp add`. To remove the
+evaluation install, run `brew uninstall local/astrograph-evaluation/astrograph`
+and `brew untap local/astrograph-evaluation`.
+
+The [formula](Formula/astrograph.rb) pins the source that passed native stdio
+verification in PR #244. To reproduce the installation check on a clean Apple
+Silicon host, run `python3 rust/tests/homebrew.py Formula/astrograph.rb` from
+this checkout. The check logs the formula and host, installs it in a temporary
+local tap, verifies a source-exact search, applies a test-only Homebrew revision
+to exercise upgrading, repeats the search, then uninstalls it. A public tap and
+release channel require a separate distribution decision.
+
 ## Try refactor discovery locally
 
 On macOS, Windows or Linux with rustup and a C compiler, build the locked
