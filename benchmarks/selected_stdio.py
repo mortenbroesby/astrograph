@@ -25,7 +25,7 @@ class Stdio:
         finally:
             self.process.stdout.close()
 
-    def call(self, tool, args):
+    def result(self, tool, args):
         request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
                    "params": {"name": tool, "arguments": args}}
         self.process.stdin.write(json.dumps(request) + "\n")
@@ -33,7 +33,10 @@ class Stdio:
         reply = json.loads(self.process.stdout.readline())
         if "error" in reply or reply["result"].get("isError"):
             raise ValueError(reply)
-        return json.loads(reply["result"]["content"][0]["text"])
+        return reply["result"]
+
+    def call(self, tool, args):
+        return json.loads(self.result(tool, args)["content"][0]["text"])
 
     def lookup(self, name):
         rows = self.call("search_code", {"mode": "selections", "query": name})

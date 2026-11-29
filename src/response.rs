@@ -114,6 +114,9 @@ pub(super) fn search_result(
             "complete"
         };
         let mut metadata = json!({"source_coverage":coverage});
+        if search.occurrences_omitted {
+            metadata["occurrences_omitted"] = json!(true);
+        }
         if truncated {
             metadata["budget_truncated"] = json!(true);
             content.push(json!({"type":"text","text":"Results truncated to fit the byte budget."}));

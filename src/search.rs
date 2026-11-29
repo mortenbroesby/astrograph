@@ -230,6 +230,82 @@ pub(crate) struct Hit {
 pub(crate) struct SearchResult {
     pub hits: Vec<Hit>,
     pub partial: bool,
+    pub occurrences_omitted: bool,
+}
+
+pub(crate) fn occurrences(
+    root: &Path,
+    query: &str,
+    path: &Path,
+    limit: usize,
+) -> io::Result<SearchResult> {
+    let eligible = path
+        .components()
+        .all(|p| matches!(p, Component::Normal(s) if !s.to_string_lossy().starts_with('.')))
+        && path
+            .extension()
+            .and_then(|s| s.to_str())
+            .is_some_and(|ext| {
+                SOURCE_EXTENSIONS
+                    .iter()
+                    .any(|value| ext.eq_ignore_ascii_case(value))
+            });
+    if !eligible || path.as_os_str().is_empty() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "invalid scoped source path",
+        ));
+    }
+    if !walker::discover(root)?.iter().any(|p| p == path) {
+        return Err(io::Error::new(
+            io::ErrorKind::NotFound,
+            "scoped source is not eligible",
+        ));
+    }
+    let Some(source) = read_source(root, path) else {
+        return Ok(SearchResult {
+            hits: Vec::new(),
+            partial: true,
+            occurrences_omitted: false,
+        });
+    };
+    let mut offsets = vec![0];
+    let mut end = 0;
+    for line in source.split_inclusive('\n') {
+        end += line.len();
+        offsets.push(end);
+    }
+    let mut hits = Vec::new();
+    let mut occurrences_omitted = false;
+    for (line, bounds) in offsets.windows(2).enumerate() {
+        if !source[bounds[0]..bounds[1]].contains(query) {
+            continue;
+        }
+        let first = line.saturating_sub(6);
+        let last = (line + 7).min(offsets.len() - 1);
+        let bytes = offsets[first]..offsets[last];
+        if hits.len() == limit {
+            occurrences_omitted = true;
+            break;
+        }
+        if bytes.len() > MAX_EXCERPT {
+            occurrences_omitted = true;
+            continue;
+        }
+        hits.push(Hit {
+            snapshot: None,
+            path: path.to_owned(),
+            first: first + 1,
+            last,
+            text: source[bytes.clone()].to_owned(),
+            bytes,
+        });
+    }
+    Ok(SearchResult {
+        hits,
+        partial: false,
+        occurrences_omitted,
+    })
 }
 
 pub(crate) fn search(
@@ -394,7 +470,11 @@ pub(crate) fn search(
             break;
         }
     }
-    Ok(SearchResult { hits, partial })
+    Ok(SearchResult {
+        hits,
+        partial,
+        occurrences_omitted: false,
+    })
 }
 
 #[cfg(test)]
