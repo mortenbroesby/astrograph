@@ -221,3 +221,26 @@ uv run --offline --no-project --python 3.12 --with tiktoken==0.14.0 python -B -m
 ```
 
 For the retained graded and failed-search examples, the [capture record and independent review procedure](runs/visible-token-replay/README.md) describe the private replay inputs and how to verify the published counts.
+
+### Compare grounded outcomes before cost
+
+The comparison command accepts a baseline and candidate in the original native-pilot raw JSON format. It rescans all twelve scheduled client/question/trial identities under the pinned Stage 0 labels and checks each citation against the original source. Keep both files with the report. A new condition can change responses, observed durations and provider usage. Supply the corresponding optional v1 report to verify its pins, per-attempt verdicts and derived groups against the raw evidence.
+
+```sh
+python3 -B benchmarks/compare_journeys.py --baseline benchmarks/runs/native-pilot.json --candidate path/to/candidate-native-pilot.json
+```
+
+A reviewer can exercise the complete decision command from a read-only checkout without an agent or private evidence. Run each separately to inspect its JSON and exit status.
+
+| Command | Expected outcome |
+| --- | --- |
+| `python3 -B benchmarks/compare_journeys.py` | Exit 0. The same verified artifact has no lost pass. |
+| `python3 -B benchmarks/compare_journeys.py --control cheaper-wrong-path` | Exit 1. The simulated Codex tiny candidate loses trial 1. Its three durations sum to 31.8 seconds for two passes, or 15.90 seconds per grounded success. The baseline needed 21.20. |
+| `python3 -B benchmarks/compare_journeys.py --control swap-grades` | Exit 1. Copilot integrity trial 1 loses its pass and trial 2 gains one. The overall success count is unchanged. |
+| `python3 -B benchmarks/compare_journeys.py --control omit-failure` | Exit 2. The Copilot failure is missing from the expected roster. |
+
+The synthetic controls modify private in-memory copies and run the same scorer as external files. Reports retain each graded attempt, failed trial costs, jointly passing pairs and incomplete numerators. The quality gate covers exact source and grounded answers on these frozen tasks. Historical environment, price and portable counts are unavailable. Comparisons between distinct historical-format files can diagnose lost grounded answers. Host and model uncertainty prevent causal cost or speed claims. Published v1 summaries alone lack raw answers for citation verification.
+
+The ordinary PR gate discovers the deterministic comparison tests. Controlled hosts run larger release pairs and measure variance. Consequential performance decisions additionally need repeated real-agent trials with matched settings, order, freshness and isolation evidence.
+
+Quality is always required. Add `--require seconds` or `--require tokens` (repeatable) to require complete comparable costs in every scheduled group. A verified lost pass still exits 1. Otherwise a missing required group rate or an unverified cross-run comparison exits 2 and lists each gap. For example, requiring tokens on the frozen replay identifies the Copilot groups with unknown historical normalization.

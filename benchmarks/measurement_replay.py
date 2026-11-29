@@ -31,17 +31,20 @@ def rate(values, successes):
 
 
 def normalized_usage(row):
-    if row['version'] != 'codex-cli 0.162.1' or row['client'] != 'codex':
+    if row['version'] != 'codex-cli 0.162.1' or row['client'] != 'codex' or row['process_status'] != 0:
         return None
     usage = row['native_usage']
-    if not usage or not (usage['input_tokens'] or usage['output_tokens']):
+    required = ('input_tokens', 'output_tokens')
+    if (not usage or any(usage.get(key) is None for key in required)
+            or not (usage['input_tokens'] or usage['output_tokens'])):
         return None
+    cached = usage.get('cached_input_tokens')
     return dict(total=usage['input_tokens'] + usage['output_tokens'],
                 input=usage['input_tokens'], output=usage['output_tokens'],
-                uncached_input=usage['input_tokens'] - usage['cached_input_tokens'],
-                cache_read_input=usage['cached_input_tokens'],
-                cache_write_input=usage['cache_write_input_tokens'],
-                reasoning_output=usage['reasoning_output_tokens'])
+                uncached_input=usage['input_tokens'] - cached if cached is not None else None,
+                cache_read_input=cached,
+                cache_write_input=usage.get('cache_write_input_tokens'),
+                reasoning_output=usage.get('reasoning_output_tokens'))
 
 
 def replay_all(root=ROOT):
@@ -53,11 +56,15 @@ def replay_all(root=ROOT):
     for module, path in ((replay, 'replay.py'), (report, 'report.py')):
         if hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest() != PINS[path]:
             raise ValueError(f"invalid loaded scorer identity: {path}")
+    return build_report(root, json.loads((root / "runs/native-pilot.json").read_bytes()), PINS)
+
+
+def build_report(root, native, pins):
+    """Apply the historical rubric after the caller has verified its input identities."""
     questions_list = json.loads((root / "questions.json").read_text())
     questions = {q['id']: q for q in questions_list}
     corpus = root / 'corpora'
     targeted = json.loads((root / 'runs/targeted-read.json').read_text())
-    native = json.loads((root / 'runs/native-pilot.json').read_text())
     targeted_scores = replay.score(targeted, corpus)
     # The historical scorer uses its own pinned labels; verify those too when
     # testing a copied input root.
@@ -94,7 +101,11 @@ def replay_all(root=ROOT):
                             normalized_tokens=normalized_usage(row), monetary_cost=None, version=row['version'],
                             model=row['model'], source_revision=row['revision']))
     # Compare against the original aggregate scorer, independently of saved status.
-    originals = report.summarize(native, questions, corpus)
+    # The original scorer requires numeric durations only to calculate a median.
+    # Substitute a disposable value for that unused statistic, never for the report.
+    scorer_rows = [dict(row, elapsed_seconds=0 if row['elapsed_seconds'] is None else row['elapsed_seconds'])
+                   for row in native]
+    originals = report.summarize(scorer_rows, questions, corpus)
     grouped = defaultdict(list)
     for record in records:
         key = (record['suite'], record['client'], record['question'], record['timing_boundary'],
@@ -120,7 +131,7 @@ def replay_all(root=ROOT):
         record['source_sha256'] = questions[record['question']]['sha256']
         record['artifact'] = ('runs/native-pilot.json' if record['suite'] == 'native-pilot'
                               else 'runs/targeted-read.json')
-    return dict(schema_version=1, scorer_revision=SCORER_REVISION, pins=PINS,
+    return dict(schema_version=1, scorer_revision=SCORER_REVISION, pins=pins,
                 provenance={'historical_environment': None, 'replay_environment': dict(os=platform.system(), architecture=platform.machine(),
                                                        python=platform.python_version()),
                             'codex_usage_revision': '092d3acd6bec3e3a14bdc7e7a2810ab628ab759d',
