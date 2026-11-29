@@ -11,7 +11,7 @@ GitHub Issues is the inbox. Use the [issue template](../.github/ISSUE_TEMPLATE/i
 P0 is the highest priority. Read top to bottom within each tier. Issue titles retain their historical priorities. This table owns the current order.
 
 - **P0 — current delivery.** Finish the npm staging contract. Release publication requires an owner decision.
-- **P1 — next product work and prerequisites.** Close platform evidence needed by P0 first. Then follow the Birthday House import and verify the answer. Calibration precedes any change to comparative grading.
+- **P1 — next product work and prerequisites.** Close platform evidence needed by P0 first. Then expose the integrated binding through the installed Codex launcher and verify the complete projector answer. Calibration precedes any change to comparative grading.
 - **P2 — supporting work.** Advance when the higher-priority journey needs the result.
 - **P3 — conditional engineering work.** Review when a concrete integration or dependency decision needs evidence.
 - **P4 — parked work.** Reconsider when a measured product limitation or changed owner priority justifies the experiment.
@@ -27,7 +27,6 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 | --- | --- | --- | --- | --- |
 | P0 | [#304](backlog/304.md) | Stage npm 2.0.0 first | `stage-native-npm-release` | [Design](../openspec/changes/distribute-native-npm/design.md) |
 | P1 | [#229](backlog/229.md) | Prove native platform parity | `verify-native-parity-receipts` | [Design](../specs/implementation/native-worktree-parity.md) |
-| P1 | [#224](backlog/224.md) | Follow the Birthday House import to its current export before and after retargeting | `local-import-binding` | [Design](../openspec/changes/verify-local-import-step/design.md) |
 | P1 | [#224](backlog/224.md) | Discover and use the verified import step through the installed Codex launcher | `codex-launcher-follow-import` | [Design](../openspec/changes/verify-local-import-step/design.md) |
 | P1 | [#175](backlog/175.md) | Verify the complete projector trace in the original and edited trees | `birthday-house-behavior-trace` | [Design](../openspec/changes/trace-frontend-behavior/design.md) |
 | P1 | [#299](backlog/299.md) | Calibrate corroborating citations prospectively | `calibrate-citation-grading` | [Design](../openspec/changes/calibrate-citation-grading/design.md) |
@@ -138,12 +137,12 @@ Reconciled on main at `1c26f553` against [#224](https://github.com/mortenbroesby
 | Order | Developer outcome | Evidence to advance |
 | --- | --- | --- |
 | 1. Shipped in #235. Inspect later occurrences in a discovered file | Answer the Canvas TV question when the first excerpt shows an import or omits the condition. | Public stdio replay on the pinned full checkout reproduced Canvas TV 2/4 and Orbit 4/4. The adapter at rank 2 returned lines 1–12, missing use at 15. Navigation at rank 9 returned 37–48, missing condition at 36. Exact-file filtering produced the same spans. Exercise one bounded follow-up, verify exact bytes, negative cases, and record cumulative cost. |
-| 2. Verify a local binding | Follow the projector UI's distance function into the correct module. | Use the [independently frozen Birthday House rubric](../benchmarks/frontend-lab/birthday-house-oracle.json), including the adjacent wrong function and acceptable test evidence. Run the existing local-import proposal. Expand to re-exports after a demonstrated gap. |
+| 2. Shipped in [#319](https://github.com/mortenbroesby/astrograph/pull/319). Verify a local binding | Follow the projector UI's distance function into the correct module. | Use the [independently frozen Birthday House rubric](../benchmarks/frontend-lab/birthday-house-oracle.json), including the adjacent wrong function and acceptable test evidence. The public replay confirms both endpoint ranges. Expand to re-exports after a demonstrated gap. |
 | 3. Measure the grounded journey | Find out when Codex chooses Astrograph and whether it completes the explanation more cheaply. | Apply the existing benchmark protocol to pre/post-edit tasks, score supported comparator runs and report failures under #225. |
 
 The controller integrated product candidate `2b8b4082` as `0959554b`. Independent review rejected the deliberately shifted byte offset and the same-file wrong citation. All four Canvas TV hops were recovered for 6,248 additional result bytes. Orbit gained no hop for its 813 extra bytes. The ordinary client used zero Astrograph calls; the directed run returned four supported facts using 12 successful calls and three failed calls. Use these findings when judging the value of another lookup or a larger context bundle. [Replay](../benchmarks/frontend-lab/README.md#scoped-occurrence-replay) · [Client observations](../benchmarks/frontend-lab/scoped-client/README.md) · [Exact-head CI](https://github.com/mortenbroesby/astrograph/actions/runs/46244739458)
 
-The next product decision belongs to the existing named-import proposal. Use the Birthday House import as a positive case, prove same-name and retarget behavior, and use the comparison in #231 before choosing a resolver. The contract remains planned pending that evidence. #225 retains repeated order-balanced pre/post-edit trials and supported comparators. #226's alignment process was exercised from selection through integration. Consult the live ledger before claiming work from the shared queue.
+The controller integrated the named import at `5081385f`. Verify discovery through the installed launcher, then follow the complete projector trace against the [original and edited labels](../openspec/changes/trace-frontend-behavior/projector-trace-labels.md). #225 retains repeated order-balanced trials and supported comparators. Consult the live ledger before claiming work. [Reconciliation #314](https://github.com/mortenbroesby/astrograph/issues/314)
 
 Scope all three contracts to local frontend source. A verified import relationship, a cited runtime state change and an end-to-end client benefit require different evidence. The first contract can ship independently. Full multi-hop navigation and provider savings remain open.
 
