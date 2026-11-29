@@ -37,3 +37,15 @@ At 144b5f2a the controller accepted four fixtures with missing, skipped,
 failed or stale Rust job evidence. The updated controller rejects all four.
 The protected-path fixture also exposed omitted Rust verification inputs
 and benchmark replay inputs. Keep both regression controls with the gates.
+
+## Disposable controller recovery rehearsal
+
+On 2026-11-29, starting from main at `18e66b14`, the focused rehearsal passed in 24.474 seconds. Reproduce it from the repository root with:
+
+```sh
+(cd engineering && python3 -B -m unittest -v runner_test.RunnerTest.test_squash_merge_recovery_after_restart)
+```
+
+The test terminated the controller front end while the native fixture held its lease. A fresh process rejected a second claim and recovered the original claim identifier. The supervisor finished exactly one implementation attempt. A separate verifier fixture supplied the candidate receipt. Fresh controller processes checked PR readiness and reconciled a real local squash commit against simulated GitHub responses. Substituted head, substituted run, superseding failure and skipped job were each rejected. The eligible response recorded one integration, and a repeated integration left that record unchanged.
+
+The real ledger was inspected read-only. Its claim `422dad40d35d8d36aeba9c33d0c9b157` still records `af072aa3`. [PR #169](https://github.com/mortenbroesby/astrograph/pull/169) merged `90788055` as `19b5861b`. Applying the rehearsal’s exact-head check leaves the live claim pending. The owner can separately authorize archival of that claim without granting completion credit. Acceptance of the later revision requires independent evidence for its actual head.
