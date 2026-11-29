@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "inputs": {
+    "first-capture.json": "485e12ed6c20db2edd717b78a207bc629f00a54f7cbe186a46db4bf6e635f4d0",
+    "attempts.json": "b26191791201d62a1f61031c2b9a0a8c4c1e1d2dbbac98be9696651d3906406f",
+    "source-objects.json": "0c802decab0364493e609e2e94ca5cd7bfd23bac5d4c7ad487d3eea4990d5a19",
+    "protocol.json": "04e84e010ff0d6095379f605a41471678d85eaa43563220817b72c55b312ec2d",
+    "../zustand-heldout/oracle.json": "5637cb20dcf2a284da8e16917ac260182020aae83a8e6ca1644c788400a41ea4"
+  },
+  "roster": [
+    [
+      "rg",
+      "development"
+    ],
+    [
+      "rg",
+      "heldout"
+    ],
+    [
+      "sigmap",
+      "development"
+    ],
+    [
+      "sigmap",
+      "heldout"
+    ]
+  ],
+  "tokenizer": {
+    "package": "tiktoken",
+    "version": "0.14.0",
+    "encoding": "o200k_base",
+    "method": "encode_ordinary",
+    "input": "strict UTF-8"
+  },
+  "budgets": [
+    512,
+    2048,
+    8192
+  ],
+  "reference": "unlimited",
+  "components": {
+    "command": [
+      "stdout",
+      "stderr",
+      "query_context if present"
+    ],
+    "source-read": [
+      "source if present"
+    ]
+  },
+  "rules": [
+    "Process original events in their supplied order. Authenticate transcript, source and oracle with original comparator replay before scoring. Retain setup and error events. Show recorded error, return code, workflow error and setup error separately. No cost is imputed for uncaptured payloads.",
+    "Count every captured component in the listed order as a separate ordinary-text encoding, including empty streams, failed command streams and repeated bytes. Missing components have no observed token measurement. Charge the sum for each complete event. Exclude arguments, filenames, error classifications, formatting wrappers and inter-event separators; this measures captured content, not a model transcript or provider billing.",
+    "Credit newly proven facts at first complete native-expansion or source-read event authenticated by the original grader. Credit repeated facts once per task, expose repeated coverage per event. Discovery alone supplies no authenticated source credit under these directed workflows.",
+    "At each cutoff credit exactly the longest chronological prefix with cumulative cost at most the budget. Keep the fixed denominator even for failures. Emit first-delivery index and cost, misses and failures. Unlimited must agree with original grader for every attempt. Preserve initial and later captures separately and never pool them.",
+    "All provider usage, actual model-visible consumption, grounded answer success and monetary cost remain unknown. No timed run, live model or product decision."
+  ]
+}
