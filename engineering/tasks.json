@@ -467,7 +467,7 @@
   },
   {
     "id": "typed-mcp-sdk-trial",
-    "status": "planned",
+    "status": "approved",
     "depends_on": [
       "native-release-stdio",
       "scoped-occurrence-evidence"
@@ -485,12 +485,12 @@
       "Compare compatible rmcp features, runtime, schema tooling, binary size and custom code against current stdio on macOS/Linux and both available clients. Record a decision. Migration is a separate owner decision."
     ],
     "specs": [
-      "engineering/BACKLOG.md",
-      "specs/roadmap.md"
+      "engineering/backlog/232.md"
     ],
     "write_roots": [
-      "benchmarks/",
-      "specs/architecture/"
+      "benchmarks/rmcp-trial/",
+      "specs/architecture/rmcp-trial.md",
+      ".github/workflows/rmcp-trial.yml"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
