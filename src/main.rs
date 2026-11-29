@@ -34,7 +34,7 @@ fn handle(
         }
         Some("ping") => json!({}),
         Some("tools/list") => {
-            json!({"tools":[{"name":"search_code","annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false},"description":"Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets.","inputSchema":{"type":"object","properties":{"query":{"type":"string","minLength":1,"maxLength":512},"include":{"type":"string","minLength":1,"maxLength":512,"description":"Optional checkout-relative glob, such as **/*.py or **/Dockerfile. Selects eligible text sources for lexical search or narrows supported TypeScript declaration sources. Ignore rules still apply."},"mode":{"type":"string","enum":["lexical","declarations","selections"],"default":"lexical","description":"Use declarations with an exact source name to find TS/TSX definitions, including named arrow bindings. Selections returns compact handles for later read_selected verification. Lexical searches by keywords in all supported languages."},"format":{"type":"string","enum":["json","compact","auto"],"default":"json"},"limit":{"type":"integer","minimum":1,"maximum":10,"default":5},"max_result_bytes":{"type":"integer","minimum":response::MIN_RESULT_BYTES,"maximum":u32::MAX,"description":"Maximum UTF-8 bytes in the serialized tool result."}},"required":["query"],"additionalProperties":false}},{"name":"read_selected","annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true},"description":"Read a declaration selected in this session. Returns current source or stale after an edit.","inputSchema":{"type":"object","properties":{"handle":{"type":"string"}},"required":["handle"],"additionalProperties":false}}]})
+            json!({"tools":[{"name":"search_code","annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false},"description":"Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets.","inputSchema":{"type":"object","properties":{"query":{"type":"string","minLength":1,"maxLength":512},"path":{"type":"string","minLength":1,"maxLength":512,"description":"Checkout-relative source file required for occurrences mode."},"include":{"type":"string","minLength":1,"maxLength":512,"description":"Optional checkout-relative glob, such as **/*.py or **/Dockerfile. Selects eligible text sources for lexical search or narrows supported TypeScript declaration sources. Ignore rules still apply."},"mode":{"type":"string","enum":["lexical","declarations","selections","occurrences"],"default":"lexical","description":"Use declarations with an exact source name to find TS/TSX definitions, including named arrow bindings. Selections returns compact handles for later read_selected verification. Lexical searches by keywords; occurrences finds case-sensitive literal sites in one path."},"format":{"type":"string","enum":["json","compact","auto"],"default":"json"},"limit":{"type":"integer","minimum":1,"maximum":10,"default":5},"max_result_bytes":{"type":"integer","minimum":response::MIN_RESULT_BYTES,"maximum":u32::MAX,"description":"Maximum UTF-8 bytes in the serialized tool result."}},"required":["query"],"additionalProperties":false}},{"name":"read_selected","annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true},"description":"Read a declaration selected in this session. Returns current source or stale after an edit.","inputSchema":{"type":"object","properties":{"handle":{"type":"string"}},"required":["handle"],"additionalProperties":false}}]})
         }
         Some("tools/call") if msg["params"]["name"] == "read_selected" => {
             let Some(handle) = msg["params"]["arguments"]["handle"].as_str() else {
@@ -114,7 +114,29 @@ fn handle(
                     }
                 }
             };
+            if args.get("path").is_some() && args["mode"] != "occurrences" {
+                return Some(error(-32602, "path is only supported in occurrences mode"));
+            }
             let result = match args.get("mode") {
+                Some(mode) if mode == "occurrences" => {
+                    let Some(path) = args
+                        .get("path")
+                        .and_then(Value::as_str)
+                        .filter(|p| !p.is_empty() && p.chars().count() <= 512)
+                    else {
+                        return Some(error(
+                            -32602,
+                            "occurrences requires a checkout-relative path",
+                        ));
+                    };
+                    if include.is_some() || query.contains(['\r', '\n']) {
+                        return Some(error(
+                            -32602,
+                            "occurrences requires a single-line literal and no include glob",
+                        ));
+                    }
+                    search::occurrences(root, query, Path::new(path), limit)
+                }
                 None => search::search(root, query, limit, include.as_ref(), warmup),
                 Some(mode) if mode == "lexical" => {
                     search::search(root, query, limit, include.as_ref(), warmup)
@@ -132,7 +154,7 @@ fn handle(
                 _ => {
                     return Some(error(
                         -32602,
-                        "mode must be lexical, declarations or selections",
+                        "mode must be lexical, declarations, selections or occurrences",
                     ));
                 }
             };

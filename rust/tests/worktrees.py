@@ -59,6 +59,45 @@ class WorktreeSearchTests(unittest.TestCase):
             "commit", "--allow-empty", "-qm", "fixture")
         git(self.left, "worktree", "add", "--detach", str(self.right), "HEAD")
 
+    def test_scoped_occurrences_in_divergent_worktrees(self):
+        source = ('// café\r\nneedle first\r\n' + 'padding\r\n' * 20 + 'needle second\r\n').encode()
+        (self.left / 'sample.ts').write_bytes(source)
+        (self.right / 'sample.ts').write_text('needle other worktree\n')
+        def lookup(root, **options):
+            return search_results(self.binary, root, 'needle', [10], mode='occurrences',
+                                  path='sample.ts', **options)[0]
+        result = lookup(self.left)
+        rows = json.loads(result['content'][0]['text'])
+        self.assertEqual(len(rows), 2)
+        for row in rows:
+            self.assertEqual(source[row['start_byte']:row['end_byte']], row['excerpt'].encode())
+            self.assertEqual(row['start_line'], 1 + source[:row['start_byte']].count(b'\n'))
+            self.assertEqual(row['end_line'], 1 + source[:row['end_byte'] - 1].count(b'\n'))
+        self.assertIn('other worktree', lookup(self.right)['content'][0]['text'])
+        (self.left / 'sample.ts').write_text('needle edited\n')
+        self.assertIn('edited', lookup(self.left)['content'][0]['text'])
+        self.assertIn('other worktree', lookup(self.right)['content'][0]['text'])
+        (self.left / 'sample.ts').write_text('needle\n' * 12)
+        limited, = search_results(self.binary, self.left, 'needle', [1], mode='occurrences',
+                                  path='sample.ts', max_result_bytes=320)
+        self.assertLessEqual(len(json.dumps(limited, ensure_ascii=False, separators=(',', ':')).encode()), 320)
+        self.assertEqual(limited['structuredContent']['source_coverage'], 'complete')
+        self.assertTrue(limited['structuredContent']['occurrences_omitted'])
+        (self.left / 'sample.ts').write_text('needle' + 'x' * 5000 + '\n')
+        self.assertTrue(lookup(self.left)['structuredContent']['occurrences_omitted'])
+        (self.left / 'sample.ts').write_bytes(b'x' * (512 * 1024 + 1))
+        self.assertEqual(lookup(self.left)['structuredContent']['source_coverage'], 'partial')
+        (self.left / '.ignore').write_text('ignored.ts\n')
+        (self.left / 'ignored.ts').write_text('needle\n')
+        for path in ['../right/sample.ts', '/tmp/sample.ts', 'ignored.ts']:
+            request = {'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {
+                'name': 'search_code', 'arguments': {'query': 'needle', 'mode': 'occurrences', 'path': path}}}
+            output = subprocess.run([self.binary, 'serve', '--root', self.left],
+                                    input=json.dumps(request) + '\n', capture_output=True,
+                                    text=True, check=True, env=dict(os.environ, ASTROGRAPH_NO_CACHE='1'))
+            reply = json.loads(output.stdout)
+            self.assertTrue('error' in reply or reply['result'].get('isError'))
+
     def assert_indexed_scan(self, root, cache, expected, coverage="complete"):
         def lookup(directory):
             result, = search_results(self.binary, root, "price", [10], mode="declarations",

@@ -1,0 +1,82 @@
+{
+  "id": "canvas-tv-remote",
+  "revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+  "trial": 1,
+  "client": "codex",
+  "version": "codex-cli 0.162.1",
+  "elapsed_seconds": 41.2,
+  "process_status": 0,
+  "status": "failed",
+  "model": null,
+  "native_usage": {
+    "input_tokens": 225350,
+    "cached_input_tokens": 205312,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 849,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": [
+    {
+      "name": "command_execution",
+      "ok": true
+    },
+    {
+      "name": "command_execution",
+      "ok": true
+    },
+    {
+      "name": "command_execution",
+      "ok": true
+    },
+    {
+      "name": "command_execution",
+      "ok": true
+    },
+    {
+      "name": "command_execution",
+      "ok": false
+    },
+    {
+      "name": "command_execution",
+      "ok": true
+    },
+    {
+      "name": "command_execution",
+      "ok": true
+    }
+  ],
+  "portable_transcript_tokens": null,
+  "response": {
+    "answer": "onDirection focusKey ArrowDown stays",
+    "citations": [
+      {
+        "path": "shared/ui/src/direction-pad.tsx",
+        "start": 36,
+        "end": 45,
+        "excerpt": "            ['down', '\u2193'],\n          ] as const\n        ).map(([direction, arrow]) => (\n          <Button\n            key={direction}\n            disabled={disabled}\n            className={`lab-${direction}`}\n            variant=\"outline\"\n            aria-label={`Move ${direction}`}\n            onClick={() => onDirection(direction)}"
+      },
+      {
+        "path": "demos/canvas-tv/remote-pad.tsx",
+        "start": 12,
+        "end": 17,
+        "excerpt": "    <DirectionPad\n      className=\"tv-remote\"\n      disabled={disabled}\n      onDirection={(direction) => dispatch(focusKey(direction))}\n      onSelect={() => dispatch('Enter')}\n      onBack={() => dispatch('Escape')}"
+      },
+      {
+        "path": "gallery/demo-kit/focus.ts",
+        "start": 1,
+        "end": 4,
+        "excerpt": "/** Commands shared by keyboard, phone and embedded experiences. */\nconst keys = {\n  up: 'ArrowUp',\n  down: 'ArrowDown',"
+      },
+      {
+        "path": "demos/canvas-tv/navigation.ts",
+        "start": 36,
+        "end": 40,
+        "excerpt": "  if (key === 'ArrowUp' || key === 'ArrowDown') {\n    return {\n      ...state,\n      row: Math.max(0, Math.min(rows.length - 1, state.row + (key === 'ArrowDown' ? 1 : -1))),\n    };"
+      }
+    ]
+  },
+  "reason": "invalid or incorrect response",
+  "condition": "native",
+  "mcp_calls": [],
+  "tree": "48cf57078af22a87803f92059ccc4e4478211380"
+}

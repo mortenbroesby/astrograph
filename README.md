@@ -46,6 +46,17 @@ checkout-relative glob such as `{"query":"audit","include":"**/*.rs"}` or
 `{"query":"FROM","include":"**/Dockerfile"}`. Ignore rules, symlink exclusions,
 UTF-8 validation and size limits apply to these requests too.
 
+For additional literal sites in a file already discovered, use
+`search_code({"query":"focusKey","mode":"occurrences","path":"demos/canvas-tv/remote-pad.tsx","limit":10})`.
+The query is case-sensitive and single-line; each matching line yields a site in
+source order with up to six surrounding lines on either side. Multiple matches
+on one line count as one site, and contexts may overlap. The path must be one
+eligible checkout-relative source file; hidden, ignored, symlinked and unsupported
+files are excluded. The normal 512 KiB file, 4096-byte excerpt, ten-row and
+serialized result limits apply. Coverage is partial if a file cannot be read;
+`occurrences_omitted` reports sites omitted by the row or excerpt limit. Budget truncation is reported
+separately. This is literal evidence, not import or binding resolution.
+
 Use `search_code({"query":"selectPear","mode":"declarations"})` for a case-sensitive
 TS/TSX declaration lookup. Results include duplicate names in source order within
 each file, with paths sorted across files. Functions, methods, classes, types,

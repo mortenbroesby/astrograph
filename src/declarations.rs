@@ -102,6 +102,7 @@ pub(crate) fn search(
     let mut result = SearchResult {
         hits: Vec::new(),
         partial: false,
+        occurrences_omitted: false,
     };
     for path in paths {
         if path.to_str().is_none() {

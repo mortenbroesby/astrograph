@@ -45,15 +45,32 @@ def score(label, payload, repo=DEFAULT_REPO):
         replay.check_question(dict(label, **evidence), row, None, git("cat-file", "blob", obj, repo=repo))
 
 
-def extract_corpus(label, run, repo=DEFAULT_REPO):
+def expected_blobs(label, repo):
     verify_tree(label, repo)
-    archive = run / "source.zip"
-    git("archive", "--format=zip", "-o", str(archive), label["revision"], repo=repo)
     entries = git("ls-tree", "-rz", label["revision"], repo=repo).decode().split("\0")
     expected = {}
     for entry in filter(None, entries):
         metadata, name = entry.split("\t", 1)
         expected[name] = metadata.split()[2]
+    return expected
+
+
+def verify_export(label, workspace, repo):
+    expected = expected_blobs(label, repo)
+    paths = {p.relative_to(workspace).as_posix() for p in workspace.rglob("*") if p.is_file()}
+    if paths != expected.keys():
+        raise ValueError("exported corpus paths differ from pinned tree")
+    for name, blob in expected.items():
+        path = workspace / name
+        data = path.read_bytes()
+        if path.resolve() != path or hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest() != blob:
+            raise ValueError("exported bytes differ from pinned blob")
+
+
+def extract_corpus(label, run, repo=DEFAULT_REPO):
+    expected = expected_blobs(label, repo)
+    archive = run / "source.zip"
+    git("archive", "--format=zip", "-o", str(archive), label["revision"], repo=repo)
     workspace = run / "source"
     with zipfile.ZipFile(archive) as source:
         files = [entry for entry in source.infolist() if not entry.is_dir()]

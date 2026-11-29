@@ -1,0 +1,129 @@
+{
+  "id": "canvas-tv-remote",
+  "revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+  "trial": 1,
+  "client": "codex",
+  "version": "codex-cli 0.162.1",
+  "elapsed_seconds": 42.0,
+  "process_status": 0,
+  "status": "passed",
+  "model": null,
+  "native_usage": {
+    "input_tokens": 170146,
+    "cached_input_tokens": 146432,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 696,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": [],
+  "portable_transcript_tokens": null,
+  "response": {
+    "answer": "onDirection focusKey ArrowDown stays",
+    "citations": [
+      {
+        "path": "shared/ui/src/direction-pad.tsx",
+        "start": 39,
+        "end": 46,
+        "excerpt": "          <Button\n            key={direction}\n            disabled={disabled}\n            className={`lab-${direction}`}\n            variant=\"outline\"\n            aria-label={`Move ${direction}`}\n            onClick={() => onDirection(direction)}\n          >"
+      },
+      {
+        "path": "demos/canvas-tv/remote-pad.tsx",
+        "start": 12,
+        "end": 16,
+        "excerpt": "    <DirectionPad\n      className=\"tv-remote\"\n      disabled={disabled}\n      onDirection={(direction) => dispatch(focusKey(direction))}\n      onSelect={() => dispatch('Enter')}"
+      },
+      {
+        "path": "gallery/demo-kit/focus.ts",
+        "start": 1,
+        "end": 4,
+        "excerpt": "/** Commands shared by keyboard, phone and embedded experiences. */\nconst keys = {\n  up: 'ArrowUp',\n  down: 'ArrowDown',"
+      },
+      {
+        "path": "demos/canvas-tv/navigation.ts",
+        "start": 36,
+        "end": 41,
+        "excerpt": "  if (key === 'ArrowUp' || key === 'ArrowDown') {\n    return {\n      ...state,\n      row: Math.max(0, Math.min(rows.length - 1, state.row + (key === 'ArrowDown' ? 1 : -1))),\n    };\n  }"
+      }
+    ]
+  },
+  "condition": "directed",
+  "mcp_calls": [
+    {
+      "tool": "search_code",
+      "server": "astrograph",
+      "status": "failed"
+    },
+    {
+      "tool": "search_code",
+      "server": "astrograph",
+      "status": "failed"
+    },
+    {
+      "tool": "search_code",
+      "server": "astrograph",
+      "status": "failed"
+    },
+    {
+      "tool": "search_code",
+      "server": "astrograph",
+      "status": "completed"
+    },
+    {
+      "tool": "search_code",
+      "server": "astrograph",
+      "status": "completed"
+    },
+    {
+      "tool": "search_code",
+      "server": "astrograph",
+      "status": "completed"
+    },
+    {
+      "tool": "search_code",
+      "server": "astrograph",
+      "status": "completed"
+    },
+    {
+      "tool": "search_code",
+      "server": "astrograph",
+      "status": "completed"
+    },
+    {
+      "tool": "search_code",
+      "server": "astrograph",
+      "status": "completed"
+    },
+    {
+      "tool": "search_code",
+      "server": "astrograph",
+      "status": "completed"
+    },
+    {
+      "tool": "search_code",
+      "server": "astrograph",
+      "status": "completed"
+    },
+    {
+      "tool": "search_code",
+      "server": "astrograph",
+      "status": "completed"
+    },
+    {
+      "tool": "search_code",
+      "server": "astrograph",
+      "status": "completed"
+    },
+    {
+      "tool": "search_code",
+      "server": "astrograph",
+      "status": "completed"
+    },
+    {
+      "tool": "search_code",
+      "server": "astrograph",
+      "status": "completed"
+    }
+  ],
+  "tree": "48cf57078af22a87803f92059ccc4e4478211380",
+  "binary_sha256": "dcfb916bafe8be15c174da57e4a81d215353a22a5edd0c215c64207b7599e686"
+}
