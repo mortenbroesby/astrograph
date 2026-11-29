@@ -13,6 +13,25 @@ COMMAND = [sys.executable, '-B', str(ROOT / 'benchmarks/study_reports/report.py'
 
 
 class StudyReportTest(unittest.TestCase):
+    def test_shallow_checkout_determinism(self):
+        git = subprocess.run(['git', 'rev-parse', '--is-inside-work-tree'], cwd=ROOT,
+                             capture_output=True, text=True)
+        if git.returncode != 0 or git.stdout.strip() != 'true':
+            self.skipTest('outside a git worktree')
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout = Path(tmp) / 'shallow'
+            subprocess.run(['git', 'clone', '--quiet', '--depth', '1', ROOT.as_uri(),
+                            str(checkout)], check=True, capture_output=True)
+            shallow = subprocess.check_output(
+                ['git', 'rev-parse', '--is-shallow-repository'], cwd=checkout, text=True)
+            self.assertEqual(shallow.strip(), 'true')
+            command = [sys.executable, '-B', 'benchmarks/study_reports/report.py']
+            for arguments in ([], ['--format', 'markdown']):
+                with self.subTest(arguments=arguments):
+                    first = subprocess.check_output(command + arguments, cwd=checkout)
+                    self.assertEqual(first, subprocess.check_output(command + arguments, cwd=checkout))
+                    self.assertTrue(first)
+
     def test_offline_joint_report(self):
         result = subprocess.run(COMMAND, cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
