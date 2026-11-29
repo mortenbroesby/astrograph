@@ -1,0 +1,222 @@
+[
+  {
+    "id": "canvas-tv-remote",
+    "revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+    "trial": 1,
+    "client": "codex",
+    "version": "codex-cli 0.162.1",
+    "elapsed_seconds": 44.9,
+    "process_status": 0,
+    "status": "failed",
+    "model": null,
+    "native_usage": {
+      "input_tokens": 215669,
+      "cached_input_tokens": 197760,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 899,
+      "reasoning_output_tokens": 0
+    },
+    "tool_calls": [
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": false
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      },
+      {
+        "name": "command_execution",
+        "ok": true
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "response": {
+      "answer": "onDirection focusKey ArrowDown stays",
+      "citations": [
+        {
+          "path": "shared/ui/src/direction-pad.tsx",
+          "start": 36,
+          "end": 45,
+          "excerpt": "            ['down', '\u2193'],\n          ] as const\n        ).map(([direction, arrow]) => (\n          <Button\n            key={direction}\n            disabled={disabled}\n            className={`lab-${direction}`}\n            variant=\"outline\"\n            aria-label={`Move ${direction}`}\n            onClick={() => onDirection(direction)}"
+        },
+        {
+          "path": "demos/canvas-tv/remote-pad.tsx",
+          "start": 12,
+          "end": 17,
+          "excerpt": "    <DirectionPad\n      className=\"tv-remote\"\n      disabled={disabled}\n      onDirection={(direction) => dispatch(focusKey(direction))}\n      onSelect={() => dispatch('Enter')}\n      onBack={() => dispatch('Escape')}"
+        },
+        {
+          "path": "gallery/demo-kit/focus.ts",
+          "start": 2,
+          "end": 5,
+          "excerpt": "const keys = {\n  up: 'ArrowUp',\n  down: 'ArrowDown',\n  left: 'ArrowLeft',"
+        },
+        {
+          "path": "gallery/demo-kit/focus.ts",
+          "start": 18,
+          "end": 20,
+          "excerpt": "export function focusKey(action: FocusAction) {\n  return keys[action];\n}"
+        },
+        {
+          "path": "demos/canvas-tv/navigation.ts",
+          "start": 36,
+          "end": 41,
+          "excerpt": "  if (key === 'ArrowUp' || key === 'ArrowDown') {\n    return {\n      ...state,\n      row: Math.max(0, Math.min(rows.length - 1, state.row + (key === 'ArrowDown' ? 1 : -1))),\n    };\n  }"
+        }
+      ]
+    },
+    "reason": "invalid or incorrect response",
+    "tree": "48cf57078af22a87803f92059ccc4e4478211380"
+  },
+  {
+    "id": "orbit-frame-next",
+    "revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+    "trial": 1,
+    "client": "copilot",
+    "version": null,
+    "elapsed_seconds": 0.4,
+    "process_status": "unavailable",
+    "status": "unavailable",
+    "model": null,
+    "native_usage": null,
+    "tool_calls": [],
+    "portable_transcript_tokens": null,
+    "tree": "48cf57078af22a87803f92059ccc4e4478211380"
+  },
+  {
+    "id": "orbit-frame-next",
+    "revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+    "trial": 1,
+    "client": "copilot",
+    "version": "GitHub Copilot CLI 1.0.114.",
+    "elapsed_seconds": 48.9,
+    "process_status": 0,
+    "status": "failed",
+    "model": [
+      "gpt-6-luna"
+    ],
+    "native_usage": {
+      "tokenDetails": {
+        "input": {
+          "tokenCount": 21
+        },
+        "cache_read": {
+          "tokenCount": 82863
+        },
+        "cache_write": {
+          "tokenCount": 21544
+        },
+        "output": {
+          "tokenCount": 3830
+        }
+      },
+      "totalNanoAiu": 543873000,
+      "totalPremiumRequestCost": 1
+    },
+    "tool_calls": [
+      {
+        "name": "glob"
+      },
+      {
+        "name": "rg"
+      },
+      {
+        "name": "view"
+      },
+      {
+        "name": "view"
+      },
+      {
+        "name": "view"
+      },
+      {
+        "name": "view"
+      },
+      {
+        "name": "view"
+      },
+      {
+        "name": "view"
+      },
+      {
+        "name": "view"
+      },
+      {
+        "name": "view"
+      },
+      {
+        "name": "rg"
+      },
+      {
+        "name": "rg"
+      },
+      {
+        "name": "view"
+      },
+      {
+        "name": "view"
+      },
+      {
+        "name": "view"
+      },
+      {
+        "name": "view"
+      },
+      {
+        "name": "view"
+      },
+      {
+        "name": "rg"
+      }
+    ],
+    "portable_transcript_tokens": null,
+    "response": {
+      "answer": "lab:walkthrough-command isEmbedMessage false instant",
+      "citations": [
+        {
+          "path": "presentation/use-frame-walkthrough.ts",
+          "start": 19,
+          "end": 22,
+          "excerpt": "      frame.current?.contentWindow?.postMessage(\n        { type: 'lab:walkthrough-command', action: command },\n        origin,\n      );"
+        },
+        {
+          "path": "gallery/demo-kit/use-walkthrough.ts",
+          "start": 20,
+          "end": 23,
+          "excerpt": "    const receive = (event: MessageEvent) => {\n      if (!isEmbedMessage(event, parent, origin)) return;\n      if (['lab:demo-enter', 'lab:demo-ping'].includes(event.data.type)) tour.publish();\n      if (event.data.type === 'lab:walkthrough-command') tour.command(event.data.action);\n    };"
+        },
+        {
+          "path": "gallery/demo-kit/walkthrough.ts",
+          "start": 89,
+          "end": 90,
+          "excerpt": "    const index = state.index + (action === 'next' ? 1 : -1);\n    if (index >= 0 && index < labels.length) void run(index, false);"
+        },
+        {
+          "path": "demos/orbit/index.tsx",
+          "start": 76,
+          "end": 82,
+          "excerpt": "  const still = Boolean(reduced);\n  const rest = useMotionValue(1);\n  useWalkthrough(\n    walkthroughLabels,\n    (index, signal) => {\n      const id = [...chapterIds, 'finish'][index]!;\n      document.getElementById(id)?.scrollIntoView({ behavior: still ? 'instant' : 'smooth' });"
+        }
+      ]
+    },
+    "reason": "invalid or incorrect response",
+    "tree": "48cf57078af22a87803f92059ccc4e4478211380"
+  }
+]
