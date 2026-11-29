@@ -13,14 +13,14 @@ Use the [roadmap](../specs/roadmap.md) for product order and the [task queue](ta
 ## Product scope · [#173](https://github.com/mortenbroesby/astrograph/issues/173)
 
 - [x] Publish the first developer journey, staged scope and five measurable drivers. [Laptop journey](https://github.com/mortenbroesby/astrograph/pull/177)
-- [ ] Trace each driver in the [roadmap](../specs/roadmap.md) to a concrete scenario, measurement and milestone. Include negative results and partial coverage. Record owner decisions on scope conflicts and identify thresholds that await baseline evidence.
+- [x] Trace each driver in the [roadmap](../specs/roadmap.md) to a concrete scenario, measurement and milestone. Include negative results and partial coverage. Record owner decisions on scope conflicts and identify thresholds that await baseline evidence. [Reviewed drivers and owner decision](https://github.com/mortenbroesby/astrograph/pull/193)
 
 ## Baseline and decision evidence · [#174](https://github.com/mortenbroesby/astrograph/issues/174)
 
 - [ ] Complete the [retrieval crate evaluation](../openspec/changes/evaluate-retrieval-crates/tasks.md), from local timing through held-out parser and walker decisions.
 
 - [x] Run the two-task replay pilot and the historical cross-file study. [Pilot](https://github.com/mortenbroesby/astrograph/pull/169) · [Full repository study](https://github.com/mortenbroesby/astrograph/pull/176)
-- [ ] Pin an unrelated permissively licensed corpus. Independently label a held-out question, acceptable alternatives and abstentions before running retrieval.
+- [x] Pin an unrelated permissively licensed corpus. Independently label a held-out question, acceptable alternatives and abstentions before running retrieval. [Zustand question and evidence](../benchmarks/zustand-heldout/README.md)
 - [ ] Run repeated Codex trials and the supported comparators in the [benchmark protocol](../specs/implementation/benchmarks.md). Verify repeatable scoring and inspect one success and one failure against source.
 - [ ] Publish paired quality, cost and resource measurements with exact inputs, commands, failures and unknown counters. Use those results to propose Stage 1 thresholds and parser/index experiments for review.
 

@@ -1,0 +1,60 @@
+{
+  "corpus": "https://github.com/pmndrs/zustand",
+  "revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+  "license": "MIT",
+  "prompt": "In Zustand's React useShallow, if my selector builds a new object each time, does the wrapper skip running my selector on subsequent calls? Where does it keep the previous result, and which object does it return when the new result is shallow-equal or different? Use only the local checkout. Cite repository-relative paths and line numbers for each answer. If the source available to you does not establish a detail, say which detail you cannot verify.",
+  "path": "src/react/shallow.ts",
+  "facts": [
+    {
+      "id": "cache",
+      "claim": "A React ref initialized with undefined holds the previous selector output.",
+      "lines": [
+        5,
+        5
+      ],
+      "bytes": [
+        154,
+        196
+      ]
+    },
+    {
+      "id": "invoke",
+      "claim": "The wrapper invokes the selector with the supplied state on every call.",
+      "lines": [
+        6,
+        7
+      ],
+      "bytes": [
+        196,
+        251
+      ]
+    },
+    {
+      "id": "equal",
+      "claim": "A shallow-equal output returns the previous reference.",
+      "lines": [
+        8,
+        9
+      ],
+      "bytes": [
+        251,
+        318
+      ]
+    },
+    {
+      "id": "different",
+      "claim": "Otherwise the wrapper stores and returns the newly computed output.",
+      "lines": [
+        8,
+        10
+      ],
+      "bytes": [
+        251,
+        348
+      ]
+    }
+  ],
+  "alternatives": "A combined citation covering lines 5\u201310 supports all four facts. Equivalent implementation evidence may be cited across multiple ranges.",
+  "negative": "src/vanilla/shallow.ts alone explains the comparator and cannot establish any hook behavior.",
+  "abstention": "Identify any hook fact that cannot be verified from the available evidence."
+}

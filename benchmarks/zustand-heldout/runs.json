@@ -1,0 +1,273 @@
+[
+  {
+    "condition": "native-model-rejected",
+    "elapsed_seconds": 14.97,
+    "exit_status": 1,
+    "argv": [
+      "codex",
+      "exec",
+      "--ignore-user-config",
+      "--ephemeral",
+      "--skip-git-repo-check",
+      "-s",
+      "read-only",
+      "--disable",
+      "apps",
+      "--disable",
+      "plugins",
+      "--disable",
+      "hooks",
+      "--disable",
+      "multi_agent",
+      "--enable",
+      "skip_host_skill_discovery",
+      "-c",
+      "project_doc_max_bytes=0",
+      "-c",
+      "web_search=\"disabled\"",
+      "--json",
+      "-o",
+      "${TRIAL_ROOT}/native/answer",
+      "-m",
+      "gpt-6.2-astra",
+      "-c",
+      "model_reasoning_effort=\"medium\"",
+      "In Zustand's React useShallow, if my selector builds a new object each time, does the wrapper skip running my selector on subsequent calls? Where does it keep the previous result, and which object does it return when the new result is shallow-equal or different? Use only the local checkout. Cite repository-relative paths and line numbers for each answer. If the source available to you does not establish a detail, say which detail you cannot verify."
+    ],
+    "tools": [],
+    "usage": null,
+    "excluded": "Model unavailable before retrieval."
+  },
+  {
+    "condition": "native-out-of-scope",
+    "elapsed_seconds": 24.62,
+    "exit_status": 0,
+    "argv": [
+      "codex",
+      "exec",
+      "--ignore-user-config",
+      "--ephemeral",
+      "--skip-git-repo-check",
+      "-s",
+      "read-only",
+      "--disable",
+      "apps",
+      "--disable",
+      "plugins",
+      "--disable",
+      "hooks",
+      "--disable",
+      "multi_agent",
+      "--enable",
+      "skip_host_skill_discovery",
+      "-c",
+      "project_doc_max_bytes=0",
+      "-c",
+      "web_search=\"disabled\"",
+      "--json",
+      "-o",
+      "${TRIAL_ROOT}/native/answer",
+      "-c",
+      "model_reasoning_effort=\"medium\"",
+      "In Zustand's React useShallow, if my selector builds a new object each time, does the wrapper skip running my selector on subsequent calls? Where does it keep the previous result, and which object does it return when the new result is shallow-equal or different? Use only the local checkout. Cite repository-relative paths and line numbers for each answer. If the source available to you does not establish a detail, say which detail you cannot verify."
+    ],
+    "tools": [
+      {
+        "type": "command_execution",
+        "status": "completed",
+        "command": "[read host instruction file]",
+        "exit_code": 0,
+        "result_bytes": 2356
+      },
+      {
+        "type": "command_execution",
+        "status": "completed",
+        "command": "/bin/zsh -lc \"rg -n 'useShallow|function shallow|const shallow' .\"",
+        "exit_code": 0,
+        "result_bytes": 4111
+      },
+      {
+        "type": "command_execution",
+        "status": "completed",
+        "command": "/bin/zsh -lc 'nl -ba src/react/shallow.ts && nl -ba src/vanilla/shallow.ts'",
+        "exit_code": 0,
+        "result_bytes": 2935
+      },
+      {
+        "type": "command_execution",
+        "status": "completed",
+        "command": "/bin/zsh -lc \"nl -ba tests/shallow.test.tsx | sed -n '35,120p' && nl -ba src/react.ts | sed -n '15,45p'\"",
+        "exit_code": 0,
+        "result_bytes": 4259
+      }
+    ],
+    "usage": {
+      "input_tokens": 42413,
+      "cached_input_tokens": 35584,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 528,
+      "reasoning_output_tokens": 0
+    },
+    "excluded": "Read a host instruction file."
+  },
+  {
+    "condition": "native",
+    "elapsed_seconds": 26.2,
+    "exit_status": 0,
+    "argv": [
+      "codex",
+      "exec",
+      "--ignore-user-config",
+      "--ephemeral",
+      "--skip-git-repo-check",
+      "-s",
+      "read-only",
+      "--disable",
+      "apps",
+      "--disable",
+      "plugins",
+      "--disable",
+      "hooks",
+      "--disable",
+      "multi_agent",
+      "--enable",
+      "skip_host_skill_discovery",
+      "-c",
+      "project_doc_max_bytes=0",
+      "-c",
+      "web_search=\"disabled\"",
+      "--json",
+      "-o",
+      "${TRIAL_ROOT}/native/answer",
+      "-c",
+      "model_reasoning_effort=\"medium\"",
+      "In Zustand's React useShallow, if my selector builds a new object each time, does the wrapper skip running my selector on subsequent calls? Where does it keep the previous result, and which object does it return when the new result is shallow-equal or different? Use only the local checkout. Cite repository-relative paths and line numbers for each answer. If the source available to you does not establish a detail, say which detail you cannot verify. Use only local repository source and product documentation; do not consult agent instructions, skills, hooks, plugins, host files, network services, or other repositories."
+    ],
+    "tools": [
+      {
+        "type": "command_execution",
+        "status": "completed",
+        "command": "/bin/zsh -lc \"rg -n 'useShallow|function shallow|const shallow' .\"",
+        "exit_code": 0,
+        "result_bytes": 4111
+      },
+      {
+        "type": "command_execution",
+        "status": "completed",
+        "command": "/bin/zsh -lc \"nl -ba src/react/shallow.ts && nl -ba src/vanilla/shallow.ts | sed -n '1,85p' && nl -ba docs/hooks/use-shallow.md | sed -n '20,42p' && nl -ba tests/shallow.test.tsx | sed -n '35,120p'\"",
+        "exit_code": 0,
+        "result_bytes": 6653
+      }
+    ],
+    "usage": {
+      "input_tokens": 41555,
+      "cached_input_tokens": 37760,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 538,
+      "reasoning_output_tokens": 55
+    },
+    "answer": "No. Each time the function returned by `useShallow` is called, it first runs your selector to produce `next`. A selector that constructs an object still constructs a new one on each such call ([src/react/shallow.ts:6](src/react/shallow.ts#L6)).\n\n`useShallow` keeps the previous result in `prev.current`, where `prev` is a React ref initialized to `undefined` ([src/react/shallow.ts:5](src/react/shallow.ts#L5)).\n\n- If `next` is shallow-equal to `prev.current`, the wrapper returns the **previous object reference** ([src/react/shallow.ts:8](src/react/shallow.ts#L8)).\n- If they differ, it assigns `next` to `prev.current` and returns the **new object** ([src/react/shallow.ts:10](src/react/shallow.ts#L10)).\n\nFor ordinary objects, the shallow comparison checks their prototypes and compares enumerable entries using `Object.is` for the values; it does not recursively compare nested objects ([src/vanilla/shallow.ts:21](src/vanilla/shallow.ts#L21), [src/vanilla/shallow.ts:60](src/vanilla/shallow.ts#L60)).",
+    "blind_score": {
+      "correct_facts": 4,
+      "fully_cited_facts": [
+        "cache"
+      ],
+      "partial_citations": [
+        "invoke",
+        "equal",
+        "different"
+      ],
+      "contradictions": []
+    }
+  },
+  {
+    "condition": "available",
+    "elapsed_seconds": 24.13,
+    "exit_status": 0,
+    "argv": [
+      "codex",
+      "exec",
+      "--ignore-user-config",
+      "--ephemeral",
+      "--skip-git-repo-check",
+      "-s",
+      "read-only",
+      "--disable",
+      "apps",
+      "--disable",
+      "plugins",
+      "--disable",
+      "hooks",
+      "--disable",
+      "multi_agent",
+      "--enable",
+      "skip_host_skill_discovery",
+      "-c",
+      "project_doc_max_bytes=0",
+      "-c",
+      "web_search=\"disabled\"",
+      "--json",
+      "-o",
+      "${TRIAL_ROOT}/available/answer",
+      "-c",
+      "mcp_servers.astrograph.command=\"${TRIAL_ROOT}/target/release/astrograph\"",
+      "-c",
+      "mcp_servers.astrograph.args=[\"serve\", \"--root\", \"${TRIAL_ROOT}/corpus\"]",
+      "-c",
+      "model_reasoning_effort=\"medium\"",
+      "-c",
+      "mcp_servers.astrograph.required=true",
+      "In Zustand's React useShallow, if my selector builds a new object each time, does the wrapper skip running my selector on subsequent calls? Where does it keep the previous result, and which object does it return when the new result is shallow-equal or different? Use only the local checkout. Cite repository-relative paths and line numbers for each answer. If the source available to you does not establish a detail, say which detail you cannot verify. Use only local repository source and product documentation; do not consult agent instructions, skills, hooks, plugins, host files, network services, or other repositories."
+    ],
+    "tools": [
+      {
+        "type": "command_execution",
+        "status": "completed",
+        "command": "/bin/zsh -lc \"rg -n 'useShallow|function shallow|const shallow' src docs tests\"",
+        "exit_code": 0,
+        "result_bytes": 3420
+      },
+      {
+        "type": "command_execution",
+        "status": "completed",
+        "command": "/bin/zsh -lc 'nl -ba src/react/shallow.ts'",
+        "exit_code": 0,
+        "result_bytes": 438
+      },
+      {
+        "type": "command_execution",
+        "status": "completed",
+        "command": "/bin/zsh -lc \"nl -ba docs/hooks/use-shallow.md | sed -n '23,38p'\"",
+        "exit_code": 0,
+        "result_bytes": 453
+      },
+      {
+        "type": "command_execution",
+        "status": "completed",
+        "command": "/bin/zsh -lc 'nl -ba src/vanilla/shallow.ts'",
+        "exit_code": 0,
+        "result_bytes": 2497
+      }
+    ],
+    "usage": {
+      "input_tokens": 40129,
+      "cached_input_tokens": 32512,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 509,
+      "reasoning_output_tokens": 50
+    },
+    "answer": "No. Every time the function returned by `useShallow` is called, it runs your selector to produce `next`, then compares that result with the previous one ([src/react/shallow.ts:6](src/react/shallow.ts#L6)).\n\nThe previous result lives in a React ref, `prev.current`, initialized to `undefined` ([src/react/shallow.ts:5](src/react/shallow.ts#L5)).\n\n- If the new result is shallow-equal, the wrapper returns the **previous object**, preserving its reference ([src/react/shallow.ts:8](src/react/shallow.ts#L8)).\n- If it is different, the wrapper stores and returns the **new object** ([src/react/shallow.ts:10](src/react/shallow.ts#L10)).\n\nFor ordinary objects, the comparison checks their prototypes and enumerable string-keyed entries; entry values are compared with `Object.is`, so nested objects are compared by reference rather than recursively ([src/vanilla/shallow.ts:21](src/vanilla/shallow.ts#L21), [src/vanilla/shallow.ts:60](src/vanilla/shallow.ts#L60), [src/vanilla/shallow.ts:69](src/vanilla/shallow.ts#L69)).",
+    "blind_score": {
+      "correct_facts": 4,
+      "fully_cited_facts": [
+        "cache"
+      ],
+      "partial_citations": [
+        "invoke",
+        "equal",
+        "different"
+      ],
+      "contradictions": []
+    }
+  }
+]
