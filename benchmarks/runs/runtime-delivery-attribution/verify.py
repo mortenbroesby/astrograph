@@ -23,7 +23,7 @@ def controls(bundle):
     """Exercise an unsafe reference and a missing visible delivery entirely read-only."""
     from benchmarks import visible_tokens
     from benchmarks.runtime_delivery_attribution import Attribution
-    state=Attribution(bundle,visible_tokens.referenced_payload)
+    state=Attribution(bundle)
     state.parents['parent']=2
     state.observe(dict(type='tool_call_started',tool_call_id='operation',model_visible_call_id='parent',
                        invocation_payload={'path':'../PRIVATE-CONTENT','raw_payload_id':'raw_payload:1',
@@ -38,11 +38,14 @@ def controls(bundle):
 
 def verify(roster):
     sys.path.insert(0,str(ROOT))
-    from benchmarks import visible_tokens
+    from benchmarks import visible_tokens, runtime_delivery_attribution
     import tiktoken
     check(version('tiktoken')==visible_tokens.TOKENIZER_VERSION,'wrong tokenizer version')
     encoder=tiktoken.get_encoding(visible_tokens.ENCODING)
     count=lambda text:len(encoder.encode_ordinary(text))
+    check(hashlib.sha256(Path(visible_tokens.__file__).read_bytes()).hexdigest()==
+          '44aa3a3df16058f4e893d6ede7da80273a6368e298ecfd1b3b7f92f30f3667b9',
+          'changed historical portable implementation')
     expected=json.loads((HERE/'expected.json').read_bytes())
     raw=PUBLIC.read_bytes()
     check(hashlib.sha256(raw).hexdigest()==expected['observations_sha256'],'changed historical public input')
@@ -55,7 +58,7 @@ def verify(roster):
         old=visible_tokens.measure(folder,count)
         original={k:v for k,v in row['portable'].items() if k not in ('tokenizer','tokenizer_version','encoding')}
         check(old==original and old['evidence_sha256']==slot['historical_evidence_sha256'],'changed original replay')
-        extended=visible_tokens.measure(folder,count,runtime_attribution=True)
+        extended=runtime_delivery_attribution.measure(folder,count)
         attr=extended.pop('runtime_attribution')
         check(extended==old,'optional attribution changed original fields')
         arm=arms.setdefault(row['arm'],{})

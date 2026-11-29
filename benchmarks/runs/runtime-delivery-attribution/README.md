@@ -3,10 +3,10 @@
 Use the private portable replay on an existing Codex bundle with the pinned tiktoken 0.14.0 o200k_base tokenizer.
 
 ```sh
-python3 -B benchmarks/visible_tokens.py replay /absolute/path/to/private/trace --runtime-attribution
+python3 -B benchmarks/runtime_delivery_attribution.py replay /absolute/path/to/private/trace
 ```
 
-Without the flag, the replay produces its original portable report. The optional view groups each delivered model-visible parent by its observed Astrograph and shell operations. A parent can include multiple nested operations and wrapper output. A mixed parent’s tokens cannot be allocated to an individual child. Repeated delivery in a later request counts again, once for that actual presentation. An unmatched parent can carry real content. Missing terminal status is unknown, and runtime completion does not establish source correctness. The original source grades and provider snapshots are independent measurements.
+The existing visible_tokens.py replay remains byte-for-byte frozen because both launch manifests and historical #288 reports authenticate its source. This adjacent command delegates directly to that replay and returns the same envelope with one additional field. A second read verifies the original evidence hash before joining operations. The optional view groups each delivered model-visible parent by its observed Astrograph and shell operations. A parent can include multiple nested operations and wrapper output. A mixed parent’s tokens cannot be allocated to an individual child. Repeated delivery in a later request counts again, once for that actual presentation. An unmatched parent can carry real content. Missing terminal status is unknown, and runtime completion does not establish source correctness. The original source grades and provider snapshots are independent measurements.
 
 ## Eight previously scored #284 sessions
 

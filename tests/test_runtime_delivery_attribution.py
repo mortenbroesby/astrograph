@@ -2,7 +2,7 @@ import json
 import unittest
 
 from tests import test_visible_tokens as fixtures
-from benchmarks import visible_tokens as visible
+from benchmarks import visible_tokens as visible, runtime_delivery_attribution as attribution
 
 
 class RuntimeAttribution(unittest.TestCase):
@@ -24,14 +24,14 @@ class RuntimeAttribution(unittest.TestCase):
             self.inference({'input': [{'type': 'function_call_output', 'call_id': 'a', 'output': 'abc'}]}, {'output_items': []})
         self.event('rollout_ended', status='completed')
         baseline = visible.measure(self.root, len)
-        report = visible.measure(self.root, len, runtime_attribution=True)
-        attribution = report.pop('runtime_attribution')
+        report = attribution.measure(self.root, len)
+        result = report.pop('runtime_attribution')
         self.assertEqual(report, baseline)
-        self.assertEqual(attribution['groups']['mixed']['delivered_tokens'], 6)
-        self.assertEqual(attribution['groups']['mixed']['deliveries'], 2)
-        self.assertEqual(attribution['operations']['search'], 1)
-        self.assertEqual(attribution['operations']['shell'], 1)
-        self.assertNotIn('late', json.dumps(attribution))
+        self.assertEqual(result['groups']['mixed']['delivered_tokens'], 6)
+        self.assertEqual(result['groups']['mixed']['deliveries'], 2)
+        self.assertEqual(result['operations']['search'], 1)
+        self.assertEqual(result['operations']['shell'], 1)
+        self.assertNotIn('late', json.dumps(result))
 
     def test_unsafe_unknown_and_missing_delivery(self):
         self.inference({'input': []}, {'output_items': [
@@ -42,7 +42,7 @@ class RuntimeAttribution(unittest.TestCase):
                                        'kind': {'type': 'tool_invocation'}})
         self.inference({'input': [{'type': 'function_call_output', 'call_id': 'a', 'output': None}]}, {'output_items': []})
         self.event('rollout_ended', status='completed')
-        result = visible.measure(self.root, len, runtime_attribution=True)['runtime_attribution']
+        result = attribution.measure(self.root, len)['runtime_attribution']
         self.assertEqual([p['group'] for p in result['parents']], ['unknown', 'unmatched'])
         self.assertEqual(result['groups']['unknown']['unknown_deliveries'], 1)
         self.assertTrue(result['groups']['unknown']['partial'])
@@ -63,7 +63,7 @@ class RuntimeAttribution(unittest.TestCase):
                                        'kind': {'type': 'tool_invocation'}})
         self.event('code_cell_started', runtime_cell_id='c', model_visible_call_id='b')
         self.event('rollout_ended', status='completed')
-        result = visible.measure(self.root, len, runtime_attribution=True)['runtime_attribution']
+        result = attribution.measure(self.root, len)['runtime_attribution']
         self.assertEqual(result['unresolved_operations'], 1)
         self.assertEqual([p['group'] for p in result['parents']], ['unknown', 'unknown'])
         self.assertEqual(result['operations']['read'], 1)
@@ -77,7 +77,7 @@ class RuntimeAttribution(unittest.TestCase):
         self.inference({'input':[]},{'output_items':[{'type':'function_call','arguments':'{}','call_id':'private-parent'}]})
         self.inference({'input':[{'type':'function_call_output','output':'','call_id':'private-parent'}]},{'output_items':[]})
         self.event('rollout_ended',status='completed')
-        result=visible.measure(self.root,len,runtime_attribution=True)['runtime_attribution']
+        result=attribution.measure(self.root,len)['runtime_attribution']
         parent,=result['parents']
         self.assertEqual((result['starts_before_parent'],parent['event'],parent['deliveries'][0]['event']),(1,4,5))
         self.assertEqual((parent['group'], parent['operations'][0]['status']),('astrograph_only','failed'))
@@ -92,7 +92,7 @@ class RuntimeAttribution(unittest.TestCase):
             self.event('tool_call_started',tool_call_id='dup',model_visible_call_id='a',requester={},invocation_payload=ref)
         self.inference({'input':[{'type':'function_call_output','output':'content','call_id':'a'}]},{'output_items':[]})
         self.event('rollout_ended',status='completed')
-        result=visible.measure(self.root,len,runtime_attribution=True)['runtime_attribution']
+        result=attribution.measure(self.root,len)['runtime_attribution']
         self.assertEqual(result['groups']['unknown']['delivered_tokens'],7)
         self.assertEqual(result['unresolved_operations'],1)
         self.assertEqual(result['outcomes']['unknown'],1)
@@ -101,7 +101,7 @@ class RuntimeAttribution(unittest.TestCase):
         self.inference({'input':[{'type':'function_call_output','call_id':'unobserved','output':'1234567'}]},
                        {'output_items':[]})
         self.event('rollout_ended',status='completed')
-        attr=visible.measure(self.root,len,runtime_attribution=True)['runtime_attribution']
+        attr=attribution.measure(self.root,len)['runtime_attribution']
         bucket=attr['groups']['unknown']
         self.assertEqual((bucket['parents'],bucket['deliveries'],bucket['delivered_tokens']),(0,1,7))
         self.assertEqual(sum(g['deliveries'] for g in attr['groups'].values()),1)
@@ -113,7 +113,7 @@ class RuntimeAttribution(unittest.TestCase):
                        {'output_items':[]})
         self.inference({}, {'output_items':[]})
         self.event('rollout_ended',status='completed')
-        attr=visible.measure(self.root,len,runtime_attribution=True)['runtime_attribution']
+        attr=attribution.measure(self.root,len)['runtime_attribution']
         self.assertEqual(attr['delivery_coverage_omissions'],['request_input'])
         self.assertEqual(attr['groups']['unmatched']['known_delivered_tokens'],7)
         self.assertTrue(all(g['delivered_tokens'] is None and g['partial'] for g in attr['groups'].values()))
