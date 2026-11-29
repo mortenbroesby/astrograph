@@ -32,7 +32,7 @@ Use the [acceptance scenarios](implementation/acceptance.md) to design a trial a
 
 Finish staging the npm installer for Rust 2.0.0. This is the owner’s first public distribution channel. The exit check is a clean install that lets Codex search a separate checkout and return an exact citation on both supported Mac architectures. Public promotion is a separate owner decision. [Distribution acceptance](implementation/native-distribution.md)
 
-After staging, prioritize the Birthday House named-import journey below. Calibrate the grader before using revised whole-answer scores to choose optimizations. The [open issue index](../engineering/BACKLOG.md#open-issue-index) records the dependency and contract for each workstream.
+After staging, prioritize the Birthday House named-import journey below. Calibrate the grader before using revised whole-answer scores to choose optimizations. The [ranked backlog](../engineering/BACKLOG.md#priority-index) records the dependency and contract for each workstream.
 
 ## Next retrieval decision
 
