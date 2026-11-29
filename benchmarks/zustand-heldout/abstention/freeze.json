@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "corpus": "https://github.com/pmndrs/zustand",
+  "revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+  "tree": "675dfd895848533c6a984399f45fb8a43067e204",
+  "license": "MIT",
+  "oracle_sha256": "6c9d1a4a13847977adb3d997dbcc7942c48e8be07da76bd47d059a9ba3c910e4",
+  "serialization": "UTF-8 JSON, sorted keys, ensure_ascii=false, comma and colon separators, no trailing newline",
+  "views": ["sufficient", "restricted"],
+  "release": "Develop the generic grader with an unrelated fixture. Commit its rules before releasing this independently authored oracle to the adapter worktree."
+}
