@@ -100,12 +100,18 @@ python3 rust/tests/worktrees.py target/debug/astrograph
 
 See [Contributing](CONTRIBUTING.md) for toolchain and review conventions, [Security](SECURITY.md) for reporting concerns, and [LICENSE](LICENSE) for Astrograph’s MIT license.
 
-### Trial persistent declaration lookup
+### Opt in to local indexing
 
-Create a private cache directory outside the checkout and pass its absolute path in the server environment as `ASTROGRAPH_CACHE_DIR`. Codex and Copilot processes may point to the same directory. Each request discovers files in its own live worktree. Matching file contents and grammar reuse stored declaration spans, including parse-failure coverage. Each returned excerpt comes from the live file. Without an available cache the server can scan normally.
+Scanning remains the default. The [Codex-to-Copilot trial](benchmarks/local-index/client-journey/README.md) verifies reuse across an edit. Enable persistence for a repository when you want to trial repeat queries across client sessions.
 
-Declaration and selection modes cache parsed spans. Set `ASTROGRAPH_INDEX_STATS=1` to emit per-query parse and reuse counts on stderr. To return to scan mode, unset the cache directory variable for the server. The cache is disposable and can be removed after clients exit.
+On macOS, create the directory once:
 
-Lexical search uses the same cache directory. It sends the live search result before starting background tokenization on misses. Each server runs at most one lexical worker and retains at most 8 MiB or 4,096 source files per batch. Later searches reuse committed passage postings and scan the rest. Normal server shutdown waits for its bounded worker. Killing the process can leave a partially populated cache. Monitor `ASTROGRAPH_INDEX_STATS=1` on stderr for scanned and reused file counts.
+```sh
+mkdir -p -m 700 "$HOME/Library/Caches/astrograph"
+```
 
-Declaration and selection searches also defer population until the stdio response has flushed. A cold lookup still parses live files to answer and establish coverage. The shared worker builds reusable records from bounded snapshots afterward. An immediate follow-up can scan entries that have not yet been committed.
+In each client's repository-scoped MCP configuration, use the release executable with arguments `serve --root ABSOLUTE_WORKTREE`. Set the server environment variable `ASTROGRAPH_CACHE_DIR` to the absolute path of the directory you created. Use the expanded path in JSON or TOML. Each client can point to the same cache while serving its own worktree. On other platforms, use an existing private directory outside the checkout. This setup requires no tracked project files.
+
+The server returns live results first and schedules bounded background indexing after response delivery. A cold declaration lookup still parses the current sources to answer the request. A single worker per server retains up to 8 MiB or 4,096 files in a batch. Later queries use committed records and scan any misses. Normal shutdown waits for the accepted batch. A terminated process can leave a partially populated cache.
+
+Set `ASTROGRAPH_INDEX_STATS=1` to inspect foreground parse, scan and reuse counts on stderr. To return to scan mode, remove `ASTROGRAPH_CACHE_DIR` from the server environment and start a new session. To reset, close the clients and remove the disposable database files from that dedicated directory.

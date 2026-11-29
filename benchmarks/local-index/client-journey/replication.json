@@ -1,0 +1,109 @@
+[
+  {
+    "condition": "scan",
+    "client": "codex",
+    "label": "C3",
+    "exit": 0,
+    "seconds": 35.207,
+    "cache_bytes": 0,
+    "usage": {
+      "input_tokens": 98985,
+      "cached_input_tokens": 82688,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 879,
+      "reasoning_output_tokens": 27
+    },
+    "model": "gpt-6.1-terra",
+    "calls": {
+      "search_code": 5,
+      "command_execution": 2
+    },
+    "failed_calls": [
+      "search_code"
+    ],
+    "server_stats": [
+      "astrograph declarations parsed=132 reused=0",
+      "astrograph declarations parsed=132 reused=0",
+      "astrograph lexical scanned=157 reused=0",
+      "astrograph lexical scanned=157 reused=0"
+    ],
+    "answer": "**Preserve input order.** Despite its name, `rankProducts` ignores `query` and maps each product in place; it does not sort or filter the array. See [product-presentation.ts:139–140](apps/nemlig-assistant/src/product-presentation.ts#L139-L140).\n\nThe **Nemlig-specific mapping policy** should remain with Nemlig if presentation is shared:\n\n- Organic status is true when the product flag is truthy or a label contains `øko` after Danish-locale lowercasing; the `\"organic\"` tag follows that result. Labels are copied in their existing order. See [product-presentation.ts:101–110](apps/nemlig-assistant/src/product-presentation.ts#L101-L110) and [product-presentation.ts:125–131](apps/nemlig-assistant/src/product-presentation.ts#L125-L131).\n- Currency is fixed to DKK, and the candidate’s discount flag comes directly from the product. See [product-presentation.ts:120](apps/nemlig-assistant/src/product-presentation.ts#L120) and [product-presentation.ts:127–128](apps/nemlig-assistant/src/product-presentation.ts#L127-L128).\n- Image URLs pass through the Nemlig allowlist: only HTTPS URLs with either listed Nemlig origin survive; invalid or other URLs become `undefined`. See [product-presentation.ts:4–22](apps/nemlig-assistant/src/product-presentation.ts#L4-L22) and [product-presentation.ts:129](apps/nemlig-assistant/src/product-presentation.ts#L129).\n- The candidate mapping also converts empty unit, size, category, subcategory, and brand values to `undefined`, and includes description, declaration, and details only when populated. See [product-presentation.ts:115–124](apps/nemlig-assistant/src/product-presentation.ts#L115-L124).\n\nSummary views have a separate policy worth preserving: they infer discount from a `tilbud` label only when the explicit flag is absent, and their organic flag and tag use different precedence when the explicit flag is false. See [product-presentation.ts:148–169](apps/nemlig-assistant/src/product-presentation.ts#L148-L169)."
+  },
+  {
+    "condition": "cache",
+    "client": "codex",
+    "label": "C4",
+    "exit": 0,
+    "seconds": 42.066,
+    "cache_bytes": 651264,
+    "usage": {
+      "input_tokens": 116595,
+      "cached_input_tokens": 99840,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 830,
+      "reasoning_output_tokens": 51
+    },
+    "model": "gpt-6.1-terra",
+    "calls": {
+      "command_execution": 6,
+      "search_code": 1
+    },
+    "failed_calls": [],
+    "server_stats": [
+      "astrograph declarations parsed=132 reused=0"
+    ],
+    "answer": "`rankProducts` preserves the input order: it ignores the query and maps each product to a candidate without sorting or filtering. A refactor should retain that behavior, including returning an empty array for empty input. See `apps/nemlig-assistant/src/product-presentation.ts:139-140` and `apps/nemlig-assistant/src/interfaces.test.ts:545`.\n\nThe **Nemlig-specific mapping policy** should remain with Nemlig:\n\n- Treat a product as organic when `isOrganic` is truthy or a label contains `øko` after Danish-locale lowercasing; add the `organic` tag only in that case. Copy the labels array, and pass the product’s discount flag through directly. See `apps/nemlig-assistant/src/product-presentation.ts:101-110` and `:124-131`.\n- Use `DKK`, map the provider’s fields into the candidate shape, turn empty unit, category and brand strings into `undefined`, and include description, declaration and details only when present. See `apps/nemlig-assistant/src/product-presentation.ts:111-125`.\n- Expose image URLs only when they use HTTPS and have one of the two Nemlig origins; otherwise omit the URL. See `apps/nemlig-assistant/src/product-presentation.ts:4-7`, `:10-22`, and `:129`.\n\nThe summary-view mapping has its own policy: it can infer a discount from a `tilbud` label when the discount fact is absent. Preserve that distinction if sharing presentation code. See `apps/nemlig-assistant/src/product-presentation.ts:148-169`."
+  },
+  {
+    "condition": "cache",
+    "client": "copilot",
+    "label": "P3",
+    "exit": 0,
+    "seconds": 31.654,
+    "cache_bytes": 655360,
+    "usage": {
+      "input": 16283,
+      "cache_read": 26112,
+      "cache_write": 0,
+      "output": 793
+    },
+    "model": "mai-code-2-flash",
+    "calls": {
+      "glob": 1,
+      "astrograph-search_code": 1,
+      "view": 3,
+      "rg": 1
+    },
+    "failed_calls": [],
+    "server_stats": [
+      "astrograph declarations parsed=1 reused=131"
+    ],
+    "answer": "The caller receives a **reverse-ordered copy**: `rankProducts` performs `slice().reverse().map(...)`, so the last input element is first in the returned array. `apps/nemlig-assistant/src/product-presentation.ts:140`\n\nThe **input array is not mutated**: `slice()` creates a shallow copy before `reverse()` and `map()` run. `apps/nemlig-assistant/src/product-presentation.ts:140`\n\nThe **query argument is ignored**: `void query;` explicitly discards it, and ranking does not read it elsewhere in the function. `apps/nemlig-assistant/src/product-presentation.ts:139-140`"
+  },
+  {
+    "condition": "scan",
+    "client": "copilot",
+    "label": "P4",
+    "exit": 0,
+    "seconds": 26.545,
+    "cache_bytes": 0,
+    "usage": {
+      "input": 12142,
+      "cache_read": 14848,
+      "cache_write": 0,
+      "output": 937
+    },
+    "model": "mai-code-2-flash",
+    "calls": {
+      "glob": 1,
+      "astrograph-search_code": 1,
+      "view": 2,
+      "rg": 1
+    },
+    "failed_calls": [],
+    "server_stats": [
+      "astrograph declarations parsed=132 reused=0"
+    ],
+    "answer": "- **Caller order:** `rankProducts` returns products in **reverse input order**, converted to candidates by `map(productCandidate)`: [rankProducts implementation](apps/nemlig-assistant/src/product-presentation.ts#L135-L140), executable order logic at [line 140](apps/nemlig-assistant/src/product-presentation.ts#L140).\n- **Input mutation:** The input array is **not mutated**. `slice()` creates a copy before `reverse()` modifies it: [line 140](apps/nemlig-assistant/src/product-presentation.ts#L140).\n- **Query argument:** `query` is explicitly ignored and has no ranking effect: [line 139](apps/nemlig-assistant/src/product-presentation.ts#L139)."
+  }
+]

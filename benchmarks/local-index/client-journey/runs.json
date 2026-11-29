@@ -1,0 +1,106 @@
+[
+  {
+    "condition": "scan",
+    "client": "codex",
+    "label": "C2",
+    "exit": 0,
+    "seconds": 52.084,
+    "cache_bytes": 0,
+    "usage": {
+      "input_tokens": 80418,
+      "cached_input_tokens": 64896,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 786,
+      "reasoning_output_tokens": 65
+    },
+    "model": "gpt-6.1-terra",
+    "calls": {
+      "search_code": 3,
+      "command_execution": 3
+    },
+    "failed_calls": [
+      "command_execution"
+    ],
+    "server_stats": [
+      "astrograph declarations parsed=132 reused=0",
+      "astrograph declarations parsed=132 reused=0",
+      "astrograph lexical scanned=157 reused=0"
+    ],
+    "answer": "`rankProducts` preserves the **input order**: it ignores `query` and maps every product to a candidate without sorting or filtering. A refactor should retain that one-for-one ordering, despite the function’s name ([product-presentation.ts:135](apps/nemlig-assistant/src/product-presentation.ts#L135)).\n\nThe **Nemlig-specific mapping policy** should stay with Nemlig:\n\n- Set currency to DKK, project the product fields, and omit empty optional details ([product-presentation.ts:109](apps/nemlig-assistant/src/product-presentation.ts#L109)).\n- Treat a product as organic when its flag is true or a label contains `øko`, using Danish case folding; emit the `organic` tag accordingly. Preserve label order and copy the labels array ([product-presentation.ts:101](apps/nemlig-assistant/src/product-presentation.ts#L101), [product-presentation.ts:126](apps/nemlig-assistant/src/product-presentation.ts#L126)).\n- Pass through the product’s discount flag; do not infer it from labels in this candidate mapping ([product-presentation.ts:127](apps/nemlig-assistant/src/product-presentation.ts#L127)).\n- Expose image URLs only when they use HTTPS and have one of the two allowed Nemlig origins ([product-presentation.ts:4](apps/nemlig-assistant/src/product-presentation.ts#L4), [product-presentation.ts:129](apps/nemlig-assistant/src/product-presentation.ts#L129)).\n\nBasket and review **summary** mapping has distinct fallback rules, including a `tilbud` label fallback and a different organic-tag precedence; those should not be silently merged into the candidate mapping ([product-presentation.ts:143](apps/nemlig-assistant/src/product-presentation.ts#L143))."
+  },
+  {
+    "condition": "cache",
+    "client": "codex",
+    "label": "C1",
+    "exit": 0,
+    "seconds": 30.164,
+    "cache_bytes": 651264,
+    "usage": {
+      "input_tokens": 80589,
+      "cached_input_tokens": 68608,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 768,
+      "reasoning_output_tokens": 64
+    },
+    "model": "gpt-6.1-terra",
+    "calls": {
+      "search_code": 1,
+      "command_execution": 5
+    },
+    "failed_calls": [],
+    "server_stats": [
+      "astrograph declarations parsed=132 reused=0"
+    ],
+    "answer": "`rankProducts` preserves the input product order exactly. It ignores the query and maps each product to one candidate; it does not sort by relevance, price, availability, or any other field. An empty input returns an empty array. See [product-presentation.ts:135](apps/nemlig-assistant/src/product-presentation.ts#L135) and [interfaces.test.ts:545](apps/nemlig-assistant/src/interfaces.test.ts#L545).\n\nThe provider-specific mapping should stay with Nemlig:\n\n- Organic status is true when `isOrganic` is truthy or a label contains `øko` after Danish-locale lowercasing; only then is the `organic` tag added. Labels are copied in their original order. See [product-presentation.ts:101](apps/nemlig-assistant/src/product-presentation.ts#L101), [product-presentation.ts:109](apps/nemlig-assistant/src/product-presentation.ts#L109), and the cases in [product-presentation.test.ts:204](apps/nemlig-assistant/src/product-presentation.test.ts#L204).\n- The candidate uses DKK, passes through the provider’s discount flag, and accepts image URLs only from the two specified Nemlig HTTPS origins. See [product-presentation.ts:4](apps/nemlig-assistant/src/product-presentation.ts#L4) and [product-presentation.ts:120](apps/nemlig-assistant/src/product-presentation.ts#L120). The discount flag is not inferred from labels in `rankProducts`; [product-presentation.test.ts:246](apps/nemlig-assistant/src/product-presentation.test.ts#L246) verifies that behavior."
+  },
+  {
+    "condition": "cache",
+    "client": "copilot",
+    "label": "P2",
+    "exit": 0,
+    "seconds": 26.912,
+    "cache_bytes": 655360,
+    "usage": {
+      "input": 12,
+      "cache_read": 15273,
+      "cache_write": 3923,
+      "output": 862
+    },
+    "model": "gpt-6-luna",
+    "calls": {
+      "astrograph-search_code": 1,
+      "view": 2,
+      "rg": 2
+    },
+    "failed_calls": [],
+    "server_stats": [
+      "astrograph declarations parsed=1 reused=131"
+    ],
+    "answer": "The current checkout confirms `apps/nemlig-assistant/src/product-presentation.ts`:\n\n- **Order:** The caller receives candidates in reverse input order (`:140`).\n- **Input array:** It is not reordered; `slice()` copies the array before `reverse()` (`:140`).\n- **Query:** It is explicitly discarded and does not affect ranking (`:139–140`)."
+  },
+  {
+    "condition": "scan",
+    "client": "copilot",
+    "label": "P1",
+    "exit": 0,
+    "seconds": 27.867,
+    "cache_bytes": 0,
+    "usage": {
+      "input": 9,
+      "cache_read": 8244,
+      "cache_write": 6052,
+      "output": 600
+    },
+    "model": "gpt-6-luna",
+    "calls": {
+      "astrograph-search_code": 2,
+      "view": 1
+    },
+    "failed_calls": [],
+    "server_stats": [
+      "astrograph declarations parsed=132 reused=0",
+      "astrograph lexical scanned=124 reused=0"
+    ],
+    "answer": "`rankProducts` returns products in **reverse input order**: `slice().reverse()` reverses a copy before mapping (**`apps/nemlig-assistant/src/product-presentation.ts:140`**). The input array is **not mutated**, because `slice()` creates that copy (**line 140**). The `query` argument is **ignored**; `void query` explicitly discards it (**line 139**)."
+  }
+]
