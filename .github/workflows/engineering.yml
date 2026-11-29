@@ -73,6 +73,10 @@ jobs:
             host: aarch64-apple-darwin
             binary: target/release/astrograph
             python: python3
+          - runner: macos-15-intel
+            host: x86_64-apple-darwin
+            binary: target/release/astrograph
+            python: python3
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     defaults:
@@ -105,10 +109,10 @@ jobs:
         run: ${{ matrix.python }} -X utf8 rust/tests/worktrees.py "${{ matrix.binary }}" -v
       - name: Verify selected source after edits
         run: ${{ matrix.python }} -X utf8 benchmarks/selected_stdio.py "${{ matrix.binary }}"
-      - name: Verify declaration trial and grader
-        run: |
-          ${{ matrix.python }} -X utf8 benchmarks/declaration-trial/run.py "${{ matrix.binary }}"
-          ${{ matrix.python }} -X utf8 -m unittest discover -s benchmarks/declaration-trial
+      - name: Verify declaration trial
+        run: ${{ matrix.python }} -X utf8 benchmarks/declaration-trial/run.py "${{ matrix.binary }}"
+      - name: Test declaration grader
+        run: ${{ matrix.python }} -X utf8 -m unittest discover -s benchmarks/declaration-trial
       - name: Check cross-package retrieval on pinned Frontend Lab
         shell: python {0}
         run: |
