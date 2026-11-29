@@ -4,7 +4,7 @@ Use the original [question and five facts](../../../benchmarks/frontend-lab/birt
 
 In the edited tree, copy `game.ts` to `projector-game.ts`. In the copy change the horizontal target in `beamDistance` from 1 to 2. Replace the single `from './game'` in both `inspection.tsx` and `use-house-round.ts` with `from './projector-game'`. Keep the original game module as a same-name distractor. This retargets both the UI feedback function and the reducer used for reveal.
 
-For an inserted slide and lit wick in the attic, horizontal 1 and vertical 2 reveal on the original and prompt a one-dial adjustment after the edit. Horizontal 2 and vertical 2 have the opposite outcomes. Horizontal 0 and vertical 0 point to the glass plate in both versions. Every miss preserves both dials. The original oracle supplies the unlit and slide prerequisites.
+With the room transition idle, an inserted slide and a lit wick in the attic, horizontal 1 and vertical 2 reveal on the original and prompt a one-dial adjustment after the edit. Horizontal 2 and vertical 2 have the opposite outcomes. Horizontal 0 and vertical 0 point to the glass plate in both versions. Every miss preserves both dials. The original oracle supplies the unlit and slide prerequisites.
 
 ## Pinned file contents
 
@@ -23,6 +23,7 @@ The expected ranges below cover complete UTF-8 lines, excluding the last line en
 | --- | --- | --- | --- | --- |
 | UI import | `inspection.tsx` | 5–5 | `191..253` | `191..263` |
 | Release and miss flag | `inspection.tsx` | 305–315 | `9767..10070` | `9777..10080` |
+| Status renders feedback from the game and miss flag | `inspection.tsx` | 290–292 | `9306..9430` | `9316..9440` |
 | Feedback branches | `inspection.tsx` | 319–339 | `10086..10931` | `10096..10941` |
 | Round imports reducer | `use-house-round.ts` | 2–2 | `34..101` | `34..111` |
 | Dispatch and next state | `use-house-round.ts` | 35–41 | `1436..1693` | `1446..1703` |
