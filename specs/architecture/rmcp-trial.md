@@ -37,3 +37,12 @@ Intel macOS 13.7.8, Rust 1.90.0, release profile, ten alternating fresh-process 
 | Median peak RSS, bytes | 1,099,776 | 2,402,304 |
 
 The separate trial workflow runs the same compatibility probe and lifecycle comparison on Linux, Apple Silicon macOS and Windows. The Unix jobs also report paired process measurements. Each successful comparison uploads both adapters' full results. Real client receipts here cover Intel macOS. There is no production dependency or public migration in this evaluation.
+
+The hosted Linux x86-64, macOS arm64 and Windows jobs all reproduced the same four differences and passed the bounded lifecycle checks at `9941c216`. The following measurements use the same sampler and each host's native release builds. [Platform run and downloadable comparisons](https://github.com/mortenbroesby/astrograph/actions/runs/46314775259)
+
+| Host | Release bytes, native → SDK | Median startup ms, native → SDK | Median peak RSS, native → SDK |
+| --- | ---: | ---: | ---: |
+| Ubuntu x86-64 | 9,317,112 → 12,809,240 | 1.18 → 1.49 | 16,092 → 16,092 KiB |
+| macOS arm64 | 8,030,992 → 10,931,056 | 6.29 → 7.92 | 2,121,728 → 3,964,928 bytes |
+
+Every Linux RSS sample was identical. The launcher and pre-exec process footprint can set a floor for this measurement. These samples do not resolve a Linux memory difference. Windows verification covers protocol and process lifecycle. It does not include Unix process-resource measurements.
