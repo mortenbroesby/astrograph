@@ -25,7 +25,6 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 
 | Priority | Backlog record | Decision or deliverable | Queue contract | Specification or change |
 | --- | --- | --- | --- | --- |
-| P0 | [#304](backlog/304.md) | Stage npm 2.0.0 first | `stage-native-npm-release` | [Design](../openspec/changes/distribute-native-npm/design.md) |
 | P1 | [#229](backlog/229.md) | Prove native platform parity | `verify-native-parity-receipts` | [Design](../specs/implementation/native-worktree-parity.md) |
 | P1 | [#224](backlog/224.md) | Discover and use the verified import step through the installed Codex launcher | `codex-launcher-follow-import` | [Design](../openspec/changes/verify-local-import-step/design.md) |
 | P1 | [#175](backlog/175.md) | Verify the complete projector trace in the original and edited trees | `birthday-house-behavior-trace` | [Design](../openspec/changes/trace-frontend-behavior/design.md) |
@@ -43,6 +42,8 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 | P4 | [#234](backlog/234.md) | Compare lexical engines after freezing the workload | `lexical-engine-comparison` | [Design](../openspec/changes/evaluate-retrieval-crates/design.md) |
 
 ### Integrated intake records
+
+- [#304 · Native npm distribution](backlog/304.md) shipped as [Astrograph 2.0.0](https://github.com/mortenbroesby/astrograph/releases/tag/v2.0.0).
 
 - [#296 · Aider directed replay](backlog/296.md) completed through [PR #301](https://github.com/mortenbroesby/astrograph/pull/301).
 
