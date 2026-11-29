@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "roster": [
+    {
+      "slot": 1,
+      "pair": 1,
+      "arm": "control"
+    },
+    {
+      "slot": 2,
+      "pair": 1,
+      "arm": "candidate"
+    },
+    {
+      "slot": 3,
+      "pair": 2,
+      "arm": "candidate"
+    },
+    {
+      "slot": 4,
+      "pair": 2,
+      "arm": "control"
+    },
+    {
+      "slot": 5,
+      "pair": 3,
+      "arm": "control"
+    },
+    {
+      "slot": 6,
+      "pair": 3,
+      "arm": "candidate"
+    },
+    {
+      "slot": 7,
+      "pair": 4,
+      "arm": "candidate"
+    },
+    {
+      "slot": 8,
+      "pair": 4,
+      "arm": "control"
+    }
+  ],
+  "revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+  "tree": "675dfd895848533c6a984399f45fb8a43067e204",
+  "oracle_sha256": "5637cb20dcf2a284da8e16917ac260182020aae83a8e6ca1644c788400a41ea4",
+  "release_sha256": "a1c41f6d5bfe064515b4e8969d45e35d4a994e85364360fba5e0ba4309ada230",
+  "release_revision": "0959554b15cbbe97bc32b2b9633b3290953e0393",
+  "model": "gpt-6.1-terra",
+  "client": "codex-cli 0.162.1",
+  "reasoning": "low",
+  "deadline_seconds": 100,
+  "configured_context": 500000,
+  "max_launches": 8,
+  "token_limit": null,
+  "money_limit": null,
+  "prompt": "In Zustand's React useShallow, if my selector builds a new object each time, does the wrapper skip running my selector on subsequent calls? Where does it keep the previous result, and which object does it return when the new result is shallow-equal or different? Use only the local checkout. Cite repository-relative paths and line numbers for each answer. If the source available to you does not establish a detail, say which detail you cannot verify. Inspect only the supplied local checkout. Return a single JSON object with a \"claims\" array. Each entry must have \"text\" (a factual claim or explicit abstention) and \"citations\" (an array of {\"path\": repository-relative source path, \"start\": first line, \"end\": last line}, one-based and inclusive). Cite the full source range needed to establish each claim. No other text. Consult the registered Astrograph server for local source evidence. Use ordinary local source reads as needed.",
+  "prompt_sha256": "7d16ae662c3f2dc6ed0480d2f1ebadc3f3afe9ba7b61d98fbce680235e5f4c2d",
+  "presentation_sha256": {
+    "control": "4c2f14cba558fb12c3e7b97e68a1fb4c09a8037409f74c5cb5eb68871c3dd43f",
+    "candidate": "7a3bd8fac87e91fa6db229dbcf4ba51551cc64ad502b733336a1b4de0cece42f"
+  },
+  "candidate_description": "Number of results to return, from 1 to 10. Defaults to 5.",
+  "expected_discovery_description_tokens": {
+    "control": 239,
+    "candidate": 259
+  },
+  "adapter_sha256": "47e2237a366db6914771a58a1ec780eab1b234b57af1c65733c3825811f16e05",
+  "launcher_sha256": "7c43aff5eecbe6e09268e61888c234b9d6cbf8451762717fa3222b2639511e96",
+  "frozen_prior_manifest_sha256": "068ee1f906198435b285bac69f2db6346639ba5a972e90d8ccf99c74597f7e5d",
+  "interpreter_sha256": "4607133f609f68f67e2dea78260e245555d02de6fdabe4718658020aa02cddbb",
+  "interpreter_version": "3.14.4",
+  "restored_default": "control",
+  "decision_policy": "Prefer candidate only for replication if both primary costs improve with complete treatment and quality, reject if either cost regresses, otherwise inconclusive.",
+  "ordering": "control/candidate, candidate/control, control/candidate, candidate/control",
+  "cost_boundary": "monotonic client launch through exit, excluding export, checks and grading"
+}
