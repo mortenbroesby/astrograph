@@ -30,3 +30,24 @@ python3 -B -O benchmarks/runs/runtime-delivery-attribution/verify.py --prepared 
 ```
 
 An observed output without a corresponding visible call belongs once in the unknown group with no invented parent. When a request's input or the remainder of a rollout is missing, unseen redeliveries cannot be excluded. All groups retain their observed subtotals and return null for complete result-token totals.
+
+## Independent source reconstruction
+
+The prepared command above also runs `independent_groups.py`, written by a separate reviewer. This reference reads the original inference requests, responses, runtime cells, invocation payloads and terminal events directly. It counts delivered strings with the same pinned tokenizer and imports neither the production replay nor the published expected groups. For this complete eight-slot roster it rejects other trace shapes, including unexpected tool families. The production replay handles missing evidence separately. The verification command compares every slot's parent counts, deliveries, tokens, operation classes, chronology and outcomes across the two implementations. The original public slot schedule determines the arm totals.
+
+To run the independent program alone and inspect its per-slot numbers in the prepared private workspace:
+
+```sh
+inv=target/replay-review/matrix/passed.json
+TIKTOKEN_CACHE_DIR="$(jq -r .TIKTOKEN_CACHE_DIR "$inv")" \
+  "$(jq -r .python "$inv")" -B -O \
+  benchmarks/runs/runtime-delivery-attribution/independent_groups.py "$(jq -r .roster "$inv")"
+```
+
+Its source SHA-256 is `973cedb32b1e714e3efdf1ce2841c9960721ca7de78cd67e71f0ef7bccbe238b`. Its compact JSON output including the final newline has SHA-256 `d21080c50d9ce14213ba313551d314af149eb839d28d6f45c64adf7b61eef9ef`.
+
+The synthetic suite constructs expected trace bytes in memory and checks the public fixture files before passing them through both replay implementations where applicable. All seven permutations run with filesystem writes and network disabled:
+
+```sh
+python3 -B -O -m unittest -v tests.test_runtime_delivery_attribution
+```
