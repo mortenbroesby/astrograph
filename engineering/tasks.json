@@ -800,5 +800,39 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
+  },
+  {
+    "id": "offline-grounded-study-report",
+    "status": "approved",
+    "depends_on": [
+      "matched-macos-codex-zustand",
+      "directed-limit-description-experiment"
+    ],
+    "goal": "Generate an offline source-pinned report of the matched pilot and controlled intervention and their verified outcomes.",
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Benchmark-driven engineering",
+      "observed_gap": "The two scored macOS studies have distinct independent reports and questions; no versioned joint view preserves their denominators and comparison limits.",
+      "developer_benefit": "Reviewers and agents can reproduce costs, safeguards, uncertainty and actionable next experiment through one read-only entrypoint.",
+      "priority": "Use the newly verified improvement cycle before adding historical infrastructure."
+    },
+    "acceptance": [
+      "Produce deterministic versioned JSON and Markdown for #274 and #284 through one documented offline command in a shallow checkout. Verify provenance and reuse their original public replays without network, model, product binary or private inputs.",
+      "Keep four arms distinct with scheduled, launched, grounded, failed and unobserved counts, both failure-inclusive primary costs, denominators, unknown or zero semantics, provider subsets, available paired spread and remaining quality limitations.",
+      "Identify each study’s workload, model, treatment, measurement and cache boundaries, available tool rounds, source reproduction commands and decision. Display control outcomes, uncertainty, reversals and next action; prohibit cross-study pooling and unwarranted benefit claims.",
+      "Independently reproduce all four real arm rates, rerun and compare deterministic output, reject changed or incompatible evidence plus an incorrect negative control, and show intact evidence when one study is unavailable. Publish results and limits to #239."
+    ],
+    "specs": [
+      "openspec/changes/report-grounded-agent-studies/design.md",
+      "openspec/changes/report-grounded-agent-studies/specs/grounded-study-report/spec.md",
+      "openspec/specs/grounded-journey-comparison/spec.md"
+    ],
+    "write_roots": [
+      "benchmarks/study_reports/",
+      "tests/test_grounded_study_report.py",
+      "openspec/changes/report-grounded-agent-studies/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
