@@ -721,15 +721,15 @@
       "An independent reviewer repeats documented positive and negative commands, checks help/list offline and the extension example. Record remaining suite gaps on #237."
     ],
     "specs": [
-      "openspec/changes/unify-benchmark-entrypoint/design.md",
-      "openspec/changes/unify-benchmark-entrypoint/specs/benchmark-entrypoint/spec.md",
+      "openspec/changes/archive/2026-11-29-unify-benchmark-entrypoint/design.md",
+      "openspec/changes/archive/2026-11-29-unify-benchmark-entrypoint/specs/benchmark-entrypoint/spec.md",
       "specs/implementation/benchmarks.md"
     ],
     "write_roots": [
       "benchmarks/harness.py",
       "benchmarks/README.md",
       "tests/test_benchmark_entrypoint.py",
-      "openspec/changes/unify-benchmark-entrypoint/tasks.md"
+      "openspec/changes/archive/2026-11-29-unify-benchmark-entrypoint/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
@@ -787,8 +787,8 @@
       "Publish reproducible builds and versioned public records. Two offline replays must agree. An independent reviewer repeats a real expansion against pinned source and rejects a wrong-source substitution and an omitted trial."
     ],
     "specs": [
-      "openspec/changes/benchmark-typescript-predecessor/design.md",
-      "openspec/changes/benchmark-typescript-predecessor/specs/predecessor-comparison/spec.md",
+      "openspec/changes/archive/2026-11-29-benchmark-typescript-predecessor/design.md",
+      "openspec/changes/archive/2026-11-29-benchmark-typescript-predecessor/specs/predecessor-comparison/spec.md",
       "specs/implementation/benchmarks.md",
       "benchmarks/comparators/protocol.json",
       "benchmarks/zustand-heldout/oracle.json"
@@ -796,7 +796,7 @@
     "write_roots": [
       "benchmarks/predecessor/",
       "tests/test_predecessor_comparison.py",
-      "openspec/changes/benchmark-typescript-predecessor/tasks.md"
+      "openspec/changes/archive/2026-11-29-benchmark-typescript-predecessor/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
@@ -856,15 +856,15 @@
       "An independent reviewer checks one genuine waited process, recomputes the study comparison and reproduces historical, missing-counter and deliberately invalid or quality-regressed controls. Timing remains diagnostic in shared CI."
     ],
     "specs": [
-      "openspec/changes/attribute-wait4-resource-counters/design.md",
-      "openspec/changes/attribute-wait4-resource-counters/specs/paired-resource-counters/spec.md",
+      "openspec/changes/archive/2026-11-29-attribute-wait4-resource-counters/design.md",
+      "openspec/changes/archive/2026-11-29-attribute-wait4-resource-counters/specs/paired-resource-counters/spec.md",
       "benchmarks/local-index/resource-trials/README.md"
     ],
     "write_roots": [
       "benchmarks/local-index/paired_resources.py",
       "benchmarks/local-index/resource-trials/scheduler/",
       "tests/test_paired_resources.py",
-      "openspec/changes/attribute-wait4-resource-counters/tasks.md"
+      "openspec/changes/archive/2026-11-29-attribute-wait4-resource-counters/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
