@@ -632,6 +632,39 @@
     "attempt_seconds": 1800
   },
   {
+    "id": "directed-limit-description-experiment",
+    "status": "approved",
+    "depends_on": [
+      "matched-macos-codex-zustand"
+    ],
+    "goal": "Decide whether making the search limit visible to Codex lowers both costs per grounded success on the original matched workload.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Measure cost per grounded answer",
+      "observed_gap": "Two directed sessions exceeded the search limit. A real model-visible probe confirmed a 20-token description can carry the missing range.",
+      "developer_benefit": "Accept or reject an explanation for avoidable agent retries using source quality and actual provider cost.",
+      "priority": "Exercise an evidence-driven engineering improvement cycle under #225 and #239 after the original matched study."
+    },
+    "acceptance": [
+      "Freeze the original source rubric, release and model identities, intervention, budgets and four alternating pairs of two directed arms before launch. Use the same transport adapter and verify its only semantic change is the specified limit description.",
+      "Retain all eight scheduled outcomes and inspect the actual model-facing discovery presentation. Preserve retries, provider usage and cache breakdowns, call/round counts, portable schema costs and unknowns, with private traces excluded from publication.",
+      "Apply the original blinded source rubric. Offline replay recomputes per-arm tokens and seconds per grounded success with all attempts included. Wrong-source and missing-intervention controls withhold benefit. Preserve failed, missing and inconclusive outcomes.",
+      "Independent verification checks at least one real attempt per variant, both primary metrics, negative controls and the predeclared decision. Publish accept-for-replication, reject or inconclusive with limitations and reversal criteria."
+    ],
+    "specs": [
+      "openspec/changes/evaluate-limit-description/design.md",
+      "openspec/changes/evaluate-limit-description/specs/directed-schema-experiment/spec.md",
+      "benchmarks/zustand-heldout/oracle.json"
+    ],
+    "write_roots": [
+      "benchmarks/zustand-heldout/limit-description/",
+      "tests/test_limit_description_experiment.py",
+      "openspec/changes/evaluate-limit-description/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
     "id": "synthetic-retrieval-scaling",
     "status": "approved",
     "depends_on": [
