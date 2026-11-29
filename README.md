@@ -6,11 +6,32 @@ Start with the Codex walkthrough below. For product direction, read the [roadmap
 
 ## Install with npm on macOS
 
-After public promotion of version 2.0.0, on Apple Silicon or Intel run `npm install --global astrograph@2.0.0`, then
-`astrograph --version`. The package ships one universal native executable,
-including when npm lifecycle scripts are disabled. Staging installs the same
-tarball on both Mac architectures and tests stdio, upgrade and rollback before
-manual promotion to npm and the matching GitHub release.
+Install the native CLI on Apple Silicon or Intel. It works with npm lifecycle
+scripts disabled and requires no Rust compiler.
+
+```sh
+npm install --global astrograph@2.0.0
+astrograph --version
+```
+
+Expect `astrograph 2.0.0`. From the checkout you want Codex to search, register
+the installed executable and confirm which checkout it will use:
+
+```sh
+codex mcp add astrograph -- "$(command -v astrograph)" serve --root "$(pwd -P)"
+codex mcp get astrograph
+```
+
+Start a new Codex session and ask it to use Astrograph to locate a TypeScript
+declaration in that checkout and cite the file and line. To remove this
+registration, run `codex mcp remove astrograph`.
+
+The npm tarball contains one universal executable, its manifest, the package
+README and the license. The [GitHub release](https://github.com/mortenbroesby/astrograph/releases/tag/v2.0.0)
+also provides a standalone binary archive and checksums.
+
+<details>
+<summary>How the npm package is verified</summary>
 
 [Staging run 46295640492](https://github.com/mortenbroesby/astrograph/actions/runs/46295640492)
 packed the reviewed Apple Silicon and Intel executables with
@@ -19,6 +40,8 @@ Each native Mac ran `python3 -B rust/tests/npm_install.py packed/astrograph-2.0.
 with its own host (`arm64` or `x64`). Both installed identical bytes, exercised
 stdio and tested upgrade and rollback against a synthetic 1.0.0 package.
 The same command with `linux` verified npm rejected the package on Ubuntu.
+
+</details>
 
 ## Install the pinned Rust build with Homebrew on macOS
 
