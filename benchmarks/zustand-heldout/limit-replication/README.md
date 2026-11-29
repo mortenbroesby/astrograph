@@ -36,3 +36,9 @@ python3 -B -O benchmarks/zustand-heldout/limit-replication/replay_replication.py
 The private checker compares every raw provider snapshot, elapsed receipt, real answer, isolated corpus digest, command and model-visible description. The complete portable-count reconstruction uses the separate pinned-tokenizer command above. The authenticated issue publication can be inspected in `target/replay-review/publication.json`.
 
 When the synthetic candidate loses all four paired passes, its two per-success rates are undefined, but the four observed quality losses still reject it. In the real study both arms scored zero, so there was no observed loss of a paired control pass.
+
+On a capture host with the pinned package and o200k_base vocabulary already cached, run the full private reconstruction with the following command.
+
+```sh
+uv run --offline --python 3.12 --no-project --with tiktoken==0.14.0 python -B benchmarks/zustand-heldout/limit-replication/collect_replication.py verify target/replay-review/replication-private
+```

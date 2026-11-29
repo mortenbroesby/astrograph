@@ -209,7 +209,7 @@ def controls(rows, grades, manifest):
             link.update(path='src/vanilla.ts',start=1,end=1)
     row['answer']=json.dumps(answer,ensure_ascii=False)
     votes[row['blind']]['answer_sha256']=hashlib.sha256(row['answer'].encode()).hexdigest()
-    
+
     wrong=calculate(changed,votes,manifest)
     if wrong['decision']!='reject' or passing['pair'] not in wrong['lost_control_passes']:
         raise ValueError('faster wrong-source comparison was accepted')
