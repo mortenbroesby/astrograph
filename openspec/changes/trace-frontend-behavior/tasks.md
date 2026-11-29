@@ -10,8 +10,38 @@ The [discovery diagnosis](../archive/2026-11-29-diagnose-behavior-discovery/task
 ## 2. Deliver the narrowest retrieval improvement
 
 - [x] 2.1 Add a failing public-boundary fixture for the observed cause, implement the correction and verify exact source bytes under the existing budget.
-- [ ] 2.2 Exercise a confirmed cross-file step, duplicate names, unsupported targets and budget truncation. Check for false links and explicit omissions. Reject a trace that cites the right file and the wrong sibling export. Require source evidence for the connection as well as both endpoints.
-- [ ] 2.3 Under `birthday-house-behavior-trace`, trace the full journey before and after an import retarget and destination edit, across a restart and two divergent linked worktrees.
+- [x] 2.2 Exercise a confirmed cross-file step, duplicate names, unsupported targets and budget truncation. Check for false links and explicit omissions. Reject a trace that cites the right file and the wrong sibling export. Require source evidence for the connection as well as both endpoints.
+- [x] 2.3 Under `birthday-house-behavior-trace`, trace the full journey before and after an import retarget and destination edit, across a restart and two divergent linked worktrees.
+
+  Baseline at Astrograph `88b9898f71438e3c96ecfb2b5b0917108ffa458b`:
+  `python3 -B benchmarks/frontend-lab/scoped_comparison.py target/replay-review/astrograph-local target/replay-review/frontend-lab`
+  passed its existing checks. The Birthday House probe made six calls, returned
+  19 rows and 11,812 serialized result bytes; lexical discovery did not cover
+  the release span, while a file-scoped occurrence follow-up did. That baseline measures release discovery only.
+
+  Run the full diagnostic with
+  `python3 -B benchmarks/frontend-lab/behavior-trace/replay.py BINARY FRONTEND_LAB_CLONE`.
+  Add `--prepare DIRECTORY` to retain linked worktrees after the writable run.
+  `--prepared DIRECTORY` repeats source grading in existing worktrees without editing them.
+  The preparation phase verifies stale selections following a real edit and replaces
+  the rendered feedback with constant text to challenge the visible-feedback claim.
+
+  The policy starts with phrases from the behavior question, expands returned call
+  names and component props, and follows local imports over public stdio. The five
+  expansion rounds, 8 KiB per call and 1 MiB total are diagnostic ceilings. The
+  original fixture was used to develop the policy. Both trees use the same policy.
+  Grading checks the expected facts against twelve pre-labeled source spans and
+  both resolved imports. The output includes current byte intervals, omissions,
+  and the distance target extracted from the returned declaration.
+
+  The original trace recovered the horizontal 1, vertical 2 target in 672 calls
+  and 1,040,437 serialized result bytes. The edited trace recovered 2, 2 in
+  643 calls and 1,040,879 bytes. Both repeated after a server restart. Under a
+  16 KiB ceiling the original returned 8,302 bytes in two calls and reported
+  missing evidence. Full-budget runs also reported partial source coverage and
+  omitted occurrences. These results establish source coverage for the pinned
+  facts. Real client adoption, browser execution, and savings per grounded
+  answer still require separate measurements.
 
 ## 3. Decide daily-use readiness
 
