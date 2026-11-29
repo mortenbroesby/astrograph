@@ -19,20 +19,19 @@ CPU = {"darwin-arm64": 0x0100000C, "darwin-x64": 0x01000007}
 
 def binary_bytes(tarball, target):
     with tarfile.open(tarball, "r:gz") as archive:
-        files = [m for m in archive.getmembers() if m.isfile() and Path(m.name).name == "astrograph"]
-        require(len(files) == 1, f"Expected one astrograph executable in {tarball}")
-        binary = archive.extractfile(files[0]).read()
+        member = archive.getmember(f"package/bin/{target}/astrograph")
+        require(member.isfile(), f"Expected bundled executable for {target}")
+        binary = archive.extractfile(member).read()
     header = struct.pack("<II", 0xFEEDFACF, CPU[target])
     require(binary.startswith(header), f"Executable does not match {target}")
     return binary
 
 
 def make_assets(directory, output):
-    packages, targets = read_bundle(directory)
-    for name, tarball in packages.items():
-        shutil.copyfile(tarball, output / f"{name}-{VERSION}.tgz")
-    for target in targets:
-        binary = binary_bytes(packages["astrograph-" + target], target)
+    package = read_bundle(directory)
+    shutil.copyfile(package, output / f"astrograph-{VERSION}.tgz")
+    for target in CPU:
+        binary = binary_bytes(package, target)
         path = output / f"astrograph-{VERSION}-{target}.tar.gz"
         with path.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as compressed:
             with tarfile.open(fileobj=compressed, mode="w") as archive:
