@@ -41,3 +41,14 @@ jobs and checks the merged PR and independent verifier receipt.
 The archived evidence records the candidate and the GitHub merge commit.
 A changed PR head requires fresh verification. An older claim missing this
 checkpoint needs live PR association evidence or explicit archival.
+
+For an archived submitted candidate whose verifier lacked external evidence,
+prepare the sanitized receipts in the original clean worktree at
+`target/replay-review/recovery.txt` (at most 1 MiB). The owner can authorize
+one fresh verification on issue 167 with the exact text
+`Reverify Astrograph claim CLAIM at HEAD with evidence SHA256`.
+Run `reissue-review CLAIM COMMENT_ID` in that workspace with the reviewed
+controller, then `attempt --role verifier --pr NUMBER`. The original claim
+and rejected reports remain archived. The new claim permits one read-only
+attempt on the same revision and keeps the original acceptance criteria.
+Normal review, CI, merge and integration gates apply.

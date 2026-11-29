@@ -370,6 +370,51 @@ else: sys.exit(2)
         self.assertEqual([row["id"] for row in json.loads(self.runner("status"))["active_claims"]],
                          ["citation-replay"])
 
+    def test_archived_candidate_reissues_only_with_pinned_owner_receipt(self):
+        self.runner("start", "--base", self.base)
+        self.native_script("exit 0\n")
+        self.runner("attempt")
+        (self.work / "benchmarks").mkdir()
+        (self.work / "benchmarks/result").write_text("candidate")
+        self.call("git", "add", "benchmarks")
+        self.call("git", "commit", "-qm", "candidate")
+        self.runner("submit")
+        self.runner("attempt", "--role", "verifier", ok=False)
+        previous = json.loads(self.runner("status"))
+        claim = previous["claim"]
+        head = previous["candidate"]
+        gh = self.native.with_name("gh")
+
+        def approve(body):
+            response = {"html_url": "fixture/approval", "user": {"login": "mortenbroesby"},
+                        "issue_url": "https://api.github.com/repos/mortenbroesby/astrograph/issues/167",
+                        "body": body}
+            gh.write_text("#!/bin/sh\ncat <<'EOF'\n" + json.dumps(response) + "\nEOF\n")
+            gh.chmod(0o700)
+
+        approve(f"Abandon Astrograph claim {claim}")
+        self.runner("abandon", "17")
+        (self.root / ".git/info/exclude").write_text("target/\n")
+        receipt = self.work / runner.REVIEW_DIR / "recovery.txt"
+        receipt.parent.mkdir(parents=True)
+        receipt.write_text("hosted receipts")
+        digest = runner.hashlib.sha256(receipt.read_bytes()).hexdigest()
+        self.runner("reissue-review", claim, "17", ok=False)
+        approve(f"Reverify Astrograph claim {claim} at {head} with evidence {digest}")
+        self.call("git", "commit", "--allow-empty", "-qm", "other candidate")
+        self.runner("reissue-review", claim, "18", ok=False)
+        self.call("git", "reset", "--soft", head)
+        recovered = json.loads(self.runner("reissue-review", claim, "18"))
+        self.assertNotEqual(recovered["claim"], claim)
+        self.assertEqual(recovered["contract"], previous["contract"])
+        self.assertEqual(recovered["attempts"], [])
+        self.runner("revise", "--feedback", "more changes", ok=False)
+        self.runner("ready", "1", ok=False)
+        self.runner("attempt", "--role", "verifier", ok=False)
+        receipt.write_text("different receipts")
+        self.runner("attempt", "--role", "verifier", "--pr", "1", ok=False)
+        self.assertEqual(json.loads(self.runner("status"))["attempts"], [])
+
     def test_removed_workspace_requires_owner_approval_to_release_claim(self):
         self.runner("start", "--base", self.base)
         claim = json.loads(self.runner("status"))["claim"]
