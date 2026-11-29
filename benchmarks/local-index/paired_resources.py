@@ -94,8 +94,7 @@ def response(process, root, query, mode, timeout, capture=None):
             if len(additional) != len(parts)-1 or not all(isinstance(part, str) for part in additional):
                 raise GradeError("invalid additional MCP text content")
             metadata = result.get("structuredContent")
-            capture.update(parts_sha256=hashlib.sha256(json.dumps([text,*additional], ensure_ascii=False,
-                           separators=(",",":")).encode()).hexdigest(), additional_text=additional, text=text, sha256=hashlib.sha256(text.encode('utf-8')).hexdigest(),
+            capture.update(text=text, additional_text=additional,
                            coverage=metadata.get('source_coverage') if isinstance(metadata, dict) else None)
         fingerprint, hits = graded_hits(reply, root)
     except (ValueError, KeyError, IndexError, TypeError) as error:
@@ -254,6 +253,13 @@ def trial(binary, repo, case, mode, oracle, timeout, collect, *, target=None, re
         row["failure"] = dict(stage=stage, seconds_through_cleanup=time.monotonic() - start,
                               receipt_seconds=received_at - start if received_at is not None else None)
     row["load_after"] = load_sample()
+    # Hash after both native processes exit so content accounting cannot inflate the paired receipt clock.
+    for item in row.get("response_text", {}).values():
+        if "text" in item:
+            item["sha256"] = hashlib.sha256(item["text"].encode()).hexdigest()
+            parts = [item["text"], *item["additional_text"]]
+            encoded = json.dumps(parts, ensure_ascii=False, separators=(",", ":")).encode()
+            item["parts_sha256"] = hashlib.sha256(encoded).hexdigest()
     return row
 
 
