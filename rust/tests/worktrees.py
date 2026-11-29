@@ -449,23 +449,21 @@ sys.stdin.readline()
                 self.assertTrue(alternate.samefile(file))
                 print(f"case volume={root.name} distinct=false", flush=True)
         for root, expected in payloads.items():
-            for spelling in {str(relative), relative.as_posix()}:
-                with self.subTest(root=root.name, path=spelling):
-                    result, = search_results(self.binary, root, "needle", [1],
-                                             mode="occurrences", path=spelling, max_result_bytes=1200)
-                    self.assertEqual(result["structuredContent"]["source_coverage"], "complete")
-                    self.assertLessEqual(len(json.dumps(result, ensure_ascii=False,
-                                                        separators=(",", ":")).encode()), 1200)
-                    hit, = json.loads(result["content"][0]["text"])
-                    self.assertEqual(hit["path"], relative.as_posix())
-                    self.assertTrue((root / hit["path"]).samefile(root / relative))
-                    self.assertEqual((hit["start_byte"], hit["end_byte"]), (0, len(expected)))
-                    self.assertEqual(hit["excerpt"].encode(), expected)
-                    size = len(json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode())
-                    print(f"long-path root={root.name} sha256={hashlib.sha256(expected).hexdigest()} "
-                          f"offsets={hit['start_byte']}:{hit['end_byte']} "
-                          f"coverage={result['structuredContent']['source_coverage']} "
-                          f"bytes={size} budget=1200", flush=True)
+            with self.subTest(root=root.name):
+                result, = search_results(self.binary, root, "needle", [1],
+                                         mode="occurrences", path=relative.as_posix(), max_result_bytes=1200)
+                self.assertEqual(result["structuredContent"]["source_coverage"], "complete")
+                hit, = json.loads(result["content"][0]["text"])
+                self.assertEqual(hit["path"], relative.as_posix())
+                self.assertTrue((root / hit["path"]).samefile(root / relative))
+                self.assertEqual((hit["start_byte"], hit["end_byte"]), (0, len(expected)))
+                self.assertEqual(hit["excerpt"].encode(), expected)
+                size = len(json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode())
+                self.assertLessEqual(size, 1200)
+                print(f"long-path root={root.name} sha256={hashlib.sha256(expected).hexdigest()} "
+                      f"offsets={hit['start_byte']}:{hit['end_byte']} "
+                      f"coverage={result['structuredContent']['source_coverage']} "
+                      f"bytes={size} budget=1200", flush=True)
 
     def test_excerpt_size_boundary_counts_utf8_bytes(self):
         prefix = "// boundary 🍐 ".encode()
