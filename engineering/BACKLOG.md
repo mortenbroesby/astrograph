@@ -10,8 +10,8 @@ GitHub Issues is the inbox. Use the [issue template](../.github/ISSUE_TEMPLATE/i
 
 P0 is the highest priority. Read top to bottom within each tier. Issue titles retain their historical priorities. This table owns the current order.
 
-- **P0 — current delivery.** Finish the npm staging contract. Release publication requires an owner decision.
-- **P1 — next product work and prerequisites.** Close platform evidence needed by P0 first. Then expose the integrated binding through the installed Codex launcher and verify the complete projector answer. Calibration precedes any change to comparative grading.
+- **P0 — current delivery.** The first native npm release shipped. No further P0 is currently designated.
+- **P1 — next product work and prerequisites.** Use the verified native platform evidence to expose the integrated binding through the installed Codex launcher and verify the complete projector answer. Calibration precedes any change to comparative grading.
 - **P2 — supporting work.** Advance when the higher-priority journey needs the result.
 - **P3 — conditional engineering work.** Review when a concrete integration or dependency decision needs evidence.
 - **P4 — parked work.** Reconsider when a measured product limitation or changed owner priority justifies the experiment.
