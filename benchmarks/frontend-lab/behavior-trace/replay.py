@@ -233,6 +233,39 @@ def verify_fixture(root, edited):
         ), path
 
 
+def negative_evidence(control, observed, missing_operation, **details):
+    assert observed, control
+    print(json.dumps(dict(kind="negative_control", control=control, rejected=True,
+                          observed=observed, missing_operation=missing_operation,
+                          **details), sort_keys=True), flush=True)
+
+
+def invalidate_selection(binary, root, edited):
+    ui = root / PREFIX / "inspection.tsx"
+    data = ui.read_bytes()
+    with session(binary, root) as server:
+        def select():
+            return next(r for r in server.lookup("aimingMessage") if r.path == str(PREFIX / "inspection.tsx"))
+
+        old = select()
+        try:
+            ui.write_bytes(data + b"\n// reversible selection invalidation\n")
+            old_status = server.read(old.handle).status
+            assert old_status == "stale"
+            new = select()
+            new_status = server.read(new.handle).status
+            assert new_status == "current", new_status
+        finally:
+            ui.write_bytes(data)
+        restored_status = server.read(new.handle).status
+        assert restored_status == "stale"
+    verify_fixture(root, edited)
+    negative_evidence("invalidated_selection", [old_status, restored_status],
+                      "select current source again", tree=root.name,
+                      old_handle_status=old_status, new_handle_status=new_status,
+                      new_handle_after_restore_status=restored_status)
+
+
 def prepare(where, repository, binary):
     left, right = where / "original", where / "edited"
     where.mkdir(parents=True, exist_ok=False)
@@ -259,7 +292,9 @@ def prepare(where, repository, binary):
         ["git", "-C", left, "worktree", "add", "-q", "--detach", right, "HEAD"],
         check=True,
     )
+    verify_fixture(left, False)
     verify_fixture(right, False)
+    invalidate_selection(binary, left, False)
     with session(binary, right) as server:
         selection = next(
             r
@@ -277,6 +312,7 @@ def prepare(where, repository, binary):
             p.write_bytes(data.replace(b"from './game'", b"from './projector-game'"))
         assert server.read(selection.handle).status == "stale"
     verify_fixture(right, True)
+    invalidate_selection(binary, right, True)
     # This counterexample keeps a plausible feedback function but hides it
     # from the player. Replay against the mutated worktree before restoring it.
     ui = right / PREFIX / "inspection.tsx"
@@ -295,12 +331,12 @@ def prepare(where, repository, binary):
         ]
         assert any("Constant feedback" in excerpt for excerpt in exposed)
         assert all("{aimingMessage(game, miss)}" not in excerpt for excerpt in exposed)
-        assert "Status renders feedback from the game and miss flag" in grade(
-            right, counterexample.rows, True
-        )
-        print("PASS constant status rejects visible feedback", flush=True)
+        gaps = grade(right, counterexample.rows, True)
+        assert "Status renders feedback from the game and miss flag" in gaps
+        negative_evidence("constant_status", gaps, "restore and retrieve the rendered feedback call")
     finally:
         ui.write_bytes(data)
+    verify_fixture(right, True)
 
 
 def snapshot(binary, root, edited, budget):
@@ -408,17 +444,21 @@ def replay(where, binary):
         assert not missing, missing
         after, missing = snapshot(binary, edited, True, BUDGET)
         assert not missing, missing
-    assert grade(edited, before.rows, True)
-    assert grade(
+    stale = grade(edited, before.rows, True)
+    negative_evidence("stale_citation", stale, "retrieve current edited-tree citations")
+    missing = grade(
         original, [r for r in before.rows if r["path"] != labels(False)[0][1]], False
     )
+    negative_evidence("missing_fact", missing, "retrieve the omitted UI evidence")
     wrong = [
         dict(r, path=str(PREFIX / "game.ts"))
         if r["path"] == str(PREFIX / "projector-game.ts")
         else r
         for r in after.rows
     ]
-    assert "Distance" in grade(edited, wrong, True)
+    wrong_gaps = grade(edited, wrong, True)
+    assert "Distance" in wrong_gaps
+    negative_evidence("wrong_tree", wrong_gaps, "follow the current import to its destination")
     # Keep a genuine citation to the adjacent, unrelated darkroom function.
     # Remove every row covering the distance decision, even when it also
     # supports another fact.
@@ -442,9 +482,11 @@ def replay(where, binary):
         for row in before.rows
         if row["path"] != path or row["end_byte"] <= begin or row["start_byte"] >= end
     ]
-    assert "Distance" in grade(original, [*others, sibling], False)
+    sibling_gaps = grade(original, [*others, sibling], False)
+    assert "Distance" in sibling_gaps
+    negative_evidence("sibling", sibling_gaps, "retrieve the distance declaration")
     _, gaps = snapshot(binary, original, False, 2 * PER_CALL)
-    assert gaps
+    negative_evidence("constrained_budget", gaps, "continue retrieval with sufficient budget")
 
 
 def main():

@@ -1,6 +1,9 @@
 """Negative controls for claims made from projector retrieval evidence."""
 import hashlib
 import importlib.util
+import io
+import json
+from contextlib import redirect_stdout
 from pathlib import Path
 import tempfile
 import unittest
@@ -19,6 +22,19 @@ def load_replay():
 
 
 class ProjectorTraceTests(unittest.TestCase):
+    def test_negative_evidence_is_structured_and_requires_a_rejection(self):
+        replay = load_replay()
+        output = io.StringIO()
+        with redirect_stdout(output):
+            replay.negative_evidence("sibling", ["Distance"], "retrieve the distance declaration")
+        self.assertEqual(json.loads(output.getvalue()), {
+            "kind": "negative_control", "control": "sibling",
+            "rejected": True, "observed": ["Distance"],
+            "missing_operation": "retrieve the distance declaration",
+        })
+        with self.assertRaises(AssertionError):
+            replay.negative_evidence("sibling", [], "retrieve the distance declaration")
+
     def test_only_current_bytes_at_the_labeled_export_count(self):
         replay = load_replay()
         first = "function near() { return '梨'; }"

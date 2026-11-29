@@ -23,8 +23,12 @@ The [discovery diagnosis](../archive/2026-11-29-diagnose-behavior-discovery/task
   `python3 -B benchmarks/frontend-lab/behavior-trace/replay.py BINARY FRONTEND_LAB_CLONE`.
   Add `--prepare DIRECTORY` to retain linked worktrees after the writable run.
   `--prepared DIRECTORY` repeats source grading in existing worktrees without editing them.
-  The preparation phase verifies stale selections following a real edit and replaces
+  The writable preparation phase independently selects and reversibly edits each
+  worktree: old handles report stale, fresh handles current, and those fresh handles
+  stale after restoration. It verifies the pinned blobs after restoration and replaces
   the rendered feedback with constant text to challenge the visible-feedback claim.
+  JSON lines record each negative control, observed rejection and smallest missing
+  operation; the constant-text and handle checks require writable preparation.
 
   The policy starts with phrases from the behavior question, expands returned call
   names and component props, and follows local imports over public stdio. The five
@@ -42,6 +46,14 @@ The [discovery diagnosis](../archive/2026-11-29-diagnose-behavior-discovery/task
   omitted occurrences. These results establish source coverage for the pinned
   facts. Real client adoption, browser execution, and savings per grounded
   answer still require separate measurements.
+
+  The writable replay rejected the wrong sibling, stale citations, missing UI
+  evidence, constant status and constrained-budget trace. The latter omitted all
+  twelve labeled spans and both verified imports; further retrieval is needed.
+  The original baseline needed a file-scoped occurrence follow-up for release;
+  this deterministic policy includes such follow-ups and is not a client trial.
+  The initial handle check assumed `ok`; public stdio returned `current`, and the
+  corrected replay passed. Runtime behavior remains inferred from source.
 
 ## 3. Decide daily-use readiness
 
