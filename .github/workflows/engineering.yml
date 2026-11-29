@@ -74,7 +74,7 @@ jobs:
             binary: target/release/astrograph
             python: python3
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 15
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: native checkout ü
@@ -91,10 +91,20 @@ jobs:
           compiler = subprocess.check_output(["rustc", "-vV"], text=True)
           print(compiler, flush=True)
           assert "host: ${{ matrix.host }}" in compiler.splitlines()
+      - name: Verify Rust formatting
+        run: cargo fmt --all -- --check
+      - name: Lint native targets
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Test locked native targets
+        run: cargo test --locked
       - name: Build locked release
         run: cargo build --locked --release
       - name: Exercise native stdio
         run: ${{ matrix.python }} rust/tests/native_stdio.py "${{ matrix.binary }}"
+      - name: Verify linked worktrees and cache isolation
+        run: ${{ matrix.python }} -X utf8 rust/tests/worktrees.py "${{ matrix.binary }}" -v
+      - name: Verify selected source after edits
+        run: ${{ matrix.python }} -X utf8 benchmarks/selected_stdio.py "${{ matrix.binary }}"
   homebrew-install:
     name: Homebrew installed stdio (arm64 macOS)
     runs-on: macos-15
