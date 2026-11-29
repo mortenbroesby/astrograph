@@ -1,0 +1,46 @@
+{
+  "binary_sha256": "0e624221cfd9a78c3fe097e7079e21759840c49221d84877f457e1b7a8c4513c",
+  "tiktoken": "0.14.0",
+  "results": [
+    {
+      "task": "tiny-unit-price",
+      "source_sha256": "7b51681aa13b28d81a4d3c539da28c5157b0068f73c1e71afcdd04cf96098a48",
+      "tokens": {
+        "cl100k_base": {
+          "whole_file": 31,
+          "targeted_shell": 32,
+          "astrograph_json": 48,
+          "saved_vs_targeted": -16,
+          "saved_vs_whole_file": -17
+        },
+        "o200k_base": {
+          "whole_file": 31,
+          "targeted_shell": 34,
+          "astrograph_json": 49,
+          "saved_vs_targeted": -15,
+          "saved_vs_whole_file": -18
+        }
+      }
+    },
+    {
+      "task": "original-integrity-digest",
+      "source_sha256": "78ff1d2ea702b9a7db6af692c2e53292f91487a9f08deef93c19291d681342f8",
+      "tokens": {
+        "cl100k_base": {
+          "whole_file": 308,
+          "targeted_shell": 25,
+          "astrograph_json": 131,
+          "saved_vs_targeted": -106,
+          "saved_vs_whole_file": 177
+        },
+        "o200k_base": {
+          "whole_file": 310,
+          "targeted_shell": 25,
+          "astrograph_json": 131,
+          "saved_vs_targeted": -106,
+          "saved_vs_whole_file": 179
+        }
+      }
+    }
+  ]
+}

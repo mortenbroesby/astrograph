@@ -9,10 +9,80 @@ fn fits(result: &Value, max_bytes: Option<u32>) -> bool {
     max_bytes.is_none_or(|budget| result.to_string().len() <= budget as usize)
 }
 
+#[derive(Clone, Copy)]
+pub(super) enum Format {
+    Json,
+    Compact,
+    Auto,
+}
+
+// The pinned gen1 decoder treats empty table cells as null. Its section parser
+// also treats several Unicode characters as line breaks. Fail open for those
+// shapes rather than changing source bytes.
+fn compact(rows: &[Value]) -> Option<String> {
+    let selection = rows.first().is_some_and(|row| row.get("handle").is_some());
+    let value_key = if selection { "handle" } else { "excerpt" };
+    let mut output = format!(
+        "#MUNCH/1 tool=search_code enc=gen1\n\n__tables=t:hits:path|start_line|end_line|start_byte|end_byte|{value_key}:str|int|int|int|int|str\n"
+    );
+    if !rows.is_empty() {
+        output.push('\n');
+    }
+    for row in rows {
+        let mut fields = Vec::new();
+        for key in [
+            "path",
+            "start_line",
+            "end_line",
+            "start_byte",
+            "end_byte",
+            value_key,
+        ] {
+            let value = &row[key];
+            let cell = if let Some(s) = value.as_str() {
+                if s.is_empty()
+                    || s.chars().any(|c| {
+                        matches!(
+                            c,
+                            '\u{b}' | '\u{c}' | '\u{1c}'
+                                ..='\u{1e}' | '\u{85}' | '\u{2028}' | '\u{2029}'
+                        )
+                    })
+                {
+                    return None;
+                }
+                if s.starts_with('@') {
+                    format!("@{s}")
+                } else {
+                    s.to_owned()
+                }
+            } else {
+                value.as_u64()?.to_string()
+            };
+            if cell.contains([',', '"', '\r', '\n']) {
+                fields.push(format!("\"{}\"", cell.replace('"', "\"\"")));
+            } else {
+                fields.push(cell);
+            }
+        }
+        output.push_str("t,");
+        output.push_str(&fields.join(","));
+        output.push('\n');
+    }
+    Some(output)
+}
+
+fn saves_fifteen_percent(compact_bytes: usize, json_bytes: usize) -> bool {
+    // Division avoids overflowing the multiplication on very large results.
+    let required_saving = json_bytes / 100 * 15 + (json_bytes % 100 * 15).div_ceil(100);
+    compact_bytes <= json_bytes - required_saving
+}
+
 pub(super) fn search_result(
     search: SearchResult,
     max_bytes: Option<u32>,
     store: &mut crate::selection::Store,
+    format: Format,
 ) -> Value {
     let mut rows: Vec<_> = search
         .hits
@@ -48,7 +118,29 @@ pub(super) fn search_result(
             metadata["budget_truncated"] = json!(true);
             content.push(json!({"type":"text","text":"Results truncated to fit the byte budget."}));
         }
-        let result = json!({"content":content,"structuredContent":metadata});
+        let json_result = json!({"content":content,"structuredContent":metadata});
+        let compact_result = (!matches!(format, Format::Json))
+            .then(|| compact(&rows))
+            .flatten()
+            .map(|text| {
+                let mut result = json_result.clone();
+                result["content"][0]["text"] = json!(text);
+                result
+            });
+        let result = match (format, compact_result) {
+            (Format::Compact, Some(compact)) if fits(&compact, max_bytes) || !rows.is_empty() => {
+                compact
+            }
+            (Format::Auto, Some(compact))
+                if saves_fifteen_percent(
+                    compact.to_string().len(),
+                    json_result.to_string().len(),
+                ) =>
+            {
+                compact
+            }
+            _ => json_result,
+        };
         if fits(&result, max_bytes) || rows.is_empty() {
             return result;
         }
@@ -71,6 +163,22 @@ pub(super) fn discovery_error(error: &io::Error, max_bytes: Option<u32>) -> Valu
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn auto_threshold_includes_exactly_fifteen_percent() {
+        assert!(saves_fifteen_percent(85, 100));
+        assert!(!saves_fifteen_percent(86, 100));
+        assert!(saves_fifteen_percent(84, 99));
+        assert!(!saves_fifteen_percent(85, 99));
+    }
+
+    #[test]
+    fn compact_rejects_empty_and_unusual_line_separators() {
+        let row = |text| json!({"path":"a.ts","start_line":1,"end_line":1,"start_byte":0,"end_byte":1,"excerpt":text});
+        assert!(compact(&[row("")]).is_none());
+        assert!(compact(&[row("a\u{2028}b")]).is_none());
+        assert!(compact(&[row("🍐, \"quoted\"\n\nnext\n")]).is_some());
+    }
 
     #[test]
     fn discovery_error_shortens_oversized_diagnostics() {

@@ -79,6 +79,11 @@ fn searches_live_files_through_stdio() -> Result<(), Box<dyn std::error::Error>>
             "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false, "idempotentHint": false
         })
     );
+    let invalid_format = request(
+        "tools/call",
+        json!({"name":"search_code","arguments":{"query":"price calculator","format":"invalid"}}),
+    )?;
+    assert_eq!(invalid_format["error"]["code"], -32602);
     let params = json!({"name":"search_code","arguments":{"query":"price calculator"}});
     let response = request("tools/call", params.clone())?;
     assert_ne!(response["result"]["isError"], true, "{response}");
