@@ -1083,5 +1083,42 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
+  },
+  {
+    "id": "astrograph-runtime-delivery-attribution",
+    "status": "approved",
+    "depends_on": [
+      "native-visible-token-replay",
+      "directed-limit-description-experiment"
+    ],
+    "goal": "Attribute portable result tokens to actual Astrograph search/read invocations and shell fallbacks on the eight retained directed Mac sessions.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Measure cost per grounded answer",
+      "observed_gap": "Sixteen of 23 runtime operations started before the model-visible parent was reported. Aggregate result tokens concealed an increase in the Astrograph-only group.",
+      "developer_benefit": "Identify which actual Astrograph calls contributed context, while preserving shared and unmatched deliveries.",
+      "priority": "Direct attribution slice for #225 using existing private traces without provider or product runs."
+    },
+    "publication_issue": 225,
+    "acceptance": [
+      "Extend the existing private replay on demand. Preserve original default CLI/measurement records, call lists and historical evidence digests. Publish only allowlisted counts, ordinals and hashes.",
+      "Resolve direct or cell-linked root operations across event order using safe invocation payloads. Count each delivered parent result once across disjoint groups and retain search/read/shell operation counts, outcome reliability, unknown and partial costs.",
+      "Reproduce the eight original #284 records, 23 delivered parents, 16 starts before parent completion, 20 completed and three failed runtime operations, and arm totals of 6468/5474 portable result tokens. Keep mixed and unmatched groups explicit.",
+      "Independently verify preserved baseline evidence, genuine per-arm groups, order permutations, shared output with multiple children, missing/unsupported, repeated delivery and unsafe refs. Publish results and unresolved attribution limits on #225."
+    ],
+    "specs": [
+      "openspec/changes/attribute-runtime-deliveries/design.md",
+      "openspec/changes/attribute-runtime-deliveries/specs/runtime-delivery-attribution/spec.md",
+      "benchmarks/runs/visible-token-replay/README.md"
+    ],
+    "write_roots": [
+      "benchmarks/visible_tokens.py",
+      "benchmarks/runtime_delivery_attribution.py",
+      "benchmarks/runs/runtime-delivery-attribution/",
+      "tests/test_runtime_delivery_attribution.py",
+      "openspec/changes/attribute-runtime-deliveries/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
