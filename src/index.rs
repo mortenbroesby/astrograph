@@ -2,7 +2,7 @@
 use rusqlite::{Connection, OpenFlags, params};
 use serde::{Serialize, de::DeserializeOwned};
 #[cfg(unix)]
-use std::os::unix::fs::DirBuilderExt;
+use std::os::unix::fs::{DirBuilderExt, MetadataExt};
 use std::{
     env, fs,
     path::{Component, Path, PathBuf},
@@ -30,7 +30,9 @@ fn cache_directory(root: &Path, write: bool) -> Option<PathBuf> {
     if !enabled() {
         return None;
     }
-    let directory = env::var_os("ASTROGRAPH_CACHE_DIR")
+    let override_dir = env::var_os("ASTROGRAPH_CACHE_DIR");
+    let directory = override_dir
+        .as_ref()
         .map(PathBuf::from)
         .or_else(default_directory)?;
     if !directory.is_absolute() || directory.components().any(|c| c == Component::ParentDir) {
@@ -72,6 +74,15 @@ fn cache_directory(root: &Path, write: bool) -> Option<PathBuf> {
         // Require the newly observed component to be a directory, including
         // when another process created it first.
         if !resolved.symlink_metadata().ok()?.is_dir() {
+            return None;
+        }
+    }
+    #[cfg(unix)]
+    if override_dir.is_none() {
+        let leaf = resolved.symlink_metadata().ok()?;
+        // SAFETY: geteuid takes no arguments and reads the process credentials.
+        let uid = unsafe { libc::geteuid() };
+        if !leaf.is_dir() || leaf.uid() != uid || leaf.mode() & 0o077 != 0 {
             return None;
         }
     }

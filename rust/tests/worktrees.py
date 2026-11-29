@@ -99,11 +99,29 @@ class WorktreeSearchTests(unittest.TestCase):
             disabled = run(ASTROGRAPH_NO_CACHE="1")
             self.assertIn(cold, disabled.stderr)
             self.assertFalse((directory / f"{mode}-v1.sqlite3").exists())
+            if os.name == "posix":
+                directory.mkdir(parents=True, exist_ok=True)
+                directory.chmod(0o755)
+                before = set(directory.iterdir())
+                shared = run()
+                self.assertEqual(shared.stdout, disabled.stdout)
+                self.assertIn(cold, shared.stderr)
+                self.assertEqual(set(directory.iterdir()), before)
+                if before:
+                    directory.chmod(0o700)
+                else:
+                    directory.rmdir()
             first = run()
             self.assertIn(cold, first.stderr)
+            if os.name == "posix":
+                self.assertEqual(directory.stat().st_mode & 0o777, 0o700)
             self.assertTrue((directory / f"{mode}-v1.sqlite3").is_file())
             second = run()
             self.assertIn(warm, second.stderr)
+            if os.name == "posix":
+                directory.chmod(0o755)
+                self.assertIn(cold, run().stderr)
+                directory.chmod(0o700)
             self.assertEqual(first.stdout, disabled.stdout)
             self.assertEqual(second.stdout, first.stdout)
             self.assertIn(cold, run(ASTROGRAPH_NO_CACHE="1").stderr)
