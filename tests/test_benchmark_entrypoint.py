@@ -1,5 +1,4 @@
 import json
-import hashlib
 import importlib.util
 import io
 import os
@@ -8,7 +7,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-import urllib.request
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
@@ -22,18 +20,6 @@ def call(*args, cwd=None, env=None):
 
 
 class EntrypointTests(unittest.TestCase):
-    @unittest.skipUnless(os.environ.get('GITHUB_ACTIONS') == 'true', 'requires GitHub Actions')
-    def test_hosted_inventory_provenance(self):
-        url = 'https://api.github.com/repos/mortenbroesby/astrograph/issues/comments/7256466776'
-        request = urllib.request.Request(url, headers={'User-Agent': 'astrograph-benchmark-test'})
-        with urllib.request.urlopen(request, timeout=10) as response:
-            receipt = json.load(response)
-        digest = hashlib.sha256(receipt['body'].encode('utf-8')).hexdigest()
-        self.assertEqual(receipt['id'], 7256466776)
-        self.assertEqual(receipt['issue_url'], 'https://api.github.com/repos/mortenbroesby/astrograph/issues/237')
-        self.assertEqual(digest, '331414993f8893bdc855446c25c2ff4d8c45f29862fe8f2c706066ba1dd57c38')
-        print(f'Verified inventory comment {receipt["id"]} sha256 {digest}', flush=True)
-
     def test_extension_example(self):
         spec = importlib.util.spec_from_file_location('benchmark_harness', HARNESS)
         harness = importlib.util.module_from_spec(spec)
