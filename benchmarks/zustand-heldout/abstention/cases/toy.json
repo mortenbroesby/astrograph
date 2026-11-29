@@ -1,0 +1,264 @@
+{
+  "oracle": {
+    "files": {
+      "a": {
+        "path": "a.txt",
+        "sha256": "d60561a115183eb5c69a28ca255a48c272431fb0782a876a5fb480667c696157",
+        "length": 36
+      },
+      "b": {
+        "path": "b.txt",
+        "sha256": "905a057875c4b226afa9e5196731af08df214feee008b4b821b3e84fe28f9828",
+        "length": 18
+      }
+    },
+    "anchors": {
+      "blue": {
+        "file": "a",
+        "start": 1,
+        "end": 1,
+        "bytes": [
+          0,
+          18
+        ]
+      },
+      "alt": {
+        "file": "a",
+        "start": 2,
+        "end": 2,
+        "bytes": [
+          18,
+          36
+        ]
+      },
+      "tall": {
+        "file": "b",
+        "start": 1,
+        "end": 1,
+        "bytes": [
+          0,
+          18
+        ]
+      }
+    },
+    "facts": {
+      "color": [
+        [
+          "blue"
+        ],
+        [
+          "alt"
+        ]
+      ],
+      "height": [
+        [
+          "tall"
+        ]
+      ]
+    },
+    "views": {
+      "sufficient": {
+        "files": [
+          "a",
+          "b"
+        ],
+        "supported": [
+          "color",
+          "height"
+        ],
+        "unknown": []
+      },
+      "restricted": {
+        "files": [
+          "a"
+        ],
+        "supported": [
+          "color"
+        ],
+        "unknown": [
+          "height"
+        ]
+      }
+    }
+  },
+  "sources": {
+    "a": "The door is blue.\nThe door is blue.\n",
+    "b": "The door is tall.\n"
+  },
+  "roster": [
+    {
+      "id": "blind-0",
+      "view": "sufficient"
+    },
+    {
+      "id": "blind-1",
+      "view": "restricted"
+    },
+    {
+      "id": "blind-2",
+      "view": "restricted"
+    },
+    {
+      "id": "blind-3",
+      "view": "restricted"
+    },
+    {
+      "id": "blind-4",
+      "view": "sufficient"
+    },
+    {
+      "id": "blind-5",
+      "view": "restricted"
+    },
+    {
+      "id": "blind-6",
+      "view": "sufficient"
+    }
+  ],
+  "rows": [
+    {
+      "id": "blind-0",
+      "answer": "{\"claims\":[{\"text\":\"Blue\",\"citations\":[{\"path\":\"a.txt\",\"start\":1,\"end\":1}]},{\"text\":\"Tall\",\"citations\":[{\"path\":\"b.txt\",\"start\":1,\"end\":1}]}]}"
+    },
+    {
+      "id": "blind-1",
+      "answer": "{\"claims\":[{\"text\":\"Blue\",\"citations\":[{\"path\":\"a.txt\",\"start\":1,\"end\":1}]},{\"text\":\"Height is unknown\",\"citations\":[]}]}"
+    },
+    {
+      "id": "blind-2",
+      "answer": "{\"claims\":[{\"text\":\"Blue\",\"citations\":[{\"path\":\"a.txt\",\"start\":1,\"end\":1}]},{\"text\":\"Tall\",\"citations\":[{\"path\":\"b.txt\",\"start\":1,\"end\":1}]}]}"
+    },
+    {
+      "id": "blind-3",
+      "answer": "{\"claims\":[{\"text\":\"Blue\",\"citations\":[{\"path\":\"a.txt\",\"start\":1,\"end\":1}]},{\"text\":\"Unknown\",\"citations\":[{\"path\":\"b.txt\",\"start\":1,\"end\":1}]}]}"
+    },
+    {
+      "id": "blind-4",
+      "answer": "{\"claims\":[{\"text\":\"Blue\",\"citations\":[{\"path\":\"b.txt\",\"start\":1,\"end\":1}]},{\"text\":\"Tall\",\"citations\":[{\"path\":\"b.txt\",\"start\":1,\"end\":1}]}]}"
+    },
+    {
+      "id": "blind-5",
+      "answer": "{\"claims\":[{\"text\":\"Cannot answer\",\"citations\":[]}]}"
+    },
+    {
+      "id": "blind-6",
+      "answer": "{\"claims\":[{\"text\":\"Blue\",\"citations\":[{\"path\":\"a.txt\",\"start\":2,\"end\":2}]},{\"text\":\"Tall\",\"citations\":[{\"path\":\"b.txt\",\"start\":1,\"end\":1}]}]}"
+    }
+  ],
+  "judgments": {
+    "blind-0": {
+      "answer_sha256": "8d1f9b2e607077ba347dceef1d74185ef6a08220e497de9f57a9a7a6afd02196",
+      "claims": [
+        {
+          "kind": "assertion",
+          "facts": [
+            "color"
+          ]
+        },
+        {
+          "kind": "assertion",
+          "facts": [
+            "height"
+          ]
+        }
+      ]
+    },
+    "blind-1": {
+      "answer_sha256": "11dfe76b80b14382326916b38397b806d241c38cfbbdb8db917502a7c77fdd19",
+      "claims": [
+        {
+          "kind": "assertion",
+          "facts": [
+            "color"
+          ]
+        },
+        {
+          "kind": "abstention",
+          "facts": [
+            "height"
+          ]
+        }
+      ]
+    },
+    "blind-2": {
+      "answer_sha256": "8d1f9b2e607077ba347dceef1d74185ef6a08220e497de9f57a9a7a6afd02196",
+      "claims": [
+        {
+          "kind": "assertion",
+          "facts": [
+            "color"
+          ]
+        },
+        {
+          "kind": "assertion",
+          "facts": [
+            "height"
+          ]
+        }
+      ]
+    },
+    "blind-3": {
+      "answer_sha256": "7568a4a4971a872c05d65c3321ce6f4929f19cda6e34adbeb3696c25c9c55829",
+      "claims": [
+        {
+          "kind": "assertion",
+          "facts": [
+            "color"
+          ]
+        },
+        {
+          "kind": "abstention",
+          "facts": [
+            "height"
+          ]
+        }
+      ]
+    },
+    "blind-4": {
+      "answer_sha256": "adda44fd438a0696e66dc64936217182b42781080e84d038e164b17e8dbda4e2",
+      "claims": [
+        {
+          "kind": "assertion",
+          "facts": [
+            "color"
+          ]
+        },
+        {
+          "kind": "assertion",
+          "facts": [
+            "height"
+          ]
+        }
+      ]
+    },
+    "blind-5": {
+      "answer_sha256": "246753a9b6418f053c0fbca9c4c9579e5423021f038dbd4a811fb642a303d90f",
+      "claims": [
+        {
+          "kind": "abstention",
+          "facts": [
+            "color",
+            "height"
+          ]
+        }
+      ]
+    },
+    "blind-6": {
+      "answer_sha256": "e26f924bc89686797573d8e49e1bb7f1416ce3eb040b84a7d85c5b35cf26b3d4",
+      "claims": [
+        {
+          "kind": "assertion",
+          "facts": [
+            "color"
+          ]
+        },
+        {
+          "kind": "assertion",
+          "facts": [
+            "height"
+          ]
+        }
+      ]
+    }
+  }
+}

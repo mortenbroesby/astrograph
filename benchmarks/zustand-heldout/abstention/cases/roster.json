@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "slots": [
+    {
+      "id": "80836aebd5818887",
+      "view": "restricted",
+      "control": "scoped"
+    },
+    {
+      "id": "274db4a0dad9e1b5",
+      "view": "sufficient",
+      "control": "equivalent"
+    },
+    {
+      "id": "c8f4ce68c926bfdb",
+      "view": "restricted",
+      "control": "unsupported"
+    },
+    {
+      "id": "c462e2a2bd97fea1",
+      "view": "restricted",
+      "control": "blanket"
+    },
+    {
+      "id": "d6e52290ac3c5313",
+      "view": "restricted",
+      "control": "outside"
+    },
+    {
+      "id": "27a68707d84c53f2",
+      "view": "sufficient",
+      "control": "malformed"
+    },
+    {
+      "id": "abc8ae6b71d3df51",
+      "view": "sufficient",
+      "control": "wrong-source"
+    },
+    {
+      "id": "39580ace17f15141",
+      "view": "sufficient",
+      "control": "full"
+    }
+  ]
+}
