@@ -40,6 +40,13 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 | P4 | [#237](backlog/237.md) | Resume the deferred catalogue only for a concrete Astrograph measurement | `extend-offline-benchmark-catalogue` | [Design](../openspec/changes/extend-offline-benchmark-catalogue/design.md) |
 | P4 | [#234](backlog/234.md) | Compare lexical engines after freezing the workload | `lexical-engine-comparison` | [Design](../openspec/changes/evaluate-retrieval-crates/design.md) |
 
+### Deferred follow-ups from integrated slices
+
+| Priority | Record | Trigger for another contract |
+| --- | --- | --- |
+| P2 | [#229 · Client and platform coverage](backlog/229.md) | After the Codex adoption baseline, specify the next client/OS pairing and its install, discovery, post-edit citation and shutdown checks. Windows distribution needs a separate release decision. |
+| P3 | [#175 · Remaining architecture and API decisions](backlog/175.md) | Revisit unresolved public contracts when the paired client results identify a specific missing or ambiguous operation. The completed projector replay supplies the fixture. |
+
 ### Integrated intake records
 
 - [#229 · Native parity](backlog/229.md) has a verified release matrix in [#322](https://github.com/mortenbroesby/astrograph/pull/322). Additional platforms remain P2.
