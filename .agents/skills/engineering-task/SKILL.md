@@ -3,7 +3,7 @@ name: engineering-task
 description: Execute or independently verify one approved Astrograph roadmap contract in a linked worktree.
 ---
 
-For Rust tasks involving ownership across calls, error semantics, adapter boundaries, dependencies or performance, use [Rust development and review](../rust-development-review/SKILL.md) during implementation and independent verification.
+For Rust tasks involving ownership across calls, error semantics, adapter boundaries, bounded reads, dependencies or performance, use [Rust development and review](../rust-development-review/SKILL.md) during implementation and independent verification.
 
 1. Read the task queue, its linked acceptance criteria and the latest draft PR or issue handoff. Resolve the approved contract revision from the reviewed main revision. Record the exact object ID.
 2. Install [the trusted controller](../../../engineering/controller.md) from the approved Git object. In the assigned worktree use that controller for `status` and every state transition. Select with `next --base SHA` and claim with `start --base SHA`. Use an existing claim on resume. Never substitute a second checkout for a live owner.

@@ -24,7 +24,7 @@ Before designing a custom solution, check for an existing implementation in the 
 
 ## Writing Rust
 
-For changes to source excerpts, coordinates or reads after edits, implementers and verifiers use the [source correctness skill](.agents/skills/astrograph-source-correctness/SKILL.md).
+For changes to source excerpts, coordinates, retrieval ordering or reads after edits, implementers and verifiers use the [source correctness skill](.agents/skills/astrograph-source-correctness/SKILL.md).
 
 - Keep argument decoding, output and exit codes at the CLI boundary. When MCP arrives, call the same retrieval functions from both adapters. A retrieval function should return typed data or an error that either caller can handle.
 - Borrow inputs for the duration of a call. Own data that must survive the call, such as an indexed snapshot. When the borrow checker objects, first identify who owns the data and how long it must live before introducing a clone or shared mutable state.
