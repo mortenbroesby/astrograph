@@ -1,4 +1,5 @@
 mod declarations;
+mod index;
 mod response;
 mod search;
 mod selection;

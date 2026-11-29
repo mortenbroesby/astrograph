@@ -30,6 +30,47 @@ fn declaration_name(node: Node<'_>) -> Option<Node<'_>> {
     }
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
+pub(crate) struct Declaration {
+    name: std::ops::Range<usize>,
+    span: std::ops::Range<usize>,
+    first_line: usize,
+}
+
+// None records incomplete syntax coverage, including on a warm lookup.
+pub(crate) type Declarations = Option<Vec<Declaration>>;
+
+fn extract(parser: &mut Parser, source: &str, filter: Option<&str>) -> Declarations {
+    let tree = parser.parse(source, None)?;
+    if tree.root_node().has_error() {
+        return None;
+    }
+    let mut records = Vec::new();
+    if filter.is_some_and(|name| !source.contains(name)) {
+        return Some(records);
+    }
+    let mut cursor = tree.walk();
+    'walk: loop {
+        let node = cursor.node();
+        if let Some(binding) = declaration_name(node) {
+            records.push(Declaration {
+                name: binding.byte_range(),
+                span: node.byte_range(),
+                first_line: node.start_position().row + 1,
+            });
+        }
+        if cursor.goto_first_child() {
+            continue;
+        }
+        while !cursor.goto_next_sibling() {
+            if !cursor.goto_parent() {
+                break 'walk;
+            }
+        }
+    }
+    Some(records)
+}
+
 pub(crate) fn search(
     root: &Path,
     name: &str,
@@ -38,6 +79,9 @@ pub(crate) fn search(
     select: bool,
 ) -> io::Result<SearchResult> {
     let mut parser = Parser::new();
+    let index = crate::index::Index::open(root);
+    let mut parsed = 0usize;
+    let mut reused = 0usize;
     let ts = tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into();
     let tsx = tree_sitter_typescript::LANGUAGE_TSX.into();
     let mut paths = walker::discover(root)?;
@@ -71,46 +115,47 @@ pub(crate) fn search(
             result.partial = true;
             continue;
         };
-        parser.set_language(language).map_err(io::Error::other)?;
-        let Some(tree) = parser.parse(&source, None) else {
+        let entry = index
+            .as_ref()
+            .map(|db| (db, db.key(ext.eq_ignore_ascii_case("tsx"), &source)));
+        let records = if let Some(cached) = entry.as_ref().and_then(|(db, key)| db.read(key)) {
+            reused += 1;
+            cached
+        } else {
+            parser.set_language(language).map_err(io::Error::other)?;
+            parsed += 1;
+            let records = extract(&mut parser, &source, index.is_none().then_some(name));
+            if let Some((db, key)) = entry {
+                db.write(&key, &records);
+            }
+            records
+        };
+        let Some(records) = records else {
             result.partial = true;
             continue;
         };
-        if tree.root_node().has_error() {
-            result.partial = true;
-            continue;
-        }
-        if !source.contains(name) {
-            continue;
-        }
         let previous = result.hits.len();
-        let mut cursor = tree.walk();
-        'walk: loop {
-            let node = cursor.node();
-            if declaration_name(node).is_some_and(|n| source.get(n.byte_range()) == Some(name)) {
-                let bytes = node.byte_range();
-                if bytes.len() > MAX_EXCERPT {
-                    result.partial = true;
-                } else if result.hits.len() < limit {
-                    let text = &source[bytes.clone()];
-                    let first = node.start_position().row + 1;
-                    result.hits.push(Hit {
-                        snapshot: None,
-                        path: path.clone(),
-                        first,
-                        last: first + text.lines().count() - 1,
-                        bytes,
-                        text: text.to_owned(),
-                    });
-                }
-            }
-            if cursor.goto_first_child() {
+        for record in records {
+            if source.get(record.name) != Some(name) {
                 continue;
             }
-            while !cursor.goto_next_sibling() {
-                if !cursor.goto_parent() {
-                    break 'walk;
-                }
+            let bytes = record.span;
+            if bytes.len() > MAX_EXCERPT {
+                result.partial = true;
+            } else if result.hits.len() < limit {
+                let Some(text) = source.get(bytes.clone()) else {
+                    result.partial = true;
+                    continue;
+                };
+                let first = record.first_line;
+                result.hits.push(Hit {
+                    snapshot: None,
+                    path: path.clone(),
+                    first,
+                    last: first + text.lines().count() - 1,
+                    bytes,
+                    text: text.to_owned(),
+                });
             }
         }
         if result.hits.len() > previous {
@@ -124,6 +169,9 @@ pub(crate) fn search(
                 }
             }
         }
+    }
+    if std::env::var_os("ASTROGRAPH_INDEX_STATS").as_deref() == Some(std::ffi::OsStr::new("1")) {
+        eprintln!("astrograph declarations parsed={parsed} reused={reused}");
     }
     Ok(result)
 }
