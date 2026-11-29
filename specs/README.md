@@ -1,6 +1,6 @@
 # Astrograph specifications
 
-Consider an agent asked why a renamed function still appears in search. It needs to find how the checkout is identified, where an edit invalidates an index entry, and which code serves the next query. A list of files is a start. A useful answer identifies the responsible path, cites the implementation, and acknowledges any missing link.
+Start with the [product goal and release scope](roadmap.md#product-goal). The [journey and driver table](roadmap.md#what-determines-whether-the-prototype-works) connects each user question to a response, measurement and milestone.
 
 | Design question | Specification |
 | --- | --- |
