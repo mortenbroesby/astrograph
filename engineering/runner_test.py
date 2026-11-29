@@ -107,8 +107,35 @@ class RunnerTest(unittest.TestCase):
     def test_squash_merge_recovery_after_restart(self):
         # Drive separate ready/integrate processes against a real squash merge.
         self.runner("start", "--base", self.base)
-        self.native_script("exit 0\n")
-        self.runner("attempt")
+        claim = json.loads(self.runner("status"))["claim"]
+        ready = Path(self.temp.name) / "running"
+        release = Path(self.temp.name) / "release"
+        self.env.update(READY=str(ready), RELEASE=str(release))
+        self.native_script('touch "$READY"\nwhile [ ! -f "$RELEASE" ]; do sleep 0.1; done\n')
+        frontend = subprocess.Popen([sys.executable, "engineering/runner.py", "attempt"],
+                                    cwd=self.cwd, env=self.env, stdout=subprocess.DEVNULL,
+                                    stderr=subprocess.DEVNULL)
+        try:
+            deadline = time.monotonic() + 30
+            while not ready.exists() and time.monotonic() < deadline:
+                time.sleep(0.05)
+            self.assertTrue(ready.exists())
+            frontend.kill()
+            frontend.wait(timeout=5)
+            self.runner("start", "--base", self.base, ok=False)
+            self.assertEqual(json.loads(self.runner("status"))["claim"], claim)
+        finally:
+            release.touch()
+            if frontend.poll() is None:
+                frontend.terminate()
+                frontend.wait(timeout=5)
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            attempts = json.loads(self.runner("status"))["attempts"]
+            if attempts[0]["outcome"] == "exited":
+                break
+            time.sleep(0.05)
+        self.assertEqual([r.get("exit_code") for r in attempts], [0])
         (self.work / "benchmarks").mkdir()
         (self.work / "benchmarks/result").write_text("fixture")
         self.call("git", "add", ".")
@@ -169,6 +196,9 @@ else: sys.exit(2)
         recovered = json.loads(self.runner("integrate", "4"))
         self.assertEqual(recovered["phase"], "idle")
         self.assertEqual(recovered["integrated"]["citation-replay"]["merge_commit"], merge)
+        self.runner("integrate", "4", ok=False)
+        self.assertEqual(json.loads(self.runner("status"))["integrated"], recovered["integrated"])
+        self.assertEqual(list(recovered["integrated"]), ["citation-replay"])
 
     def test_overlapping_attempt(self):
         self.runner("start", "--base", self.base)
