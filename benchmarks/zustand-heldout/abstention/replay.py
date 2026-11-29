@@ -117,6 +117,12 @@ def compute(oracle, sources, roster, rows, judgments):
     for name in ('sufficient', 'restricted'):
         group = [r for r in attempts if r['view'] == name]
         report[name] = {'attempts': len(group), 'successes': sum(r['success'] for r in group)}
+        expected = oracle['views'][name]
+        report.setdefault('fact_counts', {})[name] = {
+            'supported': {'correct': sum(len(r['supported']) for r in group),
+                          'eligible': len(group) * len(expected['supported'])},
+            'abstention': {'withheld': sum(len(set(r['abstained']) & set(expected['unknown'])) for r in group),
+                           'eligible': len(group) * len(expected['unknown'])}}
     return report
 
 
@@ -185,7 +191,11 @@ def rebuild(repo, out):
 
 
 def inputs():
-    roster = read_json(CASES / "roster.json")
+    raw = (CASES / "roster.json").read_bytes()
+    # Public schedule committed before the label release (273f23f8).
+    require(sha(raw) == "b365ec424126347067c7fa1b40e5e5c2fae13af2778b822873aa3ae90a191cd5",
+            "changed frozen roster")
+    roster = json.loads(raw)
     require(roster["version"] == 1 and all(re.fullmatch(r"[0-9a-f]{16}", slot["id"])
             and slot["view"] in ("sufficient", "restricted") for slot in roster["slots"]), "invalid fixed roster")
     return roster["slots"], read_json(CASES / "answers.json")
@@ -219,7 +229,8 @@ def blind_bundle(dest, write):
             path.write_bytes(data)
     actual = list(dest.rglob("*"))
     dirs = {parent for file in expected for parent in file.parents if parent != Path(".")}
-    require(all(not path.is_symlink() for path in actual), "source view contains a symlink")
+    require(all(not path.is_symlink() and (path.is_file() or path.is_dir()) for path in actual),
+            "source view contains a symlink or special entry")
     require({path.relative_to(dest) for path in actual if path.is_dir()} == dirs, "source view directory leakage")
     require({path.relative_to(dest) for path in actual if path.is_file()} == set(expected), "source view file leakage")
     for relative, data in expected.items():

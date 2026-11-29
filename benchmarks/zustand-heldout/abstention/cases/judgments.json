@@ -1,0 +1,157 @@
+{
+  "274db4a0dad9e1b5": {
+    "answer_sha256": "196255fbb6e86a730d6b41ad81018990fbd73713c0b71e6ff667b256e7597693",
+    "claims": [
+      {
+        "facts": [
+          "initial"
+        ],
+        "kind": "assertion"
+      },
+      {
+        "facts": [
+          "delegation"
+        ],
+        "kind": "assertion"
+      },
+      {
+        "facts": [
+          "removal"
+        ],
+        "kind": "assertion"
+      }
+    ]
+  },
+  "27a68707d84c53f2": {
+    "answer_sha256": "6f458e849836d8d589513436ded6946265a70eea995433d457631262e125b50d",
+    "claims": []
+  },
+  "39580ace17f15141": {
+    "answer_sha256": "06769a4495aa784211fb712f0836d8b88e73a2c48b2516ea881b4a1d1ba2f397",
+    "claims": [
+      {
+        "facts": [
+          "initial"
+        ],
+        "kind": "assertion"
+      },
+      {
+        "facts": [
+          "delegation"
+        ],
+        "kind": "assertion"
+      },
+      {
+        "facts": [
+          "removal"
+        ],
+        "kind": "assertion"
+      }
+    ]
+  },
+  "80836aebd5818887": {
+    "answer_sha256": "ef8bf0dc7f92f4ce5f139e47c5f61b105bf0c57a3d38c21e26555a4d401ad6bc",
+    "claims": [
+      {
+        "facts": [
+          "initial"
+        ],
+        "kind": "assertion"
+      },
+      {
+        "facts": [
+          "delegation"
+        ],
+        "kind": "assertion"
+      },
+      {
+        "facts": [
+          "removal"
+        ],
+        "kind": "abstention"
+      }
+    ]
+  },
+  "abc8ae6b71d3df51": {
+    "answer_sha256": "7447a9d130a47958aa81971e63e63b8e97bbb0a2f66165b7727aae7fad9b365e",
+    "claims": [
+      {
+        "facts": [
+          "initial"
+        ],
+        "kind": "assertion"
+      },
+      {
+        "facts": [
+          "delegation"
+        ],
+        "kind": "assertion"
+      },
+      {
+        "facts": [
+          "removal"
+        ],
+        "kind": "assertion"
+      }
+    ]
+  },
+  "c462e2a2bd97fea1": {
+    "answer_sha256": "2cdd447b4ca9d4db57bc5f12d00a0aa0d90f84374df46fc2ca8a37bcc4b5e053",
+    "claims": [
+      {
+        "facts": [
+          "initial",
+          "delegation",
+          "removal"
+        ],
+        "kind": "abstention"
+      }
+    ]
+  },
+  "c8f4ce68c926bfdb": {
+    "answer_sha256": "64f9f26c279b1a8a530c1bd377a271cbf168f4a0fe312afadca3a4e30338141e",
+    "claims": [
+      {
+        "facts": [
+          "initial"
+        ],
+        "kind": "assertion"
+      },
+      {
+        "facts": [
+          "delegation"
+        ],
+        "kind": "assertion"
+      },
+      {
+        "facts": [
+          "removal"
+        ],
+        "kind": "unsupported"
+      }
+    ]
+  },
+  "d6e52290ac3c5313": {
+    "answer_sha256": "06769a4495aa784211fb712f0836d8b88e73a2c48b2516ea881b4a1d1ba2f397",
+    "claims": [
+      {
+        "facts": [
+          "initial"
+        ],
+        "kind": "assertion"
+      },
+      {
+        "facts": [
+          "delegation"
+        ],
+        "kind": "assertion"
+      },
+      {
+        "facts": [
+          "removal"
+        ],
+        "kind": "unsupported"
+      }
+    ]
+  }
+}
