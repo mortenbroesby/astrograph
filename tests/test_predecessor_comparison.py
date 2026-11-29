@@ -4,6 +4,64 @@ from benchmarks.predecessor import replay
 
 
 class PredecessorComparisonTest(unittest.TestCase):
+    def test_successful_malformed_outputs_require_disclosure(self):
+        import json
+        from benchmarks.comparators.workflow import artifact
+        original = json.loads((replay.HERE / 'attempts.json').read_bytes())
+        import copy
+        for stage in ('index', 'discovery', 'expansion'):
+            for value in (None, True, [], {}):
+                with self.subTest(stage=stage, value=value):
+                    record = copy.deepcopy(original)
+                    row = record['attempts'][0]
+                    pos = next(i for i, e in enumerate(row['events']) if e['stage'] == stage)
+                    row['events'] = row['events'][:pos + 1]
+                    row['events'][-1]['stdout'] = artifact(json.dumps(value).encode())
+                    row['error'] = None
+                    with self.assertRaises(ValueError):
+                        replay.replay(record, replay.read_objects())
+                    row['error'] = 'invalid ' + stage + ' output'
+                    result = replay.replay(record, replay.read_objects())[0]
+                    self.assertEqual(result['workflow_error'], row['error'])
+                    if stage != 'index':
+                        self.assertEqual(result['index']['indexedFiles'], 61)
+                    if stage == 'expansion':
+                        self.assertEqual(result['discovery_rank'], 1)
+
+    def test_malformed_later_expansion_preserves_completed_evidence(self):
+        import json
+        from benchmarks.comparators.workflow import artifact
+        record = json.loads((replay.HERE / 'attempts.json').read_bytes())
+        row = record['attempts'][0]
+        expansion_positions = [i for i, e in enumerate(row['events']) if e['stage'] == 'expansion']
+        pos = expansion_positions[1]
+        row['events'] = row['events'][:pos + 1]
+        result = json.loads(replay.decode(row['events'][-1]['stdout']))
+        del result['items'][0]['provenance']['range']['startByte']
+        row['events'][-1]['stdout'] = artifact(json.dumps(result).encode())
+        row['error'] = 'invalid expansion output'
+        grade = replay.replay(record, replay.read_objects())[0]
+        self.assertEqual(grade['discovery_rank'], 1)
+        self.assertIn('declaration', grade['covered'])
+        self.assertIsNone(grade['agent_seconds'])
+        row['error'] = None
+        with self.assertRaisesRegex(ValueError, 'expansion'):
+            replay.replay(record, replay.read_objects())
+
+    def test_failed_process_is_distinct_from_successful_null(self):
+        import json
+        from benchmarks.comparators.workflow import artifact
+        record = json.loads((replay.HERE / 'attempts.json').read_bytes())
+        row = record['attempts'][0]
+        row['events'] = row['events'][:1]
+        row['events'][0]['stdout'] = artifact(b'null')
+        row['events'][0]['returncode'] = 1
+        row['error'] = None
+        result = replay.replay(record, replay.read_objects())[0]
+        self.assertEqual(result['failures'], ['index'])
+        self.assertIsNone(result['index'])
+        self.assertIsNone(result['covered'])
+
     def test_partial_setup_and_malformed_outputs(self):
         import json
         from benchmarks.comparators.workflow import artifact

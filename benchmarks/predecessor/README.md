@@ -20,6 +20,8 @@ python3 -B -m unittest discover -s tests -p test_predecessor_comparison.py
 
 The tests reject altered source supplied with a matching new output digest, missing or reordered trials and a partial command sequence presented as a complete one. A recorded interruption keeps its successful discovery and time. A setup failure preserves both scheduled tasks with unknown measurements.
 
+Successful commands must also provide the required JSON shape at each stage. A malformed success is retained as a workflow error together with completed observations; an undisclosed malformed success is rejected during replay. A failed process remains a separate recorded failure. These checks improve the reliability of the existing retrieval evidence; they do not add a live agent trial or measure answer cost.
+
 ## Repeat the capture
 
 The query and expansion budget were frozen at `4cb82cae`. The installed module digest and original capture implementation were committed at `11138674` before launching either roster row. Each task indexes a new export of Zustand commit `0ea8be27db13019819fc1c0492e5b672dd7b6f4b`, searches the identifier in the public prompt and expands at most five distinct returned symbol IDs in rank order. There is no fallback read. All seven command results are retained.

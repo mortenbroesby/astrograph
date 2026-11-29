@@ -14,6 +14,7 @@ from benchmarks.comparators.workflow import step
 HERE = Path(__file__).resolve().parent
 PROTOCOL = json.loads((HERE / "protocol.json").read_bytes())
 TOOL_TREE = "bfce4130afd528b3fbca3f6548f75867f60f48d5"
+FAILED = object()
 
 
 def sha(data):
@@ -71,7 +72,36 @@ def valid_discovery(value):
     hits = value.get("items") if isinstance(value, dict) else None
     return (isinstance(hits, list) and len(hits) <= 5 and all(
             isinstance(hit, dict) and isinstance(hit.get("id"), str)
-            and isinstance(hit.get("filePath"), str) for hit in hits))
+            and isinstance(hit.get("filePath"), str)
+            and all(type(hit.get(k)) is int for k in ("startLine", "endLine", "startByte", "endByte"))
+            for hit in hits))
+
+
+def valid_expansion(value):
+    keys = ("symbol", "source", "verified", "startLine", "endLine")
+    if not isinstance(value, dict) or not all(k in value for k in keys):
+        return False
+    items = value.get("items")
+    if type(value.get("requestedContextLines")) is not int or not isinstance(items, list) or len(items) != 1:
+        return False
+    item = items[0]
+    if not isinstance(item, dict) or not all(k in item for k in keys):
+        return False
+    symbol = item["symbol"]
+    if not isinstance(symbol, dict) or not all(k in symbol for k in ("id", "filePath", "startLine", "endLine", "startByte", "endByte")):
+        return False
+    if not isinstance(item["source"], str) or type(item["verified"]) is not bool:
+        return False
+    if any(type(item[k]) is not int for k in ("startLine", "endLine")):
+        return False
+    if item["verified"]:
+        provenance = item.get("provenance")
+        if not isinstance(provenance, dict) or not isinstance(provenance.get("range"), dict):
+            return False
+        if not all(k in provenance for k in ("filePath", "sourceHash")) or not all(
+                k in provenance["range"] for k in ("encoding", "startByte", "endByte", "startLine", "endLine")):
+            return False
+    return True
 
 
 def collect(args, record, save):
@@ -112,18 +142,20 @@ def collect(args, record, save):
                     event, out = step(row["events"], stage, argv, paths, tool)
                     save()
                     if event["error"] or event["returncode"] != 0:
-                        return None
+                        return FAILED
                     result = json.loads(out)
                     if stage == "index" and not valid_index(result):
                         raise ValueError("invalid index output")
                     if stage == "discovery" and not valid_discovery(result):
                         raise ValueError("invalid discovery output")
+                    if stage == "expansion" and not valid_expansion(result):
+                        raise ValueError("invalid expansion output")
                     return result
 
-                if run("index") is None:
+                if run("index") is FAILED:
                     continue
                 found = run("discovery", slot["query"])
-                if found is not None:
+                if found is not FAILED:
                     ids = dict.fromkeys(item["id"] for item in found["items"])
                     for symbol in list(ids)[:5]:
                         run("expansion", symbol)

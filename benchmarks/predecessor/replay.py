@@ -5,7 +5,7 @@ from pathlib import Path
 
 from benchmarks.comparators.replay import decode, require, targets
 from benchmarks.comparators.source import source_bytes
-from .capture import HERE, PROTOCOL, TOOL_TREE, sha, valid_index, valid_discovery
+from .capture import HERE, PROTOCOL, TOOL_TREE, FAILED, sha, valid_index, valid_discovery, valid_expansion
 
 
 def validate_roster(record):
@@ -52,6 +52,9 @@ def grade(row, slot, objects):
     lines = target_bytes.splitlines(keepends=True)
     bounds = {key: (sum(map(len, lines[:lo-1])), sum(map(len, lines[:hi-1]))+len(lines[hi-1].rstrip(b"\r\n")))
               for key, (lo, hi) in labels.items()}
+    require(isinstance(row["events"], list) and
+            (row["error"] is None or isinstance(row["error"], str) and bool(row["error"])),
+            "invalid attempt events or error")
     events = iter(row["events"])
     ranks, covered, failures = [], None, []
     counters = None
@@ -67,11 +70,14 @@ def grade(row, slot, objects):
         require(event is not None and event["stage"] == stage and
                 event["argv"] == ["{node}","--import=tsx","src/cli.ts",*suffix], "missing or wrong command")
         require(type(event["elapsed_ns"]) is int and event["elapsed_ns"] >= 0, "invalid command duration")
+        require((type(event["returncode"]) is int and event["error"] is None)
+                or (event["returncode"] is None and isinstance(event["error"], str) and event["error"]),
+                "invalid subprocess status")
         raw = decode(event["stdout"])
         decode(event["stderr"])
         if event["error"] or event["returncode"] != 0:
             failures.append(stage)
-            return None
+            return FAILED
         try:
             return json.loads(raw)
         except ValueError:
@@ -80,13 +86,13 @@ def grade(row, slot, objects):
 
     try:
         counters = command("index")
-        if counters is not None:
+        if counters is not FAILED:
             if not valid_index(counters):
                 require(row["error"] == "invalid index output", "invalid index counters or status")
                 counters = None
                 raise Interrupted
             search = command("discovery", slot["query"])
-            if search is not None:
+            if search is not FAILED:
                 if not valid_discovery(search):
                     require(row['error'] is not None, 'invalid discovery output')
                     raise Interrupted
@@ -99,8 +105,11 @@ def grade(row, slot, objects):
                         continue
                     seen.add(hit["id"])
                     result = command("expansion",hit["id"])
-                    if result is None:
+                    if result is FAILED:
                         continue
+                    if not valid_expansion(result):
+                        require(row['error'] == 'invalid expansion output', 'invalid expansion output')
+                        raise Interrupted
                     span = verified_span(result, hit, objects)
                     if span is None:
                         failures.append("unverified expansion")
@@ -108,6 +117,8 @@ def grade(row, slot, objects):
                         covered.update(k for k,(lo,hi) in bounds.items() if span[1] <= lo and hi <= span[2])
     except Interrupted:
         pass
+    if counters is FAILED:
+        counters = None
     require(next(events, None) is None, "unexpected extra command")
     return dict(task=slot["task"], discovery_rank=ranks.index(path)+1 if path in ranks else None,
                 covered=sorted(covered) if covered is not None else None, required=sorted(bounds), index=counters,
