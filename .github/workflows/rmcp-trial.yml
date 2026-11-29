@@ -4,6 +4,7 @@ on:
     paths:
       - 'benchmarks/rmcp-trial/**'
       - '.github/workflows/rmcp-trial.yml'
+      - 'specs/architecture/rmcp-trial.md'
 permissions:
   contents: read
 jobs:
@@ -28,14 +29,23 @@ jobs:
           cargo build --locked --release --manifest-path benchmarks/rmcp-trial/Cargo.toml --target-dir target
       - name: Compare stdio contracts
         run: |
+          set -o pipefail
           suffix=""
           if [[ "$RUNNER_OS" == Windows ]]; then suffix=".exe"; fi
+          python -X utf8 benchmarks/rmcp-trial/metadata.py "target/release/astrograph$suffix" "target/release/astrograph-rmcp-trial$suffix" > metadata.json
           python -X utf8 benchmarks/rmcp-trial/compare.py "target/release/astrograph$suffix" "target/release/astrograph-rmcp-trial$suffix" --verify-trial --output comparison.json
-          python -X utf8 benchmarks/rmcp-trial/lifecycle.py "target/release/astrograph$suffix" "target/release/astrograph-rmcp-trial$suffix"
+          python -X utf8 benchmarks/rmcp-trial/lifecycle.py "target/release/astrograph$suffix" "target/release/astrograph-rmcp-trial$suffix" | tee lifecycle.json
       - name: Measure paired release processes
         if: runner.os != 'Windows'
-        run: python3 benchmarks/rmcp-trial/resources.py target/release/astrograph target/release/astrograph-rmcp-trial
+        run: |
+          set -o pipefail
+          python3 benchmarks/rmcp-trial/resources.py target/release/astrograph target/release/astrograph-rmcp-trial | tee resources.jsonl
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
         with:
           name: rmcp-comparison-${{ matrix.os }}
-          path: comparison.json
+          path: |
+            metadata.json
+            comparison.json
+            lifecycle.json
+            resources.jsonl

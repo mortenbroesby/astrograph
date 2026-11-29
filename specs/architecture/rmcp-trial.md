@@ -40,6 +40,8 @@ The separate trial workflow runs the same compatibility probe and lifecycle comp
 
 The hosted Linux x86-64, macOS arm64 and Windows jobs all reproduced the same four differences and passed the bounded lifecycle checks at `9941c216`. The following measurements use the same sampler and each host's native release builds. [Platform run and downloadable comparisons](https://github.com/mortenbroesby/astrograph/actions/runs/46314775259)
 
+Each platform artifact records the checked-out revision, run identity and binary hashes alongside its comparison and lifecycle results. The Unix artifacts include individual resource samples.
+
 | Host | Release bytes, native → SDK | Median startup ms, native → SDK | Median peak RSS, native → SDK |
 | --- | ---: | ---: | ---: |
 | Ubuntu x86-64 | 9,317,112 → 12,809,240 | 1.18 → 1.49 | 16,092 → 16,092 KiB |
