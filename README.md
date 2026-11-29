@@ -64,4 +64,29 @@ and try this with a function name from your checkout:
 
 ---
 
-Astrograph is MIT licensed. Built by [Morten Broesby-Olsen](https://github.com/mortenbroesby) with [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) and the [Model Context Protocol](https://modelcontextprotocol.io/). [License](LICENSE) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+## ⚖️ License
+
+MIT. See [LICENSE](./LICENSE).
+
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+## 🙏 Acknowledgements
+
+- [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) and its grammar maintainers for local, structured parsing
+- the [Model Context Protocol](https://modelcontextprotocol.io/) ecosystem for a common agent integration surface
+- the open-source maintainers whose work makes local-first developer tooling possible
+
+---
+
+## 👤 Author
+
+**Morten Broesby-Olsen** (mortenbroesby)
+
+- GitHub: [@mortenbroesby](https://github.com/mortenbroesby)
+- LinkedIn: [mortenbroesby](https://www.linkedin.com/in/morten-broesby-olsen/)
+
+---
+
+<p align="center">
+  Made with ☕ and ⚡️ by Morten Broesby-Olsen
+</p>
