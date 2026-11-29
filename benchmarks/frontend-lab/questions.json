@@ -89,7 +89,7 @@
         "path": "demos/orbit/index.tsx",
         "blob": "607e949f86cd2909a29b50fa517945e63c1964dd",
         "required_lines": [
-          81,
+          76,
           82
         ],
         "search": "scrollIntoView",
