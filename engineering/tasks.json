@@ -1278,5 +1278,59 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "native-cli-retrieval-trial",
+    "status": "planned",
+    "depends_on": [
+      "grounded-trace-pairs"
+    ],
+    "goal": "Compare one-shot local CLI retrieval and an optional routing skill with MCP and native shell.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "The current baseline has no matched measurement of this interface.",
+      "developer_benefit": "Compare one-shot local CLI retrieval and an optional routing skill with MCP and native shell.",
+      "priority": "P1 after the ordinary Codex baseline."
+    },
+    "acceptance": [
+      "Prototype search, scoped occurrences and local import resolution by calling existing Rust operations. Verify checkout selection, JSON, diagnostics, exit codes, unsupported and ambiguous bindings, exact bytes after edits and response budgets.",
+      "Compare shell, CLI and MCP on frozen tasks. Separate cold process and warm cache, report grounded successes, tool choice, fallback, latency and tokens including failures. Isolate optional skill exposure and its context cost."
+    ],
+    "specs": [
+      "specs/architecture/agent-interfaces.md"
+    ],
+    "write_roots": [
+      "benchmarks/native-cli-trial/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
+    "id": "bounded-traversal-trial",
+    "status": "planned",
+    "depends_on": [
+      "grounded-trace-pairs"
+    ],
+    "goal": "Test whether composing one verified local binding chain reduces the cost of a grounded answer.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "The current baseline has no matched measurement of this interface.",
+      "developer_benefit": "Test whether composing one verified local binding chain reduces the cost of a grounded answer.",
+      "priority": "P1 after the ordinary Codex baseline."
+    },
+    "acceptance": [
+      "Compare composed and individual operations against original and edited independent labels. Return exact evidence and unresolved or ambiguous edges; exercise cycles, stale sources, depth, total work and byte ceilings.",
+      "Report cumulative calls, bytes, grounded success and observed client cost including fallback. Retain negative results and require a separate decision before adding a public tool."
+    ],
+    "specs": [
+      "specs/architecture/agent-interfaces.md"
+    ],
+    "write_roots": [
+      "benchmarks/bounded-traversal-trial/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
   }
 ]
