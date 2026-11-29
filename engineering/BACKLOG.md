@@ -36,11 +36,11 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 | P1 | [#296](backlog/296.md) | Complete the owned Aider replay | `replay-aider-source-context` | [Design](../openspec/changes/replay-aider-source-context/design.md) |
 | P1 | [#230](backlog/230.md) | Verify portable source identity and private cache behavior | `portable-source-cache` | [Design](../specs/architecture/README.md) |
 | P2 | [#245](backlog/245.md) | Distribute the same binary through Homebrew after npm | `macos-homebrew-retrieval` | [Design](../specs/implementation/native-distribution.md) |
-| P2 | [#237](backlog/237.md) | Bring retained studies under a reproducible entrypoint | `extend-offline-benchmark-catalogue` | [Design](../openspec/changes/extend-offline-benchmark-catalogue/design.md) |
 | P2 | [#238](backlog/238.md) | Measure repeat queries and scaling before optimization | `measure-repeated-query-work` | [Design](../openspec/changes/measure-repeated-query-work/design.md) |
 | P2 | [#239](backlog/239.md) | Gate comparisons on grounded results and report failed trials | `offline-grounded-study-report` | [Design](../openspec/changes/report-grounded-agent-studies/design.md) |
 | P3 | [#233](backlog/233.md) | Review dependency selection before adopting new crates | `rust-dependency-gates` | [Design](../openspec/changes/evaluate-retrieval-crates/design.md) |
 | P3 | [#232](backlog/232.md) | Compare typed MCP compatibility before choosing an SDK | `typed-mcp-sdk-trial` | [Design](../specs/api-design/README.md) |
+| P4 | [#237](backlog/237.md) | Resume the deferred catalogue only for a concrete Astrograph measurement | `extend-offline-benchmark-catalogue` | [Design](../openspec/changes/extend-offline-benchmark-catalogue/design.md) |
 | P4 | [#234](backlog/234.md) | Compare lexical engines after freezing the workload | `lexical-engine-comparison` | [Design](../openspec/changes/evaluate-retrieval-crates/design.md) |
 
 ## Delivery and recovery · [#167](https://github.com/mortenbroesby/astrograph/issues/167)
