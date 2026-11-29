@@ -51,7 +51,30 @@ def parse_answer(raw,files):
         return None
 
 
-def grade(row,decision,oracle,files,protocol_verified):
+def equivalences(supplement, oracle, files):
+    """Accept only separately reviewed source spans bound to this frozen corpus and oracle."""
+    require(supplement["corpus_revision"] == capture.REV and
+            supplement["oracle_sha256"] == capture.sha((capture.HERE.parent / "oracle.json").read_bytes()),
+            "equivalence review has different provenance")
+    facts = {fact["id"]: [] for fact in oracle["facts"]}
+    for review in supplement["reviewed"]:
+        fact = review["fact"]
+        require(fact in facts and review["reviewer"] and review["rationale"], "missing equivalence review")
+        spans = set()
+        for span in review["spans"]:
+            path, first, last = span["path"], span["start"], span["end"]
+            require(path in files and path != "src/vanilla/shallow.ts", "unsupported hook evidence")
+            require(type(first) is int and type(last) is int and 1 <= first <= last <= len(files[path]),
+                    "bad independently reviewed source span")
+            require(capture.sha(b"".join(files[path][first-1:last])) == span["bytes_sha256"],
+                    "equivalent evidence bytes mismatch")
+            spans.update((path, line) for line in range(first, last+1))
+        require(spans, "empty independently reviewed evidence")
+        facts[fact].append(spans)
+    return facts
+
+
+def grade(row,decision,oracle,files,protocol_verified,alternatives):
     require(capture.sha(row["answer"].encode())==decision["answer_sha256"],"answer differs from blind review")
     facts={f["id"]:f for f in oracle["facts"]}
     require(set(decision["facts"])==set(facts),"missing independent fact judgment")
@@ -65,15 +88,26 @@ def grade(row,decision,oracle,files,protocol_verified):
         for i in vote["claims"]:
             require(claims is not None and type(i) is int and 0<=i<len(claims),"unknown cited claim")
             for citation in claims[i]["citations"]:
-                if citation["path"]==oracle["path"]:
-                    covered.update(range(citation["start"],citation["end"]+1))
+                covered.update((citation["path"], line) for line in range(citation["start"],citation["end"]+1))
         first,last=fact["lines"]
-        checks[name]={"correct":vote["correct"],"source_complete":set(range(first,last+1))<=covered}
+        canonical={(oracle["path"],line) for line in range(first,last+1)}
+        source_complete=canonical <= covered or any(spans <= covered for spans in alternatives[name])
+        checks[name]={"correct":vote["correct"],"source_complete":source_complete}
     observed=row["source_audit"]["scope"]=="only_corpus"
     passed=(claims is not None and all(v["correct"] and v["source_complete"] for v in checks.values())
             and not decision["contradiction"] and row["launched"] and row["process_status"]==0 and
             row["timeout"] is False and observed and protocol_verified)
-    return dict(grounded=passed,strict_format=claims is not None,facts=checks,
+    reasons=[]
+    if claims is None: reasons.append("invalid strict format")
+    for name,check in checks.items():
+        if not check["correct"]: reasons.append("incorrect fact: "+name)
+        if not check["source_complete"]: reasons.append("incomplete source: "+name)
+    if decision["contradiction"]: reasons.append("contradiction")
+    if not row["launched"]: reasons.append("not launched")
+    if row["process_status"]!=0 or row["timeout"] is not False: reasons.append("process incomplete")
+    if not observed: reasons.append("source scope unverified or violated")
+    if not protocol_verified: reasons.append("model or tool evidence incomplete")
+    return dict(grounded=passed,strict_format=claims is not None,facts=checks,failure_reasons=reasons,
                 contradiction=decision["contradiction"],appropriate_abstention=decision["appropriate_abstention"])
 
 
@@ -86,10 +120,16 @@ def arm_report(rows):
         total=None if any(v is None for v in values) else sum(values)
         reason="incomplete numerator" if total is None else ("zero grounded successes" if not successes else None)
         report[unit]=dict(components=values,total=total,per_grounded=None if reason else total/successes,reason=reason)
+    subsets=("input","output","uncached_input","cache_read_input","cache_write_input","reasoning_output")
+    report["provider_subsets"]={key:None if any(r.get("usage") is None or r["usage"].get(key) is None for r in rows)
+                                else sum(r["usage"][key] for r in rows) for key in subsets}
     return report
 
 
-def compute(rows,grades,manifest,oracle,files):
+def compute(rows,grades,manifest,oracle,files,supplement=None):
+    if supplement is None:
+        supplement=json.loads((capture.HERE / "equivalent-spans.json").read_bytes())
+    alternatives=equivalences(supplement,oracle,files)
     require([{k:r[k] for k in ("slot","pair","arm")} for r in rows]==manifest["roster"],"incomplete or altered frozen roster")
     require(len(grades)==len(rows) and len({r["blind"] for r in rows})==len(rows) and set(grades)=={r["blind"] for r in rows},"missing blind judgments")
     for fact in oracle["facts"]:
@@ -129,9 +169,9 @@ def compute(rows,grades,manifest,oracle,files):
         require(usage==row["normalized_tokens"],"provider normalization differs")
         if usage is None or elapsed is None or not row["launched"]:
             mismatches.add("missing scheduled or cost evidence")
-        quality=grade(row,grades[row["blind"]],oracle,files,model_verified and tools_verified)
+        quality=grade(row,grades[row["blind"]],oracle,files,model_verified and tools_verified,alternatives)
         out.append(dict(slot=row["slot"],pair=row["pair"],arm=row["arm"],launched=row["launched"],
-            quality=quality,seconds=elapsed,tokens=usage["total"] if usage else None,
+            quality=quality,seconds=elapsed,tokens=usage["total"] if usage else None,usage=usage,
             actual_astrograph_calls=None if calls is None else sum(c["tool"].startswith("astrograph.") for c in calls)))
     arms={a:arm_report([r for r in out if r["arm"]==a]) for a in ("native","directed")}
     pairs=[];lost=[]
@@ -153,14 +193,14 @@ def compute(rows,grades,manifest,oracle,files):
 
 def replay(root):
     inventory=json.loads((root/"evidence.json").read_bytes())
-    require(set(inventory)=={"observations.json","grades.json","manifest.json"},"wrong evidence inventory")
+    require(set(inventory)=={"observations.json","grades.json","manifest.json","equivalent-spans.json"},"wrong evidence inventory")
     for name,digest in inventory.items():
         require(capture.sha((root/name).read_bytes())==digest,"changed evidence artifact")
     require(inventory["manifest.json"]==FROZEN,"changed pretrial freeze")
     manifest=json.loads((root/"manifest.json").read_bytes())
     require(manifest==capture.manifest(),"changed launch or grading inputs")
     inputs=[json.loads((root/name).read_bytes()) for name in ("observations.json","grades.json")]
-    return compute(*inputs,manifest,json.loads((capture.HERE.parent/"oracle.json").read_bytes()),sources(root))
+    return compute(*inputs,manifest,json.loads((capture.HERE.parent/"oracle.json").read_bytes()),sources(root),json.loads((root/"equivalent-spans.json").read_bytes()))
 
 
 if __name__=="__main__":

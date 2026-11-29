@@ -1,5 +1,6 @@
 {
   "observations.json": "06ad053553b37cd3ff9a8f37367ae8e79afb3993432291d72e47b9b71b3484ce",
   "grades.json": "d9f39f13d5d4abb8a94ea9565aad4c138c00d5f92ebe40c08be58df91b9e4f1f",
-  "manifest.json": "068ee1f906198435b285bac69f2db6346639ba5a972e90d8ccf99c74597f7e5d"
+  "manifest.json": "068ee1f906198435b285bac69f2db6346639ba5a972e90d8ccf99c74597f7e5d",
+  "equivalent-spans.json": "5912bee32f0797b22ebe67a3cae0452e6bd19662693de6ed6c992a7e6ceaa3b9"
 }

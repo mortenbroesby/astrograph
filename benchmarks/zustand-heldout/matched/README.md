@@ -32,6 +32,9 @@ python3 -B -m unittest discover -s tests -p test_matched_codex_zustand.py -v
 
 The pre-launch manifest was committed at e284ef28b1be35c04ce1c04ab44fcc1726e9c497. Replay checks its SHA-256, frozen prompts, grader policy, source bytes and accepted provider parser, verifies the blind answer hashes, then recalculates grades and costs. The independent semantic decisions remain evidence to inspect; local replay checks their cited lines. Source excerpts retain the Zustand MIT license under source/. Public records include only these public task answers, audit summaries and measurements. Private trace payloads stay with the operator.
 
+The replay reports each provider subset separately; cached input is included in input, and reasoning is included in output, so these subsets must not be added to the total again. Quality failures include named reasons and per-fact source completeness. Equivalent source spans outside the original labelled lines still require independent approval and are not currently accepted by replay; none of the eight retained passing grades needs that fallback.
+
+
 A fresh study consumes provider usage. Recreate the pinned client, model, release and Git objects, then run the following on macOS. Choose a newly created mode-0700 directory under /private/tmp, an existing pinned Zustand git repository, and the validated release path. The launcher refuses to replace an existing scheduled slot.
 
 ```sh
@@ -46,3 +49,16 @@ uv run --offline --no-project --python 3.12 --with tiktoken==0.14.0 python -B be
 ```
 
 The bounded native implementation attempt ended after recording its failed test discovery and inspecting pins, before building the runner. The controller preserved that failed attempt, then implemented the launcher and replay directly under the original claim. All eight scheduled study attempts are accounted for separately.
+
+## Independent verification receipts
+
+The [issue #225 report](https://github.com/mortenbroesby/astrograph/issues/225#issuecomment-7256111359) records the eight measured outcomes, study limitations and next experiment. The [independent review](https://github.com/mortenbroesby/astrograph/pull/274#issuecomment-7256265550) records checks of eight raw inference and tool streams plus missing-protocol and wrong-source controls. Prelaunch and pilot evidence remain at their original commits.
+
+The separately reviewed equivalent-span register binds any approved alternative to a fact, exact source bytes, revision, oracle, rationale and reviewer. A source-coverage match may combine multiple cited ranges or satisfy an approved equivalent set. The original eight answers required no additional equivalent sets. Proposing alternatives requires independent review and preserves the original oracle. Comparator-only evidence cannot enter the register as support for a hook fact.
+
+On the original operator host the controller prepared private read-only inputs under the ignored target/replay-review/matched directory. It contains a pinned Zustand Git object database, the original executable, model event/trace receipts and an issue #225 REST receipt. From the worktree root run the following before record cleanup. The cross-check prints counts, statuses and public identities only. It binds the exact private answers, request model/effort, tools, final counters and process timings to each public observation and independently verifies both source files against the upstream Git revision. It compares the prelaunch commit time with original trace start times, subject to the same host clock. To inspect a particular record, use the corresponding slot's events and traces locally and disclose only sanitized conclusions.
+
+```sh
+python3 -B benchmarks/zustand-heldout/matched/check_private.py target/replay-review/matched
+git --git-dir=target/replay-review/matched/zustand.git rev-parse '0ea8be27db13019819fc1c0492e5b672dd7b6f4b^{tree}'
+```

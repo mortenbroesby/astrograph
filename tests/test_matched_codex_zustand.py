@@ -50,6 +50,37 @@ class MatchedStudy(unittest.TestCase):
         result=self.report()["attempts"][0]["quality"]
         self.assertFalse(result["grounded"])
         self.assertFalse(any(f["source_complete"] for f in result["facts"].values()))
+        self.assertIn("incomplete source: cache", result["failure_reasons"])
+
+    def test_separately_reviewed_equivalent_span_and_wrong_source_control(self):
+        row = self.inputs[0][0]
+        decision = self.inputs[1][row["blind"]]
+        answer = json.loads(row["answer"])
+        claim = answer["claims"][decision["facts"]["invoke"]["claims"][0]]
+        path = self.oracle["path"]
+        claim["citations"] = [{"path": path, "start": 7, "end": 7}]
+        row["answer"] = json.dumps(answer)
+        decision["answer_sha256"] = capture.sha(row["answer"].encode())
+        # This synthetic independent approval only exercises the supplemental path.
+        # The real register remains empty; these are not alternative labels for the study.
+        supplemental = json.loads((MATCHED/"equivalent-spans.json").read_bytes())
+        self.assertFalse(self.report()["attempts"][0]["quality"]["facts"]["invoke"]["source_complete"])
+        span = {"path": path, "start": 7, "end": 7, "bytes_sha256": capture.sha(self.files[path][6])}
+        supplemental["reviewed"] = [{"fact":"invoke", "reviewer":"synthetic independent reviewer",
+                                    "rationale":"controlled equivalent citation acceptance fixture", "spans":[span]}]
+        result = matched.compute(*self.inputs,self.oracle,self.files,supplemental)
+        self.assertTrue(result["attempts"][0]["quality"]["facts"]["invoke"]["source_complete"])
+        span["bytes_sha256"] = "0"*64
+        with self.assertRaisesRegex(ValueError, "bytes mismatch"):
+            matched.compute(*self.inputs,self.oracle,self.files,supplemental)
+        span["path"] = "src/vanilla/shallow.ts"
+        with self.assertRaisesRegex(ValueError, "unsupported hook evidence"):
+            matched.compute(*self.inputs,self.oracle,self.files,supplemental)
+
+    def test_provider_subsets_are_replayed_per_arm(self):
+        arms=self.report()["arms"]
+        self.assertEqual(arms["native"]["provider_subsets"]["cache_read_input"],130432)
+        self.assertEqual(arms["directed"]["provider_subsets"]["uncached_input"],23387)
 
     def test_a_failed_attempt_still_contributes_elapsed_and_unknown_usage(self):
         row=self.inputs[0][0]
