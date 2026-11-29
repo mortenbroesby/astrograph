@@ -733,5 +733,38 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
+  },
+  {
+    "id": "ordinary-publication-receipt",
+    "status": "approved",
+    "depends_on": [
+      "paired-macos-resource-trials"
+    ],
+    "publication_issue": 238,
+    "goal": "Allow an offline independent verifier to authenticate an existing issue publication during its first ordinary exact-head review.",
+    "alignment": {
+      "kind": "harness",
+      "observed_gap": "The #276 verifier reproduced the trial but could not inspect the #238 publication. Similar offline access gaps required owner recovery on #259 and #268.",
+      "developer_benefit": "Verify a published benchmark finding without spending a reviewer attempt on inaccessible evidence.",
+      "priority": "A bounded controller fix for #279 and #239. The paired resource trial supplied the live publication use case."
+    },
+    "acceptance": [
+      "Use one optional bounded regular file under the existing ignored verifier directory. Reuse the repository-specific GitHub helper to authenticate its comment against the frozen issue and match the documented digest. Prompt and ledger expose only identified resource metadata, never the body or credentials.",
+      "An isolated normal attempt against a known #238 publication makes its matched bytes available for independent inspection on the first review. Changed body, stale digest, wrong issue, invalid path or size fail before charging or launching an attempt. An absent optional receipt preserves the previous route.",
+      "Exercise the actual CLI path and negative controls with deterministic tests and show the live publication in a disposable first-attempt review. Add an engineering-task example, preserve recovery and exact-head CI behavior, and record independently reviewed evidence on #279."
+    ],
+    "specs": [
+      "openspec/changes/verify-publication-receipts/design.md",
+      "openspec/changes/verify-publication-receipts/specs/controller-review-evidence/spec.md",
+      "engineering/controller.md"
+    ],
+    "write_roots": [
+      "engineering/runner.py",
+      "engineering/runner_test.py",
+      ".agents/skills/engineering-task/SKILL.md",
+      "openspec/changes/verify-publication-receipts/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1500
   }
 ]
