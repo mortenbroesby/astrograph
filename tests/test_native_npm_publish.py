@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock
 
-from release.npm_publish import publish_group
+from release.npm_publish import bundle_fingerprint, publish_group
 
 
 class PublicationTest(unittest.TestCase):
@@ -16,6 +16,12 @@ class PublicationTest(unittest.TestCase):
             path = Path(self.temp.name) / name
             path.write_bytes(name.encode())
             self.packages[name] = path
+
+    def test_dispatch_fingerprint_survives_reordering_and_detects_replacement(self):
+        original = bundle_fingerprint(self.packages)
+        self.assertEqual(original, bundle_fingerprint(dict(reversed(self.packages.items()))))
+        next(iter(self.packages.values())).write_bytes(b"replacement")
+        self.assertNotEqual(original, bundle_fingerprint(self.packages))
 
     def test_partial_retry_reuses_only_verified_bytes(self):
         first, second = self.packages

@@ -55,6 +55,12 @@ def read_bundle(root):
     return packages, targets
 
 
+def bundle_fingerprint(packages):
+    digests = {name: hashlib.sha512(path.read_bytes()).hexdigest() for name, path in packages.items()}
+    receipt = json.dumps(digests, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(receipt).hexdigest()
+
+
 def metadata(name):
     try:
         with urlopen(REGISTRY + name, timeout=30) as response:
@@ -151,7 +157,7 @@ def main():
         parser.error("staged tarball directory required")
     packages, targets = read_bundle(args.directory)
     if args.step == "inspect":
-        print(json.dumps({"include": [{"target": t, "runner": RUNNERS[t]} for t in targets]}))
+        print(bundle_fingerprint(packages))
         return
     if args.step in ("candidate", "latest"):
         require(args.target in targets, "Select a staged target")
