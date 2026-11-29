@@ -349,9 +349,9 @@
       "priority": "Owner selected npm as the first public installer in #304."
     },
     "acceptance": [
-      "Pack astrograph@2.0.0 once with the reviewed Darwin arm64 and x64 executables at bin/darwin-arm64/astrograph and bin/darwin-x64/astrograph. Validate plain major.minor.patch versions across package and binaries before packing. Reject prerelease suffixes, build metadata and malformed or incomplete bundles.",
-      "On native Apple Silicon and Intel hosts install the exact same tgz in clean prefixes from a disposable registry with lifecycle scripts disabled. Verify its digest, the installed selected binary bytes against the corresponding build, CLI version and the existing stdio source, coverage, budget and EOF scenario. Each host uploads the identical tested tgz under its respective artifact name native-npm-darwin-arm64 or native-npm-darwin-x64.",
-      "Verify actionable nonzero failures for an unsupported host and an unavailable bundled executable. Exercise install, upgrade and rollback using staged versions in a disposable registry. Document commands and observed host coverage. Public promotion requires separate owner authorization."
+      "Combine the exact reviewed x86_64 and arm64 Darwin Rust builds into one universal Mach-O executable. Verify both slices against the input builds and check both architectures with lipo -verify_arch x86_64 arm64. Pack astrograph@2.0.0 once with the npm bin pointing directly to package/bin/astrograph in the tgz. Validate plain major.minor.patch versions across package and builds. Reject suffixes, build metadata, missing slices and malformed executables before upload.",
+      "On native Apple Silicon and Intel install the same tgz in clean prefixes from a disposable registry with lifecycle scripts disabled. Match each tgz to the packed digest and installed executable bytes to the staged universal Mach-O. Verify version, argv, exit status and the existing stdio source, coverage, budget and EOF scenario. Upload the identical tested tgz under the respective native-npm-darwin-arm64 and native-npm-darwin-x64 artifact names.",
+      "Restrict package installation to supported Darwin hosts. Check unsupported-platform rejection. Exercise install, upgrade and rollback in a disposable registry. Document commands and observed host coverage. Public promotion requires separate owner authorization."
     ],
     "specs": [
       "openspec/changes/distribute-native-npm/design.md",

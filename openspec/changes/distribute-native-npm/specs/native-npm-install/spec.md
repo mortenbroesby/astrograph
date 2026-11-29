@@ -2,7 +2,7 @@
 
 ### Requirement: Numeric release versions
 
-The astrograph npm package and its two native executables SHALL use matching plain major.minor.patch versions, starting at 2.0.0.
+The astrograph npm package and its universal native executable SHALL use matching plain major.minor.patch versions, starting at 2.0.0.
 
 #### Scenario: Reject a suffixed release version
 
@@ -11,19 +11,19 @@ The astrograph npm package and its two native executables SHALL use matching pla
 
 ### Requirement: Install both native Mac targets from one package
 
-Staging SHALL pack the existing astrograph package once with the reviewed executables at bin/darwin-arm64/astrograph and bin/darwin-x64/astrograph. Both native jobs SHALL install the same archive with lifecycle scripts disabled.
+Staging SHALL pack the existing astrograph package once with its npm bin pointing directly to one universal Mach-O at package/bin/astrograph in the tgz. Staging SHALL verify that its x86_64 and arm64 slices correspond to the exact reviewed Rust builds and check both with `lipo -verify_arch x86_64 arm64`. Both native jobs SHALL install the same archive with lifecycle scripts disabled.
 
 #### Scenario: Retrieve exact source after installation
 
 - **WHEN** a developer installs the staged release on Apple Silicon or Intel macOS from a disposable registry in a clean prefix
-- **THEN** the selected executable matches the corresponding reviewed binary byte for byte, reports the package version and passes the native stdio retrieval checks for source bytes, coverage, response budget and shutdown
+- **THEN** the installed executable matches the staged universal binary byte for byte, preserves native argv and exit status, reports the package version and passes the native stdio retrieval checks for source bytes, coverage, response budget and shutdown
 
 #### Scenario: Reject an unusable release
 
-- **WHEN** staging encounters a malformed or incomplete bundle
+- **WHEN** staging encounters a malformed executable or missing architecture slice
 - **THEN** it rejects the archive before upload
-- **WHEN** the CLI runs on an unsupported host or its selected executable is missing
-- **THEN** invocation exits nonzero with an actionable diagnostic
+- **WHEN** a developer attempts an installation on an unsupported platform
+- **THEN** npm rejects the installation and identifies the unsupported platform
 
 #### Scenario: Upgrade and roll back
 
