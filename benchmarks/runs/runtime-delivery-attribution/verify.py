@@ -97,17 +97,19 @@ def verify(roster):
                              check=True, capture_output=True)
     decoded=json.loads(reference.stdout)['slots']
     check(len(decoded)==len(raw_projections),'incomplete independently decoded roster')
+    independent_operations=collections.Counter()
     for actual,raw_slot in zip(raw_projections,decoded):
-        operations=raw_slot['operations']
+        slot_operations=raw_slot['operations']
+        normalized={'search':slot_operations['search_code'],'read':slot_operations['read_selected'],
+                    'shell':slot_operations['exec_command']+slot_operations['write_stdin'],'unknown':0}
+        independent_operations.update(normalized)
         check(actual['slot']==raw_slot['slot']
               and actual['starts_before_parent']==raw_slot['starts_before_parent']
               and actual['groups']=={**raw_slot['groups'],'unknown':[0,0,0]}
               and actual['outcomes']=={**raw_slot['terminal'],'unknown':0}
-              and actual['operations']=={'search':operations['search_code'],
-                                         'read':operations['read_selected'],
-                                         'shell':operations['exec_command']+operations['write_stdin'],
-                                         'unknown':0},
+              and actual['operations']==normalized,
               'independently decoded per-slot evidence differs from the optional replay')
+    check(operations==independent_operations,'independent operation totals differ')
     return {'independently_reconstructed_slots':len(raw_projections),'version':1,'original_records_verified':len(records),'groups':arms,'starts_before_parent':early,
             'operations':dict(operations),'runtime_outcomes':dict(runtime),
             'synthetic_control':controls(roster)}
