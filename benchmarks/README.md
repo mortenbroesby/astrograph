@@ -172,3 +172,27 @@ The legacy `elapsed_seconds` retains probe and command time rounded to tenths of
 For Codex CLI 0.162.1, the writer emits cumulative thread usage. The final complete snapshot supplies total input plus output. Cache reads and reasoning output are subsets. An all-zero default, unsupported version, decreasing counter, invalid bucket, malformed stream or interrupted process leaves complete consumption unknown. A normally exited process can still consume measurable tokens when its answer fails the frozen scorer. Fresh results retain known numerical counter fields and command-call outcomes. Raw event streams and stderr stay out of published records. Portable context counts and monetary cost remain unknown.
 
 The [macOS capture evidence](runs/fresh-native-capture/README.md) includes a passing real Codex session and a failed synthetic subprocess for read-only replay.
+
+For a fresh review of the actual fake-client subprocess matrix, the operator can export its seven sanitized rows to an existing scratch directory. This runs the existing test and its assertions, including a five-second timeout; it does not alter the pilot records. Use an empty private directory, since files with these names are overwritten:
+
+```sh
+mkdir -p target/replay-review/matrix
+ASTROGRAPH_MATRIX_EXPORT=target/replay-review/matrix python3 -B -m unittest tests.test_native_trial.NativeTrialTests.test_real_clients_and_offline_replay
+```
+
+The following commands only read the saved rows and repository. They invoke the production replay, check the cumulative snapshots and partial group rate, and run counter edge cases entirely in memory:
+
+```sh
+python3 -B benchmarks/fresh_native_replay.py target/replay-review/matrix/{passed,wrong,malformed,nonzero,timeout,bad-answer,missing}.json | python3 -B -c 'import json,sys; r=json.load(sys.stdin); a={x["trial"]:x for x in r["attempts"]}; assert [a[i]["process_status"] for i in (3,4,5,7)] == [0,17,"timeout","unavailable"]; assert a[3]["reason"] == "invalid event stream"; assert [(x["input_tokens"],x["output_tokens"]) for x in a[1]["usage_observations"]] == [(11,2),(20,4)]; assert a[1]["normalized_tokens"]["total"] == 24; g=next(g for g in r["groups"] if g["version"]); assert (g["attempts"],g["grounded_successes"],g["tokens_per_grounded_success"]) == (6,1,None); print("matrix replay: statuses, 24 tokens, partial rate null")'
+python3 -B -m unittest tests.test_native_trial.NativeCounterTests
+```
+
+The missing executable has a separate identity group; the six-row group retains failed and partial attempts. For hosted evidence, the controller supplies the exact candidate-head `verify` job log as `target/replay-review/verify.log`. Inspect its checkout ref, gate result and named tests alongside the workflow; compare the ref to the candidate SHA supplied by the controller, not the runner setup commit:
+
+```sh
+git rev-parse HEAD
+rg -n 'ref:|HEAD is now|engineering/gate.py|test_real_clients_and_offline_replay|test_cumulative_snapshots_and_invalid_counters|test_invalid_and_default_zero_counters_in_memory|Ran [0-9]+ tests|FAILED|OK' target/replay-review/verify.log
+sed -n '1,35p' .github/workflows/engineering.yml
+```
+
+Use the provider blob and source inspection commands in the historical replay section above as well. A log without the exact candidate ref or named test results is insufficient evidence; a previous-head log cannot establish current CI. The matrix demonstrates retained synthetic usage and offline accounting, not live provider costs or retrieval savings. If provider content is absent, a bounded source read remains necessary to ground an answer.

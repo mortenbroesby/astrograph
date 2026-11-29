@@ -1,4 +1,5 @@
 import json
+import os
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -8,6 +9,22 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from benchmarks import native_trial, replay
+
+
+class NativeCounterTests(unittest.TestCase):
+    def test_invalid_and_default_zero_counters_in_memory(self):
+        first = dict(input_tokens=11, cached_input_tokens=1, output_tokens=2)
+        last = dict(input_tokens=20, cached_input_tokens=3, output_tokens=4, reasoning_output_tokens=2)
+        row = dict(client='codex', version=native_trial.PINNED_CODEX, process_status=0,
+                   event_stream_complete=True, final_usage_observed=True, usage_observations=[first, last])
+        self.assertEqual(native_trial.normalized_tokens(row)['total'], 24)
+        for invalid in (dict(last, input_tokens=True), dict(last, input_tokens=-1),
+                        dict(last, cached_input_tokens=21), dict(last, reasoning_output_tokens=5),
+                        dict(last, input_tokens=10), {}, None):
+            with self.subTest(invalid=invalid):
+                self.assertIsNone(native_trial.normalized_tokens(dict(row, usage_observations=[first, invalid])))
+        self.assertIsNone(native_trial.normalized_tokens(dict(row, usage_observations=[
+            dict(input_tokens=0, output_tokens=0, cached_input_tokens=0)])))
 
 
 class NativeTrialTests(unittest.TestCase):
@@ -137,6 +154,11 @@ sys.exit(17 if mode == "nonzero" else 0)
                 self.assertEqual(row["model_command_seconds"] is None, mode == "missing")
                 self.assertEqual(row["source_sha256"], self.question["sha256"])
                 rows.append(row)
+        export = os.environ.get("ASTROGRAPH_MATRIX_EXPORT")
+        if export:
+            directory = Path(export)
+            for mode, row in zip(("passed", "wrong", "malformed", "nonzero", "timeout", "bad-answer", "missing"), rows):
+                (directory / (mode + ".json")).write_text(json.dumps(row, indent=2) + "\n")
         report = offline.summarize(rows)
         group = next(g for g in report["groups"] if g["version"])
         self.assertEqual((group["attempts"], group["grounded_successes"]), (6, 1))
