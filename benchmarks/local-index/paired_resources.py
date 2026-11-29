@@ -18,6 +18,8 @@ import time
 from search_grade import GradeError, graded_hits
 
 HERE = Path(__file__).resolve().parent
+COUNTERS = {'voluntary_switches': 'ru_nvcsw', 'involuntary_switches': 'ru_nivcsw',
+            'minor_faults': 'ru_minflt', 'major_faults': 'ru_majflt'}
 
 
 def order(i):
@@ -26,7 +28,8 @@ def order(i):
 
 def missing_resources(reason):
     return dict(user_seconds=None, system_seconds=None, peak_rss_bytes=None, reason=reason,
-                collector=None, scope='server process and any children included by collector', original_units=None)
+                collector=None, scope='server process and any children included by collector', original_units=None,
+                **dict.fromkeys(COUNTERS))
 
 
 def read_line(process, timeout):
@@ -107,7 +110,8 @@ def reap(process, timeout, collect):
                         peak_rss_bytes=usage.ru_maxrss * multiplier, collector="wait4",
                         scope="kernel rusage for the waited server PID; descendants not separately attributed",
                         original_units=dict(cpu="seconds", maximum_resident_set_size="bytes" if multiplier == 1 else "KiB"),
-                        raw_peak_rss=usage.ru_maxrss, rss_byte_multiplier=multiplier, reason=None)
+                        raw_peak_rss=usage.ru_maxrss, rss_byte_multiplier=multiplier, reason=None,
+                        **{name: getattr(usage, field, None) for name, field in COUNTERS.items()})
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise TimeoutError("shutdown deadline exceeded")
@@ -209,7 +213,8 @@ COSTS = ("user_seconds", "system_seconds", "peak_rss_bytes")
 
 def validate_report(report):
     """Validate the frozen roster, stage grades and resource conventions before comparing."""
-    if report["schema_version"] != 1 or report["kind"] not in ("equal-mode", "collector-control"):
+    if (type(report["schema_version"]) is not int or report["schema_version"] not in (1, 2)
+            or report["kind"] not in ("equal-mode", "collector-control")):
         raise ValueError("unknown record format or comparison")
     if (report["oracle_sha256"] != digest(HERE / "scan-oracle.json")
             or report["protocol_sha256"] != digest(HERE / "protocol.json")):
@@ -221,6 +226,8 @@ def validate_report(report):
         if (set(hashes) != {"baseline", "candidate"}
                 or any(not re.fullmatch(f"[0-9a-f]{{{length}}}", value) for value in hashes.values())):
             raise ValueError("missing or invalid git revision or executable identity")
+    if report["schema_version"] == 1 and "paired_counter_deltas" in report:
+        raise ValueError("counter summary requires schema version two")
     host = report["platform"].lower()
     multiplier = 1 if host.startswith(("macos-", "darwin-")) else 1024 if host.startswith("linux-") else None
     pairs = report["pairs"]
@@ -235,10 +242,10 @@ def validate_report(report):
                 or set(pair["observations"]) != {"baseline", "candidate"}):
             raise ValueError("invalid pair order or conditions")
         for condition, row in pair["observations"].items():
-            validate_observation(row, oracle, report["kind"], condition, multiplier)
+            validate_observation(row, oracle, report["kind"], condition, multiplier, report['schema_version'])
 
 
-def validate_observation(row, oracle, kind, condition, multiplier):
+def validate_observation(row, oracle, kind, condition, multiplier, version):
     stages = ("corpus_setup", "cold_spawn", "cold", "different", "cold_shutdown",
               "restart_spawn", "restart", "edit_setup", "edit", "restart_shutdown")
     failed = row["status"] == "failed"
@@ -286,6 +293,13 @@ def validate_observation(row, oracle, kind, condition, multiplier):
     if [proc["invocation"] for proc in row["processes"]] != expected_processes:
         raise ValueError("invalid process roster")
     for proc in row["processes"]:
+        if version == 1 and COUNTERS.keys() & proc.keys():
+            raise ValueError("resource counter requires schema version two")
+        if version == 2:
+            for name in COUNTERS:
+                value = proc[name]
+                if value is not None and (type(value) is not int or value < 0 or proc['reason'] is not None):
+                    raise ValueError('invalid resource counter')
         if proc["reason"] is not None:
             if (not proc["reason"] or any(proc[k] is not None for k in COSTS)
                     or proc["collector"] is not None or proc["original_units"] is not None):
@@ -326,7 +340,7 @@ def paired_metric(pairs, getter):
 def summaries(report):
     validate_report(report)
     pairs = report["pairs"]
-    return dict(
+    result = dict(
         paired_deltas_candidate_minus_baseline_seconds={
             k: paired_metric(pairs, lambda row: row["seconds"][k]) for k in WALL},
         paired_graded_deltas_seconds={
@@ -335,6 +349,11 @@ def summaries(report):
             phase: {k: paired_metric(pairs, lambda row: row["processes"][i][k]) for k in COSTS}
             for i, phase in enumerate(("cold", "restart"))},
         failed_pairs=[p["number"] for p in pairs if any(r["status"] != "passed" for r in p["observations"].values())])
+    if report['schema_version'] == 2:
+        result['paired_counter_deltas'] = {
+            phase: {k: paired_metric(pairs, lambda row: row['processes'][i][k]) for k in COUNTERS}
+            for i, phase in enumerate(('cold', 'restart'))}
+    return result
 
 
 def replay_report(path):
@@ -371,7 +390,7 @@ def main():
         parser.error('control requires identical executable bytes')
     case = json.loads((HERE / 'protocol.json').read_text())['zustand']
     oracle = json.loads((HERE / 'scan-oracle.json').read_text())['zustand'][args.mode]
-    report = dict(schema_version=1, kind='collector-control' if args.control else 'equal-mode',
+    report = dict(schema_version=2, kind='collector-control' if args.control else 'equal-mode',
                   revisions={'baseline': args.baseline_revision, 'candidate': args.candidate_revision},
                   executable_sha256=hashes, build_profile='release (operator supplied)', build_flags=args.build_flags,
                   corpus_revision=case['revision'], oracle_sha256=digest(HERE / 'scan-oracle.json'),

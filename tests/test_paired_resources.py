@@ -55,6 +55,92 @@ class PairedResourceTests(unittest.TestCase):
         self.assertIsNone(row['peak_rss_bytes'])
         self.assertEqual(row['reason'], 'disabled')
 
+    @unittest.skipUnless(hasattr(paired.os, "wait4") and paired.platform.system() in ("Linux", "Darwin"), "requires wait4")
+    def test_wait4_retains_process_counters(self):
+        p = subprocess.Popen([sys.executable, '-c', 'pass'])
+        resources = paired.reap(p, 5, True)
+        for name in ('voluntary_switches', 'involuntary_switches', 'minor_faults', 'major_faults'):
+            self.assertIsInstance(resources[name], int)
+            self.assertGreaterEqual(resources[name], 0)
+
+    def test_version_two_counter_validation_and_unknowns(self):
+        import copy
+        report = json.loads((paired.HERE / 'resource-trials/comparison.json').read_text())
+        report['schema_version'] = 2
+        for pair in report['pairs']:
+            for row in pair['observations'].values():
+                for proc in row['processes']:
+                    proc.update(dict.fromkeys(paired.COUNTERS, 0))
+        result = paired.summaries(report)
+        self.assertEqual(result['paired_counter_deltas']['cold']['major_faults']['samples'], [0] * 4)
+        proc = report['pairs'][0]['observations']['candidate']['processes'][0]
+        proc['major_faults'] = None
+        self.assertEqual(paired.summaries(report)['paired_counter_deltas']['cold']['major_faults']['excluded_pair_ids'], [1])
+        for bad in (-1, 1.5, True, '1'):
+            changed = copy.deepcopy(report)
+            changed['pairs'][0]['observations']['candidate']['processes'][0]['major_faults'] = bad
+            with self.assertRaises(ValueError):
+                paired.summaries(changed)
+        disabled = copy.deepcopy(report)
+        proc = disabled['pairs'][0]['observations']['candidate']['processes'][0]
+        proc.update(paired.missing_resources('collector disabled'))
+        proc['major_faults'] = 0
+        with self.assertRaises(ValueError):
+            paired.summaries(disabled)
+
+    def test_frozen_scheduler_comparison(self):
+        scheduler = paired.HERE / "resource-trials/scheduler"
+        spec = importlib.util.spec_from_file_location("scheduler_compare", scheduler / "compare.py")
+        compare = importlib.util.module_from_spec(spec)
+        before = sys.path[:]
+        try:
+            spec.loader.exec_module(compare)
+        finally:
+            sys.path[:] = before
+        report = json.loads((scheduler / "study.json").read_bytes())
+        result = compare.compare(report)
+        self.assertEqual((result["cold"]["eligible"], result["cold"]["conclusion"]), (5, "mixed_or_absent"))
+        self.assertEqual((result["restart"]["eligible"], result["restart"]["conclusion"]), (2, "consistent_positive"))
+        pair = report["pairs"][0]
+        rows = pair["observations"]
+        rows["candidate"]["graded_seconds"]["cold"] = rows["baseline"]["graded_seconds"]["cold"]
+        self.assertEqual(compare.classify(pair, "cold", 0)["outcome"], "time_tie")
+        rows["candidate"]["processes"][0]["involuntary_switches"] = None
+        self.assertEqual(compare.classify(pair, "cold", 0)["outcome"], "missing")
+        rows["candidate"]["status"] = "failed"
+        self.assertEqual(compare.classify(pair, "cold", 0)["outcome"], "failed")
+        report = json.loads((scheduler / "study.json").read_bytes())
+        report["executable_sha256"]["baseline"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "identity"):
+            compare.compare(report)
+        for version in (True, 1):
+            report["schema_version"] = version
+            with self.assertRaises(ValueError):
+                paired.validate_report(report)
+
+    def test_scheduler_rejects_disabled_collection_but_keeps_unknown_counter(self):
+        scheduler = paired.HERE / 'resource-trials/scheduler'
+        report = json.loads((scheduler / 'study.json').read_bytes())
+        proc = report['pairs'][0]['observations']['candidate']['processes'][0]
+        proc.update(paired.missing_resources('collector disabled'))
+        report.update(paired.summaries(report))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'study.json'
+            path.write_text(json.dumps(report))
+            result = subprocess.run([sys.executable, '-B', str(scheduler / 'compare.py'), str(path)],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2, result.stdout)
+            self.assertIn('disabled', result.stderr)
+
+            report = json.loads((scheduler / 'study.json').read_bytes())
+            report['pairs'][0]['observations']['candidate']['processes'][0]['involuntary_switches'] = None
+            report.update(paired.summaries(report))
+            path.write_text(json.dumps(report))
+            result = subprocess.run([sys.executable, '-B', str(scheduler / 'compare.py'), str(path)],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)['cold']['pairs'][0]['outcome'], 'missing')
+
     def test_cleanup_when_exited_leader_leaves_pipe_open(self):
         import os
         import time
