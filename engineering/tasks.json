@@ -213,7 +213,7 @@
   },
   {
     "id": "native-worktree-parity",
-    "status": "planned",
+    "status": "approved",
     "depends_on": [
       "native-release-stdio"
     ],
