@@ -3,10 +3,12 @@
 - [ ] 1.1 Freeze a second, independently labeled frontend behavior, acceptable citations and unresolved cases before tuning.
 - [ ] 1.2 Replay Canvas TV over stdio and classify both missing hops from candidates, ranks, spans and budget. Preserve Orbit's four existing hits.
 
+- [ ] 1.3 On the frozen tasks compare excerpt-first results with compact candidate metadata followed by verified syntax-aligned reads. Hold candidate order and response limits fixed. Record the first correct selection, source omitted at syntax boundaries, actual response bytes, follow-up calls and fallback reads.
+
 ## 2. Deliver the narrowest retrieval improvement
 
 - [ ] 2.1 Add a failing public-boundary fixture for the observed cause, implement the correction and verify exact source bytes under the existing budget.
-- [ ] 2.2 Exercise a confirmed cross-file step, duplicate names, unsupported targets and budget truncation. Check for false links and explicit omissions.
+- [ ] 2.2 Exercise a confirmed cross-file step, duplicate names, unsupported targets and budget truncation. Check for false links and explicit omissions. Reject a trace that cites the right file and the wrong sibling export. Require source evidence for the connection as well as both endpoints.
 - [ ] 2.3 Trace the full journey before and after an import retarget and destination edit, across a restart and two divergent linked worktrees.
 
 ## 3. Decide daily-use readiness
