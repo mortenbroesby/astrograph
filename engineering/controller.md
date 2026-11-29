@@ -62,3 +62,9 @@ retaining `id`, `tag_name`, `draft` and `prerelease` for each. The controller
 compares these fields with fresh GitHub responses before consuming a verifier
 attempt. The reviewer receives the names of the matched resources. Other
 evidence in the file retains its original provenance.
+
+If independent review found a product defect, an owner can bind a corrected
+descendant with `Reverify Astrograph claim CLAIM corrected from ORIGINAL to HEAD with evidence SHA256`.
+Its diff from ORIGINAL must be nonempty and limited to already submitted
+paths inside the frozen write scope. The original branch, contract, history,
+one-attempt budget and fresh exact-head CI and independent review still apply.
