@@ -35,6 +35,12 @@ that starts at its name. An import alias or call site needs a lexical search.
 Files with syntax errors and matching declarations over 4096 bytes
 yield partial coverage. The same result budget applies in either mode.
 
+To verify a declaration across edits, use `mode: "selections"` and pass its
+opaque `handle` to `read_selected` in the same server session. Selection rows
+contain paths and coordinates without excerpts. A current read returns the exact
+source. A changed, missing, ignored, expired or foreign selection returns
+`stale` with no excerpt. The server retains its last 32 generated selections.
+
 See the [Nemlig trial](benchmarks/nemlig-refactor/README.md) for the question,
 client configuration and scoring criteria.
 

@@ -9,19 +9,28 @@ fn fits(result: &Value, max_bytes: Option<u32>) -> bool {
     max_bytes.is_none_or(|budget| result.to_string().len() <= budget as usize)
 }
 
-pub(super) fn search_result(search: SearchResult, max_bytes: Option<u32>) -> Value {
+pub(super) fn search_result(
+    search: SearchResult,
+    max_bytes: Option<u32>,
+    store: &mut crate::selection::Store,
+) -> Value {
     let mut rows: Vec<_> = search
         .hits
         .into_iter()
-        .map(|hit| {
-            json!({
+        .map(|mut hit| {
+            let mut row = json!({
                 "path": hit.path,
                 "start_line": hit.first,
                 "end_line": hit.last,
                 "start_byte": hit.bytes.start,
                 "end_byte": hit.bytes.end,
-                "excerpt": hit.text,
-            })
+            });
+            if let Some(snapshot) = hit.snapshot.take() {
+                row["handle"] = json!(store.remember(&hit, snapshot));
+            } else {
+                row["excerpt"] = json!(hit.text);
+            }
+            row
         })
         .collect();
     let mut truncated = false;
