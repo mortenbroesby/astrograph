@@ -62,6 +62,14 @@ jobs:
           if [[ -f src/local_import.rs || -f benchmarks/frontend-lab/local_import.py ]]; then
             python3 -B benchmarks/frontend-lab/local_import.py target/debug/astrograph "$fixture"
           fi
+      - name: Verify installed Codex launcher discovery
+        shell: bash
+        run: |
+          if grep -q '"follow_import"' bin/astrograph-codex || test -f tests/test_codex_launcher.py; then
+            client="$RUNNER_TEMP/astrograph-codex-client"
+            npm install --prefix "$client" --ignore-scripts --no-audit --no-fund --no-save @openai/codex@0.162.1
+            python3 -B tests/test_codex_launcher.py --live target/debug/astrograph "$client/node_modules/.bin/codex"
+          fi
   native-release:
     name: Native release stdio (${{ matrix.host }})
     strategy:
