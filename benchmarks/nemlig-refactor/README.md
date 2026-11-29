@@ -29,3 +29,5 @@ Codex used shell commands throughout. Its answers identified plausible boundarie
 To reproduce, export the pinned commit into an empty directory, set the working directory to that export, and build the prototype with `cargo build --locked --release`. In each recorded argument vector replace `$TRIAL_ROOT` with the absolute trial directory and `$ASTROGRAPH` with the release binary path. Create the named per-session output directory first. Use separate fresh sessions with auto-update disabled, ripgrep on PATH, an isolated Copilot configuration, and Copilot MCP tool caching disabled. The measured macOS executable had SHA-256 `ce50133c3ddbb383e3117e4365db4e2bc14aa963b09d683ca975bab4dec322e6`; the subsequent lint fix preserved the supported protocol versions.
 
 Next experiment: use a separate diagnostic session to establish whether Codex can list and call the configured tool. Then repeat unprompted with held-out refactor questions, counterbalanced order and fixed model versions where supported.
+
+For the held-out thumbnail reuse question, see the [adoption comparison](image-refactor/README.md).
