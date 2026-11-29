@@ -93,9 +93,10 @@ def response(process, root, query, mode, timeout, capture=None):
             additional = [part.get("text") for part in parts[1:] if isinstance(part, dict)]
             if len(additional) != len(parts)-1 or not all(isinstance(part, str) for part in additional):
                 raise GradeError("invalid additional MCP text content")
+            metadata = result.get("structuredContent")
             capture.update(parts_sha256=hashlib.sha256(json.dumps([text,*additional], ensure_ascii=False,
                            separators=(",",":")).encode()).hexdigest(), additional_text=additional, text=text, sha256=hashlib.sha256(text.encode('utf-8')).hexdigest(),
-                           coverage=result.get('structuredContent', {}).get('source_coverage'))
+                           coverage=metadata.get('source_coverage') if isinstance(metadata, dict) else None)
         fingerprint, hits = graded_hits(reply, root)
     except (ValueError, KeyError, IndexError, TypeError) as error:
         failure = GradeError(str(error) if isinstance(error, GradeError) else "invalid response JSON")
