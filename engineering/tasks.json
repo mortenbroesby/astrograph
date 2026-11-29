@@ -125,10 +125,38 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "codex-launcher-follow-import",
+    "status": "approved",
+    "depends_on": [
+      "local-import-binding"
+    ],
+    "goal": "Expose the verified local import step to Codex through the installed checkout launcher.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "The launcher explicitly enables search_code and read_selected. Its allowlist hides the new follow_import operation.",
+      "developer_benefit": "A developer can launch Codex on a checkout and follow a named import using the same session.",
+      "priority": "Verify installed client discovery immediately after native binding integration and before the complete trace."
+    },
+    "acceptance": [
+      "Capture the installed launcher configuration for interactive and exec invocations. Check the checkout and executable paths, argument forwarding, and inclusion of search_code, read_selected and follow_import. Keep the original pilot allowlists frozen.",
+      "In a fresh Codex session using the installed launcher, verify actual discovery of all three tools and call follow_import on a local named import. Verify both cited endpoints against the checkout. Exercise the previous two-tool allowlist as a negative control for client discovery."
+    ],
+    "specs": [
+      "openspec/changes/verify-local-import-step/design.md"
+    ],
+    "write_roots": [
+      "bin/astrograph-codex",
+      "tests/test_codex_launcher.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "birthday-house-behavior-trace",
     "status": "planned",
     "depends_on": [
-      "local-import-binding"
+      "codex-launcher-follow-import"
     ],
     "goal": "Reproduce the complete Birthday House projector explanation through public stdio before and after a local edit.",
     "alignment": {
