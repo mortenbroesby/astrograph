@@ -138,3 +138,5 @@ The [limit-description experiment](../openspec/changes/evaluate-limit-descriptio
 The [synthetic scaling study](../openspec/changes/measure-synthetic-retrieval-scaling/design.md) under [#238](https://github.com/mortenbroesby/astrograph/issues/238) varies file count and total source bytes independently. Its pilot observed 8, 32 and 128 foreground parses for the same exact answer at 32,768 source bytes. The registered study measures cold and restarted work with diagnostics-off/on controls.
 
 The [benchmark entrypoint contract](../openspec/changes/unify-benchmark-entrypoint/design.md) under [#237](https://github.com/mortenbroesby/astrograph/issues/237) consolidates discovery and operation selection for the existing historical, native and paired resource workflows. Their original scorers and record formats continue to own correctness.
+
+The [pinned predecessor comparison](../openspec/changes/benchmark-typescript-predecessor/design.md) extends #174 on the same Zustand tasks after the ripgrep and SigMap evidence. The first development probe recovered verified declaration source. The frozen two-task result and independent replay are pending.
