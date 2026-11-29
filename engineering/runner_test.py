@@ -438,6 +438,97 @@ child.wait()
         attempts = json.loads(self.runner("status"))["attempts"]
         self.assertEqual([row["outcome"] for row in attempts], ["timeout"])
 
+    def test_rebased_submission_checks_reviewed_tip_and_frozen_inputs(self):
+        before_claim = self.base
+
+        def reject(base, reason):
+            result = subprocess.run([sys.executable, "engineering/runner.py", "submit",
+                                     "--integration-base", base], cwd=self.cwd, env=self.env,
+                                    capture_output=True, text=True, timeout=20)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(reason, result.stderr)
+
+        spec = self.work / "specs/implementation/benchmarks.md"
+        spec.parent.mkdir(parents=True)
+        spec.write_text("frozen benchmark criteria")
+        (self.work / "specs/roadmap.md").write_text("frozen roadmap")
+        tasks_path = self.work / "engineering/tasks.json"
+        tasks = json.loads(tasks_path.read_text())
+        tasks[0]["write_roots"] = ["result.txt", "reports/"]
+        tasks_path.write_text(json.dumps(tasks))
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "freeze inputs")
+        self.base = self.call("git", "rev-parse", "HEAD")
+        self.runner("start", "--base", self.base)
+        self.native_script("exit 0\n")
+        self.runner("attempt")
+        self.cwd = self.root
+        self.call("git", "merge", "--ff-only", "fixture")
+        (self.root / "unrelated.txt").write_text("upstream work")
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "unrelated upstream")
+        tip = self.call("git", "rev-parse", "HEAD")
+        gh = self.native.with_name("gh")
+        gh.write_text("""#!/bin/sh
+case "$*" in
+'api repos/mortenbroesby/astrograph') echo '{"default_branch":"main"}' ;;
+'api repos/mortenbroesby/astrograph/git/ref/heads/main') echo "{\\"object\\":{\\"sha\\":\\"$TIP\\"}}" ;;
+*) exit 2 ;;
+esac
+""")
+        gh.chmod(0o700)
+        self.cwd = self.work
+        self.env["TIP"] = before_claim
+        reject(before_claim, "misses the original claim base")
+        self.env["TIP"] = tip
+        reject(tip, "Candidate misses the reviewed integration base")
+        self.call("git", "merge", "--ff-only", "main")
+        reject(tip, "Candidate is empty")
+        (self.work / "result.txt.extra").write_text("out of scope")
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "scope sibling")
+        reject(tip, "exceeds the pinned write scope")
+        self.call("git", "mv", "result.txt.extra", "result.txt")
+        self.call("git", "commit", "-qm", "only in-scope changes")
+        self.runner("submit", ok=False)
+        reject(self.call("git", "rev-parse", "HEAD"), "outside the GitHub default branch history")
+        reject("main", "full integration commit SHA")
+        self.cwd = self.root
+        (self.root / "specs/roadmap.md").write_text("different acceptance")
+        self.call("git", "commit", "-qam", "change linked spec")
+        self.env["TIP"] = self.call("git", "rev-parse", "HEAD")
+        self.cwd = self.work
+        self.call("git", "rebase", "main")
+        reject(self.env["TIP"], "Pinned acceptance input changed")
+        self.cwd = self.root
+        self.call("git", "restore", "--source", tip, "specs/roadmap.md")
+        tasks[0]["write_roots"].append("unrelated.txt")
+        (self.root / "engineering/tasks.json").write_text(json.dumps(tasks))
+        self.call("git", "commit", "-qam", "change pinned scope")
+        self.env["TIP"] = self.call("git", "rev-parse", "HEAD")
+        self.cwd = self.work
+        self.call("git", "rebase", "main")
+        reject(self.env["TIP"], "Pinned contract changed")
+        self.cwd = self.root
+        tasks[0]["write_roots"].pop()
+        tasks[1]["goal"] = "unrelated contract revision"
+        (self.root / "engineering/tasks.json").write_text(json.dumps(tasks))
+        self.call("git", "commit", "-qam", "retain pinned task, revise sibling")
+        integration_base = self.call("git", "rev-parse", "HEAD")
+        self.cwd = self.work
+        self.call("git", "rebase", "main")
+        self.cwd = self.root
+        (self.root / "unrelated.txt").write_text("another upstream merge during verification")
+        self.call("git", "commit", "-qam", "advance main")
+        self.env["TIP"] = self.call("git", "rev-parse", "HEAD")
+        self.cwd = self.work
+        result = json.loads(self.runner("submit", "--integration-base", integration_base))
+        self.assertEqual(result["base"], self.base)
+        self.assertEqual(result["integration_base"], integration_base)
+        self.assertEqual(result["integration_tip"], self.env["TIP"])
+        self.assertEqual(result["candidate"], self.call("git", "rev-parse", "HEAD"))
+        self.assertEqual(result["phase"], "awaiting-review")
+
     def test_changed_contract_and_out_of_scope_candidate_rejected(self):
         self.runner("start", "--base", self.base)
         self.native_script("exit 0\n")
