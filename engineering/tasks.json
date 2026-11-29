@@ -93,7 +93,7 @@
   },
   {
     "id": "local-import-binding",
-    "status": "planned",
+    "status": "approved",
     "depends_on": [
       "scoped-occurrence-evidence"
     ],
@@ -103,21 +103,23 @@
       "milestone": "Trace frontend behavior across files",
       "observed_gap": "The projector UI imports beamDistance; declaration search alone does not establish its binding.",
       "developer_benefit": "Follow a use to the correct definition after a retarget.",
-      "priority": "Review actual supported syntax and compare existing parser captures, LSP and SCIP before choosing implementation."
+      "priority": "The frozen Birthday House oracle identifies a direct relative import. Reuse the installed TS/TSX parser for this slice. Evaluate broader resolution infrastructure under #231 before expanding the syntax."
     },
     "acceptance": [
-      "Verify aliases, same-name distractors and quoted text; return the import site and actual declaration or an explicit unresolved site.",
-      "Repeat after retargeting an import in one of two worktrees and verify exact bytes."
+      "Through public stdio, follow the Birthday House beamDistance import to its direct export. Return the relationship kind, checkout-relative paths and exact source ranges for both endpoints within the caller’s serialized budget. Verify the bytes against the frozen oracle revision.",
+      "Exercise an aliased named import with a same-name export in a different module and earlier quoted text repeating the module specifier. Reject the distractors. For an unsupported re-export or missing destination, return the current import site and an explicit unresolved outcome.",
+      "Retarget the import in only one of two linked worktrees. Repeat the public request and verify the current bytes of each endpoint in both trees, including CRLF and multibyte coordinates. Preserve existing selection freshness, root and budget checks."
     ],
     "specs": [
       "openspec/changes/verify-local-import-step/design.md",
+      "openspec/changes/verify-local-import-step/specs/local-import-evidence/spec.md",
       "benchmarks/frontend-lab/birthday-house-oracle.json"
     ],
     "write_roots": [
       "src/",
-      "rust/tests/",
-      "benchmarks/",
-      "README.md"
+      "rust/tests/cli.rs",
+      "benchmarks/frontend-lab/local_import.py",
+      "openspec/changes/verify-local-import-step/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200

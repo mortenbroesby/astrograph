@@ -23,3 +23,9 @@ Run `python3 -B -m unittest discover -s engineering -p runner_test.py -k rebased
 ## Resolution
 
 The first live submission and its exact-head CI run will establish whether the workflow resolves this interruption for the historical replay claim.
+
+## Recurrence during platform parity
+
+At head `37de2bd4`, #307 had eight successful checks. Plain submission included 36 changed paths from the original base. Refreshed submission correctly rejected a changed acceptance input. The parity contract pinned the whole backlog, where two unrelated benchmark entries had changed. The two files touched by the parity patch had identical parent blobs on both bases. [Recovery evidence and ownership](https://github.com/mortenbroesby/astrograph/issues/314#issuecomment-7259058761)
+
+For a future parity contract, pin the platform-specific acceptance document and keep scheduling links in alignment metadata. In the disposable rebase test, change an unrelated priority row and expect submission to succeed, then change a platform acceptance requirement and expect rejection. The active claim retains its original inputs. Record the recovery result here after integration.
