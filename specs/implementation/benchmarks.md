@@ -21,6 +21,8 @@ Start with a tiny hand-verifiable TypeScript fixture and the original Astrograph
 3. Hold corpus, prompt, budgets and scorer constant across conditions. For live clients, record client build, model, settings and exposed tools. Start fresh conversations, alternate run order and repeat each condition at least three times. Separate cold process and empty index, warm index with fresh client, and post-edit runs.
 4. Save a machine-readable row per task and run with revisions, tool sequence, raw sizes, token counts, timings, citations, score and failure reason. Keep raw local source and private transcripts off published reports.
 
+For the behavior-tracing presentation trial, fix candidate order and response limits. Compare excerpts on discovery with compact candidates followed by selected reads. Record the first correct selection, actual bytes per response, follow-up calls, fallback reads and missing evidence. Grade the connecting expression at each hop. Include a plausible sibling export in the correct file as a negative control. [Trial tasks](../../openspec/changes/trace-frontend-behavior/tasks.md)
+
 ## Score and decide
 
 - **Grounded success** requires all required answer facts with supporting current source and no unsupported material claim. Score abstentions separately. Identify acceptable alternate paths before blind review of disputed results.

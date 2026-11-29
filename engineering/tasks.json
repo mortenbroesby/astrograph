@@ -40,5 +40,20 @@
     "write_roots": ["benchmarks/frontend-lab/"],
     "max_attempts": 2,
     "attempt_seconds": 600
+  },
+  {
+    "id": "compact-search-results",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Implement lossless opt-in MUNCH v1 search output and measure equivalent public stdio results.",
+    "acceptance": [
+      "Preserve default JSON. Expose json, compact and auto in search_code. Compare full serialized result bytes for the 15 percent auto threshold and enforce existing budget and coverage contracts.",
+      "Verify actual compact responses with the pinned JCodeMunch gen1 decoder, including selection handles and exact source coordinates. Exercise empty, partial, truncated, Unicode, multiline, quoted and invalid-format cases and lossless fallback.",
+      "Record equivalent JSON and MUNCH wire bytes and model-visible token counts with a named tokenizer and reproducible fixture. Run the Rust development checks and document the format."
+    ],
+    "specs": ["openspec/changes/compact-search-results/design.md", "openspec/changes/compact-search-results/tasks.md"],
+    "write_roots": ["src/", "tests/", "rust/tests/", "benchmarks/", "README.md", "openspec/changes/compact-search-results/tasks.md"],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
   }
 ]

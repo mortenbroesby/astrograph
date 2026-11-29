@@ -18,6 +18,8 @@ Use the [roadmap](../specs/roadmap.md) for product order and the [task queue](ta
 
 ## Baseline and decision evidence · [#174](https://github.com/mortenbroesby/astrograph/issues/174)
 
+First proposed slice: [diagnose behavior discovery](../openspec/changes/diagnose-behavior-discovery/proposal.md).
+
 - [ ] Complete the [retrieval crate evaluation](../openspec/changes/evaluate-retrieval-crates/tasks.md), from local timing through held-out parser and walker decisions.
 
 - [x] Run the two-task replay pilot and the historical cross-file study. [Pilot](https://github.com/mortenbroesby/astrograph/pull/169) · [Full repository study](https://github.com/mortenbroesby/astrograph/pull/176)
@@ -26,6 +28,12 @@ Use the [roadmap](../specs/roadmap.md) for product order and the [task queue](ta
 - [ ] Publish paired quality, cost and resource measurements with exact inputs, commands, failures and unknown counters. Use those results to propose Stage 1 thresholds and parser/index experiments for review.
 
 ## Stage 1 retrieval contracts · [#175](https://github.com/mortenbroesby/astrograph/issues/175)
+
+Active proposal: [Trace frontend behavior](../openspec/changes/trace-frontend-behavior/proposal.md).
+
+Token-efficiency slice: [compact search results with MUNCH](../openspec/changes/compact-search-results/proposal.md).
+
+Conditional implementation slice: [verify one local import step](../openspec/changes/verify-local-import-step/proposal.md).
 
 - [x] Exercise the local stdio lexical discovery prototype on the refactor journey. [Prototype trial](https://github.com/mortenbroesby/astrograph/pull/178)
 - [ ] Use the agreed drivers from #173 and reviewed evidence from #174 to settle the [API](../specs/api-design/README.md) and [architecture](../specs/architecture/README.md). Specify versioning, byte and line coordinates, duplicate selection, refresh, stale handles, partial coverage, invalid roots and serialized budgets.
