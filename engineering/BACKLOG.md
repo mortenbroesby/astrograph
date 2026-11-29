@@ -91,3 +91,18 @@ Reconciled on main at `1c26f553` against [#224](https://github.com/mortenbroesby
 | 3. Measure the grounded journey | Find out when Codex chooses Astrograph and whether it completes the explanation more cheaply. | Apply the existing benchmark protocol to pre/post-edit tasks, score supported comparator runs and report failures under #225. |
 
 Scope all three contracts to local frontend source. A verified import relationship, a cited runtime state change and an end-to-end client benefit require different evidence. The first contract can ship independently. Full multi-hop navigation and provider savings remain open.
+
+## Native Rust foundation
+
+The foundation session owns [#229–#234 coordination](https://github.com/mortenbroesby/astrograph/issues/229#issuecomment-7253170926). The product session owns #224–#226, its OpenSpec proposals, the public retrieval contract and the grounded-answer protocol. Both use the shared controller ledger. The foundation queue starts behind the existing scoped-occurrence contract. Promote subsequent items at integration after checking current product needs and file ownership.
+
+| Issue | First deliverable and decision dependency |
+| --- | --- |
+| #229 | Start the locked release using native pipes from a Unicode checkout. Next run full worktree, cache, build and lint checks on x64 MSVC and arm64 Darwin. |
+| #230 | Review the source-reader boundary with its owner after native worktree coverage. Establish opened-file identity, private storage and safe fallback under the platform threat model. |
+| #233 | Apply the existing Rust skill's crate decision to the locked dependency graph. Trial complementary supply-chain checks and review policy before adoption. |
+| #231 | After scoped occurrences, use the existing local-import design and frozen Birthday House labels. The product owner retains the resolver decision. |
+| #232 | Freeze the merged adapter's behavior and compare official SDK compatibility and overhead on actual client journeys. Review a migration separately. |
+| #234 | After paired grounded-answer evaluation, compare engines under its frozen workload and budget. Benchmark observations and a production replacement are separate decisions. |
+
+Native success means the caller can start the release directly and recover the correct source from the chosen worktree within budget. Each contract carries its own outcome and verification evidence. Native builds alone do not demonstrate faster answers.
