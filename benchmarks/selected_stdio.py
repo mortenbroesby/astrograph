@@ -1,5 +1,6 @@
 """Run the frozen selected-source acceptance scenario through a real stdio server."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -9,9 +10,9 @@ from selected_source import Read, Selection, run_selected_source
 
 
 class Stdio:
-    def __init__(self, binary, root):
+    def __init__(self, binary, root, env=None):
         self.process = subprocess.Popen([binary, "serve", "--root", root], stdin=subprocess.PIPE,
-                                        stdout=subprocess.PIPE, text=True, encoding="utf-8")
+                                        stdout=subprocess.PIPE, text=True, encoding="utf-8", env=env)
 
     def __enter__(self):
         return self
@@ -45,13 +46,12 @@ class Stdio:
                     row["excerpt"].encode() if "excerpt" in row else None)
 
 
-if __name__ == "__main__":
-    binary = Path(sys.argv[1]).resolve()
-    run_selected_source(lambda root: Stdio(binary, root))
+def check(binary, env):
+    run_selected_source(lambda root: Stdio(binary, root, env))
     with TemporaryDirectory() as folder:
         root = Path(folder).resolve()
         (root / "one.ts").write_text("function price() { return 7 }", encoding="utf-8")
-        with Stdio(binary, root) as first, Stdio(binary, root) as second:
+        with Stdio(binary, root, env) as first, Stdio(binary, root, env) as second:
             original, = first.lookup("price")
             second.lookup("price")
             assert second.read(original.handle) == Read("stale")
@@ -61,4 +61,14 @@ if __name__ == "__main__":
             newest, = first.lookup("price")
             (root / ".ignore").write_text("one.ts\n", encoding="utf-8")
             assert first.read(newest.handle) == Read("stale")
-    print("Selected-source scenario passed")
+
+
+if __name__ == "__main__":
+    binary = Path(sys.argv[1]).resolve()
+    env = os.environ.copy()
+    env.pop("ASTROGRAPH_CACHE_DIR", None)
+    check(binary, env)
+    with TemporaryDirectory() as cache:
+        check(binary, dict(env, ASTROGRAPH_CACHE_DIR=cache))
+        assert (Path(cache) / "declarations-v1.sqlite3").is_file()
+    print("Selected-source scenario passed in scan and persistent modes")

@@ -21,3 +21,16 @@ Median elapsed seconds over five trials per row on a shared Intel Mac running ma
 | Zustand lexical | 0.051 | 0.034 | 0.048 | 0.034 |
 
 [Raw samples](baseline.json) · [Pinned inputs](protocol.json) · [Scan fingerprints](scan-oracle.json) · [Adoption criteria](../../openspec/changes/persistent-local-index/design.md)
+
+## Dirty worktrees and recovery
+
+Run the existing stdio gates against the built executable:
+
+```sh
+python3 rust/tests/worktrees.py target/debug/astrograph
+python3 benchmarks/selected_stdio.py target/debug/astrograph
+```
+
+The declaration scenario compares complete protocol results with a cache-disabled scan after each mutation and independently checks expected live paths and excerpt bytes. Two linked checkouts search concurrently against one cache. Other cases cover a same-size edit with restored mtime, rename, delete, ignore changes and syntax repair. The selected-read scenario runs in both modes and checks stale handles, cross-process handle rejection and re-discovery.
+
+The recovery fixture kills a separate SQLite writer after it deletes records inside an uncommitted exclusive transaction. It checks availability during contention and verifies the original row after rollback. A damaged database falls back to scanning. Removing the disposable database permits the next request to rebuild it. These tests cover process termination and logical corruption. Power-loss and filesystem durability remain unmeasured.
