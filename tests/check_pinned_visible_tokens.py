@@ -86,10 +86,10 @@ print(json.dumps(dict(type="turn.completed", usage=dict(input_tokens=11, cached_
                        TRACE_LOCATION=str(marker), TRACE_TEMPLATE=str(template.bundle),
                        PRIVATE_SENTINEL=sentinel)
             entry = [sys.executable, "-B", str(visible_tokens.ROOT / "visible_tokens.py")]
-            retained = root / "retained"
-            for outcome, retain in (("success", False), ("failure", False), ("success", True)):
+            for outcome, retain in (("success", False), ("failure", False), ("success", True), ("failure", True)):
                 with self.subTest(outcome=outcome, retain=retain):
                     marker.unlink(missing_ok=True)
+                    retained = root / ("retained-" + outcome)
                     command = entry + ["capture", "tiny-unit-price", "1"]
                     if retain:
                         command.extend(["--retain", str(retained)])
@@ -116,6 +116,14 @@ print(json.dumps(dict(type="turn.completed", usage=dict(input_tokens=11, cached_
                         self.assertIn(sentinel, (traced / "trace-test/payloads/1.json").read_text())
                         replay = subprocess.run(entry + ["replay", str(traced)], env=env, text=True,
                                                 capture_output=True, timeout=90)
-                        self.assertEqual(replay.returncode, 0, replay.stderr)
                         self.assertNotIn(sentinel, replay.stdout + replay.stderr)
-                        self.assertEqual(json.loads(replay.stdout)["portable"], report["portable"])
+                        if outcome == "failure":
+                            self.assertEqual(replay.returncode, 1)
+                        else:
+                            self.assertEqual(replay.returncode, 0, replay.stderr)
+                            self.assertEqual(json.loads(replay.stdout)["portable"], report["portable"])
+                            replay_again = subprocess.run(entry + ["replay", str(traced)], env=env, text=True,
+                                                          capture_output=True, timeout=90)
+                            self.assertEqual(replay_again.returncode, 0, replay_again.stderr)
+                            self.assertEqual(replay.stdout, replay_again.stdout)
+                            self.assertNotIn(sentinel, replay_again.stdout + replay_again.stderr)
