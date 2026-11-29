@@ -181,6 +181,37 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "historical-measurement-replay",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Reproduce historical Stage 0 evidence offline and calculate cost per grounded success under #237 and #225.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "The native pilot reports median duration but lacks a quality-adjusted time measure.",
+      "developer_benefit": "Replay both suites and inspect the costs of failed as well as successful attempts.",
+      "priority": "First benchmark consolidation slice after the existing native release stdio slot."
+    },
+    "acceptance": [
+      "One documented offline entrypoint replays both targeted-read.json and native-pilot.json with the frozen scorers. Verify input and source identities and expose versioned machine-readable records with scorer revision, timing boundary and unavailable provenance.",
+      "Run both suites twice. Scores and records agree. Reproduce all 12 native attempts, 10 passes and both failures. For Copilot original-integrity-digest, include all three elapsed durations and report 73.3 seconds per grounded success.",
+      "Retain raw provider counters, normalize only verified meanings, prevent double counting, and keep unavailable portable counts and costs null. Test incomplete numerators and zero successes.",
+      "Reject malformed artifacts and incorrect source identity. Demonstrate that the original rubric rejects a wrong citation. Have an independent verifier trace one pass and one failure and confirm historical artifacts and oracles are unchanged."
+    ],
+    "specs": [
+      "openspec/changes/replay-benchmark-measurements/design.md",
+      "openspec/changes/replay-benchmark-measurements/specs/benchmark-measurement/spec.md",
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "benchmarks/",
+      "tests/",
+      "openspec/changes/replay-benchmark-measurements/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "native-worktree-parity",
     "status": "planned",
     "depends_on": [

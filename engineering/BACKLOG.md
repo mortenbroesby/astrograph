@@ -106,3 +106,7 @@ The foundation session owns [#229–#234 coordination](https://github.com/morten
 | #234 | After paired grounded-answer evaluation, compare engines under its frozen workload and budget. Benchmark observations and a production replacement are separate decisions. |
 
 Native success means the caller can start the release directly and recover the correct source from the chosen worktree within budget. Each contract carries its own outcome and verification evidence. Native builds alone do not demonstrate faster answers.
+
+## Benchmark measurement
+
+The [historical replay contract](../openspec/changes/replay-benchmark-measurements/design.md) starts [#237](https://github.com/mortenbroesby/astrograph/issues/237) using the Stage 0 targeted-read and native-pilot artifacts. It follows the existing native release stdio queue slot. The benchmark session owns historical measurement records. Product owns the grounded trace protocol and foundation owns native CI.
