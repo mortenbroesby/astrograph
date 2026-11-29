@@ -88,7 +88,7 @@ def session(binary, root, cache=None):
             assert client.lines == client.ident, "unsolicited stdout"
 
 
-def exercise(binary, root, boundary=None):
+def exercise(binary, root):
     fixture(root)
     out = {}
     for version in VERSIONS:
@@ -109,9 +109,7 @@ def exercise(binary, root, boundary=None):
             "bad-glob": {"include": "["}, "overlong-query": {"query": "x" * 513},
         }.items():
             out[label] = client.tool("search_code", **({"query": "trialMarker"} | arguments))
-        if boundary is None:
-            boundary = len(compact(out["default"]["result"]))
-        assert boundary > 320
+        boundary = 470  # Captured from the pinned native fixture before SDK comparison.
         for label, budget in [("exact-fit", boundary), ("one-under", boundary - 1)]:
             out[label] = client.tool("search_code", query="trialMarker", max_result_bytes=budget)
         client.send(dict(method="notifications/cancelled", params={"requestId": 12345, "reason": "completed"}))
@@ -142,6 +140,9 @@ def exercise(binary, root, boundary=None):
 
 
 def check_native(out):
+    frozen = json.loads(Path(__file__).with_name("native-contract.json").read_text(encoding="utf-8"))
+    assert out == frozen, sorted(k for k in set(frozen) | set(out) if out.get(k) != frozen.get(k))
+    assert len(compact(out["default"]["result"])) == 470
     assert out["warmup"], "native warmup produced no persistent database"
     assert set(out["schemas"]) == {"search_code", "follow_import", "read_selected"}
     assert [out[v] for v in VERSIONS] == [*VERSIONS[:-1], "2025-11-25"]
@@ -169,7 +170,7 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder).resolve()
         native = exercise(args.native.resolve(strict=True), root)
-        sdk = exercise(args.sdk.resolve(strict=True), root, len(compact(native["default"]["result"])))
+        sdk = exercise(args.sdk.resolve(strict=True), root)
     check_native(native)
     changes = sorted(k for k in native if native[k] != sdk[k])
     evidence = {"different": changes, "native": native, "sdk": sdk}

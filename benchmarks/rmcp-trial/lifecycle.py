@@ -76,6 +76,10 @@ if __name__ == "__main__":
         for index in range(100):
             (Path(folder) / f"module{index}.ts").write_text("export const raceMarker = 1;\n")
         native, sdk = [observe(Path(arg).resolve(strict=True), folder) for arg in sys.argv[1:]]
+    assert native["empty-eof"] == {"code": 0, "replies": [], "stderr": False}
+    assert native["pre-init-ping"] == {"code": 0, "replies": [[2, None, True]], "stderr": False}
+    assert native["bad-root"] == {"code": 2, "stdout": False, "stderr": True}
+    assert native["cancel-after-send"]["replies"] == {2: "result", 3: "result"}
     assert native["bad-json-then-init"]["replies"] == [[None, -32700, False], [1, None, True], [2, None, True]]
     print(json.dumps({"native": native, "sdk": sdk}))
     for result in (native, sdk):

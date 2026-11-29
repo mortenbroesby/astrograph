@@ -1,0 +1,388 @@
+{
+  "2024-11-05": "2024-11-05",
+  "2025-03-26": "2025-03-26",
+  "2025-06-18": "2025-06-18",
+  "2025-11-25": "2025-11-25",
+  "2099-01-01": "2025-11-25",
+  "schemas": {
+    "search_code": {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "default": "json",
+            "enum": [
+              "json",
+              "compact",
+              "auto"
+            ],
+            "type": "string"
+          },
+          "include": {
+            "description": "Optional checkout-relative glob, such as **/*.py or **/Dockerfile. Selects eligible text sources for lexical search or narrows supported TypeScript declaration sources. Ignore rules still apply.",
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "limit": {
+            "default": 5,
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "max_result_bytes": {
+            "description": "Maximum UTF-8 bytes in the serialized tool result.",
+            "maximum": 4294967295,
+            "minimum": 320,
+            "type": "integer"
+          },
+          "mode": {
+            "default": "lexical",
+            "description": "Use declarations with an exact source name to find TS/TSX definitions, including named arrow bindings. Selections returns compact handles for later read_selected verification. Lexical searches by keywords; occurrences finds case-sensitive literal sites in one path.",
+            "enum": [
+              "lexical",
+              "declarations",
+              "selections",
+              "occurrences"
+            ],
+            "type": "string"
+          },
+          "path": {
+            "description": "Checkout-relative source file required for occurrences mode.",
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "query": {
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "name": "search_code"
+    },
+    "follow_import": {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "After finding an import in a TS/TSX file, follow its local name (the alias when present) to a directly exported declaration in a relative module. Returns exact source at both ends or an unresolved reason.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "max_result_bytes": {
+            "maximum": 4294967295,
+            "minimum": 320,
+            "type": "integer"
+          },
+          "name": {
+            "description": "Name bound in the importing file.",
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "path": {
+            "description": "Checkout-relative path of the importing file.",
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "name"
+        ],
+        "type": "object"
+      },
+      "name": "follow_import"
+    },
+    "read_selected": {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read a declaration selected in this session. Returns current source or stale after an edit.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "handle": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "handle"
+        ],
+        "type": "object"
+      },
+      "name": "read_selected"
+    }
+  },
+  "ping": {
+    "result": {}
+  },
+  "default": {
+    "result": {
+      "content": [
+        {
+          "text": "[{\"end_byte\":51,\"end_line\":1,\"excerpt\":\"export function trialMarker() { return 'cedar'; }\\r\\n\",\"path\":\"lib.ts\",\"start_byte\":0,\"start_line\":1},{\"end_byte\":110,\"end_line\":2,\"excerpt\":\"import { trialMarker as localMarker } from './lib';\\nexport function evaluateTrial() { return localMarker(); }\\n\",\"path\":\"main.ts\",\"start_byte\":0,\"start_line\":1}]",
+          "type": "text"
+        }
+      ],
+      "structuredContent": {
+        "source_coverage": "complete"
+      }
+    }
+  },
+  "compact": {
+    "result": {
+      "content": [
+        {
+          "text": "#MUNCH/1 tool=search_code enc=gen1\n\n__tables=t:hits:path|start_line|end_line|start_byte|end_byte|excerpt:str|int|int|int|int|str\n\nt,lib.ts,1,1,0,51,\"export function trialMarker() { return 'cedar'; }\r\n\"\nt,main.ts,1,2,0,110,\"import { trialMarker as localMarker } from './lib';\nexport function evaluateTrial() { return localMarker(); }\n\"\n",
+          "type": "text"
+        }
+      ],
+      "structuredContent": {
+        "source_coverage": "complete"
+      }
+    }
+  },
+  "tight": {
+    "result": {
+      "content": [
+        {
+          "text": "[]",
+          "type": "text"
+        },
+        {
+          "text": "Results truncated to fit the byte budget.",
+          "type": "text"
+        }
+      ],
+      "structuredContent": {
+        "budget_truncated": true,
+        "source_coverage": "complete"
+      }
+    }
+  },
+  "invalid-budget": {
+    "error": {
+      "code": -32602,
+      "message": "max_result_bytes must be an integer from 320 to 4294967295"
+    }
+  },
+  "blank": {
+    "error": {
+      "code": -32602,
+      "message": "Expected a nonempty query up to 512 characters"
+    }
+  },
+  "extra": {
+    "result": {
+      "content": [
+        {
+          "text": "[{\"end_byte\":51,\"end_line\":1,\"excerpt\":\"export function trialMarker() { return 'cedar'; }\\r\\n\",\"path\":\"lib.ts\",\"start_byte\":0,\"start_line\":1},{\"end_byte\":110,\"end_line\":2,\"excerpt\":\"import { trialMarker as localMarker } from './lib';\\nexport function evaluateTrial() { return localMarker(); }\\n\",\"path\":\"main.ts\",\"start_byte\":0,\"start_line\":1}]",
+          "type": "text"
+        }
+      ],
+      "structuredContent": {
+        "source_coverage": "complete"
+      }
+    }
+  },
+  "overflow": {
+    "error": {
+      "code": -32602,
+      "message": "limit must be an integer from 1 to 10"
+    }
+  },
+  "empty": {
+    "result": {
+      "content": [
+        {
+          "text": "[]",
+          "type": "text"
+        }
+      ],
+      "structuredContent": {
+        "source_coverage": "complete"
+      }
+    }
+  },
+  "occurrences": {
+    "result": {
+      "content": [
+        {
+          "text": "[{\"end_byte\":51,\"end_line\":1,\"excerpt\":\"export function trialMarker() { return 'cedar'; }\\r\\n\",\"path\":\"lib.ts\",\"start_byte\":0,\"start_line\":1}]",
+          "type": "text"
+        }
+      ],
+      "structuredContent": {
+        "source_coverage": "complete"
+      }
+    }
+  },
+  "explicit-null": {
+    "error": {
+      "code": -32602,
+      "message": "max_result_bytes must be an integer from 320 to 4294967295"
+    }
+  },
+  "compact-budget": {
+    "result": {
+      "content": [
+        {
+          "text": "#MUNCH/1 tool=search_code enc=gen1\n\n__tables=t:hits:path|start_line|end_line|start_byte|end_byte|excerpt:str|int|int|int|int|str\n",
+          "type": "text"
+        },
+        {
+          "text": "Results truncated to fit the byte budget.",
+          "type": "text"
+        }
+      ],
+      "structuredContent": {
+        "budget_truncated": true,
+        "source_coverage": "complete"
+      }
+    }
+  },
+  "bad-glob": {
+    "error": {
+      "code": -32602,
+      "message": "invalid include glob"
+    }
+  },
+  "overlong-query": {
+    "error": {
+      "code": -32602,
+      "message": "Expected a nonempty query up to 512 characters"
+    }
+  },
+  "exact-fit": {
+    "result": {
+      "content": [
+        {
+          "text": "[{\"end_byte\":51,\"end_line\":1,\"excerpt\":\"export function trialMarker() { return 'cedar'; }\\r\\n\",\"path\":\"lib.ts\",\"start_byte\":0,\"start_line\":1},{\"end_byte\":110,\"end_line\":2,\"excerpt\":\"import { trialMarker as localMarker } from './lib';\\nexport function evaluateTrial() { return localMarker(); }\\n\",\"path\":\"main.ts\",\"start_byte\":0,\"start_line\":1}]",
+          "type": "text"
+        }
+      ],
+      "structuredContent": {
+        "source_coverage": "complete"
+      }
+    }
+  },
+  "one-under": {
+    "result": {
+      "content": [
+        {
+          "text": "[{\"end_byte\":51,\"end_line\":1,\"excerpt\":\"export function trialMarker() { return 'cedar'; }\\r\\n\",\"path\":\"lib.ts\",\"start_byte\":0,\"start_line\":1}]",
+          "type": "text"
+        },
+        {
+          "text": "Results truncated to fit the byte budget.",
+          "type": "text"
+        }
+      ],
+      "structuredContent": {
+        "budget_truncated": true,
+        "source_coverage": "complete"
+      }
+    }
+  },
+  "after-cancellation": {
+    "result": {}
+  },
+  "unknown": {
+    "error": {
+      "code": -32602,
+      "message": "Unknown tool"
+    }
+  },
+  "follow": {
+    "result": {
+      "content": [
+        {
+          "text": "{\"destination\":{\"end_byte\":49,\"end_line\":1,\"excerpt\":\"function trialMarker() { return 'cedar'; }\",\"path\":\"lib.ts\",\"start_byte\":7,\"start_line\":1},\"import\":{\"end_byte\":51,\"end_line\":1,\"excerpt\":\"import { trialMarker as localMarker } from './lib';\",\"path\":\"main.ts\",\"start_byte\":0,\"start_line\":1},\"kind\":\"import\",\"status\":\"resolved\"}",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "invalid-handle": {
+    "result": {
+      "content": [
+        {
+          "text": "{\"status\":\"stale\"}",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "selected": {
+    "hits": [
+      {
+        "end_byte": 49,
+        "end_line": 1,
+        "path": "lib.ts",
+        "start_byte": 7,
+        "start_line": 1
+      }
+    ],
+    "coverage": {
+      "source_coverage": "complete"
+    }
+  },
+  "read": {
+    "result": {
+      "content": [
+        {
+          "text": "{\"end_byte\":49,\"end_line\":1,\"excerpt\":\"function trialMarker() { return 'cedar'; }\",\"path\":\"lib.ts\",\"start_byte\":7,\"start_line\":1,\"status\":\"current\"}",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "stale": {
+    "result": {
+      "content": [
+        {
+          "text": "{\"status\":\"stale\"}",
+          "type": "text"
+        }
+      ]
+    }
+  },
+  "partial": {
+    "result": {
+      "content": [
+        {
+          "text": "[{\"end_byte\":47,\"end_line\":1,\"excerpt\":\"function trialMarker() { return 'elm'; }\",\"path\":\"lib.ts\",\"start_byte\":7,\"start_line\":1}]",
+          "type": "text"
+        },
+        {
+          "text": "Source coverage is partial: some sources could not be searched or verified.",
+          "type": "text"
+        }
+      ],
+      "structuredContent": {
+        "source_coverage": "partial"
+      }
+    }
+  },
+  "warmup": true
+}
