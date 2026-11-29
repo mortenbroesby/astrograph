@@ -48,6 +48,7 @@ def trial(binary, repo, case, mode):
             archive.seek(0)
             subprocess.run(["tar", "-xf", "-", "-C", root], stdin=archive, check=True)
         elapsed, fingerprints = {}, {}
+        shutdown_seconds = []
         for stages in (("cold", "different"), ("restart", "edit")):
             start = time.perf_counter()
             with subprocess.Popen([binary, "serve", "--root", root], stdin=subprocess.PIPE,
@@ -71,13 +72,16 @@ def trial(binary, repo, case, mode):
                     elapsed[stage] = round(end - start, 6)
                     if stage != "different" and not any(h["path"] == case["path"] for h in hits):
                         raise ValueError(f"missing labeled source for {stage}")
+                shutdown_start = time.perf_counter()
                 server.stdin.close()
+            shutdown_seconds.append(round(time.perf_counter() - shutdown_start, 6))
             if server.returncode:
                 raise ValueError(f"server exited {server.returncode}")
         if fingerprints["restart"] != fingerprints["cold"]:
             raise ValueError("fresh process changed search results")
         size = sum(p.stat().st_size for p in cache.rglob("*") if p.is_file())
-        return dict(seconds=elapsed, fingerprints=fingerprints, cache_file_bytes=size)
+        return dict(seconds=elapsed, fingerprints=fingerprints, cache_file_bytes=size,
+                    shutdown_seconds=shutdown_seconds)
 
 
 if __name__ == "__main__":

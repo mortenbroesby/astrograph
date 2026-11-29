@@ -8,6 +8,7 @@ fn search(
     root: &Path,
     cache: Option<&Path>,
     name: &str,
+    mode: &str,
 ) -> Result<(Value, String), Box<dyn std::error::Error>> {
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_astrograph"));
     cmd.env_remove("ASTROGRAPH_CACHE_DIR");
@@ -25,7 +26,7 @@ fn search(
     writeln!(
         child.stdin.take().ok_or("missing stdin")?,
         "{}",
-        json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_code","arguments":{"mode":"declarations","query":name}}})
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_code","arguments":{"mode":mode,"query":name}}})
     )?;
     let out = child.wait_with_output()?;
     assert!(out.status.success());
@@ -48,7 +49,7 @@ fn fresh_server_reuses_current_declarations() -> Result<(), Box<dyn std::error::
     )
     .unwrap();
     fs::write(root.join("bad.ts"), "function (").unwrap();
-    let baseline = search(&root, None, "two")?.0;
+    let baseline = search(&root, None, "two", "declarations")?.0;
     assert!(
         baseline["result"]["content"][0]["text"]
             .as_str()
@@ -60,27 +61,61 @@ fn fresh_server_reuses_current_declarations() -> Result<(), Box<dyn std::error::
         "partial"
     );
     assert!(
-        search(&root, Some(&cache), "one")?
+        search(&root, Some(&cache), "one", "declarations")?
             .1
             .contains("parsed=2 reused=0")
     );
-    let (warm, stats) = search(&root, Some(&cache), "two")?;
+    let (warm, stats) = search(&root, Some(&cache), "two", "declarations")?;
     assert_eq!(warm, baseline);
     assert!(stats.contains("parsed=0 reused=2"), "{stats}");
     let unavailable = root.join("app.ts");
-    assert_eq!(search(&root, Some(&unavailable), "two")?.0, baseline);
+    assert_eq!(
+        search(&root, Some(&unavailable), "two", "declarations")?.0,
+        baseline
+    );
     let db = rusqlite::Connection::open(cache.join("declarations-v1.sqlite3")).unwrap();
     db.execute("UPDATE declarations SET payload=x'ff'", [])
         .unwrap();
-    let (repaired, stats) = search(&root, Some(&cache), "two")?;
+    let (repaired, stats) = search(&root, Some(&cache), "two", "declarations")?;
     assert_eq!(repaired, baseline);
     assert!(stats.contains("parsed=2 reused=0"));
     db.execute_batch("DROP TABLE declarations; CREATE TABLE declarations(old_format BLOB);")
         .unwrap();
-    let (fallback, stats) = search(&root, Some(&cache), "two")?;
+    let (fallback, stats) = search(&root, Some(&cache), "two", "declarations")?;
     assert_eq!(fallback, baseline);
     assert!(stats.contains("parsed=2 reused=0"));
     drop(db);
+    fs::remove_dir_all(tmp)?;
+    Ok(())
+}
+
+#[test]
+fn lexical_statistics_follow_live_membership_across_restarts()
+-> Result<(), Box<dyn std::error::Error>> {
+    let tmp = std::env::temp_dir().join(format!("astrograph-lexical-test-{}", std::process::id()));
+    let root = tmp.join("repo");
+    let cache = tmp.join("cache");
+    fs::create_dir_all(&root)?;
+    fs::create_dir(&cache)?;
+    fs::write(root.join("first.cs"), "class PriceService {}")?;
+    fs::write(root.join("price.ts"), "export const amount = 1")?;
+    for (phase, expected) in [
+        ("cold", "scanned=2 reused=0"),
+        ("restart", "scanned=0 reused=2"),
+        ("edit", "scanned=1 reused=1"),
+        ("delete", "scanned=0 reused=1"),
+    ] {
+        if phase == "edit" {
+            fs::write(root.join("first.cs"), "class MoneyService {}")?;
+        }
+        if phase == "delete" {
+            fs::remove_file(root.join("price.ts"))?;
+        }
+        let baseline = search(&root, None, "price", "lexical")?.0;
+        let (actual, stats) = search(&root, Some(&cache), "price", "lexical")?;
+        assert_eq!(actual, baseline);
+        assert!(stats.contains(expected), "{phase}: {stats}");
+    }
     fs::remove_dir_all(tmp)?;
     Ok(())
 }

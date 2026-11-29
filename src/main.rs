@@ -11,7 +11,12 @@ use std::io::{self, BufRead, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-fn handle(root: &Path, store: &mut selection::Store, msg: &Value) -> Option<Value> {
+fn handle(
+    root: &Path,
+    store: &mut selection::Store,
+    warmup: &mut search::Warmup,
+    msg: &Value,
+) -> Option<Value> {
     let id = msg.get("id")?;
     let error = |code, message: &str| json!({"jsonrpc":"2.0","id":id,"error":{"code":code,"message":message}});
     let result = match msg["method"].as_str() {
@@ -103,9 +108,9 @@ fn handle(root: &Path, store: &mut selection::Store, msg: &Value) -> Option<Valu
                 }
             };
             let result = match args.get("mode") {
-                None => search::search(root, query, limit, include.as_ref()),
+                None => search::search(root, query, limit, include.as_ref(), warmup),
                 Some(mode) if mode == "lexical" => {
-                    search::search(root, query, limit, include.as_ref())
+                    search::search(root, query, limit, include.as_ref(), warmup)
                 }
                 Some(mode) if mode == "declarations" || mode == "selections" => {
                     declarations::search(root, query, limit, include.as_ref(), mode == "selections")
@@ -134,9 +139,10 @@ fn serve(root: &Path) -> io::Result<()> {
     let root = root.canonicalize()?;
     let mut out = io::stdout().lock();
     let mut store = selection::Store::default();
+    let mut warmup = search::Warmup::default();
     for line in io::stdin().lock().lines() {
         let response = match serde_json::from_str(&line?) {
-            Ok(msg) => handle(&root, &mut store, &msg),
+            Ok(msg) => handle(&root, &mut store, &mut warmup, &msg),
             Err(_) => Some(
                 json!({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}),
             ),
@@ -144,8 +150,10 @@ fn serve(root: &Path) -> io::Result<()> {
         if let Some(response) = response {
             writeln!(out, "{response}")?;
             out.flush()?;
+            warmup.after_flush(&root);
         }
     }
+    warmup.finish();
     Ok(())
 }
 

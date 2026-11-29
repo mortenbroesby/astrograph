@@ -1,6 +1,6 @@
 use crate::walker;
 use globset::GlobMatcher;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io;
 use std::path::{Component, Path, PathBuf};
@@ -63,6 +63,75 @@ pub(crate) fn read_source(root: &Path, path: &Path) -> Option<String> {
     String::from_utf8(bytes).ok()
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
+struct Passage {
+    len: usize,
+    frequencies: BTreeMap<String, usize>,
+}
+
+#[derive(Default)]
+pub(crate) struct Warmup {
+    sources: Vec<String>,
+    bytes: usize,
+    worker: Option<std::thread::JoinHandle<()>>,
+}
+
+impl Warmup {
+    fn retain(&mut self, source: String) {
+        if self
+            .worker
+            .as_ref()
+            .is_some_and(|worker| !worker.is_finished())
+            || self.sources.len() >= 4096
+            || self.bytes + source.len() > 8 * 1024 * 1024
+        {
+            return;
+        }
+        self.bytes += source.len();
+        self.sources.push(source);
+    }
+
+    pub(crate) fn after_flush(&mut self, root: &Path) {
+        if self.sources.is_empty() {
+            return;
+        }
+        let sources = std::mem::take(&mut self.sources);
+        self.bytes = 0;
+        let root = root.to_owned();
+        self.worker = std::thread::Builder::new()
+            .name("lexical-index".into())
+            .spawn(move || {
+                let Some(index) = crate::index::Index::lexical(&root, true) else {
+                    return;
+                };
+                for source in sources {
+                    let key = index.key(false, &source);
+                    let lines: Vec<_> = source.split_inclusive('\n').collect();
+                    let passages: Vec<_> = lines
+                        .chunks(BLOCK)
+                        .map(|chunk| {
+                            let tokens = words(&chunk.concat());
+                            let len = tokens.len();
+                            let mut frequencies = BTreeMap::new();
+                            for token in tokens {
+                                *frequencies.entry(token).or_default() += 1;
+                            }
+                            Passage { len, frequencies }
+                        })
+                        .collect();
+                    index.write(&key, &passages);
+                }
+            })
+            .ok();
+    }
+
+    pub(crate) fn finish(self) {
+        if let Some(worker) = self.worker {
+            let _ = worker.join();
+        }
+    }
+}
+
 struct Block {
     path: PathBuf,
     first: usize,
@@ -90,7 +159,14 @@ pub(crate) fn search(
     query: &str,
     limit: usize,
     include: Option<&GlobMatcher>,
+    warmup: &mut Warmup,
 ) -> io::Result<SearchResult> {
+    let enabled = std::env::var_os("ASTROGRAPH_CACHE_DIR").is_some();
+    let index = enabled
+        .then(|| crate::index::Index::lexical(root, false))
+        .flatten();
+    let mut reused = 0usize;
+    let mut scanned = 0usize;
     let mut partial = false;
     let terms: BTreeSet<_> = words(query).into_iter().collect();
     let terms: Vec<_> = terms.iter().collect();
@@ -123,19 +199,41 @@ pub(crate) fn search(
             continue;
         };
         let path_words = words(&path.to_string_lossy());
+        let cached: Option<Vec<Passage>> = index
+            .as_ref()
+            .and_then(|db| db.read(&db.key(false, &source)));
+        if cached.is_some() {
+            reused += 1;
+        } else {
+            scanned += 1;
+        }
         let lines: Vec<_> = source.split_inclusive('\n').collect();
+        let mut path_counts = vec![0; terms.len()];
+        for token in &path_words {
+            if let Ok(j) = terms.binary_search(&token) {
+                path_counts[j] += 1;
+            }
+        }
         for (i, chunk) in lines.chunks(BLOCK).enumerate() {
             let text = chunk.concat();
-            let tokens = words(&text);
-            let len = tokens.len() + path_words.len();
+            let mut counts = path_counts.clone();
+            let token_count = if let Some(passage) = cached.as_ref().and_then(|v| v.get(i)) {
+                for (count, term) in counts.iter_mut().zip(&terms) {
+                    *count += passage.frequencies.get(term.as_str()).copied().unwrap_or(0);
+                }
+                passage.len
+            } else {
+                let tokens = words(&text);
+                for token in &tokens {
+                    if let Ok(j) = terms.binary_search(&token) {
+                        counts[j] += 1;
+                    }
+                }
+                tokens.len()
+            };
+            let len = token_count + path_words.len();
             total_len += len;
             documents += 1;
-            let mut counts = vec![0; terms.len()];
-            for token in tokens.iter().chain(&path_words) {
-                if let Ok(j) = terms.binary_search(&token) {
-                    counts[j] += 1;
-                }
-            }
             if counts.iter().any(|n| *n > 0) {
                 for (j, n) in counts.iter().enumerate() {
                     df[j] += usize::from(*n > 0);
@@ -151,6 +249,12 @@ pub(crate) fn search(
                 }
             }
         }
+        if enabled && cached.is_none() {
+            warmup.retain(source);
+        }
+    }
+    if std::env::var_os("ASTROGRAPH_INDEX_STATS").as_deref() == Some(std::ffi::OsStr::new("1")) {
+        eprintln!("astrograph lexical scanned={scanned} reused={reused}");
     }
     let avg = total_len as f64 / documents.max(1) as f64;
     let mut ranked: Vec<_> = candidates
@@ -237,7 +341,7 @@ mod tests {
                 fs::write(&path, &source)?;
                 for line in [1, 12, 13, 24, 25, 29] {
                     let query = format!("needle{line}");
-                    let hits = search(&root, &query, 1, None)?.hits;
+                    let hits = search(&root, &query, 1, None, &mut super::Warmup::default())?.hits;
                     assert_eq!(hits.len(), 1, "{query}");
                     let hit = &hits[0];
                     assert_eq!(hit.path, std::path::Path::new("sample.ts"));
