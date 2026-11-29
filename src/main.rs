@@ -1,5 +1,6 @@
 mod declarations;
 mod index;
+mod local_import;
 mod response;
 mod search;
 mod selection;
@@ -34,7 +35,33 @@ fn handle(
         }
         Some("ping") => json!({}),
         Some("tools/list") => {
-            json!({"tools":[{"name":"search_code","annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false},"description":"Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets.","inputSchema":{"type":"object","properties":{"query":{"type":"string","minLength":1,"maxLength":512},"path":{"type":"string","minLength":1,"maxLength":512,"description":"Checkout-relative source file required for occurrences mode."},"include":{"type":"string","minLength":1,"maxLength":512,"description":"Optional checkout-relative glob, such as **/*.py or **/Dockerfile. Selects eligible text sources for lexical search or narrows supported TypeScript declaration sources. Ignore rules still apply."},"mode":{"type":"string","enum":["lexical","declarations","selections","occurrences"],"default":"lexical","description":"Use declarations with an exact source name to find TS/TSX definitions, including named arrow bindings. Selections returns compact handles for later read_selected verification. Lexical searches by keywords; occurrences finds case-sensitive literal sites in one path."},"format":{"type":"string","enum":["json","compact","auto"],"default":"json"},"limit":{"type":"integer","minimum":1,"maximum":10,"default":5},"max_result_bytes":{"type":"integer","minimum":response::MIN_RESULT_BYTES,"maximum":u32::MAX,"description":"Maximum UTF-8 bytes in the serialized tool result."}},"required":["query"],"additionalProperties":false}},{"name":"read_selected","annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true},"description":"Read a declaration selected in this session. Returns current source or stale after an edit.","inputSchema":{"type":"object","properties":{"handle":{"type":"string"}},"required":["handle"],"additionalProperties":false}}]})
+            json!({"tools":[{"name":"search_code","annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false},"description":"Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets.","inputSchema":{"type":"object","properties":{"query":{"type":"string","minLength":1,"maxLength":512},"path":{"type":"string","minLength":1,"maxLength":512,"description":"Checkout-relative source file required for occurrences mode."},"include":{"type":"string","minLength":1,"maxLength":512,"description":"Optional checkout-relative glob, such as **/*.py or **/Dockerfile. Selects eligible text sources for lexical search or narrows supported TypeScript declaration sources. Ignore rules still apply."},"mode":{"type":"string","enum":["lexical","declarations","selections","occurrences"],"default":"lexical","description":"Use declarations with an exact source name to find TS/TSX definitions, including named arrow bindings. Selections returns compact handles for later read_selected verification. Lexical searches by keywords; occurrences finds case-sensitive literal sites in one path."},"format":{"type":"string","enum":["json","compact","auto"],"default":"json"},"limit":{"type":"integer","minimum":1,"maximum":10,"default":5},"max_result_bytes":{"type":"integer","minimum":response::MIN_RESULT_BYTES,"maximum":u32::MAX,"description":"Maximum UTF-8 bytes in the serialized tool result."}},"required":["query"],"additionalProperties":false}},{"name":"follow_import","annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false,"idempotentHint":false},"description":"After finding an import in a TS/TSX file, follow its local name (the alias when present) to a directly exported declaration in a relative module. Returns exact source at both ends or an unresolved reason.","inputSchema":{"type":"object","properties":{"path":{"type":"string","minLength":1,"maxLength":512,"description":"Checkout-relative path of the importing file."},"name":{"type":"string","minLength":1,"maxLength":512,"description":"Name bound in the importing file."},"max_result_bytes":{"type":"integer","minimum":response::MIN_RESULT_BYTES,"maximum":u32::MAX}},"required":["path","name"],"additionalProperties":false}},{"name":"read_selected","annotations":{"readOnlyHint":true,"destructiveHint":false,"openWorldHint":false,"idempotentHint":true},"description":"Read a declaration selected in this session. Returns current source or stale after an edit.","inputSchema":{"type":"object","properties":{"handle":{"type":"string"}},"required":["handle"],"additionalProperties":false}}]})
+        }
+        Some("tools/call") if msg["params"]["name"] == "follow_import" => {
+            let args = &msg["params"]["arguments"];
+            let Some(path) = args["path"]
+                .as_str()
+                .filter(|s| !s.is_empty() && s.chars().count() <= 512)
+            else {
+                return Some(error(-32602, "expected import path"));
+            };
+            let Some(name) = args["name"]
+                .as_str()
+                .filter(|s| !s.is_empty() && s.chars().count() <= 512)
+            else {
+                return Some(error(-32602, "expected local import name"));
+            };
+            let budget = match args.get("max_result_bytes") {
+                None => None,
+                Some(v) => match v.as_u64().and_then(|n| u32::try_from(n).ok()) {
+                    Some(n @ response::MIN_RESULT_BYTES..) => Some(n),
+                    _ => return Some(error(-32602, "invalid max_result_bytes")),
+                },
+            };
+            match local_import::follow(root, Path::new(path), name) {
+                Ok(value) => response::import_result(value, budget),
+                Err(e) => response::discovery_error(&e, budget),
+            }
         }
         Some("tools/call") if msg["params"]["name"] == "read_selected" => {
             let Some(handle) = msg["params"]["arguments"]["handle"].as_str() else {
