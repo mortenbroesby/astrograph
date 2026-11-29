@@ -1,0 +1,132 @@
+{
+  "lexical": [
+    {
+      "case": "same-name",
+      "result_bytes": 779,
+      "required": 2,
+      "recovered": 2,
+      "extra": 1,
+      "coverage": "complete",
+      "passed": false
+    },
+    {
+      "case": "alias-reference",
+      "result_bytes": 378,
+      "required": 0,
+      "recovered": 0,
+      "extra": 1,
+      "coverage": "complete",
+      "passed": false
+    },
+    {
+      "case": "tsx-callback",
+      "result_bytes": 378,
+      "required": 1,
+      "recovered": 1,
+      "extra": 0,
+      "coverage": "complete",
+      "passed": true
+    },
+    {
+      "case": "wrong-case",
+      "result_bytes": 779,
+      "required": 0,
+      "recovered": 0,
+      "extra": 3,
+      "coverage": "complete",
+      "passed": false
+    },
+    {
+      "case": "broken-declaration",
+      "result_bytes": 227,
+      "required": 0,
+      "recovered": 0,
+      "extra": 1,
+      "coverage": "complete",
+      "passed": false
+    },
+    {
+      "case": "old-name-after-edit",
+      "result_bytes": 779,
+      "required": 1,
+      "recovered": 1,
+      "extra": 2,
+      "coverage": "complete",
+      "passed": false
+    },
+    {
+      "case": "new-name-after-edit",
+      "result_bytes": 779,
+      "required": 1,
+      "recovered": 1,
+      "extra": 2,
+      "coverage": "complete",
+      "passed": false
+    }
+  ],
+  "declarations": [
+    {
+      "case": "same-name",
+      "result_bytes": 552,
+      "required": 2,
+      "recovered": 2,
+      "extra": 0,
+      "coverage": "partial",
+      "passed": true
+    },
+    {
+      "case": "alias-reference",
+      "result_bytes": 192,
+      "required": 0,
+      "recovered": 0,
+      "extra": 0,
+      "coverage": "partial",
+      "passed": true
+    },
+    {
+      "case": "tsx-callback",
+      "result_bytes": 407,
+      "required": 1,
+      "recovered": 1,
+      "extra": 0,
+      "coverage": "partial",
+      "passed": true
+    },
+    {
+      "case": "wrong-case",
+      "result_bytes": 192,
+      "required": 0,
+      "recovered": 0,
+      "extra": 0,
+      "coverage": "partial",
+      "passed": true
+    },
+    {
+      "case": "broken-declaration",
+      "result_bytes": 192,
+      "required": 0,
+      "recovered": 0,
+      "extra": 0,
+      "coverage": "partial",
+      "passed": true
+    },
+    {
+      "case": "old-name-after-edit",
+      "result_bytes": 370,
+      "required": 1,
+      "recovered": 1,
+      "extra": 0,
+      "coverage": "partial",
+      "passed": true
+    },
+    {
+      "case": "new-name-after-edit",
+      "result_bytes": 373,
+      "required": 1,
+      "recovered": 1,
+      "extra": 0,
+      "coverage": "partial",
+      "passed": true
+    }
+  ]
+}

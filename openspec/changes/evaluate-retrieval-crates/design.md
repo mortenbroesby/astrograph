@@ -48,3 +48,9 @@ export function select() { return <button/>; }
 ```
 
 This probe establishes build and byte-range feasibility. Import resolution, incomplete edits, relevance and client token savings still require the held-out trial.
+
+## Implemented trial decisions
+
+Ship the in-process ignore-aware walker and keep lexical search as the default. Four worker threads matched the pinned path set and improved median enumeration time in a paired traversal trial. Use Tree-sitter only when the caller explicitly requests a declaration. A definition may start in the middle of a source line, so generated tests now compare both ends of that range to an independent UTF-8 oracle. The additive MCP mode shares the existing response budget and emits partial coverage when syntax, verification, or the per-excerpt cap prevents a complete result.
+
+For a concrete repository check we asked for `rankProducts` on the [pinned Nemlig checkout](https://github.com/mortenbroesby/everyday-assistants/tree/0780dc2d357f7c09751db156f3fdbbc922b42edb), with five hits and a 2,048-byte response budget. Declarations returned the exact function at `apps/nemlig-assistant/src/product-presentation.ts:135–141`. Lexical returned a surrounding block and two reference hits before budget truncation. All emitted byte slices matched disk. Four requests in a single process (lexical, declarations, declarations, lexical) took 0.613, 2.659, 1.643 and 0.306 seconds on a shared Intel Mac. These observations justify keeping the full parser scan opt-in. Before adding a cache, compare repeated queries on additional tasks and verify same-size edits and linked worktree isolation. Unprompted client adoption and semantic import resolution remain separate outcomes.

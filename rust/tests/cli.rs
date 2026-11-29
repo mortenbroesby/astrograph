@@ -72,6 +72,13 @@ fn searches_live_files_through_stdio() -> Result<(), Box<dyn std::error::Error>>
         request("tools/list", json!({}))?["result"]["tools"][0]["name"],
         "search_code"
     );
+    let tools = request("tools/list", json!({}))?;
+    assert_eq!(
+        tools["result"]["tools"][0]["annotations"],
+        json!({
+            "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false, "idempotentHint": true
+        })
+    );
     let params = json!({"name":"search_code","arguments":{"query":"price calculator"}});
     let response = request("tools/call", params.clone())?;
     assert_ne!(response["result"]["isError"], true, "{response}");

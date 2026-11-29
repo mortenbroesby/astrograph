@@ -58,3 +58,16 @@ pub(super) fn discovery_error(error: &io::Error, max_bytes: Option<u32>) -> Valu
         tool_error("Source discovery failed.")
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn discovery_error_shortens_oversized_diagnostics() {
+        let error = io::Error::other("x".repeat(2048));
+        let result = discovery_error(&error, Some(MIN_RESULT_BYTES));
+        assert_eq!(result["isError"], true);
+        assert!(result.to_string().len() <= MIN_RESULT_BYTES as usize);
+    }
+}
