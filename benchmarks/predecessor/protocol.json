@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "predecessor": "2da87747f1414bc04daf7c1253197310564877ca",
+  "node": "v22.23.1",
+  "dependency_lock_sha256": "89bbcf92ad0341402b0b925980ee27eb9759e116f4f97460c169395a7c566eb9",
+  "corpus_revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+  "corpus_tree": "675dfd895848533c6a984399f45fb8a43067e204",
+  "prompt_manifest_sha256": "04e84e010ff0d6095379f605a41471678d85eaa43563220817b72c55b312ec2d",
+  "oracle_sha256": "5637cb20dcf2a284da8e16917ac260182020aae83a8e6ca1644c788400a41ea4",
+  "roster": [
+    {
+      "task": "development",
+      "prompt": "Where is createStoreImpl declared?",
+      "query": "createStoreImpl"
+    },
+    {
+      "task": "heldout",
+      "prompt": "In Zustand's React useShallow, if my selector builds a new object each time, does the wrapper skip running my selector on subsequent calls? Where does it keep the previous result, and which object does it return when the new result is shallow-equal or different? Use only the local checkout. Cite repository-relative paths and line numbers for each answer. If the source available to you does not establish a detail, say which detail you cannot verify.",
+      "query": "useShallow"
+    }
+  ],
+  "commands": {
+    "index": [
+      "index-folder",
+      "--repo",
+      "CORPUS",
+      "--storage-location",
+      "repo-local",
+      "--summary-strategy",
+      "signature-only"
+    ],
+    "discovery": [
+      "search-symbols",
+      "--repo",
+      "CORPUS",
+      "--storage-location",
+      "repo-local",
+      "--query",
+      "QUERY",
+      "--limit",
+      "5"
+    ],
+    "expansion": [
+      "get-symbol-source",
+      "--repo",
+      "CORPUS",
+      "--storage-location",
+      "repo-local",
+      "--symbol",
+      "RETURNED_ID",
+      "--verify",
+      "true"
+    ]
+  },
+  "workflow": "Create a fresh pinned export and private repo-local index per task. Expand the first five distinct symbol IDs actually returned in rank order. Preserve failed commands; no oracle-guided filtering, retries or fallback file reads.",
+  "comparison": "Report ranked file discovery and coverage of returned verified source separately. Record observed wall time and source bytes. No provider consumes these results; agent costs and grounded-answer metrics are unknown."
+}
