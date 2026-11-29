@@ -1,0 +1,383 @@
+{
+  "version": 1,
+  "source_revision": "a158ecbdd4f72ad503a793a37efa1dd97a93896d",
+  "observations_sha256": "891401fe2dd5afadbc2319e689543fc65e906c446db51c9e35829f7e2e657445",
+  "slots": [
+    {
+      "slot": 1,
+      "arm": "control",
+      "historical_evidence_sha256": "17e03b22ccd956263ad084a1f268bcccd3aa0f4572b30789ac0f3ab91fac7066",
+      "groups": {
+        "astrograph_only": {
+          "calls": 1,
+          "deliveries": 1,
+          "portable_result_tokens": 1382
+        },
+        "shell_only": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        },
+        "mixed": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        },
+        "unmatched": {
+          "calls": 1,
+          "deliveries": 1,
+          "portable_result_tokens": 362
+        },
+        "unknown": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        }
+      },
+      "starts_before_parent": 0,
+      "operation_counts": {
+        "astrograph.search_code": 1
+      },
+      "terminal_status": {
+        "completed": 1
+      }
+    },
+    {
+      "slot": 2,
+      "arm": "candidate",
+      "historical_evidence_sha256": "c16b698a15f8e2f55b6bababbf9073ebe8db10b78b4e34b8a396bba7191a28ec",
+      "groups": {
+        "astrograph_only": {
+          "calls": 1,
+          "deliveries": 1,
+          "portable_result_tokens": 183
+        },
+        "shell_only": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        },
+        "mixed": {
+          "calls": 1,
+          "deliveries": 1,
+          "portable_result_tokens": 539
+        },
+        "unmatched": {
+          "calls": 1,
+          "deliveries": 1,
+          "portable_result_tokens": 383
+        },
+        "unknown": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        }
+      },
+      "starts_before_parent": 1,
+      "operation_counts": {
+        "astrograph.search_code": 2,
+        "shell.exec_command": 1
+      },
+      "terminal_status": {
+        "completed": 3
+      }
+    },
+    {
+      "slot": 3,
+      "arm": "candidate",
+      "historical_evidence_sha256": "eb221e9823ea3af86a649184efce35f7fe7ac15a548eca74aa5345af597a5e4c",
+      "groups": {
+        "astrograph_only": {
+          "calls": 1,
+          "deliveries": 1,
+          "portable_result_tokens": 1079
+        },
+        "shell_only": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        },
+        "mixed": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        },
+        "unmatched": {
+          "calls": 1,
+          "deliveries": 1,
+          "portable_result_tokens": 383
+        },
+        "unknown": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        }
+      },
+      "starts_before_parent": 1,
+      "operation_counts": {
+        "astrograph.search_code": 1
+      },
+      "terminal_status": {
+        "completed": 1
+      }
+    },
+    {
+      "slot": 4,
+      "arm": "control",
+      "historical_evidence_sha256": "eea27ba23e10bf467e8168d7b50816491d1506cccd6cf03b02cf0cc6d132e021",
+      "groups": {
+        "astrograph_only": {
+          "calls": 2,
+          "deliveries": 2,
+          "portable_result_tokens": 351
+        },
+        "shell_only": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        },
+        "mixed": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        },
+        "unmatched": {
+          "calls": 1,
+          "deliveries": 1,
+          "portable_result_tokens": 362
+        },
+        "unknown": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        }
+      },
+      "starts_before_parent": 3,
+      "operation_counts": {
+        "astrograph.search_code": 2,
+        "astrograph.read_selected": 1
+      },
+      "terminal_status": {
+        "completed": 3
+      }
+    },
+    {
+      "slot": 5,
+      "arm": "control",
+      "historical_evidence_sha256": "1b4209abe9bc2a4fcfed0de443278f1e37001f5f7aa4de058206c99e4351b115",
+      "groups": {
+        "astrograph_only": {
+          "calls": 1,
+          "deliveries": 1,
+          "portable_result_tokens": 71
+        },
+        "shell_only": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        },
+        "mixed": {
+          "calls": 2,
+          "deliveries": 2,
+          "portable_result_tokens": 1795
+        },
+        "unmatched": {
+          "calls": 1,
+          "deliveries": 1,
+          "portable_result_tokens": 362
+        },
+        "unknown": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        }
+      },
+      "starts_before_parent": 6,
+      "operation_counts": {
+        "astrograph.search_code": 3,
+        "shell.exec_command": 3
+      },
+      "terminal_status": {
+        "failed": 1,
+        "completed": 5
+      }
+    },
+    {
+      "slot": 6,
+      "arm": "candidate",
+      "historical_evidence_sha256": "a5d9e13f8406454e1cd5ee61ba001304bea29aee9c4b90f1efe432b5a4258b0e",
+      "groups": {
+        "astrograph_only": {
+          "calls": 1,
+          "deliveries": 1,
+          "portable_result_tokens": 1452
+        },
+        "shell_only": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        },
+        "mixed": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        },
+        "unmatched": {
+          "calls": 1,
+          "deliveries": 1,
+          "portable_result_tokens": 383
+        },
+        "unknown": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        }
+      },
+      "starts_before_parent": 0,
+      "operation_counts": {
+        "astrograph.search_code": 2
+      },
+      "terminal_status": {
+        "completed": 1,
+        "failed": 1
+      }
+    },
+    {
+      "slot": 7,
+      "arm": "candidate",
+      "historical_evidence_sha256": "c22b86bd8c5a7be25ec8e82d25aa823a5b98b701762ec73855031a1472a29b3f",
+      "groups": {
+        "astrograph_only": {
+          "calls": 1,
+          "deliveries": 1,
+          "portable_result_tokens": 183
+        },
+        "shell_only": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        },
+        "mixed": {
+          "calls": 1,
+          "deliveries": 1,
+          "portable_result_tokens": 506
+        },
+        "unmatched": {
+          "calls": 1,
+          "deliveries": 1,
+          "portable_result_tokens": 383
+        },
+        "unknown": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        }
+      },
+      "starts_before_parent": 2,
+      "operation_counts": {
+        "astrograph.search_code": 2,
+        "shell.exec_command": 1
+      },
+      "terminal_status": {
+        "completed": 3
+      }
+    },
+    {
+      "slot": 8,
+      "arm": "control",
+      "historical_evidence_sha256": "e4e81bf35e17d1fbdf47f2673076b645f538c3107dc565baac2a8d4cf39e070c",
+      "groups": {
+        "astrograph_only": {
+          "calls": 2,
+          "deliveries": 2,
+          "portable_result_tokens": 254
+        },
+        "shell_only": {
+          "calls": 1,
+          "deliveries": 1,
+          "portable_result_tokens": 1167
+        },
+        "mixed": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        },
+        "unmatched": {
+          "calls": 1,
+          "deliveries": 1,
+          "portable_result_tokens": 362
+        },
+        "unknown": {
+          "calls": 0,
+          "deliveries": 0,
+          "portable_result_tokens": 0
+        }
+      },
+      "starts_before_parent": 3,
+      "operation_counts": {
+        "astrograph.search_code": 2,
+        "shell.exec_command": 2
+      },
+      "terminal_status": {
+        "failed": 1,
+        "completed": 3
+      }
+    }
+  ],
+  "arms": {
+    "control": {
+      "astrograph_only": {
+        "calls": 6,
+        "deliveries": 6,
+        "portable_result_tokens": 2058
+      },
+      "shell_only": {
+        "calls": 1,
+        "deliveries": 1,
+        "portable_result_tokens": 1167
+      },
+      "mixed": {
+        "calls": 2,
+        "deliveries": 2,
+        "portable_result_tokens": 1795
+      },
+      "unmatched": {
+        "calls": 4,
+        "deliveries": 4,
+        "portable_result_tokens": 1448
+      },
+      "unknown": {
+        "calls": 0,
+        "deliveries": 0,
+        "portable_result_tokens": 0
+      }
+    },
+    "candidate": {
+      "astrograph_only": {
+        "calls": 4,
+        "deliveries": 4,
+        "portable_result_tokens": 2897
+      },
+      "shell_only": {
+        "calls": 0,
+        "deliveries": 0,
+        "portable_result_tokens": 0
+      },
+      "mixed": {
+        "calls": 2,
+        "deliveries": 2,
+        "portable_result_tokens": 1045
+      },
+      "unmatched": {
+        "calls": 4,
+        "deliveries": 4,
+        "portable_result_tokens": 1532
+      },
+      "unknown": {
+        "calls": 0,
+        "deliveries": 0,
+        "portable_result_tokens": 0
+      }
+    }
+  }
+}

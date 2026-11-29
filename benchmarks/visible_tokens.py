@@ -33,11 +33,10 @@ def private_json(path):
     return json.loads(path.read_bytes())
 
 
-def payload(bundle, event, role, digest):
-    ref = event[role + "_payload"]
+def referenced_payload(bundle, ref, expected_kind, digest):
     match = re.fullmatch(r"payloads/([0-9]+)\.json", ref["path"])
     require(match and ref["raw_payload_id"] == "raw_payload:" + match[1]
-            and ref["kind"] == {"type": "inference_" + role})
+            and ref["kind"] == {"type": expected_kind})
     require(not (bundle / "payloads").is_symlink())
     path = bundle / ref["path"]
     require(not path.is_symlink() and path.is_file())
@@ -46,6 +45,10 @@ def payload(bundle, event, role, digest):
     data = json.loads(raw)
     require(isinstance(data, dict))
     return data
+
+
+def payload(bundle, event, role, digest):
+    return referenced_payload(bundle, event[role + "_payload"], "inference_" + role, digest)
 
 
 def result_parts(output, count, text_types=("input_text",)):
@@ -57,7 +60,7 @@ def result_parts(output, count, text_types=("input_text",)):
     return None
 
 
-def measure(root, count):
+def measure(root, count, *, runtime_attribution=False):
     """Read a single bundle. Only ordinals, fixed labels and counts leave this function."""
     root = Path(root)
     bundles = [root] if (root / "manifest.json").is_file() else list(root.glob("trace-*"))
@@ -73,6 +76,14 @@ def measure(root, count):
     schema_list_observed = False
     tool_rounds = set()
     ended = False
+
+    attribution = None
+    if runtime_attribution:
+        if __package__:
+            from .runtime_delivery_attribution import Attribution
+        else:
+            from runtime_delivery_attribution import Attribution
+        attribution = Attribution(bundle, referenced_payload)
 
     def schemas_for(tools, request):
         nonlocal schema_list_observed
@@ -107,11 +118,15 @@ def measure(root, count):
             if event.get("thread_id") not in (None, manifest["root_thread_id"]):
                 omissions.add("child_thread")
                 continue
+            if attribution is not None:
+                attribution.observe(p, seq)
             if kind == "inference_started":
                 key = p["inference_call_id"]
                 require(key not in requests)
                 ordinal = len(requests) + 1
                 requests[key] = ordinal
+                if attribution is not None:
+                    attribution.requests[ordinal] = seq
                 data = payload(bundle, p, "request", digest)
                 if "tools" in data:
                     schemas_for(data["tools"], ordinal)
@@ -129,6 +144,9 @@ def measure(root, count):
                         call = calls.get(item.get("call_id"))
                         if call is None:
                             omissions.add("unmatched_result")
+                            if attribution is not None:
+                                attribution.unlinked_deliveries.append(dict(request=ordinal, event=seq,
+                                    part_tokens=result_parts(item.get("output"), count)))
                             continue
                         counts = result_parts(item.get("output"), count)
                         call["deliveries"].append(dict(request=ordinal, part_tokens=counts))
@@ -154,6 +172,8 @@ def measure(root, count):
                         continue
                     call_id = item["call_id"]
                     require(isinstance(call_id, str) and call_id and call_id not in calls)
+                    if attribution is not None:
+                        attribution.parents[call_id] = seq
                     arguments = item.get("input" if tool == "custom_tool_call" else "arguments")
                     size = count(arguments) if isinstance(arguments, str) else None
                     if size is None:
@@ -162,11 +182,18 @@ def measure(root, count):
                     calls[call_id] = dict(call=len(calls) + 1, request=requests[key], kind=tool,
                                           argument_tokens=size, deliveries=[], runtime_outcomes=[])
             elif kind == "code_cell_started":
+                if attribution is not None and not isinstance(p.get("runtime_cell_id"), str):
+                    continue
                 cells[p["runtime_cell_id"]] = p.get("model_visible_call_id")
             elif kind == "tool_call_started":
+                if attribution is not None and (not isinstance(p.get("tool_call_id"), str)
+                        or not p.get("model_visible_call_id") and not isinstance(p.get("requester"), dict)):
+                    continue
                 nested[p["tool_call_id"]] = p.get("model_visible_call_id") or cells.get(
                     p["requester"].get("runtime_cell_id"))
             elif kind == "tool_call_runtime_ended":
+                if attribution is not None and not isinstance(p.get("tool_call_id"), str):
+                    continue
                 call = calls.get(nested.get(p["tool_call_id"]))
                 if call:
                     status = p.get("status")
@@ -185,13 +212,16 @@ def measure(root, count):
         call["observed_result_tokens"] = (sum(sum(d["part_tokens"]) for d in deliveries)
                                           if deliveries and all(d["part_tokens"] is not None for d in deliveries)
                                           else None)
-    return dict(schema_version=1, scope="root-thread observed components", inference_requests=len(requests),
+    report = dict(schema_version=1, scope="root-thread observed components", inference_requests=len(requests),
                 model_tool_rounds=len(tool_rounds), calls=list(calls.values()), schemas=schemas, messages=messages,
                 evidence_sha256=digest.hexdigest(),
                 schema_representation="sorted compact JSON, UTF-8, unescaped Unicode",
                 observed_schema_tokens=sum(s["tokens"] for s in schemas) if schema_list_observed else None,
                 omissions=sorted(omissions), complete_context_tokens=None, portable_transcript_tokens=None,
                 context_limitation="Protocol framing, hidden content and server-retained context are unmeasured.")
+    if attribution is not None:
+        report["runtime_attribution"] = attribution.finish(calls, omissions)
+    return report
 
 
 def capture(args, directory):
@@ -219,7 +249,9 @@ def main():
     live.add_argument("question", choices=[q["id"] for q in private_json(ROOT / "questions.json")])
     live.add_argument("trial", type=int)
     live.add_argument("--retain", type=Path, help="create a new private directory outside the checkout")
-    commands.add_parser("replay").add_argument("directory", type=Path)
+    replay = commands.add_parser("replay")
+    replay.add_argument("directory", type=Path)
+    replay.add_argument("--runtime-attribution", action="store_true")
     args = parser.parse_args()
     try:
         import tiktoken
@@ -239,7 +271,8 @@ def main():
             else:
                 directory = args.directory
             try:
-                report = measure(directory, lambda text: len(encoder.encode_ordinary(text)))
+                report = measure(directory, lambda text: len(encoder.encode_ordinary(text)),
+                                 runtime_attribution=getattr(args, "runtime_attribution", False))
             except (OSError, ValueError, KeyError, TypeError, AttributeError):
                 if trial is None:
                     raise
