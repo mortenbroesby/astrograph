@@ -489,7 +489,8 @@
     ],
     "write_roots": [
       "benchmarks/rmcp-trial/",
-      "specs/architecture/rmcp-trial.md"
+      "specs/architecture/rmcp-trial.md",
+      ".github/workflows/rmcp-trial.yml"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
