@@ -10,7 +10,7 @@ The first release targets frontend TypeScript and React in Codex CLI. Repository
 
 The Rust server can [search source](../src/search.rs), [find declarations](../src/declarations.rs), and [verify a selected declaration after an edit](../src/selection.rs). A [local index](../src/index.rs) reuses work across sessions.
 
-Cross-file discovery is still an open problem. On two pinned Frontend Lab questions, scripted searches found two of four required steps on one and all four on the other. Both native client smoke trials missed the citation requirements. [Traversal results](../benchmarks/frontend-lab/README.md)
+Cross-file discovery is still an open problem. On two pinned Frontend Lab questions, scripted searches found two of four required steps on one and all four on the other. Both initial native trials missed the citation requirements. Two subsequent Codex runs passed on Canvas TV. [Traversal results](../benchmarks/frontend-lab/README.md) · [Native repeats](../benchmarks/frontend-lab/native-repeat.md)
 
 ## Plan
 
