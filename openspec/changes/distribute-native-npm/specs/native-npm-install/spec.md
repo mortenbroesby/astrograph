@@ -13,6 +13,13 @@ The astrograph npm package and its universal native executable SHALL use matchin
 
 Staging SHALL pack the existing astrograph package once with its npm bin pointing directly to one universal Mach-O at package/bin/astrograph in the tgz. Staging SHALL verify that its x86_64 and arm64 slices correspond to the exact reviewed Rust builds and check both with `lipo -verify_arch x86_64 arm64`. Both native jobs SHALL install the same archive with lifecycle scripts disabled.
 
+#### Scenario: Inspect the native artifacts and npm archive
+
+- **WHEN** either native job submits an artifact for release verification
+- **THEN** the artifact SHALL contain exactly one tgz. Its manifest SHALL map the astrograph command to bin/astrograph, list only darwin for os and list exactly arm64 and x64 for cpu.
+- **AND** the archive SHALL contain package/bin/astrograph as its sole executable and may contain normal package metadata, README and license files.
+- **AND** verification SHALL reject absent or extra tgzs, a missing executable, JS/bootstrap launchers, extra native binaries, platform packages and package dependencies.
+
 #### Scenario: Retrieve exact source after installation
 
 - **WHEN** a developer installs the staged release on Apple Silicon or Intel macOS from a disposable registry in a clean prefix
