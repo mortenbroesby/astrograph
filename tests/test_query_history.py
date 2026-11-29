@@ -64,7 +64,7 @@ for raw in sys.stdin:
     word = json.loads(raw)['params']['arguments']['query']
     line, start = (2, 6) if word == 'other' else (1, 0)
     hit = dict(path='file.ts', start_byte=start, end_byte=start+len(word), start_line=line, end_line=line, excerpt=word)
-    print(json.dumps(dict(result=dict(content=[dict(text=json.dumps([hit]))], structuredContent=dict(source_coverage={})))), flush=True)
+    print(json.dumps(dict(result=dict(content=[dict(text=json.dumps([hit])), dict(text='Results truncated to fit the byte budget.')], structuredContent=dict(source_coverage={})))), flush=True)
 ''')
             server.chmod(0o700)
             for target in ('first', 'other'):
@@ -74,4 +74,5 @@ for raw in sys.stdin:
                     self.assertEqual(row['status'], 'passed', row)
                     self.assertEqual(row['queries']['different'], target)
                     for content in row['response_text'].values():
+                        self.assertEqual(content['additional_text'], ['Results truncated to fit the byte budget.'])
                         self.assertEqual(content['sha256'], hashlib.sha256(content['text'].encode()).hexdigest())

@@ -67,6 +67,11 @@ def collect(args):
                 if "text" in item:
                     text = item.pop("text")
                     report["contents"][item["sha256"]] = dict(text=text, tokens=None)
+                    item["additional_refs"] = []
+                    for notice in item.pop("additional_text"):
+                        ref = sha(notice)
+                        item["additional_refs"].append(ref)
+                        report["contents"][ref] = dict(text=notice, tokens=None)
             pair["observations"].append(dict(condition=condition, row=row))
             save(args.output, report)
 
@@ -134,6 +139,9 @@ def replay(report, pair_id=None):
                     continue
                 ref = item["sha256"]
                 seen.add(ref)
+                for notice in item.get("additional_refs", []):
+                    require(notice in content, "unbound additional response text")
+                    seen.add(notice)
                 raw = content[ref]["text"]
                 fingerprint = sha(json.dumps(dict(hits=json.loads(raw),coverage=item["coverage"]), sort_keys=True))
                 require(row["fingerprints"].get(key, fingerprint) == fingerprint, "response content differs from grade")

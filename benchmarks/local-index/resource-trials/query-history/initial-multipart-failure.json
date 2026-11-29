@@ -1,0 +1,1153 @@
+{
+  "schema": 1,
+  "protocol_sha256": "db59b3c8816efc72dcb59dd14c533cda61ec05a1100fc9e09e18a366feca3625",
+  "binary_sha256": "a1c41f6d5bfe064515b4e8969d45e35d4a994e85364360fba5e0ba4309ada230",
+  "tree": "675dfd895848533c6a984399f45fb8a43067e204",
+  "host": {
+    "system": "Darwin",
+    "release": "22.6.0",
+    "machine": "x86_64"
+  },
+  "contents": {},
+  "pairs": [
+    {
+      "id": "primary-1",
+      "observations": [
+        {
+          "condition": "repeat",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.007480919361114502
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.33710418175905943,
+              "receipt_seconds": 0.2914673611521721
+            },
+            "load_before": [
+              181.1640625,
+              198.00048828125,
+              160.1884765625
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "useShallow",
+              "different": "useShallow",
+              "restart": "useShallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "load_after": [
+              181.1640625,
+              198.00048828125,
+              160.1884765625
+            ]
+          }
+        },
+        {
+          "condition": "changed",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.009306900203227997
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.21794284600764513,
+              "receipt_seconds": 0.1767883226275444
+            },
+            "load_before": [
+              181.1640625,
+              198.00048828125,
+              160.1884765625
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "shallow",
+              "different": "useShallow",
+              "restart": "useShallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "load_after": [
+              181.1640625,
+              198.00048828125,
+              160.1884765625
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "primary-2",
+      "observations": [
+        {
+          "condition": "changed",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.013347351923584938
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.4898519432172179,
+              "receipt_seconds": 0.18160633742809296
+            },
+            "load_before": [
+              181.1640625,
+              198.00048828125,
+              160.1884765625
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "useShallow",
+              "different": "shallow",
+              "restart": "shallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "load_after": [
+              181.1640625,
+              198.00048828125,
+              160.1884765625
+            ]
+          }
+        },
+        {
+          "condition": "repeat",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.010142276994884014
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.5066964933648705,
+              "receipt_seconds": 0.4481150470674038
+            },
+            "load_before": [
+              181.1640625,
+              198.00048828125,
+              160.1884765625
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "shallow",
+              "different": "shallow",
+              "restart": "shallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "load_after": [
+              181.1640625,
+              198.00048828125,
+              160.1884765625
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "primary-3",
+      "observations": [
+        {
+          "condition": "repeat",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.008420545607805252
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.3357914797961712,
+              "receipt_seconds": 0.2962726429104805
+            },
+            "load_before": [
+              181.1640625,
+              198.00048828125,
+              160.1884765625
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "shallow",
+              "different": "shallow",
+              "restart": "shallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "load_after": [
+              181.1640625,
+              198.00048828125,
+              160.1884765625
+            ]
+          }
+        },
+        {
+          "condition": "changed",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.008798916824162006
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.34876850713044405,
+              "receipt_seconds": 0.3029148243367672
+            },
+            "load_before": [
+              181.1640625,
+              198.00048828125,
+              160.1884765625
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "useShallow",
+              "different": "shallow",
+              "restart": "shallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "load_after": [
+              173.22314453125,
+              196.07421875,
+              159.72998046875
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "primary-4",
+      "observations": [
+        {
+          "condition": "changed",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.005968458019196987
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.25686824414879084,
+              "receipt_seconds": 0.21279514580965042
+            },
+            "load_before": [
+              173.22314453125,
+              196.07421875,
+              159.72998046875
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "shallow",
+              "different": "useShallow",
+              "restart": "useShallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "load_after": [
+              173.22314453125,
+              196.07421875,
+              159.72998046875
+            ]
+          }
+        },
+        {
+          "condition": "repeat",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.008162310346961021
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.38343234919011593,
+              "receipt_seconds": 0.3275159755721688
+            },
+            "load_before": [
+              173.22314453125,
+              196.07421875,
+              159.72998046875
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "useShallow",
+              "different": "useShallow",
+              "restart": "useShallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "load_after": [
+              173.22314453125,
+              196.07421875,
+              159.72998046875
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "primary-5",
+      "observations": [
+        {
+          "condition": "repeat",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.009106369689106941
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.2488325498998165,
+              "receipt_seconds": 0.20462001580744982
+            },
+            "load_before": [
+              173.22314453125,
+              196.07421875,
+              159.72998046875
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "useShallow",
+              "different": "useShallow",
+              "restart": "useShallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "load_after": [
+              173.22314453125,
+              196.07421875,
+              159.72998046875
+            ]
+          }
+        },
+        {
+          "condition": "changed",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.008971908129751682
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.22679546102881432,
+              "receipt_seconds": 0.171168171800673
+            },
+            "load_before": [
+              173.22314453125,
+              196.07421875,
+              159.72998046875
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "shallow",
+              "different": "useShallow",
+              "restart": "useShallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "load_after": [
+              173.22314453125,
+              196.07421875,
+              159.72998046875
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "primary-6",
+      "observations": [
+        {
+          "condition": "changed",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.005459621548652649
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.23418573383241892,
+              "receipt_seconds": 0.18473373353481293
+            },
+            "load_before": [
+              173.22314453125,
+              196.07421875,
+              159.72998046875
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "useShallow",
+              "different": "shallow",
+              "restart": "shallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "load_after": [
+              173.22314453125,
+              196.07421875,
+              159.72998046875
+            ]
+          }
+        },
+        {
+          "condition": "repeat",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.01270216517150402
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.35225062631070614,
+              "receipt_seconds": 0.3078128658235073
+            },
+            "load_before": [
+              173.22314453125,
+              196.07421875,
+              159.72998046875
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "shallow",
+              "different": "shallow",
+              "restart": "shallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "load_after": [
+              173.22314453125,
+              196.07421875,
+              159.72998046875
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "primary-7",
+      "observations": [
+        {
+          "condition": "repeat",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.014072232879698277
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.3354505868628621,
+              "receipt_seconds": 0.29645959194749594
+            },
+            "load_before": [
+              173.22314453125,
+              196.07421875,
+              159.72998046875
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "shallow",
+              "different": "shallow",
+              "restart": "shallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "load_after": [
+              173.22314453125,
+              196.07421875,
+              159.72998046875
+            ]
+          }
+        },
+        {
+          "condition": "changed",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.00895865261554718
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.21636020857840776,
+              "receipt_seconds": 0.1793761095032096
+            },
+            "load_before": [
+              173.22314453125,
+              196.07421875,
+              159.72998046875
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "useShallow",
+              "different": "shallow",
+              "restart": "shallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "load_after": [
+              173.22314453125,
+              196.07421875,
+              159.72998046875
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "primary-8",
+      "observations": [
+        {
+          "condition": "changed",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.009213102050125599
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.28252435475587845,
+              "receipt_seconds": 0.23408442921936512
+            },
+            "load_before": [
+              173.22314453125,
+              196.07421875,
+              159.72998046875
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "shallow",
+              "different": "useShallow",
+              "restart": "useShallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "load_after": [
+              162.474609375,
+              193.46630859375,
+              159.0224609375
+            ]
+          }
+        },
+        {
+          "condition": "repeat",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.008955531753599644
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.21891309972852468,
+              "receipt_seconds": 0.18086039926856756
+            },
+            "load_before": [
+              162.474609375,
+              193.46630859375,
+              159.0224609375
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "useShallow",
+              "different": "useShallow",
+              "restart": "useShallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "load_after": [
+              162.474609375,
+              193.46630859375,
+              159.0224609375
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "diagnostic-1",
+      "observations": [
+        {
+          "condition": "repeat",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.0075252605602145195
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.2725754762068391,
+              "receipt_seconds": 0.21518648508936167
+            },
+            "load_before": [
+              162.474609375,
+              193.46630859375,
+              159.0224609375
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "useShallow",
+              "different": "useShallow",
+              "restart": "useShallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "declaration_diagnostics": {},
+            "load_after": [
+              162.474609375,
+              193.46630859375,
+              159.0224609375
+            ]
+          }
+        },
+        {
+          "condition": "changed",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.009027201682329178
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.6342539880424738,
+              "receipt_seconds": 0.5916258664801717
+            },
+            "load_before": [
+              162.474609375,
+              193.46630859375,
+              159.0224609375
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "shallow",
+              "different": "useShallow",
+              "restart": "useShallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "declaration_diagnostics": {},
+            "load_after": [
+              162.474609375,
+              193.46630859375,
+              159.0224609375
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "diagnostic-2",
+      "observations": [
+        {
+          "condition": "changed",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.006097611039876938
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.2756139310076833,
+              "receipt_seconds": 0.1685070674866438
+            },
+            "load_before": [
+              162.474609375,
+              193.46630859375,
+              159.0224609375
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "useShallow",
+              "different": "shallow",
+              "restart": "shallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "declaration_diagnostics": {},
+            "load_after": [
+              162.474609375,
+              193.46630859375,
+              159.0224609375
+            ]
+          }
+        },
+        {
+          "condition": "repeat",
+          "row": {
+            "status": "failed",
+            "seconds": {
+              "cold_spawn": 0.007523776963353157
+            },
+            "graded_seconds": {},
+            "fingerprints": {},
+            "processes": [
+              {
+                "invocation": "cold",
+                "user_seconds": null,
+                "system_seconds": null,
+                "peak_rss_bytes": null,
+                "reason": "process did not complete",
+                "collector": null,
+                "scope": "server process and any children included by collector",
+                "original_units": null,
+                "voluntary_switches": null,
+                "involuntary_switches": null,
+                "minor_faults": null,
+                "major_faults": null
+              }
+            ],
+            "error": "invalid response JSON",
+            "failure": {
+              "stage": "cold",
+              "seconds_through_cleanup": 0.2593718823045492,
+              "receipt_seconds": 0.21720630954951048
+            },
+            "load_before": [
+              162.474609375,
+              193.46630859375,
+              159.0224609375
+            ],
+            "cache_file_bytes": null,
+            "queries": {
+              "cold": "shallow",
+              "different": "shallow",
+              "restart": "shallow",
+              "edit": "useShalloZ"
+            },
+            "response_text": {
+              "cold": {}
+            },
+            "request_seconds": {},
+            "declaration_diagnostics": {},
+            "load_after": [
+              162.474609375,
+              193.46630859375,
+              159.0224609375
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "tokenizer": {
+    "package": "tiktoken",
+    "version": "0.14.0",
+    "encoding": "o200k_base"
+  }
+}

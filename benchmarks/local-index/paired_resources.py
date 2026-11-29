@@ -87,10 +87,13 @@ def response(process, root, query, mode, timeout, capture=None):
         if capture is not None:
             result = reply.get("result", {}) if isinstance(reply, dict) else {}
             parts = result.get("content") if isinstance(result, dict) else None
-            text = parts[0].get("text") if isinstance(parts, list) and len(parts) == 1 and isinstance(parts[0], dict) else None
+            text = parts[0].get("text") if isinstance(parts, list) and parts and isinstance(parts[0], dict) else None
             if not isinstance(text, str):
                 raise ValueError('response text is not a string')
-            capture.update(text=text, sha256=hashlib.sha256(text.encode('utf-8')).hexdigest(),
+            additional = [part.get("text") for part in parts[1:] if isinstance(part, dict)]
+            if len(additional) != len(parts)-1 or not all(isinstance(part, str) for part in additional):
+                raise GradeError("invalid additional MCP text content")
+            capture.update(additional_text=additional, text=text, sha256=hashlib.sha256(text.encode('utf-8')).hexdigest(),
                            coverage=result.get('structuredContent', {}).get('source_coverage'))
         fingerprint, hits = graded_hits(reply, root)
     except (ValueError, KeyError, IndexError, TypeError) as error:
