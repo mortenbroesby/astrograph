@@ -1,0 +1,402 @@
+{
+  "trials": [
+    {
+      "pair": 1,
+      "condition": "scan",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 1.641616,
+        "different": 1.763809,
+        "restart": 0.954684,
+        "edit": 1.649503
+      },
+      "cache_file_bytes": 0,
+      "shutdown_seconds": [
+        0.001181,
+        0.001716
+      ]
+    },
+    {
+      "pair": 1,
+      "condition": "candidate",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 4.252378,
+        "different": 2.140953,
+        "restart": 0.150216,
+        "edit": 0.267641
+      },
+      "cache_file_bytes": 651264,
+      "shutdown_seconds": [
+        0.473473,
+        0.006069
+      ]
+    },
+    {
+      "pair": 2,
+      "condition": "candidate",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 1.870422,
+        "different": 1.744387,
+        "restart": 0.127895,
+        "edit": 0.11073
+      },
+      "cache_file_bytes": 655360,
+      "shutdown_seconds": [
+        0.275528,
+        0.00556
+      ]
+    },
+    {
+      "pair": 2,
+      "condition": "scan",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 0.97741,
+        "different": 0.934186,
+        "restart": 1.176383,
+        "edit": 1.067137
+      },
+      "cache_file_bytes": 0,
+      "shutdown_seconds": [
+        0.001052,
+        0.001243
+      ]
+    },
+    {
+      "pair": 3,
+      "condition": "scan",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 0.96087,
+        "different": 0.961754,
+        "restart": 1.725392,
+        "edit": 1.412096
+      },
+      "cache_file_bytes": 0,
+      "shutdown_seconds": [
+        0.001495,
+        0.001308
+      ]
+    },
+    {
+      "pair": 3,
+      "condition": "candidate",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 1.425694,
+        "different": 1.23486,
+        "restart": 0.117303,
+        "edit": 0.103306
+      },
+      "cache_file_bytes": 655360,
+      "shutdown_seconds": [
+        0.3169,
+        0.009524
+      ]
+    },
+    {
+      "pair": 4,
+      "condition": "candidate",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 2.015832,
+        "different": 1.857686,
+        "restart": 0.196023,
+        "edit": 0.167371
+      },
+      "cache_file_bytes": 651264,
+      "shutdown_seconds": [
+        0.221597,
+        0.005906
+      ]
+    },
+    {
+      "pair": 4,
+      "condition": "scan",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 1.247919,
+        "different": 1.094247,
+        "restart": 1.317809,
+        "edit": 1.039251
+      },
+      "cache_file_bytes": 0,
+      "shutdown_seconds": [
+        0.001235,
+        0.001365
+      ]
+    },
+    {
+      "pair": 5,
+      "condition": "scan",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 0.985575,
+        "different": 0.97955,
+        "restart": 1.551931,
+        "edit": 1.593733
+      },
+      "cache_file_bytes": 0,
+      "shutdown_seconds": [
+        0.001294,
+        0.00118
+      ]
+    },
+    {
+      "pair": 5,
+      "condition": "candidate",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 1.253699,
+        "different": 1.078622,
+        "restart": 0.134811,
+        "edit": 0.063718
+      },
+      "cache_file_bytes": 651264,
+      "shutdown_seconds": [
+        0.331621,
+        0.005809
+      ]
+    },
+    {
+      "pair": 1,
+      "condition": "scan",
+      "corpus": "zustand",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 0.165176,
+        "different": 0.248527,
+        "restart": 0.161787,
+        "edit": 0.212119
+      },
+      "cache_file_bytes": 0,
+      "shutdown_seconds": [
+        0.000931,
+        0.000916
+      ]
+    },
+    {
+      "pair": 1,
+      "condition": "candidate",
+      "corpus": "zustand",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 0.190986,
+        "different": 0.315946,
+        "restart": 0.047872,
+        "edit": 0.025287
+      },
+      "cache_file_bytes": 131072,
+      "shutdown_seconds": [
+        0.06138,
+        0.003033
+      ]
+    },
+    {
+      "pair": 2,
+      "condition": "candidate",
+      "corpus": "zustand",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 0.578557,
+        "different": 1.243608,
+        "restart": 0.052049,
+        "edit": 0.01992
+      },
+      "cache_file_bytes": 131072,
+      "shutdown_seconds": [
+        0.005251,
+        0.002893
+      ]
+    },
+    {
+      "pair": 2,
+      "condition": "scan",
+      "corpus": "zustand",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 0.374735,
+        "different": 0.176618,
+        "restart": 0.296053,
+        "edit": 0.197656
+      },
+      "cache_file_bytes": 0,
+      "shutdown_seconds": [
+        0.002255,
+        0.001006
+      ]
+    },
+    {
+      "pair": 3,
+      "condition": "scan",
+      "corpus": "zustand",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 0.201195,
+        "different": 0.166557,
+        "restart": 0.198651,
+        "edit": 0.152773
+      },
+      "cache_file_bytes": 0,
+      "shutdown_seconds": [
+        0.001121,
+        0.001087
+      ]
+    },
+    {
+      "pair": 3,
+      "condition": "candidate",
+      "corpus": "zustand",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 0.228273,
+        "different": 0.20237,
+        "restart": 0.053662,
+        "edit": 0.023063
+      },
+      "cache_file_bytes": 131072,
+      "shutdown_seconds": [
+        0.006039,
+        0.002605
+      ]
+    },
+    {
+      "pair": 4,
+      "condition": "candidate",
+      "corpus": "zustand",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 0.230976,
+        "different": 0.239685,
+        "restart": 0.051896,
+        "edit": 0.027777
+      },
+      "cache_file_bytes": 131072,
+      "shutdown_seconds": [
+        0.012698,
+        0.01521
+      ]
+    },
+    {
+      "pair": 4,
+      "condition": "scan",
+      "corpus": "zustand",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 0.159711,
+        "different": 0.165961,
+        "restart": 0.149228,
+        "edit": 0.148461
+      },
+      "cache_file_bytes": 0,
+      "shutdown_seconds": [
+        0.00096,
+        0.001248
+      ]
+    },
+    {
+      "pair": 5,
+      "condition": "scan",
+      "corpus": "zustand",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 0.160284,
+        "different": 0.15972,
+        "restart": 0.207011,
+        "edit": 0.16252
+      },
+      "cache_file_bytes": 0,
+      "shutdown_seconds": [
+        0.001523,
+        0.001109
+      ]
+    },
+    {
+      "pair": 5,
+      "condition": "candidate",
+      "corpus": "zustand",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 1.459351,
+        "different": 0.424577,
+        "restart": 0.088128,
+        "edit": 0.018317
+      },
+      "cache_file_bytes": 131072,
+      "shutdown_seconds": [
+        0.035874,
+        0.002879
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "corpus": "nemlig",
+      "condition": "scan",
+      "peak_rss_bytes": 8900608,
+      "cache_bytes": 0,
+      "foreground_stats": null
+    },
+    {
+      "corpus": "nemlig",
+      "condition": "cold",
+      "peak_rss_bytes": 11894784,
+      "cache_bytes": 651264,
+      "foreground_stats": "astrograph declarations parsed=132 reused=0"
+    },
+    {
+      "corpus": "nemlig",
+      "condition": "warm",
+      "peak_rss_bytes": 4485120,
+      "cache_bytes": 651264,
+      "foreground_stats": "astrograph declarations parsed=0 reused=132"
+    },
+    {
+      "corpus": "nemlig",
+      "condition": "reset",
+      "peak_rss_bytes": 11808768,
+      "cache_bytes": 651264,
+      "foreground_stats": "astrograph declarations parsed=132 reused=0"
+    },
+    {
+      "corpus": "zustand",
+      "condition": "scan",
+      "peak_rss_bytes": 7262208,
+      "cache_bytes": 0,
+      "foreground_stats": null
+    },
+    {
+      "corpus": "zustand",
+      "condition": "cold",
+      "peak_rss_bytes": 9314304,
+      "cache_bytes": 131072,
+      "foreground_stats": "astrograph declarations parsed=33 reused=0"
+    },
+    {
+      "corpus": "zustand",
+      "condition": "warm",
+      "peak_rss_bytes": 3702784,
+      "cache_bytes": 131072,
+      "foreground_stats": "astrograph declarations parsed=0 reused=33"
+    },
+    {
+      "corpus": "zustand",
+      "condition": "reset",
+      "peak_rss_bytes": 9678848,
+      "cache_bytes": 131072,
+      "foreground_stats": "astrograph declarations parsed=33 reused=0"
+    }
+  ]
+}
