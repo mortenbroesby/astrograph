@@ -27,6 +27,8 @@ Use the [roadmap](../specs/roadmap.md) for product order and the [task queue](ta
 
 ## Stage 1 retrieval contracts · [#175](https://github.com/mortenbroesby/astrograph/issues/175)
 
+Active proposal: [Trace frontend behavior](../openspec/changes/trace-frontend-behavior/proposal.md).
+
 - [x] Exercise the local stdio lexical discovery prototype on the refactor journey. [Prototype trial](https://github.com/mortenbroesby/astrograph/pull/178)
 - [ ] Use the agreed drivers from #173 and reviewed evidence from #174 to settle the [API](../specs/api-design/README.md) and [architecture](../specs/architecture/README.md). Specify versioning, byte and line coordinates, duplicate selection, refresh, stale handles, partial coverage, invalid roots and serialized budgets.
 - [ ] Record alternatives, costs and reversal criteria for parser/index decisions in the [ADR log](../specs/architecture/adrs.md). Obtain owner review for consequential choices.
