@@ -1,0 +1,79 @@
+{
+  "id": "canvas-tv-remote",
+  "revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+  "trial": 3,
+  "client": "codex",
+  "version": "codex-cli 0.162.1",
+  "elapsed_seconds": 53.7,
+  "process_status": 0,
+  "status": "passed",
+  "model": null,
+  "native_usage": {
+    "input_tokens": 221621,
+    "cached_input_tokens": 202368,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 913,
+    "reasoning_output_tokens": 0
+  },
+  "tool_calls": [
+    {
+      "name": "command_execution",
+      "ok": true
+    },
+    {
+      "name": "command_execution",
+      "ok": true
+    },
+    {
+      "name": "command_execution",
+      "ok": true
+    },
+    {
+      "name": "command_execution",
+      "ok": true
+    },
+    {
+      "name": "command_execution",
+      "ok": true
+    },
+    {
+      "name": "command_execution",
+      "ok": true
+    },
+    {
+      "name": "command_execution",
+      "ok": true
+    }
+  ],
+  "portable_transcript_tokens": null,
+  "response": {
+    "answer": "onDirection focusKey ArrowDown stays",
+    "citations": [
+      {
+        "path": "shared/ui/src/direction-pad.tsx",
+        "start": 38,
+        "end": 45,
+        "excerpt": "        ).map(([direction, arrow]) => (\n          <Button\n            key={direction}\n            disabled={disabled}\n            className={`lab-${direction}`}\n            variant=\"outline\"\n            aria-label={`Move ${direction}`}\n            onClick={() => onDirection(direction)}"
+      },
+      {
+        "path": "demos/canvas-tv/remote-pad.tsx",
+        "start": 12,
+        "end": 17,
+        "excerpt": "    <DirectionPad\n      className=\"tv-remote\"\n      disabled={disabled}\n      onDirection={(direction) => dispatch(focusKey(direction))}\n      onSelect={() => dispatch('Enter')}\n      onBack={() => dispatch('Escape')}"
+      },
+      {
+        "path": "gallery/demo-kit/focus.ts",
+        "start": 2,
+        "end": 9,
+        "excerpt": "const keys = {\n  up: 'ArrowUp',\n  down: 'ArrowDown',\n  left: 'ArrowLeft',\n  right: 'ArrowRight',\n  select: 'Enter',\n  back: 'Escape',\n} as const;"
+      },
+      {
+        "path": "demos/canvas-tv/navigation.ts",
+        "start": 36,
+        "end": 41,
+        "excerpt": "  if (key === 'ArrowUp' || key === 'ArrowDown') {\n    return {\n      ...state,\n      row: Math.max(0, Math.min(rows.length - 1, state.row + (key === 'ArrowDown' ? 1 : -1))),\n    };\n  }"
+      }
+    ]
+  },
+  "tree": "48cf57078af22a87803f92059ccc4e4478211380"
+}
