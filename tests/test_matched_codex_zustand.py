@@ -40,6 +40,16 @@ with patch.object(check_private.subprocess, 'check_output', return_value=b'wrong
                              capture_output=True, text=True, check=True)
         self.assertEqual(run.stdout.strip(), "private evidence mismatch")
 
+    def test_private_wrong_source_control_uses_directed_answer_and_preserves_costs(self):
+        control = check_private.wrong_source_control(MATCHED)
+        self.assertEqual(control["arm"], "directed")
+        self.assertFalse(control["grounded"])
+        self.assertTrue(control["strict_format"])
+        self.assertEqual(set(control["failure_reasons"]), {
+            "incomplete source: cache", "incomplete source: invoke",
+            "incomplete source: equal", "incomplete source: different"})
+        self.assertTrue(control["costs_preserved"])
+
     def test_private_ref_cannot_escape_or_follow_symlink(self):
         import tempfile
         with tempfile.TemporaryDirectory() as directory:
@@ -54,6 +64,11 @@ with patch.object(check_private.subprocess, 'check_output', return_value=b'wrong
             (bundle / "payloads/1.json").symlink_to(outside)
             with self.assertRaisesRegex(ValueError,"evidence mismatch"):
                 check_private.checked_payload(bundle,dict(ref,path="payloads/1.json"),"tool_invocation")
+
+    def test_operator_review_command_checks_an_omitted_slot(self):
+        receipt = check_private.omitted_slot_control(MATCHED)
+        self.assertEqual(receipt["removed_slot"], 8)
+        self.assertTrue(receipt["rejected"])
 
     def test_omitted_trial_is_rejected(self):
         self.inputs[0].pop()
