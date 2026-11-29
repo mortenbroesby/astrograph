@@ -22,6 +22,9 @@ globset = "0.4"
 ignore = "0.4"
 tree-sitter = "0.27.2"
 tree-sitter-typescript = "0.23.2"
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+blake3 = "1.8.8"
+serde = { version = "1.0.229", features = ["derive"] }
 
 [dev-dependencies]
 proptest = { version = "1", default-features = false, features = ["std"] }
@@ -31,3 +34,7 @@ criterion = { version = "0.8.2", default-features = false }
 name = "retrieval"
 path = "benchmarks/retrieval.rs"
 harness = false
+
+[[test]]
+name = "cache"
+path = "rust/tests/cache.rs"

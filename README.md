@@ -99,3 +99,9 @@ python3 rust/tests/worktrees.py target/debug/astrograph
 ```
 
 See [Contributing](CONTRIBUTING.md) for toolchain and review conventions, [Security](SECURITY.md) for reporting concerns, and [LICENSE](LICENSE) for Astrograph’s MIT license.
+
+### Trial persistent declaration lookup
+
+Create a private cache directory outside the checkout and pass its absolute path in the server environment as `ASTROGRAPH_CACHE_DIR`. Codex and Copilot processes may point to the same directory. Each request discovers files in its own live worktree. Matching file contents and grammar reuse stored declaration spans, including parse-failure coverage. Each returned excerpt comes from the live file. Without an available cache the server can scan normally.
+
+The prototype caches declarations and selections. Set `ASTROGRAPH_INDEX_STATS=1` to emit per-query parse and reuse counts on stderr. To return to scan mode, unset the cache directory variable for the server. The cache is disposable and can be removed after clients exit.
