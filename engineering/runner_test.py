@@ -1,5 +1,6 @@
 """Exercise the shipped runner like a new session in an isolated linked worktree."""
 import json
+import hashlib
 import fcntl
 import signal
 import os
@@ -73,8 +74,12 @@ class RunnerTest(unittest.TestCase):
         self.runner("submit", ok=False)
 
     def test_hosted_verifier_receives_only_current_local_evidence(self):
+        taskfile = self.work / "engineering/tasks.json"
+        tasks = json.loads(taskfile.read_text())
+        tasks[0]["publication_issue"] = 238
+        taskfile.write_text(json.dumps(tasks))
         (self.work / ".gitignore").write_text("/target/\n")
-        self.call("git", "add", ".gitignore")
+        self.call("git", "add", ".gitignore", "engineering/tasks.json")
         self.call("git", "commit", "-qm", "ignore local evidence")
         base = self.call("git", "rev-parse", "HEAD")
         self.runner("start", "--base", base)
@@ -97,12 +102,22 @@ class RunnerTest(unittest.TestCase):
         verify_url = "https://github.com/mortenbroesby/astrograph/actions/runs/17/job/51"
         (evidence / "ci.json").write_text(json.dumps({"headSha": candidate, "conclusion": "success", "jobs": [
             {"databaseId": 51, "name": "verify", "status": "completed", "conclusion": "success", "url": verify_url}]}))
-        self.env.update(HEAD_FIXTURE=candidate, SAVED_PROMPT=str(self.work.with_name("prompt")))
+        comment = {"id": 123, "html_url": "https://github.com/mortenbroesby/astrograph/issues/238#issuecomment-123",
+                   "issue_url": "https://api.github.com/repos/mortenbroesby/astrograph/issues/238",
+                   "body": "publication sentinel", "updated_at": "2026-01-01T00:00:00Z"}
+        raw = json.dumps(comment, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+        receipt = {"comment": comment, "sha256": hashlib.sha256(raw).hexdigest()}
+        publication = evidence / "publication.json"
+        publication.write_text(json.dumps(receipt))
+        self.env.update(HEAD_FIXTURE=candidate, SAVED_PROMPT=str(self.work.with_name("prompt")),
+                        COMMENT_FIXTURE=json.dumps(comment))
         gh = self.native.with_name("gh")
         gh.write_text("""#!/usr/bin/env python3
 import os, sys, json
 head = os.environ["HEAD_FIXTURE"]
-if sys.argv[-1].endswith("pulls/4"):
+if sys.argv[-1].endswith("issues/comments/123"):
+    print(os.environ["COMMENT_FIXTURE"])
+elif sys.argv[-1].endswith("pulls/4"):
     print(json.dumps({"head":{"sha":head},"base":{"ref":"main"}}))
 elif sys.argv[-1].endswith("/jobs"):
     print(json.dumps({"jobs":[{"name":n,"id":i,"head_sha":head,"conclusion":"success"} for n,i in (("verify",51),("rust",52))]}))
@@ -117,16 +132,44 @@ else: sys.exit(2)
 """)
         gh.chmod(0o700)
         self.native_script('for arg do last="$arg"; done\nprintf "%s" "$last" > "$SAVED_PROMPT"\nexit 1\n')
+        for invalid in (dict(receipt, sha256="0" * 64),
+                        dict(receipt, comment=dict(comment, body="changed")),
+                        dict(receipt, comment=dict(comment, issue_url=comment["issue_url"] + "0"))):
+            publication.write_text(json.dumps(invalid))
+            before = len(json.loads(self.runner("status"))["attempts"])
+            self.runner("attempt", "--role", "verifier", "--pr", "4", ok=False)
+            self.assertEqual(len(json.loads(self.runner("status"))["attempts"]), before)
+            self.assertFalse(Path(self.env["SAVED_PROMPT"]).exists())
+        changed = dict(comment, body="changed")
+        changed_bytes = json.dumps(changed, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+        publication.write_text(json.dumps(dict(comment=changed, sha256=hashlib.sha256(changed_bytes).hexdigest())))
+        self.runner("attempt", "--role", "verifier", "--pr", "4", ok=False)
+        self.assertEqual(len(json.loads(self.runner("status"))["attempts"]), before)
+        publication.unlink()
+        publication.symlink_to(evidence / "unexpected-secret")
+        self.runner("attempt", "--role", "verifier", "--pr", "4", ok=False)
+        self.assertEqual(len(json.loads(self.runner("status"))["attempts"]), before)
+        publication.unlink()
+        publication.write_bytes(b"x" * (1024 * 1024 + 1))
+        self.runner("attempt", "--role", "verifier", "--pr", "4", ok=False)
+        self.assertEqual(len(json.loads(self.runner("status"))["attempts"]), before)
+        publication.write_text(json.dumps(receipt))
         self.runner("attempt", "--role", "verifier", "--pr", "4", ok=False)
         prompt = Path(self.env["SAVED_PROMPT"]).read_text()
+        self.assertIn("publication.json", prompt)
+        self.assertIn(receipt["sha256"], prompt)
+        self.assertNotIn("publication sentinel", prompt)
+        self.assertNotIn("publication sentinel", self.runner("status"))
         for name in ("target/replay-review", "ci.json", "verify.log", "matrix/wrong.json",
                      "event_processor_with_jsonl_output.rs"):
             self.assertIn(name, prompt)
         for excluded in ("unexpected-secret", "protocol.rs", "private fixture", "private source"):
             self.assertNotIn(excluded, prompt)
         (evidence / "ci.json").write_text('{"headSha":"stale"}')
+        publication.unlink()
         self.runner("attempt", "--role", "verifier", "--pr", "4", ok=False)
         self.assertNotIn("matrix/wrong.json", Path(self.env["SAVED_PROMPT"]).read_text())
+        self.assertNotIn("publication.json", Path(self.env["SAVED_PROMPT"]).read_text())
 
     def test_clean_candidate_and_independent_role(self):
         self.runner("start", "--base", self.base)

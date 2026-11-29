@@ -1,5 +1,9 @@
 ## 1. Authenticate an ordinary review receipt
 
-- [ ] 1.1 Add end-to-end controller tests for the positive case, unchanged legacy behavior and rejection before attempt consumption.
-- [ ] 1.2 Reuse authenticated GitHub comparison for the bounded contract-pinned option and document the engineering-task example.
-- [ ] 1.3 Independently inspect the existing #238 publication on the first disposable verifier attempt, exercise wrong-issue, changed-body and stale-digest controls, and publish the evidence on #279.
+- [x] 1.1 Add end-to-end controller tests for the positive case, unchanged legacy behavior and rejection before attempt consumption.
+- [x] 1.2 Reuse authenticated GitHub comparison for the bounded contract-pinned option and document the engineering-task example.
+- [x] 1.3 Independently inspect the existing #238 publication on the first disposable verifier attempt, exercise wrong-issue, changed-body and stale-digest controls, and publish the evidence on #279.
+
+The disposable controller fetched the [existing #238 publication](https://github.com/mortenbroesby/astrograph/issues/238#issuecomment-7256322201) from GitHub. The first real offline verifier computed the canonical projection digest `4f846774d2ff05b510a80fa52c63dff287dbc5a2d4cdb3b892db67a2b033f05f` and identified 80 responses across 40 conditions. Wrong issue, changed live body and stale digest each consumed zero attempts. The disposable implementer and PR/CI association were fixtures. The [drill report](https://github.com/mortenbroesby/astrograph/issues/279#issuecomment-7256758717) and [independent review](https://github.com/mortenbroesby/astrograph/issues/279#issuecomment-7256763566) preserve these boundaries and the actual verifier receipt.
+
+The original verification controller predates ordinary publication receipts. A one-time [hosted verify job](https://github.com/mortenbroesby/astrograph/actions/runs/46269921978/job/141368301069) at `59aaf93a` fetched both #279 comments from GitHub over HTTPS, checked their issue and identity, and compared their canonical digests. Its log binds the drill report to `101c15b13d0c500d979ce56b1e786ee5336ada49907213b44484a2f96c6fdac3` and independent review to `bc625cbb74fc561818fb4e7ddf920931cd0787d8d5e1b34744d1ddbf65dd8f49`. The final test suite contains the deterministic controller scenarios. The one-time network probe is preserved in Git history.

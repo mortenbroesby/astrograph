@@ -11,6 +11,54 @@ For Rust server startup and repeated search latency, run the [Criterion benchmar
 
 The [manifest](questions.json) pins SHA-256 for both inputs. The original source file is vendored so a shallow checkout can run the scorer offline. The pilot exposes only the single relevant file in each workspace. Whole-repository discovery, independent held-out questions and post-edit trials belong to subsequent Stage 0 work. [Original source](https://github.com/mortenbroesby/astrograph/blob/2da87747f1414bc04daf7c1253197310564877ca/src/hash.ts)
 
+## Unified benchmark entrypoint
+
+`python3 -B benchmarks/harness.py list` lists the supported operations, input record kinds, environments and whether they launch a client or measured process. `python3 -B benchmarks/harness.py --help` works offline; use `SUITE OPERATION --help` for runner options. Paths are relative to the caller's working directory, and the entrypoint itself can be invoked by absolute path from elsewhere. Output, error streams and exit statuses come from the owning runners.
+
+```sh
+python3 -B benchmarks/harness.py historical replay
+python3 -B benchmarks/harness.py historical compare
+python3 -B benchmarks/harness.py historical compare --control cheaper-wrong-path  # exit 1
+python3 -B benchmarks/harness.py historical compare --control omit-failure         # exit 2
+python3 -B benchmarks/harness.py native replay benchmarks/runs/fresh-native-capture/final.json
+python3 -B benchmarks/harness.py resources replay benchmarks/local-index/resource-trials/comparison.json
+```
+
+A real `native run` launches the selected client and may incur provider usage: `python3 -B benchmarks/harness.py native run codex tiny-unit-price 1`. A resource `run` launches the supplied binaries; see the [paired trial instructions](local-index/resource-trials/README.md) for required arguments and host setup. Native session records, historical pilot bundles and paired reports have different formats and cannot be substituted for each other. Original commands remain available.
+
+To add a suite, add an operation entry to `SUITES` in `harness.py` with its existing runner path, any fixed argument prefix, input and output descriptions, environment and process requirement. For example, an offline `example replay` backed by `example_replay.py` could use `('example_replay.py', (), 'example record', 'example report', 'Python', False)`. The runner continues to own argument validation and scoring; add boundary tests for its route and record compatibility. The catalogue currently covers these five migrated interfaces; portable transcript counting, synthetic scaling, comparator expansion and matched-agent studies still use their dedicated runners. [Suite inventory on #237](https://github.com/mortenbroesby/astrograph/issues/237#issuecomment-7256466776)
+
+From a read-only checkout, exercise the catalogue, runner help and the example registration and dispatch in memory with one command (no provider or example runner is launched):
+
+```sh
+python3 -B -m unittest tests.test_benchmark_entrypoint.EntrypointTests.test_catalogue_and_rejection tests.test_benchmark_entrypoint.EntrypointTests.test_every_operation_has_offline_help tests.test_benchmark_entrypoint.EntrypointTests.test_extension_example
+```
+
+For an online check of the published suite inventory, fetch its GitHub receipt. For offline review, use the controller's saved copy in the same location. The saved copy confirms consistency with the pinned digest. Establishing publication requires the online fetch or independent confirmation from a reviewer who performed it.
+
+```sh
+mkdir -p target/replay-review
+gh api repos/mortenbroesby/astrograph/issues/comments/7256466776 > target/replay-review/issue-237.json
+```
+
+Check the saved receipt from the repository root. This command only reads the file.
+
+```sh
+python3 -IB - <<'CHECK'
+import hashlib
+import json
+from pathlib import Path
+
+receipt = json.loads(Path("target/replay-review/issue-237.json").read_bytes())
+expected = "331414993f8893bdc855446c25c2ff4d8c45f29862fe8f2c706066ba1dd57c38"
+if (receipt["id"] != 7256466776
+        or receipt["issue_url"] != "https://api.github.com/repos/mortenbroesby/astrograph/issues/237"
+        or hashlib.sha256(receipt["body"].encode()).hexdigest() != expected):
+    raise SystemExit("Inventory receipt differs from the published comment")
+print(receipt["body"])
+CHECK
+```
+
 ## Deterministic baseline
 
 Run from the repository root using Python 3.9+, grep and sed.

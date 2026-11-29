@@ -20,3 +20,18 @@ Before claiming a new contract, compare the current roadmap milestone, live back
 At verification, report which developer action now succeeds, the evidence for that result, unresolved cases and what evidence could reverse the choice. At integration, update the backlog with the observed outcome and inspect the next eligible contract again. If a technically correct change misses its product criterion, record the failed trial and revise or defer the next slice. A successful build, cache hit or smaller response alone cannot settle a grounded-answer claim.
 
 For a read-only verifier, exercise the exact replay command once under read-only conditions before submission. Prepare the pinned binary, source export, external decoder or tokenizer, and divergent fixture worktrees when the contract uses them. For a source-range change supply a disposable coordinate-shifted binary and record the assertion that rejects it. For mutable tests, supply the matching hosted verify log and metadata through the [controller’s local evidence directory](../../../engineering/controller.md), then use `attempt --role verifier --pr NUMBER` so the read-only verifier can inspect the job steps. When a criterion concerns a grounded answer, submit a plausible wrong citation to the established answer scorer and check its rejection reason. Preserve the evidence needed to reproduce any supplemental review check after the temporary worktree is gone.
+
+For an ordinary verifier that must inspect a published GitHub issue comment, set the numeric `publication_issue` in the reviewed contract. Prepare the fixed ignored receipt in the claimed worktree. This example uses the public scaling result on issue #238. Substitute its comment ID only when the frozen contract permits the destination issue.
+
+```sh
+mkdir -p target/replay-review
+gh api repos/mortenbroesby/astrograph/issues/comments/7256322201 |
+  python3 -c 'import hashlib,json,sys
+raw=json.load(sys.stdin)
+comment={k:raw[k] for k in ("id","html_url","issue_url","body","updated_at")}
+canonical=json.dumps(comment,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
+print(json.dumps({"comment":comment,"sha256":hashlib.sha256(canonical).hexdigest()}))' \
+  > target/replay-review/publication.json
+```
+
+Run the installed controller’s `attempt --role verifier --pr NUMBER`. It matches the canonical projection against the live repository and the contracted issue before charging the attempt. The offline reviewer can recompute the digest and inspect the matched publication. If it changed, inspect the difference before rebuilding the receipt. Omit the optional file for the usual CI-only review.
