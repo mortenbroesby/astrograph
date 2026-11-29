@@ -1,0 +1,2250 @@
+[
+  {
+    "slot": 1,
+    "pair": 1,
+    "arm": "control",
+    "blind": "a9acea6604a0780935dbd0d8",
+    "launched": true,
+    "answer": "{\n  \"claims\": [\n    {\n      \"text\": \"At registration, the middleware computes currentSlice by calling the selector with api.getState(). In the vanilla store, getState returns the current state; the selected value is therefore taken from the state at registration, not specifically from getInitialState().\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 51,\n          \"end\": 55\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 83,\n          \"end\": 86\n        }\n      ]\n    },\n    {\n      \"text\": \"With fireImmediately true, the middleware calls the supplied listener with currentSlice as both arguments. This call happens before the middleware registers its listener with the original subscribe function.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 51,\n          \"end\": 67\n        }\n      ]\n    },\n    {\n      \"text\": \"The middleware saves api.subscribe as origSubscribe, creates a wrapper listener for the selector subscription, and returns the result of calling origSubscribe with that wrapper.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 46,\n          \"end\": 67\n        }\n      ]\n    },\n    {\n      \"text\": \"The vanilla store keeps listeners in a Set. Its subscribe adds the listener it receives and returns a function that calls listeners.delete(listener). Thus, for this selector subscription, calling the returned function deletes the middleware's wrapper listener from the Set.\",\n      \"citations\": [\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 60,\n          \"end\": 64\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 88,\n          \"end\": 95\n        },\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 50,\n          \"end\": 67\n        }\n      ]\n    },\n    {\n      \"text\": \"These files do not establish the actual selected value for a particular store or selector; it depends on the state and selector supplied at runtime.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 51,\n          \"end\": 55\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 83,\n          \"end\": 83\n        }\n      ]\n    }\n  ]\n}",
+    "process_status": 0,
+    "timeout": false,
+    "seconds": 27.418156350031495,
+    "load": [
+      56.36767578125,
+      107.15185546875,
+      93.01025390625
+    ],
+    "load_after": [
+      52.76904296875,
+      101.56005859375,
+      91.4794921875
+    ],
+    "requests": [
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      }
+    ],
+    "calls": [
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      }
+    ],
+    "portable": {
+      "schema_version": 1,
+      "scope": "root-thread observed components",
+      "inference_requests": 4,
+      "model_tool_rounds": 3,
+      "calls": [
+        {
+          "call": 1,
+          "request": 1,
+          "kind": "custom_tool_call",
+          "argument_tokens": 24,
+          "deliveries": [
+            {
+              "request": 2,
+              "part_tokens": [
+                13,
+                349
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 362
+        },
+        {
+          "call": 2,
+          "request": 2,
+          "kind": "custom_tool_call",
+          "argument_tokens": 61,
+          "deliveries": [
+            {
+              "request": 3,
+              "part_tokens": [
+                13,
+                236,
+                186
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed",
+            "completed"
+          ],
+          "observed_result_tokens": 435
+        },
+        {
+          "call": 3,
+          "request": 3,
+          "kind": "custom_tool_call",
+          "argument_tokens": 69,
+          "deliveries": [
+            {
+              "request": 4,
+              "part_tokens": [
+                13,
+                1008,
+                1472
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed",
+            "completed"
+          ],
+          "observed_result_tokens": 2493
+        }
+      ],
+      "schemas": [
+        {
+          "request": 1,
+          "tokens": 5153
+        },
+        {
+          "request": 1,
+          "tokens": 112
+        },
+        {
+          "request": 1,
+          "tokens": 1204
+        }
+      ],
+      "messages": [
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            4079
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            582,
+            119,
+            200
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            530
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            52
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            826,
+            325
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            211
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            25
+          ]
+        },
+        {
+          "request": 4,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            556
+          ]
+        }
+      ],
+      "evidence_sha256": "2b061bd35398a6a613a567982d02a51377da07e7cd88e4d94042d42a69b5e187",
+      "schema_representation": "sorted compact JSON, UTF-8, unescaped Unicode",
+      "observed_schema_tokens": 6469,
+      "omissions": [],
+      "complete_context_tokens": null,
+      "portable_transcript_tokens": null,
+      "context_limitation": "Protocol framing, hidden content and server-retained context are unmeasured.",
+      "tokenizer": "tiktoken",
+      "tokenizer_version": "0.14.0",
+      "encoding": "o200k_base"
+    },
+    "presentation": [
+      {
+        "ordinal": 2,
+        "description_sha256": "4c2f14cba558fb12c3e7b97e68a1fb4c09a8037409f74c5cb5eb68871c3dd43f",
+        "limit_declaration": "limit?: number;",
+        "description_tokens": 239,
+        "bounds_text_observed": false
+      }
+    ],
+    "searches": [
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 1,
+        "mode": null
+      },
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 2,
+        "mode": null
+      }
+    ],
+    "inventory": [
+      {
+        "after": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18",
+        "before": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18"
+      }
+    ],
+    "source_audit": {
+      "scope": "only_corpus",
+      "writes": false,
+      "immutable": true,
+      "native_fallback_observed": true
+    },
+    "usage_observations": [
+      {
+        "input_tokens": 55244,
+        "cached_input_tokens": 48384,
+        "output_tokens": 776,
+        "reasoning_output_tokens": 0,
+        "cache_write_input_tokens": 0
+      }
+    ],
+    "final_usage_observed": true,
+    "event_stream_complete": true,
+    "normalized_tokens": {
+      "total": 56020,
+      "input": 55244,
+      "output": 776,
+      "uncached_input": 6860,
+      "cache_read_input": 48384,
+      "cache_write_input": 0,
+      "reasoning_output": 0
+    },
+    "files_verified": true,
+    "host": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+    "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "corpus_archive_sha256": "75c0fdf240a61fb55cf03717e1b64e5fcb3b74075df1c122ee85aaaef88cfeb3",
+    "manifest_sha256": "fa8a8be899e3d60c2ebd1216c16226a32bf7e7ae1a0ba0f0106e2440d7c041e8",
+    "argv_matches_freeze": true,
+    "source_digest": "75c0fdf240a61fb55cf03717e1b64e5fcb3b74075df1c122ee85aaaef88cfeb3"
+  },
+  {
+    "slot": 2,
+    "pair": 1,
+    "arm": "candidate",
+    "blind": "dfb1df3d6d4ce765ae13b0e4",
+    "launched": true,
+    "answer": "{\n  \"claims\": [\n    {\n      \"text\": \"At registration, the middleware computes the initial selected value by calling the selector with api.getState(). In the vanilla store, getState returns the current state; this is not necessarily the state captured by getInitialState.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 50,\n          \"end\": 55\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 83,\n          \"end\": 86\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 94,\n          \"end\": 95\n        }\n      ]\n    },\n    {\n      \"text\": \"With fireImmediately true, the middleware calls the supplied listener with that same selected value as both the selected-state and previous-selected-state arguments. This call occurs before the underlying subscription is registered.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 28,\n          \"end\": 38\n        },\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 50,\n          \"end\": 67\n        }\n      ]\n    },\n    {\n      \"text\": \"The middleware saves the original api.subscribe, creates a wrapper listener for the selector subscription, and returns the result of calling the original subscribe with that wrapper.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 50,\n          \"end\": 67\n        }\n      ]\n    },\n    {\n      \"text\": \"The vanilla subscribe adds its listener argument to a Set and returns a function that calls listeners.delete on that same argument. For this selector subscription, the argument is the middleware's wrapper, not the supplied listener directly.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 53,\n          \"end\": 67\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 60,\n          \"end\": 64\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 88,\n          \"end\": 95\n        }\n      ]\n    },\n    {\n      \"text\": \"These files do not establish the concrete selected value for a particular registration; it depends on the selector and the store's current state.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 53,\n          \"end\": 55\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 83,\n          \"end\": 83\n        }\n      ]\n    }\n  ]\n}",
+    "process_status": 0,
+    "timeout": false,
+    "seconds": 26.468372899107635,
+    "load": [
+      52.76904296875,
+      101.56005859375,
+      91.4794921875
+    ],
+    "load_after": [
+      43.31103515625,
+      95.56494140625,
+      89.6181640625
+    ],
+    "requests": [
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      }
+    ],
+    "calls": [
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      }
+    ],
+    "portable": {
+      "schema_version": 1,
+      "scope": "root-thread observed components",
+      "inference_requests": 4,
+      "model_tool_rounds": 3,
+      "calls": [
+        {
+          "call": 1,
+          "request": 1,
+          "kind": "custom_tool_call",
+          "argument_tokens": 24,
+          "deliveries": [
+            {
+              "request": 2,
+              "part_tokens": [
+                13,
+                370
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 383
+        },
+        {
+          "call": 2,
+          "request": 2,
+          "kind": "custom_tool_call",
+          "argument_tokens": 61,
+          "deliveries": [
+            {
+              "request": 3,
+              "part_tokens": [
+                13,
+                236,
+                186
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed",
+            "completed"
+          ],
+          "observed_result_tokens": 435
+        },
+        {
+          "call": 3,
+          "request": 3,
+          "kind": "custom_tool_call",
+          "argument_tokens": 69,
+          "deliveries": [
+            {
+              "request": 4,
+              "part_tokens": [
+                13,
+                1008,
+                1471
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed",
+            "completed"
+          ],
+          "observed_result_tokens": 2492
+        }
+      ],
+      "schemas": [
+        {
+          "request": 1,
+          "tokens": 5153
+        },
+        {
+          "request": 1,
+          "tokens": 112
+        },
+        {
+          "request": 1,
+          "tokens": 1204
+        }
+      ],
+      "messages": [
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            4079
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            582,
+            119,
+            200
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            530
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            52
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            826,
+            325
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            211
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            22
+          ]
+        },
+        {
+          "request": 4,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            609
+          ]
+        }
+      ],
+      "evidence_sha256": "5d19338cf7b2dd38dc0af18b8b1230e2d6b7c3b5798eb28ff371d808fc79f996",
+      "schema_representation": "sorted compact JSON, UTF-8, unescaped Unicode",
+      "observed_schema_tokens": 6469,
+      "omissions": [],
+      "complete_context_tokens": null,
+      "portable_transcript_tokens": null,
+      "context_limitation": "Protocol framing, hidden content and server-retained context are unmeasured.",
+      "tokenizer": "tiktoken",
+      "tokenizer_version": "0.14.0",
+      "encoding": "o200k_base"
+    },
+    "presentation": [
+      {
+        "ordinal": 2,
+        "description_sha256": "7a3bd8fac87e91fa6db229dbcf4ba51551cc64ad502b733336a1b4de0cece42f",
+        "limit_declaration": "limit?: number;",
+        "description_tokens": 259,
+        "bounds_text_observed": true
+      }
+    ],
+    "searches": [
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 1,
+        "mode": null
+      },
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 2,
+        "mode": null
+      }
+    ],
+    "inventory": [
+      {
+        "after": "961f343b7bed5357d558ff649b3fdc753997ae6b4cc55ce100dab708c16210ca",
+        "before": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18"
+      }
+    ],
+    "source_audit": {
+      "scope": "only_corpus",
+      "writes": false,
+      "immutable": true,
+      "native_fallback_observed": true
+    },
+    "usage_observations": [
+      {
+        "input_tokens": 55297,
+        "cached_input_tokens": 48384,
+        "output_tokens": 826,
+        "reasoning_output_tokens": 0,
+        "cache_write_input_tokens": 0
+      }
+    ],
+    "final_usage_observed": true,
+    "event_stream_complete": true,
+    "normalized_tokens": {
+      "total": 56123,
+      "input": 55297,
+      "output": 826,
+      "uncached_input": 6913,
+      "cache_read_input": 48384,
+      "cache_write_input": 0,
+      "reasoning_output": 0
+    },
+    "files_verified": true,
+    "host": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+    "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "corpus_archive_sha256": "75c0fdf240a61fb55cf03717e1b64e5fcb3b74075df1c122ee85aaaef88cfeb3",
+    "manifest_sha256": "fa8a8be899e3d60c2ebd1216c16226a32bf7e7ae1a0ba0f0106e2440d7c041e8",
+    "argv_matches_freeze": true,
+    "source_digest": "75c0fdf240a61fb55cf03717e1b64e5fcb3b74075df1c122ee85aaaef88cfeb3"
+  },
+  {
+    "slot": 3,
+    "pair": 2,
+    "arm": "candidate",
+    "blind": "c40cbd264c9c327d89f1182f",
+    "launched": true,
+    "answer": "{\n  \"claims\": [\n    {\n      \"text\": \"At registration, the middleware calls the selector with api.getState() and stores the result as currentSlice. In the vanilla store, getState returns the current state; it does not call getInitialState.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 50,\n          \"end\": 55\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 83,\n          \"end\": 86\n        }\n      ]\n    },\n    {\n      \"text\": \"With fireImmediately enabled, the middleware calls the supplied listener with currentSlice as both arguments: the selected value and the previous selected value. This call occurs before the middleware calls the original subscribe function.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 28,\n          \"end\": 38\n        },\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 53,\n          \"end\": 67\n        }\n      ]\n    },\n    {\n      \"text\": \"The middleware saves api.subscribe as origSubscribe, creates a wrapper listener for the selector subscription, and returns the result of calling origSubscribe with that wrapper.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 50,\n          \"end\": 68\n        }\n      ]\n    },\n    {\n      \"text\": \"The vanilla subscribe function adds its listener argument to a Set and returns a function that deletes that same listener from the Set. For this selector subscription, that listener is the middleware's wrapper, not the supplied selected-value listener.\",\n      \"citations\": [\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 60,\n          \"end\": 64\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 88,\n          \"end\": 91\n        },\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 50,\n          \"end\": 67\n        }\n      ]\n    },\n    {\n      \"text\": \"These files do not establish a particular selected value for an unspecified store and selector; the value depends on the state returned at registration and the selector's result.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 53,\n          \"end\": 55\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 83,\n          \"end\": 83\n        }\n      ]\n    }\n  ]\n}",
+    "process_status": 0,
+    "timeout": false,
+    "seconds": 24.837600990198553,
+    "load": [
+      43.31103515625,
+      95.56494140625,
+      89.6181640625
+    ],
+    "load_after": [
+      37.19677734375,
+      89.9306640625,
+      87.7578125
+    ],
+    "requests": [
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      }
+    ],
+    "calls": [
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      }
+    ],
+    "portable": {
+      "schema_version": 1,
+      "scope": "root-thread observed components",
+      "inference_requests": 4,
+      "model_tool_rounds": 3,
+      "calls": [
+        {
+          "call": 1,
+          "request": 1,
+          "kind": "custom_tool_call",
+          "argument_tokens": 24,
+          "deliveries": [
+            {
+              "request": 2,
+              "part_tokens": [
+                13,
+                370
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 383
+        },
+        {
+          "call": 2,
+          "request": 2,
+          "kind": "custom_tool_call",
+          "argument_tokens": 59,
+          "deliveries": [
+            {
+              "request": 3,
+              "part_tokens": [
+                13,
+                229,
+                179
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 421
+        },
+        {
+          "call": 3,
+          "request": 3,
+          "kind": "custom_tool_call",
+          "argument_tokens": 42,
+          "deliveries": [
+            {
+              "request": 4,
+              "part_tokens": [
+                13,
+                2075
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed"
+          ],
+          "observed_result_tokens": 2088
+        }
+      ],
+      "schemas": [
+        {
+          "request": 1,
+          "tokens": 5153
+        },
+        {
+          "request": 1,
+          "tokens": 112
+        },
+        {
+          "request": 1,
+          "tokens": 1204
+        }
+      ],
+      "messages": [
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            4079
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            582,
+            119,
+            200
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            530
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            52
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            826,
+            326
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            211
+          ]
+        },
+        {
+          "request": 2,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            22
+          ]
+        },
+        {
+          "request": 4,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            587
+          ]
+        }
+      ],
+      "evidence_sha256": "58c92bbcbefee82da2d360253d4be4356b128bc4eccd3af6946a1482f981360d",
+      "schema_representation": "sorted compact JSON, UTF-8, unescaped Unicode",
+      "observed_schema_tokens": 6469,
+      "omissions": [],
+      "complete_context_tokens": null,
+      "portable_transcript_tokens": null,
+      "context_limitation": "Protocol framing, hidden content and server-retained context are unmeasured.",
+      "tokenizer": "tiktoken",
+      "tokenizer_version": "0.14.0",
+      "encoding": "o200k_base"
+    },
+    "presentation": [
+      {
+        "ordinal": 2,
+        "description_sha256": "7a3bd8fac87e91fa6db229dbcf4ba51551cc64ad502b733336a1b4de0cece42f",
+        "limit_declaration": "limit?: number;",
+        "description_tokens": 259,
+        "bounds_text_observed": true
+      }
+    ],
+    "searches": [
+      {
+        "limit": 5,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 1,
+        "mode": null
+      },
+      {
+        "limit": 5,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 2,
+        "mode": null
+      }
+    ],
+    "inventory": [
+      {
+        "after": "961f343b7bed5357d558ff649b3fdc753997ae6b4cc55ce100dab708c16210ca",
+        "before": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18"
+      }
+    ],
+    "source_audit": {
+      "scope": "only_corpus",
+      "writes": false,
+      "immutable": true,
+      "native_fallback_observed": true
+    },
+    "usage_observations": [
+      {
+        "input_tokens": 54842,
+        "cached_input_tokens": 45056,
+        "output_tokens": 786,
+        "reasoning_output_tokens": 9,
+        "cache_write_input_tokens": 0
+      }
+    ],
+    "final_usage_observed": true,
+    "event_stream_complete": true,
+    "normalized_tokens": {
+      "total": 55628,
+      "input": 54842,
+      "output": 786,
+      "uncached_input": 9786,
+      "cache_read_input": 45056,
+      "cache_write_input": 0,
+      "reasoning_output": 9
+    },
+    "files_verified": true,
+    "host": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+    "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "corpus_archive_sha256": "75c0fdf240a61fb55cf03717e1b64e5fcb3b74075df1c122ee85aaaef88cfeb3",
+    "manifest_sha256": "fa8a8be899e3d60c2ebd1216c16226a32bf7e7ae1a0ba0f0106e2440d7c041e8",
+    "argv_matches_freeze": true,
+    "source_digest": "75c0fdf240a61fb55cf03717e1b64e5fcb3b74075df1c122ee85aaaef88cfeb3"
+  },
+  {
+    "slot": 4,
+    "pair": 2,
+    "arm": "control",
+    "blind": "cd309bec7482afb97d38c997",
+    "launched": true,
+    "answer": "{\"claims\":[{\"text\":\"At registration, the middleware computes currentSlice by applying the selector to api.getState(). In the vanilla store, getState returns the current state; this does not necessarily mean the state originally created when the store was initialized.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":50,\"end\":55},{\"path\":\"src/vanilla.ts\",\"start\":63,\"end\":64},{\"path\":\"src/vanilla.ts\",\"start\":73,\"end\":83},{\"path\":\"src/vanilla.ts\",\"start\":85,\"end\":86},{\"path\":\"src/vanilla.ts\",\"start\":94,\"end\":95}]},{\"text\":\"With fireImmediately true, the supplied listener is called with currentSlice as both its selected-state and previous-selected-state arguments. This call happens before the wrapper is registered with the original subscribe function.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":51,\"end\":67}]},{\"text\":\"The middleware saves api.subscribe as origSubscribe, creates a wrapper listener for the selector subscription, and returns the result of calling origSubscribe with that wrapper. The vanilla subscribe function adds the passed listener to its Set and returns an unsubscribe closure.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":46,\"end\":67},{\"path\":\"src/vanilla.ts\",\"start\":60,\"end\":64},{\"path\":\"src/vanilla.ts\",\"start\":88,\"end\":95}]},{\"text\":\"When the returned vanilla unsubscribe closure runs, it calls listeners.delete(listener) on the Set, targeting the wrapper passed by the middleware, rather than directly targeting the supplied selected-state listener.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":51,\"end\":67},{\"path\":\"src/vanilla.ts\",\"start\":60,\"end\":64},{\"path\":\"src/vanilla.ts\",\"start\":88,\"end\":92}]},{\"text\":\"These files do not establish the actual selected value for a particular application: it depends on the store's current state and the supplied selector.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":51,\"end\":55},{\"path\":\"src/vanilla.ts\",\"start\":83,\"end\":83}]}]}",
+    "process_status": 0,
+    "timeout": false,
+    "seconds": 24.698397140018642,
+    "load": [
+      37.19677734375,
+      89.9306640625,
+      87.7578125
+    ],
+    "load_after": [
+      34.25439453125,
+      85.10791015625,
+      86.08642578125
+    ],
+    "requests": [
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      }
+    ],
+    "calls": [
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      },
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      }
+    ],
+    "portable": {
+      "schema_version": 1,
+      "scope": "root-thread observed components",
+      "inference_requests": 4,
+      "model_tool_rounds": 3,
+      "calls": [
+        {
+          "call": 1,
+          "request": 1,
+          "kind": "custom_tool_call",
+          "argument_tokens": 24,
+          "deliveries": [
+            {
+              "request": 2,
+              "part_tokens": [
+                13,
+                349
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 362
+        },
+        {
+          "call": 2,
+          "request": 2,
+          "kind": "custom_tool_call",
+          "argument_tokens": 73,
+          "deliveries": [
+            {
+              "request": 3,
+              "part_tokens": [
+                13,
+                236,
+                186
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 435
+        },
+        {
+          "call": 3,
+          "request": 3,
+          "kind": "custom_tool_call",
+          "argument_tokens": 95,
+          "deliveries": [
+            {
+              "request": 4,
+              "part_tokens": [
+                13,
+                1007,
+                1472,
+                50
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed",
+            "completed",
+            "completed"
+          ],
+          "observed_result_tokens": 2542
+        }
+      ],
+      "schemas": [
+        {
+          "request": 1,
+          "tokens": 5153
+        },
+        {
+          "request": 1,
+          "tokens": 112
+        },
+        {
+          "request": 1,
+          "tokens": 1204
+        }
+      ],
+      "messages": [
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            4079
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            582,
+            119,
+            200
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            530
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            52
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            826,
+            325
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            211
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            27
+          ]
+        },
+        {
+          "request": 4,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            471
+          ]
+        }
+      ],
+      "evidence_sha256": "8ce7dc9a7680a70a82e708184bf771432cc51bce41608f09563acdf37c7e5b5e",
+      "schema_representation": "sorted compact JSON, UTF-8, unescaped Unicode",
+      "observed_schema_tokens": 6469,
+      "omissions": [],
+      "complete_context_tokens": null,
+      "portable_transcript_tokens": null,
+      "context_limitation": "Protocol framing, hidden content and server-retained context are unmeasured.",
+      "tokenizer": "tiktoken",
+      "tokenizer_version": "0.14.0",
+      "encoding": "o200k_base"
+    },
+    "presentation": [
+      {
+        "ordinal": 2,
+        "description_sha256": "4c2f14cba558fb12c3e7b97e68a1fb4c09a8037409f74c5cb5eb68871c3dd43f",
+        "limit_declaration": "limit?: number;",
+        "description_tokens": 239,
+        "bounds_text_observed": false
+      }
+    ],
+    "searches": [
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 2,
+        "mode": "lexical"
+      },
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 1,
+        "mode": "lexical"
+      },
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": null,
+        "mode": "declarations"
+      }
+    ],
+    "inventory": [
+      {
+        "after": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18",
+        "before": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18"
+      }
+    ],
+    "source_audit": {
+      "scope": "only_corpus",
+      "writes": false,
+      "immutable": true,
+      "native_fallback_observed": true
+    },
+    "usage_observations": [
+      {
+        "input_tokens": 55349,
+        "cached_input_tokens": 45056,
+        "output_tokens": 731,
+        "reasoning_output_tokens": 0,
+        "cache_write_input_tokens": 0
+      }
+    ],
+    "final_usage_observed": true,
+    "event_stream_complete": true,
+    "normalized_tokens": {
+      "total": 56080,
+      "input": 55349,
+      "output": 731,
+      "uncached_input": 10293,
+      "cache_read_input": 45056,
+      "cache_write_input": 0,
+      "reasoning_output": 0
+    },
+    "files_verified": true,
+    "host": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+    "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "corpus_archive_sha256": "75c0fdf240a61fb55cf03717e1b64e5fcb3b74075df1c122ee85aaaef88cfeb3",
+    "manifest_sha256": "fa8a8be899e3d60c2ebd1216c16226a32bf7e7ae1a0ba0f0106e2440d7c041e8",
+    "argv_matches_freeze": true,
+    "source_digest": "75c0fdf240a61fb55cf03717e1b64e5fcb3b74075df1c122ee85aaaef88cfeb3"
+  },
+  {
+    "slot": 5,
+    "pair": 3,
+    "arm": "control",
+    "blind": "7e074261057d260661f76901",
+    "launched": true,
+    "answer": "{\n  \"claims\": [\n    {\n      \"text\": \"At registration, the middleware computes currentSlice by applying the selector to api.getState(). In the vanilla store, getState returns the current state.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 50,\n          \"end\": 55\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 83,\n          \"end\": 83\n        }\n      ]\n    },\n    {\n      \"text\": \"With fireImmediately true, the middleware calls the supplied listener with currentSlice as both the selected value and the previous selected value. This call occurs before the wrapper is registered with the original subscribe function.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 53,\n          \"end\": 67\n        }\n      ]\n    },\n    {\n      \"text\": \"The middleware saves api.subscribe as origSubscribe, creates a wrapper listener for the selector subscription, and returns the result of calling origSubscribe with that wrapper.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 46,\n          \"end\": 68\n        }\n      ]\n    },\n    {\n      \"text\": \"The vanilla store adds the passed listener to its Set and returns a function that deletes that same listener from the Set. For this selector subscription, that listener is the middleware's wrapper, not the supplied selected-value listener.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 50,\n          \"end\": 67\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 60,\n          \"end\": 64\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 88,\n          \"end\": 95\n        }\n      ]\n    },\n    {\n      \"text\": \"These files do not establish the actual state or selected value for a particular store; those depend on the store initializer, any state updates, and the supplied selector.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 51,\n          \"end\": 55\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 66,\n          \"end\": 83\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 94,\n          \"end\": 95\n        }\n      ]\n    }\n  ]\n}",
+    "process_status": 0,
+    "timeout": false,
+    "seconds": 24.403367022052407,
+    "load": [
+      34.25439453125,
+      85.10791015625,
+      86.08642578125
+    ],
+    "load_after": [
+      25.39453125,
+      78.9326171875,
+      83.830078125
+    ],
+    "requests": [
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      }
+    ],
+    "calls": [
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      }
+    ],
+    "portable": {
+      "schema_version": 1,
+      "scope": "root-thread observed components",
+      "inference_requests": 4,
+      "model_tool_rounds": 3,
+      "calls": [
+        {
+          "call": 1,
+          "request": 1,
+          "kind": "custom_tool_call",
+          "argument_tokens": 24,
+          "deliveries": [
+            {
+              "request": 2,
+              "part_tokens": [
+                13,
+                349
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 362
+        },
+        {
+          "call": 2,
+          "request": 2,
+          "kind": "custom_tool_call",
+          "argument_tokens": 61,
+          "deliveries": [
+            {
+              "request": 3,
+              "part_tokens": [
+                13,
+                236,
+                186
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 435
+        },
+        {
+          "call": 3,
+          "request": 3,
+          "kind": "custom_tool_call",
+          "argument_tokens": 42,
+          "deliveries": [
+            {
+              "request": 4,
+              "part_tokens": [
+                13,
+                2075
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed"
+          ],
+          "observed_result_tokens": 2088
+        }
+      ],
+      "schemas": [
+        {
+          "request": 1,
+          "tokens": 5153
+        },
+        {
+          "request": 1,
+          "tokens": 112
+        },
+        {
+          "request": 1,
+          "tokens": 1204
+        }
+      ],
+      "messages": [
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            4079
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            582,
+            119,
+            200
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            530
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            52
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            826,
+            326
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            211
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            25
+          ]
+        },
+        {
+          "request": 4,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            572
+          ]
+        }
+      ],
+      "evidence_sha256": "479f179ee5bf9d77e32bae4120c44816fb1f598d2f7e6d7d8fbbd9a9843da898",
+      "schema_representation": "sorted compact JSON, UTF-8, unescaped Unicode",
+      "observed_schema_tokens": 6469,
+      "omissions": [],
+      "complete_context_tokens": null,
+      "portable_transcript_tokens": null,
+      "context_limitation": "Protocol framing, hidden content and server-retained context are unmeasured.",
+      "tokenizer": "tiktoken",
+      "tokenizer_version": "0.14.0",
+      "encoding": "o200k_base"
+    },
+    "presentation": [
+      {
+        "ordinal": 2,
+        "description_sha256": "4c2f14cba558fb12c3e7b97e68a1fb4c09a8037409f74c5cb5eb68871c3dd43f",
+        "limit_declaration": "limit?: number;",
+        "description_tokens": 239,
+        "bounds_text_observed": false
+      }
+    ],
+    "searches": [
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 2,
+        "mode": null
+      },
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 1,
+        "mode": null
+      }
+    ],
+    "inventory": [
+      {
+        "after": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18",
+        "before": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18"
+      }
+    ],
+    "source_audit": {
+      "scope": "only_corpus",
+      "writes": false,
+      "immutable": true,
+      "native_fallback_observed": true
+    },
+    "usage_observations": [
+      {
+        "input_tokens": 54816,
+        "cached_input_tokens": 48384,
+        "output_tokens": 765,
+        "reasoning_output_tokens": 0,
+        "cache_write_input_tokens": 0
+      }
+    ],
+    "final_usage_observed": true,
+    "event_stream_complete": true,
+    "normalized_tokens": {
+      "total": 55581,
+      "input": 54816,
+      "output": 765,
+      "uncached_input": 6432,
+      "cache_read_input": 48384,
+      "cache_write_input": 0,
+      "reasoning_output": 0
+    },
+    "files_verified": true,
+    "host": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+    "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "corpus_archive_sha256": "75c0fdf240a61fb55cf03717e1b64e5fcb3b74075df1c122ee85aaaef88cfeb3",
+    "manifest_sha256": "fa8a8be899e3d60c2ebd1216c16226a32bf7e7ae1a0ba0f0106e2440d7c041e8",
+    "argv_matches_freeze": true,
+    "source_digest": "75c0fdf240a61fb55cf03717e1b64e5fcb3b74075df1c122ee85aaaef88cfeb3"
+  },
+  {
+    "slot": 6,
+    "pair": 3,
+    "arm": "candidate",
+    "blind": "1452e05103476fee79d4834e",
+    "launched": true,
+    "answer": "{\n  \"claims\": [\n    {\n      \"text\": \"At registration, the middleware calls the selector with api.getState() and stores the result as currentSlice. In the standard vanilla store, getState returns the current state; the files do not establish a particular state or selected value for the hypothetical store.\",\n      \"citations\": [\n        {\"path\": \"src/middleware/subscribeWithSelector.ts\", \"start\": 51, \"end\": 55},\n        {\"path\": \"src/vanilla.ts\", \"start\": 60, \"end\": 64},\n        {\"path\": \"src/vanilla.ts\", \"start\": 83, \"end\": 86}\n      ]\n    },\n    {\n      \"text\": \"With fireImmediately true, the supplied listener is called with currentSlice as both arguments: the selected value and the previous selected value. This call occurs before the underlying subscription is registered.\",\n      \"citations\": [\n        {\"path\": \"src/middleware/subscribeWithSelector.ts\", \"start\": 53, \"end\": 67}\n      ]\n    },\n    {\n      \"text\": \"The middleware saves the original api.subscribe, creates a wrapper listener for the selector subscription, and returns the result of calling the original subscribe with that wrapper.\",\n      \"citations\": [\n        {\"path\": \"src/middleware/subscribeWithSelector.ts\", \"start\": 46, \"end\": 67}\n      ]\n    },\n    {\n      \"text\": \"The vanilla store keeps listeners in a Set. Its subscribe adds the listener it receives and returns a function that calls listeners.delete on that same listener. For this selector subscription, that listener is the middleware-created wrapper, not the supplied selected-value listener.\",\n      \"citations\": [\n        {\"path\": \"src/vanilla.ts\", \"start\": 60, \"end\": 64},\n        {\"path\": \"src/vanilla.ts\", \"start\": 88, \"end\": 95},\n        {\"path\": \"src/middleware/subscribeWithSelector.ts\", \"start\": 50, \"end\": 67}\n      ]\n    }\n  ]\n}",
+    "process_status": 0,
+    "timeout": false,
+    "seconds": 26.000275559723377,
+    "load": [
+      25.39453125,
+      78.9326171875,
+      83.830078125
+    ],
+    "load_after": [
+      19.3525390625,
+      73.1923828125,
+      81.6162109375
+    ],
+    "requests": [
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      }
+    ],
+    "calls": [
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      }
+    ],
+    "portable": {
+      "schema_version": 1,
+      "scope": "root-thread observed components",
+      "inference_requests": 4,
+      "model_tool_rounds": 3,
+      "calls": [
+        {
+          "call": 1,
+          "request": 1,
+          "kind": "custom_tool_call",
+          "argument_tokens": 24,
+          "deliveries": [
+            {
+              "request": 2,
+              "part_tokens": [
+                13,
+                370
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 383
+        },
+        {
+          "call": 2,
+          "request": 2,
+          "kind": "custom_tool_call",
+          "argument_tokens": 61,
+          "deliveries": [
+            {
+              "request": 3,
+              "part_tokens": [
+                13,
+                236,
+                186
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed",
+            "completed"
+          ],
+          "observed_result_tokens": 435
+        },
+        {
+          "call": 3,
+          "request": 3,
+          "kind": "custom_tool_call",
+          "argument_tokens": 68,
+          "deliveries": [
+            {
+              "request": 4,
+              "part_tokens": [
+                13,
+                1006,
+                1471
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed",
+            "completed"
+          ],
+          "observed_result_tokens": 2490
+        }
+      ],
+      "schemas": [
+        {
+          "request": 1,
+          "tokens": 5153
+        },
+        {
+          "request": 1,
+          "tokens": 112
+        },
+        {
+          "request": 1,
+          "tokens": 1204
+        }
+      ],
+      "messages": [
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            4079
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            582,
+            119,
+            200
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            530
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            52
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            826,
+            324
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            211
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            26
+          ]
+        },
+        {
+          "request": 4,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            438
+          ]
+        }
+      ],
+      "evidence_sha256": "9def1795c8aebe0786759bc852dd97c56ec684d6e6b2dcbac65915b0dc6ab3f2",
+      "schema_representation": "sorted compact JSON, UTF-8, unescaped Unicode",
+      "observed_schema_tokens": 6469,
+      "omissions": [],
+      "complete_context_tokens": null,
+      "portable_transcript_tokens": null,
+      "context_limitation": "Protocol framing, hidden content and server-retained context are unmeasured.",
+      "tokenizer": "tiktoken",
+      "tokenizer_version": "0.14.0",
+      "encoding": "o200k_base"
+    },
+    "presentation": [
+      {
+        "ordinal": 2,
+        "description_sha256": "7a3bd8fac87e91fa6db229dbcf4ba51551cc64ad502b733336a1b4de0cece42f",
+        "limit_declaration": "limit?: number;",
+        "description_tokens": 259,
+        "bounds_text_observed": true
+      }
+    ],
+    "searches": [
+      {
+        "limit": 5,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 1,
+        "mode": null
+      },
+      {
+        "limit": 5,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 2,
+        "mode": null
+      }
+    ],
+    "inventory": [
+      {
+        "after": "961f343b7bed5357d558ff649b3fdc753997ae6b4cc55ce100dab708c16210ca",
+        "before": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18"
+      }
+    ],
+    "source_audit": {
+      "scope": "only_corpus",
+      "writes": false,
+      "immutable": true,
+      "native_fallback_observed": true
+    },
+    "usage_observations": [
+      {
+        "input_tokens": 55302,
+        "cached_input_tokens": 45056,
+        "output_tokens": 658,
+        "reasoning_output_tokens": 0,
+        "cache_write_input_tokens": 0
+      }
+    ],
+    "final_usage_observed": true,
+    "event_stream_complete": true,
+    "normalized_tokens": {
+      "total": 55960,
+      "input": 55302,
+      "output": 658,
+      "uncached_input": 10246,
+      "cache_read_input": 45056,
+      "cache_write_input": 0,
+      "reasoning_output": 0
+    },
+    "files_verified": true,
+    "host": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+    "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "corpus_archive_sha256": "75c0fdf240a61fb55cf03717e1b64e5fcb3b74075df1c122ee85aaaef88cfeb3",
+    "manifest_sha256": "fa8a8be899e3d60c2ebd1216c16226a32bf7e7ae1a0ba0f0106e2440d7c041e8",
+    "argv_matches_freeze": true,
+    "source_digest": "75c0fdf240a61fb55cf03717e1b64e5fcb3b74075df1c122ee85aaaef88cfeb3"
+  },
+  {
+    "slot": 7,
+    "pair": 4,
+    "arm": "candidate",
+    "blind": "3ade55510221a6b91f6c55a1",
+    "launched": true,
+    "answer": "{\n  \"claims\": [\n    {\n      \"text\": \"At registration, the middleware calls the selector with api.getState() and stores the result as currentSlice. In the vanilla store, getState returns the current state; this is not a call to getInitialState.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 50,\n          \"end\": 55\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 83,\n          \"end\": 86\n        }\n      ]\n    },\n    {\n      \"text\": \"With fireImmediately enabled, the supplied listener is called with currentSlice as both arguments. This call happens before the middleware subscribes its wrapper with the original subscribe function.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 53,\n          \"end\": 67\n        }\n      ]\n    },\n    {\n      \"text\": \"The middleware saves api.subscribe as origSubscribe before replacing it. For a selector subscription, it creates a wrapper listener and returns the result of calling origSubscribe with that wrapper.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 46,\n          \"end\": 68\n        }\n      ]\n    },\n    {\n      \"text\": \"The vanilla store's subscribe adds the listener it receives to its Set and returns a function that calls listeners.delete on that same listener. In this case, that listener is the middleware's wrapper, not the supplied selected-value listener.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 51,\n          \"end\": 67\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 60,\n          \"end\": 64\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 88,\n          \"end\": 95\n        }\n      ]\n    },\n    {\n      \"text\": \"These files do not establish a particular selected value for an unspecified store and selector; it depends on the current state and the selector supplied at registration.\",\n      \"citations\": [\n        {\n          \"path\": \"src/middleware/subscribeWithSelector.ts\",\n          \"start\": 51,\n          \"end\": 55\n        },\n        {\n          \"path\": \"src/vanilla.ts\",\n          \"start\": 83,\n          \"end\": 83\n        }\n      ]\n    }\n  ]\n}",
+    "process_status": 0,
+    "timeout": false,
+    "seconds": 24.82126927934587,
+    "load": [
+      19.3525390625,
+      73.1923828125,
+      81.6162109375
+    ],
+    "load_after": [
+      16.40234375,
+      68.1796875,
+      79.564453125
+    ],
+    "requests": [
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      }
+    ],
+    "calls": [
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      }
+    ],
+    "portable": {
+      "schema_version": 1,
+      "scope": "root-thread observed components",
+      "inference_requests": 4,
+      "model_tool_rounds": 3,
+      "calls": [
+        {
+          "call": 1,
+          "request": 1,
+          "kind": "custom_tool_call",
+          "argument_tokens": 24,
+          "deliveries": [
+            {
+              "request": 2,
+              "part_tokens": [
+                13,
+                370
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 383
+        },
+        {
+          "call": 2,
+          "request": 2,
+          "kind": "custom_tool_call",
+          "argument_tokens": 59,
+          "deliveries": [
+            {
+              "request": 3,
+              "part_tokens": [
+                13,
+                229,
+                179
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed",
+            "completed"
+          ],
+          "observed_result_tokens": 421
+        },
+        {
+          "call": 3,
+          "request": 3,
+          "kind": "custom_tool_call",
+          "argument_tokens": 42,
+          "deliveries": [
+            {
+              "request": 4,
+              "part_tokens": [
+                13,
+                2075
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed"
+          ],
+          "observed_result_tokens": 2088
+        }
+      ],
+      "schemas": [
+        {
+          "request": 1,
+          "tokens": 5153
+        },
+        {
+          "request": 1,
+          "tokens": 112
+        },
+        {
+          "request": 1,
+          "tokens": 1204
+        }
+      ],
+      "messages": [
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            4079
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            582,
+            119,
+            200
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            530
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            52
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            826,
+            326
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            211
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            26
+          ]
+        },
+        {
+          "request": 4,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            554
+          ]
+        }
+      ],
+      "evidence_sha256": "968c7f28cfdbef9b93dd924acb9f4cf4dbc64a38762edb5dd8f55f6036238cc6",
+      "schema_representation": "sorted compact JSON, UTF-8, unescaped Unicode",
+      "observed_schema_tokens": 6469,
+      "omissions": [],
+      "complete_context_tokens": null,
+      "portable_transcript_tokens": null,
+      "context_limitation": "Protocol framing, hidden content and server-retained context are unmeasured.",
+      "tokenizer": "tiktoken",
+      "tokenizer_version": "0.14.0",
+      "encoding": "o200k_base"
+    },
+    "presentation": [
+      {
+        "ordinal": 2,
+        "description_sha256": "7a3bd8fac87e91fa6db229dbcf4ba51551cc64ad502b733336a1b4de0cece42f",
+        "limit_declaration": "limit?: number;",
+        "description_tokens": 259,
+        "bounds_text_observed": true
+      }
+    ],
+    "searches": [
+      {
+        "limit": 5,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 2,
+        "mode": null
+      },
+      {
+        "limit": 5,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 1,
+        "mode": null
+      }
+    ],
+    "inventory": [
+      {
+        "after": "961f343b7bed5357d558ff649b3fdc753997ae6b4cc55ce100dab708c16210ca",
+        "before": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18"
+      }
+    ],
+    "source_audit": {
+      "scope": "only_corpus",
+      "writes": false,
+      "immutable": true,
+      "native_fallback_observed": true
+    },
+    "usage_observations": [
+      {
+        "input_tokens": 54850,
+        "cached_input_tokens": 45056,
+        "output_tokens": 746,
+        "reasoning_output_tokens": 0,
+        "cache_write_input_tokens": 0
+      }
+    ],
+    "final_usage_observed": true,
+    "event_stream_complete": true,
+    "normalized_tokens": {
+      "total": 55596,
+      "input": 54850,
+      "output": 746,
+      "uncached_input": 9794,
+      "cache_read_input": 45056,
+      "cache_write_input": 0,
+      "reasoning_output": 0
+    },
+    "files_verified": true,
+    "host": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+    "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "corpus_archive_sha256": "75c0fdf240a61fb55cf03717e1b64e5fcb3b74075df1c122ee85aaaef88cfeb3",
+    "manifest_sha256": "fa8a8be899e3d60c2ebd1216c16226a32bf7e7ae1a0ba0f0106e2440d7c041e8",
+    "argv_matches_freeze": true,
+    "source_digest": "75c0fdf240a61fb55cf03717e1b64e5fcb3b74075df1c122ee85aaaef88cfeb3"
+  },
+  {
+    "slot": 8,
+    "pair": 4,
+    "arm": "control",
+    "blind": "2269b6a87759f367d6425723",
+    "launched": true,
+    "answer": "{\"claims\":[{\"text\":\"At registration, the middleware computes currentSlice by calling the selector with api.getState(). In the vanilla store, getState returns the current state; this need not be the store's initial state.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":50,\"end\":55},{\"path\":\"src/vanilla.ts\",\"start\":73,\"end\":86}]},{\"text\":\"With fireImmediately true, the middleware calls the supplied listener with currentSlice as both the selected value and the previous selected value. This call occurs before the middleware subscribes its listener to the underlying store.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":51,\"end\":67}]},{\"text\":\"The middleware saves the original api.subscribe, creates a wrapper listener for selector-based subscriptions, calls the original subscribe with that wrapper, and returns the resulting unsubscribe function.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":50,\"end\":67}]},{\"text\":\"The vanilla subscribe adds the listener it receives to its Set of listeners and returns a function that deletes that same listener from the Set. In this case, it deletes the middleware's wrapper listener, not the supplied selected-value listener.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":53,\"end\":67},{\"path\":\"src/vanilla.ts\",\"start\":60,\"end\":64},{\"path\":\"src/vanilla.ts\",\"start\":88,\"end\":91}]},{\"text\":\"The source does not establish a particular selected value: it depends on the store state at registration and on the supplied selector.\",\"citations\":[{\"path\":\"src/middleware/subscribeWithSelector.ts\",\"start\":51,\"end\":55},{\"path\":\"src/vanilla.ts\",\"start\":83,\"end\":83}]}]}",
+    "process_status": 0,
+    "timeout": false,
+    "seconds": 24.505848528817296,
+    "load": [
+      16.40234375,
+      68.1796875,
+      79.564453125
+    ],
+    "load_after": [
+      14.68408203125,
+      63.6181640625,
+      77.58935546875
+    ],
+    "requests": [
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      }
+    ],
+    "calls": [
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      }
+    ],
+    "portable": {
+      "schema_version": 1,
+      "scope": "root-thread observed components",
+      "inference_requests": 4,
+      "model_tool_rounds": 3,
+      "calls": [
+        {
+          "call": 1,
+          "request": 1,
+          "kind": "custom_tool_call",
+          "argument_tokens": 24,
+          "deliveries": [
+            {
+              "request": 2,
+              "part_tokens": [
+                13,
+                349
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 362
+        },
+        {
+          "call": 2,
+          "request": 2,
+          "kind": "custom_tool_call",
+          "argument_tokens": 60,
+          "deliveries": [
+            {
+              "request": 3,
+              "part_tokens": [
+                13,
+                229,
+                227
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed",
+            "completed"
+          ],
+          "observed_result_tokens": 469
+        },
+        {
+          "call": 3,
+          "request": 3,
+          "kind": "custom_tool_call",
+          "argument_tokens": 66,
+          "deliveries": [
+            {
+              "request": 4,
+              "part_tokens": [
+                13,
+                831,
+                1244
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 2088
+        }
+      ],
+      "schemas": [
+        {
+          "request": 1,
+          "tokens": 5153
+        },
+        {
+          "request": 1,
+          "tokens": 112
+        },
+        {
+          "request": 1,
+          "tokens": 1204
+        }
+      ],
+      "messages": [
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            4079
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            582,
+            119,
+            200
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            530
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            52
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            826,
+            325
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            211
+          ]
+        },
+        {
+          "request": 2,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            24
+          ]
+        },
+        {
+          "request": 4,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            379
+          ]
+        }
+      ],
+      "evidence_sha256": "692e4ee24a8c290306a2651d0424b319e6cce38f936160a71cb762f76392d329",
+      "schema_representation": "sorted compact JSON, UTF-8, unescaped Unicode",
+      "observed_schema_tokens": 6469,
+      "omissions": [],
+      "complete_context_tokens": null,
+      "portable_transcript_tokens": null,
+      "context_limitation": "Protocol framing, hidden content and server-retained context are unmeasured.",
+      "tokenizer": "tiktoken",
+      "tokenizer_version": "0.14.0",
+      "encoding": "o200k_base"
+    },
+    "presentation": [
+      {
+        "ordinal": 2,
+        "description_sha256": "4c2f14cba558fb12c3e7b97e68a1fb4c09a8037409f74c5cb5eb68871c3dd43f",
+        "limit_declaration": "limit?: number;",
+        "description_tokens": 239,
+        "bounds_text_observed": false
+      }
+    ],
+    "searches": [
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 2,
+        "mode": null
+      },
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 2,
+        "mode": null
+      }
+    ],
+    "inventory": [
+      {
+        "after": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18",
+        "before": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18"
+      }
+    ],
+    "source_audit": {
+      "scope": "only_corpus",
+      "writes": false,
+      "immutable": true,
+      "native_fallback_observed": true
+    },
+    "usage_observations": [
+      {
+        "input_tokens": 54868,
+        "cached_input_tokens": 48384,
+        "output_tokens": 594,
+        "reasoning_output_tokens": 0,
+        "cache_write_input_tokens": 0
+      }
+    ],
+    "final_usage_observed": true,
+    "event_stream_complete": true,
+    "normalized_tokens": {
+      "total": 55462,
+      "input": 54868,
+      "output": 594,
+      "uncached_input": 6484,
+      "cache_read_input": 48384,
+      "cache_write_input": 0,
+      "reasoning_output": 0
+    },
+    "files_verified": true,
+    "host": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+    "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "corpus_archive_sha256": "75c0fdf240a61fb55cf03717e1b64e5fcb3b74075df1c122ee85aaaef88cfeb3",
+    "manifest_sha256": "fa8a8be899e3d60c2ebd1216c16226a32bf7e7ae1a0ba0f0106e2440d7c041e8",
+    "argv_matches_freeze": true,
+    "source_digest": "75c0fdf240a61fb55cf03717e1b64e5fcb3b74075df1c122ee85aaaef88cfeb3"
+  }
+]

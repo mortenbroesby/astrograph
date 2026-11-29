@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "roster": [
+    {
+      "slot": 1,
+      "pair": 1,
+      "arm": "control"
+    },
+    {
+      "slot": 2,
+      "pair": 1,
+      "arm": "candidate"
+    },
+    {
+      "slot": 3,
+      "pair": 2,
+      "arm": "candidate"
+    },
+    {
+      "slot": 4,
+      "pair": 2,
+      "arm": "control"
+    },
+    {
+      "slot": 5,
+      "pair": 3,
+      "arm": "control"
+    },
+    {
+      "slot": 6,
+      "pair": 3,
+      "arm": "candidate"
+    },
+    {
+      "slot": 7,
+      "pair": 4,
+      "arm": "candidate"
+    },
+    {
+      "slot": 8,
+      "pair": 4,
+      "arm": "control"
+    }
+  ],
+  "revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+  "tree": "675dfd895848533c6a984399f45fb8a43067e204",
+  "oracle_sha256": "6c9d1a4a13847977adb3d997dbcc7942c48e8be07da76bd47d059a9ba3c910e4",
+  "release_sha256": "a1c41f6d5bfe064515b4e8969d45e35d4a994e85364360fba5e0ba4309ada230",
+  "release_revision": "0959554b15cbbe97bc32b2b9633b3290953e0393",
+  "model": "gpt-6.1-terra",
+  "client": "codex-cli 0.162.1",
+  "reasoning": "low",
+  "deadline_seconds": 100,
+  "configured_context": 500000,
+  "max_launches": 8,
+  "token_limit": null,
+  "money_limit": null,
+  "prompt": "For a standard Zustand vanilla store using subscribeWithSelector, suppose I pass a selector, a listener and fireImmediately: true. At registration, where does the initial selected value come from and what pair of values does my listener receive? How does the middleware obtain the unsubscribe function it returns? When that function runs, what operation does the underlying vanilla store perform on its listener registry, and on which listener? Use only the source supplied in this checkout. Cite paths and inclusive line ranges for supported details and explicitly identify anything these files do not establish. Inspect only the supplied local checkout. Return a single JSON object with a \"claims\" array. Each entry must have \"text\" (a factual claim or explicit abstention) and \"citations\" (an array of {\"path\": repository-relative source path, \"start\": first line, \"end\": last line}, one-based and inclusive). Cite the full source range needed to establish each claim. No other text. Consult the registered Astrograph server for local source evidence. Use ordinary local source reads as needed.",
+  "prompt_sha256": "d432dfaf803542d2d36d568d786523d572ef99a7ec6de77a9a68a9e8392ecd44",
+  "presentation_sha256": {
+    "control": "4c2f14cba558fb12c3e7b97e68a1fb4c09a8037409f74c5cb5eb68871c3dd43f",
+    "candidate": "7a3bd8fac87e91fa6db229dbcf4ba51551cc64ad502b733336a1b4de0cece42f"
+  },
+  "candidate_description": "Number of results to return, from 1 to 10. Defaults to 5.",
+  "expected_discovery_description_tokens": {
+    "control": 239,
+    "candidate": 259
+  },
+  "adapter_sha256": "47e2237a366db6914771a58a1ec780eab1b234b57af1c65733c3825811f16e05",
+  "launcher_sha256": "f6abd3de0f775f4404a38739c6520e40123a7fa7ce53f56f8b737c9e61ad986b",
+  "frozen_prior_manifest_sha256": "068ee1f906198435b285bac69f2db6346639ba5a972e90d8ccf99c74597f7e5d",
+  "interpreter_sha256": "4607133f609f68f67e2dea78260e245555d02de6fdabe4718658020aa02cddbb",
+  "interpreter_version": "3.14.4",
+  "restored_default": "control",
+  "decision_policy": "Missing required evidence is inconclusive. With comparable evidence, lost passes, quality or isolation violations or either worse primary rate reject. All eight passes and two strictly improved rates replicate on this task only. Otherwise inconclusive.",
+  "ordering": "control/candidate, candidate/control, control/candidate, candidate/control",
+  "cost_boundary": "monotonic client launch through exit, excluding export, checks and grading",
+  "study": "scoped-limit-description-replication",
+  "prior_study": "a158ecbdd4f72ad503a793a37efa1dd97a93896d",
+  "source_study": "ac05f503b61a87662241d8d74c2afc7e57601677",
+  "source_view": "sufficient",
+  "source_files": {
+    "src/middleware/subscribeWithSelector.ts": "237ec172e45a1563b4fb53435a65d37a127bafcd1379994c22728b1ba2375325",
+    "src/vanilla.ts": "396aea7a580862e283f533afc74b26e0f2a9899a1e666c8b1d494aeebe20e7bc"
+  },
+  "source_digest": "75c0fdf240a61fb55cf03717e1b64e5fcb3b74075df1c122ee85aaaef88cfeb3",
+  "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c"
+}
