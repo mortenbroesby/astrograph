@@ -21,3 +21,23 @@ class StageTests(unittest.TestCase):
                 path.write_bytes(content)
                 with self.assertRaises(ValueError):
                     check_native(path, "arm64")
+
+    def test_archive_rejects_dependencies(self):
+        import io
+        import json
+        import tarfile
+        from stage import validate_archive
+
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / 'astrograph-2.0.0.tgz'
+            manifest = {'name': 'astrograph', 'version': '2.0.0',
+                        'bin': {'astrograph': 'bin/astrograph'}, 'os': ['darwin'],
+                        'cpu': ['arm64', 'x64'], 'dependencies': {'other': '1.0.0'}}
+            with tarfile.open(path, 'w:gz') as archive:
+                for name, content, mode in [('package/package.json', json.dumps(manifest).encode(), 0o644),
+                                             ('package/bin/astrograph', b'binary', 0o755)]:
+                    member = tarfile.TarInfo(name)
+                    member.size, member.mode = len(content), mode
+                    archive.addfile(member, io.BytesIO(content))
+            with self.assertRaisesRegex(ValueError, 'dependencies'):
+                validate_archive(path, '2.0.0')

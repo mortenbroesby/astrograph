@@ -32,6 +32,38 @@ def check_native(path, arch):
     subprocess.run(["lipo", path, "-verify_arch", arch], check=True)
 
 
+def validate_archive(archive, version):
+    stable_version(version)
+    with tarfile.open(archive, "r:gz") as bundle:
+        members = bundle.getmembers()
+        names = [member.name for member in members]
+        if len(names) != len(set(names)):
+            raise ValueError("Duplicate archive entries")
+        allowed = {"package/package.json", "package/bin/astrograph"}
+        metadata = {"package/README.md", "package/LICENSE"}
+        for member in members:
+            name = member.name
+            if not member.isfile() or name not in allowed | metadata:
+                raise ValueError(f"Unexpected archive entry: {name}")
+            if bool(member.mode & 0o111) != (name == "package/bin/astrograph"):
+                raise ValueError(f"Unexpected archive mode: {name}")
+        if not allowed.issubset(names):
+            raise ValueError("Missing package manifest or executable")
+        manifest = json.load(bundle.extractfile("package/package.json"))
+        for key in ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies", "bundledDependencies", "bundleDependencies"):
+            if key in manifest:
+                raise ValueError(f"Package must not declare {key}")
+        if (manifest.get("name") != "astrograph" or manifest.get("version") != version
+                or manifest.get("bin") != {"astrograph": "bin/astrograph"}
+                or manifest.get("os") != ["darwin"]
+                or sorted(manifest.get("cpu", [])) != ["arm64", "x64"]):
+            raise ValueError("Invalid package manifest")
+        executable = bundle.extractfile("package/bin/astrograph").read()
+        if executable[:4] not in (b"\xca\xfe\xba\xbe", b"\xca\xfe\xba\xbf"):
+            raise ValueError("Expected universal Mach-O executable")
+        return executable
+
+
 def pack(arm64, x86_64, destination):
     project = tomllib.loads((ROOT / "Cargo.toml").read_text())["package"]
     version = stable_version(project["version"])
@@ -61,17 +93,8 @@ def pack(arm64, x86_64, destination):
         shutil.copyfile(ROOT / "packaging/npm/README.md", package / "README.md")
         subprocess.run(["npm", "pack", "--ignore-scripts", "--pack-destination", work], cwd=package, check=True)
         archive = work / f"astrograph-{version}.tgz"
-        with tarfile.open(archive) as bundle:
-            expected = {"package/" + name for name in ("bin/astrograph", "README.md", "LICENSE", "package.json")}
-            members = bundle.getmembers()
-            if len(members) != len(expected) or set(bundle.getnames()) != expected:
-                raise ValueError("Unexpected package contents")
-            for member in members:
-                executable = member.name == "package/bin/astrograph"
-                if not member.isfile() or bool(member.mode & 0o111) != executable:
-                    raise ValueError(f"Unexpected archive mode: {member.name}")
-            if bundle.extractfile("package/bin/astrograph").read() != binary.read_bytes():
-                raise ValueError("npm changed the universal executable")
+        if validate_archive(archive, version) != binary.read_bytes():
+            raise ValueError("npm changed the universal executable")
         shutil.move(archive, destination / archive.name)
 
 

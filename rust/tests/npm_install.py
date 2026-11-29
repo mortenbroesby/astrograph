@@ -14,6 +14,9 @@ import tempfile
 import threading
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "packaging/npm"))
+from stage import validate_archive
+
 VERSION = "2.0.0"
 FIXTURE_VERSION = "1.0.0"
 STDIO_TEST = Path(__file__).with_name("native_stdio.py").resolve()
@@ -91,6 +94,7 @@ def check_unsupported(root, url):
 
 
 def main(archive_path, cpu):
+    validate_archive(archive_path, VERSION)
     expected = "x64" if cpu == "x86_64" else cpu
     host = subprocess.check_output(["node", "-p", "process.platform + '-' + process.arch"], text=True).strip()
     if expected == "linux":
