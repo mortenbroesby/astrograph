@@ -119,3 +119,36 @@ fn lexical_statistics_follow_live_membership_across_restarts()
     fs::remove_dir_all(tmp)?;
     Ok(())
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn undelivered_lexical_response_does_not_create_index() -> Result<(), Box<dyn std::error::Error>> {
+    let tmp = std::env::temp_dir().join(format!("astrograph-failed-flush-{}", std::process::id()));
+    let root = tmp.join("repo");
+    let cache = tmp.join("cache");
+    fs::create_dir_all(&root)?;
+    fs::create_dir(&cache)?;
+    fs::write(root.join("price.cs"), "class Price {}")?;
+    let mut server = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+        .args(["serve", "--root"])
+        .arg(&root)
+        .env("ASTROGRAPH_CACHE_DIR", &cache)
+        .stdin(Stdio::piped())
+        .stdout(fs::OpenOptions::new().write(true).open("/dev/full")?)
+        .stderr(Stdio::null())
+        .spawn()?;
+    writeln!(
+        server.stdin.take().ok_or("missing stdin")?,
+        "{}",
+        json!({
+            "jsonrpc":"2.0","id":1,"method":"tools/call",
+            "params":{"name":"search_code","arguments":{"query":"Price"}}
+        })
+    )?;
+    assert!(!server.wait()?.success());
+    assert!(fs::read_dir(&cache)?.next().is_none());
+    search(&root, Some(&cache), "Price", "lexical")?;
+    assert!(cache.join("lexical-v1.sqlite3").is_file());
+    fs::remove_dir_all(tmp)?;
+    Ok(())
+}

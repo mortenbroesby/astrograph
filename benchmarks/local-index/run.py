@@ -91,13 +91,20 @@ if __name__ == "__main__":
     parser.add_argument("repository", type=Path)
     parser.add_argument("mode", choices=["declarations", "lexical"])
     parser.add_argument("--repeat", type=int, default=5)
+    parser.add_argument("--compare-with", type=Path, help="scan binary for alternating paired trials")
     args = parser.parse_args()
     case = json.loads((HERE / "protocol.json").read_text())[args.corpus]
     if args.repeat < 1:
         parser.error("--repeat must be positive")
     oracle = json.loads((HERE / "scan-oracle.json").read_text())[args.corpus][args.mode]
-    for _ in range(args.repeat):
-        row = trial(args.binary.resolve(), args.repository, case, args.mode)
-        if row["fingerprints"] != oracle:
-            raise ValueError("ordered hits, coordinates, excerpts or coverage differ from scan oracle")
-        print(json.dumps(dict(corpus=args.corpus, mode=args.mode, **row)), flush=True)
+    conditions = [("candidate", args.binary.resolve())]
+    if args.compare_with:
+        conditions.insert(0, ("scan", args.compare_with.resolve()))
+    for pair in range(args.repeat):
+        order = conditions if pair % 2 == 0 else reversed(conditions)
+        for condition, binary in order:
+            row = trial(binary, args.repository, case, args.mode)
+            if row["fingerprints"] != oracle:
+                raise ValueError("ordered hits, coordinates, excerpts or coverage differ from scan oracle")
+            print(json.dumps(dict(pair=pair + 1, condition=condition, corpus=args.corpus,
+                                  mode=args.mode, **row)), flush=True)
