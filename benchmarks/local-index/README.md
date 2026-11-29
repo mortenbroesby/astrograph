@@ -55,3 +55,20 @@ python3 benchmarks/local-index/run.py /path/to/candidate nemlig /path/to/everyda
 ```
 
 [Raw paired samples](lexical-pairs.json)
+
+## Response-first declaration trial
+
+On the same shared Intel Mac, five alternating pairs per corpus compared the original release scanner (SHA-256 e700ea0d1b3a24f003ece264a9efa7754322fd82694476e100580c691fadf233) with the response-first declaration implementation at 701d7db3 (binary SHA-256 93ef5a87855bca1257af0e737ac4588c008ff29a122a07ae1ae7b9834c832037). Reproduce with the paired command above using declarations as the mode. All 80 responses matched the scan fingerprints. Median seconds follow the lexical table's definitions.
+
+| Corpus | Implementation | Cold | Different | Restart | Edit | Journey | Shutdown |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Nemlig | Scan | 0.986 | 0.980 | 1.318 | 1.412 | 5.060 | 0.003 |
+| Nemlig | Lazy declarations | 1.870 | 1.744 | 0.135 | 0.111 | 3.853 | 0.326 |
+| Zustand | Scan | 0.165 | 0.167 | 0.199 | 0.163 | 0.719 | 0.002 |
+| Zustand | Lazy declarations | 0.231 | 0.316 | 0.052 | 0.023 | 0.580 | 0.028 |
+
+Fresh-process reuse and total foreground journey passed the timing criteria on both corpora. The cold and immediate second query were slower on both. Foreground searches still parse misses to validate syntax coverage. The worker may reparse retained snapshots after delivery. The trial measures elapsed time under shared load and does not isolate the cause of a difference. Keep activation opt-in pending the real-client journey.
+
+A separate one-process measurement used macOS /usr/bin/time -l around the stdio executable with the first pinned query, five hits and 4,096-byte budget, followed by EOF. Each response matched the cold oracle. Peak RSS includes worker shutdown. Nemlig cold used 11,894,784 bytes, warm used 4,485,120 and scan used 8,900,608. Zustand cold used 9,314,304 bytes, warm used 3,702,784 and scan used 7,262,208. Warm processes reused all 132 and 33 eligible files respectively with zero foreground reparses. Removing the disposable cache between runs restored cold counts and identical output, rebuilding 651,264 and 131,072 bytes. These are individual resource observations.
+
+[Raw paired timings, memory, disk and reset observations](declaration-pairs.json)

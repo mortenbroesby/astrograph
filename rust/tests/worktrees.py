@@ -143,6 +143,39 @@ sys.stdin.readline()
         with sqlite3.connect(db) as connection:
             self.assertEqual(connection.execute("SELECT count(*) FROM declarations").fetchone(), (1,))
 
+    def test_killed_server_recovers_after_undelivered_cache_writes(self):
+        cache = self.left.with_name("cache")
+        cache.mkdir()
+        path = self.left / "item.ts"
+        old = b"function price() { return 1 }"
+        new = old.replace(b"1", b"2")
+        path.write_bytes(old)
+        self.assert_indexed_scan(self.left, cache, {path.name: old})
+        db = cache / "declarations-v1.sqlite3"
+        with sqlite3.connect(db) as connection:
+            connection.execute("BEGIN EXCLUSIVE")
+            path.write_bytes(new)
+            with subprocess.Popen([self.binary, "serve", "--root", self.left],
+                                  env=dict(os.environ, ASTROGRAPH_CACHE_DIR=str(cache)),
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as child:
+                try:
+                    for request_id in (1, 2):
+                        request = {"jsonrpc": "2.0", "id": request_id, "method": "tools/call",
+                                   "params": {"name": "search_code", "arguments": {
+                                       "mode": "declarations", "query": "price"}}}
+                        child.stdin.write(json.dumps(request) + "\n")
+                        child.stdin.flush()
+                        reply = json.loads(child.stdout.readline())
+                        self.assertEqual(reply["id"], request_id)
+                        hit, = json.loads(reply["result"]["content"][0]["text"])
+                        self.assertEqual(hit["excerpt"].encode(), new)
+                finally:
+                    child.kill()
+                    child.communicate(timeout=10)
+        self.assert_indexed_scan(self.left, cache, {path.name: new})
+        with sqlite3.connect(db) as connection:
+            self.assertEqual(connection.execute("SELECT count(*) FROM declarations").fetchone(), (2,))
+
     def test_partial_coverage_preserves_hits_and_recovers(self):
         source = self.left / "good.ts"
         gap = self.left / "gap.ts"
