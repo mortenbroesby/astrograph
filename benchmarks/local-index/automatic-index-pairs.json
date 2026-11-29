@@ -1,0 +1,469 @@
+{
+  "revision": "0780dc2d357f7c09751db156f3fdbbc922b42edb",
+  "binary_sha256": {
+    "previous indexed": "93ef5a87855bca1257af0e737ac4588c008ff29a122a07ae1ae7b9834c832037",
+    "automatic indexed": "e40d2bd99e485b26b6b40693d96d9d6d4d57e45b8bd94cfa99baa96ea747a76d"
+  },
+  "samples": [
+    {
+      "pair": 1,
+      "condition": "previous indexed",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 1.662426,
+        "different": 1.604215,
+        "restart": 0.108822,
+        "edit": 0.104479
+      },
+      "fingerprints": {
+        "cold": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "different": "f37211c006a65f6d4be5e5a306addbcb9f36f2cb4652037c287776bd77becc0d",
+        "restart": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "edit": "50365d3cc3ee827aaa8e155d3e5fac6c1b5f3c5bfd480d17f463383950149c18"
+      },
+      "cache_file_bytes": 647168,
+      "shutdown_seconds": [
+        0.417832,
+        0.017601
+      ]
+    },
+    {
+      "pair": 1,
+      "condition": "automatic indexed",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 3.552567,
+        "different": 3.150739,
+        "restart": 0.211806,
+        "edit": 0.362462
+      },
+      "fingerprints": {
+        "cold": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "different": "f37211c006a65f6d4be5e5a306addbcb9f36f2cb4652037c287776bd77becc0d",
+        "restart": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "edit": "50365d3cc3ee827aaa8e155d3e5fac6c1b5f3c5bfd480d17f463383950149c18"
+      },
+      "cache_file_bytes": 655360,
+      "shutdown_seconds": [
+        0.402421,
+        0.050526
+      ]
+    },
+    {
+      "pair": 2,
+      "condition": "automatic indexed",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 3.103023,
+        "different": 6.375863,
+        "restart": 0.118748,
+        "edit": 0.371993
+      },
+      "fingerprints": {
+        "cold": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "different": "f37211c006a65f6d4be5e5a306addbcb9f36f2cb4652037c287776bd77becc0d",
+        "restart": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "edit": "50365d3cc3ee827aaa8e155d3e5fac6c1b5f3c5bfd480d17f463383950149c18"
+      },
+      "cache_file_bytes": 655360,
+      "shutdown_seconds": [
+        0.532951,
+        0.005051
+      ]
+    },
+    {
+      "pair": 2,
+      "condition": "previous indexed",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 2.491269,
+        "different": 5.738985,
+        "restart": 0.628526,
+        "edit": 0.368635
+      },
+      "fingerprints": {
+        "cold": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "different": "f37211c006a65f6d4be5e5a306addbcb9f36f2cb4652037c287776bd77becc0d",
+        "restart": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "edit": "50365d3cc3ee827aaa8e155d3e5fac6c1b5f3c5bfd480d17f463383950149c18"
+      },
+      "cache_file_bytes": 651264,
+      "shutdown_seconds": [
+        2.18153,
+        0.025329
+      ]
+    },
+    {
+      "pair": 3,
+      "condition": "previous indexed",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 3.119251,
+        "different": 5.845067,
+        "restart": 0.573495,
+        "edit": 0.420396
+      },
+      "fingerprints": {
+        "cold": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "different": "f37211c006a65f6d4be5e5a306addbcb9f36f2cb4652037c287776bd77becc0d",
+        "restart": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "edit": "50365d3cc3ee827aaa8e155d3e5fac6c1b5f3c5bfd480d17f463383950149c18"
+      },
+      "cache_file_bytes": 651264,
+      "shutdown_seconds": [
+        2.532015,
+        0.087592
+      ]
+    },
+    {
+      "pair": 3,
+      "condition": "automatic indexed",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 3.748656,
+        "different": 3.542478,
+        "restart": 0.103453,
+        "edit": 0.328182
+      },
+      "fingerprints": {
+        "cold": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "different": "f37211c006a65f6d4be5e5a306addbcb9f36f2cb4652037c287776bd77becc0d",
+        "restart": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "edit": "50365d3cc3ee827aaa8e155d3e5fac6c1b5f3c5bfd480d17f463383950149c18"
+      },
+      "cache_file_bytes": 643072,
+      "shutdown_seconds": [
+        0.381978,
+        0.054413
+      ]
+    },
+    {
+      "pair": 4,
+      "condition": "automatic indexed",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 5.007076,
+        "different": 4.335362,
+        "restart": 0.111701,
+        "edit": 0.180056
+      },
+      "fingerprints": {
+        "cold": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "different": "f37211c006a65f6d4be5e5a306addbcb9f36f2cb4652037c287776bd77becc0d",
+        "restart": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "edit": "50365d3cc3ee827aaa8e155d3e5fac6c1b5f3c5bfd480d17f463383950149c18"
+      },
+      "cache_file_bytes": 655360,
+      "shutdown_seconds": [
+        0.498118,
+        0.002408
+      ]
+    },
+    {
+      "pair": 4,
+      "condition": "previous indexed",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 4.710036,
+        "different": 4.892798,
+        "restart": 0.452041,
+        "edit": 0.145095
+      },
+      "fingerprints": {
+        "cold": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "different": "f37211c006a65f6d4be5e5a306addbcb9f36f2cb4652037c287776bd77becc0d",
+        "restart": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "edit": "50365d3cc3ee827aaa8e155d3e5fac6c1b5f3c5bfd480d17f463383950149c18"
+      },
+      "cache_file_bytes": 655360,
+      "shutdown_seconds": [
+        1.018782,
+        0.005032
+      ]
+    },
+    {
+      "pair": 5,
+      "condition": "previous indexed",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 3.307719,
+        "different": 2.894221,
+        "restart": 0.112714,
+        "edit": 0.074537
+      },
+      "fingerprints": {
+        "cold": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "different": "f37211c006a65f6d4be5e5a306addbcb9f36f2cb4652037c287776bd77becc0d",
+        "restart": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "edit": "50365d3cc3ee827aaa8e155d3e5fac6c1b5f3c5bfd480d17f463383950149c18"
+      },
+      "cache_file_bytes": 651264,
+      "shutdown_seconds": [
+        0.460421,
+        0.007392
+      ]
+    },
+    {
+      "pair": 5,
+      "condition": "automatic indexed",
+      "corpus": "nemlig",
+      "mode": "declarations",
+      "seconds": {
+        "cold": 1.708052,
+        "different": 1.459173,
+        "restart": 0.090083,
+        "edit": 0.076099
+      },
+      "fingerprints": {
+        "cold": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "different": "f37211c006a65f6d4be5e5a306addbcb9f36f2cb4652037c287776bd77becc0d",
+        "restart": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+        "edit": "50365d3cc3ee827aaa8e155d3e5fac6c1b5f3c5bfd480d17f463383950149c18"
+      },
+      "cache_file_bytes": 655360,
+      "shutdown_seconds": [
+        0.262395,
+        0.005212
+      ]
+    },
+    {
+      "pair": 1,
+      "condition": "previous indexed",
+      "corpus": "nemlig",
+      "mode": "lexical",
+      "seconds": {
+        "cold": 0.305851,
+        "different": 0.694851,
+        "restart": 0.237835,
+        "edit": 0.353504
+      },
+      "fingerprints": {
+        "cold": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "different": "c17549b1695b357cadebc17be100ac802ddd9e20e17174c364ed94c1efd2b34b",
+        "restart": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "edit": "576a7ff2f194e1e1b72d8980f6513908a8ee77b2a04c8796c19696dfd3faae4f"
+      },
+      "cache_file_bytes": 1904640,
+      "shutdown_seconds": [
+        0.397601,
+        0.016577
+      ]
+    },
+    {
+      "pair": 1,
+      "condition": "automatic indexed",
+      "corpus": "nemlig",
+      "mode": "lexical",
+      "seconds": {
+        "cold": 0.321934,
+        "different": 0.449086,
+        "restart": 0.311211,
+        "edit": 0.208198
+      },
+      "fingerprints": {
+        "cold": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "different": "c17549b1695b357cadebc17be100ac802ddd9e20e17174c364ed94c1efd2b34b",
+        "restart": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "edit": "576a7ff2f194e1e1b72d8980f6513908a8ee77b2a04c8796c19696dfd3faae4f"
+      },
+      "cache_file_bytes": 1904640,
+      "shutdown_seconds": [
+        0.344453,
+        0.007486
+      ]
+    },
+    {
+      "pair": 2,
+      "condition": "automatic indexed",
+      "corpus": "nemlig",
+      "mode": "lexical",
+      "seconds": {
+        "cold": 0.20073,
+        "different": 0.382671,
+        "restart": 0.186362,
+        "edit": 0.227664
+      },
+      "fingerprints": {
+        "cold": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "different": "c17549b1695b357cadebc17be100ac802ddd9e20e17174c364ed94c1efd2b34b",
+        "restart": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "edit": "576a7ff2f194e1e1b72d8980f6513908a8ee77b2a04c8796c19696dfd3faae4f"
+      },
+      "cache_file_bytes": 1912832,
+      "shutdown_seconds": [
+        0.509738,
+        0.007937
+      ]
+    },
+    {
+      "pair": 2,
+      "condition": "previous indexed",
+      "corpus": "nemlig",
+      "mode": "lexical",
+      "seconds": {
+        "cold": 0.277596,
+        "different": 0.356953,
+        "restart": 0.190564,
+        "edit": 0.201284
+      },
+      "fingerprints": {
+        "cold": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "different": "c17549b1695b357cadebc17be100ac802ddd9e20e17174c364ed94c1efd2b34b",
+        "restart": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "edit": "576a7ff2f194e1e1b72d8980f6513908a8ee77b2a04c8796c19696dfd3faae4f"
+      },
+      "cache_file_bytes": 1908736,
+      "shutdown_seconds": [
+        0.360386,
+        0.0176
+      ]
+    },
+    {
+      "pair": 3,
+      "condition": "previous indexed",
+      "corpus": "nemlig",
+      "mode": "lexical",
+      "seconds": {
+        "cold": 0.46267,
+        "different": 0.319983,
+        "restart": 0.352115,
+        "edit": 0.248821
+      },
+      "fingerprints": {
+        "cold": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "different": "c17549b1695b357cadebc17be100ac802ddd9e20e17174c364ed94c1efd2b34b",
+        "restart": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "edit": "576a7ff2f194e1e1b72d8980f6513908a8ee77b2a04c8796c19696dfd3faae4f"
+      },
+      "cache_file_bytes": 1908736,
+      "shutdown_seconds": [
+        0.44872,
+        0.00594
+      ]
+    },
+    {
+      "pair": 3,
+      "condition": "automatic indexed",
+      "corpus": "nemlig",
+      "mode": "lexical",
+      "seconds": {
+        "cold": 0.238328,
+        "different": 0.303974,
+        "restart": 0.146936,
+        "edit": 0.271834
+      },
+      "fingerprints": {
+        "cold": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "different": "c17549b1695b357cadebc17be100ac802ddd9e20e17174c364ed94c1efd2b34b",
+        "restart": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "edit": "576a7ff2f194e1e1b72d8980f6513908a8ee77b2a04c8796c19696dfd3faae4f"
+      },
+      "cache_file_bytes": 1912832,
+      "shutdown_seconds": [
+        0.535749,
+        0.008454
+      ]
+    },
+    {
+      "pair": 4,
+      "condition": "automatic indexed",
+      "corpus": "nemlig",
+      "mode": "lexical",
+      "seconds": {
+        "cold": 0.230871,
+        "different": 0.349994,
+        "restart": 0.519859,
+        "edit": 0.613713
+      },
+      "fingerprints": {
+        "cold": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "different": "c17549b1695b357cadebc17be100ac802ddd9e20e17174c364ed94c1efd2b34b",
+        "restart": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "edit": "576a7ff2f194e1e1b72d8980f6513908a8ee77b2a04c8796c19696dfd3faae4f"
+      },
+      "cache_file_bytes": 1904640,
+      "shutdown_seconds": [
+        0.798381,
+        0.003221
+      ]
+    },
+    {
+      "pair": 4,
+      "condition": "previous indexed",
+      "corpus": "nemlig",
+      "mode": "lexical",
+      "seconds": {
+        "cold": 0.264184,
+        "different": 0.293918,
+        "restart": 0.181959,
+        "edit": 0.309261
+      },
+      "fingerprints": {
+        "cold": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "different": "c17549b1695b357cadebc17be100ac802ddd9e20e17174c364ed94c1efd2b34b",
+        "restart": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "edit": "576a7ff2f194e1e1b72d8980f6513908a8ee77b2a04c8796c19696dfd3faae4f"
+      },
+      "cache_file_bytes": 1904640,
+      "shutdown_seconds": [
+        0.351302,
+        0.01238
+      ]
+    },
+    {
+      "pair": 5,
+      "condition": "previous indexed",
+      "corpus": "nemlig",
+      "mode": "lexical",
+      "seconds": {
+        "cold": 0.355631,
+        "different": 0.331262,
+        "restart": 0.209423,
+        "edit": 0.251158
+      },
+      "fingerprints": {
+        "cold": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "different": "c17549b1695b357cadebc17be100ac802ddd9e20e17174c364ed94c1efd2b34b",
+        "restart": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "edit": "576a7ff2f194e1e1b72d8980f6513908a8ee77b2a04c8796c19696dfd3faae4f"
+      },
+      "cache_file_bytes": 1908736,
+      "shutdown_seconds": [
+        0.528062,
+        0.007679
+      ]
+    },
+    {
+      "pair": 5,
+      "condition": "automatic indexed",
+      "corpus": "nemlig",
+      "mode": "lexical",
+      "seconds": {
+        "cold": 0.362577,
+        "different": 0.378383,
+        "restart": 0.208198,
+        "edit": 0.194751
+      },
+      "fingerprints": {
+        "cold": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "different": "c17549b1695b357cadebc17be100ac802ddd9e20e17174c364ed94c1efd2b34b",
+        "restart": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+        "edit": "576a7ff2f194e1e1b72d8980f6513908a8ee77b2a04c8796c19696dfd3faae4f"
+      },
+      "cache_file_bytes": 1912832,
+      "shutdown_seconds": [
+        0.350766,
+        0.002882
+      ]
+    }
+  ]
+}

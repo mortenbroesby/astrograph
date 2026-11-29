@@ -37,7 +37,7 @@ def search(server, root, name, mode):
     return end, digest, hits
 
 
-def trial(binary, repo, case, mode):
+def trial(binary, repo, case, mode, *, scan_only=False):
     with tempfile.TemporaryDirectory() as directory:
         base = Path(directory)
         root, cache = base / "source", base / "cache"
@@ -53,7 +53,8 @@ def trial(binary, repo, case, mode):
             start = time.perf_counter()
             with subprocess.Popen([binary, "serve", "--root", root], stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE, text=True, encoding="utf-8",
-                                  env=dict(os.environ, ASTROGRAPH_CACHE_DIR=str(cache))) as server:
+                                  env=dict(os.environ, ASTROGRAPH_CACHE_DIR=str(cache),
+                                           ASTROGRAPH_NO_CACHE="1" if scan_only else "0")) as server:
                 for stage in stages:
                     name = case["second"] if stage == "different" else case["first"]
                     if stage == "edit":
@@ -103,7 +104,7 @@ if __name__ == "__main__":
     for pair in range(args.repeat):
         order = conditions if pair % 2 == 0 else reversed(conditions)
         for condition, binary in order:
-            row = trial(binary, args.repository, case, args.mode)
+            row = trial(binary, args.repository, case, args.mode, scan_only=condition == "scan")
             if row["fingerprints"] != oracle:
                 raise ValueError("ordered hits, coordinates, excerpts or coverage differ from scan oracle")
             print(json.dumps(dict(pair=pair + 1, condition=condition, corpus=args.corpus,

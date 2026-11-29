@@ -67,8 +67,8 @@ if __name__ == "__main__":
     binary = Path(sys.argv[1]).resolve()
     env = os.environ.copy()
     env.pop("ASTROGRAPH_CACHE_DIR", None)
-    check(binary, env)
+    check(binary, dict(env, ASTROGRAPH_NO_CACHE="1"))
     with TemporaryDirectory() as cache:
-        check(binary, dict(env, ASTROGRAPH_CACHE_DIR=cache))
+        check(binary, dict(env, ASTROGRAPH_CACHE_DIR=cache, ASTROGRAPH_NO_CACHE="0"))
         assert (Path(cache) / "declarations-v1.sqlite3").is_file()
     print("Selected-source scenario passed in scan and persistent modes")

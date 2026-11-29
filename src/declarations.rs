@@ -1,5 +1,5 @@
 //! Exact source-spelling lookup of named TS and TSX declarations.
-use crate::search::{Hit, MAX_EXCERPT, SearchResult, read_source};
+use crate::search::{Hit, MAX_EXCERPT, PendingSource, SearchResult, read_source};
 use crate::walker;
 use globset::GlobMatcher;
 use std::{io, path::Path};
@@ -40,13 +40,13 @@ pub(crate) struct Declaration {
 // None records incomplete syntax coverage, including on a warm lookup.
 pub(crate) type Declarations = Option<Vec<Declaration>>;
 
-fn extract(parser: &mut Parser, source: &str, filter: Option<&str>) -> Declarations {
+fn extract(parser: &mut Parser, source: &str, collect_spans: bool) -> Declarations {
     let tree = parser.parse(source, None)?;
     if tree.root_node().has_error() {
         return None;
     }
     let mut records = Vec::new();
-    if filter.is_some_and(|name| !source.contains(name)) {
+    if !collect_spans {
         return Some(records);
     }
     let mut cursor = tree.walk();
@@ -78,7 +78,7 @@ pub(crate) fn populate(index: &crate::index::Index, parser: &mut Parser, source:
         tree_sitter_typescript::LANGUAGE_TYPESCRIPT
     };
     if parser.set_language(&grammar.into()).is_ok() {
-        index.write(&index.key(tsx, source), &extract(parser, source, None));
+        index.write(&index.key(tsx, source), &extract(parser, source, true));
     }
 }
 
@@ -91,7 +91,7 @@ pub(crate) fn search(
     warmup: &mut crate::search::Warmup,
 ) -> io::Result<SearchResult> {
     let mut parser = Parser::new();
-    let enabled = std::env::var_os("ASTROGRAPH_CACHE_DIR").is_some();
+    let enabled = crate::index::enabled();
     let index = crate::index::Index::declarations(root, false);
     let mut parsed = 0usize;
     let mut reused = 0usize;
@@ -131,30 +131,45 @@ pub(crate) fn search(
         let entry = index
             .as_ref()
             .map(|db| (db, db.key(ext.eq_ignore_ascii_case("tsx"), &source)));
-        let records = if let Some(cached) = entry.as_ref().and_then(|(db, key)| db.read(key)) {
+        let cached = entry.as_ref().and_then(|(db, key)| db.read(key));
+        let populate = enabled && cached.is_none();
+        let is_tsx = ext.eq_ignore_ascii_case("tsx");
+        let records = if let Some(records) = cached {
             reused += 1;
-            cached
+            records
         } else {
             parser.set_language(language).map_err(io::Error::other)?;
             parsed += 1;
-            if enabled {
-                warmup.retain(source.len(), || crate::search::PendingSource::Declaration {
-                    source: source.clone(),
-                    tsx: ext.eq_ignore_ascii_case("tsx"),
+            let contains_name = source.contains(name);
+            let records = extract(&mut parser, &source, contains_name);
+            if !contains_name && records.is_some() {
+                if populate {
+                    warmup.retain(source.len(), || PendingSource::Declaration {
+                        source,
+                        tsx: is_tsx,
+                    });
+                }
+                continue;
+            }
+            records
+        };
+        let Some(matches) = &records else {
+            result.partial = true;
+            if populate {
+                warmup.retain(source.len(), || PendingSource::Extracted {
+                    source,
+                    tsx: is_tsx,
+                    records: None,
                 });
             }
-            extract(&mut parser, &source, Some(name))
-        };
-        let Some(records) = records else {
-            result.partial = true;
             continue;
         };
         let previous = result.hits.len();
-        for record in records {
-            if source.get(record.name) != Some(name) {
+        for record in matches {
+            if source.get(record.name.clone()) != Some(name) {
                 continue;
             }
-            let bytes = record.span;
+            let bytes = record.span.clone();
             if bytes.len() > MAX_EXCERPT {
                 result.partial = true;
             } else if result.hits.len() < limit {
@@ -178,11 +193,19 @@ pub(crate) fn search(
                 result.hits.truncate(previous);
                 result.partial = true;
             } else if select {
-                let snapshot: std::sync::Arc<str> = source.into();
+                let snapshot: std::sync::Arc<str> = source.as_str().into();
                 for hit in &mut result.hits[previous..] {
                     hit.snapshot = Some(snapshot.clone());
                 }
             }
+        }
+        if populate {
+            let size = source.len() + matches.capacity() * std::mem::size_of::<Declaration>();
+            warmup.retain(size, || PendingSource::Extracted {
+                source,
+                tsx: is_tsx,
+                records,
+            });
         }
     }
     if std::env::var_os("ASTROGRAPH_INDEX_STATS").as_deref() == Some(std::ffi::OsStr::new("1")) {

@@ -72,3 +72,18 @@ Fresh-process reuse and total foreground journey passed the timing criteria on b
 A separate one-process measurement used macOS /usr/bin/time -l around the stdio executable with the first pinned query, five hits and 4,096-byte budget, followed by EOF. Each response matched the cold oracle. Peak RSS includes worker shutdown. Nemlig cold used 11,894,784 bytes, warm used 4,485,120 and scan used 8,900,608. Zustand cold used 9,314,304 bytes, warm used 3,702,784 and scan used 7,262,208. Warm processes reused all 132 and 33 eligible files respectively with zero foreground reparses. Removing the disposable cache between runs restored cold counts and identical output, rebuilding 651,264 and 131,072 bytes. These are individual resource observations.
 
 [Raw paired timings, memory, disk and reset observations](declaration-pairs.json)
+
+## Automatic activation trial
+
+Five alternating release pairs used the pinned Nemlig inputs above. Both binaries used a disposable cache directory. The previous binary required this override to activate indexing. The candidate also reused declaration records it had already extracted in the foreground. A separate subprocess test exercises automatic platform-directory selection with no override.
+
+| Mode | Implementation | Cold | Different | Restart | Edit | Journey |
+|---|---|---:|---:|---:|---:|---:|
+| Declarations | Previous indexed | 3.119 | 4.893 | 0.452 | 0.145 | 9.227 |
+| Declarations | Automatic indexed | 3.553 | 3.542 | 0.112 | 0.328 | 7.723 |
+| Lexical | Previous indexed | 0.306 | 0.331 | 0.209 | 0.251 | 1.147 |
+| Lexical | Automatic indexed | 0.238 | 0.378 | 0.208 | 0.228 | 1.144 |
+
+Values are median seconds under shared laptop load. All 80 responses matched the frozen oracle. The declaration journey was faster in this sample, while its cold and edit stages were slower. Lexical journey times were similar. These runs predate the final Unix cache-directory permission guard. They do not measure model tokens or end-to-end agent answers.
+
+[Raw timings, binary identities, result fingerprints and storage](automatic-index-pairs.json)

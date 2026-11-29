@@ -12,6 +12,10 @@ fn search(
 ) -> Result<(Value, String), Box<dyn std::error::Error>> {
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_astrograph"));
     cmd.env_remove("ASTROGRAPH_CACHE_DIR");
+    cmd.env(
+        "ASTROGRAPH_NO_CACHE",
+        if cache.is_some() { "0" } else { "1" },
+    );
     if let Some(cache) = cache {
         cmd.env("ASTROGRAPH_CACHE_DIR", cache);
     }

@@ -128,7 +128,15 @@ impl FilePostings {
 
 pub(crate) enum PendingSource {
     Lexical(String),
-    Declaration { source: String, tsx: bool },
+    Declaration {
+        source: String,
+        tsx: bool,
+    },
+    Extracted {
+        source: String,
+        tsx: bool,
+        records: crate::declarations::Declarations,
+    },
 }
 
 #[derive(Default)]
@@ -166,7 +174,7 @@ impl Warmup {
                 // Each flushed search has one mode and one bounded batch.
                 let index = match sources.first() {
                     Some(PendingSource::Lexical(_)) => crate::index::Index::lexical(&root, true),
-                    Some(PendingSource::Declaration { .. }) => {
+                    Some(PendingSource::Declaration { .. } | PendingSource::Extracted { .. }) => {
                         crate::index::Index::declarations(&root, true)
                     }
                     None => return,
@@ -178,6 +186,13 @@ impl Warmup {
                         PendingSource::Lexical(source) => {
                             let key = index.key(false, &source);
                             index.write(&key, &FilePostings::build(&source));
+                        }
+                        PendingSource::Extracted {
+                            source,
+                            tsx,
+                            records,
+                        } => {
+                            index.write(&index.key(tsx, &source), &records);
                         }
                         PendingSource::Declaration { source, tsx } => {
                             crate::declarations::populate(&index, &mut parser, &source, tsx);
@@ -224,7 +239,7 @@ pub(crate) fn search(
     include: Option<&GlobMatcher>,
     warmup: &mut Warmup,
 ) -> io::Result<SearchResult> {
-    let enabled = std::env::var_os("ASTROGRAPH_CACHE_DIR").is_some();
+    let enabled = crate::index::enabled();
     let index = enabled
         .then(|| crate::index::Index::lexical(root, false))
         .flatten();

@@ -127,7 +127,7 @@ def trial(root, binary, model_dir):
     report = dict(revision=REV, eligible_files=file_count, passages=len(candidates), queries={})
     baseline = {}
     env = os.environ.copy()
-    env.pop("ASTROGRAPH_CACHE_DIR", None)
+    env["ASTROGRAPH_NO_CACHE"] = "1"
     with subprocess.Popen([binary, "serve", "--root", root], stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, text=True, env=env) as process:
         for query in QUERIES + CONTROLS:
