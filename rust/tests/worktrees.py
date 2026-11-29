@@ -1,6 +1,7 @@
 """Exercise the built stdio server against two linked Git worktrees."""
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -90,7 +91,10 @@ class WorktreeSearchTests(unittest.TestCase):
         self.assertEqual(lookup(self.left)['structuredContent']['source_coverage'], 'partial')
         (self.left / '.ignore').write_text('ignored.ts\n')
         (self.left / 'ignored.ts').write_text('needle\n')
-        for path in ['../right/sample.ts', str(self.right / 'sample.ts'), 'ignored.ts']:
+        invalid_paths = ['../right/sample.ts', str(self.right / 'sample.ts'), 'ignored.ts']
+        if os.name == 'nt':
+            invalid_paths += [r'C:\outside\sample.ts', r'C:sample.ts']
+        for path in invalid_paths:
             request = {'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {
                 'name': 'search_code', 'arguments': {'query': 'needle', 'mode': 'occurrences', 'path': path}}}
             output = subprocess.run([self.binary, 'serve', '--root', self.left],
@@ -437,8 +441,16 @@ sys.stdin.readline()
             alternate = file.with_name("case.ts")
             if not alternate.exists():
                 alternate.write_bytes(b"needle different case\n")
+                self.assertFalse(alternate.samefile(file))
+                self.assertNotEqual(alternate.read_bytes(), file.read_bytes())
+                case_result, = search_results(self.binary, root, "needle", [1],
+                                               mode="occurrences", path=str(relative.with_name("case.ts")))
+                case_hit, = json.loads(case_result["content"][0]["text"])
+                self.assertEqual(case_hit["excerpt"].encode(), alternate.read_bytes())
+                print(f"case volume={root.name} distinct=true", flush=True)
             else:
                 self.assertTrue(alternate.samefile(file))
+                print(f"case volume={root.name} distinct=false", flush=True)
         for root, expected in payloads.items():
             for spelling in {str(relative), relative.as_posix()}:
                 with self.subTest(root=root.name, path=spelling):
@@ -452,6 +464,11 @@ sys.stdin.readline()
                     self.assertTrue((root / hit["path"]).samefile(root / relative))
                     self.assertEqual((hit["start_byte"], hit["end_byte"]), (0, len(expected)))
                     self.assertEqual(hit["excerpt"].encode(), expected)
+                    size = len(json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode())
+                    print(f"long-path root={root.name} sha256={hashlib.sha256(expected).hexdigest()} "
+                          f"offsets={hit['start_byte']}:{hit['end_byte']} "
+                          f"coverage={result['structuredContent']['source_coverage']} "
+                          f"bytes={size} budget=1200", flush=True)
 
     def test_excerpt_size_boundary_counts_utf8_bytes(self):
         prefix = "// boundary 🍐 ".encode()

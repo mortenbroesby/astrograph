@@ -105,6 +105,25 @@ jobs:
         run: ${{ matrix.python }} -X utf8 rust/tests/worktrees.py "${{ matrix.binary }}" -v
       - name: Verify selected source after edits
         run: ${{ matrix.python }} -X utf8 benchmarks/selected_stdio.py "${{ matrix.binary }}"
+      - name: Verify declaration trial and grader
+        run: |
+          ${{ matrix.python }} -X utf8 benchmarks/declaration-trial/run.py "${{ matrix.binary }}"
+          ${{ matrix.python }} -X utf8 -m unittest discover -s benchmarks/declaration-trial
+      - name: Check cross-package retrieval on pinned Frontend Lab
+        shell: python {0}
+        run: |
+          import os
+          import subprocess
+          import sys
+          from pathlib import Path
+          fixture = Path(os.environ["RUNNER_TEMP"]) / "frontend-lab"
+          subprocess.run(["git", "init", "-q", str(fixture)], check=True)
+          subprocess.run(["git", "-C", str(fixture), "fetch", "-q", "--depth=1",
+                          "https://github.com/mortenbroesby/frontend-lab.git",
+                          "1f7ac856af8054cdc1fedd9a9d54637fb2415771"], check=True)
+          subprocess.run([sys.executable, "-X", "utf8", "-B",
+                          "benchmarks/frontend-lab/retrieve.py", "${{ matrix.binary }}",
+                          str(fixture)], check=True)
   homebrew-install:
     name: Homebrew installed stdio (arm64 macOS)
     runs-on: macos-15
