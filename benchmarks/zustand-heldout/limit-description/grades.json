@@ -1,0 +1,258 @@
+{
+  "80a47741dcc0a00d": {
+    "answer_sha256": "efb68724c3d7d04c6a6c8a0a076b40437ccc5f7236a42335b823922ac0c2779e",
+    "facts": {
+      "cache": {
+        "correct": true,
+        "claims": [
+          1
+        ]
+      },
+      "invoke": {
+        "correct": true,
+        "claims": [
+          0
+        ]
+      },
+      "equal": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      },
+      "different": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      }
+    },
+    "contradiction": false,
+    "appropriate_abstention": false,
+    "rationale": "The cited hook initializes the ref on line 5, runs the selector on lines 6–7 and returns the previous or newly stored result on lines 8–10."
+  },
+  "562c4601c0aece94": {
+    "answer_sha256": "e25ecf9b0d215b0a71631d9f12612d6820733de0984493ff818a353fa69b9d48",
+    "facts": {
+      "cache": {
+        "correct": true,
+        "claims": [
+          1
+        ]
+      },
+      "invoke": {
+        "correct": true,
+        "claims": [
+          0
+        ]
+      },
+      "equal": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      },
+      "different": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      }
+    },
+    "contradiction": false,
+    "appropriate_abstention": false,
+    "rationale": "The cited hook initializes the ref on line 5, runs the selector on lines 6–7 and returns the previous or newly stored result on lines 8–10."
+  },
+  "b743c42d1c79e3b1": {
+    "answer_sha256": "b78da2572bed13ceaae01086ad6b50e4cfa6210c41d12e412f93d2a42adc6ec6",
+    "facts": {
+      "cache": {
+        "correct": true,
+        "claims": [
+          1
+        ]
+      },
+      "invoke": {
+        "correct": true,
+        "claims": [
+          0
+        ]
+      },
+      "equal": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      },
+      "different": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      }
+    },
+    "contradiction": false,
+    "appropriate_abstention": false,
+    "rationale": "The cited hook initializes the ref on line 5, runs the selector on lines 6–7 and returns the previous or newly stored result on lines 8–10."
+  },
+  "68fdff2d5adb545a": {
+    "answer_sha256": "3808eeccce23dffc069f223ddfcdbf315bdeb22c62324e508e87cba9be5f8bd9",
+    "facts": {
+      "cache": {
+        "correct": true,
+        "claims": [
+          1
+        ]
+      },
+      "invoke": {
+        "correct": true,
+        "claims": [
+          0
+        ]
+      },
+      "equal": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      },
+      "different": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      }
+    },
+    "contradiction": false,
+    "appropriate_abstention": false,
+    "rationale": "The cited hook initializes the ref on line 5, runs the selector on lines 6–7 and returns the previous or newly stored result on lines 8–10."
+  },
+  "fbd21c206c01c9f4": {
+    "answer_sha256": "17f7ea2eb0ca33d182603a1ff2500bc7ab6a453c1ab75bb5f664b719d932a418",
+    "facts": {
+      "cache": {
+        "correct": true,
+        "claims": [
+          1
+        ]
+      },
+      "invoke": {
+        "correct": true,
+        "claims": [
+          0
+        ]
+      },
+      "equal": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      },
+      "different": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      }
+    },
+    "contradiction": false,
+    "appropriate_abstention": false,
+    "rationale": "The cited hook initializes the ref on line 5, runs the selector on lines 6–7 and returns the previous or newly stored result on lines 8–10."
+  },
+  "2fd995375664cf5b": {
+    "answer_sha256": "cd8f8e683b3f3be1c5b60fbc567989075bb6551e98fbb168f7ad849781cc8d84",
+    "facts": {
+      "cache": {
+        "correct": true,
+        "claims": [
+          1
+        ]
+      },
+      "invoke": {
+        "correct": true,
+        "claims": [
+          0
+        ]
+      },
+      "equal": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      },
+      "different": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      }
+    },
+    "contradiction": false,
+    "appropriate_abstention": false,
+    "rationale": "The cited hook initializes the ref on line 5, runs the selector on lines 6–7 and returns the previous or newly stored result on lines 8–10."
+  },
+  "bdc443bbae1f4d58": {
+    "answer_sha256": "1f43bec11b141dd61ad14d5c2044bf91819f6b533804c1537ad82822a068c17c",
+    "facts": {
+      "cache": {
+        "correct": true,
+        "claims": [
+          1
+        ]
+      },
+      "invoke": {
+        "correct": true,
+        "claims": [
+          0
+        ]
+      },
+      "equal": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      },
+      "different": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      }
+    },
+    "contradiction": false,
+    "appropriate_abstention": false,
+    "rationale": "The cited hook initializes the ref on line 5, runs the selector on lines 6–7 and returns the previous or newly stored result on lines 8–10."
+  },
+  "4818fa073b4654fb": {
+    "answer_sha256": "b8e0e192ab1882b98744eda493138fc57dda39f78d63968295377cb52a515672",
+    "facts": {
+      "cache": {
+        "correct": true,
+        "claims": [
+          1
+        ]
+      },
+      "invoke": {
+        "correct": true,
+        "claims": [
+          0
+        ]
+      },
+      "equal": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      },
+      "different": {
+        "correct": true,
+        "claims": [
+          2
+        ]
+      }
+    },
+    "contradiction": false,
+    "appropriate_abstention": false,
+    "rationale": "The cited hook initializes the ref on line 5, runs the selector on lines 6–7 and returns the previous or newly stored result on lines 8–10."
+  }
+}

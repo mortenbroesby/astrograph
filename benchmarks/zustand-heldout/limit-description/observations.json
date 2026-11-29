@@ -1,0 +1,2077 @@
+[
+  {
+    "slot": 1,
+    "pair": 1,
+    "arm": "control",
+    "blind": "fbd21c206c01c9f4",
+    "launched": true,
+    "answer": "{\"claims\":[{\"text\":\"No. Each call to the function returned by useShallow runs the selector with the supplied state before comparing its result.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":4,\"end\":8}]},{\"text\":\"useShallow keeps the previous result in the current property of a React ref, initialized with undefined.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":4,\"end\":10}]},{\"text\":\"If the new result is shallow-equal to the previous result, the wrapper returns the previous object. If it is different, the wrapper stores and returns the newly selected object.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":6,\"end\":10}]}]}",
+    "process_status": 0,
+    "timeout": false,
+    "seconds": 14.782238175161183,
+    "load": [
+      15.814453125,
+      32.50341796875,
+      42.3828125
+    ],
+    "requests": [
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      }
+    ],
+    "calls": [
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      }
+    ],
+    "portable": {
+      "schema_version": 1,
+      "scope": "root-thread observed components",
+      "inference_requests": 3,
+      "model_tool_rounds": 2,
+      "calls": [
+        {
+          "call": 1,
+          "request": 1,
+          "kind": "custom_tool_call",
+          "argument_tokens": 24,
+          "deliveries": [
+            {
+              "request": 2,
+              "part_tokens": [
+                13,
+                349
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 362
+        },
+        {
+          "call": 2,
+          "request": 2,
+          "kind": "custom_tool_call",
+          "argument_tokens": 38,
+          "deliveries": [
+            {
+              "request": 3,
+              "part_tokens": [
+                13,
+                1369
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed"
+          ],
+          "observed_result_tokens": 1382
+        }
+      ],
+      "schemas": [
+        {
+          "request": 1,
+          "tokens": 5153
+        },
+        {
+          "request": 1,
+          "tokens": 112
+        },
+        {
+          "request": 1,
+          "tokens": 1204
+        }
+      ],
+      "messages": [
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            4079
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            582,
+            119,
+            200
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            530
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            52
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            826,
+            321
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            193
+          ]
+        },
+        {
+          "request": 3,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            153
+          ]
+        }
+      ],
+      "evidence_sha256": "17e03b22ccd956263ad084a1f268bcccd3aa0f4572b30789ac0f3ab91fac7066",
+      "schema_representation": "sorted compact JSON, UTF-8, unescaped Unicode",
+      "observed_schema_tokens": 6469,
+      "omissions": [],
+      "complete_context_tokens": null,
+      "portable_transcript_tokens": null,
+      "context_limitation": "Protocol framing, hidden content and server-retained context are unmeasured.",
+      "tokenizer": "tiktoken",
+      "tokenizer_version": "0.14.0",
+      "encoding": "o200k_base"
+    },
+    "presentation": [
+      {
+        "ordinal": 2,
+        "description_sha256": "4c2f14cba558fb12c3e7b97e68a1fb4c09a8037409f74c5cb5eb68871c3dd43f",
+        "limit_declaration": "limit?: number;",
+        "description_tokens": 239,
+        "bounds_text_observed": false
+      }
+    ],
+    "searches": [
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 10,
+        "mode": "lexical"
+      }
+    ],
+    "inventory": [
+      {
+        "after": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18",
+        "before": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18"
+      }
+    ],
+    "source_audit": {
+      "scope": "only_corpus",
+      "review": "Operator inspected full nested call invocations and workdir: every call queried the checkout-scoped MCP or used repository-relative source.",
+      "native_fallback_observed": false
+    },
+    "usage_observations": [
+      {
+        "input_tokens": 39923,
+        "cached_input_tokens": 32000,
+        "output_tokens": 239,
+        "reasoning_output_tokens": 0,
+        "cache_write_input_tokens": 0
+      }
+    ],
+    "final_usage_observed": true,
+    "event_stream_complete": true,
+    "normalized_tokens": {
+      "total": 40162,
+      "input": 39923,
+      "output": 239,
+      "uncached_input": 7923,
+      "cache_read_input": 32000,
+      "cache_write_input": 0,
+      "reasoning_output": 0
+    },
+    "host": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+    "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "corpus_archive_sha256": "c66fac4fa301555af20cd97996e50abcd2a8b1f2494225f99b7347df927e1f68",
+    "manifest_sha256": "b7beade5b999badb6aca6846eb85ba4d230bfa9d414ecc3f86a776ddf6f0630d",
+    "argv_matches_freeze": true
+  },
+  {
+    "slot": 2,
+    "pair": 1,
+    "arm": "candidate",
+    "blind": "b743c42d1c79e3b1",
+    "launched": true,
+    "answer": "{\"claims\":[{\"text\":\"No. Each call to the function returned by useShallow runs the selector with the supplied state, even if the selector builds a new object each time.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":4,\"end\":8}]},{\"text\":\"useShallow keeps the previous result in prev.current, where prev is a React ref initialized to undefined.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":4,\"end\":10}]},{\"text\":\"If the new result is shallow-equal to prev.current, the wrapper returns the previous object. If it is different, the wrapper stores the new result in prev.current and returns that new object.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":4,\"end\":10}]}]}",
+    "process_status": 0,
+    "timeout": false,
+    "seconds": 15.124368065036833,
+    "load": [
+      16.28759765625,
+      31.58154296875,
+      41.8251953125
+    ],
+    "requests": [
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      }
+    ],
+    "calls": [
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      }
+    ],
+    "portable": {
+      "schema_version": 1,
+      "scope": "root-thread observed components",
+      "inference_requests": 4,
+      "model_tool_rounds": 3,
+      "calls": [
+        {
+          "call": 1,
+          "request": 1,
+          "kind": "custom_tool_call",
+          "argument_tokens": 24,
+          "deliveries": [
+            {
+              "request": 2,
+              "part_tokens": [
+                13,
+                370
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 383
+        },
+        {
+          "call": 2,
+          "request": 2,
+          "kind": "custom_tool_call",
+          "argument_tokens": 32,
+          "deliveries": [
+            {
+              "request": 3,
+              "part_tokens": [
+                13,
+                170
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed"
+          ],
+          "observed_result_tokens": 183
+        },
+        {
+          "call": 3,
+          "request": 3,
+          "kind": "custom_tool_call",
+          "argument_tokens": 66,
+          "deliveries": [
+            {
+              "request": 4,
+              "part_tokens": [
+                13,
+                330,
+                196
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed",
+            "completed"
+          ],
+          "observed_result_tokens": 539
+        }
+      ],
+      "schemas": [
+        {
+          "request": 1,
+          "tokens": 5153
+        },
+        {
+          "request": 1,
+          "tokens": 112
+        },
+        {
+          "request": 1,
+          "tokens": 1204
+        }
+      ],
+      "messages": [
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            4079
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            582,
+            119,
+            200
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            530
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            52
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            826,
+            323
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            193
+          ]
+        },
+        {
+          "request": 4,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            165
+          ]
+        }
+      ],
+      "evidence_sha256": "c16b698a15f8e2f55b6bababbf9073ebe8db10b78b4e34b8a396bba7191a28ec",
+      "schema_representation": "sorted compact JSON, UTF-8, unescaped Unicode",
+      "observed_schema_tokens": 6469,
+      "omissions": [],
+      "complete_context_tokens": null,
+      "portable_transcript_tokens": null,
+      "context_limitation": "Protocol framing, hidden content and server-retained context are unmeasured.",
+      "tokenizer": "tiktoken",
+      "tokenizer_version": "0.14.0",
+      "encoding": "o200k_base"
+    },
+    "presentation": [
+      {
+        "ordinal": 2,
+        "description_sha256": "7a3bd8fac87e91fa6db229dbcf4ba51551cc64ad502b733336a1b4de0cece42f",
+        "limit_declaration": "limit?: number;",
+        "description_tokens": 259,
+        "bounds_text_observed": true
+      }
+    ],
+    "searches": [
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": null,
+        "mode": "declarations"
+      },
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": null,
+        "mode": "declarations"
+      }
+    ],
+    "inventory": [
+      {
+        "after": "961f343b7bed5357d558ff649b3fdc753997ae6b4cc55ce100dab708c16210ca",
+        "before": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18"
+      }
+    ],
+    "source_audit": {
+      "scope": "only_corpus",
+      "review": "Operator inspected full nested call invocations and workdir: every call queried the checkout-scoped MCP or used repository-relative source.",
+      "native_fallback_observed": true
+    },
+    "usage_observations": [
+      {
+        "input_tokens": 52612,
+        "cached_input_tokens": 45056,
+        "output_tokens": 321,
+        "reasoning_output_tokens": 0,
+        "cache_write_input_tokens": 0
+      }
+    ],
+    "final_usage_observed": true,
+    "event_stream_complete": true,
+    "normalized_tokens": {
+      "total": 52933,
+      "input": 52612,
+      "output": 321,
+      "uncached_input": 7556,
+      "cache_read_input": 45056,
+      "cache_write_input": 0,
+      "reasoning_output": 0
+    },
+    "host": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+    "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "corpus_archive_sha256": "c66fac4fa301555af20cd97996e50abcd2a8b1f2494225f99b7347df927e1f68",
+    "manifest_sha256": "b7beade5b999badb6aca6846eb85ba4d230bfa9d414ecc3f86a776ddf6f0630d",
+    "argv_matches_freeze": true
+  },
+  {
+    "slot": 3,
+    "pair": 2,
+    "arm": "candidate",
+    "blind": "4818fa073b4654fb",
+    "launched": true,
+    "answer": "{\"claims\":[{\"text\":\"No. Each call to the returned wrapper runs selector(state) to produce a new result before comparing it.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":4,\"end\":8}]},{\"text\":\"useShallow keeps the previous result in a React ref named prev, initially set to undefined.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":4,\"end\":5}]},{\"text\":\"If the new result is shallow-equal to prev.current, the wrapper returns prev.current. Otherwise, it assigns the new result to prev.current and returns it.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":6,\"end\":10}]}]}",
+    "process_status": 0,
+    "timeout": false,
+    "seconds": 11.88139648642391,
+    "load": [
+      17.46533203125,
+      30.86279296875,
+      41.3291015625
+    ],
+    "requests": [
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      }
+    ],
+    "calls": [
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      }
+    ],
+    "portable": {
+      "schema_version": 1,
+      "scope": "root-thread observed components",
+      "inference_requests": 3,
+      "model_tool_rounds": 2,
+      "calls": [
+        {
+          "call": 1,
+          "request": 1,
+          "kind": "custom_tool_call",
+          "argument_tokens": 24,
+          "deliveries": [
+            {
+              "request": 2,
+              "part_tokens": [
+                13,
+                370
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 383
+        },
+        {
+          "call": 2,
+          "request": 2,
+          "kind": "custom_tool_call",
+          "argument_tokens": 34,
+          "deliveries": [
+            {
+              "request": 3,
+              "part_tokens": [
+                13,
+                1066
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed"
+          ],
+          "observed_result_tokens": 1079
+        }
+      ],
+      "schemas": [
+        {
+          "request": 1,
+          "tokens": 5153
+        },
+        {
+          "request": 1,
+          "tokens": 112
+        },
+        {
+          "request": 1,
+          "tokens": 1204
+        }
+      ],
+      "messages": [
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            4079
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            582,
+            119,
+            200
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            530
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            52
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            826,
+            321
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            193
+          ]
+        },
+        {
+          "request": 3,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            146
+          ]
+        }
+      ],
+      "evidence_sha256": "eb221e9823ea3af86a649184efce35f7fe7ac15a548eca74aa5345af597a5e4c",
+      "schema_representation": "sorted compact JSON, UTF-8, unescaped Unicode",
+      "observed_schema_tokens": 6469,
+      "omissions": [],
+      "complete_context_tokens": null,
+      "portable_transcript_tokens": null,
+      "context_limitation": "Protocol framing, hidden content and server-retained context are unmeasured.",
+      "tokenizer": "tiktoken",
+      "tokenizer_version": "0.14.0",
+      "encoding": "o200k_base"
+    },
+    "presentation": [
+      {
+        "ordinal": 2,
+        "description_sha256": "7a3bd8fac87e91fa6db229dbcf4ba51551cc64ad502b733336a1b4de0cece42f",
+        "limit_declaration": "limit?: number;",
+        "description_tokens": 259,
+        "bounds_text_observed": true
+      }
+    ],
+    "searches": [
+      {
+        "limit": 8,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 8,
+        "mode": "lexical"
+      }
+    ],
+    "inventory": [
+      {
+        "after": "961f343b7bed5357d558ff649b3fdc753997ae6b4cc55ce100dab708c16210ca",
+        "before": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18"
+      }
+    ],
+    "source_audit": {
+      "scope": "only_corpus",
+      "review": "Operator inspected full nested call invocations and workdir: every call queried the checkout-scoped MCP or used repository-relative source.",
+      "native_fallback_observed": false
+    },
+    "usage_observations": [
+      {
+        "input_tokens": 39658,
+        "cached_input_tokens": 34816,
+        "output_tokens": 228,
+        "reasoning_output_tokens": 0,
+        "cache_write_input_tokens": 0
+      }
+    ],
+    "final_usage_observed": true,
+    "event_stream_complete": true,
+    "normalized_tokens": {
+      "total": 39886,
+      "input": 39658,
+      "output": 228,
+      "uncached_input": 4842,
+      "cache_read_input": 34816,
+      "cache_write_input": 0,
+      "reasoning_output": 0
+    },
+    "host": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+    "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "corpus_archive_sha256": "c66fac4fa301555af20cd97996e50abcd2a8b1f2494225f99b7347df927e1f68",
+    "manifest_sha256": "b7beade5b999badb6aca6846eb85ba4d230bfa9d414ecc3f86a776ddf6f0630d",
+    "argv_matches_freeze": true
+  },
+  {
+    "slot": 4,
+    "pair": 2,
+    "arm": "control",
+    "blind": "80a47741dcc0a00d",
+    "launched": true,
+    "answer": "{\"claims\":[{\"text\":\"No. Each call to the returned wrapper runs selector(state) to produce a new result before comparing it with the previous result.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":4,\"end\":9}]},{\"text\":\"useShallow keeps the previous result in a React ref, prev.current, initially set to undefined.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":4,\"end\":11}]},{\"text\":\"If the new result is shallow-equal to prev.current, the wrapper returns the previous result. If it differs, the wrapper stores the new result in prev.current and returns that new result.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":6,\"end\":11}]}]}",
+    "process_status": 0,
+    "timeout": false,
+    "seconds": 16.462307145819068,
+    "load": [
+      22.39599609375,
+      31.20263671875,
+      41.26171875
+    ],
+    "requests": [
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      }
+    ],
+    "calls": [
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "astrograph.read_selected",
+        "outcome": "ok"
+      },
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      }
+    ],
+    "portable": {
+      "schema_version": 1,
+      "scope": "root-thread observed components",
+      "inference_requests": 4,
+      "model_tool_rounds": 3,
+      "calls": [
+        {
+          "call": 1,
+          "request": 1,
+          "kind": "custom_tool_call",
+          "argument_tokens": 24,
+          "deliveries": [
+            {
+              "request": 2,
+              "part_tokens": [
+                13,
+                349
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 362
+        },
+        {
+          "call": 2,
+          "request": 2,
+          "kind": "custom_tool_call",
+          "argument_tokens": 34,
+          "deliveries": [
+            {
+              "request": 3,
+              "part_tokens": [
+                13,
+                87
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed"
+          ],
+          "observed_result_tokens": 100
+        },
+        {
+          "call": 3,
+          "request": 3,
+          "kind": "custom_tool_call",
+          "argument_tokens": 63,
+          "deliveries": [
+            {
+              "request": 4,
+              "part_tokens": [
+                13,
+                238
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed",
+            "completed"
+          ],
+          "observed_result_tokens": 251
+        }
+      ],
+      "schemas": [
+        {
+          "request": 1,
+          "tokens": 5153
+        },
+        {
+          "request": 1,
+          "tokens": 112
+        },
+        {
+          "request": 1,
+          "tokens": 1204
+        }
+      ],
+      "messages": [
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            4079
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            582,
+            119,
+            200
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            530
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            52
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            826,
+            322
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            193
+          ]
+        },
+        {
+          "request": 4,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            157
+          ]
+        }
+      ],
+      "evidence_sha256": "eea27ba23e10bf467e8168d7b50816491d1506cccd6cf03b02cf0cc6d132e021",
+      "schema_representation": "sorted compact JSON, UTF-8, unescaped Unicode",
+      "observed_schema_tokens": 6469,
+      "omissions": [],
+      "complete_context_tokens": null,
+      "portable_transcript_tokens": null,
+      "context_limitation": "Protocol framing, hidden content and server-retained context are unmeasured.",
+      "tokenizer": "tiktoken",
+      "tokenizer_version": "0.14.0",
+      "encoding": "o200k_base"
+    },
+    "presentation": [
+      {
+        "ordinal": 2,
+        "description_sha256": "4c2f14cba558fb12c3e7b97e68a1fb4c09a8037409f74c5cb5eb68871c3dd43f",
+        "limit_declaration": "limit?: number;",
+        "description_tokens": 239,
+        "bounds_text_observed": false
+      }
+    ],
+    "searches": [
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": null,
+        "mode": "selections"
+      },
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": null,
+        "mode": "selections"
+      }
+    ],
+    "inventory": [
+      {
+        "after": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18",
+        "before": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18"
+      }
+    ],
+    "source_audit": {
+      "scope": "only_corpus",
+      "review": "Operator inspected full nested call invocations and workdir: every call queried the checkout-scoped MCP or used repository-relative source.",
+      "native_fallback_observed": false
+    },
+    "usage_observations": [
+      {
+        "input_tokens": 52092,
+        "cached_input_tokens": 47872,
+        "output_tokens": 312,
+        "reasoning_output_tokens": 0,
+        "cache_write_input_tokens": 0
+      }
+    ],
+    "final_usage_observed": true,
+    "event_stream_complete": true,
+    "normalized_tokens": {
+      "total": 52404,
+      "input": 52092,
+      "output": 312,
+      "uncached_input": 4220,
+      "cache_read_input": 47872,
+      "cache_write_input": 0,
+      "reasoning_output": 0
+    },
+    "host": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+    "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "corpus_archive_sha256": "c66fac4fa301555af20cd97996e50abcd2a8b1f2494225f99b7347df927e1f68",
+    "manifest_sha256": "b7beade5b999badb6aca6846eb85ba4d230bfa9d414ecc3f86a776ddf6f0630d",
+    "argv_matches_freeze": true
+  },
+  {
+    "slot": 5,
+    "pair": 3,
+    "arm": "control",
+    "blind": "68fdff2d5adb545a",
+    "launched": true,
+    "answer": "{\"claims\":[{\"text\":\"No. Each time the returned wrapper is called, it runs selector(state) to compute a new result before comparing it with the previous result.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":4,\"end\":10}]},{\"text\":\"useShallow keeps the previous result in prev.current, a React ref initialized to undefined.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":4,\"end\":10}]},{\"text\":\"If the new result is shallow-equal to prev.current, the wrapper returns the previous object. If it differs, the wrapper stores the new result in prev.current and returns that new object.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":4,\"end\":10}]}]}",
+    "process_status": 0,
+    "timeout": false,
+    "seconds": 20.038056191056967,
+    "load": [
+      21.84619140625,
+      30.546875,
+      40.79443359375
+    ],
+    "requests": [
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      }
+    ],
+    "calls": [
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "failed"
+      },
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      },
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      }
+    ],
+    "portable": {
+      "schema_version": 1,
+      "scope": "root-thread observed components",
+      "inference_requests": 5,
+      "model_tool_rounds": 4,
+      "calls": [
+        {
+          "call": 1,
+          "request": 1,
+          "kind": "custom_tool_call",
+          "argument_tokens": 24,
+          "deliveries": [
+            {
+              "request": 2,
+              "part_tokens": [
+                13,
+                349
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 362
+        },
+        {
+          "call": 2,
+          "request": 2,
+          "kind": "custom_tool_call",
+          "argument_tokens": 32,
+          "deliveries": [
+            {
+              "request": 3,
+              "part_tokens": [
+                13,
+                58
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "failed"
+          ],
+          "observed_result_tokens": 71
+        },
+        {
+          "call": 3,
+          "request": 3,
+          "kind": "custom_tool_call",
+          "argument_tokens": 80,
+          "deliveries": [
+            {
+              "request": 4,
+              "part_tokens": [
+                13,
+                177,
+                130
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed",
+            "completed"
+          ],
+          "observed_result_tokens": 320
+        },
+        {
+          "call": 4,
+          "request": 4,
+          "kind": "custom_tool_call",
+          "argument_tokens": 100,
+          "deliveries": [
+            {
+              "request": 5,
+              "part_tokens": [
+                13,
+                197,
+                956,
+                309
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed",
+            "completed",
+            "completed"
+          ],
+          "observed_result_tokens": 1475
+        }
+      ],
+      "schemas": [
+        {
+          "request": 1,
+          "tokens": 5153
+        },
+        {
+          "request": 1,
+          "tokens": 112
+        },
+        {
+          "request": 1,
+          "tokens": 1204
+        }
+      ],
+      "messages": [
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            4079
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            582,
+            119,
+            200
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            530
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            52
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            826,
+            323
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            193
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            27
+          ]
+        },
+        {
+          "request": 5,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            158
+          ]
+        }
+      ],
+      "evidence_sha256": "1b4209abe9bc2a4fcfed0de443278f1e37001f5f7aa4de058206c99e4351b115",
+      "schema_representation": "sorted compact JSON, UTF-8, unescaped Unicode",
+      "observed_schema_tokens": 6469,
+      "omissions": [],
+      "complete_context_tokens": null,
+      "portable_transcript_tokens": null,
+      "context_limitation": "Protocol framing, hidden content and server-retained context are unmeasured.",
+      "tokenizer": "tiktoken",
+      "tokenizer_version": "0.14.0",
+      "encoding": "o200k_base"
+    },
+    "presentation": [
+      {
+        "ordinal": 2,
+        "description_sha256": "4c2f14cba558fb12c3e7b97e68a1fb4c09a8037409f74c5cb5eb68871c3dd43f",
+        "limit_declaration": "limit?: number;",
+        "description_tokens": 239,
+        "bounds_text_observed": false
+      }
+    ],
+    "searches": [
+      {
+        "limit": 20,
+        "explicit": true,
+        "rejected_range": true,
+        "error": "invalid_limit",
+        "hits": null,
+        "mode": "declarations"
+      },
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": null,
+        "mode": "declarations"
+      },
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 1,
+        "mode": "declarations"
+      }
+    ],
+    "inventory": [
+      {
+        "after": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18",
+        "before": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18"
+      }
+    ],
+    "source_audit": {
+      "scope": "only_corpus",
+      "review": "Operator inspected full nested call invocations and workdir: every call queried the checkout-scoped MCP or used repository-relative source.",
+      "native_fallback_observed": true
+    },
+    "usage_observations": [
+      {
+        "input_tokens": 67359,
+        "cached_input_tokens": 61312,
+        "output_tokens": 472,
+        "reasoning_output_tokens": 0,
+        "cache_write_input_tokens": 0
+      }
+    ],
+    "final_usage_observed": true,
+    "event_stream_complete": true,
+    "normalized_tokens": {
+      "total": 67831,
+      "input": 67359,
+      "output": 472,
+      "uncached_input": 6047,
+      "cache_read_input": 61312,
+      "cache_write_input": 0,
+      "reasoning_output": 0
+    },
+    "host": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+    "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "corpus_archive_sha256": "c66fac4fa301555af20cd97996e50abcd2a8b1f2494225f99b7347df927e1f68",
+    "manifest_sha256": "b7beade5b999badb6aca6846eb85ba4d230bfa9d414ecc3f86a776ddf6f0630d",
+    "argv_matches_freeze": true
+  },
+  {
+    "slot": 6,
+    "pair": 3,
+    "arm": "candidate",
+    "blind": "bdc443bbae1f4d58",
+    "launched": true,
+    "answer": "{\"claims\":[{\"text\":\"No. Each time the returned wrapper is called, it runs selector(state) to produce the next result before comparing it with the previous result.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":4,\"end\":10}]},{\"text\":\"useShallow keeps the previous result in prev.current, where prev is a React ref initialized with undefined.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":4,\"end\":10}]},{\"text\":\"If the new result is shallow-equal to prev.current, the wrapper returns the previous result. Otherwise, it assigns the new result to prev.current and returns that new result.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":6,\"end\":10}]}]}",
+    "process_status": 0,
+    "timeout": false,
+    "seconds": 17.686989427544177,
+    "load": [
+      19.59228515625,
+      29.2880859375,
+      40.041015625
+    ],
+    "requests": [
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      }
+    ],
+    "calls": [
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "failed"
+      }
+    ],
+    "portable": {
+      "schema_version": 1,
+      "scope": "root-thread observed components",
+      "inference_requests": 3,
+      "model_tool_rounds": 2,
+      "calls": [
+        {
+          "call": 1,
+          "request": 1,
+          "kind": "custom_tool_call",
+          "argument_tokens": 24,
+          "deliveries": [
+            {
+              "request": 2,
+              "part_tokens": [
+                13,
+                370
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 383
+        },
+        {
+          "call": 2,
+          "request": 2,
+          "kind": "custom_tool_call",
+          "argument_tokens": 66,
+          "deliveries": [
+            {
+              "request": 3,
+              "part_tokens": [
+                13,
+                63,
+                1376
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed",
+            "failed"
+          ],
+          "observed_result_tokens": 1452
+        }
+      ],
+      "schemas": [
+        {
+          "request": 1,
+          "tokens": 5153
+        },
+        {
+          "request": 1,
+          "tokens": 112
+        },
+        {
+          "request": 1,
+          "tokens": 1204
+        }
+      ],
+      "messages": [
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            4079
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            582,
+            119,
+            200
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            530
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            52
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            826,
+            321
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            193
+          ]
+        },
+        {
+          "request": 2,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            27
+          ]
+        },
+        {
+          "request": 3,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            158
+          ]
+        }
+      ],
+      "evidence_sha256": "a5d9e13f8406454e1cd5ee61ba001304bea29aee9c4b90f1efe432b5a4258b0e",
+      "schema_representation": "sorted compact JSON, UTF-8, unescaped Unicode",
+      "observed_schema_tokens": 6469,
+      "omissions": [],
+      "complete_context_tokens": null,
+      "portable_transcript_tokens": null,
+      "context_limitation": "Protocol framing, hidden content and server-retained context are unmeasured.",
+      "tokenizer": "tiktoken",
+      "tokenizer_version": "0.14.0",
+      "encoding": "o200k_base"
+    },
+    "presentation": [
+      {
+        "ordinal": 2,
+        "description_sha256": "7a3bd8fac87e91fa6db229dbcf4ba51551cc64ad502b733336a1b4de0cece42f",
+        "limit_declaration": "limit?: number;",
+        "description_tokens": 259,
+        "bounds_text_observed": true
+      }
+    ],
+    "searches": [
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 10,
+        "mode": null
+      },
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "other_tool_error",
+        "hits": null,
+        "mode": null
+      }
+    ],
+    "inventory": [
+      {
+        "after": "961f343b7bed5357d558ff649b3fdc753997ae6b4cc55ce100dab708c16210ca",
+        "before": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18"
+      }
+    ],
+    "source_audit": {
+      "scope": "only_corpus",
+      "review": "Operator inspected full nested call invocations and workdir: every call queried the checkout-scoped MCP or used repository-relative source.",
+      "native_fallback_observed": false
+    },
+    "usage_observations": [
+      {
+        "input_tokens": 40097,
+        "cached_input_tokens": 31616,
+        "output_tokens": 306,
+        "reasoning_output_tokens": 0,
+        "cache_write_input_tokens": 0
+      }
+    ],
+    "final_usage_observed": true,
+    "event_stream_complete": true,
+    "normalized_tokens": {
+      "total": 40403,
+      "input": 40097,
+      "output": 306,
+      "uncached_input": 8481,
+      "cache_read_input": 31616,
+      "cache_write_input": 0,
+      "reasoning_output": 0
+    },
+    "host": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+    "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "corpus_archive_sha256": "c66fac4fa301555af20cd97996e50abcd2a8b1f2494225f99b7347df927e1f68",
+    "manifest_sha256": "b7beade5b999badb6aca6846eb85ba4d230bfa9d414ecc3f86a776ddf6f0630d",
+    "argv_matches_freeze": true
+  },
+  {
+    "slot": 7,
+    "pair": 4,
+    "arm": "candidate",
+    "blind": "562c4601c0aece94",
+    "launched": true,
+    "answer": "{\"claims\":[{\"text\":\"No. Each invocation of the function returned by useShallow runs the selector with the supplied state to produce a new result.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":4,\"end\":7}]},{\"text\":\"useShallow keeps the previous result in prev.current, where prev is a React ref initialized to undefined.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":4,\"end\":10}]},{\"text\":\"If the new result is shallow-equal to prev.current, the wrapper returns the previous result. If it differs, the wrapper stores the new result in prev.current and returns it.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":5,\"end\":10}]}]}",
+    "process_status": 0,
+    "timeout": false,
+    "seconds": 16.55863059591502,
+    "load": [
+      16.572265625,
+      27.9853515625,
+      39.32421875
+    ],
+    "requests": [
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      }
+    ],
+    "calls": [
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      },
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      }
+    ],
+    "portable": {
+      "schema_version": 1,
+      "scope": "root-thread observed components",
+      "inference_requests": 4,
+      "model_tool_rounds": 3,
+      "calls": [
+        {
+          "call": 1,
+          "request": 1,
+          "kind": "custom_tool_call",
+          "argument_tokens": 24,
+          "deliveries": [
+            {
+              "request": 2,
+              "part_tokens": [
+                13,
+                370
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 383
+        },
+        {
+          "call": 2,
+          "request": 2,
+          "kind": "custom_tool_call",
+          "argument_tokens": 34,
+          "deliveries": [
+            {
+              "request": 3,
+              "part_tokens": [
+                13,
+                170
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed"
+          ],
+          "observed_result_tokens": 183
+        },
+        {
+          "call": 3,
+          "request": 3,
+          "kind": "custom_tool_call",
+          "argument_tokens": 76,
+          "deliveries": [
+            {
+              "request": 4,
+              "part_tokens": [
+                13,
+                191,
+                302
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed"
+          ],
+          "observed_result_tokens": 506
+        }
+      ],
+      "schemas": [
+        {
+          "request": 1,
+          "tokens": 5153
+        },
+        {
+          "request": 1,
+          "tokens": 112
+        },
+        {
+          "request": 1,
+          "tokens": 1204
+        }
+      ],
+      "messages": [
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            4079
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            582,
+            119,
+            200
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            530
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            52
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            826,
+            321
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            193
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            21
+          ]
+        },
+        {
+          "request": 4,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            156
+          ]
+        }
+      ],
+      "evidence_sha256": "c22b86bd8c5a7be25ec8e82d25aa823a5b98b701762ec73855031a1472a29b3f",
+      "schema_representation": "sorted compact JSON, UTF-8, unescaped Unicode",
+      "observed_schema_tokens": 6469,
+      "omissions": [],
+      "complete_context_tokens": null,
+      "portable_transcript_tokens": null,
+      "context_limitation": "Protocol framing, hidden content and server-retained context are unmeasured.",
+      "tokenizer": "tiktoken",
+      "tokenizer_version": "0.14.0",
+      "encoding": "o200k_base"
+    },
+    "presentation": [
+      {
+        "ordinal": 2,
+        "description_sha256": "7a3bd8fac87e91fa6db229dbcf4ba51551cc64ad502b733336a1b4de0cece42f",
+        "limit_declaration": "limit?: number;",
+        "description_tokens": 259,
+        "bounds_text_observed": true
+      }
+    ],
+    "searches": [
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": null,
+        "mode": "declarations"
+      },
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": 1,
+        "mode": "declarations"
+      }
+    ],
+    "inventory": [
+      {
+        "after": "961f343b7bed5357d558ff649b3fdc753997ae6b4cc55ce100dab708c16210ca",
+        "before": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18"
+      }
+    ],
+    "source_audit": {
+      "scope": "only_corpus",
+      "review": "Operator inspected full nested call invocations and workdir: every call queried the checkout-scoped MCP or used repository-relative source.",
+      "native_fallback_observed": true
+    },
+    "usage_observations": [
+      {
+        "input_tokens": 52669,
+        "cached_input_tokens": 45312,
+        "output_tokens": 352,
+        "reasoning_output_tokens": 0,
+        "cache_write_input_tokens": 0
+      }
+    ],
+    "final_usage_observed": true,
+    "event_stream_complete": true,
+    "normalized_tokens": {
+      "total": 53021,
+      "input": 52669,
+      "output": 352,
+      "uncached_input": 7357,
+      "cache_read_input": 45312,
+      "cache_write_input": 0,
+      "reasoning_output": 0
+    },
+    "host": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+    "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "corpus_archive_sha256": "c66fac4fa301555af20cd97996e50abcd2a8b1f2494225f99b7347df927e1f68",
+    "manifest_sha256": "b7beade5b999badb6aca6846eb85ba4d230bfa9d414ecc3f86a776ddf6f0630d",
+    "argv_matches_freeze": true
+  },
+  {
+    "slot": 8,
+    "pair": 4,
+    "arm": "control",
+    "blind": "2fd995375664cf5b",
+    "launched": true,
+    "answer": "{\"claims\":[{\"text\":\"No. Every time the returned wrapper is called, it runs the selector with the supplied state before comparing the result.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":4,\"end\":8}]},{\"text\":\"The previous result is kept in the current property of a React ref, initialized to undefined.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":4,\"end\":10}]},{\"text\":\"If the new result is shallow-equal to the previous result, the wrapper returns the previous object. If it differs, the wrapper stores and returns the new object.\",\"citations\":[{\"path\":\"src/react/shallow.ts\",\"start\":4,\"end\":11}]}]}",
+    "process_status": 0,
+    "timeout": false,
+    "seconds": 20.06460877880454,
+    "load": [
+      16.6708984375,
+      27.23291015625,
+      38.78857421875
+    ],
+    "requests": [
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      },
+      {
+        "model": "gpt-6.1-terra",
+        "effort": "low"
+      }
+    ],
+    "calls": [
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "failed"
+      },
+      {
+        "tool": "astrograph.search_code",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      },
+      {
+        "tool": "exec_command",
+        "outcome": "ok"
+      }
+    ],
+    "portable": {
+      "schema_version": 1,
+      "scope": "root-thread observed components",
+      "inference_requests": 5,
+      "model_tool_rounds": 4,
+      "calls": [
+        {
+          "call": 1,
+          "request": 1,
+          "kind": "custom_tool_call",
+          "argument_tokens": 24,
+          "deliveries": [
+            {
+              "request": 2,
+              "part_tokens": [
+                13,
+                349
+              ]
+            }
+          ],
+          "runtime_outcomes": [],
+          "observed_result_tokens": 362
+        },
+        {
+          "call": 2,
+          "request": 2,
+          "kind": "custom_tool_call",
+          "argument_tokens": 34,
+          "deliveries": [
+            {
+              "request": 3,
+              "part_tokens": [
+                13,
+                58
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "failed"
+          ],
+          "observed_result_tokens": 71
+        },
+        {
+          "call": 3,
+          "request": 3,
+          "kind": "custom_tool_call",
+          "argument_tokens": 34,
+          "deliveries": [
+            {
+              "request": 4,
+              "part_tokens": [
+                13,
+                170
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed"
+          ],
+          "observed_result_tokens": 183
+        },
+        {
+          "call": 4,
+          "request": 4,
+          "kind": "custom_tool_call",
+          "argument_tokens": 68,
+          "deliveries": [
+            {
+              "request": 5,
+              "part_tokens": [
+                13,
+                198,
+                956
+              ]
+            }
+          ],
+          "runtime_outcomes": [
+            "completed",
+            "completed"
+          ],
+          "observed_result_tokens": 1167
+        }
+      ],
+      "schemas": [
+        {
+          "request": 1,
+          "tokens": 5153
+        },
+        {
+          "request": 1,
+          "tokens": 112
+        },
+        {
+          "request": 1,
+          "tokens": 1204
+        }
+      ],
+      "messages": [
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            4079
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            582,
+            119,
+            200
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            530
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "developer",
+          "part_tokens": [
+            52
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            826,
+            322
+          ]
+        },
+        {
+          "request": 1,
+          "direction": "input",
+          "role": "user",
+          "part_tokens": [
+            193
+          ]
+        },
+        {
+          "request": 5,
+          "direction": "output",
+          "role": "assistant",
+          "part_tokens": [
+            148
+          ]
+        }
+      ],
+      "evidence_sha256": "e4e81bf35e17d1fbdf47f2673076b645f538c3107dc565baac2a8d4cf39e070c",
+      "schema_representation": "sorted compact JSON, UTF-8, unescaped Unicode",
+      "observed_schema_tokens": 6469,
+      "omissions": [],
+      "complete_context_tokens": null,
+      "portable_transcript_tokens": null,
+      "context_limitation": "Protocol framing, hidden content and server-retained context are unmeasured.",
+      "tokenizer": "tiktoken",
+      "tokenizer_version": "0.14.0",
+      "encoding": "o200k_base"
+    },
+    "presentation": [
+      {
+        "ordinal": 2,
+        "description_sha256": "4c2f14cba558fb12c3e7b97e68a1fb4c09a8037409f74c5cb5eb68871c3dd43f",
+        "limit_declaration": "limit?: number;",
+        "description_tokens": 239,
+        "bounds_text_observed": false
+      }
+    ],
+    "searches": [
+      {
+        "limit": 20,
+        "explicit": true,
+        "rejected_range": true,
+        "error": "invalid_limit",
+        "hits": null,
+        "mode": "declarations"
+      },
+      {
+        "limit": 10,
+        "explicit": true,
+        "rejected_range": false,
+        "error": "none",
+        "hits": null,
+        "mode": "declarations"
+      }
+    ],
+    "inventory": [
+      {
+        "after": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18",
+        "before": "38e73bf9aeef360536f4ac42dab08af0ecd8b04a47ffba6e5bf2e383830f7e18"
+      }
+    ],
+    "source_audit": {
+      "scope": "only_corpus",
+      "review": "Operator inspected full nested call invocations and workdir: every call queried the checkout-scoped MCP or used repository-relative source.",
+      "native_fallback_observed": true
+    },
+    "usage_observations": [
+      {
+        "input_tokens": 66518,
+        "cached_input_tokens": 60928,
+        "output_tokens": 352,
+        "reasoning_output_tokens": 0,
+        "cache_write_input_tokens": 0
+      }
+    ],
+    "final_usage_observed": true,
+    "event_stream_complete": true,
+    "normalized_tokens": {
+      "total": 66870,
+      "input": 66518,
+      "output": 352,
+      "uncached_input": 5590,
+      "cache_read_input": 60928,
+      "cache_write_input": 0,
+      "reasoning_output": 0
+    },
+    "host": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+    "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "corpus_archive_sha256": "c66fac4fa301555af20cd97996e50abcd2a8b1f2494225f99b7347df927e1f68",
+    "manifest_sha256": "b7beade5b999badb6aca6846eb85ba4d230bfa9d414ecc3f86a776ddf6f0630d",
+    "argv_matches_freeze": true
+  }
+]
