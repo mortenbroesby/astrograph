@@ -1,29 +1,47 @@
 [
   {
-    "id": 7261709915,
-    "html_url": "https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7261709915",
-    "issue_url": "https://api.github.com/repos/mortenbroesby/astrograph/issues/299",
     "author": "mortenbroesby",
+    "body": "Verified the durable blinded reader packet and held-back material against the custodian manifests by checking filenames and file hashes without rendering case text or labels. SHA-256 of the reader manifest is 6ce9f2d801975380f204eae7244f164c2fde8ad708a22c7d226deb3ac0d1969c. SHA-256 of the separate custodian manifest is e8eb9df6e853059d809c076b28931ec4d3f4a4047134b59e1273cef4fb9d70eb. Counts: 34 reader files and four custodian files. These are current pre-adjudication commitments. No earlier public commitment or off-device backup has been verified.",
     "created_at": "2026-11-29T19:58:49Z",
-    "updated_at": "2026-11-29T19:58:49Z",
-    "body": "Verified the durable blinded reader packet and held-back material against the custodian manifests by checking filenames and file hashes without rendering case text or labels. SHA-256 of the reader manifest is 6ce9f2d801975380f204eae7244f164c2fde8ad708a22c7d226deb3ac0d1969c. SHA-256 of the separate custodian manifest is e8eb9df6e853059d809c076b28931ec4d3f4a4047134b59e1273cef4fb9d70eb. Counts: 34 reader files and four custodian files. These are current pre-adjudication commitments. No earlier public commitment or off-device backup has been verified."
+    "html_url": "https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7261709915",
+    "id": 7261709915,
+    "issue_url": "https://api.github.com/repos/mortenbroesby/astrograph/issues/299",
+    "updated_at": "2026-11-29T19:58:49Z"
   },
   {
-    "id": 7262448875,
-    "html_url": "https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7262448875",
-    "issue_url": "https://api.github.com/repos/mortenbroesby/astrograph/issues/299",
     "author": "mortenbroesby",
+    "body": "# Prospective citation calibration\n\nIssue #299 compares the frozen anchor rule from #292/#294 with independent source judgments on sixteen new cases. The reader manifest SHA-256 is `6ce9f2d801975380f204eae7244f164c2fde8ad708a22c7d226deb3ac0d1969c`. The separate custodian manifest SHA-256 is `e8eb9df6e853059d809c076b28931ec4d3f4a4047134b59e1273cef4fb9d70eb`. Verify both before opening cases.\n\nTwo readers independently inspect only the blind packet. Each records a case ID, verdict and source-based reason. Accept a supported claim when its cited lines in the assigned view substantiate the asserted behavior. Accept corroborating evidence under the same rule. Reject a wrong coordinate, irrelevant citation, out-of-view source, unsupported assertion or missing evidence for a positive claim. Accept an explicit abstention only when the assigned view leaves that point unresolved and the answer stays within what is known. Use disputed when the evidence genuinely leaves the judgment unresolved.\n\nFor a whole answer every required fact needs supporting evidence or a justified abstention if the view makes it unknowable. Grade each added factual elaboration and extra citation. An unsupported elaboration or invalid extra citation fails whole-answer grounding even when a core fact is correct. Formatting gets a separate disposition. Where the unit is a single claim, report claim-level agreement only.\n\nSeal each reader's judgments before comparison. Retain each disagreement and unresolved case. Report agreement among readers, agreement of the frozen rule with consensus, false accepts, false rejects and disputed counts by evidence type with denominators. Keep held-back type and answer-key fields out of reader inputs. An independent replay must reproduce the counts and reject adjacent irrelevant, fabricated and out-of-view evidence. No historical grade changes. Adoption is a separate decision.\n",
     "created_at": "2026-11-29T20:54:16Z",
-    "updated_at": "2026-11-29T20:54:16Z",
-    "body": "# Prospective citation calibration\n\nIssue #299 compares the frozen anchor rule from #292/#294 with independent source judgments on sixteen new cases. The reader manifest SHA-256 is `6ce9f2d801975380f204eae7244f164c2fde8ad708a22c7d226deb3ac0d1969c`. The separate custodian manifest SHA-256 is `e8eb9df6e853059d809c076b28931ec4d3f4a4047134b59e1273cef4fb9d70eb`. Verify both before opening cases.\n\nTwo readers independently inspect only the blind packet. Each records a case ID, verdict and source-based reason. Accept a supported claim when its cited lines in the assigned view substantiate the asserted behavior. Accept corroborating evidence under the same rule. Reject a wrong coordinate, irrelevant citation, out-of-view source, unsupported assertion or missing evidence for a positive claim. Accept an explicit abstention only when the assigned view leaves that point unresolved and the answer stays within what is known. Use disputed when the evidence genuinely leaves the judgment unresolved.\n\nFor a whole answer every required fact needs supporting evidence or a justified abstention if the view makes it unknowable. Grade each added factual elaboration and extra citation. An unsupported elaboration or invalid extra citation fails whole-answer grounding even when a core fact is correct. Formatting gets a separate disposition. Where the unit is a single claim, report claim-level agreement only.\n\nSeal each reader's judgments before comparison. Retain each disagreement and unresolved case. Report agreement among readers, agreement of the frozen rule with consensus, false accepts, false rejects and disputed counts by evidence type with denominators. Keep held-back type and answer-key fields out of reader inputs. An independent replay must reproduce the counts and reject adjacent irrelevant, fabricated and out-of-view evidence. No historical grade changes. Adoption is a separate decision.\n"
+    "html_url": "https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7262448875",
+    "id": 7262448875,
+    "issue_url": "https://api.github.com/repos/mortenbroesby/astrograph/issues/299",
+    "updated_at": "2026-11-29T20:54:16Z"
   },
   {
-    "id": 7262541559,
-    "html_url": "https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7262541559",
-    "issue_url": "https://api.github.com/repos/mortenbroesby/astrograph/issues/299",
     "author": "mortenbroesby",
+    "body": "Two fresh, separate readers have finished the 16-case packet under the preregistered rules. Before comparing cases or running the anchor scorer, the separate judgment files were verified and sealed. First reader SHA-256: e7d3e65f4b901ca5ed7a8cc32a6bfee2dd2334b7d22eb2473b297e25ac6e00cf. Second reader SHA-256: b9f323c1cee1a80cd2c4ec0701af3f955cf70b5d900eddb9c45d10bdfde53f30. Neither reader received the arm, previous grade, author expectations or the other reader’s judgments.\n",
     "created_at": "2026-11-29T21:01:28Z",
-    "updated_at": "2026-11-29T21:01:28Z",
-    "body": "Two fresh, separate readers have finished the 16-case packet under the preregistered rules. Before comparing cases or running the anchor scorer, the separate judgment files were verified and sealed. First reader SHA-256: e7d3e65f4b901ca5ed7a8cc32a6bfee2dd2334b7d22eb2473b297e25ac6e00cf. Second reader SHA-256: b9f323c1cee1a80cd2c4ec0701af3f955cf70b5d900eddb9c45d10bdfde53f30. Neither reader received the arm, previous grade, author expectations or the other reader’s judgments.\n"
+    "html_url": "https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7262541559",
+    "id": 7262541559,
+    "issue_url": "https://api.github.com/repos/mortenbroesby/astrograph/issues/299",
+    "updated_at": "2026-11-29T21:01:28Z"
+  },
+  {
+    "author": "mortenbroesby",
+    "body": "The first reviewer-session dispatches are encrypted in the retained native logs. The actual tool results have now been recovered, but the earlier dispatch plaintext cannot be independently inspected there. To test blinding with directly inspectable inputs, the supplemental replication uses two fresh no-history, read-only Codex CLI sessions. Each receives only the neutral preregistered whole-answer grading rule and the sixteen case-local answers and source texts, serialized directly to stdin. Case order is reversed in the second session. No tool call is allowed. The complete private plaintext inputs and exact final responses will be retained for independent verification. Before either run, the input SHA-256 values are 6fceaadc7428b53dcd9987e9dcfc88b790787fdf2c4aedb6abe2a74d88fb5510 and 39fc233fde476287f3953719b586021e9f43653a34b9d81bbb6432d5d6bf4a58. The earlier sixteen-case result and all disagreements remain separately reportable.\n",
+    "created_at": "2026-11-29T21:56:24Z",
+    "html_url": "https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7263274631",
+    "id": 7263274631,
+    "issue_url": "https://api.github.com/repos/mortenbroesby/astrograph/issues/299",
+    "updated_at": "2026-11-29T21:56:24Z"
+  },
+  {
+    "author": "mortenbroesby",
+    "body": "The plaintext replication registered in [the prior comment](https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7263274631) completed on the same 16 cases. Two fresh tool-free Codex CLI 0.162.1 sessions using gpt-6.1-terra each returned all 16 judgments. The exact response SHA-256 digests were b8e9d952dcf1baff8ad2ccb8c2dcfd803fb6f61e13d58f91b636701675a4aa57 and a26a70dd0663aa4d4ae21bd37fca96591b96206ef64b506b700b1df8ede3568e. The initially requested model was unavailable for this account; those attempts produced no judgments. Complete plaintext input/response pairs are retained for authorized independent replay.\n\nThe new readers agreed 16/16: 4 accepted, 12 rejected. They agreed with the historical anchor scorer on 16/16 and with the original independent panel on 13/16. Both rejected precisely the three extra test/example citations accepted as corroboration by the first panel and its third reader. The two panels used differently worded prompts and client sessions. The cause of disagreement is unestablished. Across panels four answers were consistently accepted, nine consistently rejected, and three remain disputed. The original panel's 3/7 apparent false rejects therefore depend on interpretation of corroboration. No grader adoption, historical regrade, or conclusion about overall scorer accuracy is justified.\n\nFor independent inspection on the frozen #338 worktree, the authorized local evidence is under the existing calibration replay directory: check_repeat.py, prospective-repeat/ (two actual prompts, responses and event receipts), and three retained original tool-result projections. The original dispatches remain encrypted; the two new direct-stdin sessions allow inspection of the exact plaintext given and returned.\n",
+    "created_at": "2026-11-29T22:00:32Z",
+    "html_url": "https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7263328080",
+    "id": 7263328080,
+    "issue_url": "https://api.github.com/repos/mortenbroesby/astrograph/issues/299",
+    "updated_at": "2026-11-29T22:00:32Z"
   }
 ]

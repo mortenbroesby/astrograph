@@ -152,6 +152,31 @@ def replay(root):
         for category in row["categories"]:
             groups[category].append(row)
     require(len(rows) == len(types) == len({r["id"] for r in rows}), "case inventory")
+    alpha, beta = runpy.run_path(str(HERE / "verify_readers.py"))["plaintext_votes"](
+        root
+    )
+    plain = []
+    across = []
+    for row in rows:
+        key = row["id"]
+        one, two = alpha[key], beta[key]
+        agreement = one if one == two else "disputed"
+        pooled = agreement if agreement == row["consensus"] else "disputed"
+        plain.append(dict(row, first=one, second=two, consensus=agreement))
+        across.append(
+            dict(row, first=row["consensus"], second=agreement, consensus=pooled)
+        )
+        row.update(plaintext_first=one, plaintext_second=two, across_panels=pooled)
+
+    def panel(rows):
+        return dict(
+            overall=counts(rows),
+            by_evidence_type={
+                key: counts([r for r in rows if key in r["categories"]])
+                for key in sorted(groups)
+            },
+        )
+
     return dict(
         unit="whole answer",
         scorer_sha256=SCORER_SHA256,
@@ -159,6 +184,8 @@ def replay(root):
         seals=SEALS,
         overall=counts(rows),
         by_evidence_type={k: counts(v) for k, v in sorted(groups.items())},
+        plaintext_panel=panel(plain),
+        across_panels=panel(across),
         cases=rows,
     )
 
@@ -176,7 +203,13 @@ def main():
             report == json.loads((HERE / "report.json").read_bytes()),
             "published report mismatch",
         )
-        print(json.dumps(report["overall"], sort_keys=True))
+        print(
+            json.dumps(
+                {k: report[k]["overall"] for k in ("plaintext_panel", "across_panels")}
+                | {"original_panel": report["overall"]},
+                sort_keys=True,
+            )
+        )
     else:
         print(json.dumps(report, indent=2, sort_keys=True))
 

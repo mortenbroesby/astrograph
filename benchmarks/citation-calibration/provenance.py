@@ -1,4 +1,4 @@
-"""Validate the public commitments offline, or retrieve all three again with --live.
+"""Validate the public commitments offline, or retrieve all five again with --live.
 
 In the hosted PR verification job, --ci uses its checked-out BASE and CANDIDATE
 to enable live verification when the study evidence changes. Every run verifies
@@ -22,6 +22,8 @@ PINS = {
     7261709915: "8485050aa318a5ec1f8a68ea0913d34fbbe136c14eae959d032df9868fc3eea8",
     7262448875: "85709702855e3e98cc3119dff516809ce49152b292172dfad687ba263daf6f28",
     7262541559: "5483c5008c8f7d51c0e9e2194ff5ad06443054d1840698b74938aa97413f5b10",
+    7263274631: "6da823d5bbd893abd03385561ecd8da356c1849aab96a6e65754e5db04bbf0ad",
+    7263328080: "eec35dc554ab4025d8703c5c395fc864d88f7ab40e859002f613230c2e691530",
 }
 
 

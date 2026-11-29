@@ -1,32 +1,35 @@
-# Citation calibration on sixteen prospective answers
+# Prospective citation calibration
 
-Both blind readers reached the same whole-answer verdict on all 16 cases. They accepted 7 and rejected 9. The historical anchor scorer agreed on 13 of 16 answers. It falsely rejected 3 of the 7 accepted answers and falsely accepted 0 of the 9 rejected answers. Both readers passed formatting for all 16.
+Two panels graded the same 16 whole answers. Within each panel both readers agreed on every answer. Across panels four answers were accepted, nine were rejected, and three remain disputed. The three disagreements concern additional examples cited alongside required evidence.
 
-Each false rejection involved an answer with necessary evidence and an additional corroborating citation. Both readers found the extra citation supported the assertion. The anchor rule checks every positive citation against the registered core lines, so a supporting citation outside those lines can fail the whole answer. The discrepancy is identifiable by case ID in [the aggregate report](report.json). Its evidence-type groups overlap. Use each group's own denominator. There were no reader disagreements to reconcile.
+| Reference judgments | Accepted | Rejected | Disputed | Anchor agreement | False accepts / rejected | False rejects / accepted |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original pair | 7 | 9 | 0 | 13/16 | 0/9 | 3/7 |
+| Plaintext repeat pair | 4 | 12 | 0 | 16/16 | 0/12 | 0/4 |
+| Consensus across panels | 4 | 9 | 3 | 13/13 decidable | 0/9 | 0/4 |
 
-The developer can now compare the anchor grade with inspectable blind source judgments and identify the three corroboration cases for review. This does not automatically correct the grade: source adjudication remains the fallback for such discrepancies. The cases were selected to challenge evidence handling. These proportions describe this packet. They do not estimate a population error rate, client performance or cost. A supplemental third reader replay is recorded below; independent verification of this work remains with the controller, and a grader change needs its own decision. The published grades and costs from #292 and #294 stand.
+The historical scorer rejected all three disputed answers. The original panel considered the extra citations corroborating evidence. A third original-session reader independently reached the same judgments. Both plaintext readers rejected those citations. The panels received differently worded instructions and used different client sessions. The cause of disagreement is unknown. The original pair's three false rejections depend on its interpretation of corroboration. The study supports reporting the three cases under both interpretations in subsequent trials. No replacement grader has been adopted. The population error rate and effect on client performance remain unknown.
+
+The [report](report.json) preserves the original panel under `overall` and adds `plaintext_panel` and `across_panels`. Evidence-type categories overlap and have their own denominators. Each case records both panels' verdicts and the cross-panel disposition. Issue #292 and #294 retain their original grades and costs.
 
 ## Reproduction
 
-From the repository root, replay both source views and check the public reference report with the authorized local inputs:
+Run these commands from the repository root with the authorized local packet:
 
 ```sh
+python3 -B benchmarks/citation-calibration/verify_readers.py target/replay-review/calibration
 python3 -B benchmarks/citation-calibration/replay.py target/replay-review/calibration --check
 ```
 
-The replay verifies the sealed decisions and both source inventories before grading. It passes the registered claim kinds, fact mappings and core anchors to the historical scorer. Evidence-type labels are used only to group outcomes. The readers supplied the independent source judgments. The code never uses the custodian's expected verdict to determine a score. Raw sources, claims and reader rationales remain in the sealed packet and independent decision files.
+The first command checks the tool inputs and returned outputs for the three original readers against the retained audit. Their original dispatch messages are encrypted. Their full initial instructions remain unverifiable. The plaintext repeat addresses this limitation with two complete stdin prompts committed before execution. The verifier reconstructs every case-local answer and source view, checks exact prompt and response hashes, the reversed case order, fresh session IDs, command settings, action events and publication times. Each successful session returned one answer message and used zero tools. Two unsuccessful model invocations produced no judgments. Authorized reviewers can inspect the complete private prompts, invocation and responses in `prospective-repeat/`. The receipts establish recorded client behavior. They provide no hardware attestation or independent evidence about the provider's internals.
 
-Run the public synthetic controls anywhere:
+The second command verifies the sealed packets, independently sealed original decisions, source identities and historical scorer digest, then recomputes the per-panel and cross-panel results from the actual responses. The custodian’s expected verdicts do not decide scores. No raw reader inputs, rationales or source texts are published.
+
+Run the public controls and GitHub commitment checks separately:
 
 ```sh
 python3 -B -m unittest discover -s tests -p test_citation_calibration.py
+python3 -B benchmarks/citation-calibration/provenance.py --live
 ```
 
-The controls exercise an adjacent irrelevant citation, fabricated coordinates, out-of-view evidence, reader disagreement and packet tampering. The [protocol](protocol.md) records the rules used before comparison.
-
-
-## Provenance and independent replay
-
-The retained records place the packet hashes before the rules, and the rules before either primary reader started. Pinned projections of the three GitHub comments are in [public-records.json](public-records.json). On changes to this study the hosted verify job fetches those public records from GitHub, checks authorship, exact content and timestamps, and prints the three receipts. Run `python3 -B benchmarks/citation-calibration/provenance.py --live` to repeat that check. A local live check could not resolve GitHub; the offline pins alone do not independently establish that GitHub served these records.
-
-The [reader record](reader-access.json) identifies three distinct fresh sessions by digest. Authorized reviewers can run `python3 -B benchmarks/citation-calibration/verify_readers.py target/replay-review/calibration`, then inspect the corresponding `first-audit.json`, `second-audit.json` and `third-audit.json` there. Each private projection includes an encrypted dispatch message, its timestamp, the no-history setting and chronological tool-call inputs. The primary readers each made four calls requesting the blind directory, case answers and numbered source, citations, and writing decisions. The current copy of that directory matches all 34 files in the sealed reader manifest. The retained commands do not prove their outputs were complete or that the copy matched at the time; the dispatch text is not independently inspectable from these projections. The third reader repeated source adjudication after the initial result was sealed and agreed on 16/16. Its decisions are supplemental and do not change the original denominator. The receipts do not establish hardware isolation or statistical independence between models.
+The hosted verification job fetches all five comments directly on study changes. Local verification can check the pinned records offline by omitting `--live`. The controls cover adjacent irrelevant lines, fabricated coordinates, out-of-view evidence, altered commitments and exclusion of disputed cases from the consensus denominator. The [original protocol](protocol.md), [plaintext repeat registration](https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7263274631) and [published repeat result](https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7263328080) establish the study timeline.

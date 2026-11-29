@@ -117,8 +117,12 @@ class CitationCalibrationTests(unittest.TestCase):
 
 class CitationCommitmentTests(unittest.TestCase):
     def test_reader_start_receipt_must_match_audit(self):
-        module = runpy.run_path(str(Path(__file__).resolve().parents[1] /
-                                    "benchmarks/citation-calibration/verify_readers.py"))
+        module = runpy.run_path(
+            str(
+                Path(__file__).resolve().parents[1]
+                / "benchmarks/citation-calibration/verify_readers.py"
+            )
+        )
         with self.assertRaisesRegex(ValueError, "session start"):
             module["check_session_start"](
                 {"started_at": "2026-11-29T20:55:40Z"},
@@ -133,7 +137,7 @@ class CitationCommitmentTests(unittest.TestCase):
             )
         )
         proof = provenance["check"](provenance["changed_on_host"]())
-        self.assertEqual(len(proof["receipts"]), 3)
+        self.assertEqual(len(proof["receipts"]), 5)
         print(json.dumps(proof, sort_keys=True), flush=True)
 
     def test_public_rules_and_edited_record_rejected(self):
@@ -152,3 +156,30 @@ class CitationCommitmentTests(unittest.TestCase):
         records[0]["body"] += "Changed"
         with self.assertRaisesRegex(ValueError, "digest changed"):
             provenance["validate"](records, protocol, seals)
+
+    def test_cross_panel_summary_preserves_disputed_denominator(self):
+        report = json.loads(
+            (
+                Path(__file__).resolve().parents[1]
+                / "benchmarks/citation-calibration/report.json"
+            ).read_bytes()
+        )
+        primary, repeat, across = [
+            report["overall"],
+            report["plaintext_panel"]["overall"],
+            report["across_panels"]["overall"],
+        ]
+        self.assertEqual((primary["false_rejects"], repeat["false_rejects"]), (3, 0))
+        self.assertEqual(
+            (across["source_accepts"], across["source_rejects"], across["disputed"]),
+            (4, 9, 3),
+        )
+        self.assertEqual(across["anchor_agreements"], across["consensus_answers"])
+        self.assertEqual(
+            {r["id"] for r in report["cases"] if r["across_panels"] == "disputed"},
+            {
+                r["id"]
+                for r in report["cases"]
+                if r["consensus"] != r["plaintext_first"]
+            },
+        )
