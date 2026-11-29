@@ -1,3 +1,5 @@
+The [discovery diagnosis](../diagnose-behavior-discovery/tasks.md) owns the replay and labels for 1.1–1.2. The [local import slice](../verify-local-import-step/tasks.md) supplies the first relationship fixture for section 2 when diagnosis warrants it. Record shared evidence here as those slices land.
+
 ## 1. Reproduce and label
 
 - [ ] 1.1 Freeze a second, independently labeled frontend behavior, acceptable citations and unresolved cases before tuning.

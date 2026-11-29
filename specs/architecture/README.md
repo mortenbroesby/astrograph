@@ -2,6 +2,17 @@
 
 [Core principles](core-principles.md) guide design choices. The [decision log](adrs.md) records significant choices with their context, rationale, and consequences.
 
+## Technical vision
+
+Given “What happens when I press Down on the last row?”, Codex should be able to start with the checkout and finish with a cited explanation of the button, adapter, navigation decision and state update. Codex chooses the next question. The Rust retrieval layer owns the evidence for each answer.
+
+1. **Discover.** Search current checkout members and return bounded candidates. Preserve their paths, source ranges and match reasons so the caller can choose among similar handlers. Today the server supports lexical search and TS/TSX declaration selection.
+2. **Follow.** From a selected source site, identify the relationship kind and resolve the binding through supported local imports and re-exports. A confirmed step carries the referring expression and destination. A computed or ambiguous step ends at a documented source site. This is the main new retrieval capability.
+3. **Read and cite.** Let the caller expand selected evidence to exact bytes. Count metadata and excerpts against the serialized budget. A caller can assemble a multi-step explanation by repeating these operations and can see which evidence was omitted.
+4. **Repeat after an edit.** Recheck checkout membership and the source identities that justified each hop, including intermediate re-exports. Reject stale selections. Fresh discovery can then follow a different destination even when the original endpoint bytes still match.
+
+Use the existing per-checkout stdio process, Rust search and verified reads as the starting point. How relationships are stored and whether an outline improves discovery are decisions for measured trials. The first engineering question is where the two missing Canvas TV steps disappeared. [Discovery diagnosis](../../openspec/changes/diagnose-behavior-discovery/proposal.md) · [First relationship slice](../../openspec/changes/verify-local-import-step/proposal.md)
+
 ## From checkout to answer
 
 A local Rust process serves one selected repository to an agent over MCP stdio. Each client starts its own process. Each server scans live membership and shares content-addressed SQLite records across processes by default. Give the benchmark driver access to the same retrieval logic as the adapter so it can distinguish engine cost from client behavior.

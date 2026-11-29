@@ -8,6 +8,8 @@ The first release targets frontend TypeScript and React in Codex CLI. Repository
 
 A daily-use example is “What happens when I press Down on the last row?” Starting with that question alone, the agent should locate the handler, follow the adapter to the state update, and let the developer inspect the source expression behind each step. If a target is selected at runtime, show where the trace stops. After the developer edits the import, repeating the question should follow the active worktree. [Proposed features and scope](../openspec/changes/trace-frontend-behavior/proposal.md)
 
+See the [technical vision](architecture/README.md#technical-vision) for the retrieval operations and ownership behind this journey.
+
 ## Where we are
 
 The Rust server can [search source](../src/search.rs), [find declarations](../src/declarations.rs), and [verify a selected declaration after an edit](../src/selection.rs). A [local index](../src/index.rs) reuses work across sessions.
