@@ -20,6 +20,8 @@ Use the [roadmap](../specs/roadmap.md) for product order and the [task queue](ta
 
 ## Baseline and decision evidence · [#174](https://github.com/mortenbroesby/astrograph/issues/174)
 
+- [ ] Replay Aider’s native unranked repository map and bounded, developer-selected source context on the two public comparator questions. [Contract](../openspec/changes/replay-aider-source-context/design.md) · [#296](https://github.com/mortenbroesby/astrograph/issues/296)
+
 - [ ] Grade the same independently labeled mixed-evidence question on sufficient and restricted Zustand source views, with separate grounded-answer and scoped-abstention denominators. [Frozen contract](../openspec/changes/grade-scoped-abstention/design.md) · [#225](https://github.com/mortenbroesby/astrograph/issues/225)
 
 Completed [discovery diagnosis](../openspec/changes/archive/2026-11-29-diagnose-behavior-discovery/tasks.md) and [scoped follow-up delivery](https://github.com/mortenbroesby/astrograph/pull/235).
@@ -139,13 +141,13 @@ The [limit-description experiment](../openspec/changes/evaluate-limit-descriptio
 
 The [synthetic scaling study](../openspec/changes/measure-synthetic-retrieval-scaling/design.md) under [#238](https://github.com/mortenbroesby/astrograph/issues/238) varies file count and total source bytes independently. Its pilot observed 8, 32 and 128 foreground parses for the same exact answer at 32,768 source bytes. The registered study measures cold and restarted work with diagnostics-off/on controls.
 
-The [benchmark entrypoint contract](../openspec/changes/unify-benchmark-entrypoint/design.md) under [#237](https://github.com/mortenbroesby/astrograph/issues/237) consolidates discovery and operation selection for the existing historical, native and paired resource workflows. Their original scorers and record formats continue to own correctness.
+The [benchmark entrypoint contract](../openspec/changes/archive/2026-11-29-unify-benchmark-entrypoint/design.md) under [#237](https://github.com/mortenbroesby/astrograph/issues/237) consolidates discovery and operation selection for the existing historical, native and paired resource workflows. Their original scorers and record formats continue to own correctness.
 
-The [pinned predecessor comparison](../openspec/changes/benchmark-typescript-predecessor/design.md) extends #174 on the same Zustand tasks after the ripgrep and SigMap evidence. The first development probe recovered verified declaration source. The frozen two-task result and independent replay are pending.
+The [pinned predecessor comparison](../openspec/changes/archive/2026-11-29-benchmark-typescript-predecessor/design.md) extends #174 on the same Zustand tasks after the ripgrep and SigMap evidence. The first development probe recovered verified declaration source. The frozen two-task result and independent replay are pending.
 
 The [offline grounded study report](../openspec/changes/report-grounded-agent-studies/design.md) under [#239](https://github.com/mortenbroesby/astrograph/issues/239) will present the [matched pilot](../benchmarks/zustand-heldout/matched/README.md) and [controlled description experiment](../benchmarks/zustand-heldout/limit-description/README.md) with separate denominators, quality safeguards, source pins and next steps.
 
-The [per-process counter study](../openspec/changes/attribute-wait4-resource-counters/design.md) extends #238 with scheduler and page-fault observations from the existing wait4 call. It retains the source-quality gates and historical report compatibility while testing one explanation for same-binary timing variation.
+The [per-process counter study](../openspec/changes/archive/2026-11-29-attribute-wait4-resource-counters/design.md) extends #238 with scheduler and page-fault observations from the existing wait4 call. It retains the source-quality gates and historical report compatibility while testing one explanation for same-binary timing variation.
 
 The [portable comparator budget study](../openspec/changes/replay-evidence-budget-curves/design.md) extends the original directed retrieval replay under #225. It measures the cost of reaching independently labelled source facts through complete responses at three fixed budgets.
 
