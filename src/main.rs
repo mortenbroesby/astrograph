@@ -113,7 +113,14 @@ fn handle(
                     search::search(root, query, limit, include.as_ref(), warmup)
                 }
                 Some(mode) if mode == "declarations" || mode == "selections" => {
-                    declarations::search(root, query, limit, include.as_ref(), mode == "selections")
+                    declarations::search(
+                        root,
+                        query,
+                        limit,
+                        include.as_ref(),
+                        mode == "selections",
+                        warmup,
+                    )
                 }
                 _ => {
                     return Some(error(

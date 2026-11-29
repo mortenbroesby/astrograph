@@ -126,26 +126,31 @@ impl FilePostings {
     }
 }
 
+pub(crate) enum PendingSource {
+    Lexical(String),
+    Declaration { source: String, tsx: bool },
+}
+
 #[derive(Default)]
 pub(crate) struct Warmup {
-    sources: Vec<String>,
+    sources: Vec<PendingSource>,
     bytes: usize,
     worker: Option<std::thread::JoinHandle<()>>,
 }
 
 impl Warmup {
-    fn retain(&mut self, source: String) {
+    pub(crate) fn retain(&mut self, size: usize, source: impl FnOnce() -> PendingSource) {
         if self
             .worker
             .as_ref()
             .is_some_and(|worker| !worker.is_finished())
             || self.sources.len() >= 4096
-            || self.bytes + source.len() > 8 * 1024 * 1024
+            || self.bytes + size > 8 * 1024 * 1024
         {
             return;
         }
-        self.bytes += source.len();
-        self.sources.push(source);
+        self.bytes += size;
+        self.sources.push(source());
     }
 
     pub(crate) fn after_flush(&mut self, root: &Path) {
@@ -156,14 +161,28 @@ impl Warmup {
         self.bytes = 0;
         let root = root.to_owned();
         self.worker = std::thread::Builder::new()
-            .name("lexical-index".into())
+            .name("index-warmup".into())
             .spawn(move || {
-                let Some(index) = crate::index::Index::lexical(&root, true) else {
-                    return;
+                // Each flushed search has one mode and one bounded batch.
+                let index = match sources.first() {
+                    Some(PendingSource::Lexical(_)) => crate::index::Index::lexical(&root, true),
+                    Some(PendingSource::Declaration { .. }) => {
+                        crate::index::Index::declarations(&root, true)
+                    }
+                    None => return,
                 };
-                for source in sources {
-                    let key = index.key(false, &source);
-                    index.write(&key, &FilePostings::build(&source));
+                let Some(index) = index else { return };
+                let mut parser = tree_sitter::Parser::new();
+                for entry in sources {
+                    match entry {
+                        PendingSource::Lexical(source) => {
+                            let key = index.key(false, &source);
+                            index.write(&key, &FilePostings::build(&source));
+                        }
+                        PendingSource::Declaration { source, tsx } => {
+                            crate::declarations::populate(&index, &mut parser, &source, tsx);
+                        }
+                    }
                 }
             })
             .ok();
@@ -301,7 +320,7 @@ pub(crate) fn search(
             }
         }
         if enabled {
-            warmup.retain(source);
+            warmup.retain(source.len(), || PendingSource::Lexical(source));
         }
     }
     if std::env::var_os("ASTROGRAPH_INDEX_STATS").as_deref() == Some(std::ffi::OsStr::new("1")) {

@@ -107,3 +107,5 @@ Create a private cache directory outside the checkout and pass its absolute path
 Declaration and selection modes cache parsed spans. Set `ASTROGRAPH_INDEX_STATS=1` to emit per-query parse and reuse counts on stderr. To return to scan mode, unset the cache directory variable for the server. The cache is disposable and can be removed after clients exit.
 
 Lexical search uses the same cache directory. It sends the live search result before starting background tokenization on misses. Each server runs at most one lexical worker and retains at most 8 MiB or 4,096 source files per batch. Later searches reuse committed passage postings and scan the rest. Normal server shutdown waits for its bounded worker. Killing the process can leave a partially populated cache. Monitor `ASTROGRAPH_INDEX_STATS=1` on stderr for scanned and reused file counts.
+
+Declaration and selection searches also defer population until the stdio response has flushed. A cold lookup still parses live files to answer and establish coverage. The shared worker builds reusable records from bounded snapshots afterward. An immediate follow-up can scan entries that have not yet been committed.

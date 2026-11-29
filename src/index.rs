@@ -10,8 +10,8 @@ pub(crate) struct Index {
 }
 
 impl Index {
-    pub(crate) fn open(root: &Path) -> Option<Self> {
-        Self::connect(root, false, true)
+    pub(crate) fn declarations(root: &Path, write: bool) -> Option<Self> {
+        Self::connect(root, false, write)
     }
 
     pub(crate) fn lexical(root: &Path, write: bool) -> Option<Self> {

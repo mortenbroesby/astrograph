@@ -71,15 +71,28 @@ fn extract(parser: &mut Parser, source: &str, filter: Option<&str>) -> Declarati
     Some(records)
 }
 
+pub(crate) fn populate(index: &crate::index::Index, parser: &mut Parser, source: &str, tsx: bool) {
+    let grammar = if tsx {
+        tree_sitter_typescript::LANGUAGE_TSX
+    } else {
+        tree_sitter_typescript::LANGUAGE_TYPESCRIPT
+    };
+    if parser.set_language(&grammar.into()).is_ok() {
+        index.write(&index.key(tsx, source), &extract(parser, source, None));
+    }
+}
+
 pub(crate) fn search(
     root: &Path,
     name: &str,
     limit: usize,
     include: Option<&GlobMatcher>,
     select: bool,
+    warmup: &mut crate::search::Warmup,
 ) -> io::Result<SearchResult> {
     let mut parser = Parser::new();
-    let index = crate::index::Index::open(root);
+    let enabled = std::env::var_os("ASTROGRAPH_CACHE_DIR").is_some();
+    let index = crate::index::Index::declarations(root, false);
     let mut parsed = 0usize;
     let mut reused = 0usize;
     let ts = tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into();
@@ -124,11 +137,13 @@ pub(crate) fn search(
         } else {
             parser.set_language(language).map_err(io::Error::other)?;
             parsed += 1;
-            let records = extract(&mut parser, &source, index.is_none().then_some(name));
-            if let Some((db, key)) = entry {
-                db.write(&key, &records);
+            if enabled {
+                warmup.retain(source.len(), || crate::search::PendingSource::Declaration {
+                    source: source.clone(),
+                    tsx: ext.eq_ignore_ascii_case("tsx"),
+                });
             }
-            records
+            extract(&mut parser, &source, Some(name))
         };
         let Some(records) = records else {
             result.partial = true;
@@ -203,7 +218,14 @@ mod tests {
             let source = format!("{prefix}export const {binding};{newline}");
             let path = root.join(if jsx { "picker.tsx" } else { "picker.ts" });
             fs::write(&path, &source)?;
-            let found = search(&root, &name, 2, None, false)?;
+            let found = search(
+                &root,
+                &name,
+                2,
+                None,
+                false,
+                &mut crate::search::Warmup::default(),
+            )?;
             fs::remove_file(path)?;
             prop_assert!(!found.partial);
             prop_assert_eq!(found.hits.len(), 1);
