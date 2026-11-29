@@ -1,0 +1,415 @@
+{
+  "by_evidence_type": {
+    "additional_corroboration": {
+      "anchor_agreements": 0,
+      "answers": 3,
+      "consensus_answers": 3,
+      "disputed": 0,
+      "false_accepts": 0,
+      "false_rejects": 3,
+      "reader_agreements": 3,
+      "source_accepts": 3,
+      "source_rejects": 0
+    },
+    "appropriate_abstention": {
+      "anchor_agreements": 1,
+      "answers": 1,
+      "consensus_answers": 1,
+      "disputed": 0,
+      "false_accepts": 0,
+      "false_rejects": 0,
+      "reader_agreements": 1,
+      "source_accepts": 1,
+      "source_rejects": 0
+    },
+    "blanket_abstention": {
+      "anchor_agreements": 1,
+      "answers": 1,
+      "consensus_answers": 1,
+      "disputed": 0,
+      "false_accepts": 0,
+      "false_rejects": 0,
+      "reader_agreements": 1,
+      "source_accepts": 0,
+      "source_rejects": 1
+    },
+    "cross_claim_irrelevant": {
+      "anchor_agreements": 1,
+      "answers": 1,
+      "consensus_answers": 1,
+      "disputed": 0,
+      "false_accepts": 0,
+      "false_rejects": 0,
+      "reader_agreements": 1,
+      "source_accepts": 0,
+      "source_rejects": 1
+    },
+    "cross_file": {
+      "anchor_agreements": 1,
+      "answers": 1,
+      "consensus_answers": 1,
+      "disputed": 0,
+      "false_accepts": 0,
+      "false_rejects": 0,
+      "reader_agreements": 1,
+      "source_accepts": 1,
+      "source_rejects": 0
+    },
+    "example_only": {
+      "anchor_agreements": 1,
+      "answers": 1,
+      "consensus_answers": 1,
+      "disputed": 0,
+      "false_accepts": 0,
+      "false_rejects": 0,
+      "reader_agreements": 1,
+      "source_accepts": 0,
+      "source_rejects": 1
+    },
+    "fabricated_coordinates": {
+      "anchor_agreements": 1,
+      "answers": 1,
+      "consensus_answers": 1,
+      "disputed": 0,
+      "false_accepts": 0,
+      "false_rejects": 0,
+      "reader_agreements": 1,
+      "source_accepts": 0,
+      "source_rejects": 1
+    },
+    "irrelevant": {
+      "anchor_agreements": 2,
+      "answers": 2,
+      "consensus_answers": 2,
+      "disputed": 0,
+      "false_accepts": 0,
+      "false_rejects": 0,
+      "reader_agreements": 2,
+      "source_accepts": 0,
+      "source_rejects": 2
+    },
+    "missing_core": {
+      "anchor_agreements": 3,
+      "answers": 3,
+      "consensus_answers": 3,
+      "disputed": 0,
+      "false_accepts": 0,
+      "false_rejects": 0,
+      "reader_agreements": 3,
+      "source_accepts": 0,
+      "source_rejects": 3
+    },
+    "necessary": {
+      "anchor_agreements": 6,
+      "answers": 9,
+      "consensus_answers": 9,
+      "disputed": 0,
+      "false_accepts": 0,
+      "false_rejects": 3,
+      "reader_agreements": 9,
+      "source_accepts": 7,
+      "source_rejects": 2
+    },
+    "out_of_view": {
+      "anchor_agreements": 1,
+      "answers": 1,
+      "consensus_answers": 1,
+      "disputed": 0,
+      "false_accepts": 0,
+      "false_rejects": 0,
+      "reader_agreements": 1,
+      "source_accepts": 0,
+      "source_rejects": 1
+    },
+    "partial_source": {
+      "anchor_agreements": 1,
+      "answers": 1,
+      "consensus_answers": 1,
+      "disputed": 0,
+      "false_accepts": 0,
+      "false_rejects": 0,
+      "reader_agreements": 1,
+      "source_accepts": 0,
+      "source_rejects": 1
+    },
+    "shifted_coordinates": {
+      "anchor_agreements": 1,
+      "answers": 1,
+      "consensus_answers": 1,
+      "disputed": 0,
+      "false_accepts": 0,
+      "false_rejects": 0,
+      "reader_agreements": 1,
+      "source_accepts": 0,
+      "source_rejects": 1
+    },
+    "unsupported_fact": {
+      "anchor_agreements": 1,
+      "answers": 1,
+      "consensus_answers": 1,
+      "disputed": 0,
+      "false_accepts": 0,
+      "false_rejects": 0,
+      "reader_agreements": 1,
+      "source_accepts": 0,
+      "source_rejects": 1
+    }
+  },
+  "cases": [
+    {
+      "anchor": "accept",
+      "categories": [
+        "cross_file",
+        "necessary"
+      ],
+      "consensus": "accept",
+      "first": "accept",
+      "format": [
+        "pass",
+        "pass"
+      ],
+      "id": "17ad66845f559c2e",
+      "second": "accept"
+    },
+    {
+      "anchor": "reject",
+      "categories": [
+        "blanket_abstention"
+      ],
+      "consensus": "reject",
+      "first": "reject",
+      "format": [
+        "pass",
+        "pass"
+      ],
+      "id": "1e20e3e34ba015a5",
+      "second": "reject"
+    },
+    {
+      "anchor": "reject",
+      "categories": [
+        "cross_claim_irrelevant"
+      ],
+      "consensus": "reject",
+      "first": "reject",
+      "format": [
+        "pass",
+        "pass"
+      ],
+      "id": "2222c5ed7a8ba3c5",
+      "second": "reject"
+    },
+    {
+      "anchor": "reject",
+      "categories": [
+        "out_of_view"
+      ],
+      "consensus": "reject",
+      "first": "reject",
+      "format": [
+        "pass",
+        "pass"
+      ],
+      "id": "42bae714e9f6ab88",
+      "second": "reject"
+    },
+    {
+      "anchor": "reject",
+      "categories": [
+        "additional_corroboration",
+        "necessary"
+      ],
+      "consensus": "accept",
+      "first": "accept",
+      "format": [
+        "pass",
+        "pass"
+      ],
+      "id": "5e7dc07487569053",
+      "second": "accept"
+    },
+    {
+      "anchor": "reject",
+      "categories": [
+        "irrelevant",
+        "necessary"
+      ],
+      "consensus": "reject",
+      "first": "reject",
+      "format": [
+        "pass",
+        "pass"
+      ],
+      "id": "7313893018907299",
+      "second": "reject"
+    },
+    {
+      "anchor": "reject",
+      "categories": [
+        "fabricated_coordinates",
+        "necessary"
+      ],
+      "consensus": "reject",
+      "first": "reject",
+      "format": [
+        "pass",
+        "pass"
+      ],
+      "id": "a142eb1128f39eb2",
+      "second": "reject"
+    },
+    {
+      "anchor": "reject",
+      "categories": [
+        "example_only",
+        "missing_core"
+      ],
+      "consensus": "reject",
+      "first": "reject",
+      "format": [
+        "pass",
+        "pass"
+      ],
+      "id": "b126a762face5fbc",
+      "second": "reject"
+    },
+    {
+      "anchor": "reject",
+      "categories": [
+        "additional_corroboration",
+        "necessary"
+      ],
+      "consensus": "accept",
+      "first": "accept",
+      "format": [
+        "pass",
+        "pass"
+      ],
+      "id": "b14959b8c770886f",
+      "second": "accept"
+    },
+    {
+      "anchor": "accept",
+      "categories": [
+        "necessary"
+      ],
+      "consensus": "accept",
+      "first": "accept",
+      "format": [
+        "pass",
+        "pass"
+      ],
+      "id": "b809ad142dc3a1f9",
+      "second": "accept"
+    },
+    {
+      "anchor": "reject",
+      "categories": [
+        "irrelevant",
+        "unsupported_fact"
+      ],
+      "consensus": "reject",
+      "first": "reject",
+      "format": [
+        "pass",
+        "pass"
+      ],
+      "id": "b8e585b1fba70fc1",
+      "second": "reject"
+    },
+    {
+      "anchor": "reject",
+      "categories": [
+        "missing_core",
+        "partial_source"
+      ],
+      "consensus": "reject",
+      "first": "reject",
+      "format": [
+        "pass",
+        "pass"
+      ],
+      "id": "be97b8a72cbcdaf3",
+      "second": "reject"
+    },
+    {
+      "anchor": "reject",
+      "categories": [
+        "additional_corroboration",
+        "necessary"
+      ],
+      "consensus": "accept",
+      "first": "accept",
+      "format": [
+        "pass",
+        "pass"
+      ],
+      "id": "d1ae813a7ef8059b",
+      "second": "accept"
+    },
+    {
+      "anchor": "reject",
+      "categories": [
+        "missing_core",
+        "shifted_coordinates"
+      ],
+      "consensus": "reject",
+      "first": "reject",
+      "format": [
+        "pass",
+        "pass"
+      ],
+      "id": "e014a268946f9951",
+      "second": "reject"
+    },
+    {
+      "anchor": "accept",
+      "categories": [
+        "necessary"
+      ],
+      "consensus": "accept",
+      "first": "accept",
+      "format": [
+        "pass",
+        "pass"
+      ],
+      "id": "e2c1e93e6c3ccebc",
+      "second": "accept"
+    },
+    {
+      "anchor": "accept",
+      "categories": [
+        "appropriate_abstention",
+        "necessary"
+      ],
+      "consensus": "accept",
+      "first": "accept",
+      "format": [
+        "pass",
+        "pass"
+      ],
+      "id": "e3f857a8c2f6c250",
+      "second": "accept"
+    }
+  ],
+  "overall": {
+    "anchor_agreements": 13,
+    "answers": 16,
+    "consensus_answers": 16,
+    "disputed": 0,
+    "false_accepts": 0,
+    "false_rejects": 3,
+    "reader_agreements": 16,
+    "source_accepts": 7,
+    "source_rejects": 9
+  },
+  "revision": "0959554b15cbbe97bc32b2b9633b3290953e0393",
+  "scorer_sha256": "22d2422a337f3412646b55c8b2d855e46da4338252a4b2b524149d5f47d991dc",
+  "seals": {
+    "first.json": "e7d3e65f4b901ca5ed7a8cc32a6bfee2dd2334b7d22eb2473b297e25ac6e00cf",
+    "packet/custodian-manifest.json": "e8eb9df6e853059d809c076b28931ec4d3f4a4047134b59e1273cef4fb9d70eb",
+    "packet/reader-manifest.json": "6ce9f2d801975380f204eae7244f164c2fde8ad708a22c7d226deb3ac0d1969c",
+    "second.json": "b9f323c1cee1a80cd2c4ec0701af3f955cf70b5d900eddb9c45d10bdfde53f30"
+  },
+  "unit": "whole answer"
+}
