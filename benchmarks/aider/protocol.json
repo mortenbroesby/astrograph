@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "corpus": {
+    "corpus": "https://github.com/pmndrs/zustand",
+    "revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+    "tree": "675dfd895848533c6a984399f45fb8a43067e204"
+  },
+  "prompts": {
+    "development": "Where is createStoreImpl declared?",
+    "heldout": "In Zustand's React useShallow, if my selector builds a new object each time, does the wrapper skip running my selector on subsequent calls? Where does it keep the previous result, and which object does it return when the new result is shallow-equal or different? Use only the local checkout. Cite repository-relative paths and line numbers for each answer. If the source available to you does not establish a detail, say which detail you cannot verify."
+  },
+  "order": [
+    "development",
+    "heldout"
+  ],
+  "aider": {
+    "version": "0.86.0",
+    "source": "a4be6ccd87ebaa59b361f3f028d116ce1761b626",
+    "metadata_sha256": "c5f5d47652fc2b6d9c55bd8d2f6e5c5a33c663b9672de061e15b123781ba57bc",
+    "python": "3.12.13",
+    "platform": "Darwin-x86_64",
+    "requirements_sha256": "7c26bba5e47168327e87489f62be14958bc03f04c9786f39e0d5bf4bd93615ff",
+    "tokenizer": {
+      "fb374d419588a4632f3f557e76b4b70aebbca790": "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d",
+      "9b5ad71b2ce5302211f9c61530b329a4922fc6a4": "223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+    }
+  },
+  "rg": {
+    "version": "ripgrep 15.2.0 (rev e89fff89ac)",
+    "revision": "e89fff89ac9af12e8d4ce9d5fd07beb408ca730f",
+    "sha256": "cf9c6fd1e0ea11c169197aa9e08f304eaae9bd0526bff2b40b563d8226152b05"
+  },
+  "common_argv": [
+    "--config",
+    "<empty-yaml-object>",
+    "--model",
+    "gpt-4o",
+    "--map-tokens",
+    "1024",
+    "--map-multiplier-no-files",
+    "1",
+    "--analytics-disable",
+    "--no-check-update",
+    "--no-auto-commits",
+    "--no-gitignore",
+    "--no-pretty",
+    "--yes-always"
+  ],
+  "map": {
+    "argv": [
+      "--show-repo-map"
+    ],
+    "schedule": [
+      "cold",
+      "warm-retry-on-failure"
+    ],
+    "timeout_seconds": 360,
+    "visible_start": "Here are summaries of some files present in my git repository."
+  },
+  "lookup": {
+    "identifier": "first ASCII word containing a lowercase followed immediately by an uppercase letter",
+    "eligible": "tracked src/ paths from column-zero displayed map headings with optional final colon, in first appearance order",
+    "extensions": [
+      ".ts",
+      ".tsx",
+      ".js",
+      ".jsx"
+    ],
+    "path_limit": 24,
+    "argv": [
+      "--no-config",
+      "--sort",
+      "path",
+      "-l",
+      "-F",
+      "--",
+      "<identifier>",
+      "<eligible paths>"
+    ],
+    "timeout_seconds": 10
+  },
+  "context": {
+    "selection": "first up to two matching paths in rg output whose git object size is within per-file limit",
+    "file_limit": 2,
+    "max_file_bytes": 16384,
+    "argv": [
+      "--read",
+      "<path>",
+      "[--read <path>]",
+      "--show-prompts"
+    ],
+    "timeout_seconds": 240,
+    "no_match": "retain row and skip prompt formatting",
+    "projection": "extract read-only USER file sections printed by Aider, authenticate full UTF-8 text against pinned git blob; retain partial / missing sections with no credit for missing bytes"
+  },
+  "isolation": "new isolated tracked Git checkout at frozen revision, HOME, empty YAML config, private caches seeded with authenticated public tokenizer files, allowlisted environment, sandbox-exec deny network; one shared map then fresh CLI subprocess per task, OS cache unknown",
+  "grading": "unranked map file membership then authenticated source fact ranges in displayed selected files; shared setup counted once. Agent and provider metrics unknown."
+}
