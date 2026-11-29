@@ -76,7 +76,7 @@ fn searches_live_files_through_stdio() -> Result<(), Box<dyn std::error::Error>>
     assert_eq!(
         tools["result"]["tools"][0]["annotations"],
         json!({
-            "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false, "idempotentHint": true
+            "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false, "idempotentHint": false
         })
     );
     let params = json!({"name":"search_code","arguments":{"query":"price calculator"}});
