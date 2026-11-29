@@ -1,0 +1,5 @@
+## 1. Same-target paired study on Intel macOS
+
+- [ ] 1.1 Commit the query schedule, release/corpus/oracle pins and measurement protocol before native collection.
+- [ ] 1.2 Extend the original runner with backward-compatible query selection and capture. Collect every scheduled journey and retain all failures.
+- [ ] 1.3 Verify twice offline and repeat a pair independently, reject missing/reversed/stale evidence and publish findings and limitations on #238.
