@@ -69,7 +69,8 @@ def validate_result(study, result):
             rate = None if total is None or not grounded else total / grounded
             if metric['components'] != components or metric['total'] != total or metric['per_grounded'] != rate:
                 raise ValueError('incompatible cost numerator or rate')
-            if (rate is None) != (isinstance(metric['reason'], str) and bool(metric['reason'])):
+            reason = 'incomplete numerator' if total is None else ('zero grounded successes' if not grounded else None)
+            if metric['reason'] != reason:
                 raise ValueError('incompatible rate semantics')
             metric['denominator'] = grounded
     if study['id'] == '274':
@@ -88,8 +89,15 @@ def validate_result(study, result):
             raise ValueError('unsupported frozen decision')
         if any(not row['quality']['grounded'] or not row['delivered'] for row in result['attempts']):
             raise ValueError('unsupported frozen quality decision')
-        if any(result['primary_deltas'][unit] >= 0 for unit in ('tokens', 'seconds')):
-            raise ValueError('unsupported frozen cost decision')
+        for unit in ('tokens', 'seconds'):
+            control = result['arms']['control'][unit]['per_grounded']
+            candidate = result['arms']['candidate'][unit]['per_grounded']
+            if control is None or candidate is None:
+                raise ValueError('unsupported frozen cost decision')
+            if result['primary_deltas'][unit] != candidate - control:
+                raise ValueError('inconsistent primary delta')
+            if candidate >= control:
+                raise ValueError('unsupported frozen cost decision')
     return result
 
 

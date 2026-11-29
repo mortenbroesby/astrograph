@@ -81,6 +81,25 @@ class StudyReportTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'quality'):
             module.validate_result(study, result)
 
+    def test_rejects_stale_improvement_and_wrong_missing_reason(self):
+        spec = importlib.util.spec_from_file_location('study_report', COMMAND[-1])
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        study = json.loads(subprocess.check_output(COMMAND, cwd=ROOT))['studies'][1]
+        result = copy.deepcopy(study['result'])
+        rows = [r for r in result['attempts'] if r['arm'] == 'candidate']
+        metric = result['arms']['candidate']['seconds']
+        rows[0]['seconds'] += 100
+        metric['components'] = [r['seconds'] for r in rows]
+        metric['total'] = sum(metric['components'])
+        metric['per_grounded'] = metric['total'] / len(rows)
+        with self.assertRaisesRegex(ValueError, 'inconsistent primary delta'):
+            module.validate_result(study, result)
+        rows[0]['seconds'] = metric['components'][0] = None
+        metric.update(total=None, per_grounded=None, reason='zero grounded successes')
+        with self.assertRaisesRegex(ValueError, 'rate semantics'):
+            module.validate_result(study, result)
+
     def test_changed_numerator_and_lost_quality_are_rejected(self):
         spec = importlib.util.spec_from_file_location('study_report', COMMAND[-1])
         module = importlib.util.module_from_spec(spec)
