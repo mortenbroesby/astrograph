@@ -188,3 +188,27 @@ for raw in sys.stdin:
                 run = subprocess.run([sys.executable, '-B', str(SPEC.origin), '--replay', str(path)],
                                      text=True, capture_output=True, timeout=30)
                 self.assertEqual(run.returncode, 0 if mutate == 'none' else 2, mutate)
+
+    def test_failed_replay_rejects_tampered_partial_evidence(self):
+        import copy
+        original = json.loads((paired.HERE / 'resource-trials/stale-response.json').read_text())
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'report.json'
+            for mutation in ('none', 'prior-fingerprint', 'missing-stage', 'negative-receipt',
+                             'late-receipt', 'unknown-stage', 'extra-stage', 'resource-unit', 'malformed-fingerprint', 'rejected-fingerprint'):
+                report = copy.deepcopy(original)
+                row = next(r for pair in report['pairs'] for r in pair['observations'].values()
+                           if r['status'] == 'failed')
+                if mutation == 'prior-fingerprint': row['fingerprints']['cold'] = 'corrupt'
+                if mutation == 'missing-stage': del row['seconds']['different']
+                if mutation == 'negative-receipt': row['failure']['receipt_seconds'] = -999
+                if mutation == 'late-receipt': row['failure']['receipt_seconds'] = row['failure']['seconds_through_cleanup'] + 1
+                if mutation == 'unknown-stage': row['failure']['stage'] = 'unknown'
+                if mutation == 'extra-stage': row['seconds']['restart_shutdown'] = 1
+                if mutation == 'resource-unit': row['processes'][0]['original_units']['cpu'] = 'minutes'
+                if mutation == 'malformed-fingerprint': row['fingerprints']['edit'] = 'invalid digest'
+                if mutation == 'rejected-fingerprint': row['fingerprints']['edit'] = '0' * 64
+                path.write_text(json.dumps(report))
+                run = subprocess.run([sys.executable, '-B', str(SPEC.origin), '--replay', str(path)],
+                                     capture_output=True, timeout=30)
+                self.assertEqual(run.returncode, 1 if mutation in ('none', 'rejected-fingerprint') else 2, mutation)

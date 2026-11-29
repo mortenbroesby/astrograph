@@ -235,34 +235,74 @@ def validate_report(report):
                 or set(pair["observations"]) != {"baseline", "candidate"}):
             raise ValueError("invalid pair order or conditions")
         for condition, row in pair["observations"].items():
-            if row["status"] == "failed":
-                if not row["failure"] or not row["error"]:
-                    raise ValueError("missing failure evidence")
-                continue
-            if row["status"] != "passed" or row["error"] is not None or row["failure"] is not None:
-                raise ValueError("invalid observation verdict")
-            grade_fingerprints(row["fingerprints"], oracle)
-            if set(row["seconds"]) != set(WALL) or set(row["graded_seconds"]) != set(SEARCH):
-                raise ValueError("missing timing boundary")
-            times = [*row["seconds"].values(), *row["graded_seconds"].values()]
-            if not all(type(v) in (float, int) and math.isfinite(v) and v >= 0 for v in times):
-                raise ValueError("invalid time")
-            if any(row["graded_seconds"][s] < row["seconds"][s] for s in SEARCH):
-                raise ValueError("grading precedes receipt")
-            if [proc["invocation"] for proc in row["processes"]] != ["cold", "restart"]:
-                raise ValueError("invalid process roster")
-            for proc in row["processes"]:
-                if proc["reason"] is not None:
-                    if any(proc[k] is not None for k in COSTS):
-                        raise ValueError("unexpected available counter")
-                elif (report["kind"] == "collector-control" and condition == "baseline"
-                      or proc["collector"] != "wait4"
-                      or not all(type(proc[k]) in (int, float) and math.isfinite(proc[k]) and proc[k] >= 0 for k in COSTS)
-                      or multiplier is None or proc["rss_byte_multiplier"] != multiplier
-                      or proc["original_units"] != {"cpu": "seconds", "maximum_resident_set_size":
-                                                    "bytes" if multiplier == 1 else "KiB"}
-                      or proc["peak_rss_bytes"] != proc["raw_peak_rss"] * proc["rss_byte_multiplier"]):
-                    raise ValueError("invalid resource observation")
+            validate_observation(row, oracle, report["kind"], condition, multiplier)
+
+
+def validate_observation(row, oracle, kind, condition, multiplier):
+    stages = ("corpus_setup", "cold_spawn", "cold", "different", "cold_shutdown",
+              "restart_spawn", "restart", "edit_setup", "edit", "restart_shutdown")
+    failed = row["status"] == "failed"
+    if failed:
+        if not row["error"] or not row["failure"]:
+            raise ValueError("missing failure evidence")
+        failure = row["failure"]
+        stage = failure["stage"]
+        if stage not in stages:
+            raise ValueError("invalid failure stage")
+        through, receipt = failure["seconds_through_cleanup"], failure["receipt_seconds"]
+        if not valid_time(through) or (receipt is not None and
+                (stage not in SEARCH or not valid_time(receipt) or receipt > through)):
+            raise ValueError("invalid failure timing")
+        completed = stages[:stages.index(stage)]
+    elif row["status"] == "passed" and row["error"] is None and row["failure"] is None:
+        stage = None
+        completed = stages
+    else:
+        raise ValueError("invalid observation verdict")
+
+    required_wall = set(completed) & set(WALL)
+    # Shutdown can fail after its elapsed time and resource usage have been recorded.
+    optional_wall = {stage} if stage in ("cold_shutdown", "restart_shutdown") else set()
+    if not required_wall <= set(row["seconds"]) <= required_wall | optional_wall:
+        raise ValueError("invalid timing progress")
+    completed_search = set(completed) & set(SEARCH)
+    if set(row["graded_seconds"]) != completed_search:
+        raise ValueError("invalid grading progress")
+    fingerprints = row["fingerprints"]
+    optional_fingerprint = {stage} if stage in SEARCH else set()
+    if not completed_search <= set(fingerprints) <= completed_search | optional_fingerprint:
+        raise ValueError("invalid fingerprint progress")
+    if stage in fingerprints and (receipt is None or not re.fullmatch(r"[0-9a-f]{64}", fingerprints[stage])):
+        raise ValueError("invalid rejected response fingerprint")
+    grade_fingerprints({s: fingerprints[s] for s in completed_search},
+                       {s: oracle[s] for s in completed_search})
+    times = [*row["seconds"].values(), *row["graded_seconds"].values()]
+    if not all(valid_time(v) for v in times):
+        raise ValueError("invalid time")
+    if any(row["graded_seconds"][s] < row["seconds"][s] for s in completed_search):
+        raise ValueError("grading precedes receipt")
+
+    expected_processes = [s for s in ("cold", "restart") if s + "_spawn" in completed]
+    if [proc["invocation"] for proc in row["processes"]] != expected_processes:
+        raise ValueError("invalid process roster")
+    for proc in row["processes"]:
+        if proc["reason"] is not None:
+            if (not proc["reason"] or any(proc[k] is not None for k in COSTS)
+                    or proc["collector"] is not None or proc["original_units"] is not None):
+                raise ValueError("unexpected available counter")
+        elif (kind == "collector-control" and condition == "baseline"
+              or proc["collector"] != "wait4"
+              or not all(valid_time(proc[k]) for k in COSTS)
+              or multiplier is None or proc["rss_byte_multiplier"] != multiplier
+              or proc["original_units"] != {"cpu": "seconds", "maximum_resident_set_size":
+                                            "bytes" if multiplier == 1 else "KiB"}
+              or not valid_time(proc["raw_peak_rss"])
+              or proc["peak_rss_bytes"] != proc["raw_peak_rss"] * proc["rss_byte_multiplier"]):
+            raise ValueError("invalid resource observation")
+
+
+def valid_time(value):
+    return type(value) in (float, int) and math.isfinite(value) and value >= 0
 
 
 def paired_metric(pairs, getter):
