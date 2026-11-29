@@ -1,0 +1,350 @@
+{
+  "independent_functional_smoke": true,
+  "git_base": "c88e306c33aa3938eb1eeaa57fac10df66c61298",
+  "platform": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+  "hashes": {
+    "paired_resources.py": "58f4d946051fe88cc0018a2192025423276534ae1f7f4088b86415fd842b9fca",
+    "search_grade.py": "53fbb7e8f21de281bf04bbe5d549bcbb1f2bb4329a4454f7db0994b1d3670217",
+    "scan-oracle.json": "f08a67fd999146f067b82fa1e7e57f47a11246b5461f7d46310ba275180eb4fe",
+    "protocol.json": "390068335a90ea36683fd689c13cce7e041655910fc70469ed5252682e8e4c06",
+    "astrograph": "a1c41f6d5bfe064515b4e8969d45e35d4a994e85364360fba5e0ba4309ada230",
+    "mutate": "2c9ac70aecb12fde15ce714bf296bf11f0a431e3b0eba23e3bd146c59521712d",
+    "check.py": "63a80fde7aef9e6e996cd65638c46f5514cde6aff420909719ae4224b8ca505d"
+  },
+  "end_hashes": {
+    "paired_resources.py": "58f4d946051fe88cc0018a2192025423276534ae1f7f4088b86415fd842b9fca",
+    "search_grade.py": "53fbb7e8f21de281bf04bbe5d549bcbb1f2bb4329a4454f7db0994b1d3670217",
+    "scan-oracle.json": "f08a67fd999146f067b82fa1e7e57f47a11246b5461f7d46310ba275180eb4fe",
+    "protocol.json": "390068335a90ea36683fd689c13cce7e041655910fc70469ed5252682e8e4c06",
+    "astrograph": "a1c41f6d5bfe064515b4e8969d45e35d4a994e85364360fba5e0ba4309ada230",
+    "mutate": "2c9ac70aecb12fde15ce714bf296bf11f0a431e3b0eba23e3bd146c59521712d",
+    "check.py": "63a80fde7aef9e6e996cd65638c46f5514cde6aff420909719ae4224b8ca505d"
+  },
+  "corpus_commit": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+  "mode": "lexical",
+  "binary_build_provenance": "existing native-release-stdio binary, build revision not independently established",
+  "raw_pairs": [
+    {
+      "number": 1,
+      "observations": {
+        "baseline": {
+          "status": "passed",
+          "seconds": {
+            "cold_spawn": 0.009206988848745823,
+            "cold": 0.07162535097450018,
+            "different": 0.14552641101181507,
+            "cold_shutdown": 0.24218602757900953,
+            "restart_spawn": 0.008765853941440582,
+            "restart": 0.05298101995140314,
+            "edit": 0.035640615969896317,
+            "restart_shutdown": 0.0013302825391292572
+          },
+          "graded_seconds": {
+            "cold": 0.07456615101546049,
+            "different": 0.14789259992539883,
+            "restart": 0.05553842801600695,
+            "edit": 0.037871251814067364
+          },
+          "fingerprints": {
+            "cold": "be44815a58b02bd5bf1cedaaa01a00ef6c6e06f64219f9745c4967cb045564e8",
+            "different": "6b8c5df3dacbd4edafabcbcb4e4daa0552d537af73b22aa3997f9b31eecb3ea5",
+            "restart": "be44815a58b02bd5bf1cedaaa01a00ef6c6e06f64219f9745c4967cb045564e8",
+            "edit": "546698fc306e36150aace7a4ffc9c2cb22e9af60336bc54ad4eb09236a310340"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": 0.074782,
+              "system_seconds": 0.088115,
+              "peak_rss_bytes": 4714496,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 4714496,
+              "rss_byte_multiplier": 1
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": 0.035579,
+              "system_seconds": 0.03353,
+              "peak_rss_bytes": 4591616,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 4591616,
+              "rss_byte_multiplier": 1
+            }
+          ],
+          "error": null,
+          "failure": null,
+          "load_before": [
+            276.53271484375,
+            300.84765625,
+            250.3525390625
+          ],
+          "cache_file_bytes": 299008,
+          "load_after": [
+            276.53271484375,
+            300.84765625,
+            250.3525390625
+          ]
+        },
+        "candidate": {
+          "status": "passed",
+          "seconds": {
+            "cold_spawn": 0.05245116911828518,
+            "cold": 0.10271462611854076,
+            "different": 0.07329203467816114,
+            "cold_shutdown": 0.5985286431387067,
+            "restart_spawn": 0.011068154126405716,
+            "restart": 0.09676578547805548,
+            "edit": 0.06719521712511778,
+            "restart_shutdown": 0.009843426756560802
+          },
+          "graded_seconds": {
+            "cold": 0.12420208938419819,
+            "different": 0.0751670440658927,
+            "restart": 0.1009151441976428,
+            "edit": 0.0693359998986125
+          },
+          "fingerprints": {
+            "cold": "be44815a58b02bd5bf1cedaaa01a00ef6c6e06f64219f9745c4967cb045564e8",
+            "different": "6b8c5df3dacbd4edafabcbcb4e4daa0552d537af73b22aa3997f9b31eecb3ea5",
+            "restart": "be44815a58b02bd5bf1cedaaa01a00ef6c6e06f64219f9745c4967cb045564e8",
+            "edit": "546698fc306e36150aace7a4ffc9c2cb22e9af60336bc54ad4eb09236a310340"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": 0.078182,
+              "system_seconds": 0.08456999999999999,
+              "peak_rss_bytes": 4792320,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 4792320,
+              "rss_byte_multiplier": 1
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": 0.037528,
+              "system_seconds": 0.036455,
+              "peak_rss_bytes": 4571136,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 4571136,
+              "rss_byte_multiplier": 1
+            }
+          ],
+          "error": null,
+          "failure": null,
+          "load_before": [
+            276.53271484375,
+            300.84765625,
+            250.3525390625
+          ],
+          "cache_file_bytes": 303104,
+          "load_after": [
+            254.62841796875,
+            295.90283203125,
+            248.90283203125
+          ]
+        }
+      }
+    },
+    {
+      "number": 2,
+      "observations": {
+        "baseline": {
+          "status": "passed",
+          "seconds": {
+            "cold_spawn": 0.010239582508802414,
+            "cold": 0.05481655988842249,
+            "different": 0.04848117753863335,
+            "cold_shutdown": 0.06819049641489983,
+            "restart_spawn": 0.009072968736290932,
+            "restart": 0.0652695270255208,
+            "edit": 0.053140497766435146,
+            "restart_shutdown": 0.008184320293366909
+          },
+          "graded_seconds": {
+            "cold": 0.056891342625021935,
+            "different": 0.05100745242089033,
+            "restart": 0.06781340204179287,
+            "edit": 0.05952827073633671
+          },
+          "fingerprints": {
+            "cold": "be44815a58b02bd5bf1cedaaa01a00ef6c6e06f64219f9745c4967cb045564e8",
+            "different": "6b8c5df3dacbd4edafabcbcb4e4daa0552d537af73b22aa3997f9b31eecb3ea5",
+            "restart": "be44815a58b02bd5bf1cedaaa01a00ef6c6e06f64219f9745c4967cb045564e8",
+            "edit": "546698fc306e36150aace7a4ffc9c2cb22e9af60336bc54ad4eb09236a310340"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": 0.07849099999999999,
+              "system_seconds": 0.081135,
+              "peak_rss_bytes": 4956160,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 4956160,
+              "rss_byte_multiplier": 1
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": 0.060086999999999995,
+              "system_seconds": 0.038582,
+              "peak_rss_bytes": 4775936,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 4775936,
+              "rss_byte_multiplier": 1
+            }
+          ],
+          "error": null,
+          "failure": null,
+          "load_before": [
+            254.62841796875,
+            295.90283203125,
+            248.90283203125
+          ],
+          "cache_file_bytes": 299008,
+          "load_after": [
+            254.62841796875,
+            295.90283203125,
+            248.90283203125
+          ]
+        },
+        "candidate": {
+          "status": "failed",
+          "seconds": {
+            "cold_spawn": 0.009005102328956127,
+            "cold": 0.20085667073726654,
+            "different": 0.09255687519907951,
+            "cold_shutdown": 0.09876557067036629,
+            "restart_spawn": 0.008506988175213337,
+            "restart": 0.2999638533219695
+          },
+          "graded_seconds": {
+            "cold": 0.20792319159954786,
+            "different": 0.09464218746870756,
+            "restart": 0.3021265082061291
+          },
+          "fingerprints": {
+            "cold": "be44815a58b02bd5bf1cedaaa01a00ef6c6e06f64219f9745c4967cb045564e8",
+            "different": "6b8c5df3dacbd4edafabcbcb4e4daa0552d537af73b22aa3997f9b31eecb3ea5",
+            "restart": "be44815a58b02bd5bf1cedaaa01a00ef6c6e06f64219f9745c4967cb045564e8"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": 0.147582,
+              "system_seconds": 0.11323499999999999,
+              "peak_rss_bytes": 10964992,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 10964992,
+              "rss_byte_multiplier": 1
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": null,
+              "system_seconds": null,
+              "peak_rss_bytes": null,
+              "reason": "process did not complete",
+              "collector": null,
+              "scope": "server process and any children included by collector",
+              "original_units": null
+            }
+          ],
+          "error": "wrong citation",
+          "failure": {
+            "stage": "edit",
+            "seconds_through_cleanup": 0.08996342308819294,
+            "receipt_seconds": 0.032293472439050674
+          },
+          "load_before": [
+            254.62841796875,
+            295.90283203125,
+            248.90283203125
+          ],
+          "cache_file_bytes": null,
+          "load_after": [
+            254.62841796875,
+            295.90283203125,
+            248.90283203125
+          ]
+        }
+      }
+    }
+  ],
+  "paired_edit_metric": {
+    "pair_ids": [
+      1
+    ],
+    "excluded_pair_ids": [
+      2
+    ],
+    "samples": [
+      0.03155460115522146
+    ],
+    "median": 0.03155460115522146,
+    "range": [
+      0.03155460115522146,
+      0.03155460115522146
+    ]
+  },
+  "control": "Independently implemented stdio proxy shifts start_byte by one only when request contains the renamed post-edit symbol.",
+  "limitations": "Four serial conditions, isolated exports and caches. Direct production trial and paired_metric APIs, two pairs, no full balanced CLI report; timings are illustrative only.",
+  "changed_sha256_since_early_smoke": [
+    "paired_resources.py"
+  ],
+  "grading_overhead_seconds_from_passing_pair": {
+    "baseline": {
+      "cold": 0.002940800040960312,
+      "different": 0.0023661889135837555,
+      "restart": 0.0025574080646038055,
+      "edit": 0.002230635844171047
+    },
+    "candidate": {
+      "cold": 0.021487463265657425,
+      "different": 0.0018750093877315521,
+      "restart": 0.004149358719587326,
+      "edit": 0.0021407827734947205
+    }
+  },
+  "interpretation": "The remaining time after rejected response receipt includes grading and process cleanup. Graded-minus-receipt on passing stages includes parsing, source reads and validation. Shared-host contention, an unproven release build revision, one passing pair and a proxy condition preclude a performance or causality claim.",
+  "method": "On the same lexical input, run a pair with the unmodified server, then another with an independent proxy shifting the first post-edit hit start_byte by one. Aggregate both with paired_metric. Check the three preceding fingerprints, stage failure and pair exclusion."
+}

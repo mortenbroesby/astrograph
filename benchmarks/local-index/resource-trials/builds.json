@@ -1,0 +1,63 @@
+{
+  "rustc": [
+    "rustc 1.90.0 (1159e78c4 2025-09-14)",
+    "binary: rustc",
+    "commit-hash: 1159e78c4747b02ef996e55082b704c09b970588",
+    "commit-date: 2025-09-14",
+    "host: x86_64-apple-darwin",
+    "release: 1.90.0",
+    "LLVM version: 20.1.8"
+  ],
+  "cargo": "cargo 1.90.0 (840b83a10 2025-07-30)",
+  "target": "x86_64-apple-darwin",
+  "build_argv": [
+    "cargo",
+    "+1.90.0",
+    "build",
+    "--offline",
+    "--release",
+    "--locked",
+    "--bin",
+    "astrograph",
+    "--message-format=json"
+  ],
+  "build_jobs": 1,
+  "releases": [
+    {
+      "revision": "1c26f55333f4a48c577acc233ab2dc65c2cb0a64",
+      "git_tree": "f3fec7f6426b4c944d052ab9cafeffff25e57a21",
+      "exported_files_verified": 200,
+      "cargo_lock_sha256": "91d301636303e1d8600e1c3098d98bf6dac1820095b40cbbd8c98cdfd22aa98d",
+      "fresh": false,
+      "profile": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "executable_sha256": "3c9432280b5355aff18e6dd13b06b2044d3794b2dab54b1539af71c987865128"
+    },
+    {
+      "revision": "0959554b15cbbe97bc32b2b9633b3290953e0393",
+      "git_tree": "5d30050ddce34621340f1b00951d591f7f7ee2de",
+      "exported_files_verified": 208,
+      "cargo_lock_sha256": "91d301636303e1d8600e1c3098d98bf6dac1820095b40cbbd8c98cdfd22aa98d",
+      "fresh": false,
+      "profile": {
+        "opt_level": "3",
+        "debuginfo": 0,
+        "debug_assertions": false,
+        "overflow_checks": false,
+        "test": false
+      },
+      "executable_sha256": "a1c41f6d5bfe064515b4e8969d45e35d4a994e85364360fba5e0ba4309ada230"
+    }
+  ],
+  "rejected_attempt": {
+    "reason": "Cargo reused the first release binary in a shared target directory",
+    "fresh": true,
+    "sha256": "3c9432280b5355aff18e6dd13b06b2044d3794b2dab54b1539af71c987865128",
+    "trials_run": 0
+  }
+}

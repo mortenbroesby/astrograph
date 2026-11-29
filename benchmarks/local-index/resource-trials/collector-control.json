@@ -1,0 +1,909 @@
+{
+  "schema_version": 1,
+  "kind": "collector-control",
+  "revisions": {
+    "baseline": "0959554b15cbbe97bc32b2b9633b3290953e0393",
+    "candidate": "0959554b15cbbe97bc32b2b9633b3290953e0393"
+  },
+  "executable_sha256": {
+    "baseline": "a1c41f6d5bfe064515b4e8969d45e35d4a994e85364360fba5e0ba4309ada230",
+    "candidate": "a1c41f6d5bfe064515b4e8969d45e35d4a994e85364360fba5e0ba4309ada230"
+  },
+  "build_profile": "release (operator supplied)",
+  "build_flags": "cargo +1.90.0 build --offline --locked --release --bin astrograph --message-format=json; CARGO_BUILD_JOBS=1",
+  "corpus_revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+  "oracle_sha256": "f08a67fd999146f067b82fa1e7e57f47a11246b5461f7d46310ba275180eb4fe",
+  "protocol_sha256": "390068335a90ea36683fd689c13cce7e041655910fc70469ed5252682e8e4c06",
+  "mode": "declarations",
+  "platform": "macOS-13.7.8-x86_64-i386-64bit-Mach-O",
+  "hardware": "x86_64",
+  "logical_cpu_count": 4,
+  "repeat": 4,
+  "timeout_seconds": 120.0,
+  "host_activity": "Shared Intel Mac with active engineering and interactive workloads; OS cache, thermal and power state uncontrolled. Per-observation host load is included.",
+  "warmup": "none",
+  "cache": "private empty cache per condition; persistent across its two processes; index diagnostics disabled; OS page cache uncontrolled",
+  "boundaries": "monotonic: before spawn to complete response line; request write to complete line; EOF to exit. Parsing and grading excluded; edit outside interval.",
+  "resources": "wait4 per server PID at exit, 1 ms polling for both conditions; load_before/after are 1/5/15-minute host load averages",
+  "pairs": [
+    {
+      "number": 1,
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "observations": {
+        "baseline": {
+          "status": "passed",
+          "seconds": {
+            "cold_spawn": 0.006305574439466,
+            "cold": 0.7826710715889931,
+            "different": 0.5624327305704355,
+            "cold_shutdown": 0.017773141153156757,
+            "restart_spawn": 0.013582139275968075,
+            "restart": 0.05094549339264631,
+            "edit": 0.02374224178493023,
+            "restart_shutdown": 0.010167994536459446
+          },
+          "graded_seconds": {
+            "cold": 0.7857761075720191,
+            "different": 0.5634229332208633,
+            "restart": 0.051818461157381535,
+            "edit": 0.024385320022702217
+          },
+          "fingerprints": {
+            "cold": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "different": "b956df4a886b1733a269f5f5ff87b3a4b0f19699f8fef8f3beb89a8d2ddf9335",
+            "restart": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "edit": "c6c447c73af8d6b1792871a7e7e1a681d59ea4de7452c8e6e630872dc3cc8880"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": null,
+              "system_seconds": null,
+              "peak_rss_bytes": null,
+              "reason": "collector disabled",
+              "collector": null,
+              "scope": "server process and any children included by collector",
+              "original_units": null
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": null,
+              "system_seconds": null,
+              "peak_rss_bytes": null,
+              "reason": "collector disabled",
+              "collector": null,
+              "scope": "server process and any children included by collector",
+              "original_units": null
+            }
+          ],
+          "error": null,
+          "failure": null,
+          "load_before": [
+            25.41943359375,
+            64.55419921875,
+            139.0029296875
+          ],
+          "cache_file_bytes": 131072,
+          "load_after": [
+            27.1474609375,
+            64.2626953125,
+            138.46337890625
+          ]
+        },
+        "candidate": {
+          "status": "passed",
+          "seconds": {
+            "cold_spawn": 0.006912128999829292,
+            "cold": 0.18609897140413523,
+            "different": 0.249805660918355,
+            "cold_shutdown": 0.007411086931824684,
+            "restart_spawn": 0.006562733091413975,
+            "restart": 0.031080691143870354,
+            "edit": 0.01709634345024824,
+            "restart_shutdown": 0.002969536930322647
+          },
+          "graded_seconds": {
+            "cold": 0.18703775200992823,
+            "different": 0.25038778129965067,
+            "restart": 0.032032414339482784,
+            "edit": 0.02095892746001482
+          },
+          "fingerprints": {
+            "cold": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "different": "b956df4a886b1733a269f5f5ff87b3a4b0f19699f8fef8f3beb89a8d2ddf9335",
+            "restart": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "edit": "c6c447c73af8d6b1792871a7e7e1a681d59ea4de7452c8e6e630872dc3cc8880"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": 0.315786,
+              "system_seconds": 0.065744,
+              "peak_rss_bytes": 11808768,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 11808768,
+              "rss_byte_multiplier": 1
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": 0.017282,
+              "system_seconds": 0.024141,
+              "peak_rss_bytes": 4915200,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 4915200,
+              "rss_byte_multiplier": 1
+            }
+          ],
+          "error": null,
+          "failure": null,
+          "load_before": [
+            27.1474609375,
+            64.2626953125,
+            138.46337890625
+          ],
+          "cache_file_bytes": 131072,
+          "load_after": [
+            27.1474609375,
+            64.2626953125,
+            138.46337890625
+          ]
+        }
+      }
+    },
+    {
+      "number": 2,
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "observations": {
+        "candidate": {
+          "status": "passed",
+          "seconds": {
+            "cold_spawn": 0.011446255259215832,
+            "cold": 0.24928832799196243,
+            "different": 0.314831362105906,
+            "cold_shutdown": 0.0024640215560793877,
+            "restart_spawn": 0.009891356341540813,
+            "restart": 0.09805057942867279,
+            "edit": 0.017050660215318203,
+            "restart_shutdown": 0.006950494833290577
+          },
+          "graded_seconds": {
+            "cold": 0.25049789529293776,
+            "different": 0.31577481236308813,
+            "restart": 0.09919483494013548,
+            "edit": 0.017825267277657986
+          },
+          "fingerprints": {
+            "cold": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "different": "b956df4a886b1733a269f5f5ff87b3a4b0f19699f8fef8f3beb89a8d2ddf9335",
+            "restart": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "edit": "c6c447c73af8d6b1792871a7e7e1a681d59ea4de7452c8e6e630872dc3cc8880"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": 0.30733299999999997,
+              "system_seconds": 0.070078,
+              "peak_rss_bytes": 11096064,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 11096064,
+              "rss_byte_multiplier": 1
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": 0.019681999999999998,
+              "system_seconds": 0.027635,
+              "peak_rss_bytes": 4796416,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 4796416,
+              "rss_byte_multiplier": 1
+            }
+          ],
+          "error": null,
+          "failure": null,
+          "load_before": [
+            27.1474609375,
+            64.2626953125,
+            138.46337890625
+          ],
+          "cache_file_bytes": 131072,
+          "load_after": [
+            27.1474609375,
+            64.2626953125,
+            138.46337890625
+          ]
+        },
+        "baseline": {
+          "status": "passed",
+          "seconds": {
+            "cold_spawn": 0.005849631503224373,
+            "cold": 0.26604929007589817,
+            "different": 0.5872356155887246,
+            "cold_shutdown": 0.1592349885031581,
+            "restart_spawn": 0.008783726021647453,
+            "restart": 0.04731681104749441,
+            "edit": 0.025303236208856106,
+            "restart_shutdown": 0.00805230624973774
+          },
+          "graded_seconds": {
+            "cold": 0.26696892362087965,
+            "different": 0.5880647171288729,
+            "restart": 0.04827138129621744,
+            "edit": 0.026054158806800842
+          },
+          "fingerprints": {
+            "cold": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "different": "b956df4a886b1733a269f5f5ff87b3a4b0f19699f8fef8f3beb89a8d2ddf9335",
+            "restart": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "edit": "c6c447c73af8d6b1792871a7e7e1a681d59ea4de7452c8e6e630872dc3cc8880"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": null,
+              "system_seconds": null,
+              "peak_rss_bytes": null,
+              "reason": "collector disabled",
+              "collector": null,
+              "scope": "server process and any children included by collector",
+              "original_units": null
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": null,
+              "system_seconds": null,
+              "peak_rss_bytes": null,
+              "reason": "collector disabled",
+              "collector": null,
+              "scope": "server process and any children included by collector",
+              "original_units": null
+            }
+          ],
+          "error": null,
+          "failure": null,
+          "load_before": [
+            27.1474609375,
+            64.2626953125,
+            138.46337890625
+          ],
+          "cache_file_bytes": 131072,
+          "load_after": [
+            27.1474609375,
+            64.2626953125,
+            138.46337890625
+          ]
+        }
+      }
+    },
+    {
+      "number": 3,
+      "order": [
+        "baseline",
+        "candidate"
+      ],
+      "observations": {
+        "baseline": {
+          "status": "passed",
+          "seconds": {
+            "cold_spawn": 0.008620327338576317,
+            "cold": 0.2705289516597986,
+            "different": 0.8868578737601638,
+            "cold_shutdown": 0.020900186151266098,
+            "restart_spawn": 0.006929676979780197,
+            "restart": 0.037117346189916134,
+            "edit": 0.08644810132682323,
+            "restart_shutdown": 0.0013248901814222336
+          },
+          "graded_seconds": {
+            "cold": 0.271615250967443,
+            "different": 0.8875934528186917,
+            "restart": 0.03817083779722452,
+            "edit": 0.08812741562724113
+          },
+          "fingerprints": {
+            "cold": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "different": "b956df4a886b1733a269f5f5ff87b3a4b0f19699f8fef8f3beb89a8d2ddf9335",
+            "restart": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "edit": "c6c447c73af8d6b1792871a7e7e1a681d59ea4de7452c8e6e630872dc3cc8880"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": null,
+              "system_seconds": null,
+              "peak_rss_bytes": null,
+              "reason": "collector disabled",
+              "collector": null,
+              "scope": "server process and any children included by collector",
+              "original_units": null
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": null,
+              "system_seconds": null,
+              "peak_rss_bytes": null,
+              "reason": "collector disabled",
+              "collector": null,
+              "scope": "server process and any children included by collector",
+              "original_units": null
+            }
+          ],
+          "error": null,
+          "failure": null,
+          "load_before": [
+            27.1474609375,
+            64.2626953125,
+            138.46337890625
+          ],
+          "cache_file_bytes": 131072,
+          "load_after": [
+            26.81494140625,
+            63.57763671875,
+            137.78662109375
+          ]
+        },
+        "candidate": {
+          "status": "passed",
+          "seconds": {
+            "cold_spawn": 0.0074075981974601746,
+            "cold": 0.30289953015744686,
+            "different": 0.5541493874043226,
+            "cold_shutdown": 0.0014291899278759956,
+            "restart_spawn": 0.009118718095123768,
+            "restart": 0.033269298262894154,
+            "edit": 0.01771923340857029,
+            "restart_shutdown": 0.0027608340606093407
+          },
+          "graded_seconds": {
+            "cold": 0.30380553379654884,
+            "different": 0.5548616666346788,
+            "restart": 0.035642617382109165,
+            "edit": 0.018829312175512314
+          },
+          "fingerprints": {
+            "cold": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "different": "b956df4a886b1733a269f5f5ff87b3a4b0f19699f8fef8f3beb89a8d2ddf9335",
+            "restart": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "edit": "c6c447c73af8d6b1792871a7e7e1a681d59ea4de7452c8e6e630872dc3cc8880"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": 0.31048,
+              "system_seconds": 0.069702,
+              "peak_rss_bytes": 10706944,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 10706944,
+              "rss_byte_multiplier": 1
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": 0.019402,
+              "system_seconds": 0.023704,
+              "peak_rss_bytes": 5324800,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 5324800,
+              "rss_byte_multiplier": 1
+            }
+          ],
+          "error": null,
+          "failure": null,
+          "load_before": [
+            26.81494140625,
+            63.57763671875,
+            137.78662109375
+          ],
+          "cache_file_bytes": 131072,
+          "load_after": [
+            26.81494140625,
+            63.57763671875,
+            137.78662109375
+          ]
+        }
+      }
+    },
+    {
+      "number": 4,
+      "order": [
+        "candidate",
+        "baseline"
+      ],
+      "observations": {
+        "candidate": {
+          "status": "passed",
+          "seconds": {
+            "cold_spawn": 0.006876301020383835,
+            "cold": 0.244506249204278,
+            "different": 0.2490567099303007,
+            "cold_shutdown": 0.005823913961648941,
+            "restart_spawn": 0.007980541326105595,
+            "restart": 0.0481182960793376,
+            "edit": 0.0188052449375391,
+            "restart_shutdown": 0.004092040471732616
+          },
+          "graded_seconds": {
+            "cold": 0.24561735708266497,
+            "different": 0.25009180046617985,
+            "restart": 0.0492885448038578,
+            "edit": 0.019617478363215923
+          },
+          "fingerprints": {
+            "cold": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "different": "b956df4a886b1733a269f5f5ff87b3a4b0f19699f8fef8f3beb89a8d2ddf9335",
+            "restart": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "edit": "c6c447c73af8d6b1792871a7e7e1a681d59ea4de7452c8e6e630872dc3cc8880"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": 0.276818,
+              "system_seconds": 0.063678,
+              "peak_rss_bytes": 10375168,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 10375168,
+              "rss_byte_multiplier": 1
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": 0.016877,
+              "system_seconds": 0.022796999999999998,
+              "peak_rss_bytes": 4624384,
+              "reason": null,
+              "collector": "wait4",
+              "scope": "kernel rusage for the waited server PID; descendants not separately attributed",
+              "original_units": {
+                "cpu": "seconds",
+                "maximum_resident_set_size": "bytes"
+              },
+              "raw_peak_rss": 4624384,
+              "rss_byte_multiplier": 1
+            }
+          ],
+          "error": null,
+          "failure": null,
+          "load_before": [
+            26.81494140625,
+            63.57763671875,
+            137.78662109375
+          ],
+          "cache_file_bytes": 131072,
+          "load_after": [
+            26.81494140625,
+            63.57763671875,
+            137.78662109375
+          ]
+        },
+        "baseline": {
+          "status": "passed",
+          "seconds": {
+            "cold_spawn": 0.006771632470190525,
+            "cold": 0.15916092786937952,
+            "different": 0.42790608387440443,
+            "cold_shutdown": 0.0036062058061361313,
+            "restart_spawn": 0.010396786965429783,
+            "restart": 0.032876815646886826,
+            "edit": 0.026431349106132984,
+            "restart_shutdown": 0.003811649978160858
+          },
+          "graded_seconds": {
+            "cold": 0.16009632963687181,
+            "different": 0.4287012331187725,
+            "restart": 0.03369509149342775,
+            "edit": 0.02707613818347454
+          },
+          "fingerprints": {
+            "cold": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "different": "b956df4a886b1733a269f5f5ff87b3a4b0f19699f8fef8f3beb89a8d2ddf9335",
+            "restart": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+            "edit": "c6c447c73af8d6b1792871a7e7e1a681d59ea4de7452c8e6e630872dc3cc8880"
+          },
+          "processes": [
+            {
+              "invocation": "cold",
+              "user_seconds": null,
+              "system_seconds": null,
+              "peak_rss_bytes": null,
+              "reason": "collector disabled",
+              "collector": null,
+              "scope": "server process and any children included by collector",
+              "original_units": null
+            },
+            {
+              "invocation": "restart",
+              "user_seconds": null,
+              "system_seconds": null,
+              "peak_rss_bytes": null,
+              "reason": "collector disabled",
+              "collector": null,
+              "scope": "server process and any children included by collector",
+              "original_units": null
+            }
+          ],
+          "error": null,
+          "failure": null,
+          "load_before": [
+            26.81494140625,
+            63.57763671875,
+            137.78662109375
+          ],
+          "cache_file_bytes": 131072,
+          "load_after": [
+            26.81494140625,
+            63.57763671875,
+            137.78662109375
+          ]
+        }
+      }
+    }
+  ],
+  "paired_deltas_candidate_minus_baseline_seconds": {
+    "cold": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        -0.5965721001848578,
+        -0.016760962083935738,
+        0.03237057849764824,
+        0.08534532133489847
+      ],
+      "median": 0.007804808206856251,
+      "range": [
+        -0.5965721001848578,
+        0.08534532133489847
+      ]
+    },
+    "different": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        -0.31262706965208054,
+        -0.2724042534828186,
+        -0.33270848635584116,
+        -0.17884937394410372
+      ],
+      "median": -0.29251566156744957,
+      "range": [
+        -0.33270848635584116,
+        -0.17884937394410372
+      ]
+    },
+    "restart": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        -0.01986480224877596,
+        0.05073376838117838,
+        -0.0038480479270219803,
+        0.015241480432450771
+      ],
+      "median": 0.0056967162527143955,
+      "range": [
+        -0.01986480224877596,
+        0.05073376838117838
+      ]
+    },
+    "edit": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        -0.006645898334681988,
+        -0.008252575993537903,
+        -0.06872886791825294,
+        -0.0076261041685938835
+      ],
+      "median": -0.007939340081065893,
+      "range": [
+        -0.06872886791825294,
+        -0.006645898334681988
+      ]
+    },
+    "cold_spawn": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        0.0006065545603632927,
+        0.005596623755991459,
+        -0.0012127291411161423,
+        0.00010466855019330978
+      ],
+      "median": 0.00035561155527830124,
+      "range": [
+        -0.0012127291411161423,
+        0.005596623755991459
+      ]
+    },
+    "restart_spawn": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        -0.0070194061845541,
+        0.0011076303198933601,
+        0.0021890411153435707,
+        -0.0024162456393241882
+      ],
+      "median": -0.000654307659715414,
+      "range": [
+        -0.0070194061845541,
+        0.0021890411153435707
+      ]
+    },
+    "cold_shutdown": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        -0.010362054221332073,
+        -0.1567709669470787,
+        -0.019470996223390102,
+        0.0022177081555128098
+      ],
+      "median": -0.014916525222361088,
+      "range": [
+        -0.1567709669470787,
+        0.0022177081555128098
+      ]
+    },
+    "restart_shutdown": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        -0.007198457606136799,
+        -0.0011018114164471626,
+        0.001435943879187107,
+        0.00028039049357175827
+      ],
+      "median": -0.0004107104614377022,
+      "range": [
+        -0.007198457606136799,
+        0.001435943879187107
+      ]
+    }
+  },
+  "paired_graded_deltas_seconds": {
+    "cold": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        -0.5987383555620909,
+        -0.016471028327941895,
+        0.032190282829105854,
+        0.08552102744579315
+      ],
+      "median": 0.00785962725058198,
+      "range": [
+        -0.5987383555620909,
+        0.08552102744579315
+      ]
+    },
+    "different": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        -0.3130351519212127,
+        -0.27228990476578474,
+        -0.3327317861840129,
+        -0.17860943265259266
+      ],
+      "median": -0.2926625283434987,
+      "range": [
+        -0.3327317861840129,
+        -0.17860943265259266
+      ]
+    },
+    "restart": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        -0.01978604681789875,
+        0.05092345364391804,
+        -0.0025282204151153564,
+        0.01559345331043005
+      ],
+      "median": 0.006532616447657347,
+      "range": [
+        -0.01978604681789875,
+        0.05092345364391804
+      ]
+    },
+    "edit": {
+      "pair_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "excluded_pair_ids": [],
+      "samples": [
+        -0.003426392562687397,
+        -0.008228891529142857,
+        -0.06929810345172882,
+        -0.007458659820258617
+      ],
+      "median": -0.007843775674700737,
+      "range": [
+        -0.06929810345172882,
+        -0.003426392562687397
+      ]
+    }
+  },
+  "paired_resource_deltas": {
+    "cold": {
+      "user_seconds": {
+        "pair_ids": [],
+        "excluded_pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "samples": [],
+        "median": null,
+        "range": null
+      },
+      "system_seconds": {
+        "pair_ids": [],
+        "excluded_pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "samples": [],
+        "median": null,
+        "range": null
+      },
+      "peak_rss_bytes": {
+        "pair_ids": [],
+        "excluded_pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "samples": [],
+        "median": null,
+        "range": null
+      }
+    },
+    "restart": {
+      "user_seconds": {
+        "pair_ids": [],
+        "excluded_pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "samples": [],
+        "median": null,
+        "range": null
+      },
+      "system_seconds": {
+        "pair_ids": [],
+        "excluded_pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "samples": [],
+        "median": null,
+        "range": null
+      },
+      "peak_rss_bytes": {
+        "pair_ids": [],
+        "excluded_pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "samples": [],
+        "median": null,
+        "range": null
+      }
+    }
+  },
+  "failed_pairs": []
+}
