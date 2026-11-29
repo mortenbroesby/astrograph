@@ -12,6 +12,14 @@ from benchmarks import native_trial, replay
 
 
 class NativeCounterTests(unittest.TestCase):
+    def test_repeated_positive_final_snapshot_is_ambiguous_in_memory(self):
+        first = dict(input_tokens=11, output_tokens=2)
+        observations = [first, dict(first)]
+        row = dict(client='codex', version=native_trial.PINNED_CODEX, process_status=0,
+                   event_stream_complete=True, final_usage_observed=True, usage_observations=observations)
+        self.assertIsNone(native_trial.normalized_tokens(row))
+        self.assertEqual(row['usage_observations'], [first, first])
+
     def test_invalid_and_default_zero_counters_in_memory(self):
         first = dict(input_tokens=11, cached_input_tokens=1, output_tokens=2)
         last = dict(input_tokens=20, cached_input_tokens=3, output_tokens=4, reasoning_output_tokens=2)

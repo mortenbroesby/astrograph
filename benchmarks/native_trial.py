@@ -74,6 +74,9 @@ def normalized_tokens(row):
     last = snapshots[-1]
     if not (last["input_tokens"] or last["output_tokens"]):
         return None
+    # The pinned writer retains the previous turn's total when no new usage arrives.
+    if len(snapshots) > 1 and all(last[key] == snapshots[-2][key] for key in ("input_tokens", "output_tokens")):
+        return None
     return dict(total=last["input_tokens"] + last["output_tokens"], input=last["input_tokens"],
                 output=last["output_tokens"], uncached_input=(last["input_tokens"] - last["cached_input_tokens"]
                                 if "cached_input_tokens" in last else None),
