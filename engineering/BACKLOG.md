@@ -10,8 +10,8 @@ GitHub Issues is the inbox. Use the [issue template](../.github/ISSUE_TEMPLATE/i
 
 P0 is the highest priority. Read top to bottom within each tier. Issue titles retain their historical priorities. This table owns the current order.
 
-- **P0 — current delivery.** Finish the npm staging contract. Release publication requires an owner decision.
-- **P1 — next product work and prerequisites.** Close platform evidence needed by P0 first. Then expose the integrated binding through the installed Codex launcher and verify the complete projector answer. Calibration precedes any change to comparative grading.
+- **P0 — current delivery.** The first native npm release shipped. No further P0 is currently designated.
+- **P1 — next product work and prerequisites.** Use the verified native platform evidence to expose the integrated binding through the installed Codex launcher and verify the complete projector answer. Calibration precedes any change to comparative grading.
 - **P2 — supporting work.** Advance when the higher-priority journey needs the result.
 - **P3 — conditional engineering work.** Review when a concrete integration or dependency decision needs evidence.
 - **P4 — parked work.** Reconsider when a measured product limitation or changed owner priority justifies the experiment.
@@ -25,7 +25,6 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 
 | Priority | Backlog record | Decision or deliverable | Queue contract | Specification or change |
 | --- | --- | --- | --- | --- |
-| P0 | [#304](backlog/304.md) | Stage npm 2.0.0 first | `stage-native-npm-release` | [Design](../openspec/changes/distribute-native-npm/design.md) |
 | P1 | [#229](backlog/229.md) | Prove native platform parity | `verify-native-parity-receipts` | [Design](../specs/implementation/native-worktree-parity.md) |
 | P1 | [#224](backlog/224.md) | Discover and use the verified import step through the installed Codex launcher | `codex-launcher-follow-import` | [Design](../openspec/changes/verify-local-import-step/design.md) |
 | P1 | [#175](backlog/175.md) | Verify the complete projector trace in the original and edited trees | `birthday-house-behavior-trace` | [Design](../openspec/changes/trace-frontend-behavior/design.md) |
@@ -43,6 +42,8 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 | P4 | [#234](backlog/234.md) | Compare lexical engines after freezing the workload | `lexical-engine-comparison` | [Design](../openspec/changes/evaluate-retrieval-crates/design.md) |
 
 ### Integrated intake records
+
+- [#304 · Native npm distribution](backlog/304.md) shipped as [Astrograph 2.0.0](https://github.com/mortenbroesby/astrograph/releases/tag/v2.0.0).
 
 - [#296 · Aider directed replay](backlog/296.md) completed through [PR #301](https://github.com/mortenbroesby/astrograph/pull/301).
 

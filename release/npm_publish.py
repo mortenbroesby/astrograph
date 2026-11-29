@@ -93,11 +93,14 @@ def publish_verified(path):
 def npm_publish(name, path):
     subprocess.run(["npm", "publish", str(path.resolve()), "--registry", REGISTRY, "--ignore-scripts",
                     "--access", "public", "--tag", "latest", "--provenance"], check=True)
-    for _ in range(12):
+    # npm can accept the upload several minutes before public reads return it.
+    deadline = time.monotonic() + 600
+    while time.monotonic() < deadline:
         if VERSION in metadata(name).get("versions", {}):
             return
-        time.sleep(5)
-    raise ValueError(f"Timed out waiting for {name}@{VERSION}")
+        time.sleep(10)
+    raise ValueError(f"npm accepted {name}@{VERSION} but it is not visible yet. "
+                     "Check the registry and rerun the failed job with the same artifact.")
 
 
 def smoke(spec, runner_os, runner_cpu, package):
