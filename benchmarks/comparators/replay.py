@@ -129,6 +129,10 @@ def grade_attempt(a, objects):
 
     except EndOfFailedWorkflow:
         pass
+    except UnicodeDecodeError:
+        # The driver can stop while interpreting a retained discovery artifact.
+        # Accept that prefix only when capture recorded the same failure.
+        require(workflow_error == "UnicodeDecodeError", "unrecorded discovery decoding failure")
     require(next(events, None) is None, "unexpected additional event")
     if workflow_error:
         errors.append(["workflow", workflow_error, None])

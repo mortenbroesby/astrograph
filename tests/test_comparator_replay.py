@@ -91,3 +91,19 @@ class ComparatorReplay(unittest.TestCase):
         objects = {**self.objects, replay.PROTOCOL["tree"]: ""}
         with self.assertRaisesRegex(ValueError, "Git object digest"):
             replay.replay(self.record, objects)
+
+    def test_undecodable_discovery_is_a_retained_failed_prefix(self):
+        attempt = copy.deepcopy(self.record["attempts"][0])
+        attempt["events"] = attempt["events"][:1]
+        attempt["events"][0]["stdout"] = artifact(b"\xff")
+        attempt["workflow_error"] = "UnicodeDecodeError"
+        grade = replay.grade_attempt(attempt, self.objects)
+        self.assertFalse(grade["discovered"])
+        self.assertEqual(grade["errors"], [["workflow", "UnicodeDecodeError", None]])
+        attempt["workflow_error"] = "ValueError"
+        with self.assertRaisesRegex(ValueError, "unrecorded discovery decoding failure"):
+            replay.grade_attempt(attempt, self.objects)
+        attempt["workflow_error"] = "UnicodeDecodeError"
+        attempt["events"][0]["stdout"]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            replay.grade_attempt(attempt, self.objects)
