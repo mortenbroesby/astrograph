@@ -219,3 +219,5 @@ Run the pinned-tokenizer regression from the repository root. The first command 
 uv run --no-project --python 3.12 --with tiktoken==0.14.0 python -B -m unittest discover -s tests -p check_pinned_visible_tokens.py -v
 uv run --offline --no-project --python 3.12 --with tiktoken==0.14.0 python -B -m unittest discover -s tests -p check_pinned_visible_tokens.py -v
 ```
+
+For the retained graded and failed-search examples, the [capture record and independent review procedure](runs/visible-token-replay/README.md) describe the private replay inputs and how to verify the published counts.

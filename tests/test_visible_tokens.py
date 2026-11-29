@@ -67,6 +67,26 @@ class VisibleTokens(unittest.TestCase):
         self.assertEqual(result["schemas"][0]["tokens"], len('{"tools":[{"description":"PRIVATE sentinel"}],"type":"namespace"}'))
         self.assertNotIn(sentinel, json.dumps(result))
 
+    def test_unsupported_tool_response_still_counts_one_round(self):
+        self.inference({"input": []}, {"output_items": [{"type": "web_search_call"},
+                                                       {"type": "web_search_call"}]})
+        report = visible.measure(self.root, len)
+        self.assertEqual(report["model_tool_rounds"], 1)
+        self.assertIn("unsupported_call", report["omissions"])
+        self.assertIsNone(report["observed_schema_tokens"])
+        self.assertIn("tool_schema", report["omissions"])
+
+    def test_explicit_empty_schemas_are_observed(self):
+        self.inference({"input": [], "tools": []}, {"output_items": []})
+        report = visible.measure(self.root, len)
+        self.assertEqual(report["observed_schema_tokens"], 0)
+        self.assertNotIn("tool_schema", report["omissions"])
+        self.inference({"tools": [{"name": "a"}], "input": [
+            {"type": "additional_tools", "tools": [{"name": "b"}]}]}, {"output_items": []})
+        report = visible.measure(self.root, len)
+        self.assertEqual(report["schemas"], [{"request": 2, "tokens": 12}, {"request": 2, "tokens": 12}])
+        self.assertEqual(report["observed_schema_tokens"], 24)
+
     def test_invalid_reference_and_missing_file(self):
         self.inference({"input": []}, {"output_items": []})
         path = self.bundle / "payloads/1.json"

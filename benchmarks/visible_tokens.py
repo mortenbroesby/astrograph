@@ -70,13 +70,16 @@ def measure(root, count):
     require(log.is_file() and not log.is_symlink())
     requests, completed, calls, cells, nested = {}, set(), {}, {}, {}
     schemas, messages, omissions = [], [], set()
+    schema_list_observed = False
     tool_rounds = set()
     ended = False
 
     def schemas_for(tools, request):
+        nonlocal schema_list_observed
         if not isinstance(tools, list):
             omissions.add("tool_schema")
             return
+        schema_list_observed = True
         for tool in tools:
             require(isinstance(tool, dict))
             rendered = json.dumps(tool, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
@@ -146,6 +149,7 @@ def measure(root, count):
                         continue
                     if tool not in ("custom_tool_call", "function_call"):
                         if isinstance(tool, str) and tool.endswith("_call"):
+                            tool_rounds.add(key)
                             omissions.add("unsupported_call")
                         continue
                     call_id = item["call_id"]
@@ -172,7 +176,7 @@ def measure(root, count):
     require(requests)
     if not ended or len(requests) != len(completed):
         omissions.add("incomplete_rollout")
-    if not schemas:
+    if not schema_list_observed:
         omissions.add("tool_schema")
     for call in calls.values():
         deliveries = call["deliveries"]
@@ -185,7 +189,7 @@ def measure(root, count):
                 model_tool_rounds=len(tool_rounds), calls=list(calls.values()), schemas=schemas, messages=messages,
                 evidence_sha256=digest.hexdigest(),
                 schema_representation="sorted compact JSON, UTF-8, unescaped Unicode",
-                observed_schema_tokens=sum(s["tokens"] for s in schemas) if schemas else None,
+                observed_schema_tokens=sum(s["tokens"] for s in schemas) if schema_list_observed else None,
                 omissions=sorted(omissions), complete_context_tokens=None, portable_transcript_tokens=None,
                 context_limitation="Protocol framing, hidden content and server-retained context are unmeasured.")
 
