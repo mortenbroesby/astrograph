@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from stage import check_native, stable_version
+from stage import check_native, check_universal, stable_version
 
 
 class StageTests(unittest.TestCase):
@@ -21,6 +21,13 @@ class StageTests(unittest.TestCase):
                 path.write_bytes(content)
                 with self.assertRaises(ValueError):
                     check_native(path, "arm64")
+
+    def test_fake_universal_and_missing_slice(self):
+        for binary in (bytes.fromhex("cafebabe") + b"NOT A MACH-O",
+                       bytes.fromhex("cafebabe00000001") + bytes(48),
+                       bytes.fromhex("cafebabe00000002") + bytes(48)):
+            with self.subTest(binary=binary), self.assertRaises(ValueError):
+                check_universal(binary)
 
     def test_archive_rejects_dependencies(self):
         import io

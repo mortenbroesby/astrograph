@@ -32,6 +32,40 @@ def check_native(path, arch):
     subprocess.run(["lipo", path, "-verify_arch", arch], check=True)
 
 
+def check_universal(binary):
+    if len(binary) < 48 or struct.unpack_from(">II", binary) != (0xcafebabe, 2):
+        raise ValueError("Expected a universal Mach-O with two slices")
+    regions = []
+    cpus = set()
+    for offset in (8, 28):
+        cpu, subtype, start, size, alignment = struct.unpack_from(">IIIII", binary, offset)
+        end = start + size
+        if (cpu not in CPUS.values() or cpu in cpus or alignment > 31 or start < 48
+                or start % (1 << alignment) or size < 32 or end > len(binary)):
+            raise ValueError("Invalid Mach-O slice table")
+        cpus.add(cpu)
+        regions.append((start, end))
+        magic, thin_cpu, thin_subtype, kind, count, length = struct.unpack_from("<6I", binary, start)
+        if (magic, thin_cpu, thin_subtype, kind) != (0xfeedfacf, cpu, subtype, 2):
+            raise ValueError("Invalid executable slice header")
+        cursor = start + 32
+        limit = cursor + length
+        if limit > end or not 0 < count <= length // 8:
+            raise ValueError("Invalid Mach-O load commands")
+        for _ in range(count):
+            if cursor + 8 > limit:
+                raise ValueError("Truncated Mach-O command")
+            _, command_size = struct.unpack_from("<II", binary, cursor)
+            if command_size < 8 or command_size % 8 or cursor + command_size > limit:
+                raise ValueError("Invalid Mach-O command size")
+            cursor += command_size
+        if cursor != limit:
+            raise ValueError("Inconsistent Mach-O command count")
+    first, second = sorted(regions)
+    if first[1] > second[0]:
+        raise ValueError("Overlapping Mach-O slices")
+
+
 def validate_archive(archive, version):
     stable_version(version)
     with tarfile.open(archive, "r:gz") as bundle:
@@ -40,10 +74,10 @@ def validate_archive(archive, version):
         if len(names) != len(set(names)):
             raise ValueError("Duplicate archive entries")
         allowed = {"package/package.json", "package/bin/astrograph"}
-        metadata = {"package/README.md", "package/LICENSE"}
+        metadata = re.compile(r"package/(?:readme|licen[sc]e|copying|notice|changelog)(?:\.(?:md|txt|rst|markdown))?", re.I)
         for member in members:
             name = member.name
-            if not member.isfile() or name not in allowed | metadata:
+            if not member.isfile() or (name not in allowed and not metadata.fullmatch(name)):
                 raise ValueError(f"Unexpected archive entry: {name}")
             if bool(member.mode & 0o111) != (name == "package/bin/astrograph"):
                 raise ValueError(f"Unexpected archive mode: {name}")
@@ -59,8 +93,7 @@ def validate_archive(archive, version):
                 or sorted(manifest.get("cpu", [])) != ["arm64", "x64"]):
             raise ValueError("Invalid package manifest")
         executable = bundle.extractfile("package/bin/astrograph").read()
-        if executable[:4] not in (b"\xca\xfe\xba\xbe", b"\xca\xfe\xba\xbf"):
-            raise ValueError("Expected universal Mach-O executable")
+        check_universal(executable)
         return executable
 
 
