@@ -2,7 +2,6 @@ import hashlib
 import io
 import json
 from pathlib import Path
-import struct
 import tarfile
 import tempfile
 import unittest
@@ -11,17 +10,17 @@ from unittest.mock import patch
 from release.npm_publish import publish_verified, read_bundle
 
 
-def stage_package(root, *, name="astrograph", dependencies=None, wrong_arch=False):
+def stage_package(root, *, name="astrograph", dependencies=None, bin_path="bin/astrograph"):
     copies = []
     for target in ("darwin-arm64", "darwin-x64"):
         directory = root / ("native-npm-" + target)
         directory.mkdir(exist_ok=True)
         copies.append(directory / "astrograph-2.0.0.tgz")
     with tarfile.open(copies[0], "w:gz") as archive:
-        manifest = {"name": name, "version": "2.0.0", "optionalDependencies": dependencies or {}}
+        manifest = {"name": name, "version": "2.0.0", "optionalDependencies": dependencies or {},
+                    "bin": {"astrograph": bin_path}, "os": ["darwin"], "cpu": ["arm64", "x64"]}
         files = {"package/package.json": json.dumps(manifest).encode()}
-        for cpu, arch in [("arm64", 0x0100000C), ("x64", 0x01000007)]:
-            files[f"package/bin/darwin-{cpu}/astrograph"] = struct.pack("<II", 0xFEEDFACF, 0 if wrong_arch else arch)
+        files["package/bin/astrograph"] = b"deterministic executable fixture"
         for path, data in files.items():
             entry = tarfile.TarInfo(path)
             entry.mode = 0o755
@@ -45,7 +44,7 @@ class StagedPackageTest(unittest.TestCase):
                 read_bundle(root)
 
     def test_rejects_another_name_and_platform_dependencies(self):
-        for options in [{"name": "astrograph-darwin-x64"}, {"dependencies": {"astrograph-darwin-arm64": "2.0.0"}}]:
+        for options in [{"name": "astrograph-darwin-x64"}, {"bin_path": "launcher.js"}, {"dependencies": {"astrograph-darwin-arm64": "2.0.0"}}]:
             with self.subTest(options=options), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 stage_package(root, **options)

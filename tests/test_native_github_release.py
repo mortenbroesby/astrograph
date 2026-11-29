@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from test_native_npm_publish import stage_package
 
-from release.github_release import CPU, binary_bytes, check_assets, make_assets
+from release.github_release import check_assets, make_assets
 
 
 class GitHubReleaseTest(unittest.TestCase):
@@ -20,22 +20,13 @@ class GitHubReleaseTest(unittest.TestCase):
                 make_assets(root, output)
                 outputs.append({p.name: p.read_bytes() for p in output.iterdir()})
             self.assertEqual(outputs[0], outputs[1])
-            self.assertEqual(len(outputs[0]), 4)
-            for target in CPU:
-                with tarfile.open(output / f"astrograph-2.0.0-{target}.tar.gz") as archive:
-                    member = archive.getmember("astrograph")
-                    self.assertEqual(member.mode, 0o755)
-                    self.assertEqual(archive.extractfile(member).read(),
-                                     binary_bytes(package, target))
+            self.assertEqual(len(outputs[0]), 3)
+            with tarfile.open(output / "astrograph-2.0.0-macos-universal.tar.gz") as standalone, tarfile.open(package) as npm:
+                self.assertEqual(standalone.getmember("astrograph").mode, 0o755)
+                self.assertEqual(standalone.extractfile("astrograph").read(), npm.extractfile("package/bin/astrograph").read())
             for line in (output / "SHA256SUMS").read_text().splitlines():
                 sha, filename = line.split("  ")
                 self.assertEqual(hashlib.sha256(outputs[0][filename]).hexdigest(), sha)
-
-    def test_bundled_binary_matches_the_labelled_architecture(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            package, _ = stage_package(Path(tmp), wrong_arch=True)
-            with self.assertRaisesRegex(ValueError, "does not match"):
-                binary_bytes(package, "darwin-arm64")
 
     def test_resume_accepts_matching_draft_assets_and_rejects_conflicts(self):
         with tempfile.TemporaryDirectory() as tmp:

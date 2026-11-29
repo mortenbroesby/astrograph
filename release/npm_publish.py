@@ -36,9 +36,11 @@ def read_bundle(root):
         require(not manifest.get("optionalDependencies") and not manifest.get("dependencies"),
                 "The native package must be self-contained")
         require(manifest.get("publishConfig", {}) in ({}, {"access": "public"}), "Unexpected publish override")
-        for target in RUNNERS:
-            member = archive.getmember(f"package/bin/{target}/astrograph")
-            require(member.isfile() and member.mode & 0o111, f"Missing executable for {target}")
+        require(manifest.get("bin") == {"astrograph": "bin/astrograph"}, "Expose the universal executable directly")
+        require(set(manifest.get("os", [])) == {"darwin"} and set(manifest.get("cpu", [])) == {"x64", "arm64"},
+                "Advertise both supported Mac architectures")
+        member = archive.getmember("package/bin/astrograph")
+        require(member.isfile() and member.mode & 0o111, "Missing executable bit on bin/astrograph")
     return copies[0]
 
 
@@ -98,7 +100,7 @@ def npm_publish(name, path):
     raise ValueError(f"Timed out waiting for {name}@{VERSION}")
 
 
-def smoke(spec, runner_os, runner_cpu):
+def smoke(spec, runner_os, runner_cpu, package):
     host = subprocess.check_output(["node", "-p", "process.platform + '-' + process.arch"], text=True).strip()
     require(host == runner_os + "-" + runner_cpu, f"Unexpected native host {host}")
     with tempfile.TemporaryDirectory() as tmp:
@@ -108,6 +110,10 @@ def smoke(spec, runner_os, runner_cpu):
         manifest = json.loads((node_modules / "astrograph/package.json").read_text())
         require(manifest["version"] == VERSION, "Wrong installed version of astrograph")
         exe = node_modules / ".bin/astrograph"
+        with tarfile.open(package, "r:gz") as archive:
+            expected = archive.extractfile("package/bin/astrograph").read()
+        require(exe.read_bytes() == expected, "npm bin differs from the verified universal executable")
+        subprocess.run(["lipo", "-verify_arch", "arm64", "x86_64", str(exe)], check=True)
         reported = subprocess.check_output([str(exe), "--version"], text=True).strip().split()
         require(reported and reported[-1] == VERSION, "Wrong executable version")
         subprocess.run(["python3", "rust/tests/native_stdio.py", str(exe)], check=True)
@@ -131,7 +137,7 @@ def main():
     if args.step in ("candidate", "latest"):
         require(args.target in RUNNERS, "Select a staged target")
         spec = str(package.resolve()) if args.step == "candidate" else "astrograph"
-        smoke(spec, *args.target.split("-"))
+        smoke(spec, *args.target.split("-"), package)
         return
     latest = metadata("astrograph").get("dist-tags", {}).get("latest")
     require(latest in ("1.0.4-alpha.255", VERSION), f"Unexpected current astrograph latest: {latest}")

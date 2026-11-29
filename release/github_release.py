@@ -6,7 +6,6 @@ import io
 import json
 from pathlib import Path
 import shutil
-import struct
 import subprocess
 import tarfile
 import tempfile
@@ -14,31 +13,20 @@ import tempfile
 from release.npm_publish import VERSION, read_bundle, require
 
 TAG = "v" + VERSION
-CPU = {"darwin-arm64": 0x0100000C, "darwin-x64": 0x01000007}
-
-
-def binary_bytes(tarball, target):
-    with tarfile.open(tarball, "r:gz") as archive:
-        member = archive.getmember(f"package/bin/{target}/astrograph")
-        require(member.isfile(), f"Expected bundled executable for {target}")
-        binary = archive.extractfile(member).read()
-    header = struct.pack("<II", 0xFEEDFACF, CPU[target])
-    require(binary.startswith(header), f"Executable does not match {target}")
-    return binary
 
 
 def make_assets(directory, output):
     package = read_bundle(directory)
     shutil.copyfile(package, output / f"astrograph-{VERSION}.tgz")
-    for target in CPU:
-        binary = binary_bytes(package, target)
-        path = output / f"astrograph-{VERSION}-{target}.tar.gz"
-        with path.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as compressed:
-            with tarfile.open(fileobj=compressed, mode="w") as archive:
-                entry = tarfile.TarInfo("astrograph")
-                entry.size = len(binary)
-                entry.mode = 0o755
-                archive.addfile(entry, io.BytesIO(binary))
+    with tarfile.open(package, "r:gz") as archive:
+        binary = archive.extractfile("package/bin/astrograph").read()
+    path = output / f"astrograph-{VERSION}-macos-universal.tar.gz"
+    with path.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as compressed:
+        with tarfile.open(fileobj=compressed, mode="w") as archive:
+            entry = tarfile.TarInfo("astrograph")
+            entry.size = len(binary)
+            entry.mode = 0o755
+            archive.addfile(entry, io.BytesIO(binary))
     sums = []
     for path in sorted(output.iterdir()):
         sums.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
