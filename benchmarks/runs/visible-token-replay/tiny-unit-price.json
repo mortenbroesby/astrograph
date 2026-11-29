@@ -1,0 +1,165 @@
+{
+  "portable": {
+    "schema_version": 1,
+    "scope": "root-thread observed components",
+    "inference_requests": 3,
+    "model_tool_rounds": 2,
+    "calls": [
+      {
+        "call": 1,
+        "request": 1,
+        "kind": "custom_tool_call",
+        "argument_tokens": 29,
+        "deliveries": [
+          {
+            "request": 2,
+            "part_tokens": [
+              13,
+              16
+            ]
+          }
+        ],
+        "runtime_outcomes": [
+          "completed"
+        ],
+        "observed_result_tokens": 29
+      },
+      {
+        "call": 2,
+        "request": 2,
+        "kind": "custom_tool_call",
+        "argument_tokens": 27,
+        "deliveries": [
+          {
+            "request": 3,
+            "part_tokens": [
+              13,
+              45
+            ]
+          }
+        ],
+        "runtime_outcomes": [
+          "completed"
+        ],
+        "observed_result_tokens": 58
+      }
+    ],
+    "schemas": [
+      {
+        "request": 1,
+        "tokens": 8149
+      },
+      {
+        "request": 1,
+        "tokens": 112
+      },
+      {
+        "request": 1,
+        "tokens": 1204
+      }
+    ],
+    "messages": [
+      {
+        "request": 1,
+        "direction": "input",
+        "role": "developer",
+        "part_tokens": [
+          4079
+        ]
+      },
+      {
+        "request": 1,
+        "direction": "input",
+        "role": "developer",
+        "part_tokens": [
+          8117,
+          64,
+          200,
+          151
+        ]
+      },
+      {
+        "request": 1,
+        "direction": "input",
+        "role": "developer",
+        "part_tokens": [
+          530
+        ]
+      },
+      {
+        "request": 1,
+        "direction": "input",
+        "role": "developer",
+        "part_tokens": [
+          52
+        ]
+      },
+      {
+        "request": 1,
+        "direction": "input",
+        "role": "user",
+        "part_tokens": [
+          826,
+          183
+        ]
+      },
+      {
+        "request": 1,
+        "direction": "input",
+        "role": "user",
+        "part_tokens": [
+          94
+        ]
+      },
+      {
+        "request": 3,
+        "direction": "output",
+        "role": "assistant",
+        "part_tokens": [
+          39
+        ]
+      }
+    ],
+    "evidence_sha256": "ac26625b4a8b015f1e22a9270bc69ef260af2cba86dc8c7e82ac18868174e046",
+    "schema_representation": "sorted compact JSON, UTF-8, unescaped Unicode",
+    "observed_schema_tokens": 9465,
+    "omissions": [],
+    "complete_context_tokens": null,
+    "portable_transcript_tokens": null,
+    "context_limitation": "Protocol framing, hidden content and server-retained context are unmeasured.",
+    "tokenizer": "tiktoken",
+    "tokenizer_version": "0.14.0",
+    "encoding": "o200k_base"
+  },
+  "native": {
+    "schema_version": 1,
+    "suite": "native-fresh",
+    "client": "codex",
+    "version": "codex-cli 0.162.1",
+    "launcher_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "question": "tiny-unit-price",
+    "trial": 2,
+    "source_revision": "sha256:7b51681aa13b28d81a4d3c539da28c5157b0068f73c1e71afcdd04cf96098a48",
+    "source_sha256": "7b51681aa13b28d81a4d3c539da28c5157b0068f73c1e71afcdd04cf96098a48",
+    "scorer_revision": "8417eca5ed995809cff804b5d8ffa6b0d0fe8fbb",
+    "platform": "Darwin",
+    "architecture": "x86_64",
+    "verdict": "passed",
+    "reason": null,
+    "process_status": 0,
+    "timing_boundary": "version-probe-and-model-command-excluding-grading",
+    "probe_and_command_seconds": 19.488323,
+    "model_command_seconds": 19.415478,
+    "usage_complete": true,
+    "usage_semantics_revision": "092d3acd6bec3e3a14bdc7e7a2810ab628ab759d",
+    "normalized_tokens": {
+      "total": 68201,
+      "input": 68082,
+      "output": 119,
+      "uncached_input": 2290,
+      "cache_read_input": 65792,
+      "cache_write_input": 0,
+      "reasoning_output": 0
+    }
+  }
+}
