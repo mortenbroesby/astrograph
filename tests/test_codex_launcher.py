@@ -1,0 +1,164 @@
+"""Run fast launcher tests, or use --live BINARY CODEX for the installed-client replay."""
+import json
+import os
+from pathlib import Path
+import runpy
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import tomllib
+import unittest
+from unittest import mock
+
+
+LAUNCHER = Path(__file__).resolve().parents[1] / "bin/astrograph-codex"
+
+
+class LauncherTest(unittest.TestCase):
+    def test_installed_launcher_config_and_forwarding(self):
+        with tempfile.TemporaryDirectory(prefix="launcher test ") as directory:
+            root = Path(directory)
+            installed = root / "installed bin"
+            checkout = root / "checkout space"
+            installed.mkdir()
+            checkout.mkdir()
+            launcher = installed / "astrograph-codex"
+            shutil.copy2(LAUNCHER, launcher)
+            binary = installed / "astrograph-local"
+            binary.write_text("#!/bin/sh\nexit 0\n")
+            binary.chmod(0o755)
+            for forwarded in (["-m", "model name"], ["exec", "--json", "prompt text"]):
+                with self.subTest(forwarded=forwarded):
+                    with mock.patch("sys.argv", [str(launcher), str(checkout), *forwarded]), \
+                         mock.patch("os.chdir") as chdir, mock.patch("os.execvp") as execvp:
+                        runpy.run_path(str(launcher), run_name="__main__")
+                    chdir.assert_called_once_with(checkout.resolve())
+                    executable, argv = execvp.call_args.args
+                    self.assertEqual(executable, "codex")
+                    self.assertEqual(argv[0], "codex")
+                    args = argv[1:]
+                    index = 1 if forwarded[0] == "exec" else 0
+                    self.assertEqual(args[index], "-c")
+                    config = tomllib.loads(args[index + 1])["mcp_servers"]["astrograph"]
+                    self.assertEqual(config["command"], str(binary.resolve()))
+                    self.assertEqual(config["args"], ["serve", "--root", str(checkout.resolve())])
+                    self.assertEqual(config["enabled_tools"], ["search_code", "read_selected", "follow_import"])
+                    self.assertEqual(config["disabled_tools"], [])
+                    self.assertEqual(args[:index] + args[index + 2:], forwarded)
+
+
+IMPORT = b"import { target as local } from './game';"
+DECLARATION = b"function target() { return 7; }"
+OLD_TOOLS = {"read_selected", "search_code"}
+
+
+def check_endpoint(row, checkout, path, snippet):
+    data = (checkout / path).read_bytes()
+    start = data.index(snippet)
+    end = start + len(snippet)
+    expected = (path, start, end, 1 + data[:start].count(b"\n"),
+                1 + data[:end - 1].count(b"\n"), snippet.decode())
+    observed = tuple(row[key] for key in
+                     ("path", "start_byte", "end_byte", "start_line", "end_line", "excerpt"))
+    if observed != expected:
+        raise AssertionError((observed, expected))
+
+
+def probe(launcher, checkout, runtime, previous):
+    runtime.mkdir()
+    args = [launcher, checkout]
+    if previous:
+        # Replay the installed launcher's historical two-name policy in a fresh client.
+        args.extend(["-c", 'mcp_servers.astrograph.enabled_tools=["search_code","read_selected"]'])
+    args.extend(["app-server", "--stdio"])
+    env = dict(PATH=os.pathsep.join([str(launcher.parent), os.environ["PATH"]]),
+               HOME=str(runtime), CODEX_HOME=str(runtime), ASTROGRAPH_NO_CACHE="1")
+    process = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                               stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
+                               env=env, start_new_session=True)
+
+    def send(message):
+        process.stdin.write(json.dumps(message) + "\n")
+        process.stdin.flush()
+
+    def ask(number, method, params):
+        send(dict(id=number, method=method, params=params))
+        for line in process.stdout:
+            reply = json.loads(line)
+            if reply.get("id") == number:
+                if "error" in reply:
+                    raise RuntimeError(method, reply["error"])
+                return reply["result"]
+        raise RuntimeError(f"Codex exited while waiting for {method}")
+
+    def deadline(*_):
+        raise TimeoutError("Codex app-server replay exceeded 90 seconds")
+
+    previous_handler = signal.signal(signal.SIGALRM, deadline)
+    signal.alarm(90)
+    try:
+        ask(1, "initialize", dict(clientInfo=dict(name="astrograph-replay", version="1"),
+                                  capabilities=dict(experimentalApi=True)))
+        send(dict(method="initialized"))
+        thread = ask(2, "thread/start", dict(cwd=str(checkout), sandbox="read-only",
+                                             approvalPolicy="never", ephemeral=True))["thread"]["id"]
+        inventory = ask(3, "mcpServerStatus/list", dict(threadId=thread, serverName="astrograph"))
+        server, = [entry for entry in inventory["data"] if entry["name"] == "astrograph"]
+        names = set(server["tools"])
+        expected = OLD_TOOLS if previous else OLD_TOOLS | {"follow_import"}
+        if names != expected:
+            raise AssertionError((names, expected))
+        print("Codex discovered", sorted(names), flush=True)
+        if previous:
+            return
+        reply = ask(4, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
+                    tool="follow_import", arguments=dict(path="ui.ts", name="local")))
+        result = json.loads(reply["content"][0]["text"])
+        if (result["status"], result["kind"]) != ("resolved", "import"):
+            raise AssertionError(result)
+        check_endpoint(result["import"], checkout, "ui.ts", IMPORT)
+        check_endpoint(result["destination"], checkout, "game.ts", DECLARATION)
+        print("PASS installed Codex follow_import resolved both exact source endpoints")
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous_handler)
+        try:
+            process.stdin.close()
+        except BrokenPipeError:
+            pass
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL)
+            process.wait(timeout=5)
+        finally:
+            process.stdout.close()
+
+
+def live(binary, codex):
+    with tempfile.TemporaryDirectory(prefix="astrograph launcher ") as tmp:
+        root = Path(tmp).resolve()
+        installed = root / "bin"
+        installed.mkdir()
+        launcher = installed / "astrograph-codex"
+        shutil.copy2(LAUNCHER, launcher)
+        shutil.copy2(binary.resolve(strict=True), installed / "astrograph-local")
+        (installed / "codex").symlink_to(codex.resolve(strict=True))
+        checkout = root / "checkout"
+        subprocess.run(["git", "init", "-q", str(checkout)], check=True)
+        prefix = "// café\r\n".encode()
+        (checkout / "ui.ts").write_bytes(prefix + IMPORT + b"\r\n")
+        (checkout / "game.ts").write_bytes(prefix + b"export " + DECLARATION + b"\r\n")
+        probe(launcher, checkout, root / "previous", previous=True)
+        probe(launcher, checkout, root / "current", previous=False)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--live"]:
+        if len(sys.argv) != 4:
+            sys.exit("usage: test_codex_launcher.py --live BINARY CODEX")
+        live(Path(sys.argv[2]), Path(sys.argv[3]))
+    else:
+        unittest.main()
