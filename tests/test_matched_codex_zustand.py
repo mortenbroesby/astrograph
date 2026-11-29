@@ -61,6 +61,24 @@ class MatchedStudy(unittest.TestCase):
         self.assertEqual(arm["tokens"]["reason"],"incomplete numerator")
         self.assertFalse(report["attempts"][0]["quality"]["grounded"])
 
+    def test_missing_tool_or_model_evidence_preserves_cost_and_withholds_pass(self):
+        row = self.inputs[0][1]
+        tokens = row["normalized_tokens"]["total"]
+        elapsed = row["seconds"]
+        for field in ("calls", "requests"):
+            with self.subTest(field=field):
+                previous = row[field]
+                row[field] = None
+                result = self.report()
+                attempt = result["attempts"][1]
+                self.assertFalse(attempt["quality"]["grounded"])
+                self.assertEqual(attempt["tokens"], tokens)
+                self.assertEqual(attempt["seconds"], elapsed)
+                self.assertEqual(result["arms"]["directed"]["grounded"], 3)
+                self.assertEqual(result["lost_native_passes"], [1])
+                self.assertTrue(result["comparability_reasons"])
+                row[field] = previous
+
     def test_zero_measurement_and_zero_grounded_are_distinct(self):
         row={"quality":{"grounded":False},"launched":True,"tokens":0,"seconds":0}
         summary=matched.arm_report([row])

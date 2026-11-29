@@ -51,7 +51,7 @@ def parse_answer(raw,files):
         return None
 
 
-def grade(row,decision,oracle,files):
+def grade(row,decision,oracle,files,protocol_verified):
     require(capture.sha(row["answer"].encode())==decision["answer_sha256"],"answer differs from blind review")
     facts={f["id"]:f for f in oracle["facts"]}
     require(set(decision["facts"])==set(facts),"missing independent fact judgment")
@@ -111,7 +111,17 @@ def compute(rows,grades,manifest,oracle,files):
             require(row["client_sha256"]=="f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
                     "client binary mismatch")
         requests=row["requests"]
-        if not requests or any(r!={"model":manifest["model"],"effort":"low"} for r in requests):
+        model_verified = isinstance(requests, list) and bool(requests) and all(
+            r == {"model": manifest["model"], "effort": "low"} for r in requests
+        )
+        calls = row["calls"]
+        tools_verified = isinstance(calls, list) and bool(calls) and all(
+            isinstance(c, dict) and c.get("tool") in ("astrograph.search_code", "astrograph.read_selected", "exec_command", "write_stdin")
+            and c.get("outcome") in ("ok", "failed") for c in calls
+        ) and any(c["outcome"] == "ok" for c in calls)
+        if not tools_verified:
+            mismatches.add("unconfirmed source tool evidence")
+        if not model_verified:
             mismatches.add("unconfirmed or changed inference model/settings")
         if row["source_audit"]["scope"]!="only_corpus":
             mismatches.add("source scope unverified or violated")
@@ -119,8 +129,7 @@ def compute(rows,grades,manifest,oracle,files):
         require(usage==row["normalized_tokens"],"provider normalization differs")
         if usage is None or elapsed is None or not row["launched"]:
             mismatches.add("missing scheduled or cost evidence")
-        quality=grade(row,grades[row["blind"]],oracle,files)
-        calls=row["calls"]
+        quality=grade(row,grades[row["blind"]],oracle,files,model_verified and tools_verified)
         out.append(dict(slot=row["slot"],pair=row["pair"],arm=row["arm"],launched=row["launched"],
             quality=quality,seconds=elapsed,tokens=usage["total"] if usage else None,
             actual_astrograph_calls=None if calls is None else sum(c["tool"].startswith("astrograph.") for c in calls)))
