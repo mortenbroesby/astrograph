@@ -31,6 +31,10 @@ ROSTER = [{'slot': i + 1, 'pair': i // 2 + 1, 'arm': arm} for i, arm in enumerat
 
 
 def decision(lost, deltas, uncertainty, all_pass=False, violation=False):
+    # A zero denominator can be the consequence of a fully observed loss of
+    # quality. Derived undefined rates do not erase a witnessed paired loss.
+    if lost and not set(uncertainty) - {'undefined primary per-success cost'}:
+        return 'reject'
     if uncertainty or len(deltas) != 2 or any(d is None for d in deltas):
         return 'inconclusive'
     if lost or violation or any(d > 0 for d in deltas):
@@ -209,6 +213,15 @@ def controls(rows, grades, manifest):
     wrong=calculate(changed,votes,manifest)
     if wrong['decision']!='reject' or passing['pair'] not in wrong['lost_control_passes']:
         raise ValueError('faster wrong-source comparison was accepted')
+    all_wrong=copy.deepcopy(changed)
+    for candidate in all_wrong:
+        if candidate['arm']=='candidate':
+            candidate['answer']=row['answer']
+            votes[candidate['blind']]['answer_sha256']=votes[row['blind']]['answer_sha256']
+    all_lost=calculate(all_wrong,votes,manifest)
+    if (all_lost['decision']!='reject' or all_lost['lost_control_passes']!=[1,2,3,4]
+        or any(all_lost['arms']['candidate'][k]['per_grounded'] is not None for k in ('tokens','seconds'))):
+        raise ValueError('fully observed total quality regression was accepted')
     changed=copy.deepcopy(rows)
     row=next(r for r in changed if r['slot']==n)
     row['presentation']=None
@@ -226,6 +239,9 @@ def controls(rows, grades, manifest):
             'modeled_control_tokens':1000,'modeled_control_seconds':10,'slot':n, 'faster_wrong_source':{'decision':wrong['decision'],
             'seconds':wrong['attempts'][n-1]['seconds'],'tokens':wrong['attempts'][n-1]['tokens'],
             'grounded':wrong['attempts'][n-1]['quality']['grounded']},
+            'all_candidate_passes_lost':{'decision':all_lost['decision'],'lost_pairs':all_lost['lost_control_passes'],
+                 'candidate_tokens_per_grounded':all_lost['arms']['candidate']['tokens']['per_grounded'],
+                 'candidate_seconds_per_grounded':all_lost['arms']['candidate']['seconds']['per_grounded']},
             'missing_exposure':missing['decision'],'worse_seconds':worse['decision']}
 
 

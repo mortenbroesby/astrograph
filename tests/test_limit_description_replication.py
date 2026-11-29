@@ -36,6 +36,9 @@ class RecordedStudy(unittest.TestCase):
         self.assertTrue(report['negative_controls']['exercised'])
         self.assertEqual(report['negative_controls']['faster_wrong_source']['decision'], 'reject')
         self.assertFalse(report['negative_controls']['faster_wrong_source']['grounded'])
+        self.assertEqual(report['negative_controls']['all_candidate_passes_lost'],{
+            'decision':'reject','lost_pairs':[1,2,3,4],
+            'candidate_tokens_per_grounded':None,'candidate_seconds_per_grounded':None})
         self.assertEqual(report['negative_controls']['missing_exposure'], 'inconclusive')
         self.assertEqual(report['negative_controls']['worse_seconds'], 'reject')
 
