@@ -46,6 +46,7 @@ dependencies = [
  "criterion",
  "globset",
  "ignore",
+ "libc",
  "proptest",
  "rusqlite",
  "serde",
