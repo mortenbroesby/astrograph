@@ -196,3 +196,28 @@ sed -n '1,35p' .github/workflows/engineering.yml
 ```
 
 Use the provider blob and source inspection commands in the historical replay section above as well. A log without the exact candidate ref or named test results is insufficient evidence; a previous-head log cannot establish current CI. The matrix demonstrates retained synthetic usage and offline accounting, not live provider costs or retrieval savings. If provider content is absent, a bounded source read remains necessary to ground an answer.
+
+### Private portable token replay
+
+On macOS, capture a single frozen fixture with Codex CLI 0.162.1 and tiktoken 0.14.0. The Python process sets the upstream rollout-trace environment variable for this trial. A normal capture uses a temporary directory and removes it on exit. For offline replay choose a new directory under a personal private location outside the checkout. It will contain raw model requests, responses and source. Publish only the command's numeric summary. Remove the retained directory after review.
+
+```sh
+uv run --no-project --python 3.12 --with tiktoken==0.14.0 python -B benchmarks/visible_tokens.py capture tiny-unit-price 1
+uv run --no-project --python 3.12 --with tiktoken==0.14.0 python -B benchmarks/visible_tokens.py capture tiny-unit-price 2 --retain "$HOME/astrograph-private-trial-2"
+uv run --offline --no-project --python 3.12 --with tiktoken==0.14.0 python -B benchmarks/visible_tokens.py replay "$HOME/astrograph-private-trial-2"
+```
+
+Replay reads one root thread and validates ordered trace events and local inference payload references. The evidence digest covers ordered event lines and the SHA-256 digests of the referenced inference payload bytes. Each response tool call contributes the exact emitted argument string. Its later request-side result is linked by call ID. Each delivered text part is encoded separately, including repeated deliveries. Input messages and output answers are counted by role and transmitted text part. A model-tool round is one inference response containing one or more calls. Nested runtime outcomes help identify failed calls. Fallback intent needs the original task and sequence. Schema counts use each actual schema object rendered as sorted compact JSON with unescaped Unicode. They describe that portable serialization. The provider serializes and bills the request independently.
+
+The summary omits raw text, tool names, trace IDs and paths. Complete model context and full transcript totals are unknown. Incremental requests can reference prior responses. Non-text outputs, hidden context and uncaptured schemas cannot be reconstructed. A partial or unsupported delivery has a null part count. The command reports usage for the scored native capture separately. Offline replay recomputes the portable portion. Historical raw artifacts and native CLI summaries require their own scoring and provider replay.
+
+On pinned Zustand `0ea8be27`, an exact search failed and a subsequent read succeeded. Across three captured inference requests, the two model-tool rounds had argument counts 52 and 50; their delivered text parts measured [13, 34] and [13, 66] o200k_base tokens. Three namespace schemas measured [8149, 112, 1204] under the documented rendering. Two offline replays reproduced these counts. The provider reported 68,023 input tokens including 57,088 cached and 211 output. This trial motivates measuring schema exposure and the cost of fallback in controlled pairs. [Codex rollout trace format](https://github.com/openai/codex/blob/092d3acd6bec3e3a14bdc7e7a2810ab628ab759d/codex-rs/rollout-trace/README.md)
+
+Run the pinned-tokenizer regression from the repository root. The first command can fetch the Python package and o200k_base vocabulary. Run the second on a host with both caches populated. The standard-library PR gate runs the separate component and privacy tests. This optional test needs the tokenizer and asserts schema [14], argument [1, 1, 1] and delivered result [2, 1, null] counts.
+
+```sh
+uv run --no-project --python 3.12 --with tiktoken==0.14.0 python -B -m unittest discover -s tests -p check_pinned_visible_tokens.py -v
+uv run --offline --no-project --python 3.12 --with tiktoken==0.14.0 python -B -m unittest discover -s tests -p check_pinned_visible_tokens.py -v
+```
+
+For the retained graded and failed-search examples, the [capture record and independent review procedure](runs/visible-token-replay/README.md) describe the private replay inputs and how to verify the published counts.
