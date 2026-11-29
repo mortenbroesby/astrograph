@@ -117,6 +117,8 @@ def replay(report, pair_id=None):
     timings = {}
     counts = {}
     grades = {}
+    process_resources = {}
+    tokens_by_query = {}
     for pair, slot in zip(report["pairs"], roster):
         target = slot["target"]
         require([a["condition"] for a in pair["observations"]] == slot["order"], "missing or reversed slots")
@@ -142,6 +144,14 @@ def replay(report, pair_id=None):
                 for notice in item.get("additional_refs", []):
                     require(notice in content, "unbound additional response text")
                     seen.add(notice)
+                evidence = content[ref]["tokens"]
+                notice_tokens = [content[k]["tokens"] for k in item["additional_refs"]]
+                profile = dict(evidence_tokens=evidence, notice_tokens=notice_tokens,
+                               sum_of_part_tokens=evidence + sum(notice_tokens)
+                               if evidence is not None and None not in notice_tokens else None)
+                profiles = tokens_by_query.setdefault(queries[key], [])
+                if profile not in profiles:
+                    profiles.append(profile)
                 raw = content[ref]["text"]
                 observed = [raw, *(content[k]["text"] for k in item["additional_refs"])]
                 require(item["parts_sha256"] == sha(json.dumps(observed,ensure_ascii=False,separators=(",",":"))),
@@ -166,6 +176,13 @@ def replay(report, pair_id=None):
                 for key in completed:
                     group = f"{target}:{condition}:{key}"
                     timings.setdefault(group, []).append(row["graded_seconds"][key])
+                for proc in row["processes"]:
+                    group = f"{target}:{condition}:{proc['invocation']}"
+                    group_values = process_resources.setdefault(group, {})
+                    for name in ("user_seconds","system_seconds","peak_rss_bytes",*paired.COUNTERS):
+                        observed = group_values.setdefault(name, [])
+                        if proc.get(name) is not None:
+                            observed.append(proc[name])
                 if row["status"] == "passed":
                     times[condition] = (row["seconds"]["different"], row["graded_seconds"]["different"])
         if not slot["diagnostic"]:
@@ -176,7 +193,9 @@ def replay(report, pair_id=None):
                 changed_minus_repeat_seconds=differences, paired_summary={
                     t:{metric:values_summary([d[metric] for d in differences if d["target"]==t and d[metric] is not None])
                        for metric in ("receipt","through_grade")} for t in (PROTOCOL["case"]["first"],PROTOCOL["case"]["second"])},
-                diagnostic_counts=counts, token_counts={k:v["tokens"] for k,v in content.items()},
+                process_resource_summary={k:{name:values_summary(nums) for name,nums in fields.items()}
+                                          for k,fields in sorted(process_resources.items())},
+                observed_tokens_by_query=tokens_by_query, diagnostic_counts=counts, token_counts={k:v["tokens"] for k,v in content.items()},
                 missing=PROTOCOL["unobserved"])
 
 

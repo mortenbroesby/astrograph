@@ -76,3 +76,47 @@ for raw in sys.stdin:
                     for content in row['response_text'].values():
                         self.assertEqual(content['additional_text'], ['Results truncated to fit the byte budget.'])
                         self.assertEqual(content['sha256'], hashlib.sha256(content['text'].encode()).hexdigest())
+
+
+class QueryHistoryRecordTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        path = paired.HERE / 'resource-trials/query-history/study.py'
+        spec = importlib.util.spec_from_file_location('query_history_study', path)
+        cls.study = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.study)
+
+    def test_missing_pair_and_reversed_execution_reject_even_if_both_arms_failed(self):
+        record = json.loads((self.study.HERE / 'initial-multipart-failure.json').read_bytes())
+        self.assertEqual(len(self.study.replay(record)['primary_outcomes']), 16)
+        record['pairs'][0]['observations'].reverse()
+        with self.assertRaisesRegex(ValueError, 'reversed slots'):
+            self.study.replay(record)
+        record['pairs'].pop()
+        with self.assertRaisesRegex(ValueError, 'missing or reordered pairs'):
+            self.study.replay(record)
+
+    def test_faster_stale_post_edit_response_rejects(self):
+        record = json.loads((self.study.HERE / 'observations.json').read_bytes())
+        row = record['pairs'][0]['observations'][0]['row']
+        row['fingerprints']['edit'] = row['fingerprints']['restart']
+        for times in ('seconds','graded_seconds','request_seconds'):
+            row[times]['edit'] = 0
+        with self.assertRaisesRegex(ValueError, 'oracle'):
+            self.study.replay(record)
+
+    def test_hidden_notice_and_changed_foreground_count_reject(self):
+        record = json.loads((self.study.HERE / 'observations.json').read_bytes())
+        report = self.study.replay(record)
+        self.assertEqual(len(report['changed_minus_repeat_seconds']), 8)
+        item = next(part for pair in record['pairs'] for obs in pair['observations']
+                    for part in obs['row']['response_text'].values() if part.get('additional_refs'))
+        notice = item['additional_refs'].pop()
+        with self.assertRaisesRegex(ValueError, 'ordered response'):
+            self.study.replay(record)
+        item['additional_refs'].append(notice)
+        event = next(e for p in record['pairs'] for obs in p['observations']
+                     for e in obs['row'].get('declaration_diagnostics', {}).values() if e['counts'] is not None)
+        event['counts']['parsed'] += 1
+        with self.assertRaisesRegex(ValueError,'foreground counts'):
+            self.study.replay(record)
