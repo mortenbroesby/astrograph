@@ -34,13 +34,23 @@ def save(path, state):
     os.replace(handle.name, path)
 
 
-def select(base, completed, abandoned):
+def conflicts(task, active):
+    return (task["id"] == active["id"]
+            or task["id"] in active.get("conflicts_with", [])
+            or active["id"] in task.get("conflicts_with", [])
+            or any(left.startswith(right) or right.startswith(left)
+                   for left in task["write_roots"] for right in active["write_roots"]))
+
+
+def select(base, completed, abandoned, active, requested):
     checked(base and re.fullmatch(r"[0-9a-f]{40}", base), "Pass the full approved contract commit with --base.")
     checked(git("rev-parse", base + "^{commit}") == base, "Invalid contract revision.")
     tasks = json.loads(git("show", base + ":engineering/tasks.json"))
     for task in tasks:
         if (task["status"] == "approved" and task["id"] not in completed
-                and task["id"] not in abandoned and set(task["depends_on"]).issubset(completed)):
+                and task["id"] not in abandoned and set(task["depends_on"]).issubset(completed)
+                and requested in (None, task["id"])
+                and not any(conflicts(task, other["contract"]) for other in active)):
             return task
     raise ValueError("No eligible approved task.")
 
@@ -248,17 +258,89 @@ def archive_abandoned(folder, state, comment):
     return {"phase": "idle", "integrated": state["integrated"], "abandoned": abandoned}
 
 
+REGISTRY_PHASE = "workspace-registry-v2"
+
+
+def read_state(path):
+    return json.loads(path.read_text()) if path.exists() else {"phase": "idle", "integrated": {}}
+
+
+@contextlib.contextmanager
+def locked(path, *, blocking=False):
+    with path.open("a") as lease:
+        try:
+            fcntl.flock(lease, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
+        except BlockingIOError:
+            raise ValueError("Another task operation is running.") from None
+        yield lease
+
+
+def activate(folder, previous, migrate):
+    # Hold the same lease as the old controller through the format change.
+    # Its next/start require phase=idle and its remaining actions require
+    # old claim fields. The marker therefore fences installations pinned to v1.
+    path = folder / "state.json"
+    checked(not path.exists() or migrate, "Drain the legacy controller and run migrate.")
+    checked(previous["phase"] == "idle", "Finish the legacy claim before migration.")
+    if path.exists():
+        save(folder / "state-v1.json", previous)
+    registry = dict(previous, phase=REGISTRY_PHASE, claim="workspace-registry", attempts=[])
+    save(path, registry)
+    return registry
+
+
+def snapshot(folder, registry):
+    # Each workspace owns its receipts for life. Starting a new claim, or
+    # replacing stale workspace paths, never deletes another workspace's history.
+    integrated = dict(registry["integrated"])
+    abandoned = dict(registry.get("abandoned", {}))
+    active = []
+    for path in sorted(folder.glob("workspaces/*/state.json")):
+        state = read_state(path)
+        integrated.update(state["integrated"])
+        abandoned.update(state.get("abandoned", {}))
+        if state["phase"] != "idle":
+            active.append(state)
+    return integrated, abandoned, active
+
+
+def workspace_id(git_dir, create):
+    # This file moves with the administrative entry across git worktree move.
+    # Git can reuse an entry name after removal, so its basename is insufficient.
+    path = git_dir / "astrograph-workspace-id"
+    if not path.exists():
+        if not create:
+            return None
+        save(path, uuid.uuid4().hex)
+    identity = json.loads(path.read_text())
+    checked(isinstance(identity, str) and re.fullmatch(r"[0-9a-f]{32}", identity),
+            "Invalid workspace identity.")
+    return identity
+
+
+def status(folder, registry, state):
+    integrated, abandoned, active = snapshot(folder, registry)
+    fields = ("id", "claim", "worktree", "branch", "workspace", "owner", "candidate", "phase")
+    claims = [{key: row.get(key) for key in fields} for row in active]
+    return dict(state, integrated=integrated, abandoned=abandoned, active_claims=claims)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
     for op in ("next", "start"):
-        sub.add_parser(op).add_argument("--base", required=True)
+        command = sub.add_parser(op)
+        command.add_argument("--base", required=True)
+        command.add_argument("--task", help="select this eligible contract")
+    sub.add_parser("migrate")
     sub.add_parser("status")
     sub.add_parser("submit")
     sub.add_parser("revise").add_argument("--feedback", required=True)
     for action in ("ready", "merge"):
         sub.add_parser(action).add_argument("pr", type=int)
-    sub.add_parser("abandon").add_argument("comment", type=int)
+    abandon = sub.add_parser("abandon")
+    abandon.add_argument("comment", type=int)
+    abandon.add_argument("--claim", help="recover this authorized claim even if its worktree is gone")
     sub.add_parser("integrate").add_argument("pr", type=int)
     for op in ("attempt", "_supervise"):
         role_parser = sub.add_parser(op)
@@ -276,40 +358,70 @@ def main():
     common = Path(git("rev-parse", "--git-common-dir")).resolve()
     folder = common / "astrograph-engineering"
     folder.mkdir(mode=0o700, exist_ok=True)
-    path = folder / "state.json"
-    with (folder / "lock").open("a") as lock:
-        if args.action != "status":
-            try:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
-                raise ValueError("Another task operation is running.") from None
-        state = json.loads(path.read_text()) if path.exists() else {"phase": "idle", "integrated": {}}
-        if state["phase"] != "idle" and "claim" not in state:
-            # Older interrupted runs already store these immutable identity fields.
-            identity = [state[k] for k in ("id", "base", "branch", "worktree")]
-            state["claim"] = hashlib.sha256(json.dumps(identity).encode()).hexdigest()[:32]
-        if args.action == "status":
-            print(json.dumps(state, indent=2))
+    git_dir = Path(git("rev-parse", "--absolute-git-dir")).resolve()
+    legacy = folder / "state.json"
+    # Selection and publication of a new claim share a short registry lease.
+    # Active workers and network calls use only the owning workspace lease.
+    with contextlib.ExitStack() as locks:
+        if args.action in ("start", "next", "migrate"):
+            locks.enter_context(locked(folder / "claims.lock", blocking=True))
+        registry = read_state(legacy)
+        if args.action in ("migrate", "start") and registry["phase"] != REGISTRY_PHASE:
+            with locked(folder / "lock"):
+                registry = activate(folder, read_state(legacy), args.action == "migrate")
+        if args.action == "migrate":
+            print(json.dumps(status(folder, registry, {"phase": "idle"}), indent=2))
             return 0
-        if args.action == "abandon":
-            state = archive_abandoned(folder, state, args.comment)
-        elif args.action in ("next", "start"):
+        if legacy.exists() and registry["phase"] != REGISTRY_PHASE:
+            checked(args.action == "status", "Use the legacy controller until its claim drains.")
+            print(json.dumps(registry, indent=2))
+            return 0
+        if args.action == "start":
+            checked(git_dir != common, "Start in a linked worktree.")
+        identity = workspace_id(git_dir, args.action == "start")
+        recover = args.action == "abandon" and args.claim
+        if recover:
+            _, _, active = snapshot(folder, registry)
+            matches = [row["workspace"] for row in active if row["claim"] == args.claim]
+            checked(len(matches) == 1, "No matching active claim.")
+            identity = matches[0]
+        local = folder / "workspaces" / identity if identity else None
+        path = local / "state.json" if local else None
+        if args.action == "status":
+            state = read_state(path) if path else {"phase": "idle"}
+            print(json.dumps(status(folder, registry, state), indent=2))
+            return 0
+        if args.action in ("next", "start"):
+            integrated, abandoned, active = snapshot(folder, registry)
+            state = read_state(path) if path else {"phase": "idle"}
             checked(state["phase"] == "idle", "Resume the claimed task with status.")
-            contract = select(args.base, state["integrated"], state.get("abandoned", {}))
+            contract = select(args.base, integrated, abandoned, active, args.task)
             if args.action == "next":
                 print(json.dumps(contract, indent=2))
                 return 0
-            checked(Path(git("rev-parse", "--absolute-git-dir")).resolve() != common,
-                    "Start in a linked worktree.")
+            local.mkdir(mode=0o700, parents=True, exist_ok=True)
+        checked(local and local.is_dir(), "No claim in this workspace.")
+        lock = locks.enter_context(locked(local / "lock"))
+        state = read_state(path)
+        if args.action not in ("next", "start"):
+            checked(state["phase"] != "idle", "No claim in this workspace.")
+            if recover:
+                checked(state["claim"] == args.claim, "The selected claim changed.")
+            else:
+                checked(git("symbolic-ref", "--short", "HEAD") == state["branch"], "Task branch changed.")
+                state["worktree"] = str(root)
+        if args.action in ("merge", "integrate"):
+            locks.enter_context(locked(folder / "integration.lock", blocking=True))
+        if args.action == "abandon":
+            state = archive_abandoned(local, state, args.comment)
+        elif args.action == "start":
             checked(clean() and git("rev-parse", "HEAD") == args.base, "Start at the clean contract revision.")
             branch = git("symbolic-ref", "--short", "HEAD")
             checked(branch not in {"main", "master", "reimplementation"}, "Use an isolated task branch.")
             state.update(id=contract["id"], contract=contract, base=args.base, worktree=str(root),
+                         workspace=identity, owner=os.environ.get("CODEX_THREAD_ID") or branch,
                          branch=branch, phase="implementing", claim=uuid.uuid4().hex, attempts=[])
         else:
-            checked(state["phase"] != "idle" and state["worktree"] == str(root),
-                    "Run from the claimed task worktree.")
-            checked(git("symbolic-ref", "--short", "HEAD") == state["branch"], "Task branch changed.")
             if args.action == "_supervise":
                 if args.pr is not None:
                     checked(args.role == "verifier" and state["phase"] == "awaiting-review",
@@ -319,7 +431,7 @@ def main():
                     state["verification_ci"], _ = successful_ci(state["candidate"], args.pr, pr["base"]["ref"])
                 else:
                     state.pop("verification_ci", None)
-                execute_attempt(folder, path, state, args.role, lock.fileno())
+                execute_attempt(local, path, state, args.role, lock.fileno())
                 return 0
             if args.action == "revise":
                 checked(state["phase"] == "awaiting-review" and clean()
@@ -381,7 +493,7 @@ def main():
                 state = {"phase": "idle", "integrated": state["integrated"],
                          "abandoned": state.get("abandoned", {})}
         save(path, state)
-        print(json.dumps(state, indent=2))
+        print(json.dumps(status(folder, registry, state), indent=2))
     return 0
 
 

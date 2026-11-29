@@ -105,7 +105,26 @@ class RunnerTest(unittest.TestCase):
         self.assertIn("Return the expected range after a file edit.", cmd[-1])
 
     def test_squash_merge_recovery_after_restart(self):
-        # Drive separate ready/integrate processes against a real squash merge.
+        # Keep two independently submitted claims live through a real squash.
+        taskfile = self.work / "engineering/tasks.json"
+        first = json.loads(taskfile.read_text())[0]
+        second = dict(first, id="separate", write_roots=["other.txt"])
+        taskfile.write_text(json.dumps([first, second]))
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "disjoint contracts")
+        self.base = self.call("git", "rev-parse", "HEAD")
+        other = self.work.with_name("other")
+        self.call("git", "worktree", "add", "-qb", "other", str(other))
+        self.cwd = other
+        self.runner("start", "--base", self.base, "--task", "separate")
+        self.native_script("exit 0\n")
+        self.runner("attempt")
+        (other / "other.txt").write_text("independent candidate")
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "independent candidate")
+        self.runner("submit")
+        other_head = self.call("git", "rev-parse", "HEAD")
+        self.cwd = self.work
         self.runner("start", "--base", self.base)
         claim = json.loads(self.runner("status"))["claim"]
         ready = Path(self.temp.name) / "running"
@@ -145,9 +164,15 @@ class RunnerTest(unittest.TestCase):
         criteria = json.loads(self.runner("status"))["contract"]["acceptance"]
         receipt = {"candidate": candidate, "verdict": "accepted", "criteria": [
             {"criterion": criterion, "status": "passed", "evidence": "fixture"} for criterion in criteria]}
-        self.native_script('while [ "$1" != "--output-last-message" ]; do shift; done\n'
-                           'shift\ncat > "$1" <<\'EOF\'\n' + json.dumps(receipt) + '\nEOF\n')
-        self.runner("attempt", "--role", "verifier")
+        def verify(revision):
+            receipt["candidate"] = revision
+            self.native_script('while [ "$1" != "--output-last-message" ]; do shift; done\n'
+                               'shift\ncat > "$1" <<\'EOF\'\n' + json.dumps(receipt) + '\nEOF\n')
+            self.runner("attempt", "--role", "verifier")
+        self.cwd = other
+        verify(other_head)
+        self.cwd = self.work
+        verify(candidate)
         pr = {"state": "OPEN", "isDraft": False, "mergeStateStatus": "CLEAN", "headRefOid": candidate, "baseRefName": "main", "url": "fixture"}
         run = {"id": 17, "event": "pull_request", "path": ".github/workflows/engineering.yml",
                "head_sha": candidate, "run_number": 5, "run_attempt": 1, "status": "completed",
@@ -193,12 +218,143 @@ else: sys.exit(2)
         self.assertEqual(json.loads(self.runner("status"))["phase"], "awaiting-review")
         jobs[1]["conclusion"] = "success"
         respond(run)
+        self.cwd = self.root
+        self.call("git", "merge", "--squash", "other")
+        self.call("git", "commit", "-qm", "other squash")
+        other_merge = self.call("git", "rev-parse", "HEAD")
+        other_pr = dict(pr, headRefOid=other_head, mergeCommit={"oid": other_merge})
+        other_run = dict(run, head_sha=other_head, pull_requests=[
+            {"number": 5, "head": {"sha": other_head}, "base": {"ref": "main"}}])
+        replies.write_text(json.dumps([other_pr, [other_run], [dict(job, head_sha=other_head) for job in jobs]]))
+        self.cwd = other
+        self.runner("integrate", "5")
+        self.cwd = self.work
+        respond(run)
         recovered = json.loads(self.runner("integrate", "4"))
         self.assertEqual(recovered["phase"], "idle")
         self.assertEqual(recovered["integrated"]["citation-replay"]["merge_commit"], merge)
         self.runner("integrate", "4", ok=False)
         self.assertEqual(json.loads(self.runner("status"))["integrated"], recovered["integrated"])
-        self.assertEqual(list(recovered["integrated"]), ["citation-replay"])
+        self.assertEqual(set(recovered["integrated"]), {"citation-replay", "separate"})
+        self.assertEqual(recovered["integrated"]["separate"]["merge_commit"], other_merge)
+        self.cwd = other
+        self.assertEqual(json.loads(self.runner("status"))["integrated"], recovered["integrated"])
+
+    def test_independent_worktree_runs_while_worker_holds_lease(self):
+        tasks = json.loads((self.work / "engineering/tasks.json").read_text())
+        original = dict(tasks[0], id="first", write_roots=["first/"])
+        independent = dict(original, id="second", write_roots=["second/"])
+        conflict = dict(original, id="overlap", write_roots=["first/nested/"])
+        declared = dict(independent, id="conflict", conflicts_with=["first"])
+        dependent = dict(independent, id="dependent", depends_on=["first"])
+        (self.work / "engineering/tasks.json").write_text(json.dumps(
+            [original, conflict, declared, dependent, independent]))
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "two independent contracts")
+        base = self.call("git", "rev-parse", "HEAD")
+        other = self.work.with_name("second")
+        self.call("git", "worktree", "add", "-qb", "second", str(other))
+        self.runner("start", "--base", base, "--task", "first")
+        self.native_script('touch "$READY"\nwhile [ ! -f "$RELEASE" ]; do sleep 0.1; done\n')
+        ready, release = (Path(self.temp.name) / n for n in ("ready", "release"))
+        self.env.update(READY=str(ready), RELEASE=str(release))
+        proc = subprocess.Popen([sys.executable, "engineering/runner.py", "attempt"],
+                                cwd=self.work, env=self.env, stdout=subprocess.DEVNULL)
+        try:
+            deadline = time.monotonic() + 30
+            while not ready.exists() and time.monotonic() < deadline:
+                time.sleep(.05)
+            self.assertTrue(ready.exists())
+            self.cwd = other
+            for unavailable in ("first", "overlap", "conflict", "dependent"):
+                self.runner("start", "--base", base, "--task", unavailable, ok=False)
+            self.assertEqual(json.loads(self.runner("next", "--base", base))["id"], "second")
+            self.runner("start", "--base", base)
+            status = json.loads(self.runner("status"))
+            self.assertEqual({row["id"] for row in status["active_claims"]}, {"first", "second"})
+            self.assertEqual(status["id"], "second")
+            self.env["RELEASE"] = str(ready)
+            self.runner("attempt")
+            self.assertIsNone(proc.poll())
+            self.cwd = self.root
+            moved = other.with_name("moved")
+            self.call("git", "worktree", "move", str(other), str(moved))
+            self.cwd = moved
+            self.assertEqual(json.loads(self.runner("status"))["claim"], status["claim"])
+            self.runner("attempt")
+        finally:
+            release.touch()
+            proc.wait(timeout=20)
+        self.assertEqual(proc.returncode, 0)
+
+    def test_simultaneous_claims_have_one_winner(self):
+        other = self.work.with_name("racing")
+        self.call("git", "worktree", "add", "-qb", "racing", str(other))
+        # Both children wait for the same pipe to close before execing the
+        # controller. This exercises even the first claim in an empty store.
+        read_fd, release_fd = os.pipe()
+        script = ("import os,sys; os.read(int(sys.argv[1]),1); "
+                  "os.execv(sys.executable,[sys.executable,*sys.argv[2:]])")
+        procs = []
+        try:
+            for cwd in (self.work, other):
+                procs.append(subprocess.Popen(
+                    [sys.executable, "-c", script, str(read_fd), "engineering/runner.py",
+                     "start", "--base", self.base, "--task", "citation-replay"],
+                    cwd=cwd, env=self.env, pass_fds=(read_fd,), stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE, text=True))
+        finally:
+            os.close(read_fd)
+            os.close(release_fd)
+        results = [proc.communicate(timeout=20) for proc in procs]
+        self.assertEqual(sorted(proc.returncode for proc in procs), [0, 1], results)
+        loser = next(i for i, proc in enumerate(procs) if proc.returncode)
+        self.assertIn("No eligible approved task", results[loser][1])
+        self.cwd = self.root
+        self.assertEqual([row["id"] for row in json.loads(self.runner("status"))["active_claims"]],
+                         ["citation-replay"])
+
+    def test_removed_workspace_requires_owner_approval_to_release_claim(self):
+        self.runner("start", "--base", self.base)
+        claim = json.loads(self.runner("status"))["claim"]
+        self.cwd = self.root
+        self.call("git", "worktree", "remove", str(self.work))
+        self.call("git", "worktree", "add", str(self.work), "fixture")
+        self.cwd = self.work
+        self.assertEqual(json.loads(self.runner("status"))["phase"], "idle")
+        self.runner("start", "--base", self.base, "--task", "citation-replay", ok=False)
+        approval = {"html_url": "fixture/approval", "user": {"login": "mortenbroesby"},
+                    "issue_url": "https://api.github.com/repos/mortenbroesby/astrograph/issues/167"}
+        gh = self.native.with_name("gh")
+        for authorized in (False, True):
+            approval["body"] = "Abandon Astrograph claim " + (claim if authorized else "another")
+            gh.write_text("#!/bin/sh\ncat <<'EOF'\n" + json.dumps(approval) + "\nEOF\n")
+            gh.chmod(0o700)
+            self.runner("abandon", "17", "--claim", claim, ok=authorized)
+        result = json.loads(self.runner("status"))
+        self.assertEqual(result["active_claims"], [])
+        self.assertEqual(result["abandoned"]["citation-replay"]["claim"], claim)
+
+    def test_legacy_migration_fences_old_writers_and_preserves_receipts(self):
+        store = self.root / ".git/astrograph-engineering"
+        store.mkdir()
+        old = {"phase": "idle", "integrated": {"citation-replay": {"pr": "fixture"}},
+               "abandoned": {"earlier": {"claim": "archived"}}}
+        path = store / "state.json"
+        path.write_text(json.dumps(dict(old, phase="implementing")))
+        self.runner("migrate", ok=False)
+        path.write_text(json.dumps(old))
+        self.runner("start", "--base", self.base, ok=False)
+        with (store / "lock").open("a") as lease:
+            fcntl.flock(lease, fcntl.LOCK_EX)
+            self.runner("migrate", ok=False)
+        self.runner("migrate")
+        self.runner("migrate")
+        self.assertNotEqual(json.loads(path.read_text())["phase"], "idle")
+        self.assertEqual(json.loads((store / "state-v1.json").read_text()), old)
+        status = json.loads(self.runner("status"))
+        self.assertEqual(status["integrated"], old["integrated"])
+        self.assertEqual(status["abandoned"], old["abandoned"])
 
     def test_overlapping_attempt(self):
         self.runner("start", "--base", self.base)

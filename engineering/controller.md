@@ -13,11 +13,17 @@ python3 -I -B "$control/runner.py" status
 
 Invoke that same absolute script for next, start, attempt, submit, revise and integrate. The contract base is pinned when the claim starts. A changed controller requires a separately reviewed SHA. Git object storage and the controller directory must be outside the worker's write sandbox. A worktree alone provides no OS-level protection. Treat a full-access worker as trusted infrastructure and withhold autonomous advancement.
 
-The local queue is sequential across worktrees belonging to this repository. Do not run a second controller on a different machine for the same issue. A fresh machine can recover the branch, contract, evidence and review state from the draft PR. Reconcile the previous attempt before reissuing a side effect.
+## Coordinate linked worktrees
+
+Use a separate linked worktree and branch for each active contract. Run `status` before selecting work and inspect active claims across the clone. Use `next --base SHA` to see an eligible contract or `next --base SHA --task ID` to check a specific one. Claim from the clean worktree using `start` with the same arguments. Selection is advisory until the reservation succeeds.
+
+Workers can run concurrently when their contracts have disjoint write scopes and satisfied dependencies. Declare narrower write roots when the work genuinely has separate ownership. Serialize performance measurements that require a quiet host even if the contracts can run concurrently. The shared registry covers linked worktrees of this clone. Coordinate separate clones and machines through the issue and draft PR before taking ownership.
+
+For an upgrade, tell active owners which controller revision will take over. Finish or reconcile live legacy claims using their installed controller. From a quiescent clone, run the reviewed new controller’s `migrate` command, then inspect `status` and compare the integrated and abandoned receipts with the pre-migration snapshot. All owners should use the same reviewed installation. Recover an interrupted attempt through its claim and recorded process evidence.
 
 After an exact-head CI or review failure, run revise --feedback with a bounded, sanitized failure description. The worker receives that evidence on its next attempt. Mark the PR ready for review, then run `ready PR`. The command reads GitHub, checks the submitted candidate and independently verifies review and CI. Run `merge PR` to repeat the checks and squash the exact head. Run `integrate PR` after GitHub reports it merged to release the next eligible contract. If the session stops during merge, check the remote PR state before retrying.
 
-An exhausted claim must be reconciled. The owner can authorize archival by posting the exact claim identifier on issue 167 as specified by the runner's abandon command. The controller archives the attempted work and releases the lease without crediting the failed task as a completed dependency. Preserve the issue and PR handoff before archiving.
+An exhausted claim must be reconciled. For a removed worktree, use repository-wide status to locate its claim and pass its UUID with `abandon COMMENT --claim UUID`. The owner can authorize archival by posting the exact claim identifier on issue 167 as specified by the runner's abandon command. The controller archives the attempted work and releases the lease without crediting the failed task as a completed dependency. Preserve the issue and PR handoff before archiving.
 
 A read-only verifier may be unable to create fixture directories. After exact-head CI succeeds, run attempt --role verifier --pr NUMBER. The controller checks the GitHub head, workflow and job before giving the reviewer its CI evidence. Keep failed local checks visible. The ready command independently rechecks CI at the merge boundary.
 
