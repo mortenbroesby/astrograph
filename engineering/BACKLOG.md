@@ -102,7 +102,7 @@ The foundation session owns [#229–#234 coordination](https://github.com/morten
 
 | Issue | First deliverable and decision dependency |
 | --- | --- |
-| #229 | Start the locked release using native pipes from a Unicode checkout. Next run full worktree, cache, build and lint checks on x64 MSVC and arm64 Darwin. |
+| #229 | Start the locked release using native pipes from a Unicode checkout. Next run full worktree, cache, build and lint checks on Apple Silicon, Intel macOS and Linux. |
 | #230 | Review the source-reader boundary with its owner after native worktree coverage. Establish opened-file identity, private storage and safe fallback under the platform threat model. |
 | #233 | Apply the existing Rust skill's crate decision to the locked dependency graph. Trial complementary supply-chain checks and review policy before adoption. |
 | #231 | After scoped occurrences, use the existing local-import design and frozen Birthday House labels. The product owner retains the resolver decision. |
@@ -115,7 +115,7 @@ Native success means the caller can start the release directly and recover the c
 
 PR #244 integrated the native release contract at bfa7ba78. The Apple Silicon and x64 MSVC jobs built the locked release and exercised a budgeted search with a Unicode root, multibyte UTF-8 and CRLF. Both negative citation controls were rejected. The Intel macOS development build also passed. The initial read-only review lacked individual native job evidence. Exact candidate receipts and a local executable enabled the independent repeat to verify all criteria. [Native verification](https://github.com/mortenbroesby/astrograph/pull/244)
 
-The owner prioritised a macOS Homebrew install and first retrieval in #245 ahead of additional Windows-specific work. Use the existing source smoke to verify the installed executable, with an isolated tap during evaluation. Public tap ownership and distribution require a separate owner decision. The benchmark owner retains the installed-binary cost evaluation. [Priority decision](https://github.com/mortenbroesby/astrograph/issues/229) · [Installation contract](https://github.com/mortenbroesby/astrograph/issues/245)
+Current platform work targets macOS and Linux. Windows-specific implementation and CI are deferred. The verified Homebrew source installation and rollback steps are in the [README](../README.md).
 
 ## Benchmark measurement
 

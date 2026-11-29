@@ -60,24 +60,15 @@ decision. [Installed-binary handoff](https://github.com/mortenbroesby/astrograph
 
 ## Try refactor discovery locally
 
-On macOS, Windows or Linux with rustup and a C compiler, build the locked
+On macOS or Linux with rustup and a C compiler, build the locked
 release from this checkout:
 
 ```sh
 cargo build --locked --release
 ```
 
-By default the executable is `target/release/astrograph` on macOS and Linux and
-`target/release/astrograph.exe` on Windows. Register that absolute binary path
-in a stdio MCP client with the arguments `serve`, `--root`, and the absolute
-path of the checkout to search. Pass each argument separately in client configuration. For example, in PowerShell
-with the MSVC C++ build tools installed, register the release for a chosen checkout:
-
-```powershell
-$binary = (Resolve-Path .\target\release\astrograph.exe).Path
-$checkout = (Resolve-Path 'C:\work\frontend app').Path
-codex mcp add astrograph -- $binary serve --root $checkout
-```
+Register the absolute path to `target/release/astrograph` in your stdio MCP
+client. Pass `serve`, `--root`, and the absolute checkout path as separate arguments.
 
 On macOS with the Xcode Command Line Tools installed:
 
@@ -207,7 +198,6 @@ Start the Astrograph MCP server with `serve --root ABSOLUTE_WORKTREE`. Codex and
 |---|---|
 | macOS | `~/Library/Caches/astrograph` |
 | Linux | `$XDG_CACHE_HOME/astrograph`, falling back to `~/.cache/astrograph` |
-| Windows | `%LOCALAPPDATA%\astrograph` |
 
 Astrograph creates the cache directory when it has delivered a result and has records to persist. Use an absolute `ASTROGRAPH_CACHE_DIR` to choose a different location outside the checkout. If storage is unavailable, searches use live source. On Unix, this fallback also applies when the default directory belongs to another user or grants access to group or other users. Set `ASTROGRAPH_NO_CACHE=1` in the server environment for scan-only operation, including when a cache directory is configured. Restart the client session to apply environment changes.
 
