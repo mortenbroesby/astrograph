@@ -1,0 +1,118 @@
+name: Publish native npm release
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Check npm publisher bindings or publish the staged Rust release
+        required: true
+        type: choice
+        options: [check-bindings, publish]
+      staging_run:
+        description: Successful engineering.yml run holding both host-tested packages
+        required: false
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: native-npm-publication
+  cancel-in-progress: false
+jobs:
+  authorize:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify requested operation and package-specific trusted publishers
+        env:
+          OPERATION: ${{ inputs.operation }}
+        run: |
+          if [[ "$OPERATION" == publish ]]; then
+            test "$GITHUB_REF" = refs/tags/v2.0.0
+          else
+            test "$GITHUB_REF" = refs/heads/main
+          fi
+          python3 -B release/npm_publish.py bindings
+  platforms:
+    needs: authorize
+    if: inputs.operation == 'publish'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/staged-npm
+        with:
+          staging-run: ${{ inputs.staging_run }}
+      - run: python3 -B release/npm_publish.py platforms "$RUNNER_TEMP/native-release"
+  candidate:
+    needs: platforms
+    if: inputs.operation == 'publish'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: darwin-arm64
+            runner: macos-15
+          - target: darwin-x64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/staged-npm
+        with:
+          staging-run: ${{ inputs.staging_run }}
+      - run: python3 -B release/npm_publish.py candidate "$RUNNER_TEMP/native-release" --target "${{ matrix.target }}"
+  wrapper:
+    needs: candidate
+    if: inputs.operation == 'publish'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/staged-npm
+        with:
+          staging-run: ${{ inputs.staging_run }}
+      - run: python3 -B release/npm_publish.py wrapper "$RUNNER_TEMP/native-release"
+  latest:
+    needs: wrapper
+    if: inputs.operation == 'publish'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: darwin-arm64
+            runner: macos-15
+          - target: darwin-x64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/staged-npm
+        with:
+          staging-run: ${{ inputs.staging_run }}
+      - run: python3 -B release/npm_publish.py latest "$RUNNER_TEMP/native-release" --target "${{ matrix.target }}"

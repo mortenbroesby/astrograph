@@ -1,0 +1,30 @@
+name: Load host-tested native npm tarballs
+description: Verify the staging run and download both immutable host artifacts
+inputs:
+  staging-run:
+    description: Successful engineering.yml run from the release source tree
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RUN_ID: ${{ inputs.staging-run }}
+      run: |
+        set -euo pipefail
+        [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+        test "$GITHUB_REF" = refs/tags/v2.0.0
+        git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+        receipt=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
+        jq -e --arg repo "$GITHUB_REPOSITORY" '
+          .conclusion == "success" and .status == "completed" and
+          .path == ".github/workflows/engineering.yml" and
+          .head_repository.full_name == $repo' <<<"$receipt" >/dev/null
+        source_sha=$(jq -r .head_sha <<<"$receipt")
+        staged_tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$source_sha" --jq .tree.sha)
+        test "$staged_tree" = "$(git rev-parse HEAD^{tree})"
+        gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'native-npm-*' --dir "$RUNNER_TEMP/native-release"
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      with:
+        node-version: '24.13.0'
