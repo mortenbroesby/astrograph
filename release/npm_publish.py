@@ -161,7 +161,7 @@ def main():
         return
     if args.step in ("candidate", "latest"):
         require(args.target in targets, "Select a staged target")
-        spec = str(packages["astrograph"].resolve()) if args.step == "candidate" else "astrograph@latest"
+        spec = str(packages["astrograph"].resolve()) if args.step == "candidate" else "astrograph"
         smoke(spec, *args.target.split("-"))
         return
     wrapper = packages.pop("astrograph")
