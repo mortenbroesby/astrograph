@@ -595,5 +595,40 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
+  },
+  {
+    "id": "matched-macos-codex-zustand",
+    "status": "approved",
+    "depends_on": [
+      "native-visible-token-replay",
+      "grounded-journey-comparison"
+    ],
+    "goal": "Measure tokens and seconds per grounded success for matched native and directed Astrograph-assisted Codex journeys on one pinned public macOS task.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Measure cost per grounded answer",
+      "observed_gap": "Historic Zustand pilot used an unresolved default model; the available server condition does not measure a matched directed workflow.",
+      "developer_benefit": "Identify where direct access to Astrograph changes the cost or correctness of this investigation.",
+      "priority": "First real matched cost study after independently verified native capture and comparison gates."
+    },
+    "acceptance": [
+      "Before scoring freeze pinned model, client and release identities, corpus and oracle, local source-only prompts, budgets and eight scheduled sessions in four alternating AB/BA pairs. Use the unchanged public Zustand prompt, isolated exports and sealed labels. Prefer existing local Homebrew binary or document the pinned locked-release fallback.",
+      "Execute both conditions with matching model/effort, budgets, settings and permissions, recording directed instruction/tool differences, actual native/MCP calls, retries, fallback, missing or incomplete observations, host/cache state and source evidence. Retain every failure and report any unavailable scheduled slot. Incomplete or incomparable data cannot establish benefit.",
+      "Grade the original four facts and citations under the frozen alternatives and wrong-source control. Preserve grade, strict format and failure reasons. Report arm totals and tokens/seconds per grounded success over all attempts, cached/uncached/provider subsets without double counting, paired deltas on jointly passing trials, and lost passes. Publish no raw private traffic.",
+      "One documented offline command reproduces roster, quality and costs from sanitized evidence. Negative tests reject omitted attempts, changed artifacts, forged pass and adjacent wrong source. Independent reviewer checks one real attempt per arm plus the wrong-source control. Report limitations, observed benefit or lack of benefit and next experiment on #225."
+    ],
+    "specs": [
+      "openspec/changes/compare-matched-codex-journeys/design.md",
+      "openspec/changes/compare-matched-codex-journeys/specs/matched-agent-comparison/spec.md",
+      "specs/implementation/benchmarks.md",
+      "benchmarks/zustand-heldout/oracle.json"
+    ],
+    "write_roots": [
+      "benchmarks/zustand-heldout/matched/",
+      "tests/test_matched_codex_zustand.py",
+      "openspec/changes/compare-matched-codex-journeys/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
