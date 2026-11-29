@@ -1,9 +1,11 @@
 import copy
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
 from benchmarks.aider.capture import HERE, P, identity, sections
-from benchmarks.aider.replay import replay
+from benchmarks.aider.replay import replay, verify_raw
 
 
 class AiderReplayTests(unittest.TestCase):
@@ -50,6 +52,21 @@ class AiderReplayTests(unittest.TestCase):
         event["display"] += "src/synthetic.ts:\n"
         with self.assertRaisesRegex(ValueError,"map artifact"):
             replay(record, self.objects)
+
+    def test_raw_map_cannot_be_hidden_by_dropping_its_projection_and_rows(self):
+        record = copy.deepcopy(self.record)
+        for row in record["attempts"]:
+            row["events"].clear()
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            for event in record["setup"]:
+                stdout = event.pop("display", "").encode()
+                event.pop("display_identity", None)
+                for stream, data in (("stdout", stdout), ("stderr", b"")):
+                    event[stream] = identity(data)
+                    (directory / (event["name"] + "." + stream)).write_bytes(data)
+            with self.assertRaisesRegex(ValueError, "map differs from native output"):
+                verify_raw(record, directory)
 
     def test_partial_render_cannot_create_complete_section(self):
         self.assertEqual(sections(b"USER a.ts\nUSER ```\nUSER partial\n", ["a.ts"]), {})

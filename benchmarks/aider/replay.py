@@ -95,21 +95,27 @@ def replay(record, objects):
 
 def verify_raw(record, directory):
     """Bind archived projections and both stream identities to private native bytes."""
-    for event in [*record["setup"], *(e for row in record["attempts"] for e in row["events"])]:
+    events = [*record["setup"], *(e for row in record["attempts"] for e in row["events"])]
+    for event in events:
         # replay() first authenticates every event name and argv.
         for stream in ("stdout", "stderr"):
             data = (directory / (event["name"] + "." + stream)).read_bytes()
             require(identity(data) == event[stream], "native stream identity differs")
             if stream != "stdout":
                 continue
-            if "display" in event:
+            if event in record["setup"]:
                 marker = P["map"]["visible_start"].encode()
-                require(marker in data.splitlines() and data[data.index(marker):] == event["display"].encode(),
-                        "map differs from native output")
+                expected = None
+                if event["exit_code"] == 0 and marker in data.splitlines():
+                    expected = data[data.index(marker):].decode()
+                require(event.get("display") == expected, "map differs from native output")
             if "sections" in event:
                 args = event["argv"]
                 selected = [args[i+1] for i, word in enumerate(args) if word == "--read"]
                 require(sections(data, selected) == event["sections"], "source differs from native output")
+    expected_files = {e["name"] + "." + stream for e in events for stream in ("stdout", "stderr")}
+    actual_files = {path.name for path in directory.iterdir() if path.suffix in (".stdout", ".stderr")}
+    require(actual_files == expected_files, "raw command roster differs")
 
 
 def main():
