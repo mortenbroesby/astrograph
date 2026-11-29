@@ -114,3 +114,5 @@ Native success means the caller can start the release directly and recover the c
 ## Benchmark measurement
 
 The [historical replay contract](../openspec/changes/replay-benchmark-measurements/design.md) starts [#237](https://github.com/mortenbroesby/astrograph/issues/237) using the Stage 0 targeted-read and native-pilot artifacts. It follows the existing native release stdio queue slot. The benchmark session owns historical measurement records. Product owns the grounded trace protocol and foundation owns native CI.
+
+The [fresh native measurement design](../openspec/changes/capture-native-measurements/design.md) follows historical replay with two contracts. First preserve actual provider usage across failures. Then capture the observed model-visible tool journey for private portable replay. The benchmark session owns these measurement paths under [#225](https://github.com/mortenbroesby/astrograph/issues/225).
