@@ -766,5 +766,39 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
+  },
+  {
+    "id": "typescript-predecessor-comparison",
+    "status": "approved",
+    "depends_on": [
+      "replay-rg-sigmap-evidence"
+    ],
+    "goal": "Compare the pinned predecessor symbol workflow with the existing Zustand source-evidence baseline.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Find the implementation from a description",
+      "observed_gap": "Existing comparator evidence omits the original CLI despite a successful pinned development probe.",
+      "developer_benefit": "See which evidence the predecessor actually retrieves for the same two prompts.",
+      "priority": "Extend the shared Stage 0 comparator baseline in #174 with a verified runnable workflow."
+    },
+    "acceptance": [
+      "Freeze the two-task roster, corpus, oracle, predecessor checkout, installed dependency identity, Node version and bounded identifier search/expansion policy before the published useShallow trial. Keep oracle paths out of the driver.",
+      "Run the normal isolated index, ranked symbol search and verified expansion workflow. Preserve successful command prefixes, each failure, reuse and stale-status information. Grade discovery and returned source separately and leave unavailable agent and cost observations unknown.",
+      "Publish reproducible builds and versioned public records. Two offline replays must agree. An independent reviewer repeats a real expansion against pinned source and rejects a wrong-source substitution and an omitted trial."
+    ],
+    "specs": [
+      "openspec/changes/benchmark-typescript-predecessor/design.md",
+      "openspec/changes/benchmark-typescript-predecessor/specs/predecessor-comparison/spec.md",
+      "specs/implementation/benchmarks.md",
+      "benchmarks/comparators/protocol.json",
+      "benchmarks/zustand-heldout/oracle.json"
+    ],
+    "write_roots": [
+      "benchmarks/predecessor/",
+      "tests/test_predecessor_comparison.py",
+      "openspec/changes/benchmark-typescript-predecessor/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1500
   }
 ]
