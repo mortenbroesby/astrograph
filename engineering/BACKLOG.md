@@ -73,4 +73,4 @@ contract. See the post-CLI entry in SESSION.md for the observed revisions.
 
 ## Persistent local index · [#203](https://github.com/mortenbroesby/astrograph/issues/203)
 
-Follow the six linked stories in issue order. [OpenSpec tasks](../openspec/changes/persistent-local-index/tasks.md) · [Scan baseline and replay](../benchmarks/local-index/README.md)
+Six reviewed stories delivered the opt-in local indexes and their evaluations. [Semantic retrieval decision](../benchmarks/semantic-trial/README.md). [OpenSpec tasks](../openspec/changes/archive/2026-11-29-persistent-local-index/tasks.md) · [Scan baseline and replay](../benchmarks/local-index/README.md)

@@ -20,7 +20,7 @@ Median elapsed seconds over five trials per row on a shared Intel Mac running ma
 | Zustand declarations | 0.159 | 0.184 | 0.178 | 0.217 |
 | Zustand lexical | 0.051 | 0.034 | 0.048 | 0.034 |
 
-[Raw samples](baseline.json) · [Pinned inputs](protocol.json) · [Scan fingerprints](scan-oracle.json) · [Adoption criteria](../../openspec/changes/persistent-local-index/design.md)
+[Raw samples](baseline.json) · [Pinned inputs](protocol.json) · [Scan fingerprints](scan-oracle.json) · [Adoption criteria](../../openspec/changes/archive/2026-11-29-persistent-local-index/design.md)
 
 ## Dirty worktrees and recovery
 
