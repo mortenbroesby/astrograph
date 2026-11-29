@@ -12,6 +12,10 @@ For behavior described without a symbol, use [Semble](.agents/instructions/sembl
 For callers, references and change impact, follow [JCodeMunch routing](.agents/skills/jcodemunch-routing/SKILL.md).
 When running a retrieval benchmark, follow its specified tool and indexing protocol.
 
+## Improve the guidance as you work
+
+When a task reveals a missing step, stale advice or a clearer way to do the work, make the smallest useful edit while the example is fresh. Put repository-wide expectations here and task-specific procedures in the relevant skill. Replace or remove obsolete guidance. Keep owner decisions and verification requirements intact.
+
 ## Ground decisions in evidence
 
 Verify claims about behavior and tool capabilities against the relevant source, official documentation or a reproducible check. Distinguish an observed result from a proposal. When evidence is missing, say what is unknown and what would settle it.
