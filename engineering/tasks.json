@@ -975,5 +975,38 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "replay-aider-source-context",
+    "status": "approved",
+    "publication_issue": 296,
+    "depends_on": [
+      "replay-rg-sigmap-evidence"
+    ],
+    "goal": "Measure which public source evidence is actually visible after an unranked Aider repository map and bounded developer-directed source selection.",
+    "alignment": {
+      "kind": "evaluation",
+      "observed_gap": "The earlier Aider map-only pilot located the declaration file but did not capture the subsequent source-selection journey.",
+      "developer_benefit": "Compare map orientation and selected source recovery on the same pinned questions without assigning relevance ranks or imagined agent costs.",
+      "priority": "The public pinned Aider runtime has existing pilot evidence and its complete historical environment resolves offline on the shared Mac."
+    },
+    "acceptance": [
+      "Freeze the two public comparator prompts, Zustand revision/tree, Aider v0.86.0 source and installed distribution, CPython and dependency identities, lookup executable and outcome-independent path lookup/selection and byte/time bounds before evaluated capture. Do not hand oracle facts or paths to the driver.",
+      "Run a genuine isolated no-chat native repository map followed by the recorded bounded developer lookup and Aider read-only source-context operation where selected. Distinguish map membership, actual source coverage and selected paths for both tasks. Retain all scheduled rows, completed prefixes, cold/warm and failed setup, no-match and timeout outcomes. Query-independent shared setup is identified once. Provider and grounded-agent measures stay unknown.",
+      "Publish reproducible offline artifacts or verified digests plus a complete rebuild recipe. Independently replay twice, inspect a meaningful native component and verify at least one actual source span. Reject wrong-file evidence, an altered artifact and an omitted row. Record independently reviewed findings on contracted issue #296 without adding native tool installation or network use to deterministic CI."
+    ],
+    "specs": [
+      "openspec/changes/replay-aider-source-context/design.md",
+      "openspec/changes/replay-aider-source-context/specs/aider-source-context/spec.md",
+      "benchmarks/comparators/protocol.json",
+      "benchmarks/zustand-heldout/oracle.json"
+    ],
+    "write_roots": [
+      "benchmarks/aider/",
+      "tests/test_aider_source_context.py",
+      "openspec/changes/replay-aider-source-context/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1500
   }
 ]
