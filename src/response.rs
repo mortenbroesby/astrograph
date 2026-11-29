@@ -1,6 +1,18 @@
 use crate::search::SearchResult;
 use serde_json::{Value, json};
-use std::io;
+use std::{borrow::Cow, io, path::Path};
+
+/// Serialize repository-relative paths consistently across native hosts.
+pub(super) fn citation_path(path: &Path) -> Cow<'_, str> {
+    let text = path
+        .to_str()
+        .expect("hit paths have already been checked for UTF-8");
+    #[cfg(windows)]
+    if text.contains('\\') {
+        return Cow::Owned(text.replace('\\', "/"));
+    }
+    Cow::Borrowed(text)
+}
 
 // Fits an empty hit array together with both the partial-coverage and truncation notices.
 pub(super) const MIN_RESULT_BYTES: u32 = 320;
@@ -89,7 +101,7 @@ pub(super) fn search_result(
         .into_iter()
         .map(|mut hit| {
             let mut row = json!({
-                "path": hit.path,
+                "path": citation_path(&hit.path),
                 "start_line": hit.first,
                 "end_line": hit.last,
                 "start_byte": hit.bytes.start,

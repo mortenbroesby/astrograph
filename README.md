@@ -180,6 +180,13 @@ JSON-RPC envelope and newline are outside this count. When only a ranked
 prefix fits, the result sets `structuredContent.budget_truncated` and includes
 a text notice. Source coverage is reported independently.
 
+The native Windows x64 and Apple Silicon jobs run the locked Rust tests and
+Clippy, then exercise the release binary against linked worktrees and stale
+source selections. Citation paths use `/` on both hosts. Worktree tests check
+serialized result budgets, exact LF and CRLF bytes, and paths longer than 260
+characters. Filesystem-specific checks include Unix cache permissions, Linux
+byte filenames and Linux write failure using `/dev/full`.
+
 ## Rust development
 
 Install rustup, then run `cargo run --locked -- --version` from the repository

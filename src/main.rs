@@ -42,9 +42,11 @@ fn handle(
             };
             let value = match store.read(root, handle) {
                 Ok(selection::Read::Stale) => json!({"status":"stale"}),
-                Ok(selection::Read::Current(hit)) => json!({"status":"current","path":hit.path,
+                Ok(selection::Read::Current(hit)) => {
+                    json!({"status":"current","path":response::citation_path(&hit.path),
                     "start_line":hit.first,"end_line":hit.last,"start_byte":hit.bytes.start,
-                    "end_byte":hit.bytes.end,"excerpt":hit.text}),
+                    "end_byte":hit.bytes.end,"excerpt":hit.text})
+                }
                 Err(e) => {
                     return Some(
                         json!({"jsonrpc":"2.0","id":id,"result":response::discovery_error(&e,None)}),
