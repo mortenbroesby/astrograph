@@ -17,6 +17,12 @@ Deliver refactor evidence from the selected worktree within the caller's budget.
 
 Use an existing grammar. A homegrown declaration scanner would need to track comments, strings, nested scopes, JSX and incomplete edits. Keep Astrograph's own logic for query routing, repository-relative identity, ranking, citation verification, capped serialization and ambiguity. A syntax node establishes a declaration span. It does not prove a cross-package caller. Add narrowly scoped import/export and scope resolution with a negative same-name fixture before claiming an edge. Report malformed or unsupported files and retain the lexical path.
 
+## Toolchain and dependency cost
+
+Astrograph pins Rust 1.90. Criterion 0.8.2 declares Rust 1.86 and MIT/Apache-2.0 licensing. Cargo added 41 packages to the lockfile for the dev target with default features disabled. That still adds CI compile work. Keep full timing runs opt-in. The existing Python agent benchmarks remain the end-to-end oracle. The RustSec advisory database had no entry filed directly against Criterion at the time of inspection; this is not a transitive dependency audit.
+
+Cargo on Rust 1.90 selected Oxc parser 0.110.0 while reporting 0.160.0 as latest. Treat version and toolchain drift as part of the tradeoff. SWC 48.1.0 reports no declared minimum Rust version in its package metadata. Neither alternative was compiled in this trial.
+
 ## Experiment sequence
 
 First establish that a fresh Codex session can call the current tool, then measure unprompted adoption separately. Compare scan methods on the same pinned source and hardware. For parser trials freeze a held-out picker-to-draft task with a duplicate symbol, a renamed import, a TSX callback, malformed code and a post-edit case. Compare lexical blocks with syntax spans under the same serialized budget. Record required evidence recovered, false links, missed evidence, fallback reads, tokens and latency. Retain or reject each candidate with the raw results. Keep semantic search, persistent indexes and parallel traversal conditional on a measured gap.
@@ -28,3 +34,17 @@ First establish that a fresh Codex session can call the current tool, then measu
 - [Tree-sitter](https://tree-sitter.github.io/tree-sitter/), [TS and TSX grammars](https://github.com/tree-sitter/tree-sitter-typescript), [C# grammar](https://github.com/tree-sitter/tree-sitter-c-sharp)
 - [Oxc parser](https://oxc.rs/docs/guide/usage/parser), [SWC parser](https://docs.rs/swc_ecma_parser/), [Biome parser](https://docs.rs/biome_js_parser/)
 - [Official MCP Rust SDK](https://github.com/modelcontextprotocol/rust-sdk) and [Tantivy](https://docs.rs/tantivy/)
+
+## Isolated grammar feasibility probe
+
+On Intel macOS with Rust 1.90.0, a disposable binary compiled Tree-sitter 0.27.2 and tree-sitter-typescript 0.23.2. It parsed the two inputs below, each preceded by a comment containing a pear emoji and a CRLF. The TypeScript and TSX grammars each produced one error-free function declaration named `select`. Slicing the original UTF-8 string with the node's byte range recovered a declaration beginning with `function select(`. The grammar package compiles generated C during the build. Check supported release targets before shipping it.
+
+```ts
+export function select(x: string) { return x; }
+```
+
+```tsx
+export function select() { return <button/>; }
+```
+
+This probe establishes build and byte-range feasibility. Import resolution, incomplete edits, relevance and client token savings still require the held-out trial.

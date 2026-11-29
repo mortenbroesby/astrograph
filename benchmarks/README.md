@@ -2,6 +2,8 @@
 
 This local benchmark asks two literal questions whose answers can be checked directly against pinned source. It supplies a small end-to-end test of citation scoring and native client evidence collection before a Rust retriever exists.
 
+For Rust server startup and repeated search latency, run the [Criterion benchmark](retrieval-timing.md).
+
 | Corpus and question | Independent source label |
 | --- | --- |
 | Tiny TypeScript fixture, unit multiplier | The return statement on line 3 of price.ts multiplies by 3. A preceding comment contains a four-byte UTF-8 character. |
