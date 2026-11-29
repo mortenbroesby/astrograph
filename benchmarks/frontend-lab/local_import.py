@@ -51,6 +51,7 @@ def prepare(directory, repository, binary):
         check_alias(server, right, "a", 1)
         (right / "view.tsx").write_bytes(HEADER + import_site("b") + b"\r\n")
         check_alias(server, right, "b", 2)
+    print("PASS live edit: right import retargeted from a to b and current destination verified")
 
 
 def session(binary, tree):
@@ -97,6 +98,7 @@ def replay(directory, repository, binary):
             assert excerpt.startswith(b"export function ")
             excerpt = excerpt.removeprefix(b"export ")
         check_endpoint(result[key], corpus, path, lines, excerpt)
+    print("PASS oracle and budget: pinned Birthday House import and export ranges verified through stdio")
     left, right = directory / "left", directory / "right"
     common = ("rev-parse", "--path-format=absolute", "--git-common-dir")
     assert left.resolve() != right.resolve() and git(*common, repo=left) == git(*common, repo=right)
@@ -115,6 +117,7 @@ def replay(directory, repository, binary):
                 assert result["reason"] and result.get("destination") is None, result
                 check_endpoint(result["import"], tree, path, (3, 3), import_site(unsupported))
             assert request(server, "view.tsx", "local", 320)["budget_truncated"]
+    print("PASS prepared snapshots: aliased imports, distractors, unresolved targets and budget verified in both worktrees")
     print("PASS pinned Birthday House ranges, divergent aliases, re-export, default-only, missing and budget")
 
 

@@ -11,7 +11,10 @@ For read-only verification, the prepared replay checks the immutable export, ali
 ```sh
 python3 -B benchmarks/frontend-lab/local_import.py target/debug/astrograph "$FRONTEND_LAB_REPO" --prepare target/replay-review/binding
 python3 -B benchmarks/frontend-lab/local_import.py target/debug/astrograph "$FRONTEND_LAB_REPO" --prepared target/replay-review/binding
+python3 -B benchmarks/frontend-lab/local_import.py target/replay-review/coordinate-shifted "$FRONTEND_LAB_REPO" --prepared target/replay-review/binding
 ```
+
+The first command creates fixtures and observes the retarget edit; the second only checks already prepared snapshots. The third is a deliberate negative and must fail the oracle import byte-range assertion. Local runs do not independently bind the binary to the candidate SHA or provide a hosted record of the live edit. The controller must supply the authenticated Rust job log from the companion workflow using the CI-built candidate, pinned export and newly linked worktrees before claiming that provenance.
 
 The CLI suite separately checks that an ignored module cannot make a same-name sibling look like a confirmed destination. Installed Codex launcher discovery is tracked as a follow-up in #317.
 
