@@ -18,6 +18,12 @@ When running a retrieval benchmark, follow its specified tool and indexing proto
 
 When a task reveals a missing step, stale advice or a clearer way to do the work, make the smallest useful edit while the example is fresh. Put repository-wide expectations here and task-specific procedures in the relevant skill. Replace or remove obsolete guidance. Keep owner decisions and verification requirements intact.
 
+## Assess delivery against the vision
+
+Before requesting review and again at handoff, state your confidence (0–100%) that the delivered change achieves the intended developer outcome for this slice. Give a brief rationale tied to the roadmap or spec, the observed behavior, and any missing acceptance evidence. Treat the percentage as a judgment. Required checks and independent review still apply.
+
+Name material assumptions, how each was tested, and which remain open. Challenge the most consequential assumption with a plausible counterexample: what observation would lower confidence or show that the implementation missed the vision? Record the result, or the smallest remaining check. Update the PR assessment when the candidate or evidence changes. Include the final assessment in the delivery summary.
+
 ## Ground decisions in evidence
 
 Verify claims about behavior and tool capabilities against the relevant source, official documentation or a reproducible check. Distinguish an observed result from a proposal. When evidence is missing, say what is unknown and what would settle it.
