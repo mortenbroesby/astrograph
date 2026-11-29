@@ -89,6 +89,11 @@ if __name__ == "__main__":
     parser.add_argument("--repeat", type=int, default=5)
     args = parser.parse_args()
     case = json.loads((HERE / "protocol.json").read_text())[args.corpus]
+    if args.repeat < 1:
+        parser.error("--repeat must be positive")
+    oracle = json.loads((HERE / "scan-oracle.json").read_text())[args.corpus][args.mode]
     for _ in range(args.repeat):
         row = trial(args.binary.resolve(), args.repository, case, args.mode)
+        if row["fingerprints"] != oracle:
+            raise ValueError("ordered hits, coordinates, excerpts or coverage differ from scan oracle")
         print(json.dumps(dict(corpus=args.corpus, mode=args.mode, **row)), flush=True)

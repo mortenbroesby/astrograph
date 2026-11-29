@@ -1,6 +1,6 @@
 ## Execution order
 
-- [ ] 1. Freeze the contract and publish scan baseline on both corpora (#204).
+- [x] 1. Freeze the contract and publish scan baseline on both corpora (#204).
 - [ ] 2. Reuse persistent declaration records across fresh processes (#205).
 - [ ] 3. Verify incremental refresh, isolation, concurrent use and recovery (#206).
 - [ ] 4. Index lexical passages and verify ranking parity (#207).

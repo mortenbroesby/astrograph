@@ -1,0 +1,30 @@
+{
+  "nemlig": {
+    "declarations": {
+      "cold": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+      "different": "f37211c006a65f6d4be5e5a306addbcb9f36f2cb4652037c287776bd77becc0d",
+      "restart": "814cbb0c05c01f33f37698e03db92462ea36792ea6c981a6b58d5f3dbbad857f",
+      "edit": "50365d3cc3ee827aaa8e155d3e5fac6c1b5f3c5bfd480d17f463383950149c18"
+    },
+    "lexical": {
+      "cold": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+      "different": "c17549b1695b357cadebc17be100ac802ddd9e20e17174c364ed94c1efd2b34b",
+      "restart": "298642b7441e67e2e60b366d4fa1d7b02ce8d4c07540aabb4753fc3e5ded0dc3",
+      "edit": "576a7ff2f194e1e1b72d8980f6513908a8ee77b2a04c8796c19696dfd3faae4f"
+    }
+  },
+  "zustand": {
+    "declarations": {
+      "cold": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+      "different": "b956df4a886b1733a269f5f5ff87b3a4b0f19699f8fef8f3beb89a8d2ddf9335",
+      "restart": "c9f08c0280d409afad1cfafea9939179ffba6d14ff5c92d0f29469c0fb41fab8",
+      "edit": "c6c447c73af8d6b1792871a7e7e1a681d59ea4de7452c8e6e630872dc3cc8880"
+    },
+    "lexical": {
+      "cold": "be44815a58b02bd5bf1cedaaa01a00ef6c6e06f64219f9745c4967cb045564e8",
+      "different": "6b8c5df3dacbd4edafabcbcb4e4daa0552d537af73b22aa3997f9b31eecb3ea5",
+      "restart": "be44815a58b02bd5bf1cedaaa01a00ef6c6e06f64219f9745c4967cb045564e8",
+      "edit": "546698fc306e36150aace7a4ffc9c2cb22e9af60336bc54ad4eb09236a310340"
+    }
+  }
+}
