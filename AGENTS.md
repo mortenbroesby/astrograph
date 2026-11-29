@@ -1,6 +1,6 @@
 # Developing Astrograph
 
-Start with the [roadmap](specs/roadmap.md), use the [priority index and selection rule](engineering/BACKLOG.md#open-issue-index) to identify the highest eligible work, then open the selected contract in [the task queue](engineering/tasks.json). Use the [engineering task skill](.agents/skills/engineering-task/SKILL.md) for execution. Load only the linked specs, relevant friction, and code required for that contract.
+Start with the [roadmap](specs/roadmap.md), use the [priority index and selection rule](engineering/BACKLOG.md#priority-index) to identify the highest eligible work, then open the selected contract in [the task queue](engineering/tasks.json). Use the [engineering task skill](.agents/skills/engineering-task/SKILL.md) for execution. Load only the linked specs, relevant friction, and code required for that contract.
 
 Use the [OpenSpec change workflow](openspec/README.md) for capability proposals, design, tasks and archival.
 
