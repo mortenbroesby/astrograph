@@ -45,12 +45,13 @@ jobs:
           persist-credentials: false
       - name: Check formatting, lint, build and test
         run: |
-          command -v rg || sudo apt-get install -y ripgrep
           cargo fmt --all -- --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo build --locked
           cargo test --locked
           python3 rust/tests/worktrees.py target/debug/astrograph
+          python3 benchmarks/declaration-trial/run.py target/debug/astrograph
+          python3 -m unittest discover -s benchmarks/declaration-trial
   openspec:
     runs-on: ubuntu-latest
     timeout-minutes: 5

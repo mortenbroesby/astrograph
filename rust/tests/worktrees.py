@@ -76,20 +76,24 @@ class WorktreeSearchTests(unittest.TestCase):
                     self.assertIn("partial", content[1]["text"])
 
     def test_budget_validation_and_bounded_discovery_error(self):
-        fake_rg = self.left / "rg"
-        fake_rg.write_text("#!/bin/sh\nprintf '%s' '" + "x" * 1024 + "' >&2\nexit 2\n")
-        fake_rg.chmod(0o700)
         budgets = [319, True, "320", 3.5, None, 2**32, 320]
         requests = [
             {"jsonrpc": "2.0", "id": i, "method": "tools/call", "params": {
                 "name": "search_code", "arguments": {"query": "needle", "max_result_bytes": n}}}
             for i, n in enumerate(budgets)
         ]
-        output = subprocess.run(
-            [self.binary, "serve", "--root", self.left], check=True, timeout=15,
-            input="".join(json.dumps(row) + "\n" for row in requests),
-            env=dict(os.environ, PATH=str(self.left)), capture_output=True, text=True)
-        responses = [json.loads(line) for line in output.stdout.splitlines()]
+        with subprocess.Popen(
+            [self.binary, "serve", "--root", self.left], stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE, text=True, env=dict(os.environ, PATH=""),
+        ) as server:
+            server.stdin.write(json.dumps({"jsonrpc":"2.0","id":99,"method":"ping"}) + "\n")
+            server.stdin.flush()
+            self.assertEqual(json.loads(server.stdout.readline())["id"], 99)
+            self.left.rename(self.left.with_name("moved"))
+            output, _ = server.communicate(
+                "".join(json.dumps(row) + "\n" for row in requests), timeout=15)
+            self.assertEqual(server.returncode, 0)
+        responses = [json.loads(line) for line in output.splitlines()]
         self.assertEqual([r["id"] for r in responses], list(range(len(budgets))))
         for response in responses[:-1]:
             self.assertEqual(response["error"]["code"], -32602)
@@ -137,6 +141,48 @@ class WorktreeSearchTests(unittest.TestCase):
         self.assertEqual((start, end), (len(prefix), len(prefix + excerpt)))
         self.assertEqual(path.read_bytes()[start:end], hit["excerpt"].encode())
         self.assertEqual(hit["excerpt"].encode(), excerpt)
+
+    def test_discovery_is_independent_of_project_layout_and_language(self):
+        # Each input lives in a different layout; the server receives only the checkout root.
+        layouts = [
+            "packages/checkout UI/widgets/écran.TSX",
+            "services/inventory/Web/Client/Components/panel.mts",
+            "unusual folder/页.ts",
+        ]
+        for rel in layouts:
+            file = self.left / rel
+            file.parent.mkdir(parents=True)
+            file.write_text("export function activateProbe() { return 42 }", encoding="utf-8")
+        result, = search_results(self.binary, self.left, "activateProbe", [10], mode="declarations")
+        hits = json.loads(result["content"][0]["text"])
+        self.assertEqual({hit["path"] for hit in hits}, set(layouts))
+        candidates = ["backend/audit/log.rs", "python/handlers.py", "ops/build/Dockerfile"]
+        for rel in candidates:
+            file = self.left / rel
+            file.parent.mkdir(parents=True)
+            file.write_text("auditsentinel", encoding="utf-8")
+            result, = search_results(self.binary, self.left, "auditsentinel", [10],
+                                     include="**/" + file.name)
+            self.assertEqual([h["path"] for h in json.loads(result["content"][0]["text"])], [rel])
+
+        result, = search_results(self.binary, self.left, "auditsentinel", [10])
+        self.assertEqual({h["path"] for h in json.loads(result["content"][0]["text"])},
+                         {"python/handlers.py", "backend/audit/log.rs"})
+
+        (self.left / ".ignore").write_text("secret.rs\n", encoding="utf-8")
+        (self.left / "secret.rs").write_text("auditsentinel", encoding="utf-8")
+        (self.right / "outside.rs").write_text("auditsentinel", encoding="utf-8")
+        (self.left / "linked.rs").symlink_to(self.right / "outside.rs")
+        result, = search_results(self.binary, self.left, "auditsentinel", [10], include="**/*.rs")
+        self.assertEqual([h["path"] for h in json.loads(result["content"][0]["text"])],
+                         ["backend/audit/log.rs"])
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "requires a filesystem with byte filenames")
+    def test_non_utf8_path_reports_partial(self):
+        with open(os.fsencode(self.left) + b"/bad-\xff.ts", "wb") as source:
+            source.write(b"export const needle = 1")
+        result, = search_results(self.binary, self.left, "needle", [5])
+        self.assertEqual(result["structuredContent"]["source_coverage"], "partial")
 
     def test_checkout_isolation_and_tied_hit_limits(self):
         names = [f"{letter}.ts" for letter in "abcdefghijk"]
