@@ -64,9 +64,66 @@ pub(crate) fn read_source(root: &Path, path: &Path) -> Option<String> {
 }
 
 #[derive(serde::Serialize, serde::Deserialize)]
-struct Passage {
-    len: usize,
-    frequencies: BTreeMap<String, usize>,
+struct FilePostings {
+    // Immutable per-content contributions to the live, filtered corpus.
+    token_total: usize,
+    passages: Vec<(std::ops::Range<usize>, usize)>,
+    terms: BTreeMap<String, Vec<(usize, usize)>>,
+}
+
+impl FilePostings {
+    fn build(source: &str) -> Self {
+        let mut index = Self {
+            token_total: 0,
+            passages: Vec::new(),
+            terms: BTreeMap::new(),
+        };
+        let mut offset = 0;
+        let lines: Vec<_> = source.split_inclusive('\n').collect();
+        for (id, chunk) in lines.chunks(BLOCK).enumerate() {
+            let end = offset + chunk.iter().map(|line| line.len()).sum::<usize>();
+            let tokens = words(&source[offset..end]);
+            index.token_total += tokens.len();
+            index.passages.push((offset..end, tokens.len()));
+            for token in tokens {
+                let postings = index.terms.entry(token).or_default();
+                match postings.last_mut() {
+                    Some((last, frequency)) if *last == id => *frequency += 1,
+                    _ => postings.push((id, 1)),
+                }
+            }
+            offset = end;
+        }
+        index
+    }
+
+    fn score_inputs(
+        &self,
+        terms: &[&String],
+        path_counts: &[usize],
+        df: &mut [usize],
+    ) -> BTreeMap<usize, Vec<usize>> {
+        let mut matches = BTreeMap::new();
+        for (j, term) in terms.iter().enumerate() {
+            let postings = self
+                .terms
+                .get(term.as_str())
+                .map(Vec::as_slice)
+                .unwrap_or_default();
+            df[j] += if path_counts[j] > 0 {
+                for id in 0..self.passages.len() {
+                    matches.entry(id).or_insert_with(|| path_counts.to_vec());
+                }
+                self.passages.len()
+            } else {
+                postings.len()
+            };
+            for &(id, frequency) in postings {
+                matches.entry(id).or_insert_with(|| path_counts.to_vec())[j] += frequency;
+            }
+        }
+        matches
+    }
 }
 
 #[derive(Default)]
@@ -106,20 +163,7 @@ impl Warmup {
                 };
                 for source in sources {
                     let key = index.key(false, &source);
-                    let lines: Vec<_> = source.split_inclusive('\n').collect();
-                    let passages: Vec<_> = lines
-                        .chunks(BLOCK)
-                        .map(|chunk| {
-                            let tokens = words(&chunk.concat());
-                            let len = tokens.len();
-                            let mut frequencies = BTreeMap::new();
-                            for token in tokens {
-                                *frequencies.entry(token).or_default() += 1;
-                            }
-                            Passage { len, frequencies }
-                        })
-                        .collect();
-                    index.write(&key, &passages);
+                    index.write(&key, &FilePostings::build(&source));
                 }
             })
             .ok();
@@ -199,38 +243,45 @@ pub(crate) fn search(
             continue;
         };
         let path_words = words(&path.to_string_lossy());
-        let cached: Option<Vec<Passage>> = index
+        let cached: Option<FilePostings> = index
             .as_ref()
             .and_then(|db| db.read(&db.key(false, &source)));
-        if cached.is_some() {
-            reused += 1;
-        } else {
-            scanned += 1;
-        }
-        let lines: Vec<_> = source.split_inclusive('\n').collect();
         let mut path_counts = vec![0; terms.len()];
         for token in &path_words {
             if let Ok(j) = terms.binary_search(&token) {
                 path_counts[j] += 1;
             }
         }
+        if let Some(cached) = cached {
+            reused += 1;
+            documents += cached.passages.len();
+            total_len += cached.token_total + cached.passages.len() * path_words.len();
+            for (id, counts) in cached.score_inputs(&terms, &path_counts, &mut df) {
+                let (span, token_len) = &cached.passages[id];
+                if span.len() <= MAX_EXCERPT {
+                    candidates.push(Block {
+                        path: path.to_owned(),
+                        first: id * BLOCK + 1,
+                        text: source[span.clone()].to_owned(),
+                        counts,
+                        len: token_len + path_words.len(),
+                    });
+                }
+            }
+            continue;
+        }
+        scanned += 1;
+        let lines: Vec<_> = source.split_inclusive('\n').collect();
         for (i, chunk) in lines.chunks(BLOCK).enumerate() {
             let text = chunk.concat();
             let mut counts = path_counts.clone();
-            let token_count = if let Some(passage) = cached.as_ref().and_then(|v| v.get(i)) {
-                for (count, term) in counts.iter_mut().zip(&terms) {
-                    *count += passage.frequencies.get(term.as_str()).copied().unwrap_or(0);
+            let tokens = words(&text);
+            let token_count = tokens.len();
+            for token in &tokens {
+                if let Ok(j) = terms.binary_search(&token) {
+                    counts[j] += 1;
                 }
-                passage.len
-            } else {
-                let tokens = words(&text);
-                for token in &tokens {
-                    if let Ok(j) = terms.binary_search(&token) {
-                        counts[j] += 1;
-                    }
-                }
-                tokens.len()
-            };
+            }
             let len = token_count + path_words.len();
             total_len += len;
             documents += 1;
@@ -249,7 +300,7 @@ pub(crate) fn search(
                 }
             }
         }
-        if enabled && cached.is_none() {
+        if enabled {
             warmup.retain(source);
         }
     }
