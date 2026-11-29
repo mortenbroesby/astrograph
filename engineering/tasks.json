@@ -418,14 +418,14 @@
       "Record client identity, session/model/config, source identity, timing boundaries, exit status and failure reason with unknowns explicit. Verify a bounded live macOS Codex invocation on the public fixture and reproduce its verdict offline. Independent reviewer checks one success and one failure."
     ],
     "specs": [
-      "openspec/changes/capture-native-measurements/design.md",
-      "openspec/changes/capture-native-measurements/specs/native-trial-capture/spec.md",
+      "openspec/changes/archive/2026-11-29-capture-native-measurements/design.md",
+      "openspec/changes/archive/2026-11-29-capture-native-measurements/specs/native-trial-capture/spec.md",
       "specs/implementation/benchmarks.md"
     ],
     "write_roots": [
       "benchmarks/",
       "tests/",
-      "openspec/changes/capture-native-measurements/tasks.md"
+      "openspec/changes/archive/2026-11-29-capture-native-measurements/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
@@ -450,14 +450,14 @@
       "Compare replay twice with independently encoded fixture content and a live public-fixture macOS journey. Include a multi-call round, missing component, malformed event and bounded fallback. Report coverage, uncovered client surfaces and suggested next measurement on #225."
     ],
     "specs": [
-      "openspec/changes/capture-native-measurements/design.md",
-      "openspec/changes/capture-native-measurements/specs/native-trial-capture/spec.md",
+      "openspec/changes/archive/2026-11-29-capture-native-measurements/design.md",
+      "openspec/changes/archive/2026-11-29-capture-native-measurements/specs/native-trial-capture/spec.md",
       "specs/implementation/benchmarks.md"
     ],
     "write_roots": [
       "benchmarks/",
       "tests/",
-      "openspec/changes/capture-native-measurements/tasks.md"
+      "openspec/changes/archive/2026-11-29-capture-native-measurements/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
