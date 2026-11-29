@@ -163,6 +163,16 @@ pub(super) fn discovery_error(error: &io::Error, max_bytes: Option<u32>) -> Valu
     }
 }
 
+pub(super) fn import_result(value: Value, budget: Option<u32>) -> Value {
+    let wrap = |value: &Value| json!({"content":[{"type":"text","text":value.to_string()}]});
+    let result = wrap(&value);
+    if fits(&result, budget) {
+        return result;
+    }
+    let omitted = json!({"status":"unresolved","reason":"result exceeds byte budget","budget_truncated":true});
+    wrap(&omitted)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

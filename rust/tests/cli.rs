@@ -116,3 +116,84 @@ fn searches_live_files_through_stdio() -> Result<(), Box<dyn std::error::Error>>
     fs::remove_dir_all(root)?;
     Ok(())
 }
+
+fn follow_import(
+    root: &std::path::Path,
+    path: &str,
+    name: &str,
+) -> Result<serde_json::Value, Box<dyn std::error::Error>> {
+    use serde_json::{Value, json};
+    use std::io::Write;
+    use std::process::Stdio;
+    let mut child = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+        .args(["serve", "--root"])
+        .arg(root)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()?;
+    writeln!(
+        child.stdin.take().ok_or("stdin")?,
+        "{}",
+        json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"follow_import","arguments":{"path":path,"name":name,"max_result_bytes":4096}}})
+    )?;
+    let output = child.wait_with_output()?;
+    assert!(output.status.success());
+    let response: Value = serde_json::from_slice(&output.stdout)?;
+    let result: Value = serde_json::from_str(
+        response["result"]["content"][0]["text"]
+            .as_str()
+            .ok_or("missing result")?,
+    )?;
+    Ok(result)
+}
+
+#[test]
+fn follows_named_import_through_stdio() -> Result<(), Box<dyn std::error::Error>> {
+    let root = std::env::temp_dir().join(format!("astrograph-import-{}", std::process::id()));
+    std::fs::create_dir_all(&root)?;
+    std::fs::create_dir(root.join(".git"))?;
+    std::fs::write(
+        root.join("view.tsx"),
+        "// café\r\nconst s = './right';\r\nimport { target as local } from './right';\r\n",
+    )?;
+    std::fs::write(
+        root.join("right.ts"),
+        "// 🍐\r\nexport function target() { return 1; }\r\n",
+    )?;
+    std::fs::write(
+        root.join("wrong.ts"),
+        "export function target() { return 0; }\n",
+    )?;
+    let result = follow_import(&root, "view.tsx", "local")?;
+    assert_eq!(result["status"], "resolved");
+    assert_eq!(result["kind"], "import");
+    for endpoint in [&result["import"], &result["destination"]] {
+        let bytes = std::fs::read(root.join(endpoint["path"].as_str().ok_or("path")?))?;
+        let start = endpoint["start_byte"].as_u64().ok_or("start")? as usize;
+        let end = endpoint["end_byte"].as_u64().ok_or("end")? as usize;
+        assert_eq!(
+            &bytes[start..end],
+            endpoint["excerpt"].as_str().ok_or("excerpt")?.as_bytes()
+        );
+    }
+    assert_eq!(result["destination"]["path"], "right.ts");
+    std::fs::remove_dir_all(root)?;
+    Ok(())
+}
+
+#[test]
+fn ignored_module_prevents_confirmation_of_its_same_name_sibling()
+-> Result<(), Box<dyn std::error::Error>> {
+    let root = std::env::temp_dir().join(format!("astrograph-shadow-{}", std::process::id()));
+    std::fs::create_dir_all(root.join(".git"))?;
+    std::fs::write(root.join(".gitignore"), "game.ts\n")?;
+    std::fs::write(root.join("ui.ts"), "import { target } from './game';")?;
+    for module in ["game.ts", "game.tsx"] {
+        std::fs::write(root.join(module), "export function target() {}")?;
+    }
+    let result = follow_import(&root, "ui.ts", "target")?;
+    assert_eq!(result["status"], "unresolved");
+    assert!(result.get("destination").is_none());
+    std::fs::remove_dir_all(root)?;
+    Ok(())
+}
