@@ -212,7 +212,8 @@
     "attempt_seconds": 1200
   },
   {
-    "id": "native-worktree-parity",
+    "id": "macos-linux-worktree-parity",
+    "publication_issue": 229,
     "status": "approved",
     "depends_on": [
       "native-release-stdio"
@@ -248,7 +249,7 @@
     "id": "portable-source-cache",
     "status": "planned",
     "depends_on": [
-      "native-worktree-parity"
+      "macos-linux-worktree-parity"
     ],
     "goal": "Verify portable source reads and private, worktree-isolated cache use.",
     "alignment": {
@@ -373,7 +374,7 @@
     "status": "planned",
     "depends_on": [
       "grounded-trace-pairs",
-      "native-worktree-parity"
+      "macos-linux-worktree-parity"
     ],
     "goal": "Compare existing ranking with SQLite FTS5 and Tantivy on the agreed evidence-recovery workload.",
     "alignment": {
