@@ -1,0 +1,41 @@
+name: Typed stdio trial
+on:
+  pull_request:
+    paths:
+      - 'benchmarks/rmcp-trial/**'
+      - '.github/workflows/rmcp-trial.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Build both locked release adapters
+        run: |
+          cargo build --locked --release
+          cargo build --locked --release --manifest-path benchmarks/rmcp-trial/Cargo.toml --target-dir target
+      - name: Compare stdio contracts
+        run: |
+          suffix=""
+          if [[ "$RUNNER_OS" == Windows ]]; then suffix=".exe"; fi
+          python -X utf8 benchmarks/rmcp-trial/compare.py "target/release/astrograph$suffix" "target/release/astrograph-rmcp-trial$suffix" --verify-trial --output comparison.json
+          python -X utf8 benchmarks/rmcp-trial/lifecycle.py "target/release/astrograph$suffix" "target/release/astrograph-rmcp-trial$suffix"
+      - name: Measure paired release processes
+        if: runner.os != 'Windows'
+        run: python3 benchmarks/rmcp-trial/resources.py target/release/astrograph target/release/astrograph-rmcp-trial
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rmcp-comparison-${{ matrix.os }}
+          path: comparison.json
