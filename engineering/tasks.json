@@ -10,19 +10,36 @@
       "The same pinned inputs produce the same scores twice. A documented local command reproduces the positive and negative cases.",
       "Report this slice separately from empirical Codex and Copilot outcomes."
     ],
-    "specs": ["specs/implementation/benchmarks.md", "specs/roadmap.md"],
-    "write_roots": ["benchmarks/", "tests/"],
+    "specs": [
+      "specs/implementation/benchmarks.md",
+      "specs/roadmap.md"
+    ],
+    "write_roots": [
+      "benchmarks/",
+      "tests/"
+    ],
     "max_attempts": 2,
     "attempt_seconds": 600
   },
   {
     "id": "native-baselines",
     "status": "planned",
-    "depends_on": ["citation-replay"],
+    "depends_on": [
+      "citation-replay"
+    ],
     "goal": "Run independently labeled questions in fresh native Codex CLI sessions and capture comparable per-task costs and answers.",
-    "acceptance": ["Record model, client, prompt, checkout and timing per attempt.", "Record both failures and successes and independently verify each citation.", "Unavailable native usage counters are recorded as unknown."],
-    "specs": ["specs/implementation/benchmarks.md"],
-    "write_roots": ["benchmarks/", "tests/"],
+    "acceptance": [
+      "Record model, client, prompt, checkout and timing per attempt.",
+      "Record both failures and successes and independently verify each citation.",
+      "Unavailable native usage counters are recorded as unknown."
+    ],
+    "specs": [
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "benchmarks/",
+      "tests/"
+    ],
     "max_attempts": 2,
     "attempt_seconds": 600
   },
@@ -36,8 +53,13 @@
       "Check the cited paths and line ranges against the pinned source. Explain any citation failure and compare with the original native smoke record.",
       "Keep raw transcripts local. Report unavailable counters and failed or interrupted trials explicitly. Claim no comparative retrieval benefit."
     ],
-    "specs": ["benchmarks/frontend-lab/README.md", "specs/implementation/benchmarks.md"],
-    "write_roots": ["benchmarks/frontend-lab/"],
+    "specs": [
+      "benchmarks/frontend-lab/README.md",
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/"
+    ],
     "max_attempts": 2,
     "attempt_seconds": 600
   },
@@ -51,8 +73,18 @@
       "Verify actual compact responses with the pinned JCodeMunch gen1 decoder, including selection handles and exact source coordinates. Exercise empty, partial, truncated, Unicode, multiline, quoted and invalid-format cases and lossless fallback.",
       "Record equivalent JSON and MUNCH wire bytes and model-visible token counts with a named tokenizer and reproducible fixture. Run the Rust development checks and document the format."
     ],
-    "specs": ["openspec/changes/compact-search-results/design.md", "openspec/changes/compact-search-results/tasks.md"],
-    "write_roots": ["src/", "tests/", "rust/tests/", "benchmarks/", "README.md", "openspec/changes/compact-search-results/tasks.md"],
+    "specs": [
+      "openspec/changes/compact-search-results/design.md",
+      "openspec/changes/compact-search-results/tasks.md"
+    ],
+    "write_roots": [
+      "src/",
+      "tests/",
+      "rust/tests/",
+      "benchmarks/",
+      "README.md",
+      "openspec/changes/compact-search-results/tasks.md"
+    ],
     "max_attempts": 3,
     "attempt_seconds": 1200
   },
@@ -93,7 +125,7 @@
   },
   {
     "id": "local-import-binding",
-    "status": "planned",
+    "status": "approved",
     "depends_on": [
       "scoped-occurrence-evidence"
     ],
@@ -103,21 +135,24 @@
       "milestone": "Trace frontend behavior across files",
       "observed_gap": "The projector UI imports beamDistance; declaration search alone does not establish its binding.",
       "developer_benefit": "Follow a use to the correct definition after a retarget.",
-      "priority": "Review actual supported syntax and compare existing parser captures, LSP and SCIP before choosing implementation."
+      "priority": "The frozen Birthday House oracle identifies a direct relative import. Reuse the installed TS/TSX parser for this slice. Evaluate broader resolution infrastructure under #231 before expanding the syntax."
     },
     "acceptance": [
-      "Verify aliases, same-name distractors and quoted text; return the import site and actual declaration or an explicit unresolved site.",
-      "Repeat after retargeting an import in one of two worktrees and verify exact bytes."
+      "Through public stdio, follow the Birthday House beamDistance import to its direct export. Return the relationship kind, checkout-relative paths and exact source ranges for both endpoints within the caller’s serialized budget. Verify the bytes against the frozen oracle revision.",
+      "Exercise an aliased named import with a same-name export in a different module and earlier quoted text repeating the module specifier. Reject the distractors. For an unsupported re-export or missing destination, return the current import site and an explicit unresolved outcome.",
+      "Retarget the import in only one of two linked worktrees. Repeat the public request and verify the current bytes of each endpoint in both trees, including CRLF and multibyte coordinates. Preserve existing selection freshness, root and budget checks."
     ],
     "specs": [
       "openspec/changes/verify-local-import-step/design.md",
+      "openspec/changes/verify-local-import-step/specs/local-import-evidence/spec.md",
       "benchmarks/frontend-lab/birthday-house-oracle.json"
     ],
     "write_roots": [
       "src/",
       "rust/tests/",
-      "benchmarks/",
-      "README.md"
+      "benchmarks/frontend-lab/local_import.py",
+      "README.md",
+      "openspec/changes/verify-local-import-step/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
