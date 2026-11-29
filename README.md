@@ -35,7 +35,7 @@ and `brew untap local/astrograph-evaluation`.
 To roll the evaluation tap back from a later packaging revision to `0.1.0`,
 first repeat the download and checksum check above for the pinned formula.
 Once the checksum passes, remove the installed Astrograph kegs with
-`brew uninstall --force local/astrograph-evaluation/astrograph`, then run
+`HOMEBREW_NO_AUTOREMOVE=1 brew uninstall --force local/astrograph-evaluation/astrograph`, then run
 `brew install --build-from-source local/astrograph-evaluation/astrograph`.
 Confirm that `brew list --versions local/astrograph-evaluation/astrograph`
 lists only `0.1.0` and run `brew test local/astrograph-evaluation/astrograph`.

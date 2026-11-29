@@ -61,10 +61,11 @@ def main(formula):
         assert binary.resolve(strict=True).parent.parent.name == "0.1.0_1"
         native_stdio.main(binary)
         print(f"Homebrew upgrade: {initial} -> {installed}", flush=True)
-        # Rebuild the previously pinned formula from a clean Astrograph Cellar.
+        # Restore the known recipe before removing the currently working keg.
+        shutil.copyfile(formula, dest)
+        assert dest.read_bytes() == formula.read_bytes()
         run("uninstall", "--force", name)
         assert not (cellar / "astrograph").exists()
-        shutil.copyfile(formula, dest)
         run("install", "--build-from-source", name)
         restored = output("list", "--versions", name)
         assert restored == initial, (initial, restored)
