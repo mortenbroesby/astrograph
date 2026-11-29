@@ -721,15 +721,15 @@
       "An independent reviewer repeats documented positive and negative commands, checks help/list offline and the extension example. Record remaining suite gaps on #237."
     ],
     "specs": [
-      "openspec/changes/unify-benchmark-entrypoint/design.md",
-      "openspec/changes/unify-benchmark-entrypoint/specs/benchmark-entrypoint/spec.md",
+      "openspec/changes/archive/2026-11-29-unify-benchmark-entrypoint/design.md",
+      "openspec/changes/archive/2026-11-29-unify-benchmark-entrypoint/specs/benchmark-entrypoint/spec.md",
       "specs/implementation/benchmarks.md"
     ],
     "write_roots": [
       "benchmarks/harness.py",
       "benchmarks/README.md",
       "tests/test_benchmark_entrypoint.py",
-      "openspec/changes/unify-benchmark-entrypoint/tasks.md"
+      "openspec/changes/archive/2026-11-29-unify-benchmark-entrypoint/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
@@ -787,8 +787,8 @@
       "Publish reproducible builds and versioned public records. Two offline replays must agree. An independent reviewer repeats a real expansion against pinned source and rejects a wrong-source substitution and an omitted trial."
     ],
     "specs": [
-      "openspec/changes/benchmark-typescript-predecessor/design.md",
-      "openspec/changes/benchmark-typescript-predecessor/specs/predecessor-comparison/spec.md",
+      "openspec/changes/archive/2026-11-29-benchmark-typescript-predecessor/design.md",
+      "openspec/changes/archive/2026-11-29-benchmark-typescript-predecessor/specs/predecessor-comparison/spec.md",
       "specs/implementation/benchmarks.md",
       "benchmarks/comparators/protocol.json",
       "benchmarks/zustand-heldout/oracle.json"
@@ -796,7 +796,7 @@
     "write_roots": [
       "benchmarks/predecessor/",
       "tests/test_predecessor_comparison.py",
-      "openspec/changes/benchmark-typescript-predecessor/tasks.md"
+      "openspec/changes/archive/2026-11-29-benchmark-typescript-predecessor/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
@@ -856,15 +856,15 @@
       "An independent reviewer checks one genuine waited process, recomputes the study comparison and reproduces historical, missing-counter and deliberately invalid or quality-regressed controls. Timing remains diagnostic in shared CI."
     ],
     "specs": [
-      "openspec/changes/attribute-wait4-resource-counters/design.md",
-      "openspec/changes/attribute-wait4-resource-counters/specs/paired-resource-counters/spec.md",
+      "openspec/changes/archive/2026-11-29-attribute-wait4-resource-counters/design.md",
+      "openspec/changes/archive/2026-11-29-attribute-wait4-resource-counters/specs/paired-resource-counters/spec.md",
       "benchmarks/local-index/resource-trials/README.md"
     ],
     "write_roots": [
       "benchmarks/local-index/paired_resources.py",
       "benchmarks/local-index/resource-trials/scheduler/",
       "tests/test_paired_resources.py",
-      "openspec/changes/attribute-wait4-resource-counters/tasks.md"
+      "openspec/changes/archive/2026-11-29-attribute-wait4-resource-counters/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
@@ -936,6 +936,75 @@
       "benchmarks/comparators/replay.py",
       "tests/test_comparator_budget.py",
       "openspec/changes/replay-evidence-budget-curves/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1500
+  },
+  {
+    "id": "replicate-scoped-limit-description",
+    "status": "approved",
+    "depends_on": [
+      "directed-limit-description-experiment",
+      "replay-scoped-abstention"
+    ],
+    "goal": "Determine whether the visible search limit result replicates on an independently authored second task with identical two-file access.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Measure cost per grounded answer",
+      "observed_gap": "The controlled description result was measured on only one previously public question.",
+      "developer_benefit": "A second source-graded test can corroborate or reverse the experimental finding before product work.",
+      "priority": "Follow the #284 replication decision with the independent #292 oracle."
+    },
+    "acceptance": [
+      "Freeze real client, effective model, proxy, source-only workspace, budgets, question, roster and policy before eight alternating matched launches. Verify both proxy round trips and actual model-visible exposure.",
+      "Independently grade real answers blind on all three frozen facts and authenticated source ranges. Preserve every attempt, tool/fallback evidence, cache breakdown, retries, failures and uncertainty.",
+      "Replay both failure-inclusive primary rates and paired outcomes. Show rejected faster wrong-source and worse candidate controls, and inconclusive missing exposure or cost. Verify one genuine slot per variant.",
+      "Independent verification replays real results and confirms the preregistered replication, rejection or inconclusive decision. Publish to issue #239 and cross-reference #225 with uncertainty and next action."
+    ],
+    "publication_issue": 239,
+    "specs": [
+      "openspec/changes/replicate-directed-limit-description/design.md",
+      "openspec/changes/replicate-directed-limit-description/specs/directed-schema-replication/spec.md",
+      "benchmarks/zustand-heldout/abstention/freeze.json",
+      "benchmarks/zustand-heldout/limit-description/manifest.json"
+    ],
+    "write_roots": [
+      "benchmarks/zustand-heldout/limit-replication/",
+      "tests/test_limit_description_replication.py",
+      "openspec/changes/replicate-directed-limit-description/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "replay-aider-source-context",
+    "status": "approved",
+    "publication_issue": 296,
+    "depends_on": [
+      "replay-rg-sigmap-evidence"
+    ],
+    "goal": "Measure which public source evidence is actually visible after an unranked Aider repository map and bounded developer-directed source selection.",
+    "alignment": {
+      "kind": "evaluation",
+      "observed_gap": "The earlier Aider map-only pilot located the declaration file but did not capture the subsequent source-selection journey.",
+      "developer_benefit": "Compare map orientation and selected source recovery on the same pinned questions without assigning relevance ranks or imagined agent costs.",
+      "priority": "The public pinned Aider runtime has existing pilot evidence and its complete historical environment resolves offline on the shared Mac."
+    },
+    "acceptance": [
+      "Freeze the two public comparator prompts, Zustand revision/tree, Aider v0.86.0 source and installed distribution, CPython and dependency identities, lookup executable and outcome-independent path lookup/selection and byte/time bounds before evaluated capture. Do not hand oracle facts or paths to the driver.",
+      "Run a genuine isolated no-chat native repository map followed by the recorded bounded developer lookup and Aider read-only source-context operation where selected. Distinguish map membership, actual source coverage and selected paths for both tasks. Retain all scheduled rows, completed prefixes, cold/warm and failed setup, no-match and timeout outcomes. Query-independent shared setup is identified once. Provider and grounded-agent measures stay unknown.",
+      "Publish reproducible offline artifacts or verified digests plus a complete rebuild recipe. Independently replay twice, inspect a meaningful native component and verify at least one actual source span. Reject wrong-file evidence, an altered artifact and an omitted row. Record independently reviewed findings on contracted issue #296 without adding native tool installation or network use to deterministic CI."
+    ],
+    "specs": [
+      "openspec/changes/replay-aider-source-context/design.md",
+      "openspec/changes/replay-aider-source-context/specs/aider-source-context/spec.md",
+      "benchmarks/comparators/protocol.json",
+      "benchmarks/zustand-heldout/oracle.json"
+    ],
+    "write_roots": [
+      "benchmarks/aider/",
+      "tests/test_aider_source_context.py",
+      "openspec/changes/replay-aider-source-context/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
