@@ -4,7 +4,7 @@
 
 ## From checkout to answer
 
-A local Rust process serves one selected repository to an agent over MCP stdio. Start with one process and an in-memory index. Give the benchmark driver access to the same retrieval logic as the adapter so it can distinguish engine cost from client behavior.
+A local Rust process serves one selected repository to an agent over MCP stdio. Each client starts its own process. The default scans the selected worktree; an opted-in server shares content-addressed SQLite records across processes. Give the benchmark driver access to the same retrieval logic as the adapter so it can distinguish engine cost from client behavior.
 
 | Boundary | Owns | Contract with the next stage |
 | --- | --- | --- |
@@ -14,6 +14,6 @@ A local Rust process serves one selected repository to an agent over MCP stdio. 
 | Response assembly | Deduplication, excerpts, citations and encoded response size | Choose the smallest evidence for the requested detail. Reserve room for provenance and omission indicators. |
 | Client adapter | Protocol, tool descriptions, request validation and capabilities | Keep client registration and usage counters at the boundary. Given the same checkout, query and budget, CLI and MCP callers receive equivalent source evidence independent of agent identity. |
 
-Dependency direction runs from adapters through retrieval to immutable source records. Language analysis has no knowledge of MCP. A future on-disk cache must prove snapshot isolation and measurable warm-start value before becoming a startup dependency. Semantic models, a watcher, and a shared daemon each require a separate benchmark decision.
+Dependency direction runs from adapters through retrieval to immutable source records. Language analysis has no knowledge of MCP. SQLite population runs after response delivery. Live checkout membership and source bytes determine eligibility for reuse. Worktree and edit isolation passed, while mixed cold and end-to-end timings kept indexing opt-in. The local semantic trial deferred vector retrieval. A watcher or shared daemon requires its own benchmark decision. [Client handoff](../../benchmarks/local-index/client-journey/README.md) · [Semantic trial](../../benchmarks/semantic-trial/README.md)
 
 [Research behind the design](retrieval-research.md) · [Runtime invariants](../implementation/README.md)
