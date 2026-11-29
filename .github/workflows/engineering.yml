@@ -104,7 +104,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - name: Install, retrieve, upgrade and uninstall
+      - name: Install, retrieve, reinstall, upgrade and uninstall
         run: python3 rust/tests/homebrew.py Formula/astrograph.rb
   openspec:
     runs-on: ubuntu-latest

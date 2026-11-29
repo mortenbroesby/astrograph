@@ -15,8 +15,10 @@ Homebrew supplies Rust as a build dependency.
 brew tap-new --no-git local/astrograph-evaluation
 formula_dir="$(brew --repository local/astrograph-evaluation)/Formula"
 mkdir -p "$formula_dir"
-curl -fLsS https://raw.githubusercontent.com/mortenbroesby/astrograph/main/Formula/astrograph.rb -o "$formula_dir/astrograph.rb"
-brew install --build-from-source local/astrograph-evaluation/astrograph
+recipe="https://api.github.com/repos/mortenbroesby/astrograph/git/blobs/5d4d066002db1a8c00e9fa6ceb09b68ded89a5c2"
+curl -fLsS -H 'Accept: application/vnd.github.raw+json' "$recipe" -o "$formula_dir/astrograph.rb" &&
+  echo "f458f96be32c56bce690b44944253b8337c95ef308633ed36dda4f57bd824166  $formula_dir/astrograph.rb" | shasum -a 256 -c - &&
+  brew install --build-from-source local/astrograph-evaluation/astrograph
 astrograph --version
 ```
 
@@ -30,13 +32,21 @@ The same registration arguments work with `copilot mcp add`. To remove the
 evaluation install, run `brew uninstall local/astrograph-evaluation/astrograph`
 and `brew untap local/astrograph-evaluation`.
 
-The [formula](Formula/astrograph.rb) pins the source that passed native stdio
-verification in PR #244. To reproduce the installation check on a clean Apple
-Silicon host, run `python3 rust/tests/homebrew.py Formula/astrograph.rb` from
-this checkout. The check logs the formula and host, installs it in a temporary
-local tap, verifies a source-exact search, applies a test-only Homebrew revision
-to exercise upgrading, repeats the search, then uninstalls it. A public tap and
-release channel require a separate distribution decision.
+The [formula](Formula/astrograph.rb) pins source revision
+`bfa7ba78f66c4a3451226793af01acc57e2beea3`, which passed native stdio
+verification in PR #244. The SHA-256 in the formula identifies the source archive.
+The installation command above pins and verifies the formula file itself.
+
+Run `python3 rust/tests/homebrew.py Formula/astrograph.rb` to reproduce the check
+on an Apple Silicon host with Homebrew and an empty Astrograph Cellar entry.
+The check verifies exact source retrieval after installation, after reinstalling
+the same version, and after upgrading to a test-only Homebrew packaging revision.
+It uninstalls Astrograph and checks removal of the executable. Hosted Apple
+Silicon covered the installed lifecycle. Intel macOS 13.7.8 with Homebrew 7.0.6
+verified formula resolution and archive fetch. Full Intel installation remains
+unverified. The benchmark owner received the installed-binary evidence for the
+separate client-cost trials. A public tap and release channel require a distribution
+decision. [Installed-binary handoff](https://github.com/mortenbroesby/astrograph/issues/237#issuecomment-7253881094)
 
 ## Try refactor discovery locally
 

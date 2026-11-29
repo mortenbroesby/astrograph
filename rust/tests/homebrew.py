@@ -44,6 +44,12 @@ def main(formula):
         assert initial == "astrograph 0.1.0", initial
         run("test", name)
         native_stdio.main(binary)
+        run("reinstall", "--build-from-source", name)
+        after_reinstall = output("list", "--versions", name)
+        assert after_reinstall == initial, (initial, after_reinstall)
+        assert binary.resolve(strict=True).parent.parent.name == "0.1.0"
+        native_stdio.main(binary)
+        print(f"Homebrew reinstall unchanged: {initial} -> {after_reinstall}", flush=True)
         # Exercise an upgrade without pretending a second upstream release exists.
         text = dest.read_text()
         line = '  version "0.1.0"\n'
@@ -51,7 +57,7 @@ def main(formula):
         dest.write_text(text.replace(line, line + "  revision 1\n"))
         run("upgrade", "--build-from-source", name)
         installed = output("list", "--versions", name)
-        assert "0.1.0_1" in installed.split(), installed
+        assert installed == "astrograph 0.1.0_1", installed
         assert binary.resolve(strict=True).parent.parent.name == "0.1.0_1"
         native_stdio.main(binary)
         print(f"Homebrew upgrade: {initial} -> {installed}", flush=True)
