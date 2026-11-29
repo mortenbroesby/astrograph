@@ -14,6 +14,16 @@ For behavior described without a symbol, use [Semble](.agents/instructions/sembl
 For callers, references and change impact, follow [JCodeMunch routing](.agents/skills/jcodemunch-routing/SKILL.md).
 When running a retrieval benchmark, follow its specified tool and indexing protocol.
 
+Read the [clean-room instructions](.agents/instructions/clean-room.md) before learning behavior from another product or bringing external assets, fixtures or source excerpts into Astrograph.
+
+## Agent standups and handoffs
+
+Before claiming or resuming a slice, check its controller record, relevant commits on main, and open or recently closed PRs covering the same behavior. Recheck for overlap before opening a PR. On a shared issue, identify the slice and its owning session. If two changes overlap, compare the user paths and evidence each covers, agree who carries the combined fix, and credit reused work. An old timestamp is a reason to check with the owner before taking over.
+
+Update the existing issue, PR or handoff when ownership changes, a user-visible result is verified, a dependency clears, or a decision is needed. Read the shared record first and contact a sibling directly when they need to act. In a few sentences, give the outcome, where it was observed, the evidence link and any remaining acceptance gap. Name the owner of the next action. For a wait, say exactly what will let that owner resume. Record a handoff against the existing claim and confirm who accepts it.
+
+For example, “The candidate launcher resolved both endpoints when Codex was asked to follow the import. Given the plain question, Codex used the shell. The launcher owner has the next check on the default installation.” Include the PR with the two runs so another session can inspect the distinction.
+
 ## Improve the guidance as you work
 
 When a task reveals a missing step, stale advice or a clearer way to do the work, make the smallest useful edit while the example is fresh. Put repository-wide expectations here and task-specific procedures in the relevant skill. Replace or remove obsolete guidance. Keep owner decisions and verification requirements intact.
