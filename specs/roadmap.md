@@ -27,3 +27,7 @@ Cross-file discovery is still an open problem. On two pinned Frontend Lab questi
 Throughout, require exact source bytes, worktree isolation and truthful reporting of incomplete coverage. Compare total tokens only among answers that pass correctness and citation checks, then compare elapsed time. Revisit Copilot portability after Codex passes the post-edit trace. Each additional language needs its own labeled corpus and acceptance results.
 
 Use the [acceptance scenarios](implementation/acceptance.md) to design a trial and the [benchmark protocol](implementation/benchmarks.md) to score it. The [engineering backlog](../engineering/BACKLOG.md) tracks outstanding decisions and delivery evidence. The [task queue](../engineering/tasks.json) defines individual execution contracts.
+
+## Next product decision
+
+The November 29 replay located both missing Canvas TV files in the first ten results. A developer can reach the right file yet miss the expression that explains it. First make it possible to inspect additional matching sites in a discovered file with bounded, source-exact context. Then verify one local named binding on the independently labeled Birthday House interaction. Use paired client trials to decide whether these operations help an agent complete the investigation. [Decision and delivery order](../engineering/BACKLOG.md#current-product-contracts)

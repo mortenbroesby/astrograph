@@ -55,5 +55,100 @@
     "write_roots": ["src/", "tests/", "rust/tests/", "benchmarks/", "README.md", "openspec/changes/compact-search-results/tasks.md"],
     "max_attempts": 3,
     "attempt_seconds": 1200
+  },
+  {
+    "id": "scoped-occurrence-evidence",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Deliver one opt-in, bounded lexical follow-up for additional literal matching sites in an already discovered file, with exact nearby source.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "Both Canvas TV files ranked in the first ten, but fixed passages and one result per file hid the required lines.",
+      "developer_benefit": "Read the actual adapter use and the complete last-row decision from the discovered paths.",
+      "priority": "The existing exact-file filter reproduces both misses. Try the smallest follow-up before changing global ranking or adding a resolver."
+    },
+    "acceptance": [
+      "Preserve existing search behavior by default. Use an explicit scoped follow-up for a literal query in one eligible checkout-relative file. Reuse the existing reader, ignore rules and result assembly. Return deterministic, bounded exact context at distinct matching sites, including CRLF and multibyte text; reject unsafe scope, respect file/row/excerpt limits, report incomplete evidence honestly, and enforce serialized budgets.",
+      "Before changing retrieval reproduce the frozen stdio baseline on Frontend Lab 1f7ac856af8054cdc1fedd9a9d54637fb2415771. Implement an executable comparison using discovered paths for follow-ups. Cover the two missing Canvas TV spans and preserve Orbit 4/4. Pin the policy for choosing paths and record all probes, rows, bytes and failures; distinguish scripted evidence from unprompted client success.",
+      "Use the independently frozen Birthday House oracle to verify a relevant use site and reject the wrong binding as evidence. Verify edited source in divergent worktrees, run Rust and source correctness checks, and document the public request and limits. Record when the baseline already succeeds and which unresolved questions belong to the named-import and client evaluation contracts."
+    ],
+    "specs": [
+      "openspec/changes/trace-frontend-behavior/specs/behavior-tracing/spec.md",
+      "openspec/changes/diagnose-behavior-discovery/tasks.md",
+      "benchmarks/frontend-lab/birthday-house-oracle.json",
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "src/",
+      "rust/tests/",
+      "tests/",
+      "benchmarks/",
+      "README.md",
+      "openspec/changes/diagnose-behavior-discovery/tasks.md",
+      "openspec/changes/trace-frontend-behavior/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
+    "id": "local-import-binding",
+    "status": "planned",
+    "depends_on": [
+      "scoped-occurrence-evidence"
+    ],
+    "goal": "Resolve a chosen local TS/TSX named import and verify the current destination.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "The projector UI imports beamDistance; declaration search alone does not establish its binding.",
+      "developer_benefit": "Follow a use to the correct definition after a retarget.",
+      "priority": "Review actual supported syntax and compare existing parser captures, LSP and SCIP before choosing implementation."
+    },
+    "acceptance": [
+      "Verify aliases, same-name distractors and quoted text; return the import site and actual declaration or an explicit unresolved site.",
+      "Repeat after retargeting an import in one of two worktrees and verify exact bytes."
+    ],
+    "specs": [
+      "openspec/changes/verify-local-import-step/design.md",
+      "benchmarks/frontend-lab/birthday-house-oracle.json"
+    ],
+    "write_roots": [
+      "src/",
+      "rust/tests/",
+      "benchmarks/",
+      "README.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
+    "id": "grounded-trace-pairs",
+    "status": "planned",
+    "depends_on": [
+      "local-import-binding"
+    ],
+    "goal": "Evaluate a complete pre/post-edit behavior investigation under equivalent client conditions.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "Scripted retrieval and compression do not measure agent adoption or complete answers.",
+      "developer_benefit": "Decide whether Astrograph improves a real investigation over native search.",
+      "priority": "Use comparable contracts after a verified local step exists; retain every failed attempt."
+    },
+    "acceptance": [
+      "Run repeated order-balanced native, directed and unprompted Codex trials with pinned comparators, independent labels and matched budgets.",
+      "Score facts, citations, completeness, format and cost per grounded success across all attempts. Report unknown counters and reversal criteria."
+    ],
+    "specs": [
+      "specs/implementation/benchmarks.md",
+      "openspec/changes/trace-frontend-behavior/tasks.md"
+    ],
+    "write_roots": [
+      "benchmarks/",
+      "tests/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
   }
 ]

@@ -79,3 +79,15 @@ The original citation-replay claim was archived. Its dependent native-baselines 
 ## Persistent local index · [#203](https://github.com/mortenbroesby/astrograph/issues/203)
 
 Six reviewed stories delivered the opt-in local indexes and their evaluations. [Semantic retrieval decision](../benchmarks/semantic-trial/README.md). [OpenSpec tasks](../openspec/changes/archive/2026-11-29-persistent-local-index/tasks.md) · [Scan baseline and replay](../benchmarks/local-index/README.md)
+
+## Current product contracts
+
+Reconciled on main at `1c26f553` against [#224](https://github.com/mortenbroesby/astrograph/issues/224), [#225](https://github.com/mortenbroesby/astrograph/issues/225) and [#226](https://github.com/mortenbroesby/astrograph/issues/226). The trusted ledger records the Canvas TV repeat and compact-search contract as integrated and citation replay as archived. Historical approved definitions remain reproducible. The controller skips completed and abandoned claims. PR #227 shipped opt-in MUNCH and its fixture and token comparisons. Its eight-hit result saves 121 first-text tokens; default indexing remains the owner's choice. Neither result establishes a lower cost per grounded client answer.
+
+| Order | Developer outcome | Evidence to advance |
+| --- | --- | --- |
+| 1. Inspect later occurrences in a discovered file | Answer the Canvas TV question when the first excerpt shows an import or omits the condition. | Public stdio replay on the pinned full checkout reproduced Canvas TV 2/4 and Orbit 4/4. The adapter at rank 2 returned lines 1–12, missing use at 15. Navigation at rank 9 returned 37–48, missing condition at 36. Exact-file filtering produced the same spans. Exercise one bounded follow-up, verify exact bytes, negative cases, and record cumulative cost. |
+| 2. Verify a local binding | Follow the projector UI's distance function into the correct module. | Use the [independently frozen Birthday House rubric](../benchmarks/frontend-lab/birthday-house-oracle.json), including the adjacent wrong function and acceptable test evidence. Run the existing local-import proposal. Expand to re-exports after a demonstrated gap. |
+| 3. Measure the grounded journey | Find out when Codex chooses Astrograph and whether it completes the explanation more cheaply. | Apply the existing benchmark protocol to pre/post-edit tasks, score supported comparator runs and report failures under #225. |
+
+Scope all three contracts to local frontend source. A verified import relationship, a cited runtime state change and an end-to-end client benefit require different evidence. The first contract can ship independently. Full multi-hop navigation and provider savings remain open.

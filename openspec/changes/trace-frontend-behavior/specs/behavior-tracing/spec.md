@@ -35,3 +35,17 @@ Astrograph SHALL support discovering and following supported TS/TSX relationship
 
 - **WHEN** a followed expression selects a module at runtime and static evidence cannot identify its target
 - **THEN** the response identifies the unresolved source site and makes no claim of a confirmed destination or invocation
+
+### Requirement: Inspect matching evidence in a discovered file
+
+A caller SHALL be able to inspect multiple matching sites in an eligible checkout-relative file with enough surrounding lines to read a condition across an ordinary passage boundary. Every returned excerpt SHALL preserve the file's exact source bytes and coordinates under the same coverage, limit and serialized budget rules as search.
+
+#### Scenario: First result shows an import
+
+- **WHEN** discovery identifies an adapter file and its leading passage shows only the import of the requested identifier
+- **THEN** a bounded follow-up in that file can recover the later use with source coordinates
+
+#### Scenario: A decision crosses a passage boundary
+
+- **WHEN** a condition and its action lie on opposite sides of a search passage boundary
+- **THEN** a follow-up at a matching site can return an excerpt covering both without reading the whole file

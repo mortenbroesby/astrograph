@@ -1,0 +1,70 @@
+{
+  "id": "birthday-house-projector",
+  "revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+  "question": "In Birthday House, when I release the attic projector’s light, how does the game decide whether to suggest adjusting one dial, point me back to the glass plate, or reveal the picture? What happens to my dial settings if I miss?",
+  "required": [
+    {
+      "path": "demos/birthday-house/inspection.tsx",
+      "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+      "lines": [
+        5,
+        5
+      ],
+      "fact": "The UI imports the distance function from the sibling game module."
+    },
+    {
+      "path": "demos/birthday-house/inspection.tsx",
+      "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+      "lines": [
+        305,
+        315
+      ],
+      "fact": "Release requires a lit wick, records whether distance exceeds zero, and dispatches project."
+    },
+    {
+      "path": "demos/birthday-house/inspection.tsx",
+      "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+      "lines": [
+        319,
+        339
+      ],
+      "fact": "A near miss one step away prompts a single adjustment; a farther miss points to the glass plate."
+    },
+    {
+      "path": "demos/birthday-house/game.ts",
+      "blob": "f21de17dc01edaace2f5a2cfddce1c98dc2ea90d",
+      "lines": [
+        51,
+        53
+      ],
+      "fact": "Distance sums absolute offsets from horizontal 1 and vertical 2."
+    },
+    {
+      "path": "demos/birthday-house/game.ts",
+      "blob": "f21de17dc01edaace2f5a2cfddce1c98dc2ea90d",
+      "lines": [
+        54,
+        62
+      ],
+      "fact": "Projection requires an inserted slide, a lit wick and distance zero. A miss preserves the dials."
+    }
+  ],
+  "alternative": {
+    "path": "demos/birthday-house/game.test.ts",
+    "blob": "a39592a055e6eb1612a0ba2eb10e3f5b3998720a",
+    "lines": [
+      123,
+      131
+    ],
+    "fact": "May support preserved dials on a miss and reveal on a hit. Does not establish import identity or feedback selection."
+  },
+  "negative": {
+    "path": "demos/birthday-house/game.ts",
+    "blob": "f21de17dc01edaace2f5a2cfddce1c98dc2ea90d",
+    "lines": [
+      44,
+      50
+    ],
+    "fact": "The darkroom developer bath does not determine projector feedback or retain the projector dials."
+  }
+}
