@@ -22,6 +22,11 @@ replay_live = importlib.util.module_from_spec(REPLAY_SPEC)
 with patch.dict(sys.modules, {'study': study}):
     REPLAY_SPEC.loader.exec_module(replay_live)
 
+PROBE_SPEC = importlib.util.spec_from_file_location('grounded_trace_probe_replay', study.HERE / 'local_probe_replay.py')
+probe_replay = importlib.util.module_from_spec(PROBE_SPEC)
+with patch.dict(sys.modules, {'study': study}), patch.object(sys, 'path', [str(study.HERE), *sys.path]):
+    PROBE_SPEC.loader.exec_module(probe_replay)
+
 
 def fixture():
     # Original contributor-authored text; never a source-bank excerpt.
@@ -113,6 +118,29 @@ class GroundedTracePairsTest(unittest.TestCase):
         self.assertEqual(labels['birthday-edited']['expected_behavior']['target'], [2, 2])
         self.assertTrue(any(f['path'].endswith('/projector-game.ts') for f in labels['birthday-edited']['facts']))
         self.assertTrue(any(f['path'].endswith('/inspection.tsx') and f['lines'] == [5, 5] for f in labels['birthday-edited']['facts']))
+
+    def test_probe_adapter_changes_only_exact_active_range_display_name(self):
+        original = study.tasks()
+        expected = copy.deepcopy(original)
+        for task, filename in (('birthday-original', 'game.ts'), ('birthday-edited', 'projector-game.ts')):
+            for fact in expected[task]['facts']:
+                if fact['path'] == 'demos/birthday-house/' + filename and fact['lines'] == [51, 53]:
+                    self.assertNotEqual(fact['expected'], 'Distance')
+                    fact['expected'] = 'Distance'
+        self.assertEqual(probe_replay.probe_labels(), expected)
+        self.assertEqual(study.tasks(), original)
+
+    def test_probe_adapter_rejects_missing_or_ambiguous_active_range(self):
+        for copies in (0, 2):
+            labels = study.tasks()
+            facts = labels['birthday-edited']['facts']
+            active = next(f for f in facts if f['path'] == 'demos/birthday-house/projector-game.ts'
+                          and f['lines'] == [51, 53])
+            facts.remove(active)
+            facts.extend(copy.deepcopy(active) for _ in range(copies))
+            with patch.object(study, 'tasks', return_value=labels):
+                with self.assertRaisesRegex(ValueError, 'expected one pinned active distance label'):
+                    probe_replay.probe_labels()
 
     def test_complete_source_supported_answer(self):
         row, vote, label = fixture()

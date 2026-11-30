@@ -9,7 +9,7 @@ label lookup in the original command. Both refreshed observations passed
 the request-recovery, exact endpoint and wrong-sibling controls.
 [Local observations](local-observations.json).
 
-## Controller preflight
+## Historical controller preflight
 
 The prospective labels extend the historical Canvas TV and Birthday House
 oracles with the connecting callback, mapping, prop and reducer spans verified
@@ -89,7 +89,8 @@ The failure was retained before each successful corrected request. The final pro
 This improvement is a request-shape fallback with the same product binary,
 not a retrieval implementation change. It exercises release investigation and
 retargeting, but does not complete either behavior answer. Further retrieval,
-native fallback when needed and actual fresh Codex trials remain necessary.
+native fallback when needed and actual fresh Codex trials were necessary;
+the completed trials are reported in [results.md](results.md).
 The initial and final local probes used different grading checks and are not latency pairs;
 these timings exclude pin checks and shutdown and contain no provider work.
 
@@ -134,9 +135,11 @@ and exact source bytes/coordinates. The local public-stdio probe checks those
 observable invariants on the supplied binary. Cargo rebuilds and independent
 mutation verification remain outside this preparation.
 
-## Controller continuation
+## Historical controller dispatch procedure
 
-Before spending any provider slot, inspect and commit this candidate, authenticate
+The controller has completed the 36 slots; do not redispatch them for this repair.
+The commands below document the original procedure, not outstanding work.
+Before spending any provider slot in that procedure, inspect and commit the candidate, authenticate
 independent labels, pin the actual model-visible wrapper and exposed tools in a
 separately labeled nonstudy preflight, and seal the prospective freeze. The
 self-generated local manifest alone cannot prove preregistration. Check the actual
@@ -182,14 +185,19 @@ contains counts and fixed metadata, not source excerpts. Inspect it before shari
 Run the wrong-sibling negative with an actually produced answer and separately
 verify the exact committed candidate. Preserve all original historical pilots.
 
-Confidence that this preparation alone achieves the full developer outcome is
-**0%**: no complete real client comparison or independently graded answer exists.
-Confidence in local preparation is **85%**, based on red/green, source pins,
-negative controls and mocked process-boundary checks. The strongest unresolved
-counterexample is an ambient wrapper/tool difference causing agents to adopt a
-particular workflow: actual retained requests could invalidate the proposed match.
-A complete failure-inclusive live study and independent source review, including
-zero adoption and disputed alternate citations, are the next evidence owned by
-the controller. The live result and controls are recorded in [results.md](results.md).
+## Local probe replay
 
-Final scope/AST/JSON/whitespace audit and `git diff --check` passed. Only the two approved write roots contain changes; HEAD is unchanged. An initial patch targeted the probe at the wrong path and was rejected atomically; the corrected scoped patch succeeded.
+The frozen probe's obsolete display-label lookup raised `StopIteration` after
+the prospective labels changed. The replay adapter selects the active
+`game.ts:51–53` or `projector-game.ts:51–53` by exact path and range, and
+adapts the display label in memory. Regression tests verify the other label
+fields and reject a missing or ambiguous match.
+
+The pinned release replay passed on both source exports. Each corrected
+occurrence request returned three rows, with 1,808 and 1,818 result bytes
+respectively. Both import destinations matched and both wrong-sibling controls
+failed as expected. [Refreshed local observations](local-observations.json).
+
+The targeted suite passed 34 tests. The eight grounded-report and two
+Birthday House scope checks also passed. All original prospective inputs,
+captured sessions and live result counts retain their hashes.

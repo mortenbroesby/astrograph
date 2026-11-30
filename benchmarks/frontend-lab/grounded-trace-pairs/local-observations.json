@@ -15,7 +15,7 @@
       "occurrence_rows": 3,
       "occurrence_result_bytes": 1808,
       "correct_import_destination": true,
-      "seconds": 0.027130899001349462,
+      "seconds": 0.02266494099967531,
       "same_file_sibling_rejected": true
     },
     {
@@ -31,7 +31,7 @@
       "occurrence_rows": 3,
       "occurrence_result_bytes": 1818,
       "correct_import_destination": true,
-      "seconds": 0.027229012001043884,
+      "seconds": 0.02537088100143592,
       "same_file_sibling_rejected": true
     }
   ],
