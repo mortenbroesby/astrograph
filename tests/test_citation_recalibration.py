@@ -16,16 +16,101 @@ study = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(study)
 
 
-class ProvenanceTests(unittest.TestCase):
-    def receipt(self, phase, commitments, second=0, number=1):
-        stamp = f'2026-11-30T12:00:{second:02d}Z'
-        comment = dict(id=number,
-                       html_url=f'https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-{number}',
-                       issue_url='https://api.github.com/repos/mortenbroesby/astrograph/issues/299',
-                       body=study.canonical(dict(study=study.ID, phase=phase, commitments=commitments)).decode(),
-                       created_at=stamp, updated_at=stamp)
-        return dict(comment=comment, sha256=study.sha(study.canonical(comment)))
+REPLAY_SPEC = importlib.util.spec_from_file_location(
+    'strict_replay', ROOT / 'benchmarks/citation-recalibration/replay.py')
 
+
+def make_receipt(phase, commitments, second=0, number=1):
+    stamp = f'2026-11-30T12:00:{second:02d}Z'
+    comment = dict(id=number,
+                   html_url=f'https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-{number}',
+                   issue_url='https://api.github.com/repos/mortenbroesby/astrograph/issues/299',
+                   body=study.canonical(dict(study=study.ID, phase=phase, commitments=commitments)).decode(),
+                   created_at=stamp, updated_at=stamp)
+    return dict(comment=comment, sha256=study.sha(study.canonical(comment)))
+
+
+class NativeWireInventoryTests(unittest.TestCase):
+    def setUp(self):
+        self.replay = importlib.util.module_from_spec(REPLAY_SPEC)
+        REPLAY_SPEC.loader.exec_module(self.replay)
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        (self.root / 'payloads').mkdir()
+        self.notice = self.root / 'payloads' / 'native-event.json'
+        self.notice.write_bytes(study.canonical({'type': 'warning', 'message': 'Synthetic reminder.'}))
+        self.event = dict(schema_version=1, seq=1, rollout_id='rollout', wall_time_unix_ms=1000,
+                          thread_id='thread', codex_turn_id=None, payload=dict(
+                              type='protocol_event_observed', event_type='warning', event_payload=dict(
+                                  raw_payload_id='event-1', kind={'type': 'protocol_event'},
+                                  path='payloads/native-event.json')))
+
+    def wire(self):
+        trace = study.canonical(self.event) + b'\n'
+        (self.root / 'trace.jsonl').write_bytes(trace)
+        return self.replay.native_inventory(self.root)
+
+    def test_inventory_commits_benign_auxiliary_payload_bytes(self):
+        inventory = self.wire()
+        self.assertEqual(inventory, {
+            'trace.jsonl': study.sha((self.root / 'trace.jsonl').read_bytes()),
+            'payloads/native-event.json': study.sha(self.notice.read_bytes()),
+        })
+        self.notice.write_bytes(self.notice.read_bytes() + b' ')
+        self.assertNotEqual(self.wire(), inventory)
+
+    def test_tool_lifecycle_event_rejected(self):
+        self.event['payload']['event_type'] = 'exec_command_begin'
+        with self.assertRaisesRegex(ValueError, 'unexpected native protocol event'):
+            self.wire()
+
+    def test_event_kind_cannot_hide_tool_lifecycle(self):
+        self.notice.write_bytes(study.canonical({'type': 'exec_command_begin'}))
+        with self.assertRaisesRegex(ValueError, 'native protocol event payload mismatch'):
+            self.wire()
+
+    def test_missing_ancillary_payload_is_rejected(self):
+        self.notice.unlink()
+        with self.assertRaisesRegex(ValueError, 'missing readable input'):
+            self.wire()
+
+    def test_auxiliary_payload_path_cannot_escape_inventory(self):
+        self.event['payload']['event_payload']['path'] = 'payloads/../trace.jsonl'
+        with self.assertRaisesRegex(ValueError, 'unsafe native payload path'):
+            self.wire()
+
+    def test_changed_ancillary_payload_stops_before_frozen_replay(self):
+        from shutil import copytree
+        from unittest.mock import patch
+
+        inventory = study.sha(study.canonical(self.wire()))
+        for role in ('first', 'second'):
+            wire = self.root / (role + '-wire')
+            wire.mkdir()
+            copytree(self.root / 'payloads', wire / 'payloads')
+            (wire / 'trace.jsonl').write_bytes((self.root / 'trace.jsonl').read_bytes())
+
+        comparison = b'{}'
+        sealed = make_receipt('comparison', {'comparison.json': study.sha(comparison)}, 1, 21)
+        audit = study.canonical({'comparison_receipt_sha256': sealed['sha256'],
+                                 'inventories': {'first': inventory, 'second': inventory}})
+        checked = make_receipt('wire-audit', {'wire-audit.json': study.sha(audit)}, 2, 22)
+        for name, raw in {'comparison.json': comparison, 'wire-audit.json': audit,
+                          'receipts.json': study.canonical({'comparison': sealed}),
+                          'wire-audit-receipt.json': study.canonical(checked)}.items():
+            (self.root / name).write_bytes(raw)
+        remote = {entry['comment']['id']: entry['comment'] for entry in (sealed, checked)}
+        with patch.object(self.replay.study, 'replay', return_value={'positive': True}) as frozen:
+            self.assertEqual(self.replay.replay(self.root, remote.__getitem__), {'positive': True})
+            path = self.root / 'first-wire' / 'payloads' / self.notice.name
+            path.write_bytes(path.read_bytes() + b' ')
+            with self.assertRaisesRegex(ValueError, 'inventory differs'):
+                self.replay.replay(self.root, remote.__getitem__)
+            frozen.assert_called_once()
+
+
+class ProvenanceTests(unittest.TestCase):
     def test_missing_receipt_stops_before_creating_packet(self):
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder) / 'packet'
@@ -35,13 +120,13 @@ class ProvenanceTests(unittest.TestCase):
 
     def test_live_lookup_uses_authenticated_cli(self):
         from unittest.mock import patch
-        record = self.receipt('protocol', {})['comment']
+        record = make_receipt('protocol', {})['comment']
         with patch.object(study.subprocess, 'check_output', return_value=study.canonical(record)) as run:
             self.assertEqual(study.fetch_comment(record['id']), record)
         self.assertEqual(run.call_args.args[0][:3], ['gh', 'api', '--hostname'])
 
     def test_offline_snapshot_rejects_missing_or_altered_records(self):
-        record = self.receipt('protocol', {})
+        record = make_receipt('protocol', {})
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'publication.json'
             path.write_bytes(study.canonical({'comments': [record]}))
@@ -55,7 +140,7 @@ class ProvenanceTests(unittest.TestCase):
 
     def test_external_record_must_match_local_receipt(self):
         raw = b'synthetic protocol\n'
-        receipt = self.receipt('protocol', {'protocol.json': study.sha(raw)})
+        receipt = make_receipt('protocol', {'protocol.json': study.sha(raw)})
         fetch = lambda _: receipt['comment']
         self.assertEqual(study.check_receipt(receipt, 'protocol', {'protocol.json': raw}, fetch).second, 0)
         altered = copy.deepcopy(receipt['comment'])
@@ -68,7 +153,7 @@ class ProvenanceTests(unittest.TestCase):
     def test_edited_or_wrong_issue_receipt_rejected(self):
         for field, value in [('updated_at', '2026-11-30T12:00:01Z'),
                              ('issue_url', 'https://api.github.com/repos/mortenbroesby/astrograph/issues/225')]:
-            r = self.receipt('protocol', {'protocol.json': study.sha(b'x')})
+            r = make_receipt('protocol', {'protocol.json': study.sha(b'x')})
             r['comment'][field] = value
             r['sha256'] = study.sha(study.canonical(r['comment']))
             with self.subTest(field=field), self.assertRaises(ValueError):
@@ -240,7 +325,6 @@ class NativeTraceTests(unittest.TestCase):
 class SyntheticChainTests(unittest.TestCase):
     """Byte and chronology attacks on a synthetic 24-row bundle, never the study bank."""
 
-    receipt = ProvenanceTests.receipt
 
     def setUp(self):
         from unittest.mock import patch
@@ -335,7 +419,7 @@ class SyntheticChainTests(unittest.TestCase):
                               command=self.start['command'])
 
     def add_receipt(self, phase, files, second):
-        receipt = self.receipt(phase, {k: study.sha(v) for k,v in files.items()}, second, len(self.remote)+1)
+        receipt = make_receipt(phase, {k: study.sha(v) for k,v in files.items()}, second, len(self.remote)+1)
         self.receipts[phase] = receipt
         self.remote[receipt['comment']['id']] = copy.deepcopy(receipt['comment'])
 
@@ -474,7 +558,7 @@ class SyntheticChainTests(unittest.TestCase):
 
     def test_reused_challenge_is_rejected_against_authenticated_history(self):
         old = copy.deepcopy(self.start)
-        history = [dict(start=old, history=[], receipt=self.receipt('generation-start', {
+        history = [dict(start=old, history=[], receipt=make_receipt('generation-start', {
             'generation-start.json':study.sha(study.canonical(old)),
             'challenge-history.json':study.sha(study.canonical([]))}, 0, 100))]
         history[0]['receipt']['comment']['created_at'] = '2026-11-29T12:00:00Z'

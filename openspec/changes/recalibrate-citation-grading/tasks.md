@@ -18,7 +18,8 @@
 ## Witnessed successor result
 
 The [calibration report](../../../benchmarks/citation-recalibration/README.md#observed-result)
-links nine external checkpoints and records the 24-case replay, the
+links nine prospective checkpoints and the post-comparison wire custody
+receipt, and records the 24-case replay, the
 individual and agreed grades, all denominators and rejection controls.
 The [public result](https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7293275164)
 preserves the historical verdicts. The exact-head verifier result and #225

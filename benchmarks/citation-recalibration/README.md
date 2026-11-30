@@ -9,11 +9,12 @@ define the evidence gates. The [predecessor attempt](attempt.md) and
 [witnessed preparation](witnessed-attempt.md) preserve earlier results and
 synthetic controls. Historical #338 cases, panels and grades are unchanged.
 
-For live receipt retrieval the CLI uses the authenticated GitHub CLI. For
-offline verification, pass the trusted controller's publication bundle as
-`study.py replay PRIVATE_BUNDLE --publications target/replay-review/publication.json`.
-Record the authenticated controller run alongside the replay. The offline
-lookup checks the saved digests and rejects missing receipt IDs.
+Run the hardened replay with
+`python3 -I -B benchmarks/citation-recalibration/replay.py PRIVATE_BUNDLE`.
+It verifies the complete native wire custody inventory before calling the
+frozen study. For offline review, add
+`--publications target/replay-review/publication.json` with the controller-
+authenticated receipts. The live path retrieves receipts through GitHub CLI.
 
 ## Observed result
 
@@ -68,6 +69,7 @@ GitHub timestamps below are UTC and bound observed local events.
 | [Second dispatch](https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7293262707) | 22:02:31 |
 | [Second output seal](https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7293265186) | 22:02:38 |
 | [Comparison start](https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7293266886) | 22:02:42 |
+| [Post-comparison wire custody audit](https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7293845547) | 22:26:18 |
 
 Observed generation ran at 21:58:43–21:58:44, the first reader at
 22:00:24–22:00:52, and the second reader at 22:01:51–22:02:18 on 2026-11-30.
@@ -239,17 +241,26 @@ A recorder must independently establish this representation came from the actual
 transport, including all wrapper context. An invented normalized JSON is not
 proof. If this evidence is unavailable, stop.
 
-For the native decoder, retain `READER-wire/trace.jsonl` and all referenced
-`payloads/*.json` files (use `READER-failed-wire/` for a failed attempt).
-The dispatch record adds `wire`, mapping those exact relative files to digests;
-`request` is the actual raw-request JSON object. The decoder verifies one
-thread/turn/inference, matching call/completion IDs, no tools anywhere, no prior
-response, exact frozen wrapper/input, and exact final output text extracted from
-the provider response (no CLI-added newline, repairs or permissive JSON extraction).
-A trace without completion is allowed only for a sealed explicit output absence;
-the independent witness must establish actual failure/termination. Unknown native
-schemas or non-text completions stop. Local trace timestamps and response IDs do
-not authenticate provider events; this path still needs live independent observers.
+For the native decoder, retain `READER-wire/trace.jsonl` and every referenced
+`payloads/*.json` file (use `READER-failed-wire/` for a failed attempt).
+The preregistered dispatch record's `wire` field binds the trace and the exact
+inference request and response bytes. The frozen decoder verifies one
+thread/turn/inference, matching call/completion IDs, no advertised tools, no
+prior response, the exact wrapper and prompt, and the exact final provider
+output. A trace without completion requires a separately sealed observation of
+termination and output absence.
+
+Review found two gaps in that frozen decoder. It accepted the outer
+`protocol_event_observed` wrapper without checking the inner lifecycle type,
+and it did not read the ancillary payloads referenced by that wrapper or the
+session metadata. The retained sessions had only approved lifecycle events and
+all references were present. The strict replay checks both event layers,
+rejects tool and unknown events, reads every referenced regular file and
+validates each complete byte inventory against the **post-comparison** witness
+audit. The audit authenticates what is retained now and compares the observer's
+original captures with the pre-review archive. The original seals bind the core
+inference evidence and remain byte-identical. Local trace timestamps and opaque
+response IDs still require the independent witness.
 
 Output bytes are ordered JSON arrays of exactly `{id,verdict,rationale}`.
 A failed first attempt is retained and externally sealed before replacement.
@@ -268,12 +279,14 @@ waits for the complete seal/comparison gate.
 ## Replay and limits
 
 ```sh
-python3 -B benchmarks/citation-recalibration/study.py replay "$BUNDLE"
+python3 -I -B benchmarks/citation-recalibration/replay.py "$BUNDLE"
 python3 -B -m unittest discover -s tests -p test_citation_recalibration.py
 ```
 
-Replay exits 1 on missing/altered/inconsistent evidence. Even a consistent bundle
-exits **2** and emits a consistency-only report, never a certification. Independent
+Replay exits 1 on missing/altered/inconsistent evidence. The strict entry point checks the separate `wire-audit.json` and
+`wire-audit-receipt.json` before scoring. The nine prospective receipts stay in
+`receipts.json`. The tenth is a post-comparison custody receipt. Even a consistent
+bundle exits **2** and emits a consistency-only report, never a certification. Independent
 review must authenticate witness identities, actual events, inventory completeness,
 source adequacy and absence of an earlier unrecorded comparison. There is no
 success override. Tests inject synthetic external records, not real timestamps.
