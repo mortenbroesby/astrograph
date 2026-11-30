@@ -1,6 +1,6 @@
 # Local interfaces for coding agents
 
-Astrograph retrieves and verifies evidence from one local checkout. MCP over stdio is the primary client boundary. The current CLI starts the server and reports its version. Keep workspace membership, search, binding resolution, freshness and response budgets in the Rust engine. A future one-shot CLI would call those same operations. SQLite records remain local and reusable across processes; selection handles belong to the server session that issued them.
+Astrograph retrieves and verifies evidence from one local checkout. MCP over stdio is the primary client boundary. The [shipped CLI](../../openspec/specs/direct-cli-retrieval/spec.md) starts the server and offers one-shot search, occurrences and local import resolution. Keep workspace membership, search, binding resolution, freshness and response budgets in the shared Rust engine. SQLite records remain local and reusable across processes; selection handles belong to the server session that issued them.
 
 ## P0 · Measure the ordinary Codex journey
 
@@ -16,13 +16,15 @@ Use the existing `grounded-trace-pairs` contract after `recalibrate-citation-gra
 | Interface overhead | Measure the model-visible inventory with a named tokenizer and client serialization. On the released 2.0.0 binary, compact JSON for the three entries in `tools/list.result.tools` was 2,645 UTF-8 bytes, excluding the final newline. Client framing and token usage require separate observations. |
 | Local execution | Record process startup, first query, warm same-process query, restarted cache reuse and peak memory with the same corpus and output. Keep these timings separate from provider latency. |
 
-## P1 · Compare changes against that baseline
+## P1 · Diagnose composition and compare interfaces
+
+The [bounded composition diagnostic](../../openspec/changes/trace-frontend-behavior/tasks.md#25-evaluate-bounded-evidence-composition) can run during citation calibration. It measures retrieval coverage and cumulative work against the existing primitives. The formal client baseline supports later adoption, token and elapsed-time comparisons. The [production SDK proposal](https://github.com/mortenbroesby/astrograph/pull/355) carries its own wire-compatibility and release gates.
 
 | Trial | Smallest useful comparison | Decision |
 | --- | --- | --- |
 | Official Rust MCP SDK | Under [#232](../../engineering/backlog/232.md), pin rmcp, its features, Rust toolchain and protocol revisions. Exercise the three public tools, legacy handshake and each newly claimed revision through a real client. Compare defaults and invalid inputs, cancellation, EOF, stdout purity, coverage, budgets and stale reads. Measure release size, startup, peak RSS, build cost and the protocol code removed or retained. | Replace the adapter only after conformance and measured maintenance benefit justify the runtime and dependency cost. The earlier Intel compile of rmcp 3.12.0 with 79 locked dependency packages establishes feasibility only. [Official SDK](https://github.com/modelcontextprotocol/rust-sdk) · [Protocol negotiation](https://modelcontextprotocol.io/specification/versioning) |
 | One-shot CLI and optional skill | Use the [shipped one-shot commands](../../openspec/specs/direct-cli-retrieval/spec.md) for source search, scoped occurrences and local import resolution. Compare identical paths, spans, unresolved outcomes and serialized evidence across CLI and MCP. Compare shell, CLI and persistent MCP on the same questions. Test an optional agent skill as its own treatment. | Measure whether the shipped commands improve the shell workflow. Keep session handles inside their originating process. Account for process-per-call overhead and the skill’s context cost. |
-| Bounded deterministic traversal | Prototype one supported local binding chain with exact use and definition spans. Compare a composed request with individual calls against the same original and edited labels. Cap depth, work, and cumulative serialized bytes; detect cycles. Return unresolved or ambiguous edges with their source site and distinguish truncation from partial coverage. | Expand only if grounded correctness holds and cumulative calls, bytes or end-to-end cost improve. A proposed `trace_symbol` is an experiment; inferred runtime targets need independent evidence. |
+| Bounded deterministic traversal | Compose existing verified bindings from the same seeds as a targeted series of individual calls. Compare exact use and definition spans on the original and edited trees. Cap depth, work and cumulative serialized bytes. Preserve unresolved and ambiguous edges and distinguish truncation from partial coverage. | Advance to a client trial when the diagnostic preserves exact evidence and reduces delivered bytes within the work ceiling. Saving one outer round trip by batching two supplied seeds establishes batching feasibility. A client trial based on round trips alone needs a reason to expect lower total client cost. Public API shape depends on that trial and a separate decision. |
 
 ## P2 · Optimize and widen coverage
 
