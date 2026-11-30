@@ -1,0 +1,60 @@
+name: Release version plan
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify release policy
+        run: python3 -B -m unittest discover -s tests -p test_version_plan.py
+      - name: Report against current main
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch origin refs/heads/main:refs/remotes/origin/main
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            python3 -B release/version_plan.py --main origin/main --head "$PR_HEAD" --title "$PR_TITLE" > plan.json
+          else
+            python3 -B release/version_plan.py --main origin/main --head origin/main --title 'ci: summarize main' > plan.json
+          fi
+          cat plan.json
+          # Indenting JSON keeps contributor-controlled titles literal in Markdown.
+          sed 's/^/    /' plan.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Refresh open proposals when main advances
+        if: github.event_name == 'push'
+        run: |
+          # Public repository metadata and Git refs need no write-capable token.
+          page=1
+          while true; do
+            curl --fail --silent --show-error --get \
+              --data-urlencode 'base=main' --data-urlencode 'state=open' \
+              --data-urlencode "page=$page" --data-urlencode 'per_page=100' \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pulls" > pulls.json
+            jq -c '.[]' pulls.json > pulls.jsonl
+            while IFS= read -r pr; do
+              number=$(jq -r '.number' <<< "$pr")
+              title=$(jq -r '.title' <<< "$pr")
+              git fetch origin "refs/pull/$number/head"
+              echo "### PR #$number" >> "$GITHUB_STEP_SUMMARY"
+              if [ "$(git rev-parse FETCH_HEAD)" != "$(jq -r '.head.sha' <<< "$pr")" ]; then
+                echo "Candidate changed during refresh. See its new PR run." >> "$GITHUB_STEP_SUMMARY"
+              elif python3 -B release/version_plan.py --main origin/main --head FETCH_HEAD --title "$title" > plan.json 2> plan-error.txt; then
+                sed 's/^/    /' plan.json >> "$GITHUB_STEP_SUMMARY"
+              else
+                sed 's/^/    /' plan-error.txt >> "$GITHUB_STEP_SUMMARY"
+              fi
+            done < pulls.jsonl
+            [ "$(jq length pulls.json)" -eq 100 ] || break
+            page=$((page + 1))
+          done
