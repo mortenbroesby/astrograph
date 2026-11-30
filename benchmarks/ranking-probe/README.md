@@ -1,0 +1,40 @@
+# Does an exact expression help an agent reach the right source?
+
+This experiment uses the Astrograph 2.1.0 release at 6ca1d224 as its control. The candidate gives a passage containing the exact case-sensitive query precedence over other lexical passages if the query contains a dot, opening parenthesis or opening bracket. The existing lexical score breaks ties. The candidate preserves the five-result budget and the existing scoped occurrence behavior.
+
+## Hono regression cases
+
+The original exploratory study selected three source targets in a clean [Hono v4.6.10 checkout](https://github.com/honojs/hono/tree/d4052153d8085bb33f48a76c3a113ceccb33c5cd). Each hit has to cover the labeled line, with its bytes and coordinates verified against disk. Two lexical queries target the routing decision and the middleware call that advances the chain. A path-scoped query seeks four textual uses of compose in the base handler, including its import and a comment. A second run varies only the scoped limit. The binary and the caller's requested limit therefore vary independently.
+
+| Binary and scoped limit | Middleware | Routing | Scoped use lines |
+| --- | ---: | ---: | ---: |
+| Release, 5 | 0/1 | 0/1 | 3/4 |
+| Release, 10 | 0/1 | 0/1 | 4/4 |
+| Candidate, 5 | 1/1 | 1/1 | 3/4 |
+| Candidate, 10 | 1/1 | 1/1 | 4/4 |
+
+The two lexical targets each entered the top five. Their serialized result sizes grew from 2,600 to 2,628 bytes and from 2,249 to 2,488 bytes respectively. Increasing the scoped limit returned the fourth use on both binaries and grew the response from 2,659 to 3,746 bytes. The local Hono observations are tuning evidence. Single Hono request times include machine and startup variation.
+
+## Transfer and journey checks
+
+A separate reviewer selected one source line in each of three other Frontend Lab demos before running the candidate. Each query uses that line's exact expression. Both binaries ranked all three first and returned the same number of bytes. This replication is limited by the baseline already achieving full coverage.
+
+Birthday House uses the existing benchmark's generated original and edited worktrees, twelve frozen source labels and two checked import edges. Every trial starts a fresh stdio process, with persistence disabled. Four blocks alternate tree and binary order. Whole-snapshot time includes fixture verification, process lifecycle, retrieval, decoding and grading. The stale-source control grades the original rows against the edited tree. All raw observations are in [results](results).
+
+Across all sixteen snapshots the scorer accepted every required span and edge. Each binary used 672 calls and 1,040,437 result bytes on the original tree, and 643 calls and 1,040,879 result bytes on the edited tree. Median whole-snapshot times were 6.340 s (base) and 6.517 s (candidate) on the original, and 5.827 s and 5.819 s on the edited tree. The trace starts from behavior words and uses occurrence and import operations for later hops. This exact-expression preference did not reduce its work.
+
+**Decision:** retain this as a release-pinned experiment. The observed improvement applies to two known expressions. The independently chosen expressions showed no coverage or cost difference, and the behavior trace has the same call count and result size. Promotion would require a measured benefit on fresh, previously failing questions and verification against the current SDK adapter. The timing observations came from a shared Intel Mac. They cannot establish a latency win.
+
+## Reproduce
+
+Use two isolated release builds with Rust 1.90.0 and each revision's committed Cargo.lock. Supply a clean, pinned Hono checkout and a local Frontend Lab repository containing 1f7ac856af8054cdc1fedd9a9d54637fb2415771. From this directory:
+
+```sh
+python3 -B check.py "$base" "$hono"
+python3 -B check.py "$candidate" "$hono" --scope-limit 10
+python3 -B transfer.py "$base" "$candidate" "$frontend_lab"
+python3 -B trace.py "$base" "$candidate" "$frontend_lab" fresh.jsonl
+python3 -B report.py fresh.jsonl
+```
+
+The check exits 1 if any labeled location is missing. To inspect the two changes independently, run both binaries at both scoped limits. The trace collector requires a new output file and the reporter rejects missing blocks or ungrounded traces.

@@ -1,0 +1,6 @@
+{"arm": "base", "path": "demos/generative-postcard/art.ts", "line": 21, "rank": 1, "bytes": 3426}
+{"arm": "base", "path": "demos/lunar-lander/paint.ts", "line": 65, "rank": 1, "bytes": 2860}
+{"arm": "base", "path": "demos/ecosystem-simulation/world.ts", "line": 42, "rank": 1, "bytes": 3246}
+{"arm": "candidate", "path": "demos/generative-postcard/art.ts", "line": 21, "rank": 1, "bytes": 3426}
+{"arm": "candidate", "path": "demos/lunar-lander/paint.ts", "line": 65, "rank": 1, "bytes": 2860}
+{"arm": "candidate", "path": "demos/ecosystem-simulation/world.ts", "line": 42, "rank": 1, "bytes": 3246}

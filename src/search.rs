@@ -418,6 +418,7 @@ pub(crate) fn search(
         eprintln!("astrograph lexical scanned={scanned} reused={reused}");
     }
     let avg = total_len as f64 / documents.max(1) as f64;
+    let expression = query.contains(['.', '(', '[']);
     let mut ranked: Vec<_> = candidates
         .into_iter()
         .map(|b| {
@@ -431,17 +432,19 @@ pub(crate) fn search(
                 let tf = *n as f64;
                 score += idf * tf * 2.2 / (tf + 1.2 * (0.25 + 0.75 * b.len as f64 / avg));
             }
-            (score, b)
+            let exact = expression && b.text.contains(query);
+            (exact, score, b)
         })
         .collect();
-    ranked.sort_by(|(a, x), (b, y)| {
-        b.total_cmp(a)
+    ranked.sort_by(|(exact_a, a, x), (exact_b, b, y)| {
+        exact_b.cmp(exact_a)
+            .then_with(|| b.total_cmp(a))
             .then(x.path.cmp(&y.path))
             .then(x.first.cmp(&y.first))
     });
     let mut seen = BTreeSet::new();
     let mut hits = Vec::new();
-    for (_, b) in ranked {
+    for (_, _, b) in ranked {
         if seen.contains(&b.path) {
             continue;
         }
