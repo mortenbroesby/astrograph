@@ -27,7 +27,7 @@ The initial replay included 378 extra tokens across the first FastAPI and Gin se
 
 - Published grep-and-read counts come from the pinned release result table. The denominator is the same in both comparisons. It includes a path list and three whole files.
 - JCodeMunch searches for five symbols, then asks for the first three source bodies. The live replay uses the public MCP interface with auto encoding, fresh sessions per lookup, AI summaries disabled, and isolated indexes. The indexed-file and symbol counts must match the publication.
-- Astrograph runs public lexical search once per query. JSON with three results matches the number of expanded hits, and the five-result outputs show the broader native workflow. Every JSON result is verified against the source bytes and line ranges.
+- Each Astrograph variant makes one public lexical search per query. JSON with three results matches the number of expanded hits. The five-result JSON and auto variants show the broader native workflow. Every JSON result is verified against the source bytes and line ranges.
 - The tokenizer is `tiktoken==0.14.0`, `cl100k_base`. Each MCP text item is tokenized once. Client instructions, tool schemas, model reasoning, retries, and final answers are outside this lookup measurement.
 - [Evidence anchors](anchors.json) were written from the pinned framework source before the first full replay. A lookup matches when it returns at least one of the listed core implementation spans in source-exact form. The anchors sample route registration and dispatch, middleware wiring, error handling, request and response types, and parameter binding. The broad published queries can admit other relevant evidence. This diagnostic reaches no verdict on complete answer quality.
 
