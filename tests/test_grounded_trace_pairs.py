@@ -51,6 +51,7 @@ class GroundedTracePairsTest(unittest.TestCase):
     def setUp(self):
         self.enterContext(patch.object(study.platform, 'platform', return_value='synthetic-host'))
         self.enterContext(patch.object(study, 'client_environment', return_value=nullcontext({})))
+        self.enterContext(patch.object(study, 'private_directory', side_effect=lambda path: path.resolve()))
 
     def test_missing_roster_cannot_become_blind_empty_answers(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -239,7 +240,7 @@ class GroundedTracePairsTest(unittest.TestCase):
         self.assertIn('jcodemunch-mcp 1.108.501', frozen['comparator']['client'])
 
     def test_blind_packets_omit_conditions_and_retain_nonlaunches(self):
-        with tempfile.TemporaryDirectory(dir='/private/tmp') as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             private = Path(tmp).resolve()
             for row in study.roster():
                 directory = private / 'roster' / f"slot-{row['slot']}"
@@ -261,7 +262,7 @@ class GroundedTracePairsTest(unittest.TestCase):
             self.assertFalse((private / 'replacement').exists())
 
     def test_one_missing_terminal_blocks_entire_export(self):
-        with tempfile.TemporaryDirectory(dir='/private/tmp') as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             private = Path(tmp).resolve()
             for row in study.roster()[:-1]:
                 directory = private / 'roster' / f"slot-{row['slot']}"
@@ -330,7 +331,7 @@ class GroundedTracePairsTest(unittest.TestCase):
         return binary, directory
 
     def test_controller_single_launch_and_no_replacement(self):
-        with tempfile.TemporaryDirectory(dir='/private/tmp') as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             private = Path(tmp).resolve()
             binary, directory = self.run_slot_fixture(private)
             child = MagicMock(returncode=0)
@@ -346,7 +347,7 @@ class GroundedTracePairsTest(unittest.TestCase):
             self.assertEqual(study.read(directory / 'terminal.json')['state'], 'completed')
 
     def test_controller_timeout_retained_and_process_group_killed(self):
-        with tempfile.TemporaryDirectory(dir='/private/tmp') as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             private = Path(tmp).resolve()
             binary, directory = self.run_slot_fixture(private)
             child = MagicMock(returncode=-9, pid=12345)
@@ -361,7 +362,7 @@ class GroundedTracePairsTest(unittest.TestCase):
             self.assertTrue(study.read(directory / 'exit.json')['timeout'])
 
     def test_controller_setup_failure_retained_without_dispatch(self):
-        with tempfile.TemporaryDirectory(dir='/private/tmp') as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             private = Path(tmp).resolve()
             binary, directory = self.run_slot_fixture(private)
             with patch.object(study, 'verify_freeze', return_value={'deadline_seconds': 100}), patch.object(
@@ -373,7 +374,7 @@ class GroundedTracePairsTest(unittest.TestCase):
             self.assertTrue((directory / 'dispatch-reservation.json').exists())
 
     def test_controller_spawn_failure_retains_attempt_and_elapsed(self):
-        with tempfile.TemporaryDirectory(dir='/private/tmp') as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             private = Path(tmp).resolve()
             binary, directory = self.run_slot_fixture(private)
             with patch.object(study, 'verify_freeze', return_value={'deadline_seconds': 100}), patch.object(
@@ -387,7 +388,7 @@ class GroundedTracePairsTest(unittest.TestCase):
             self.assertGreaterEqual(study.read(directory / 'exit.json')['seconds'], 0)
 
     def test_collection_keeps_all_unlaunched_slots_unknown(self):
-        with tempfile.TemporaryDirectory(dir='/private/tmp') as tmp:
+        with tempfile.TemporaryDirectory() as tmp:
             private = Path(tmp).resolve()
             binary = private / 'fake-binary'
             binary.write_bytes(b'synthetic; never executed')
