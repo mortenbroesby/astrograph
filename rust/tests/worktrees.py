@@ -9,6 +9,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "benchmarks"))
@@ -206,6 +207,43 @@ class WorktreeSearchTests(unittest.TestCase):
         self.assert_indexed_scan(self.left, cache, {moved.name: original})
         moved.unlink()
         self.assert_indexed_scan(self.left, cache, {})
+
+    @unittest.skipUnless(os.name == "posix", "requires Unix pipe failure semantics")
+    def test_pipelined_undelivered_declarations_do_not_warm_the_cache(self):
+        cache = self.left.with_name("cache")
+        cache.mkdir()
+        (self.left / "price.ts").write_text("export function price() { return 1 }")
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE="0", ASTROGRAPH_CACHE_DIR=str(cache))
+        with subprocess.Popen([self.binary, "serve", "--root", self.left],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, text=True, env=env) as server:
+            def drive():
+                initialize(server)
+                # Fill stdout with replies that require no retrieval or cache work.
+                for ident in range(1, 101):
+                    request = dict(jsonrpc="2.0", id=ident, method="tools/list", params={})
+                    server.stdin.write(json.dumps(request) + "\n")
+                call = dict(jsonrpc="2.0", id=101, method="tools/call", params={
+                    "name": "search_code", "arguments": {"query": "price", "mode": "declarations"}})
+                server.stdin.write(json.dumps(call) + "\n")
+                server.stdin.flush()
+                time.sleep(0.5)
+                for _ in range(12):
+                    reply = json.loads(server.stdout.readline())
+                    self.assertLess(reply["id"], 101)
+                    self.assertIn("tools", reply["result"])
+                # Leave the search response undelivered while allowing queued work to run.
+                time.sleep(0.5)
+                server.stdout.close()
+                server.stdin.close()
+                self.assertNotEqual(server.wait(timeout=5), 0)
+
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                try:
+                    pool.submit(drive).result(timeout=15)
+                finally:
+                    server.kill()
+        self.assertEqual(list(cache.iterdir()), [])
 
     def test_index_writer_interruption_and_disposable_rebuild(self):
         cache = self.left.with_name("cache")
