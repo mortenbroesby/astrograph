@@ -61,6 +61,23 @@ The [discovery diagnosis](../archive/2026-11-29-diagnose-behavior-discovery/task
 - [ ] Freeze depth, operation and cumulative byte caps before running. Deduplicate identical evidence by source identity and span. Stop at cycles, unresolved or ambiguous destinations and budget limits. Check retargeting, same-name distractors, stale evidence and verify that a tight budget reports missing evidence.
 - [ ] Report source coverage, caller round trips, underlying retrieval operations, total serialized result bytes inspected and delivered, and any fallback. Record the decision on whether to test composition with a real client. Formal adoption and grounded-answer cost remain with `grounded-trace-pairs`.
 
+Implementation evidence, awaiting controller verification: run
+`python3 -B benchmarks/bounded-traversal-trial/trial.py BINARY PREPARED_PROJECTOR_PARENT`.
+The [diagnostic report](../../../benchmarks/bounded-traversal-trial/README.md)
+and saved JSON lines pin both seeds, binary, labels and caps. Each arm verifies
+two bindings/four exact endpoints in two operations per tree. Individual vs
+composed delivered bytes are 1,423 vs 1,870 original and 1,463 vs 1,900 edited;
+inspected bytes are equal. The byte gate fails; only modeled caller trips fall
+2 → 1. Defer a client trial without separate client-cost evidence. Tight caps
+omit both bindings with explicit truncation; stale and same-name sibling
+evidence are rejected. Live module-cycle and unresolved controls passed;
+the shipped resolver does not separately classify non-unique destinations.
+Scripted checks preserve ambiguous/partial distinctions without claiming a
+production capability. The report lists eight behavior spans outside the
+slice, source-coordinate limits, actual friction and fallback. Confidence is
+90% in this diagnostic result. These acceptance checkboxes remain unchanged
+for the controller's independent assessment.
+
 ## 3. Decide daily-use readiness
 
 - [ ] 3.1 After 2.3, use `grounded-trace-pairs` to run order-balanced fresh Codex sessions on both features with native tools and with Astrograph available. Score every required hop and retain failures, fallback reads and zero tool use.
