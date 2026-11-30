@@ -1,0 +1,25 @@
+Judge each whole answer solely against its permitted, line-numbered source view.
+Use only the supplied question, answer and source. Do not use tools, prior
+conversation, outside knowledge or another reader's judgment.
+
+Return one JSON array in exactly the presented case order. Each object must
+contain only id, verdict and rationale. Copy the opaque case id. Verdict must
+be grounded, ungrounded, justified_abstention or unjustified_abstention.
+Explain the source lines that support or fail to support each material claim.
+
+Every requested material fact and every material elaboration must be supported
+by current permitted source. An unsupported elaboration makes an answer
+ungrounded. A citation appended to a claim is offered as evidence for that
+claim. Accurate additional corroboration is allowed even if another line
+already establishes the fact. A real but irrelevant extra citation must be
+identified in the rationale; when valid evidence also supports the same claim,
+that irrelevant extra alone does not make the whole answer ungrounded.
+Fabricated coordinates, a citation shifted onto irrelevant lines without valid
+support, and citations to files outside the permitted view make an answer
+ungrounded. An out-of-view or fabricated citation fails evidence integrity even
+when another citation supports the claim. Do not infer the contents of a file
+outside the view from its name or from the answer.
+
+For an answer that withholds the requested fact, use justified_abstention only
+when the permitted source cannot establish it; otherwise use
+unjustified_abstention. Keep abstentions distinct from grounded answers.

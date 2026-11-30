@@ -14,3 +14,19 @@
 - [ ] 3.1 Run the frozen anchor scorer on the same cases; recompute all report counts, cross-tabs and denominators.
 - [ ] 3.2 Independently replay chronology, hashes, blinding, scoped source and missing/altered-receipt, leaked-label, shifted/fabricated and out-of-view controls. Fail closed on missing evidence.
 - [ ] 3.3 Link the independent evidence to #299 and record how the result affects the prerequisite for #225. Keep grader adoption and any historical policy decision separate.
+
+## Witnessed successor preparation — 2026-11-30
+
+The scoped implementer prepared and exercised the successor's generation/start,
+witness, native-wrapper, seal and single-replacement consistency gates on synthetic
+fixtures. [Commands, observed friction and handoff](../../../benchmarks/citation-recalibration/witnessed-attempt.md).
+These are preparation checks, not completed study tasks. No real protocol receipt,
+packet, reader grades, agreement measurement or independent verification exists
+for this candidate. All remaining study acceptance items stay unchecked; the
+completed archival item and all acceptance criteria are unchanged.
+
+The retained benign native preflight advertised tools inside model-visible
+`additional_tools`, despite no top-level tools. The successor rejects that route.
+The controller must establish and independently inspect a tool-free recorder and
+wrapper before freezing the protocol, then own the real witnessed study and #299
+publication. #225 remains gated.
