@@ -12,8 +12,8 @@
 ## 3. Replay and report
 
 - [x] 3.1 Run the frozen anchor scorer on the same cases; recompute all report counts, cross-tabs and denominators.
-- [ ] 3.2 Independently replay chronology, hashes, blinding, scoped source and missing/altered-receipt, leaked-label, shifted/fabricated and out-of-view controls. Fail closed on missing evidence.
-- [ ] 3.3 Link the independent evidence to #299 and record how the result affects the prerequisite for #225. Keep grader adoption and any historical policy decision separate.
+- [x] 3.2 Independently replay chronology, hashes, blinding, scoped source and missing/altered-receipt, leaked-label, shifted/fabricated and out-of-view controls. Fail closed on missing evidence.
+- [x] 3.3 Link the independent evidence to #299 and record how the result affects the prerequisite for #225. Keep grader adoption and any historical policy decision separate.
 
 ## Witnessed successor result
 
@@ -22,7 +22,9 @@ links nine prospective checkpoints and the post-comparison wire custody
 receipt, and records the 24-case replay, the
 individual and agreed grades, all denominators and rejection controls.
 The [public result](https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7293275164)
-preserves the historical verdicts. The exact-head verifier result and #225
-handoff are tracked in [#363](https://github.com/mortenbroesby/astrograph/pull/363).
+preserves the historical verdicts. The controller integrated [#363](https://github.com/mortenbroesby/astrograph/pull/363)
+after independent exact-head review and
+[passing CI](https://github.com/mortenbroesby/astrograph/actions/runs/46527332006).
+The calibration prerequisite for #225 is complete.
 The [implementer attempt](../../../benchmarks/citation-recalibration/witnessed-attempt.md)
 preserves the original synthetic checks and failed preflight.
