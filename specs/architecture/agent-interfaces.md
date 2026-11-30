@@ -23,7 +23,7 @@ citation-ready treatment at the same required quality before comparing costs.
 
 ## P1 · Diagnose composition and compare interfaces
 
-The [bounded composition diagnostic](../../openspec/changes/trace-frontend-behavior/tasks.md#25-evaluate-bounded-evidence-composition) delivered more bytes for the same two operations. Keep it private pending evidence of client savings at matched quality. The [production MCP SDK](https://github.com/mortenbroesby/astrograph/pull/356) shipped with separate wire-compatibility gates.
+The [bounded composition diagnostic](../../openspec/changes/trace-frontend-behavior/tasks.md#25-evaluate-bounded-evidence-composition) delivered more bytes for the same two operations. Defer a public tool pending evidence of client savings at matched quality. The [production MCP SDK](https://github.com/mortenbroesby/astrograph/pull/356) shipped with separate wire-compatibility gates.
 
 | Trial | Smallest useful comparison | Decision |
 | --- | --- | --- |
