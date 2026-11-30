@@ -56,6 +56,15 @@ def scope_matches(config, root):
             and all(mode == 'read' and (path == helper or re.fullmatch(arg0, path)) for path, mode in extras.items()))
 
 
+def shell_scope(call, source):
+    if call.get('tool_name') != 'exec_command':
+        return True
+    args = json.loads(call['payload']['arguments'])
+    working_directory = source / args.get('workdir', '.')
+    return (args.get('sandbox_permissions', 'use_default') == 'use_default'
+            and working_directory.resolve().is_relative_to(source.resolve()))
+
+
 def audit_slot(root, row, binary, lower_ns):
     result = dict.fromkeys(CHECKS, False)
     directory = root / 'roster' / f"slot-{row['slot']}"
@@ -116,7 +125,8 @@ def audit_slot(root, row, binary, lower_ns):
             for call in calls))
     configs = [event_payload(trace, r, 'event_payload', 'protocol_event')
                for r in frames if r.get('event_type') == 'session_configured']
-    result['source_scope'] = len(configs) == 1 and scope_matches(configs[0], source)
+    result['source_scope'] = (len(configs) == 1 and scope_matches(configs[0], source)
+                              and all(shell_scope(call, source) for call in calls))
     result['source_in_view'] = result['source_scope'] and result['source_export_verified'] and result['tool_inventory_verified']
     normalized = [text.replace(str(directory), 'SLOT') for role, text in other if role == 'developer']
     wrapper_sha = study.sha(json.dumps(normalized, ensure_ascii=False, separators=(',', ':')).encode())

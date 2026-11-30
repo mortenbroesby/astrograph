@@ -14,10 +14,14 @@ AUDIT_CHECKS = ('source_scope', 'source_in_view', 'wrapper_clean', 'tool_invento
 def broker_evidence(inferences, count):
     calls = {}
     observed = 0
+    request_types = {'message', 'additional_tools', 'function_call_output',
+                     'custom_tool_call_output', 'tool_search_output'}
     for direction, items in inferences:
+        study.require(direction in ('request', 'response') and isinstance(items, list), 'unknown broker frame')
         if direction == 'response':
             for item in items:
-                kind = item.get('type', '')
+                kind = item.get('type')
+                study.require(isinstance(kind, str), 'unknown response item type')
                 if kind in ('function_call', 'custom_tool_call') or not kind.endswith('_call'):
                     continue
                 study.require(kind == 'tool_search_call', 'unexpected omitted tool call')
@@ -29,12 +33,15 @@ def broker_evidence(inferences, count):
                 calls[identity] = dict(argument_tokens=count(rendered), schema_tokens=[])
         else:
             for item in items:
-                if item.get('type') != 'tool_search_output':
+                kind = item.get('type')
+                study.require(kind in request_types, 'unknown broker request item')
+                if kind != 'tool_search_output':
                     continue
                 identity = item['call_id']
                 study.require(identity in calls and item['execution'] == 'client' and item['status'] == 'completed'
                               and isinstance(item['tools'], list) and all(isinstance(tool, dict) for tool in item['tools']),
                               'unmatched broker delivery')
+                study.require(not calls[identity]['schema_tokens'], 'duplicate broker delivery')
                 schemas = [count(json.dumps(tool, sort_keys=True, ensure_ascii=False, separators=(',', ':')))
                            for tool in item['tools']]
                 calls[identity]['schema_tokens'].append(schemas)

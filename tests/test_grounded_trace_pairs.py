@@ -419,7 +419,11 @@ class GroundedTracePairsTest(unittest.TestCase):
                 ([('response', [call])], 'missing broker wire evidence'),
                 ([('response', [dict(call, type='unsupported_call')])], 'unexpected omitted tool call'),
                 ([('response', [call]), ('request', [dict(output, call_id='other')])],
-                 'unmatched broker delivery')):
+                 'unmatched broker delivery'),
+                ([('response', [call]), ('request', [output, output])], 'duplicate broker delivery'),
+                ([('response', [call]), ('request', [output, dict(output, type='unknown_search_output')])],
+                 'unknown broker request item'),
+                ([('response', [call]), ('other', [output])], 'unknown broker frame')):
             with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
                 replay_live.broker_evidence(rows, len)
 
