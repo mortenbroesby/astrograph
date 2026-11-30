@@ -83,6 +83,21 @@ class VersionPlanTest(unittest.TestCase):
         self.assertEqual(before["proposed_version"], "2.0.1")
         self.assertEqual(after["proposed_version"], before["proposed_version"])
 
+    def test_release_preparation_requires_matching_version_and_notes(self):
+        title = "release: prepare 2.0.1"
+        manifest = self.repo / "Cargo.toml"
+        original = manifest.read_text()
+        self.change("src/main.rs", "fix(cli): handle an empty query")
+        for version, expected_error in [("2.1.0", "Expected Cargo.toml version 2.0.1"),
+                                        ("2.0.1", "release/notes/2.0.1.md")]:
+            manifest.write_text(original.replace("2.0.0", version))
+            self.git("commit", "-qam", title)
+            with self.assertRaises(subprocess.CalledProcessError) as failure:
+                self.plan(title)
+            self.assertIn(expected_error, failure.exception.stderr)
+        self.change("release/notes/2.0.1.md", "docs: describe the patch")
+        self.assertEqual(self.plan(title)["proposed_version"], "2.0.1")
+
     def test_advance_main_recomputes_without_changing_candidate(self):
         title = "docs: explain queries"
         self.change("docs/guide.md", title)
