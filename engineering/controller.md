@@ -31,6 +31,15 @@ A read-only verifier may be unable to create fixture directories. After exact-he
 
 To supply local evidence for an offline verifier, prepare ignored regular files under `target/replay-review/` in the claimed worktree before the attempt. For the current successful run, save `gh run view RUN --repo mortenbroesby/astrograph --json headSha,conclusion,jobs` as `ci.json`. Save `gh run view --repo mortenbroesby/astrograph --job VERIFY_JOB_ID --log` as `verify.log`. The controller matches the head, run and verify job against its live PR check. It names the log only when its bytes match the hosted job. Missing or stale metadata falls back to the verified CI URL.
 
+For chronology backed by GitHub issue comments, pin the numeric `publication_issue` in the contract.
+Write `target/replay-review/publication.json` as an object with a `comments` array of one to twelve
+distinct entries. Each entry contains `comment` with the exact REST fields `id`, `html_url`,
+`issue_url`, `body`, `created_at` and `updated_at`, plus `sha256` for the canonical UTF-8 comment JSON.
+Sort keys, preserve Unicode and use compact separators. The controller rejects edited comments and matches
+each entry to the contracted issue before launching the verifier. Supply all required receipts and compare
+their timestamps against the study's independent generation and dispatch records. Contracts with a single
+publication can use the existing top-level `comment` and `sha256` format.
+
 For the Stage 0 replay, the controller also identifies available provider sources and named JSON trial fixtures under `matrix/`. Use the published source pins and frozen grader to validate those inputs. The verifier receives fixed relative names and reads evidence locally. See the [benchmark replay checks](../benchmarks/README.md) for the expected source identities.
 
 A successful `ready` saves the candidate, PR number, target branch and CI run
