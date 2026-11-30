@@ -1352,14 +1352,14 @@
       "Demonstrate exact source ranges, current results after edits, limits and serialized output budgets, empty or unresolved results and invalid inputs on the built binary. Verify a shell-capable agent completes the three-command journey on an original fixture."
     ],
     "specs": [
-      "openspec/changes/direct-cli-retrieval/specs/direct-cli-retrieval/spec.md",
-      "openspec/changes/direct-cli-retrieval/design.md"
+      "openspec/changes/archive/2026-11-30-direct-cli-retrieval/specs/direct-cli-retrieval/spec.md",
+      "openspec/changes/archive/2026-11-30-direct-cli-retrieval/design.md"
     ],
     "write_roots": [
       "src/",
       "rust/tests/cli.rs",
       "README.md",
-      "openspec/changes/direct-cli-retrieval/tasks.md",
+      "openspec/changes/archive/2026-11-30-direct-cli-retrieval/tasks.md",
       "benchmarks/direct-cli/"
     ],
     "max_attempts": 3,
