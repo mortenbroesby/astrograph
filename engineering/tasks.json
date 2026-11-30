@@ -1303,13 +1303,13 @@
     "specs": [
       "openspec/changes/recalibrate-citation-grading/proposal.md",
       "openspec/changes/recalibrate-citation-grading/design.md",
-      "openspec/changes/recalibrate-citation-grading/specs/citation-grade-calibration/spec.md",
-      "engineering/backlog/299.md"
+      "openspec/changes/recalibrate-citation-grading/specs/citation-grade-calibration/spec.md"
     ],
     "write_roots": [
       "benchmarks/citation-recalibration/",
       "tests/test_citation_recalibration.py",
-      "openspec/changes/recalibrate-citation-grading/tasks.md"
+      "openspec/changes/recalibrate-citation-grading/tasks.md",
+      "engineering/backlog/299.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
