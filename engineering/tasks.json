@@ -189,7 +189,7 @@
     "status": "approved",
     "depends_on": [
       "birthday-house-behavior-trace",
-      "calibrate-citation-grading"
+      "recalibrate-citation-grading"
     ],
     "goal": "Evaluate a complete pre/post-edit behavior investigation under equivalent client conditions.",
     "alignment": {
@@ -1275,6 +1275,42 @@
       "benchmarks/citation-calibration/",
       "tests/test_citation_calibration.py",
       "openspec/changes/calibrate-citation-grading/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "recalibrate-citation-grading",
+    "status": "planned",
+    "depends_on": [
+      "replicate-scoped-limit-description",
+      "birthday-house-behavior-trace"
+    ],
+    "conflicts_with": [
+      "calibrate-citation-grading"
+    ],
+    "goal": "Measure agreement between the frozen anchor scorer and independent blinded readers using a fresh packet with verifiable provenance.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Measure cost per grounded answer",
+      "observed_gap": "The first calibration left the original packet chronology and reader blinding unverified.",
+      "developer_benefit": "Use independently replayable source grades when measuring grounded client answers.",
+      "priority": "Complete before the matched client trials in #225."
+    },
+    "acceptance": [
+      "Freeze and externally timestamp the protocol before generating 24 fresh whole-answer cases, with three primary cases in each category. Pin the generator, source views, exclusions, seed, rubric, frozen scorer and controls. Exclude historical cases, near-duplicates and previously graded answers.",
+      "Record independently verifiable generation evidence and timestamp the packet, separate answer key and both exact ordered plaintext reader inputs before dispatch. Bind dispatch receipts to the transmitted bytes, session identity, timestamp and isolation settings. Seal each exact output before comparison, unblinding or scorer replay. Stop when a required receipt or readable input is missing.",
+      "Replay the frozen scorer and report both readers, disputes, agreement and error counts with denominators overall and by evidence type. Independently reconstruct the source and evidence chain, including controls for changed bytes, late or altered receipts, leaked labels, shifted or fabricated coordinates and out-of-view citations. Link the result to #299 and preserve the historical panels and prior grades."
+    ],
+    "specs": [
+      "openspec/changes/recalibrate-citation-grading/proposal.md",
+      "openspec/changes/recalibrate-citation-grading/design.md",
+      "openspec/changes/recalibrate-citation-grading/specs/citation-grade-calibration/spec.md"
+    ],
+    "write_roots": [
+      "benchmarks/citation-recalibration/",
+      "tests/test_citation_recalibration.py",
+      "openspec/changes/recalibrate-citation-grading/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
