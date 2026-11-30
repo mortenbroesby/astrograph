@@ -1,0 +1,15 @@
+{
+  "status": "local nonstudy input inspection; no provider dispatch",
+  "client": "codex-cli 0.162.1",
+  "client_executable_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+  "release_sha256": "f1272f631e2509e6a5e21ba96b93f81fad2fc8914740befda00df048da3a58e3",
+  "comparator": "jcodemunch-mcp 1.108.501",
+  "comparator_launcher_sha256": "4f63d3acdb55225c395b29699e5b188f5b0799e873513bb4fae942b2b813da31",
+  "comparator_package_files": 328,
+  "comparator_package_tree_sha256": "1743bbe0f72b029ed620530b617074e37f8aa407b82f2333bc523f11595f9c2d",
+  "comparator_package_digest_rule": "Sorted compact JSON mapping relative .py/.json/.toml paths to SHA-256, excluding __pycache__. Runtime dependencies are not covered.",
+  "observed_inference_model": "gpt-6.1-sol (low effort, synthetic controls only)",
+  "comparator_index_and_tools": "Synthetic strict-scope fixture. One indexed TypeScript file, six default broker tools, exact search_text lookup via order.",
+  "model_catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
+  "comparator_distribution_record_sha256": "f902d30eb12c58c58badd94f673a8059efdb36249b6519a45abda8a5cef2d4a8"
+}

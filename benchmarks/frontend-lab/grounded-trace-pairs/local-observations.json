@@ -1,0 +1,71 @@
+{
+  "binary_sha256": "f1272f631e2509e6a5e21ba96b93f81fad2fc8914740befda00df048da3a58e3",
+  "scope": "local scripted API only; not a provider study",
+  "observations": [
+    {
+      "source": "original",
+      "source_manifest": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      },
+      "calls": 3,
+      "rejected_include_path": true,
+      "rejection_sha256": "061cbc6535979734970a37fbae0bd2439fe7dfe7e269b1ff2ccc97a62468497d",
+      "corrected_request_release_covered": true,
+      "occurrence_rows": 3,
+      "occurrence_result_bytes": 1808,
+      "correct_import_destination": true,
+      "seconds": 0.02679902599993511,
+      "same_file_sibling_rejected": true
+    },
+    {
+      "source": "edited",
+      "source_manifest": {
+        "files": 567,
+        "manifest_sha256": "183e8a92370e72914695085bf363ff33eac3376c4981bd35aabbea1e15cef4c7"
+      },
+      "calls": 3,
+      "rejected_include_path": true,
+      "rejection_sha256": "061cbc6535979734970a37fbae0bd2439fe7dfe7e269b1ff2ccc97a62468497d",
+      "corrected_request_release_covered": true,
+      "occurrence_rows": 3,
+      "occurrence_result_bytes": 1818,
+      "correct_import_destination": true,
+      "seconds": 0.024831617000018014,
+      "same_file_sibling_rejected": true
+    }
+  ],
+  "fallback": "Remove include when using occurrences with path; further retrieval and a real answer are still required.",
+  "unknown": [
+    "agent_adoption",
+    "complete_answer",
+    "provider_tokens",
+    "cost_per_grounded_success"
+  ],
+  "timing_boundary": "Server construction through final result and citation controls; excludes source-pin verification and server shutdown.",
+  "prior_probe": {
+    "note": "First invocation omitted the citation mutation control; same pins and request outcomes. Different code means timings are not performance pairs.",
+    "observations": [
+      {
+        "source": "original",
+        "calls": 3,
+        "rejected_include_path": true,
+        "corrected_request_release_covered": true,
+        "correct_import_destination": true,
+        "occurrence_rows": 3,
+        "occurrence_result_bytes": 1808,
+        "seconds": 0.02716526999938651
+      },
+      {
+        "source": "edited",
+        "calls": 3,
+        "rejected_include_path": true,
+        "corrected_request_release_covered": true,
+        "correct_import_destination": true,
+        "occurrence_rows": 3,
+        "occurrence_result_bytes": 1818,
+        "seconds": 0.027484336998895742
+      }
+    ]
+  }
+}
