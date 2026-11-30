@@ -17,6 +17,12 @@ study = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(study)
 
 
+REPLAY_SPEC = importlib.util.spec_from_file_location('grounded_trace_live_replay', study.HERE / 'replay_live.py')
+replay_live = importlib.util.module_from_spec(REPLAY_SPEC)
+with patch.dict(sys.modules, {'study': study}):
+    REPLAY_SPEC.loader.exec_module(replay_live)
+
+
 def fixture():
     # Original contributor-authored text; never a source-bank excerpt.
     source = ('export function release() {\n  return "reveal"\n}\n\n'
@@ -398,6 +404,24 @@ class GroundedTracePairsTest(unittest.TestCase):
             self.assertEqual(study.read(directory / 'terminal.json')['state'], 'failed')
             self.assertIsNone(study.read(directory / 'exit.json')['process_status'])
             self.assertGreaterEqual(study.read(directory / 'exit.json')['seconds'], 0)
+
+    def test_discovery_replay_matches_exact_call_and_delivery(self):
+        call = dict(type='tool_search_call', call_id='broker-id', execution='client', status='completed',
+                    arguments={'query': 'synthetic'},)
+        output = dict(type='tool_search_output', call_id='broker-id', execution='client', status='completed',
+                      tools=[{'type': 'namespace', 'name': 'synthetic', 'tools': []}])
+        evidence = replay_live.broker_evidence([('response', [call]), ('request', [output])], len)
+        self.assertEqual((evidence['calls'], evidence['deliveries']), (1, 1))
+        self.assertGreater(evidence['argument_tokens'], 0)
+        self.assertGreater(evidence['delivered_schema_tokens'], 0)
+
+        for rows, reason in (
+                ([('response', [call])], 'missing broker wire evidence'),
+                ([('response', [dict(call, type='unsupported_call')])], 'unexpected omitted tool call'),
+                ([('response', [call]), ('request', [dict(output, call_id='other')])],
+                 'unmatched broker delivery')):
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                replay_live.broker_evidence(rows, len)
 
     def test_collection_keeps_all_unlaunched_slots_unknown(self):
         with tempfile.TemporaryDirectory() as tmp:
