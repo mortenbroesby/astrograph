@@ -1,6 +1,6 @@
 # CLI command reference
 
-Run `astrograph --help` to list commands and `astrograph --version` to print the installed version. The three retrieval commands below are available in the source build and are planned for an npm release after 2.0.0.
+Run `astrograph --version` to print the installed version. The npm 2.0.0 release supports `--version` and `serve --root ABS`. To try `--help` and the three retrieval commands before the next npm release, [build Astrograph from source](development.md).
 
 | Command | Arguments and result |
 | --- | --- |
