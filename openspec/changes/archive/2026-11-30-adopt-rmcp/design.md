@@ -1,6 +1,6 @@
 ## Context
 
-The earlier paired evaluation used rmcp 3.12.0 on Rust 1.90. Its generated schema, argument decoding and error mapping differed on four observations. See the [archived evaluation](../../../specs/architecture/rmcp-trial.md).
+The earlier paired evaluation used rmcp 3.12.0 on Rust 1.90. Its generated schema, argument decoding and error mapping differed on four observations. See the [archived evaluation](../../../../specs/architecture/rmcp-trial.md).
 
 ## Goals / Non-Goals
 
