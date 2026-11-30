@@ -43,7 +43,8 @@ The [formula](../Formula/astrograph.rb) pins source revision
 verification in PR #244. The SHA-256 in the formula identifies the source archive.
 The installation command above pins and verifies the formula file itself.
 
-Run `python3 rust/tests/homebrew.py Formula/astrograph.rb` to reproduce the check
+Homebrew lifecycle verification is an optional local check. Run
+`python3 rust/tests/homebrew.py Formula/astrograph.rb` to reproduce it
 on an Apple Silicon host with Homebrew and an empty Astrograph Cellar entry.
 The check verifies exact source retrieval after installation, after reinstalling
 the same version, and after upgrading to a test-only Homebrew packaging revision.

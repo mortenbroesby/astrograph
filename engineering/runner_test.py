@@ -697,6 +697,54 @@ esac
 
 
 class ReviewEvidenceTest(unittest.TestCase):
+    def test_multiple_publication_receipts_are_bound_to_live_unedited_comments(self):
+        def receipt(comment):
+            encoded = json.dumps(comment, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+            return {"comment": comment, "sha256": hashlib.sha256(encoded).hexdigest()}
+
+        def comment(number, minute):
+            timestamp = f"2026-01-01T00:{minute:02}:00Z"
+            return {
+                "id": number,
+                "html_url": f"https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-{number}",
+                "issue_url": "https://api.github.com/repos/mortenbroesby/astrograph/issues/299",
+                "body": "Public digest",
+                "created_at": timestamp,
+                "updated_at": timestamp,
+            }
+
+        first, second = comment(123, 1), comment(124, 2)
+        bundle = [receipt(first), receipt(second)]
+        live = {"issues/comments/123": first, "issues/comments/124": second}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            manifest = root / "publication.json"
+            with patch.object(runner, "REVIEW_DIR", root), patch.object(runner, "git", return_value=""), \
+                    patch.object(runner.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)), \
+                    patch.object(runner, "github_api", side_effect=live.__getitem__):
+                contract = {"publication_issue": 299}
+                manifest.write_text(json.dumps({"comments": bundle}))
+                verified = runner.verified_publication(contract)
+                self.assertEqual(verified, {"file": "publication.json", "comments": [
+                    {"resource": f"issues/comments/{item['comment']['id']}", "sha256": item["sha256"]}
+                    for item in bundle
+                ]})
+                self.assertNotIn("Public digest", json.dumps(verified))
+                for bad, diagnostic in (
+                    ([], "one to twelve"),
+                    (bundle * 7, "one to twelve"),
+                    ([bundle[0], bundle[0]], "Duplicate publication"),
+                    ([bundle[0], receipt(dict(second, updated_at=first["created_at"]))], "was edited"),
+                    ([bundle[0], receipt(dict(second, issue_url=second["issue_url"] + "0"))], "contracted issue"),
+                    ([bundle[0], receipt(dict(second, body="different digest"))], "differs from GitHub"),
+                    ([bundle[0], receipt(dict(second, created_at=first["created_at"],
+                                              updated_at=first["created_at"]))], "differs from GitHub"),
+                ):
+                    with self.subTest(diagnostic=diagnostic):
+                        manifest.write_text(json.dumps({"comments": bad}))
+                        with self.assertRaisesRegex(ValueError, diagnostic):
+                            runner.verified_publication(contract)
+
     def test_unavailable_or_stale_local_evidence(self):
         with tempfile.TemporaryDirectory() as tmp:
             # Patch the fixed directory only for this helper-level fixture.
