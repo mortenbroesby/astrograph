@@ -418,6 +418,7 @@ pub(crate) fn search(
         eprintln!("astrograph lexical scanned={scanned} reused={reused}");
     }
     let avg = total_len as f64 / documents.max(1) as f64;
+    let prefer_exact_expression = query.contains(['.', '(', '[']);
     let mut ranked: Vec<_> = candidates
         .into_iter()
         .map(|b| {
@@ -431,17 +432,20 @@ pub(crate) fn search(
                 let tf = *n as f64;
                 score += idf * tf * 2.2 / (tf + 1.2 * (0.25 + 0.75 * b.len as f64 / avg));
             }
-            (score, b)
+            let exact = prefer_exact_expression && b.text.contains(query);
+            (exact, score, b)
         })
         .collect();
-    ranked.sort_by(|(a, x), (b, y)| {
-        b.total_cmp(a)
+    ranked.sort_by(|(exact_a, a, x), (exact_b, b, y)| {
+        exact_b
+            .cmp(exact_a)
+            .then_with(|| b.total_cmp(a))
             .then(x.path.cmp(&y.path))
             .then(x.first.cmp(&y.first))
     });
     let mut seen = BTreeSet::new();
     let mut hits = Vec::new();
-    for (_, b) in ranked {
+    for (_, _, b) in ranked {
         if seen.contains(&b.path) {
             continue;
         }
@@ -488,6 +492,29 @@ mod tests {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.0);
         }
+    }
+
+    #[test]
+    fn exact_code_expression_breaks_a_lexical_tie() -> io::Result<()> {
+        let root = std::env::temp_dir().join(format!("astrograph-ranking-{}", std::process::id()));
+        fs::create_dir(&root)?;
+        let fixture = FixtureDirectory(root);
+        let root = fixture.0.canonicalize()?;
+        fs::write(root.join("a.ts"), "map get item 0")?;
+        fs::write(root.join("z.ts"), "map.get(item[0])")?;
+
+        for (query, expected) in [
+            ("map.get", "z.ts"),
+            ("get(item", "z.ts"),
+            ("item[0]", "z.ts"),
+            ("map get", "a.ts"),
+            ("MAP.GET", "a.ts"),
+        ] {
+            let hits = search(&root, query, 1, None, &mut super::Warmup::default())?.hits;
+            assert_eq!(hits.len(), 1, "{query}");
+            assert_eq!(hits[0].path, std::path::Path::new(expected), "{query}");
+        }
+        Ok(())
     }
 
     #[test]
