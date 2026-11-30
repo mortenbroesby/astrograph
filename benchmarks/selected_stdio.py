@@ -6,6 +6,8 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from mcp_client import initialize
+
 from selected_source import Read, Selection, run_selected_source
 
 
@@ -15,6 +17,7 @@ class Stdio:
                                         stdout=subprocess.PIPE, text=True, encoding="utf-8", env=env)
 
     def __enter__(self):
+        initialize(self.process)
         return self
 
     def __exit__(self, *_):

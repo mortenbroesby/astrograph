@@ -1,0 +1,158 @@
+"""Replay the original rmcp comparison fixture against the shipped server.
+
+The stored responses predate the SDK migration. Keep their source bytes and
+request order stable so protocol and source-evidence regressions are visible.
+"""
+from contextlib import contextmanager
+import json
+import os
+from pathlib import Path
+import queue
+import subprocess
+import sys
+import tempfile
+import threading
+
+
+LIB = "export function trialMarker() { return 'cedar'; }\r\n"
+MAIN = "import { trialMarker as localMarker } from './lib';\nexport function evaluateTrial() { return localMarker(); }\n"
+VERSIONS = ("2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25", "2099-01-01")
+
+
+def fixture(root):
+    (root / "lib.ts").write_bytes(LIB.encode())
+    (root / "main.ts").write_bytes(MAIN.encode())
+
+
+def compact(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()
+
+
+class Session:
+    def __init__(self, process):
+        self.process = process
+        self.responses = queue.Queue()
+        self.lines = 0
+        self.ident = 0
+        self.reader = threading.Thread(target=self._read, daemon=True)
+        self.reader.start()
+
+    def _read(self):
+        for line in self.process.stdout:
+            self.lines += 1
+            self.responses.put(line)
+        self.responses.put(None)
+
+    def send(self, message):
+        self.process.stdin.write(compact(dict(jsonrpc="2.0", **message)) + b"\n")
+        self.process.stdin.flush()
+
+    def call(self, method, params):
+        self.ident += 1
+        self.send(dict(id=self.ident, method=method, params=params))
+        line = self.responses.get(timeout=10)
+        assert line is not None, f"EOF before {method}"
+        message = json.loads(line)
+        assert message.pop("id") == self.ident and message.pop("jsonrpc") == "2.0"
+        return message
+
+    def tool(self, tool_name, **arguments):
+        return self.call("tools/call", dict(name=tool_name, arguments=arguments))
+
+    def initialize(self, version):
+        reply = self.call("initialize", dict(protocolVersion=version, capabilities={},
+                          clientInfo={"name": "trial", "version": "1"}))
+        self.send(dict(method="notifications/initialized"))
+        return reply["result"]
+
+
+@contextmanager
+def session(binary, root, cache=None):
+    environment = dict(os.environ, ASTROGRAPH_NO_CACHE="1")
+    if cache is not None:
+        environment.update(ASTROGRAPH_NO_CACHE="0", ASTROGRAPH_CACHE_DIR=str(cache))
+    with tempfile.TemporaryFile() as stderr, subprocess.Popen(
+        [binary, "serve", "--root", str(root)], stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE, stderr=stderr, env=environment,
+    ) as process:
+        client = Session(process)
+        try:
+            yield client
+        finally:
+            process.stdin.close()
+            try:
+                process.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+                raise
+            client.reader.join(timeout=5)
+            stderr.seek(0)
+            assert process.returncode == 0 and not stderr.read(), "unexpected exit or stderr"
+            assert client.lines == client.ident, "unsolicited stdout"
+
+
+def exercise(binary, root):
+    fixture(root)
+    out = {}
+    for version in VERSIONS:
+        with session(binary, root) as client:
+            out[version] = client.initialize(version)["protocolVersion"]
+    with session(binary, root) as client:
+        client.initialize("2025-06-18")
+        tools = client.call("tools/list", {})["result"]["tools"]
+        out["schemas"] = {tool["name"]: tool for tool in tools}
+        out["ping"] = client.call("ping", {})
+        for label, arguments in {
+            "default": {}, "compact": {"format": "compact"}, "tight": {"max_result_bytes": 320},
+            "invalid-budget": {"max_result_bytes": 319}, "blank": {"query": " "},
+            "extra": {"unexpected": True}, "overflow": {"limit": 11}, "empty": {"query": "zzzAbsent"},
+            "occurrences": {"mode": "occurrences", "path": "lib.ts"},
+            "explicit-null": {"max_result_bytes": None},
+            "compact-budget": {"format": "compact", "max_result_bytes": 320},
+            "bad-glob": {"include": "["}, "overlong-query": {"query": "x" * 513},
+        }.items():
+            out[label] = client.tool("search_code", **({"query": "trialMarker"} | arguments))
+        boundary = 470  # Captured from the pinned native fixture before SDK comparison.
+        for label, budget in [("exact-fit", boundary), ("one-under", boundary - 1)]:
+            out[label] = client.tool("search_code", query="trialMarker", max_result_bytes=budget)
+        client.send(dict(method="notifications/cancelled", params={"requestId": 12345, "reason": "completed"}))
+        out["after-cancellation"] = client.call("ping", {})
+        for label, tool, args in [
+            ("unknown", "unknown", {}), ("follow", "follow_import", {"name": "localMarker", "path": "main.ts"}),
+            ("invalid-handle", "read_selected", {"handle": "unknown"}),
+        ]:
+            out[label] = client.tool(tool, **args)
+        selection = client.tool("search_code", query="trialMarker", mode="selections")["result"]
+        hits = json.loads(selection["content"][0]["text"])
+        handle = hits[0].pop("handle")
+        out["selected"] = dict(hits=hits, coverage=selection.get("structuredContent"))
+        out["read"] = client.tool("read_selected", handle=handle)
+        (root / "lib.ts").write_bytes(LIB.replace("cedar", "elm").encode())
+        out["stale"] = client.tool("read_selected", handle=handle)
+    (root / "broken.ts").write_bytes(b"function (")
+    with session(binary, root) as client:
+        client.initialize("2025-06-18")
+        out["partial"] = client.tool("search_code", query="trialMarker", mode="declarations")
+    (root / "broken.ts").unlink()
+    with tempfile.TemporaryDirectory() as cache:
+        with session(binary, root, cache) as client:
+            client.initialize("2025-06-18")
+            client.tool("search_code", query="trialMarker", mode="declarations")
+        out["warmup"] = (Path(cache) / "declarations-v1.sqlite3").is_file()
+    return out
+
+
+def check_contract(binary):
+    oracle = Path(__file__).resolve().parents[2] / "benchmarks/rmcp-trial/native-contract.json"
+    expected = json.loads(oracle.read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory() as directory:
+        actual = exercise(binary.resolve(strict=True), Path(directory).resolve())
+    differences = sorted(key for key in actual.keys() | expected.keys()
+                         if key not in actual or key not in expected or actual[key] != expected[key])
+    assert not differences, f"stdio contract differs at {differences}"
+    print(f"Matched {len(expected)} frozen stdio observations")
+
+
+if __name__ == "__main__":
+    check_contract(Path(sys.argv[1]))

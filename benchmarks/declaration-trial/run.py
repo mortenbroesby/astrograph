@@ -4,7 +4,11 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from mcp_client import initialize
 
 HERE = Path(__file__).resolve().parent
 
@@ -48,6 +52,7 @@ def run(binary, mode, oracle, root):
     results = []
     with subprocess.Popen([binary, "serve", "--root", root], stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, text=True, encoding="utf-8") as server:
+        initialize(server)
         for i, case in enumerate(oracle["cases"]):
             if case.get("edit"):
                 path = root / "picker.ts"

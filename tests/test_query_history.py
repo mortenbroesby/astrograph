@@ -60,6 +60,10 @@ class QueryHistoryTests(unittest.TestCase):
             server = root / 'server'
             server.write_text('#!' + sys.executable + '''
 import json,sys
+init = json.loads(sys.stdin.readline())
+assert init['method'] == 'initialize'
+print(json.dumps(dict(id=init['id'], result=dict(protocolVersion=init['params']['protocolVersion']))), flush=True)
+assert json.loads(sys.stdin.readline())['method'] == 'notifications/initialized'
 for raw in sys.stdin:
     word = json.loads(raw)['params']['arguments']['query']
     line, start = (2, 6) if word == 'other' else (1, 0)

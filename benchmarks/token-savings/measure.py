@@ -11,6 +11,7 @@ import tiktoken
 
 BENCH = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BENCH))
+from mcp_client import batch_replies, batch_requests
 from targeted_read import PLANS
 
 SYMBOLS = {"tiny-unit-price": "price", "original-integrity-digest": "algorithmForPurpose"}
@@ -33,9 +34,10 @@ def measure(binary, label, plan, encoders):
     request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
         "name": "search_code", "arguments": {"mode": "declarations", "query": SYMBOLS[task]}}}
     raw = subprocess.check_output([binary, "serve", "--root", root],
-                                  input=json.dumps(request).encode() + b"\n",
+                                  input=batch_requests([request]).encode(),
                                   env=dict(os.environ, ASTROGRAPH_NO_CACHE="1"))
-    result = json.loads(raw)["result"]
+    reply, = batch_replies(raw)
+    result = reply["result"]
     if result["structuredContent"]["source_coverage"] != "complete":
         raise ValueError("Incomplete source coverage")
     text = [item["text"] for item in result["content"]]
