@@ -1327,11 +1327,12 @@
     ],
     "specs": [
       "specs/architecture/agent-interfaces.md",
-      "openspec/changes/trace-frontend-behavior/tasks.md",
       "openspec/changes/trace-frontend-behavior/projector-trace-labels.md"
     ],
     "write_roots": [
-      "benchmarks/bounded-traversal-trial/"
+      "benchmarks/bounded-traversal-trial/",
+      "engineering/backlog/224.md",
+      "openspec/changes/trace-frontend-behavior/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
