@@ -25,7 +25,7 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 
 | Priority | Backlog record | Decision or deliverable | Queue contract | Specification or change |
 | --- | --- | --- | --- | --- |
-| P0 | [#299](backlog/299.md) | Calibrate scoring on fresh held-out claims | `calibrate-citation-grading` | [Design](../openspec/changes/calibrate-citation-grading/design.md) |
+| P0 | [#299](backlog/299.md) | Calibrate scoring on fresh held-out claims | `recalibrate-citation-grading` | [Design](../openspec/changes/recalibrate-citation-grading/design.md) |
 | P0 | [#225](backlog/225.md) | Measure unprompted selection, grounded success and total cost | `grounded-trace-pairs` | [Protocol](../specs/architecture/agent-interfaces.md) |
 | P1 | [#225](backlog/225.md) | Compare one-shot CLI retrieval, MCP and shell | `native-cli-retrieval-trial` | [Interface trials](../specs/architecture/agent-interfaces.md) |
 | P1 | [#224](backlog/224.md) | Test one bounded, evidence-backed traversal | `bounded-traversal-trial` | [Interface trials](../specs/architecture/agent-interfaces.md) |

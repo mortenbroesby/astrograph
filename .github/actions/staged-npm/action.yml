@@ -2,7 +2,7 @@ name: Load host-tested native npm tarballs
 description: Verify the staging run and download both immutable host artifacts
 inputs:
   staging-run:
-    description: Successful engineering.yml run from the release source tree
+    description: Successful native npm staging run from the release source tree
     required: true
   fingerprint:
     description: Immutable expected bundle fingerprint selected at dispatch
@@ -23,7 +23,9 @@ runs:
         receipt=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
         jq -e --arg repo "$GITHUB_REPOSITORY" '
           .conclusion == "success" and .status == "completed" and
-          .path == ".github/workflows/engineering.yml" and
+          ((.path == ".github/workflows/release-staging.yml" and
+            .event == "workflow_dispatch" and .head_branch == "main") or
+           (.path == ".github/workflows/engineering.yml" and .event == "pull_request")) and
           .head_repository.full_name == $repo' <<<"$receipt" >/dev/null
         source_sha=$(jq -r .head_sha <<<"$receipt")
         staged_tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$source_sha" --jq .tree.sha)
