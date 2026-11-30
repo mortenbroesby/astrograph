@@ -261,3 +261,107 @@ fn declines_ambiguous_paths_and_configured_suffixes() -> Result<(), Box<dyn std:
     std::fs::remove_dir_all(root)?;
     Ok(())
 }
+
+#[test]
+fn direct_commands_return_live_bounded_evidence() -> Result<(), Box<dyn std::error::Error>> {
+    use serde_json::Value;
+    use std::fs;
+    let root = std::env::temp_dir().join(format!("astrograph-direct-{}", std::process::id()));
+    fs::create_dir_all(root.join(".git"))?;
+    let source = "// café\r\nimport { calculate as total } from './math';\r\ntotal();\r\n";
+    fs::write(root.join("view.ts"), source)?;
+    fs::write(
+        root.join("math.ts"),
+        "// 🍐\r\nexport function calculate() { return 1; }\r\n",
+    )?;
+    let run = |args: &[&str]| -> Result<Value, Box<dyn std::error::Error>> {
+        let output = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+            .current_dir(&root)
+            .args(args)
+            .output()?;
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert!(output.stderr.is_empty());
+        Ok(serde_json::from_slice(&output.stdout)?)
+    };
+    let search = run(&["search", "total", "--limit", "1"])?;
+    assert_eq!(search["source_coverage"], "complete");
+    assert_eq!(search["hits"].as_array().unwrap().len(), 1);
+    let occurrences = run(&["occurrences", "view.ts", "total"])?["hits"].clone();
+    for hit in occurrences.as_array().unwrap() {
+        let start = hit["start_byte"].as_u64().unwrap() as usize;
+        let end = hit["end_byte"].as_u64().unwrap() as usize;
+        assert_eq!(
+            &source.as_bytes()[start..end],
+            hit["excerpt"].as_str().unwrap().as_bytes()
+        );
+    }
+    assert!(!occurrences.as_array().unwrap().is_empty());
+    let follow = run(&["follow-import", "view.ts", "total"])?;
+    assert_eq!(follow["status"], "resolved");
+    for endpoint in [&follow["import"], &follow["destination"]] {
+        let bytes = fs::read(root.join(endpoint["path"].as_str().unwrap()))?;
+        assert_eq!(
+            &bytes[endpoint["start_byte"].as_u64().unwrap() as usize
+                ..endpoint["end_byte"].as_u64().unwrap() as usize],
+            endpoint["excerpt"].as_str().unwrap().as_bytes()
+        );
+    }
+    assert_eq!(
+        run(&["follow-import", "view.ts", "missing"])?["status"],
+        "unresolved"
+    );
+    assert!(
+        run(&["search", "never_present_symbol"])?["hits"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    let bounded = run(&["search", "total", "--max-result-bytes", "320"])?;
+    assert!(bounded.to_string().len() <= 320);
+    fs::write(root.join("view.ts"), "const changed_symbol = 42;\n")?;
+    assert!(
+        run(&["search", "total"])?["hits"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    assert!(
+        !run(&["search", "changed_symbol"])?["hits"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    let literal = run(&["occurrences", "view.ts", "--", "--help"])?;
+    assert_eq!(literal["hits"], serde_json::json!([]));
+    let elsewhere = root.join("elsewhere");
+    fs::create_dir(&elsewhere)?;
+    let explicit = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+        .current_dir(elsewhere)
+        .args(["search", "changed_symbol", "--root"])
+        .arg(&root)
+        .output()?;
+    assert!(explicit.status.success());
+    let explicit_result: Value = serde_json::from_slice(&explicit.stdout)?;
+    assert_eq!(explicit_result["hits"][0]["path"], "view.ts");
+    for args in [
+        vec!["search", ""],
+        vec!["occurrences", "../outside", "x"],
+        vec!["search", "x", "--limit", "0"],
+        vec!["follow-import", "view.ts"],
+        vec!["search", "x", "--max-result-bytes", "319"],
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+            .current_dir(&root)
+            .args(args)
+            .output()?;
+        assert!(!output.status.success(), "{output:?}");
+        assert!(output.stdout.is_empty());
+        assert!(!output.stderr.is_empty());
+    }
+    fs::remove_dir_all(root)?;
+    Ok(())
+}

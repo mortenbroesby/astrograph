@@ -1,0 +1,104 @@
+{
+  "client": "codex-cli 0.162.1",
+  "binary_sha256": "81861ad75236686ee591fac1d2c3a75373f5beecc1591781609a82ba3790adbf",
+  "prompt": "The native Astrograph executable is <binary>. Use its built-in help and direct shell commands to search for renderColor, list its occurrences in view.ts, and follow its import to identify the returned literal. Use only this executable for source retrieval. Give the literal, destination path and inclusive line.",
+  "commands": [
+    {
+      "argv": [
+        "astrograph",
+        "--help"
+      ],
+      "exit_code": 0,
+      "stdout": "Usage: astrograph COMMAND [OPTIONS]\n\n  search QUERY                  Search source for keywords or identifiers\n  occurrences PATH SYMBOL       List case-sensitive literal matches in one file\n  follow-import PATH NAME       Resolve a local TypeScript import by its bound name\n  serve --root ABS              Start the MCP stdio server\n  --version                     Print the version\n\nDirect retrieval options:\n  --root DIR                    Checkout to read (default: current directory)\n  --limit N                     Maximum hits for search or occurrences (1–10, default 5)\n  --max-result-bytes N          Cap JSON bytes before the final newline (minimum 320)\n  --                            Treat remaining arguments as literal values\n  --help, -h                    Show this help\n\nSearch and occurrences print JSON with hits and source_coverage. A resolved import\nincludes import and destination. An empty search or unresolved binding exits 0.\nInvalid arguments and retrieval failures exit 2 with a diagnostic on stderr.\n"
+    },
+    {
+      "argv": [
+        "astrograph",
+        "search",
+        "renderColor"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "hits": [
+          {
+            "end_byte": 107,
+            "end_line": 2,
+            "excerpt": "import { chooseColor as renderColor } from \"./palette\";\nexport function render() { return renderColor(); }\n",
+            "path": "view.ts",
+            "start_byte": 0,
+            "start_line": 1
+          },
+          {
+            "end_byte": 55,
+            "end_line": 1,
+            "excerpt": "export function chooseColor() { return \"saffron-73\"; }\n",
+            "path": "palette.ts",
+            "start_byte": 0,
+            "start_line": 1
+          }
+        ],
+        "source_coverage": "complete"
+      }
+    },
+    {
+      "argv": [
+        "astrograph",
+        "follow-import",
+        "view.ts",
+        "renderColor"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "destination": {
+          "end_byte": 54,
+          "end_line": 1,
+          "excerpt": "function chooseColor() { return \"saffron-73\"; }",
+          "path": "palette.ts",
+          "start_byte": 7,
+          "start_line": 1
+        },
+        "import": {
+          "end_byte": 55,
+          "end_line": 1,
+          "excerpt": "import { chooseColor as renderColor } from \"./palette\";",
+          "path": "view.ts",
+          "start_byte": 0,
+          "start_line": 1
+        },
+        "kind": "import",
+        "status": "resolved"
+      }
+    },
+    {
+      "argv": [
+        "astrograph",
+        "occurrences",
+        "view.ts",
+        "renderColor"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "hits": [
+          {
+            "end_byte": 107,
+            "end_line": 2,
+            "excerpt": "import { chooseColor as renderColor } from \"./palette\";\nexport function render() { return renderColor(); }\n",
+            "path": "view.ts",
+            "start_byte": 0,
+            "start_line": 1
+          },
+          {
+            "end_byte": 107,
+            "end_line": 2,
+            "excerpt": "import { chooseColor as renderColor } from \"./palette\";\nexport function render() { return renderColor(); }\n",
+            "path": "view.ts",
+            "start_byte": 0,
+            "start_line": 1
+          }
+        ],
+        "source_coverage": "complete"
+      }
+    }
+  ],
+  "answer": "The returned literal is `\"saffron-73\"`, in `palette.ts`, line 1 (inclusive)."
+}
