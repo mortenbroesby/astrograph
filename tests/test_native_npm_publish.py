@@ -7,17 +7,18 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from release.npm_publish import publish_verified, read_bundle
+from release.npm_publish import (PREVIOUS_LATEST, VERSION, check_release_ref, publish_release,
+                                 publish_verified, read_bundle)
 
 
-def stage_package(root, *, name="astrograph", dependencies=None, bin_path="bin/astrograph"):
+def stage_package(root, *, name="astrograph", dependencies=None, bin_path="bin/astrograph", version=VERSION):
     copies = []
     for target in ("darwin-arm64", "darwin-x64"):
         directory = root / ("native-npm-" + target)
         directory.mkdir(exist_ok=True)
-        copies.append(directory / "astrograph-2.0.0.tgz")
+        copies.append(directory / f"astrograph-{version}.tgz")
     with tarfile.open(copies[0], "w:gz") as archive:
-        manifest = {"name": name, "version": "2.0.0", "optionalDependencies": dependencies or {},
+        manifest = {"name": name, "version": version, "optionalDependencies": dependencies or {},
                     "bin": {"astrograph": bin_path}, "os": ["darwin"], "cpu": ["arm64", "x64"]}
         files = {"package/package.json": json.dumps(manifest).encode()}
         files["package/bin/astrograph"] = b"deterministic executable fixture"
@@ -50,6 +51,37 @@ class StagedPackageTest(unittest.TestCase):
                 stage_package(root, **options)
                 with self.assertRaises(ValueError):
                     read_bundle(root)
+
+    def test_tag_and_bundle_must_match_release_version(self):
+        check_release_ref(f"refs/tags/v{VERSION}")
+        for ref in ("refs/heads/main", f"refs/tags/v{PREVIOUS_LATEST}", f"refs/tags/v{VERSION}-rc.1"):
+            with self.subTest(ref=ref), self.assertRaisesRegex(ValueError, "Publication requires"):
+                check_release_ref(ref)
+        with tempfile.TemporaryDirectory() as tmp:
+            stage_package(Path(tmp), version=PREVIOUS_LATEST)
+            with self.assertRaisesRegex(ValueError, "Unexpected release package"):
+                read_bundle(Path(tmp))
+
+    def test_expected_latest_transition_and_retry(self):
+        path = Path("reviewed.tgz")
+        for latest in (PREVIOUS_LATEST, VERSION):
+            with self.subTest(latest=latest), patch("release.npm_publish.metadata", side_effect=[
+                {"dist-tags": {"latest": latest}}, {"dist-tags": {"latest": VERSION}},
+            ]), patch("release.npm_publish.publish_verified") as publish:
+                publish_release(path)
+                publish.assert_called_once_with(path)
+        for latest in (None, "1.0.4-alpha.255", "99.0.0"):
+            with self.subTest(latest=latest), patch("release.npm_publish.metadata", return_value={
+                "dist-tags": {"latest": latest},
+            }), patch("release.npm_publish.publish_verified") as publish:
+                with self.assertRaisesRegex(ValueError, "Unexpected current"):
+                    publish_release(path)
+                publish.assert_not_called()
+        with patch("release.npm_publish.metadata", return_value={"dist-tags": {"latest": PREVIOUS_LATEST}}), patch(
+            "release.npm_publish.publish_verified",
+        ):
+            with self.assertRaisesRegex(ValueError, "npm latest did not resolve"):
+                publish_release(path)
 
     def test_matching_registry_artifact_is_reused_and_conflict_stops_before_write(self):
         with tempfile.TemporaryDirectory() as tmp:

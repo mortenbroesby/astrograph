@@ -1,19 +1,25 @@
-"""Publish the reviewed Astrograph 2.0.0 tarball and verify registry bytes."""
+"""Publish the reviewed Astrograph tarball and verify registry bytes."""
 import argparse
 import base64
 import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tarfile
 import tempfile
 import time
+import tomllib
 from urllib.error import HTTPError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
-VERSION = "2.0.0"
+ROOT = Path(__file__).resolve().parents[1]
+with (ROOT / "Cargo.toml").open("rb") as manifest:
+    VERSION = tomllib.load(manifest)["package"]["version"]
+# Update this to the verified npm latest when preparing each release.
+PREVIOUS_LATEST = "2.0.0"
 REGISTRY = "https://registry.npmjs.org/"
 RUNNERS = {"darwin-arm64": "macos-15", "darwin-x64": "macos-15-intel"}
 
@@ -21,6 +27,20 @@ RUNNERS = {"darwin-arm64": "macos-15", "darwin-x64": "macos-15-intel"}
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def check_release_ref(ref):
+    require(re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", VERSION),
+            "The manifest must specify a stable release version")
+    require(ref == f"refs/tags/v{VERSION}", f"Publication requires the v{VERSION} tag")
+
+
+def publish_release(path):
+    latest = metadata("astrograph").get("dist-tags", {}).get("latest")
+    require(latest in (PREVIOUS_LATEST, VERSION), f"Unexpected current astrograph latest: {latest}")
+    publish_verified(path)
+    require(metadata("astrograph")["dist-tags"].get("latest") == VERSION,
+            f"npm latest did not resolve to {VERSION}")
 
 
 def read_bundle(root):
@@ -119,17 +139,21 @@ def smoke(spec, runner_os, runner_cpu, package):
         subprocess.run(["lipo", str(exe), "-verify_arch", "arm64", "x86_64"], check=True)
         reported = subprocess.check_output([str(exe), "--version"], text=True).strip().split()
         require(reported and reported[-1] == VERSION, "Wrong executable version")
-        subprocess.run(["python3", "rust/tests/native_stdio.py", str(exe)], check=True)
+        for probe in ("native_stdio.py", "native_cli.py"):
+            subprocess.run(["python3", "-B", str(ROOT / "rust/tests" / probe), str(exe)], check=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=["inspect", "bindings", "candidate", "publish", "latest"])
+    parser.add_argument("step", choices=["inspect", "bindings", "check-tag", "candidate", "publish", "latest"])
     parser.add_argument("directory", type=Path, nargs="?")
     parser.add_argument("--target", choices=RUNNERS)
     args = parser.parse_args()
     if args.step == "bindings":
         verify_binding()
+        return
+    if args.step == "check-tag":
+        check_release_ref(os.environ.get("GITHUB_REF", ""))
         return
     if args.directory is None:
         parser.error("staged tarball directory required")
@@ -142,10 +166,7 @@ def main():
         spec = str(package.resolve()) if args.step == "candidate" else "astrograph"
         smoke(spec, *args.target.split("-"), package)
         return
-    latest = metadata("astrograph").get("dist-tags", {}).get("latest")
-    require(latest in ("1.0.4-alpha.255", VERSION), f"Unexpected current astrograph latest: {latest}")
-    publish_verified(package)
-    require(metadata("astrograph")["dist-tags"].get("latest") == VERSION, "npm latest did not resolve to 2.0.0")
+    publish_release(package)
 
 
 if __name__ == "__main__":

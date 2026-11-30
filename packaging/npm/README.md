@@ -7,11 +7,11 @@ a selected declaration still matches the source after an edit.
 ## Install on macOS
 
 ```sh
-npm install --global astrograph@2.0.0
+npm install --global astrograph@2.1.0
 astrograph --version
 ```
 
-The expected output is `astrograph 2.0.0`. The package includes one universal
+The expected output is `astrograph 2.1.0`. The package includes one universal
 executable for Apple Silicon and Intel Macs. Installation works with npm
 lifecycle scripts disabled and requires no Rust compiler.
 

@@ -14,12 +14,14 @@ import tempfile
 import threading
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "packaging/npm"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "packaging/npm"))
 from stage import validate_archive
+from release.npm_publish import PREVIOUS_LATEST, VERSION
 
-VERSION = "2.0.0"
-FIXTURE_VERSION = "1.0.0"
-STDIO_TEST = Path(__file__).with_name("native_stdio.py").resolve()
+FIXTURE_VERSION = PREVIOUS_LATEST
+PROBES = ("native_stdio.py", "native_cli.py")
 
 
 def fixture_archive(root):
@@ -79,7 +81,8 @@ def exercise(root, url, archive_path):
     invalid = subprocess.run([command, "--version", "extra"], capture_output=True)
     assert invalid.returncode == 2 and not invalid.stdout, invalid
     assert invalid.stderr == b"Usage: astrograph --version | astrograph serve --root ABS\n", invalid
-    subprocess.run([sys.executable, "-B", STDIO_TEST, command], check=True)
+    for probe in PROBES:
+        subprocess.run([sys.executable, "-B", Path(__file__).with_name(probe), command], check=True)
 
     for version in (FIXTURE_VERSION, VERSION, FIXTURE_VERSION):
         install(root, url, "transitions", version)

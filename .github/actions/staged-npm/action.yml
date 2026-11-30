@@ -18,7 +18,7 @@ runs:
       run: |
         set -euo pipefail
         [[ "$RUN_ID" =~ ^[0-9]+$ ]]
-        test "$GITHUB_REF" = refs/tags/v2.0.0
+        python3 -B release/npm_publish.py check-tag
         git merge-base --is-ancestor "$GITHUB_SHA" origin/main
         receipt=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
         jq -e --arg repo "$GITHUB_REPOSITORY" '

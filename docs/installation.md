@@ -6,11 +6,11 @@ Install the native CLI on Apple Silicon or Intel. It works with npm lifecycle
 scripts disabled and requires no Rust compiler.
 
 ```sh
-npm install --global astrograph@2.0.0
+npm install --global astrograph@2.1.0
 astrograph --version
 ```
 
-Expect `astrograph 2.0.0`. From the checkout you want Codex to search, register
+Expect `astrograph 2.1.0`. From the checkout you want Codex to search, register
 the installed executable and confirm which checkout it will use:
 
 ```sh
@@ -23,7 +23,7 @@ declaration in that checkout and cite the file and line. To remove this
 registration, run `codex mcp remove astrograph`.
 
 The npm tarball contains one universal executable, its manifest, the package
-README and the license. The [GitHub release](https://github.com/mortenbroesby/astrograph/releases/tag/v2.0.0)
+README and the license. The [GitHub release](https://github.com/mortenbroesby/astrograph/releases/tag/v2.1.0)
 also provides a standalone binary archive and checksums.
 
 ## Build from source and connect a client
