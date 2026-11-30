@@ -1329,7 +1329,7 @@
       "priority": "P1 after the ordinary Codex baseline."
     },
     "acceptance": [
-      "Prototype search, scoped occurrences and local import resolution by calling existing Rust operations. Verify checkout selection, JSON, diagnostics, exit codes, unsupported and ambiguous bindings, exact bytes after edits and response budgets.",
+      "Use the shipped search, occurrences and follow-import commands and the existing MCP tools. Verify matching checkout selection, exact bytes, unresolved and ambiguous bindings and response budgets. Reproduce current request failures where possible and record schema, error and recovery.",
       "Compare shell, CLI and MCP on frozen tasks. Separate cold process and warm cache, report grounded successes, tool choice, fallback, latency and tokens including failures. Isolate optional skill exposure and its context cost."
     ],
     "specs": [
@@ -1343,27 +1343,31 @@
   },
   {
     "id": "bounded-traversal-trial",
-    "status": "planned",
+    "status": "approved",
     "depends_on": [
-      "grounded-trace-pairs"
+      "birthday-house-behavior-trace"
     ],
-    "goal": "Test whether composing one verified local binding chain reduces the cost of a grounded answer.",
+    "goal": "Test whether bounded composition of verified projector imports preserves exact evidence and reduces delivery overhead.",
     "alignment": {
-      "kind": "evaluation",
+      "kind": "product",
       "milestone": "Trace frontend behavior across files",
-      "observed_gap": "The current baseline has no matched measurement of this interface.",
-      "developer_benefit": "Test whether composing one verified local binding chain reduces the cost of a grounded answer.",
-      "priority": "P1 after the ordinary Codex baseline."
+      "observed_gap": "The exhaustive projector replay recovered both bindings but used more than 640 calls in each tree. A targeted individual-operation baseline and composition comparison are missing.",
+      "developer_benefit": "An agent can receive verified source for a local relationship with fewer round trips or less repeated evidence.",
+      "priority": "P1 diagnostic after the pinned projector trace. The formal client baseline continues behind prospective calibration."
     },
     "acceptance": [
-      "Compare composed and individual operations against original and edited independent labels. Return exact evidence and unresolved or ambiguous edges; exercise cycles, stale sources, depth, total work and byte ceilings.",
-      "Report cumulative calls, bytes, grounded success and observed client cost including fallback. Retain negative results and require a separate decision before adding a public tool."
+      "Freeze the same seed import sites, binary, source labels and budget for both arms. Use existing retrieval operations to compare a targeted set of individual calls with composition on the original and edited projector trees. Verify both binding endpoints against the independently pinned source and list labeled spans outside the slice.",
+      "Cap depth, underlying operations and cumulative serialized bytes. Deduplicate by source identity and span. Report cycles, unresolved or ambiguous destinations, partial coverage and truncation distinctly. Reject stale or wrong-sibling evidence and exercise a tight byte cap.",
+      "Record exact source coverage, modeled caller round trips, underlying operations, bytes inspected and delivered, failures and fallback. Require lower delivered bytes at equal source coverage within the work cap, or record round-trip-only savings as batching feasibility and justify any client trial separately. Preserve negative results."
     ],
     "specs": [
-      "specs/architecture/agent-interfaces.md"
+      "specs/architecture/agent-interfaces.md",
+      "openspec/changes/trace-frontend-behavior/projector-trace-labels.md"
     ],
     "write_roots": [
-      "benchmarks/bounded-traversal-trial/"
+      "benchmarks/bounded-traversal-trial/",
+      "engineering/backlog/224.md",
+      "openspec/changes/trace-frontend-behavior/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
@@ -1427,8 +1431,18 @@
       "Cargo.toml",
       "Cargo.lock",
       "rust/tests/",
-      "tests/",
-      "benchmarks/",
+      "tests/compact_stdio.py",
+      "tests/test_paired_resources.py",
+      "tests/test_query_history.py",
+      "benchmarks/declaration-trial/run.py",
+      "benchmarks/local-index/paired_resources.py",
+      "benchmarks/local-index/run.py",
+      "benchmarks/local-index/scaling/measure.py",
+      "benchmarks/mcp_client.py",
+      "benchmarks/retrieval.rs",
+      "benchmarks/selected_stdio.py",
+      "benchmarks/semantic-trial/run.py",
+      "benchmarks/token-savings/measure.py",
       ".github/workflows/engineering.yml",
       "openspec/changes/adopt-rmcp/tasks.md",
       "docs/development.md",

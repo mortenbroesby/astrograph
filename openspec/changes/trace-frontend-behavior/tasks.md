@@ -55,6 +55,12 @@ The [discovery diagnosis](../archive/2026-11-29-diagnose-behavior-discovery/task
   The initial handle check assumed `ok`; public stdio returned `current`, and the
   corrected replay passed. Runtime behavior remains inferred from source.
 
+### 2.5 Evaluate bounded evidence composition
+
+- [ ] Compare individual calls with a composed response under `bounded-traversal-trial`. Use the same pinned binary, checkout, seeds and evidence requirements in both arms. Start at the two projector import sites and verify both independent bindings against the original and edited labels. List the labeled spans outside this slice. An aggregate response over two independent bindings does not establish a multi-hop chain.
+- [ ] Freeze depth, operation and cumulative byte caps before running. Deduplicate identical evidence by source identity and span. Stop at cycles, unresolved or ambiguous destinations and budget limits. Check retargeting, same-name distractors, stale evidence and verify that a tight budget reports missing evidence.
+- [ ] Report source coverage, caller round trips, underlying retrieval operations, total serialized result bytes inspected and delivered, and any fallback. Record the decision on whether to test composition with a real client. Formal adoption and grounded-answer cost remain with `grounded-trace-pairs`.
+
 ## 3. Decide daily-use readiness
 
 - [ ] 3.1 After 2.3, use `grounded-trace-pairs` to run order-balanced fresh Codex sessions on both features with native tools and with Astrograph available. Score every required hop and retain failures, fallback reads and zero tool use.

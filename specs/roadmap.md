@@ -2,7 +2,7 @@
 
 ## Product goal
 
-An agent should be able to explain an unfamiliar behavior, trace it across files, and cite the current source for each step. Astrograph supplies that evidence from one local checkout within the caller’s response budget.
+An agent should be able to explain an unfamiliar behavior, trace it across files, and cite the current source for each step. The next milestone is to establish whether agents using Astrograph reach grounded answers more efficiently than agents using their ordinary tools. Astrograph supplies evidence from one local checkout within the caller’s response budget.
 
 The first release targets frontend TypeScript and React in Codex CLI. Repository hosting, automated edits and organization-wide search are outside its scope.
 
@@ -28,6 +28,8 @@ Throughout, require exact source bytes, worktree isolation and truthful reportin
 
 Use the [acceptance scenarios](implementation/acceptance.md) to design a trial and the [benchmark protocol](implementation/benchmarks.md) to score it. The [engineering backlog](../engineering/BACKLOG.md) tracks outstanding decisions and delivery evidence. The [task queue](../engineering/tasks.json) defines individual execution contracts.
 
+The [performance measurement roadmap](../engineering/backlog/238.md#performance-measurement-roadmap) takes repeated use from a current-release baseline to a calibrated PR comparison and a held-out agent study.
+
 ## Current delivery priority
 
 Astrograph 2.0.0 shipped through npm and GitHub Releases. Clean public npm installations passed on Apple Silicon and Intel Macs, including stdio source retrieval. [Deployment receipt](../engineering/backlog/304.md#verified-delivery)
@@ -38,4 +40,6 @@ Installed tool discovery and directed invocation passed in [#327](https://github
 
 ## Next retrieval decision
 
-Use the measured source gaps, repeated calls and agent choices to select the first interface experiment. Compare the official Rust MCP SDK against current stdio behavior, one-shot CLI retrieval against shell and persistent MCP, and one bounded native traversal against individual calls. Schema optimization and additional client or platform coverage follow the baseline. [Local interface plan and decision criteria](architecture/agent-interfaces.md)
+Run one bounded composition diagnostic alongside prospective calibration. Compare a short sequence of individual retrieval operations with a single composed result on the pinned original and edited projector fixtures. Use exact source coverage, unresolved outcomes and cumulative work and bytes to decide whether composition merits a client trial. The formal baseline remains the gate for claims about natural adoption and cost per grounded answer.
+
+Compare shipped one-shot CLI retrieval, MCP and ordinary shell once the baseline is available. Diagnose reproducible tool-request failures using the current schema. Broader TypeScript relationships follow demonstrated gaps, and a public composition operation requires a separate decision. [Strategic assessment #354](https://github.com/mortenbroesby/astrograph/issues/354) · [Local interface plan and decision criteria](architecture/agent-interfaces.md)

@@ -11,7 +11,7 @@ GitHub Issues is the inbox. Use the [issue template](../.github/ISSUE_TEMPLATE/i
 P0 is the highest priority. Read top to bottom within each tier. Issue titles retain their historical priorities. This table owns the current order.
 
 - **P0 — current delivery.** Measure natural tool selection and grounded success in Codex. Complete prospective grading calibration before the paired runs.
-- **P1 — next product work and prerequisites.** Compare local interfaces against the measured baseline. Keep production adoption of an SDK, CLI or composed operation as a separate decision.
+- **P1 — next product work and prerequisites.** Run the bounded evidence-composition diagnostic alongside P0 calibration. Compare local interfaces against the measured client baseline. A public composed operation requires a separate decision.
 - **P2 — supporting work.** Advance when the higher-priority journey needs the result.
 - **P3 — conditional engineering work.** Review when a concrete integration or dependency decision needs evidence.
 - **P4 — parked work.** Reconsider when a measured product limitation or changed owner priority justifies the experiment.
@@ -27,8 +27,8 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 | --- | --- | --- | --- | --- |
 | P0 | [#299](backlog/299.md) | Calibrate scoring on fresh held-out claims | `recalibrate-citation-grading` | [Design](../openspec/changes/recalibrate-citation-grading/design.md) |
 | P0 | [#225](backlog/225.md) | Measure unprompted selection, grounded success and total cost | `grounded-trace-pairs` | [Protocol](../specs/architecture/agent-interfaces.md) |
-| P1 | [#225](backlog/225.md) | Compare one-shot CLI retrieval, MCP and shell | `native-cli-retrieval-trial` | [Interface trials](../specs/architecture/agent-interfaces.md) |
-| P1 | [#224](backlog/224.md) | Test one bounded, evidence-backed traversal | `bounded-traversal-trial` | [Interface trials](../specs/architecture/agent-interfaces.md) |
+| P1 | [#224](backlog/224.md) | Test bounded evidence composition on verified projector bindings in parallel with P0 | `bounded-traversal-trial` | [Diagnostic acceptance](../openspec/changes/trace-frontend-behavior/tasks.md#25-evaluate-bounded-evidence-composition) |
+| P1 | [#225](backlog/225.md) | Compare shipped CLI retrieval, MCP and shell after the client baseline | `native-cli-retrieval-trial` | [Interface trials](../specs/architecture/agent-interfaces.md) |
 | P1 | [#174](backlog/174.md) | Establish comparable Stage 0 baselines | `native-baselines` | [Design](../openspec/changes/replay-comparator-evidence/design.md) |
 | P1 | [#230](backlog/230.md) | Verify portable source identity and private cache behavior | `portable-source-cache` | [Design](../specs/architecture/README.md) |
 | P2 | [#231](backlog/231.md) | Compare binding infrastructure before expanding supported syntax | `binding-infrastructure-trial` | [Design](../openspec/changes/verify-local-import-step/design.md) |
