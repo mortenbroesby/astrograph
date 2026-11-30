@@ -2,7 +2,7 @@
 
 **Retain the native adapter.** Both clients completed the retrieval journey with rmcp, but the prototype changes error and schema contracts, increases release size and memory, and still requires application validation. Revisit the choice if a required protocol capability outweighs those costs and a separate migration resolves the observed differences.
 
-The trial compares Astrograph at `eb4350ba` with a stand-alone server using the official Rust SDK, rmcp 3.12.0. Both servers compile the same search, declaration, import, selection, index, filesystem and response code. The SDK adapter owns the transport and dispatches typed tool parameters into those modules. Its package and lockfile live under the benchmark directory. [Issue #232](https://github.com/mortenbroesby/astrograph/issues/232) · [Replay commands](../../benchmarks/rmcp-trial/README.md) · [Rust SDK](https://github.com/modelcontextprotocol/rust-sdk)
+The trial compares Astrograph at `eb4350ba` with a stand-alone server using the official Rust SDK, rmcp 3.12.0. Both servers compile the same search, declaration, import, selection, index, filesystem and response code. The SDK adapter owns the transport and dispatches typed tool parameters into those modules. The historical replay checkout contains the trial package and its lockfile. [Issue #232](https://github.com/mortenbroesby/astrograph/issues/232) · [Replay commands](../../benchmarks/rmcp-trial/README.md) · [Rust SDK](https://github.com/modelcontextprotocol/rust-sdk)
 
 ## Runtime and maintenance
 
@@ -36,7 +36,7 @@ Intel macOS 13.7.8, Rust 1.90.0, release profile, ten alternating fresh-process 
 | Median startup, ms | 13.19 | 14.92 |
 | Median peak RSS, bytes | 1,099,776 | 2,402,304 |
 
-The separate trial workflow runs the same compatibility probe and lifecycle comparison on Linux, Apple Silicon macOS and Windows. The Unix jobs also report paired process measurements. Each successful comparison uploads both adapters' full results. Real client receipts here cover Intel macOS. There is no production dependency or public migration in this evaluation.
+The separate trial workflow ran the same compatibility probe and lifecycle comparison on Linux, Apple Silicon macOS and Windows. The Unix jobs also reported paired process measurements. Each successful comparison uploaded both adapters' full results. Real client receipts here cover Intel macOS. There is no production dependency or public migration in this evaluation.
 
 The hosted Linux x86-64, macOS arm64 and Windows jobs all reproduced the same four differences and passed the bounded lifecycle checks at `9941c216`. The following measurements use the same sampler and each host's native release builds. [Platform run and downloadable comparisons](https://github.com/mortenbroesby/astrograph/actions/runs/46314775259)
 
