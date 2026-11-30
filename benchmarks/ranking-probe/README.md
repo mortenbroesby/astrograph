@@ -23,7 +23,9 @@ Birthday House uses the existing benchmark's generated original and edited workt
 
 Across all sixteen snapshots the scorer accepted every required span and edge. Each binary used 672 calls and 1,040,437 result bytes on the original tree, and 643 calls and 1,040,879 result bytes on the edited tree. Median whole-snapshot times were 6.340 s (base) and 6.517 s (candidate) on the original, and 5.827 s and 5.819 s on the edited tree. The trace starts from behavior words and uses occurrence and import operations for later hops. This exact-expression preference did not reduce its work.
 
-**Decision:** keep the benchmark cases and reject the production ranking change. The [frozen candidate](https://github.com/mortenbroesby/astrograph/commit/826cd5fe5c4fa83e12a196946e0e3e5bed849880) preserves the tested implementation for reproduction. The observed improvement applies to two known expressions. The independently chosen expressions showed no coverage or cost difference, and the behavior trace has the same call count and result size. Promotion would require a measured benefit on fresh, previously failing questions and verification against the current SDK adapter. The timing observations came from a shared Intel Mac. They cannot establish a latency win.
+**Decision:** prefer exact expressions in production lexical search for the demonstrated lookup task. Within the existing eligible passages, a case-sensitive literal match ranks ahead of token-only matches when the input contains a dot, opening parenthesis or opening bracket. Ordinary word queries retain their existing ranking. The [release-era candidate](https://github.com/mortenbroesby/astrograph/commit/826cd5fe5c4fa83e12a196946e0e3e5bed849880) preserves the implementation used for the original comparison.
+
+The observed benefit is finding the implementation when the caller already knows an expression. The application trace showed identical work. Searches by behavior description and scoped occurrence searches still need their own evidence. Timings came from a shared Intel Mac. They cannot establish a latency win.
 
 ## Reproduce
 
