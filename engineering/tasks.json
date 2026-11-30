@@ -1332,5 +1332,37 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
+  },
+  {
+    "id": "direct-cli-retrieval",
+    "status": "approved",
+    "depends_on": [
+      "local-import-binding"
+    ],
+    "goal": "Let a shell-capable agent retrieve source evidence using the native CLI.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "The native CLI exposes retrieval only through a persistent server.",
+      "developer_benefit": "Agents can discover and invoke three source operations directly.",
+      "priority": "Owner requested the direct CLI after the SDK decision; comparative grading remains separately scheduled."
+    },
+    "acceptance": [
+      "Expose search QUERY, occurrences PATH SYMBOL and follow-import PATH NAME with discoverable help, current directory or --root, structured JSON stdout, useful stderr and nonzero failures. Share retrieval logic and preserve existing stdio behavior.",
+      "Demonstrate exact source ranges, current results after edits, limits and serialized output budgets, empty or unresolved results and invalid inputs on the built binary. Verify a shell-capable agent completes the three-command journey on an original fixture."
+    ],
+    "specs": [
+      "openspec/changes/direct-cli-retrieval/specs/direct-cli-retrieval/spec.md",
+      "openspec/changes/direct-cli-retrieval/design.md"
+    ],
+    "write_roots": [
+      "src/",
+      "rust/tests/cli.rs",
+      "README.md",
+      "openspec/changes/direct-cli-retrieval/tasks.md",
+      "benchmarks/direct-cli/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
   }
 ]
