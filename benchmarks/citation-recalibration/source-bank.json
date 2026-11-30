@@ -1,0 +1,266 @@
+[
+  {
+    "id": "amber",
+    "question": "How long does Amber keep an idle reservation?",
+    "source": [
+      "Amber releases an idle reservation after twelve minutes.\n",
+      "An Amber reservation with no activity expires at the twelve minute mark.\n",
+      "Amber prints invoices on ivory paper.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "birch",
+    "question": "Where does Birch deliver a parcel rejected by the receiving desk?",
+    "source": [
+      "Birch returns a rejected parcel to the origin depot.\n",
+      "A receiving desk rejection routes a Birch parcel back to its starting depot.\n",
+      "Birch closes its cafe on Tuesdays.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "cedar",
+    "question": "Which key unlocks a sealed Cedar journal?",
+    "source": [
+      "A Cedar journal opens with the custodian key.\n",
+      "Only the custodian key releases the lock on a sealed Cedar journal.\n",
+      "Cedar archive carts have six wheels.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "dune",
+    "question": "At what water level does Dune stop its intake pump?",
+    "source": [
+      "Dune stops the intake pump at a water level of forty centimetres.\n",
+      "The Dune intake cutoff is triggered when the level reaches forty centimetres.\n",
+      "Dune labels outgoing boxes with green ink.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "elm",
+    "question": "What must an Elm operator do before replacing a filter?",
+    "source": [
+      "An Elm operator must depressurize the chamber before replacing a filter.\n",
+      "Elm filter replacement requires the chamber pressure to be released first.\n",
+      "Elm staff take their meals in the west room.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "fjord",
+    "question": "Who signs the Fjord nightly reconciliation sheet?",
+    "source": [
+      "The shift supervisor signs the Fjord nightly reconciliation sheet.\n",
+      "Fjord assigns the nightly reconciliation signature to the shift supervisor.\n",
+      "Fjord delivery vans use winter tires.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "glen",
+    "question": "Which format does Glen use for exported coordinates?",
+    "source": [
+      "Glen exports coordinates in decimal degrees.\n",
+      "The Glen coordinate export format represents degrees as decimal numbers.\n",
+      "Glen workstations have adjustable lamps.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "heath",
+    "question": "When may a Heath voucher be redeemed?",
+    "source": [
+      "A Heath voucher may be redeemed during the calendar month of issue.\n",
+      "Heath accepts voucher redemption only within the month in which it was issued.\n",
+      "Heath visitor badges have a violet stripe.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "iris",
+    "question": "How many witnesses are required for an Iris vault opening?",
+    "source": [
+      "An Iris vault opening requires two witnesses.\n",
+      "Iris vault procedure calls for a pair of witnesses at each opening.\n",
+      "Iris lunch trays are stored upright.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "juniper",
+    "question": "What happens to Juniper batches that fail the acidity check?",
+    "source": [
+      "Juniper discards a batch that fails the acidity check.\n",
+      "An unsuccessful acidity test sends the Juniper batch to disposal.\n",
+      "Juniper meeting rooms are named after hills.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "kelp",
+    "question": "Which channel carries Kelp emergency announcements?",
+    "source": [
+      "Kelp emergency announcements use channel seven.\n",
+      "Channel seven is reserved for emergency announcements at Kelp.\n",
+      "Kelp uniforms include a grey cap.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "larch",
+    "question": "Where does Larch store unsigned inspection forms?",
+    "source": [
+      "Larch stores unsigned inspection forms in the pending drawer.\n",
+      "Inspection forms awaiting signatures belong in the Larch pending drawer.\n",
+      "Larch paints stair railings yellow.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "moss",
+    "question": "What temperature must Moss specimens maintain during transport?",
+    "source": [
+      "Moss specimens travel at four degrees Celsius.\n",
+      "The Moss transport set point for specimens is four degrees Celsius.\n",
+      "Moss orders stationery each Thursday.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "north",
+    "question": "Which direction must the North antenna face for calibration?",
+    "source": [
+      "The North antenna must face due east during calibration.\n",
+      "North calibration procedure aligns the antenna toward geographic east.\n",
+      "North maintains a rooftop vegetable bed.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "opal",
+    "question": "How does Opal mark a withdrawn ledger entry?",
+    "source": [
+      "Opal marks a withdrawn ledger entry with a double red line.\n",
+      "Two red lines identify ledger entries withdrawn at Opal.\n",
+      "Opal stores umbrellas near the lobby.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "pine",
+    "question": "What is the maximum payload of a Pine service lift?",
+    "source": [
+      "A Pine service lift carries at most six hundred kilograms.\n",
+      "The rated payload limit for the Pine service lift is six hundred kilograms.\n",
+      "Pine posts menus in three languages.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "quartz",
+    "question": "Who may authorize a Quartz overnight transfer?",
+    "source": [
+      "Only the duty manager may authorize a Quartz overnight transfer.\n",
+      "Quartz overnight transfers require authorization from the duty manager.\n",
+      "Quartz gardeners water the roses at dawn.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "reed",
+    "question": "What does Reed do when a meter has no serial number?",
+    "source": [
+      "Reed quarantines a meter that has no serial number.\n",
+      "A missing serial number places the Reed meter in quarantine.\n",
+      "Reed uses round tables for training.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "spruce",
+    "question": "Which container holds Spruce used cleaning cloths?",
+    "source": [
+      "Spruce puts used cleaning cloths in the blue bin.\n",
+      "The blue bin is the designated receptacle for used Spruce cleaning cloths.\n",
+      "Spruce maps the local cycling routes.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "tarn",
+    "question": "What triggers the Tarn overflow gate?",
+    "source": [
+      "The Tarn overflow gate opens when the reservoir exceeds ninety percent capacity.\n",
+      "Reservoir capacity above ninety percent triggers the Tarn overflow opening.\n",
+      "Tarn reception has a brass clock.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "umber",
+    "question": "When does Umber rotate the public access code?",
+    "source": [
+      "Umber rotates the public access code every Monday at noon.\n",
+      "Each Monday noon is the scheduled replacement time for the Umber public access code.\n",
+      "Umber files travel receipts by destination.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "vale",
+    "question": "Which evidence does Vale require to reopen a closed ticket?",
+    "source": [
+      "Vale requires a new diagnostic log to reopen a closed ticket.\n",
+      "A fresh diagnostic log is necessary for reopening a Vale ticket.\n",
+      "Vale supplies ceramic mugs to visitors.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "willow",
+    "question": "How are Willow damaged batteries transported?",
+    "source": [
+      "Willow transports damaged batteries in insulated steel containers.\n",
+      "Insulated steel containers are mandatory for Willow shipments of damaged batteries.\n",
+      "Willow rehearsal rooms have cork floors.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  },
+  {
+    "id": "yarrow",
+    "question": "What does a Yarrow technician record after a seal inspection?",
+    "source": [
+      "A Yarrow technician records the seal identifier after inspection.\n",
+      "The post-inspection record at Yarrow must include the identifier of the inspected seal.\n",
+      "Yarrow cafeteria windows face south.\n"
+    ],
+    "extra_source": "Restricted notes are not part of the permitted manual.\n",
+    "unsupported": "This procedure also requires approval from the regional director."
+  }
+]
