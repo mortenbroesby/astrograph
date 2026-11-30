@@ -1,7 +1,7 @@
 {
   "client": "codex-cli 0.162.1",
   "binary_sha256": "81861ad75236686ee591fac1d2c3a75373f5beecc1591781609a82ba3790adbf",
-  "prompt": "The native Astrograph executable is <binary>. Use its built-in help and direct shell commands to search for renderColor, list its occurrences in view.ts, and follow its import to identify the returned literal. Use only this executable for source retrieval. Give the literal, destination path and inclusive line.",
+  "prompt": "The native Astrograph executable is ./astrograph. Use its built-in help and direct shell commands to search for renderColor, list its occurrences in view.ts, and follow its import to identify the returned literal. Use only this executable for source retrieval. Give the literal, destination path and inclusive line.",
   "commands": [
     {
       "argv": [
@@ -14,8 +14,42 @@
     {
       "argv": [
         "astrograph",
+        "occurrences",
+        "view.ts",
+        "renderColor",
+        "--limit",
+        "10"
+      ],
+      "exit_code": 0,
+      "stdout": {
+        "hits": [
+          {
+            "end_byte": 107,
+            "end_line": 2,
+            "excerpt": "import { chooseColor as renderColor } from \"./palette\";\nexport function render() { return renderColor(); }\n",
+            "path": "view.ts",
+            "start_byte": 0,
+            "start_line": 1
+          },
+          {
+            "end_byte": 107,
+            "end_line": 2,
+            "excerpt": "import { chooseColor as renderColor } from \"./palette\";\nexport function render() { return renderColor(); }\n",
+            "path": "view.ts",
+            "start_byte": 0,
+            "start_line": 1
+          }
+        ],
+        "source_coverage": "complete"
+      }
+    },
+    {
+      "argv": [
+        "astrograph",
         "search",
-        "renderColor"
+        "renderColor",
+        "--limit",
+        "10"
       ],
       "exit_code": 0,
       "stdout": {
@@ -68,37 +102,7 @@
         "kind": "import",
         "status": "resolved"
       }
-    },
-    {
-      "argv": [
-        "astrograph",
-        "occurrences",
-        "view.ts",
-        "renderColor"
-      ],
-      "exit_code": 0,
-      "stdout": {
-        "hits": [
-          {
-            "end_byte": 107,
-            "end_line": 2,
-            "excerpt": "import { chooseColor as renderColor } from \"./palette\";\nexport function render() { return renderColor(); }\n",
-            "path": "view.ts",
-            "start_byte": 0,
-            "start_line": 1
-          },
-          {
-            "end_byte": 107,
-            "end_line": 2,
-            "excerpt": "import { chooseColor as renderColor } from \"./palette\";\nexport function render() { return renderColor(); }\n",
-            "path": "view.ts",
-            "start_byte": 0,
-            "start_line": 1
-          }
-        ],
-        "source_coverage": "complete"
-      }
     }
   ],
-  "answer": "The returned literal is `\"saffron-73\"`, in `palette.ts`, line 1 (inclusive)."
+  "answer": "The returned literal is **`\"saffron-73\"`**, in [palette.ts](/private/tmp/astrograph-direct-proof-4o9ft1_7/palette.ts:1), inclusive line **1**."
 }
