@@ -18,7 +18,7 @@ Run `astrograph --help` to list commands and `astrograph --version` to print the
 | `--max-result-bytes N` | Cap the JSON response size before its final newline. The minimum is 320 bytes. |
 | `--` | Treat remaining arguments as literal values, including values starting with a dash. |
 
-For example, `astrograph search --limit 3 -- --debug` searches for the literal `--debug` and returns at most three hits.
+For example, `astrograph search --limit 3 -- --debug` passes `--debug` as the search query and returns at most three hits.
 
 ## Reading results
 
