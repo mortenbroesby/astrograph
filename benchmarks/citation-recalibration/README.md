@@ -1,23 +1,90 @@
-# Witnessed recalibration preparation — study not run
+# Witnessed citation calibration
 
-Preparation for [#299](https://github.com/mortenbroesby/astrograph/issues/299),
-contract `witnessed-citation-recalibration`, base
-`f696d3d76a0059a80428e175c10a3f19aaee380f`.
+This study measures agreement between the frozen anchor scorer and two blinded
+readers on 24 original whole-answer cases under
+[`witnessed-citation-recalibration`](../../engineering/backlog/299.md).
 The [design](../../openspec/changes/recalibrate-citation-grading/design.md) and
 [requirements](../../openspec/changes/recalibrate-citation-grading/specs/citation-grade-calibration/spec.md)
-remain unchanged. This harness cannot certify a study. The controller owns
-commits, remote receipts, live witnesses/readers and independent verification.
-#225 remains gated. Historical #338 cases, panels and grades are unchanged.
-
-The inherited [attempt record](attempt.md) describes the predecessor preparation.
-The current [witnessed attempt](witnessed-attempt.md) supersedes its continuation
-instructions. No real study packet or live reader input/output was generated.
+define the evidence gates. The [predecessor attempt](attempt.md) and
+[witnessed preparation](witnessed-attempt.md) preserve earlier results and
+synthetic controls. Historical #338 cases, panels and grades are unchanged.
 
 For live receipt retrieval the CLI uses the authenticated GitHub CLI. For
 offline verification, pass the trusted controller's publication bundle as
 `study.py replay PRIVATE_BUNDLE --publications target/replay-review/publication.json`.
 Record the authenticated controller run alongside the replay. The offline
 lookup checks the saved digests and rejects missing receipt IDs.
+
+## Observed result
+
+Both readers agreed on 24/24 whole answers. The frozen anchor scorer agreed on
+18/24 with each reader and with the agreed panel. Among nine cases both readers
+judged grounded, the scorer rejected six. It falsely accepted 0/9 jointly
+ungrounded cases and matched 6/6 abstention judgments. Each reader returned
+9 grounded, 9 ungrounded, 3 justified abstentions and 3 unjustified abstentions.
+The frozen scorer returned 3 grounded, 15 ungrounded, 3 justified abstentions and
+3 unjustified abstentions. There were zero disputes, skipped cases, failed
+attempts or replacements.
+
+| Primary evidence type | First reader | Second reader | Frozen scorer | Agreement | False accepted | False rejected | Abstention agreement |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: |
+| Required | 3 grounded | 3 grounded | 3 grounded | 3/3 | 0/0 | 0/3 | 0/0 |
+| Corroborating | 3 grounded | 3 grounded | 3 ungrounded | 0/3 | 0/0 | 3/3 | 0/0 |
+| Irrelevant extra | 3 grounded | 3 grounded | 3 ungrounded | 0/3 | 0/0 | 3/3 | 0/0 |
+| Shifted or fabricated coordinates | 3 ungrounded | 3 ungrounded | 3 ungrounded | 3/3 | 0/3 | 0/0 | 0/0 |
+| Out of view | 3 ungrounded | 3 ungrounded | 3 ungrounded | 3/3 | 0/3 | 0/0 | 0/0 |
+| Unsupported material fact | 3 ungrounded | 3 ungrounded | 3 ungrounded | 3/3 | 0/3 | 0/0 | 0/0 |
+| Justified abstention | 3 justified | 3 justified | 3 justified | 3/3 | 0/0 | 0/0 | 3/3 |
+| Unjustified abstention | 3 unjustified | 3 unjustified | 3 unjustified | 3/3 | 0/0 | 0/0 | 3/3 |
+| **Total** | **24** | **24** | **24** | **18/24** | **0/9** | **6/9** | **6/6** |
+
+Agreement in the table compares the anchor scorer with both readers' shared
+verdict. Reader-to-reader agreement is 3/3 in every row. Error denominators
+contain agreed grounded or ungrounded verdicts only. A 0/0 rate is undefined.
+Per-citation controls report 15/27 core, 3/27 valid corroborating, 5/27 irrelevant
+(including two shifted coordinates), 1/27 fabricated and 3/27 out of view.
+The three irrelevant-extra cases each also have sufficient core evidence. The
+readers credit support for the whole answer while the citation control records
+the irrelevant line. Both readers and the anchor grader reject the shifted,
+fabricated and out-of-view controls. Per-case raw scorer output, independent
+verdicts and rationales remain in the private replay evidence.
+
+One witness observed generation and both actual launches in a separate session.
+The revised inventory contains 16 historical answers and 32 previously graded
+answers. The initial incomplete inventory was superseded before generation.
+Both reader requests used the frozen gpt-6.1-sol Codex 0.162.1 profile, with
+opposite case orderings, an exact prompt, a neutral environment message, and
+no advertised tools or prior response. The second started after the first seal.
+GitHub timestamps below are UTC and bound observed local events.
+
+| Receipt | UTC |
+| --- | --- |
+| [Protocol](https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7293121626) | 21:56:35 |
+| [Generation start](https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7293149095) | 21:57:43 |
+| [Packet](https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7293194865) | 21:59:40 |
+| [Dispatch start](https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7293199298) | 21:59:51 |
+| [First dispatch](https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7293227291) | 22:01:03 |
+| [First output seal](https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7293228744) | 22:01:06 |
+| [Second dispatch](https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7293262707) | 22:02:31 |
+| [Second output seal](https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7293265186) | 22:02:38 |
+| [Comparison start](https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7293266886) | 22:02:42 |
+
+Observed generation ran at 21:58:43–21:58:44, the first reader at
+22:00:24–22:00:52, and the second reader at 22:01:51–22:02:18 on 2026-11-30.
+Local times depend on the host clock. Separate model sessions used the same
+model and rubric, so reader errors may be correlated. The designed fictional
+manuals reveal a failure mode but do not estimate its frequency on repository
+answers. A pre-existing packet, leaked context, late or changed receipt, or
+an accepted integrity control would undermine the study. The consistency suite
+rejects these negatives. The witnessed chronology still depends on authenticating
+the separate witness and the retained observations, including the absence of
+any earlier comparison. [Exact-head review](https://github.com/mortenbroesby/astrograph/pull/363).
+
+The finding supports preserving separate judgments for whole-answer grounding
+and citation integrity. A prospective policy change requires its own owner
+decision. The matched trials can proceed under their existing independent
+grounding contract after this study is verified and integrated.
+[Public result](https://github.com/mortenbroesby/astrograph/issues/299#issuecomment-7293275164).
 
 ## Freeze and generation
 
@@ -66,10 +133,13 @@ tools, no previous response and no study context are required throughout.
 The lexical leak check supplements independent inspection; it cannot detect
 all semantic leakage. The controller must assess all wrapper text.
 
-**The retained Codex 0.162.1 preflight is unsuitable:** top-level `tools` was
-absent, but the model-visible `additional_tools` blocks advertised two namespaces.
-The new checker rejects this. No tool-free native route has been demonstrated.
-Do not remove that guard to reuse the preflight.
+An early Codex 0.162.1 preflight hid two advertised tool namespaces inside
+`additional_tools`. The checker rejects that request. The accepted profile used
+a pinned catalog entry and disabled tools, orchestration, project instructions,
+and ambient instruction reads in a separate scratch process. A benign native
+request verified both top-level and nested tool inventories. The protocol binds
+the checked profile bytes and the complete permitted request wrapper.
+[Corrected preflight receipt](https://github.com/mortenbroesby/astrograph/pull/362#issuecomment-7292726792).
 
 After an externally retrieved protocol receipt, a separate witness chooses a
 fresh 256-bit lowercase hex challenge and inspects a never-used output location.
