@@ -1,0 +1,23 @@
+{
+  "express": [
+    [["lib/application.js", 181, 181], ["lib/application.js", 498, 499], ["lib/router/index.js", 509, 509], ["lib/router/index.js", 521, 521], ["lib/router/route.js", 147, 149]],
+    [["lib/application.js", 227, 227], ["lib/router/index.js", 483, 483], ["lib/router/index.js", 328, 328]],
+    [["lib/application.js", 169, 172], ["lib/router/index.js", 326, 326], ["lib/router/layer.js", 71, 71], ["lib/router/route.js", 147, 147], ["lib/application.js", 647, 647]],
+    [["lib/request.js", 31, 31], ["lib/response.js", 43, 43]],
+    [["lib/router/index.js", 274, 276], ["lib/router/index.js", 338, 338], ["lib/application.js", 339, 339]]
+  ],
+  "fastapi": [
+    [["fastapi/applications.py", 1195, 1195], ["fastapi/routing.py", 2921, 2921], ["fastapi/routing.py", 474, 474]],
+    [["fastapi/applications.py", 1067, 1067], ["fastapi/applications.py", 4718, 4718]],
+    [["fastapi/applications.py", 1003, 1003], ["fastapi/exception_handlers.py", 15, 15], ["fastapi/exception_handlers.py", 23, 23]],
+    [["fastapi/requests.py", 2, 2], ["fastapi/responses.py", 11, 11]],
+    [["fastapi/dependencies/utils.py", 685, 687], ["fastapi/dependencies/utils.py", 784, 784], ["fastapi/routing.py", 474, 474]]
+  ],
+  "gin": [
+    [["gin.go", 349, 349], ["gin.go", 631, 633]],
+    [["gin.go", 313, 313], ["context.go", 185, 185]],
+    [["context.go", 250, 250], ["errors.go", 34, 34]],
+    [["context.go", 57, 58], ["response_writer.go", 20, 20]],
+    [["context.go", 642, 642], ["context.go", 752, 752], ["context.go", 721, 722]]
+  ]
+}
