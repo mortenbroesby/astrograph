@@ -1,6 +1,7 @@
 """Look up three independently selected source lines in a pinned application."""
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
@@ -42,6 +43,7 @@ def main():
             ["git", "-C", root, "checkout", "-q", "--detach", REVISION], check=True
         )
         for arm, binary in (("base", args.base), ("candidate", args.candidate)):
+            binary_hash = hashlib.sha256(binary.read_bytes()).hexdigest()
             with Stdio(
                 binary.resolve(), root, dict(os.environ, ASTROGRAPH_NO_CACHE="1")
             ) as server:
@@ -80,6 +82,7 @@ def main():
                         json.dumps(
                             {
                                 "arm": arm,
+                                "binary_sha256": binary_hash,
                                 "path": path,
                                 "line": number,
                                 "rank": rank,

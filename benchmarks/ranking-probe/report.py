@@ -1,12 +1,14 @@
 """Report paired trace work only after checking every scheduled, grounded snapshot."""
 
+import argparse
 import json
 import statistics
-import sys
 from pathlib import Path
 
+from transfer import LABELS
 
-def report(path):
+
+def report(path, transfer=None):
     header, *rows = map(json.loads, path.read_text().splitlines())
     if (
         set(header["sha256"]) != {"base", "candidate"}
@@ -29,6 +31,26 @@ def report(path):
         for r in rows
     ):
         raise ValueError("Ineligible trace")
+    if transfer is not None:
+        observations = [json.loads(line) for line in transfer.read_text().splitlines()]
+        roster = {
+            (arm, path, line) for arm in header["sha256"] for path, line in LABELS
+        }
+        if (
+            len(observations) != len(roster)
+            or {(r["arm"], r["path"], r["line"]) for r in observations} != roster
+        ):
+            raise ValueError("Incomplete transfer roster")
+        for r in observations:
+            if r.get("binary_sha256") != header["sha256"][r["arm"]]:
+                raise ValueError("Transfer binary differs from the paired trace")
+        for arm in header["sha256"]:
+            print(
+                "Transfer",
+                arm,
+                "ranks",
+                [r["rank"] for r in observations if r["arm"] == arm],
+            )
     for tree in ("original", "edited"):
         for arm in ("base", "candidate"):
             trials = [r for r in rows if (r["tree"], r["arm"]) == (tree, arm)]
@@ -45,4 +67,8 @@ def report(path):
 
 
 if __name__ == "__main__":
-    report(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("trace", type=Path)
+    parser.add_argument("--transfer", type=Path)
+    args = parser.parse_args()
+    report(args.trace, args.transfer)
