@@ -1,4 +1,5 @@
 mod declarations;
+mod direct_cli;
 mod index;
 mod local_import;
 mod response;
@@ -222,12 +223,27 @@ fn serve(root: &Path) -> io::Result<()> {
 
 fn main() -> ExitCode {
     let args: Vec<_> = env::args_os().skip(1).collect();
-    match args.as_slice() {
-        [arg] if arg == "--version" => {
+    let command = args.first().and_then(|arg| arg.to_str());
+    let rest = args.get(1..).unwrap_or_default();
+    match (command, rest) {
+        (Some("--help" | "-h"), []) => {
+            print!("{}", direct_cli::HELP);
+            ExitCode::SUCCESS
+        }
+        (Some(cmd @ ("search" | "occurrences" | "follow-import")), rest) => {
+            match direct_cli::run(cmd, rest) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(e) => {
+                    eprintln!("astrograph: {e}");
+                    ExitCode::from(2)
+                }
+            }
+        }
+        (Some("--version"), []) => {
             println!("astrograph {}", env!("CARGO_PKG_VERSION"));
             ExitCode::SUCCESS
         }
-        [cmd, flag, root] if cmd == "serve" && flag == "--root" => match serve(root.as_ref()) {
+        (Some("serve"), [flag, root]) if flag == "--root" => match serve(root.as_ref()) {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
                 eprintln!("astrograph: {e}");

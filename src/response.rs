@@ -78,11 +78,11 @@ fn saves_fifteen_percent(compact_bytes: usize, json_bytes: usize) -> bool {
     compact_bytes <= json_bytes - required_saving
 }
 
-pub(super) fn search_result(
+fn bounded_hits(
     search: SearchResult,
     max_bytes: Option<u32>,
-    store: &mut crate::selection::Store,
-    format: Format,
+    mut store: Option<&mut crate::selection::Store>,
+    render: impl Fn(&[Value], &Value) -> Value,
 ) -> Value {
     let mut rows: Vec<_> = search
         .hits
@@ -95,7 +95,7 @@ pub(super) fn search_result(
                 "start_byte": hit.bytes.start,
                 "end_byte": hit.bytes.end,
             });
-            if let Some(snapshot) = hit.snapshot.take() {
+            if let (Some(store), Some(snapshot)) = (store.as_deref_mut(), hit.snapshot.take()) {
                 row["handle"] = json!(store.remember(&hit, snapshot));
             } else {
                 row["excerpt"] = json!(hit.text);
@@ -103,34 +103,55 @@ pub(super) fn search_result(
             row
         })
         .collect();
-    let mut truncated = false;
+    let mut metadata =
+        json!({"source_coverage": if search.partial { "partial" } else { "complete" }});
+    if search.occurrences_omitted {
+        metadata["occurrences_omitted"] = json!(true);
+    }
     loop {
-        let text = serde_json::to_string(&rows).expect("rows contain only JSON values");
-        let mut content = vec![json!({"type":"text","text":text})];
-        let coverage = if search.partial {
-            content.push(json!({"type":"text","text":"Source coverage is partial: some sources could not be searched or verified."}));
-            "partial"
-        } else {
-            "complete"
-        };
-        let mut metadata = json!({"source_coverage":coverage});
-        if search.occurrences_omitted {
-            metadata["occurrences_omitted"] = json!(true);
+        let result = render(&rows, &metadata);
+        if fits(&result, max_bytes) || rows.is_empty() {
+            return result;
         }
-        if truncated {
-            metadata["budget_truncated"] = json!(true);
+        rows.pop();
+        metadata["budget_truncated"] = json!(true);
+    }
+}
+
+pub(super) fn direct_search_result(search: SearchResult, max_bytes: Option<u32>) -> Value {
+    bounded_hits(search, max_bytes, None, |rows, metadata| {
+        let mut result = metadata.clone();
+        result["hits"] = json!(rows);
+        result
+    })
+}
+
+pub(super) fn search_result(
+    search: SearchResult,
+    max_bytes: Option<u32>,
+    store: &mut crate::selection::Store,
+    format: Format,
+) -> Value {
+    let partial = search.partial;
+    bounded_hits(search, max_bytes, Some(store), |rows, metadata| {
+        let text = serde_json::to_string(rows).expect("rows contain only JSON values");
+        let mut content = vec![json!({"type":"text","text":text})];
+        if partial {
+            content.push(json!({"type":"text","text":"Source coverage is partial: some sources could not be searched or verified."}));
+        }
+        if metadata.get("budget_truncated").is_some() {
             content.push(json!({"type":"text","text":"Results truncated to fit the byte budget."}));
         }
         let json_result = json!({"content":content,"structuredContent":metadata});
         let compact_result = (!matches!(format, Format::Json))
-            .then(|| compact(&rows))
+            .then(|| compact(rows))
             .flatten()
             .map(|text| {
                 let mut result = json_result.clone();
                 result["content"][0]["text"] = json!(text);
                 result
             });
-        let result = match (format, compact_result) {
+        match (format, compact_result) {
             (Format::Compact, Some(compact)) if fits(&compact, max_bytes) || !rows.is_empty() => {
                 compact
             }
@@ -143,13 +164,8 @@ pub(super) fn search_result(
                 compact
             }
             _ => json_result,
-        };
-        if fits(&result, max_bytes) || rows.is_empty() {
-            return result;
         }
-        rows.pop();
-        truncated = true;
-    }
+    })
 }
 
 pub(super) fn discovery_error(error: &io::Error, max_bytes: Option<u32>) -> Value {
@@ -164,13 +180,25 @@ pub(super) fn discovery_error(error: &io::Error, max_bytes: Option<u32>) -> Valu
 }
 
 pub(super) fn import_result(value: Value, budget: Option<u32>) -> Value {
-    let wrap = |value: &Value| json!({"content":[{"type":"text","text":value.to_string()}]});
-    let result = wrap(&value);
+    bounded_import(
+        value,
+        budget,
+        |value| json!({"content":[{"type":"text","text":value.to_string()}]}),
+    )
+}
+
+pub(super) fn direct_import_result(value: Value, budget: Option<u32>) -> Value {
+    bounded_import(value, budget, std::convert::identity)
+}
+
+fn bounded_import(value: Value, budget: Option<u32>, render: impl Fn(Value) -> Value) -> Value {
+    let result = render(value);
     if fits(&result, budget) {
         return result;
     }
-    let omitted = json!({"status":"unresolved","reason":"result exceeds byte budget","budget_truncated":true});
-    wrap(&omitted)
+    render(
+        json!({"status":"unresolved","reason":"result exceeds byte budget","budget_truncated":true}),
+    )
 }
 
 #[cfg(test)]
@@ -191,6 +219,53 @@ mod tests {
         assert!(compact(&[row("")]).is_none());
         assert!(compact(&[row("a\u{2028}b")]).is_none());
         assert!(compact(&[row("🍐, \"quoted\"\n\nnext\n")]).is_some());
+    }
+
+    #[test]
+    fn direct_search_budget_preserves_partial_coverage_and_omissions() {
+        let search = || {
+            let text = "🍐".repeat(100);
+            SearchResult {
+                hits: vec![crate::search::Hit {
+                    snapshot: None,
+                    path: "fruit.ts".into(),
+                    first: 1,
+                    last: 1,
+                    bytes: 0..text.len(),
+                    text,
+                }],
+                partial: true,
+                occurrences_omitted: true,
+            }
+        };
+        let full = direct_search_result(search(), None);
+        let exact = full.to_string().len() as u32;
+        assert!(exact > MIN_RESULT_BYTES);
+        assert_eq!(full["hits"][0]["end_byte"], 400);
+        assert_eq!(direct_search_result(search(), Some(exact)), full);
+        assert_eq!(
+            direct_search_result(search(), Some(exact - 1)),
+            json!({"hits":[], "source_coverage":"partial", "occurrences_omitted":true, "budget_truncated":true})
+        );
+    }
+
+    #[test]
+    fn direct_import_budget_counts_raw_utf8_and_json_escapes() {
+        let resolved = json!({"status":"resolved","excerpt":"🍐\n\"".repeat(60)});
+        let exact = resolved.to_string().len() as u32;
+        assert!(exact > MIN_RESULT_BYTES);
+        assert_eq!(
+            direct_import_result(resolved.clone(), Some(exact)),
+            resolved
+        );
+        let omitted = json!({"status":"unresolved","reason":"result exceeds byte budget","budget_truncated":true});
+        assert_eq!(
+            direct_import_result(resolved.clone(), Some(exact - 1)),
+            omitted
+        );
+        // MCP includes the content envelope and its escaping in the same budget.
+        let wrapped = import_result(resolved, Some(exact));
+        assert_eq!(wrapped["content"][0]["text"], omitted.to_string());
     }
 
     #[test]
