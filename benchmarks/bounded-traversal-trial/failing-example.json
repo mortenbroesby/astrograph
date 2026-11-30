@@ -1,0 +1,8 @@
+{
+  "example": "naive batching does not reduce bytes",
+  "individual_bytes": 1423,
+  "batch_bytes": 1426,
+  "operations": 2,
+  "individual_round_trips": 2,
+  "modeled_batch_round_trips": 1
+}

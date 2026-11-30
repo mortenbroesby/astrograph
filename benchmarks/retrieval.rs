@@ -1,3 +1,6 @@
+#[path = "../rust/tests/mcp_client.rs"]
+mod mcp_client;
+
 use criterion::{Criterion, criterion_group, criterion_main};
 use serde_json::{Value, json};
 use std::io::{BufRead, BufReader, Write};
@@ -24,11 +27,13 @@ impl Server {
             .stdout(Stdio::piped())
             .spawn()
             .expect("start benchmark binary");
-        Self {
+        let mut server = Self {
             input: child.stdin.take().expect("piped stdin"),
             output: BufReader::new(child.stdout.take().expect("piped stdout")),
             child,
-        }
+        };
+        mcp_client::initialize(&mut server.input, &mut server.output).expect("initialize server");
+        server
     }
 
     fn query(&mut self) -> String {

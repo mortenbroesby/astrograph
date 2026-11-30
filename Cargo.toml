@@ -41,3 +41,12 @@ harness = false
 [[test]]
 name = "cache"
 path = "rust/tests/cache.rs"
+
+[dependencies.rmcp]
+version = "=3.12.0"
+default-features = false
+features = ["server", "transport-io"]
+
+[dependencies.tokio]
+version = "1"
+features = ["rt"]

@@ -1,12 +1,12 @@
 ## 1. Approve and freeze
 
-- [ ] 1.1 Have the controller owner reconcile the held #338 claim; preserve both historical panels and link the exact verification outcome.
+- [x] 1.1 Reconcile the original claim. The controller archived the exhausted #338 claim under the [owner’s authorization](https://github.com/mortenbroesby/astrograph/issues/167#issuecomment-7289046284). Both panels and the verifier’s outcome remain in the historical record.
 - [ ] 1.2 Approve a distinct evaluation contract with scoped write roots and independent review. Pin the protocol, generator, source views, exclusion rules, seed, grader and negative controls; obtain the first external receipt.
-- [ ] 1.3 Generate the fresh roster, retain the custodian-only manifest, seal both exact ordered reader inputs and obtain the packet receipt before dispatch.
+- [ ] 1.3 Obtain the generation-start receipt and independently witness private generation against the fresh challenge. Preserve the signed-off observation, custodian-only manifest and packet receipt with both exact ordered reader inputs.
 
 ## 2. Collect blinded evidence
 
-- [ ] 2.1 Dispatch the two independently isolated sessions and retain inspectable exact inputs, outputs and session receipts. Log failed and replacement attempts.
+- [ ] 2.1 Obtain the dispatch-start receipt and independently record each isolated session's exact model-visible input and provider completion. Log failed and replacement attempts.
 - [ ] 2.2 Seal each completed output before comparison or scorer replay. Verify both seals and preserve disagreements.
 
 ## 3. Replay and report

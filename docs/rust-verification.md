@@ -1,6 +1,6 @@
 # Choosing a Rust verification gate
 
-Select the row whose failure would change the developer’s answer. Start with one focused check and run the [normal Rust gates](development.md) before submitting. The [engineering workflow](../.github/workflows/engineering.yml) repeats the build, lint and tests on hosted Linux and Mac runners. The trusted controller pins the role instructions at the contract base and checks the independent review and CI at integration. [Controller procedure](../engineering/controller.md)
+Select the row whose failure would change the developer’s answer. Start with one focused check and run the [normal Rust gates](development.md) before submitting. The [engineering workflow](../.github/workflows/engineering.yml) runs the PR checks on hosted Linux. The [release staging workflow](../.github/workflows/release-staging.yml) builds, tests and checks npm installation on both supported Mac architectures when preparing a release. The trusted controller pins the role instructions at the contract base and checks the independent review and CI at integration. [Controller procedure](../engineering/controller.md)
 
 | Invariant | Executable evidence | What a reviewer should challenge |
 | --- | --- | --- |

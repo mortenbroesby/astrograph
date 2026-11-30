@@ -9,6 +9,10 @@ import time
 
 from search_grade import graded_hits
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from mcp_client import initialize
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -42,6 +46,7 @@ def trial(binary, repo, case, mode, *, scan_only=False):
                                   stdout=subprocess.PIPE, text=True, encoding="utf-8",
                                   env=dict(os.environ, ASTROGRAPH_CACHE_DIR=str(cache),
                                            ASTROGRAPH_NO_CACHE="1" if scan_only else "0")) as server:
+                initialize(server)
                 for stage in stages:
                     name = case["second"] if stage == "different" else case["first"]
                     if stage == "edit":

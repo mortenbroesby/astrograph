@@ -8,7 +8,7 @@ on:
         type: choice
         options: [check-bindings, publish]
       staging_run:
-        description: Successful engineering.yml run holding both host-tested packages
+        description: Successful native npm staging run holding both host-tested packages
         required: false
         type: string
       fingerprint:

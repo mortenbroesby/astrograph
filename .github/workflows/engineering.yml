@@ -25,7 +25,8 @@ jobs:
         run: |
           git diff --check "$BASE...$CANDIDATE"
           python3 -B engineering/gate.py --revision "$CANDIDATE"
-          if git cat-file -e "$BASE:engineering/gate.py" 2>/dev/null; then
+          if git cat-file -e "$BASE:engineering/gate.py" 2>/dev/null &&
+             ! git diff --quiet "$BASE" "$CANDIDATE" -- engineering/gate.py; then
             git show "$BASE:engineering/gate.py" > "$RUNNER_TEMP/base-gate.py"
             python3 -B "$RUNNER_TEMP/base-gate.py" --revision "$CANDIDATE"
           fi
@@ -50,6 +51,7 @@ jobs:
           cargo build --locked
           cargo test --locked
           python3 -X utf8 rust/tests/worktrees.py target/debug/astrograph -v
+          python3 -B rust/tests/stdio_contract.py target/debug/astrograph
           python3 benchmarks/selected_stdio.py target/debug/astrograph
           python3 benchmarks/declaration-trial/run.py target/debug/astrograph
           python3 -m unittest discover -s benchmarks/declaration-trial
@@ -73,161 +75,6 @@ jobs:
             npm install --prefix "$client" --ignore-scripts --no-audit --no-fund --no-save @openai/codex@0.162.1
             python3 -B tests/test_codex_launcher.py --live target/debug/astrograph "$client/node_modules/.bin/codex"
           fi
-  native-release:
-    name: Native release stdio (${{ matrix.host }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-15
-            host: aarch64-apple-darwin
-          - runner: macos-15-intel
-            host: x86_64-apple-darwin
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 25
-    defaults:
-      run:
-        working-directory: native checkout ü
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          path: native checkout ü
-          persist-credentials: false
-      - name: Verify compiler host
-        shell: python {0}
-        run: |
-          import subprocess
-          compiler = subprocess.check_output(["rustc", "-vV"], text=True)
-          print(compiler, flush=True)
-          assert "host: ${{ matrix.host }}" in compiler.splitlines()
-      - name: Verify Rust formatting
-        run: cargo fmt --all -- --check
-      - name: Lint native targets
-        run: cargo clippy --locked --all-targets -- -D warnings
-      - name: Test locked native targets
-        run: cargo test --locked
-      - name: Build locked release
-        run: cargo build --locked --release
-      - name: Exercise native stdio
-        run: python3 rust/tests/native_stdio.py target/release/astrograph
-      - name: Verify linked worktrees and cache isolation
-        run: python3 -X utf8 rust/tests/worktrees.py target/release/astrograph -v
-      - name: Verify selected source after edits
-        run: python3 -X utf8 benchmarks/selected_stdio.py target/release/astrograph
-      - name: Verify declaration trial
-        run: python3 -X utf8 benchmarks/declaration-trial/run.py target/release/astrograph
-      - name: Test declaration grader
-        run: python3 -X utf8 -m unittest discover -s benchmarks/declaration-trial
-      - name: Check cross-package retrieval on pinned Frontend Lab
-        run: |
-          fixture="$RUNNER_TEMP/frontend-lab"
-          git init -q "$fixture"
-          git -C "$fixture" fetch -q --depth=1 https://github.com/mortenbroesby/frontend-lab.git 1f7ac856af8054cdc1fedd9a9d54637fb2415771
-          python3 -B benchmarks/frontend-lab/retrieve.py target/release/astrograph "$fixture"
-      - name: Check native package version
-        run: test "$(target/release/astrograph --version)" = "astrograph $(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: native-input-${{ matrix.host }}
-          path: native checkout ü/target/release/astrograph
-          if-no-files-found: error
-  npm-pack:
-    needs: native-release
-    runs-on: macos-15
-    outputs:
-      digest: ${{ steps.pack.outputs.digest }}
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24.13.0'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          pattern: native-input-*
-          path: inputs
-      - id: pack
-        run: |
-          python3 -B -m unittest discover -s packaging/npm
-          python3 -B packaging/npm/stage.py inputs/native-input-aarch64-apple-darwin/astrograph inputs/native-input-x86_64-apple-darwin/astrograph packed
-          echo "digest=$(shasum -a 256 packed/*.tgz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: universal-npm-candidate
-          path: packed/*.tgz
-          if-no-files-found: error
-  npm-install:
-    name: Native npm install (${{ matrix.cpu }})
-    needs: npm-pack
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-15
-            cpu: arm64
-          - runner: macos-15-intel
-            cpu: x64
-    runs-on: ${{ matrix.runner }}
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24.13.0'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: universal-npm-candidate
-          path: packed
-      - name: Install and verify immutable package bytes
-        env:
-          EXPECTED: ${{ needs.npm-pack.outputs.digest }}
-          CPU: ${{ matrix.cpu }}
-        run: |
-          files=(packed/*.tgz)
-          test "${#files[@]}" = 1
-          echo "$EXPECTED  ${files[0]}" | shasum -a 256 -c -
-          python3 -B rust/tests/npm_install.py "${files[0]}" "$CPU"
-          echo "$EXPECTED  ${files[0]}" | shasum -a 256 -c -
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: native-npm-darwin-${{ matrix.cpu }}
-          path: packed/*.tgz
-          if-no-files-found: error
-  npm-unsupported:
-    needs: npm-pack
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24.13.0'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: universal-npm-candidate
-          path: packed
-      - name: Ensure LLVM can inspect the Mac executable
-        run: command -v llvm-objdump || (sudo apt-get update && sudo apt-get install -y llvm)
-      - name: Verify npm rejects the Mac package on Linux
-        run: python3 -B rust/tests/npm_install.py packed/*.tgz linux
-  homebrew-install:
-    name: Homebrew installed stdio (arm64 macOS)
-    runs-on: macos-15
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
-      - name: Install, retrieve, reinstall, upgrade and uninstall
-        run: python3 rust/tests/homebrew.py Formula/astrograph.rb
   openspec:
     runs-on: ubuntu-latest
     timeout-minutes: 5

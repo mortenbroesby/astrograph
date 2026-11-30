@@ -10,6 +10,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks"))
+from mcp_client import initialize
+
 # Review mode uses only files prepared by the controller; suppress Python bytecode.
 sys.dont_write_bytecode = True
 review_mode = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ('--prepare', '--verify') else None
@@ -79,6 +82,7 @@ with (nullcontext(str(review / 'fixture')) if review_mode else tempfile.Temporar
     assert all((root / name).read_bytes() == data for name, data in expected_files.items())
     env = dict(os.environ, ASTROGRAPH_NO_CACHE='1')
     proc = subprocess.Popen([binary, 'serve', '--root', str(root)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env)
+    initialize(proc)
     proc.stdin.write(json.dumps({'jsonrpc':'2.0', 'id':1, 'method':'tools/list', 'params':{}}) + '\n'); proc.stdin.flush()
     listing = json.loads(proc.stdout.readline())['result']['tools'][0]
     schema_text = lambda value: json.dumps(value, ensure_ascii=False, separators=(',', ':'))

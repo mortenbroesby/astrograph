@@ -23,11 +23,11 @@ Birthday House uses the existing benchmark's generated original and edited workt
 
 Across all sixteen snapshots the scorer accepted every required span and edge. Each binary used 672 calls and 1,040,437 result bytes on the original tree, and 643 calls and 1,040,879 result bytes on the edited tree. Median whole-snapshot times were 6.340 s (base) and 6.517 s (candidate) on the original, and 5.827 s and 5.819 s on the edited tree. The trace starts from behavior words and uses occurrence and import operations for later hops. This exact-expression preference did not reduce its work.
 
-**Decision:** retain this as a release-pinned experiment. The observed improvement applies to two known expressions. The independently chosen expressions showed no coverage or cost difference, and the behavior trace has the same call count and result size. Promotion would require a measured benefit on fresh, previously failing questions and verification against the current SDK adapter. The timing observations came from a shared Intel Mac. They cannot establish a latency win.
+**Decision:** keep the benchmark cases and reject the production ranking change. The [frozen candidate](https://github.com/mortenbroesby/astrograph/commit/826cd5fe5c4fa83e12a196946e0e3e5bed849880) preserves the tested implementation for reproduction. The observed improvement applies to two known expressions. The independently chosen expressions showed no coverage or cost difference, and the behavior trace has the same call count and result size. Promotion would require a measured benefit on fresh, previously failing questions and verification against the current SDK adapter. The timing observations came from a shared Intel Mac. They cannot establish a latency win.
 
 ## Reproduce
 
-Use two isolated release builds with Rust 1.90.0 and each revision's committed Cargo.lock. Supply a clean, pinned Hono checkout and a local Frontend Lab repository containing 1f7ac856af8054cdc1fedd9a9d54637fb2415771. From this directory:
+Build the control at `6ca1d224` and the candidate at `826cd5fe` in separate checkouts using Rust 1.90.0 and `cargo build --release --locked --bin astrograph`. Run the following commands from the **candidate checkout** to use the same release-era stdio client and source grader as the original collection. To summarize the saved observations on current main, run `python3 -B benchmarks/ranking-probe/report.py benchmarks/ranking-probe/results/trace.jsonl` from the repository root. Supply a clean, pinned Hono checkout and a local Frontend Lab repository containing 1f7ac856af8054cdc1fedd9a9d54637fb2415771. From this directory:
 
 ```sh
 python3 -B check.py "$base" "$hono"

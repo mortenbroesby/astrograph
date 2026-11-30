@@ -6,6 +6,10 @@ from pathlib import Path
 import subprocess
 import tempfile
 import time
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from mcp_client import initialize
 
 REV = "0780dc2d357f7c09751db156f3fdbbc922b42edb"
 QUERIES = ["product thumbnail", "image picker", "Nemlig image", "product picker",
@@ -130,6 +134,7 @@ def trial(root, binary, model_dir):
     env["ASTROGRAPH_NO_CACHE"] = "1"
     with subprocess.Popen([binary, "serve", "--root", root], stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, text=True, env=env) as process:
+        initialize(process)
         for query in QUERIES + CONTROLS:
             start = time.perf_counter()
             exact = rpc(process, query, "declarations")

@@ -9,7 +9,11 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "benchmarks"))
+from mcp_client import batch_replies, batch_requests, initialize
 
 
 def git(checkout, *args):
@@ -32,9 +36,9 @@ def search_results(binary, checkout, query, limits, *, cache=None, **arguments):
         env["ASTROGRAPH_CACHE_DIR"] = str(cache)
     output = subprocess.run(
         [binary, "serve", "--root", checkout], check=True, timeout=15,
-        input="".join(json.dumps(row) + "\n" for row in requests),
+        input=batch_requests(requests),
         capture_output=True, text=True, env=env)
-    responses = [json.loads(line) for line in output.stdout.splitlines()]
+    responses = batch_replies(output.stdout)
     results = []
     for request, response in zip(requests, responses, strict=True):
         if response["id"] != request["id"] or response["result"].get("isError"):
@@ -96,9 +100,9 @@ class WorktreeSearchTests(unittest.TestCase):
             request = {'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {
                 'name': 'search_code', 'arguments': {'query': 'needle', 'mode': 'occurrences', 'path': path}}}
             output = subprocess.run([self.binary, 'serve', '--root', self.left],
-                                    input=json.dumps(request) + '\n', capture_output=True,
+                                    input=batch_requests([request]), capture_output=True,
                                     text=True, check=True, env=dict(os.environ, ASTROGRAPH_NO_CACHE='1'))
-            reply = json.loads(output.stdout)
+            reply, = batch_replies(output.stdout)
             self.assertTrue('error' in reply or reply['result'].get('isError'))
 
     def assert_indexed_scan(self, root, cache, expected, coverage="complete"):
@@ -134,7 +138,7 @@ class WorktreeSearchTests(unittest.TestCase):
 
             def run(**overrides):
                 return subprocess.run([self.binary, "serve", "--root", self.left],
-                                      input=json.dumps(request) + "\n", capture_output=True,
+                                      input=batch_requests([request]), capture_output=True,
                                       text=True, env=dict(env, **overrides), check=True, timeout=15)
 
             disabled = run(ASTROGRAPH_NO_CACHE="1")
@@ -204,6 +208,43 @@ class WorktreeSearchTests(unittest.TestCase):
         moved.unlink()
         self.assert_indexed_scan(self.left, cache, {})
 
+    @unittest.skipUnless(os.name == "posix", "requires Unix pipe failure semantics")
+    def test_pipelined_undelivered_declarations_do_not_warm_the_cache(self):
+        cache = self.left.with_name("cache")
+        cache.mkdir()
+        (self.left / "price.ts").write_text("export function price() { return 1 }")
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE="0", ASTROGRAPH_CACHE_DIR=str(cache))
+        with subprocess.Popen([self.binary, "serve", "--root", self.left],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, text=True, env=env) as server:
+            def drive():
+                initialize(server)
+                # Fill stdout with replies that require no retrieval or cache work.
+                for ident in range(1, 101):
+                    request = dict(jsonrpc="2.0", id=ident, method="tools/list", params={})
+                    server.stdin.write(json.dumps(request) + "\n")
+                call = dict(jsonrpc="2.0", id=101, method="tools/call", params={
+                    "name": "search_code", "arguments": {"query": "price", "mode": "declarations"}})
+                server.stdin.write(json.dumps(call) + "\n")
+                server.stdin.flush()
+                time.sleep(0.5)
+                for _ in range(12):
+                    reply = json.loads(server.stdout.readline())
+                    self.assertLess(reply["id"], 101)
+                    self.assertIn("tools", reply["result"])
+                # Leave the search response undelivered while allowing queued work to run.
+                time.sleep(0.5)
+                server.stdout.close()
+                server.stdin.close()
+                self.assertNotEqual(server.wait(timeout=5), 0)
+
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                try:
+                    pool.submit(drive).result(timeout=15)
+                finally:
+                    server.kill()
+        self.assertEqual(list(cache.iterdir()), [])
+
     def test_index_writer_interruption_and_disposable_rebuild(self):
         cache = self.left.with_name("cache")
         cache.mkdir()
@@ -256,6 +297,7 @@ sys.stdin.readline()
                                   env=dict(os.environ, ASTROGRAPH_CACHE_DIR=str(cache)),
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as child:
                 try:
+                    initialize(child)
                     for request_id in (1, 2):
                         request = {"jsonrpc": "2.0", "id": request_id, "method": "tools/call",
                                    "params": {"name": "search_code", "arguments": {
@@ -336,6 +378,7 @@ sys.stdin.readline()
             [self.binary, "serve", "--root", self.left], stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, text=True, env=dict(os.environ, PATH=""),
         ) as server:
+            initialize(server)
             server.stdin.write(json.dumps({"jsonrpc":"2.0","id":99,"method":"ping"}) + "\n")
             server.stdin.flush()
             self.assertEqual(json.loads(server.stdout.readline())["id"], 99)

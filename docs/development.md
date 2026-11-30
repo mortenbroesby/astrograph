@@ -6,6 +6,13 @@ Install rustup, then run `cargo run --locked -- --version` from the repository
 root to build the CLI and print its version. Rustup reads the toolchain and
 component versions from `rust-toolchain.toml`.
 
+The installed `astrograph serve --root ABS` command uses the official Rust MCP SDK
+over stdio. Clients should send a complete `initialize` request with client
+information and capabilities, wait for the response, and then send
+`notifications/initialized` before listing or calling tools. The SDK skips
+malformed JSON lines. A subsequent valid request on the same connection can
+still succeed. Python probes can reuse [the repository handshake](../benchmarks/mcp_client.py).
+
 Run the core Rust and worktree checks from the repository root.
 
 ```sh

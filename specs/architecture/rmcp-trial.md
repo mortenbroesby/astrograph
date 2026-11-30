@@ -1,8 +1,10 @@
 # Official Rust MCP SDK evaluation
 
-**Retain the native adapter.** Both clients completed the retrieval journey with rmcp, but the prototype changes error and schema contracts, increases release size and memory, and still requires application validation. Revisit the choice if a required protocol capability outweighs those costs and a separate migration resolves the observed differences.
+**Historical evaluation recommendation: retain the native adapter.** Both clients completed the retrieval journey with rmcp, but the prototype changes error and schema contracts, increases release size and memory, and still requires application validation. Revisit the choice if a required protocol capability outweighs those costs and a separate migration resolves the observed differences.
 
 The trial compares Astrograph at `eb4350ba` with a stand-alone server using the official Rust SDK, rmcp 3.12.0. Both servers compile the same search, declaration, import, selection, index, filesystem and response code. The SDK adapter owns the transport and dispatches typed tool parameters into those modules. The historical replay checkout contains the trial package and its lockfile. [Issue #232](https://github.com/mortenbroesby/astrograph/issues/232) · [Replay commands](../../benchmarks/rmcp-trial/README.md) · [Rust SDK](https://github.com/modelcontextprotocol/rust-sdk)
+
+The owner subsequently selected the official SDK for production. The [production server checks](../../rust/tests/stdio_contract.py) compare the installed adapter against the original native observations. The measurements below describe the historical prototype.
 
 ## Runtime and maintenance
 
