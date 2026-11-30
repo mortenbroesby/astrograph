@@ -15,7 +15,7 @@
       "occurrence_rows": 3,
       "occurrence_result_bytes": 1808,
       "correct_import_destination": true,
-      "seconds": 0.02679902599993511,
+      "seconds": 0.027130899001349462,
       "same_file_sibling_rejected": true
     },
     {
@@ -31,7 +31,7 @@
       "occurrence_rows": 3,
       "occurrence_result_bytes": 1818,
       "correct_import_destination": true,
-      "seconds": 0.024831617000018014,
+      "seconds": 0.027229012001043884,
       "same_file_sibling_rejected": true
     }
   ],
@@ -41,31 +41,5 @@
     "complete_answer",
     "provider_tokens",
     "cost_per_grounded_success"
-  ],
-  "timing_boundary": "Server construction through final result and citation controls; excludes source-pin verification and server shutdown.",
-  "prior_probe": {
-    "note": "First invocation omitted the citation mutation control; same pins and request outcomes. Different code means timings are not performance pairs.",
-    "observations": [
-      {
-        "source": "original",
-        "calls": 3,
-        "rejected_include_path": true,
-        "corrected_request_release_covered": true,
-        "correct_import_destination": true,
-        "occurrence_rows": 3,
-        "occurrence_result_bytes": 1808,
-        "seconds": 0.02716526999938651
-      },
-      {
-        "source": "edited",
-        "calls": 3,
-        "rejected_include_path": true,
-        "corrected_request_release_covered": true,
-        "correct_import_destination": true,
-        "occurrence_rows": 3,
-        "occurrence_result_bytes": 1818,
-        "seconds": 0.027484336998895742
-      }
-    ]
-  }
+  ]
 }

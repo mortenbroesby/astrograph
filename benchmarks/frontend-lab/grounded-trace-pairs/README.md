@@ -3,6 +3,12 @@
 The [live report](results.md) and [machine results](results.json) record all 36
 completed attempts. This file retains the preparation and replay instructions.
 
+The local probe replay adapts the frozen diagnostic's display label to the
+active distance range in each tree. Independent review caught the obsolete
+label lookup in the original command. Both refreshed observations passed
+the request-recovery, exact endpoint and wrong-sibling controls.
+[Local observations](local-observations.json).
+
 ## Controller preflight
 
 The prospective labels extend the historical Canvas TV and Birthday House
@@ -119,7 +125,7 @@ FIXTURE=/private/tmp/astro354-diagnostic-inputs.SiNE8f/fixture
 | `python3 -B -m unittest discover -s tests -p test_birthday_house_trace.py` | exit 0; two existing tests passed |
 | `python3 -B "$STUDY" freeze` | exit 0; prospective manifest, no dispatch |
 | `python3 -B "$STUDY" verify-sources "$FIXTURE/original" "$FIXTURE/edited"` | exit 0; all exported source and labeled coordinates matched |
-| `python3 -B benchmarks/frontend-lab/grounded-trace-pairs/local_probe.py "$BINARY" "$FIXTURE/original" "$FIXTURE/edited"` | exit 0; both failures retained, corrected release evidence and correct import destination verified |
+| `python3 -B benchmarks/frontend-lab/grounded-trace-pairs/local_probe_replay.py "$BINARY" "$FIXTURE/original" "$FIXTURE/edited"` | exit 0; both failures retained, corrected release evidence and correct import destination verified |
 | `codex --version` / `jcodemunch-mcp --version` | exit 0; 0.162.1 / 1.108.501; Codex warned it could not create PATH aliases under the sandbox |
 
 No Rust code or dependency changed. Consulted the Rust/source correctness skills;
