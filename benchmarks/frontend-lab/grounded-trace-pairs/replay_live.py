@@ -86,6 +86,102 @@ def reconcile(private, rows, audit, count):
     return modified, changed
 
 
+def reference_controls(private):
+    """Check that the exact real labels admit a complete answer and reject broken evidence."""
+    outcomes = {}
+    for task, label in study.tasks().items():
+        slot = next(row['slot'] for row in study.roster() if row['task'] == task)
+        corpus = private / 'roster' / f'slot-{slot}' / 'corpus'
+        facts = label['facts']
+        sources = {fact['path']: (corpus / fact['path']).read_text() for fact in facts}
+        claims = [dict(text=fact['expected'], citations=[dict(
+            path=fact['path'], start=fact['lines'][0], end=fact['lines'][1])]) for fact in facts]
+        votes = {fact['id']: dict(correct=True, claims=[i]) for i, fact in enumerate(facts)}
+
+        def score(selected):
+            answer = json.dumps({'claims': selected}, ensure_ascii=False)
+            row = dict(answer=answer, sources=sources, protocol_verified=True, launched=True,
+                       process_status=0, timeout=False)
+            judgment = dict(answer_sha256=study.sha(answer.encode()), facts=votes,
+                            unsupported_material_claim=False, abstention='none')
+            return study.grade(row, judgment, label)['grounded']
+
+        positive = score(claims)
+        missing = copy.deepcopy(claims)
+        missing[0]['citations'] = []
+        rejected_missing = not score(missing)
+        study.require(positive and rejected_missing, 'reference coverage control failed')
+        outcomes[task] = dict(complete_pass=positive, missing_connection_rejected=rejected_missing)
+        if task == 'birthday-edited':
+            wrong = copy.deepcopy(claims)
+            old = 'demos/birthday-house/game.ts'
+            sources[old] = (corpus / old).read_text()
+            for claim in wrong:
+                citation = claim['citations'][0]
+                if citation['path'].endswith('/projector-game.ts'):
+                    citation['path'] = old
+            rejected_sibling = not score(wrong)
+            study.require(rejected_sibling, 'old sibling incorrectly supports retargeted answer')
+            outcomes[task]['wrong_sibling_rejected'] = rejected_sibling
+    return outcomes
+
+
+def canvas_delivery_presence(private):
+    """Count distinctive connecting lines already present in delivered tool text."""
+    spans = {
+        'adapter_imports': ('demos/canvas-tv/remote-pad.tsx', 1, 2),
+        'dictionary_read': ('gallery/demo-kit/focus.ts', 18, 19),
+    }
+    counts = {arm: dict.fromkeys((*spans, 'auditable_traces'), 0) for arm in (*study.ARMS, 'jcodemunch')}
+    for row in study.roster():
+        if row['task'] != 'canvas-original':
+            continue
+        slot = private / 'roster' / f"slot-{row['slot']}"
+        try:
+            inferences = list(wire_inferences(slot))
+        except (ValueError, KeyError, TypeError, OSError):
+            continue
+        if not inferences:
+            continue
+        counts[row['arm']]['auditable_traces'] += 1
+        delivered = []
+        for direction, items in inferences:
+            if direction != 'request':
+                continue
+            for item in items:
+                if item.get('type') not in ('function_call_output', 'custom_tool_call_output'):
+                    continue
+                output = item.get('output')
+                if isinstance(output, str):
+                    delivered.append(output)
+                elif isinstance(output, list):
+                    delivered.extend(part.get('text', '') for part in output if isinstance(part, dict))
+        for name, (path, first, last) in spans.items():
+            lines = (slot / 'corpus' / path).read_text().splitlines()[first-1:last]
+            if all(any(line.strip() in text for text in delivered) for line in lines):
+                counts[row['arm']][name] += 1
+    return counts
+
+
+def answer_format_diagnostics(observations):
+    """Report one predefined citation limit separately from semantic completeness."""
+    overlong = 0
+    nonrelative = 0
+    for row in observations:
+        try:
+            answer = json.loads(row['answer'])
+            citations = [c for claim in answer['claims'] for c in claim['citations']]
+        except (ValueError, KeyError, TypeError):
+            continue
+        citations = [citation for citation in citations if isinstance(citation, dict)]
+        overlong += any(type(c.get('end')) is int and type(c.get('start')) is int
+                        and c['end']-c['start'] >= 8 for c in citations)
+        nonrelative += any(isinstance(c.get('path'), str) and
+                           (Path(c['path']).is_absolute() or '..' in Path(c['path']).parts)
+                           for c in citations)
+    return dict(answers_with_overlong_citation=overlong, answers_with_nonrelative_citation=nonrelative)
+
+
 def summarize_arms(report):
     results = {}
     for arm in (*study.ARMS, 'jcodemunch'):
@@ -116,7 +212,9 @@ def main():
     modified, broker = reconcile(root, observations, audit, lambda text: len(encoder.encode_ordinary(text)))
     reconstructed = study.report(modified, votes)
     study.write(args.output, dict(frozen=baseline, frozen_arms=summarize_arms(baseline),
-        broker_reconstructed=reconstructed, reconstructed_arms=summarize_arms(reconstructed), broker_evidence=broker))
+        broker_reconstructed=reconstructed, reconstructed_arms=summarize_arms(reconstructed), broker_evidence=broker,
+        reference_controls=reference_controls(root), canvas_delivery_presence=canvas_delivery_presence(root),
+        answer_format_diagnostics=answer_format_diagnostics(observations)))
 
 
 if __name__ == '__main__':

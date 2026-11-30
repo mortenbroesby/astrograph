@@ -1,19 +1,7 @@
-# Grounded trace pairs: prospective preparation
+# Grounded frontend investigation trials
 
-The live contract remains incomplete. The controller handoff at
-`target/replay-review/local-inputs.md` reserves actual provider slots for the
-controller. This implementer prepared the study, ran synthetic controls and
-exercised the known failed local developer action. No provider session,
-independent review, commit, remote action or controller transition occurred.
-
-The assigned branch is `evaluation/grounded-trace-pairs`, base and unchanged HEAD
-`33ae095e1eb529b194b3569b947c13168188459d`; the checkout started clean. Existing
-work inspected includes the matched capture/blind/collection helpers, provider
-normalizer, visible-token parser, historical Canvas pilots, full-corpus scorer,
-Birthday trace replay and independent labels. The existing claim in the handoff is
-`6333fbcbaaf74d2fb77cccfa2e226b9b`. Ownership and remote overlap remain controller
-work. No existing test, criterion, acceptance checkbox or historical result changed.
-
+The [live report](results.md) and [machine results](results.json) record all 36
+completed attempts. This file retains the preparation and replay instructions.
 
 ## Controller preflight
 
@@ -150,7 +138,7 @@ comparator installation against the recorded pins; retain its full runtime,
 configuration, indexing scope and feature/tool inventory. Do not silently relax
 isolation, switch models or omit unsupported comparator operations.
 
-The following are prospective commands, **not executions performed here**:
+Reproduce preparation and dispatch from the frozen inputs:
 
 ```sh
 python3 -B "$STUDY" check-freeze
@@ -196,6 +184,6 @@ counterexample is an ambient wrapper/tool difference causing agents to adopt a
 particular workflow: actual retained requests could invalidate the proposed match.
 A complete failure-inclusive live study and independent source review, including
 zero adoption and disputed alternate citations, are the next evidence owned by
-the controller. Both contract acceptance items remain pending.
+the controller. The live result and controls are recorded in [results.md](results.md).
 
 Final scope/AST/JSON/whitespace audit and `git diff --check` passed. Only the two approved write roots contain changes; HEAD is unchanged. An initial patch targeted the probe at the wrong path and was rejected atomically; the corrected scoped patch succeeded.
