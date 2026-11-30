@@ -41,33 +41,17 @@ and try this with a function name from your checkout:
 > Use Astrograph to find the declaration of `myFunction`. Read its source and
 > cite the file and lines where it is defined.
 
-### Direct retrieval from a shell
+### Use the CLI
 
-Build the native CLI from this revision. From the Astrograph repository, run:
-
-```sh
-cargo build --release --locked
-ASTROGRAPH="$(pwd)/target/release/astrograph"
-"$ASTROGRAPH" --help
-```
-
-In the checkout you want to explore, run:
+In the upcoming npm release, run these commands from your repository:
 
 ```sh
-"$ASTROGRAPH" search calculate --limit 3
-"$ASTROGRAPH" occurrences src/view.ts calculate
-"$ASTROGRAPH" follow-import src/view.ts calculate
+astrograph search calculate
+astrograph occurrences src/view.ts calculate
+astrograph follow-import src/view.ts calculate
 ```
 
-Add `--root DIR` to any command to select a different checkout. Each invocation
-prints one JSON object. Search and occurrences return `hits` and `source_coverage`.
-Hits include the path, excerpt, inclusive lines and half-open UTF-8 byte range.
-A resolved import includes both `import` and `destination`. An unresolved import
-includes a reason. Empty and unresolved results exit successfully.
-
-Use `--max-result-bytes N` (minimum 320) to bound the serialized JSON before the
-final newline. Check `budget_truncated` for omitted evidence. Errors exit with
-status 2 and a diagnostic on stderr. Use `--` before a literal starting with a dash.
+[CLI command reference](docs/cli.md)
 
 <a id="key-features"></a>
 ## ✨ What you get
