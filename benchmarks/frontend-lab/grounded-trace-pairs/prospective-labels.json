@@ -1,0 +1,447 @@
+{
+  "canvas-original": {
+    "question": "In Canvas TV, trace what happens when I click the on-screen down arrow while browsing the last programme row. Follow the shared button callback through the adapter and key mapping, identify the reducer it reaches, and say whether the row stays or wraps.",
+    "facts": [
+      {
+        "path": "shared/ui/src/direction-pad.tsx",
+        "blob": "80b7d38e5b163f847daefbf6df28f54f92b38f1f",
+        "lines": [
+          36,
+          38
+        ],
+        "expected": "The down-arrow control is configured for down.",
+        "id": "hop-1"
+      },
+      {
+        "path": "shared/ui/src/direction-pad.tsx",
+        "blob": "80b7d38e5b163f847daefbf6df28f54f92b38f1f",
+        "lines": [
+          45,
+          45
+        ],
+        "expected": "The shared button calls its onDirection prop with the selected direction.",
+        "id": "hop-2"
+      },
+      {
+        "path": "demos/canvas-tv/remote-pad.tsx",
+        "blob": "484dc728b8efb1b8b42eb0ccedfb88555c443e6b",
+        "lines": [
+          1,
+          2
+        ],
+        "expected": "RemotePad imports the shared DirectionPad and focusKey adapter.",
+        "id": "hop-3"
+      },
+      {
+        "path": "demos/canvas-tv/remote-pad.tsx",
+        "blob": "484dc728b8efb1b8b42eb0ccedfb88555c443e6b",
+        "lines": [
+          12,
+          15
+        ],
+        "expected": "RemotePad translates the direction via focusKey and passes the key to dispatch.",
+        "id": "hop-4"
+      },
+      {
+        "path": "gallery/demo-kit/focus.ts",
+        "blob": "95d758d60e576abddd2bf725f8274a4ee8b34a84",
+        "lines": [
+          4,
+          4
+        ],
+        "expected": "The dictionary maps down to ArrowDown.",
+        "id": "hop-5"
+      },
+      {
+        "path": "gallery/demo-kit/focus.ts",
+        "blob": "95d758d60e576abddd2bf725f8274a4ee8b34a84",
+        "lines": [
+          18,
+          20
+        ],
+        "expected": "focusKey reads the key from the direction dictionary.",
+        "id": "hop-6"
+      },
+      {
+        "path": "demos/canvas-tv/index.tsx",
+        "blob": "2155b9910e997c75059a8d3a752a27886816423a",
+        "lines": [
+          25,
+          25
+        ],
+        "expected": "The page uses navigate as its reducer and obtains dispatch.",
+        "id": "hop-7"
+      },
+      {
+        "path": "demos/canvas-tv/index.tsx",
+        "blob": "2155b9910e997c75059a8d3a752a27886816423a",
+        "lines": [
+          164,
+          164
+        ],
+        "expected": "The page supplies that dispatch to RemotePad.",
+        "id": "hop-8"
+      },
+      {
+        "path": "demos/canvas-tv/navigation.ts",
+        "blob": "ecf1db21d391cd7045f14b4f8823a994a120e6d5",
+        "lines": [
+          36,
+          39
+        ],
+        "expected": "While browsing, ArrowDown clamps the row at the last available row, so it stays.",
+        "id": "hop-9"
+      }
+    ]
+  },
+  "birthday-original": {
+    "question": "In Birthday House, trace an attic projector light release from the control through the round and active game module. How does it decide to suggest adjusting one dial, point back to the glass plate, or reveal the picture? Give the prerequisites, exact target dial settings and whether a miss changes them.",
+    "facts": [
+      {
+        "path": "demos/birthday-house/index.tsx",
+        "blob": "903d8768af83041bf861206a6aff477cee3575ff",
+        "lines": [
+          33,
+          40
+        ],
+        "expected": "Demo obtains perform from the house round.",
+        "id": "hop-1"
+      },
+      {
+        "path": "demos/birthday-house/index.tsx",
+        "blob": "903d8768af83041bf861206a6aff477cee3575ff",
+        "lines": [
+          129,
+          133
+        ],
+        "expected": "Demo passes perform through HouseDialogs.",
+        "id": "hop-2"
+      },
+      {
+        "path": "demos/birthday-house/index.tsx",
+        "blob": "903d8768af83041bf861206a6aff477cee3575ff",
+        "lines": [
+          258,
+          262
+        ],
+        "expected": "HouseDialogs supplies perform to the overlay.",
+        "id": "hop-3"
+      },
+      {
+        "path": "demos/birthday-house/index.tsx",
+        "blob": "903d8768af83041bf861206a6aff477cee3575ff",
+        "lines": [
+          174,
+          174
+        ],
+        "expected": "The overlay passes perform to Inspection.",
+        "id": "hop-4"
+      },
+      {
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+        "lines": [
+          5,
+          5
+        ],
+        "expected": "UI import binds beamDistance to the active game module.",
+        "id": "hop-5"
+      },
+      {
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+        "lines": [
+          152,
+          159
+        ],
+        "expected": "Inspection passes the projector action callback to Lantern.",
+        "id": "hop-6"
+      },
+      {
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+        "lines": [
+          263,
+          269
+        ],
+        "expected": "Lantern combines inserted-slide prerequisite with current round state.",
+        "id": "hop-7"
+      },
+      {
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+        "lines": [
+          290,
+          292
+        ],
+        "expected": "Rendered status uses projector feedback and the miss flag.",
+        "id": "hop-8"
+      },
+      {
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+        "lines": [
+          305,
+          311
+        ],
+        "expected": "The release button requires a lit wick. It marks nonzero distance as a miss and passes that flag to perform as keep.",
+        "id": "hop-9"
+      },
+      {
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+        "lines": [
+          319,
+          325
+        ],
+        "expected": "Feedback first asks for a lit wick and checks whether a miss is recorded.",
+        "id": "hop-10"
+      },
+      {
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+        "lines": [
+          330,
+          337
+        ],
+        "expected": "After a miss, distance one suggests adjusting one dial. A farther miss points back to the glass plate.",
+        "id": "hop-11"
+      },
+      {
+        "path": "demos/birthday-house/use-house-round.ts",
+        "blob": "d7b8c0a4fb7a5e81e898542ca5a9e296bb0f555e",
+        "lines": [
+          2,
+          2
+        ],
+        "expected": "The round imports act from the active game module.",
+        "id": "hop-12"
+      },
+      {
+        "path": "demos/birthday-house/use-house-round.ts",
+        "blob": "d7b8c0a4fb7a5e81e898542ca5a9e296bb0f555e",
+        "lines": [
+          35,
+          41
+        ],
+        "expected": "Perform requires an idle room transition and evaluates the action using that state.",
+        "id": "hop-13"
+      },
+      {
+        "path": "demos/birthday-house/use-house-round.ts",
+        "blob": "d7b8c0a4fb7a5e81e898542ca5a9e296bb0f555e",
+        "lines": [
+          52,
+          55
+        ],
+        "expected": "The same-room branch commits the resulting state. The projector dialog stays open on a miss because keep is true, and closes on zero distance.",
+        "id": "hop-14"
+      },
+      {
+        "path": "demos/birthday-house/game.ts",
+        "blob": "f21de17dc01edaace2f5a2cfddce1c98dc2ea90d",
+        "lines": [
+          51,
+          53
+        ],
+        "expected": "The active beam target is horizontal 1 and vertical 2.",
+        "id": "hop-15"
+      },
+      {
+        "path": "demos/birthday-house/game.ts",
+        "blob": "f21de17dc01edaace2f5a2cfddce1c98dc2ea90d",
+        "lines": [
+          54,
+          61
+        ],
+        "expected": "The prerequisites and zero distance reveal the picture; misses preserve both dial settings.",
+        "id": "hop-16"
+      },
+      {
+        "path": "demos/birthday-house/game.ts",
+        "blob": "f21de17dc01edaace2f5a2cfddce1c98dc2ea90d",
+        "lines": [
+          63,
+          69
+        ],
+        "expected": "The attic action dispatch uses the active reveal logic.",
+        "id": "hop-17"
+      }
+    ]
+  },
+  "birthday-edited": {
+    "question": "In Birthday House, trace an attic projector light release from the control through the round and active game module. How does it decide to suggest adjusting one dial, point back to the glass plate, or reveal the picture? Give the prerequisites, exact target dial settings and whether a miss changes them.",
+    "facts": [
+      {
+        "path": "demos/birthday-house/index.tsx",
+        "blob": "903d8768af83041bf861206a6aff477cee3575ff",
+        "lines": [
+          33,
+          40
+        ],
+        "expected": "Demo obtains perform from the house round.",
+        "id": "hop-1"
+      },
+      {
+        "path": "demos/birthday-house/index.tsx",
+        "blob": "903d8768af83041bf861206a6aff477cee3575ff",
+        "lines": [
+          129,
+          133
+        ],
+        "expected": "Demo passes perform through HouseDialogs.",
+        "id": "hop-2"
+      },
+      {
+        "path": "demos/birthday-house/index.tsx",
+        "blob": "903d8768af83041bf861206a6aff477cee3575ff",
+        "lines": [
+          258,
+          262
+        ],
+        "expected": "HouseDialogs supplies perform to the overlay.",
+        "id": "hop-3"
+      },
+      {
+        "path": "demos/birthday-house/index.tsx",
+        "blob": "903d8768af83041bf861206a6aff477cee3575ff",
+        "lines": [
+          174,
+          174
+        ],
+        "expected": "The overlay passes perform to Inspection.",
+        "id": "hop-4"
+      },
+      {
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "67bccbcb4305e8e11a7c22ba259563b64895ab37",
+        "lines": [
+          5,
+          5
+        ],
+        "expected": "UI import binds beamDistance to the active game module.",
+        "id": "hop-5"
+      },
+      {
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "67bccbcb4305e8e11a7c22ba259563b64895ab37",
+        "lines": [
+          152,
+          159
+        ],
+        "expected": "Inspection passes the projector action callback to Lantern.",
+        "id": "hop-6"
+      },
+      {
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "67bccbcb4305e8e11a7c22ba259563b64895ab37",
+        "lines": [
+          263,
+          269
+        ],
+        "expected": "Lantern combines inserted-slide prerequisite with current round state.",
+        "id": "hop-7"
+      },
+      {
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "67bccbcb4305e8e11a7c22ba259563b64895ab37",
+        "lines": [
+          290,
+          292
+        ],
+        "expected": "Rendered status uses projector feedback and the miss flag.",
+        "id": "hop-8"
+      },
+      {
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "67bccbcb4305e8e11a7c22ba259563b64895ab37",
+        "lines": [
+          305,
+          311
+        ],
+        "expected": "The release button requires a lit wick. It marks nonzero distance as a miss and passes that flag to perform as keep.",
+        "id": "hop-9"
+      },
+      {
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "67bccbcb4305e8e11a7c22ba259563b64895ab37",
+        "lines": [
+          319,
+          325
+        ],
+        "expected": "Feedback first asks for a lit wick and checks whether a miss is recorded.",
+        "id": "hop-10"
+      },
+      {
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "67bccbcb4305e8e11a7c22ba259563b64895ab37",
+        "lines": [
+          330,
+          337
+        ],
+        "expected": "After a miss, distance one suggests adjusting one dial. A farther miss points back to the glass plate.",
+        "id": "hop-11"
+      },
+      {
+        "path": "demos/birthday-house/use-house-round.ts",
+        "blob": "3abcd3ed93c710f2f20f2e1bb73beadfc8713757",
+        "lines": [
+          2,
+          2
+        ],
+        "expected": "The round imports act from the active game module.",
+        "id": "hop-12"
+      },
+      {
+        "path": "demos/birthday-house/use-house-round.ts",
+        "blob": "3abcd3ed93c710f2f20f2e1bb73beadfc8713757",
+        "lines": [
+          35,
+          41
+        ],
+        "expected": "Perform requires an idle room transition and evaluates the action using that state.",
+        "id": "hop-13"
+      },
+      {
+        "path": "demos/birthday-house/use-house-round.ts",
+        "blob": "3abcd3ed93c710f2f20f2e1bb73beadfc8713757",
+        "lines": [
+          52,
+          55
+        ],
+        "expected": "The same-room branch commits the resulting state. The projector dialog stays open on a miss because keep is true, and closes on zero distance.",
+        "id": "hop-14"
+      },
+      {
+        "path": "demos/birthday-house/projector-game.ts",
+        "blob": "f6f8218f173de630f86eb368b723dd3448d01f90",
+        "lines": [
+          51,
+          53
+        ],
+        "expected": "The active beam target is horizontal 2 and vertical 2.",
+        "id": "hop-15"
+      },
+      {
+        "path": "demos/birthday-house/projector-game.ts",
+        "blob": "f6f8218f173de630f86eb368b723dd3448d01f90",
+        "lines": [
+          54,
+          61
+        ],
+        "expected": "The prerequisites and zero distance reveal the picture; misses preserve both dial settings.",
+        "id": "hop-16"
+      },
+      {
+        "path": "demos/birthday-house/projector-game.ts",
+        "blob": "f6f8218f173de630f86eb368b723dd3448d01f90",
+        "lines": [
+          63,
+          69
+        ],
+        "expected": "The attic action dispatch uses the active reveal logic.",
+        "id": "hop-17"
+      }
+    ]
+  }
+}

@@ -1,0 +1,5812 @@
+{
+  "freeze_commit": "cc05e5a7f7e57b68c9e44bed82696cc138b434a6",
+  "freeze_manifest_sha256": "a8b872da9fcbc62178a4dced96f6e32034102bdb14810601e07befadf6ec3b57",
+  "freeze_receipt": "https://github.com/mortenbroesby/astrograph/issues/225#issuecomment-7294512740",
+  "grading_receipt": "https://github.com/mortenbroesby/astrograph/issues/225#issuecomment-7295059453",
+  "judgments_sha256": "e1df5ba34e54277f9c0edffa352b4d47222685d1587f4ca8c8abbc2eb0d4cf3e",
+  "full_private_report_sha256": "8b139197eb7cd6b752ee5ee4327232991a6db7492224a85c2be0f5cb55c8b4da",
+  "source_audit_sha256": "13f1cfa0165ac78ce9fcc2ba7cca71cd43899ebe09fb8c432487f2b96ca46f3a",
+  "scheduled_primary": 27,
+  "scheduled_comparator": 9,
+  "frozen_arms": {
+    "native": {
+      "attempts": 9,
+      "grounded": 0,
+      "tokens": {
+        "total": 569945,
+        "observed_sum": 569945,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 48663,
+        "range": [
+          43252,
+          105940
+        ]
+      },
+      "seconds": {
+        "total": 292.8568934049945,
+        "observed_sum": 292.8568934049945,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 32.65909227299926,
+        "range": [
+          25.73001967899836,
+          41.101742663999175
+        ]
+      },
+      "used_astrograph": 0,
+      "adoption_unknown": 0
+    },
+    "available": {
+      "attempts": 9,
+      "grounded": 0,
+      "tokens": {
+        "total": 566624,
+        "observed_sum": 566624,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 58375,
+        "range": [
+          47460,
+          91019
+        ]
+      },
+      "seconds": {
+        "total": 278.02957639700617,
+        "observed_sum": 278.02957639700617,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 32.48918993600091,
+        "range": [
+          23.770608757000446,
+          37.274378730002354
+        ]
+      },
+      "used_astrograph": 0,
+      "adoption_unknown": 0
+    },
+    "directed": {
+      "attempts": 9,
+      "grounded": 0,
+      "tokens": {
+        "total": 875987,
+        "observed_sum": 875987,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 100740,
+        "range": [
+          79942,
+          120450
+        ]
+      },
+      "seconds": {
+        "total": 350.47585519200584,
+        "observed_sum": 350.47585519200584,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 39.27683926700047,
+        "range": [
+          32.62539298499905,
+          47.874907769000856
+        ]
+      },
+      "used_astrograph": 9,
+      "adoption_unknown": 0
+    },
+    "jcodemunch": {
+      "attempts": 9,
+      "grounded": 0,
+      "tokens": {
+        "total": 880483,
+        "observed_sum": 880483,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 97461,
+        "range": [
+          68488,
+          129974
+        ]
+      },
+      "seconds": {
+        "total": 337.9503934029999,
+        "observed_sum": 337.9503934029999,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 37.11912050799947,
+        "range": [
+          30.881845397001598,
+          46.73608339400016
+        ]
+      },
+      "used_astrograph": 0,
+      "adoption_unknown": 0
+    }
+  },
+  "arms": {
+    "native": {
+      "attempts": 9,
+      "grounded": 0,
+      "tokens": {
+        "total": 569945,
+        "observed_sum": 569945,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 48663,
+        "range": [
+          43252,
+          105940
+        ]
+      },
+      "seconds": {
+        "total": 292.8568934049945,
+        "observed_sum": 292.8568934049945,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 32.65909227299926,
+        "range": [
+          25.73001967899836,
+          41.101742663999175
+        ]
+      },
+      "used_astrograph": 0,
+      "adoption_unknown": 0,
+      "first_tool": {
+        "exec_command": 9
+      },
+      "tools": {
+        "exec_command": 39
+      },
+      "failed_calls": 4,
+      "shell_after_first_astrograph_call": 0,
+      "inference_requests": 48,
+      "strict_format_passes": 3,
+      "facts": [
+        77,
+        129
+      ],
+      "source_complete": [
+        61,
+        129
+      ],
+      "citations": [
+        174,
+        185
+      ],
+      "provider_subsets": {
+        "input": 559845,
+        "output": 10100,
+        "uncached_input": 153317,
+        "cache_read_input": 406528,
+        "cache_write_input": 0,
+        "reasoning_output": 17
+      },
+      "launch_load_range": [
+        1.80224609375,
+        4.92724609375
+      ]
+    },
+    "available": {
+      "attempts": 9,
+      "grounded": 0,
+      "tokens": {
+        "total": 566624,
+        "observed_sum": 566624,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 58375,
+        "range": [
+          47460,
+          91019
+        ]
+      },
+      "seconds": {
+        "total": 278.02957639700617,
+        "observed_sum": 278.02957639700617,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 32.48918993600091,
+        "range": [
+          23.770608757000446,
+          37.274378730002354
+        ]
+      },
+      "used_astrograph": 0,
+      "adoption_unknown": 0,
+      "first_tool": {
+        "exec_command": 9
+      },
+      "tools": {
+        "exec_command": 39
+      },
+      "failed_calls": 3,
+      "shell_after_first_astrograph_call": 0,
+      "inference_requests": 48,
+      "strict_format_passes": 3,
+      "facts": [
+        72,
+        129
+      ],
+      "source_complete": [
+        56,
+        129
+      ],
+      "citations": [
+        168,
+        178
+      ],
+      "provider_subsets": {
+        "input": 557174,
+        "output": 9450,
+        "uncached_input": 157430,
+        "cache_read_input": 399744,
+        "cache_write_input": 0,
+        "reasoning_output": 13
+      },
+      "launch_load_range": [
+        1.28857421875,
+        2.650390625
+      ]
+    },
+    "directed": {
+      "attempts": 9,
+      "grounded": 0,
+      "tokens": {
+        "total": 875987,
+        "observed_sum": 875987,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 100740,
+        "range": [
+          79942,
+          120450
+        ]
+      },
+      "seconds": {
+        "total": 350.47585519200584,
+        "observed_sum": 350.47585519200584,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 39.27683926700047,
+        "range": [
+          32.62539298499905,
+          47.874907769000856
+        ]
+      },
+      "used_astrograph": 9,
+      "adoption_unknown": 0,
+      "first_tool": {
+        "tool_search": 9
+      },
+      "tools": {
+        "tool_search": 9,
+        "astrograph.search_code": 23,
+        "exec_command": 47
+      },
+      "failed_calls": 7,
+      "shell_after_first_astrograph_call": 47,
+      "inference_requests": 88,
+      "strict_format_passes": 3,
+      "facts": [
+        75,
+        129
+      ],
+      "source_complete": [
+        59,
+        129
+      ],
+      "citations": [
+        160,
+        172
+      ],
+      "provider_subsets": {
+        "input": 865332,
+        "output": 10655,
+        "uncached_input": 181940,
+        "cache_read_input": 683392,
+        "cache_write_input": 0,
+        "reasoning_output": 51
+      },
+      "launch_load_range": [
+        1.41259765625,
+        3.93798828125
+      ]
+    },
+    "jcodemunch": {
+      "attempts": 9,
+      "grounded": 0,
+      "tokens": {
+        "total": 880483,
+        "observed_sum": 880483,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 97461,
+        "range": [
+          68488,
+          129974
+        ]
+      },
+      "seconds": {
+        "total": 337.9503934029999,
+        "observed_sum": 337.9503934029999,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 37.11912050799947,
+        "range": [
+          30.881845397001598,
+          46.73608339400016
+        ]
+      },
+      "used_astrograph": 0,
+      "adoption_unknown": 0,
+      "first_tool": {
+        "tool_search": 9
+      },
+      "tools": {
+        "tool_search": 11,
+        "jcodemunch.route": 9,
+        "exec_command": 41,
+        "jcodemunch.menu": 4,
+        "jcodemunch.order": 2
+      },
+      "failed_calls": 9,
+      "shell_after_first_astrograph_call": 0,
+      "inference_requests": 76,
+      "strict_format_passes": 4,
+      "facts": [
+        79,
+        129
+      ],
+      "source_complete": [
+        63,
+        129
+      ],
+      "citations": [
+        170,
+        178
+      ],
+      "provider_subsets": {
+        "input": 869726,
+        "output": 10757,
+        "uncached_input": 197470,
+        "cache_read_input": 672256,
+        "cache_write_input": 0,
+        "reasoning_output": 127
+      },
+      "launch_load_range": [
+        1.40625,
+        93.61669921875
+      ]
+    }
+  },
+  "slices": [
+    {
+      "task": "canvas-original",
+      "arm": "native",
+      "source_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+      "edit_state": "original",
+      "attempts": 3,
+      "launched": 3,
+      "grounded": 0,
+      "unobserved": 0,
+      "failed": 3,
+      "abstentions": {
+        "justified": 0,
+        "unjustified": 0
+      },
+      "strict_passes": 0,
+      "factual_accuracy": {
+        "correct": 21,
+        "total": 27
+      },
+      "citation_validity": {
+        "valid": 37,
+        "total": 37
+      },
+      "evidence_coverage": {
+        "covered": 21,
+        "total": 27
+      },
+      "format_passes": 3,
+      "zero_astrograph_use": 3,
+      "unknown_adoption": 0,
+      "tokens": {
+        "total": 285323,
+        "observed_sum": 285323,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 102221,
+        "range": [
+          77162,
+          105940
+        ]
+      },
+      "seconds": {
+        "total": 84.15066445999764,
+        "observed_sum": 84.15066445999764,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 28.924808296000265,
+        "range": [
+          25.73001967899836,
+          29.495836484999018
+        ]
+      }
+    },
+    {
+      "task": "canvas-original",
+      "arm": "available",
+      "source_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+      "edit_state": "original",
+      "attempts": 3,
+      "launched": 3,
+      "grounded": 0,
+      "unobserved": 0,
+      "failed": 3,
+      "abstentions": {
+        "justified": 0,
+        "unjustified": 0
+      },
+      "strict_passes": 0,
+      "factual_accuracy": {
+        "correct": 21,
+        "total": 27
+      },
+      "citation_validity": {
+        "valid": 36,
+        "total": 36
+      },
+      "evidence_coverage": {
+        "covered": 21,
+        "total": 27
+      },
+      "format_passes": 3,
+      "zero_astrograph_use": 3,
+      "unknown_adoption": 0,
+      "tokens": {
+        "total": 234553,
+        "observed_sum": 234553,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 78794,
+        "range": [
+          64740,
+          91019
+        ]
+      },
+      "seconds": {
+        "total": 74.4541700539994,
+        "observed_sum": 74.4541700539994,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 24.390360956000222,
+        "range": [
+          23.770608757000446,
+          26.293200340998737
+        ]
+      }
+    },
+    {
+      "task": "canvas-original",
+      "arm": "directed",
+      "source_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+      "edit_state": "original",
+      "attempts": 3,
+      "launched": 3,
+      "grounded": 0,
+      "unobserved": 0,
+      "failed": 3,
+      "abstentions": {
+        "justified": 0,
+        "unjustified": 0
+      },
+      "strict_passes": 0,
+      "factual_accuracy": {
+        "correct": 21,
+        "total": 27
+      },
+      "citation_validity": {
+        "valid": 38,
+        "total": 39
+      },
+      "evidence_coverage": {
+        "covered": 21,
+        "total": 27
+      },
+      "format_passes": 2,
+      "zero_astrograph_use": 0,
+      "unknown_adoption": 0,
+      "tokens": {
+        "total": 318277,
+        "observed_sum": 318277,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 103316,
+        "range": [
+          100740,
+          114221
+        ]
+      },
+      "seconds": {
+        "total": 103.36005769700205,
+        "observed_sum": 103.36005769700205,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 32.62714391600093,
+        "range": [
+          32.62539298499905,
+          38.10752079600206
+        ]
+      }
+    },
+    {
+      "task": "canvas-original",
+      "arm": "jcodemunch",
+      "source_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+      "edit_state": "original",
+      "attempts": 3,
+      "launched": 3,
+      "grounded": 0,
+      "unobserved": 0,
+      "failed": 3,
+      "abstentions": {
+        "justified": 0,
+        "unjustified": 0
+      },
+      "strict_passes": 0,
+      "factual_accuracy": {
+        "correct": 21,
+        "total": 27
+      },
+      "citation_validity": {
+        "valid": 36,
+        "total": 36
+      },
+      "evidence_coverage": {
+        "covered": 21,
+        "total": 27
+      },
+      "format_passes": 3,
+      "zero_astrograph_use": 3,
+      "unknown_adoption": 0,
+      "tokens": {
+        "total": 350675,
+        "observed_sum": 350675,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 119440,
+        "range": [
+          101261,
+          129974
+        ]
+      },
+      "seconds": {
+        "total": 97.83254053500059,
+        "observed_sum": 97.83254053500059,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 32.405583199997636,
+        "range": [
+          30.881845397001598,
+          34.545111938001355
+        ]
+      }
+    },
+    {
+      "task": "birthday-original",
+      "arm": "native",
+      "source_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+      "edit_state": "original",
+      "attempts": 3,
+      "launched": 3,
+      "grounded": 0,
+      "unobserved": 0,
+      "failed": 3,
+      "abstentions": {
+        "justified": 0,
+        "unjustified": 0
+      },
+      "strict_passes": 0,
+      "factual_accuracy": {
+        "correct": 30,
+        "total": 51
+      },
+      "citation_validity": {
+        "valid": 62,
+        "total": 66
+      },
+      "evidence_coverage": {
+        "covered": 21,
+        "total": 51
+      },
+      "format_passes": 0,
+      "zero_astrograph_use": 3,
+      "unknown_adoption": 0,
+      "tokens": {
+        "total": 142961,
+        "observed_sum": 142961,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 44807,
+        "range": [
+          43252,
+          54902
+        ]
+      },
+      "seconds": {
+        "total": 95.646064397999,
+        "observed_sum": 95.646064397999,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 32.65909227299926,
+        "range": [
+          29.438966863999667,
+          33.54800526100007
+        ]
+      }
+    },
+    {
+      "task": "birthday-original",
+      "arm": "available",
+      "source_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+      "edit_state": "original",
+      "attempts": 3,
+      "launched": 3,
+      "grounded": 0,
+      "unobserved": 0,
+      "failed": 3,
+      "abstentions": {
+        "justified": 0,
+        "unjustified": 0
+      },
+      "strict_passes": 0,
+      "factual_accuracy": {
+        "correct": 25,
+        "total": 51
+      },
+      "citation_validity": {
+        "valid": 64,
+        "total": 68
+      },
+      "evidence_coverage": {
+        "covered": 18,
+        "total": 51
+      },
+      "format_passes": 0,
+      "zero_astrograph_use": 3,
+      "unknown_adoption": 0,
+      "tokens": {
+        "total": 184784,
+        "observed_sum": 184784,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 58375,
+        "range": [
+          56333,
+          70076
+        ]
+      },
+      "seconds": {
+        "total": 103.62344017500436,
+        "observed_sum": 103.62344017500436,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 34.081453427999804,
+        "range": [
+          32.2676080170022,
+          37.274378730002354
+        ]
+      }
+    },
+    {
+      "task": "birthday-original",
+      "arm": "directed",
+      "source_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+      "edit_state": "original",
+      "attempts": 3,
+      "launched": 3,
+      "grounded": 0,
+      "unobserved": 0,
+      "failed": 3,
+      "abstentions": {
+        "justified": 0,
+        "unjustified": 0
+      },
+      "strict_passes": 0,
+      "factual_accuracy": {
+        "correct": 29,
+        "total": 51
+      },
+      "citation_validity": {
+        "valid": 63,
+        "total": 66
+      },
+      "evidence_coverage": {
+        "covered": 21,
+        "total": 51
+      },
+      "format_passes": 1,
+      "zero_astrograph_use": 0,
+      "unknown_adoption": 0,
+      "tokens": {
+        "total": 312386,
+        "observed_sum": 312386,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 102272,
+        "range": [
+          89664,
+          120450
+        ]
+      },
+      "seconds": {
+        "total": 129.00912301000062,
+        "observed_sum": 129.00912301000062,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 41.8573759739993,
+        "range": [
+          39.27683926700047,
+          47.874907769000856
+        ]
+      }
+    },
+    {
+      "task": "birthday-original",
+      "arm": "jcodemunch",
+      "source_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+      "edit_state": "original",
+      "attempts": 3,
+      "launched": 3,
+      "grounded": 0,
+      "unobserved": 0,
+      "failed": 3,
+      "abstentions": {
+        "justified": 0,
+        "unjustified": 0
+      },
+      "strict_passes": 0,
+      "factual_accuracy": {
+        "correct": 31,
+        "total": 51
+      },
+      "citation_validity": {
+        "valid": 65,
+        "total": 68
+      },
+      "evidence_coverage": {
+        "covered": 23,
+        "total": 51
+      },
+      "format_passes": 0,
+      "zero_astrograph_use": 3,
+      "unknown_adoption": 0,
+      "tokens": {
+        "total": 250315,
+        "observed_sum": 250315,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 78167,
+        "range": [
+          74687,
+          97461
+        ]
+      },
+      "seconds": {
+        "total": 114.923102767003,
+        "observed_sum": 114.923102767003,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 38.68936035899969,
+        "range": [
+          36.90119844500077,
+          39.332543963002536
+        ]
+      }
+    },
+    {
+      "task": "birthday-edited",
+      "arm": "native",
+      "source_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+      "edit_state": "edited",
+      "attempts": 3,
+      "launched": 3,
+      "grounded": 0,
+      "unobserved": 0,
+      "failed": 3,
+      "abstentions": {
+        "justified": 0,
+        "unjustified": 0
+      },
+      "strict_passes": 0,
+      "factual_accuracy": {
+        "correct": 26,
+        "total": 51
+      },
+      "citation_validity": {
+        "valid": 75,
+        "total": 82
+      },
+      "evidence_coverage": {
+        "covered": 19,
+        "total": 51
+      },
+      "format_passes": 0,
+      "zero_astrograph_use": 3,
+      "unknown_adoption": 0,
+      "tokens": {
+        "total": 141661,
+        "observed_sum": 141661,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 47275,
+        "range": [
+          45723,
+          48663
+        ]
+      },
+      "seconds": {
+        "total": 113.06016454699784,
+        "observed_sum": 113.06016454699784,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 37.40257301699967,
+        "range": [
+          34.555848865998996,
+          41.101742663999175
+        ]
+      }
+    },
+    {
+      "task": "birthday-edited",
+      "arm": "available",
+      "source_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+      "edit_state": "edited",
+      "attempts": 3,
+      "launched": 3,
+      "grounded": 0,
+      "unobserved": 0,
+      "failed": 3,
+      "abstentions": {
+        "justified": 0,
+        "unjustified": 0
+      },
+      "strict_passes": 0,
+      "factual_accuracy": {
+        "correct": 26,
+        "total": 51
+      },
+      "citation_validity": {
+        "valid": 68,
+        "total": 74
+      },
+      "evidence_coverage": {
+        "covered": 17,
+        "total": 51
+      },
+      "format_passes": 0,
+      "zero_astrograph_use": 3,
+      "unknown_adoption": 0,
+      "tokens": {
+        "total": 147287,
+        "observed_sum": 147287,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 48549,
+        "range": [
+          47460,
+          51278
+        ]
+      },
+      "seconds": {
+        "total": 99.9519661680024,
+        "observed_sum": 99.9519661680024,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 32.928009666000435,
+        "range": [
+          32.48918993600091,
+          34.53476656600105
+        ]
+      }
+    },
+    {
+      "task": "birthday-edited",
+      "arm": "directed",
+      "source_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+      "edit_state": "edited",
+      "attempts": 3,
+      "launched": 3,
+      "grounded": 0,
+      "unobserved": 0,
+      "failed": 3,
+      "abstentions": {
+        "justified": 0,
+        "unjustified": 0
+      },
+      "strict_passes": 0,
+      "factual_accuracy": {
+        "correct": 25,
+        "total": 51
+      },
+      "citation_validity": {
+        "valid": 59,
+        "total": 67
+      },
+      "evidence_coverage": {
+        "covered": 17,
+        "total": 51
+      },
+      "format_passes": 0,
+      "zero_astrograph_use": 0,
+      "unknown_adoption": 0,
+      "tokens": {
+        "total": 245324,
+        "observed_sum": 245324,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 79979,
+        "range": [
+          79942,
+          85403
+        ]
+      },
+      "seconds": {
+        "total": 118.10667448500317,
+        "observed_sum": 118.10667448500317,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 39.95565871500003,
+        "range": [
+          38.07357410400073,
+          40.077441666002414
+        ]
+      }
+    },
+    {
+      "task": "birthday-edited",
+      "arm": "jcodemunch",
+      "source_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+      "edit_state": "edited",
+      "attempts": 3,
+      "launched": 3,
+      "grounded": 0,
+      "unobserved": 0,
+      "failed": 3,
+      "abstentions": {
+        "justified": 0,
+        "unjustified": 0
+      },
+      "strict_passes": 0,
+      "factual_accuracy": {
+        "correct": 27,
+        "total": 51
+      },
+      "citation_validity": {
+        "valid": 69,
+        "total": 74
+      },
+      "evidence_coverage": {
+        "covered": 19,
+        "total": 51
+      },
+      "format_passes": 1,
+      "zero_astrograph_use": 3,
+      "unknown_adoption": 0,
+      "tokens": {
+        "total": 279493,
+        "observed_sum": 279493,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 86840,
+        "range": [
+          68488,
+          124165
+        ]
+      },
+      "seconds": {
+        "total": 125.19475010099632,
+        "observed_sum": 125.19475010099632,
+        "unknown_attempts": 0,
+        "per_grounded": null,
+        "reason": "zero grounded successes",
+        "median": 41.339546198996686,
+        "range": [
+          37.11912050799947,
+          46.73608339400016
+        ]
+      }
+    }
+  ],
+  "paired": [
+    {
+      "task": "canvas-original",
+      "arm": "available",
+      "jointly_grounded": 0,
+      "differences": [],
+      "medians": {
+        "tokens": null,
+        "seconds": null
+      }
+    },
+    {
+      "task": "canvas-original",
+      "arm": "directed",
+      "jointly_grounded": 0,
+      "differences": [],
+      "medians": {
+        "tokens": null,
+        "seconds": null
+      }
+    },
+    {
+      "task": "canvas-original",
+      "arm": "jcodemunch",
+      "jointly_grounded": 0,
+      "differences": [],
+      "medians": {
+        "tokens": null,
+        "seconds": null
+      }
+    },
+    {
+      "task": "birthday-original",
+      "arm": "available",
+      "jointly_grounded": 0,
+      "differences": [],
+      "medians": {
+        "tokens": null,
+        "seconds": null
+      }
+    },
+    {
+      "task": "birthday-original",
+      "arm": "directed",
+      "jointly_grounded": 0,
+      "differences": [],
+      "medians": {
+        "tokens": null,
+        "seconds": null
+      }
+    },
+    {
+      "task": "birthday-original",
+      "arm": "jcodemunch",
+      "jointly_grounded": 0,
+      "differences": [],
+      "medians": {
+        "tokens": null,
+        "seconds": null
+      }
+    },
+    {
+      "task": "birthday-edited",
+      "arm": "available",
+      "jointly_grounded": 0,
+      "differences": [],
+      "medians": {
+        "tokens": null,
+        "seconds": null
+      }
+    },
+    {
+      "task": "birthday-edited",
+      "arm": "directed",
+      "jointly_grounded": 0,
+      "differences": [],
+      "medians": {
+        "tokens": null,
+        "seconds": null
+      }
+    },
+    {
+      "task": "birthday-edited",
+      "arm": "jcodemunch",
+      "jointly_grounded": 0,
+      "differences": [],
+      "medians": {
+        "tokens": null,
+        "seconds": null
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "slot": 1,
+      "task": "canvas-original",
+      "repetition": 1,
+      "position": 1,
+      "arm": "native",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 102221,
+      "seconds": 29.495836484999018,
+      "provider_subsets": {
+        "total": 102221,
+        "input": 101470,
+        "output": 751,
+        "uncached_input": 27486,
+        "cache_read_input": 73984,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "exec_command",
+      "tool_sequence": [
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 1,
+      "fallback_reads": 0,
+      "turns": 8,
+      "quality": {
+        "grounded": false,
+        "strict_format": true,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-2": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-5": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          }
+        },
+        "facts_correct": 7,
+        "fact_count": 9,
+        "evidence_covered": 7,
+        "citations_valid": 12,
+        "citations_total": 12,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 2.82275390625,
+      "setup": null,
+      "tool_counts": {
+        "exec_command": 7
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 7,
+        "observed_schema_tokens": 812,
+        "omissions": [],
+        "reconstructed_broker": null
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 2,
+      "task": "canvas-original",
+      "repetition": 1,
+      "position": 2,
+      "arm": "available",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 91019,
+      "seconds": 24.390360956000222,
+      "provider_subsets": {
+        "total": 91019,
+        "input": 90301,
+        "output": 718,
+        "uncached_input": 17085,
+        "cache_read_input": 73216,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "exec_command",
+      "tool_sequence": [
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 1,
+      "fallback_reads": 0,
+      "turns": 7,
+      "quality": {
+        "grounded": false,
+        "strict_format": true,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-2": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-5": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          }
+        },
+        "facts_correct": 7,
+        "fact_count": 9,
+        "evidence_covered": 7,
+        "citations_valid": 12,
+        "citations_total": 12,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 2.6083984375,
+      "setup": null,
+      "tool_counts": {
+        "exec_command": 6
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 6,
+        "observed_schema_tokens": 1344,
+        "omissions": [],
+        "reconstructed_broker": null
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 3,
+      "task": "canvas-original",
+      "repetition": 1,
+      "position": 3,
+      "arm": "directed",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 114221,
+      "seconds": 38.10752079600206,
+      "provider_subsets": {
+        "total": 114221,
+        "input": 113267,
+        "output": 954,
+        "uncached_input": 23539,
+        "cache_read_input": 89728,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "tool_search",
+      "tool_sequence": [
+        "tool_search",
+        "astrograph.search_code",
+        "astrograph.search_code",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "astrograph.search_code",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 3,
+      "failed_calls": 0,
+      "fallback_reads": 6,
+      "turns": 11,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-2": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-5": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          }
+        },
+        "facts_correct": 7,
+        "fact_count": 9,
+        "evidence_covered": 7,
+        "citations_valid": 14,
+        "citations_total": 15,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 2.77978515625,
+      "setup": null,
+      "tool_counts": {
+        "tool_search": 1,
+        "astrograph.search_code": 3,
+        "exec_command": 6
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 10,
+        "observed_schema_tokens": 1344,
+        "omissions": [
+          "unsupported_call"
+        ],
+        "reconstructed_broker": {
+          "calls": 1,
+          "deliveries": 1,
+          "argument_tokens": 12,
+          "delivered_schema_tokens": 351
+        }
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 4,
+      "task": "birthday-original",
+      "repetition": 1,
+      "position": 1,
+      "arm": "available",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 56333,
+      "seconds": 32.2676080170022,
+      "provider_subsets": {
+        "total": 56333,
+        "input": 55206,
+        "output": 1127,
+        "uncached_input": 24870,
+        "cache_read_input": 30336,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "exec_command",
+      "tool_sequence": [
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 0,
+      "fallback_reads": 0,
+      "turns": 5,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-17": {
+            "correct": false,
+            "source_complete": false
+          }
+        },
+        "facts_correct": 8,
+        "fact_count": 17,
+        "evidence_covered": 6,
+        "citations_valid": 21,
+        "citations_total": 22,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 2.40625,
+      "setup": null,
+      "tool_counts": {
+        "exec_command": 4
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 4,
+        "observed_schema_tokens": 1344,
+        "omissions": [],
+        "reconstructed_broker": null
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 5,
+      "task": "birthday-original",
+      "repetition": 1,
+      "position": 2,
+      "arm": "directed",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 102272,
+      "seconds": 39.27683926700047,
+      "provider_subsets": {
+        "total": 102272,
+        "input": 101009,
+        "output": 1263,
+        "uncached_input": 26385,
+        "cache_read_input": 74624,
+        "cache_write_input": 0,
+        "reasoning_output": 8
+      },
+      "first_tool": "tool_search",
+      "tool_sequence": [
+        "tool_search",
+        "astrograph.search_code",
+        "astrograph.search_code",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 2,
+      "failed_calls": 1,
+      "fallback_reads": 6,
+      "turns": 10,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-17": {
+            "correct": true,
+            "source_complete": true
+          }
+        },
+        "facts_correct": 9,
+        "fact_count": 17,
+        "evidence_covered": 7,
+        "citations_valid": 18,
+        "citations_total": 19,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 2.3388671875,
+      "setup": null,
+      "tool_counts": {
+        "tool_search": 1,
+        "astrograph.search_code": 2,
+        "exec_command": 6
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 9,
+        "observed_schema_tokens": 1344,
+        "omissions": [
+          "unsupported_call"
+        ],
+        "reconstructed_broker": {
+          "calls": 1,
+          "deliveries": 1,
+          "argument_tokens": 11,
+          "delivered_schema_tokens": 351
+        }
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 6,
+      "task": "birthday-original",
+      "repetition": 1,
+      "position": 3,
+      "arm": "native",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 54902,
+      "seconds": 33.54800526100007,
+      "provider_subsets": {
+        "total": 54902,
+        "input": 53700,
+        "output": 1202,
+        "uncached_input": 15684,
+        "cache_read_input": 38016,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "exec_command",
+      "tool_sequence": [
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 0,
+      "fallback_reads": 0,
+      "turns": 5,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-17": {
+            "correct": false,
+            "source_complete": false
+          }
+        },
+        "facts_correct": 9,
+        "fact_count": 17,
+        "evidence_covered": 7,
+        "citations_valid": 21,
+        "citations_total": 22,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 4.92724609375,
+      "setup": null,
+      "tool_counts": {
+        "exec_command": 4
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 4,
+        "observed_schema_tokens": 812,
+        "omissions": [],
+        "reconstructed_broker": null
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 7,
+      "task": "birthday-edited",
+      "repetition": 1,
+      "position": 1,
+      "arm": "directed",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 85403,
+      "seconds": 40.077441666002414,
+      "provider_subsets": {
+        "total": 85403,
+        "input": 84159,
+        "output": 1244,
+        "uncached_input": 16191,
+        "cache_read_input": 67968,
+        "cache_write_input": 0,
+        "reasoning_output": 18
+      },
+      "first_tool": "tool_search",
+      "tool_sequence": [
+        "tool_search",
+        "astrograph.search_code",
+        "astrograph.search_code",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 2,
+      "failed_calls": 1,
+      "fallback_reads": 5,
+      "turns": 9,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-17": {
+            "correct": false,
+            "source_complete": false
+          }
+        },
+        "facts_correct": 7,
+        "fact_count": 17,
+        "evidence_covered": 4,
+        "citations_valid": 19,
+        "citations_total": 22,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 3.93798828125,
+      "setup": null,
+      "tool_counts": {
+        "tool_search": 1,
+        "astrograph.search_code": 2,
+        "exec_command": 5
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 8,
+        "observed_schema_tokens": 1344,
+        "omissions": [
+          "unsupported_call"
+        ],
+        "reconstructed_broker": {
+          "calls": 1,
+          "deliveries": 1,
+          "argument_tokens": 12,
+          "delivered_schema_tokens": 351
+        }
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 8,
+      "task": "birthday-edited",
+      "repetition": 1,
+      "position": 2,
+      "arm": "native",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 47275,
+      "seconds": 34.555848865998996,
+      "provider_subsets": {
+        "total": 47275,
+        "input": 46016,
+        "output": 1259,
+        "uncached_input": 16832,
+        "cache_read_input": 29184,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "exec_command",
+      "tool_sequence": [
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 0,
+      "fallback_reads": 0,
+      "turns": 4,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-17": {
+            "correct": false,
+            "source_complete": false
+          }
+        },
+        "facts_correct": 10,
+        "fact_count": 17,
+        "evidence_covered": 8,
+        "citations_valid": 23,
+        "citations_total": 25,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 3.11962890625,
+      "setup": null,
+      "tool_counts": {
+        "exec_command": 3
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 3,
+        "observed_schema_tokens": 812,
+        "omissions": [],
+        "reconstructed_broker": null
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 9,
+      "task": "birthday-edited",
+      "repetition": 1,
+      "position": 3,
+      "arm": "available",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 47460,
+      "seconds": 34.53476656600105,
+      "provider_subsets": {
+        "total": 47460,
+        "input": 46211,
+        "output": 1249,
+        "uncached_input": 16515,
+        "cache_read_input": 29696,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "exec_command",
+      "tool_sequence": [
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 0,
+      "fallback_reads": 0,
+      "turns": 4,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-17": {
+            "correct": false,
+            "source_complete": false
+          }
+        },
+        "facts_correct": 8,
+        "fact_count": 17,
+        "evidence_covered": 6,
+        "citations_valid": 24,
+        "citations_total": 26,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 2.650390625,
+      "setup": null,
+      "tool_counts": {
+        "exec_command": 3
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 3,
+        "observed_schema_tokens": 1344,
+        "omissions": [],
+        "reconstructed_broker": null
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 10,
+      "task": "canvas-original",
+      "repetition": 2,
+      "position": 1,
+      "arm": "available",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 64740,
+      "seconds": 23.770608757000446,
+      "provider_subsets": {
+        "total": 64740,
+        "input": 64033,
+        "output": 707,
+        "uncached_input": 14497,
+        "cache_read_input": 49536,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "exec_command",
+      "tool_sequence": [
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 0,
+      "fallback_reads": 0,
+      "turns": 6,
+      "quality": {
+        "grounded": false,
+        "strict_format": true,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-2": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-5": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          }
+        },
+        "facts_correct": 7,
+        "fact_count": 9,
+        "evidence_covered": 7,
+        "citations_valid": 12,
+        "citations_total": 12,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 2.27783203125,
+      "setup": null,
+      "tool_counts": {
+        "exec_command": 5
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 5,
+        "observed_schema_tokens": 1344,
+        "omissions": [],
+        "reconstructed_broker": null
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 11,
+      "task": "canvas-original",
+      "repetition": 2,
+      "position": 2,
+      "arm": "directed",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 103316,
+      "seconds": 32.62714391600093,
+      "provider_subsets": {
+        "total": 103316,
+        "input": 102450,
+        "output": 866,
+        "uncached_input": 22322,
+        "cache_read_input": 80128,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "tool_search",
+      "tool_sequence": [
+        "tool_search",
+        "astrograph.search_code",
+        "astrograph.search_code",
+        "exec_command",
+        "exec_command",
+        "astrograph.search_code",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 3,
+      "failed_calls": 1,
+      "fallback_reads": 6,
+      "turns": 11,
+      "quality": {
+        "grounded": false,
+        "strict_format": true,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-2": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-5": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          }
+        },
+        "facts_correct": 7,
+        "fact_count": 9,
+        "evidence_covered": 7,
+        "citations_valid": 12,
+        "citations_total": 12,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 2.21826171875,
+      "setup": null,
+      "tool_counts": {
+        "tool_search": 1,
+        "astrograph.search_code": 3,
+        "exec_command": 6
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 10,
+        "observed_schema_tokens": 1344,
+        "omissions": [
+          "unsupported_call"
+        ],
+        "reconstructed_broker": {
+          "calls": 1,
+          "deliveries": 1,
+          "argument_tokens": 12,
+          "delivered_schema_tokens": 351
+        }
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 12,
+      "task": "canvas-original",
+      "repetition": 2,
+      "position": 3,
+      "arm": "native",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 105940,
+      "seconds": 28.924808296000265,
+      "provider_subsets": {
+        "total": 105940,
+        "input": 105164,
+        "output": 776,
+        "uncached_input": 17612,
+        "cache_read_input": 87552,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "exec_command",
+      "tool_sequence": [
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 2,
+      "fallback_reads": 0,
+      "turns": 8,
+      "quality": {
+        "grounded": false,
+        "strict_format": true,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-2": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-5": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          }
+        },
+        "facts_correct": 7,
+        "fact_count": 9,
+        "evidence_covered": 7,
+        "citations_valid": 13,
+        "citations_total": 13,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 2.111328125,
+      "setup": null,
+      "tool_counts": {
+        "exec_command": 7
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 7,
+        "observed_schema_tokens": 812,
+        "omissions": [],
+        "reconstructed_broker": null
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 13,
+      "task": "birthday-original",
+      "repetition": 2,
+      "position": 1,
+      "arm": "directed",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 120450,
+      "seconds": 47.874907769000856,
+      "provider_subsets": {
+        "total": 120450,
+        "input": 119011,
+        "output": 1439,
+        "uncached_input": 23523,
+        "cache_read_input": 95488,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "tool_search",
+      "tool_sequence": [
+        "tool_search",
+        "astrograph.search_code",
+        "astrograph.search_code",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "astrograph.search_code",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 3,
+      "failed_calls": 1,
+      "fallback_reads": 7,
+      "turns": 12,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-17": {
+            "correct": true,
+            "source_complete": false
+          }
+        },
+        "facts_correct": 10,
+        "fact_count": 17,
+        "evidence_covered": 6,
+        "citations_valid": 20,
+        "citations_total": 22,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 1.91259765625,
+      "setup": null,
+      "tool_counts": {
+        "tool_search": 1,
+        "astrograph.search_code": 3,
+        "exec_command": 7
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 11,
+        "observed_schema_tokens": 1344,
+        "omissions": [
+          "unsupported_call"
+        ],
+        "reconstructed_broker": {
+          "calls": 1,
+          "deliveries": 1,
+          "argument_tokens": 12,
+          "delivered_schema_tokens": 351
+        }
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 14,
+      "task": "birthday-original",
+      "repetition": 2,
+      "position": 2,
+      "arm": "native",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 44807,
+      "seconds": 32.65909227299926,
+      "provider_subsets": {
+        "total": 44807,
+        "input": 43613,
+        "output": 1194,
+        "uncached_input": 16733,
+        "cache_read_input": 26880,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "exec_command",
+      "tool_sequence": [
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 0,
+      "fallback_reads": 0,
+      "turns": 4,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-17": {
+            "correct": true,
+            "source_complete": true
+          }
+        },
+        "facts_correct": 11,
+        "fact_count": 17,
+        "evidence_covered": 8,
+        "citations_valid": 23,
+        "citations_total": 24,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 2.0947265625,
+      "setup": null,
+      "tool_counts": {
+        "exec_command": 3
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 3,
+        "observed_schema_tokens": 812,
+        "omissions": [],
+        "reconstructed_broker": null
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 15,
+      "task": "birthday-original",
+      "repetition": 2,
+      "position": 3,
+      "arm": "available",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 70076,
+      "seconds": 34.081453427999804,
+      "provider_subsets": {
+        "total": 70076,
+        "input": 68879,
+        "output": 1197,
+        "uncached_input": 16911,
+        "cache_read_input": 51968,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "exec_command",
+      "tool_sequence": [
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 1,
+      "fallback_reads": 0,
+      "turns": 6,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-17": {
+            "correct": true,
+            "source_complete": true
+          }
+        },
+        "facts_correct": 8,
+        "fact_count": 17,
+        "evidence_covered": 5,
+        "citations_valid": 18,
+        "citations_total": 20,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 2.193359375,
+      "setup": null,
+      "tool_counts": {
+        "exec_command": 5
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 5,
+        "observed_schema_tokens": 1344,
+        "omissions": [],
+        "reconstructed_broker": null
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 16,
+      "task": "birthday-edited",
+      "repetition": 2,
+      "position": 1,
+      "arm": "native",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 45723,
+      "seconds": 37.40257301699967,
+      "provider_subsets": {
+        "total": 45723,
+        "input": 44241,
+        "output": 1482,
+        "uncached_input": 16081,
+        "cache_read_input": 28160,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "exec_command",
+      "tool_sequence": [
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 0,
+      "fallback_reads": 0,
+      "turns": 4,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-17": {
+            "correct": false,
+            "source_complete": false
+          }
+        },
+        "facts_correct": 8,
+        "fact_count": 17,
+        "evidence_covered": 5,
+        "citations_valid": 24,
+        "citations_total": 27,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 1.90576171875,
+      "setup": null,
+      "tool_counts": {
+        "exec_command": 3
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 3,
+        "observed_schema_tokens": 812,
+        "omissions": [],
+        "reconstructed_broker": null
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 17,
+      "task": "birthday-edited",
+      "repetition": 2,
+      "position": 2,
+      "arm": "available",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 48549,
+      "seconds": 32.48918993600091,
+      "provider_subsets": {
+        "total": 48549,
+        "input": 47371,
+        "output": 1178,
+        "uncached_input": 12043,
+        "cache_read_input": 35328,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "exec_command",
+      "tool_sequence": [
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 0,
+      "fallback_reads": 0,
+      "turns": 4,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-17": {
+            "correct": false,
+            "source_complete": false
+          }
+        },
+        "facts_correct": 9,
+        "fact_count": 17,
+        "evidence_covered": 5,
+        "citations_valid": 20,
+        "citations_total": 22,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 1.8779296875,
+      "setup": null,
+      "tool_counts": {
+        "exec_command": 3
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 3,
+        "observed_schema_tokens": 1344,
+        "omissions": [],
+        "reconstructed_broker": null
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 18,
+      "task": "birthday-edited",
+      "repetition": 2,
+      "position": 3,
+      "arm": "directed",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 79942,
+      "seconds": 39.95565871500003,
+      "provider_subsets": {
+        "total": 79942,
+        "input": 78605,
+        "output": 1337,
+        "uncached_input": 27021,
+        "cache_read_input": 51584,
+        "cache_write_input": 0,
+        "reasoning_output": 8
+      },
+      "first_tool": "tool_search",
+      "tool_sequence": [
+        "tool_search",
+        "astrograph.search_code",
+        "astrograph.search_code",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 2,
+      "failed_calls": 0,
+      "fallback_reads": 4,
+      "turns": 8,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-17": {
+            "correct": false,
+            "source_complete": false
+          }
+        },
+        "facts_correct": 10,
+        "fact_count": 17,
+        "evidence_covered": 8,
+        "citations_valid": 21,
+        "citations_total": 23,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 1.80810546875,
+      "setup": null,
+      "tool_counts": {
+        "tool_search": 1,
+        "astrograph.search_code": 2,
+        "exec_command": 4
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 7,
+        "observed_schema_tokens": 1344,
+        "omissions": [
+          "unsupported_call"
+        ],
+        "reconstructed_broker": {
+          "calls": 1,
+          "deliveries": 1,
+          "argument_tokens": 12,
+          "delivered_schema_tokens": 351
+        }
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 19,
+      "task": "canvas-original",
+      "repetition": 3,
+      "position": 1,
+      "arm": "directed",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 100740,
+      "seconds": 32.62539298499905,
+      "provider_subsets": {
+        "total": 100740,
+        "input": 99880,
+        "output": 860,
+        "uncached_input": 13480,
+        "cache_read_input": 86400,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "tool_search",
+      "tool_sequence": [
+        "tool_search",
+        "astrograph.search_code",
+        "astrograph.search_code",
+        "exec_command",
+        "exec_command",
+        "astrograph.search_code",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 3,
+      "failed_calls": 0,
+      "fallback_reads": 5,
+      "turns": 10,
+      "quality": {
+        "grounded": false,
+        "strict_format": true,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-2": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-5": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          }
+        },
+        "facts_correct": 7,
+        "fact_count": 9,
+        "evidence_covered": 7,
+        "citations_valid": 12,
+        "citations_total": 12,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 1.95458984375,
+      "setup": null,
+      "tool_counts": {
+        "tool_search": 1,
+        "astrograph.search_code": 3,
+        "exec_command": 5
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 9,
+        "observed_schema_tokens": 1344,
+        "omissions": [
+          "unsupported_call"
+        ],
+        "reconstructed_broker": {
+          "calls": 1,
+          "deliveries": 1,
+          "argument_tokens": 12,
+          "delivered_schema_tokens": 351
+        }
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 20,
+      "task": "canvas-original",
+      "repetition": 3,
+      "position": 2,
+      "arm": "native",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 77162,
+      "seconds": 25.73001967899836,
+      "provider_subsets": {
+        "total": 77162,
+        "input": 76427,
+        "output": 735,
+        "uncached_input": 14603,
+        "cache_read_input": 61824,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "exec_command",
+      "tool_sequence": [
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 0,
+      "fallback_reads": 0,
+      "turns": 7,
+      "quality": {
+        "grounded": false,
+        "strict_format": true,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-2": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-5": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          }
+        },
+        "facts_correct": 7,
+        "fact_count": 9,
+        "evidence_covered": 7,
+        "citations_valid": 12,
+        "citations_total": 12,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 2.1796875,
+      "setup": null,
+      "tool_counts": {
+        "exec_command": 6
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 6,
+        "observed_schema_tokens": 812,
+        "omissions": [],
+        "reconstructed_broker": null
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 21,
+      "task": "canvas-original",
+      "repetition": 3,
+      "position": 3,
+      "arm": "available",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 78794,
+      "seconds": 26.293200340998737,
+      "provider_subsets": {
+        "total": 78794,
+        "input": 78089,
+        "output": 705,
+        "uncached_input": 23689,
+        "cache_read_input": 54400,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "exec_command",
+      "tool_sequence": [
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 1,
+      "fallback_reads": 0,
+      "turns": 7,
+      "quality": {
+        "grounded": false,
+        "strict_format": true,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-2": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-5": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          }
+        },
+        "facts_correct": 7,
+        "fact_count": 9,
+        "evidence_covered": 7,
+        "citations_valid": 12,
+        "citations_total": 12,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 1.9873046875,
+      "setup": null,
+      "tool_counts": {
+        "exec_command": 6
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 6,
+        "observed_schema_tokens": 1344,
+        "omissions": [],
+        "reconstructed_broker": null
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 22,
+      "task": "birthday-original",
+      "repetition": 3,
+      "position": 1,
+      "arm": "native",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 43252,
+      "seconds": 29.438966863999667,
+      "provider_subsets": {
+        "total": 43252,
+        "input": 42168,
+        "output": 1084,
+        "uncached_input": 15416,
+        "cache_read_input": 26752,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "exec_command",
+      "tool_sequence": [
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 1,
+      "fallback_reads": 0,
+      "turns": 4,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-17": {
+            "correct": true,
+            "source_complete": true
+          }
+        },
+        "facts_correct": 10,
+        "fact_count": 17,
+        "evidence_covered": 6,
+        "citations_valid": 18,
+        "citations_total": 20,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 1.84228515625,
+      "setup": null,
+      "tool_counts": {
+        "exec_command": 3
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 3,
+        "observed_schema_tokens": 812,
+        "omissions": [],
+        "reconstructed_broker": null
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 23,
+      "task": "birthday-original",
+      "repetition": 3,
+      "position": 2,
+      "arm": "available",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 58375,
+      "seconds": 37.274378730002354,
+      "provider_subsets": {
+        "total": 58375,
+        "input": 57070,
+        "output": 1305,
+        "uncached_input": 13934,
+        "cache_read_input": 43136,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "exec_command",
+      "tool_sequence": [
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 0,
+      "fallback_reads": 0,
+      "turns": 5,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-17": {
+            "correct": false,
+            "source_complete": false
+          }
+        },
+        "facts_correct": 9,
+        "fact_count": 17,
+        "evidence_covered": 7,
+        "citations_valid": 25,
+        "citations_total": 26,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 1.4912109375,
+      "setup": null,
+      "tool_counts": {
+        "exec_command": 4
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 4,
+        "observed_schema_tokens": 1344,
+        "omissions": [],
+        "reconstructed_broker": null
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 24,
+      "task": "birthday-original",
+      "repetition": 3,
+      "position": 3,
+      "arm": "directed",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 89664,
+      "seconds": 41.8573759739993,
+      "provider_subsets": {
+        "total": 89664,
+        "input": 88214,
+        "output": 1450,
+        "uncached_input": 12438,
+        "cache_read_input": 75776,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "tool_search",
+      "tool_sequence": [
+        "tool_search",
+        "astrograph.search_code",
+        "astrograph.search_code",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 2,
+      "failed_calls": 2,
+      "fallback_reads": 5,
+      "turns": 9,
+      "quality": {
+        "grounded": false,
+        "strict_format": true,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-17": {
+            "correct": true,
+            "source_complete": false
+          }
+        },
+        "facts_correct": 10,
+        "fact_count": 17,
+        "evidence_covered": 8,
+        "citations_valid": 25,
+        "citations_total": 25,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 1.49951171875,
+      "setup": null,
+      "tool_counts": {
+        "tool_search": 1,
+        "astrograph.search_code": 2,
+        "exec_command": 5
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 8,
+        "observed_schema_tokens": 1344,
+        "omissions": [
+          "unsupported_call"
+        ],
+        "reconstructed_broker": {
+          "calls": 1,
+          "deliveries": 1,
+          "argument_tokens": 12,
+          "delivered_schema_tokens": 351
+        }
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 25,
+      "task": "birthday-edited",
+      "repetition": 3,
+      "position": 1,
+      "arm": "available",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 51278,
+      "seconds": 32.928009666000435,
+      "provider_subsets": {
+        "total": 51278,
+        "input": 50014,
+        "output": 1264,
+        "uncached_input": 17886,
+        "cache_read_input": 32128,
+        "cache_write_input": 0,
+        "reasoning_output": 13
+      },
+      "first_tool": "exec_command",
+      "tool_sequence": [
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 0,
+      "fallback_reads": 0,
+      "turns": 4,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-17": {
+            "correct": false,
+            "source_complete": false
+          }
+        },
+        "facts_correct": 9,
+        "fact_count": 17,
+        "evidence_covered": 6,
+        "citations_valid": 24,
+        "citations_total": 26,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 1.28857421875,
+      "setup": null,
+      "tool_counts": {
+        "exec_command": 3
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 3,
+        "observed_schema_tokens": 1344,
+        "omissions": [],
+        "reconstructed_broker": null
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 26,
+      "task": "birthday-edited",
+      "repetition": 3,
+      "position": 2,
+      "arm": "directed",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 79979,
+      "seconds": 38.07357410400073,
+      "provider_subsets": {
+        "total": 79979,
+        "input": 78737,
+        "output": 1242,
+        "uncached_input": 17041,
+        "cache_read_input": 61696,
+        "cache_write_input": 0,
+        "reasoning_output": 17
+      },
+      "first_tool": "tool_search",
+      "tool_sequence": [
+        "tool_search",
+        "astrograph.search_code",
+        "astrograph.search_code",
+        "astrograph.search_code",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 3,
+      "failed_calls": 1,
+      "fallback_reads": 3,
+      "turns": 8,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-17": {
+            "correct": false,
+            "source_complete": false
+          }
+        },
+        "facts_correct": 8,
+        "fact_count": 17,
+        "evidence_covered": 5,
+        "citations_valid": 19,
+        "citations_total": 22,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 1.41259765625,
+      "setup": null,
+      "tool_counts": {
+        "tool_search": 1,
+        "astrograph.search_code": 3,
+        "exec_command": 3
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 7,
+        "observed_schema_tokens": 1344,
+        "omissions": [
+          "unsupported_call"
+        ],
+        "reconstructed_broker": {
+          "calls": 1,
+          "deliveries": 1,
+          "argument_tokens": 12,
+          "delivered_schema_tokens": 351
+        }
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 27,
+      "task": "birthday-edited",
+      "repetition": 3,
+      "position": 3,
+      "arm": "native",
+      "cohort": "primary",
+      "launched": true,
+      "tokens": 48663,
+      "seconds": 41.101742663999175,
+      "provider_subsets": {
+        "total": 48663,
+        "input": 47046,
+        "output": 1617,
+        "uncached_input": 12870,
+        "cache_read_input": 34176,
+        "cache_write_input": 0,
+        "reasoning_output": 17
+      },
+      "first_tool": "exec_command",
+      "tool_sequence": [
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 0,
+      "fallback_reads": 0,
+      "turns": 4,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-17": {
+            "correct": false,
+            "source_complete": false
+          }
+        },
+        "facts_correct": 8,
+        "fact_count": 17,
+        "evidence_covered": 6,
+        "citations_valid": 28,
+        "citations_total": 30,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 1.80224609375,
+      "setup": null,
+      "tool_counts": {
+        "exec_command": 3
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 3,
+        "observed_schema_tokens": 812,
+        "omissions": [],
+        "reconstructed_broker": null
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 28,
+      "task": "canvas-original",
+      "repetition": 1,
+      "position": 1,
+      "arm": "jcodemunch",
+      "cohort": "comparator",
+      "launched": true,
+      "tokens": 129974,
+      "seconds": 32.405583199997636,
+      "provider_subsets": {
+        "total": 129974,
+        "input": 129143,
+        "output": 831,
+        "uncached_input": 18423,
+        "cache_read_input": 110720,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "tool_search",
+      "tool_sequence": [
+        "tool_search",
+        "jcodemunch.route",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 1,
+      "fallback_reads": 0,
+      "turns": 10,
+      "quality": {
+        "grounded": false,
+        "strict_format": true,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-2": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-5": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          }
+        },
+        "facts_correct": 7,
+        "fact_count": 9,
+        "evidence_covered": 7,
+        "citations_valid": 12,
+        "citations_total": 12,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 1.671875,
+      "setup": {
+        "seconds": 3.3610274650018255,
+        "process_status": 0,
+        "ai_summaries": false,
+        "identity_mode": "local",
+        "bytes": 3101711
+      },
+      "tool_counts": {
+        "tool_search": 1,
+        "jcodemunch.route": 1,
+        "exec_command": 7
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 9,
+        "observed_schema_tokens": 1581,
+        "omissions": [
+          "unsupported_call"
+        ],
+        "reconstructed_broker": {
+          "calls": 1,
+          "deliveries": 1,
+          "argument_tokens": 36,
+          "delivered_schema_tokens": 695
+        }
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 29,
+      "task": "birthday-original",
+      "repetition": 1,
+      "position": 1,
+      "arm": "jcodemunch",
+      "cohort": "comparator",
+      "launched": true,
+      "tokens": 78167,
+      "seconds": 38.68936035899969,
+      "provider_subsets": {
+        "total": 78167,
+        "input": 76795,
+        "output": 1372,
+        "uncached_input": 17787,
+        "cache_read_input": 59008,
+        "cache_write_input": 0,
+        "reasoning_output": 15
+      },
+      "first_tool": "tool_search",
+      "tool_sequence": [
+        "tool_search",
+        "jcodemunch.route",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 0,
+      "fallback_reads": 0,
+      "turns": 7,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-17": {
+            "correct": true,
+            "source_complete": true
+          }
+        },
+        "facts_correct": 10,
+        "fact_count": 17,
+        "evidence_covered": 8,
+        "citations_valid": 22,
+        "citations_total": 23,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 1.40625,
+      "setup": {
+        "seconds": 2.8169002729991917,
+        "process_status": 0,
+        "ai_summaries": false,
+        "identity_mode": "local",
+        "bytes": 3101711
+      },
+      "tool_counts": {
+        "tool_search": 1,
+        "jcodemunch.route": 1,
+        "exec_command": 4
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 6,
+        "observed_schema_tokens": 1581,
+        "omissions": [
+          "unsupported_call"
+        ],
+        "reconstructed_broker": {
+          "calls": 1,
+          "deliveries": 1,
+          "argument_tokens": 36,
+          "delivered_schema_tokens": 695
+        }
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 30,
+      "task": "birthday-edited",
+      "repetition": 1,
+      "position": 1,
+      "arm": "jcodemunch",
+      "cohort": "comparator",
+      "launched": true,
+      "tokens": 86840,
+      "seconds": 41.339546198996686,
+      "provider_subsets": {
+        "total": 86840,
+        "input": 85417,
+        "output": 1423,
+        "uncached_input": 20009,
+        "cache_read_input": 65408,
+        "cache_write_input": 0,
+        "reasoning_output": 8
+      },
+      "first_tool": "tool_search",
+      "tool_sequence": [
+        "tool_search",
+        "jcodemunch.route",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 2,
+      "fallback_reads": 0,
+      "turns": 7,
+      "quality": {
+        "grounded": false,
+        "strict_format": true,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-17": {
+            "correct": false,
+            "source_complete": false
+          }
+        },
+        "facts_correct": 9,
+        "fact_count": 17,
+        "evidence_covered": 8,
+        "citations_valid": 26,
+        "citations_total": 26,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 1.45556640625,
+      "setup": {
+        "seconds": 2.846402784001839,
+        "process_status": 0,
+        "ai_summaries": false,
+        "identity_mode": "local",
+        "bytes": 3111903
+      },
+      "tool_counts": {
+        "tool_search": 1,
+        "jcodemunch.route": 1,
+        "exec_command": 4
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 6,
+        "observed_schema_tokens": 1581,
+        "omissions": [
+          "unsupported_call"
+        ],
+        "reconstructed_broker": {
+          "calls": 1,
+          "deliveries": 1,
+          "argument_tokens": 36,
+          "delivered_schema_tokens": 695
+        }
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 31,
+      "task": "canvas-original",
+      "repetition": 2,
+      "position": 1,
+      "arm": "jcodemunch",
+      "cohort": "comparator",
+      "launched": true,
+      "tokens": 119440,
+      "seconds": 34.545111938001355,
+      "provider_subsets": {
+        "total": 119440,
+        "input": 118580,
+        "output": 860,
+        "uncached_input": 30004,
+        "cache_read_input": 88576,
+        "cache_write_input": 0,
+        "reasoning_output": 12
+      },
+      "first_tool": "tool_search",
+      "tool_sequence": [
+        "tool_search",
+        "jcodemunch.route",
+        "exec_command",
+        "jcodemunch.menu",
+        "tool_search",
+        "jcodemunch.order",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 1,
+      "fallback_reads": 0,
+      "turns": 11,
+      "quality": {
+        "grounded": false,
+        "strict_format": true,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-2": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-5": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          }
+        },
+        "facts_correct": 7,
+        "fact_count": 9,
+        "evidence_covered": 7,
+        "citations_valid": 12,
+        "citations_total": 12,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 93.61669921875,
+      "setup": {
+        "seconds": 3.0198661100002937,
+        "process_status": 0,
+        "ai_summaries": false,
+        "identity_mode": "local",
+        "bytes": 3101711
+      },
+      "tool_counts": {
+        "tool_search": 2,
+        "jcodemunch.route": 1,
+        "exec_command": 5,
+        "jcodemunch.menu": 1,
+        "jcodemunch.order": 1
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 10,
+        "observed_schema_tokens": 1581,
+        "omissions": [
+          "unsupported_call"
+        ],
+        "reconstructed_broker": {
+          "calls": 2,
+          "deliveries": 2,
+          "argument_tokens": 49,
+          "delivered_schema_tokens": 1186
+        }
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 32,
+      "task": "birthday-original",
+      "repetition": 2,
+      "position": 1,
+      "arm": "jcodemunch",
+      "cohort": "comparator",
+      "launched": true,
+      "tokens": 74687,
+      "seconds": 36.90119844500077,
+      "provider_subsets": {
+        "total": 74687,
+        "input": 73439,
+        "output": 1248,
+        "uncached_input": 17503,
+        "cache_read_input": 55936,
+        "cache_write_input": 0,
+        "reasoning_output": 0
+      },
+      "first_tool": "tool_search",
+      "tool_sequence": [
+        "tool_search",
+        "jcodemunch.route",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 1,
+      "fallback_reads": 0,
+      "turns": 7,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-17": {
+            "correct": true,
+            "source_complete": false
+          }
+        },
+        "facts_correct": 10,
+        "fact_count": 17,
+        "evidence_covered": 7,
+        "citations_valid": 20,
+        "citations_total": 21,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 49.646484375,
+      "setup": {
+        "seconds": 3.028033738999511,
+        "process_status": 0,
+        "ai_summaries": false,
+        "identity_mode": "local",
+        "bytes": 3101711
+      },
+      "tool_counts": {
+        "tool_search": 1,
+        "jcodemunch.route": 1,
+        "exec_command": 4
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 6,
+        "observed_schema_tokens": 1581,
+        "omissions": [
+          "unsupported_call"
+        ],
+        "reconstructed_broker": {
+          "calls": 1,
+          "deliveries": 1,
+          "argument_tokens": 36,
+          "delivered_schema_tokens": 695
+        }
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 33,
+      "task": "birthday-edited",
+      "repetition": 2,
+      "position": 1,
+      "arm": "jcodemunch",
+      "cohort": "comparator",
+      "launched": true,
+      "tokens": 124165,
+      "seconds": 46.73608339400016,
+      "provider_subsets": {
+        "total": 124165,
+        "input": 122825,
+        "output": 1340,
+        "uncached_input": 30921,
+        "cache_read_input": 91904,
+        "cache_write_input": 0,
+        "reasoning_output": 12
+      },
+      "first_tool": "tool_search",
+      "tool_sequence": [
+        "tool_search",
+        "jcodemunch.route",
+        "exec_command",
+        "jcodemunch.menu",
+        "jcodemunch.menu",
+        "jcodemunch.menu",
+        "tool_search",
+        "jcodemunch.order",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 1,
+      "fallback_reads": 0,
+      "turns": 11,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-17": {
+            "correct": true,
+            "source_complete": false
+          }
+        },
+        "facts_correct": 9,
+        "fact_count": 17,
+        "evidence_covered": 4,
+        "citations_valid": 15,
+        "citations_total": 19,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 25.99169921875,
+      "setup": {
+        "seconds": 3.20184615800099,
+        "process_status": 0,
+        "ai_summaries": false,
+        "identity_mode": "local",
+        "bytes": 3111903
+      },
+      "tool_counts": {
+        "tool_search": 2,
+        "jcodemunch.route": 1,
+        "exec_command": 3,
+        "jcodemunch.menu": 3,
+        "jcodemunch.order": 1
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 10,
+        "observed_schema_tokens": 1581,
+        "omissions": [
+          "unsupported_call"
+        ],
+        "reconstructed_broker": {
+          "calls": 2,
+          "deliveries": 2,
+          "argument_tokens": 49,
+          "delivered_schema_tokens": 1186
+        }
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 34,
+      "task": "canvas-original",
+      "repetition": 3,
+      "position": 1,
+      "arm": "jcodemunch",
+      "cohort": "comparator",
+      "launched": true,
+      "tokens": 101261,
+      "seconds": 30.881845397001598,
+      "provider_subsets": {
+        "total": 101261,
+        "input": 100391,
+        "output": 870,
+        "uncached_input": 16039,
+        "cache_read_input": 84352,
+        "cache_write_input": 0,
+        "reasoning_output": 12
+      },
+      "first_tool": "tool_search",
+      "tool_sequence": [
+        "tool_search",
+        "jcodemunch.route",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 2,
+      "fallback_reads": 0,
+      "turns": 9,
+      "quality": {
+        "grounded": false,
+        "strict_format": true,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-2": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-5": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          }
+        },
+        "facts_correct": 7,
+        "fact_count": 9,
+        "evidence_covered": 7,
+        "citations_valid": 12,
+        "citations_total": 12,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 24.720703125,
+      "setup": {
+        "seconds": 2.940949868003372,
+        "process_status": 0,
+        "ai_summaries": false,
+        "identity_mode": "local",
+        "bytes": 3101711
+      },
+      "tool_counts": {
+        "tool_search": 1,
+        "jcodemunch.route": 1,
+        "exec_command": 6
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 8,
+        "observed_schema_tokens": 1581,
+        "omissions": [
+          "unsupported_call"
+        ],
+        "reconstructed_broker": {
+          "calls": 1,
+          "deliveries": 1,
+          "argument_tokens": 36,
+          "delivered_schema_tokens": 695
+        }
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 35,
+      "task": "birthday-original",
+      "repetition": 3,
+      "position": 1,
+      "arm": "jcodemunch",
+      "cohort": "comparator",
+      "launched": true,
+      "tokens": 97461,
+      "seconds": 39.332543963002536,
+      "provider_subsets": {
+        "total": 97461,
+        "input": 96061,
+        "output": 1400,
+        "uncached_input": 21053,
+        "cache_read_input": 75008,
+        "cache_write_input": 0,
+        "reasoning_output": 51
+      },
+      "first_tool": "tool_search",
+      "tool_sequence": [
+        "tool_search",
+        "jcodemunch.route",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 1,
+      "fallback_reads": 0,
+      "turns": 8,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-17": {
+            "correct": true,
+            "source_complete": true
+          }
+        },
+        "facts_correct": 11,
+        "fact_count": 17,
+        "evidence_covered": 8,
+        "citations_valid": 23,
+        "citations_total": 24,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 14.46728515625,
+      "setup": {
+        "seconds": 3.0763202810012444,
+        "process_status": 0,
+        "ai_summaries": false,
+        "identity_mode": "local",
+        "bytes": 3101711
+      },
+      "tool_counts": {
+        "tool_search": 1,
+        "jcodemunch.route": 1,
+        "exec_command": 5
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 7,
+        "observed_schema_tokens": 1581,
+        "omissions": [
+          "unsupported_call"
+        ],
+        "reconstructed_broker": {
+          "calls": 1,
+          "deliveries": 1,
+          "argument_tokens": 32,
+          "delivered_schema_tokens": 1243
+        }
+      },
+      "frozen_grounded": false
+    },
+    {
+      "slot": 36,
+      "task": "birthday-edited",
+      "repetition": 3,
+      "position": 1,
+      "arm": "jcodemunch",
+      "cohort": "comparator",
+      "launched": true,
+      "tokens": 68488,
+      "seconds": 37.11912050799947,
+      "provider_subsets": {
+        "total": 68488,
+        "input": 67075,
+        "output": 1413,
+        "uncached_input": 25731,
+        "cache_read_input": 41344,
+        "cache_write_input": 0,
+        "reasoning_output": 17
+      },
+      "first_tool": "tool_search",
+      "tool_sequence": [
+        "tool_search",
+        "jcodemunch.route",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "astrograph_calls": 0,
+      "failed_calls": 0,
+      "fallback_reads": 0,
+      "turns": 6,
+      "quality": {
+        "grounded": false,
+        "strict_format": false,
+        "historical_strict": false,
+        "facts": {
+          "hop-1": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-2": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-3": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-4": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-5": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-6": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-7": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-8": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-9": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-10": {
+            "correct": false,
+            "source_complete": false
+          },
+          "hop-11": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-12": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-13": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-14": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-15": {
+            "correct": true,
+            "source_complete": true
+          },
+          "hop-16": {
+            "correct": true,
+            "source_complete": false
+          },
+          "hop-17": {
+            "correct": false,
+            "source_complete": false
+          }
+        },
+        "facts_correct": 9,
+        "fact_count": 17,
+        "evidence_covered": 7,
+        "citations_valid": 28,
+        "citations_total": 29,
+        "abstention": "none",
+        "unsupported_material_claim": false,
+        "protocol_verified": true
+      },
+      "process_state": "completed",
+      "one_minute_host_load": 8.01513671875,
+      "setup": {
+        "seconds": 3.02680571199744,
+        "process_status": 0,
+        "ai_summaries": false,
+        "identity_mode": "local",
+        "bytes": 3111903
+      },
+      "tool_counts": {
+        "tool_search": 1,
+        "jcodemunch.route": 1,
+        "exec_command": 3
+      },
+      "portable": {
+        "tokenizer": "tiktoken",
+        "tokenizer_version": "0.14.0",
+        "encoding": "o200k_base",
+        "model_tool_rounds": 5,
+        "observed_schema_tokens": 1581,
+        "omissions": [
+          "unsupported_call"
+        ],
+        "reconstructed_broker": {
+          "calls": 1,
+          "deliveries": 1,
+          "argument_tokens": 36,
+          "delivered_schema_tokens": 695
+        }
+      },
+      "frozen_grounded": false
+    }
+  ],
+  "broker_reconstruction": {
+    "attempts": 18,
+    "exact_pairs": 20
+  },
+  "comparator_setup": {
+    "completed": 9,
+    "seconds_total": 27.318152390005707,
+    "seconds_median": 3.02680571199744,
+    "index_bytes_range": [
+      3101711,
+      3111903
+    ]
+  },
+  "canvas_delivered_line_presence": {
+    "native": {
+      "adapter_imports": 3,
+      "dictionary_read": 3,
+      "auditable_traces": 3
+    },
+    "available": {
+      "adapter_imports": 3,
+      "dictionary_read": 3,
+      "auditable_traces": 3
+    },
+    "directed": {
+      "adapter_imports": 3,
+      "dictionary_read": 3,
+      "auditable_traces": 3
+    },
+    "jcodemunch": {
+      "adapter_imports": 3,
+      "dictionary_read": 3,
+      "auditable_traces": 3
+    }
+  },
+  "format_diagnostics": {
+    "answers_with_overlong_citation": 23,
+    "answers_with_nonrelative_citation": 0,
+    "answers_with_masked_tool_name": 1
+  },
+  "reference_controls": {
+    "canvas-original": {
+      "complete_pass": true,
+      "missing_connection_rejected": true
+    },
+    "birthday-original": {
+      "complete_pass": true,
+      "missing_connection_rejected": true
+    },
+    "birthday-edited": {
+      "complete_pass": true,
+      "missing_connection_rejected": true,
+      "wrong_sibling_rejected": true
+    }
+  },
+  "unknown_counters": [
+    "complete_model_context_tokens",
+    "money",
+    "provider_queue_seconds",
+    "peak_memory",
+    "warm_query_latency",
+    "edit_to_visible_latency"
+  ]
+}
