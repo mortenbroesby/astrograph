@@ -48,7 +48,7 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 
 ### Integrated intake records
 
-- [#232 · Typed MCP SDK](backlog/232.md) compared all three tools and both real clients in [#341](https://github.com/mortenbroesby/astrograph/pull/341). The owner subsequently approved [production adoption](../openspec/changes/adopt-rmcp/proposal.md) under `production-rmcp`.
+- [#232 · Typed MCP SDK](backlog/232.md) compared all three tools and both real clients in [#341](https://github.com/mortenbroesby/astrograph/pull/341). [#356](https://github.com/mortenbroesby/astrograph/pull/356) shipped [production adoption](../openspec/changes/archive/2026-11-30-adopt-rmcp/proposal.md) under `production-rmcp`.
 - [#229 · Native parity](backlog/229.md) has a verified release matrix in [#322](https://github.com/mortenbroesby/astrograph/pull/322). Additional platforms remain P2.
 - [#175 · Scripted projector trace](backlog/175.md) passed on the original and edited trees in [#335](https://github.com/mortenbroesby/astrograph/pull/335). The real-client comparison remains with #225.
 
