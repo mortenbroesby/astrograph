@@ -1,0 +1,361 @@
+{
+  "corpus_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+  "label_sha256": "b2b556b51a7fc6c1a478e32a20d95d51deabfc7cd95f8d33e32a6b0e782161e6",
+  "binary_sha256": "f1272f631e2509e6a5e21ba96b93f81fad2fc8914740befda00df048da3a58e3",
+  "tokenizer": "tiktoken 0.14.0 o200k_base",
+  "negative_control": "file edit rejected as stale",
+  "rows": [
+    {
+      "question": "canvas-tv-remote",
+      "query": "onDirection",
+      "required_path": "shared/ui/src/direction-pad.tsx",
+      "limit": 5,
+      "returned_rows": 5,
+      "required_rank": 1,
+      "direct_json": 641,
+      "direct_auto": 641,
+      "budget_truncated": false,
+      "auto_budget_truncated": false,
+      "locations": {
+        "shortlist_only": 97,
+        "top_1_plus_read": 205,
+        "oracle_plus_read": 205
+      },
+      "with_match": {
+        "shortlist_only": 160,
+        "top_1_plus_read": 268,
+        "oracle_plus_read": 268
+      }
+    },
+    {
+      "question": "canvas-tv-remote",
+      "query": "onDirection",
+      "required_path": "shared/ui/src/direction-pad.tsx",
+      "limit": 10,
+      "returned_rows": 10,
+      "required_rank": 1,
+      "direct_json": 1411,
+      "direct_auto": 1411,
+      "budget_truncated": false,
+      "auto_budget_truncated": false,
+      "locations": {
+        "shortlist_only": 172,
+        "top_1_plus_read": 280,
+        "oracle_plus_read": 280
+      },
+      "with_match": {
+        "shortlist_only": 245,
+        "top_1_plus_read": 353,
+        "oracle_plus_read": 353
+      }
+    },
+    {
+      "question": "canvas-tv-remote",
+      "query": "focusKey",
+      "required_path": "demos/canvas-tv/remote-pad.tsx",
+      "limit": 5,
+      "returned_rows": 5,
+      "required_rank": null,
+      "direct_json": 805,
+      "direct_auto": 805,
+      "budget_truncated": false,
+      "auto_budget_truncated": false,
+      "locations": {
+        "shortlist_only": 91,
+        "top_1_plus_read": 277,
+        "oracle_plus_read": null
+      },
+      "with_match": {
+        "shortlist_only": 162,
+        "top_1_plus_read": 348,
+        "oracle_plus_read": null
+      }
+    },
+    {
+      "question": "canvas-tv-remote",
+      "query": "focusKey",
+      "required_path": "demos/canvas-tv/remote-pad.tsx",
+      "limit": 10,
+      "returned_rows": 10,
+      "required_rank": null,
+      "direct_json": 1669,
+      "direct_auto": 1669,
+      "budget_truncated": false,
+      "auto_budget_truncated": false,
+      "locations": {
+        "shortlist_only": 169,
+        "top_1_plus_read": 355,
+        "oracle_plus_read": null
+      },
+      "with_match": {
+        "shortlist_only": 250,
+        "top_1_plus_read": 436,
+        "oracle_plus_read": null
+      }
+    },
+    {
+      "question": "canvas-tv-remote",
+      "query": "ArrowDown",
+      "required_path": "gallery/demo-kit/focus.ts",
+      "limit": 5,
+      "returned_rows": 5,
+      "required_rank": 4,
+      "direct_json": 691,
+      "direct_auto": 691,
+      "budget_truncated": false,
+      "auto_budget_truncated": false,
+      "locations": {
+        "shortlist_only": 95,
+        "top_1_plus_read": 215,
+        "oracle_plus_read": 239
+      },
+      "with_match": {
+        "shortlist_only": 168,
+        "top_1_plus_read": 288,
+        "oracle_plus_read": 312
+      }
+    },
+    {
+      "question": "canvas-tv-remote",
+      "query": "ArrowDown",
+      "required_path": "gallery/demo-kit/focus.ts",
+      "limit": 10,
+      "returned_rows": 10,
+      "required_rank": 4,
+      "direct_json": 1580,
+      "direct_auto": 1580,
+      "budget_truncated": false,
+      "auto_budget_truncated": false,
+      "locations": {
+        "shortlist_only": 174,
+        "top_1_plus_read": 294,
+        "oracle_plus_read": 318
+      },
+      "with_match": {
+        "shortlist_only": 357,
+        "top_1_plus_read": 477,
+        "oracle_plus_read": 501
+      }
+    },
+    {
+      "question": "canvas-tv-remote",
+      "query": "ArrowDown",
+      "required_path": "demos/canvas-tv/navigation.ts",
+      "limit": 5,
+      "returned_rows": 5,
+      "required_rank": null,
+      "direct_json": 691,
+      "direct_auto": 691,
+      "budget_truncated": false,
+      "auto_budget_truncated": false,
+      "locations": {
+        "shortlist_only": 95,
+        "top_1_plus_read": 215,
+        "oracle_plus_read": null
+      },
+      "with_match": {
+        "shortlist_only": 168,
+        "top_1_plus_read": 288,
+        "oracle_plus_read": null
+      }
+    },
+    {
+      "question": "canvas-tv-remote",
+      "query": "ArrowDown",
+      "required_path": "demos/canvas-tv/navigation.ts",
+      "limit": 10,
+      "returned_rows": 10,
+      "required_rank": null,
+      "direct_json": 1580,
+      "direct_auto": 1580,
+      "budget_truncated": false,
+      "auto_budget_truncated": false,
+      "locations": {
+        "shortlist_only": 174,
+        "top_1_plus_read": 294,
+        "oracle_plus_read": null
+      },
+      "with_match": {
+        "shortlist_only": 357,
+        "top_1_plus_read": 477,
+        "oracle_plus_read": null
+      }
+    },
+    {
+      "question": "orbit-frame-next",
+      "query": "lab:walkthrough-command",
+      "required_path": "presentation/use-frame-walkthrough.ts",
+      "limit": 5,
+      "returned_rows": 5,
+      "required_rank": 1,
+      "direct_json": 786,
+      "direct_auto": 786,
+      "budget_truncated": false,
+      "auto_budget_truncated": false,
+      "locations": {
+        "shortlist_only": 91,
+        "top_1_plus_read": 221,
+        "oracle_plus_read": 221
+      },
+      "with_match": {
+        "shortlist_only": 152,
+        "top_1_plus_read": 282,
+        "oracle_plus_read": 282
+      }
+    },
+    {
+      "question": "orbit-frame-next",
+      "query": "lab:walkthrough-command",
+      "required_path": "presentation/use-frame-walkthrough.ts",
+      "limit": 10,
+      "returned_rows": 10,
+      "required_rank": 1,
+      "direct_json": 1685,
+      "direct_auto": 1685,
+      "budget_truncated": false,
+      "auto_budget_truncated": false,
+      "locations": {
+        "shortlist_only": 162,
+        "top_1_plus_read": 292,
+        "oracle_plus_read": 292
+      },
+      "with_match": {
+        "shortlist_only": 233,
+        "top_1_plus_read": 363,
+        "oracle_plus_read": 363
+      }
+    },
+    {
+      "question": "orbit-frame-next",
+      "query": "lab:walkthrough-command",
+      "required_path": "gallery/demo-kit/use-walkthrough.ts",
+      "limit": 5,
+      "returned_rows": 5,
+      "required_rank": 3,
+      "direct_json": 786,
+      "direct_auto": 786,
+      "budget_truncated": false,
+      "auto_budget_truncated": false,
+      "locations": {
+        "shortlist_only": 91,
+        "top_1_plus_read": 221,
+        "oracle_plus_read": 293
+      },
+      "with_match": {
+        "shortlist_only": 152,
+        "top_1_plus_read": 282,
+        "oracle_plus_read": 354
+      }
+    },
+    {
+      "question": "orbit-frame-next",
+      "query": "lab:walkthrough-command",
+      "required_path": "gallery/demo-kit/use-walkthrough.ts",
+      "limit": 10,
+      "returned_rows": 10,
+      "required_rank": 3,
+      "direct_json": 1685,
+      "direct_auto": 1685,
+      "budget_truncated": false,
+      "auto_budget_truncated": false,
+      "locations": {
+        "shortlist_only": 162,
+        "top_1_plus_read": 292,
+        "oracle_plus_read": 364
+      },
+      "with_match": {
+        "shortlist_only": 233,
+        "top_1_plus_read": 363,
+        "oracle_plus_read": 435
+      }
+    },
+    {
+      "question": "orbit-frame-next",
+      "query": "labels.length",
+      "required_path": "gallery/demo-kit/walkthrough.ts",
+      "limit": 5,
+      "returned_rows": 5,
+      "required_rank": 1,
+      "direct_json": 573,
+      "direct_auto": 573,
+      "budget_truncated": false,
+      "auto_budget_truncated": false,
+      "locations": {
+        "shortlist_only": 94,
+        "top_1_plus_read": 227,
+        "oracle_plus_read": 227
+      },
+      "with_match": {
+        "shortlist_only": 129,
+        "top_1_plus_read": 262,
+        "oracle_plus_read": 262
+      }
+    },
+    {
+      "question": "orbit-frame-next",
+      "query": "labels.length",
+      "required_path": "gallery/demo-kit/walkthrough.ts",
+      "limit": 10,
+      "returned_rows": 10,
+      "required_rank": 1,
+      "direct_json": 1224,
+      "direct_auto": 996,
+      "budget_truncated": false,
+      "auto_budget_truncated": false,
+      "locations": {
+        "shortlist_only": 164,
+        "top_1_plus_read": 297,
+        "oracle_plus_read": 297
+      },
+      "with_match": {
+        "shortlist_only": 209,
+        "top_1_plus_read": 342,
+        "oracle_plus_read": 342
+      }
+    },
+    {
+      "question": "orbit-frame-next",
+      "query": "scrollIntoView",
+      "required_path": "demos/orbit/index.tsx",
+      "limit": 5,
+      "returned_rows": 5,
+      "required_rank": 4,
+      "direct_json": 736,
+      "direct_auto": 736,
+      "budget_truncated": false,
+      "auto_budget_truncated": false,
+      "locations": {
+        "shortlist_only": 90,
+        "top_1_plus_read": 209,
+        "oracle_plus_read": 244
+      },
+      "with_match": {
+        "shortlist_only": 160,
+        "top_1_plus_read": 279,
+        "oracle_plus_read": 314
+      }
+    },
+    {
+      "question": "orbit-frame-next",
+      "query": "scrollIntoView",
+      "required_path": "demos/orbit/index.tsx",
+      "limit": 10,
+      "returned_rows": 10,
+      "required_rank": 4,
+      "direct_json": 1700,
+      "direct_auto": 1700,
+      "budget_truncated": false,
+      "auto_budget_truncated": false,
+      "locations": {
+        "shortlist_only": 167,
+        "top_1_plus_read": 286,
+        "oracle_plus_read": 321
+      },
+      "with_match": {
+        "shortlist_only": 247,
+        "top_1_plus_read": 366,
+        "oracle_plus_read": 401
+      }
+    }
+  ]
+}
