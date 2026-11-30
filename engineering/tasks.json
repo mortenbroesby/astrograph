@@ -1364,5 +1364,42 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
+  },
+  {
+    "id": "production-rmcp",
+    "status": "approved",
+    "depends_on": [
+      "direct-cli-retrieval"
+    ],
+    "goal": "Serve installed Astrograph clients through the official Rust MCP SDK.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "The product maintains its own transport and protocol dispatch.",
+      "developer_benefit": "The installed Rust engine exposes the existing retrieval tools through upstream MCP handling.",
+      "priority": "Owner requested a full SDK migration."
+    },
+    "acceptance": [
+      "Switch production serve to rmcp, verify three tool schemas, argument handling, source freshness and bounded responses against the frozen baseline.",
+      "Verify the ordinary CLI, clean shutdown, real clients and installed universal npm package; report actual archive size."
+    ],
+    "specs": [
+      "openspec/changes/adopt-rmcp/design.md",
+      "openspec/changes/adopt-rmcp/specs/mcp-transport/spec.md"
+    ],
+    "write_roots": [
+      "src/",
+      "Cargo.toml",
+      "Cargo.lock",
+      "rust/tests/",
+      "tests/",
+      "benchmarks/",
+      ".github/workflows/engineering.yml",
+      "openspec/changes/adopt-rmcp/tasks.md",
+      "docs/development.md",
+      "specs/architecture/rmcp-trial.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
   }
 ]
