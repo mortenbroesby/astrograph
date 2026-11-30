@@ -1249,7 +1249,7 @@
   },
   {
     "id": "calibrate-citation-grading",
-    "status": "approved",
+    "status": "superseded",
     "depends_on": [
       "replicate-scoped-limit-description",
       "birthday-house-behavior-trace"
@@ -1281,11 +1281,8 @@
   },
   {
     "id": "recalibrate-citation-grading",
-    "status": "planned",
-    "depends_on": [
-      "replicate-scoped-limit-description",
-      "birthday-house-behavior-trace"
-    ],
+    "status": "approved",
+    "depends_on": [],
     "conflicts_with": [
       "calibrate-citation-grading"
     ],
@@ -1305,7 +1302,8 @@
     "specs": [
       "openspec/changes/recalibrate-citation-grading/proposal.md",
       "openspec/changes/recalibrate-citation-grading/design.md",
-      "openspec/changes/recalibrate-citation-grading/specs/citation-grade-calibration/spec.md"
+      "openspec/changes/recalibrate-citation-grading/specs/citation-grade-calibration/spec.md",
+      "engineering/backlog/299.md"
     ],
     "write_roots": [
       "benchmarks/citation-recalibration/",
