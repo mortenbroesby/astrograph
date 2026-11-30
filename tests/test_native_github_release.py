@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from test_native_npm_publish import stage_package
 
-from release.github_release import check_assets, make_assets
+from release.github_release import VERSION, check_assets, make_assets
 
 
 class GitHubReleaseTest(unittest.TestCase):
@@ -21,7 +21,7 @@ class GitHubReleaseTest(unittest.TestCase):
                 outputs.append({p.name: p.read_bytes() for p in output.iterdir()})
             self.assertEqual(outputs[0], outputs[1])
             self.assertEqual(len(outputs[0]), 3)
-            with tarfile.open(output / "astrograph-2.0.0-macos-universal.tar.gz") as standalone, tarfile.open(package) as npm:
+            with tarfile.open(output / f"astrograph-{VERSION}-macos-universal.tar.gz") as standalone, tarfile.open(package) as npm:
                 self.assertEqual(standalone.getmember("astrograph").mode, 0o755)
                 self.assertEqual(standalone.extractfile("astrograph").read(), npm.extractfile("package/bin/astrograph").read())
             for line in (output / "SHA256SUMS").read_text().splitlines():

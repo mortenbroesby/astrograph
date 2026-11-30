@@ -37,7 +37,7 @@ jobs:
           OPERATION: ${{ inputs.operation }}
         run: |
           if [[ "$OPERATION" == publish ]]; then
-            test "$GITHUB_REF" = refs/tags/v2.0.0
+            python3 -B release/npm_publish.py check-tag
           else
             test "$GITHUB_REF" = refs/heads/main
           fi

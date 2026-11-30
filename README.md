@@ -30,12 +30,12 @@ On an Apple Silicon or Intel Mac, install the native CLI with npm. From the
 repository you want Codex to explore, run:
 
 ```sh
-npm install --global astrograph@2.0.0
+npm install --global astrograph@2.1.0
 astrograph --version
 codex mcp add astrograph -- "$(command -v astrograph)" serve --root "$(pwd -P)"
 ```
 
-The version command should print `astrograph 2.0.0`. Start a new Codex session
+The version command should print `astrograph 2.1.0`. Start a new Codex session
 and try this with a function name from your checkout:
 
 > Use Astrograph to find the declaration of `myFunction`. Read its source and
@@ -43,7 +43,7 @@ and try this with a function name from your checkout:
 
 ### Use the CLI
 
-In the upcoming npm release, run these commands from your repository:
+Run these commands from your repository:
 
 ```sh
 astrograph search calculate
