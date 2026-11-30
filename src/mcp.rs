@@ -1,0 +1,355 @@
+use crate::{declarations, local_import, response, search, selection};
+use rmcp::{ErrorData, RoleServer, ServerHandler, ServiceExt, model::*, service::RequestContext};
+use serde_json::{Value, json};
+use std::{
+    io,
+    path::{Path, PathBuf},
+    sync::{Arc, Mutex},
+};
+
+#[derive(Default)]
+struct Session {
+    store: selection::Store,
+    warmup: search::Warmup,
+    stdio_error: Option<io::Error>,
+}
+
+fn invalid(message: &'static str) -> ErrorData {
+    ErrorData::invalid_params(message, None)
+}
+
+impl Session {
+    fn call(&mut self, root: &Path, name: &str, args: &Value) -> Result<Value, ErrorData> {
+        let Session { store, warmup, .. } = self;
+        Ok(match name {
+            "follow_import" => {
+                let Some(path) = args["path"]
+                    .as_str()
+                    .filter(|s| !s.is_empty() && s.chars().count() <= 512)
+                else {
+                    return Err(invalid("expected import path"));
+                };
+                let Some(name) = args["name"]
+                    .as_str()
+                    .filter(|s| !s.is_empty() && s.chars().count() <= 512)
+                else {
+                    return Err(invalid("expected local import name"));
+                };
+                let budget = match args.get("max_result_bytes") {
+                    None => None,
+                    Some(v) => match v.as_u64().and_then(|n| u32::try_from(n).ok()) {
+                        Some(n @ response::MIN_RESULT_BYTES..) => Some(n),
+                        _ => return Err(invalid("invalid max_result_bytes")),
+                    },
+                };
+                match local_import::follow(root, Path::new(path), name) {
+                    Ok(value) => response::import_result(value, budget),
+                    Err(e) => response::discovery_error(&e, budget),
+                }
+            }
+            "read_selected" => {
+                let Some(handle) = args["handle"].as_str() else {
+                    return Err(invalid("expected a selection handle"));
+                };
+                let value = match store.read(root, handle) {
+                    Ok(selection::Read::Stale) => json!({"status":"stale"}),
+                    Ok(selection::Read::Current(hit)) => json!({"status":"current","path":hit.path,
+                    "start_line":hit.first,"end_line":hit.last,"start_byte":hit.bytes.start,
+                    "end_byte":hit.bytes.end,"excerpt":hit.text}),
+                    Err(e) => return Ok(response::discovery_error(&e, None)),
+                };
+                json!({"content":[{"type":"text","text":value.to_string()}]})
+            }
+            "search_code" => {
+                let Some(query) = args["query"]
+                    .as_str()
+                    .filter(|q| !q.trim().is_empty() && q.chars().count() <= 512)
+                else {
+                    return Err(invalid("Expected a nonempty query up to 512 characters"));
+                };
+                let format = match args.get("format") {
+                    None => response::Format::Json,
+                    Some(value) if value == "json" => response::Format::Json,
+                    Some(value) if value == "compact" => response::Format::Compact,
+                    Some(value) if value == "auto" => response::Format::Auto,
+                    _ => return Err(invalid("format must be json, compact or auto")),
+                };
+                let limit = match args.get("limit") {
+                    None => 5,
+                    Some(n) => match n.as_u64() {
+                        Some(i @ 1..=10) => i as usize,
+                        _ => return Err(invalid("limit must be an integer from 1 to 10")),
+                    },
+                };
+                let max_result_bytes = match args.get("max_result_bytes") {
+                    None => None,
+                    Some(value) => match value.as_u64().and_then(|n| u32::try_from(n).ok()) {
+                        Some(n @ response::MIN_RESULT_BYTES..) => Some(n),
+                        _ => {
+                            return Err(invalid(
+                                "max_result_bytes must be an integer from 320 to 4294967295",
+                            ));
+                        }
+                    },
+                };
+                let include = match args.get("include") {
+                    None => None,
+                    Some(value) => {
+                        let Some(pattern) = value
+                            .as_str()
+                            .filter(|s| !s.is_empty() && s.chars().count() <= 512)
+                        else {
+                            return Err(invalid("include must be a glob of 1 to 512 characters"));
+                        };
+                        match globset::GlobBuilder::new(pattern)
+                            .literal_separator(true)
+                            .build()
+                        {
+                            Ok(glob) => Some(glob.compile_matcher()),
+                            Err(_) => return Err(invalid("invalid include glob")),
+                        }
+                    }
+                };
+                if args.get("path").is_some() && args["mode"] != "occurrences" {
+                    return Err(invalid("path is only supported in occurrences mode"));
+                }
+                let result = match args.get("mode") {
+                    Some(mode) if mode == "occurrences" => {
+                        let Some(path) = args
+                            .get("path")
+                            .and_then(Value::as_str)
+                            .filter(|p| !p.is_empty() && p.chars().count() <= 512)
+                        else {
+                            return Err(invalid("occurrences requires a checkout-relative path"));
+                        };
+                        if include.is_some() || query.contains(['\r', '\n']) {
+                            return Err(invalid(
+                                "occurrences requires a single-line literal and no include glob",
+                            ));
+                        }
+                        search::occurrences(root, query, Path::new(path), limit)
+                    }
+                    None => search::search(root, query, limit, include.as_ref(), warmup),
+                    Some(mode) if mode == "lexical" => {
+                        search::search(root, query, limit, include.as_ref(), warmup)
+                    }
+                    Some(mode) if mode == "declarations" || mode == "selections" => {
+                        declarations::search(
+                            root,
+                            query,
+                            limit,
+                            include.as_ref(),
+                            mode == "selections",
+                            warmup,
+                        )
+                    }
+                    _ => {
+                        return Err(invalid(
+                            "mode must be lexical, declarations, selections or occurrences",
+                        ));
+                    }
+                };
+                match result {
+                    Ok(result) => response::search_result(result, max_result_bytes, store, format),
+                    Err(e) => response::discovery_error(&e, max_result_bytes),
+                }
+            }
+            _ => return Err(invalid("Unknown tool")),
+        })
+    }
+}
+
+struct Adapter {
+    root: PathBuf,
+    session: Arc<Mutex<Session>>,
+    tools: Vec<Tool>,
+}
+
+impl ServerHandler for Adapter {
+    fn supported_protocol_versions(&self) -> std::borrow::Cow<'static, [ProtocolVersion]> {
+        std::borrow::Cow::Borrowed(ProtocolVersion::known_up_to(&ProtocolVersion::V_2025_11_25))
+    }
+    fn get_info(&self) -> ServerConfig {
+        ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
+            .with_protocol_version(ProtocolVersion::V_2025_11_25)
+            .with_server_info(Implementation::new("astrograph", env!("CARGO_PKG_VERSION")))
+    }
+    async fn list_tools(
+        &self,
+        _: Option<PaginatedRequestParams>,
+        _: RequestContext<RoleServer>,
+    ) -> Result<ListToolsResult, ErrorData> {
+        Ok(ListToolsResult::with_all_items(self.tools.clone()))
+    }
+    async fn on_custom_request(
+        &self,
+        request: CustomRequest,
+        _: RequestContext<RoleServer>,
+    ) -> Result<CustomResult, ErrorData> {
+        // The SDK routes requests that fail the typed tools/call schema here.
+        if request.method == "tools/call" {
+            return Err(invalid("expected a tool name and an arguments object"));
+        }
+        Err(ErrorData::new(
+            ErrorCode::METHOD_NOT_FOUND,
+            "Unknown method",
+            None,
+        ))
+    }
+
+    async fn call_tool(
+        &self,
+        request: CallToolRequestParams,
+        _: RequestContext<RoleServer>,
+    ) -> Result<CallToolResponse, ErrorData> {
+        let args = Value::Object(request.arguments.unwrap_or_default());
+        let mut session = self
+            .session
+            .lock()
+            .map_err(|_| ErrorData::internal_error("session unavailable", None))?;
+        let result = session.call(&self.root, &request.name, &args)?;
+        let result = serde_json::from_value(result)
+            .map_err(|e| ErrorData::internal_error(e.to_string(), None))?;
+        Ok(CallToolResponse::Complete(result))
+    }
+}
+
+pub(crate) fn serve(root: &Path) -> io::Result<()> {
+    if !root.is_absolute() || !root.is_dir() {
+        return Err(io::Error::other("expected an absolute checkout directory"));
+    }
+    let root = root.canonicalize()?;
+    let session = Arc::new(Mutex::new(Session::default()));
+    let adapter = Adapter {
+        root: root.clone(),
+        tools: serde_json::from_str(include_str!("tools.json"))?,
+        session: Arc::clone(&session),
+    };
+    let outcome = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?
+        .block_on(async {
+            use rmcp::transport::async_rw::AsyncRwTransport;
+            let (input, output) = rmcp::transport::stdio();
+            let input = SessionInput {
+                inner: input,
+                session: Arc::clone(&session),
+            };
+            let transport = SessionTransport {
+                inner: AsyncRwTransport::new(input, output),
+                pending: None,
+                flushed: None,
+                root,
+                session: Arc::clone(&session),
+            };
+            match adapter.serve(transport).await {
+                Ok(service) => match service.waiting().await.map_err(io::Error::other)? {
+                    rmcp::service::QuitReason::JoinError(e) => Err(io::Error::other(e)),
+                    _ => Ok(()),
+                },
+                Err(rmcp::service::ServerInitializeError::ConnectionClosed(_)) => Ok(()),
+                Err(e) => Err(io::Error::other(e)),
+            }
+        });
+    let mut session = session
+        .lock()
+        .map_err(|_| io::Error::other("session unavailable"))?;
+    std::mem::take(&mut session.warmup).finish();
+    match session.stdio_error.take() {
+        Some(error) => Err(error),
+        None => outcome,
+    }
+}
+
+// The SDK exposes both EOF and a failed read as a closed transport. Preserve
+// the underlying I/O error for the CLI exit status and diagnostic.
+struct SessionInput {
+    inner: tokio::io::Stdin,
+    session: Arc<Mutex<Session>>,
+}
+
+impl tokio::io::AsyncRead for SessionInput {
+    fn poll_read(
+        mut self: std::pin::Pin<&mut Self>,
+        cx: &mut std::task::Context<'_>,
+        buffer: &mut tokio::io::ReadBuf<'_>,
+    ) -> std::task::Poll<io::Result<()>> {
+        let result = std::pin::Pin::new(&mut self.inner).poll_read(cx, buffer);
+        if let std::task::Poll::Ready(Err(error)) = &result {
+            self.session
+                .lock()
+                .map_err(|_| io::Error::other("session unavailable"))?
+                .stdio_error = Some(io::Error::new(error.kind(), error.to_string()));
+        }
+        result
+    }
+}
+
+use rmcp::transport::Transport;
+use tokio::sync::oneshot;
+
+// The cache batch and selection store belong to one sequential stdio session.
+// Admit the next request only after the SDK flushes this one's response. This
+// also lets a client send its requests and immediately close the input pipe.
+
+struct SessionTransport<T> {
+    inner: T,
+    pending: Option<(RequestId, oneshot::Sender<()>)>,
+    flushed: Option<oneshot::Receiver<()>>,
+    root: PathBuf,
+    session: Arc<Mutex<Session>>,
+}
+
+impl<T: Transport<RoleServer, Error = io::Error>> Transport<RoleServer> for SessionTransport<T> {
+    type Error = io::Error;
+    fn send(
+        &mut self,
+        message: ServerJsonRpcMessage,
+    ) -> impl Future<Output = io::Result<()>> + Send + 'static {
+        let reply_id = match &message {
+            ServerJsonRpcMessage::Response(reply) => Some(&reply.id),
+            ServerJsonRpcMessage::Error(reply) => reply.id.as_ref(),
+            _ => None,
+        };
+        let pending = self.pending.take_if(|(id, _)| Some(&*id) == reply_id);
+        let sent = self.inner.send(message);
+        let session = Arc::clone(&self.session);
+        let root = self.root.clone();
+        async move {
+            let result = sent.await;
+            let mut session = session
+                .lock()
+                .map_err(|_| io::Error::other("session unavailable"))?;
+            match &result {
+                Ok(()) if pending.is_some() => session.warmup.after_flush(&root),
+                Err(error) => {
+                    session.stdio_error = Some(io::Error::new(error.kind(), error.to_string()))
+                }
+                _ => {}
+            }
+            if let Some((_, flushed)) = pending {
+                let _ = flushed.send(());
+            }
+            result
+        }
+    }
+    async fn receive(&mut self) -> Option<ClientJsonRpcMessage> {
+        if let Some(flushed) = self.flushed.as_mut() {
+            flushed.await.ok()?;
+            self.flushed = None;
+            if self.session.lock().ok()?.stdio_error.is_some() {
+                return None;
+            }
+        }
+        let message = self.inner.receive().await?;
+        if let ClientJsonRpcMessage::Request(request) = &message {
+            let (send, receive) = oneshot::channel();
+            self.pending = Some((request.id.clone(), send));
+            self.flushed = Some(receive);
+        }
+        Some(message)
+    }
+    async fn close(&mut self) -> io::Result<()> {
+        self.inner.close().await
+    }
+}

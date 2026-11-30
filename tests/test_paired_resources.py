@@ -192,6 +192,10 @@ class PairedResourceTests(unittest.TestCase):
             server = tmp / 'server'
             script = '''
 import json,sys
+init = json.loads(sys.stdin.readline())
+assert init['method'] == 'initialize'
+print(json.dumps(dict(id=init['id'], result=dict(protocolVersion=init['params']['protocolVersion']))), flush=True)
+assert json.loads(sys.stdin.readline())['method'] == 'notifications/initialized'
 for raw in sys.stdin:
     query = json.loads(raw)['params']['arguments']['query']
     word = query
@@ -223,7 +227,7 @@ for raw in sys.stdin:
             self.assertEqual(set(stale['fingerprints']), {'cold', 'different', 'restart'})
             self.assertEqual((repo / 'file.ts').read_text(), 'first\nother\n')
 
-            server.write_text('#!' + sys.executable + '\nimport sys;sys.stdin.readline();print("[]")\n')
+            server.write_text('#!' + sys.executable + '\n' + script.replace('json.dumps(reply)', '"[]"'))
             malformed = paired.trial(server, repo, case, 'lexical', oracle, 30, False)
             self.assertEqual(malformed['failure']['stage'], 'cold')
             self.assertIn('malformed response', malformed['error'])

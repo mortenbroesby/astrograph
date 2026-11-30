@@ -1,3 +1,5 @@
+mod mcp_client;
+
 use std::process::Command;
 
 #[test]
@@ -32,6 +34,29 @@ fn rejects_missing_unknown_and_extra_arguments() {
     }
 }
 
+#[cfg(unix)]
+#[test]
+fn distinguishes_input_failure_from_clean_eof() -> std::io::Result<()> {
+    use std::{fs::File, process::Stdio};
+    let root = std::env::current_dir()?;
+    let run = |input: Stdio| {
+        Command::new(env!("CARGO_BIN_EXE_astrograph"))
+            .args(["serve", "--root"])
+            .arg(&root)
+            .stdin(input)
+            .output()
+    };
+    let eof = run(Stdio::null())?;
+    assert!(eof.status.success());
+    assert!(eof.stdout.is_empty() && eof.stderr.is_empty());
+
+    let error = run(File::open(&root)?.into())?;
+    assert_eq!(error.status.code(), Some(2));
+    assert!(error.stdout.is_empty());
+    assert!(!error.stderr.is_empty());
+    Ok(())
+}
+
 #[test]
 fn searches_live_files_through_stdio() -> Result<(), Box<dyn std::error::Error>> {
     use serde_json::{Value, json};
@@ -56,6 +81,7 @@ fn searches_live_files_through_stdio() -> Result<(), Box<dyn std::error::Error>>
         .spawn()?;
     let mut input = child.stdin.take().ok_or("missing stdin")?;
     let mut output = BufReader::new(child.stdout.take().ok_or("missing stdout")?);
+    mcp_client::initialize(&mut input, &mut output)?;
     let mut request = |method: &str, params: Value| -> Result<Value, Box<dyn std::error::Error>> {
         writeln!(
             input,
@@ -66,8 +92,6 @@ fn searches_live_files_through_stdio() -> Result<(), Box<dyn std::error::Error>>
         output.read_line(&mut line)?;
         Ok(serde_json::from_str(&line)?)
     };
-    let init = request("initialize", json!({"protocolVersion":"2025-06-18"}))?;
-    assert_eq!(init["result"]["protocolVersion"], "2025-06-18");
     assert_eq!(
         request("tools/list", json!({}))?["result"]["tools"][0]["name"],
         "search_code"
@@ -79,6 +103,11 @@ fn searches_live_files_through_stdio() -> Result<(), Box<dyn std::error::Error>>
             "readOnlyHint": true, "destructiveHint": false, "openWorldHint": false, "idempotentHint": false
         })
     );
+    let malformed = request("tools/call", json!({"name":"search_code","arguments":[]}))?;
+    assert_eq!(malformed["error"]["code"], -32602);
+    let unknown = request("unknown/method", json!({}))?;
+    assert_eq!(unknown["error"]["code"], -32601);
+
     let invalid_format = request(
         "tools/call",
         json!({"name":"search_code","arguments":{"query":"price calculator","format":"invalid"}}),
@@ -123,7 +152,7 @@ fn follow_import(
     name: &str,
 ) -> Result<serde_json::Value, Box<dyn std::error::Error>> {
     use serde_json::{Value, json};
-    use std::io::Write;
+    use std::io::{BufRead, BufReader, Write};
     use std::process::Stdio;
     let mut child = Command::new(env!("CARGO_BIN_EXE_astrograph"))
         .args(["serve", "--root"])
@@ -131,14 +160,19 @@ fn follow_import(
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()?;
+    let mut input = child.stdin.take().ok_or("stdin")?;
+    let mut output = BufReader::new(child.stdout.take().ok_or("stdout")?);
+    mcp_client::initialize(&mut input, &mut output)?;
     writeln!(
-        child.stdin.take().ok_or("stdin")?,
+        input,
         "{}",
         json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"follow_import","arguments":{"path":path,"name":name,"max_result_bytes":4096}}})
     )?;
-    let output = child.wait_with_output()?;
-    assert!(output.status.success());
-    let response: Value = serde_json::from_slice(&output.stdout)?;
+    let mut line = String::new();
+    output.read_line(&mut line)?;
+    drop(input);
+    assert!(child.wait()?.success());
+    let response: Value = serde_json::from_str(&line)?;
     let result: Value = serde_json::from_str(
         response["result"]["content"][0]["text"]
             .as_str()

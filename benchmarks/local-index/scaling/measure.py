@@ -71,6 +71,7 @@ def invocation(binary, source, cache, condition, phase, timeout):
         try:
             proc = subprocess.Popen([binary, "serve", "--root", source], stdin=subprocess.PIPE,
                                     stdout=subprocess.PIPE, stderr=diag, env=env, start_new_session=True)
+            paired.initialize(proc, lambda: paired.read_line(proc, timeout))
             request = time.monotonic()
             row["seconds"]["spawn"] = request - start
             proc.stdin.write(REQUEST)

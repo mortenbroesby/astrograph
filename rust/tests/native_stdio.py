@@ -6,6 +6,8 @@ import subprocess
 import sys
 import tempfile
 
+from stdio_contract import check_contract
+
 
 SOURCE = 'const greeting = "café";\r\nexport const priceCalculator = "🍐";\r\n'.encode()
 RELATIVE_SOURCE = Path("src") / "café.tsx"
@@ -76,5 +78,7 @@ def main(binary):
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         raise SystemExit(f"usage: {sys.argv[0]} RELEASE_BINARY")
-    main(Path(sys.argv[1]))
+    binary = Path(sys.argv[1])
+    main(binary)
+    check_contract(binary)
     print("Native release stdio scenario passed")

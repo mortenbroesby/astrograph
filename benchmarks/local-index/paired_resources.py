@@ -16,6 +16,9 @@ import tempfile
 import sys
 import time
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from mcp_client import initialize
+
 from search_grade import GradeError, graded_hits
 
 HERE = Path(__file__).resolve().parent
@@ -184,6 +187,7 @@ def trial(binary, repo, case, mode, oracle, timeout, collect, *, target=None, re
                 row["processes"].append(proc)
                 finished = False
                 try:
+                    initialize(process, lambda: read_line(process, timeout))
                     row["seconds"][stage] = time.monotonic() - start
                     for stage in stages:
                         received_at = None

@@ -1,6 +1,8 @@
+mod mcp_client;
+
 use serde_json::{Value, json};
 use std::fs;
-use std::io::Write;
+use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
 use std::process::{Command, Stdio};
 
@@ -27,17 +29,20 @@ fn search(
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()?;
+    let mut input = child.stdin.take().ok_or("missing stdin")?;
+    let mut output = BufReader::new(child.stdout.take().ok_or("missing stdout")?);
+    mcp_client::initialize(&mut input, &mut output)?;
     writeln!(
-        child.stdin.take().ok_or("missing stdin")?,
+        input,
         "{}",
         json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_code","arguments":{"mode":mode,"query":name}}})
     )?;
+    let mut line = String::new();
+    output.read_line(&mut line)?;
+    drop(input);
     let out = child.wait_with_output()?;
     assert!(out.status.success());
-    Ok((
-        serde_json::from_slice(&out.stdout)?,
-        String::from_utf8(out.stderr)?,
-    ))
+    Ok((serde_json::from_str(&line)?, String::from_utf8(out.stderr)?))
 }
 
 #[test]
@@ -124,7 +129,7 @@ fn lexical_statistics_follow_live_membership_across_restarts()
     Ok(())
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 #[test]
 fn undelivered_response_does_not_create_index() -> Result<(), Box<dyn std::error::Error>> {
     let tmp = std::env::temp_dir().join(format!("astrograph-failed-flush-{}", std::process::id()));
@@ -139,17 +144,22 @@ fn undelivered_response_does_not_create_index() -> Result<(), Box<dyn std::error
             .arg(&root)
             .env("ASTROGRAPH_CACHE_DIR", &cache)
             .stdin(Stdio::piped())
-            .stdout(fs::OpenOptions::new().write(true).open("/dev/full")?)
+            .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()?;
+        let mut input = server.stdin.take().ok_or("missing stdin")?;
+        let mut output = BufReader::new(server.stdout.take().ok_or("missing stdout")?);
+        mcp_client::initialize(&mut input, &mut output)?;
+        drop(output);
         writeln!(
-            server.stdin.take().ok_or("missing stdin")?,
+            input,
             "{}",
             json!({
                 "jsonrpc":"2.0","id":1,"method":"tools/call",
                 "params":{"name":"search_code","arguments":{"query":"Price","mode":mode}}
             })
         )?;
+        drop(input);
         assert!(!server.wait()?.success());
         assert!(fs::read_dir(&cache)?.next().is_none());
     }

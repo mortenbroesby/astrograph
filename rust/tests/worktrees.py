@@ -11,6 +11,9 @@ import sys
 import tempfile
 import unittest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "benchmarks"))
+from mcp_client import batch_replies, batch_requests, initialize
+
 
 def git(checkout, *args):
     # Ignore machine-specific signing settings, templates and hooks in the fixture.
@@ -32,9 +35,9 @@ def search_results(binary, checkout, query, limits, *, cache=None, **arguments):
         env["ASTROGRAPH_CACHE_DIR"] = str(cache)
     output = subprocess.run(
         [binary, "serve", "--root", checkout], check=True, timeout=15,
-        input="".join(json.dumps(row) + "\n" for row in requests),
+        input=batch_requests(requests),
         capture_output=True, text=True, env=env)
-    responses = [json.loads(line) for line in output.stdout.splitlines()]
+    responses = batch_replies(output.stdout)
     results = []
     for request, response in zip(requests, responses, strict=True):
         if response["id"] != request["id"] or response["result"].get("isError"):
@@ -96,9 +99,9 @@ class WorktreeSearchTests(unittest.TestCase):
             request = {'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {
                 'name': 'search_code', 'arguments': {'query': 'needle', 'mode': 'occurrences', 'path': path}}}
             output = subprocess.run([self.binary, 'serve', '--root', self.left],
-                                    input=json.dumps(request) + '\n', capture_output=True,
+                                    input=batch_requests([request]), capture_output=True,
                                     text=True, check=True, env=dict(os.environ, ASTROGRAPH_NO_CACHE='1'))
-            reply = json.loads(output.stdout)
+            reply, = batch_replies(output.stdout)
             self.assertTrue('error' in reply or reply['result'].get('isError'))
 
     def assert_indexed_scan(self, root, cache, expected, coverage="complete"):
@@ -134,7 +137,7 @@ class WorktreeSearchTests(unittest.TestCase):
 
             def run(**overrides):
                 return subprocess.run([self.binary, "serve", "--root", self.left],
-                                      input=json.dumps(request) + "\n", capture_output=True,
+                                      input=batch_requests([request]), capture_output=True,
                                       text=True, env=dict(env, **overrides), check=True, timeout=15)
 
             disabled = run(ASTROGRAPH_NO_CACHE="1")
@@ -256,6 +259,7 @@ sys.stdin.readline()
                                   env=dict(os.environ, ASTROGRAPH_CACHE_DIR=str(cache)),
                                   stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as child:
                 try:
+                    initialize(child)
                     for request_id in (1, 2):
                         request = {"jsonrpc": "2.0", "id": request_id, "method": "tools/call",
                                    "params": {"name": "search_code", "arguments": {
@@ -336,6 +340,7 @@ sys.stdin.readline()
             [self.binary, "serve", "--root", self.left], stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, text=True, env=dict(os.environ, PATH=""),
         ) as server:
+            initialize(server)
             server.stdin.write(json.dumps({"jsonrpc":"2.0","id":99,"method":"ping"}) + "\n")
             server.stdin.flush()
             self.assertEqual(json.loads(server.stdout.readline())["id"], 99)

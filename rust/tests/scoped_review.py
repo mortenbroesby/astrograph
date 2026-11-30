@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 from worktrees import search_results
+from mcp_client import batch_replies, batch_requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "benchmarks/frontend-lab"))
 from scoped_comparison import covers
@@ -37,10 +38,10 @@ def rejected(binary, root, path):
     request = {'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {
         'name': 'search_code', 'arguments': {'query': 'needle', 'mode': 'occurrences', 'path': path}}}
     import os
-    response = subprocess.run([binary, 'serve', '--root', root], input=json.dumps(request) + '\n',
+    response = subprocess.run([binary, 'serve', '--root', root], input=batch_requests([request]),
                               capture_output=True, text=True, check=True, timeout=15,
                               env=dict(os.environ, ASTROGRAPH_NO_CACHE='1'))
-    reply = json.loads(response.stdout)
+    reply, = batch_replies(response.stdout)
     assert 'error' in reply or reply['result'].get('isError'), reply
 
 

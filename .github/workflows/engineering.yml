@@ -50,6 +50,7 @@ jobs:
           cargo build --locked
           cargo test --locked
           python3 -X utf8 rust/tests/worktrees.py target/debug/astrograph -v
+          python3 -B rust/tests/stdio_contract.py target/debug/astrograph
           python3 benchmarks/selected_stdio.py target/debug/astrograph
           python3 benchmarks/declaration-trial/run.py target/debug/astrograph
           python3 -m unittest discover -s benchmarks/declaration-trial
