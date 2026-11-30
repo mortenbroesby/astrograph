@@ -53,6 +53,18 @@ class GroundedTracePairsTest(unittest.TestCase):
         self.enterContext(patch.object(study, 'client_environment', return_value=nullcontext({})))
         self.enterContext(patch.object(study, 'private_directory', side_effect=lambda path: path.resolve()))
 
+        fixture_executable = Path(__file__).resolve()
+        read = study.read
+
+        def synthetic_pins(path):
+            data = read(path)
+            if path.name == 'input-pins.json':
+                data['client_executable_sha256'] = study.sha(fixture_executable.read_bytes())
+            return data
+
+        self.enterContext(patch.object(study.shutil, 'which', return_value=str(fixture_executable)))
+        self.enterContext(patch.object(study, 'read', side_effect=synthetic_pins))
+
     def test_missing_roster_cannot_become_blind_empty_answers(self):
         with tempfile.TemporaryDirectory() as tmp:
             private = Path(tmp)
