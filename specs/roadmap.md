@@ -36,10 +36,13 @@ Astrograph 2.0.0 shipped through npm and GitHub Releases. Clean public npm insta
 
 Installed tool discovery and directed invocation passed in [#327](https://github.com/mortenbroesby/astrograph/pull/327). The complete scripted projector trace passed on the original and edited worktrees in [#335](https://github.com/mortenbroesby/astrograph/pull/335).
 
-**P0 is natural Codex adoption and grounded success.** The prospective citation calibration is integrated. Run the existing order-balanced shell-only, Astrograph-available and directed trials. Preserve failed attempts, zero tool use and shell fallbacks. Score answers against the independent labels before comparing cost. [Ranked backlog](../engineering/BACKLOG.md#priority-index)
+The matched Codex baseline completed 36 trials. None fully grounded the complete
+trace, and none of nine unprompted sessions used Astrograph. Cost per grounded
+answer is undefined. The next objective is a pass-capable evidence journey with
+natural tool selection and lower all-attempt cost. [Matched trial](../benchmarks/frontend-lab/grounded-trace-pairs/results.md).
 
 ## Next retrieval decision
 
-The bounded composition diagnostic recovered the same two bindings on both projector fixtures. The composed prototype delivered more bytes with the same number of retrieval operations. Defer a client composition trial and public operation pending new evidence. The matched client baseline remains the gate for claims about natural adoption and cost per grounded answer. [Diagnostic result](../engineering/backlog/224.md)
+The bounded composition diagnostic recovered the same two bindings on both projector fixtures. The composed prototype delivered more bytes with the same number of retrieval operations. Defer a client composition trial and public operation pending new evidence. Improve answer completion and test natural adoption before another client composition comparison. [Diagnostic result](../engineering/backlog/224.md)
 
-Compare shipped one-shot CLI retrieval, MCP and ordinary shell once the baseline is available. Diagnose reproducible tool-request failures using the current schema. Broader TypeScript relationships follow demonstrated gaps, and a public composition operation requires a separate decision. [Strategic assessment #354](https://github.com/mortenbroesby/astrograph/issues/354) · [Local interface plan and decision criteria](architecture/agent-interfaces.md)
+The planned interface trial compares the shipped CLI, MCP and ordinary shell on a narrower grounded question. Diagnose reproducible tool-request failures using the current schema. Broader TypeScript relationships follow demonstrated gaps, and a public composition operation requires a separate decision. [Strategic assessment #354](https://github.com/mortenbroesby/astrograph/issues/354) · [Local interface plan and decision criteria](architecture/agent-interfaces.md)

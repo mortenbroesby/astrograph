@@ -80,13 +80,23 @@ for the controller's independent assessment.
 
 ## 3. Decide daily-use readiness
 
-- [ ] 3.1 After 2.3, use `grounded-trace-pairs` to run order-balanced fresh Codex sessions on both features with native tools and with Astrograph available. Score every required hop and retain failures, fallback reads and zero tool use.
-- [ ] 3.2 Report adoption, citation passes, tokens among passing answers, elapsed time, cold and warm latency, edit visibility and peak memory. Record unknown counters and recommend readiness thresholds from the paired baseline.
+- [x] 3.1 After 2.3, use `grounded-trace-pairs` to run order-balanced fresh Codex sessions on both features with native tools and with Astrograph available. Score every required hop and retain failures, fallback reads and zero tool use.
+- [x] 3.2 Report adoption, citation passes, tokens among passing answers, elapsed time, cold and warm latency, edit visibility and peak memory. Record unknown counters and recommend readiness thresholds from the paired baseline.
+
+The [matched trial result](../../../benchmarks/frontend-lab/grounded-trace-pairs/results.md)
+records all 36 attempts, the zero-use available arm, observed provider costs and
+undefined cost per grounded answer. All reference controls passed. Warm query
+latency, in-session edit visibility and peak memory remain unmeasured.
 
 ## 4. Verify the boundaries identified in the comparator review
 
 - [ ] 4.1 Include a named re-export with two destinations, a local alias, an earlier quoted specifier and a computed import in the fixtures for 2.2. Verify each reported relationship kind, range and unresolved site.
-- [ ] 4.2 Alongside 3.1 run JCodeMunch on the same pinned checkouts with its indexing configuration recorded. Compare grounded answers, false links and setup cost under the same rubric.
+- [ ] 4.2 Measure false relationship attribution for the pinned JCodeMunch comparator under the same source rubric.
+
+
+The nine JCodeMunch attempts used the same pinned source and rubric with an
+isolated index. Setup cost and exact indexed-file scope were verified.
+A dedicated live false-link comparison remains open.
 
 For 2.1 the first product contract is `scoped-occurrence-evidence` in [the queue](../../../engineering/tasks.json). Its measured failure and counterexamples are recorded in [the backlog](../../../engineering/BACKLOG.md#current-product-contracts). The named-import contract follows an independently labeled caller-to-declaration case. The two Canvas TV misses alone do not establish a need for a resolver.
 

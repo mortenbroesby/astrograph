@@ -10,7 +10,7 @@ GitHub Issues is the inbox. Use the [issue template](../.github/ISSUE_TEMPLATE/i
 
 P0 is the highest priority. Read top to bottom within each tier. Issue titles retain their historical priorities. This table owns the current order.
 
-- **P0 — current delivery.** Measure natural tool selection and grounded success in Codex. Run the paired trials with independent source grading.
+- **P0 — current outcome.** Demonstrate naturally selected, complete and grounded Codex evidence at lower all-attempt cost. The matched baseline informs the next bounded experiment.
 - **P1 — next product work and prerequisites.** Compare local interfaces once the measured client baseline is available. A public composed operation requires a separate decision.
 - **P2 — supporting work.** Advance when the higher-priority journey needs the result.
 - **P3 — conditional engineering work.** Review when a concrete integration or dependency decision needs evidence.
@@ -25,8 +25,7 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 
 | Priority | Backlog record | Decision or deliverable | Queue contract | Specification or change |
 | --- | --- | --- | --- | --- |
-| P0 | [#225](backlog/225.md) | Measure unprompted selection, grounded success and total cost | `grounded-trace-pairs` | [Protocol](../specs/architecture/agent-interfaces.md) |
-| P1 | [#225](backlog/225.md) | Compare shipped CLI retrieval, MCP and shell after the client baseline | `native-cli-retrieval-trial` | [Interface trials](../specs/architecture/agent-interfaces.md) |
+| P1 | [#225](backlog/225.md) | Compare shipped CLI retrieval, MCP and shell on a pass-capable evidence question | `native-cli-retrieval-trial` | [Interface trials](../specs/architecture/agent-interfaces.md) |
 | P1 | [#174](backlog/174.md) | Establish comparable Stage 0 baselines | `native-baselines` | [Design](../openspec/changes/replay-comparator-evidence/design.md) |
 | P1 | [#230](backlog/230.md) | Verify portable source identity and private cache behavior | `portable-source-cache` | [Design](../specs/architecture/README.md) |
 | P2 | [#231](backlog/231.md) | Compare binding infrastructure before expanding supported syntax | `binding-infrastructure-trial` | [Design](../openspec/changes/verify-local-import-step/design.md) |
@@ -46,13 +45,15 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 
 ### Integrated intake records
 
-- [#299 · Witnessed citation calibration](backlog/299.md) integrated in [#363](https://github.com/mortenbroesby/astrograph/pull/363). The frozen scorer rejected 6 of 9 answers both readers judged grounded. The #225 evidence comparison is eligible and will use independent source grading.
+- [#225 · Matched frontend investigation](backlog/225.md) integrated in [#368](https://github.com/mortenbroesby/astrograph/pull/368). All 36 scheduled trials completed. Available use was 0/9 and every arm had zero grounded answers. Cost per grounded answer is undefined. Retain the native baseline and require comparable grounded passes before drawing a cost conclusion.
+
+- [#299 · Witnessed citation calibration](backlog/299.md) integrated in [#363](https://github.com/mortenbroesby/astrograph/pull/363). The frozen scorer rejected 6 of 9 answers both readers judged grounded. The [#225 matched study](https://github.com/mortenbroesby/astrograph/pull/368) used separate blinded source grading.
 
 - [#224 · Bounded evidence composition](backlog/224.md) integrated in [#360](https://github.com/mortenbroesby/astrograph/pull/360). The prototype delivered more bytes on both projector fixtures with the same two retrieval operations. Defer a client composition trial and public operation pending new evidence.
 
 - [#232 · Typed MCP SDK](backlog/232.md) compared all three tools and both real clients in [#341](https://github.com/mortenbroesby/astrograph/pull/341). [#356](https://github.com/mortenbroesby/astrograph/pull/356) shipped [production adoption](../openspec/changes/archive/2026-11-30-adopt-rmcp/proposal.md) under `production-rmcp`.
 - [#229 · Native parity](backlog/229.md) has a verified release matrix in [#322](https://github.com/mortenbroesby/astrograph/pull/322). Additional platforms remain P2.
-- [#175 · Scripted projector trace](backlog/175.md) passed on the original and edited trees in [#335](https://github.com/mortenbroesby/astrograph/pull/335). The real-client comparison remains with #225.
+- [#175 · Scripted projector trace](backlog/175.md) passed on the original and edited trees in [#335](https://github.com/mortenbroesby/astrograph/pull/335). The [#225 client result](https://github.com/mortenbroesby/astrograph/pull/368) retained the retargeted scenario and reported the missing connections.
 
 - [#304 · Native npm distribution](backlog/304.md) shipped as [Astrograph 2.0.0](https://github.com/mortenbroesby/astrograph/releases/tag/v2.0.0).
 
