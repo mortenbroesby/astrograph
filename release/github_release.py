@@ -10,7 +10,7 @@ import subprocess
 import tarfile
 import tempfile
 
-from release.npm_publish import VERSION, read_bundle, require
+from release.npm_publish import ROOT, VERSION, read_bundle, require
 
 TAG = "v" + VERSION
 
@@ -57,8 +57,10 @@ def publish(output):
     pages = json.loads(gh("api", "repos/{owner}/{repo}/releases", "--paginate", "--slurp"))
     exists = any(r["tag_name"] == TAG for page in pages for r in page)
     if not exists:
+        notes = ROOT / "release/notes" / f"{VERSION}.md"
+        require(notes.is_file() and notes.read_text(encoding="utf-8").strip(), "Missing versioned release notes")
         gh("release", "create", TAG, "--verify-tag", "--draft", "--title", f"Astrograph {VERSION}",
-           "--notes", f"Install the native CLI with npm install -g astrograph@{VERSION}, or download the archive for your Mac. Verify downloaded assets with SHA256SUMS.")
+           "--notes-file", str(notes))
     info = release_info()
     require(info["tagName"] == TAG, "Wrong GitHub release tag")
     missing = check_assets(info, output, allow_missing=info["isDraft"])
