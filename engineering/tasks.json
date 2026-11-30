@@ -1423,8 +1423,8 @@
       "Verify the ordinary CLI, clean shutdown, real clients and installed universal npm package; report actual archive size."
     ],
     "specs": [
-      "openspec/changes/adopt-rmcp/design.md",
-      "openspec/changes/adopt-rmcp/specs/mcp-transport/spec.md"
+      "openspec/changes/archive/2026-11-30-adopt-rmcp/design.md",
+      "openspec/changes/archive/2026-11-30-adopt-rmcp/specs/mcp-transport/spec.md"
     ],
     "write_roots": [
       "src/",
@@ -1444,7 +1444,7 @@
       "benchmarks/semantic-trial/run.py",
       "benchmarks/token-savings/measure.py",
       ".github/workflows/engineering.yml",
-      "openspec/changes/adopt-rmcp/tasks.md",
+      "openspec/changes/archive/2026-11-30-adopt-rmcp/tasks.md",
       "docs/development.md",
       "specs/architecture/rmcp-trial.md"
     ],
