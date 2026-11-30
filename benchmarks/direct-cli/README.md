@@ -1,5 +1,34 @@
 # Shell agent retrieval
 
+## First-hand acceptance journey
+
+From the repository root, build the release binary with `cargo build --release`
+if it is not already available. A shell-capable reviewer can answer this question
+using the commands below: what literal does `renderColor` return, and where is
+its definition? Run the commands directly; no stored receipt is needed.
+
+```sh
+target/release/astrograph search --help --root benchmarks/direct-cli/fixture
+target/release/astrograph search renderColor --root benchmarks/direct-cli/fixture --limit 10
+target/release/astrograph occurrences view.ts renderColor --root benchmarks/direct-cli/fixture --limit 10
+target/release/astrograph follow-import view.ts renderColor --root benchmarks/direct-cli/fixture
+target/release/astrograph follow-import view.ts missingName --root benchmarks/direct-cli/fixture
+shasum -a 256 target/release/astrograph
+```
+
+Help lists the direct operations. Search and occurrences identify the alias in
+`view.ts`; follow-import resolves it to `palette.ts`, inclusive line 1, whose
+excerpt returns `"saffron-73"` (destination bytes 7–54). The negative case
+exits 0 with `status` `unresolved` and reason `import not uniquely found`.
+The command must precede `--root`. The digest of the binary used in the
+recorded run was
+`81861ad75236686ee591fac1d2c3a75373f5beecc1591781609a82ba3790adbf`;
+compare it with the last command's output to identify that binary. A different
+build may have a different digest, and a match alone does not authenticate its
+provenance.
+
+## Recorded directed run
+
 A read-only Codex CLI session received the executable path and a directed
 question about the two original TypeScript files in [fixture](fixture/).
 It used built-in help, search, scoped occurrences and import resolution.
