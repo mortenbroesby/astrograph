@@ -1281,6 +1281,7 @@
   },
   {
     "id": "recalibrate-citation-grading",
+    "publication_issue": 299,
     "status": "approved",
     "depends_on": [],
     "conflicts_with": [

@@ -1,6 +1,6 @@
 ## 1. Approve and freeze
 
-- [ ] 1.1 Confirm #338's historical disposition on the reviewed base. If the original controller is inaccessible, use the [queue and backlog record](../../../engineering/backlog/299.md) as the reconciliation record and retain the original ledger if it becomes available. Preserve both panels and the exact verification outcome.
+- [x] 1.1 Reconcile the original claim. The controller archived the exhausted #338 claim under the [owner’s authorization](https://github.com/mortenbroesby/astrograph/issues/167#issuecomment-7289046284). Both panels and the verifier’s outcome remain in the historical record.
 - [ ] 1.2 Approve a distinct evaluation contract with scoped write roots and independent review. Pin the protocol, generator, source views, exclusion rules, seed, grader and negative controls; obtain the first external receipt.
 - [ ] 1.3 Generate the fresh roster, retain the custodian-only manifest, seal both exact ordered reader inputs and obtain the packet receipt before dispatch.
 
