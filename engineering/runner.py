@@ -799,7 +799,7 @@ def main():
                         "Fresh independent verifier session required.")
                 pr = json.loads(subprocess.check_output(["gh", "pr", "view", str(args.pr),
                                 "--repo", "mortenbroesby/astrograph", "--json",
-                                "state,headRefOid,baseRefName,url,mergeCommit,isDraft,mergeStateStatus"], text=True))
+                                "title,state,headRefOid,baseRefName,url,mergeCommit,isDraft,mergeStateStatus"], text=True))
                 required_state = "MERGED" if args.action == "integrate" else "OPEN"
                 checked(pr["state"] == required_state and pr["baseRefName"] == subprocess.check_output(
                         ["gh", "repo", "view", "mortenbroesby/astrograph", "--json", "defaultBranchRef",
@@ -819,7 +819,7 @@ def main():
                     save(path, state)
                     if args.action == "merge":
                         subprocess.run(["gh", "pr", "merge", str(args.pr), "--repo", "mortenbroesby/astrograph",
-                                        "--squash", "--match-head-commit", state["candidate"]], check=True)
+                                        "--squash", "--subject", pr["title"], "--match-head-commit", state["candidate"]], check=True)
                     print(json.dumps(evidence, indent=2))
                     return 0
                 merge = (pr.get("mergeCommit") or {}).get("oid", "")

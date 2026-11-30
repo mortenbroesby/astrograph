@@ -1,0 +1,2 @@
+#!/bin/sh
+exec python3 -B "$(git rev-parse --show-toplevel)/release/version_plan.py" --message-file "$1"
