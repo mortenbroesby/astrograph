@@ -17,4 +17,9 @@ Report agreement, false acceptance and false rejection using the agreed panel ca
 
 ## Independent gate and lifecycle
 
+Use the reviewed controller's [timestamped publication bundle](../../../engineering/controller.md)
+to authenticate the public issue #299 receipts for the protocol, packet, dispatches and sealed
+outputs. Match each public commitment to the corresponding private evidence. The verifier
+also checks the generation and dispatch records that establish the actual platform events.
+
 A separate verifier must reconstruct the packet and independently check digest/order/chronology, the actual blinded dispatches, source ranges, controls and reported counts. Replay rejects a changed byte, altered dispatch or leaked arm/grade, packet receipt later than dispatch, citation on a neighboring irrelevant line, fabricated lines, and a real citation outside the authorized view. Fail closed if a receipt or exact readable input is unavailable. Passing tests establish a calibration result, not automatic grader adoption. Keep #338 and both prior panels as historical evidence, and do not start #225 on the strength of the proposal. Resolve the existing controller claim before approving a replacement task with its own pinned scope and verification budget.
