@@ -36,12 +36,15 @@ python3 -B release/version_plan.py --main origin/main --head HEAD --title 'feat(
 Use `!` in the squash title for breaking changes. The highest bump since the
 latest stable first-parent tag applies once. The historical launcher and CLI
 features in #327 and #345 count as minor by commit identity. A docs-only PR
-after either feature therefore proposes 2.1.0. The generator also recognizes
-breaking-change footers in historical squash commits.
+after either feature therefore proposes 2.1.0. The squash title controls breaking intent before and after merge.
+Main pushes refresh open PR proposals in the main run summary. Earlier PR checks
+retain their original main SHA. Before merging release preparation, compare the
+reported SHA to current main and rebase if it differs.
 
 For release preparation, update the Cargo package version and lockfile together
 and add `release/notes/<version>.md` describing user-visible changes and
 verification. Commit with `release: prepare <version>`. CI checks the proposed
 version and notes when the version changes. npm staging already derives its
 manifest from Cargo. Tagging and publishing follow the owner-operated release
-procedure in [the release guide](release/README.md).
+procedure, which currently pins 2.0.0. The owner must review and update those
+pins for the next release as described in [the release guide](release/README.md).

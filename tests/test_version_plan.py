@@ -71,6 +71,18 @@ class VersionPlanTest(unittest.TestCase):
                 plan = self.plan(title)
                 self.assertEqual((plan["pr_bump"], plan["proposed_version"]), (bump, version))
 
+    def test_squash_body_cannot_change_reviewed_bump(self):
+        title = "fix(cli): preserve line endings"
+        self.change("src/main.rs", title)
+        before = self.plan(title)
+        self.git("switch", "-q", "main")
+        self.git("merge", "--squash", "candidate")
+        self.git("commit", "-qm", title, "-m", "BREAKING CHANGE: quoted from a component commit")
+        self.git("branch", "-f", "candidate", "main")
+        after = self.plan("docs: explain search")
+        self.assertEqual(before["proposed_version"], "2.0.1")
+        self.assertEqual(after["proposed_version"], before["proposed_version"])
+
     def test_advance_main_recomputes_without_changing_candidate(self):
         title = "docs: explain queries"
         self.change("docs/guide.md", title)

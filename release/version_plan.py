@@ -29,13 +29,13 @@ def validate(title):
         raise ValueError("Expected a semantic title such as feat(cli): add source search")
 
 
-def bump(base, head, title, body=""):
+def bump(base, head, title):
     paths = git("diff", "--no-renames", "--name-only", "-z", base, head).split("\0")
     if not any(p.startswith(("src/", "bin/")) or p in
                ("Cargo.toml", "Cargo.lock", "packaging/npm/stage.py") for p in paths):
         return 0
     match = SUBJECT.fullmatch(title)
-    if (match and match[2]) or re.search(r"^BREAKING[ -]CHANGE: \S", body, re.M):
+    if match and match[2]:
         return 3
     if head in FEATURES or (match and match[1] == "feat"):
         return 2
@@ -58,7 +58,7 @@ def plan(main, head, title):
     kinds = []
     for sha in git("rev-list", "--first-parent", "--reverse", f"{tag}..{main}").splitlines():
         subject = git("show", "-s", "--format=%s", sha)
-        level = bump(sha + "^1", sha, subject, git("show", "-s", "--format=%b", sha))
+        level = bump(sha + "^1", sha, subject)
         if level:
             kinds.append(level)
             changes.append(dict(commit=sha, title=subject, bump=KINDS[level]))
