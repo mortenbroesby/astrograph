@@ -1,0 +1,143 @@
+{
+  "base": "7b6f3cc54b8bfc96eaa5ceb87c42c96cee737ed7",
+  "question": "In Birthday House, which local module supplies beamDistance to inspection.tsx, what horizontal and vertical settings make its distance zero, and how does the Release the light handler use that distance? Cite the import, active definition and handler. Do not trace the full component hierarchy.",
+  "format": "Return only JSON with a claims array; each claim has text and citations [{path,start,end}]. Use checkout-relative paths and one-based inclusive ranges of at most eight lines.",
+  "label_origin": "benchmarks/frontend-lab/grounded-trace-pairs/prospective-labels.json",
+  "label_origin_sha256": "8f51ffde74208883e94d8b199057b7222654b9c2d620d61ebd503aa058031717",
+  "label_selection": "Existing independently reviewed hop-5, hop-9 and hop-15, unchanged. No new independent review claimed.",
+  "tasks": {
+    "birthday-original": {
+      "facts": [
+        {
+          "path": "demos/birthday-house/inspection.tsx",
+          "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+          "lines": [
+            5,
+            5
+          ],
+          "expected": "UI import binds beamDistance to the active game module.",
+          "id": "hop-5"
+        },
+        {
+          "path": "demos/birthday-house/inspection.tsx",
+          "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+          "lines": [
+            305,
+            311
+          ],
+          "expected": "The release button requires a lit wick. It marks nonzero distance as a miss and passes that flag to perform as keep.",
+          "id": "hop-9"
+        },
+        {
+          "path": "demos/birthday-house/game.ts",
+          "blob": "f21de17dc01edaace2f5a2cfddce1c98dc2ea90d",
+          "lines": [
+            51,
+            53
+          ],
+          "expected": "The active beam target is horizontal 1 and vertical 2.",
+          "id": "hop-15"
+        }
+      ]
+    },
+    "birthday-edited": {
+      "facts": [
+        {
+          "path": "demos/birthday-house/inspection.tsx",
+          "blob": "67bccbcb4305e8e11a7c22ba259563b64895ab37",
+          "lines": [
+            5,
+            5
+          ],
+          "expected": "UI import binds beamDistance to the active game module.",
+          "id": "hop-5"
+        },
+        {
+          "path": "demos/birthday-house/inspection.tsx",
+          "blob": "67bccbcb4305e8e11a7c22ba259563b64895ab37",
+          "lines": [
+            305,
+            311
+          ],
+          "expected": "The release button requires a lit wick. It marks nonzero distance as a miss and passes that flag to perform as keep.",
+          "id": "hop-9"
+        },
+        {
+          "path": "demos/birthday-house/projector-game.ts",
+          "blob": "f6f8218f173de630f86eb368b723dd3448d01f90",
+          "lines": [
+            51,
+            53
+          ],
+          "expected": "The active beam target is horizontal 2 and vertical 2.",
+          "id": "hop-15"
+        }
+      ]
+    }
+  },
+  "binary_sha256": "45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281",
+  "model": "gpt-6.1-sol",
+  "reasoning": "low",
+  "client": "codex-cli 0.162.1",
+  "preflight_deadline_seconds": 100,
+  "cost_gate": "All three fresh client arms fully cited on both tasks, independent semantic judgments and source audit authenticated by controller. Any gap stops cost comparison.",
+  "optional_skill": "Separate future CLI-plus-skill arm only; absent in primary arms. Record exact skill bytes, tokenizer and client serialization tokens separately.",
+  "measurement_plan": {
+    "repetitions": 3,
+    "order": [
+      [
+        "shell",
+        "cli",
+        "mcp"
+      ],
+      [
+        "cli",
+        "mcp",
+        "shell"
+      ],
+      [
+        "mcp",
+        "shell",
+        "cli"
+      ]
+    ],
+    "process_states": [
+      "fresh process, empty application cache",
+      "warm same MCP process",
+      "restarted process, reused application cache"
+    ],
+    "cache_limit": "OS page cache is not flushed; do not call it cold disk. CLI has no same-process query.",
+    "all_attempts": "No replacement slots. Retain failure, timeout, tokens, latency, selected first tool, all calls and shell fallback. Zero grounded successes means undefined cost per success.",
+    "tokens": "Provider input plus output including failures; cached input and reasoning are subsets. Unknown is null. Result bytes are not tokens.",
+    "skill_exposure": "Do not mix skill treatment with primary arms; freeze skill and expose only in separate matched CLI treatment."
+  },
+  "preflight_roster": [
+    {
+      "task": "birthday-original",
+      "arm": "shell"
+    },
+    {
+      "task": "birthday-original",
+      "arm": "cli"
+    },
+    {
+      "task": "birthday-original",
+      "arm": "mcp"
+    },
+    {
+      "task": "birthday-edited",
+      "arm": "cli"
+    },
+    {
+      "task": "birthday-edited",
+      "arm": "mcp"
+    },
+    {
+      "task": "birthday-edited",
+      "arm": "shell"
+    }
+  ],
+  "release": "https://github.com/mortenbroesby/astrograph/releases/tag/v2.1.0",
+  "client_executable_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+  "model_catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec"
+}
