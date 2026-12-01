@@ -71,7 +71,7 @@
             ],
             [
               352,
-              353
+              352
             ]
           ]
         ],
@@ -83,7 +83,7 @@
             ],
             [
               10328,
-              10433
+              10405
             ]
           ]
         ]
@@ -97,6 +97,10 @@
           [
             [
               80,
+              81
+            ],
+            [
+              83,
               84
             ]
           ]
@@ -105,6 +109,10 @@
           [
             [
               1970,
+              2077
+            ],
+            [
+              2129,
               2208
             ]
           ]
@@ -119,6 +127,10 @@
           [
             [
               136,
+              137
+            ],
+            [
+              140,
               140
             ]
           ]
@@ -127,6 +139,10 @@
           [
             [
               3763,
+              3784
+            ],
+            [
+              3805,
               3816
             ]
           ]
@@ -141,7 +157,7 @@
           [
             [
               270,
-              272
+              270
             ],
             [
               276,
@@ -153,7 +169,7 @@
           [
             [
               7733,
-              7844
+              7810
             ],
             [
               8004,
@@ -171,6 +187,14 @@
           [
             [
               128,
+              129
+            ],
+            [
+              131,
+              131
+            ],
+            [
+              134,
               134
             ]
           ]
@@ -179,6 +203,14 @@
           [
             [
               3441,
+              3512
+            ],
+            [
+              3556,
+              3587
+            ],
+            [
+              3744,
               3758
             ]
           ]
@@ -240,11 +272,15 @@
         "id": "extend-once",
         "path": "demos/merge-bouncer/rules.ts",
         "blob": "4a9b8bdcc7d83d72b7eb0edd6f3eb8a375738b38",
-        "expected": "First extend sets flag, adds current increment to remaining and deadline and feedback; repeat changes nothing.",
+        "expected": "First extend sets flag and adds the current increment to remaining and deadline; repeat changes nothing.",
         "alternatives": [
           [
             [
               269,
+              273
+            ],
+            [
+              275,
               276
             ]
           ]
@@ -253,6 +289,10 @@
           [
             [
               7853,
+              7978
+            ],
+            [
+              8034,
               8051
             ]
           ]
@@ -304,8 +344,8 @@
               153
             ],
             [
-              166,
-              170
+              169,
+              169
             ]
           ]
         ],
@@ -320,8 +360,8 @@
               4148
             ],
             [
-              4483,
-              4599
+              4522,
+              4586
             ]
           ]
         ]
@@ -341,7 +381,7 @@
             ],
             [
               352,
-              353
+              352
             ]
           ]
         ],
@@ -353,7 +393,7 @@
             ],
             [
               10337,
-              10442
+              10414
             ]
           ]
         ]
@@ -367,6 +407,10 @@
           [
             [
               80,
+              81
+            ],
+            [
+              83,
               84
             ]
           ]
@@ -375,6 +419,10 @@
           [
             [
               1979,
+              2086
+            ],
+            [
+              2138,
               2217
             ]
           ]
@@ -389,6 +437,10 @@
           [
             [
               136,
+              137
+            ],
+            [
+              140,
               140
             ]
           ]
@@ -397,6 +449,10 @@
           [
             [
               3772,
+              3793
+            ],
+            [
+              3814,
               3825
             ]
           ]
@@ -411,7 +467,7 @@
           [
             [
               270,
-              272
+              270
             ],
             [
               276,
@@ -423,7 +479,7 @@
           [
             [
               7742,
-              7853
+              7819
             ],
             [
               8013,
@@ -441,6 +497,14 @@
           [
             [
               128,
+              129
+            ],
+            [
+              131,
+              131
+            ],
+            [
+              134,
               134
             ]
           ]
@@ -449,6 +513,14 @@
           [
             [
               3450,
+              3521
+            ],
+            [
+              3565,
+              3596
+            ],
+            [
+              3753,
               3767
             ]
           ]
@@ -510,11 +582,15 @@
         "id": "extend-once",
         "path": "demos/merge-bouncer/deadline-rules.ts",
         "blob": "bd4b8677c5d78f0677c42e67f8939bb01e5410f7",
-        "expected": "First extend sets flag, adds current increment to remaining and deadline and feedback; repeat changes nothing.",
+        "expected": "First extend sets flag and adds the current increment to remaining and deadline; repeat changes nothing.",
         "alternatives": [
           [
             [
               269,
+              273
+            ],
+            [
+              275,
               276
             ]
           ]
@@ -523,6 +599,10 @@
           [
             [
               7853,
+              7976
+            ],
+            [
+              8031,
               8048
             ]
           ]
@@ -574,8 +654,8 @@
               153
             ],
             [
-              166,
-              170
+              169,
+              169
             ]
           ]
         ],
@@ -590,8 +670,8 @@
               4157
             ],
             [
-              4492,
-              4608
+              4531,
+              4595
             ]
           ]
         ]
@@ -881,9 +961,9 @@
   "binary_sha256": "45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281",
   "model_catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
   "artifact_sha256": {
-    "benchmarks/frontend-lab/trace-evidence-handoff/trial.py": "1b5abd8c87605e1e2eb260e71e44b6d4a91cf6784d711946a7c6f8503904cf9a",
+    "benchmarks/frontend-lab/trace-evidence-handoff/trial.py": "aa701e807d8f20a37190667e6a93fee8f413f869573cb122af9ecd642065f1ab",
     "benchmarks/frontend-lab/trace-evidence-handoff/proxy.py": "841feed43b7cff662deb377baec59d12ea7b1fa600bd3095267484dd57fbb4a7",
-    "benchmarks/frontend-lab/trace-evidence-handoff/launch.py": "9653fbba944cecb9247bbfbbc6e8d962067c32de1b94378cb96a5d0b0902252b",
+    "benchmarks/frontend-lab/trace-evidence-handoff/launch.py": "0a5ca805080b095fd6ab65f145ac0a7f106dfdb9ee766ead7acd37d51fcd9d34",
     "benchmarks/frontend-lab/trace-evidence-handoff/collect.py": "f4ddc83ee9c9a8b02d8d465d03cb281a32e6cb03e8c720a25e5c948372cbe0ff",
     "benchmarks/frontend-lab/trace-evidence-handoff/replay.py": "4fd3968d7bc0a573ef9f895efbf2811379d6406805ba48374e864ffa3f398b18",
     "benchmarks/frontend-lab/trace-evidence-handoff/rules.mjs": "971afc72a49608354fd0882cd9ac3484824f53da9d6c1a5175d660fbb3521a88",
@@ -905,7 +985,8 @@
     "initial-state": "If asserted, cite active module 166–182.",
     "expiration": "If asserted, cite active module 253–255.",
     "sound": "If asserted, cite index.tsx 130–132.",
-    "exact-feedback-display": "If asserted, cite index.tsx 341–343 and active module 274."
+    "feedback": "If asserted, cite active module 274. To mention displayed feedback, also cite index.tsx 343.",
+    "visible-button-label": "If asserted, cite index.tsx 353; the label does not prove the inline state update."
   },
   "negative_controls": [
     "Inactive rules.ts on retarget, even with correct answer prose.",

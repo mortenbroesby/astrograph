@@ -3,7 +3,7 @@
   "outcome": null,
   "measured_savings": false,
   "base": "054c6f63414fb67fafd618d0cf8dfe6153755e46",
-  "freeze_sha256": "ea23d316761eb2dddf60ea8beecfa1ed9acbf09ae91ca855003321d30047f6ca",
+  "freeze_sha256": "4ea1c0974b011059a3d0db1b1668cfe4b46595d9c5dabec64be280d0a382b353",
   "checks": {
     "new_controls": 14,
     "preserved_native_controls": 11,

@@ -6,11 +6,20 @@ from pathlib import Path
 import shutil
 import signal
 import subprocess
+import sys
 import time
 
 import trial as t
 
 native = t.load('handoff_native_launcher', t.ROOT / 'benchmarks/native-cli-trial/preflight.py')
+
+
+
+def shim_bytes(arm, tools, binary):
+    python = sys.executable
+    argv = [python, '-B', str(tools / 'proxy.py'), arm, str(binary)]
+    return ('#!/usr/bin/env python3\nimport os\nos.execv(' + repr(python) + ', ' +
+            repr(argv) + ' + __import__("sys").argv[1:])\n').encode()
 
 
 def prepare(private, fixture, binary, catalog):
@@ -41,9 +50,7 @@ def prepare(private, fixture, binary, catalog):
             wrapper.chmod(0o700)
             shutil.copyfile(t.HERE / 'proxy.py', tools / 'proxy.py')
             executable = tools / 'astrograph-local'
-            executable.write_text('#!/usr/bin/env python3\nimport os\nos.execv(' +
-                repr(os.sys.executable) + ', ' + repr([os.sys.executable, '-B', str(tools / 'proxy.py'),
-                row['arm'], str(binary)]) + ' + __import__("sys").argv[1:])\n')
+            executable.write_bytes(shim_bytes(row['arm'], tools, binary))
             executable.chmod(0o700)
             # Force unchanged wrapper's execvp to the authenticated client.
             (tools / 'codex').symlink_to(client)
@@ -68,6 +75,8 @@ def verify(private, catalog):
     frozen = t.read(t.HERE / 'freeze.json')
     preparation = t.read(private / 'preparation.json')
     t.require(preparation['freeze_sha256'] == t.sha(t.HERE / 'freeze.json'), 'freeze changed')
+    t.require(preparation['revision'] == native.git('rev-parse', 'HEAD').decode().strip(),
+              'prepared revision changed')
     t.require(t.sha(catalog) == preparation['catalog_sha256'] == frozen['model_catalog_sha256'], 'catalog changed')
     t.require(t.sha(preparation['client']) == preparation['client_sha256'] == frozen['client_executable_sha256'], 'client changed')
     t.require(t.sha(preparation['binary']) == preparation['binary_sha256'] == frozen['binary_sha256'], 'release changed')
@@ -83,8 +92,25 @@ def verify(private, catalog):
         native.scope(expected, slot / 'corpus', [*(private / f"slot-{p['slot']}" for p in preparation['plans']),
                      Path('/private/var/tmp')], slot, plan['arm'])
         t.require(expected == plan['argv'], 'launch command differs from frozen treatment')
-        for name, digest in plan['tool_pins'].items():
-            t.require(t.sha(slot / 'tools' / name) == digest, 'staged tool changed')
+        tools = slot / 'tools'
+        expected_arm = 'shell' if plan['frozen_arm'] == 'shell' else 'mcp'
+        t.require(plan['arm'] == expected_arm, 'prepared client arm changed')
+        if plan['arm'] == 'mcp':
+            staged = {
+                'astrograph-codex': (t.ROOT / 'bin/astrograph-codex').read_bytes(),
+                'proxy.py': (t.HERE / 'proxy.py').read_bytes(),
+                'astrograph-local': shim_bytes(plan['frozen_arm'], tools, preparation['binary']),
+            }
+            t.require(plan['tool_pins'].keys() == staged.keys(), 'staged tool set changed')
+            for name, data in staged.items():
+                target = tools / name
+                t.require(not target.is_symlink() and target.read_bytes() == data
+                          and t.sha(target) == plan['tool_pins'][name], 'staged tool changed')
+            client = tools / 'codex'
+            t.require(client.is_symlink() and client.resolve() == Path(preparation['client']),
+                      'staged Codex changed')
+        else:
+            t.require(not plan['tool_pins'] and not any(tools.iterdir()), 'shell tools changed')
         if plan['arm'] == 'mcp':
             t.require((slot / 'tools/codex').resolve(strict=True) == Path(preparation['client']),
                       'wrapper client destination changed')

@@ -127,16 +127,16 @@ def outcome(rows):
 
 def freeze(fixture, binary, catalog):
     definitions = [
-        ('control', 'index.tsx', [[337, 337], [352, 353]], 'Running control dispatches extend; flag disables repeat.'),
-        ('hook-state', 'index.tsx', [[80, 84]], 'Hook owns a stable current round and redraw.'),
-        ('handler-return', 'index.tsx', [[136, 140]], 'Hook returns the choose handler and round.'),
-        ('component-wiring', 'index.tsx', [[270, 272], [276, 277]], 'Component consumes the hook handler and current state.'),
-        ('handler', 'index.tsx', [[128, 134]], 'Running guard calls act on live state then refreshes.'),
+        ('control', 'index.tsx', [[337, 337], [352, 352]], 'Running control dispatches extend; flag disables repeat.'),
+        ('hook-state', 'index.tsx', [[80, 81], [83, 84]], 'Hook owns a stable current round and redraw.'),
+        ('handler-return', 'index.tsx', [[136, 137], [140, 140]], 'Hook returns the choose handler and round.'),
+        ('component-wiring', 'index.tsx', [[270, 270], [276, 277]], 'Component consumes the hook handler and current state.'),
+        ('handler', 'index.tsx', [[128, 129], [131, 131], [134, 134]], 'Running guard calls act on live state then refreshes.'),
         ('active-binding', 'index.tsx', [[4, 4], [13, 13]], 'Imported act name and current module specifier.'),
         ('playing-guard', '@active', [[259, 260]], 'Rule ignores ended rounds.'),
-        ('extend-once', '@active', [[269, 276]], 'First extend sets flag, adds current increment to remaining and deadline and feedback; repeat changes nothing.'),
+        ('extend-once', '@active', [[269, 273], [275, 276]], 'First extend sets flag and adds the current increment to remaining and deadline; repeat changes nothing.'),
         ('tick-deadline', '@active', [[229, 232], [248, 249]], 'Later valid ticks use deadline minus elapsed.'),
-        ('clock-display', 'index.tsx', [[314, 314], [152, 153], [166, 170]], 'HUD receives current state and displays remaining.'),
+        ('clock-display', 'index.tsx', [[314, 314], [152, 153], [169, 169]], 'HUD receives current state and displays remaining.'),
     ]
     tasks = {}
     for variant in ('original', 'edited'):
@@ -195,7 +195,8 @@ def freeze(fixture, binary, catalog):
         optional_claims={'initial-state': 'If asserted, cite active module 166–182.',
             'expiration': 'If asserted, cite active module 253–255.',
             'sound': 'If asserted, cite index.tsx 130–132.',
-            'exact-feedback-display': 'If asserted, cite index.tsx 341–343 and active module 274.'},
+            'feedback': 'If asserted, cite active module 274. To mention displayed feedback, also cite index.tsx 343.',
+            'visible-button-label': 'If asserted, cite index.tsx 353; the label does not prove the inline state update.'},
         negative_controls=['Inactive rules.ts on retarget, even with correct answer prose.',
             'Unchanged +10 button label on edited source.', 'Correct rule without imported-name/specifier proof.',
             'Correct endpoints without hook-to-component handler and state forwarding.',
