@@ -29,6 +29,56 @@ An exhausted claim must be reconciled. For a removed worktree, use repository-wi
 
 A read-only verifier may be unable to create fixture directories. After exact-head CI succeeds, run attempt --role verifier --pr NUMBER. The controller checks the GitHub head, workflow and job before giving the reviewer its CI evidence. Keep failed local checks visible. The ready command independently rechecks CI at the merge boundary.
 
+## Declare mechanical launch prerequisites
+
+A reviewed contract may optionally freeze prerequisites per role:
+
+```json
+"prerequisites": {
+  "implementer": {"executables": ["python3"]},
+  "verifier": {"executables": ["git"], "readable_files": ["target/replay-review/ci.json"]}
+}
+```
+
+Only `implementer` and `verifier`, and only `executables` and `readable_files`,
+are accepted. Each list has at most 16 distinct names, each at most 256
+characters. Executables are bare PATH names; file paths may be absolute or
+relative to the claimed working directory. Names use ASCII letters, digits,
+underscore, dot, plus and hyphen, with slashes for file paths. Traversal,
+empty components, dot components, whitespace, shell syntax and extra fields
+are rejected. Correct declarations through a separately reviewed contract;
+editing the candidate cannot change the frozen prerequisites.
+
+For a nonempty selected role declaration, the controller runs its own fixed
+Python probe through `codex sandbox -P :read-only` (verifier) or `-P :workspace`
+(implementer), including managed requirements and disabling workspace network
+access. The role launch pins the corresponding built-in profile. Both use the
+same working directory and a pinned shell environment containing the available
+PATH, HOME, TMPDIR, LANG and LC_ALL values. Other environment variables are not
+inherited by these roles' shells. The controller and Codex installation must
+remain trusted and outside candidate writes. The native CLI must support these
+built-in profiles and `--include-managed-config`; incompatible CLI versions
+fail closed. Contracts without a nonempty declaration retain their launch
+behavior. Do not substitute an unsandboxed probe when sandbox setup fails.
+
+The probe checks PATH availability without running declared executables. It
+opens declared files nonblocking and requires regular files, without reading
+or transmitting contents. This establishes launch-time availability, not tool
+correctness, input provenance, or continued availability after the check.
+Candidate programs, shell snippets and custom probe code are never accepted.
+The probe has a ten-second deadline, a 4096-byte stdout limit and discarded
+stderr; its process group is terminated on completion, failure or cutoff.
+
+On failure, `status` exposes the last eight `preflight_failures`, separate from
+`attempts`. Records contain only the role, timestamp, a fixed reason code and
+zero-based indices into the frozen declaration lists. `probe-failed` means the
+probe could not establish readiness, including unsupported native sandbox
+setup. No raw CLI output, input paths, environment or file bytes enter these
+records. Correct the declared setup, then repeat `attempt` on the same claim.
+A preflight failure neither launches the role nor consumes its attempt budget;
+a launched rejection still consumes the normal budget and all exact-candidate
+and independent acceptance checks remain required.
+
 To supply local evidence for an offline verifier, prepare ignored regular files under `target/replay-review/` in the claimed worktree before the attempt. For the current successful run, save `gh run view RUN --repo mortenbroesby/astrograph --json headSha,conclusion,jobs` as `ci.json`. Save `gh run view --repo mortenbroesby/astrograph --job VERIFY_JOB_ID --log` as `verify.log`. The controller matches the head, run and verify job against its live PR check. It names the log only when its bytes match the hosted job. Missing or stale metadata falls back to the verified CI URL.
 
 For chronology backed by GitHub issue comments, pin the numeric `publication_issue` in the contract.

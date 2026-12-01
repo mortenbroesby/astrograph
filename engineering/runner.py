@@ -58,6 +58,7 @@ def select(base, completed, abandoned, active, requested):
                     and parts[1] in ("stopped", "qualified")), "Invalid dependency outcome.")
             dependencies.append(parts)
         allowed_outcomes(task)
+        prerequisites(task)
         if (task["status"] == "approved" and task["id"] not in completed
                 and task["id"] not in abandoned
                 and all(parts[0] in completed and (len(parts) == 1
@@ -80,6 +81,133 @@ REVIEW_INPUTS = (
     "matrix/passed.json", "matrix/wrong.json", "matrix/bad-answer.json", "matrix/nonzero.json",
     "matrix/malformed.json", "matrix/missing.json", "matrix/timeout.json",
 )
+
+
+def prerequisites(contract):
+    """Validate frozen data, never accept a command, expression or probe program."""
+    value = contract.get("prerequisites", {})
+    checked(isinstance(value, dict) and set(value) <= {"implementer", "verifier"},
+            "Invalid prerequisite roles.")
+    for fields in value.values():
+        checked(isinstance(fields, dict) and set(fields) <= {"executables", "readable_files"},
+                "Invalid prerequisite fields.")
+        for kind, names in fields.items():
+            checked(isinstance(names, list) and len(names) <= 16,
+                    "Invalid prerequisite list.")
+            for name in names:
+                checked(isinstance(name, str) and 0 < len(name) <= 256,
+                        "Invalid prerequisite name.")
+                if kind == "executables":
+                    valid = re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.+-]*", name)
+                else:
+                    valid = (re.fullmatch(r"/?[A-Za-z0-9_.+-]+(?:/[A-Za-z0-9_.+-]+)*", name)
+                             and not any(part in (".", "..") for part in name.split("/")))
+                checked(valid, "Unsafe prerequisite name.")
+            checked(len(set(names)) == len(names), "Duplicate prerequisite name.")
+    return value
+
+
+def role_profile(role):
+    return ":read-only" if role == "verifier" else ":workspace"
+
+
+def probe_environment():
+    # Pin the shell environment for opt-in roles, without sending secrets in argv.
+    return {key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR", "LANG", "LC_ALL")
+            if key in os.environ}
+
+
+def probe_environment_options(environment):
+    variables = ",".join(key + "=" + json.dumps(value, ensure_ascii=False)
+                         for key, value in environment.items())
+    return ["-c", 'shell_environment_policy.inherit="none"',
+            "-c", "shell_environment_policy.set={" + variables + "}"]
+
+
+# This program comes only from the installed trusted controller. Open inputs
+# without reading bytes; O_NONBLOCK prevents a declared FIFO from hanging.
+PREREQUISITE_PROBE = '''import json, os, shutil, stat, sys
+fields, environment = json.loads(sys.argv[1])
+os.environ.clear()
+os.environ.update(environment)
+failed = []
+for kind, names in fields.items():
+    for index, name in enumerate(names):
+        good = False
+        if kind == "executables":
+            good = shutil.which(name) is not None
+        else:
+            try:
+                fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK)
+                try:
+                    good = stat.S_ISREG(os.fstat(fd).st_mode)
+                finally:
+                    os.close(fd)
+            except OSError:
+                pass
+        if not good:
+            failed.append([kind, index])
+print(json.dumps({"failed": failed}, separators=(",", ":")))
+'''
+PROBE_SECONDS = 10
+
+
+def probe_prerequisites(fields, role, lock_fd):
+    """Run a bounded fixed probe through the same built-in native role profile."""
+    environment = probe_environment()
+    command = ["codex", "sandbox", "-P", role_profile(role), "--include-managed-config",
+               "-c", "sandbox_workspace_write.network_access=false",
+               *probe_environment_options(environment), "--cd", str(Path.cwd()), "--",
+               sys.executable, "-I", "-S", "-B", "-c", PREREQUISITE_PROBE,
+               json.dumps([fields, environment])]
+    deadline = time.monotonic() + PROBE_SECONDS
+    launch = [sys.executable, "-I", "-B", __file__, "_guarded_exec", str(deadline), str(lock_fd), *command]
+    try:
+        with subprocess.Popen(launch, start_new_session=True, pass_fds=(lock_fd,), stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as child:
+            raw = bytearray()
+            try:
+                while True:
+                    remaining = deadline - time.monotonic()
+                    checked(remaining > 0 and io_select.select([child.stdout], [], [], remaining)[0],
+                            "probe-timeout")
+                    chunk = os.read(child.stdout.fileno(), 4097 - len(raw))
+                    raw.extend(chunk)
+                    checked(len(raw) <= 4096, "probe-output-limit")
+                    if not chunk:
+                        break
+                checked(child.wait(timeout=max(0, deadline - time.monotonic())) == 0, "probe-failed")
+                data = json.loads(raw)
+                checked(isinstance(data, dict) and set(data) == {"failed"}
+                        and isinstance(data["failed"], list), "probe-invalid-result")
+                expected = [[kind, index] for kind, names in fields.items() for index in range(len(names))]
+                checked(all(isinstance(item, list) and len(item) == 2
+                            and type(item[1]) is int and item in expected for item in data["failed"])
+                        and len({tuple(item) for item in data["failed"]}) == len(data["failed"]),
+                        "probe-invalid-result")
+                return "prerequisite-unavailable" if data["failed"] else None, data["failed"]
+            finally:
+                with contextlib.suppress(ProcessLookupError):
+                    os.killpg(child.pid, signal.SIGKILL)
+                child.wait()
+    except (OSError, ValueError, subprocess.SubprocessError, KeyboardInterrupt):
+        return "probe-failed", []
+
+
+def preflight(path, state, role, lock_fd):
+    fields = prerequisites(state["contract"]).get(role)
+    if not fields or not any(fields.values()):
+        return False
+    reason, failed = probe_prerequisites(fields, role, lock_fd)
+    if reason:
+        # Only controller-owned codes and declaration indices, never raw output,
+        # paths, environment or input bytes. Keep failures outside attempt history.
+        row = dict(role=role, time=int(time.time()), reason=reason, failed=failed)
+        state["preflight_failures"] = (state.get("preflight_failures", []) + [row])[-8:]
+        save(path, state)
+        raise ValueError("Role preflight failed; inspect preflight_failures and the frozen prerequisite indices. "
+                         "Correct setup and retry the same claim.")
+    return True
 
 
 def allowed_outcomes(contract):
@@ -316,6 +444,11 @@ def codex_command(state, role, report):
     options = ["--ignore-user-config", "--ephemeral", "--disable", "apps", "--disable", "plugins",
                "--disable", "memories", "--disable", "multi_agent", "-c", 'web_search="disabled"',
                "-c", "sandbox_workspace_write.network_access=false"]
+    fields = prerequisites(state["contract"]).get(role)
+    if fields and any(fields.values()):
+        options += ["-c", "default_permissions=" + json.dumps(role_profile(role)),
+                    *probe_environment_options(probe_environment()),
+                    "--cd", str(Path.cwd())]
     if role == "verifier":
         criteria = state["contract"]["acceptance"]
         item = {"type": "object", "properties": {
@@ -454,6 +587,8 @@ def guarded_exec(deadline, lock_fd, command):
     checked(os.getpgrp() == group, "Guarded execution requires a new session.")
     if os.fork() == 0:
         os.close(lock_fd)
+        os.close(1)
+        os.close(2)
         try:
             # A normal completion signal and supervisor EOF both end the whole
             # attempt, including same-group descendants of an exited leader.
@@ -477,6 +612,8 @@ def execute_attempt(folder, path, state, role, lock_fd):
         checked(clean() and git("rev-parse", "HEAD") == state["candidate"], "Candidate changed.")
     attempts = [row for row in state["attempts"] if row["role"] == role]
     checked(len(attempts) < contract["max_attempts"], "Attempt budget exhausted.")
+    if preflight(path, state, role, lock_fd) and role == "verifier":
+        checked(clean() and git("rev-parse", "HEAD") == state["candidate"], "Candidate changed.")
     number = len(state["attempts"]) + 1
     report = folder / (state["id"] + "-" + state["base"][:12] + "-" + str(number) + ".txt")
     if state.get("reissued_from"):

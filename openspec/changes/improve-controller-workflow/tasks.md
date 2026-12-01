@@ -77,8 +77,83 @@ ineligible. The merged controller uses the general outcome rule.
 
 ## 2. P2 — Worker preflight
 
-- [ ] Replay one missing tool case and one missing or unreadable verifier input case.
+- [x] Replay one missing tool case and one missing or unreadable verifier input case.
 - [ ] Check the declared prerequisites in the actual role sandbox before charging an attempt. Verify the bounded diagnostic and retry behavior and confirm that real review failures still consume budget.
+
+### Worker preflight implementation evidence (2026-12-01)
+
+Worker base: `e730f41906fe1735f6167fcf6e1a40be213b1ceb`, branch
+`harness/controller-worker-preflight`. All edits stay in the four contracted
+paths; no commits, remote actions or independent verification were performed.
+The worker inspected the existing runner, tests, controller guide and linked
+spec before editing. The new setup/resume test first failed on the unchanged
+runner: a missing declared executable still launched and charged the role.
+
+The pinned baseline replay loads that exact Git object's runner. For each of
+two disposable inputs (missing executable for implementer, missing regular
+file for verifier), it executes the worker action before and after preparation.
+It then repeats the identical declarations and worker action with the changed
+controller. Portable controls replace only the native sandbox launcher with
+an explicitly unsandboxed shim, running the controller's fixed probe. These
+are mechanical launch measurements, not live model reviews or a native sandbox
+proof. Paths and contents are disposable; nothing is added to the reusable
+controller for these cases.
+
+| Observation across the two matched cases | Baseline | Changed controller |
+| --- | --- | --- |
+| Role launches while setup is missing | 2 | 0 |
+| Charged attempts through corrected successful launches | 4 | 2 |
+| Verifier reruns needed after mechanical failure | 1 | 0 |
+| Setup corrections performed by the fixture operator | 2 | 2 |
+
+The separate end-to-end control runs ten failed implementer preflights, checks
+zero launches and attempts and exactly eight retained diagnostics, corrects the
+tool, submits a candidate, blocks on a missing verifier input, and prepares it.
+Both roles then launch under the same claim. A subsequent launched review
+rejection consumes the second verifier attempt; a third is refused. A competing
+linked worktree cannot take the claim, and a changed candidate is rejected even
+when its input is ready. Existing exact-candidate, overlap, qualification,
+watchdog and recovery tests remain intact.
+
+Commands run from the assigned repository root:
+
+```sh
+python3 -B -m unittest discover -s engineering -p runner_test.py -k preflight_setup -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -k preflight -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -v
+PYTHONPATH=engineering python3 -B -m unittest discover -s engineering/checks -v
+python3 -B engineering/runner_test.py --native-preflight
+git diff --check
+```
+
+The full runner suite passed 36 tests; the engineering check suite passed 10.
+The initial runner regression was observed before implementation. During
+implementation, reusing the watchdog exposed its guard holding stdout open
+until timeout; closing the guard's unused output descriptors fixed the probe
+pipe lifecycle. The synthetic review fixture also initially lacked an ignore
+rule for its prepared input; the existing clean-candidate check rejected it,
+and the fixture now ignores `target/`, matching normal evidence preparation.
+An initial check-suite invocation without `PYTHONPATH=engineering` had two
+import errors; the corrected command above passed. JCodeMunch tools were
+unavailable, so exploration used focused native searches and source reads.
+The host also denied `ps`; the known running test session was resumed to its
+terminal result before rerunning with the guard correction.
+
+### Native profile verification
+
+A nested sandbox probe inside the implementer correctly failed closed on this
+Mac. The host refused nested Seatbelt setup. From the unsandboxed controller
+session on the same laptop, all eight native replay cases passed using Codex
+CLI 0.162.1. Both profiles distinguished prepared, missing-tool, missing-file,
+and unreadable-file inputs. In separate ephemeral sessions using the actual
+role launch options, both shells resolved the same prepared executable and
+the same input paths from the expected checkout. The verifier denied writing
+the disposable sentinel and the implementer allowed it.
+
+A PATH containing a non-BMP character reproduced a role-configuration parsing
+failure despite an otherwise viable probe. The controller now uses the same
+environment settings for both commands, with TOML-compatible Unicode. The
+focused test first failed on the old argument and passed with the correction.
 
 ## 3. P2 — Write scopes and acceptance pins
 
