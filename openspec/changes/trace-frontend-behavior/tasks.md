@@ -107,10 +107,16 @@ retarget the implementation.
   five of ten required facts on both versions. Source order covered two and
   three. All four missed the complete chain.
   [Answer-order result](https://github.com/mortenbroesby/astrograph/pull/393)
-- [ ] Verify a complete trace in ordinary Codex on a fresh, independently
-  labeled interaction and its retarget. The answer must show who owns the
-  state, how the control reaches it, and which implementation is active.
-  Test one generic source-proof instruction in the prototype.
+- [x] Run the ordinary completion qualification. One original shell answer
+  had complete citations. The other three omitted the completion declaration.
+  Both prototype sessions used Astrograph, and shell supplied the same cited
+  binding. The qualification stopped. [Trial result](https://github.com/mortenbroesby/astrograph/pull/395)
+- [ ] Verify a complete trace before and after retargeting on two held-out
+  React interactions with different source patterns. Test one generic
+  instruction to cite the source that connects calls and bindings. Require
+  exact current-source support for state ownership, control forwarding and
+  the active implementation. Verify natural Astrograph use and record any
+  duplication with shell evidence.
 - [ ] Run matched, fresh shell-only and Astrograph-available sessions with
   identical plain-language questions and equivalent source, model and budget
   settings. Give neither arm a tool, file or symbol hint. Verify that Codex
@@ -132,10 +138,17 @@ the binding tool. The [held-out qualification](https://github.com/mortenbroesby/
 also integrated as `stopped`. Both prototypes found the binding, but neither
 explained the hook-to-component connection. The [answer-order diagnostic](https://github.com/mortenbroesby/astrograph/pull/393)
 confirmed that the complete evidence reached Codex and that all answers still
-omitted the ownership and forwarding links. `frontend-trace-ordinary-completion`
-tests whether a generic request for proof of those steps helps complete the
-whole journey. A matched comparison requires
-`frontend-trace-ordinary-completion@qualified`.
+omitted the ownership and forwarding links. In the ordinary completion
+qualification, all four sessions saw the declaration that links the handler
+to the completion callback. All four cited the callback. Only one cited that
+declaration. The successor checks whether ordinary Codex closes that gap on
+different interactions before and after retargeting.
+
+A matched comparison requires `frontend-trace-connecting-source@qualified`.
+Record which cited source Astrograph and shell each delivered during
+qualification. If both supplied the same evidence, unique attribution remains
+unknown. The later comparison isolates Astrograph availability with equivalent
+session settings and measures grounded success and cost across every attempt.
 
 ## 4. Verify the boundaries identified in the comparator review
 
