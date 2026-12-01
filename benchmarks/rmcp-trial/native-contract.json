@@ -145,7 +145,25 @@
         }
       ],
       "structuredContent": {
-        "source_coverage": "complete"
+        "source_coverage": "complete",
+        "hits": [
+          {
+            "end_byte": 51,
+            "end_line": 1,
+            "excerpt": "export function trialMarker() { return 'cedar'; }\r\n",
+            "path": "lib.ts",
+            "start_byte": 0,
+            "start_line": 1
+          },
+          {
+            "end_byte": 110,
+            "end_line": 2,
+            "excerpt": "import { trialMarker as localMarker } from './lib';\nexport function evaluateTrial() { return localMarker(); }\n",
+            "path": "main.ts",
+            "start_byte": 0,
+            "start_line": 1
+          }
+        ]
       }
     }
   },
@@ -158,7 +176,8 @@
         }
       ],
       "structuredContent": {
-        "source_coverage": "complete"
+        "source_coverage": "complete",
+        "packed_hits": "#MUNCH/1 tool=search_code enc=gen1\n\n__tables=t:hits:path|start_line|end_line|start_byte|end_byte|excerpt:str|int|int|int|int|str\n\nt,lib.ts,1,1,0,51,\"export function trialMarker() { return 'cedar'; }\r\n\"\nt,main.ts,1,2,0,110,\"import { trialMarker as localMarker } from './lib';\nexport function evaluateTrial() { return localMarker(); }\n\"\n"
       }
     }
   },
@@ -176,7 +195,8 @@
       ],
       "structuredContent": {
         "budget_truncated": true,
-        "source_coverage": "complete"
+        "source_coverage": "complete",
+        "hits": []
       }
     }
   },
@@ -201,7 +221,25 @@
         }
       ],
       "structuredContent": {
-        "source_coverage": "complete"
+        "source_coverage": "complete",
+        "hits": [
+          {
+            "end_byte": 51,
+            "end_line": 1,
+            "excerpt": "export function trialMarker() { return 'cedar'; }\r\n",
+            "path": "lib.ts",
+            "start_byte": 0,
+            "start_line": 1
+          },
+          {
+            "end_byte": 110,
+            "end_line": 2,
+            "excerpt": "import { trialMarker as localMarker } from './lib';\nexport function evaluateTrial() { return localMarker(); }\n",
+            "path": "main.ts",
+            "start_byte": 0,
+            "start_line": 1
+          }
+        ]
       }
     }
   },
@@ -220,7 +258,8 @@
         }
       ],
       "structuredContent": {
-        "source_coverage": "complete"
+        "source_coverage": "complete",
+        "hits": []
       }
     }
   },
@@ -233,7 +272,17 @@
         }
       ],
       "structuredContent": {
-        "source_coverage": "complete"
+        "source_coverage": "complete",
+        "hits": [
+          {
+            "end_byte": 51,
+            "end_line": 1,
+            "excerpt": "export function trialMarker() { return 'cedar'; }\r\n",
+            "path": "lib.ts",
+            "start_byte": 0,
+            "start_line": 1
+          }
+        ]
       }
     }
   },
@@ -247,7 +296,7 @@
     "result": {
       "content": [
         {
-          "text": "#MUNCH/1 tool=search_code enc=gen1\n\n__tables=t:hits:path|start_line|end_line|start_byte|end_byte|excerpt:str|int|int|int|int|str\n",
+          "text": "[]",
           "type": "text"
         },
         {
@@ -257,7 +306,8 @@
       ],
       "structuredContent": {
         "budget_truncated": true,
-        "source_coverage": "complete"
+        "source_coverage": "complete",
+        "hits": []
       }
     }
   },
@@ -282,7 +332,25 @@
         }
       ],
       "structuredContent": {
-        "source_coverage": "complete"
+        "source_coverage": "complete",
+        "hits": [
+          {
+            "end_byte": 51,
+            "end_line": 1,
+            "excerpt": "export function trialMarker() { return 'cedar'; }\r\n",
+            "path": "lib.ts",
+            "start_byte": 0,
+            "start_line": 1
+          },
+          {
+            "end_byte": 110,
+            "end_line": 2,
+            "excerpt": "import { trialMarker as localMarker } from './lib';\nexport function evaluateTrial() { return localMarker(); }\n",
+            "path": "main.ts",
+            "start_byte": 0,
+            "start_line": 1
+          }
+        ]
       }
     }
   },
@@ -300,7 +368,17 @@
       ],
       "structuredContent": {
         "budget_truncated": true,
-        "source_coverage": "complete"
+        "source_coverage": "complete",
+        "hits": [
+          {
+            "end_byte": 51,
+            "end_line": 1,
+            "excerpt": "export function trialMarker() { return 'cedar'; }\r\n",
+            "path": "lib.ts",
+            "start_byte": 0,
+            "start_line": 1
+          }
+        ]
       }
     }
   },
@@ -380,7 +458,17 @@
         }
       ],
       "structuredContent": {
-        "source_coverage": "partial"
+        "source_coverage": "partial",
+        "hits": [
+          {
+            "end_byte": 47,
+            "end_line": 1,
+            "excerpt": "function trialMarker() { return 'elm'; }",
+            "path": "lib.ts",
+            "start_byte": 7,
+            "start_line": 1
+          }
+        ]
       }
     }
   },

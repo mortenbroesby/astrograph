@@ -1,0 +1,72 @@
+{
+  "kind": "directed same-call MCP delivery check",
+  "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+  "catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
+  "config_delta": "mcp_servers.astrograph.omit_tools_from=[\"deferred\"]",
+  "released_binary_sha256": "45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281",
+  "candidate_binary_sha256": "f299b6bed1ae6a5103266352d6110aea2988690c32e9e247292fd4eb748b72aa",
+  "released": [
+    {
+      "variant": "original",
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "request_sha256": "94a8c22acaad1680bd03fc60a56ff4fefa1be31c599a142e1684b560057085b5",
+      "wire_sha256": "0aac5cac1ce4fa41cf15ec5fb233ae6ec3829d86aa27210034ec5aefa8091c12",
+      "trace_sha256": "06d7a7546f5c3758452780e83aaecd8975a26f9283f3f37d8e542ad0034685a3",
+      "wire_text_hits": 8,
+      "model_visible_hits": 0,
+      "wire_result_bytes": 3937,
+      "request_count": 2,
+      "model": "gpt-6.1-sol",
+      "effort": "low",
+      "exact_wire_excerpts": true,
+      "shell_calls": 0
+    },
+    {
+      "variant": "edited",
+      "source_manifest_sha256": "3e78473832e01f6c40b21dde046de45882b12575ba1aa421701ebf51b191a3b9",
+      "request_sha256": "94a8c22acaad1680bd03fc60a56ff4fefa1be31c599a142e1684b560057085b5",
+      "wire_sha256": "14b5f3dec816f2e0dacd0a36ae03a7d055cb4f522ce12c98de0f6ba8625c90ef",
+      "trace_sha256": "76ba087544744d8a8a97f780aa764cf525b1d747d2e8d1d03e49e6150cdcd7d2",
+      "wire_text_hits": 8,
+      "model_visible_hits": 0,
+      "wire_result_bytes": 3937,
+      "request_count": 2,
+      "model": "gpt-6.1-sol",
+      "effort": "low",
+      "exact_wire_excerpts": true,
+      "shell_calls": 0
+    }
+  ],
+  "candidate": [
+    {
+      "variant": "original",
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "request_sha256": "94a8c22acaad1680bd03fc60a56ff4fefa1be31c599a142e1684b560057085b5",
+      "wire_sha256": "f2e79448afb03c55062de60263e1a454aaadfbf4801b3d83d5c8f9231d23dcc2",
+      "trace_sha256": "a704c68073d0af00d7f581d0b70b0bbf954fcec08e13802ad5cbd8565029b074",
+      "wire_text_hits": 8,
+      "model_visible_hits": 8,
+      "wire_result_bytes": 7569,
+      "request_count": 2,
+      "model": "gpt-6.1-sol",
+      "effort": "low",
+      "exact_wire_excerpts": true,
+      "shell_calls": 0
+    },
+    {
+      "variant": "edited",
+      "source_manifest_sha256": "3e78473832e01f6c40b21dde046de45882b12575ba1aa421701ebf51b191a3b9",
+      "request_sha256": "94a8c22acaad1680bd03fc60a56ff4fefa1be31c599a142e1684b560057085b5",
+      "wire_sha256": "c2daa369949a0021dbdf1ade245b064a78e1074bf909355ed13db4b6f9d1c40d",
+      "trace_sha256": "4f5aa343bca3c7e3d025ea4b49611a4e1eda8ce5f2b59be2ac8f4840653a54ec",
+      "wire_text_hits": 8,
+      "model_visible_hits": 8,
+      "wire_result_bytes": 7569,
+      "request_count": 2,
+      "model": "gpt-6.1-sol",
+      "effort": "low",
+      "exact_wire_excerpts": true,
+      "shell_calls": 0
+    }
+  ]
+}
