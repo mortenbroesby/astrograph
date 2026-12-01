@@ -54,11 +54,13 @@ def binding(result, root, pins):
               'not a resolved import')
     for key in ('import', 'destination'):
         row, expected = result[key], pins[key + '_endpoint']
+        coordinates = ('start_byte', 'end_byte', 'start_line', 'end_line')
+        t.require(all(type(row[field]) is int for field in coordinates),
+                  'endpoint coordinates must be JSON integers')
         pin_source(expected, root)
         replay.authenticate(row, root)
-        t.require(all(row[field] == expected[field] for field in
-            ('path', 'start_byte', 'end_byte', 'start_line', 'end_line')),
-            'binding endpoint differs from independent pin')
+        t.require(all(row[field] == expected[field] for field in ('path', *coordinates)),
+                  'binding endpoint differs from independent pin')
     for spans in pins['material'].values():
         for span in spans:
             pin_source(span, root)

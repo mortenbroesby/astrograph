@@ -57,6 +57,11 @@ class Audit(unittest.TestCase):
             with self.assertRaises(ValueError):
                 a.binding(bad, root, pins[variant])
             for key in ('import', 'destination'):
+                for field in ('start_byte', 'end_byte', 'start_line', 'end_line'):
+                    bad = copy.deepcopy(result)
+                    bad[key][field] = float(bad[key][field])
+                    with self.assertRaisesRegex(ValueError, 'coordinates must be JSON integers'):
+                        a.binding(bad, root, pins[variant])
                 bad = copy.deepcopy(result)
                 bad[key]['start_byte'] += 1
                 with self.assertRaises(ValueError):
