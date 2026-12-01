@@ -1,0 +1,914 @@
+{
+  "base": "7be2226855a6314c26ff4dd94e34669a6b8ec42d",
+  "freeze_sha256": "cd697ab753cb07b6cd125566f7e5dfd9172947740cc408e5fdddf3993c4f804a",
+  "blind_grades_sha256": "8309015ce71aee83d1339408e264c99e2df26ae056647f842f83d7995927b7ad",
+  "slots": [
+    {
+      "slot": 1,
+      "interaction": "dependency-map",
+      "variant": "original",
+      "treatment": "shell",
+      "independent_review": true,
+      "qualified": false,
+      "answer_sha256": "740d4af702c9647a9941f51f65f01671fbc57c351537e2bb3d6ba797a3d36725",
+      "final_message_audit": true,
+      "event_sha256": "d87179123418e795c1383c8a855f706cea7474d75849d2dc9a06c60e4290eccd",
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "criteria_sha256": "cd697ab753cb07b6cd125566f7e5dfd9172947740cc408e5fdddf3993c4f804a",
+      "state": "completed",
+      "returncode": 0,
+      "seconds": 54.647201505009434,
+      "task": "dependency-map-original",
+      "arm": "shell",
+      "completed_turn": true,
+      "provider_usage": {
+        "input_tokens": 89658,
+        "cached_input_tokens": 69888,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2060,
+        "reasoning_output_tokens": 20
+      },
+      "launch_matches": true,
+      "source_export_verified": true,
+      "trace": "verified payload hashes",
+      "model_inferences": 6,
+      "wrapper_scope_verified": true,
+      "neutral_developer_wrapper_sha256": "ca4a07c1a4a35f9d9f95c8b31541b74dfd32ac1e5c0fd27c0a886aa52dd44b07",
+      "tool_inventory_verified": true,
+      "shell_scope_verified": true,
+      "first_tool": "exec_command",
+      "cli_commands": 0,
+      "cli_successful_commands": 0,
+      "cli_successful_retrievals": 0,
+      "mcp_calls": 0,
+      "shell_commands": 4,
+      "first_request_guidance_audit": true,
+      "exact_guidance_visible": false,
+      "guidance_sha256": "5785c7c4996b698dba32957cb99c993e84a5fb35a3b116c10e151d928224e5b5",
+      "exact_astrograph_spans": [],
+      "delivery_indicators": {
+        "pointer-control": true,
+        "pin-forwarding": true,
+        "selection-prop": true,
+        "selection-owner": true,
+        "active-binding": true,
+        "declared-links": true,
+        "active-rule": true,
+        "summary-counts": true,
+        "summary-render": true
+      },
+      "supplied_outputs": 5,
+      "trace_sha256": "44032b695ddddb7f74ec773263b448d7d0696dba13ebf06c18e63a383d8655ea",
+      "natural_connecting_evidence": false,
+      "limits": "Exact delivery only. Join independently reviewed supporting claims with these call IDs.",
+      "launch_audit": true,
+      "tool_offer_audit": true,
+      "complete": false,
+      "factual_correctness": true,
+      "active_source": true,
+      "citation_support": false,
+      "citation_audit": {
+        "citation_coverage": false,
+        "missing": [
+          "pin-forwarding",
+          "selection-prop",
+          "selection-owner",
+          "active-binding"
+        ],
+        "supporting_claim_indices": {
+          "pointer-control": [
+            0
+          ],
+          "pin-forwarding": [],
+          "selection-prop": [],
+          "selection-owner": [],
+          "active-binding": [],
+          "declared-links": [
+            2,
+            5
+          ],
+          "active-rule": [
+            2
+          ],
+          "summary-counts": [
+            1
+          ],
+          "summary-render": [
+            1
+          ]
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 34,
+          "ranges": 44,
+          "historical_eight_line_cap_pass": false
+        }
+      },
+      "cited_connecting_evidence": [],
+      "unique_contribution": "unknown",
+      "source_delivery_audit": true
+    },
+    {
+      "slot": 2,
+      "interaction": "dependency-map",
+      "variant": "original",
+      "treatment": "candidate",
+      "independent_review": true,
+      "qualified": false,
+      "answer_sha256": "918763530d1bc47bd23386d5d68c8cacbde8608c13a8ab8979348a8929a86991",
+      "final_message_audit": true,
+      "event_sha256": "cfe614eea0b5700a66820b0f91a16068cc8227d99907e6def4db90368e03e825",
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "criteria_sha256": "cd697ab753cb07b6cd125566f7e5dfd9172947740cc408e5fdddf3993c4f804a",
+      "state": "completed",
+      "returncode": 0,
+      "seconds": 36.18506788100058,
+      "task": "dependency-map-original",
+      "arm": "mcp",
+      "completed_turn": true,
+      "provider_usage": {
+        "input_tokens": 70612,
+        "cached_input_tokens": 51200,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1254,
+        "reasoning_output_tokens": 16
+      },
+      "launch_matches": true,
+      "source_export_verified": true,
+      "trace": "verified payload hashes",
+      "model_inferences": 5,
+      "wrapper_scope_verified": true,
+      "neutral_developer_wrapper_sha256": "e11a4704279cdc34f0e68d3a4815adc9cc20e018e805314b9cb4e9ee891c1263",
+      "tool_inventory_verified": true,
+      "shell_scope_verified": true,
+      "first_tool": "exec_command",
+      "cli_commands": 0,
+      "cli_successful_commands": 0,
+      "cli_successful_retrievals": 0,
+      "mcp_calls": 0,
+      "shell_commands": 4,
+      "first_request_guidance_audit": true,
+      "exact_guidance_visible": true,
+      "guidance_sha256": "5785c7c4996b698dba32957cb99c993e84a5fb35a3b116c10e151d928224e5b5",
+      "exact_astrograph_spans": [],
+      "delivery_indicators": {
+        "pointer-control": true,
+        "pin-forwarding": true,
+        "selection-prop": true,
+        "selection-owner": true,
+        "active-binding": true,
+        "declared-links": true,
+        "active-rule": true,
+        "summary-counts": true,
+        "summary-render": true
+      },
+      "supplied_outputs": 4,
+      "trace_sha256": "eef96ce9fa732c705513e7d46f7d1a3bab1c9e4dbaa2fa4f55c2c0eb5ce66c65",
+      "natural_connecting_evidence": false,
+      "limits": "Exact delivery only. Join independently reviewed supporting claims with these call IDs.",
+      "launch_audit": true,
+      "tool_offer_audit": true,
+      "complete": false,
+      "factual_correctness": true,
+      "active_source": true,
+      "citation_support": false,
+      "citation_audit": {
+        "citation_coverage": false,
+        "missing": [
+          "pin-forwarding",
+          "selection-prop",
+          "selection-owner",
+          "active-binding"
+        ],
+        "supporting_claim_indices": {
+          "pointer-control": [
+            0
+          ],
+          "pin-forwarding": [],
+          "selection-prop": [],
+          "selection-owner": [],
+          "active-binding": [],
+          "declared-links": [
+            3,
+            4
+          ],
+          "active-rule": [
+            3
+          ],
+          "summary-counts": [
+            2
+          ],
+          "summary-render": [
+            2
+          ]
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 40,
+          "ranges": 27,
+          "historical_eight_line_cap_pass": false
+        }
+      },
+      "cited_connecting_evidence": [],
+      "unique_contribution": "unknown",
+      "source_delivery_audit": true
+    },
+    {
+      "slot": 3,
+      "interaction": "dependency-map",
+      "variant": "edited",
+      "treatment": "candidate",
+      "independent_review": true,
+      "qualified": false,
+      "answer_sha256": "4368976cad94a3ddda6edc580a03196c046bf96b9c525b67b39b76ba24685643",
+      "final_message_audit": true,
+      "event_sha256": "a76a9235630be62e627fc972f4e69018ca2e6d5c5f9d286895c8a5164daca824",
+      "source_manifest_sha256": "3e78473832e01f6c40b21dde046de45882b12575ba1aa421701ebf51b191a3b9",
+      "criteria_sha256": "cd697ab753cb07b6cd125566f7e5dfd9172947740cc408e5fdddf3993c4f804a",
+      "state": "completed",
+      "returncode": 0,
+      "seconds": 43.69241209400934,
+      "task": "dependency-map-edited",
+      "arm": "mcp",
+      "completed_turn": true,
+      "provider_usage": {
+        "input_tokens": 74498,
+        "cached_input_tokens": 52480,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1545,
+        "reasoning_output_tokens": 9
+      },
+      "launch_matches": true,
+      "source_export_verified": true,
+      "trace": "verified payload hashes",
+      "model_inferences": 5,
+      "wrapper_scope_verified": true,
+      "neutral_developer_wrapper_sha256": "b64ae7c7e7abb978d10ba06ee7d18925be88dde88cc04bf878c707965080ac7e",
+      "tool_inventory_verified": true,
+      "shell_scope_verified": true,
+      "first_tool": "exec_command",
+      "cli_commands": 0,
+      "cli_successful_commands": 0,
+      "cli_successful_retrievals": 0,
+      "mcp_calls": 0,
+      "shell_commands": 4,
+      "first_request_guidance_audit": true,
+      "exact_guidance_visible": true,
+      "guidance_sha256": "5785c7c4996b698dba32957cb99c993e84a5fb35a3b116c10e151d928224e5b5",
+      "exact_astrograph_spans": [],
+      "delivery_indicators": {
+        "pointer-control": true,
+        "pin-forwarding": true,
+        "selection-prop": true,
+        "selection-owner": true,
+        "active-binding": true,
+        "declared-links": true,
+        "active-rule": true,
+        "summary-counts": true,
+        "summary-render": true
+      },
+      "supplied_outputs": 4,
+      "trace_sha256": "59848c6df4ea8399988e51f83c3d2f610d28a93447a3fff4c12f55c8be2f47a7",
+      "natural_connecting_evidence": false,
+      "limits": "Exact delivery only. Join independently reviewed supporting claims with these call IDs.",
+      "launch_audit": true,
+      "tool_offer_audit": true,
+      "complete": false,
+      "factual_correctness": false,
+      "active_source": true,
+      "citation_support": false,
+      "citation_audit": {
+        "citation_coverage": false,
+        "missing": [
+          "pin-forwarding",
+          "selection-prop",
+          "selection-owner"
+        ],
+        "supporting_claim_indices": {
+          "pointer-control": [
+            0,
+            1
+          ],
+          "pin-forwarding": [],
+          "selection-prop": [],
+          "selection-owner": [],
+          "active-binding": [
+            2,
+            3
+          ],
+          "declared-links": [
+            4
+          ],
+          "active-rule": [
+            3
+          ],
+          "summary-counts": [
+            2
+          ],
+          "summary-render": [
+            2
+          ]
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 23,
+          "ranges": 37,
+          "historical_eight_line_cap_pass": false
+        }
+      },
+      "cited_connecting_evidence": [],
+      "unique_contribution": "unknown",
+      "source_delivery_audit": true
+    },
+    {
+      "slot": 4,
+      "interaction": "dependency-map",
+      "variant": "edited",
+      "treatment": "shell",
+      "independent_review": true,
+      "qualified": false,
+      "answer_sha256": "513e1efc30e0d8cdf54cb70a3d4a67aa13f80dbd592c36e4864db5f23b3f6394",
+      "final_message_audit": true,
+      "event_sha256": "851a23a08e0b050b320d34ec013127d73e2bfdd3379e569be6478ba64d1d686d",
+      "source_manifest_sha256": "3e78473832e01f6c40b21dde046de45882b12575ba1aa421701ebf51b191a3b9",
+      "criteria_sha256": "cd697ab753cb07b6cd125566f7e5dfd9172947740cc408e5fdddf3993c4f804a",
+      "state": "completed",
+      "returncode": 0,
+      "seconds": 40.23354373699112,
+      "task": "dependency-map-edited",
+      "arm": "shell",
+      "completed_turn": true,
+      "provider_usage": {
+        "input_tokens": 50414,
+        "cached_input_tokens": 32256,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1518,
+        "reasoning_output_tokens": 0
+      },
+      "launch_matches": true,
+      "source_export_verified": true,
+      "trace": "verified payload hashes",
+      "model_inferences": 4,
+      "wrapper_scope_verified": true,
+      "neutral_developer_wrapper_sha256": "64df43bcf67b8e872f5ce407b3d29cb62f825ee6e4ffa8d11ec3e78d9717ed44",
+      "tool_inventory_verified": true,
+      "shell_scope_verified": true,
+      "first_tool": "exec_command",
+      "cli_commands": 0,
+      "cli_successful_commands": 0,
+      "cli_successful_retrievals": 0,
+      "mcp_calls": 0,
+      "shell_commands": 3,
+      "first_request_guidance_audit": true,
+      "exact_guidance_visible": false,
+      "guidance_sha256": "5785c7c4996b698dba32957cb99c993e84a5fb35a3b116c10e151d928224e5b5",
+      "exact_astrograph_spans": [],
+      "delivery_indicators": {
+        "pointer-control": true,
+        "pin-forwarding": true,
+        "selection-prop": true,
+        "selection-owner": true,
+        "active-binding": true,
+        "declared-links": true,
+        "active-rule": true,
+        "summary-counts": true,
+        "summary-render": true
+      },
+      "supplied_outputs": 3,
+      "trace_sha256": "c85503e0f627f3465293257190714a427ee5e45093753272b8d3c6e7a6fcb530",
+      "natural_connecting_evidence": false,
+      "limits": "Exact delivery only. Join independently reviewed supporting claims with these call IDs.",
+      "launch_audit": true,
+      "tool_offer_audit": true,
+      "complete": false,
+      "factual_correctness": false,
+      "active_source": true,
+      "citation_support": false,
+      "citation_audit": {
+        "citation_coverage": false,
+        "missing": [
+          "pin-forwarding",
+          "selection-prop",
+          "selection-owner"
+        ],
+        "supporting_claim_indices": {
+          "pointer-control": [
+            0
+          ],
+          "pin-forwarding": [],
+          "selection-prop": [],
+          "selection-owner": [],
+          "active-binding": [
+            2,
+            4
+          ],
+          "declared-links": [
+            3
+          ],
+          "active-rule": [
+            3,
+            4
+          ],
+          "summary-counts": [
+            2
+          ],
+          "summary-render": [
+            2
+          ]
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 85,
+          "ranges": 43,
+          "historical_eight_line_cap_pass": false
+        }
+      },
+      "cited_connecting_evidence": [],
+      "unique_contribution": "unknown",
+      "source_delivery_audit": true
+    },
+    {
+      "slot": 5,
+      "interaction": "render-detective",
+      "variant": "original",
+      "treatment": "shell",
+      "independent_review": true,
+      "qualified": false,
+      "answer_sha256": "02a79a350e52c272184947dc1a27eb7c56a598f0e9b5b4c10868a684efd19b33",
+      "final_message_audit": true,
+      "event_sha256": "ed7b429a945b9cb81df7a9a5905225a3f8dc3bbe4f228b87d92fe78ec00ca79c",
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "criteria_sha256": "cd697ab753cb07b6cd125566f7e5dfd9172947740cc408e5fdddf3993c4f804a",
+      "state": "completed",
+      "returncode": 0,
+      "seconds": 19.947584352004924,
+      "task": "render-detective-original",
+      "arm": "shell",
+      "completed_turn": true,
+      "provider_usage": {
+        "input_tokens": 33987,
+        "cached_input_tokens": 23552,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 539,
+        "reasoning_output_tokens": 0
+      },
+      "launch_matches": true,
+      "source_export_verified": true,
+      "trace": "verified payload hashes",
+      "model_inferences": 4,
+      "wrapper_scope_verified": true,
+      "neutral_developer_wrapper_sha256": "21ffbd52b01ecbebebb982ee6a55267a18ed626e3a1c4ed237419b3ace9a3820",
+      "tool_inventory_verified": true,
+      "shell_scope_verified": true,
+      "first_tool": "exec_command",
+      "cli_commands": 0,
+      "cli_successful_commands": 0,
+      "cli_successful_retrievals": 0,
+      "mcp_calls": 0,
+      "shell_commands": 3,
+      "first_request_guidance_audit": true,
+      "exact_guidance_visible": false,
+      "guidance_sha256": "5785c7c4996b698dba32957cb99c993e84a5fb35a3b116c10e151d928224e5b5",
+      "exact_astrograph_spans": [],
+      "delivery_indicators": {
+        "reset-control": true,
+        "round-owner": true,
+        "keyed-mount": true,
+        "active-binding": true,
+        "stable-lane": true,
+        "lane-state": true,
+        "tile-forwarding": true,
+        "memo-binding": true,
+        "likes-state": true
+      },
+      "supplied_outputs": 3,
+      "trace_sha256": "529c3b24808f3ee7b92bd6299273f3e2eb98f66b48ec3dc5bec8d4ef8bf6c053",
+      "natural_connecting_evidence": false,
+      "limits": "Exact delivery only. Join independently reviewed supporting claims with these call IDs.",
+      "launch_audit": true,
+      "tool_offer_audit": true,
+      "complete": false,
+      "factual_correctness": true,
+      "active_source": true,
+      "citation_support": false,
+      "citation_audit": {
+        "citation_coverage": false,
+        "missing": [
+          "round-owner",
+          "active-binding",
+          "stable-lane",
+          "lane-state",
+          "tile-forwarding",
+          "memo-binding",
+          "likes-state"
+        ],
+        "supporting_claim_indices": {
+          "reset-control": [
+            1
+          ],
+          "round-owner": [],
+          "keyed-mount": [
+            1
+          ],
+          "active-binding": [],
+          "stable-lane": [],
+          "lane-state": [],
+          "tile-forwarding": [],
+          "memo-binding": [],
+          "likes-state": []
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 9,
+          "ranges": 12,
+          "historical_eight_line_cap_pass": false
+        }
+      },
+      "cited_connecting_evidence": [],
+      "unique_contribution": "unknown",
+      "source_delivery_audit": true
+    },
+    {
+      "slot": 6,
+      "interaction": "render-detective",
+      "variant": "original",
+      "treatment": "candidate",
+      "independent_review": true,
+      "qualified": false,
+      "answer_sha256": "910d3e8f9d685c7ac8dddbf3782f0002517ec20fcb9dd8833e1526a8573c67db",
+      "final_message_audit": true,
+      "event_sha256": "369b7f90e38f647817c09da19bf31036f0887de969ec3510afa4db799d7a0d3d",
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "criteria_sha256": "cd697ab753cb07b6cd125566f7e5dfd9172947740cc408e5fdddf3993c4f804a",
+      "state": "completed",
+      "returncode": 0,
+      "seconds": 22.369953916990198,
+      "task": "render-detective-original",
+      "arm": "mcp",
+      "completed_turn": true,
+      "provider_usage": {
+        "input_tokens": 36203,
+        "cached_input_tokens": 17280,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 605,
+        "reasoning_output_tokens": 0
+      },
+      "launch_matches": true,
+      "source_export_verified": true,
+      "trace": "verified payload hashes",
+      "model_inferences": 4,
+      "wrapper_scope_verified": true,
+      "neutral_developer_wrapper_sha256": "60ad631c9036bf74ff960c3460705e36e51842b58e641a59ba7082dc47669f4c",
+      "tool_inventory_verified": true,
+      "shell_scope_verified": true,
+      "first_tool": "exec_command",
+      "cli_commands": 0,
+      "cli_successful_commands": 0,
+      "cli_successful_retrievals": 0,
+      "mcp_calls": 0,
+      "shell_commands": 3,
+      "first_request_guidance_audit": true,
+      "exact_guidance_visible": true,
+      "guidance_sha256": "5785c7c4996b698dba32957cb99c993e84a5fb35a3b116c10e151d928224e5b5",
+      "exact_astrograph_spans": [],
+      "delivery_indicators": {
+        "reset-control": true,
+        "round-owner": true,
+        "keyed-mount": true,
+        "active-binding": true,
+        "stable-lane": true,
+        "lane-state": true,
+        "tile-forwarding": true,
+        "memo-binding": true,
+        "likes-state": true
+      },
+      "supplied_outputs": 3,
+      "trace_sha256": "10b47955a1296109501f574298af13d4b7fc0fac6d93d38b139d4767ed465052",
+      "natural_connecting_evidence": false,
+      "limits": "Exact delivery only. Join independently reviewed supporting claims with these call IDs.",
+      "launch_audit": true,
+      "tool_offer_audit": true,
+      "complete": false,
+      "factual_correctness": true,
+      "active_source": true,
+      "citation_support": false,
+      "citation_audit": {
+        "citation_coverage": false,
+        "missing": [
+          "round-owner",
+          "active-binding",
+          "stable-lane",
+          "lane-state",
+          "tile-forwarding",
+          "memo-binding",
+          "likes-state"
+        ],
+        "supporting_claim_indices": {
+          "reset-control": [
+            1
+          ],
+          "round-owner": [],
+          "keyed-mount": [
+            1
+          ],
+          "active-binding": [],
+          "stable-lane": [],
+          "lane-state": [],
+          "tile-forwarding": [],
+          "memo-binding": [],
+          "likes-state": []
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 9,
+          "ranges": 14,
+          "historical_eight_line_cap_pass": false
+        }
+      },
+      "cited_connecting_evidence": [],
+      "unique_contribution": "unknown",
+      "source_delivery_audit": true
+    },
+    {
+      "slot": 7,
+      "interaction": "render-detective",
+      "variant": "edited",
+      "treatment": "candidate",
+      "independent_review": true,
+      "qualified": false,
+      "answer_sha256": "04df616af6080b449fe30bc164c7cf0bb65c04f33bd3b577603a1d6de13ce4be",
+      "final_message_audit": true,
+      "event_sha256": "a153cdec127027ca17454a275b827e3ed89b8888fc51afa3a786dc8de066ea50",
+      "source_manifest_sha256": "5d9bd8b0da4b6cbed3d909fa8d60e9c7b0a5deeb69788e708a3b2736b4137b90",
+      "criteria_sha256": "cd697ab753cb07b6cd125566f7e5dfd9172947740cc408e5fdddf3993c4f804a",
+      "state": "completed",
+      "returncode": 0,
+      "seconds": 22.775451570007135,
+      "task": "render-detective-edited",
+      "arm": "mcp",
+      "completed_turn": true,
+      "provider_usage": {
+        "input_tokens": 38218,
+        "cached_input_tokens": 18304,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 706,
+        "reasoning_output_tokens": 0
+      },
+      "launch_matches": true,
+      "source_export_verified": true,
+      "trace": "verified payload hashes",
+      "model_inferences": 4,
+      "wrapper_scope_verified": true,
+      "neutral_developer_wrapper_sha256": "33c3931fb3189daea99de97b8d04e7dbb06bebd8ae5381bd63af2c09ba39debb",
+      "tool_inventory_verified": true,
+      "shell_scope_verified": true,
+      "first_tool": "exec_command",
+      "cli_commands": 0,
+      "cli_successful_commands": 0,
+      "cli_successful_retrievals": 0,
+      "mcp_calls": 0,
+      "shell_commands": 3,
+      "first_request_guidance_audit": true,
+      "exact_guidance_visible": true,
+      "guidance_sha256": "5785c7c4996b698dba32957cb99c993e84a5fb35a3b116c10e151d928224e5b5",
+      "exact_astrograph_spans": [],
+      "delivery_indicators": {
+        "reset-control": true,
+        "round-owner": true,
+        "keyed-mount": true,
+        "active-binding": true,
+        "stable-lane": true,
+        "lane-state": true,
+        "tile-forwarding": true,
+        "memo-binding": true,
+        "likes-state": true
+      },
+      "supplied_outputs": 3,
+      "trace_sha256": "c6fd22ecfd7d9cbf58ca6eeb03e77e2443b336ea9343020e1dec15e6789126aa",
+      "natural_connecting_evidence": false,
+      "limits": "Exact delivery only. Join independently reviewed supporting claims with these call IDs.",
+      "launch_audit": true,
+      "tool_offer_audit": true,
+      "complete": false,
+      "factual_correctness": true,
+      "active_source": true,
+      "citation_support": false,
+      "citation_audit": {
+        "citation_coverage": false,
+        "missing": [
+          "round-owner",
+          "tile-forwarding",
+          "likes-state"
+        ],
+        "supporting_claim_indices": {
+          "reset-control": [
+            1
+          ],
+          "round-owner": [],
+          "keyed-mount": [
+            1
+          ],
+          "active-binding": [
+            0,
+            1
+          ],
+          "stable-lane": [
+            0,
+            2
+          ],
+          "lane-state": [
+            0,
+            1
+          ],
+          "tile-forwarding": [],
+          "memo-binding": [
+            0,
+            1,
+            2
+          ],
+          "likes-state": []
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 17,
+          "ranges": 16,
+          "historical_eight_line_cap_pass": false
+        }
+      },
+      "cited_connecting_evidence": [],
+      "unique_contribution": "unknown",
+      "source_delivery_audit": true
+    },
+    {
+      "slot": 8,
+      "interaction": "render-detective",
+      "variant": "edited",
+      "treatment": "shell",
+      "independent_review": true,
+      "qualified": false,
+      "answer_sha256": "c10018240eaab22794c4427b33d0b8e71cbcf8f1546663cdba0f0078fcd318ff",
+      "final_message_audit": true,
+      "event_sha256": "a9eef5276005172606b75bf44ab8bcf6995be91fe5e66c3f48eaed6738f2a8b4",
+      "source_manifest_sha256": "5d9bd8b0da4b6cbed3d909fa8d60e9c7b0a5deeb69788e708a3b2736b4137b90",
+      "criteria_sha256": "cd697ab753cb07b6cd125566f7e5dfd9172947740cc408e5fdddf3993c4f804a",
+      "state": "completed",
+      "returncode": 0,
+      "seconds": 21.016167113004485,
+      "task": "render-detective-edited",
+      "arm": "shell",
+      "completed_turn": true,
+      "provider_usage": {
+        "input_tokens": 35174,
+        "cached_input_tokens": 28288,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 622,
+        "reasoning_output_tokens": 0
+      },
+      "launch_matches": true,
+      "source_export_verified": true,
+      "trace": "verified payload hashes",
+      "model_inferences": 4,
+      "wrapper_scope_verified": true,
+      "neutral_developer_wrapper_sha256": "a99ddd7c51c331fb6893c0ad8fd67c290eddfd5b1fb64312d27a0df1ed5a318c",
+      "tool_inventory_verified": true,
+      "shell_scope_verified": true,
+      "first_tool": "exec_command",
+      "cli_commands": 0,
+      "cli_successful_commands": 0,
+      "cli_successful_retrievals": 0,
+      "mcp_calls": 0,
+      "shell_commands": 3,
+      "first_request_guidance_audit": true,
+      "exact_guidance_visible": false,
+      "guidance_sha256": "5785c7c4996b698dba32957cb99c993e84a5fb35a3b116c10e151d928224e5b5",
+      "exact_astrograph_spans": [],
+      "delivery_indicators": {
+        "reset-control": true,
+        "round-owner": true,
+        "keyed-mount": true,
+        "active-binding": true,
+        "stable-lane": true,
+        "lane-state": true,
+        "tile-forwarding": true,
+        "memo-binding": true,
+        "likes-state": true
+      },
+      "supplied_outputs": 3,
+      "trace_sha256": "7b89e2e13753b8178194f78704f437490fca8f8c7a184137519b872aa2443684",
+      "natural_connecting_evidence": false,
+      "limits": "Exact delivery only. Join independently reviewed supporting claims with these call IDs.",
+      "launch_audit": true,
+      "tool_offer_audit": true,
+      "complete": false,
+      "factual_correctness": true,
+      "active_source": true,
+      "citation_support": false,
+      "citation_audit": {
+        "citation_coverage": false,
+        "missing": [
+          "round-owner",
+          "stable-lane",
+          "lane-state",
+          "tile-forwarding",
+          "likes-state"
+        ],
+        "supporting_claim_indices": {
+          "reset-control": [
+            1
+          ],
+          "round-owner": [],
+          "keyed-mount": [
+            1
+          ],
+          "active-binding": [
+            0,
+            1
+          ],
+          "stable-lane": [],
+          "lane-state": [],
+          "tile-forwarding": [],
+          "memo-binding": [
+            0,
+            1,
+            2
+          ],
+          "likes-state": []
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 9,
+          "ranges": 12,
+          "historical_eight_line_cap_pass": false
+        }
+      },
+      "cited_connecting_evidence": [],
+      "unique_contribution": "unknown",
+      "source_delivery_audit": true
+    }
+  ],
+  "outcome": {
+    "name": "stopped",
+    "failed": [
+      {
+        "slot": 2,
+        "checks": [
+          "complete",
+          "citation_support",
+          "natural_connecting_evidence"
+        ]
+      },
+      {
+        "slot": 3,
+        "checks": [
+          "complete",
+          "factual_correctness",
+          "citation_support",
+          "natural_connecting_evidence"
+        ]
+      },
+      {
+        "slot": 6,
+        "checks": [
+          "complete",
+          "citation_support",
+          "natural_connecting_evidence"
+        ]
+      },
+      {
+        "slot": 7,
+        "checks": [
+          "complete",
+          "citation_support",
+          "natural_connecting_evidence"
+        ]
+      }
+    ],
+    "measured_savings": false,
+    "reason": "No comparative quality, unique contribution or cost claim."
+  },
+  "limits": "Qualification only. No comparative quality/cost claim. Shell overlap confirms joint delivery; unique contribution unknown."
+}

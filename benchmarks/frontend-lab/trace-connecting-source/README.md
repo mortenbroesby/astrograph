@@ -2,7 +2,7 @@
 
 This is the approved `frontend-trace-connecting-source` qualification. It
 tests whether ordinary Codex can produce a complete trace on both versions
-of two independently labeled controls. Scored outcomes are pending.
+of two independently labeled controls. The qualification stopped.
 
 The preserved [initial failure](initial-failure.json) separates the prior
 developer failure from the new harness's initial missing-module failure. In the
@@ -63,7 +63,7 @@ python3 -X utf8 rust/tests/worktrees.py target/replay-review/astrograph -v -k te
 git diff --check
 ```
 
-The new suite passes 26 tests. [Public stdio observations](retrieval-observations.json)
+The benchmark suite passes 28 focused tests. [Public stdio observations](retrieval-observations.json)
 cover released and prototype retrieval on all four source versions: eight
 successful resolutions with exact current bytes/coordinates and identical
 schemas and retrieval results. All four labeled negative controls are rejected.
@@ -73,29 +73,9 @@ the indirect count changes from two to zero after retargeting. The preserved
 inactive implementation still returns the transitive result. This exercises the
 actual TypeScript rule, not React pointer delivery or browser rendering.
 
-The selected source-bytes check from `docs/rust-verification.md` passes against
-the pinned installed release (one test). No Rust code or API changed; `cargo`
-is absent from this worker's PATH, so no fresh Rust build, Clippy or full Rust
-suite is claimed. The unchanged prior suite initially ran 28 tests here with
-three errors because its private `held-out-fixture` is absent. Running the same
-28 tests by absolute path in the existing `trace-ordinary-completion-trial`
-worktree, which retains that fixture, passes. No fixture links or prior tests
-were changed to obtain that result.
-
-Both unlaunched preflight plans were prepared at
-`/private/tmp/astro-connecting-protocol-preflight` and verified with:
-
-```sh
-python3 -B "$B/launch.py" prepare-preflight /private/tmp/astro-connecting-protocol-preflight --binary target/replay-review/astrograph --catalog target/replay-review/models.json
-python3 -B "$B/launch.py" verify /private/tmp/astro-connecting-protocol-preflight
-```
-
-Preparation and verification pass; actual first-provider-request delivery is
-still unmeasured. A helper import collision initially selected another study's
-`collect` module; explicit path loading and restoration of helper `sys.path`
-changes corrected it, with final-message and natural-evidence controls passing.
-No indexed search tools are exposed in this worker; inspection used bounded
-reads of known benchmark files and independently supplied label paths.
+The source-bytes check in the verification commands passed against the pinned
+installed release. The browser checks below exercise the actual controls.
+The graph-rule replay above isolates the rule on a smaller generated graph.
 
 ## Controller continuation
 
@@ -136,10 +116,6 @@ delivery and overlap. Run `grade.py finalize PRIVATE_STUDY` only after that
 review. Keep its raw output private and publish a source-free result summary;
 answers and raw source must not enter this directory.
 
-Actual adoption, complete held-out answers, post-retarget citation correctness,
-provider request visibility and browser behavior remain unknown. The next owner
-is the controller. Qualification remains pending, with all acceptance intact.
-
 ## Independent trial preflight
 
 The source labeler verified both original and retargeted controls in an
@@ -153,7 +129,7 @@ The unscored shell and prototype preflight each made one provider request
 with no tool calls. Exact generic guidance appeared in the prototype's
 first request and was absent from shell. Release stdio replay also resolved
 both active imports on each version and authenticated the exact endpoint
-bytes. Scored answers and naturally selected use remain pending.
+bytes.
 
 The frozen provenance anchors identify small spans that prove parts of a
 connection, such as the active import line. A complete answer must still
@@ -162,3 +138,35 @@ an actual tool output delivered those bytes and an independently supporting
 claim cites the range. A retained shell timeout can provide a valid
 baseline receipt when its matched launch, tool inventory and first request
 were authenticated.
+
+## Scored outcome
+
+All eight frozen attempts completed. The independent transport audit
+verified 36 provider requests, eight distinct threads, exact final answer
+bytes, and four matched question and source pairs. The exact guidance
+appeared in all prototype first requests and was absent from shell. Every
+session received material source for all nine frozen facts.
+
+| Interaction | Version | Shell fully grounded | Prototype fully grounded |
+| --- | --- | --- | --- |
+| Dependency Map | Original | No | No |
+| Dependency Map | Retargeted | No | No |
+| Render Detective | Original | No | No |
+| Render Detective | Retargeted | No | No |
+
+All eight answers gave the correct visible outcome and cited the active
+implementation. Each omitted at least one frozen source connection or
+required citation range. Both retargeted Dependency Map answers also called
+the old implementation recursive. It iterates over an expanding map.
+
+All four prototypes had the discovery tool available in the first
+request. None invoked discovery, and the Astrograph function namespace
+never surfaced in any scored request. All tool calls used shell, usually
+starting with a text search for the visible control. There is no
+Astrograph-delivered citation or shared delivery to attribute. This locates
+the adoption gap before a direct Astrograph tool choice.
+
+The [eight retained grades and receipts](results.json) record a
+**stopped** qualification. The original OpenSpec journey still needs a
+complete cited trace after retargeting and reliable ordinary Astrograph
+use. This trial establishes neither comparative quality nor cost benefit.
