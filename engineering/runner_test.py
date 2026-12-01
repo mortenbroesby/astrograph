@@ -787,6 +787,39 @@ class ReviewEvidenceTest(unittest.TestCase):
                 with self.subTest(changes=changes), self.assertRaises(ValueError):
                     runner.accepted_review(report, state)
 
+    def test_conditional_stop_recovery_is_bound_to_exact_review(self):
+        contract = {"id": "trial", "acceptance": ["preflight", "measure"]}
+        state = {"claim": "claim", "candidate": "head", "contract": contract}
+        receipt = {"candidate": "head", "verdict": "accepted", "criteria": [
+            {"criterion": "preflight", "status": "passed", "evidence": "gate verified"},
+            {"criterion": "measure", "status": "skipped", "evidence": "gate stopped measurement"},
+        ]}
+        payload = json.dumps(receipt).encode()
+        digest = hashlib.sha256(payload).hexdigest()
+        policy = {("claim", "head", 7): {"contract_sha256": hashlib.sha256(
+            json.dumps(contract, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
+            "review_sha256": digest, "skipped": "measure"}}
+        with tempfile.TemporaryDirectory() as folder, patch.object(runner, "VERIFIED_STOPS", policy, create=True):
+            report = Path(folder) / "review.json"
+            report.write_bytes(payload)
+            attempt = {"role": "verifier", "revision": "head", "report": str(report), "exit_code": 0,
+                       "outcome": "review-rejected", "reason": "Incomplete acceptance evidence."}
+            state["attempts"] = [attempt]
+            self.assertEqual(runner.integration_review(state, 7), (digest, "conditional-stop"))
+            for changed, number in ((dict(state, claim="other"), 7), (state, 8),
+                                    (dict(state, candidate="other"), 7),
+                                    (dict(state, contract=dict(contract, id="other")), 7)):
+                with self.subTest(changed=changed, pr=number), self.assertRaises(ValueError):
+                    runner.integration_review(changed, number)
+            for change in ({"role": "implementer"}, {"exit_code": 1}, {"outcome": "exited"},
+                           {"revision": "old"}, {"reason": "different rejection"}):
+                other = dict(state, attempts=[dict(attempt, **change)])
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    runner.integration_review(other, 7)
+            report.write_bytes(payload + b" ")
+            with self.assertRaises(ValueError):
+                runner.integration_review(state, 7)
+
     def test_merge_requires_green_checks_and_clean_pr(self):
         pr = {"mergeStateStatus": "CLEAN", "isDraft": False}
         for checks in ([], [{"bucket": "pending"}], [{"bucket": "skipping"}], [{"bucket": "fail"}]):
