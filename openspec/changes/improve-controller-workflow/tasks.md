@@ -301,9 +301,252 @@ rerun was required for delivery.
 
 ## 4. P2 — Eligibility and resume diagnostics
 
-- [ ] Expose the blocking condition, owner, revision and next action for selection, active work, exhaustion and post-merge reconciliation.
-- [ ] Test that the reported action matches the trusted controller's decision and that reading the diagnosis changes no claim or remote state.
+- [x] Expose the blocking condition, owner, revision and next action for selection, active work, exhaustion and post-merge reconciliation.
+- [x] Test that the reported action matches the trusted controller's decision and that reading the diagnosis changes no claim or remote state.
+
+### Read-only diagnosis replay (worker evidence, 2026-12-01)
+
+Base: `3fb7041f0fec0cd5a6115cb4255eeba4b3278ca5`, assigned branch
+`harness/controller-read-only-diagnostics`. The worker read the supplied contract,
+linked diagnostics acceptance and coordination requirement, existing runner,
+controller guide and relevant tests before editing. The initial worktree was
+clean at the supplied base. Only the four contracted paths changed. Commits,
+remote actions, independent verification and the clean revision-pinned gate
+remain with the controller.
+
+The first new test failed on the unchanged runner because `diagnose` was not
+an accepted command. The existing `next --base SHA --task unknown` reproduced
+the generic rejection. `test_diagnosis_selection_controls` loads the baseline
+runner from the exact base Git object into the disposable fixture, then invokes
+both baseline and candidate `next` against the same states used by candidate
+`diagnose --base SHA --task ID`. Seven negative selections still return
+`No eligible approved task.` through baseline `next`; diagnosis distinguishes
+same-task ownership, overlapping scope, wrong dependency outcome, unapproved,
+integrated, abandoned and unknown tasks. Both positive controls (disjoint file
+and satisfied ordinary dependency) remain eligible. The conflicting submitted
+claim exposes its actual owner, UUID, base and candidate. Removing the dependency
+receipt blocks `start`; a qualifying receipt permits `start`. The live-workspace
+fixture also diagnoses explicit conflicts and a missing dependency's owning
+session before the corresponding trusted reservations fail.
+
+`test_diagnosis_resume_controls` compares diagnosis with attempt rejection for
+present, absent and unrecorded process groups, wrong role phase and exhausted
+implementation budget. `test_diagnosis_submitted_controls` covers dirty and
+moved candidates, a changed branch, exhausted verifier budget, accepted existing
+review despite exhaustion, and an explicitly identified archived claim. Seeded
+records are disposable controls, not authorizations or new independent reviews.
+An existing concurrency test diagnoses a real held attempt lease without
+acquiring it; the corresponding relaunch fails and the original worker remains
+running. Process existence is not proof of process identity or progress.
+
+The existing squash-recovery replay now requests diagnosis immediately before
+trusted `ready` and `integrate` checks. It submits and verifies two independent
+claims, creates real local squash commits, and supplies deterministic GitHub
+responses. Diagnosis rejects a moved PR head, wrong CI run association, a newer
+failed run, a skipped required job and a receipt for another candidate. A failing
+remote executable reports unknown remote state. The restored matching merged PR
+and saved ready checkpoint produce `integration-available` with the exact
+candidate, review digest, CI URL and merge commit; trusted `integrate` then
+records that same delivery. An explicit historical claim diagnoses as integrated
+and the now-idle workspace diagnoses as having no active claim.
+
+For every successful diagnosis in these tests, the helper snapshots all file
+bytes and directory entries in the disposable repository, linked worktrees and
+fixture area before and after the command. This includes claims, locks,
+attempt reports, ignored inputs, refs, index, worktree identities and simulated
+remote response files. The idle-clone control removes the registry, runs
+selection diagnosis from the main checkout and proves no registry or identity
+is created. The remote stub accepts only read operations; no live remote is
+contacted. Optional Git writes are disabled on the diagnostic command so a
+cleanliness read cannot refresh the index.
+
+| Observation | Existing trusted action | Read-only diagnosis |
+| --- | --- | --- |
+| Seven matched ineligible baseline selections | Generic rejection in all seven | Specific blocker, evidence and next action in all seven |
+| Two matched eligible baseline selections | Eligible in both | Available in both |
+| Bad merge evidence controls | Rejected | Integration blocked |
+| Matching merged candidate after ready checkpoint | Integrates and archives | Recommends integration; changes no state |
+| Attempt, claim, Git or remote writes by diagnosis | Not applicable: trusted transitions intentionally write | Zero in snapshot comparisons |
+| Verifier launches or reruns caused by selection/diagnosis | Zero | Zero |
+
+No owner intervention was performed in either selection arm. The squash fixture
+uses two stubbed verifier launches (one per independent claim), no verifier reruns
+and no provider-backed verifier. Adding diagnosis launches neither role and
+changes no attempt count. Receipt seeding, process-state injection, remote fixture
+restoration and branch/candidate changes are negative-test setup rather than
+observed operator recovery. A process with missing evidence still needs
+reconciliation and owner-authorized archival; an exhausted rejected review still
+needs the owner. An accepted receipt needs a PR number and current remote checks,
+not another verifier launch. These trials do not establish fewer production
+verifier reruns, human interventions, elapsed-time savings, provider cost, live
+GitHub equivalence or improved frontend answer quality.
+
+Commands run from the assigned repository root (logs under
+`/tmp/controller-diagnostics-{focused,merge,runner,checks,product}.log`):
+
+```sh
+python3 -B -m unittest discover -s engineering -p runner_test.py -k diagnosis_idle -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -k diagnosis -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -k squash_merge_recovery -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -v
+PYTHONPATH=.:engineering python3 -B -m unittest discover -s engineering/checks -v
+python3 -B -m unittest discover -s tests -v
+python3 -B benchmarks/targeted_read.py > /tmp/controller-diagnostics-targeted-read.json
+cmp benchmarks/runs/targeted-read.json /tmp/controller-diagnostics-targeted-read.json
+python3 -B benchmarks/replay.py benchmarks/runs/targeted-read.json
+git diff --check
+```
+
+JCodeMunch tools were unavailable; exploration used focused native searches and
+source reads. Two new fixture expectations initially failed: after integration
+the workspace has no active claim, and a successful implementer attempt should
+lead to submission even if no launch budget remains. Those expectations were
+corrected without weakening existing checks. A documentation patch initially
+missed its prose anchor and was reapplied to the exact paragraph.
+
+The first broad runner run passed 52 of 53 tests and failed the unchanged
+watchdog assertion (`unavailable` versus `timeout`). Three sequential focused
+runs on each controller then passed 2/3 on the pinned base and 3/3 on the
+candidate; the base failure had the same classification mismatch. This
+reproduces a pre-existing intermittent problem, not its cause. No watchdog
+logic or assertion was changed. The comparative log is
+`/tmp/controller-diagnostics-watchdog.log`; the first broad log is retained.
+The focused comparison used:
+
+```sh
+PYTHONPATH=engineering python3 -B - <<'PY'
+import subprocess, unittest
+from runner_test import RunnerTest, SOURCE
+class BaselineWatchdog(RunnerTest):
+    def setUp(self):
+        super().setUp()
+        original = subprocess.check_output(['git', 'show',
+            '3fb7041f0fec0cd5a6115cb4255eeba4b3278ca5:engineering/runner.py'], cwd=SOURCE)
+        (self.work / 'engineering/runner.py').write_bytes(original)
+        self.call('git', 'add', 'engineering/runner.py')
+        self.call('git', 'commit', '-qm', 'pinned baseline watchdog')
+        self.base = self.call('git', 'rev-parse', 'HEAD')
+method = 'test_watchdog_terminates_over_budget_process'
+suite = unittest.TestSuite(cls(method) for _ in range(3)
+                          for cls in (BaselineWatchdog, RunnerTest))
+result = unittest.TextTestRunner(verbosity=2).run(suite)
+raise SystemExit(not result.wasSuccessful())
+PY
+```
+
+The final sequential runner invocation passed all 54 tests, including the four
+diagnosis tests, real held-lease diagnosis, squash-recovery controls and unchanged
+watchdog assertion (`/tmp/controller-diagnostics-runner-final.log`). Engineering
+checks passed all 10 tests; product discovery passed all 292. The targeted-read
+output matched the pinned JSON byte-for-byte, both replay cases passed, and
+`git diff --check` passed. The first failing run and the base comparison remain
+part of the evidence; the successful rerun does not explain the intermittent
+watchdog result. The clean revision-pinned gate, independent verification and
+live remote acceptance remain for the controller.
+
+A follow-up replay exercised the trusted `abandon` transition with disposable
+owner authorization. It exposed a lookup that only searched the shared
+integration archive and a path check that accepted a recreated worktree.
+Diagnostics now find the actual workspace archive, retrieve its authorization
+receipt, compare workspace identities, and explain detached HEAD as a branch
+blocker. The tests exercise rejected and accepted archival authorization and
+compare the filesystem snapshot for both diagnoses.
+
+The selector and diagnosis share one eligibility iterator. Reservation stops
+at the first eligible task, while diagnosis collects the requested rows.
+Candidate reconciliation continues to reuse the existing trusted review and CI
+checks.
+
+Assessment: 94% confidence in the intended harness outcome. The developer can
+identify the selection blocker and owning candidate, distinguish an unresolved
+process from exhausted review capacity, and discover the exact post-merge
+reconciliation step from read-only output. Shared selector and integration
+validation agree with the disposable positive and negative actions. The material
+assumption is that existing trusted review and CI policy defines readiness;
+those checks are reused, with their tests preserved. A stale candidate being
+recommended for integration, an eligible sibling being reported blocked, or a
+diagnosis changing a snapshot would lower confidence; these counterexamples
+are explicitly checked. Live GitHub behavior, independent acceptance and the
+cause of intermittent watchdog classification remain open. No human-effort or
+frontend quality improvement is inferred from this mechanical harness trial.
+
+### Exact-candidate review correction (worker evidence, 2026-12-01)
+
+Correction scope: supplied `controller-read-only-diagnostics` contract, reference
+base `3fb7041f0fec0cd5a6115cb4255eeba4b3278ca5`; assigned checkout initially clean
+at `f088a13e360a4af0ee9cec808f18a946e650af50`. Only the four contracted paths
+were edited. The worker inspected the existing implementation and linked
+acceptance/spec before changing it; no claim transition, commit, remote action
+or independent verifier was run against the real repository.
+
+Failing examples on the unchanged runner: the extended legacy migration test
+reported `no-claim` for a present idle v1 registry instead of migration guidance;
+the removed-workspace abandonment test still reported unconditional
+`owner-authorized reissue-review`. Both focused tests failed on those assertions.
+The correction distinguishes absent storage (no allocation), idle v1 storage
+(`legacy-migration-required`, action `migrate`), and active v1 storage (finish
+through the installed legacy controller). Abandoned selection and claim output
+now recommends archive inspection or another task without promising reissue.
+
+The developer action replay compares plain and selection diagnosis immediately
+with real `next`, `start` and `migrate`: active legacy claims reject all three;
+idle legacy claims reject next/start and accept migration after the existing
+lease-fencing negative control. Existing receipt preservation and repeated
+migration controls remain. Every diagnosis uses the filesystem snapshot helper,
+covering claims, attempts, locks, refs, index, worktree files and idle storage.
+The new original-workspace abandonment replay archives an unsubmitted claim
+with no attempts, diagnoses its archive and selection row, observes trusted next
+reject that task, and observes real `reissue-review` reject specifically for
+missing archived submitted-candidate/verifier history. Existing positive
+owner-pinned recovery and scope-negative controls remain unchanged.
+
+Focused commands (repository root; Python `-B`; same uncommitted runner changes):
+
+```sh
+python3 -B -m unittest discover -s engineering -p runner_test.py -k legacy_migration -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -k removed_workspace -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -k abandoned_unsubmitted -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -k archived_candidate -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -k write_scope_recovery -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -k abandonment_requires -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -k squash_merge_recovery -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -k recovery_resources -v
+```
+
+All eight focused tests passed. Actual friction: the first real reissue assertion
+in the recreated-workspace fixture reached `No claim in this workspace` before
+candidate validation. The worker retained that workspace-identity scenario and
+added the original-workspace replay to reach the intended rejection. The initial
+two failures and this fixture failure were corrected without weakening existing
+controls. No broad suite or full exact-head gate was run for this correction.
+
+Comparative operator cost: diagnosis adds zero state transitions, operator
+interventions or verifier launches/reruns. The migration replay still requires
+the simulated legacy owner to finish (fixture changes phase to idle), release
+the simulated held lease, and explicitly run migrate. The new abandonment replay
+uses one simulated owner archival authorization; diagnosis cannot replace it.
+Existing recovery tests launch only their existing disposable fake workers;
+no provider-backed verifier or independent review was launched. GitHub responses
+are disposable stubs; live remote immutability or readiness is not measured.
+
+Assessment: 96% confidence for this narrow correction. Observed guidance now
+matches the trusted migration and unsubmitted-archive checks while snapshots
+remain equal. Archive inspection and owner-controlled legacy completion remain
+necessary fallbacks. A present idle v1 state recommending start, or an archive
+without candidate/history recommending reissue, would lower confidence; these
+are the regression assertions. This is a mechanical action replay, with no
+measurement of human time or frontend tracing quality. Full exact-head checks,
+independent review, commits and remote integration remain with the controller.
 
 ## 5. Delivery evidence
 
 - [ ] Compare the before-and-after fixtures for verifier reruns, launches and operator interventions. Reconcile results with the guardrails and archive after the accepted slices integrate.
+
+The first submitted diagnostics candidate passed the hosted engineering
+workflow. Its local gate reported the existing watchdog classification failure.
+An instrumented disposable replay of the controller from main reproduced two
+failures in ten runs. After the wait deadline, the supervisor's process-group
+signal raised a permission error, which the existing error handler recorded as
+`unavailable`. This trace identifies the observed failure site. It does not
+establish why the host sometimes refused the signal. Timeout and signal policy
+were unchanged in the diagnostics candidate.
