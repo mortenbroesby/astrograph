@@ -1,0 +1,693 @@
+{
+  "kind": "scripted label-guided diagnostic",
+  "freeze_sha256": "9184b36684f3d70b958ebae229a8c024ab7aff49d84c405f9e5e5f6c45efeb80",
+  "source_and_coordinates_authenticated": true,
+  "retrieval": [
+    {
+      "variant": "original",
+      "active": "game.ts",
+      "exact_live_rows": 82,
+      "initial_missing_facts": [
+        "perform-export",
+        "feedback-miss"
+      ],
+      "missing_facts": [],
+      "operations": [
+        {
+          "tool": "follow_import",
+          "path": "demos/birthday-house/inspection.tsx",
+          "name": "beamDistance",
+          "destination": "demos/birthday-house/game.ts"
+        },
+        {
+          "tool": "follow_import",
+          "path": "demos/birthday-house/use-house-round.ts",
+          "name": "act",
+          "destination": "demos/birthday-house/game.ts"
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/index.tsx",
+            "query": "perform",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 9,
+          "serialized_result_bytes": 4124,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/index.tsx",
+            "query": "useHouseRound",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 1014,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/index.tsx",
+            "query": "HouseDialogs",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 1001,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/index.tsx",
+            "query": "Overlays",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 860,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/index.tsx",
+            "query": "Inspection",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 1410,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/inspection.tsx",
+            "query": "Lantern",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 1156,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/inspection.tsx",
+            "query": "inserted",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 1162,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/inspection.tsx",
+            "query": "Release the light",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 1285,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/inspection.tsx",
+            "query": "miss",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 7,
+          "serialized_result_bytes": 3755,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/inspection.tsx",
+            "query": "perform",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 10,
+          "serialized_result_bytes": 6235,
+          "metadata": {
+            "occurrences_omitted": true,
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/use-house-round.ts",
+            "query": "perform",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 1087,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/use-house-round.ts",
+            "query": "commit",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 3,
+          "serialized_result_bytes": 1584,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/use-house-round.ts",
+            "query": "setGame",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 3,
+          "serialized_result_bytes": 1965,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/use-house-round.ts",
+            "query": "act",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 10,
+          "serialized_result_bytes": 7099,
+          "metadata": {
+            "occurrences_omitted": true,
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/game.ts",
+            "query": "beamDistance",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 1722,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/game.ts",
+            "query": "inserted",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 4,
+          "serialized_result_bytes": 2586,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/game.ts",
+            "query": "revealed",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 1505,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/game.ts",
+            "query": "act",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 10,
+          "serialized_result_bytes": 7606,
+          "metadata": {
+            "occurrences_omitted": true,
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "mode": "selections",
+          "query": "useHouseRound",
+          "include": "demos/birthday-house/use-house-round.ts",
+          "rows": 1
+        },
+        {
+          "tool": "read_selected",
+          "path": "demos/birthday-house/use-house-round.ts",
+          "status": "current"
+        },
+        {
+          "tool": "search_code",
+          "mode": "selections",
+          "query": "aimingMessage",
+          "include": "demos/birthday-house/inspection.tsx",
+          "rows": 1
+        },
+        {
+          "tool": "read_selected",
+          "path": "demos/birthday-house/inspection.tsx",
+          "status": "current"
+        }
+      ]
+    },
+    {
+      "variant": "edited",
+      "active": "projector-game.ts",
+      "exact_live_rows": 82,
+      "initial_missing_facts": [
+        "perform-export",
+        "feedback-miss"
+      ],
+      "missing_facts": [],
+      "operations": [
+        {
+          "tool": "follow_import",
+          "path": "demos/birthday-house/inspection.tsx",
+          "name": "beamDistance",
+          "destination": "demos/birthday-house/projector-game.ts"
+        },
+        {
+          "tool": "follow_import",
+          "path": "demos/birthday-house/use-house-round.ts",
+          "name": "act",
+          "destination": "demos/birthday-house/projector-game.ts"
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/index.tsx",
+            "query": "perform",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 9,
+          "serialized_result_bytes": 4124,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/index.tsx",
+            "query": "useHouseRound",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 1014,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/index.tsx",
+            "query": "HouseDialogs",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 1001,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/index.tsx",
+            "query": "Overlays",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 860,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/index.tsx",
+            "query": "Inspection",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 1410,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/inspection.tsx",
+            "query": "Lantern",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 1156,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/inspection.tsx",
+            "query": "inserted",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 1162,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/inspection.tsx",
+            "query": "Release the light",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 1285,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/inspection.tsx",
+            "query": "miss",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 7,
+          "serialized_result_bytes": 3756,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/inspection.tsx",
+            "query": "perform",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 10,
+          "serialized_result_bytes": 6235,
+          "metadata": {
+            "occurrences_omitted": true,
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/use-house-round.ts",
+            "query": "perform",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 1087,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/use-house-round.ts",
+            "query": "commit",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 3,
+          "serialized_result_bytes": 1584,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/use-house-round.ts",
+            "query": "setGame",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 3,
+          "serialized_result_bytes": 1965,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/use-house-round.ts",
+            "query": "act",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 10,
+          "serialized_result_bytes": 7139,
+          "metadata": {
+            "occurrences_omitted": true,
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/projector-game.ts",
+            "query": "beamDistance",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 1742,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/projector-game.ts",
+            "query": "inserted",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 4,
+          "serialized_result_bytes": 2626,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/projector-game.ts",
+            "query": "revealed",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 2,
+          "serialized_result_bytes": 1525,
+          "metadata": {
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/birthday-house/projector-game.ts",
+            "query": "act",
+            "limit": 10,
+            "max_result_bytes": 8192
+          },
+          "rows": 10,
+          "serialized_result_bytes": 7706,
+          "metadata": {
+            "occurrences_omitted": true,
+            "source_coverage": "complete"
+          }
+        },
+        {
+          "tool": "search_code",
+          "mode": "selections",
+          "query": "useHouseRound",
+          "include": "demos/birthday-house/use-house-round.ts",
+          "rows": 1
+        },
+        {
+          "tool": "read_selected",
+          "path": "demos/birthday-house/use-house-round.ts",
+          "status": "current"
+        },
+        {
+          "tool": "search_code",
+          "mode": "selections",
+          "query": "aimingMessage",
+          "include": "demos/birthday-house/inspection.tsx",
+          "rows": 1
+        },
+        {
+          "tool": "read_selected",
+          "path": "demos/birthday-house/inspection.tsx",
+          "status": "current"
+        }
+      ]
+    }
+  ],
+  "rules": {
+    "kind": "actual-rule-execution",
+    "rows": [
+      {
+        "variant": "original",
+        "active": "game.ts",
+        "target": [
+          1,
+          2
+        ],
+        "reveal": "passed",
+        "unchanged_state_controls": [
+          "opposite-horizontal",
+          "wrong-vertical",
+          "missing-slide",
+          "unlit-wick",
+          "wrong-room",
+          "far-miss"
+        ],
+        "inactive_sibling": null
+      },
+      {
+        "variant": "edited",
+        "active": "projector-game.ts",
+        "target": [
+          2,
+          2
+        ],
+        "reveal": "passed",
+        "unchanged_state_controls": [
+          "opposite-horizontal",
+          "wrong-vertical",
+          "missing-slide",
+          "unlit-wick",
+          "wrong-room",
+          "far-miss"
+        ],
+        "inactive_sibling": "rejected"
+      }
+    ],
+    "limits": "Rule modules executed; React event delivery, round hook and browser rendering inferred from source."
+  },
+  "fresh_model_sessions": 0,
+  "qualified": false
+}

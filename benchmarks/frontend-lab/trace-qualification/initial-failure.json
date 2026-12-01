@@ -1,0 +1,8 @@
+{
+  "command": "legacy.coverage(handler citation 307\u2013314, frozen handler 305\u2013311)",
+  "expected": true,
+  "actual": false,
+  "status": "FAIL",
+  "reason": "Behavior-bearing handler is present, but incidental opening tag and class are absent. Synthetic scorer control, not a model answer.",
+  "legacy_files_unchanged": true
+}

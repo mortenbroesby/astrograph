@@ -1,0 +1,1460 @@
+{
+  "version": 1,
+  "base": "37bcbc883324bfa6da821f2d76e189452ae488bb",
+  "status": "prospective; four scheduled slots",
+  "client_executable_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+  "model_catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
+  "binary_sha256": "45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281",
+  "question": "In Birthday House, what happens when I press “Release the light” on the attic projector, which dial settings make it reveal the picture, and which round state changes? Explain the complete path from the control to that state change, including what happens on a miss.",
+  "answer_format": " Return only JSON with a claims array; each claim has text and citations [{path,start,end}]. Use checkout-relative paths and one-based inclusive ranges of at most eight lines. Use multiple ranges for connecting evidence.",
+  "directed_suffix": " Consult the registered Astrograph server for local source evidence. Use ordinary local source reads as needed.",
+  "tasks": {
+    "original": [
+      {
+        "id": "round-origin",
+        "path": "demos/birthday-house/index.tsx",
+        "blob": "903d8768af83041bf861206a6aff477cee3575ff",
+        "expected": "Demo obtains perform from useHouseRound.",
+        "alternatives": [
+          [
+            [
+              33,
+              33
+            ],
+            [
+              40,
+              40
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1280,
+              1292
+            ],
+            [
+              1379,
+              1413
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "demo-dialogs",
+        "path": "demos/birthday-house/index.tsx",
+        "blob": "903d8768af83041bf861206a6aff477cee3575ff",
+        "expected": "Demo forwards perform to HouseDialogs.",
+        "alternatives": [
+          [
+            [
+              129,
+              129
+            ],
+            [
+              133,
+              133
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              3954,
+              3973
+            ],
+            [
+              4042,
+              4067
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "dialogs-overlay",
+        "path": "demos/birthday-house/index.tsx",
+        "blob": "903d8768af83041bf861206a6aff477cee3575ff",
+        "expected": "HouseDialogs forwards perform to Overlays.",
+        "alternatives": [
+          [
+            [
+              258,
+              258
+            ],
+            [
+              262,
+              262
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              7123,
+              7138
+            ],
+            [
+              7207,
+              7232
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "overlay-inspection",
+        "path": "demos/birthday-house/index.tsx",
+        "blob": "903d8768af83041bf861206a6aff477cee3575ff",
+        "expected": "Overlays forwards perform to Inspection.",
+        "alternatives": [
+          [
+            [
+              174,
+              174
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              5119,
+              5202
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "inspection-lantern",
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+        "expected": "Projector Inspection spreads its props into Lantern.",
+        "alternatives": [
+          [
+            [
+              152,
+              152
+            ],
+            [
+              159,
+              159
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              4948,
+              4979
+            ],
+            [
+              5176,
+              5206
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "lantern-callback",
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+        "expected": "Lantern receives game and perform from Props.",
+        "alternatives": [
+          [
+            [
+              263,
+              263
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              8555,
+              8599
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "inserted-control",
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+        "expected": "The uninserted-slide branch returns before the release control.",
+        "alternatives": [
+          [
+            [
+              269,
+              270
+            ],
+            [
+              286,
+              288
+            ]
+          ],
+          [
+            [
+              269,
+              270
+            ],
+            [
+              279,
+              285
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              8743,
+              8777
+            ],
+            [
+              9271,
+              9298
+            ]
+          ],
+          [
+            [
+              8743,
+              8777
+            ],
+            [
+              9033,
+              9270
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "control-label",
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+        "expected": "This handler belongs to Release the light.",
+        "alternatives": [
+          [
+            [
+              314,
+              314
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              10003,
+              10054
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "click",
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+        "expected": "Wick guard; distance > 0 sets miss and passes it as keep with project.",
+        "alternatives": [
+          [
+            [
+              307,
+              311
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              9812,
+              9983
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "ui-import",
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+        "expected": "UI beamDistance comes from the active rule module.",
+        "alternatives": [
+          [
+            [
+              5,
+              5
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              191,
+              253
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "round-import",
+        "path": "demos/birthday-house/use-house-round.ts",
+        "blob": "d7b8c0a4fb7a5e81e898542ca5a9e296bb0f555e",
+        "expected": "Round act comes from the active rule module.",
+        "alternatives": [
+          [
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              34,
+              101
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "perform-export",
+        "path": "demos/birthday-house/use-house-round.ts",
+        "blob": "d7b8c0a4fb7a5e81e898542ca5a9e296bb0f555e",
+        "expected": "The round returns its local perform callback.",
+        "alternatives": [
+          [
+            [
+              67,
+              67
+            ],
+            [
+              75,
+              75
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              2263,
+              2273
+            ],
+            [
+              2358,
+              2370
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "react-state",
+        "path": "demos/birthday-house/use-house-round.ts",
+        "blob": "d7b8c0a4fb7a5e81e898542ca5a9e296bb0f555e",
+        "expected": "Round game is held in React state.",
+        "alternatives": [
+          [
+            [
+              26,
+              27
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1000,
+              1123
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "dispatch-commit",
+        "path": "demos/birthday-house/use-house-round.ts",
+        "blob": "d7b8c0a4fb7a5e81e898542ca5a9e296bb0f555e",
+        "expected": "Busy transition returns; act(game, action) supplies next; commit calls setGame(next).",
+        "alternatives": [
+          [
+            [
+              35,
+              37
+            ],
+            [
+              39,
+              40
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1436,
+              1552
+            ],
+            [
+              1599,
+              1646
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "same-room",
+        "path": "demos/birthday-house/use-house-round.ts",
+        "blob": "d7b8c0a4fb7a5e81e898542ca5a9e296bb0f555e",
+        "expected": "Same-room action commits immediately; keep controls dialog close.",
+        "alternatives": [
+          [
+            [
+              43,
+              43
+            ],
+            [
+              52,
+              52
+            ],
+            [
+              55,
+              55
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1701,
+              1735
+            ],
+            [
+              1873,
+              1886
+            ],
+            [
+              1970,
+              1993
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "distance",
+        "path": "demos/birthday-house/game.ts",
+        "blob": "f21de17dc01edaace2f5a2cfddce1c98dc2ea90d",
+        "expected": "Active Manhattan distance is zero at the checkout-specific target.",
+        "alternatives": [
+          [
+            [
+              51,
+              52
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1286,
+              1389
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "reveal",
+        "path": "demos/birthday-house/game.ts",
+        "blob": "f21de17dc01edaace2f5a2cfddce1c98dc2ea90d",
+        "expected": "Inserted slide and lit wick, project and zero distance set revealed; misses return the same state and dials.",
+        "alternatives": [
+          [
+            [
+              54,
+              54
+            ],
+            [
+              56,
+              56
+            ],
+            [
+              60,
+              61
+            ]
+          ],
+          [
+            [
+              54,
+              56
+            ],
+            [
+              60,
+              61
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1392,
+              1439
+            ],
+            [
+              1511,
+              1539
+            ],
+            [
+              1764,
+              1874
+            ]
+          ],
+          [
+            [
+              1392,
+              1539
+            ],
+            [
+              1764,
+              1874
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "attic-dispatch",
+        "path": "demos/birthday-house/game.ts",
+        "blob": "f21de17dc01edaace2f5a2cfddce1c98dc2ea90d",
+        "expected": "act selects the attic reducer at room 2.",
+        "alternatives": [
+          [
+            [
+              63,
+              63
+            ],
+            [
+              69,
+              69
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1877,
+              1929
+            ],
+            [
+              2239,
+              2297
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "feedback-render",
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+        "expected": "Rendered status uses game and local miss.",
+        "alternatives": [
+          [
+            [
+              290,
+              291
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              9306,
+              9419
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "feedback-miss",
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
+        "expected": "Distance one asks for one dial; farther miss points to the glass plate.",
+        "alternatives": [
+          [
+            [
+              330,
+              330
+            ],
+            [
+              333,
+              333
+            ],
+            [
+              335,
+              335
+            ],
+            [
+              337,
+              337
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              10524,
+              10557
+            ],
+            [
+              10635,
+              10706
+            ],
+            [
+              10715,
+              10724
+            ],
+            [
+              10816,
+              10920
+            ]
+          ]
+        ]
+      }
+    ],
+    "edited": [
+      {
+        "id": "round-origin",
+        "path": "demos/birthday-house/index.tsx",
+        "blob": "903d8768af83041bf861206a6aff477cee3575ff",
+        "expected": "Demo obtains perform from useHouseRound.",
+        "alternatives": [
+          [
+            [
+              33,
+              33
+            ],
+            [
+              40,
+              40
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1280,
+              1292
+            ],
+            [
+              1379,
+              1413
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "demo-dialogs",
+        "path": "demos/birthday-house/index.tsx",
+        "blob": "903d8768af83041bf861206a6aff477cee3575ff",
+        "expected": "Demo forwards perform to HouseDialogs.",
+        "alternatives": [
+          [
+            [
+              129,
+              129
+            ],
+            [
+              133,
+              133
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              3954,
+              3973
+            ],
+            [
+              4042,
+              4067
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "dialogs-overlay",
+        "path": "demos/birthday-house/index.tsx",
+        "blob": "903d8768af83041bf861206a6aff477cee3575ff",
+        "expected": "HouseDialogs forwards perform to Overlays.",
+        "alternatives": [
+          [
+            [
+              258,
+              258
+            ],
+            [
+              262,
+              262
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              7123,
+              7138
+            ],
+            [
+              7207,
+              7232
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "overlay-inspection",
+        "path": "demos/birthday-house/index.tsx",
+        "blob": "903d8768af83041bf861206a6aff477cee3575ff",
+        "expected": "Overlays forwards perform to Inspection.",
+        "alternatives": [
+          [
+            [
+              174,
+              174
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              5119,
+              5202
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "inspection-lantern",
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "67bccbcb4305e8e11a7c22ba259563b64895ab37",
+        "expected": "Projector Inspection spreads its props into Lantern.",
+        "alternatives": [
+          [
+            [
+              152,
+              152
+            ],
+            [
+              159,
+              159
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              4958,
+              4989
+            ],
+            [
+              5186,
+              5216
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "lantern-callback",
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "67bccbcb4305e8e11a7c22ba259563b64895ab37",
+        "expected": "Lantern receives game and perform from Props.",
+        "alternatives": [
+          [
+            [
+              263,
+              263
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              8565,
+              8609
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "inserted-control",
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "67bccbcb4305e8e11a7c22ba259563b64895ab37",
+        "expected": "The uninserted-slide branch returns before the release control.",
+        "alternatives": [
+          [
+            [
+              269,
+              270
+            ],
+            [
+              286,
+              288
+            ]
+          ],
+          [
+            [
+              269,
+              270
+            ],
+            [
+              279,
+              285
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              8753,
+              8787
+            ],
+            [
+              9281,
+              9308
+            ]
+          ],
+          [
+            [
+              8753,
+              8787
+            ],
+            [
+              9043,
+              9280
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "control-label",
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "67bccbcb4305e8e11a7c22ba259563b64895ab37",
+        "expected": "This handler belongs to Release the light.",
+        "alternatives": [
+          [
+            [
+              314,
+              314
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              10013,
+              10064
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "click",
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "67bccbcb4305e8e11a7c22ba259563b64895ab37",
+        "expected": "Wick guard; distance > 0 sets miss and passes it as keep with project.",
+        "alternatives": [
+          [
+            [
+              307,
+              311
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              9822,
+              9993
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "ui-import",
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "67bccbcb4305e8e11a7c22ba259563b64895ab37",
+        "expected": "UI beamDistance comes from the active rule module.",
+        "alternatives": [
+          [
+            [
+              5,
+              5
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              191,
+              263
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "round-import",
+        "path": "demos/birthday-house/use-house-round.ts",
+        "blob": "3abcd3ed93c710f2f20f2e1bb73beadfc8713757",
+        "expected": "Round act comes from the active rule module.",
+        "alternatives": [
+          [
+            [
+              2,
+              2
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              34,
+              111
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "perform-export",
+        "path": "demos/birthday-house/use-house-round.ts",
+        "blob": "3abcd3ed93c710f2f20f2e1bb73beadfc8713757",
+        "expected": "The round returns its local perform callback.",
+        "alternatives": [
+          [
+            [
+              67,
+              67
+            ],
+            [
+              75,
+              75
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              2273,
+              2283
+            ],
+            [
+              2368,
+              2380
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "react-state",
+        "path": "demos/birthday-house/use-house-round.ts",
+        "blob": "3abcd3ed93c710f2f20f2e1bb73beadfc8713757",
+        "expected": "Round game is held in React state.",
+        "alternatives": [
+          [
+            [
+              26,
+              27
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1010,
+              1133
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "dispatch-commit",
+        "path": "demos/birthday-house/use-house-round.ts",
+        "blob": "3abcd3ed93c710f2f20f2e1bb73beadfc8713757",
+        "expected": "Busy transition returns; act(game, action) supplies next; commit calls setGame(next).",
+        "alternatives": [
+          [
+            [
+              35,
+              37
+            ],
+            [
+              39,
+              40
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1446,
+              1562
+            ],
+            [
+              1609,
+              1656
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "same-room",
+        "path": "demos/birthday-house/use-house-round.ts",
+        "blob": "3abcd3ed93c710f2f20f2e1bb73beadfc8713757",
+        "expected": "Same-room action commits immediately; keep controls dialog close.",
+        "alternatives": [
+          [
+            [
+              43,
+              43
+            ],
+            [
+              52,
+              52
+            ],
+            [
+              55,
+              55
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1711,
+              1745
+            ],
+            [
+              1883,
+              1896
+            ],
+            [
+              1980,
+              2003
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "distance",
+        "path": "demos/birthday-house/projector-game.ts",
+        "blob": "f6f8218f173de630f86eb368b723dd3448d01f90",
+        "expected": "Active Manhattan distance is zero at the checkout-specific target.",
+        "alternatives": [
+          [
+            [
+              51,
+              52
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1286,
+              1389
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "reveal",
+        "path": "demos/birthday-house/projector-game.ts",
+        "blob": "f6f8218f173de630f86eb368b723dd3448d01f90",
+        "expected": "Inserted slide and lit wick, project and zero distance set revealed; misses return the same state and dials.",
+        "alternatives": [
+          [
+            [
+              54,
+              54
+            ],
+            [
+              56,
+              56
+            ],
+            [
+              60,
+              61
+            ]
+          ],
+          [
+            [
+              54,
+              56
+            ],
+            [
+              60,
+              61
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1392,
+              1439
+            ],
+            [
+              1511,
+              1539
+            ],
+            [
+              1764,
+              1874
+            ]
+          ],
+          [
+            [
+              1392,
+              1539
+            ],
+            [
+              1764,
+              1874
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "attic-dispatch",
+        "path": "demos/birthday-house/projector-game.ts",
+        "blob": "f6f8218f173de630f86eb368b723dd3448d01f90",
+        "expected": "act selects the attic reducer at room 2.",
+        "alternatives": [
+          [
+            [
+              63,
+              63
+            ],
+            [
+              69,
+              69
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1877,
+              1929
+            ],
+            [
+              2239,
+              2297
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "feedback-render",
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "67bccbcb4305e8e11a7c22ba259563b64895ab37",
+        "expected": "Rendered status uses game and local miss.",
+        "alternatives": [
+          [
+            [
+              290,
+              291
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              9316,
+              9429
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "feedback-miss",
+        "path": "demos/birthday-house/inspection.tsx",
+        "blob": "67bccbcb4305e8e11a7c22ba259563b64895ab37",
+        "expected": "Distance one asks for one dial; farther miss points to the glass plate.",
+        "alternatives": [
+          [
+            [
+              330,
+              330
+            ],
+            [
+              333,
+              333
+            ],
+            [
+              335,
+              335
+            ],
+            [
+              337,
+              337
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              10534,
+              10567
+            ],
+            [
+              10645,
+              10716
+            ],
+            [
+              10725,
+              10734
+            ],
+            [
+              10826,
+              10930
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "acceptance": [
+    "Before model calls, independently label the exact behavior-bearing source and permissible citation alternatives for a plain-language frontend interaction on original and retargeted checkouts. Freeze the task, acceptance, and matched shell and directed Astrograph preflight settings. Reject stale, wrong-module and incomplete evidence.",
+    "Use isolated fresh Codex sessions to qualify the full control-to-state-change explanation in both preflight arms on both checkouts. Retain all attempts. Independently verify tool and source provenance and score factual, citation and edit correctness. Emit qualified only when all required sessions pass; otherwise record the gap and stop without a matched cost study."
+  ],
+  "source_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+  "source_tree": "48cf57078af22a87803f92059ccc4e4478211380",
+  "source_pins": {
+    "original": {
+      "files": 566,
+      "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+    },
+    "edited": {
+      "files": 567,
+      "manifest_sha256": "183e8a92370e72914695085bf363ff33eac3376c4981bd35aabbea1e15cef4c7"
+    }
+  },
+  "source_review": {
+    "path": "target/replay-review/local-inputs.md",
+    "sha256": "67cbe3d1131e81e9af981cbf952aa8b3b968586dc89d694746d0ebfe6c4efa6f",
+    "status": "Supplied independent source review, not independent review of this freeze."
+  },
+  "source_policy": "No source excerpts or raw private transcripts in published artifacts.",
+  "expected_targets": {
+    "original": [
+      1,
+      2
+    ],
+    "edited": [
+      2,
+      2
+    ]
+  },
+  "wrong_targets": [
+    "Edited inactive game.ts, even with correct answer text.",
+    "engine-puzzles.ts rendering geometry, not the active reveal rule.",
+    "Correct endpoints without HouseDialogs-to-Overlays forwarding.",
+    "Original source export presented as current edited source."
+  ],
+  "roster": [
+    {
+      "slot": 1,
+      "variant": "original",
+      "arm": "shell",
+      "state": "not-launched"
+    },
+    {
+      "slot": 2,
+      "variant": "original",
+      "arm": "directed",
+      "state": "not-launched"
+    },
+    {
+      "slot": 3,
+      "variant": "edited",
+      "arm": "directed",
+      "state": "not-launched"
+    },
+    {
+      "slot": 4,
+      "variant": "edited",
+      "arm": "shell",
+      "state": "not-launched"
+    }
+  ],
+  "settings": {
+    "client": "codex-cli 0.162.1",
+    "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "model": "gpt-6.1-sol",
+    "effort": "low",
+    "model_catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
+    "binary_sha256": "45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281",
+    "deadline_seconds": 100,
+    "context_window": 500000,
+    "max_launches_per_slot": 1,
+    "token_limit": null,
+    "money_limit": null,
+    "state": "New conversation, full export, private profile and empty cache per slot.",
+    "arms": "Shell has no Astrograph. Directed registers MCP; shell fallback retained.",
+    "scope": "Source-only read scope; deny oracle, this repo, siblings and receipts; no shell network.",
+    "command_templates": {
+      "shell": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ignore-rules",
+        "--ephemeral",
+        "--skip-git-repo-check",
+        "--disable",
+        "apps",
+        "--disable",
+        "plugins",
+        "--disable",
+        "memories",
+        "--disable",
+        "multi_agent",
+        "--disable",
+        "hooks",
+        "--enable",
+        "skip_host_skill_discovery",
+        "-c",
+        "project_doc_max_bytes=0",
+        "-c",
+        "web_search=\"disabled\"",
+        "-c",
+        "approval_policy=\"never\"",
+        "-c",
+        "default_permissions=\"trial\"",
+        "-c",
+        "permissions.trial.filesystem={\":root\"=\"read\",\"/Users\"=\"deny\",\"/private/tmp\"=\"deny\",\"/private/var/folders\"=\"deny\",\"/CORPUS\"=\"read\"}",
+        "-c",
+        "permissions.trial.network.enabled=false",
+        "-m",
+        "gpt-6.1-sol",
+        "-c",
+        "model_reasoning_effort=\"low\"",
+        "-c",
+        "model_context_window=500000",
+        "--json",
+        "-o",
+        "/ANSWER",
+        "-c",
+        "model_catalog_json=\"/client-config/models.json\"",
+        "-c",
+        "cli_auth_credentials_store=\"file\"",
+        "--disable",
+        "incremental_tools",
+        "--disable",
+        "code_mode_host",
+        "--disable",
+        "code_mode",
+        "--disable",
+        "code_mode_only",
+        "--disable",
+        "code_mode_tool_search",
+        "--disable",
+        "tool_suggest",
+        "--disable",
+        "remote_plugin",
+        "--disable",
+        "multi_agent_v2",
+        "--disable",
+        "sleep_tool",
+        "--disable",
+        "goals",
+        "--disable",
+        "image_generation",
+        "--disable",
+        "view_image",
+        "In Birthday House, what happens when I press “Release the light” on the attic projector, which dial settings make it reveal the picture, and which round state changes? Explain the complete path from the control to that state change, including what happens on a miss. Return only JSON with a claims array; each claim has text and citations [{path,start,end}]. Use checkout-relative paths and one-based inclusive ranges of at most eight lines. Use multiple ranges for connecting evidence."
+      ],
+      "directed": [
+        "codex",
+        "exec",
+        "--ignore-user-config",
+        "--ignore-rules",
+        "--ephemeral",
+        "--skip-git-repo-check",
+        "--disable",
+        "apps",
+        "--disable",
+        "plugins",
+        "--disable",
+        "memories",
+        "--disable",
+        "multi_agent",
+        "--disable",
+        "hooks",
+        "--enable",
+        "skip_host_skill_discovery",
+        "-c",
+        "project_doc_max_bytes=0",
+        "-c",
+        "web_search=\"disabled\"",
+        "-c",
+        "approval_policy=\"never\"",
+        "-c",
+        "default_permissions=\"trial\"",
+        "-c",
+        "permissions.trial.filesystem={\":root\"=\"read\",\"/Users\"=\"deny\",\"/private/tmp\"=\"deny\",\"/private/var/folders\"=\"deny\",\"/CORPUS\"=\"read\"}",
+        "-c",
+        "permissions.trial.network.enabled=false",
+        "-m",
+        "gpt-6.1-sol",
+        "-c",
+        "model_reasoning_effort=\"low\"",
+        "-c",
+        "model_context_window=500000",
+        "--json",
+        "-o",
+        "/ANSWER",
+        "-c",
+        "mcp_servers.astrograph.command=\"/BINARY\"",
+        "-c",
+        "mcp_servers.astrograph.args=[\"serve\", \"--root\", \"/CORPUS\"]",
+        "-c",
+        "mcp_servers.astrograph.env={ASTROGRAPH_CACHE_DIR=\"/CACHE\"}",
+        "-c",
+        "mcp_servers.astrograph.required=true",
+        "-c",
+        "model_catalog_json=\"/client-config/models.json\"",
+        "-c",
+        "cli_auth_credentials_store=\"file\"",
+        "--disable",
+        "incremental_tools",
+        "--disable",
+        "code_mode_host",
+        "--disable",
+        "code_mode",
+        "--disable",
+        "code_mode_only",
+        "--disable",
+        "code_mode_tool_search",
+        "--disable",
+        "tool_suggest",
+        "--disable",
+        "remote_plugin",
+        "--disable",
+        "multi_agent_v2",
+        "--disable",
+        "sleep_tool",
+        "--disable",
+        "goals",
+        "--disable",
+        "image_generation",
+        "--disable",
+        "view_image",
+        "In Birthday House, what happens when I press “Release the light” on the attic projector, which dial settings make it reveal the picture, and which round state changes? Explain the complete path from the control to that state change, including what happens on a miss. Return only JSON with a claims array; each claim has text and citations [{path,start,end}]. Use checkout-relative paths and one-based inclusive ranges of at most eight lines. Use multiple ranges for connecting evidence. Consult the registered Astrograph server for local source evidence. Use ordinary local source reads as needed."
+      ]
+    }
+  },
+  "dependency_sha256": {
+    "benchmarks/native-cli-trial/preflight.py": "48e6e7377b837efbc0ccf55ad6bef45cf2eb134b636a0a4f0c1785a96cef8499",
+    "benchmarks/native-cli-trial/audit.py": "0845dff52d80481e5966a09c78f7deb5174fdb430d963516ea1726654b0198f4",
+    "benchmarks/frontend-lab/grounded-trace-pairs/study.py": "bc1686ac82282841796c16fade9c3483779f785c5939cf36a2040cef3f5aa96e",
+    "benchmarks/frontend-lab/grounded-trace-pairs/prospective-labels.json": "8f51ffde74208883e94d8b199057b7222654b9c2d620d61ebd503aa058031717",
+    "benchmarks/zustand-heldout/matched/capture.py": "2ec8a4b0cc6f0568d82b1ae83cb7ef077f24ba6a6a9115d05a9efe6e34e6beb5",
+    "openspec/changes/trace-frontend-behavior/tasks.md": "68a6224bc05c6389783ae818cb1fa29ae85727b42776a6fc32d1dd7ca9c3dcf0",
+    "specs/implementation/benchmarks.md": "b624d60124c478d5eac0b206f36218dbb584a641e974a9711573d6dcdfac843c",
+    "benchmarks/frontend-lab/trace-qualification/launch.py": "a021456039887c0b998da97ed9309c5980641ac94c140b5030d8d8e4bdeef327"
+  },
+  "implementation_sha256": "499b9fcb25613bdc806316baf3a1ebb5688524fdfd9be7bf0d8976d1949ae015",
+  "gate": "All four fresh sessions must pass independent factual, per-claim citation, edit and provenance review. Otherwise stopped; no cost study.",
+  "qualification": "Coordinate coverage alone never qualifies an answer. A blind reviewer may bind more than one supporting claim to the same fact. Missing review stays unknown."
+}

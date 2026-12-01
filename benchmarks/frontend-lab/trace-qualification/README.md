@@ -1,0 +1,109 @@
+# Full frontend trace qualification
+
+This qualification checks whether ordinary shell and directed Astrograph can
+each explain the complete projector path on both source versions. A fresh
+session must trace the click to the round state, cite the active rule and
+explain the reveal and miss. The verified outcome will come from the live
+sessions and independent review. Base: `37bcbc883324bfa6da821f2d76e189452ae488bb`.
+
+[freeze.json](freeze.json) pins the question, source identities, required
+facts, alternative source spans, exact coordinates, four scheduled sessions
+and client settings. A blind reviewer may bind one or more cited claims to
+a fact. Those claims must together cover the material expressions.
+The state-dispatch evidence excludes the incidental audio line. A citation
+from an unrelated claim cannot fill a missing edge without reviewer support.
+
+The labels refine the existing independent
+[projector source labels](../../../../openspec/changes/trace-frontend-behavior/projector-trace-labels.md)
+and the supplied independent review in `target/replay-review/local-inputs.md`
+(digest in the freeze). That review inspected both exports and executed their
+TypeScript rules. It is evidence for these source candidates, **not independent
+approval of this newly encoded rubric**. The freeze and wrong-target controls
+still need the controller's independent review before inference. Source remains
+in the existing local fixture; no upstream excerpts or private transcripts are
+included here. Full-export manifests authenticate 566 original and 567 edited
+files at Frontend Lab `1f7ac856af8054cdc1fedd9a9d54637fb2415771`.
+
+The failure and improvement are reproducible:
+
+- [initial-failure.json](initial-failure.json) records the first failing case.
+  The historical scorer rejects a handler citation at 307–314 because its frozen
+  range starts at 305. The new checker accepts the actual click expressions at
+  307–311 and identifies the control at 314. That narrower answer still fails
+  the full journey. Historical grades are preserved.
+- [occurrence-observations.json](occurrence-observations.json) retains the first
+  successful retrieval diagnostic: 20 calls and 80 authenticated live rows per
+  checkout, with `perform-export` and `feedback-miss` missing. Some occurrence
+  responses report omission even though source coverage is complete.
+- [observations.json](observations.json) records the diagnostic with targeted
+  selection/read expansion: 24 calls and 82 authenticated rows per checkout,
+  covering all 21 evidence facts. Both active imports resolve to `game.ts`
+  originally and `projector-game.ts` after retargeting. The two added declarations
+  are read as `current` in the same server. Every excerpt is checked against
+  disk bytes and display coordinates before source is discarded from the report.
+- `rules.mjs` executes the actual TypeScript rule modules. It observes reveal
+  at (1, 2) original and (2, 2) edited. Opposite horizontal, wrong vertical,
+  missing slide, unlit wick, wrong room and far miss preserve the same state
+  object in both exports. Edited inactive `game.ts` fails at the edited target.
+
+These are label-guided checks, with names and files supplied by the oracle.
+They demonstrate a source-expansion remedy, not natural tool selection or a
+complete model explanation. No retrieval ranking or Rust product code changed.
+The source rule execution does not execute React hooks, click delivery, rendered
+feedback or the browser. The callback forwarding, round commit and dialog close
+remain grounded source inferences. Revealed state does not establish that the
+separate portrait modal opens. Provider usage, elapsed client costs, natural
+adoption, in-session retarget visibility and savings remain unknown.
+
+Run from the Astrograph root with the existing local released binary and fixture:
+
+```sh
+python3 -B benchmarks/frontend-lab/trace-qualification/qualification.py verify --fixture target/replay-review/projector-fixture --binary target/replay-review/astrograph
+python3 -B -m unittest discover -s benchmarks/frontend-lab/trace-qualification -p test_qualification.py -v
+python3 -B benchmarks/frontend-lab/trace-qualification/replay.py target/replay-review/astrograph target/replay-review/projector-fixture
+node benchmarks/frontend-lab/trace-qualification/rules.mjs target/replay-review/projector-fixture
+python3 -B benchmarks/selected_stdio.py target/replay-review/astrograph
+python3 -B -m unittest discover -s benchmarks/native-cli-trial -p test_trial.py -v
+git diff --check
+```
+
+All final checks passed: 13 prospective controls, 11 preserved preflight tests,
+both source exports, both rule modules, full diagnostic coverage in both trees,
+and selected-source freshness in scan and persistent modes. The freshness
+scenario is the **Stale selections** check selected from
+[the Rust verification guide](../../../../docs/rust-verification.md). It exercised
+the actual released Astrograph 2.1.0 binary, SHA-256
+`45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281`.
+No Rust source changed, so no rebuild or full Cargo gates were run here.
+The tests challenge same-length stale bytes, wrong checkout, symlinks, inactive
+module with correct answer text, wrong sibling export in the correct module,
+rendering geometry, missing forwarding edge, claim-level evidence laundering,
+split citations, invalid coordinates and permitted alternatives. Synthetic
+coverage controls always leave factual/edit/tool correctness unknown and never
+emit qualified.
+
+Friction: the first diagnostic requested occurrence limit 20; the real MCP
+boundary rejected it with `-32602`, “limit must be an integer from 1 to 10”.
+Correcting the caller to the advertised limit 10 allowed replay; no product or
+acceptance was changed. The previous all-lines handler requirement is retained
+as a failure control. Indexed exploration was unnecessary for these known pinned
+files; JCodeMunch tools are unavailable in this worker. LAN preview, GitHub
+inspection, commits, ledger writes and review were outside this worker's delivery.
+
+## Live qualification
+
+Run [launch.py](launch.py) from the committed freeze. The adapter verifies the
+full source inventories and generates exactly four isolated slots. It reuses
+the published [launcher](../../native-cli-trial/preflight.py) for executable
+checks, process deadlines, private auth handling and one-shot receipts.
+Use its `prepare` action first and inspect the resulting plans before
+`dispatch`. Both actions take the private receipt directory, prepared
+fixture parent, released executable and pinned model catalogue.
+
+Use the published [audit](../../native-cli-trial/audit.py) to verify source
+and tool scope, model settings and receipt identity. The treatment label
+`directed` maps to the audit's `mcp` arm. Bind blind per-fact judgments to
+answer digests and supporting claim indices. Qualification requires all four
+sessions to pass source, factual, citation, edit and provenance checks. An
+observed failure stops qualification. A matched ordinary-use cost comparison
+requires a separate contract and a `qualified` outcome.
