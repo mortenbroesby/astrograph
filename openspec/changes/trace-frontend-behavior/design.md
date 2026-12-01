@@ -31,3 +31,21 @@ Source inspection at commit `42935709115e8b74b0b5f33164360785912c79e4` changed t
 The March 8 technical report describes a progression from structural discovery to symbol metadata to a byte-addressed source read. Its large reductions measure the context returned for focused retrieval relative to broad reads. For Astrograph the actionable question is whether a compact list of candidates helps Codex pick the correct next step from an ordinary behavior description. Reuse the existing selection handles and verified reads for this experiment. Introduce a file outline only if the trials show callers need surrounding structure to choose a candidate. [Technical report, sections 3–5 and 9](https://github.com/jgravelle/jcodemunch-mcp/blob/42935709115e8b74b0b5f33164360785912c79e4/jcodemunch_whitepaper.pdf)
 
 The companion benchmark compares syntax-aligned retrieval with a fixed-chunk pipeline on three frameworks. Its search-then-fetch accounting repeats some chunks. Its Vue study also reports a drop in individual-export F1 from 93.3% to 64.1% despite lower cost. For our experiment, hold candidate order fixed when comparing result presentation, count each actual response once, and grade the connection between endpoints. Two relevant symbols can both be present while the claimed behavior between them is wrong. Include a same-file sibling export as a negative control. [Benchmark paper, sections 6–8](https://github.com/jgravelle/jcodemunch-mcp/blob/42935709115e8b74b0b5f33164360785912c79e4/benchmarks/whitepaper.md)
+
+
+## Preserve search evidence across the client boundary
+
+The server puts search rows in the text result and coverage in
+structured content. In the pinned Codex diagnostic, the provider received
+only the structured object, so a successful search could show complete
+coverage without giving Codex any source. Put the equivalent hit payload in
+the model-visible structured result. For compact mode, preserve the encoded
+result alongside its format identity and make the rows recoverable. Keep
+the text fallback for existing MCP consumers.
+
+Apply the same byte ceiling to the complete serialized result. Counting
+both representations may reduce the retained prefix at tight limits.
+Verify the actual candidate in both encodings and compare the retained
+matches under the observed budget. Leave the direct CLI and the other MCP
+tool response shapes alone. The live boundary check precedes the held-out
+qualification and makes no comparative cost claim.

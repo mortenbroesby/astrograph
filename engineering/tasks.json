@@ -1665,6 +1665,76 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "frontend-trace-search-evidence-delivery",
+    "status": "approved",
+    "depends_on": [
+      "frontend-trace-connecting-source"
+    ],
+    "goal": "Deliver exact current-source search evidence to ordinary Codex when it selects a directly visible Astrograph function, while preserving existing MCP consumers and result limits.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "Two no-hint matched diagnostics chose directly visible search_code first. Raw MCP text contained source hits, but the same search delivered only structured coverage metadata to Codex. Both sessions fell back to shell.",
+      "developer_benefit": "Codex can use the source and handles returned by the search it selected when tracing a control across files.",
+      "priority": "P1 current-source delivery prerequisite for the held-out qualification."
+    },
+    "acceptance": [
+      "Reproduce the loss on the released server in the actual pinned Codex client. Capture the matching MCP response and authenticated provider-visible output. Assert the raw response has search hits and the model-visible result lacks them. Verify the supported direct visibility setting without changing the shipped launcher defaults.",
+      "Provide the same search evidence in the structured result chosen by Codex. Keep the existing text hit representation, JSON/compact/auto behavior, exact source paths, coordinates, handle semantics and coverage/truncation notices usable by current clients. Enforce the full serialized result budget for every format. Keep shared retrieval, direct CLI output and other MCP tools unchanged.",
+      "Run boundary checks against the built adapter for exact source bytes, selections, sparse results and constrained budgets, with a failing legacy or mutated result. Use a directed boundary check of the directly visible candidate tools in the pinned Codex client on original and retargeted source, and retain every attempt. Verify exact source rows or selection handles reach the same provider request after an actual call, and verify any returned excerpts against current checkout bytes. Record fallback and any missing evidence. These diagnostic calls establish delivery, not qualification or comparative effectiveness."
+    ],
+    "specs": [
+      "openspec/changes/trace-frontend-behavior/tasks.md",
+      "openspec/changes/trace-frontend-behavior/design.md",
+      "docs/retrieval.md",
+      "specs/architecture/agent-interfaces.md",
+      "docs/rust-verification.md"
+    ],
+    "write_roots": [
+      "src/response.rs",
+      "docs/retrieval.md",
+      "rust/tests/cache.rs",
+      "rust/tests/stdio_contract.py",
+      "benchmarks/frontend-lab/trace-search-evidence-delivery/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
+    "id": "frontend-trace-direct-visibility",
+    "status": "approved",
+    "depends_on": [
+      "frontend-trace-search-evidence-delivery"
+    ],
+    "allowed_outcomes": [
+      "stopped",
+      "qualified"
+    ],
+    "goal": "Verify complete current-source control-to-state traces with directly visible Astrograph tools on held-out React interactions before and after retargeting.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "In #397 none of the four prototypes opened discovery, and all eight answers lacked complete citations. Two exploratory sessions with directly visible functions chose search_code first, then fell back to shell after Codex received coverage metadata without the retrieved source.",
+      "developer_benefit": "From one plain question, a developer can verify the route to a UI state change and which implementation runs after an edit, with Astrograph usable from the first request.",
+      "priority": "P1 developer-journey qualification before the separate matched effectiveness comparison."
+    },
+    "acceptance": [
+      "Independently label two fresh React controls and observable retargets that keep the old implementation present. Freeze source identities, one plain shared question per control with no tool, file or symbol hints, and exact citation alternatives for every material control-to-state connection. Before dispatch, demonstrate that a complete source-backed answer passes and answers with an omitted connecting citation or a stale target fail. Require proof for the links necessary to answer the visible behavior in the question.",
+      "Use a pinned Astrograph build containing the verified search delivery correction and the standard Codex launcher. The available arm uses only the supported Codex configuration mcp_servers.astrograph.omit_tools_from=[\"deferred\"] to expose its functions in the initial request. Verify the three exact public function definitions in the first request without invoking discovery, their absence in shell, and unchanged prompts in preflight and scored sessions. Freeze exactly eight fresh sessions, one shell and one directly visible Astrograph session for each interaction and source version. Match source, client, model, effort, user question, isolation and budgets within each pair. Keep shell available in every session and leave product defaults unchanged.",
+      "Retain and independently verify every attempt, final message, selected tool and supplied source span. Bind treatment-blind factual and citation grades to the exact final answer, source identity and frozen criteria. Qualify only if all four directly visible Astrograph sessions produce complete exact current-source traces and naturally use Astrograph for at least one source span cited by an independently supporting claim. Retain all shell results, failures, duplicate delivery and unknown attribution. Stop if any qualification requirement fails. Report no comparative quality or cost result from this qualification."
+    ],
+    "specs": [
+      "openspec/changes/trace-frontend-behavior/tasks.md",
+      "specs/architecture/agent-interfaces.md",
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/trace-direct-visibility/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "bounded-traversal-trial",
     "status": "approved",
     "depends_on": [
