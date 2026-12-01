@@ -122,7 +122,8 @@ integrated as `stopped`. Both directed sessions received the current import
 lines and omitted them from their answers. Neither discovery response offered
 the binding tool. `frontend-trace-evidence-handoff` tests whether a generic
 change helps Codex use that evidence in a complete answer. A separate matched
-effectiveness comparison requires a `qualified` outcome from the new contract.
+effectiveness comparison requires the dependency
+`frontend-trace-evidence-handoff@qualified`.
 
 ## 4. Verify the boundaries identified in the comparator review
 
