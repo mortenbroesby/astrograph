@@ -74,7 +74,7 @@ def verify(private, catalog):
               'private receipt directory required')
     frozen = t.read(t.HERE / 'freeze.json')
     visibility = t.load('ordinary_launch_visibility', t.HERE / 'guidance.py').inspect(
-        Path('/private/tmp/astro-ordinary-visibility.xtmlgfqr'))
+        (t.ROOT / 'target/replay-review/guidance-probe').resolve())
     t.require(visibility == frozen['guidance_preflight'], 'exact guidance delivery receipt changed')
     preparation = t.read(private / 'preparation.json')
     t.require(preparation['freeze_sha256'] == t.sha(t.HERE / 'freeze.json'), 'freeze changed')

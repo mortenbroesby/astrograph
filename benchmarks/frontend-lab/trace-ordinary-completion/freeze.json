@@ -196,7 +196,7 @@
         "id": "completion-status",
         "path": "demos/web-worker-comparison/index.tsx",
         "blob": "b7d3f75e13ebc0fbc2f249ddc4bbc5b3e63ec4ed",
-        "expected": "finish registers the frame completion callback, which writes the returned count into status.",
+        "expected": "begin initializes the frame observer. Its completion callback in finish writes the returned count into status.",
         "alternatives": [
           [
             [
@@ -210,6 +210,14 @@
             [
               46,
               46
+            ],
+            [
+              51,
+              51
+            ],
+            [
+              54,
+              54
             ]
           ]
         ],
@@ -226,6 +234,14 @@
             [
               1686,
               1785
+            ],
+            [
+              1820,
+              1850
+            ],
+            [
+              1901,
+              1938
             ]
           ]
         ]
@@ -392,7 +408,7 @@
         "id": "completion-status",
         "path": "demos/web-worker-comparison/index.tsx",
         "blob": "00b7ec04778a34827c2c9e0432150ead78c9fad5",
-        "expected": "finish registers the frame completion callback, which writes the returned count into status.",
+        "expected": "begin initializes the frame observer. Its completion callback in finish writes the returned count into status.",
         "alternatives": [
           [
             [
@@ -406,6 +422,14 @@
             [
               46,
               46
+            ],
+            [
+              51,
+              51
+            ],
+            [
+              54,
+              54
             ]
           ]
         ],
@@ -422,6 +446,14 @@
             [
               1698,
               1797
+            ],
+            [
+              1832,
+              1862
+            ],
+            [
+              1913,
+              1950
             ]
           ]
         ]
@@ -666,9 +698,9 @@
   "binary_sha256": "45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281",
   "model_catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
   "artifact_sha256": {
-    "benchmarks/frontend-lab/trace-ordinary-completion/trial.py": "0a60c465d84f90eda0547792fea5f80d79032797df258c3317ea71c31c56a2b7",
+    "benchmarks/frontend-lab/trace-ordinary-completion/trial.py": "8cd41a544ce28c56f5d898fbe6a0e51fb165c383f5e5bcb14bb9583e59918788",
     "benchmarks/frontend-lab/trace-ordinary-completion/proxy.py": "6f51ffd4607831c98bca9a2c7d13c18a90ae1c7b9fbd6cd58be5bc587e720a84",
-    "benchmarks/frontend-lab/trace-ordinary-completion/launch.py": "46c05ff118df4f61bb9a489596863ec50ff392490ce9f2facf0032c53c7da465",
+    "benchmarks/frontend-lab/trace-ordinary-completion/launch.py": "d8425da6caff615df88c541f4857d9b6bcbd7fea6ebe43a1d5fe3f7c97e8aeaf",
     "benchmarks/frontend-lab/trace-ordinary-completion/collect.py": "d50aa52fbb9a9c14d7ba8996f9cd0bf66b498252802a99f68fa5e5fea90ed69c",
     "benchmarks/frontend-lab/trace-ordinary-completion/replay.py": "eaf2faae319cac0649e4768d05f9a59f6da1dc9dcdd7dbf7ec92167df3ea1f25",
     "benchmarks/frontend-lab/trace-ordinary-completion/rules.mjs": "f8daeb2d092b1552576aeb5a16363c2aac3255e94549d99813f6866ea8a8a2a1",
@@ -699,5 +731,10 @@
   ],
   "optional_claims": "Exact prime count, divisibility algorithm, error handling, frame timing, worker behavior and measurements need additional supporting citations if asserted; not required for the question. Running-status wording needs index.tsx 51–55; selection control behavior needs 99–102 and 109. Button disabling needs 120. Selected limit handoff is already required by state-owner and handler.",
   "scoring": "Independent answer-digest-bound semantic review maps claims to frozen facts. Coordinates alone never qualify. Preserve failed, mixed and zero-use sessions.",
+  "attribution": [
+    "Join the provider-visible response to the actual Astrograph call ID. Authenticate path, exact source bytes and offsets, including partial line endpoints.",
+    "Require a material final binding citation supported by that response. Inspect all shell outputs delivered before the answer, including numbered reads, plain ranges and whole-file reads.",
+    "Record attribution as unknown when shell supplied the same cited material or when an unrecognized response prevents ruling out overlap. Preserve observed tool selection and delivery independently."
+  ],
   "gate": "Exactly four independently audited complete current-source answers, with uniquely attributable cited material Astrograph binding evidence in both prototypes. Otherwise stopped; no cost comparison."
 }

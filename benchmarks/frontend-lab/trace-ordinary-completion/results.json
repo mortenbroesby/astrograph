@@ -2,7 +2,7 @@
   "status": "prepared; controller pre-dispatch review and anchoring pending",
   "outcome": null,
   "base": "4c30a1200c1f43727c97be281a5b5a5b99fba735",
-  "freeze_sha256": "72c7498cae4230ed9925cb90ea38b1fd33c3386b34257f402129cea6afd2366a",
+  "freeze_sha256": "1dbdee81977c749bed67ea1bd364b7e1b2103c6d159f044bb3bfecbd193190ee",
   "slots": [
     {
       "slot": 1,
@@ -70,7 +70,7 @@
       "result": "PASS: original 41538, edited 9592, inactive sibling 41538; independent sieve agrees"
     },
     {
-      "command": "python3 -B benchmarks/frontend-lab/trace-ordinary-completion/guidance.py /private/tmp/astro-ordinary-visibility.xtmlgfqr",
+      "command": "python3 -B benchmarks/frontend-lab/trace-ordinary-completion/guidance.py target/replay-review/guidance-probe",
       "result": "PASS: hash-verified provider request with exact guidance, zero calls"
     },
     {

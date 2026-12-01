@@ -71,7 +71,7 @@ def freeze(fixture, binary, catalog):
         ('handler', 'index.tsx', [[83, 84], [86, 86]], 'runMain begins main mode and synchronously passes countPrimes(limit) result to finish.'),
         ('active-binding', 'index.tsx', [[6, 6]], 'Local named import binds countPrimes to the current implementation.'),
         ('count-range', '@active', None, 'Counts 2 plus odd primes through the active inclusive bound: 500,000 original; capped at 100,000 edited.'),
-        ('completion-status', 'index.tsx', [[32, 32], [41, 41], [46, 46]], 'finish registers the frame completion callback, which writes the returned count into status.'),
+        ('completion-status', 'index.tsx', [[32, 32], [41, 41], [46, 46], [51, 51], [54, 54]], 'begin initializes the frame observer. Its completion callback in finish writes the returned count into status.'),
         ('status-render', 'index.tsx', [[150, 151]], 'The status region renders that same component-owned status state.'),
     ]
     tasks = {}
@@ -131,6 +131,11 @@ def freeze(fixture, binary, catalog):
             'Shell/MCP overlap treated as unknown attribution unless independently uniquely verified.'],
         optional_claims='Exact prime count, divisibility algorithm, error handling, frame timing, worker behavior and measurements need additional supporting citations if asserted; not required for the question. Running-status wording needs index.tsx 51–55; selection control behavior needs 99–102 and 109. Button disabling needs 120. Selected limit handoff is already required by state-owner and handler.',
         scoring='Independent answer-digest-bound semantic review maps claims to frozen facts. Coordinates alone never qualify. Preserve failed, mixed and zero-use sessions.',
+        attribution=[
+            'Join the provider-visible response to the actual Astrograph call ID. Authenticate path, exact source bytes and offsets, including partial line endpoints.',
+            'Require a material final binding citation supported by that response. Inspect all shell outputs delivered before the answer, including numbered reads, plain ranges and whole-file reads.',
+            'Record attribution as unknown when shell supplied the same cited material or when an unrecognized response prevents ruling out overlap. Preserve observed tool selection and delivery independently.',
+        ],
         gate='Exactly four independently audited complete current-source answers, with uniquely attributable cited material Astrograph binding evidence in both prototypes. Otherwise stopped; no cost comparison.')
 
 
