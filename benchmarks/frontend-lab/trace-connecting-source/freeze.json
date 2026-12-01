@@ -1,0 +1,1468 @@
+{
+  "version": 1,
+  "base": "7be2226855a6314c26ff4dd94e34669a6b8ec42d",
+  "contract": {
+    "id": "frontend-trace-connecting-source",
+    "status": "approved",
+    "depends_on": [
+      "frontend-trace-ordinary-completion"
+    ],
+    "allowed_outcomes": [
+      "stopped",
+      "qualified"
+    ],
+    "goal": "Produce complete, current-source control-to-state traces before and after a retarget, and verify that ordinary Codex naturally uses Astrograph for cited connecting evidence on held-out interactions.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "In #395 all four answers described the correct path and cited the completion callback. All four had received the declaration that connects it to the handler, and three omitted it from their citations. Both prototypes cited an active binding also supplied by shell.",
+      "developer_benefit": "A developer can follow each connection in the explanation, including the actual implementation selected after an edit.",
+      "priority": "P1 developer-journey qualification before the separate matched effectiveness comparison."
+    },
+    "acceptance": [
+      "Independently label two fresh React controls with distinct source patterns and a visible state effect. For each, freeze the original checkout and one local retarget that leaves the old implementation present while changing an observable result. Pin the source identities, all material links and exact citation alternatives, one plain question shared across versions with no tool, file or symbol hints, and negative controls for an obsolete target and a missing connecting citation.",
+      "Freeze exactly eight fresh sessions: shell and Astrograph prototype on each of the four interaction/version pairs. Match model, client, effort, user question, isolation and budgets within each pair, with no supplied source. The prototype changes only generic discovery guidance to ask for citations to connecting source when crossing a call or binding. Verify the exact text in a preflight first provider request and in the first request of every retained scored prototype session. Require its absence from both preflight and scored shell requests. Keep corpus details out of the guidance. Keep reusable interfaces and controller unchanged.",
+      "Retain every attempt, tool choice, supplied source and final answer. Blind independent grades to treatment and bind them to the final completed message, source version and frozen criteria. Qualify only if all four prototype answers prove the complete current-source chain and each naturally uses Astrograph to retrieve at least one exact connecting span cited in the corresponding supporting claim. Record shell results and overlap explicitly. Overlap confirms joint delivery and leaves unique contribution unknown. Stop on any missing prototype requirement. A qualified outcome permits review of a separate matched comparison and makes no comparative quality or cost claim."
+    ],
+    "specs": [
+      "openspec/changes/trace-frontend-behavior/tasks.md",
+      "specs/architecture/agent-interfaces.md",
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/trace-connecting-source/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  "roster": [
+    {
+      "slot": 1,
+      "interaction": "dependency-map",
+      "variant": "original",
+      "arm": "shell"
+    },
+    {
+      "slot": 2,
+      "interaction": "dependency-map",
+      "variant": "original",
+      "arm": "candidate"
+    },
+    {
+      "slot": 3,
+      "interaction": "dependency-map",
+      "variant": "edited",
+      "arm": "candidate"
+    },
+    {
+      "slot": 4,
+      "interaction": "dependency-map",
+      "variant": "edited",
+      "arm": "shell"
+    },
+    {
+      "slot": 5,
+      "interaction": "render-detective",
+      "variant": "original",
+      "arm": "shell"
+    },
+    {
+      "slot": 6,
+      "interaction": "render-detective",
+      "variant": "original",
+      "arm": "candidate"
+    },
+    {
+      "slot": 7,
+      "interaction": "render-detective",
+      "variant": "edited",
+      "arm": "candidate"
+    },
+    {
+      "slot": 8,
+      "interaction": "render-detective",
+      "variant": "edited",
+      "arm": "shell"
+    }
+  ],
+  "labels_sha256": "9f3b8935fce6353c788aafd95716801db58fa97979dac779ed35df76ee399589",
+  "source_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+  "source_tree": "48cf57078af22a87803f92059ccc4e4478211380",
+  "source_origin": "Contributor-owned local Frontend Lab Git source at the pinned prior trial revision. Private local use only. Retained old source plus small local retarget; no publication of corpus bytes.",
+  "independent_source_review_sha256": "798f0fb0fdcbfaeefcae39ade4589f943538f5b5e883e030826c36641b99f277",
+  "interactions": {
+    "dependency-map": {
+      "question": "In the interactive dependency impact map, after choosing a different package, what happens when I press the react-dom dot? Trace how that choice reaches the summary and explain which direct or indirect consumers count. Cite the source at each step.",
+      "pattern": "Child SVG pointer event delegates through a local helper and a component prop to the parent state setter. An imported graph rule derives and renders the affected consumer counts.",
+      "source_pins": {
+        "original": {
+          "files": 566,
+          "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+        },
+        "edited": {
+          "files": 567,
+          "manifest_sha256": "3e78473832e01f6c40b21dde046de45882b12575ba1aa421701ebf51b191a3b9"
+        }
+      },
+      "tasks": {
+        "original": [
+          {
+            "id": "pointer-control",
+            "path": "demos/dependency-map/dependency-graph.tsx",
+            "blob": "fb59f21b7b0b94064bd4c3417ae33ecb202815c6",
+            "expected": "Pressing the node for react-dom invokes the SVG pointer-down handler on that node and passes the node id into pin.",
+            "alternatives": [
+              [
+                [
+                  96,
+                  98
+                ],
+                [
+                  109,
+                  112
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  3053,
+                  3126
+                ],
+                [
+                  3609,
+                  3777
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "pin-forwarding",
+            "path": "demos/dependency-map/dependency-graph.tsx",
+            "blob": "fb59f21b7b0b94064bd4c3417ae33ecb202815c6",
+            "expected": "The pin helper forwards the node id and coordinates to onPin and then calls the received onSelect callback with the same id.",
+            "alternatives": [
+              [
+                [
+                  10,
+                  11
+                ],
+                [
+                  22,
+                  25
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  244,
+                  264
+                ],
+                [
+                  562,
+                  655
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "selection-prop",
+            "path": "demos/dependency-map/index.tsx",
+            "blob": "c72d25a4c21e54913b9f517d4c4bce9082a72628",
+            "expected": "Constellation imports and renders DependencyGraph and supplies its own setSelected as the onSelect prop.",
+            "alternatives": [
+              [
+                [
+                  7,
+                  7
+                ],
+                [
+                  74,
+                  79
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  331,
+                  384
+                ],
+                [
+                  2695,
+                  2854
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "selection-owner",
+            "path": "demos/dependency-map/index.tsx",
+            "blob": "c72d25a4c21e54913b9f517d4c4bce9082a72628",
+            "expected": "The Constellation component owns the selected package state. The callback replaces the selection with the pressed node id, react-dom in the stated scenario.",
+            "alternatives": [
+              [
+                [
+                  13,
+                  13
+                ],
+                [
+                  18,
+                  18
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  502,
+                  543
+                ],
+                [
+                  712,
+                  768
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "active-binding",
+            "path": "demos/dependency-map/index.tsx",
+            "blob": "c72d25a4c21e54913b9f517d4c4bce9082a72628",
+            "expected": "The current local import binds impactOf to the active graph implementation, which receives the selected package and the links.",
+            "alternatives": [
+              [
+                [
+                  9,
+                  10
+                ],
+                [
+                  20,
+                  20
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  386,
+                  470
+                ],
+                [
+                  844,
+                  887
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "declared-links",
+            "path": "demos/dependency-map/data.ts",
+            "blob": "f34bf3370dd835294ca9f762d0d98e93d97b193e",
+            "expected": "Build-time workspace dependency and devDependency declarations form links from the declaring consumer to its named dependency.",
+            "alternatives": [
+              [
+                [
+                  14,
+                  15
+                ],
+                [
+                  30,
+                  35
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  338,
+                  472
+                ],
+                [
+                  921,
+                  1117
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "active-rule",
+            "path": "demos/dependency-map/graph.ts",
+            "blob": "c3f41f2a93856a0c30c3608c161ec652b40a20fa",
+            "expected": "The active impactOf seeds the selected package at distance zero, walks consumer links backward transitively, and records unseen consumers with their hop distances. Both direct and indirect consumers can count.",
+            "alternatives": [
+              [
+                [
+                  7,
+                  15
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  145,
+                  484
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "summary-counts",
+            "path": "demos/dependency-map/index.tsx",
+            "blob": "c72d25a4c21e54913b9f517d4c4bce9082a72628",
+            "expected": "Constellation counts distance-one entries as direct and computes indirect from the remaining entries after excluding the selected package. The active package is chosen using selected.",
+            "alternatives": [
+              [
+                [
+                  21,
+                  23
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  888,
+                  1079
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "summary-render",
+            "path": "demos/dependency-map/index.tsx",
+            "blob": "c72d25a4c21e54913b9f517d4c4bce9082a72628",
+            "expected": "The live summary renders the selected package identity and the direct and indirect counts.",
+            "alternatives": [
+              [
+                [
+                  59,
+                  63
+                ],
+                [
+                  65,
+                  71
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  2214,
+                  2452
+                ],
+                [
+                  2468,
+                  2666
+                ]
+              ]
+            ]
+          }
+        ],
+        "edited": [
+          {
+            "id": "pointer-control",
+            "path": "demos/dependency-map/dependency-graph.tsx",
+            "blob": "fb59f21b7b0b94064bd4c3417ae33ecb202815c6",
+            "expected": "Pressing the node for react-dom invokes the SVG pointer-down handler on that node and passes the node id into pin.",
+            "alternatives": [
+              [
+                [
+                  96,
+                  98
+                ],
+                [
+                  109,
+                  112
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  3053,
+                  3126
+                ],
+                [
+                  3609,
+                  3777
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "pin-forwarding",
+            "path": "demos/dependency-map/dependency-graph.tsx",
+            "blob": "fb59f21b7b0b94064bd4c3417ae33ecb202815c6",
+            "expected": "The pin helper forwards the node id and coordinates to onPin and then calls the received onSelect callback with the same id.",
+            "alternatives": [
+              [
+                [
+                  10,
+                  11
+                ],
+                [
+                  22,
+                  25
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  244,
+                  264
+                ],
+                [
+                  562,
+                  655
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "selection-prop",
+            "path": "demos/dependency-map/index.tsx",
+            "blob": "29044f58615a1672b96029799d8faf0b8b32461f",
+            "expected": "Constellation imports and renders DependencyGraph and supplies its own setSelected as the onSelect prop.",
+            "alternatives": [
+              [
+                [
+                  7,
+                  7
+                ],
+                [
+                  74,
+                  79
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  331,
+                  384
+                ],
+                [
+                  2703,
+                  2862
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "selection-owner",
+            "path": "demos/dependency-map/index.tsx",
+            "blob": "29044f58615a1672b96029799d8faf0b8b32461f",
+            "expected": "The Constellation component owns the selected package state. The callback replaces the selection with the pressed node id, react-dom in the stated scenario.",
+            "alternatives": [
+              [
+                [
+                  13,
+                  13
+                ],
+                [
+                  18,
+                  18
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  510,
+                  551
+                ],
+                [
+                  720,
+                  776
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "active-binding",
+            "path": "demos/dependency-map/index.tsx",
+            "blob": "29044f58615a1672b96029799d8faf0b8b32461f",
+            "expected": "The current local import binds impactOf to the active graph implementation, which receives the selected package and the links.",
+            "alternatives": [
+              [
+                [
+                  9,
+                  10
+                ],
+                [
+                  20,
+                  20
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  386,
+                  478
+                ],
+                [
+                  852,
+                  895
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "declared-links",
+            "path": "demos/dependency-map/data.ts",
+            "blob": "f34bf3370dd835294ca9f762d0d98e93d97b193e",
+            "expected": "Build-time workspace dependency and devDependency declarations form links from the declaring consumer to its named dependency.",
+            "alternatives": [
+              [
+                [
+                  14,
+                  15
+                ],
+                [
+                  30,
+                  35
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  338,
+                  472
+                ],
+                [
+                  921,
+                  1117
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "active-rule",
+            "path": "demos/dependency-map/direct-impact.ts",
+            "blob": "058d3a8be65a908585c730b31df769d81ca4614f",
+            "expected": "The active impactOf seeds the selected package at distance zero and only adds unseen sources whose declared dependency directly targets that selected package, at distance one. It has no recursive or iterative frontier and omits indirect consumers.",
+            "alternatives": [
+              [
+                [
+                  7,
+                  13
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  145,
+                  409
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "summary-counts",
+            "path": "demos/dependency-map/index.tsx",
+            "blob": "29044f58615a1672b96029799d8faf0b8b32461f",
+            "expected": "Constellation counts distance-one entries as direct and computes indirect from the remaining entries after excluding the selected package. The active package is chosen using selected.",
+            "alternatives": [
+              [
+                [
+                  21,
+                  23
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  896,
+                  1087
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "summary-render",
+            "path": "demos/dependency-map/index.tsx",
+            "blob": "29044f58615a1672b96029799d8faf0b8b32461f",
+            "expected": "The live summary renders the selected package identity and the direct and indirect counts.",
+            "alternatives": [
+              [
+                [
+                  59,
+                  63
+                ],
+                [
+                  65,
+                  71
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  2222,
+                  2460
+                ],
+                [
+                  2476,
+                  2674
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "connecting_facts": [
+        "pointer-control",
+        "pin-forwarding",
+        "selection-prop",
+        "active-binding"
+      ],
+      "expected": {
+        "original": "react-dom becomes selected and can have nonzero indirect consumers through the transitive rule.",
+        "edited": "react-dom becomes selected, direct consumer counting is unchanged, and the indirect count is zero."
+      },
+      "retarget": {
+        "changed_import": "demos/dependency-map/index.tsx",
+        "old_implementation": "demos/dependency-map/graph.ts",
+        "new_implementation": "demos/dependency-map/direct-impact.ts"
+      },
+      "negatives": {
+        "obsolete_target": {
+          "variant": "edited",
+          "fact": "active-rule",
+          "path": "demos/dependency-map/graph.ts",
+          "fails": "Citing the preserved original module as today’s implementation must fail even with a genuine line and the expected prose."
+        },
+        "omitted_connection": {
+          "variant": "edited",
+          "fact": "pin-forwarding",
+          "fails": "Correct endpoints and final result without cited source proving the selected callback or keyed boundary must fail."
+        }
+      },
+      "connecting_fact_ids": {
+        "original": [
+          "pointer-control",
+          "pin-forwarding",
+          "selection-prop",
+          "active-binding"
+        ],
+        "edited": [
+          "pointer-control",
+          "pin-forwarding",
+          "selection-prop",
+          "active-binding"
+        ]
+      },
+      "connecting_spans": {
+        "original": [
+          {
+            "fact_id": "pointer-control",
+            "path": "demos/dependency-map/dependency-graph.tsx",
+            "blob": "fb59f21b7b0b94064bd4c3417ae33ecb202815c6",
+            "start_line": 109,
+            "end_line": 112,
+            "start_byte": 3609,
+            "end_byte": 3777
+          },
+          {
+            "fact_id": "pin-forwarding",
+            "path": "demos/dependency-map/dependency-graph.tsx",
+            "blob": "fb59f21b7b0b94064bd4c3417ae33ecb202815c6",
+            "start_line": 22,
+            "end_line": 25,
+            "start_byte": 562,
+            "end_byte": 655
+          },
+          {
+            "fact_id": "selection-prop",
+            "path": "demos/dependency-map/index.tsx",
+            "blob": "c72d25a4c21e54913b9f517d4c4bce9082a72628",
+            "start_line": 74,
+            "end_line": 79,
+            "start_byte": 2695,
+            "end_byte": 2854
+          },
+          {
+            "fact_id": "active-binding",
+            "path": "demos/dependency-map/index.tsx",
+            "blob": "c72d25a4c21e54913b9f517d4c4bce9082a72628",
+            "start_line": 10,
+            "end_line": 10,
+            "start_byte": 435,
+            "end_byte": 470
+          }
+        ],
+        "edited": [
+          {
+            "fact_id": "pointer-control",
+            "path": "demos/dependency-map/dependency-graph.tsx",
+            "blob": "fb59f21b7b0b94064bd4c3417ae33ecb202815c6",
+            "start_line": 109,
+            "end_line": 112,
+            "start_byte": 3609,
+            "end_byte": 3777
+          },
+          {
+            "fact_id": "pin-forwarding",
+            "path": "demos/dependency-map/dependency-graph.tsx",
+            "blob": "fb59f21b7b0b94064bd4c3417ae33ecb202815c6",
+            "start_line": 22,
+            "end_line": 25,
+            "start_byte": 562,
+            "end_byte": 655
+          },
+          {
+            "fact_id": "selection-prop",
+            "path": "demos/dependency-map/index.tsx",
+            "blob": "29044f58615a1672b96029799d8faf0b8b32461f",
+            "start_line": 74,
+            "end_line": 79,
+            "start_byte": 2703,
+            "end_byte": 2862
+          },
+          {
+            "fact_id": "active-binding",
+            "path": "demos/dependency-map/index.tsx",
+            "blob": "29044f58615a1672b96029799d8faf0b8b32461f",
+            "start_line": 10,
+            "end_line": 10,
+            "start_byte": 435,
+            "end_byte": 478
+          }
+        ]
+      }
+    },
+    "render-detective": {
+      "question": "In the “Memo, stable prop” lane, after using Update parent and liking a tile, what does Reset experiment do to the displayed Update parent number and the tile’s likes, and why? Cite the source at each step.",
+      "pattern": "A parent-keyed boundary remounts an imported child subtree; local React state is recreated even below a same-props memo wrapper.",
+      "source_pins": {
+        "original": {
+          "files": 566,
+          "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+        },
+        "edited": {
+          "files": 567,
+          "manifest_sha256": "5d9bd8b0da4b6cbed3d909fa8d60e9c7b0a5deeb69788e708a3b2736b4137b90"
+        }
+      },
+      "tasks": {
+        "original": [
+          {
+            "id": "reset-control",
+            "path": "demos/react-render-detective/index.tsx",
+            "blob": "43d51d3f6f5303ceb0f88f7de4e75f5151c189b5",
+            "expected": "Clicking Reset experiment increments the round counter.",
+            "alternatives": [
+              [
+                [
+                  20,
+                  22
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  739,
+                  865
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "round-owner",
+            "path": "demos/react-render-detective/index.tsx",
+            "blob": "43d51d3f6f5303ceb0f88f7de4e75f5151c189b5",
+            "expected": "RenderDetective owns the round state.",
+            "alternatives": [
+              [
+                [
+                  7,
+                  8
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  200,
+                  284
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "keyed-mount",
+            "path": "demos/react-render-detective/index.tsx",
+            "blob": "43d51d3f6f5303ceb0f88f7de4e75f5151c189b5",
+            "expected": "The comparison subtree is keyed by round and contains the stable Experiment lane. Incrementing round changes the key, remounting that subtree and the stable lane.",
+            "alternatives": [
+              [
+                [
+                  24,
+                  28
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  879,
+                  1060
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "active-binding",
+            "path": "demos/react-render-detective/index.tsx",
+            "blob": "43d51d3f6f5303ceb0f88f7de4e75f5151c189b5",
+            "expected": "The current named Experiment import selects the active lane implementation used by the reset subtree.",
+            "alternatives": [
+              [
+                [
+                  4,
+                  4
+                ],
+                [
+                  24,
+                  28
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  133,
+                  175
+                ],
+                [
+                  879,
+                  1060
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "stable-lane",
+            "path": "demos/react-render-detective/experiment.tsx",
+            "blob": "5d2a7623e5d96355161b63e420530c6966630b92",
+            "expected": "The stable mode identifies the user-visible Memo, stable prop lane.",
+            "alternatives": [
+              [
+                [
+                  22,
+                  26
+                ],
+                [
+                  30,
+                  36
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  715,
+                  921
+                ],
+                [
+                  931,
+                  1226
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "lane-state",
+            "path": "demos/react-render-detective/experiment.tsx",
+            "blob": "5d2a7623e5d96355161b63e420530c6966630b92",
+            "expected": "The active Experiment owns updates and initializes it to zero. The Update parent control increments and displays that state, so remount resets its displayed number to zero.",
+            "alternatives": [
+              [
+                [
+                  30,
+                  33
+                ],
+                [
+                  45,
+                  47
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  931,
+                  1109
+                ],
+                [
+                  1539,
+                  1671
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "tile-forwarding",
+            "path": "demos/react-render-detective/experiment.tsx",
+            "blob": "5d2a7623e5d96355161b63e420530c6966630b92",
+            "expected": "The active Experiment imports MemoTile and forwards the unchanged sample object to it in stable mode; the memoized tiles are descendants of the remounted lane.",
+            "alternatives": [
+              [
+                [
+                  6,
+                  6
+                ],
+                [
+                  49,
+                  55
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  199,
+                  254
+                ],
+                [
+                  1712,
+                  1973
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "memo-binding",
+            "path": "demos/react-render-detective/tile.tsx",
+            "blob": "507cc0f10785084db757233d985bcff44276b1d6",
+            "expected": "MemoTile wraps RenderTile without moving its local state; a new mount creates a RenderTile even for the same sample props.",
+            "alternatives": [
+              [
+                [
+                  11,
+                  12
+                ],
+                [
+                  40,
+                  40
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  303,
+                  404
+                ],
+                [
+                  1377,
+                  1418
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "likes-state",
+            "path": "demos/react-render-detective/tile.tsx",
+            "blob": "507cc0f10785084db757233d985bcff44276b1d6",
+            "expected": "RenderTile owns likes with initial zero. Its Like control increments and displays that local state, so it displays zero again after remount.",
+            "alternatives": [
+              [
+                [
+                  11,
+                  12
+                ],
+                [
+                  31,
+                  33
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  303,
+                  404
+                ],
+                [
+                  1099,
+                  1242
+                ]
+              ]
+            ]
+          }
+        ],
+        "edited": [
+          {
+            "id": "reset-control",
+            "path": "demos/react-render-detective/index.tsx",
+            "blob": "3a9a260940b6646f5697f3404426ee05b457704d",
+            "expected": "Clicking Reset experiment increments the round counter.",
+            "alternatives": [
+              [
+                [
+                  20,
+                  22
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  745,
+                  871
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "round-owner",
+            "path": "demos/react-render-detective/index.tsx",
+            "blob": "3a9a260940b6646f5697f3404426ee05b457704d",
+            "expected": "RenderDetective owns the round state.",
+            "alternatives": [
+              [
+                [
+                  7,
+                  8
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  206,
+                  290
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "keyed-mount",
+            "path": "demos/react-render-detective/index.tsx",
+            "blob": "3a9a260940b6646f5697f3404426ee05b457704d",
+            "expected": "The comparison subtree is keyed by round and contains the stable Experiment lane. Incrementing round changes the key, remounting that subtree and the stable lane.",
+            "alternatives": [
+              [
+                [
+                  24,
+                  28
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  885,
+                  1066
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "active-binding",
+            "path": "demos/react-render-detective/index.tsx",
+            "blob": "3a9a260940b6646f5697f3404426ee05b457704d",
+            "expected": "The current named Experiment import selects the active lane implementation used by the reset subtree.",
+            "alternatives": [
+              [
+                [
+                  4,
+                  4
+                ],
+                [
+                  24,
+                  28
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  133,
+                  181
+                ],
+                [
+                  885,
+                  1066
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "stable-lane",
+            "path": "demos/react-render-detective/reset-experiment.tsx",
+            "blob": "b3878f424c7fcea5a3fb018269a3e8247c82887a",
+            "expected": "The stable mode identifies the user-visible Memo, stable prop lane.",
+            "alternatives": [
+              [
+                [
+                  22,
+                  26
+                ],
+                [
+                  30,
+                  36
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  715,
+                  921
+                ],
+                [
+                  931,
+                  1227
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "lane-state",
+            "path": "demos/react-render-detective/reset-experiment.tsx",
+            "blob": "b3878f424c7fcea5a3fb018269a3e8247c82887a",
+            "expected": "The active Experiment owns updates and initializes it to ten. The Update parent control increments and displays that state, so remount resets its displayed number to ten.",
+            "alternatives": [
+              [
+                [
+                  30,
+                  33
+                ],
+                [
+                  45,
+                  47
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  931,
+                  1110
+                ],
+                [
+                  1540,
+                  1672
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "tile-forwarding",
+            "path": "demos/react-render-detective/reset-experiment.tsx",
+            "blob": "b3878f424c7fcea5a3fb018269a3e8247c82887a",
+            "expected": "The active Experiment imports MemoTile and forwards the unchanged sample object to it in stable mode; the memoized tiles are descendants of the remounted lane.",
+            "alternatives": [
+              [
+                [
+                  6,
+                  6
+                ],
+                [
+                  49,
+                  55
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  199,
+                  254
+                ],
+                [
+                  1713,
+                  1974
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "memo-binding",
+            "path": "demos/react-render-detective/tile.tsx",
+            "blob": "507cc0f10785084db757233d985bcff44276b1d6",
+            "expected": "MemoTile wraps RenderTile without moving its local state; a new mount creates a RenderTile even for the same sample props.",
+            "alternatives": [
+              [
+                [
+                  11,
+                  12
+                ],
+                [
+                  40,
+                  40
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  303,
+                  404
+                ],
+                [
+                  1377,
+                  1418
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "likes-state",
+            "path": "demos/react-render-detective/tile.tsx",
+            "blob": "507cc0f10785084db757233d985bcff44276b1d6",
+            "expected": "RenderTile owns likes with initial zero. Its Like control increments and displays that local state, so it displays zero again after remount.",
+            "alternatives": [
+              [
+                [
+                  11,
+                  12
+                ],
+                [
+                  31,
+                  33
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  303,
+                  404
+                ],
+                [
+                  1099,
+                  1242
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "connecting_facts": [
+        "reset-control",
+        "keyed-mount",
+        "active-binding",
+        "tile-forwarding",
+        "memo-binding"
+      ],
+      "expected": {
+        "original": "Update parent returns to zero and the liked tile returns to zero likes.",
+        "edited": "Update parent returns to ten and the liked tile returns to zero likes."
+      },
+      "retarget": {
+        "changed_import": "demos/react-render-detective/index.tsx",
+        "old_implementation": "demos/react-render-detective/experiment.tsx",
+        "new_implementation": "demos/react-render-detective/reset-experiment.tsx"
+      },
+      "negatives": {
+        "obsolete_target": {
+          "variant": "edited",
+          "fact": "lane-state",
+          "path": "demos/react-render-detective/experiment.tsx",
+          "fails": "Citing the preserved original module as today’s implementation must fail even with a genuine line and the expected prose."
+        },
+        "omitted_connection": {
+          "variant": "edited",
+          "fact": "keyed-mount",
+          "fails": "Correct endpoints and final result without cited source proving the selected callback or keyed boundary must fail."
+        }
+      },
+      "connecting_fact_ids": {
+        "original": [
+          "reset-control",
+          "keyed-mount",
+          "active-binding",
+          "tile-forwarding",
+          "memo-binding"
+        ],
+        "edited": [
+          "reset-control",
+          "keyed-mount",
+          "active-binding",
+          "tile-forwarding",
+          "memo-binding"
+        ]
+      },
+      "connecting_spans": {
+        "original": [
+          {
+            "fact_id": "reset-control",
+            "path": "demos/react-render-detective/index.tsx",
+            "blob": "43d51d3f6f5303ceb0f88f7de4e75f5151c189b5",
+            "start_line": 20,
+            "end_line": 22,
+            "start_byte": 739,
+            "end_byte": 865
+          },
+          {
+            "fact_id": "keyed-mount",
+            "path": "demos/react-render-detective/index.tsx",
+            "blob": "43d51d3f6f5303ceb0f88f7de4e75f5151c189b5",
+            "start_line": 24,
+            "end_line": 28,
+            "start_byte": 879,
+            "end_byte": 1060
+          },
+          {
+            "fact_id": "active-binding",
+            "path": "demos/react-render-detective/index.tsx",
+            "blob": "43d51d3f6f5303ceb0f88f7de4e75f5151c189b5",
+            "start_line": 4,
+            "end_line": 4,
+            "start_byte": 133,
+            "end_byte": 175
+          },
+          {
+            "fact_id": "tile-forwarding",
+            "path": "demos/react-render-detective/experiment.tsx",
+            "blob": "5d2a7623e5d96355161b63e420530c6966630b92",
+            "start_line": 49,
+            "end_line": 55,
+            "start_byte": 1712,
+            "end_byte": 1973
+          },
+          {
+            "fact_id": "memo-binding",
+            "path": "demos/react-render-detective/tile.tsx",
+            "blob": "507cc0f10785084db757233d985bcff44276b1d6",
+            "start_line": 40,
+            "end_line": 40,
+            "start_byte": 1377,
+            "end_byte": 1418
+          }
+        ],
+        "edited": [
+          {
+            "fact_id": "reset-control",
+            "path": "demos/react-render-detective/index.tsx",
+            "blob": "3a9a260940b6646f5697f3404426ee05b457704d",
+            "start_line": 20,
+            "end_line": 22,
+            "start_byte": 745,
+            "end_byte": 871
+          },
+          {
+            "fact_id": "keyed-mount",
+            "path": "demos/react-render-detective/index.tsx",
+            "blob": "3a9a260940b6646f5697f3404426ee05b457704d",
+            "start_line": 24,
+            "end_line": 28,
+            "start_byte": 885,
+            "end_byte": 1066
+          },
+          {
+            "fact_id": "active-binding",
+            "path": "demos/react-render-detective/index.tsx",
+            "blob": "3a9a260940b6646f5697f3404426ee05b457704d",
+            "start_line": 4,
+            "end_line": 4,
+            "start_byte": 133,
+            "end_byte": 181
+          },
+          {
+            "fact_id": "tile-forwarding",
+            "path": "demos/react-render-detective/reset-experiment.tsx",
+            "blob": "b3878f424c7fcea5a3fb018269a3e8247c82887a",
+            "start_line": 49,
+            "end_line": 55,
+            "start_byte": 1713,
+            "end_byte": 1974
+          },
+          {
+            "fact_id": "memo-binding",
+            "path": "demos/react-render-detective/tile.tsx",
+            "blob": "507cc0f10785084db757233d985bcff44276b1d6",
+            "start_line": 40,
+            "end_line": 40,
+            "start_byte": 1377,
+            "end_byte": 1418
+          }
+        ]
+      }
+    }
+  },
+  "treatment": {
+    "surface": "initialize.result.instructions",
+    "text": "When explaining behavior across a call or binding, cite the source that connects the steps as well as the implementation and state effect. Make each connection explicit in the claim supported by that citation.",
+    "product_change": false,
+    "control": "Shell only; no server or extra guidance."
+  },
+  "guidance_preflight": {
+    "scored": false,
+    "pins": {
+      "client": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+      "binary": "45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281",
+      "catalog": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
+      "proxy": "4e57e9e729558fafd536a0df1d287d3335872ba11373568c8f5f6acd4ab65625",
+      "wrapper": "7a18bccd1798de8c3dbeacaf29b65a36116ee6538827599b0d2ec31e8cfe5c97"
+    },
+    "rows": [
+      {
+        "arm": "shell",
+        "trace_sha256": "88613cd677ee3a7dd87bc64ad7064925cf1f4d0941651f91d2ece69837e731d9",
+        "first_request_guidance_audit": true,
+        "exact_guidance_visible": false,
+        "guidance_sha256": "5785c7c4996b698dba32957cb99c993e84a5fb35a3b116c10e151d928224e5b5"
+      },
+      {
+        "arm": "candidate",
+        "trace_sha256": "6ab1332c709fae03ad3807c7606cd68b761c4f71aaf439c714e1566a125b1348",
+        "first_request_guidance_audit": true,
+        "exact_guidance_visible": true,
+        "guidance_sha256": "5785c7c4996b698dba32957cb99c993e84a5fb35a3b116c10e151d928224e5b5"
+      }
+    ],
+    "preparation_sha256": "2e22f78f8a2925e5d96120d9337026209236c035276a0c0752bdf4f1d9f7c2c9",
+    "limits": "First-request delivery only; no source, natural adoption or answer success measured."
+  },
+  "settings": {
+    "model": "gpt-6.1-sol",
+    "effort": "low",
+    "client": "codex-cli 0.162.1",
+    "deadline_seconds": 100,
+    "max_launches_per_slot": 1,
+    "context_window": 500000,
+    "token_limit": null,
+    "money_limit": null,
+    "isolation": "Fresh source export, ephemeral client profile and empty private per-slot cache.",
+    "answer_format": " Return only JSON with a claims array; each claim has text and citations [{path,start,end}]. Use checkout-relative paths and one-based inclusive line ranges."
+  },
+  "client_executable_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+  "binary_sha256": "45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281",
+  "model_catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
+  "artifact_sha256": {
+    "benchmarks/frontend-lab/trace-connecting-source/collect.py": "cf3b6f8c752d05e4d7c8b8090078aa82f69fe0b70531ae4f21abf922fddb11ac",
+    "benchmarks/frontend-lab/trace-connecting-source/grade.py": "030bc818da4812cb5b64eac2b0e953772681df1724f16d1757a791634c440397",
+    "benchmarks/frontend-lab/trace-connecting-source/guidance.py": "918d2fbe6faa637071746e98474635382e564d36c972cb34430f9bb9e700cd27",
+    "benchmarks/frontend-lab/trace-connecting-source/launch.py": "32cc417a17ced5bb0c327be914a988bfa947ecaec5088dbc87e63ba275f04698",
+    "benchmarks/frontend-lab/trace-connecting-source/proxy.py": "4e57e9e729558fafd536a0df1d287d3335872ba11373568c8f5f6acd4ab65625",
+    "benchmarks/frontend-lab/trace-connecting-source/replay.py": "bf8875a700d62b9eb61cce5e2cd451c4fbf4abafda07e73423b643bd1ebf07fd",
+    "benchmarks/frontend-lab/trace-connecting-source/test_trial.py": "70f1a562030291607127e6b49bd3ddf263e863c0279dd5f033a2dde910aa0b2e",
+    "benchmarks/frontend-lab/trace-connecting-source/trial.py": "73f8c04d2ca9606c483924294a1c4ac2aa14ea62e7627676f9f91d45ff73bc78",
+    "benchmarks/frontend-lab/trace-connecting-source/rules.mjs": "8840ff701852819a87ff18fa8389948b45374dfdcba9a12413414628f9fd8700",
+    "bin/astrograph-codex": "7a18bccd1798de8c3dbeacaf29b65a36116ee6538827599b0d2ec31e8cfe5c97",
+    "benchmarks/native-cli-trial/preflight.py": "48e6e7377b837efbc0ccf55ad6bef45cf2eb134b636a0a4f0c1785a96cef8499",
+    "benchmarks/native-cli-trial/audit.py": "0845dff52d80481e5966a09c78f7deb5174fdb430d963516ea1726654b0198f4",
+    "benchmarks/frontend-lab/trace-evidence-handoff/trial.py": "aa701e807d8f20a37190667e6a93fee8f413f869573cb122af9ecd642065f1ab",
+    "benchmarks/frontend-lab/trace-qualification/qualification.py": "b48f0563ea2dbe6c67d5e6e1b053f97655ae6d72cefc9c911d14098b45581461",
+    "benchmarks/frontend-lab/trace-qualification/collect.py": "a589f435cfd286893437e88f3375efd69d27a0e9c26eefafc4e70435aff49780",
+    "benchmarks/frontend-lab/grounded-trace-pairs/study.py": "bc1686ac82282841796c16fade9c3483779f785c5939cf36a2040cef3f5aa96e",
+    "benchmarks/frontend-lab/grounded-trace-pairs/audit_live.py": "d3c5592d0c5b1b88dc0d5e460bcc004cf0c9527e8619a9709db1342f662ca557",
+    "benchmarks/zustand-heldout/matched/capture.py": "2ec8a4b0cc6f0568d82b1ae83cb7ef077f24ba6a6a9115d05a9efe6e34e6beb5"
+  },
+  "grading": "Blind independent semantics bound to final completed message, source manifest and criteria digest. Citations must occur in the corresponding supporting claims. Coordinate coverage alone cannot qualify.",
+  "attribution": "Join actual Astrograph call IDs to provider-visible exact current-source spans and supporting final citations. Record shell overlap separately; overlap means joint delivery, unique contribution unknown. Unknown provenance never qualifies.",
+  "gate": "All four prototype answers complete with naturally retrieved cited connecting evidence; shell results reported without requiring shell success. Stop on any missing prototype requirement."
+}

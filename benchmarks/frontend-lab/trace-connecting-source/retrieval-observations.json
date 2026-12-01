@@ -1,0 +1,269 @@
+{
+  "kind": "Offline label-guided public stdio replay",
+  "rows": [
+    {
+      "interaction": "dependency-map",
+      "variant": "original",
+      "arm": "released",
+      "status": "resolved",
+      "endpoints": {
+        "import": {
+          "path": "demos/dependency-map/index.tsx",
+          "start_byte": 435,
+          "end_byte": 470,
+          "start_line": 10,
+          "end_line": 10,
+          "blob": "c72d25a4c21e54913b9f517d4c4bce9082a72628",
+          "span_sha256": "7e6333cc34e45b7d1eeb48f0490b450c8e4b48ee38b8ff505b7599fe920ad015"
+        },
+        "destination": {
+          "path": "demos/dependency-map/graph.ts",
+          "start_byte": 152,
+          "end_byte": 486,
+          "start_line": 7,
+          "end_line": 16,
+          "blob": "c3f41f2a93856a0c30c3608c161ec652b40a20fa",
+          "span_sha256": "6b5460b3ad3bbb41333020d62ab38d6b2813757ad83fb4f1d693572fb5e761c8"
+        }
+      },
+      "exact_current_source_bytes": true,
+      "result_sha256": "569dbdbbc58e1a5f0f469dcb3a33ffb0de933b3c5fb80d6d9ac8a7c18b0bc6b0"
+    },
+    {
+      "interaction": "dependency-map",
+      "variant": "original",
+      "arm": "candidate",
+      "status": "resolved",
+      "endpoints": {
+        "import": {
+          "path": "demos/dependency-map/index.tsx",
+          "start_byte": 435,
+          "end_byte": 470,
+          "start_line": 10,
+          "end_line": 10,
+          "blob": "c72d25a4c21e54913b9f517d4c4bce9082a72628",
+          "span_sha256": "7e6333cc34e45b7d1eeb48f0490b450c8e4b48ee38b8ff505b7599fe920ad015"
+        },
+        "destination": {
+          "path": "demos/dependency-map/graph.ts",
+          "start_byte": 152,
+          "end_byte": 486,
+          "start_line": 7,
+          "end_line": 16,
+          "blob": "c3f41f2a93856a0c30c3608c161ec652b40a20fa",
+          "span_sha256": "6b5460b3ad3bbb41333020d62ab38d6b2813757ad83fb4f1d693572fb5e761c8"
+        }
+      },
+      "exact_current_source_bytes": true,
+      "result_sha256": "569dbdbbc58e1a5f0f469dcb3a33ffb0de933b3c5fb80d6d9ac8a7c18b0bc6b0"
+    },
+    {
+      "interaction": "dependency-map",
+      "variant": "edited",
+      "arm": "released",
+      "status": "resolved",
+      "endpoints": {
+        "import": {
+          "path": "demos/dependency-map/index.tsx",
+          "start_byte": 435,
+          "end_byte": 478,
+          "start_line": 10,
+          "end_line": 10,
+          "blob": "29044f58615a1672b96029799d8faf0b8b32461f",
+          "span_sha256": "d475f1d8f3213b7417771b56b300047a3c15f0ae7bae281975d3f78b2a92cb54"
+        },
+        "destination": {
+          "path": "demos/dependency-map/direct-impact.ts",
+          "start_byte": 152,
+          "end_byte": 411,
+          "start_line": 7,
+          "end_line": 14,
+          "blob": "058d3a8be65a908585c730b31df769d81ca4614f",
+          "span_sha256": "ab34f22af9ea748a47670ac92de1302cb57522db6d6afcf200083b6cdde90c8b"
+        }
+      },
+      "exact_current_source_bytes": true,
+      "result_sha256": "4deeb91b6694d1e9cb813d9b6fd22d9674a830b38a59e2187c6ed6400e1d0afe"
+    },
+    {
+      "interaction": "dependency-map",
+      "variant": "edited",
+      "arm": "candidate",
+      "status": "resolved",
+      "endpoints": {
+        "import": {
+          "path": "demos/dependency-map/index.tsx",
+          "start_byte": 435,
+          "end_byte": 478,
+          "start_line": 10,
+          "end_line": 10,
+          "blob": "29044f58615a1672b96029799d8faf0b8b32461f",
+          "span_sha256": "d475f1d8f3213b7417771b56b300047a3c15f0ae7bae281975d3f78b2a92cb54"
+        },
+        "destination": {
+          "path": "demos/dependency-map/direct-impact.ts",
+          "start_byte": 152,
+          "end_byte": 411,
+          "start_line": 7,
+          "end_line": 14,
+          "blob": "058d3a8be65a908585c730b31df769d81ca4614f",
+          "span_sha256": "ab34f22af9ea748a47670ac92de1302cb57522db6d6afcf200083b6cdde90c8b"
+        }
+      },
+      "exact_current_source_bytes": true,
+      "result_sha256": "4deeb91b6694d1e9cb813d9b6fd22d9674a830b38a59e2187c6ed6400e1d0afe"
+    },
+    {
+      "interaction": "render-detective",
+      "variant": "original",
+      "arm": "released",
+      "status": "resolved",
+      "endpoints": {
+        "import": {
+          "path": "demos/react-render-detective/index.tsx",
+          "start_byte": 133,
+          "end_byte": 175,
+          "start_line": 4,
+          "end_line": 4,
+          "blob": "43d51d3f6f5303ceb0f88f7de4e75f5151c189b5",
+          "span_sha256": "97285d704e9b5b97135bffe363654dae1e059e39c6796a2d21b7a4ab0d79f378"
+        },
+        "destination": {
+          "path": "demos/react-render-detective/experiment.tsx",
+          "start_byte": 938,
+          "end_byte": 2008,
+          "start_line": 30,
+          "end_line": 59,
+          "blob": "5d2a7623e5d96355161b63e420530c6966630b92",
+          "span_sha256": "55c796fc50c5d2d780a4916f90e6286e563272c0b6352cfaa203c47543621645"
+        }
+      },
+      "exact_current_source_bytes": true,
+      "result_sha256": "f2c560334a0032a8cb67872550982348a1ac374a9884b8974e040156d4754026"
+    },
+    {
+      "interaction": "render-detective",
+      "variant": "original",
+      "arm": "candidate",
+      "status": "resolved",
+      "endpoints": {
+        "import": {
+          "path": "demos/react-render-detective/index.tsx",
+          "start_byte": 133,
+          "end_byte": 175,
+          "start_line": 4,
+          "end_line": 4,
+          "blob": "43d51d3f6f5303ceb0f88f7de4e75f5151c189b5",
+          "span_sha256": "97285d704e9b5b97135bffe363654dae1e059e39c6796a2d21b7a4ab0d79f378"
+        },
+        "destination": {
+          "path": "demos/react-render-detective/experiment.tsx",
+          "start_byte": 938,
+          "end_byte": 2008,
+          "start_line": 30,
+          "end_line": 59,
+          "blob": "5d2a7623e5d96355161b63e420530c6966630b92",
+          "span_sha256": "55c796fc50c5d2d780a4916f90e6286e563272c0b6352cfaa203c47543621645"
+        }
+      },
+      "exact_current_source_bytes": true,
+      "result_sha256": "f2c560334a0032a8cb67872550982348a1ac374a9884b8974e040156d4754026"
+    },
+    {
+      "interaction": "render-detective",
+      "variant": "edited",
+      "arm": "released",
+      "status": "resolved",
+      "endpoints": {
+        "import": {
+          "path": "demos/react-render-detective/index.tsx",
+          "start_byte": 133,
+          "end_byte": 181,
+          "start_line": 4,
+          "end_line": 4,
+          "blob": "3a9a260940b6646f5697f3404426ee05b457704d",
+          "span_sha256": "9eb43795eb9430120e54e26416c44bf35499d4e5522b6655eb443b1308013e81"
+        },
+        "destination": {
+          "path": "demos/react-render-detective/reset-experiment.tsx",
+          "start_byte": 938,
+          "end_byte": 2009,
+          "start_line": 30,
+          "end_line": 59,
+          "blob": "b3878f424c7fcea5a3fb018269a3e8247c82887a",
+          "span_sha256": "c42ddd9f44f1cca4199262bf4bda0dc3bfde7d91f4dfe8b2bf83345cb559c553"
+        }
+      },
+      "exact_current_source_bytes": true,
+      "result_sha256": "7fe77c44d287fb7ed2976769ba6920a804b3abf461cbabdd848cb364a551130b"
+    },
+    {
+      "interaction": "render-detective",
+      "variant": "edited",
+      "arm": "candidate",
+      "status": "resolved",
+      "endpoints": {
+        "import": {
+          "path": "demos/react-render-detective/index.tsx",
+          "start_byte": 133,
+          "end_byte": 181,
+          "start_line": 4,
+          "end_line": 4,
+          "blob": "3a9a260940b6646f5697f3404426ee05b457704d",
+          "span_sha256": "9eb43795eb9430120e54e26416c44bf35499d4e5522b6655eb443b1308013e81"
+        },
+        "destination": {
+          "path": "demos/react-render-detective/reset-experiment.tsx",
+          "start_byte": 938,
+          "end_byte": 2009,
+          "start_line": 30,
+          "end_line": 59,
+          "blob": "b3878f424c7fcea5a3fb018269a3e8247c82887a",
+          "span_sha256": "c42ddd9f44f1cca4199262bf4bda0dc3bfde7d91f4dfe8b2bf83345cb559c553"
+        }
+      },
+      "exact_current_source_bytes": true,
+      "result_sha256": "7fe77c44d287fb7ed2976769ba6920a804b3abf461cbabdd848cb364a551130b"
+    }
+  ],
+  "negative_controls": [
+    {
+      "interaction": "dependency-map",
+      "control": "obsolete_target",
+      "rejected": true,
+      "missing": [
+        "active-rule"
+      ],
+      "semantic_grade": null
+    },
+    {
+      "interaction": "dependency-map",
+      "control": "omitted_connection",
+      "rejected": true,
+      "missing": [
+        "pin-forwarding"
+      ],
+      "semantic_grade": null
+    },
+    {
+      "interaction": "render-detective",
+      "control": "obsolete_target",
+      "rejected": true,
+      "missing": [
+        "lane-state"
+      ],
+      "semantic_grade": null
+    },
+    {
+      "interaction": "render-detective",
+      "control": "omitted_connection",
+      "rejected": true,
+      "missing": [
+        "keyed-mount"
+      ],
+      "semantic_grade": null
+    }
+  ],
+  "schema_and_retrieval_equivalence": true,
+  "limits": "Supplied binding seeds; not natural adoption, completed answers or browser execution."
+}

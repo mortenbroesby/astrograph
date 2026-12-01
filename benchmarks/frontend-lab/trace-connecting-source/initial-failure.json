@@ -1,0 +1,11 @@
+{
+  "base": "7be2226855a6314c26ff4dd94e34669a6b8ec42d",
+  "prior": "benchmarks/frontend-lab/trace-ordinary-completion/results.json",
+  "prior_sha256": "1e81dbb7e85acdd2441ec4a19c84404a0f095cd0784a2d6ffa23732111a7408c",
+  "developer_failure": "Three of four ordinary completion answers omitted the connecting finish declaration despite receiving it; both prototypes lacked a complete cited chain.",
+  "first_command": "python3 -B -m unittest discover -s benchmarks/frontend-lab/trace-connecting-source -p test_trial.py -v",
+  "first_exit_code": 1,
+  "first_error": "ModuleNotFoundError: No module named 'trial'",
+  "distinction": "The initial new-suite failure is a setup failure, not a new measured model failure. The cited-chain failure comes from the preserved prior trial.",
+  "negative_replay": "replay.py re-exercises obsolete-target and missing-connection counterexamples against both independently labeled edited exports; all four are rejected."
+}
