@@ -289,6 +289,16 @@ would reverse the assessment; the positive and negative replays exercise those
 counterexamples. Live GitHub behavior and independent acceptance remain unverified
 by this worker.
 
+[PR #380](https://github.com/mortenbroesby/astrograph/pull/380) integrated this
+slice as `a3fea9943589f4fdaf43ea186b2bdcb5d4ac14a1`. Independent review and the
+trusted verifier accepted candidate `be8c7c81aa1d57739aea0ca3859fa6af81b23b22`;
+all seven hosted checks passed. The first clean local gate recorded one
+watchdog classification as `unavailable` instead of `timeout`. The watchdog
+code was unchanged. Six targeted runs each on the base and candidate
+classified the timeout correctly, and the full exact-head rerun passed all
+352 tests. The cause of the one local observation remains unknown. No verifier
+rerun was required for delivery.
+
 ## 4. P2 — Eligibility and resume diagnostics
 
 - [ ] Expose the blocking condition, owner, revision and next action for selection, active work, exhaustion and post-merge reconciliation.

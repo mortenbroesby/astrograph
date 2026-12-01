@@ -1470,6 +1470,37 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "controller-read-only-diagnostics",
+    "status": "approved",
+    "depends_on": [
+      "controller-write-scopes"
+    ],
+    "goal": "Explain selection and claim resumption with the evidence and next authorized action, without writing state.",
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "The generic selector rejection and interrupted claim status require operators to reconstruct the policy, owner and exact candidate from several sources.",
+      "developer_benefit": "An agent can identify an eligible task, a blocking dependency or owner, and the next valid resume step from a read-only diagnosis.",
+      "priority": "P2 after precise write scopes and acceptance pins."
+    },
+    "acceptance": [
+      "Reproduce generic selection failures and add a read-only diagnosis using the same eligibility rules as trusted selection. Distinguish an available task, unknown or unapproved task, integrated or abandoned task, missing or wrong-outcome dependency, and active ownership or write-scope conflict. Include relevant owner and revision and a next valid action when known.",
+      "Diagnose the current or explicitly identified claim without changing it. Cover a live attempt, interrupted or unknown process, exhausted role budget, and post-merge reconciliation for an exact matching PR. Identify evidence or missing input and the next authorized action, including when only the owner can advance. Reject stale or mismatched candidate evidence and leave remote uncertainty explicit. Reuse trusted review and CI rules for any claimed-ready integration.",
+      "Replay identical disposable states through the diagnosis and the corresponding trusted action, with positive and negative controls. Prove diagnosis leaves claim files, attempts, Git refs and worktree, and remote PRs untouched, including in an idle clone. Record comparative commands, operator interventions and verifier launches or reruns in OpenSpec evidence. Keep case-specific data out of the controller and reusable guide."
+    ],
+    "specs": [
+      "openspec/changes/improve-controller-workflow/diagnostics-acceptance.md"
+    ],
+    "write_roots": [
+      "engineering/runner.py",
+      "engineering/runner_test.py",
+      "engineering/controller.md",
+      "openspec/changes/improve-controller-workflow/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "bounded-traversal-trial",
     "status": "approved",
     "depends_on": [
