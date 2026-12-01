@@ -1,0 +1,172 @@
+{
+  "kind": "post-collection audit; no scored redispatch",
+  "freeze_revision": "fc1229658cd62bc5498a258b84bcee48bd833b84",
+  "freeze_sha256": "1dbdee81977c749bed67ea1bd364b7e1b2103c6d159f044bb3bfecbd193190ee",
+  "frozen_artifacts_preserved": true,
+  "binary_sha256": "45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281",
+  "results_sha256": "1e81dbb7e85acdd2441ec4a19c84404a0f095cd0784a2d6ffa23732111a7408c",
+  "audit_pins_sha256": "04a4f2cd3950021a40d874bf3197c117ea8acdac23a5ff685cb49aa8a0ed0797",
+  "roster_identities_verified": true,
+  "scored_answers_and_events_preserved": true,
+  "public_stdio": [
+    {
+      "variant": "original",
+      "arm": "released",
+      "independent_endpoints": true,
+      "material_binding_and_count_spans": true
+    },
+    {
+      "variant": "original",
+      "arm": "candidate",
+      "independent_endpoints": true,
+      "material_binding_and_count_spans": true
+    },
+    {
+      "variant": "edited",
+      "arm": "released",
+      "independent_endpoints": true,
+      "material_binding_and_count_spans": true
+    },
+    {
+      "variant": "edited",
+      "arm": "candidate",
+      "independent_endpoints": true,
+      "material_binding_and_count_spans": true
+    }
+  ],
+  "slots": [
+    {
+      "slot": 1,
+      "variant": "original",
+      "treatment": "shell",
+      "answer_sha256": "7f81a2aeb56c8db836434eec91a41694ebb7ec32fd3e0735ef6f4d2f3d93269c",
+      "event_sha256": "f930d38accb5c2261b2b6d2fb5a847f3343ce405165161d8140582d21f28fa30",
+      "natural_active_binding_evidence": false,
+      "unique_cited_binding_attribution": false,
+      "active_binding_shell_overlap": true,
+      "delivery_indicators": {
+        "control": true,
+        "state-owner": true,
+        "handler": true,
+        "active-binding": true,
+        "count-range": true,
+        "completion-status": true,
+        "status-render": true
+      },
+      "post_collection_binding_responses": [],
+      "post_collection_attribution": "not applicable; shell arm"
+    },
+    {
+      "slot": 2,
+      "variant": "original",
+      "treatment": "candidate",
+      "answer_sha256": "e5e2d478ef6ae377613afd083ea0e14f93289ee05309fad8401aec0f367501c3",
+      "event_sha256": "1271a57a715477f2902cf1ce4e5f6a165ab982289260b111bc79ba6c914bc7c5",
+      "natural_active_binding_evidence": true,
+      "unique_cited_binding_attribution": null,
+      "active_binding_shell_overlap": true,
+      "delivery_indicators": {
+        "control": true,
+        "state-owner": true,
+        "handler": true,
+        "active-binding": true,
+        "count-range": true,
+        "completion-status": true,
+        "status-render": true
+      },
+      "post_collection_binding_responses": [
+        {
+          "call_id": "call_f67fc584673846829c1bfa1a3512e89f",
+          "response_sha256": "31bdd985112d4d2947171f7797f10235cb353407deeeec5830001592c0caf9e5",
+          "cited_binding": true,
+          "cited_count": true
+        }
+      ],
+      "post_collection_attribution": "unknown; shell overlap retained; natural use and exact response delivery do not establish unique contribution"
+    },
+    {
+      "slot": 3,
+      "variant": "edited",
+      "treatment": "candidate",
+      "answer_sha256": "6d4a1136b33dade4c94356d83ab06180418f29906cbc86e14eccae99fcac5911",
+      "event_sha256": "2b255d5aa9e61a55841c015196a7bd3635d23ee93f8c7efb322a16d2fe121442",
+      "natural_active_binding_evidence": true,
+      "unique_cited_binding_attribution": null,
+      "active_binding_shell_overlap": true,
+      "delivery_indicators": {
+        "control": true,
+        "state-owner": true,
+        "handler": true,
+        "active-binding": true,
+        "count-range": true,
+        "completion-status": true,
+        "status-render": true
+      },
+      "post_collection_binding_responses": [
+        {
+          "call_id": "call_79ca17c7e37d444db6e04b8547fd5145",
+          "response_sha256": "816fc64a38ad541118d9222870e6d0de78e255fe077fce4f7181decb3359321d",
+          "cited_binding": true,
+          "cited_count": true
+        }
+      ],
+      "post_collection_attribution": "unknown; shell overlap retained; natural use and exact response delivery do not establish unique contribution"
+    },
+    {
+      "slot": 4,
+      "variant": "edited",
+      "treatment": "shell",
+      "answer_sha256": "b32d54f4ece237afc458bf2e370ae9fac1e90cabc6bc0e6134e097a826ea4385",
+      "event_sha256": "5a7e0a179c4617093f6bf75e350348537287474a784c471b024c85ce14341b09",
+      "natural_active_binding_evidence": false,
+      "unique_cited_binding_attribution": false,
+      "active_binding_shell_overlap": true,
+      "delivery_indicators": {
+        "control": true,
+        "state-owner": true,
+        "handler": true,
+        "active-binding": true,
+        "count-range": true,
+        "completion-status": true,
+        "status-render": true
+      },
+      "post_collection_binding_responses": [],
+      "post_collection_attribution": "not applicable; shell arm"
+    }
+  ],
+  "outcome": {
+    "name": "stopped",
+    "failed": [
+      {
+        "slot": 2,
+        "checks": [
+          "complete",
+          "citation_support",
+          "unique_cited_binding_attribution"
+        ]
+      },
+      {
+        "slot": 3,
+        "checks": [
+          "complete",
+          "citation_support",
+          "unique_cited_binding_attribution"
+        ]
+      },
+      {
+        "slot": 4,
+        "checks": [
+          "complete",
+          "citation_support"
+        ]
+      }
+    ],
+    "measured_savings": false,
+    "reason": "No comparative effectiveness or cost trial."
+  },
+  "limits": [
+    "Post-collection audit does not change frozen criteria or grades.",
+    "Unique attribution unknown with overlapping shell evidence; no effectiveness/cost claim.",
+    "Pure rules and source wiring only; no React/browser runtime verification."
+  ]
+}
