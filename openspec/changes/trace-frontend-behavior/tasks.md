@@ -94,15 +94,15 @@ As a developer in an unfamiliar React checkout, I can ask what happens when I
 use a control and verify the answer in the current source, including after I
 retarget the implementation.
 
-- [ ] Qualify the journey from the control through the handler and any adapter
-  to the state change on an original and retargeted checkout. Freeze the
-  behavior-bearing source, acceptable citation alternatives and wrong-target
-  controls before launch. Both ordinary shell and directed Astrograph must
-  produce a complete answer. The directed arm tests whether the interface can
-  supply the evidence when used.
-- [ ] Identify the first demonstrated gap in natural tool selection, source
-  retrieval or answer completion. Make the smallest change that addresses it.
-  Verify the same journey on independently labeled held-out behavior.
+- [x] Run the initial qualification on original and retargeted checkouts.
+  Freeze behavior-bearing source, acceptable citation alternatives and
+  wrong-target controls before launch. Both shell and directed Astrograph
+  stopped at zero complete answers. [Qualification result](https://github.com/mortenbroesby/astrograph/pull/389)
+- [ ] Use a new held-out interaction to test whether a small change in how
+  Astrograph presents its tools or evidence helps Codex prove the current
+  connection and cite every causal link. Compare ordinary shell, current
+  Astrograph, and one prototype using the same plain question before and after
+  retargeting. Freeze source support and report citation format separately.
 - [ ] Run matched, fresh shell-only and Astrograph-available sessions with
   identical plain-language questions and equivalent source, model and budget
   settings. Give neither arm a tool, file or symbol hint. Verify that Codex
@@ -117,8 +117,12 @@ claim in the next prospective rubric. The earlier
 [matched baseline](../../../benchmarks/frontend-lab/grounded-trace-pairs/results.md)
 observed no natural selection in nine available sessions. A valid wrong-target
 citation format still fails if its source belongs to an inactive implementation.
-Register `frontend-trace-qualification` first. The matched comparison needs a
-separate reviewed contract that requires its `qualified` outcome.
+The [full trace qualification](https://github.com/mortenbroesby/astrograph/pull/389)
+integrated as `stopped`. Both directed sessions received the current import
+lines and omitted them from their answers. Neither discovery response offered
+the binding tool. `frontend-trace-evidence-handoff` tests whether a generic
+change helps Codex use that evidence in a complete answer. A separate matched
+effectiveness comparison requires a `qualified` outcome from the new contract.
 
 ## 4. Verify the boundaries identified in the comparator review
 
