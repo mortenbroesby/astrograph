@@ -12,6 +12,7 @@ import tempfile
 import trial as t
 
 collection = t.load('ordinary_post_collection', t.HERE / 'collect.py')
+launcher = t.load('ordinary_post_launcher', t.HERE / 'launch.py')
 replay = t.load('ordinary_post_replay', t.HERE / 'replay.py')
 from mcp_client import batch_replies, batch_requests
 
@@ -50,7 +51,62 @@ def freeze_material(facts, material):
                   'material pin ranges differ from freeze')
 
 
+def plan_command(plan, stage, binary, client):
+    arm = plan['frozen_arm']
+    runtime_arm = 'shell' if arm == 'shell' else 'mcp'
+    expected = t.command(arm, stage, binary, client)
+    stages = [stage.parent / f"slot-{row['slot']}" for row in t.ROSTER]
+    launcher.native.scope(expected, stage / 'corpus', [*stages, Path('/private/var/tmp')],
+                          stage, runtime_arm)
+    t.require(plan['arm'] == runtime_arm and plan['argv'] == expected,
+              'retained launch differs from frozen command or treatment')
+
+
+def launch_pins(private, binary, frozen, preparation):
+    t.require(preparation['revision'] == FREEZE_REVISION and
+              preparation['freeze_sha256'] == FREEZE_SHA256, 'prepared freeze differs')
+    client = preparation['client']
+    t.require(t.sha(client) == preparation['client_sha256'] == frozen['client_executable_sha256'],
+              'prepared client executable differs')
+    t.require(str(binary) == preparation['binary'] and
+              t.sha(binary) == preparation['binary_sha256'] == frozen['binary_sha256'],
+              'prepared release executable differs')
+    t.require(preparation['catalog_sha256'] == frozen['model_catalog_sha256'],
+              'prepared catalogue differs')
+    for plan in preparation['plans']:
+        stage = private / f"slot-{plan['slot']}"
+        t.require(plan['stage'] == str(stage) and plan == t.read(stage / 'plan.json') and
+                  plan['binary'] == preparation['binary'] and
+                  plan['binary_sha256'] == preparation['binary_sha256'] and
+                  plan['freeze_sha256'] == FREEZE_SHA256 and
+                  plan['source_pin'] == frozen['source_pins'][plan['variant']],
+                  'prepared slot differs from freeze')
+        plan_command(plan, stage, binary, client)
+        t.require(t.sha(stage / 'client-config/models.json') == frozen['model_catalog_sha256'],
+                  'launched catalogue differs')
+        tools = stage / 'tools'
+        if plan['arm'] == 'shell':
+            t.require(not plan['tool_pins'] and not any(tools.iterdir()), 'shell tools differ')
+            continue
+        expected_tools = {'astrograph-codex': (t.ROOT / 'bin/astrograph-codex').read_bytes(),
+                          'proxy.py': (t.HERE / 'proxy.py').read_bytes(),
+                          'astrograph-local': launcher.shim_bytes(plan['frozen_arm'], tools, binary)}
+        t.require(plan['tool_pins'].keys() == expected_tools.keys() and
+                  (tools / 'codex').is_symlink() and (tools / 'codex').resolve() == Path(client),
+                  'prepared prototype tools differ')
+        for name, contents in expected_tools.items():
+            target = tools / name
+            t.require(not target.is_symlink() and target.read_bytes() == contents and
+                      t.sha(target) == plan['tool_pins'][name], 'prepared prototype tool bytes differ')
+
+
 def session_audits(row, observed, facts):
+    t.require(row['state'] == observed['state'] == 'completed' and
+              type(observed['returncode']) is int and observed['returncode'] == 0 and
+              observed['completed_turn'] is True, 'retained terminal receipt incomplete')
+    for key in ('first_tool', 'mcp_calls_by_tool', 'shell_commands', 'guidance_visible',
+                'active_binding_delivered_by_astrograph', 'active_binding_shell_overlap'):
+        t.require(row[key] == observed[key], 'reported trace field differs: ' + key)
     launch_ok = (observed.get('trace') == 'verified payload hashes' and
                  all(observed.get(key) is True for key in ('source_export_verified',
                      'launch_matches', 'shell_scope_verified', 'wrapper_scope_verified')))
@@ -186,8 +242,9 @@ def run(private, binary, fixture):
         freeze_material(facts, pins[variant]['material'])
     result = t.read(t.HERE / 'results.json')
     roster(result['slots'], 'treatment')
-    plans = t.read(private / 'preparation.json')['plans']
-    roster(plans, 'frozen_arm')
+    preparation = t.read(private / 'preparation.json')
+    roster(preparation['plans'], 'frozen_arm')
+    launch_pins(private, binary, frozen, preparation)
     keys = t.read(private / 'blind-arm-key.json')
     roster(keys, 'arm')
     observed = collection.collect(private)['rows']
@@ -221,7 +278,6 @@ def run(private, binary, fixture):
                   (unique_attribution is False or obs['active_binding_shell_overlap']),
                   'reported unique attribution differs from observed overlap')
         row['post_collection_binding_responses'] = verified
-        row['active_binding_shell_overlap'] = obs['active_binding_shell_overlap']
         row['post_collection_attribution'] = ('unknown; shell overlap retained; natural use and exact '
             'response delivery do not establish unique contribution' if row['treatment'] == 'candidate'
             else 'not applicable; shell arm')

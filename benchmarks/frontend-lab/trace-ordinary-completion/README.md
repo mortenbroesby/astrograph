@@ -118,7 +118,8 @@ verifies each slot's frozen identity in the results, preparation, blind arm
 key and reconstructed collection. It checks all frozen artifact digests,
 the digest of the published `fc122965` freeze, source inventories, source
 delivery for every frozen fact, answer/event digests and the unchanged
-independent grades. The prospective study files, original
+independent grades. It also checks the prepared command and executable
+pins, terminal receipts, and reported tool-use summaries. The prospective study files, original
 tests, answer bytes, grades and all four scored sessions remain unchanged.
 
 [audit-pins.json](audit-pins.json) records the independently reviewed import
@@ -152,7 +153,7 @@ python3 -X utf8 rust/tests/worktrees.py target/replay-review/astrograph -v -k te
 git diff --check
 ```
 
-All 22 tests pass, including the unchanged 16 prospective controls. The
+All 23 tests pass, including the unchanged 16 prospective controls. The
 post-collection command verifies all four retained sessions and all four
 release/prototype × original/edited binding responses. Rule execution
 returns 41,538 original and 9,592 retargeted against the independent sieve;

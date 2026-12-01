@@ -76,19 +76,45 @@ class Audit(unittest.TestCase):
                 a.binding(bad, root, pins[variant])
 
     def test_delivery_needs_every_frozen_fact_even_when_result_claims_pass(self):
+        trace = dict(first_tool='tool_search', mcp_calls_by_tool={'follow_import': 1},
+                     shell_commands=2, guidance_visible=True,
+                     active_binding_delivered_by_astrograph=True, active_binding_shell_overlap=True)
         row = dict(treatment='candidate', launch_audit=True, tool_offer_audit=True,
-                   source_delivery_audit=True)
+                   source_delivery_audit=True, state='completed', **trace)
         facts = [{'id': 'binding'}, {'id': 'state'}]
         observed = dict(trace='verified payload hashes', source_export_verified=True,
                         launch_matches=True, shell_scope_verified=True, wrapper_scope_verified=True,
-                        tool_inventory_verified=True, guidance_visible=True,
-                        offered_mcp_tools=['follow_import'], delivery_indicators={'binding': True, 'state': True})
+                        tool_inventory_verified=True, state='completed', returncode=0,
+                        completed_turn=True, offered_mcp_tools=['follow_import'],
+                        delivery_indicators={'binding': True, 'state': True}, **trace)
         self.assertEqual(a.session_audits(row, observed, facts), observed['delivery_indicators'])
         for delivery in ({'binding': True}, {'binding': True, 'state': False},
                          {'binding': True, 'state': True, 'other': True}):
             with self.subTest(delivery=delivery):
                 with self.assertRaisesRegex(ValueError, 'source_delivery_audit failed'):
                     a.session_audits(row, dict(observed, delivery_indicators=delivery), facts)
+
+        for change in ({'state': 'timeout'}, {'returncode': 1}, {'completed_turn': False}):
+            with self.subTest(change=change):
+                with self.assertRaisesRegex(ValueError, 'terminal receipt incomplete'):
+                    a.session_audits(row, observed | change, facts)
+        for change in ({'first_tool': 'exec_command'}, {'mcp_calls_by_tool': {}}, {'shell_commands': 1}):
+            with self.subTest(change=change):
+                with self.assertRaisesRegex(ValueError, 'reported trace field differs'):
+                    a.session_audits(row | change, observed, facts)
+
+    def test_retained_command_matches_frozen_prompt_and_treatment(self):
+        stage = Path('/private/tmp/study/slot-1')
+        for arm, launched in (('shell', 'shell'), ('candidate', 'mcp')):
+            argv = t.command(arm, stage, '/BINARY', '/CLIENT')
+            stages = [stage.parent / f"slot-{row['slot']}" for row in t.ROSTER]
+            a.launcher.native.scope(argv, stage / 'corpus', [*stages, Path('/private/var/tmp')], stage, launched)
+            plan = dict(frozen_arm=arm, arm=launched, argv=argv)
+            a.plan_command(plan, stage, '/BINARY', '/CLIENT')
+            for change in ({'argv': argv[:-1] + ['another prompt']}, {'arm': 'other'}):
+                with self.subTest(change=change):
+                    with self.assertRaisesRegex(ValueError, 'retained launch differs'):
+                        a.plan_command(plan | change, stage, '/BINARY', '/CLIENT')
 
     def test_material_spans_match_frozen_fact_alternatives(self):
         facts = t.read(t.HERE / 'freeze.json')['tasks']['original']
