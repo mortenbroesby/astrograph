@@ -26,6 +26,7 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 | Priority | Backlog record | Decision or deliverable | Queue contract | Specification or change |
 | --- | --- | --- | --- | --- |
 | P1 | [#225](backlog/225.md) | Compare shipped CLI retrieval, MCP and shell on a pass-capable evidence question | `native-cli-retrieval-trial` | [Interface trials](../specs/architecture/agent-interfaces.md) |
+| P1 | [Delivery and recovery](#delivery-and-recovery--167) | Verify a qualification stop and gate the measured comparison independently | `controller-qualification-outcomes` | [Controller workflow](../openspec/changes/improve-controller-workflow/proposal.md) |
 | P1 | [#174](backlog/174.md) | Establish comparable Stage 0 baselines | `native-baselines` | [Design](../openspec/changes/replay-comparator-evidence/design.md) |
 | P1 | [#230](backlog/230.md) | Verify portable source identity and private cache behavior | `portable-source-cache` | [Design](../specs/architecture/README.md) |
 | P2 | [#231](backlog/231.md) | Compare binding infrastructure before expanding supported syntax | `binding-infrastructure-trial` | [Design](../openspec/changes/verify-local-import-step/design.md) |
@@ -60,6 +61,8 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 - [#296 · Aider directed replay](backlog/296.md) completed through [PR #301](https://github.com/mortenbroesby/astrograph/pull/301).
 
 ## Delivery and recovery · [#167](https://github.com/mortenbroesby/astrograph/issues/167)
+
+The [controller workflow proposal](../openspec/changes/improve-controller-workflow/proposal.md) ranks the findings from the November 28–December 1 session review. Start with a disposable replay of the #372 qualification stop. Worker preflight, precise write scopes and acceptance pins, and read-only resume diagnostics follow at P2. Register each execution contract for review before claiming it.
 
 - [x] Establish bounded contracts, isolated execution and verification gates. [Harness foundation](https://github.com/mortenbroesby/astrograph/pull/168)
 - [x] Require Rust CI evidence at delivery and document reviewed autonomous merges. [CI gate](https://github.com/mortenbroesby/astrograph/pull/172) · [Merge workflow](https://github.com/mortenbroesby/astrograph/pull/179)
