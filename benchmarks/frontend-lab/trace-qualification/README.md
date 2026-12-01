@@ -110,3 +110,53 @@ answer digests and supporting claim indices. Qualification requires all four
 sessions to pass source, factual, citation, edit and provenance checks. An
 observed failure stops qualification. A matched ordinary-use cost comparison
 requires a separate contract and a `qualified` outcome.
+
+## Observed outcome
+
+The [committed freeze](https://github.com/mortenbroesby/astrograph/commit/b5a25cf98ad8319d9fd5deaa1d623dede1aacd24)
+was published and independently reviewed before dispatch. Effective sandbox
+checks allowed each slot's own source and denied sibling and prior staged
+exports. The offline MCP checks resolved the current active rule on both
+versions. All four live sessions completed and passed the source, wrapper,
+tool inventory and permission audits.
+
+| Treatment | Completed | Correct current target | Qualified |
+| --- | ---: | ---: | ---: |
+| Ordinary shell | 2/2 | 2/2 | 0/2 |
+| Directed Astrograph MCP | 2/2 | 2/2 | 0/2 |
+
+The independently blinded review found all four answers exceeded the frozen
+eight-line citation cap. Each cited the current rule file and gave the right
+dial settings. None cited either active import. One answer stated and cited
+the complete callback wiring. The others omitted at least one forwarding
+edge. Three described a miss as leaving the reveal flag false, although the
+rule returns the existing state and preserves an earlier reveal.
+
+The [results](results.json) include per-fact blind grades and audit summaries.
+A diagnostic split the original long ranges without changing which lines they
+covered. Every answer remained incomplete under the blind review's supporting
+claims. The original format and qualification verdicts are preserved.
+
+Both directed runs used MCP searches and supplemented them with shell.
+Each discovery request asked for two tools. The provider requests offered
+`search_code` and `read_selected`, and neither offered `follow_import`.
+The same release returned all three tools to the offline handshake. This
+identifies a gap between server capability and the tools the model could call
+in these runs. It does not show that offering one more tool would complete
+the answer. The literal source-delivery diagnostic found the callback links,
+project action and active rule in tool output for all four sessions. It found
+both active import lines in three, including both directed runs. None cited
+them.
+
+The controller outcome is **stopped**. No matched cost study ran. The next
+product diagnostic should check whether the binding tool becomes discoverable
+from the behavior investigation and whether the client uses the verified
+connection in its answer. Freeze a citation policy that separately reports
+range length and checks source support. A complete answer must still establish
+the current binding and every required causal link. Held-out success and
+natural tool selection remain open.
+
+Replay the sanitized transport and delivery audit with
+`python3 -B benchmarks/frontend-lab/trace-qualification/collect.py PRIVATE_ROOT`.
+The receipt directory contains private client traces and the anonymous grading
+packet. The repository records their digests and judgments.
