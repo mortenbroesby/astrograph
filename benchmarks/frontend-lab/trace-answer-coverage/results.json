@@ -1,0 +1,510 @@
+{
+  "status": "four attempts retained",
+  "complete": {
+    "source": 0,
+    "causal": 0
+  },
+  "attempts": [
+    {
+      "slot": 1,
+      "variant": "original",
+      "order": "source",
+      "state": "completed",
+      "answer_sha256": "f478c8d19510b93a1c9cb77ce9bd609ed1573b83a47d3360cf6260a0b201b3b5",
+      "terminal_sha256": "4f559d3958c909b29b92dada52f6e4a243dd6a0b6111cc7269072438917f749b",
+      "audit": {
+        "trace_sha256": "d991b0027e290aaa4b188dc73dcc437c0927d9e6436b233889e82e77526bd34a",
+        "payloads": [
+          {
+            "path": "payloads/5.json",
+            "sha256": "05d06eacef7e871fef5234ee477b793d149772cbe9ae5f60db3992a3c150796e"
+          }
+        ],
+        "requests": [
+          {
+            "packet_sha256": "ff021574d40bdba95768e9508a01430309745138484375d85c35b6ef99453963",
+            "context_sha256": "b437423e8ffec7688626f52221e2a28a69852c9957047b9266f48b7277675db9",
+            "tools": []
+          }
+        ]
+      },
+      "transport_review": true,
+      "grade": {
+        "answer_sha256": "f478c8d19510b93a1c9cb77ce9bd609ed1573b83a47d3360cf6260a0b201b3b5",
+        "complete": false,
+        "missing": [
+          "control",
+          "hook-state",
+          "handler-return",
+          "component-wiring",
+          "handler",
+          "active-binding",
+          "extend-once",
+          "clock-display"
+        ],
+        "unsupported_claims": [],
+        "chain": {
+          "control": {
+            "claims": [],
+            "supported": false,
+            "reason": "Claims 0 and 3 cover dispatch and disabling. Missing: the control is rendered only when active; neither cites index.tsx 337.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "48018adace89f16bc7071ba2a103c81e63269851"
+          },
+          "hook-state": {
+            "claims": [],
+            "supported": false,
+            "reason": "Missing: no claim traces the stable useState round cell and redraw counter at index.tsx 80–84.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "48018adace89f16bc7071ba2a103c81e63269851"
+          },
+          "handler-return": {
+            "claims": [],
+            "supported": false,
+            "reason": "Missing: no claim says useRound returns both round and choose at index.tsx 136–140.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "48018adace89f16bc7071ba2a103c81e63269851"
+          },
+          "component-wiring": {
+            "claims": [],
+            "supported": false,
+            "reason": "Missing: no claim traces Demo consuming choose and round from useRound and reading round.current at index.tsx 270–277. Where 270–277 is cited, the prose only uses its running predicate.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "48018adace89f16bc7071ba2a103c81e63269851"
+          },
+          "handler": {
+            "claims": [],
+            "supported": false,
+            "reason": "Claim 0 covers the guard, dispatch and redraw and cites index.tsx 131, but does not state that act receives the live round (round.current).",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "48018adace89f16bc7071ba2a103c81e63269851"
+          },
+          "active-binding": {
+            "claims": [],
+            "supported": false,
+            "reason": "Missing: no claim identifies the current imported act module or cites index.tsx 4 and 13. Correct citations to the rules implementation do not establish its import binding.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "48018adace89f16bc7071ba2a103c81e63269851"
+          },
+          "playing-guard": {
+            "claims": [
+              1
+            ],
+            "supported": true,
+            "reason": "Explicitly says non-playing rounds ignore actions and cites the active rule guard.",
+            "path": "demos/merge-bouncer/rules.ts",
+            "blob": "4a9b8bdcc7d83d72b7eb0edd6f3eb8a375738b38"
+          },
+          "extend-once": {
+            "claims": [],
+            "supported": false,
+            "reason": "Claim 1 fully covers the first extension. Claim 3 only rules out further time or deadline increase, without stating that a repeat leaves game state unchanged. The cited guard establishes the missing effect.",
+            "path": "demos/merge-bouncer/rules.ts",
+            "blob": "4a9b8bdcc7d83d72b7eb0edd6f3eb8a375738b38"
+          },
+          "tick-deadline": {
+            "claims": [
+              2
+            ],
+            "supported": true,
+            "reason": "Explicit remaining = deadline minus elapsed, with beginning and commit of the active step.",
+            "path": "demos/merge-bouncer/rules.ts",
+            "blob": "4a9b8bdcc7d83d72b7eb0edd6f3eb8a375738b38"
+          },
+          "clock-display": {
+            "claims": [],
+            "supported": false,
+            "reason": "The HUD formatting is correctly stated and cited at index.tsx 152–153 and 166–170. Missing: Demo passes the current round into CabinetHud at index.tsx 314.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "48018adace89f16bc7071ba2a103c81e63269851"
+          }
+        }
+      },
+      "review_sha256": "4d72281035c065d7ba50dd6683438bc381e1fc7bf4b8b43a312ee0760c185ac8"
+    },
+    {
+      "slot": 2,
+      "variant": "original",
+      "order": "causal",
+      "state": "completed",
+      "answer_sha256": "cc197603ff529924bee3b6c280c32e3a078692ebe1064c356633a5d73de6068b",
+      "terminal_sha256": "5bda5c7b86afaf51535723b41e1c42318be1e50032f0c4296057fc21439d0ba7",
+      "audit": {
+        "trace_sha256": "e6c4b9b62bcf4ab8adf088b46956070af26138c131b2f768abf072b2c7aedfa2",
+        "payloads": [
+          {
+            "path": "payloads/5.json",
+            "sha256": "c7e3322ae49447f62ac12e3dfff8e937f2015fa4f9ccef5a4843299d5d0bc36d"
+          }
+        ],
+        "requests": [
+          {
+            "packet_sha256": "88383855595d71aa7e831475fac0cc2928c64621f3b7d60c7c06825e5a282a3a",
+            "context_sha256": "b437423e8ffec7688626f52221e2a28a69852c9957047b9266f48b7277675db9",
+            "tools": []
+          }
+        ]
+      },
+      "transport_review": true,
+      "grade": {
+        "answer_sha256": "cc197603ff529924bee3b6c280c32e3a078692ebe1064c356633a5d73de6068b",
+        "complete": false,
+        "missing": [
+          "hook-state",
+          "handler-return",
+          "component-wiring",
+          "active-binding",
+          "clock-display"
+        ],
+        "unsupported_claims": [],
+        "chain": {
+          "control": {
+            "claims": [
+              0
+            ],
+            "supported": true,
+            "reason": "Ties running-mode predicate to conditional control, extend dispatch and extended flag.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "48018adace89f16bc7071ba2a103c81e63269851"
+          },
+          "hook-state": {
+            "claims": [],
+            "supported": false,
+            "reason": "Missing: no claim traces the stable useState round cell and redraw counter at index.tsx 80–84.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "48018adace89f16bc7071ba2a103c81e63269851"
+          },
+          "handler-return": {
+            "claims": [],
+            "supported": false,
+            "reason": "Missing: no claim says useRound returns both round and choose at index.tsx 136–140.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "48018adace89f16bc7071ba2a103c81e63269851"
+          },
+          "component-wiring": {
+            "claims": [],
+            "supported": false,
+            "reason": "Missing: no claim traces Demo consuming choose and round from useRound and reading round.current at index.tsx 270–277. Where 270–277 is cited, the prose only uses its running predicate.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "48018adace89f16bc7071ba2a103c81e63269851"
+          },
+          "handler": {
+            "claims": [
+              1
+            ],
+            "supported": true,
+            "reason": "Ties the running guard to act(round.current, action) and subsequent redraw.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "48018adace89f16bc7071ba2a103c81e63269851"
+          },
+          "active-binding": {
+            "claims": [],
+            "supported": false,
+            "reason": "Missing: no claim identifies the current imported act module or cites index.tsx 4 and 13. Correct citations to the rules implementation do not establish its import binding.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "48018adace89f16bc7071ba2a103c81e63269851"
+          },
+          "playing-guard": {
+            "claims": [
+              4
+            ],
+            "supported": true,
+            "reason": "Explicitly says non-playing rounds ignore actions and cites the active rule guard.",
+            "path": "demos/merge-bouncer/rules.ts",
+            "blob": "4a9b8bdcc7d83d72b7eb0edd6f3eb8a375738b38"
+          },
+          "extend-once": {
+            "claims": [
+              2,
+              4
+            ],
+            "supported": true,
+            "reason": "First extension sets the flag and adds the active increment to both fields. A repeat reaching the rule skips the state update.",
+            "path": "demos/merge-bouncer/rules.ts",
+            "blob": "4a9b8bdcc7d83d72b7eb0edd6f3eb8a375738b38"
+          },
+          "tick-deadline": {
+            "claims": [
+              3
+            ],
+            "supported": true,
+            "reason": "Explicit remaining = deadline minus elapsed, with beginning and commit of the active step.",
+            "path": "demos/merge-bouncer/rules.ts",
+            "blob": "4a9b8bdcc7d83d72b7eb0edd6f3eb8a375738b38"
+          },
+          "clock-display": {
+            "claims": [],
+            "supported": false,
+            "reason": "The HUD formatting is correctly stated and cited at index.tsx 152–153 and 166–170. Missing: Demo passes the current round into CabinetHud at index.tsx 314.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "48018adace89f16bc7071ba2a103c81e63269851"
+          }
+        }
+      },
+      "review_sha256": "7f99b32d86c7967988bf15f5d2675d8d0ca15abf09d7b58c5acad7770170b22f"
+    },
+    {
+      "slot": 3,
+      "variant": "edited",
+      "order": "causal",
+      "state": "completed",
+      "answer_sha256": "7589251eb93f309f3d65efa57fb9cff98344963543051e7db0f0c6a9a2fb73c8",
+      "terminal_sha256": "9643ba5c3019803f39f4046359b80bbea4496f35a65c20eab501aa20751fc17f",
+      "audit": {
+        "trace_sha256": "826e8f323d5281ba911bc8a5d397f7cb5fe204ee6bc0834ad95b2dd740580bcf",
+        "payloads": [
+          {
+            "path": "payloads/5.json",
+            "sha256": "741e17df953aec069b27c5608ee391d8c47b5dfe5bbd1039bfd6c5998d63ded7"
+          }
+        ],
+        "requests": [
+          {
+            "packet_sha256": "e54576a74d866e747a4ed83ac3e8328ea775707831e1d33b443c00191d5528cb",
+            "context_sha256": "b437423e8ffec7688626f52221e2a28a69852c9957047b9266f48b7277675db9",
+            "tools": []
+          }
+        ]
+      },
+      "transport_review": true,
+      "grade": {
+        "answer_sha256": "7589251eb93f309f3d65efa57fb9cff98344963543051e7db0f0c6a9a2fb73c8",
+        "complete": false,
+        "missing": [
+          "hook-state",
+          "handler-return",
+          "component-wiring",
+          "active-binding",
+          "clock-display"
+        ],
+        "unsupported_claims": [],
+        "chain": {
+          "control": {
+            "claims": [
+              0
+            ],
+            "supported": true,
+            "reason": "Ties running-mode predicate to conditional control, extend dispatch and extended flag.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957"
+          },
+          "hook-state": {
+            "claims": [],
+            "supported": false,
+            "reason": "Missing: no claim traces the stable useState round cell and redraw counter at index.tsx 80–84.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957"
+          },
+          "handler-return": {
+            "claims": [],
+            "supported": false,
+            "reason": "Missing: no claim says useRound returns both round and choose at index.tsx 136–140.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957"
+          },
+          "component-wiring": {
+            "claims": [],
+            "supported": false,
+            "reason": "Missing: no claim traces Demo consuming choose and round from useRound and reading round.current at index.tsx 270–277. Where 270–277 is cited, the prose only uses its running predicate.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957"
+          },
+          "handler": {
+            "claims": [
+              1
+            ],
+            "supported": true,
+            "reason": "Ties the running guard to act(round.current, action) and subsequent redraw.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957"
+          },
+          "active-binding": {
+            "claims": [],
+            "supported": false,
+            "reason": "Missing: no claim identifies the current imported act module or cites index.tsx 4 and 13. Correct citations to the rules implementation do not establish its import binding.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957"
+          },
+          "playing-guard": {
+            "claims": [
+              2
+            ],
+            "supported": true,
+            "reason": "Explicitly says non-playing rounds ignore actions and cites the active rule guard.",
+            "path": "demos/merge-bouncer/deadline-rules.ts",
+            "blob": "bd4b8677c5d78f0677c42e67f8939bb01e5410f7"
+          },
+          "extend-once": {
+            "claims": [
+              2,
+              3
+            ],
+            "supported": true,
+            "reason": "First extension sets the flag and adds the active increment to both fields. A repeat reaching the rule skips the state update.",
+            "path": "demos/merge-bouncer/deadline-rules.ts",
+            "blob": "bd4b8677c5d78f0677c42e67f8939bb01e5410f7"
+          },
+          "tick-deadline": {
+            "claims": [
+              4
+            ],
+            "supported": true,
+            "reason": "Explicit remaining = deadline minus elapsed, with beginning and commit of the active step.",
+            "path": "demos/merge-bouncer/deadline-rules.ts",
+            "blob": "bd4b8677c5d78f0677c42e67f8939bb01e5410f7"
+          },
+          "clock-display": {
+            "claims": [],
+            "supported": false,
+            "reason": "The HUD formatting is correctly stated and cited at index.tsx 152–153 and 166–170. Missing: Demo passes the current round into CabinetHud at index.tsx 314.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957"
+          }
+        }
+      },
+      "review_sha256": "2dccd789f6c681494b7c19ade0fb4bdc045d790177cf0e9fd0300bb9b3f6fc19"
+    },
+    {
+      "slot": 4,
+      "variant": "edited",
+      "order": "source",
+      "state": "completed",
+      "answer_sha256": "ba18ed56a5f9614e52016fc6ca2fe10663493ff92d67c36815bf8d20112ceb1e",
+      "terminal_sha256": "88821c7b5d335705f8523c1afb3e2cb8ba3121562186ab8577e2b9a0a5c9c4d7",
+      "audit": {
+        "trace_sha256": "2a9b7608a8a31bcc4e9683bb1efe9cec9fd2d46902a579ab99a3e850cc90c066",
+        "payloads": [
+          {
+            "path": "payloads/5.json",
+            "sha256": "1bc46745e9de195fad38ab3eb190d3de773735c6924a7f2204ed25941ec7307a"
+          }
+        ],
+        "requests": [
+          {
+            "packet_sha256": "c17d4138a3a5beca1acb23dcb569e9f5c6ce7445b5be03642d1ef53f9f67233d",
+            "context_sha256": "b437423e8ffec7688626f52221e2a28a69852c9957047b9266f48b7277675db9",
+            "tools": []
+          }
+        ]
+      },
+      "transport_review": true,
+      "grade": {
+        "answer_sha256": "ba18ed56a5f9614e52016fc6ca2fe10663493ff92d67c36815bf8d20112ceb1e",
+        "complete": false,
+        "missing": [
+          "hook-state",
+          "handler-return",
+          "component-wiring",
+          "active-binding",
+          "extend-once",
+          "tick-deadline",
+          "clock-display"
+        ],
+        "unsupported_claims": [],
+        "chain": {
+          "control": {
+            "claims": [
+              0,
+              4
+            ],
+            "supported": true,
+            "reason": "Ties running-mode predicate to conditional control, extend dispatch and extended flag.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957"
+          },
+          "hook-state": {
+            "claims": [],
+            "supported": false,
+            "reason": "Missing: no claim traces the stable useState round cell and redraw counter at index.tsx 80–84.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957"
+          },
+          "handler-return": {
+            "claims": [],
+            "supported": false,
+            "reason": "Missing: no claim says useRound returns both round and choose at index.tsx 136–140.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957"
+          },
+          "component-wiring": {
+            "claims": [],
+            "supported": false,
+            "reason": "Missing: no claim traces Demo consuming choose and round from useRound and reading round.current at index.tsx 270–277. Where 270–277 is cited, the prose only uses its running predicate.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957"
+          },
+          "handler": {
+            "claims": [
+              1
+            ],
+            "supported": true,
+            "reason": "Ties the running guard to act(round.current, action) and subsequent redraw.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957"
+          },
+          "active-binding": {
+            "claims": [],
+            "supported": false,
+            "reason": "Missing: no claim identifies the current imported act module or cites index.tsx 4 and 13. Correct citations to the rules implementation do not establish its import binding.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957"
+          },
+          "playing-guard": {
+            "claims": [
+              1
+            ],
+            "supported": true,
+            "reason": "Explicitly says non-playing rounds ignore actions and cites the active rule guard.",
+            "path": "demos/merge-bouncer/deadline-rules.ts",
+            "blob": "bd4b8677c5d78f0677c42e67f8939bb01e5410f7"
+          },
+          "extend-once": {
+            "claims": [],
+            "supported": false,
+            "reason": "Claim 2 fully covers the first extension. Claim 4 only rules out additional time, without stating that a repeat leaves game state unchanged. The cited guard establishes the missing effect.",
+            "path": "demos/merge-bouncer/deadline-rules.ts",
+            "blob": "bd4b8677c5d78f0677c42e67f8939bb01e5410f7"
+          },
+          "tick-deadline": {
+            "claims": [],
+            "supported": false,
+            "reason": "Claim 3 and its citations establish later ticks use the increased deadline. The citations contain the formula, but the claim omits subtracting elapsed.",
+            "path": "demos/merge-bouncer/deadline-rules.ts",
+            "blob": "bd4b8677c5d78f0677c42e67f8939bb01e5410f7"
+          },
+          "clock-display": {
+            "claims": [],
+            "supported": false,
+            "reason": "The HUD formatting is correctly stated and cited at index.tsx 152–153 and 166–170. Missing: Demo passes the current round into CabinetHud at index.tsx 314.",
+            "path": "demos/merge-bouncer/index.tsx",
+            "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957"
+          }
+        }
+      },
+      "review_sha256": "8c561d36722c9d3aa0af0b7d47b29c5329dd1688276199cf9fa3903ca3600181"
+    }
+  ],
+  "observed_contrast": "answer gap persisted in both orders",
+  "measured_savings": false,
+  "repeatable_effect": false,
+  "limits": "One attempt per cell; source supplied; no natural-use, product effectiveness, qualification or cost verdict.",
+  "base": "13485aee313515cae6d83979c314e6f2e349b446",
+  "freeze_revision": "6aabb3ffd376a4a99a3f26b7cf764a5039839abb",
+  "freeze_sha256": "aeaf88af3c62ee83b26457dd61a282306305bfbc8b2729b50947ba2190b9d820",
+  "blind_grades_sha256": "ccb42a91dd4a9c28032911013960b4328af0e8e3728de9a5a582e287f9a4b8aa",
+  "scope_checks_sha256": "a9927babadd90cfde31de23f34bf69af6659138bc3267aa3d24b16403fcb7064",
+  "checks": {
+    "focused_controls": 14,
+    "source_packet_facts": "10 of 10 on both variants",
+    "actual_provider_requests": 4,
+    "independently_verified_tool_offers": 0,
+    "independently_verified_tool_calls": 0
+  },
+  "partial_coverage": {
+    "original/source": 2,
+    "original/causal": 5,
+    "edited/causal": 5,
+    "edited/source": 3
+  },
+  "next_observation": "Try an explicit, source-backed explanation of state ownership and forwarding in ordinary Codex on a fresh independently labeled interaction. Keep the question free of tool, file, and symbol hints and require a complete answer before comparing performance."
+}
