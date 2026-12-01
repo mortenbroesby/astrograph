@@ -1665,6 +1665,37 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "frontend-trace-fixed-budget-replay",
+    "status": "approved",
+    "depends_on": [
+      "birthday-house-behavior-trace"
+    ],
+    "goal": "Preserve the complete Birthday House stdio source trace when search results carry both client representations within the existing full-wire limits.",
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "PR #399 restores source evidence in Codex but the existing replay exhausted its aggregate byte budget before following the Round-to-reducer binding.",
+      "developer_benefit": "Keep the exact current-source trace and fixed budget independently verified while restoring search evidence in Codex.",
+      "priority": "P1 prerequisite for integrating the search delivery change."
+    },
+    "acceptance": [
+      "Preserve the hosted PR #399 failed observation and reproduce the omitted binding with the unchanged policy and recorded candidate binary.",
+      "Adjust only the deterministic traversal policy. Prioritize visible import connections before broad occurrence expansion. Derive search inputs from the question and returned source. Preserve existing labels, fixtures, grader, repeatability, discovery, per-result and aggregate serialized byte accounting, and negative controls.",
+      "Run the full replay with the previously verified response shape and the exact search-delivery candidate. Both original and edited checkouts must pass every fact and exact import endpoint twice. Reject the existing negative controls and report bytes, calls and omissions on both builds."
+    ],
+    "specs": [
+      "openspec/changes/trace-frontend-behavior/specs/behavior-tracing/spec.md",
+      "benchmarks/frontend-lab/birthday-house-oracle.json",
+      "openspec/changes/trace-frontend-behavior/projector-trace-labels.md"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/behavior-trace/replay.py",
+      "benchmarks/frontend-lab/behavior-trace/budget-evidence.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "frontend-trace-search-evidence-delivery",
     "status": "approved",
     "publication_issue": 225,
