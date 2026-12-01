@@ -353,7 +353,7 @@ def integration_review(state, pr):
     checked(hashlib.sha256(contract).hexdigest() == approved["contract_sha256"]
             and hashlib.sha256(raw).hexdigest() == approved["review_sha256"],
             "Conditional stop contract or review receipt differs from the approved recovery.")
-    return review_digest(raw, state, skipped=approved["skipped"]), "conditional-stop"
+    return review_digest(raw, state, skipped=approved["skipped"]), "stopped"
 
 
 def github_api(endpoint="", *flags):

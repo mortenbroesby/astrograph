@@ -805,7 +805,7 @@ class ReviewEvidenceTest(unittest.TestCase):
             attempt = {"role": "verifier", "revision": "head", "report": str(report), "exit_code": 0,
                        "outcome": "review-rejected", "reason": "Incomplete acceptance evidence."}
             state["attempts"] = [attempt]
-            self.assertEqual(runner.integration_review(state, 7), (digest, "conditional-stop"))
+            self.assertEqual(runner.integration_review(state, 7), (digest, "stopped"))
             for changed, number in ((dict(state, claim="other"), 7), (state, 8),
                                     (dict(state, candidate="other"), 7),
                                     (dict(state, contract=dict(contract, id="other")), 7)):

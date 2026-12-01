@@ -99,7 +99,7 @@ pins the original claim, contract digest, candidate, PR and exact latest
 independent receipt. The receipt must accept the candidate, pass every other
 criterion and skip only the named downstream measurement. Normal PR identity,
 mergeability, exact-head CI and merge verification still apply. The controller
-records `conditional-stop` in the integration evidence and preserves the
+records `stopped` in the integration evidence and preserves the
 original attempts and verdicts. Other claims continue to require passed
 criteria. The integration record credits the required stop and leaves the
 measurement open.
