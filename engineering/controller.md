@@ -17,6 +17,40 @@ Invoke that same absolute script for next, start, attempt, submit, revise and in
 
 Use a separate linked worktree and branch for each active contract. Run `status` before selecting work and inspect active claims across the clone. Use `next --base SHA` to see an eligible contract or `next --base SHA --task ID` to check a specific one. Claim from the clean worktree using `start` with the same arguments. Selection is advisory until the reservation succeeds.
 
+Use the installed controller's `diagnose --base SHA [--task ID]` to explain
+selection. Its task rows use the selector's approval, dependency outcome and
+conflict rules, and include the blocking claim, owner, base and candidate when
+available. Integrated, abandoned, unapproved and unknown tasks remain distinct.
+The top-level action also identifies an existing local claim that must be
+resumed before selecting again. Availability does not reserve a task or prove
+that the checkout is clean and ready for `start`.
+
+Use `diagnose` for the current claim, or `diagnose --claim UUID` from another
+workspace or after archival. Add `--role implementer|verifier` to inspect that
+role's budget. A present process group means wait for the supervisor; it does
+not authenticate process identity or establish progress. Missing or inaccessible
+process evidence requires reconciliation, and an unresolved attempt continues
+to block relaunch. Only the owner can authorize archival or review reissue.
+
+For a submitted candidate with an existing verifier receipt, add `--pr NUMBER`.
+Diagnosis reuses the trusted ready/integrate review, exact-head, current CI and
+mergeability checks. It recommends `integrate` for a matching merged PR only
+when those checks pass, including the saved CI association when required.
+Missing PR input, mismatched candidates or receipts, failed checks and remote
+uncertainty remain explicit. An exhausted budget does not prevent reconciliation
+with an already accepted exact-candidate receipt. A diagnosis never saves a
+ready checkpoint, creates a claim, launches a role, merges or integrates.
+Run the reported action from the owning workspace and recorded branch; the
+trusted action repeats its checks and can reject a changed snapshot.
+
+Diagnosis does not create the registry, workspace identity or locks, even in
+an idle clone. It disables optional Git writes, including index refresh by
+`git status`. It reads local evidence and, only with `--pr`, GitHub state.
+The snapshot is advisory and may span concurrent changes; retry diagnosis if
+the owning controller changes state during the read. It does not repair state,
+replace owner authorization, probe declared launch prerequisites or establish
+acceptance on its own. Correct setup and evidence using the existing workflow.
+
 Workers can run concurrently when their contracts have disjoint write scopes and satisfied dependencies. Declare narrower write roots when the work genuinely has separate ownership. Serialize performance measurements that require a quiet host even if the contracts can run concurrently. The shared registry covers linked worktrees of this clone. Coordinate separate clones and machines through the issue and draft PR before taking ownership.
 
 A `write_roots` entry without a trailing slash owns exactly that path. An entry

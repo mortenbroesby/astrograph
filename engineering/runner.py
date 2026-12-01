@@ -54,30 +54,58 @@ def conflicts(task, active):
                    for left in task["write_roots"] for right in active["write_roots"]))
 
 
-def select(base, completed, abandoned, active, requested):
+def selection_rows(base, completed, abandoned, active, requested):
     checked(base and re.fullmatch(r"[0-9a-f]{40}", base), "Pass the full approved contract commit with --base.")
     checked(git("rev-parse", base + "^{commit}") == base, "Invalid contract revision.")
     tasks = json.loads(git("show", base + ":engineering/tasks.json"))
     for task in tasks:
         checked(not task.get("required_outcomes"),
                 "Encode dependency outcomes in depends_on as task@outcome.")
-        dependencies = []
         for dependency in task["depends_on"]:
             checked(isinstance(dependency, str), "Dependency must be a string.")
             parts = dependency.split("@")
             checked(len(parts) == 1 or (len(parts) == 2 and parts[0]
                     and parts[1] in ("stopped", "qualified")), "Invalid dependency outcome.")
-            dependencies.append(parts)
         allowed_outcomes(task)
         prerequisites(task)
-        if (task["status"] == "approved" and task["id"] not in completed
-                and task["id"] not in abandoned
-                and all(parts[0] in completed and (len(parts) == 1
-                        or (isinstance(completed[parts[0]], dict)
-                            and completed[parts[0]].get("outcome") == parts[1]))
-                        for parts in dependencies)
-                and requested in (None, task["id"])
-                and not any(conflicts(task, other["contract"]) for other in active)):
+        if requested not in (None, task["id"]):
+            continue
+        row = dict(id=task["id"], reason="available", next_action="start", base=base)
+        if task["id"] in completed:
+            row.update(reason="integrated", evidence=completed[task["id"]], next_action="select another task")
+        elif task["id"] in abandoned:
+            row.update(reason="abandoned", evidence=abandoned[task["id"]],
+                       next_action="owner-authorized reissue-review or select another task")
+        elif task["status"] != "approved":
+            row.update(reason="unapproved-task", status=task["status"], next_action="owner approval required")
+        else:
+            blockers = []
+            for dependency in task["depends_on"]:
+                name, _, outcome = dependency.partition("@")
+                receipt = completed.get(name)
+                if name not in completed or (outcome and (not isinstance(receipt, dict)
+                                                          or receipt.get("outcome") != outcome)):
+                    dependency_owners = [{key: other.get(key) for key in ("claim", "owner", "base", "candidate", "worktree")}
+                                         for other in active if other["id"] == name]
+                    blockers.append(dict(dependency=dependency, evidence=receipt, owners=dependency_owners,
+                                         reason="missing-dependency" if name not in completed else "wrong-outcome"))
+            owners = [{key: other.get(key) for key in
+                       ("id", "claim", "owner", "base", "candidate", "worktree", "branch")}
+                      for other in active if conflicts(task, other["contract"])]
+            if blockers:
+                row.update(reason=blockers[0]["reason"], dependencies=blockers,
+                           next_action=("owner must reconcile the contract or select another task; integrated outcomes cannot be relabeled"
+                                        if any(b["reason"] == "wrong-outcome" for b in blockers) else
+                                        "dependency owner must integrate the required outcome before selection"))
+            if owners:
+                row.update(reason="active-conflict", owners=owners, dependencies=blockers,
+                           next_action="owning session must resume or reconcile its claim")
+        yield task, row
+
+
+def select(base, completed, abandoned, active, requested):
+    for task, row in selection_rows(base, completed, abandoned, active, requested):
+        if row["reason"] == "available":
             return task
     raise ValueError("No eligible approved task.")
 
@@ -838,6 +866,153 @@ def status(folder, registry, state):
     return dict(state, integrated=integrated, abandoned=abandoned, active_claims=claims)
 
 
+def verified_review(state):
+    checked(state["phase"] == "awaiting-review", "Submit a candidate first.")
+    checked(state["attempts"], "Fresh independent verifier session required.")
+    latest = state["attempts"][-1]
+    checked(latest["role"] == "verifier" and latest["revision"] == state["candidate"],
+            "Fresh independent verifier session required.")
+    digest, outcome = accepted_review(Path(latest["report"]), state)
+    checked(latest.get("review_sha256") == digest, "Fresh independent verifier session required.")
+    return digest, outcome, latest
+
+
+def integration_evidence(state, number, action):
+    """Read the same exact-candidate review and CI evidence for actions and guidance."""
+    _, outcome, latest = verified_review(state)
+    pr = json.loads(subprocess.check_output(["gh", "pr", "view", str(number),
+                    "--repo", "mortenbroesby/astrograph", "--json",
+                    "title,state,headRefOid,baseRefName,url,mergeCommit,isDraft,mergeStateStatus"], text=True))
+    if action is None:
+        action = "integrate" if pr["state"] == "MERGED" else "ready"
+    required_state = "MERGED" if action == "integrate" else "OPEN"
+    checked(pr["state"] == required_state and pr["baseRefName"] == subprocess.check_output(
+            ["gh", "repo", "view", "mortenbroesby/astrograph", "--json", "defaultBranchRef",
+             "--jq", ".defaultBranchRef.name"], text=True).strip()
+            and pr["headRefOid"] == state["candidate"], "PR state, target or candidate does not match the claim.")
+    previous = state.get("ready_ci") if action == "integrate" else None
+    url, binding, _ = successful_ci(state["candidate"], number, pr["baseRefName"], previous)
+    evidence = {"candidate": state["candidate"], "pr": pr["url"],
+                "review": latest["review_sha256"],
+                "ci": url}
+    if outcome is not None:
+        evidence["outcome"] = outcome
+    if "integration_base" in state:
+        evidence["integration_base"] = state["integration_base"]
+        evidence["integration_tip"] = state["integration_tip"]
+    if action == "integrate":
+        merge = (pr.get("mergeCommit") or {}).get("oid", "")
+        checked(re.fullmatch(r"[0-9a-f]{40}", merge), "Merged commit identity unavailable.")
+        evidence["merge_commit"] = merge
+    else:
+        check_mergeable(pr, number)
+    return evidence, binding, pr
+
+
+def diagnose(folder, git_dir, args):
+    """Advisory snapshots only: no mkdir, lock creation, identity allocation or save."""
+    registry = read_state(folder / "state.json")
+    if registry["phase"] not in (REGISTRY_PHASE, "idle"):
+        return dict(advisory=True, reason="legacy-registry", evidence=registry,
+                    next_action="use the installed legacy controller until its claim drains")
+    integrated, abandoned, active = snapshot(folder, registry)
+    identity = workspace_id(git_dir, False)
+    if args.base:
+        rows = [row for _, row in selection_rows(args.base, integrated, abandoned, active, args.task)]
+        if args.task and not rows:
+            rows.append(dict(id=args.task, reason="unknown-task", next_action="select a task from the approved base"))
+        current = read_state(folder / "workspaces" / identity / "state.json") if identity else {}
+        return dict(advisory=True, base=args.base, tasks=rows,
+                    workspace_claim=current.get("claim"),
+                    next_action="resume current claim" if current.get("claim") else "start an available task from a clean linked worktree at base")
+    if args.claim:
+        checked(re.fullmatch(r"[0-9a-f]{32}", args.claim), "Pass a full claim UUID.")
+        matches = [row for row in active if row["claim"] == args.claim]
+        if not matches:
+            archive_paths = (*folder.glob("*.json"), *folder.glob(f"workspaces/*/{args.claim}.json"))
+            for path in archive_paths:
+                if path.name == "state.json":
+                    continue
+                archived = read_state(path)
+                if archived.get("claim") == args.claim:
+                    matches.append(archived)
+        checked(len(matches) == 1, "No unique matching claim; inspect status and supply its UUID.")
+        state = matches[0]
+    else:
+        state = read_state(folder / "workspaces" / identity / "state.json") if identity else {}
+    result = {key: state.get(key) for key in
+              ("id", "claim", "owner", "worktree", "workspace", "branch", "base", "candidate", "phase")}
+    result.update(advisory=True, remote="not queried")
+    def waiting(reason, action, **evidence):
+        return dict(result, reason=reason, next_action=action, **evidence)
+    phase = state.get("phase", "idle")
+    if phase == "idle":
+        return waiting("no-claim", "diagnose --base FULL_SHA to inspect selection")
+    if phase == "abandoned":
+        return waiting("abandoned", "owner-authorized reissue-review", authorization=state.get("authorization"))
+    if state.get("id") in integrated:
+        return waiting("integrated", "select another task", evidence=integrated[state["id"]])
+    for row in state["attempts"]:
+        if row["outcome"] == "interrupted-or-running":
+            process = "unknown"
+            if row.get("process_group"):
+                try:
+                    os.killpg(row["process_group"], 0)
+                    process = "present"
+                except ProcessLookupError:
+                    process = "absent"
+                except PermissionError:
+                    pass
+            return waiting("live-attempt" if process == "present" else "interrupted-or-unknown",
+                           "wait for supervisor result; do not relaunch" if process == "present" else
+                           "reconcile process evidence; only the owner can authorize archival",
+                           attempt=row, process=process)
+    # Integration can reconcile an exhausted verifier only with its existing exact receipt.
+    if args.pr is not None:
+        try:
+            evidence, _, pr = integration_evidence(state, args.pr, None)
+            return waiting("integration-available" if pr["state"] == "MERGED" else "ready-available",
+                           ("integrate " if pr["state"] == "MERGED" else "ready ") + str(args.pr)
+                           + " in the owning workspace on its recorded branch",
+                           remote="observed; may change", evidence=evidence)
+        except (OSError, subprocess.SubprocessError) as exc:
+            return waiting("remote-or-evidence-unavailable", "restore missing input or remote access and repeat diagnosis",
+                           remote="unknown", missing=str(exc))
+        except (ValueError, KeyError, TypeError) as exc:
+            return waiting("integration-blocked", "reconcile the reported evidence; do not integrate or reuse stale review",
+                           remote="not established", missing=str(exc))
+    role = args.role or ("verifier" if phase == "awaiting-review" else "implementer")
+    count = sum(row["role"] == role for row in state["attempts"])
+    limit = 1 if state.get("reissued_from") and role == "verifier" else state["contract"]["max_attempts"]
+    result.update(role=role, attempts_used=count, max_attempts=limit)
+    if role == "verifier" and phase == "awaiting-review":
+        try:
+            digest, _, _ = verified_review(state)
+            return waiting("pr-required", "supply --pr NUMBER to check ready or merged reconciliation; no new verifier is needed for this receipt",
+                           review=digest)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            result["missing_review"] = str(exc)
+    if role == "implementer" and phase == "implementing" and state["attempts"]:
+        latest = state["attempts"][-1]
+        if latest["role"] == role and latest.get("exit_code") == 0:
+            return waiting("submission-required", "in owning workspace, commit the scoped candidate and submit; submission checks still apply")
+    if count >= limit:
+        return waiting("budget-exhausted", "preserve the failure handoff and request owner authorization for archival")
+    if state.get("reissued_from"):
+        return waiting("recovery-evidence-required", "in owning workspace, verify recovery digest and exact-head PR; attempt --role verifier --pr NUMBER")
+    if phase != ("awaiting-review" if role == "verifier" else "implementing"):
+        return waiting("wrong-phase", "submit candidate before verifier, or revise with failure evidence before implementer")
+    # Only assess local source readiness from the owning workspace.
+    if identity != state["workspace"]:
+        return waiting("owning-workspace-required", "resume in the recorded owning workspace; do not create a replacement claim")
+    if git("rev-parse", "--abbrev-ref", "HEAD") != state["branch"]:
+        return waiting("branch-changed", "restore the recorded task branch")
+    if role == "verifier" and (not clean() or git("rev-parse", "HEAD") != state["candidate"]):
+        return waiting("candidate-changed", "restore the clean submitted candidate; changed revisions need submission and fresh review")
+    return waiting("attempt-available", "attempt --role " + role + "; declared preflight and any publication/PR evidence remain required",
+                   preflight_failures=state.get("preflight_failures", []))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
@@ -845,6 +1020,12 @@ def main():
         command = sub.add_parser(op)
         command.add_argument("--base", required=True)
         command.add_argument("--task", help="select this eligible contract")
+    diagnosis = sub.add_parser("diagnose", help="read-only selection or claim guidance")
+    diagnosis.add_argument("--base", help="full approved selection revision")
+    diagnosis.add_argument("--task")
+    diagnosis.add_argument("--claim", help="current or archived claim UUID")
+    diagnosis.add_argument("--pr", type=int, help="check existing exact-candidate review and live PR/CI evidence")
+    diagnosis.add_argument("--role", choices=("implementer", "verifier"))
     sub.add_parser("migrate")
     sub.add_parser("status")
     sub.add_parser("submit").add_argument("--integration-base",
@@ -864,6 +1045,9 @@ def main():
         role_parser.add_argument("--role", choices=("implementer", "verifier"), default="implementer")
         role_parser.add_argument("--pr", type=int, help="attach verified exact-head CI evidence to a review")
     args = parser.parse_args()
+    if args.action == "diagnose":
+        # In particular, git status must not refresh/write the index.
+        os.environ["GIT_OPTIONAL_LOCKS"] = "0"
     if args.action == "attempt":
         # The watchdog survives an abandoned terminal or killed front-end process.
         cmd = [sys.executable, "-I", "-B", __file__, "_supervise", "--role", args.role]
@@ -874,8 +1058,14 @@ def main():
     root = Path(git("rev-parse", "--show-toplevel")).resolve()
     common = Path(git("rev-parse", "--git-common-dir")).resolve()
     folder = common / "astrograph-engineering"
-    folder.mkdir(mode=0o700, exist_ok=True)
     git_dir = Path(git("rev-parse", "--absolute-git-dir")).resolve()
+    if args.action == "diagnose":
+        checked(not args.task or args.base, "Selection --task requires --base.")
+        checked(not args.base or not (args.claim or args.pr is not None or args.role),
+                "Choose selection (--base/--task) or claim (--claim/--pr/--role) diagnosis.")
+        print(json.dumps(diagnose(folder, git_dir, args), indent=2))
+        return 0
+    folder.mkdir(mode=0o700, exist_ok=True)
     legacy = folder / "state.json"
     # Selection and publication of a new claim share a short registry lease.
     # Active workers and network calls use only the owning workspace lease.
@@ -1006,33 +1196,8 @@ def main():
                 checked(head != state.get("previous_candidate"), "Revision must change after correction.")
                 state.update(phase="awaiting-review", candidate=head)
             if args.action in ("ready", "merge", "integrate"):
-                checked(state["phase"] == "awaiting-review", "Submit a candidate first.")
-                checked(state["attempts"], "Fresh independent verifier session required.")
-                latest = state["attempts"][-1]
-                checked(latest["role"] == "verifier" and latest["revision"] == state["candidate"],
-                        "Fresh independent verifier session required.")
-                digest, outcome = accepted_review(Path(latest["report"]), state)
-                checked(latest.get("review_sha256") == digest, "Fresh independent verifier session required.")
-                pr = json.loads(subprocess.check_output(["gh", "pr", "view", str(args.pr),
-                                "--repo", "mortenbroesby/astrograph", "--json",
-                                "title,state,headRefOid,baseRefName,url,mergeCommit,isDraft,mergeStateStatus"], text=True))
-                required_state = "MERGED" if args.action == "integrate" else "OPEN"
-                checked(pr["state"] == required_state and pr["baseRefName"] == subprocess.check_output(
-                        ["gh", "repo", "view", "mortenbroesby/astrograph", "--json", "defaultBranchRef",
-                         "--jq", ".defaultBranchRef.name"], text=True).strip()
-                        and pr["headRefOid"] == state["candidate"], "PR state, target or candidate does not match the claim.")
-                previous = state.get("ready_ci") if args.action == "integrate" else None
-                url, binding, _ = successful_ci(state["candidate"], args.pr, pr["baseRefName"], previous)
-                evidence = {"candidate": state["candidate"], "pr": pr["url"],
-                            "review": latest["review_sha256"],
-                            "ci": url}
-                if outcome is not None:
-                    evidence["outcome"] = outcome
-                if "integration_base" in state:
-                    evidence["integration_base"] = state["integration_base"]
-                    evidence["integration_tip"] = state["integration_tip"]
+                evidence, binding, pr = integration_evidence(state, args.pr, args.action)
                 if args.action in ("ready", "merge"):
-                    check_mergeable(pr, args.pr)
                     state["ready_ci"] = binding
                     save(path, state)
                     if args.action == "merge":
@@ -1040,9 +1205,6 @@ def main():
                                         "--squash", "--subject", pr["title"], "--match-head-commit", state["candidate"]], check=True)
                     print(json.dumps(evidence, indent=2))
                     return 0
-                merge = (pr.get("mergeCommit") or {}).get("oid", "")
-                checked(re.fullmatch(r"[0-9a-f]{40}", merge), "Merged commit identity unavailable.")
-                evidence["merge_commit"] = merge
                 state["integrated"][state["id"]] = evidence
                 archive = folder / (state["id"] + "-" + state["candidate"] + ".json")
                 save(archive, state)

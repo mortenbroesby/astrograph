@@ -59,6 +59,177 @@ class RunnerTest(unittest.TestCase):
         self.native.write_text("#!/bin/sh\n" + lines)
         self.native.chmod(0o700)
 
+    def diagnosis_snapshot(self):
+        # Include ignored files, attempts, locks, refs and administrative worktree IDs.
+        return {str(p.relative_to(self.temp.name)): p.read_bytes() if p.is_file() else None
+                for p in Path(self.temp.name).rglob("*")}
+
+    def diagnose(self, *args):
+        before = self.diagnosis_snapshot()
+        result = json.loads(self.runner("diagnose", *args))
+        self.assertEqual(self.diagnosis_snapshot(), before)
+        return result
+
+    def test_diagnosis_idle_selection(self):
+        # Previously the operator only received the generic rejection from next.
+        self.runner("next", "--base", self.base, "--task", "unknown", ok=False)
+        result = self.diagnose("--base", self.base, "--task", "unknown")
+        self.assertEqual(result["tasks"][0]["reason"], "unknown-task")
+        self.assertEqual(result["base"], self.base)
+        result = self.diagnose("--base", self.base)
+        available = next(t for t in result["tasks"] if t["reason"] == "available")
+        self.assertEqual(json.loads(self.runner("next", "--base", self.base))["id"], available["id"])
+        self.assertEqual(self.diagnose()["reason"], "no-claim")
+        # Truly idle clone: diagnosis must not bootstrap the registry or identity.
+        shutil.rmtree(self.root / ".git/astrograph-engineering")
+        self.cwd = self.root
+        self.diagnose("--base", self.base)
+        self.assertFalse((self.root / ".git/astrograph-engineering").exists())
+
+    def test_diagnosis_selection_controls(self):
+        original = json.loads((self.work / "engineering/tasks.json").read_text())[0]
+        tasks = [dict(original, id=name, depends_on=deps, write_roots=[root], status=status)
+                 for name, deps, root, status in (
+                     ("owner", [], "result.txt", "approved"),
+                     ("overlap", [], "result.txt/", "approved"),
+                     ("sibling", [], "result.txt.extra", "approved"),
+                     ("missing", ["dependency"], "missing", "approved"),
+                     ("outcome", ["dependency@qualified"], "outcome", "approved"),
+                     ("draft", [], "draft", "proposed"),
+                     ("done", [], "done", "approved"),
+                     ("archived", [], "archived", "approved"))]
+        (self.work / "engineering/tasks.json").write_text(json.dumps(tasks))
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "diagnostic contract controls")
+        self.base = self.call("git", "rev-parse", "HEAD")
+        self.runner("start", "--base", self.base, "--task", "owner")
+        self.native_script("exit 0\n")
+        self.runner("attempt")
+        (self.work / "result.txt").write_text("owned candidate")
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "owned candidate")
+        self.runner("submit")
+        owner = json.loads(self.runner("status"))
+        registry = self.root / ".git/astrograph-engineering/state.json"
+        state = json.loads(registry.read_text())
+        state.update(integrated={"done": {"candidate": self.base}, "dependency": {"outcome": "stopped"}},
+                     abandoned={"archived": {"claim": "f" * 32}})
+        registry.write_text(json.dumps(state))
+        sibling = Path(self.temp.name) / "sibling"
+        self.call("git", "worktree", "add", "-qb", "sibling", str(sibling), self.base)
+        self.cwd = sibling
+        baseline = Path(self.temp.name) / "baseline-runner.py"
+        baseline.write_bytes(subprocess.check_output([
+            "git", "show", "3fb7041f0fec0cd5a6115cb4255eeba4b3278ca5:engineering/runner.py"], cwd=SOURCE))
+        for task, reason in (("owner", "active-conflict"), ("overlap", "active-conflict"),
+                             ("sibling", "available"), ("missing", "available"),
+                             ("outcome", "wrong-outcome"), ("draft", "unapproved-task"),
+                             ("done", "integrated"), ("archived", "abandoned"), ("absent", "unknown-task")):
+            with self.subTest(task=task):
+                row = self.diagnose("--base", self.base, "--task", task)["tasks"][0]
+                self.assertEqual(row["reason"], reason)
+                self.runner("next", "--base", self.base, "--task", task, ok=reason == "available")
+                prior = subprocess.run([sys.executable, "-B", str(baseline), "next", "--base", self.base,
+                                        "--task", task], cwd=self.cwd, env=self.env,
+                                       capture_output=True, text=True, timeout=20)
+                self.assertEqual(prior.returncode == 0, reason == "available")
+                if reason != "available":
+                    self.assertEqual(prior.stderr.strip(), "No eligible approved task.")
+                if reason == "active-conflict":
+                    self.assertEqual(row["owners"][0]["owner"], owner["owner"])
+                    self.assertEqual(row["owners"][0]["base"], self.base)
+                    self.assertEqual(row["owners"][0]["candidate"], owner["candidate"])
+                    self.assertEqual(row["owners"][0]["claim"], owner["claim"])
+        state["integrated"].pop("dependency")
+        registry.write_text(json.dumps(state))
+        self.assertEqual(self.diagnose("--base", self.base, "--task", "missing")["tasks"][0]["reason"],
+                         "missing-dependency")
+        self.runner("start", "--base", self.base, "--task", "missing", ok=False)
+        state["integrated"]["dependency"] = {"outcome": "qualified"}
+        registry.write_text(json.dumps(state))
+        self.assertEqual(self.diagnose("--base", self.base, "--task", "outcome")["tasks"][0]["reason"], "available")
+        self.runner("start", "--base", self.base, "--task", "outcome")
+
+    def test_diagnosis_resume_controls(self):
+        self.runner("start", "--base", self.base)
+        state = json.loads(self.runner("status"))
+        claim = state["claim"]
+        path = self.root / ".git/astrograph-engineering/workspaces" / state["workspace"] / "state.json"
+        self.assertEqual(self.diagnose()["reason"], "attempt-available")
+        self.cwd = self.root
+        self.assertEqual(self.diagnose("--claim", claim)["reason"], "owning-workspace-required")
+        self.cwd = self.work
+        self.native_script("exit 0\n")
+        self.runner("attempt")
+        state = json.loads(self.runner("status"))
+        self.assertEqual(self.diagnose()["reason"], "submission-required")
+        dead = subprocess.Popen([sys.executable, "-c", "pass"], start_new_session=True)
+        dead.wait(timeout=5)
+        # A real present process group versus absent and unrecorded process evidence.
+        for group, reason in ((os.getpgrp(), "live-attempt"), (dead.pid, "interrupted-or-unknown"), (None, "interrupted-or-unknown")):
+            row = dict(state["attempts"][0], outcome="interrupted-or-running")
+            if group:
+                row["process_group"] = group
+            else:
+                row.pop("process_group", None)
+            path.write_text(json.dumps(dict(state, attempts=[row])))
+            self.assertEqual(self.diagnose("--claim", claim)["reason"], reason)
+            self.runner("attempt", ok=False)
+        path.write_text(json.dumps(dict(state, attempts=[dict(state["attempts"][0], exit_code=1)] * state["contract"]["max_attempts"])))
+        self.assertEqual(self.diagnose()["reason"], "budget-exhausted")
+        self.runner("attempt", ok=False)
+        path.write_text(json.dumps(state))
+        self.assertEqual(self.diagnose("--role", "verifier")["reason"], "wrong-phase")
+        self.runner("attempt", "--role", "verifier", ok=False)
+        self.cwd = self.root
+        self.assertEqual(self.diagnose("--claim", claim)["reason"], "submission-required")
+        self.assertIn("owning workspace", self.diagnose("--claim", claim)["next_action"])
+
+    def test_diagnosis_submitted_controls(self):
+        self.runner("start", "--base", self.base)
+        self.native_script("exit 0\n")
+        self.runner("attempt")
+        (self.work / "benchmarks").mkdir()
+        (self.work / "benchmarks/result").write_text("candidate")
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "submitted diagnosis controls")
+        self.runner("submit")
+        state = json.loads(self.runner("status"))
+        path = self.root / ".git/astrograph-engineering/workspaces" / state["workspace"] / "state.json"
+        self.assertEqual(self.diagnose()["reason"], "attempt-available")
+        dirty = self.work / "untracked"
+        dirty.write_text("dirty")
+        self.assertEqual(self.diagnose()["reason"], "candidate-changed")
+        self.runner("attempt", "--role", "verifier", ok=False)
+        dirty.unlink()
+        self.call("git", "checkout", "-qb", "changed-branch")
+        self.assertEqual(self.diagnose()["reason"], "branch-changed")
+        self.runner("attempt", "--role", "verifier", ok=False)
+        self.call("git", "checkout", "--detach", state["candidate"])
+        self.assertEqual(self.diagnose()["reason"], "branch-changed")
+        self.runner("attempt", "--role", "verifier", ok=False)
+        self.call("git", "checkout", "fixture")
+        # A clean moved candidate also fails the exact-revision prerequisite.
+        self.call("git", "commit", "--allow-empty", "-qm", "moved candidate")
+        self.assertEqual(self.diagnose()["reason"], "candidate-changed")
+        self.runner("attempt", "--role", "verifier", ok=False)
+        self.call("git", "checkout", "-B", "fixture", state["candidate"])
+        failed = dict(role="verifier", revision=state["candidate"], outcome="review-rejected",
+                      report=str(Path(self.temp.name) / "missing-review"))
+        exhausted = dict(state, attempts=state["attempts"] + [failed] * state["contract"]["max_attempts"])
+        path.write_text(json.dumps(exhausted))
+        self.assertEqual(self.diagnose()["reason"], "budget-exhausted")
+        self.runner("attempt", "--role", "verifier", ok=False)
+        # Accepted existing review takes precedence over exhaustion; no relaunch.
+        report = Path(failed["report"])
+        report.write_text(json.dumps({"candidate": state["candidate"], "verdict": "accepted",
+                                     "criteria": [{"criterion": c, "status": "passed", "evidence": "fixture"}
+                                                  for c in state["contract"]["acceptance"]]}))
+        exhausted["attempts"][-1] = dict(failed, outcome="exited", exit_code=0,
+                                         review_sha256=hashlib.sha256(report.read_bytes()).hexdigest())
+        path.write_text(json.dumps(exhausted))
+        self.assertEqual(self.diagnose()["reason"], "pr-required")
+
     def preflight_fixture(self):
         tasks = json.loads((self.work / "engineering/tasks.json").read_text())
         contract = dict(tasks[0], prerequisites={
@@ -777,6 +948,9 @@ else: sys.exit(2)
         def respond(*runs):
             replies.write_text(json.dumps([pr, runs, jobs]))
         respond(run)
+        # Diagnosis replays the same trusted checks without saving the ready checkpoint.
+        self.assertEqual(self.diagnose()["reason"], "pr-required")
+        self.assertEqual(self.diagnose("--pr", "4")["reason"], "ready-available")
         self.runner("ready", "4")
         self.cwd = self.root
         self.call("git", "merge", "--squash", "fixture")
@@ -787,14 +961,18 @@ else: sys.exit(2)
         pr.update(state="MERGED", mergeCommit={"oid": merge}, headRefOid=merge)
         run["pull_requests"] = []
         respond(run)
+        self.assertEqual(self.diagnose("--pr", "4")["reason"], "integration-blocked")
         self.runner("integrate", "4", ok=False)
         pr["headRefOid"] = candidate
         respond(dict(run, id=18))
+        self.assertEqual(self.diagnose("--pr", "4")["reason"], "integration-blocked")
         self.runner("integrate", "4", ok=False)
         respond(run, dict(run, id=18, run_number=6, conclusion="failure"))
+        self.assertEqual(self.diagnose("--pr", "4")["reason"], "integration-blocked")
         self.runner("integrate", "4", ok=False)
         jobs[1]["conclusion"] = "skipped"
         respond(run)
+        self.assertEqual(self.diagnose("--pr", "4")["reason"], "integration-blocked")
         self.runner("integrate", "4", ok=False)
         self.assertEqual(json.loads(self.runner("status"))["phase"], "awaiting-review")
         jobs[1]["conclusion"] = "success"
@@ -811,9 +989,29 @@ else: sys.exit(2)
         self.runner("integrate", "5")
         self.cwd = self.work
         respond(run)
+        # Missing remote input stays unknown, and a tampered receipt stays rejected.
+        gh.rename(gh.with_suffix(".offline"))
+        # Do not fall through to a real gh binary when the deterministic fixture is offline.
+        gh.write_text("#!/bin/sh\nexit 2\n")
+        gh.chmod(0o700)
+        self.assertEqual(self.diagnose("--pr", "4")["remote"], "unknown")
+        gh.unlink()
+        gh.with_suffix(".offline").rename(gh)
+        report = Path(json.loads(self.runner("status"))["attempts"][-1]["report"])
+        original_report = report.read_bytes()
+        report.write_text(json.dumps(dict(receipt, candidate="0" * 40)))
+        self.assertEqual(self.diagnose("--pr", "4")["reason"], "integration-blocked")
+        self.runner("integrate", "4", ok=False)
+        report.write_bytes(original_report)
+        diagnosis = self.diagnose("--pr", "4")
+        self.assertEqual(diagnosis["reason"], "integration-available")
+        self.assertEqual(diagnosis["evidence"]["candidate"], candidate)
+        self.assertEqual(diagnosis["evidence"]["merge_commit"], merge)
         recovered = json.loads(self.runner("integrate", "4"))
         self.assertEqual(recovered["phase"], "idle")
         self.assertEqual(recovered["integrated"]["citation-replay"]["merge_commit"], merge)
+        self.assertEqual(self.diagnose("--pr", "4")["reason"], "no-claim")
+        self.assertEqual(self.diagnose("--claim", claim)["reason"], "integrated")
         self.runner("integrate", "4", ok=False)
         self.assertEqual(json.loads(self.runner("status"))["integrated"], recovered["integrated"])
         self.assertEqual(set(recovered["integrated"]), {"citation-replay", "separate"})
@@ -846,8 +1044,14 @@ else: sys.exit(2)
             while not ready.exists() and time.monotonic() < deadline:
                 time.sleep(.05)
             self.assertTrue(ready.exists())
+            self.assertEqual(self.diagnose()["reason"], "live-attempt")
+            self.runner("attempt", ok=False)  # The real workspace lease remains held.
             self.cwd = other
             for unavailable in ("first", "overlap", "conflict", "dependent"):
+                row = self.diagnose("--base", base, "--task", unavailable)["tasks"][0]
+                self.assertEqual(row["reason"], "missing-dependency" if unavailable == "dependent" else "active-conflict")
+                if unavailable == "dependent":
+                    self.assertEqual(row["dependencies"][0]["owners"][0]["base"], base)
                 self.runner("start", "--base", base, "--task", unavailable, ok=False)
             self.assertEqual(json.loads(self.runner("next", "--base", base))["id"], "second")
             self.runner("start", "--base", base)
@@ -970,6 +1174,11 @@ else: sys.exit(2)
             gh.write_text("#!/bin/sh\ncat <<'EOF'\n" + json.dumps(approval) + "\nEOF\n")
             gh.chmod(0o700)
             self.runner("abandon", "17", "--claim", claim, ok=authorized)
+            diagnosis = self.diagnose("--claim", claim)
+            self.assertEqual(diagnosis["reason"], "abandoned" if authorized else "owning-workspace-required")
+            if authorized:
+                self.assertEqual(diagnosis["authorization"], approval["html_url"])
+                self.assertIn("owner-authorized", diagnosis["next_action"])
         result = json.loads(self.runner("status"))
         self.assertEqual(result["active_claims"], [])
         self.assertEqual(result["abandoned"]["citation-replay"]["claim"], claim)
