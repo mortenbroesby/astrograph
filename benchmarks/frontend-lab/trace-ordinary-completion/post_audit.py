@@ -37,6 +37,37 @@ def preservation(frozen):
         t.require(t.sha(t.ROOT / name) == digest, 'pinned artifact changed: ' + name)
 
 
+def freeze_material(facts, material):
+    frozen = {fact['id']: fact for fact in facts}
+    for key, fact_id in (('binding', 'active-binding'), ('count', 'count-range')):
+        fact = frozen[fact_id]
+        spans = material[key]
+        t.require(all(span['path'] == fact['path'] and span['blob'] == fact['blob']
+                      for span in spans), 'material pin identity differs from freeze')
+        byte_ranges = [[span['start_byte'], span['end_byte']] for span in spans]
+        line_ranges = [[span['start_line'], span['end_line']] for span in spans]
+        t.require((byte_ranges, line_ranges) in zip(fact['byte_alternatives'], fact['alternatives']),
+                  'material pin ranges differ from freeze')
+
+
+def session_audits(row, observed, facts):
+    launch_ok = (observed.get('trace') == 'verified payload hashes' and
+                 all(observed.get(key) is True for key in ('source_export_verified',
+                     'launch_matches', 'shell_scope_verified', 'wrapper_scope_verified')))
+    candidate = row['treatment'] == 'candidate'
+    offers = observed['offered_mcp_tools']
+    tool_offer_ok = (observed.get('tool_inventory_verified') is True and
+                     observed.get('guidance_visible') is candidate and
+                     ('follow_import' in offers if candidate else not offers))
+    delivery = observed['delivery_indicators']
+    delivery_ok = (delivery.keys() == {fact['id'] for fact in facts} and
+                   all(found is True for found in delivery.values()))
+    for key, verified in (('launch_audit', launch_ok), ('tool_offer_audit', tool_offer_ok),
+                          ('source_delivery_audit', delivery_ok)):
+        t.require(row[key] is verified and verified, 'retained session ' + key + ' failed')
+    return delivery
+
+
 def pin_source(pin, root):
     path = root / pin['path']
     t.require(path.resolve().is_relative_to(root.resolve()), 'pin escapes checkout')
@@ -151,6 +182,8 @@ def run(private, binary, fixture):
     t.require(audit_pins['source_review_sha256'] == frozen['source_review']['sha256'] ==
               t.sha(t.ROOT / frozen['source_review']['path']), 'independent source review differs')
     pins = audit_pins['variants']
+    for variant, facts in frozen['tasks'].items():
+        freeze_material(facts, pins[variant]['material'])
     result = t.read(t.HERE / 'results.json')
     roster(result['slots'], 'treatment')
     plans = t.read(private / 'preparation.json')['plans']
@@ -170,10 +203,7 @@ def run(private, binary, fixture):
         t.require(t.sha(slot / 'answer') == row['answer_sha256'] == obs['answer_sha256'] ==
                   key['answer_sha256'] == grade['answer_sha256'], 'answer identity differs')
         t.require(row['event_sha256'] == obs['event_sha256'], 'scored events changed')
-        t.require(obs.get('trace') == 'verified payload hashes' and obs.get('source_export_verified') and
-                  obs.get('launch_matches') and obs.get('shell_scope_verified') and
-                  obs.get('wrapper_scope_verified') and obs.get('tool_inventory_verified'),
-                  'retained session audit failed')
+        row['delivery_indicators'] = session_audits(row, obs, frozen['tasks'][row['variant']])
         answer = t.read(slot / 'answer')
         support = t.evidence(answer, row['variant'], slot / 'corpus', frozen, grade['facts'])
         t.require(support == row['audited_citation_coverage'] and grade == row['grade'], 'grade changed')
@@ -205,7 +235,7 @@ def run(private, binary, fixture):
         public_stdio=public_replay(binary, fixture, frozen, pins),
         slots=[{k: row[k] for k in ('slot','variant','treatment','answer_sha256','event_sha256',
             'natural_active_binding_evidence','unique_cited_binding_attribution',
-            'active_binding_shell_overlap','post_collection_binding_responses',
+            'active_binding_shell_overlap','delivery_indicators','post_collection_binding_responses',
             'post_collection_attribution')} for row in rows],
         outcome=verdict,
         limits=['Post-collection audit does not change frozen criteria or grades.',

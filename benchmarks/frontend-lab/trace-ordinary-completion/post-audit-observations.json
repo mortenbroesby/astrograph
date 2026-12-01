@@ -44,6 +44,15 @@
       "natural_active_binding_evidence": false,
       "unique_cited_binding_attribution": false,
       "active_binding_shell_overlap": true,
+      "delivery_indicators": {
+        "control": true,
+        "state-owner": true,
+        "handler": true,
+        "active-binding": true,
+        "count-range": true,
+        "completion-status": true,
+        "status-render": true
+      },
       "post_collection_binding_responses": [],
       "post_collection_attribution": "not applicable; shell arm"
     },
@@ -56,6 +65,15 @@
       "natural_active_binding_evidence": true,
       "unique_cited_binding_attribution": null,
       "active_binding_shell_overlap": true,
+      "delivery_indicators": {
+        "control": true,
+        "state-owner": true,
+        "handler": true,
+        "active-binding": true,
+        "count-range": true,
+        "completion-status": true,
+        "status-render": true
+      },
       "post_collection_binding_responses": [
         {
           "call_id": "call_f67fc584673846829c1bfa1a3512e89f",
@@ -75,6 +93,15 @@
       "natural_active_binding_evidence": true,
       "unique_cited_binding_attribution": null,
       "active_binding_shell_overlap": true,
+      "delivery_indicators": {
+        "control": true,
+        "state-owner": true,
+        "handler": true,
+        "active-binding": true,
+        "count-range": true,
+        "completion-status": true,
+        "status-render": true
+      },
       "post_collection_binding_responses": [
         {
           "call_id": "call_79ca17c7e37d444db6e04b8547fd5145",
@@ -94,6 +121,15 @@
       "natural_active_binding_evidence": false,
       "unique_cited_binding_attribution": false,
       "active_binding_shell_overlap": true,
+      "delivery_indicators": {
+        "control": true,
+        "state-owner": true,
+        "handler": true,
+        "active-binding": true,
+        "count-range": true,
+        "completion-status": true,
+        "status-render": true
+      },
       "post_collection_binding_responses": [],
       "post_collection_attribution": "not applicable; shell arm"
     }

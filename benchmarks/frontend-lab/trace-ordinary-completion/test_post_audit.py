@@ -75,6 +75,29 @@ class Audit(unittest.TestCase):
             with self.assertRaises(ValueError):
                 a.binding(bad, root, pins[variant])
 
+    def test_delivery_needs_every_frozen_fact_even_when_result_claims_pass(self):
+        row = dict(treatment='candidate', launch_audit=True, tool_offer_audit=True,
+                   source_delivery_audit=True)
+        facts = [{'id': 'binding'}, {'id': 'state'}]
+        observed = dict(trace='verified payload hashes', source_export_verified=True,
+                        launch_matches=True, shell_scope_verified=True, wrapper_scope_verified=True,
+                        tool_inventory_verified=True, guidance_visible=True,
+                        offered_mcp_tools=['follow_import'], delivery_indicators={'binding': True, 'state': True})
+        self.assertEqual(a.session_audits(row, observed, facts), observed['delivery_indicators'])
+        for delivery in ({'binding': True}, {'binding': True, 'state': False},
+                         {'binding': True, 'state': True, 'other': True}):
+            with self.subTest(delivery=delivery):
+                with self.assertRaisesRegex(ValueError, 'source_delivery_audit failed'):
+                    a.session_audits(row, dict(observed, delivery_indicators=delivery), facts)
+
+    def test_material_spans_match_frozen_fact_alternatives(self):
+        facts = t.read(t.HERE / 'freeze.json')['tasks']['original']
+        material = t.read(t.HERE / 'audit-pins.json')['variants']['original']['material']
+        a.freeze_material(facts, material)
+        material['count'][0]['end_byte'] -= 1
+        with self.assertRaisesRegex(ValueError, 'ranges differ from freeze'):
+            a.freeze_material(facts, material)
+
     def test_same_length_stale_span_fails_independent_blob_pin(self):
         pin = t.read(t.HERE / 'audit-pins.json')['variants']['edited']['destination_endpoint']
         fixture = t.ROOT / 'target/replay-review/held-out-fixture/edited'

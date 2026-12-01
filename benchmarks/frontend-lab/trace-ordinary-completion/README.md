@@ -46,9 +46,11 @@ shell overlap can leave attribution unknown. Retain every attempt and
 record exact misses in the stopped result. The larger matched effectiveness
 study has a separate gate.
 
-## Replay
+## Prospective replay
 
-Run from the Astrograph root with the approved local fixture, release,
+The commands below reproduce the published pre-dispatch checks. Use the
+[post-collection audit](#post-collection-audit-correction) to verify or
+interpret retained results. Run from the Astrograph root with the approved local fixture, release,
 model catalogue, and unscored guidance receipt under
 `target/replay-review`.
 
@@ -114,8 +116,9 @@ authenticator. The original 16 tests passed despite these audit gaps.
 [post_audit.py](post_audit.py) adds a separate audit after collection. It
 verifies each slot's frozen identity in the results, preparation, blind arm
 key and reconstructed collection. It checks all frozen artifact digests,
-the digest of the published `fc122965` freeze, source inventories, answer/event digests
-and the unchanged independent grades. The prospective study files, original
+the digest of the published `fc122965` freeze, source inventories, source
+delivery for every frozen fact, answer/event digests and the unchanged
+independent grades. The prospective study files, original
 tests, answer bytes, grades and all four scored sessions remain unchanged.
 
 [audit-pins.json](audit-pins.json) records the independently reviewed import
@@ -149,7 +152,7 @@ python3 -X utf8 rust/tests/worktrees.py target/replay-review/astrograph -v -k te
 git diff --check
 ```
 
-All 20 tests pass, including the unchanged 16 prospective controls. The
+All 22 tests pass, including the unchanged 16 prospective controls. The
 post-collection command verifies all four retained sessions and all four
 release/prototype × original/edited binding responses. Rule execution
 returns 41,538 original and 9,592 retargeted against the independent sieve;
