@@ -1,29 +1,27 @@
 ---
 name: engineering-task
-description: Execute or independently verify one approved Astrograph roadmap contract in a linked worktree.
+description: Execute or independently verify one approved Astrograph contract.
 ---
 
-For Rust tasks involving ownership across calls, error semantics, adapter boundaries, bounded reads, dependencies or performance, use [Rust development and review](../rust-development-review/SKILL.md) during implementation and independent verification.
+1. Read the queue, pinned acceptance and current handoff. Record the full approved main SHA. Install the [trusted controller](../../../engineering/controller.md) from it.
+2. Run `status` in the assigned worktree. Resume its claim or use `next --base SHA` and `start --base SHA`. Reconcile Git, controller and PR state before retrying interrupted work. Preserve live ownership.
+3. Run the bounded native attempt. Check scope, commit, and `submit`. Record the candidate SHA, retries and friction. If guidance changes, verify the new instruction and link the case in the PR. Use the [friction workflow](../../../.friction/README.md) for unresolved remedies.
+4. Run `python3 -B engineering/gate.py --revision "$(git rev-parse HEAD)"` on a clean checkout. Use the base's `engineering/review_scope.py` to find protected changes. Have a separate read-only reviewer check source, tests and a negative case against the frozen criteria. Include changes to verification.
+5. Open a draft PR. Record exact head, CI, outcomes and evidence gaps. Revise on failure and obtain fresh evidence for the new head.
+6. On the exact reviewed head, mark the PR ready and run `ready PR`, `merge PR`, and `integrate PR`. Update the backlog with the result and recheck eligibility. Keep consequential decisions with the owner.
 
-1. Read the task queue, its linked acceptance criteria and the latest draft PR or issue handoff. Resolve the approved contract revision from the reviewed main revision. Record the exact object ID.
-2. Install [the trusted controller](../../../engineering/controller.md) from the approved Git object. In the assigned worktree use that controller for `status` and every state transition. Select with `next --base SHA` and claim with `start --base SHA`. Use an existing claim on resume. Never substitute a second checkout for a live owner.
-3. Run the bounded native attempt. Review the changed paths and commit the scoped result. Capture the candidate SHA, tool failure and retry evidence. Interruptions must be reconciled against Git and the existing claim before starting more work.
-   If you improve guidance, describe the concrete example in the PR and check that following the revised text leads to the intended action. Include a closely related edit in the task PR when the contract permits it. Otherwise carry the edit in a focused follow-up PR. Keep standing guidance reusable and record case-specific evidence in the task or PR. If the remedy is still uncertain, use the [friction workflow](../../../.friction/README.md) to record what would test it.
-4. Submit the candidate using the runner. On a clean checkout run `python3 -B engineering/gate.py --revision "$(git rev-parse HEAD)"`. Compare against the frozen contract and base checks. Have a separate read-only agent inspect source, tests, and at least one negative case. Record its verdict against the exact candidate.
-5. Open a draft PR with acceptance criteria, check results and known gaps. Read back its head SHA and CI run. Report passed, failed, skipped, unavailable and unverified explicitly when applicable. Follow the PR through review and CI. When either requires changes, revise the candidate, push it, and obtain fresh evidence on the new head. After an interruption, read the current PR state, outstanding reviews and checks before resuming.
-6. When validation changes, obtain separate review of those changes. Use the trusted base's engineering/review_scope.py on base and candidate to identify protected paths. Use the trusted controller’s ready command to check the exact open PR after marking the PR ready for review. Run the controller’s `merge PR` to squash the verified head and `integrate PR` to confirm delivery. Escalate approval for deployment, permissions and destructive operations. Resume the next approved task only after its dependencies are accepted.
+Before claiming, match the observed developer problem to the roadmap, backlog and ledger. Reuse an existing contract or OpenSpec. Record the benefit, priority, dependency, scope and observable acceptance. For supporting work, identify the blocked journey or baseline. At review, show which action works, what remains, and what would reverse the conclusion. If the product criterion fails, record it and revise or defer.
 
-## Check product alignment at selection and integration
+## Read-only evidence
 
-Before claiming a new contract, compare the current roadmap milestone, live backlog and controller ledger with the observed developer problem. In the contract record the kind (product, evaluation or harness), observed gap, expected developer benefit, dependency or decision gate, reason for its priority, smallest useful change and observable acceptance. A merged or abandoned historical claim remains in the ledger. Reuse the existing contract and OpenSpec before creating a new one. For a supporting optimization, identify the blocked developer journey or comparative baseline that justifies taking it ahead of product work.
+- For Rust or retrieval use the skills linked from [AGENTS.md](../../../AGENTS.md). Read verifier guidance from the pinned base.
+- Run the exact replay once under read-only conditions before submission. Prepare the contract's pinned inputs. If the verifier cannot build, pin hosted replay before claiming and include required CI wiring in scope.
+- For mutable tests, prepare exact hosted CI metadata and log in the [controller evidence directory](../../../engineering/controller.md). Run `attempt --role verifier --pr NUMBER`.
+- For coordinate changes, show an assertion rejects a shifted result. For grounded-answer changes, show the scorer rejects a plausible wrong citation. Preserve supplemental evidence after temporary fixtures are gone.
 
-At verification, report which developer action now succeeds, the evidence for that result, unresolved cases and what evidence could reverse the choice. At integration, update the backlog with the observed outcome and inspect the next eligible contract again. If a technically correct change misses its product criterion, record the failed trial and revise or defer the next slice. A successful build, cache hit or smaller response alone cannot settle a grounded-answer claim.
+## Publication receipt
 
-If the read-only verifier cannot build the candidate, pin the hosted replay command before claiming and check that the approved write scope covers any missing CI wiring.
-
-For a read-only verifier, exercise the exact replay command once under read-only conditions before submission. Prepare the pinned binary, source export, external decoder or tokenizer, and divergent fixture worktrees when the contract uses them. For a source-range change supply a disposable coordinate-shifted binary and record the assertion that rejects it. For mutable tests, supply the matching hosted verify log and metadata through the [controller’s local evidence directory](../../../engineering/controller.md), then use `attempt --role verifier --pr NUMBER` so the read-only verifier can inspect the job steps. When a criterion concerns a grounded answer, submit a plausible wrong citation to the established answer scorer and check its rejection reason. Preserve the evidence needed to reproduce any supplemental review check after the temporary worktree is gone.
-
-For an ordinary verifier that must inspect a published GitHub issue comment, set the numeric `publication_issue` in the reviewed contract. Prepare the fixed ignored receipt in the claimed worktree. Set `comment_id` to the numeric comment ID from the publication URL. The comment must belong to the issue named in the frozen contract.
+Pin `publication_issue` in the reviewed contract. Use a comment from that issue and set `comment_id` from its URL. The controller checks the ignored receipt against GitHub before charging verification.
 
 ```sh
 mkdir -p target/replay-review
@@ -36,4 +34,4 @@ print(json.dumps({"comment":comment,"sha256":hashlib.sha256(canonical).hexdigest
   > target/replay-review/publication.json
 ```
 
-Run the installed controller’s `attempt --role verifier --pr NUMBER`. It matches the canonical projection against the live repository and the contracted issue before charging the attempt. The offline reviewer can recompute the digest and inspect the matched publication. If it changed, inspect the difference before rebuilding the receipt. Omit the optional file for the usual CI-only review.
+Run `attempt --role verifier --pr NUMBER`. Recheck changed publication text before regenerating its receipt. CI-only review needs no publication file.
