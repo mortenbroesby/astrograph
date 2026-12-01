@@ -53,11 +53,11 @@ def checked_row(root, study, version, candidate, freeze, binary_sha256):
     launcher = stage / "tools/astrograph-codex"
     assert not launcher.is_symlink()
     assert trace_trial.sha(launcher) == freeze["artifact_sha256"]["bin/astrograph-codex"]
-    expected = trace_trial.command("candidate", stage, binary, client, QUESTION)
-    expected[-1:-1] = ["-c", DIRECT_VISIBILITY]
+    launch_args = trace_trial.command("candidate", stage, binary, client, QUESTION)
+    launch_args[-1:-1] = ["-c", DIRECT_VISIBILITY]
     stages = [root / f"omit-deferred-{kind}" for kind in VERSIONS]
-    native.scope(expected, corpus, [*stages, Path("/private/var/tmp")], stage, "mcp")
-    assert plan["argv"] == expected, "staged launcher arguments differ"
+    native.scope(launch_args, corpus, [*stages, Path("/private/var/tmp")], stage, "mcp")
+    assert plan["argv"] == launch_args, "staged launcher arguments differ"
     trace_trial.verify_source(corpus, version, study)
     trace, requests, calls = guidance.requests(stage)
     call, = calls
@@ -94,7 +94,7 @@ def checked_row(root, study, version, candidate, freeze, binary_sha256):
     first = requests[0]
     user_messages = ["".join(part.get("text", "") for part in item.get("content", []))
                      for item in first["input"] if item.get("role") == "user"]
-    assert user_messages.count(expected[-1]) == 1, "recorded provider prompt differs"
+    assert user_messages.count(launch_args[-1]) == 1, "recorded provider prompt differs"
     assert first["model"] == freeze["settings"]["model"]
     assert first["reasoning"]["effort"] == freeze["settings"]["effort"]
     tools = first.get("tools", []) + [tool for item in first["input"]
