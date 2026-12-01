@@ -78,7 +78,7 @@ ineligible. The merged controller uses the general outcome rule.
 ## 2. P2 — Worker preflight
 
 - [x] Replay one missing tool case and one missing or unreadable verifier input case.
-- [ ] Check the declared prerequisites in the actual role sandbox before charging an attempt. Verify the bounded diagnostic and retry behavior and confirm that real review failures still consume budget.
+- [x] Check the declared prerequisites in the actual role sandbox before charging an attempt. Verify the bounded diagnostic and retry behavior and confirm that real review failures still consume budget.
 
 ### Worker preflight implementation evidence (2026-12-01)
 
@@ -177,6 +177,15 @@ survives the shared TOML environment options. It passed after the probe and
 role began using the same options. The native receipt covers the observed
 fixture operations. The two-case comparison above measures mechanical
 launches and setup corrections under deterministic controls.
+
+[PR #378](https://github.com/mortenbroesby/astrograph/pull/378) integrated this
+slice as `e79a0550203d95fed05fdb8db7ee1de055fa9068`. The trusted controller
+accepted the revised `178cc3122ad1ad71cba70eabe3b80a2283291300` candidate after
+independent review, 340 local tests, and all seven hosted checks. Delivery
+itself required one verifier rerun and one host-evidence correction after the
+first review found native equivalence unverified. The disposable fixture
+rerun comparison above measures a different input and does not establish a
+production throughput gain.
 
 ## 3. P2 — Write scopes and acceptance pins
 
