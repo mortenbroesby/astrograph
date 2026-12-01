@@ -48,7 +48,8 @@ def packets(private, rows):
     records, keys = [], []
     for plan, _, raw, binding in rows:
         key = secrets.token_hex(16)
-        records.append(dict(id=key, answer=historical.parse_answer(raw) if raw is not None else None, **binding))
+        records.append(dict(id=key, answer=historical.parse_answer(raw) if raw is not None else None,
+                            final_text=raw.decode() if raw is not None else None, **binding))
         keys.append(dict(id=key, slot=plan["slot"]))
     secrets.SystemRandom().shuffle(records)
     trial.write(blind / "answers.json", records)
@@ -118,7 +119,10 @@ def assess(private, rows, settings, labels, unpack):
     for plan, state, raw, binding in rows:
         slot = plan["slot"]
         grade = grades[key[slot]]
-        historical.bound_grade(grade, packets_by_id[key[slot]], binding, raw)
+        packet = packets_by_id[key[slot]]
+        historical.bound_grade(grade, packet, binding, raw)
+        trial.require(packet["final_text"] == (raw.decode() if raw is not None else None),
+                      "Blind packet prose differs from the final message")
         stage = Path(plan["stage"])
         report = dict(slot=slot, arm=plan["frozen_arm"], terminal=state, **binding)
         try:

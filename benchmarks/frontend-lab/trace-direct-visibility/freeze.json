@@ -3,7 +3,7 @@
   "scored_deadline_seconds": 100,
   "artifacts": {
     "README.md": "5c308b92dcc17385e5919c0951eecff17e378bb0b5c4eb793a2c8b33d7f4ae01",
-    "assess.py": "cb30e37b15b8017ffdb5fddce85d65ec140c3180eed8345cda82b5ad98ff7397",
+    "assess.py": "41a5e3d100621330f84335cd54b412fa07bc1c0b082eca3a190e42a7eea39094",
     "browser-witness.json": "c47f161b870ffddf844ffdb3d0f4eb77119c777e814dc065bbf9b7482100a870",
     "citation-controls.json": "0ce8e77ff9aa67c50b0608a6dc0bd64213a5444e347b333c07e2a3122b17f2ef",
     "citation_controls.py": "a54c1f6accadc60f2c3a1a0af806a7c4d5eb758eff0f466fcd0a896204deddf2",
@@ -11,7 +11,7 @@
     "delivery.py": "83d4a7658e7e77b64e8c03a1a21df7705a2ba50dacbf73f756277c3205997444",
     "first_request.py": "e19e7326771ad5370e634f1a58dca121ea3faa089d53263684ab04d4765ea324",
     "fixtures.py": "f1c6c9c2e7ca15731987b6de4d9d28a7538f9f0e6de8378858dbdefc068ad8ae",
-    "grading.md": "579476d03d6ede797756c45ec9b136c84d9260677c5a5f8064b27407f7c46efc",
+    "grading.md": "cbf3185877a7aefbac8cffb7e5812d91414380e9428e24c11aa1cb29a0150053",
     "preflight-inputs.json": "ccb0cd586a6b85ae0247f1e87b23971264e73d219d6ff60d88f1e22c6f44080f",
     "preflight-observations.json": "baafba30e581d50b0cc420104f5dd7754a4b773b758ba05222ccded46454dbba",
     "preflight.py": "28346a42cf478a6d70c6329824004c2456204b775bbe224c55a42b0b00fab6fd",
