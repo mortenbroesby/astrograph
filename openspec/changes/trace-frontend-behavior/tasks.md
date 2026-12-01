@@ -111,12 +111,21 @@ retarget the implementation.
   had complete citations. The other three omitted the completion declaration.
   Both prototype sessions used Astrograph, and shell supplied the same cited
   binding. The qualification stopped. [Trial result](https://github.com/mortenbroesby/astrograph/pull/395)
-- [ ] Verify a complete trace before and after retargeting on two held-out
-  React interactions with different source patterns. Test one generic
-  instruction to cite the source that connects calls and bindings. Require
-  exact current-source support for state ownership, control forwarding and
-  the active implementation. Verify natural Astrograph use and record any
-  duplication with shell evidence.
+- [x] Test generic guidance to cite the source connecting calls and bindings.
+  All eight sessions found the visible outcome and active implementation.
+  None gave complete citations, and none of the four prototypes opened tool
+  discovery. [Trial result](https://github.com/mortenbroesby/astrograph/pull/397)
+- [ ] Verify that search results reaching Codex include retrieved source
+  and coordinates when the client consumes structured output. Preserve the
+  existing text result and response budget. Exercise the original failure
+  and the corrected client path at the public boundary.
+- [ ] On two fresh controls, verify complete cited traces before and after
+  retargeting with Astrograph's corrected search delivery and directly visible
+  public functions in Codex.
+  Verify the initial inventory in each scored session and give both arms
+  the same plain question. Require the exact current source for each
+  material connection and at least one cited span from naturally selected
+  Astrograph retrieval in each available session.
 - [ ] Run matched, fresh shell-only and Astrograph-available sessions with
   identical plain-language questions and equivalent source, model and budget
   settings. Give neither arm a tool, file or symbol hint. Verify that Codex
@@ -144,7 +153,27 @@ to the completion callback. All four cited the callback. Only one cited that
 declaration. The successor checks whether ordinary Codex closes that gap on
 different interactions before and after retargeting.
 
-A matched comparison requires `frontend-trace-connecting-source@qualified`.
+A paired source-free probe on Codex CLI 0.162.1 used the same released launcher,
+model and prompt. The default first request carried tool discovery and no
+Astrograph function definitions. Omitting the deferred surface placed
+`search_code`, `read_selected` and `follow_import` in the first request.
+Both probes made one request and zero tool calls. The qualification tests
+whether direct visibility leads to ordinary use and complete answers on
+held-out behavior. [Codex configuration reference](https://learn.chatgpt.com/docs/config-file/config-reference)
+
+On the original and retargeted Dependency Map checkouts, both exploratory
+direct sessions called Astrograph search first. Both default sessions chose
+shell. The direct calls returned only coverage metadata to Codex, while
+replaying the same arguments on the released server returned source hits in
+the MCP text field. Both direct sessions fell back to shell.
+
+A prototype that also placed hits in the structured result delivered
+14 exact source excerpts across two searches on the edited checkout. The
+original prototype session chose shell. These observations use previously
+evaluated source and establish neither grounded success nor comparative cost.
+Verify the response correction before the new held-out qualification.
+
+A matched comparison requires `frontend-trace-direct-visibility@qualified`.
 Record which cited source Astrograph and shell each delivered during
 qualification. If both supplied the same evidence, unique attribution remains
 unknown. The later comparison isolates Astrograph availability with equivalent
