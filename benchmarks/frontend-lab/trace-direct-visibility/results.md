@@ -17,3 +17,7 @@ The main failure was joining known facts to their supporting lines in the final 
 The frozen assessor rejected four shell traces because they inherited the initial tool declarations through response-linked continuations. The independently reviewed replay verified the exact preceding response IDs, accepted all eight request chains, and retained the original findings. The prompts, roster and scoring criteria stayed as frozen. The reviewer received shuffled answers without the arm map, trace, or usage. Six answers contained a stage identifier in a citation path. The reviewer reported no explicit treatment disclosure and disregarded those identifiers. [Continuation observations](continuation-observations.json)
 
 The gate requires a complete current-source trace and naturally retrieved, independently supported cited evidence in each available session. The qualification ended with four failed available slots, and the matched effectiveness comparison remains gated. The qualification makes no claim about token savings or improvement in grounded success.
+
+For the supported offline replay and its four review corrections, see
+[Replay the retained qualification](supported-replay.md). The corrected replay
+produced the same normalized observations and stopped outcome.
