@@ -1,0 +1,31 @@
+{
+  "kind": "occurrence-only diagnostic against final frozen rubric",
+  "freeze_sha256": "74ef36af80e86cb2f8779105540fc5f06da829baa145522d301ba61953be7162",
+  "source_and_coordinates_authenticated": true,
+  "retrieval": [
+    {
+      "variant": "original",
+      "active": "game.ts",
+      "facts": 19,
+      "calls": 20,
+      "exact_live_rows": 80,
+      "missing_facts": [
+        "perform-export"
+      ],
+      "operations_sha256": "d8cf440e83ef919ecde1892665d28658d65f6eb89a3df11c1f424c29d160560b"
+    },
+    {
+      "variant": "edited",
+      "active": "projector-game.ts",
+      "facts": 19,
+      "calls": 20,
+      "exact_live_rows": 80,
+      "missing_facts": [
+        "perform-export"
+      ],
+      "operations_sha256": "1847950100be6b6285e3953e50af3fab2cfc21e4aaebc70889e700552cb5edee"
+    }
+  ],
+  "fresh_model_sessions": 0,
+  "qualified": false
+}

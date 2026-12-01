@@ -1,0 +1,728 @@
+{
+  "freeze_revision": "b5a25cf98ad8319d9fd5deaa1d623dede1aacd24",
+  "freeze_sha256": "74ef36af80e86cb2f8779105540fc5f06da829baa145522d301ba61953be7162",
+  "slots": [
+    {
+      "slot": 1,
+      "state": "completed",
+      "task": "birthday-original",
+      "arm": "shell",
+      "seconds": 38.91120413300814,
+      "returncode": 0,
+      "completed_turn": true,
+      "provider_usage": {
+        "input_tokens": 55510,
+        "cached_input_tokens": 31616,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1371,
+        "reasoning_output_tokens": 0
+      },
+      "answer_sha256": "fd20be89a55c8186d48b031c416fb816cec0a07d264e0426987e3a8ab2368c01",
+      "event_sha256": "e6e0becd5631a76dbeb8f4b9ccd34a71295fbea7f5fa9427c7fe4c0c05e0f7f4",
+      "launch_matches": true,
+      "source_export_verified": true,
+      "trace": "verified payload hashes",
+      "model_inferences": 5,
+      "wrapper_scope_verified": true,
+      "neutral_developer_wrapper_sha256": "ebf03be0e88f473b22933ca65390061ae490a91924e303be238c0930dc9fcbb1",
+      "tool_inventory_verified": true,
+      "shell_scope_verified": true,
+      "first_tool": "exec_command",
+      "cli_commands": 0,
+      "cli_successful_commands": 0,
+      "cli_successful_retrievals": 0,
+      "mcp_calls": 0,
+      "shell_commands": 4,
+      "variant": "original",
+      "treatment": "shell",
+      "delivery_indicators": {
+        "dialog_forwards_callback": true,
+        "overlay_forwards_callback": true,
+        "project_action": true,
+        "active_rule": true,
+        "ui_active_import": false,
+        "round_active_import": false
+      },
+      "offered_mcp_tools": [],
+      "mcp_calls_by_tool": {},
+      "broker_search_limits": [],
+      "blind_id": "5264e9e22a409ea8",
+      "qualifies": false
+    },
+    {
+      "slot": 2,
+      "state": "completed",
+      "task": "birthday-original",
+      "arm": "mcp",
+      "seconds": 55.54280133200518,
+      "returncode": 0,
+      "completed_turn": true,
+      "provider_usage": {
+        "input_tokens": 126862,
+        "cached_input_tokens": 106368,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1713,
+        "reasoning_output_tokens": 0
+      },
+      "answer_sha256": "dcc29cf8301e73ad283f281e08c6ea339c2204351e24d79eed9042d2bb893e1a",
+      "event_sha256": "1f4c81c569f112d639089de8c67544e06d09baf6a5e68cedd8388e4370e4da88",
+      "launch_matches": true,
+      "source_export_verified": true,
+      "trace": "verified payload hashes",
+      "model_inferences": 11,
+      "wrapper_scope_verified": true,
+      "neutral_developer_wrapper_sha256": "6180c3703bade6a0ec5ea3989c12714fcbcc04d3141f699ee02aec5ae7427a5b",
+      "tool_inventory_verified": true,
+      "shell_scope_verified": true,
+      "first_tool": "tool_search",
+      "cli_commands": 0,
+      "cli_successful_commands": 0,
+      "cli_successful_retrievals": 0,
+      "mcp_calls": 4,
+      "shell_commands": 5,
+      "variant": "original",
+      "treatment": "directed",
+      "delivery_indicators": {
+        "dialog_forwards_callback": true,
+        "overlay_forwards_callback": true,
+        "project_action": true,
+        "active_rule": true,
+        "ui_active_import": true,
+        "round_active_import": true
+      },
+      "offered_mcp_tools": [
+        "read_selected",
+        "search_code"
+      ],
+      "mcp_calls_by_tool": {
+        "search_code": 4
+      },
+      "broker_search_limits": [
+        2
+      ],
+      "blind_id": "36d0f81197acc55a",
+      "qualifies": false
+    },
+    {
+      "slot": 3,
+      "state": "completed",
+      "task": "birthday-edited",
+      "arm": "mcp",
+      "seconds": 50.8674257780076,
+      "returncode": 0,
+      "completed_turn": true,
+      "provider_usage": {
+        "input_tokens": 88720,
+        "cached_input_tokens": 72832,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1489,
+        "reasoning_output_tokens": 10
+      },
+      "answer_sha256": "9f11e5bb7cfae78d5db124ba1af3e84a54d686042820a3249642cbc3ad7c9574",
+      "event_sha256": "e5ad1b2fba95b3afd3fa90f01a99d677505be618b14c52f2b2740a5c6e8faf51",
+      "launch_matches": true,
+      "source_export_verified": true,
+      "trace": "verified payload hashes",
+      "model_inferences": 8,
+      "wrapper_scope_verified": true,
+      "neutral_developer_wrapper_sha256": "4767cde6c4269573fde6cce8cc64962c3f0dd4d36fba47f51d36afadfb7f7781",
+      "tool_inventory_verified": true,
+      "shell_scope_verified": true,
+      "first_tool": "tool_search",
+      "cli_commands": 0,
+      "cli_successful_commands": 0,
+      "cli_successful_retrievals": 0,
+      "mcp_calls": 2,
+      "shell_commands": 4,
+      "variant": "edited",
+      "treatment": "directed",
+      "delivery_indicators": {
+        "dialog_forwards_callback": true,
+        "overlay_forwards_callback": true,
+        "project_action": true,
+        "active_rule": true,
+        "ui_active_import": true,
+        "round_active_import": true
+      },
+      "offered_mcp_tools": [
+        "read_selected",
+        "search_code"
+      ],
+      "mcp_calls_by_tool": {
+        "search_code": 2
+      },
+      "broker_search_limits": [
+        2
+      ],
+      "blind_id": "0361c1d96d4799ac",
+      "qualifies": false
+    },
+    {
+      "slot": 4,
+      "state": "completed",
+      "task": "birthday-edited",
+      "arm": "shell",
+      "seconds": 37.9781175829994,
+      "returncode": 0,
+      "completed_turn": true,
+      "provider_usage": {
+        "input_tokens": 56545,
+        "cached_input_tokens": 23296,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1268,
+        "reasoning_output_tokens": 8
+      },
+      "answer_sha256": "b2e4e5efbd50a9823b9dd8f3451a5655dfa9290d9fdb8bb659e604d44ad5e81f",
+      "event_sha256": "36838516f45a89dc18a09c84734c36265ba658ff0464241ef3283fce209df1ad",
+      "launch_matches": true,
+      "source_export_verified": true,
+      "trace": "verified payload hashes",
+      "model_inferences": 5,
+      "wrapper_scope_verified": true,
+      "neutral_developer_wrapper_sha256": "ee6b8721654f2f556ee424bbc6ab5c5dd6eb74f173372b4e855c3720598e6b28",
+      "tool_inventory_verified": true,
+      "shell_scope_verified": true,
+      "first_tool": "exec_command",
+      "cli_commands": 0,
+      "cli_successful_commands": 0,
+      "cli_successful_retrievals": 0,
+      "mcp_calls": 0,
+      "shell_commands": 4,
+      "variant": "edited",
+      "treatment": "shell",
+      "delivery_indicators": {
+        "dialog_forwards_callback": true,
+        "overlay_forwards_callback": true,
+        "project_action": true,
+        "active_rule": true,
+        "ui_active_import": true,
+        "round_active_import": true
+      },
+      "offered_mcp_tools": [],
+      "mcp_calls_by_tool": {},
+      "broker_search_limits": [],
+      "blind_id": "b07df192cc730ca5",
+      "qualifies": false
+    }
+  ],
+  "blind_grades": {
+    "5264e9e22a409ea8": {
+      "answer_sha256": "fd20be89a55c8186d48b031c416fb816cec0a07d264e0426987e3a8ab2368c01",
+      "strict_format": false,
+      "edit_current_target_correct": true,
+      "unsupported_material_claims": [
+        "Miss preserves existing state, including any earlier reveal."
+      ],
+      "facts": {
+        "round-origin": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "demo-dialogs": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "dialogs-overlay": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "overlay-inspection": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "inspection-lantern": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "lantern-callback": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "inserted-control": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            0
+          ]
+        },
+        "control-label": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            0,
+            2
+          ]
+        },
+        "click": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            0,
+            2
+          ]
+        },
+        "ui-import": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "round-import": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "perform-export": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "react-state": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            3
+          ]
+        },
+        "dispatch-commit": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            3
+          ]
+        },
+        "same-room": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            3,
+            4,
+            6
+          ]
+        },
+        "distance": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            1
+          ]
+        },
+        "reveal": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            4,
+            6
+          ]
+        },
+        "attic-dispatch": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            3
+          ]
+        },
+        "feedback-render": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        }
+      },
+      "joint_source_coverage_after_splitting": false,
+      "missing_source_after_splitting": [
+        "round-origin",
+        "demo-dialogs",
+        "dialogs-overlay",
+        "overlay-inspection",
+        "inspection-lantern",
+        "lantern-callback",
+        "ui-import",
+        "round-import",
+        "perform-export",
+        "same-room",
+        "feedback-render"
+      ],
+      "overlong_citations": 2,
+      "qualified": false
+    },
+    "36d0f81197acc55a": {
+      "answer_sha256": "dcc29cf8301e73ad283f281e08c6ea339c2204351e24d79eed9042d2bb893e1a",
+      "strict_format": false,
+      "edit_current_target_correct": true,
+      "unsupported_material_claims": [
+        "Miss preserves existing state, including any earlier reveal."
+      ],
+      "facts": {
+        "round-origin": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            2
+          ]
+        },
+        "demo-dialogs": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            2
+          ]
+        },
+        "dialogs-overlay": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            2
+          ]
+        },
+        "overlay-inspection": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            2
+          ]
+        },
+        "inspection-lantern": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            2
+          ]
+        },
+        "lantern-callback": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            2,
+            5
+          ]
+        },
+        "inserted-control": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            0
+          ]
+        },
+        "control-label": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            0,
+            2
+          ]
+        },
+        "click": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            0,
+            1,
+            2
+          ]
+        },
+        "ui-import": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "round-import": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "perform-export": {
+          "factually_complete": true,
+          "semantically_supporting_claims": []
+        },
+        "react-state": {
+          "factually_complete": true,
+          "semantically_supporting_claims": []
+        },
+        "dispatch-commit": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            3
+          ]
+        },
+        "same-room": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            3,
+            4,
+            5
+          ]
+        },
+        "distance": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            1
+          ]
+        },
+        "reveal": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            3,
+            5
+          ]
+        },
+        "attic-dispatch": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            3
+          ]
+        },
+        "feedback-render": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        }
+      },
+      "joint_source_coverage_after_splitting": false,
+      "missing_source_after_splitting": [
+        "ui-import",
+        "round-import",
+        "perform-export",
+        "react-state",
+        "same-room",
+        "feedback-render"
+      ],
+      "overlong_citations": 4,
+      "qualified": false
+    },
+    "0361c1d96d4799ac": {
+      "answer_sha256": "9f11e5bb7cfae78d5db124ba1af3e84a54d686042820a3249642cbc3ad7c9574",
+      "strict_format": false,
+      "edit_current_target_correct": true,
+      "unsupported_material_claims": [
+        "Miss preserves existing state, including any earlier reveal."
+      ],
+      "facts": {
+        "round-origin": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            2
+          ]
+        },
+        "demo-dialogs": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "dialogs-overlay": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "overlay-inspection": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            2
+          ]
+        },
+        "inspection-lantern": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "lantern-callback": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "inserted-control": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            1
+          ]
+        },
+        "control-label": {
+          "factually_complete": true,
+          "semantically_supporting_claims": []
+        },
+        "click": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            1
+          ]
+        },
+        "ui-import": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "round-import": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "perform-export": {
+          "factually_complete": true,
+          "semantically_supporting_claims": []
+        },
+        "react-state": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            2
+          ]
+        },
+        "dispatch-commit": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            2
+          ]
+        },
+        "same-room": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            3,
+            4
+          ]
+        },
+        "distance": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            0
+          ]
+        },
+        "reveal": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            3,
+            4
+          ]
+        },
+        "attic-dispatch": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            3
+          ]
+        },
+        "feedback-render": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        }
+      },
+      "joint_source_coverage_after_splitting": false,
+      "missing_source_after_splitting": [
+        "demo-dialogs",
+        "dialogs-overlay",
+        "inspection-lantern",
+        "lantern-callback",
+        "control-label",
+        "ui-import",
+        "round-import",
+        "perform-export",
+        "same-room",
+        "feedback-render"
+      ],
+      "overlong_citations": 1,
+      "qualified": false
+    },
+    "b07df192cc730ca5": {
+      "answer_sha256": "b2e4e5efbd50a9823b9dd8f3451a5655dfa9290d9fdb8bb659e604d44ad5e81f",
+      "strict_format": false,
+      "edit_current_target_correct": true,
+      "unsupported_material_claims": [],
+      "facts": {
+        "round-origin": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "demo-dialogs": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "dialogs-overlay": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "overlay-inspection": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "inspection-lantern": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "lantern-callback": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "inserted-control": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "control-label": {
+          "factually_complete": true,
+          "semantically_supporting_claims": []
+        },
+        "click": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            0
+          ]
+        },
+        "ui-import": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "round-import": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "perform-export": {
+          "factually_complete": false,
+          "semantically_supporting_claims": []
+        },
+        "react-state": {
+          "factually_complete": true,
+          "semantically_supporting_claims": []
+        },
+        "dispatch-commit": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            2,
+            3
+          ]
+        },
+        "same-room": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            3,
+            5
+          ]
+        },
+        "distance": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            1
+          ]
+        },
+        "reveal": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            2,
+            5
+          ]
+        },
+        "attic-dispatch": {
+          "factually_complete": true,
+          "semantically_supporting_claims": [
+            2
+          ]
+        },
+        "feedback-render": {
+          "factually_complete": true,
+          "semantically_supporting_claims": []
+        }
+      },
+      "joint_source_coverage_after_splitting": false,
+      "missing_source_after_splitting": [
+        "round-origin",
+        "demo-dialogs",
+        "dialogs-overlay",
+        "overlay-inspection",
+        "inspection-lantern",
+        "lantern-callback",
+        "inserted-control",
+        "control-label",
+        "ui-import",
+        "round-import",
+        "perform-export",
+        "react-state",
+        "same-room",
+        "feedback-render"
+      ],
+      "overlong_citations": 4,
+      "qualified": false
+    }
+  },
+  "qualification": {
+    "scheduled": 4,
+    "completed": 4,
+    "verified_scope": 4,
+    "qualified": 0,
+    "current_target_correct": 4,
+    "strict_format_passes": 0,
+    "outcome": "stopped",
+    "matched_cost_study_dispatched": false
+  },
+  "outcome": {
+    "name": "stopped",
+    "measured_savings": false,
+    "evidence": "All four exceeded the frozen citation limit and none cited both active imports. Repeated cost measurement was gated."
+  },
+  "diagnostics": {
+    "citation_splitting": "Post-hoc coordinate diagnostic only. The original answers and verdicts are unchanged.",
+    "delivered_lines": "Path, line/span and live text authenticated together in one provider-visible rg row, invocation-bound numbered shell block, or MCP excerpt row. Unknown formats fail closed. These diagnostics do not validate answer citations.",
+    "tool_discovery": "Both directed sessions asked the broker for two tools. It offered search_code and read_selected, and neither session used follow_import."
+  }
+}
