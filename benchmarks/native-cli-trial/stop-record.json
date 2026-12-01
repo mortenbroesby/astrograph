@@ -1,0 +1,20 @@
+{
+  "activated_followup_stages": [],
+  "criterion": 2,
+  "decision": "STOP",
+  "freeze_sha256": "94cd3d7aeb1783361da2984e8f470fd1dfbb264ecf417ba9e393e7bef1fdff70",
+  "in_memory_negative_controls_rejected": 12,
+  "matching_verified_records": 6,
+  "not_measured": [
+    "repeated matched costs",
+    "same-process warm MCP latency",
+    "restarted application-cache reuse",
+    "routing skill context cost",
+    "unprompted adoption"
+  ],
+  "reason": "Every answer cited the relevant handler source at lines 307\u2013314. All omitted opening tag and class lines 305\u2013306 from the frozen range.",
+  "receipts_replayed": 6,
+  "results_sha256": "70e42baf8392bf5f204ed6d3bf97041558bce1887b32e6937d33a177131bfc9c",
+  "semantic_grounded_reported": 6,
+  "strict_grounded": 0
+}
