@@ -1,0 +1,47 @@
+{
+  "kind": "label-guided public stdio diagnostic",
+  "rows": [
+    {
+      "variant": "original",
+      "arm": "released",
+      "status": "resolved",
+      "import_path": "demos/merge-bouncer/index.tsx",
+      "destination_path": "demos/merge-bouncer/rules.ts",
+      "exact_source_bytes": true,
+      "exact_lines": true,
+      "binding_sha256": "b11093ea86b3650d7196e6d7f4aadca055c9790da1b70e5928659e272080bc3a"
+    },
+    {
+      "variant": "original",
+      "arm": "candidate",
+      "status": "resolved",
+      "import_path": "demos/merge-bouncer/index.tsx",
+      "destination_path": "demos/merge-bouncer/rules.ts",
+      "exact_source_bytes": true,
+      "exact_lines": true,
+      "binding_sha256": "b11093ea86b3650d7196e6d7f4aadca055c9790da1b70e5928659e272080bc3a"
+    },
+    {
+      "variant": "edited",
+      "arm": "released",
+      "status": "resolved",
+      "import_path": "demos/merge-bouncer/index.tsx",
+      "destination_path": "demos/merge-bouncer/deadline-rules.ts",
+      "exact_source_bytes": true,
+      "exact_lines": true,
+      "binding_sha256": "148610ebd4f25cc7fc8703438042fdb128f4e3f4f642bfa0fa19549ff0f6e5ae"
+    },
+    {
+      "variant": "edited",
+      "arm": "candidate",
+      "status": "resolved",
+      "import_path": "demos/merge-bouncer/index.tsx",
+      "destination_path": "demos/merge-bouncer/deadline-rules.ts",
+      "exact_source_bytes": true,
+      "exact_lines": true,
+      "binding_sha256": "148610ebd4f25cc7fc8703438042fdb128f4e3f4f642bfa0fa19549ff0f6e5ae"
+    }
+  ],
+  "schema_and_binding_equivalence": true,
+  "limits": "Supplied path/name; this is not natural client adoption, answer citation or browser execution."
+}

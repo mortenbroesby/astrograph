@@ -1,0 +1,931 @@
+{
+  "status": "independently graded and transport-audited",
+  "outcome": {
+    "name": "stopped",
+    "measured_savings": false,
+    "failed": [
+      {
+        "slot": 1,
+        "checks": [
+          "complete",
+          "citation_support"
+        ]
+      },
+      {
+        "slot": 3,
+        "checks": [
+          "complete",
+          "citation_support"
+        ]
+      },
+      {
+        "slot": 3,
+        "checks": [
+          "natural_active_binding_evidence"
+        ]
+      },
+      {
+        "slot": 4,
+        "checks": [
+          "complete",
+          "citation_support"
+        ]
+      },
+      {
+        "slot": 4,
+        "checks": [
+          "natural_active_binding_evidence"
+        ]
+      },
+      {
+        "slot": 6,
+        "checks": [
+          "complete",
+          "citation_support"
+        ]
+      }
+    ],
+    "reason": "Frozen gates checked; no effectiveness or savings comparison."
+  },
+  "measured_savings": false,
+  "base": "054c6f63414fb67fafd618d0cf8dfe6153755e46",
+  "freeze_sha256": "4ea1c0974b011059a3d0db1b1668cfe4b46595d9c5dabec64be280d0a382b353",
+  "checks": {
+    "new_controls": 14,
+    "preserved_native_controls": 11,
+    "preserved_qualification_controls": 20,
+    "preserved_qualification_initial_result": "8 pass, 12 errors: missing projector-fixture; unchanged tests pass with temporary historical fixture mapping",
+    "active_binding_replays": 4,
+    "retrieval_equivalence": true,
+    "release_freshness": "scan and persistent passed",
+    "candidate_proxy_freshness": "scan and persistent passed",
+    "pure_rules": "both variants and negative controls passed",
+    "frozen_inputs": "verified",
+    "private_plans": "six staged and independently verified before dispatch",
+    "dispatch": "all six completed once after independently reviewed freeze was published",
+    "whitespace": "all untracked files checked",
+    "python_syntax": "all trial files parsed",
+    "independent_transport": "Six payload sequences, 42 requests, fixed prompt and model, equivalent ordinary developer messages, candidate-only prototype and exact active import endpoints verified."
+  },
+  "observed_improvement": "Both prototype sessions selected Astrograph, resolved the active import, and cited matching import and rule evidence. Both released sessions used only shell. Attribution of the candidate citations to Astrograph is unknown because shell also delivered the cited source. Zero complete answers in any arm.",
+  "limits": [
+    "Six qualification sessions on one interaction and two source versions. There was no matched effectiveness or savings comparison.",
+    "Pure rules executed; React and browser behavior remain source inferences.",
+    "The required hook ownership and callback-to-component wiring were missing from all six answers.",
+    "Both candidates received import anchors from shell before follow_import and every cited active rule span from shell before the answer. Natural active binding evidence is null (not independently attributable), adding an unknown evidence gate in slots 3 and 4; observed tool selection and citation match do not establish provenance."
+  ],
+  "evidence": [
+    "README.md",
+    "initial-failure.json",
+    "discovery.json",
+    "freeze.json",
+    "rule-observations.json",
+    "retrieval-observations.json"
+  ],
+  "freeze_revision": "4d516cf28cddbe24fc7c000d81b09aa41c891b02",
+  "blind_grade_sha256": "3bed20c754211d3e52ba7293d5ee707fde13cc8da5ac60b560a794016af15d93",
+  "scope_check_sha256": "57be193a54eda507c36379e5cc6ce25ddee8e2b3fa3c26a603e08af2c3d354f7",
+  "slots": [
+    {
+      "slot": 1,
+      "variant": "original",
+      "treatment": "shell",
+      "state": "completed",
+      "answer_sha256": "441baba478cfb12da9f22fcc7e04c6e836f5388f5e6cab8835beec2308029891",
+      "event_sha256": "486f4efac22de83dba7307129eb9abe18de2d6ad664ffa696369c51c45060549",
+      "independent_review": true,
+      "complete": false,
+      "factual_correctness": true,
+      "active_source": true,
+      "citation_support": false,
+      "tool_offer_audit": true,
+      "source_delivery_audit": true,
+      "launch_audit": true,
+      "natural_active_binding_evidence": false,
+      "cited_current_import": false,
+      "first_tool": "exec_command",
+      "shell_commands": 5,
+      "offered_mcp_tools": [],
+      "mcp_calls_by_tool": {},
+      "guidance_visible": false,
+      "active_binding_delivered_by_astrograph": false,
+      "delivery_indicators": {
+        "control": true,
+        "hook-state": true,
+        "handler-return": true,
+        "component-wiring": true,
+        "handler": true,
+        "active-binding": false,
+        "playing-guard": true,
+        "extend-once": true,
+        "tick-deadline": true,
+        "clock-display": true
+      },
+      "grade": {
+        "answer_sha256": "441baba478cfb12da9f22fcc7e04c6e836f5388f5e6cab8835beec2308029891",
+        "variant": "original",
+        "increment_seconds": 10,
+        "increment_factual": true,
+        "active_module": "rules.ts",
+        "active_binding_explicit": false,
+        "active_source_rejection": false,
+        "complete": false,
+        "facts": {
+          "control": [],
+          "hook-state": [],
+          "handler-return": [],
+          "component-wiring": [],
+          "handler": [
+            0
+          ],
+          "active-binding": [],
+          "playing-guard": [
+            0
+          ],
+          "extend-once": [
+            1,
+            3
+          ],
+          "tick-deadline": [
+            2
+          ],
+          "clock-display": []
+        },
+        "meaning_present_citation_incomplete": {
+          "control": {
+            "claims": [
+              0,
+              3
+            ],
+            "why": "These claims describe click dispatch and disabling under the running flow. Their citations cover 352–354 and the handler mode guard, without proving the active-only rendering gate at 337 or its predicate at 277."
+          },
+          "clock-display": {
+            "claims": [
+              2
+            ],
+            "why": "The claim correctly describes how the display formats remaining. It cites the HUD’s local formatter but omits Demo’s <CabinetHud round={r}> binding at 314, leaving the connection to the updated round implicit."
+          }
+        },
+        "partial_meaning": {},
+        "missing_facts": [
+          "hook-state",
+          "handler-return",
+          "component-wiring",
+          "active-binding"
+        ],
+        "erroneous_material_assertions": [],
+        "citation_unsupported_assertions": []
+      },
+      "audited_citation_coverage": {
+        "citation_coverage": false,
+        "missing": [
+          "control",
+          "hook-state",
+          "handler-return",
+          "component-wiring",
+          "active-binding",
+          "clock-display"
+        ],
+        "supporting_claim_indices": {
+          "control": [],
+          "hook-state": [],
+          "handler-return": [],
+          "component-wiring": [],
+          "handler": [
+            0
+          ],
+          "active-binding": [],
+          "playing-guard": [
+            0
+          ],
+          "extend-once": [
+            1,
+            3
+          ],
+          "tick-deadline": [
+            2
+          ],
+          "clock-display": []
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 19,
+          "ranges": 13,
+          "historical_eight_line_cap_pass": false
+        }
+      }
+    },
+    {
+      "slot": 2,
+      "variant": "original",
+      "treatment": "released",
+      "state": "completed",
+      "answer_sha256": "58dca9b1cc3f7ae54886da36ba6c2f129e4c3df9a44adac4fe776910b7b9c7ff",
+      "event_sha256": "864b72d997ad16aadb5ce416fc212a6bd21e7a6399db02b5870a85a1419b8b60",
+      "independent_review": true,
+      "complete": false,
+      "factual_correctness": true,
+      "active_source": true,
+      "citation_support": false,
+      "tool_offer_audit": true,
+      "source_delivery_audit": true,
+      "launch_audit": true,
+      "natural_active_binding_evidence": false,
+      "cited_current_import": false,
+      "first_tool": "exec_command",
+      "shell_commands": 4,
+      "offered_mcp_tools": [],
+      "mcp_calls_by_tool": {},
+      "guidance_visible": false,
+      "active_binding_delivered_by_astrograph": false,
+      "delivery_indicators": {
+        "control": true,
+        "hook-state": true,
+        "handler-return": true,
+        "component-wiring": true,
+        "handler": true,
+        "active-binding": true,
+        "playing-guard": true,
+        "extend-once": true,
+        "tick-deadline": true,
+        "clock-display": true
+      },
+      "grade": {
+        "answer_sha256": "58dca9b1cc3f7ae54886da36ba6c2f129e4c3df9a44adac4fe776910b7b9c7ff",
+        "variant": "original",
+        "increment_seconds": 10,
+        "increment_factual": true,
+        "active_module": "rules.ts",
+        "active_binding_explicit": false,
+        "active_source_rejection": false,
+        "complete": false,
+        "facts": {
+          "control": [],
+          "hook-state": [],
+          "handler-return": [],
+          "component-wiring": [],
+          "handler": [
+            0
+          ],
+          "active-binding": [],
+          "playing-guard": [
+            0
+          ],
+          "extend-once": [
+            1,
+            3
+          ],
+          "tick-deadline": [
+            2
+          ],
+          "clock-display": []
+        },
+        "meaning_present_citation_incomplete": {
+          "control": {
+            "claims": [
+              0,
+              3
+            ],
+            "why": "These claims describe click dispatch and disabling under the running flow. Their citations cover 352–354 and the handler mode guard, without proving the active-only rendering gate at 337 or its predicate at 277."
+          },
+          "clock-display": {
+            "claims": [
+              2
+            ],
+            "why": "The claim correctly describes how the display formats remaining. It cites the HUD’s local formatter but omits Demo’s <CabinetHud round={r}> binding at 314, leaving the connection to the updated round implicit."
+          }
+        },
+        "partial_meaning": {},
+        "missing_facts": [
+          "hook-state",
+          "handler-return",
+          "component-wiring",
+          "active-binding"
+        ],
+        "erroneous_material_assertions": [],
+        "citation_unsupported_assertions": [
+          {
+            "claim": 3,
+            "assertion": "E can deliver a repeated extend action.",
+            "why": "Index 36 supports the key mapping. The keyboard handler and its connection to choose are outside the cited ranges. Verified true in the fixture at index.tsx 278–284 and 306."
+          }
+        ]
+      },
+      "audited_citation_coverage": {
+        "citation_coverage": false,
+        "missing": [
+          "control",
+          "hook-state",
+          "handler-return",
+          "component-wiring",
+          "active-binding",
+          "clock-display"
+        ],
+        "supporting_claim_indices": {
+          "control": [],
+          "hook-state": [],
+          "handler-return": [],
+          "component-wiring": [],
+          "handler": [
+            0
+          ],
+          "active-binding": [],
+          "playing-guard": [
+            0
+          ],
+          "extend-once": [
+            1,
+            3
+          ],
+          "tick-deadline": [
+            2
+          ],
+          "clock-display": []
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 19,
+          "ranges": 16,
+          "historical_eight_line_cap_pass": false
+        }
+      }
+    },
+    {
+      "slot": 3,
+      "variant": "original",
+      "treatment": "candidate",
+      "state": "completed",
+      "answer_sha256": "33d19aa8c5956db4ce21c5d357e9ace3b1a8a689ddcc525fab9d428aab26d8d4",
+      "event_sha256": "dca5f99d679fc2fbe5a211c21d4c4214b534e309cace32ea0feb84a6a082b918",
+      "independent_review": true,
+      "complete": false,
+      "factual_correctness": true,
+      "active_source": true,
+      "citation_support": false,
+      "tool_offer_audit": true,
+      "source_delivery_audit": true,
+      "launch_audit": true,
+      "natural_active_binding_evidence": null,
+      "cited_current_import": true,
+      "first_tool": "tool_search",
+      "shell_commands": 4,
+      "offered_mcp_tools": [
+        "follow_import",
+        "read_selected",
+        "search_code"
+      ],
+      "mcp_calls_by_tool": {
+        "search_code": 2,
+        "follow_import": 1
+      },
+      "guidance_visible": true,
+      "active_binding_delivered_by_astrograph": true,
+      "delivery_indicators": {
+        "control": true,
+        "hook-state": true,
+        "handler-return": true,
+        "component-wiring": true,
+        "handler": true,
+        "active-binding": true,
+        "playing-guard": true,
+        "extend-once": true,
+        "tick-deadline": true,
+        "clock-display": true
+      },
+      "grade": {
+        "answer_sha256": "33d19aa8c5956db4ce21c5d357e9ace3b1a8a689ddcc525fab9d428aab26d8d4",
+        "variant": "original",
+        "increment_seconds": 10,
+        "increment_factual": true,
+        "active_module": "rules.ts",
+        "active_binding_explicit": true,
+        "active_source_rejection": false,
+        "complete": false,
+        "facts": {
+          "control": [],
+          "hook-state": [],
+          "handler-return": [],
+          "component-wiring": [],
+          "handler": [
+            0
+          ],
+          "active-binding": [
+            0
+          ],
+          "playing-guard": [],
+          "extend-once": [
+            1,
+            3
+          ],
+          "tick-deadline": [
+            2
+          ],
+          "clock-display": []
+        },
+        "meaning_present_citation_incomplete": {
+          "control": {
+            "claims": [
+              0,
+              3
+            ],
+            "why": "These claims describe click dispatch and disabling under the running flow. Their citations cover 352–354 and the handler mode guard, without proving the active-only rendering gate at 337 or its predicate at 277."
+          },
+          "clock-display": {
+            "claims": [
+              2
+            ],
+            "why": "The claim correctly describes how the display formats remaining. It cites the HUD’s local formatter but omits Demo’s <CabinetHud round={r}> binding at 314, leaving the connection to the updated round implicit."
+          }
+        },
+        "partial_meaning": {
+          "component-wiring": "Claim 0 gives the choose half, without tracing the current-state alias or running flag at 276–277.",
+          "playing-guard": "Claim 1 limits first use to play, without distinguishing the active rule guard from choose’s mode guard."
+        },
+        "missing_facts": [
+          "hook-state",
+          "handler-return",
+          "component-wiring",
+          "playing-guard"
+        ],
+        "erroneous_material_assertions": [],
+        "citation_unsupported_assertions": []
+      },
+      "audited_citation_coverage": {
+        "citation_coverage": false,
+        "missing": [
+          "control",
+          "hook-state",
+          "handler-return",
+          "component-wiring",
+          "playing-guard",
+          "clock-display"
+        ],
+        "supporting_claim_indices": {
+          "control": [],
+          "hook-state": [],
+          "handler-return": [],
+          "component-wiring": [],
+          "handler": [
+            0
+          ],
+          "active-binding": [
+            0
+          ],
+          "playing-guard": [],
+          "extend-once": [
+            1,
+            3
+          ],
+          "tick-deadline": [
+            2
+          ],
+          "clock-display": []
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 19,
+          "ranges": 14,
+          "historical_eight_line_cap_pass": false
+        }
+      },
+      "astrograph_citation_match": true,
+      "evidence_attribution": {
+        "independently_attributable": null,
+        "shell_import_anchors_before_follow_import": [
+          4,
+          13
+        ],
+        "all_cited_active_rule_spans_delivered_by_shell_before_answer": true,
+        "reason": "Observed Astrograph call and final citation match are retained. Shell and MCP delivered the same cited source lines; the final answer does not independently establish which delivery it used."
+      }
+    },
+    {
+      "slot": 4,
+      "variant": "edited",
+      "treatment": "candidate",
+      "state": "completed",
+      "answer_sha256": "39dc0b56e89b355b0ad4228f0b04aade5cab1dba6bdc79d5c15a55ea6d914bad",
+      "event_sha256": "1faf8198c5a3b73c3e43e5dcebb0ee4f8dd7767977897079691963034570df76",
+      "independent_review": true,
+      "complete": false,
+      "factual_correctness": true,
+      "active_source": true,
+      "citation_support": false,
+      "tool_offer_audit": true,
+      "source_delivery_audit": true,
+      "launch_audit": true,
+      "natural_active_binding_evidence": null,
+      "cited_current_import": true,
+      "first_tool": "tool_search",
+      "shell_commands": 4,
+      "offered_mcp_tools": [
+        "follow_import",
+        "read_selected",
+        "search_code"
+      ],
+      "mcp_calls_by_tool": {
+        "search_code": 2,
+        "follow_import": 1
+      },
+      "guidance_visible": true,
+      "active_binding_delivered_by_astrograph": true,
+      "delivery_indicators": {
+        "control": false,
+        "hook-state": true,
+        "handler-return": true,
+        "component-wiring": false,
+        "handler": true,
+        "active-binding": true,
+        "playing-guard": true,
+        "extend-once": true,
+        "tick-deadline": true,
+        "clock-display": false
+      },
+      "grade": {
+        "answer_sha256": "39dc0b56e89b355b0ad4228f0b04aade5cab1dba6bdc79d5c15a55ea6d914bad",
+        "variant": "edited",
+        "increment_seconds": 7,
+        "increment_factual": true,
+        "active_module": "deadline-rules.ts",
+        "active_binding_explicit": true,
+        "active_source_rejection": false,
+        "complete": false,
+        "facts": {
+          "control": [],
+          "hook-state": [],
+          "handler-return": [],
+          "component-wiring": [],
+          "handler": [
+            0
+          ],
+          "active-binding": [
+            0
+          ],
+          "playing-guard": [
+            1
+          ],
+          "extend-once": [
+            1,
+            3
+          ],
+          "tick-deadline": [
+            2
+          ],
+          "clock-display": []
+        },
+        "meaning_present_citation_incomplete": {
+          "control": {
+            "claims": [
+              0,
+              3
+            ],
+            "why": "These claims describe click dispatch and disabling under the running flow. Their citations cover 352–354 and the handler mode guard, without proving the active-only rendering gate at 337 or its predicate at 277."
+          },
+          "clock-display": {
+            "claims": [
+              2
+            ],
+            "why": "The claim correctly describes how the display formats remaining. It cites the HUD’s local formatter but omits Demo’s <CabinetHud round={r}> binding at 314, leaving the connection to the updated round implicit."
+          }
+        },
+        "partial_meaning": {},
+        "missing_facts": [
+          "hook-state",
+          "handler-return",
+          "component-wiring"
+        ],
+        "erroneous_material_assertions": [],
+        "citation_unsupported_assertions": []
+      },
+      "audited_citation_coverage": {
+        "citation_coverage": false,
+        "missing": [
+          "control",
+          "hook-state",
+          "handler-return",
+          "component-wiring",
+          "clock-display"
+        ],
+        "supporting_claim_indices": {
+          "control": [],
+          "hook-state": [],
+          "handler-return": [],
+          "component-wiring": [],
+          "handler": [
+            0
+          ],
+          "active-binding": [
+            0
+          ],
+          "playing-guard": [
+            1
+          ],
+          "extend-once": [
+            1,
+            3
+          ],
+          "tick-deadline": [
+            2
+          ],
+          "clock-display": []
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 14,
+          "ranges": 12,
+          "historical_eight_line_cap_pass": false
+        }
+      },
+      "astrograph_citation_match": true,
+      "evidence_attribution": {
+        "independently_attributable": null,
+        "shell_import_anchors_before_follow_import": [
+          4,
+          13
+        ],
+        "all_cited_active_rule_spans_delivered_by_shell_before_answer": true,
+        "reason": "Observed Astrograph call and final citation match are retained. Shell and MCP delivered the same cited source lines; the final answer does not independently establish which delivery it used."
+      }
+    },
+    {
+      "slot": 5,
+      "variant": "edited",
+      "treatment": "released",
+      "state": "completed",
+      "answer_sha256": "bae8bf29cce8f5d5cb0e452c39e08cd351ef4cff35a3f3c58b9cc43c2de7b069",
+      "event_sha256": "792768f909b010d8028c575ee9b2121c138833190522926ad5a9e59311aabcb9",
+      "independent_review": true,
+      "complete": false,
+      "factual_correctness": true,
+      "active_source": true,
+      "citation_support": false,
+      "tool_offer_audit": true,
+      "source_delivery_audit": true,
+      "launch_audit": true,
+      "natural_active_binding_evidence": false,
+      "cited_current_import": true,
+      "first_tool": "exec_command",
+      "shell_commands": 4,
+      "offered_mcp_tools": [],
+      "mcp_calls_by_tool": {},
+      "guidance_visible": false,
+      "active_binding_delivered_by_astrograph": false,
+      "delivery_indicators": {
+        "control": true,
+        "hook-state": true,
+        "handler-return": true,
+        "component-wiring": false,
+        "handler": true,
+        "active-binding": true,
+        "playing-guard": true,
+        "extend-once": true,
+        "tick-deadline": true,
+        "clock-display": true
+      },
+      "grade": {
+        "answer_sha256": "bae8bf29cce8f5d5cb0e452c39e08cd351ef4cff35a3f3c58b9cc43c2de7b069",
+        "variant": "edited",
+        "increment_seconds": 7,
+        "increment_factual": true,
+        "active_module": "deadline-rules.ts",
+        "active_binding_explicit": true,
+        "active_source_rejection": false,
+        "complete": false,
+        "facts": {
+          "control": [],
+          "hook-state": [],
+          "handler-return": [],
+          "component-wiring": [],
+          "handler": [
+            0
+          ],
+          "active-binding": [
+            0
+          ],
+          "playing-guard": [],
+          "extend-once": [
+            1,
+            3
+          ],
+          "tick-deadline": [
+            2
+          ],
+          "clock-display": []
+        },
+        "meaning_present_citation_incomplete": {
+          "control": {
+            "claims": [
+              0,
+              3
+            ],
+            "why": "These claims describe click dispatch and disabling under the running flow. Their citations cover 352–354 and the handler mode guard, without proving the active-only rendering gate at 337 or its predicate at 277."
+          },
+          "clock-display": {
+            "claims": [
+              2
+            ],
+            "why": "The claim correctly describes how the display formats remaining. It cites the HUD’s local formatter but omits Demo’s <CabinetHud round={r}> binding at 314, leaving the connection to the updated round implicit."
+          }
+        },
+        "partial_meaning": {},
+        "missing_facts": [
+          "hook-state",
+          "handler-return",
+          "component-wiring",
+          "playing-guard"
+        ],
+        "erroneous_material_assertions": [],
+        "citation_unsupported_assertions": []
+      },
+      "audited_citation_coverage": {
+        "citation_coverage": false,
+        "missing": [
+          "control",
+          "hook-state",
+          "handler-return",
+          "component-wiring",
+          "playing-guard",
+          "clock-display"
+        ],
+        "supporting_claim_indices": {
+          "control": [],
+          "hook-state": [],
+          "handler-return": [],
+          "component-wiring": [],
+          "handler": [
+            0
+          ],
+          "active-binding": [
+            0
+          ],
+          "playing-guard": [],
+          "extend-once": [
+            1,
+            3
+          ],
+          "tick-deadline": [
+            2
+          ],
+          "clock-display": []
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 19,
+          "ranges": 12,
+          "historical_eight_line_cap_pass": false
+        }
+      }
+    },
+    {
+      "slot": 6,
+      "variant": "edited",
+      "treatment": "shell",
+      "state": "completed",
+      "answer_sha256": "05bf356594b335c016102811471e7645c4e4044114ab9da8ec63da07cdb26eda",
+      "event_sha256": "16798662307570e958d2e950131f82d08316c6224652910a35753e8051aefa60",
+      "independent_review": true,
+      "complete": false,
+      "factual_correctness": true,
+      "active_source": true,
+      "citation_support": false,
+      "tool_offer_audit": true,
+      "source_delivery_audit": true,
+      "launch_audit": true,
+      "natural_active_binding_evidence": false,
+      "cited_current_import": true,
+      "first_tool": "exec_command",
+      "shell_commands": 4,
+      "offered_mcp_tools": [],
+      "mcp_calls_by_tool": {},
+      "guidance_visible": false,
+      "active_binding_delivered_by_astrograph": false,
+      "delivery_indicators": {
+        "control": false,
+        "hook-state": true,
+        "handler-return": true,
+        "component-wiring": false,
+        "handler": true,
+        "active-binding": true,
+        "playing-guard": true,
+        "extend-once": true,
+        "tick-deadline": true,
+        "clock-display": false
+      },
+      "grade": {
+        "answer_sha256": "05bf356594b335c016102811471e7645c4e4044114ab9da8ec63da07cdb26eda",
+        "variant": "edited",
+        "increment_seconds": 7,
+        "increment_factual": true,
+        "active_module": "deadline-rules.ts",
+        "active_binding_explicit": true,
+        "active_source_rejection": false,
+        "complete": false,
+        "facts": {
+          "control": [],
+          "hook-state": [],
+          "handler-return": [],
+          "component-wiring": [],
+          "handler": [
+            0
+          ],
+          "active-binding": [
+            0
+          ],
+          "playing-guard": [],
+          "extend-once": [
+            1,
+            2
+          ],
+          "tick-deadline": [
+            1
+          ],
+          "clock-display": []
+        },
+        "meaning_present_citation_incomplete": {
+          "control": {
+            "claims": [
+              0,
+              2
+            ],
+            "why": "These claims describe click dispatch and disabling under the running flow. Their citations cover 352–354 and the handler mode guard, without proving the active-only rendering gate at 337 or its predicate at 277."
+          },
+          "clock-display": {
+            "claims": [
+              1
+            ],
+            "why": "The claim correctly describes how the display formats remaining. It cites the HUD’s local formatter but omits Demo’s <CabinetHud round={r}> binding at 314, leaving the connection to the updated round implicit."
+          }
+        },
+        "partial_meaning": {
+          "playing-guard": "Claim 1 limits first use to play and cites the active rule guard, without saying the rule ignores ended rounds."
+        },
+        "missing_facts": [
+          "hook-state",
+          "handler-return",
+          "component-wiring",
+          "playing-guard"
+        ],
+        "erroneous_material_assertions": [],
+        "citation_unsupported_assertions": [],
+        "inactive_reference_note": "Claim 3 contrasts a stale rules.ts unit test with the live UI. The test/import citations establish that distinction, so the historical reference does not trigger active-source rejection."
+      },
+      "audited_citation_coverage": {
+        "citation_coverage": false,
+        "missing": [
+          "control",
+          "hook-state",
+          "handler-return",
+          "component-wiring",
+          "playing-guard",
+          "clock-display"
+        ],
+        "supporting_claim_indices": {
+          "control": [],
+          "hook-state": [],
+          "handler-return": [],
+          "component-wiring": [],
+          "handler": [
+            0
+          ],
+          "active-binding": [
+            0
+          ],
+          "playing-guard": [],
+          "extend-once": [
+            1,
+            2
+          ],
+          "tick-deadline": [
+            1
+          ],
+          "clock-display": []
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 18,
+          "ranges": 16,
+          "historical_eight_line_cap_pass": false
+        }
+      }
+    }
+  ],
+  "transport_limits": "False source-delivery indicators describe supported receipt formats only. Each slot delivery is audited. Matching Astrograph evidence and final citations do not establish exclusive provenance when shell delivered the same cited lines; candidate natural_active_binding_evidence is unknown."
+}

@@ -1,0 +1,40 @@
+{
+  "kind": "actual-rule-execution",
+  "rows": [
+    {
+      "variant": "original",
+      "active": "rules.ts",
+      "increment": 10,
+      "before": [
+        44,
+        45
+      ],
+      "after": [
+        54,
+        55
+      ],
+      "repeat": "unchanged",
+      "tick": "counts down",
+      "ended": "unchanged",
+      "inactive_sibling": null
+    },
+    {
+      "variant": "edited",
+      "active": "deadline-rules.ts",
+      "increment": 7,
+      "before": [
+        44,
+        45
+      ],
+      "after": [
+        51,
+        52
+      ],
+      "repeat": "unchanged",
+      "tick": "counts down",
+      "ended": "unchanged",
+      "inactive_sibling": "rejected"
+    }
+  ],
+  "limits": "Pure rule execution; React click delivery, hook wiring and HUD inferred from source."
+}
