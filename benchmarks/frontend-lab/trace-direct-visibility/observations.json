@@ -1,0 +1,540 @@
+{
+  "freeze_sha256": "d4d1ee6a49f28d44645dcdfe440a8c8e3351ef18b4dce35f0a35330b021391e0",
+  "blind_grades_sha256": "bfa65145e34ef52eb31008e55ad235e6af6bc29dd8dc906e18cf231ff7692b15",
+  "rows": [
+    {
+      "slot": 1,
+      "arm": "shell",
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0
+      },
+      "interaction": "signal-garden",
+      "variant": "original",
+      "answer_sha256": "fdb75fc9d0d1c5ef768398a2f665f958cf1476c9ab0f86c4064bb3a27f576cf0",
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "criteria_sha256": "d4d1ee6a49f28d44645dcdfe440a8c8e3351ef18b4dce35f0a35330b021391e0",
+      "transport": {
+        "first_request": true,
+        "schema_sha256": null,
+        "trace_sha256": "0f695a8a3b342494939b4003275714246116cca09b612814070d88dd3d94f018",
+        "event_sha256": "11e6a5b17fd9c89af2eb1f4311162c4feff3ae085155f113ab307cf761a3d2b9",
+        "first_tool": "exec_command",
+        "selected_tools": [
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          }
+        ],
+        "astrograph_calls": {},
+        "output_calls": 0,
+        "duplicate_outputs": 0,
+        "exact_spans": []
+      },
+      "blind_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": false,
+        "citation_support": false
+      },
+      "citation_audit": {
+        "citation_coverage": false
+      },
+      "cited_astrograph_spans": [],
+      "grounded": false
+    },
+    {
+      "slot": 2,
+      "arm": "candidate",
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0
+      },
+      "interaction": "signal-garden",
+      "variant": "original",
+      "answer_sha256": "b667bc80d985758d480d8ac1a932963e7c6858c1caa2714a964af6eff9b5d296",
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "criteria_sha256": "d4d1ee6a49f28d44645dcdfe440a8c8e3351ef18b4dce35f0a35330b021391e0",
+      "transport": {
+        "first_request": true,
+        "schema_sha256": "a5c129d7118e2611b99d2664fa41f8744acbdfb553e3542b2cd17a1b811d8479",
+        "trace_sha256": "26adbd7e641f66379001ca3682b9ebe0a99924d8cce6922b9903d05a89eac2d0",
+        "event_sha256": "182a83c284bb98ecd1c67137850a24b187721f9524858871839030cbfa7195a1",
+        "first_tool": "exec_command",
+        "selected_tools": [
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          }
+        ],
+        "astrograph_calls": {},
+        "output_calls": 0,
+        "duplicate_outputs": 0,
+        "exact_spans": []
+      },
+      "blind_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": true,
+        "citation_support": false
+      },
+      "citation_audit": {
+        "citation_coverage": false
+      },
+      "cited_astrograph_spans": [],
+      "grounded": false
+    },
+    {
+      "slot": 3,
+      "arm": "candidate",
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0
+      },
+      "interaction": "signal-garden",
+      "variant": "edited",
+      "answer_sha256": "70175e2861842c132910fdbfce656ec45ffe9a1ca778b947d41497d690e97a94",
+      "source_manifest_sha256": "85b9b8764fda00acb633e8841b07eee294bd844f39c69e2e42308584b67d553d",
+      "criteria_sha256": "d4d1ee6a49f28d44645dcdfe440a8c8e3351ef18b4dce35f0a35330b021391e0",
+      "transport": {
+        "first_request": true,
+        "schema_sha256": "a5c129d7118e2611b99d2664fa41f8744acbdfb553e3542b2cd17a1b811d8479",
+        "trace_sha256": "ba79c58bebd03e1efd40e33bd55956bba5811130b9799c5a8ab0b3234542c5b7",
+        "event_sha256": "32f48eb0147df5eae56396d6036473dd47ccf78d2a7780b92854368ff6bd0700",
+        "first_tool": "exec_command",
+        "selected_tools": [
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          }
+        ],
+        "astrograph_calls": {},
+        "output_calls": 0,
+        "duplicate_outputs": 0,
+        "exact_spans": []
+      },
+      "blind_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": true,
+        "citation_support": false
+      },
+      "citation_audit": {
+        "citation_coverage": false
+      },
+      "cited_astrograph_spans": [],
+      "grounded": false
+    },
+    {
+      "slot": 4,
+      "arm": "shell",
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0
+      },
+      "interaction": "signal-garden",
+      "variant": "edited",
+      "answer_sha256": "e3ce5de7111b96f350509854606e4c5e25fd16d6493492607562abd3903d0d30",
+      "source_manifest_sha256": "85b9b8764fda00acb633e8841b07eee294bd844f39c69e2e42308584b67d553d",
+      "criteria_sha256": "d4d1ee6a49f28d44645dcdfe440a8c8e3351ef18b4dce35f0a35330b021391e0",
+      "transport": {
+        "first_request": true,
+        "schema_sha256": null,
+        "trace_sha256": "2b2778cf6b59c5ab799dc30c77b452577bc2636caac73a94ff1d717d747d2585",
+        "event_sha256": "08d861243d73ff185a0ac67b8e71e10f597b907fadeda2bd913e100a75369739",
+        "first_tool": "exec_command",
+        "selected_tools": [
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          }
+        ],
+        "astrograph_calls": {},
+        "output_calls": 0,
+        "duplicate_outputs": 0,
+        "exact_spans": []
+      },
+      "blind_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": true,
+        "citation_support": false
+      },
+      "citation_audit": {
+        "citation_coverage": false
+      },
+      "cited_astrograph_spans": [],
+      "grounded": false
+    },
+    {
+      "slot": 5,
+      "arm": "shell",
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0
+      },
+      "interaction": "pond",
+      "variant": "original",
+      "answer_sha256": "7581c82cafae9b68063e7fea2c0270eb105a639aee78152239556310f637a8b5",
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "criteria_sha256": "d4d1ee6a49f28d44645dcdfe440a8c8e3351ef18b4dce35f0a35330b021391e0",
+      "transport": {
+        "first_request": true,
+        "schema_sha256": null,
+        "trace_sha256": "13b570b7eee3bbd86d631f4f3c523e1c439a3ca37cb34fd33967a34df99032f8",
+        "event_sha256": "54dbecd3edf85385fa9d3fb35e6ff3ea7a8380185d63b9dee256be172f81499a",
+        "first_tool": "exec_command",
+        "selected_tools": [
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          }
+        ],
+        "astrograph_calls": {},
+        "output_calls": 0,
+        "duplicate_outputs": 0,
+        "exact_spans": []
+      },
+      "blind_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": true,
+        "citation_support": false
+      },
+      "citation_audit": {
+        "citation_coverage": false
+      },
+      "cited_astrograph_spans": [],
+      "grounded": false
+    },
+    {
+      "slot": 6,
+      "arm": "candidate",
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0
+      },
+      "interaction": "pond",
+      "variant": "original",
+      "answer_sha256": "0854ab031cf6658e0586206683dbb782da0d59df226000b994a661e76cea85e1",
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "criteria_sha256": "d4d1ee6a49f28d44645dcdfe440a8c8e3351ef18b4dce35f0a35330b021391e0",
+      "transport": {
+        "first_request": true,
+        "schema_sha256": "a5c129d7118e2611b99d2664fa41f8744acbdfb553e3542b2cd17a1b811d8479",
+        "trace_sha256": "8404f519dcabbc749586b7fb240bdbd9def662e95e86dff23e684d13d981c0b8",
+        "event_sha256": "823f710b5f42235420b45435a81f5b153a1a2b4f5e4605a3b910043fa2e1cb63",
+        "first_tool": "search_code",
+        "selected_tools": [
+          {
+            "namespace": "mcp__astrograph",
+            "name": "search_code"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          }
+        ],
+        "astrograph_calls": {
+          "call_78c48df23a374f3499581307bcd05fef": "search_code"
+        },
+        "output_calls": 1,
+        "duplicate_outputs": 0,
+        "exact_spans": [
+          {
+            "path": "demos/ecosystem-simulation/index.tsx",
+            "start_byte": 1305,
+            "end_byte": 1767,
+            "start_line": 37,
+            "end_line": 48,
+            "call_id": "call_78c48df23a374f3499581307bcd05fef",
+            "tool": "search_code",
+            "response_sha256": "f6c097fa8ddecf63d9a76c953d4506780492a47437c45565d05feba154ca59b2",
+            "span_sha256": "d5e14a7d0f093ddce1a18ce1a5881bf401f0ee957b60173a9d7edb2b0d40dcc5"
+          },
+          {
+            "path": "demos/orbit/speaker.tsx",
+            "start_byte": 3340,
+            "end_byte": 3579,
+            "start_line": 97,
+            "end_line": 108,
+            "call_id": "call_78c48df23a374f3499581307bcd05fef",
+            "tool": "search_code",
+            "response_sha256": "f6c097fa8ddecf63d9a76c953d4506780492a47437c45565d05feba154ca59b2",
+            "span_sha256": "30bbe6438faf25aac6bcc19b77e35a419a3b972da3161a17b7f4be76ab1e8442"
+          },
+          {
+            "path": "demos/birthday-house/use-soundscape.ts",
+            "start_byte": 2327,
+            "end_byte": 2557,
+            "start_line": 73,
+            "end_line": 84,
+            "call_id": "call_78c48df23a374f3499581307bcd05fef",
+            "tool": "search_code",
+            "response_sha256": "f6c097fa8ddecf63d9a76c953d4506780492a47437c45565d05feba154ca59b2",
+            "span_sha256": "62e3c992df84962ba03e40f382542ee0e803edb7f4a99aa6d1d6f91f3d8f38c3"
+          },
+          {
+            "path": "gallery/src/app/presentation-discovery.ts",
+            "start_byte": 815,
+            "end_byte": 1198,
+            "start_line": 37,
+            "end_line": 48,
+            "call_id": "call_78c48df23a374f3499581307bcd05fef",
+            "tool": "search_code",
+            "response_sha256": "f6c097fa8ddecf63d9a76c953d4506780492a47437c45565d05feba154ca59b2",
+            "span_sha256": "2de2f23123b6780cf400dd836ba9b22e4c693c6578b8b87475c50d833f1b9037"
+          },
+          {
+            "path": "demos/birthday-house/use-house-round.ts",
+            "start_byte": 1843,
+            "end_byte": 2094,
+            "start_line": 49,
+            "end_line": 60,
+            "call_id": "call_78c48df23a374f3499581307bcd05fef",
+            "tool": "search_code",
+            "response_sha256": "f6c097fa8ddecf63d9a76c953d4506780492a47437c45565d05feba154ca59b2",
+            "span_sha256": "7582edf94d095f03f6a7950da022e2b926afe589c94ab3a7083f7e4daaf71336"
+          }
+        ]
+      },
+      "blind_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": true,
+        "citation_support": false
+      },
+      "citation_audit": {
+        "citation_coverage": false
+      },
+      "cited_astrograph_spans": [],
+      "grounded": false
+    },
+    {
+      "slot": 7,
+      "arm": "candidate",
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0
+      },
+      "interaction": "pond",
+      "variant": "edited",
+      "answer_sha256": "85c96fd48ff379bf81defc73f0c4369bfd0d2eb10bd4be0e8574d474f1aa7e1d",
+      "source_manifest_sha256": "14a8d4253b0559fd10758c92aaaf45ae16ca46709a4ad5d597f9ccc88048d0ff",
+      "criteria_sha256": "d4d1ee6a49f28d44645dcdfe440a8c8e3351ef18b4dce35f0a35330b021391e0",
+      "transport": {
+        "first_request": true,
+        "schema_sha256": "a5c129d7118e2611b99d2664fa41f8744acbdfb553e3542b2cd17a1b811d8479",
+        "trace_sha256": "6ec0226740ce8b1231e2c920c1ac66fb3dcbfe4b4add45d5d26e3f70ad73af48",
+        "event_sha256": "397d1f4579e75163fa4cda9a1d8241ae54d639a0a75a79376222ffe2cd274586",
+        "first_tool": "search_code",
+        "selected_tools": [
+          {
+            "namespace": "mcp__astrograph",
+            "name": "search_code"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          }
+        ],
+        "astrograph_calls": {
+          "call_8c128bc1bef54d7aaac609b96fba0209": "search_code"
+        },
+        "output_calls": 1,
+        "duplicate_outputs": 0,
+        "exact_spans": [
+          {
+            "path": "demos/ecosystem-simulation/index.tsx",
+            "start_byte": 1311,
+            "end_byte": 1773,
+            "start_line": 37,
+            "end_line": 48,
+            "call_id": "call_8c128bc1bef54d7aaac609b96fba0209",
+            "tool": "search_code",
+            "response_sha256": "6816c6c659911d83e6b8ace397deaa5db60a9361a71f563e4b3583bcabd6f159",
+            "span_sha256": "d5e14a7d0f093ddce1a18ce1a5881bf401f0ee957b60173a9d7edb2b0d40dcc5"
+          },
+          {
+            "path": "demos/orbit/speaker.tsx",
+            "start_byte": 3340,
+            "end_byte": 3579,
+            "start_line": 97,
+            "end_line": 108,
+            "call_id": "call_8c128bc1bef54d7aaac609b96fba0209",
+            "tool": "search_code",
+            "response_sha256": "6816c6c659911d83e6b8ace397deaa5db60a9361a71f563e4b3583bcabd6f159",
+            "span_sha256": "30bbe6438faf25aac6bcc19b77e35a419a3b972da3161a17b7f4be76ab1e8442"
+          },
+          {
+            "path": "demos/birthday-house/use-soundscape.ts",
+            "start_byte": 2327,
+            "end_byte": 2557,
+            "start_line": 73,
+            "end_line": 84,
+            "call_id": "call_8c128bc1bef54d7aaac609b96fba0209",
+            "tool": "search_code",
+            "response_sha256": "6816c6c659911d83e6b8ace397deaa5db60a9361a71f563e4b3583bcabd6f159",
+            "span_sha256": "62e3c992df84962ba03e40f382542ee0e803edb7f4a99aa6d1d6f91f3d8f38c3"
+          },
+          {
+            "path": "gallery/src/app/presentation-discovery.ts",
+            "start_byte": 815,
+            "end_byte": 1198,
+            "start_line": 37,
+            "end_line": 48,
+            "call_id": "call_8c128bc1bef54d7aaac609b96fba0209",
+            "tool": "search_code",
+            "response_sha256": "6816c6c659911d83e6b8ace397deaa5db60a9361a71f563e4b3583bcabd6f159",
+            "span_sha256": "2de2f23123b6780cf400dd836ba9b22e4c693c6578b8b87475c50d833f1b9037"
+          },
+          {
+            "path": "demos/birthday-house/use-house-round.ts",
+            "start_byte": 1843,
+            "end_byte": 2094,
+            "start_line": 49,
+            "end_line": 60,
+            "call_id": "call_8c128bc1bef54d7aaac609b96fba0209",
+            "tool": "search_code",
+            "response_sha256": "6816c6c659911d83e6b8ace397deaa5db60a9361a71f563e4b3583bcabd6f159",
+            "span_sha256": "7582edf94d095f03f6a7950da022e2b926afe589c94ab3a7083f7e4daaf71336"
+          }
+        ]
+      },
+      "blind_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": true,
+        "citation_support": false
+      },
+      "citation_audit": {
+        "citation_coverage": false
+      },
+      "cited_astrograph_spans": [],
+      "grounded": false
+    },
+    {
+      "slot": 8,
+      "arm": "shell",
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0
+      },
+      "interaction": "pond",
+      "variant": "edited",
+      "answer_sha256": "3ef114e57e507f6c12d28c91d89439294a1df61696f6fefb1f46e480c97316d0",
+      "source_manifest_sha256": "14a8d4253b0559fd10758c92aaaf45ae16ca46709a4ad5d597f9ccc88048d0ff",
+      "criteria_sha256": "d4d1ee6a49f28d44645dcdfe440a8c8e3351ef18b4dce35f0a35330b021391e0",
+      "transport": {
+        "first_request": true,
+        "schema_sha256": null,
+        "trace_sha256": "f52cdfd02bfd96a40359397e394f98fa089cd1e0f7ce234c965e64f243f0c114",
+        "event_sha256": "f327007fa24668541153ec309837873928ff1fcde8fc781a626a00c48fe0d48a",
+        "first_tool": "exec_command",
+        "selected_tools": [
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          }
+        ],
+        "astrograph_calls": {},
+        "output_calls": 0,
+        "duplicate_outputs": 0,
+        "exact_spans": []
+      },
+      "blind_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": true,
+        "citation_support": false
+      },
+      "citation_audit": {
+        "citation_coverage": false
+      },
+      "cited_astrograph_spans": [],
+      "grounded": false
+    }
+  ],
+  "outcome": {
+    "name": "stopped",
+    "failures": [
+      {
+        "slot": 2,
+        "requirement": "complete trace and naturally retrieved cited source"
+      },
+      {
+        "slot": 3,
+        "requirement": "complete trace and naturally retrieved cited source"
+      },
+      {
+        "slot": 6,
+        "requirement": "complete trace and naturally retrieved cited source"
+      },
+      {
+        "slot": 7,
+        "requirement": "complete trace and naturally retrieved cited source"
+      }
+    ],
+    "measured_savings": false
+  }
+}
