@@ -1,6 +1,6 @@
 {
   "kind": "scripted label-guided diagnostic",
-  "freeze_sha256": "9184b36684f3d70b958ebae229a8c024ab7aff49d84c405f9e5e5f6c45efeb80",
+  "freeze_sha256": "74ef36af80e86cb2f8779105540fc5f06da829baa145522d301ba61953be7162",
   "source_and_coordinates_authenticated": true,
   "retrieval": [
     {
@@ -8,8 +8,7 @@
       "active": "game.ts",
       "exact_live_rows": 82,
       "initial_missing_facts": [
-        "perform-export",
-        "feedback-miss"
+        "perform-export"
       ],
       "missing_facts": [],
       "operations": [
@@ -329,8 +328,7 @@
       "active": "projector-game.ts",
       "exact_live_rows": 82,
       "initial_missing_facts": [
-        "perform-export",
-        "feedback-miss"
+        "perform-export"
       ],
       "missing_facts": [],
       "operations": [

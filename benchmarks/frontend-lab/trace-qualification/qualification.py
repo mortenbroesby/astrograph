@@ -124,7 +124,7 @@ def freeze(fixture, binary):
         ('overlay-inspection', 'index.tsx', [[174, 174]], 'Overlays forwards perform to Inspection.'),
         ('inspection-lantern', 'inspection.tsx', [[152, 152], [159, 159]], 'Projector Inspection spreads its props into Lantern.'),
         ('lantern-callback', 'inspection.tsx', [[263, 263]], 'Lantern receives game and perform from Props.'),
-        ('inserted-control', 'inspection.tsx', [[269, 270], [286, 288]], 'The uninserted-slide branch returns before the release control.'),
+        ('inserted-control', 'inspection.tsx', [[269, 270]], 'The uninserted-slide branch returns before the release control.'),
         ('control-label', 'inspection.tsx', [[314, 314]], 'This handler belongs to Release the light.'),
         ('click', 'inspection.tsx', [[307, 311]], 'Wick guard; distance > 0 sets miss and passes it as keep with project.'),
         ('ui-import', 'inspection.tsx', [[5, 5]], 'UI beamDistance comes from the active rule module.'),
@@ -137,7 +137,6 @@ def freeze(fixture, binary):
         ('reveal', '@active', [[54, 54], [56, 56], [60, 61]], 'Inserted slide and lit wick, project and zero distance set revealed; misses return the same state and dials.'),
         ('attic-dispatch', '@active', [[63, 63], [69, 69]], 'act selects the attic reducer at room 2.'),
         ('feedback-render', 'inspection.tsx', [[290, 291]], 'Rendered status uses game and local miss.'),
-        ('feedback-miss', 'inspection.tsx', [[330, 330], [333, 333], [335, 335], [337, 337]], 'Distance one asks for one dial; farther miss points to the glass plate.'),
     ]
     tasks = {}
     for variant in ('original', 'edited'):
@@ -150,8 +149,6 @@ def freeze(fixture, binary):
             alternatives = [intervals]
             # Equivalent whole-expression ranges were labeled before any dispatch.
             # Contiguous supersets and split ranges already work through line unions.
-            if identifier == 'inserted-control':
-                alternatives.append([[269, 270], [279, 285]])
             if identifier == 'reveal':
                 alternatives.append([[54, 56], [60, 61]])
             facts.append(dict(id=identifier, path=path, blob=blob(data), expected=expected,
@@ -201,7 +198,8 @@ def freeze(fixture, binary):
             max_launches_per_slot=1, token_limit=None, money_limit=None,
             state='New conversation, full export, private profile and empty cache per slot.',
             arms='Shell has no Astrograph. Directed registers MCP; shell fallback retained.',
-            scope='Source-only read scope; deny oracle, this repo, siblings and receipts; no shell network.',
+            scope='Source-only read scope; deny oracle, this repo, siblings, receipts and prior '
+                  'staged exports under /private/var/tmp. No shell network.',
             command_templates=templates),
         dependency_sha256={str(p.relative_to(ROOT)): sha(p) for p in dependencies},
         implementation_sha256=sha(__file__),

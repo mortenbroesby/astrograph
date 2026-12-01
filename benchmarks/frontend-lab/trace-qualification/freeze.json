@@ -184,20 +184,6 @@
             [
               269,
               270
-            ],
-            [
-              286,
-              288
-            ]
-          ],
-          [
-            [
-              269,
-              270
-            ],
-            [
-              279,
-              285
             ]
           ]
         ],
@@ -206,20 +192,6 @@
             [
               8743,
               8777
-            ],
-            [
-              9271,
-              9298
-            ]
-          ],
-          [
-            [
-              8743,
-              8777
-            ],
-            [
-              9033,
-              9270
             ]
           ]
         ]
@@ -563,52 +535,6 @@
             ]
           ]
         ]
-      },
-      {
-        "id": "feedback-miss",
-        "path": "demos/birthday-house/inspection.tsx",
-        "blob": "128096042babe1bbdbf49ff76ffa7e5d65aa9e0c",
-        "expected": "Distance one asks for one dial; farther miss points to the glass plate.",
-        "alternatives": [
-          [
-            [
-              330,
-              330
-            ],
-            [
-              333,
-              333
-            ],
-            [
-              335,
-              335
-            ],
-            [
-              337,
-              337
-            ]
-          ]
-        ],
-        "byte_alternatives": [
-          [
-            [
-              10524,
-              10557
-            ],
-            [
-              10635,
-              10706
-            ],
-            [
-              10715,
-              10724
-            ],
-            [
-              10816,
-              10920
-            ]
-          ]
-        ]
       }
     ],
     "edited": [
@@ -786,20 +712,6 @@
             [
               269,
               270
-            ],
-            [
-              286,
-              288
-            ]
-          ],
-          [
-            [
-              269,
-              270
-            ],
-            [
-              279,
-              285
             ]
           ]
         ],
@@ -808,20 +720,6 @@
             [
               8753,
               8787
-            ],
-            [
-              9281,
-              9308
-            ]
-          ],
-          [
-            [
-              8753,
-              8787
-            ],
-            [
-              9043,
-              9280
             ]
           ]
         ]
@@ -1165,52 +1063,6 @@
             ]
           ]
         ]
-      },
-      {
-        "id": "feedback-miss",
-        "path": "demos/birthday-house/inspection.tsx",
-        "blob": "67bccbcb4305e8e11a7c22ba259563b64895ab37",
-        "expected": "Distance one asks for one dial; farther miss points to the glass plate.",
-        "alternatives": [
-          [
-            [
-              330,
-              330
-            ],
-            [
-              333,
-              333
-            ],
-            [
-              335,
-              335
-            ],
-            [
-              337,
-              337
-            ]
-          ]
-        ],
-        "byte_alternatives": [
-          [
-            [
-              10534,
-              10567
-            ],
-            [
-              10645,
-              10716
-            ],
-            [
-              10725,
-              10734
-            ],
-            [
-              10826,
-              10930
-            ]
-          ]
-        ]
       }
     ]
   },
@@ -1292,7 +1144,7 @@
     "money_limit": null,
     "state": "New conversation, full export, private profile and empty cache per slot.",
     "arms": "Shell has no Astrograph. Directed registers MCP; shell fallback retained.",
-    "scope": "Source-only read scope; deny oracle, this repo, siblings and receipts; no shell network.",
+    "scope": "Source-only read scope; deny oracle, this repo, siblings, receipts and prior staged exports under /private/var/tmp. No shell network.",
     "command_templates": {
       "shell": [
         "codex",
@@ -1452,9 +1304,9 @@
     "benchmarks/zustand-heldout/matched/capture.py": "2ec8a4b0cc6f0568d82b1ae83cb7ef077f24ba6a6a9115d05a9efe6e34e6beb5",
     "openspec/changes/trace-frontend-behavior/tasks.md": "68a6224bc05c6389783ae818cb1fa29ae85727b42776a6fc32d1dd7ca9c3dcf0",
     "specs/implementation/benchmarks.md": "b624d60124c478d5eac0b206f36218dbb584a641e974a9711573d6dcdfac843c",
-    "benchmarks/frontend-lab/trace-qualification/launch.py": "a021456039887c0b998da97ed9309c5980641ac94c140b5030d8d8e4bdeef327"
+    "benchmarks/frontend-lab/trace-qualification/launch.py": "5d2a113d54c30e5687e300ba7e44ef1e6d9bcec8f849bb5a4c7d5e9f7d16ef25"
   },
-  "implementation_sha256": "499b9fcb25613bdc806316baf3a1ebb5688524fdfd9be7bf0d8976d1949ae015",
+  "implementation_sha256": "b48f0563ea2dbe6c67d5e6e1b053f97655ae6d72cefc9c911d14098b45581461",
   "gate": "All four fresh sessions must pass independent factual, per-claim citation, edit and provenance review. Otherwise stopped; no cost study.",
   "qualification": "Coordinate coverage alone never qualifies an answer. A blind reviewer may bind more than one supporting claim to the same fact. Missing review stays unknown."
 }

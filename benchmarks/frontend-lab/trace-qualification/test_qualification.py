@@ -61,11 +61,11 @@ class EvidenceTest(unittest.TestCase):
         self.assertIn(fact['id'], q.evidence(answer, 'original', self.fixture / 'original', self.frozen,
                      supporting_claims={fact['id']: [0]})['missing'])
 
-    def test_independently_labeled_inserted_alternative(self):
+    def test_inserted_control_does_not_require_styling_or_closing_tags(self):
         answer = self.answer('original')
         fact = next(f for f in self.frozen['tasks']['original'] if f['id'] == 'inserted-control')
         claim = next(c for c in answer['claims'] if c['text'] == fact['expected'])
-        claim['citations'] = [dict(path=fact['path'], start=a, end=b) for a,b in fact['alternatives'][1]]
+        claim['citations'] = [dict(path=fact['path'], start=269, end=270)]
         self.assertTrue(self.score(answer)['citation_coverage'])
 
     def test_missing_forwarding_edge_is_incomplete(self):

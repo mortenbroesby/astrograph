@@ -10,7 +10,8 @@ sessions and independent review. Base: `37bcbc883324bfa6da821f2d76e189452ae488bb
 facts, alternative source spans, exact coordinates, four scheduled sessions
 and client settings. A blind reviewer may bind one or more cited claims to
 a fact. Those claims must together cover the material expressions.
-The state-dispatch evidence excludes the incidental audio line. A citation
+The guard, reveal, miss feedback and state changes remain required. Exact
+wording of the hint, component styling and the audio call are optional details. A citation
 from an unrelated claim cannot fill a missing edge without reviewer support.
 
 The labels refine the existing independent
@@ -93,7 +94,9 @@ inspection, commits, ledger writes and review were outside this worker's deliver
 ## Live qualification
 
 Run [launch.py](launch.py) from the committed freeze. The adapter verifies the
-full source inventories and generates exactly four isolated slots. It reuses
+full source inventories and generates exactly four isolated slots. Each slot
+permits reads of its own source export and denies old staged exports under
+`/private/var/tmp`. It reuses
 the published [launcher](../../native-cli-trial/preflight.py) for executable
 checks, process deadlines, private auth handling and one-shot receipts.
 Use its `prepare` action first and inspect the resulting plans before

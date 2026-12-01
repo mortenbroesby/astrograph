@@ -2,7 +2,6 @@
 import argparse
 from pathlib import Path
 import shutil
-import tempfile
 
 import qualification as q
 
@@ -32,16 +31,16 @@ def prepare(private, fixture, binary, catalog, frozen, native, revision):
     q.require(q.sha(catalog) == frozen["model_catalog_sha256"], "catalogue hash differs")
     private.mkdir(mode=0o700)
     roster = frozen["roster"]
-    stages = [
-        Path(tempfile.mkdtemp(prefix="astro-cli-slot-", dir="/private/var/tmp")).resolve()
-        for _ in roster
-    ]
+    stages = [private / f"slot-{row['slot']}" for row in roster]
+    # The qualification uses managed shell reads and an MCP server. The
+    # shell-only CLI exception for /private/var/tmp is unnecessary here.
+    denied = [*stages, Path("/private/var/tmp")]
     plans = []
     for row, stage in zip(roster, stages, strict=True):
         slot = row["slot"]
         variant, treatment = row["variant"], row["arm"]
         arm = "mcp" if treatment == "directed" else "shell"
-        directory = private / f"slot-{slot}"
+        directory = stage
         directory.mkdir(mode=0o700)
         corpus = stage / "corpus"
         shutil.copytree(sources[variant], corpus, ignore=shutil.ignore_patterns(".git"))
@@ -57,7 +56,7 @@ def prepare(private, fixture, binary, catalog, frozen, native, revision):
         q.require(template == preserved, "launcher diverges from frozen client treatment")
         argv = prior.command("birthday-original", client_arm, corpus, binary, cache, directory / "answer")
         argv[0], argv[-1] = str(client), preserved[-1]
-        native.scope(argv, corpus, stages, stage, arm)
+        native.scope(argv, corpus, denied, stage, arm)
         plan = dict(slot=slot, task="birthday-" + variant, arm=arm, variant=variant,
                     frozen_arm=treatment, stage=str(stage), source_pin=source_pin, argv=argv,
                     freeze_sha256=q.sha(HERE / "freeze.json"), binary=str(binary), binary_sha256=q.sha(binary))
