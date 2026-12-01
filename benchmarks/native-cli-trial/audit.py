@@ -37,7 +37,10 @@ def scope_ok(config, corpus, plan):
     paths = {row["path"]["path"]: row["access"] for row in records if row["path"]["type"] == "path"}
     expected = expected_paths(plan)
     root = expected.pop(":root")
-    if root != "read" or not all(paths.get(path) == access for path, access in expected.items()):
+    special = [row for row in records if row["path"]["type"] != "path"]
+    root_read = [{"path": {"type": "special", "value": {"kind": "root"}}, "access": "read"}]
+    if (root != "read" or special != root_read or len(records) != len(paths) + len(special)
+            or not all(paths.get(path) == access for path, access in expected.items())):
         return False
     if permissions["type"] != "managed" or permissions["network"] != "restricted":
         return False
@@ -82,8 +85,12 @@ def inspect(root, plan, freeze):
                   and not first.get("previous_response_id")
                   and all(r["model"] == freeze["model"] and r["reasoning"]["effort"] == freeze["reasoning"]
                           for r in requests))
-    developer = [text.replace(str(corpus), "CORPUS").replace(str(slot), "SLOT")
-                 for role, text in messages if role == "developer"]
+    developer = []
+    for role, text in messages:
+        if role == "developer":
+            text = text.replace(str(slot), "PRIVATE_SLOT")
+            text = re.sub(r"/private/var/tmp/astro-cli-slot-[a-zA-Z0-9_]+", "STAGED_SLOT", text)
+            developer.append(re.sub(r"/codex-arg0[A-Za-z0-9]+", "/codex-arg0REDACTED", text))
     namespace = "mcp__astrograph" if plan["arm"] == "mcp" else None
     offered = [tool for request in requests for tool in request.get("tools", []) + [
         nested for item in request["input"] for nested in item.get("tools", [])]]

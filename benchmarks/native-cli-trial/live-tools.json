@@ -1,0 +1,129 @@
+[
+  {
+    "name": "search_code",
+    "description": "Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "default": "json",
+          "enum": [
+            "json",
+            "compact",
+            "auto"
+          ],
+          "type": "string"
+        },
+        "include": {
+          "description": "Optional checkout-relative glob, such as **/*.py or **/Dockerfile. Selects eligible text sources for lexical search or narrows supported TypeScript declaration sources. Ignore rules still apply.",
+          "maxLength": 512,
+          "minLength": 1,
+          "type": "string"
+        },
+        "limit": {
+          "default": 5,
+          "maximum": 10,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_result_bytes": {
+          "description": "Maximum UTF-8 bytes in the serialized tool result.",
+          "maximum": 4294967295,
+          "minimum": 320,
+          "type": "integer"
+        },
+        "mode": {
+          "default": "lexical",
+          "description": "Use declarations with an exact source name to find TS/TSX definitions, including named arrow bindings. Selections returns compact handles for later read_selected verification. Lexical searches by keywords; occurrences finds case-sensitive literal sites in one path.",
+          "enum": [
+            "lexical",
+            "declarations",
+            "selections",
+            "occurrences"
+          ],
+          "type": "string"
+        },
+        "path": {
+          "description": "Checkout-relative source file required for occurrences mode.",
+          "maxLength": 512,
+          "minLength": 1,
+          "type": "string"
+        },
+        "query": {
+          "maxLength": 512,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "follow_import",
+    "description": "After finding an import in a TS/TSX file, follow its local name (the alias when present) to a directly exported declaration in a relative module. Returns exact source at both ends or an unresolved reason.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "max_result_bytes": {
+          "maximum": 4294967295,
+          "minimum": 320,
+          "type": "integer"
+        },
+        "name": {
+          "description": "Name bound in the importing file.",
+          "maxLength": 512,
+          "minLength": 1,
+          "type": "string"
+        },
+        "path": {
+          "description": "Checkout-relative path of the importing file.",
+          "maxLength": 512,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "name"
+      ],
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "read_selected",
+    "description": "Read a declaration selected in this session. Returns current source or stale after an edit.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "handle": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "handle"
+      ],
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  }
+]

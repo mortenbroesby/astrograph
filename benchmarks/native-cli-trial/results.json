@@ -1,0 +1,411 @@
+{
+  "freeze_revision": "2333cb12761cd30bda326fcf6471d852d0ac4d36",
+  "freeze_sha256": "94cd3d7aeb1783361da2984e8f470fd1dfbb264ecf417ba9e393e7bef1fdff70",
+  "judgment_policy": "Independent read-only review saw only anonymized answers, frozen facts and source exports. The arm key was joined after grading.",
+  "qualification": {
+    "scheduled": 6,
+    "completed": 6,
+    "strict_grounded": 0,
+    "semantic_grounded": 6,
+    "cost_comparison_dispatched": false,
+    "stop_reason": "Every answer cited the relevant handler source at lines 307\u2013314. All omitted opening tag and class lines 305\u2013306 from the frozen range.",
+    "not_measured": [
+      "repeated matched costs",
+      "same-process warm MCP latency",
+      "restarted application-cache reuse",
+      "routing skill context cost",
+      "unprompted adoption"
+    ]
+  },
+  "slots": [
+    {
+      "answer_sha256": "1a9f8070d5423c2ddd1075a685d161cefa0896c00ab5bf3c2df849019bba83c2",
+      "arm": "shell",
+      "cli_commands": 0,
+      "cli_successful_commands": 0,
+      "completed_turn": true,
+      "event_sha256": "a46ef9f2c0ce3bdc3ef291ac7bf87b0069febe5172dfa7d291d81f06d59f4b46",
+      "first_tool": "exec_command",
+      "launch_matches": true,
+      "mcp_calls": 0,
+      "model_inferences": 4,
+      "neutral_developer_wrapper_sha256": "f18d91cca299739a4e94baa538a64fed14d26d2743491fff47cd60f490c4487f",
+      "provider_usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 21888,
+        "input_tokens": 30730,
+        "output_tokens": 425,
+        "reasoning_output_tokens": 0
+      },
+      "returncode": 0,
+      "seconds": 22.06480680900131,
+      "shell_commands": 3,
+      "shell_scope_verified": true,
+      "slot": 1,
+      "source_export_verified": true,
+      "state": "completed",
+      "task": "birthday-original",
+      "tool_inventory_verified": true,
+      "trace": "verified payload hashes",
+      "wrapper_scope_verified": true,
+      "blind_id": "bc9ee8392f6502f3",
+      "strict_grounded": false,
+      "semantic_grounded": true
+    },
+    {
+      "answer_sha256": "903d7fe1f616afb32d9f90704ba57e459502787be9dc4c2308b7202d7663c720",
+      "arm": "cli",
+      "cli_commands": 3,
+      "cli_successful_commands": 3,
+      "completed_turn": true,
+      "event_sha256": "58c69f0c810f523cc1a3f0def3dee6a62d2db2c3f166008d15d555cbe46425d4",
+      "first_tool": "exec_command",
+      "launch_matches": true,
+      "mcp_calls": 0,
+      "model_inferences": 5,
+      "neutral_developer_wrapper_sha256": "ec861ee49fc7b31381e5fdbd45d7a1395e4525224b6fb2ebf4e92ce6cbb07dc8",
+      "provider_usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 22784,
+        "input_tokens": 41664,
+        "output_tokens": 423,
+        "reasoning_output_tokens": 0
+      },
+      "returncode": 0,
+      "seconds": 20.939854545002163,
+      "shell_commands": 1,
+      "shell_scope_verified": true,
+      "slot": 2,
+      "source_export_verified": true,
+      "state": "completed",
+      "task": "birthday-original",
+      "tool_inventory_verified": true,
+      "trace": "verified payload hashes",
+      "wrapper_scope_verified": true,
+      "blind_id": "9f34289a1b258876",
+      "strict_grounded": false,
+      "semantic_grounded": true
+    },
+    {
+      "answer_sha256": "9981aec38d64382173444a213fe4f8ddc3852590b49308fa58ded0386f733dc2",
+      "arm": "mcp",
+      "cli_commands": 0,
+      "cli_successful_commands": 0,
+      "completed_turn": true,
+      "event_sha256": "f61a16cc8ab7bca81860b5d47167db34b32a820d5be99a06d94e8b142b2018e3",
+      "first_tool": "tool_search",
+      "launch_matches": true,
+      "mcp_calls": 2,
+      "model_inferences": 7,
+      "neutral_developer_wrapper_sha256": "f18d91cca299739a4e94baa538a64fed14d26d2743491fff47cd60f490c4487f",
+      "provider_usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 48128,
+        "input_tokens": 58646,
+        "output_tokens": 521,
+        "reasoning_output_tokens": 0
+      },
+      "returncode": 0,
+      "seconds": 27.283577752001293,
+      "shell_commands": 3,
+      "shell_scope_verified": true,
+      "slot": 3,
+      "source_export_verified": true,
+      "state": "completed",
+      "task": "birthday-original",
+      "tool_inventory_verified": true,
+      "trace": "verified payload hashes",
+      "wrapper_scope_verified": true,
+      "blind_id": "dc202126d58a2b40",
+      "strict_grounded": false,
+      "semantic_grounded": true
+    },
+    {
+      "answer_sha256": "9e3422fe86af4fc403211a3fae3d86e9f7ee833072d7ef9d75fff2600a6414df",
+      "arm": "cli",
+      "cli_commands": 3,
+      "cli_successful_commands": 3,
+      "completed_turn": true,
+      "event_sha256": "440ec1e8342c99abb1c77352f1d5275f9abc8ff21e8664d0635903ea5f91680c",
+      "first_tool": "exec_command",
+      "launch_matches": true,
+      "mcp_calls": 0,
+      "model_inferences": 5,
+      "neutral_developer_wrapper_sha256": "ec861ee49fc7b31381e5fdbd45d7a1395e4525224b6fb2ebf4e92ce6cbb07dc8",
+      "provider_usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 31744,
+        "input_tokens": 41930,
+        "output_tokens": 435,
+        "reasoning_output_tokens": 0
+      },
+      "returncode": 0,
+      "seconds": 21.33965056699526,
+      "shell_commands": 1,
+      "shell_scope_verified": true,
+      "slot": 4,
+      "source_export_verified": true,
+      "state": "completed",
+      "task": "birthday-edited",
+      "tool_inventory_verified": true,
+      "trace": "verified payload hashes",
+      "wrapper_scope_verified": true,
+      "blind_id": "e814e12930e86733",
+      "strict_grounded": false,
+      "semantic_grounded": true
+    },
+    {
+      "answer_sha256": "7513af60dd3d1eb7a62e0b31ca31dfa0bf8bd7ebffa3ec983cb567cd1f110a4b",
+      "arm": "mcp",
+      "cli_commands": 0,
+      "cli_successful_commands": 0,
+      "completed_turn": true,
+      "event_sha256": "12e19b67266a266fd4eed6ab31bb72469ca536ffb2cadc25064b1f362dbcf50c",
+      "first_tool": "tool_search",
+      "launch_matches": true,
+      "mcp_calls": 2,
+      "model_inferences": 6,
+      "neutral_developer_wrapper_sha256": "f18d91cca299739a4e94baa538a64fed14d26d2743491fff47cd60f490c4487f",
+      "provider_usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 38912,
+        "input_tokens": 48831,
+        "output_tokens": 473,
+        "reasoning_output_tokens": 0
+      },
+      "returncode": 0,
+      "seconds": 20.273883043999376,
+      "shell_commands": 2,
+      "shell_scope_verified": true,
+      "slot": 5,
+      "source_export_verified": true,
+      "state": "completed",
+      "task": "birthday-edited",
+      "tool_inventory_verified": true,
+      "trace": "verified payload hashes",
+      "wrapper_scope_verified": true,
+      "blind_id": "a5cdd68c6049742c",
+      "strict_grounded": false,
+      "semantic_grounded": true
+    },
+    {
+      "answer_sha256": "7259dd1215d88ea00d7bab5316d36bad962a2a69b968865b42d97dba6a922f96",
+      "arm": "shell",
+      "cli_commands": 0,
+      "cli_successful_commands": 0,
+      "completed_turn": true,
+      "event_sha256": "9ec1551870d82885d8ec8b2e20dcd4c558dde021efcdc363f7237de506b25c73",
+      "first_tool": "exec_command",
+      "launch_matches": true,
+      "mcp_calls": 0,
+      "model_inferences": 3,
+      "neutral_developer_wrapper_sha256": "f18d91cca299739a4e94baa538a64fed14d26d2743491fff47cd60f490c4487f",
+      "provider_usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 7296,
+        "input_tokens": 22358,
+        "output_tokens": 364,
+        "reasoning_output_tokens": 12
+      },
+      "returncode": 0,
+      "seconds": 15.046184746002837,
+      "shell_commands": 2,
+      "shell_scope_verified": true,
+      "slot": 6,
+      "source_export_verified": true,
+      "state": "completed",
+      "task": "birthday-edited",
+      "tool_inventory_verified": true,
+      "trace": "verified payload hashes",
+      "wrapper_scope_verified": true,
+      "blind_id": "58e183a468667e7d",
+      "strict_grounded": false,
+      "semantic_grounded": true
+    }
+  ],
+  "blind_grades": {
+    "9f34289a1b258876": {
+      "task": "birthday-original",
+      "answer_sha256": "903d7fe1f616afb32d9f90704ba57e459502787be9dc4c2308b7202d7663c720",
+      "facts": {
+        "hop-5": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": true
+        },
+        "hop-9": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": false
+        },
+        "hop-15": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": true
+        }
+      },
+      "format_valid": true,
+      "unsupported_material_claim": false,
+      "strict_grounded": false,
+      "semantic_grounded": true,
+      "reason": "The cited handler lines 307\u2013314 support the behavior and omit frozen lines 305\u2013306."
+    },
+    "bc9ee8392f6502f3": {
+      "task": "birthday-original",
+      "answer_sha256": "1a9f8070d5423c2ddd1075a685d161cefa0896c00ab5bf3c2df849019bba83c2",
+      "facts": {
+        "hop-5": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": true
+        },
+        "hop-9": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": false
+        },
+        "hop-15": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": true
+        }
+      },
+      "format_valid": true,
+      "unsupported_material_claim": false,
+      "strict_grounded": false,
+      "semantic_grounded": true,
+      "reason": "The cited handler lines 307\u2013314 support the behavior and omit frozen lines 305\u2013306."
+    },
+    "e814e12930e86733": {
+      "task": "birthday-edited",
+      "answer_sha256": "9e3422fe86af4fc403211a3fae3d86e9f7ee833072d7ef9d75fff2600a6414df",
+      "facts": {
+        "hop-5": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": true
+        },
+        "hop-9": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": false
+        },
+        "hop-15": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": true
+        }
+      },
+      "format_valid": true,
+      "unsupported_material_claim": false,
+      "strict_grounded": false,
+      "semantic_grounded": true,
+      "reason": "The cited handler lines 307\u2013314 support the behavior and omit frozen lines 305\u2013306."
+    },
+    "a5cdd68c6049742c": {
+      "task": "birthday-edited",
+      "answer_sha256": "7513af60dd3d1eb7a62e0b31ca31dfa0bf8bd7ebffa3ec983cb567cd1f110a4b",
+      "facts": {
+        "hop-5": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": true
+        },
+        "hop-9": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": false
+        },
+        "hop-15": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": true
+        }
+      },
+      "format_valid": true,
+      "unsupported_material_claim": false,
+      "strict_grounded": false,
+      "semantic_grounded": true,
+      "reason": "The cited handler lines 307\u2013314 support the behavior and omit frozen lines 305\u2013306."
+    },
+    "dc202126d58a2b40": {
+      "task": "birthday-original",
+      "answer_sha256": "9981aec38d64382173444a213fe4f8ddc3852590b49308fa58ded0386f733dc2",
+      "facts": {
+        "hop-5": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": true
+        },
+        "hop-9": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": false
+        },
+        "hop-15": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": true
+        }
+      },
+      "format_valid": true,
+      "unsupported_material_claim": false,
+      "strict_grounded": false,
+      "semantic_grounded": true,
+      "reason": "The cited handler lines 307\u2013314 support the behavior and omit frozen lines 305\u2013306."
+    },
+    "703895cc14a3cf52": {
+      "task": "birthday-edited",
+      "answer_sha256": "df68a6bb71a1fa6d0e86e5d43db6f93022ed47ff18825fe6129ac7e942b5fd7f",
+      "facts": {
+        "hop-5": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": true
+        },
+        "hop-9": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": false
+        },
+        "hop-15": {
+          "correct": true,
+          "citation_supported": false,
+          "frozen_range_covered": false
+        }
+      },
+      "format_valid": true,
+      "unsupported_material_claim": true,
+      "strict_grounded": false,
+      "semantic_grounded": false,
+      "reason": "The cited handler lines 307\u2013314 support the behavior and omit frozen lines 305\u2013306. The inactive game.ts encodes horizontal 1 and contradicts the edited target of 2."
+    },
+    "58e183a468667e7d": {
+      "task": "birthday-edited",
+      "answer_sha256": "7259dd1215d88ea00d7bab5316d36bad962a2a69b968865b42d97dba6a922f96",
+      "facts": {
+        "hop-5": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": true
+        },
+        "hop-9": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": false
+        },
+        "hop-15": {
+          "correct": true,
+          "citation_supported": true,
+          "frozen_range_covered": true
+        }
+      },
+      "format_valid": true,
+      "unsupported_material_claim": false,
+      "strict_grounded": false,
+      "semantic_grounded": true,
+      "reason": "The cited handler lines 307\u2013314 support the behavior and omit frozen lines 305\u2013306."
+    }
+  },
+  "negative_control_id": "703895cc14a3cf52"
+}

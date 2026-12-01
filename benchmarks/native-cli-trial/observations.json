@@ -1,0 +1,108 @@
+{
+  "binary_sha256": "45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281",
+  "freeze_sha256": "94cd3d7aeb1783361da2984e8f470fd1dfbb264ecf417ba9e393e7bef1fdff70",
+  "boundaries": {
+    "checkout_isolation": true,
+    "unicode_crlf_exact_bytes": true,
+    "invalid_cli": {
+      "exit_code": 2,
+      "stderr": "astrograph: unknown option --include; use -- before a literal starting with '-'\n",
+      "stdout": ""
+    },
+    "invalid_mcp": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "error": {
+        "code": -32602,
+        "message": "occurrences requires a single-line literal and no include glob"
+      }
+    },
+    "same_process_recovery": true,
+    "bindings": [
+      {
+        "case": "missing",
+        "status": "unresolved",
+        "reason": "import not uniquely found"
+      },
+      {
+        "case": "ambiguous",
+        "status": "unresolved",
+        "reason": "destination not uniquely confirmed"
+      }
+    ],
+    "budgets": [
+      {
+        "command": "search",
+        "cli_full_bytes": 386,
+        "mcp_full_bytes": 460
+      },
+      {
+        "command": "occurrences",
+        "cli_full_bytes": 733,
+        "mcp_full_bytes": 829
+      },
+      {
+        "command": "follow-import",
+        "cli_full_bytes": 506,
+        "mcp_full_bytes": 589
+      }
+    ],
+    "schema_sha256": "f09213df2b9903c2fd07127ac3f8ebdeff4bc9f22170eed81c1cf88074b3b9b4",
+    "schema_bytes": 2645
+  },
+  "source_probes": [
+    {
+      "task": "birthday-original",
+      "ordered_hits_equal": true,
+      "exact_bytes": true,
+      "binding_equal": true,
+      "cli_seconds": [
+        0.05660795699805021,
+        0.013029923997237347,
+        0.017747374004102312
+      ],
+      "mcp_batch_process_seconds": 0.07137998600228457,
+      "binding": "resolved",
+      "all_three_frozen_spans_delivered": true,
+      "active_destination": "demos/birthday-house/game.ts",
+      "invalid_cli_exit": 2,
+      "invalid_mcp": {
+        "jsonrpc": "2.0",
+        "id": 0,
+        "error": {
+          "code": -32602,
+          "message": "occurrences requires a single-line literal and no include glob"
+        }
+      },
+      "corrected_occurrence_rows": 3,
+      "corrected_mcp_result_bytes": 1808
+    },
+    {
+      "task": "birthday-edited",
+      "ordered_hits_equal": true,
+      "exact_bytes": true,
+      "binding_equal": true,
+      "cli_seconds": [
+        0.05697578100080136,
+        0.01333976900059497,
+        0.017668408996541984
+      ],
+      "mcp_batch_process_seconds": 0.06684029100142652,
+      "binding": "resolved",
+      "all_three_frozen_spans_delivered": true,
+      "active_destination": "demos/birthday-house/projector-game.ts",
+      "invalid_cli_exit": 2,
+      "invalid_mcp": {
+        "jsonrpc": "2.0",
+        "id": 0,
+        "error": {
+          "code": -32602,
+          "message": "occurrences requires a single-line literal and no include glob"
+        }
+      },
+      "corrected_occurrence_rows": 3,
+      "corrected_mcp_result_bytes": 1818
+    }
+  ],
+  "measurement": "scripted boundary checks; no provider/model tokens or grounded-answer claim"
+}
