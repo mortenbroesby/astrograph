@@ -26,7 +26,7 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 | Priority | Backlog record | Decision or deliverable | Queue contract | Specification or change |
 | --- | --- | --- | --- | --- |
 | P1 | [#225](backlog/225.md) | Compare shipped CLI retrieval, MCP and shell on a pass-capable evidence question | `native-cli-retrieval-trial` | [Interface trials](../specs/architecture/agent-interfaces.md) |
-| P1 | [Delivery and recovery](#delivery-and-recovery--167) | Verify a qualification stop and gate the measured comparison independently | Planned | [Controller workflow](../openspec/changes/improve-controller-workflow/proposal.md) |
+| P1 | [Delivery and recovery](#delivery-and-recovery--167) | Verify a qualification stop and gate the measured comparison independently | `controller-qualification-outcomes` | [Controller workflow](../openspec/changes/improve-controller-workflow/proposal.md) |
 | P1 | [#174](backlog/174.md) | Establish comparable Stage 0 baselines | `native-baselines` | [Design](../openspec/changes/replay-comparator-evidence/design.md) |
 | P1 | [#230](backlog/230.md) | Verify portable source identity and private cache behavior | `portable-source-cache` | [Design](../specs/architecture/README.md) |
 | P2 | [#231](backlog/231.md) | Compare binding infrastructure before expanding supported syntax | `binding-infrastructure-trial` | [Design](../openspec/changes/verify-local-import-step/design.md) |

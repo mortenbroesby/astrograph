@@ -1379,6 +1379,35 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "controller-qualification-outcomes",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Integrate a verified qualification stop while keeping the measured comparison ineligible.",
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "PR #372 followed the approved stop rule, but the current verifier required evidence from the prohibited cost comparison.",
+      "developer_benefit": "An operator can deliver a trustworthy qualification result and see whether the next measured trial is eligible.",
+      "priority": "P1 supporting work for the local interface trial. Replay in disposable claims alongside the separately owned PR #372."
+    },
+    "acceptance": [
+      "Replay the published #372 outcome using disposable claims and pinned source observations. Reproduce the baseline controller rejection, then prove a verified stopped qualification integrates once and its comparison stays ineligible. A verified qualifying outcome admits the comparison when its other dependencies are satisfied.",
+      "Freeze the allowed outcome in the reviewed contract and bind it to the independent exact-candidate verifier receipt and existing integration checks. Reject a missing, invalid or wrong-candidate outcome, a stopped qualification that claims unsupported measured savings, and a dependency with a legacy receipt lacking the required outcome.",
+      "Preserve ordinary receipt behavior, shared claim exclusivity, existing review and CI rules, and ledger history. Use the existing runner and disposable test fixtures to exercise selection and integration. Document a repeatable comparison of operator interventions and verifier launches using the same inputs. Leave the live #372 worktree and its claim with the owning session."
+    ],
+    "specs": [
+      "openspec/changes/improve-controller-workflow/specs/engineering-coordination/spec.md"
+    ],
+    "write_roots": [
+      "engineering/runner.py",
+      "engineering/runner_test.py",
+      "engineering/controller.md",
+      "openspec/changes/improve-controller-workflow/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "bounded-traversal-trial",
     "status": "approved",
     "depends_on": [
