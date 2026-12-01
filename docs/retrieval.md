@@ -52,6 +52,11 @@ or when an empty compact result cannot fit the byte budget. The format may
 therefore vary even for an explicit compact request; inspect the text header.
 See the [stdio fixture and measurements](../benchmarks/compact-search-results.md).
 
+A client that reads structured results receives the same search evidence in
+`structuredContent.hits` for JSON or `structuredContent.packed_hits` for a
+MUNCH/1 result. The packed string retains its format header. Text and
+structured representations share the same ranked rows and coordinates.
+
 Read `structuredContent.source_coverage` to distinguish `complete` from
 `partial`. A partial result also includes a text notice. Coverage describes
 observed reads of eligible files during this search. Ripgrep ignore rules,

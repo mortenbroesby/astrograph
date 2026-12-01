@@ -56,8 +56,8 @@ def main(binary):
         result = response["result"]
         assert result.get("isError") is not True, result
         assert compact_size(result) <= RESULT_BUDGET
-        assert result["structuredContent"] == {"source_coverage": "complete"}
         hits = json.loads(result["content"][0]["text"])
+        assert result["structuredContent"] == {"source_coverage": "complete", "hits": hits}
         assert len(hits) == 1
         assert_exact_hit(hits[0], root)
 

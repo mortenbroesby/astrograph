@@ -134,23 +134,29 @@ pub(super) fn search_result(
 ) -> Value {
     let partial = search.partial;
     bounded_hits(search, max_bytes, Some(store), |rows, metadata| {
-        let text = serde_json::to_string(rows).expect("rows contain only JSON values");
-        let mut content = vec![json!({"type":"text","text":text})];
-        if partial {
-            content.push(json!({"type":"text","text":"Source coverage is partial: some sources could not be searched or verified."}));
-        }
-        if metadata.get("budget_truncated").is_some() {
-            content.push(json!({"type":"text","text":"Results truncated to fit the byte budget."}));
-        }
-        let json_result = json!({"content":content,"structuredContent":metadata});
+        let render = |text: String, field: &str, hits: Value| {
+            let mut structured = metadata.clone();
+            structured[field] = hits;
+            let mut content = vec![json!({"type":"text","text":text})];
+            if partial {
+                content.push(json!({"type":"text","text":"Source coverage is partial: some sources could not be searched or verified."}));
+            }
+            if metadata.get("budget_truncated").is_some() {
+                content.push(
+                    json!({"type":"text","text":"Results truncated to fit the byte budget."}),
+                );
+            }
+            json!({"content":content,"structuredContent":structured})
+        };
+        let json_result = render(
+            serde_json::to_string(rows).expect("rows contain only JSON values"),
+            "hits",
+            json!(rows),
+        );
         let compact_result = (!matches!(format, Format::Json))
             .then(|| compact(rows))
             .flatten()
-            .map(|text| {
-                let mut result = json_result.clone();
-                result["content"][0]["text"] = json!(text);
-                result
-            });
+            .map(|text| render(text.clone(), "packed_hits", Value::String(text)));
         match (format, compact_result) {
             (Format::Compact, Some(compact)) if fits(&compact, max_bytes) || !rows.is_empty() => {
                 compact
@@ -247,6 +253,43 @@ mod tests {
             direct_search_result(search(), Some(exact - 1)),
             json!({"hits":[], "source_coverage":"partial", "occurrences_omitted":true, "budget_truncated":true})
         );
+    }
+
+    #[test]
+    fn search_structured_result_retains_the_same_evidence_as_text() {
+        let search = || {
+            let text = "🍐, \"quoted\"\r\nnext\n".repeat(12);
+            SearchResult {
+                hits: vec![crate::search::Hit {
+                    snapshot: None,
+                    path: "fruit.ts".into(),
+                    first: 1,
+                    last: 24,
+                    bytes: 0..text.len(),
+                    text,
+                }],
+                partial: true,
+                occurrences_omitted: true,
+            }
+        };
+        let mut selections = crate::selection::Store::default();
+        let full = search_result(search(), None, &mut selections, Format::Json);
+        let text_hits: Value =
+            serde_json::from_str(full["content"][0]["text"].as_str().unwrap()).unwrap();
+        assert_eq!(text_hits.as_array().unwrap().len(), 1);
+        assert_eq!(full["structuredContent"]["hits"], text_hits);
+        assert_eq!(full["structuredContent"]["source_coverage"], "partial");
+        assert_eq!(full["structuredContent"]["occurrences_omitted"], true);
+
+        let exact = full.to_string().len() as u32;
+        assert_eq!(
+            search_result(search(), Some(exact), &mut selections, Format::Json),
+            full
+        );
+        let shortened = search_result(search(), Some(exact - 1), &mut selections, Format::Json);
+        assert_eq!(shortened["structuredContent"]["hits"], json!([]));
+        assert_eq!(shortened["structuredContent"]["budget_truncated"], true);
+        assert!(fits(&shortened, Some(exact - 1)));
     }
 
     #[test]

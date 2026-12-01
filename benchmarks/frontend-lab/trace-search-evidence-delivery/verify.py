@@ -1,0 +1,98 @@
+"""Audit retained raw MCP and authenticated Codex requests from the same calls."""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "trace-connecting-source"))
+import guidance
+import trial as trace_trial
+
+
+def checked_row(root, study, version, candidate):
+    stage = root / f"omit-deferred-{version}"
+    corpus = stage / "corpus"
+    trace_trial.verify_source(corpus, version, study)
+    trace, requests, calls = guidance.requests(stage)
+    call, = calls
+    assert (call["tool_namespace"], call["tool_name"]) == ("mcp__astrograph", "search_code")
+    wire, = guidance.audit.rows(stage / "mcp-wire.jsonl")
+    arguments = call["payload"]["arguments"]
+    if isinstance(arguments, str):
+        arguments = json.loads(arguments)
+    params = wire["request"]["params"]
+    assert params["name"] == "search_code" and params["arguments"] == arguments
+    assert arguments == {"query": "react-dom", "limit": 8, "max_result_bytes": 12000}
+
+    result = wire["reply"]["result"]
+    hits = json.loads(result["content"][0]["text"])
+    assert len(hits) == 8
+    for hit in hits:
+        trace_trial.authenticate(hit, corpus)
+    tool_events = [row["payload"] for row in guidance.audit.rows(trace)
+                   if row["payload"]["type"] == "tool_call_started"]
+    tool_event, = tool_events
+    payloads = [item["output"] for request in requests for item in request["input"]
+                if item["type"] == "function_call_output"
+                and item["call_id"] == tool_event["model_visible_call_id"]]
+    received, = payloads
+    rendered = json.loads(received.split("Output:\n", 1)[-1])
+    assert rendered == result["structuredContent"]
+    expected = {"source_coverage": "complete"}
+    if candidate:
+        expected["hits"] = hits
+    assert rendered == expected
+    wire_bytes = len(json.dumps(result, separators=(",", ":"), ensure_ascii=False).encode())
+    assert wire_bytes <= arguments["max_result_bytes"]
+
+    first = requests[0]
+    tools = first.get("tools", []) + [tool for item in first["input"]
+                                    for tool in item.get("tools", [])]
+    astrograph, = [tool for tool in tools if tool.get("name") == "mcp__astrograph"]
+    assert {tool["name"] for tool in astrograph["tools"]} == {
+        "search_code", "read_selected", "follow_import"}
+    assert all(request["model"] == first["model"]
+               and request["reasoning"]["effort"] == first["reasoning"]["effort"]
+               for request in requests)
+    return {
+        "variant": version,
+        "source_manifest_sha256": study["source_pins"][version]["manifest_sha256"],
+        "request_sha256": trace_trial.digest(json.dumps(arguments, sort_keys=True).encode()),
+        "wire_sha256": trace_trial.sha(stage / "mcp-wire.jsonl"),
+        "trace_sha256": trace_trial.sha(trace),
+        "wire_text_hits": len(hits),
+        "model_visible_hits": len(rendered.get("hits", [])),
+        "wire_result_bytes": wire_bytes,
+        "request_count": len(requests),
+        "model": first["model"],
+        "effort": first["reasoning"]["effort"],
+        "exact_wire_excerpts": True,
+        "shell_calls": 0,
+    }
+
+
+def run(released, candidate):
+    study = trace_trial.read(HERE.parent / "trace-connecting-source" / "freeze.json")["interactions"]["dependency-map"]
+    old, new = (trace_trial.read(root / "summary.json") for root in (released, candidate))
+    for key in ("client_sha256", "catalog_sha256", "config_delta"):
+        assert old[key] == new[key]
+    assert old["binary_sha256"] != new["binary_sha256"]
+    return {
+        "kind": "directed same-call MCP delivery check",
+        "client_sha256": new["client_sha256"],
+        "catalog_sha256": new["catalog_sha256"],
+        "config_delta": new["config_delta"],
+        "released_binary_sha256": old["binary_sha256"],
+        "candidate_binary_sha256": new["binary_sha256"],
+        "released": [checked_row(released, study, version, False) for version in ("original", "edited")],
+        "candidate": [checked_row(candidate, study, version, True) for version in ("original", "edited")],
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("released", type=Path)
+    parser.add_argument("candidate", type=Path)
+    args = parser.parse_args()
+    print(json.dumps(run(args.released, args.candidate), indent=2))

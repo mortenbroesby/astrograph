@@ -1,7 +1,7 @@
 """Replay the original rmcp comparison fixture against the shipped server.
 
-The stored responses predate the SDK migration. Keep their source bytes and
-request order stable so protocol and source-evidence regressions are visible.
+The source and request fixture predates the SDK migration. Keep its source
+bytes and request order stable to reveal protocol and source-evidence regressions.
 """
 from contextlib import contextmanager
 import json
@@ -113,9 +113,23 @@ def exercise(binary, root):
             "bad-glob": {"include": "["}, "overlong-query": {"query": "x" * 513},
         }.items():
             out[label] = client.tool("search_code", **({"query": "trialMarker"} | arguments))
-        boundary = 470  # Captured from the pinned native fixture before SDK comparison.
+        boundary = len(compact(out["default"]["result"]))
         for label, budget in [("exact-fit", boundary), ("one-under", boundary - 1)]:
             out[label] = client.tool("search_code", query="trialMarker", max_result_bytes=budget)
+        for label in ("default", "compact", "tight", "empty", "occurrences",
+                      "compact-budget", "exact-fit", "one-under"):
+            result = out[label]["result"]
+            text = result["content"][0]["text"]
+            structured = result["structuredContent"]
+            if text.startswith("#MUNCH/1 "):
+                assert structured["packed_hits"] == text and "hits" not in structured
+            else:
+                assert structured["hits"] == json.loads(text) and "packed_hits" not in structured
+        assert out["exact-fit"]["result"] == out["default"]["result"]
+        assert out["one-under"]["result"]["structuredContent"]["budget_truncated"] is True
+        for label, budget in (("tight", 320), ("compact-budget", 320),
+                              ("exact-fit", boundary), ("one-under", boundary - 1)):
+            assert len(compact(out[label]["result"])) <= budget
         client.send(dict(method="notifications/cancelled", params={"requestId": 12345, "reason": "completed"}))
         out["after-cancellation"] = client.call("ping", {})
         for label, tool, args in [
@@ -125,8 +139,12 @@ def exercise(binary, root):
             out[label] = client.tool(tool, **args)
         selection = client.tool("search_code", query="trialMarker", mode="selections")["result"]
         hits = json.loads(selection["content"][0]["text"])
+        structured = selection["structuredContent"]
+        assert structured["hits"] == hits, "structured selection rows differ from text"
         handle = hits[0].pop("handle")
-        out["selected"] = dict(hits=hits, coverage=selection.get("structuredContent"))
+        # Handles are fresh per session. Verify both renderings before excluding
+        # them from the deterministic fixture.
+        out["selected"] = dict(hits=hits, coverage={k: v for k, v in structured.items() if k != "hits"})
         out["read"] = client.tool("read_selected", handle=handle)
         (root / "lib.ts").write_bytes(LIB.replace("cedar", "elm").encode())
         out["stale"] = client.tool("read_selected", handle=handle)
