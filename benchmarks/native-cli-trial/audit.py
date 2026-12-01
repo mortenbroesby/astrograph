@@ -4,6 +4,8 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import shlex
+import shutil
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,8 +30,9 @@ def expected_paths(plan):
     return dict(re.findall(r'"([^"]+)"=(?:"(read|write|deny)")', field))
 
 
-def scope_ok(config, corpus, plan):
-    if (config["cwd"] != str(corpus) or config["approval_policy"] != "never"
+def scope_ok(config, corpus, plan, slot):
+    if (config["type"] != "session_configured" or config["cwd"] != str(corpus)
+            or config["approval_policy"] != "never"
             or config["active_permission_profile"]["id"] != "trial"):
         return False
     permissions = config["permission_profile"]
@@ -42,11 +45,45 @@ def scope_ok(config, corpus, plan):
     if (root != "read" or special != root_read or len(records) != len(paths) + len(special)
             or not all(paths.get(path) == access for path, access in expected.items())):
         return False
-    if permissions["type"] != "managed" or permissions["network"] != "restricted":
+    if (permissions["type"] != "managed" or permissions["network"] != "restricted"
+            or permissions["file_system"]["type"] != "restricted"):
         return False
+    # Match audit_live's bundled helper and full arg0 pattern. This trial stages
+    # source separately, so the client profile belongs to the receipt slot.
+    executable = Path(shutil.which("codex")).resolve()
+    helper = str(executable.parent.parent / "codex-resources/zsh/bin/zsh")
+    arg0 = re.escape(str(slot / "client-config/tmp/arg0")) + r"/codex-arg0[A-Za-z0-9]+"
     extras = paths.keys() - expected.keys()
-    return all(paths[p] == "read" and any(part in p for part in ("/zsh/bin/zsh", "/tmp/arg0/codex-arg0"))
+    return all(paths[p] == "read" and (p == helper or re.fullmatch(arg0, p))
                for p in extras)
+
+
+RETRIEVAL_SUBCOMMANDS = {"search", "occurrences", "follow-import"}
+
+
+def cli_argv(command, binary):
+    """Recognize only a direct execution whose status belongs to Astrograph."""
+    try:
+        outer = shlex.split(command)
+        if len(outer) != 3 or outer[0] != "/bin/zsh" or outer[1] not in ("-c", "-lc"):
+            return None
+        script = outer[2].strip()
+        if "\n" in script:
+            return None
+        parser = shlex.shlex(script, posix=True, punctuation_chars=True)
+        parser.whitespace_split = True
+        argv = list(parser)
+    except ValueError:
+        return None
+    if len(argv) < 2 or argv[0] != str(binary):
+        return None
+    if any(token and set(token) <= set("();|&<>") for token in argv):
+        return None
+    return argv
+
+
+def cli_retrieval(argv):
+    return argv[1] in RETRIEVAL_SUBCOMMANDS and not {"-h", "--help"}.intersection(argv[2:])
 
 
 def inspect(root, plan, freeze):
@@ -107,8 +144,9 @@ def inspect(root, plan, freeze):
                for e in frames if e.get("event_type") == "session_configured"]
     commands = [event["item"] for event in retained if event["type"] == "item.completed"
                 and event["item"]["type"] == "command_execution"]
-    cli_execs = [command for command in commands if str(Path(plan["stage"]) / "tools/astrograph")
-                 in command.get("command", "")]
+    binary = Path(plan["stage"]) / "tools/astrograph"
+    cli_execs = [(command, argv) for command in commands
+                 if plan["arm"] == "cli" and (argv := cli_argv(command.get("command", ""), binary))]
     mcp_calls = [call for call in calls if call.get("tool_namespace") == "mcp__astrograph"]
     return result | {
         "trace": "verified payload hashes",
@@ -119,11 +157,13 @@ def inspect(root, plan, freeze):
             call.get("tool_namespace") in (None, "functions", namespace) and call.get("tool_name") in
             EXPECTED_TOOLS.get(None if call.get("tool_namespace") == "functions" else
                                call.get("tool_namespace"), set()) for call in calls),
-        "shell_scope_verified": len(configs) == 1 and scope_ok(configs[0], corpus, plan)
+        "shell_scope_verified": len(configs) == 1 and scope_ok(configs[0], corpus, plan, slot)
         and all(shell_scope(call, corpus) for call in calls),
         "first_tool": calls[0].get("tool_name") if calls else None,
         "cli_commands": len(cli_execs),
-        "cli_successful_commands": sum(command["exit_code"] == 0 for command in cli_execs),
+        "cli_successful_commands": sum(command["exit_code"] == 0 for command, _ in cli_execs),
+        "cli_successful_retrievals": sum(command["exit_code"] == 0 and cli_retrieval(argv)
+                                         for command, argv in cli_execs),
         "mcp_calls": len(mcp_calls),
         "shell_commands": len(commands) - len(cli_execs),
     }

@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TRIAL = ROOT / "benchmarks/native-cli-trial"
 PRIOR = ROOT / "benchmarks/frontend-lab/grounded-trace-pairs"
 DEADLINE = 100
+PRIVATE_SOURCE_ROOTS = tuple(Path(root) for root in ("/Users", "/private/tmp", "/private/var/folders"))
 
 
 def read(path):
@@ -45,9 +46,7 @@ def scope(argv, corpus, stages, stage, arm):
     # needed by the CLI. Keep receipts there and stage source under /private/var/tmp.
     fields = {
         ":root": "read",
-        "/Users": "deny",
-        "/private/tmp": "deny",
-        "/private/var/folders": "deny",
+        **{str(root): "deny" for root in PRIVATE_SOURCE_ROOTS},
         str(corpus): "read",
         **{str(other): "deny" for other in stages if other != stage},
     }
@@ -61,7 +60,27 @@ def scope(argv, corpus, stages, stage, arm):
     ) + "}"
 
 
+def validate_fixture(fixture):
+    fixture = fixture.resolve()
+    require(any(fixture != root and fixture.is_relative_to(root) for root in PRIVATE_SOURCE_ROOTS),
+            "unstaged source fixture must be beneath an explicitly denied directory")
+
+
+def validate_executables(preparation, plan):
+    client = Path(plan["argv"][0])
+    binary = Path(plan["binary"])
+    require(client.is_absolute() and client == Path(preparation["client"])
+            and digest(client) == preparation["client_sha256"], "prepared client hash differs")
+    expected = Path(plan["stage"]) / "tools/astrograph" if plan["arm"] == "cli" else Path(preparation["binary"])
+    require(binary == expected and digest(binary) == plan["binary_sha256"] == preparation["binary_sha256"],
+            "prepared release hash differs")
+    if plan["arm"] == "mcp":
+        require("mcp_servers.astrograph.command=" + json.dumps(str(binary)) in plan["argv"],
+                "MCP command differs from the verified release")
+
+
 def prepare(args):
+    validate_fixture(args.fixture)
     spec = importlib.util.spec_from_file_location("prior_study", PRIOR / "study.py")
     prior = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(prior)
@@ -106,15 +125,18 @@ def prepare(args):
         }[arm]
         argv = prior.command(task, "directed" if arm == "mcp" else "native",
                              corpus, binary, cache, directory / "answer")
+        argv[0] = str(client)
         scope(argv, corpus, stages, stage, arm)
         if arm == "cli":
             argv[-1:-1] = ["-c", "shell_environment_policy.set.ASTROGRAPH_CACHE_DIR=" + json.dumps(str(cache))]
         argv[-1] = freeze["question"] + " " + freeze["format"] + route
         plan = dict(slot=slot, task=task, arm=arm, argv=argv, source_pin=pins[variant],
-                    stage=str(stage), freeze_sha256=digest(freeze_path), binary_sha256=digest(binary))
+                    stage=str(stage), freeze_sha256=digest(freeze_path),
+                    binary=str(binary), binary_sha256=digest(binary))
         write(directory / "plan.json", plan)
         plans.append(plan)
-    write(private / "preparation.json", dict(plans=plans, client_sha256=digest(client),
+    write(private / "preparation.json", dict(plans=plans, client=str(client), client_sha256=digest(client),
+          binary=str(args.binary), binary_sha256=digest(args.binary),
           catalog_sha256=digest(args.catalog), revision=git("rev-parse", "HEAD").decode().strip(),
           launcher_sha256=digest(Path(__file__))))
     return private
@@ -125,15 +147,22 @@ def dispatch(private, catalog):
     require(private.parent == Path("/private/tmp") and not private.stat().st_mode & 0o077,
             "private evidence directory required")
     preparation = read(private / "preparation.json")
+    freeze_path = TRIAL / "freeze.json"
+    freeze = read(freeze_path)
+    for pin in ("client_executable_sha256", "binary_sha256", "model_catalog_sha256"):
+        prepare_key = {"client_executable_sha256": "client_sha256", "model_catalog_sha256": "catalog_sha256"}.get(pin, pin)
+        require(freeze[pin] == preparation[prepare_key], "prepared executable or catalogue pin differs")
     require(preparation["revision"] == git("rev-parse", "HEAD").decode().strip(), "revision changed")
     require(preparation["launcher_sha256"] == digest(Path(__file__)), "launcher changed")
     require(preparation["catalog_sha256"] == digest(catalog), "catalog changed")
     for plan in preparation["plans"]:
         directory = private / f"slot-{plan['slot']}"
-        require(plan == read(directory / "plan.json"), "slot plan changed")
+        require(plan == read(directory / "plan.json") and plan["freeze_sha256"] == digest(freeze_path),
+                "slot plan or freeze changed")
         if (directory / "terminal.json").is_file():
             continue
         require(not (directory / "launch.json").exists(), "unfinished slot needs reconciliation")
+        validate_executables(preparation, plan)
         profile = directory / "client-config"
         profile.mkdir(mode=0o700)
         shutil.copyfile(catalog, profile / "models.json")
@@ -142,10 +171,10 @@ def dispatch(private, catalog):
         env = {key: value for key, value in os.environ.items()
                if key not in ("CODEX_THREAD_ID", "CODEX_SESSION_ID", "CODEX_TOOL_CALL_ID", "CODEX_CI")}
         env.update(CODEX_HOME=str(profile), CODEX_ROLLOUT_TRACE_ROOT=str(directory / "traces"))
-        start = time.monotonic()
-        write(directory / "launch.json", dict(plan=plan, started_unix_ns=time.time_ns()))
         code, state = None, "launch-failed"
+        start = time.monotonic()
         try:
+            write(directory / "launch.json", dict(plan=plan, started_unix_ns=time.time_ns()))
             with (directory / "events").open("xb") as stdout, (directory / "stderr").open("xb") as stderr:
                 child = subprocess.Popen(plan["argv"], cwd=Path(plan["stage"]) / "corpus",
                                          env=env, stdout=stdout, stderr=stderr, start_new_session=True)

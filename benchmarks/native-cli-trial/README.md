@@ -77,8 +77,8 @@ and token evidence.
 ## Observed qualification
 
 All six scheduled Codex sessions completed. Each treatment used its assigned
-interface. Both CLI sessions ran three successful CLI commands and one native
-source read. Both MCP sessions discovered the registered tool and made two MCP
+interface. Both CLI sessions ran two successful retrieval commands, one CLI help
+command, and one native source read. Both MCP sessions discovered the registered tool and made two MCP
 calls, with three and two native shell calls respectively. The audit verified
 the full source export, shell scope, model request, and advertised and called
 tool inventories for every slot. The developer wrapper matched between the two
@@ -106,3 +106,27 @@ preflight attempts. They do not establish matched cost, warm-cache
 performance, optional skill overhead, or unprompted adoption. A prospective
 follow-up can freeze the actual behavior-bearing lines and verify the
 wrong-sibling control before scheduling a new comparison.
+
+## Audit corrections and the stop decision
+
+The revised launcher pins the absolute Codex executable and rechecks both
+executable hashes before each dispatch. It only accepts unstaged fixture roots
+under an explicit deny rule. These changes apply to future runs. The six
+retained slots used the launcher in the published freeze. Their actual
+unstaged inputs were beneath `/private/tmp`, and the retained release copies
+and installed client still match their recorded hashes.
+
+The audit checks for a restricted filesystem and accepts only the exact
+bundled shell helper and each slot's arg0 helper. It attributes Astrograph
+calls from the parsed executable and treats help separately from retrieval.
+The focused tests reject broader permissions, path lookalikes, changed
+executables, root-readable fixtures, and commands that merely mention the
+binary. The revised audit replays all six original receipts.
+
+The [read-only replay](replay_check.py) checks the original roster, source
+exports, audit records, and full-range citation results against the
+[recorded stop decision](stop-record.json). It also applies both permission
+negative controls to every recorded configuration. The preflight comparison
+retains all six strict and semantic verdicts, route use, elapsed time, and
+provider counters. The stop gate leaves repeated cost, cold/warm application
+cache comparisons, and optional skill exposure inactive.

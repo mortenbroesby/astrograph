@@ -50,7 +50,8 @@
       "wrapper_scope_verified": true,
       "blind_id": "bc9ee8392f6502f3",
       "strict_grounded": false,
-      "semantic_grounded": true
+      "semantic_grounded": true,
+      "cli_successful_retrievals": 0
     },
     {
       "answer_sha256": "903d7fe1f616afb32d9f90704ba57e459502787be9dc4c2308b7202d7663c720",
@@ -84,7 +85,8 @@
       "wrapper_scope_verified": true,
       "blind_id": "9f34289a1b258876",
       "strict_grounded": false,
-      "semantic_grounded": true
+      "semantic_grounded": true,
+      "cli_successful_retrievals": 2
     },
     {
       "answer_sha256": "9981aec38d64382173444a213fe4f8ddc3852590b49308fa58ded0386f733dc2",
@@ -118,7 +120,8 @@
       "wrapper_scope_verified": true,
       "blind_id": "dc202126d58a2b40",
       "strict_grounded": false,
-      "semantic_grounded": true
+      "semantic_grounded": true,
+      "cli_successful_retrievals": 0
     },
     {
       "answer_sha256": "9e3422fe86af4fc403211a3fae3d86e9f7ee833072d7ef9d75fff2600a6414df",
@@ -152,7 +155,8 @@
       "wrapper_scope_verified": true,
       "blind_id": "e814e12930e86733",
       "strict_grounded": false,
-      "semantic_grounded": true
+      "semantic_grounded": true,
+      "cli_successful_retrievals": 2
     },
     {
       "answer_sha256": "7513af60dd3d1eb7a62e0b31ca31dfa0bf8bd7ebffa3ec983cb567cd1f110a4b",
@@ -186,7 +190,8 @@
       "wrapper_scope_verified": true,
       "blind_id": "a5cdd68c6049742c",
       "strict_grounded": false,
-      "semantic_grounded": true
+      "semantic_grounded": true,
+      "cli_successful_retrievals": 0
     },
     {
       "answer_sha256": "7259dd1215d88ea00d7bab5316d36bad962a2a69b968865b42d97dba6a922f96",
@@ -220,7 +225,8 @@
       "wrapper_scope_verified": true,
       "blind_id": "58e183a468667e7d",
       "strict_grounded": false,
-      "semantic_grounded": true
+      "semantic_grounded": true,
+      "cli_successful_retrievals": 0
     }
   ],
   "blind_grades": {

@@ -1,15 +1,92 @@
 """Negative controls for byte verification and the preflight citation gate."""
 import copy
 import json
+import shlex
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from preflight import coverage
+from audit import cli_argv, cli_retrieval, scope_ok
+from preflight import coverage, digest, validate_executables, validate_fixture
 from probe import exact, HERE
 
 
 class TrialTests(unittest.TestCase):
+    def scope_fixture(self):
+        corpus = Path('/private/var/tmp/stage/corpus')
+        slot = Path('/private/tmp/receipts/slot-1')
+        executable = '/opt/codex/bin/codex'
+        helper = '/opt/codex/codex-resources/zsh/bin/zsh'
+        arg0 = str(slot / 'client-config/tmp/arg0/codex-arg0Ab123')
+        config = dict(type='session_configured', cwd=str(corpus), approval_policy='never',
+                      active_permission_profile=dict(id='trial'),
+                      permission_profile=dict(type='managed', network='restricted',
+                          file_system=dict(type='restricted', entries=[
+                              dict(path=dict(type='special', value=dict(kind='root')), access='read'),
+                              *[dict(path=dict(type='path', path=path), access=access)
+                                for path, access in [(str(corpus), 'read'), ('/Users', 'deny'),
+                                                     (helper, 'read'), (arg0, 'read')]]])))
+        plan = dict(argv=['permissions.trial.filesystem={":root"="read",'
+                         '"/Users"="deny",' + json.dumps(str(corpus)) + '="read"}'])
+        return config, corpus, slot, plan, executable
+
+    def test_scope_accepts_only_restricted_filesystem(self):
+        config, corpus, slot, plan, executable = self.scope_fixture()
+        with patch('shutil.which', return_value=executable):
+            self.assertTrue(scope_ok(config, corpus, plan, slot))
+            config['permission_profile']['file_system']['type'] = 'unrestricted'
+            self.assertFalse(scope_ok(config, corpus, plan, slot))
+
+    def test_scope_rejects_unrelated_helper_and_arg0_paths(self):
+        config, corpus, slot, plan, executable = self.scope_fixture()
+        for path in ['/unrelated/zsh/bin/zsh',
+                     '/opt/codex/codex-resources/zsh/bin/zsh/extra',
+                     '/private/tmp/receipts/slot-2/client-config/tmp/arg0/codex-arg0Ab123',
+                     str(slot / 'client-config/tmp/arg0/codex-arg0'),
+                     str(slot / 'client-config/tmp/arg0/codex-arg0Ab123/extra'),
+                     str(slot / 'client-config/tmp/arg0/codex-arg0Ab_123')]:
+            with self.subTest(path=path), patch('shutil.which', return_value=executable):
+                wrong = copy.deepcopy(config)
+                wrong['permission_profile']['file_system']['entries'].append(
+                    dict(path=dict(type='path', path=path), access='read'))
+                self.assertFalse(scope_ok(wrong, corpus, plan, slot))
+
+    def test_cli_attribution_requires_direct_execution(self):
+        binary = Path("/private/var/tmp/stage/tools/astrograph")
+        def parse(script):
+            return cli_argv(shlex.join(["/bin/zsh", "-lc", script]), binary)
+        self.assertTrue(cli_retrieval(parse(f"{binary} search query")))
+        self.assertFalse(cli_retrieval(parse(f"{binary} --help")))
+        self.assertFalse(cli_retrieval(parse(f"{binary} search --help")))
+        for script in (f"echo {binary}", f"shasum {binary}", f"{binary} search query; echo success"):
+            with self.subTest(script=script):
+                self.assertIsNone(parse(script))
+
+    def test_dispatch_rechecks_client_and_binary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stage = Path(tmp).resolve()
+            client = stage / "codex"
+            binary = stage / "tools/astrograph"
+            binary.parent.mkdir()
+            client.write_bytes(b"client")
+            binary.write_bytes(b"release")
+            prepared = dict(client=str(client), client_sha256=digest(client), binary_sha256=digest(binary))
+            plan = dict(argv=[str(client)], binary=str(binary), binary_sha256=digest(binary),
+                        stage=str(stage), arm="cli")
+            validate_executables(prepared, plan)
+            for executable, detail in ((client, "client"), (binary, "release")):
+                original = executable.read_bytes()
+                executable.write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError, f"prepared {detail} hash differs"):
+                    validate_executables(prepared, plan)
+                executable.write_bytes(original)
+
+    def test_unstaged_fixture_must_resolve_below_a_deny_rule(self):
+        validate_fixture(Path("/private/tmp/fixture"))
+        with self.assertRaisesRegex(ValueError, "explicitly denied"):
+            validate_fixture(Path("/private/var/tmp/fixture"))
+
     def test_exact_bytes_reject_character_coordinate_and_shift(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
