@@ -95,18 +95,41 @@ with (nullcontext(str(review / 'fixture')) if review_mode else tempfile.Temporar
         return json.loads(proc.stdout.readline())
     def text(result):
         return result['result']['content'][0]['text']
+    default = call({'query':'pear'})['result']
+    assert default == call({'query':'pear', 'format':'json'})['result']
+    dual = 'hits' in default['structuredContent']
+
+    def metadata(response):
+        payload = text(response)
+        structured = dict(response['result']['structuredContent'])
+        if dual:
+            if payload.startswith('#MUNCH/1'):
+                assert structured.pop('packed_hits') == payload
+            else:
+                assert structured.pop('hits') == json.loads(payload)
+        assert not {'hits', 'packed_hits'} & structured.keys()
+        return structured
+
+    def check_selection(row):
+        current = json.loads(text(call({'handle':row['handle']}, 'read_selected')))
+        assert current['status'] == 'current'
+        fields = ['path', 'start_line', 'end_line', 'start_byte', 'end_byte']
+        assert all(current[key] == row[key] for key in fields)
+        raw = (root / row['path']).read_bytes()
+        assert raw[row['start_byte']:row['end_byte']].decode() == current['excerpt']
+
     def paired(args):
         j = call({**args, 'format':'json'})
         c = call({**args, 'format':'compact'})
         assert text(c).startswith('#MUNCH/1'), c
         decoded, original = decode(text(c))['hits'], json.loads(text(j))
         if args.get('mode') == 'selections':
-            assert all(row.pop('handle') for row in decoded)
-            assert all(row.pop('handle') for row in original)
+            for row in [*decoded, *original]:
+                check_selection(row)
+                del row['handle']
         assert decoded == original, (j, c)
-        assert c['result']['structuredContent'] == j['result']['structuredContent']
+        assert metadata(c) == metadata(j)
         return j, c
-    assert call({'query':'pear'})['result'] == call({'query':'pear', 'format':'json'})['result']
     for mode in ['lexical', 'declarations']:
         j, c = paired({'query':'pear', 'mode':mode, 'limit':8})
         for row in decode(text(c))['hits']:
@@ -115,18 +138,25 @@ with (nullcontext(str(review / 'fixture')) if review_mode else tempfile.Temporar
             assert row['start_line'] == raw[:row['start_byte']].count(b'\n') + 1
             assert row['end_line'] == row['start_line'] + row['excerpt'].rstrip('\n').count('\n')
         if mode == 'declarations':
-            assert (len(json.dumps(j['result'], ensure_ascii=False, separators=(',', ':')).encode()), len(json.dumps(c['result'], ensure_ascii=False, separators=(',', ':')).encode()), len(tokenizer.encode(text(j))), len(tokenizer.encode(text(c)))) == (1631, 1092, 434, 313)
+            declarations = (len(json.dumps(j['result'], ensure_ascii=False, separators=(',', ':')).encode()), len(json.dumps(c['result'], ensure_ascii=False, separators=(',', ':')).encode()), len(tokenizer.encode(text(j))), len(tokenizer.encode(text(c))))
+            expected_declarations = (2888, 2011, 434, 313) if dual else (1631, 1092, 434, 313)
+            assert declarations == expected_declarations
         print(mode, 'rows', len(json.loads(text(j))), 'wire JSON/MUNCH', len(json.dumps(j['result'], ensure_ascii=False, separators=(',', ':')).encode()), len(json.dumps(c['result'], ensure_ascii=False, separators=(',', ':')).encode()), 'tokens JSON/MUNCH', len(tokenizer.encode(text(j))), len(tokenizer.encode(text(c))))
-    expected = {1: (381, 429, 58, 77), 2: (571, 534, 114, 113), 8: (1711, 1164, 450, 329)}
+    expected = (
+        {1: (555, 685, 58, 77), 2: (910, 895, 114, 113), 8: (3040, 2155, 450, 329)}
+        if dual else {1: (381, 429, 58, 77), 2: (571, 534, 114, 113), 8: (1711, 1164, 450, 329)}
+    )
     for limit in [1, 2, 8]:
         args = {'query':'pear', 'limit':limit}
         j, c = paired(args)
         a = call({**args, 'format':'auto'})
         size = lambda r: len(json.dumps(r['result'], ensure_ascii=False, separators=(',', ':')).encode())
         assert text(a).startswith('#MUNCH/1') == (size(c) * 100 <= size(j) * 85)
+        metadata(a)
         assert (size(j), size(c), len(tokenizer.encode(text(j))), len(tokenizer.encode(text(c)))) == expected[limit]
         print('lexical limit', limit, 'wire JSON/MUNCH', size(j), size(c), 'tokens JSON/MUNCH', len(tokenizer.encode(text(j))), len(tokenizer.encode(text(c))))
     fallback = call({'query':'fallback', 'format':'compact'})
+    metadata(fallback)
     assert json.loads(text(fallback))[0]['excerpt'] == 'const fallback = "\u2028";\n'
     j, c = paired({'query':'absent'})
     assert decode(text(c))['hits'] == []
@@ -134,11 +164,6 @@ with (nullcontext(str(review / 'fixture')) if review_mode else tempfile.Temporar
     paired({'query':'pear', 'mode':'declarations', 'limit':1})
     j, c = paired({'query':'pear', 'mode':'selections', 'limit':8})
     selected = decode(text(c))['hits']
-    for row in selected:
-        current = json.loads(text(call({'handle':row['handle']}, 'read_selected')))
-        assert current['status'] == 'current'
-        assert all(current[key] == row[key] for key in ['path', 'start_line', 'end_line', 'start_byte', 'end_byte'])
-        assert (root / row['path']).read_bytes()[row['start_byte']:row['end_byte']].decode() == current['excerpt']
     handle = selected[0]['handle']
     edited = root / selected[0]['path']
     if review_mode != '--verify':
@@ -160,7 +185,7 @@ with (nullcontext(str(review / 'fixture')) if review_mode else tempfile.Temporar
         for fmt in ['json', 'compact', 'auto']:
             r = call({'query':'pear', 'limit':8, 'format':fmt, 'max_result_bytes':budget})
             assert len(json.dumps(r['result'], ensure_ascii=False, separators=(',', ':')).encode()) <= budget
-            assert r['result']['structuredContent']['source_coverage'] == 'partial'
+            assert metadata(r)['source_coverage'] == 'partial'
             hits = decode(text(r))['hits'] if text(r).startswith('#MUNCH/1') else json.loads(text(r))
             assert all((root / row['path']).read_bytes()[row['start_byte']:row['end_byte']].decode() == row['excerpt'] for row in hits)
             assert r['result']['structuredContent'].get('budget_truncated', False) == (len(hits) < 8)
@@ -178,6 +203,7 @@ with (nullcontext(str(review / 'fixture')) if review_mode else tempfile.Temporar
         else:
             low = middle
     assert count_at(low) == initial and count_at(high) > initial
+    assert (low, high) == ((775, 776) if dual else (519, 520))
     print('compact truncation boundary', low, high)
     assert call({'query':'pear', 'format':'invalid'})['error']['code'] == -32602
     proc.stdin.close(); assert proc.wait() == 0

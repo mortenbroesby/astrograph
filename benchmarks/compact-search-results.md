@@ -29,6 +29,38 @@ tool definition costs 284 tokens with the format property versus 266 without it
 under the same tokenizer; this is a schema comparison, not a measured session
 cost. Whole-session cost requires paired correctly cited answers.
 
+## Search results with structured evidence
+
+The fixture also verifies responses carrying the same source rows in MCP text
+and structured content. JSON exposes `structuredContent.hits`. Compact
+responses expose `structuredContent.packed_hits`, with the MUNCH/1 header.
+The fixture checks the structured value against the text of the same call,
+then compares the decoded rows and coverage metadata across both encodings.
+The fixture reads each selection handle returned by each encoding and
+compares the stable source fields independently of the generated handles.
+
+| Query | Rows | JSON bytes | MUNCH bytes | JSON first-text tokens | MUNCH first-text tokens |
+|---|---:|---:|---:|---:|---:|
+| lexical, limit 1 | 1 | 555 | 685 | 58 | 77 |
+| lexical, limit 2 | 2 | 910 | 895 | 114 | 113 |
+| lexical, limit 8 | 8 | 3040 | 2155 | 450 | 329 |
+| declarations, limit 8 | 8 | 2888 | 2011 | 434 | 313 |
+
+The measurements use the retained Rust 1.90.0 dev build from
+`e1e0acece486b8a356254026b19ca59e0d0cc322`
+(SHA-256 `f299b6bed1ae6a5103266352d6110aea2988690c32e9e247292fd4eb748b72aa`).
+The released executable at
+`45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281`
+reproduced the historical result bytes and first-text counts above. Both
+current runs use the same pinned decoder and tokenizer. The SDK's
+serialized tool schema measured 319 tokens with the format property and
+301 without on both builds. These counts describe the tool surface and
+wire format. The later paired sessions measure actual client cost.
+
+The compact response gains its first retained row between 775 and 776
+wire bytes with structured evidence. The released boundary is 519 to 520.
+The fixture enforces the full output cap, including both representations.
+
 ## Read-only review replay
 
 After the controller commits the candidate and obtains the exact-head CI run,
