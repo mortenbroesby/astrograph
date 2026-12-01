@@ -98,11 +98,16 @@ retarget the implementation.
   Freeze behavior-bearing source, acceptable citation alternatives and
   wrong-target controls before launch. Both shell and directed Astrograph
   stopped at zero complete answers. [Qualification result](https://github.com/mortenbroesby/astrograph/pull/389)
-- [ ] Use a new held-out interaction to test whether a small change in how
-  Astrograph presents its tools or evidence helps Codex prove the current
-  connection and cite every causal link. Compare ordinary shell, current
-  Astrograph, and one prototype using the same plain question before and after
-  retargeting. Freeze source support and report citation format separately.
+- [x] Run a held-out qualification with shell, released Astrograph, and one
+  prototype before and after retargeting. Both prototype sessions used
+  Astrograph and cited matching binding evidence. Shell supplied the same
+  cited lines. All six missed the full chain.
+  [Held-out result](https://github.com/mortenbroesby/astrograph/pull/391)
+- [ ] Hold the question and exact evidence constant. Test whether presenting
+  the evidence in causal order helps Codex explain ownership, forwarding and
+  the state change on both source versions. Use the result to choose an
+  intervention, then verify the complete journey in ordinary Codex on a
+  fresh, independently labeled interaction.
 - [ ] Run matched, fresh shell-only and Astrograph-available sessions with
   identical plain-language questions and equivalent source, model and budget
   settings. Give neither arm a tool, file or symbol hint. Verify that Codex
@@ -120,10 +125,12 @@ citation format still fails if its source belongs to an inactive implementation.
 The [full trace qualification](https://github.com/mortenbroesby/astrograph/pull/389)
 integrated as `stopped`. Both directed sessions received the current import
 lines and omitted them from their answers. Neither discovery response offered
-the binding tool. `frontend-trace-evidence-handoff` tests whether a generic
-change helps Codex use that evidence in a complete answer. A separate matched
-effectiveness comparison requires the dependency
-`frontend-trace-evidence-handoff@qualified`.
+the binding tool. The [held-out qualification](https://github.com/mortenbroesby/astrograph/pull/391)
+also integrated as `stopped`. Both prototypes found the binding, but neither
+explained the hook-to-component connection. `frontend-trace-answer-coverage`
+tests whether source presentation is part of that gap. The source-supplied
+diagnostic cannot open the effectiveness gate. A new qualifying ordinary
+journey must precede any matched effectiveness comparison.
 
 ## 4. Verify the boundaries identified in the comparator review
 
