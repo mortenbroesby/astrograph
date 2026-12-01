@@ -189,8 +189,105 @@ production throughput gain.
 
 ## 3. P2 — Write scopes and acceptance pins
 
-- [ ] Apply consistent file and directory semantics to reservation and submission. Cover both independent sibling paths and overlapping directory claims with linked worktrees.
-- [ ] Demonstrate that a scheduling-only change permits refreshed submission and that a change to acceptance still blocks it. Document where future contracts should pin acceptance.
+- [x] Apply consistent file and directory semantics to reservation and submission. Cover both independent sibling paths and overlapping directory claims with linked worktrees.
+- [x] Demonstrate that a scheduling-only change permits refreshed submission and that a change to acceptance still blocks it. Document where future contracts should pin acceptance.
+
+### Disposable scope and scheduling replay
+
+Baseline controller: `aa7e1752d5fc326e1f07a3dab42b91f08a25bfdd`.
+The `write_scope` tests load that exact Git object's controller for baseline
+runs and the working-tree controller for candidate runs. Each uses a fresh
+repository and linked worktrees, a frozen synthetic contract, the same paths
+and developer commands. No live contract, claim, scheduling document or receipt
+is modified. The candidate remains an uncommitted worker result for controller
+submission and independent verification. The tested file SHA-256s are:
+
+| File | SHA-256 |
+| --- | --- |
+| `engineering/runner.py` | `b76e5f4bbb8ae62d0f1d221ea3b22b3fa59452d556752ab24ddc139d59a2e31d` |
+| `engineering/runner_test.py` | `8ec1db62eab816fe53f92ed56a9a05e4155828ef230e17ceae58926fd1452f3b` |
+
+
+| Developer action / control | Pinned baseline | Candidate |
+| --- | --- | --- |
+| Reserve `src/ui.tsx` beside `src/ui.ts` | Rejected as unavailable | Reserved |
+| Reserve `src/ui.ts-extra/nested/` beside `src/ui.ts` | Rejected as unavailable | Reserved |
+| Reserve `assets/icons-extra/` beside `assets/icons/` | Eligible | Reserved |
+| Equal paths, contained subtrees, file/directory collisions | Rejected | Rejected |
+| Plain-submit `result.txt.extra` under `result.txt` | Incorrectly accepted | Rejected |
+| Refreshed-submit prefix siblings, file descendants, or a file replacing `reports/` | Rejected | Rejected |
+| Refreshed-submit exact `result.txt` and `reports/nested/output` | Accepted | Accepted |
+| Refresh after changing only separate scheduling content, narrow acceptance pin | Accepted | Accepted |
+| Same scheduling edit when that document is itself pinned | Rejected | Rejected |
+| Changed or missing acceptance input, or changed frozen contract | Rejected | Rejected |
+
+Candidate plain submission also accepts the exact file and subtree descendant
+and rejects all refreshed-submission negative paths. Reservation tests exercise
+`next` and rejected `start` calls without changing claim state, then reserve
+all three disjoint siblings concurrently in linked worktrees. A separate
+bidirectional matrix checks collision symmetry. Recovery rejects a correction
+to an already submitted legacy prefix sibling outside the frozen scope; the
+existing full recovery test retains the restriction to submitted paths, owner
+receipt and fresh-review requirements. Existing exact-candidate, concurrent
+reservation, ancestry and default-tip tests remain unchanged.
+
+Scheduling trials advance main, refresh a scoped candidate and then change or
+delete acceptance, or change the contract. Each negative is checked first at
+an observed default tip newer than the integration base, then after rebasing
+it into the integration base and candidate. Only restoring the frozen inputs
+in the disposable fixture permits submission again. No acceptance guard was
+relaxed: the narrow pin already works on the baseline. Prospective pin placement
+and mutable alignment context are documented in `engineering/controller.md`.
+
+The narrow scheduling case requires no policy reconciliation in either arm.
+The broad-pin case still requires at least one owner reconciliation in both
+arms; this change cannot retroactively narrow a live claim. The reservation
+baseline needs serialization or an approved scope reconciliation to proceed;
+the candidate reserves the disjoint paths directly. No verifier was launched
+or rerun in these replay arms, so no reduction in verifier reruns is established.
+The scripted `revise` and fixture input restorations are negative-test setup,
+not measured operator recovery. Existing recovery tests use stubbed owner
+receipts; those do not authorize any live recovery.
+
+From the repository root:
+
+```sh
+python3 -B -m unittest discover -s engineering -p runner_test.py -k write_scope -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -v
+PYTHONPATH=.:engineering python3 -B -m unittest discover -s engineering/checks -v
+python3 -B -m unittest discover -s tests -v
+python3 -B benchmarks/targeted_read.py > /tmp/controller-write-scopes-targeted-read.json
+cmp benchmarks/runs/targeted-read.json /tmp/controller-write-scopes-targeted-read.json
+python3 -B benchmarks/replay.py benchmarks/runs/targeted-read.json
+git diff --check
+```
+
+Initial regression checks reproduced both prefix failures before the controller
+edit. The first replay harness also exposed two local test issues: rejection
+messages were on stderr, and restoring a deleted acceptance fixture required
+staging it before commit. Both were corrected. Direct discovery of engineering
+checks initially reported two import errors; using the gate's import path as
+shown above passed all 10 checks. JCodeMunch tools were unavailable, so code
+inspection used targeted native reads. Product discovery passed 292 tests.
+The final focused replay passed all 12 tests. The full runner suite passed
+all 50 tests, including the unchanged protection tests. The targeted-read
+output matched its pinned JSON byte-for-byte, and both replay cases passed.
+`git diff --check` passed; only the four contracted paths changed. Logs for this
+worker run are `/tmp/controller-write-scopes-{focused,runner,checks,product}.log`.
+The clean revision-pinned gate, independent verification, commits and remote
+actions remain with the controller.
+
+Assessment: 95% confidence in the intended harness outcome: the agent can now
+reserve disjoint prefix siblings and both submission modes enforce the same
+frozen ownership. The scheduling result establishes prospective pin discipline,
+not a runtime speedup. Git operations and ledgers are real disposable fixtures;
+Codex launches and GitHub default-tip responses are deterministic stubs. No
+provider cost, elapsed developer time, production concurrency throughput or
+frontend answer quality was measured. A similarly named sibling being blocked,
+an unowned path being admitted, or an altered immutable input being accepted
+would reverse the assessment; the positive and negative replays exercise those
+counterexamples. Live GitHub behavior and independent acceptance remain unverified
+by this worker.
 
 ## 4. P2 — Eligibility and resume diagnostics
 
