@@ -1597,6 +1597,40 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "frontend-trace-ordinary-completion",
+    "status": "approved",
+    "depends_on": [
+      "frontend-trace-answer-coverage"
+    ],
+    "allowed_outcomes": [
+      "stopped",
+      "qualified"
+    ],
+    "goal": "Demonstrate the complete source-backed control-to-state explanation in ordinary Codex on a fresh frontend interaction, before and after retargeting.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "In #393, causal ordering covered five of ten facts on both source versions. No answer completed the trace. All omitted ownership, forwarding, active import proof and the state-to-display connection despite the complete source packets.",
+      "developer_benefit": "From one plain question, a developer can verify which state changes, the full route to it, and the active rule after retargeting.",
+      "priority": "P1 developer-journey qualification. Only a qualified outcome clears the separate matched effectiveness gate."
+    },
+    "acceptance": [
+      "Independently label a fresh frontend action and a local implementation retarget. Freeze material causal links and exact citation alternatives, including state ownership, control forwarding and the active implementation. Require display or follow-on effects only when they are part of the user-visible question. Freeze one plain shared question with no tool, file or symbol hints, plus stale, inactive-sibling and omitted-link controls.",
+      "Run exactly one fresh shell and one fresh Astrograph-prototype session on each version, with the same pinned client, model, effort, prompt, isolation and budgets. Give neither arm source excerpts. Keep the prototype in the benchmark and change only one generic client-visible guidance surface. Before dispatch, verify exact client delivery of guidance that asks for source evidence of state ownership, forwarding and the active rule. Keep product interfaces and reusable controller unchanged.",
+      "Retain all four sessions and independently audit tool offer, naturally selected calls, source delivery, final citations and answer correctness. Qualify only when every answer proves the complete current-source chain and, in both prototype answers, a cited material binding span is independently attributable to an actual Astrograph response. Report overlapping shell evidence as unknown attribution unless uniquely verified. Record stopped with exact misses otherwise. No comparative effectiveness or cost trial."
+    ],
+    "specs": [
+      "openspec/changes/trace-frontend-behavior/tasks.md",
+      "specs/architecture/agent-interfaces.md",
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/trace-ordinary-completion/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "bounded-traversal-trial",
     "status": "approved",
     "depends_on": [
