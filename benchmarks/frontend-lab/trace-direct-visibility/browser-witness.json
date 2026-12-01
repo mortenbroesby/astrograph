@@ -1,0 +1,43 @@
+{
+  "scored": false,
+  "newProviderDispatches": 0,
+  "browser": "158.0.8127.37",
+  "result": [
+    {
+      "caseName": "signal-garden",
+      "version": "original",
+      "activeModule": "/engine.ts",
+      "burstExecutedOnClick": true,
+      "pulseArcExecutedAfterClick": true,
+      "disabledOnPause": true,
+      "enabledOnResume": true
+    },
+    {
+      "caseName": "signal-garden",
+      "version": "edited",
+      "activeModule": "/ripple-engine.ts",
+      "burstExecutedOnClick": true,
+      "pulseArcExecutedAfterClick": true,
+      "disabledOnPause": true,
+      "enabledOnResume": true
+    },
+    {
+      "caseName": "pond",
+      "version": "original",
+      "activeModule": "/world.ts",
+      "paused": "16 creatures · 30 meals available · 2 eaten",
+      "reset": "16 creatures · 32 meals available · 0 eaten",
+      "remainsPaused": true,
+      "initializerExecuted": true
+    },
+    {
+      "caseName": "pond",
+      "version": "edited",
+      "activeModule": "/reset-world.ts",
+      "paused": "16 creatures · 22 meals available · 2 eaten",
+      "reset": "16 creatures · 24 meals available · 0 eaten",
+      "remainsPaused": true,
+      "initializerExecuted": true
+    }
+  ]
+}
