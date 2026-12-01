@@ -1567,6 +1567,36 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "frontend-trace-answer-coverage",
+    "status": "approved",
+    "depends_on": [
+      "frontend-trace-evidence-handoff"
+    ],
+    "goal": "Determine whether Codex can produce the full source-backed explanation from the same verified evidence when it is presented in behavior order.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "In #391 all six answers missed hook ownership and callback-to-component wiring. Both prototype sessions had the relevant hook and callback source. The original prototype session received source for every required fact.",
+      "developer_benefit": "Codex identifies which state changes and cites the connections that prove how the control reaches it.",
+      "priority": "P1 diagnostic after the held-out trace stopped. Use the result to choose the next ordinary-Codex product test."
+    },
+    "acceptance": [
+      "Use the exact original and retargeted Merge Bouncer sources and unchanged #391 behavior question and semantic rubric. Freeze identical authenticated source excerpts for both arms and both variants, using the same bytes and count within each variant. Independently verify before any model call that the excerpt packets cover every unchanged rubric fact on both versions. Keep one fixed source-order control and one causal-order treatment. Give both arms the same neutral evidence wrappers, client/model settings and budgets. Exclude tools and scope live calls to answer generation only.",
+      "Retain exactly one fresh attempt per arm and source version, for four attempts total. Scoring must be blind to evidence order and bind each final answer digest to its source-supported causal chain. Reject omitted ownership, missing forwarding, incorrect active target and any claim unsupported by its source. Verify the prompt, exact excerpts, order, model settings and both variants from the actual requests.",
+      "Record complete and partial answers, including failures from either arm. Report the observed contrast between orders, whether both passed with compact evidence, or whether the answer gap persisted in both. One attempt per cell cannot establish a repeatable effect. Report a counterexample and the next observation needed. This source-supplied diagnostic gives no natural-use, product effectiveness, qualification or cost verdict."
+    ],
+    "specs": [
+      "openspec/changes/trace-frontend-behavior/tasks.md",
+      "specs/architecture/agent-interfaces.md",
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/trace-answer-coverage/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "bounded-traversal-trial",
     "status": "approved",
     "depends_on": [
