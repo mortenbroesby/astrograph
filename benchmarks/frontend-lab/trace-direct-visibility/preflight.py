@@ -11,7 +11,7 @@ from slots import run_slot
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-PINS = HERE / "inputs-draft.json"
+PINS = HERE / "preflight-inputs.json"
 
 
 def require(condition, message):

@@ -1,0 +1,88 @@
+{
+  "scored": false,
+  "labels_sha256": "e57e8046e84db84aecca6beda0c2d9f5869fc1da33114659bedea759d7574c3f",
+  "rows": [
+    {
+      "control": "pond",
+      "variant": "edited",
+      "positive": {
+        "answer_sha256": "084a33a8aa096e52e5bcd04b9b3972287e28b5fcbf2e5e893d186267386149bf",
+        "coverage": true,
+        "missing": []
+      },
+      "omitted": {
+        "answer_sha256": "158677d9f8ee8477a2959578511221fcfa28ca5dd36164b6c7660c3d5c23371a",
+        "coverage": false,
+        "missing": [
+          "active-world"
+        ]
+      },
+      "stale": {
+        "answer_sha256": "0d8ef7fa00c9d5a8e99f44cec1ba52a4c58675b0d539a31ca4118da7faeca064",
+        "coverage": false,
+        "missing": [
+          "initial-world"
+        ]
+      }
+    },
+    {
+      "control": "pond",
+      "variant": "original",
+      "positive": {
+        "answer_sha256": "8fe199f6f62f0842fcc88befa30f7c497077dd81e389f77e7a975e88e9529137",
+        "coverage": true,
+        "missing": []
+      },
+      "omitted": {
+        "answer_sha256": "3ffe5eac941506706120f434330f96e368a51f310a055b7b2c07be1c860d7f8c",
+        "coverage": false,
+        "missing": [
+          "active-world"
+        ]
+      },
+      "stale": null
+    },
+    {
+      "control": "signal-garden",
+      "variant": "edited",
+      "positive": {
+        "answer_sha256": "940fe3c2136d209d6eeda6f1e3a47e7f144714bc89d561a1450f39ef2ff7d11f",
+        "coverage": true,
+        "missing": []
+      },
+      "omitted": {
+        "answer_sha256": "a5067b05215c81516607d29b53a553b99e703def76c6d7db789665ff9d452354",
+        "coverage": false,
+        "missing": [
+          "active-engine"
+        ]
+      },
+      "stale": {
+        "answer_sha256": "16b10158db1afe55eacdb513cd3f1487adfd5be58a7620eef513f48b05b6b9c8",
+        "coverage": false,
+        "missing": [
+          "engine-running",
+          "ripple-rule",
+          "simulation-paint"
+        ]
+      }
+    },
+    {
+      "control": "signal-garden",
+      "variant": "original",
+      "positive": {
+        "answer_sha256": "a9038c1f4c7a7b94f22d07078c8504a0c4f87fde0f62251d91dbf0cf17c2e4cd",
+        "coverage": true,
+        "missing": []
+      },
+      "omitted": {
+        "answer_sha256": "9959d51351cdd3fe84650f9ff4852e522acc04ebd801562ab3e0bf4f26595906",
+        "coverage": false,
+        "missing": [
+          "active-engine"
+        ]
+      },
+      "stale": null
+    }
+  ]
+}
