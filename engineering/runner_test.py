@@ -11,7 +11,7 @@ import sys
 import time
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import runner
 
@@ -54,6 +54,220 @@ class RunnerTest(unittest.TestCase):
     def native_script(self, lines):
         self.native.write_text("#!/bin/sh\n" + lines)
         self.native.chmod(0o700)
+
+    def test_stopped_qualification_replay(self):
+        self.qualification_replay("stopped")
+
+    def test_qualified_qualification_replay(self):
+        self.qualification_replay("qualified")
+
+    def test_qualification_pinned_old_selector(self):
+        base = "f3dbf74def7aa8f3da895abb923f7e9e257fc9a4"
+        source = subprocess.check_output(["git", "show", base + ":engineering/runner.py"],
+                                         cwd=SOURCE, text=True)
+        old = {"__name__": "pinned_controller"}
+        exec(compile(source, base + ":engineering/runner.py", "exec"), old)
+        comparison = {"id": "comparison", "status": "approved", "write_roots": ["comparison.json"],
+                      "depends_on": ["qualification@qualified", "other"]}
+        ordinary = {"id": "ordinary", "status": "approved", "write_roots": ["other.json"],
+                    "depends_on": ["other"]}
+        tasks = [comparison, ordinary]
+        def git(*args):
+            return base if args[0] == "rev-parse" else json.dumps(tasks)
+        old["git"] = git
+        with patch("runner.git", side_effect=git):
+            for outcome in ("stopped", "qualified", None):
+                receipt = {"candidate": "abc", "review": "legacy"}
+                if outcome is not None:
+                    receipt["outcome"] = outcome
+                completed = {"qualification": receipt, "other": {}}
+                with self.subTest(outcome=outcome):
+                    # Deployed controllers skip gated work and continue ordinary selection.
+                    self.assertEqual(old["select"](base, completed, {}, [], None), ordinary)
+                    expected = comparison if outcome == "qualified" else ordinary
+                    self.assertEqual(runner.select(base, completed, {}, [], None), expected)
+            # Reproduce the unsafe plain-dependency / ignored-field baseline.
+            tasks[0] = dict(comparison, depends_on=["qualification", "other"],
+                            required_outcomes={"qualification": "qualified"})
+            completed = {"qualification": {"outcome": "stopped"}, "other": {}}
+            self.assertEqual(old["select"](base, completed, {}, [], None), tasks[0])
+            with self.assertRaisesRegex(ValueError, "Encode"):
+                runner.select(base, completed, {}, [], None)
+
+    def test_baseline_qualification_stop_rejected(self):
+        # Replay the original coupled acceptance, with the same stopped observation.
+        original = next(task for task in json.loads((self.work / "engineering/tasks.json").read_text())
+                        if task["id"] == "native-cli-retrieval-trial")
+        contract = dict(original, depends_on=[], write_roots=["result.json"])
+        (self.work / "engineering/tasks.json").write_text(json.dumps([contract]))
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "legacy coupled acceptance")
+        base = self.call("git", "rev-parse", "HEAD")
+        self.runner("start", "--base", base)
+        self.native_script("exit 0\n")
+        self.runner("attempt")
+        (self.work / "result.json").write_text('{"strict_grounded":0,"decision":"STOP"}')
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "stopped qualification")
+        self.runner("submit")
+        state = json.loads(self.runner("status"))
+        receipt = {"candidate": state["candidate"], "verdict": "accepted", "criteria": [
+            {"criterion": criterion, "status": "passed" if index < 2 else "unverified",
+             "evidence": "six supporting answers, strict 0/6, required STOP; comparison not run"}
+            for index, criterion in enumerate(contract["acceptance"])]}
+        self.native_script('while [ "$1" != "--output-last-message" ]; do shift; done\n'
+                           'shift\ncat > "$1" <<\'EOF\'\n' + json.dumps(receipt) + '\nEOF\n')
+        self.runner("attempt", "--role", "verifier", ok=False)
+        state = json.loads(self.runner("status"))
+        self.assertEqual(state["attempts"][-1]["outcome"], "review-rejected")
+        self.assertEqual(state["attempts"][-1]["reason"], "Incomplete acceptance evidence.")
+        self.assertEqual(len([row for row in state["attempts"] if row["role"] == "verifier"]), 1)
+        self.runner("integrate", "7", ok=False)
+        self.assertEqual(json.loads(self.runner("status"))["integrated"], {})
+
+    def qualification_replay(self, outcome):
+        # See the OpenSpec replay evidence for inputs and counting rules.
+        observed = {"semantic_grounded_reported": 6, "strict_grounded": 0,
+                    "receipts_replayed": 6, "decision": "STOP", "activated_followup_stages": []}
+        original = next(task for task in json.loads((self.work / "engineering/tasks.json").read_text())
+                        if task["id"] == "native-cli-retrieval-trial")
+        report = Path(self.temp.name) / "baseline.json"
+        baseline = {"candidate": "baseline", "verdict": "accepted", "criteria": [
+            {"criterion": criterion, "status": "passed" if index < 2 else "unverified",
+             "evidence": json.dumps(observed)} for index, criterion in enumerate(original["acceptance"])]}
+        report.write_text(json.dumps(baseline))
+        with self.assertRaisesRegex(ValueError, "Incomplete acceptance"):
+            runner.accepted_review(report, {"candidate": "baseline", "contract": original})
+
+        # The third original criterion remains mandatory in the separate comparison.
+        qualification = dict(original, id="qualification", depends_on=[],
+                             acceptance=original["acceptance"][:2] + [
+                                 "Verify the frozen qualification outcome and stop when required. Reject unsupported measured savings."],
+                             allowed_outcomes=["stopped", "qualified"], write_roots=["result.json"])
+        comparison = dict(original, id="comparison", depends_on=["qualification@qualified", "other"],
+                          acceptance=original["acceptance"][2:], write_roots=["comparison.json"])
+        other = dict(original, id="other", depends_on=[], write_roots=["other.json"])
+        (self.work / "engineering/tasks.json").write_text(json.dumps([qualification, comparison, other]))
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "reviewed split qualification contract")
+        self.base = self.call("git", "rev-parse", "HEAD")
+        self.runner("start", "--base", self.base, "--task", "qualification")
+        # A concurrent workspace cannot reserve the same claim or write scope.
+        sibling = Path(self.temp.name) / "sibling"
+        self.call("git", "worktree", "add", "-qb", "sibling", str(sibling), self.base)
+        self.cwd = sibling
+        self.runner("start", "--base", self.base, "--task", "qualification", ok=False)
+        self.cwd = self.work
+        self.native_script("exit 0\n")
+        self.runner("attempt")
+        if outcome == "qualified":
+            # Counterfactual control only; never relabel the published stopped run.
+            observed = dict(observed, strict_grounded=6, decision="QUALIFY")
+        (self.work / "result.json").write_text(json.dumps(observed))
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "qualification result")
+        self.runner("submit")
+        state = json.loads(self.runner("status"))
+        candidate = state["candidate"]
+        receipt = {"candidate": candidate, "verdict": "accepted", "criteria": [
+            {"criterion": criterion, "status": "passed", "evidence": json.dumps(observed)}
+            for criterion in qualification["acceptance"]],
+            "outcome": {"name": outcome, "evidence": json.dumps(observed), "measured_savings": False}}
+        self.native_script('while [ "$1" != "--output-last-message" ]; do shift; done\n'
+                           'shift\ncat > "$1" <<\'EOF\'\n' + json.dumps(receipt) + '\nEOF\n')
+        self.runner("attempt", "--role", "verifier")
+        state = json.loads(self.runner("status"))
+        self.assertEqual(len([row for row in state["attempts"] if row["role"] == "verifier"]), 1)
+        schema = json.loads(Path(state["attempts"][-1]["report"]).with_suffix(".schema.json").read_text())
+        self.assertEqual(schema["properties"]["outcome"]["properties"]["name"]["enum"], ["stopped", "qualified"])
+        pr = {"state": "OPEN", "isDraft": False, "mergeStateStatus": "CLEAN",
+              "headRefOid": candidate, "baseRefName": "main", "url": "fixture/pr/7"}
+        run = {"id": 17, "path": ".github/workflows/engineering.yml", "head_sha": candidate,
+               "event": "pull_request", "run_number": 1, "run_attempt": 1, "status": "completed",
+               "conclusion": "success", "html_url": "fixture/run/17", "pull_requests": [
+                   {"number": 7, "head": {"sha": candidate}, "base": {"ref": "main"}}]}
+        jobs = [{"name": name, "head_sha": candidate, "conclusion": "success"} for name in ("verify", "rust")]
+        replies = Path(self.temp.name) / "responses.json"
+        self.env["GH_FIXTURE"] = str(replies)
+        gh = self.native.with_name("gh")
+        gh.write_text("""#!/usr/bin/env python3
+import json, os, sys
+p, runs, jobs = json.load(open(os.environ["GH_FIXTURE"]))
+if sys.argv[1:3] == ["pr", "checks"]: print(json.dumps([{"bucket":"pass"}]))
+elif sys.argv[1:3] == ["pr", "view"]:
+    if os.environ.get("SWAP_REVIEW"):
+        open(os.environ["SWAP_REVIEW"], "w").write(os.environ["SWAP_RECEIPT"])
+    print(json.dumps(p))
+elif sys.argv[1] == "repo": print("main")
+elif sys.argv[-1].endswith("/jobs"): print(json.dumps({"jobs": jobs}))
+elif "engineering.yml/runs?" in sys.argv[-1]: print(json.dumps({"workflow_runs": runs}))
+else: sys.exit(2)
+""")
+        gh.chmod(0o700)
+        def respond():
+            replies.write_text(json.dumps([pr, [run], jobs]))
+        respond()
+        # Swap the report after authentication, during the next external read.
+        # Ready must return the outcome of the authenticated snapshot.
+        review = Path(state["attempts"][-1]["report"])
+        self.env["SWAP_REVIEW"] = str(review)
+        changed = dict(receipt, outcome=dict(receipt["outcome"],
+                       name="qualified" if outcome == "stopped" else "stopped"))
+        self.env["SWAP_RECEIPT"] = json.dumps(changed)
+        ready = json.loads(self.runner("ready", "7"))
+        self.assertEqual(ready["outcome"], outcome)
+        self.assertEqual(ready["review"], hashlib.sha256((json.dumps(receipt) + "\n").encode()).hexdigest())
+        self.assertEqual(json.loads(review.read_text()), changed)
+        self.env.pop("SWAP_REVIEW")
+        self.env.pop("SWAP_RECEIPT")
+        # The changed report cannot authenticate on a later invocation.
+        self.runner("ready", "7", ok=False)
+        review.write_text(json.dumps(receipt) + "\n")
+        self.cwd = self.root
+        self.call("git", "merge", "--squash", "fixture")
+        self.call("git", "commit", "-qm", "fixture squash")
+        merge = self.call("git", "rev-parse", "HEAD")
+        self.cwd = self.work
+        pr.update(state="MERGED", mergeCommit={"oid": merge})
+        jobs[0]["conclusion"] = "failure"
+        respond()
+        self.runner("integrate", "7", ok=False)
+        jobs[0]["conclusion"] = "success"
+        respond()
+        review = Path(state["attempts"][-1]["report"])
+        review.write_text(json.dumps(dict(receipt, outcome=dict(receipt["outcome"], name="qualified" if outcome == "stopped" else "stopped"))))
+        self.runner("integrate", "7", ok=False)  # Even another allowed outcome invalidates the digest.
+        review.write_text(json.dumps(receipt) + "\n")  # The native heredoc included a newline.
+        result = json.loads(self.runner("integrate", "7"))
+        evidence = result["integrated"]["qualification"]
+        self.assertEqual(evidence["outcome"], outcome)
+        self.assertEqual(evidence["candidate"], candidate)
+        self.assertEqual(evidence["review"], hashlib.sha256(review.read_bytes()).hexdigest())
+        self.runner("integrate", "7", ok=False)
+        self.assertEqual(json.loads(self.runner("status"))["integrated"], result["integrated"])
+        self.runner("next", "--base", self.base, "--task", "comparison", ok=False)  # Other dependency missing.
+        completed = dict(result["integrated"], other={"candidate": "ordinary", "review": "legacy"})
+        # Seed only the unrelated ordinary dependency, then exercise the shipped selector.
+        registry = self.root / ".git/astrograph-engineering/state.json"
+        previous = json.loads(registry.read_text())
+        registry.write_text(json.dumps(dict(previous, integrated={"other": completed["other"]})))
+        if outcome == "qualified":
+            self.assertEqual(json.loads(self.runner("next", "--base", self.base, "--task", "comparison")), comparison)
+        else:
+            self.runner("next", "--base", self.base, "--task", "comparison", ok=False)
+        with patch("runner.git", side_effect=lambda *args: self.base if args[0] == "rev-parse" else
+                   json.dumps([qualification, comparison, other])):
+            for prior in ({}, {"candidate": candidate, "review": evidence["review"]},
+                          dict(evidence, outcome="stopped")):
+                with self.assertRaisesRegex(ValueError, "No eligible"):
+                    runner.select(self.base, dict(completed, qualification=prior), {}, [], "comparison")
+            if outcome == "qualified":
+                self.assertEqual(runner.select(self.base, completed, {}, [], "comparison"), comparison)
+                with self.assertRaisesRegex(ValueError, "No eligible"):
+                    runner.select(self.base, completed, {}, [{"contract": comparison}], "comparison")
+            else:
+                with self.assertRaisesRegex(ValueError, "No eligible"):
+                    runner.select(self.base, completed, {}, [], "comparison")
 
     def test_restart_duplicate_scope_and_retry_limit(self):
         self.assertIn("citation-replay", self.runner("next", "--base", self.base))
@@ -787,38 +1001,61 @@ class ReviewEvidenceTest(unittest.TestCase):
                 with self.subTest(changes=changes), self.assertRaises(ValueError):
                     runner.accepted_review(report, state)
 
-    def test_conditional_stop_recovery_is_bound_to_exact_review(self):
-        contract = {"id": "trial", "acceptance": ["preflight", "measure"]}
-        state = {"claim": "claim", "candidate": "head", "contract": contract}
-        receipt = {"candidate": "head", "verdict": "accepted", "criteria": [
-            {"criterion": "preflight", "status": "passed", "evidence": "gate verified"},
-            {"criterion": "measure", "status": "skipped", "evidence": "gate stopped measurement"},
-        ]}
-        payload = json.dumps(receipt).encode()
-        digest = hashlib.sha256(payload).hexdigest()
-        policy = {("claim", "head", 7): {"contract_sha256": hashlib.sha256(
-            json.dumps(contract, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
-            "review_sha256": digest, "skipped": "measure"}}
-        with tempfile.TemporaryDirectory() as folder, patch.object(runner, "VERIFIED_STOPS", policy, create=True):
+    def test_qualification_review_reads_one_snapshot(self):
+        state = {"candidate": "abc", "contract": {"acceptance": ["qualification"],
+                 "allowed_outcomes": ["stopped", "qualified"]}}
+        receipt = {"candidate": "abc", "verdict": "accepted", "criteria": [
+            {"criterion": "qualification", "status": "passed", "evidence": "STOP verified"}],
+            "outcome": {"name": "stopped", "evidence": "STOP", "measured_savings": False}}
+        raw = json.dumps(receipt).encode()
+        report = Mock()
+        report.read_text.return_value = raw.decode()
+        report.read_bytes.return_value = json.dumps(dict(receipt, candidate="other")).encode()
+        with self.assertRaises(ValueError):
+            runner.accepted_review(report, state)
+        report.reset_mock()
+        report.read_bytes.side_effect = [raw, b'{}']
+        self.assertEqual(runner.accepted_review(report, state),
+                         (hashlib.sha256(raw).hexdigest(), "stopped"))
+        report.read_bytes.assert_called_once_with()
+        report.read_text.assert_not_called()
+
+    def test_qualification_outcome_receipt(self):
+        state = {"candidate": "abc", "contract": {"acceptance": ["qualification"],
+                 "allowed_outcomes": ["stopped", "qualified"]}}
+        receipt = {"candidate": "abc", "verdict": "accepted", "criteria": [
+            {"criterion": "qualification", "status": "passed", "evidence": "six answers; strict 0/6; STOP"}],
+            "outcome": {"name": "stopped", "evidence": "frozen gate requires STOP", "measured_savings": False}}
+        with tempfile.TemporaryDirectory() as folder:
             report = Path(folder) / "review.json"
-            report.write_bytes(payload)
-            attempt = {"role": "verifier", "revision": "head", "report": str(report), "exit_code": 0,
-                       "outcome": "review-rejected", "reason": "Incomplete acceptance evidence."}
-            state["attempts"] = [attempt]
-            self.assertEqual(runner.integration_review(state, 7), (digest, "stopped"))
-            for changed, number in ((dict(state, claim="other"), 7), (state, 8),
-                                    (dict(state, candidate="other"), 7),
-                                    (dict(state, contract=dict(contract, id="other")), 7)):
-                with self.subTest(changed=changed, pr=number), self.assertRaises(ValueError):
-                    runner.integration_review(changed, number)
-            for change in ({"role": "implementer"}, {"exit_code": 1}, {"outcome": "exited"},
-                           {"revision": "old"}, {"reason": "different rejection"}):
-                other = dict(state, attempts=[dict(attempt, **change)])
-                with self.subTest(change=change), self.assertRaises(ValueError):
-                    runner.integration_review(other, 7)
-            report.write_bytes(payload + b" ")
+            for outcome in (None, {}, dict(receipt["outcome"], name="unknown"),
+                            dict(receipt["outcome"], evidence=" "),
+                            dict(receipt["outcome"], measured_savings=True),
+                            dict(receipt["outcome"], measured_savings=0)):
+                changed = dict(receipt, outcome=outcome)
+                if outcome is None:
+                    changed.pop("outcome")
+                report.write_text(json.dumps(changed))
+                with self.subTest(outcome=outcome), self.assertRaises(ValueError):
+                    runner.accepted_review(report, state)
+            for name in ("stopped", "qualified"):
+                report.write_text(json.dumps(dict(receipt, outcome=dict(receipt["outcome"], name=name))))
+                self.assertEqual(runner.accepted_review(report, state),
+                                 (hashlib.sha256(report.read_bytes()).hexdigest(), name))
+            report.write_text(json.dumps(dict(receipt, candidate="other")))
             with self.assertRaises(ValueError):
-                runner.integration_review(state, 7)
+                runner.accepted_review(report, state)
+            report.write_text(json.dumps(dict(receipt, verdict="rejected", criteria=[
+                dict(receipt["criteria"][0], status="failed", evidence="Candidate claims savings despite STOP")])))
+            with self.assertRaises(ValueError):
+                runner.accepted_review(report, state)
+            # Ordinary contracts still accept their original receipt and cannot mint outcomes.
+            ordinary = {"candidate": "abc", "contract": {"acceptance": ["qualification"]}}
+            report.write_text(json.dumps(receipt))
+            with self.assertRaises(ValueError):
+                runner.accepted_review(report, ordinary)
+            report.write_text(json.dumps({key: value for key, value in receipt.items() if key != "outcome"}))
+            runner.accepted_review(report, ordinary)
 
     def test_merge_requires_green_checks_and_clean_pr(self):
         pr = {"mergeStateStatus": "CLEAN", "isDraft": False}

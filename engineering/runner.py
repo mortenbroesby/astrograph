@@ -48,8 +48,22 @@ def select(base, completed, abandoned, active, requested):
     checked(git("rev-parse", base + "^{commit}") == base, "Invalid contract revision.")
     tasks = json.loads(git("show", base + ":engineering/tasks.json"))
     for task in tasks:
+        checked(not task.get("required_outcomes"),
+                "Encode dependency outcomes in depends_on as task@outcome.")
+        dependencies = []
+        for dependency in task["depends_on"]:
+            checked(isinstance(dependency, str), "Dependency must be a string.")
+            parts = dependency.split("@")
+            checked(len(parts) == 1 or (len(parts) == 2 and parts[0]
+                    and parts[1] in ("stopped", "qualified")), "Invalid dependency outcome.")
+            dependencies.append(parts)
+        allowed_outcomes(task)
         if (task["status"] == "approved" and task["id"] not in completed
-                and task["id"] not in abandoned and set(task["depends_on"]).issubset(completed)
+                and task["id"] not in abandoned
+                and all(parts[0] in completed and (len(parts) == 1
+                        or (isinstance(completed[parts[0]], dict)
+                            and completed[parts[0]].get("outcome") == parts[1]))
+                        for parts in dependencies)
                 and requested in (None, task["id"])
                 and not any(conflicts(task, other["contract"]) for other in active)):
             return task
@@ -66,6 +80,28 @@ REVIEW_INPUTS = (
     "matrix/passed.json", "matrix/wrong.json", "matrix/bad-answer.json", "matrix/nonzero.json",
     "matrix/malformed.json", "matrix/missing.json", "matrix/timeout.json",
 )
+
+
+def allowed_outcomes(contract):
+    if "allowed_outcomes" not in contract:
+        return []
+    names = contract["allowed_outcomes"]
+    checked(isinstance(names, list) and names and all(name in ("stopped", "qualified") for name in names)
+            and len(set(names)) == len(names), "Invalid qualification outcomes in frozen contract.")
+    return names
+
+
+def reviewed_outcome(data, contract):
+    names = allowed_outcomes(contract)
+    if not names:
+        checked("outcome" not in data, "Outcome requires a reviewed contract allowlist.")
+        return None
+    outcome = data.get("outcome")
+    checked(isinstance(outcome, dict) and set(outcome) == {"name", "evidence", "measured_savings"}
+            and outcome["name"] in names and isinstance(outcome["evidence"], str)
+            and outcome["evidence"].strip() and outcome["measured_savings"] is False,
+            "Missing or invalid qualification outcome; qualification cannot claim measured savings.")
+    return outcome["name"]
 
 
 def review_inventory(binding, verify_job):
@@ -292,6 +328,17 @@ def codex_command(state, role, report):
             "verdict": {"type": "string", "enum": ["accepted", "rejected"]},
             "criteria": {"type": "array", "items": item}},
             "required": ["candidate", "verdict", "criteria"], "additionalProperties": False}
+        names = allowed_outcomes(state["contract"])
+        if names:
+            schema["properties"]["outcome"] = {"type": "object", "properties": {
+                "name": {"type": "string", "enum": names},
+                "evidence": {"type": "string"}, "measured_savings": {"type": "boolean", "enum": [False]}},
+                "required": ["name", "evidence", "measured_savings"], "additionalProperties": False}
+            schema["required"].append("outcome")
+            prompt += ("\nVerify the qualification outcome against the frozen rule and exact candidate. "
+                       "All acceptance criteria still require evidence. Qualification does not establish measured savings. "
+                       "Reject unsupported savings claims in the candidate even if its receipt disclaims them. "
+                       "A stopped outcome must document the required stop; a qualified outcome must satisfy every required arm.")
         schema_path = report.with_suffix(".schema.json")
         save(schema_path, schema)
         options += ["--output-schema", str(schema_path)]
@@ -300,60 +347,19 @@ def codex_command(state, role, report):
             "--output-last-message", str(report), prompt]
 
 
-# Owner-approved recovery for an exhausted claim. The independent verifier
-# accepted the stop, but the original receipt policy required every stage to run.
-VERIFIED_STOPS = {
-    ("ffac34132bf84e3fac27096263c01ecb", "89a0bb87e608f3f50e1d9b50664ddba403a1f72f", 372): {
-        "contract_sha256": "2ee359995d5f48bb0e1ca8af4144e85d0bc80b030a344bf4a7de54ec0f0fd9d8",
-        "review_sha256": "e475219983561f7488623b7d149f7c74ab6b39bcc465d0d74f290230b56d8710",
-        "skipped": (
-            "Compare shell, CLI and MCP on frozen tasks. Separate cold process and warm cache, "
-            "report grounded successes, tool choice, fallback, latency and tokens including failures. "
-            "Isolate optional skill exposure and its context cost."
-        ),
-    },
-}
-
-
-def review_digest(raw, state, skipped=None):
+def accepted_review(report, state):
+    raw = report.read_bytes()
     data = json.loads(raw)
     criteria = data["criteria"]
     expected = state["contract"]["acceptance"]
     checked(data["candidate"] == state["candidate"] and data["verdict"] == "accepted",
             "Verifier rejected the candidate or reviewed a different revision.")
+    outcome = reviewed_outcome(data, state["contract"])
     checked(isinstance(criteria, list) and len(criteria) == len(expected) and
             {item["criterion"] for item in criteria} == set(expected) and
-            all(item["status"] == ("skipped" if item["criterion"] == skipped else "passed")
-                and isinstance(item["evidence"], str) and item["evidence"].strip() for item in criteria),
-            "Incomplete acceptance evidence.")
-    return hashlib.sha256(raw).hexdigest()
-
-
-def accepted_review(report, state):
-    return review_digest(report.read_bytes(), state)
-
-
-def integration_review(state, pr):
-    checked(state["attempts"], "Fresh independent verifier session required.")
-    latest = state["attempts"][-1]
-    checked(latest["role"] == "verifier" and latest["revision"] == state["candidate"],
-            "Fresh independent verifier session required.")
-    report = Path(latest["report"])
-    if latest.get("review_sha256"):
-        digest = accepted_review(report, state)
-        checked(latest["review_sha256"] == digest, "Fresh independent verifier session required.")
-        return digest, None
-
-    approved = VERIFIED_STOPS.get((state.get("claim"), state["candidate"], pr))
-    checked(approved and latest.get("exit_code") == 0 and latest.get("outcome") == "review-rejected"
-            and latest.get("reason") == "Incomplete acceptance evidence.",
-            "Fresh independent verifier session required.")
-    contract = json.dumps(state["contract"], sort_keys=True, separators=(",", ":")).encode()
-    raw = report.read_bytes()
-    checked(hashlib.sha256(contract).hexdigest() == approved["contract_sha256"]
-            and hashlib.sha256(raw).hexdigest() == approved["review_sha256"],
-            "Conditional stop contract or review receipt differs from the approved recovery.")
-    return review_digest(raw, state, skipped=approved["skipped"]), "stopped"
+            all(item["status"] == "passed" and isinstance(item["evidence"], str) and
+                item["evidence"].strip() for item in criteria), "Incomplete acceptance evidence.")
+    return hashlib.sha256(raw).hexdigest(), outcome
 
 
 def github_api(endpoint="", *flags):
@@ -505,7 +511,7 @@ def execute_attempt(folder, path, state, role, lock_fd):
                     row["diagnostic"] = diagnostic(errors)
                 if role == "verifier" and code == 0:
                     try:
-                        row["review_sha256"] = accepted_review(report, state)
+                        row["review_sha256"], _ = accepted_review(report, state)
                     except (ValueError, KeyError, TypeError, OSError) as exc:
                         row.update(outcome="review-rejected", reason=str(exc))
             except (subprocess.TimeoutExpired, KeyboardInterrupt):
@@ -858,7 +864,12 @@ def main():
                 state.update(phase="awaiting-review", candidate=head)
             if args.action in ("ready", "merge", "integrate"):
                 checked(state["phase"] == "awaiting-review", "Submit a candidate first.")
-                review, outcome = integration_review(state, args.pr)
+                checked(state["attempts"], "Fresh independent verifier session required.")
+                latest = state["attempts"][-1]
+                checked(latest["role"] == "verifier" and latest["revision"] == state["candidate"],
+                        "Fresh independent verifier session required.")
+                digest, outcome = accepted_review(Path(latest["report"]), state)
+                checked(latest.get("review_sha256") == digest, "Fresh independent verifier session required.")
                 pr = json.loads(subprocess.check_output(["gh", "pr", "view", str(args.pr),
                                 "--repo", "mortenbroesby/astrograph", "--json",
                                 "title,state,headRefOid,baseRefName,url,mergeCommit,isDraft,mergeStateStatus"], text=True))
@@ -870,9 +881,9 @@ def main():
                 previous = state.get("ready_ci") if args.action == "integrate" else None
                 url, binding, _ = successful_ci(state["candidate"], args.pr, pr["baseRefName"], previous)
                 evidence = {"candidate": state["candidate"], "pr": pr["url"],
-                            "review": review,
+                            "review": latest["review_sha256"],
                             "ci": url}
-                if outcome:
+                if outcome is not None:
                     evidence["outcome"] = outcome
                 if "integration_base" in state:
                     evidence["integration_base"] = state["integration_base"]
