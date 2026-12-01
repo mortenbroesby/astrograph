@@ -489,9 +489,10 @@ def codex_command(state, role, report):
                     *probe_environment_options(probe_environment()),
                     "--cd", str(Path.cwd())]
     if role == "verifier":
-        criteria = state["contract"]["acceptance"]
+        # The provider restricts strict-schema literals. The trusted receipt
+        # check matches the original frozen criterion text after generation.
         item = {"type": "object", "properties": {
-            "criterion": {"type": "string", "enum": criteria},
+            "criterion": {"type": "string"},
             "status": {"type": "string", "enum": ["passed", "failed", "skipped", "unavailable", "unverified"]},
             "evidence": {"type": "string"}},
             "required": ["criterion", "status", "evidence"], "additionalProperties": False}
