@@ -1665,6 +1665,38 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "historical-frontend-freeze-verification",
+    "status": "approved",
+    "publication_issue": 225,
+    "depends_on": [
+      "grounded-trace-pairs"
+    ],
+    "goal": "Verify the completed matched frontend study and its original retrieval planner from the exact integration tree while permitting separately reviewed changes to the current replay.",
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "The fixed-budget replay passes the required Rust job in PR #401, but the product suite compares the completed study's original planner digest to the changing checked-out replay.",
+      "developer_benefit": "Keep the completed study reproducible and prevent dispatch with changed inputs while independently checking current replay behavior.",
+      "priority": "P1. Resolve the historical freeze verification failure before refreshing the live fixed-budget replay candidate."
+    },
+    "acceptance": [
+      "Preserve the historical manifest, study implementation, launch checks, result data, and completed integration at 02ee98346ef531862f55a6943f62ea02220d95f3. Reproduce the historical freeze using the exact integrated tree and verify that the retained manifest matches the archived bytes.",
+      "Run the existing historical freeze check with its original inputs. Demonstrate that changing its archived replay input in a disposable copy fails the check. Keep current-tree dispatch validation fail-closed when tracked study inputs differ.",
+      "Show the changed current replay at f5aa845971b3364748d54e85b7cacd8f24f54985 passes historical verification under the proposed test correction without changing either replay, its source grader, or the required current replay CI invocation."
+    ],
+    "specs": [
+      "benchmarks/frontend-lab/grounded-trace-pairs/manifest.json",
+      "benchmarks/frontend-lab/grounded-trace-pairs/study.py",
+      "benchmarks/frontend-lab/grounded-trace-pairs/results.md"
+    ],
+    "write_roots": [
+      "tests/test_grounded_trace_pairs.py",
+      "benchmarks/frontend-lab/grounded-trace-pairs/README.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "frontend-trace-fixed-budget-replay",
     "status": "approved",
     "publication_issue": 225,
