@@ -1502,7 +1502,7 @@
   },
   {
     "id": "frontend-trace-qualification",
-    "status": "planned",
+    "status": "approved",
     "depends_on": [
       "grounded-trace-pairs"
     ],
