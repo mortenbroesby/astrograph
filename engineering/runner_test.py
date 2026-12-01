@@ -251,7 +251,8 @@ if sys.argv[1] == "sandbox":
 ''' + f"with open({str(self.launches)!r}, 'a') as log: log.write('launch\\n')\n" + '''
 if "--output-schema" in sys.argv:
     schema = json.loads(Path(sys.argv[sys.argv.index("--output-schema") + 1]).read_text())
-    criteria = schema["properties"]["criteria"]["items"]["properties"]["criterion"]["enum"]
+    contract = json.JSONDecoder().raw_decode(sys.argv[-1].split("\\nContract:\\n", 1)[1])[0]
+    criteria = contract["acceptance"]
     report = {"candidate": schema["properties"]["candidate"]["enum"][0], "verdict": "accepted",
               "criteria": [{"criterion": c, "status": "passed", "evidence": "fixture"} for c in criteria]}
     Path(sys.argv[sys.argv.index("--output-last-message") + 1]).write_text(json.dumps(report))
@@ -1755,6 +1756,27 @@ class ReviewEvidenceTest(unittest.TestCase):
                 report.write_text(json.dumps(dict(receipt, **changes)))
                 with self.subTest(changes=changes), self.assertRaises(ValueError):
                     runner.accepted_review(report, state)
+
+    def test_verifier_schema_preserves_quoted_and_multiline_criteria(self):
+        text = 'Use the "strict" option.\nRecord the exact result.'
+        contract = {"acceptance": [text], "allowed_outcomes": ["stopped", "qualified"]}
+        state = {"base": "base", "candidate": "abc", "contract": contract}
+        with tempfile.TemporaryDirectory() as folder, patch("runner.git", return_value='developer_instructions = "Review."'):
+            report = Path(folder) / "review.json"
+            command = runner.codex_command(state, "verifier", report)
+            schema = json.loads(report.with_suffix(".schema.json").read_text())
+            self.assertEqual(schema["properties"]["criteria"]["items"]["properties"]["criterion"],
+                             {"type": "string"})
+            self.assertIn(json.dumps(contract, indent=2), command[-1])
+            receipt = {"candidate": "abc", "verdict": "accepted", "criteria": [
+                {"criterion": text, "status": "passed", "evidence": "checked"}],
+                "outcome": {"name": "stopped", "evidence": "required stop", "measured_savings": False}}
+            report.write_text(json.dumps(receipt))
+            self.assertEqual(runner.accepted_review(report, state)[1], "stopped")
+            receipt["criteria"][0]["criterion"] = text.replace("\n", " ")
+            report.write_text(json.dumps(receipt))
+            with self.assertRaisesRegex(ValueError, "Incomplete acceptance evidence"):
+                runner.accepted_review(report, state)
 
     def test_qualification_review_reads_one_snapshot(self):
         state = {"candidate": "abc", "contract": {"acceptance": ["qualification"],
