@@ -68,12 +68,15 @@ def execution_guard(expected):
     names = {path.stem for path in expected if path.suffix == '.py'}
     compiled = {}
 
+    def helper_name(path):
+        return path.parent.name if path.stem == '__init__' else path.stem
+
     def check(code):
         filename = code.co_filename
         if filename.startswith('<'):
             return
         path = Path(filename).absolute()
-        if path.is_relative_to(ROOT) or path.stem in names:
+        if path.is_relative_to(ROOT) or helper_name(path) in names:
             require(path in expected and path.resolve() == path, f'Unapproved helper or shadow: {path}')
             raw = expected[path]
             require(path.read_bytes() == raw, f'Helper changed before execution: {path}')
@@ -81,15 +84,11 @@ def execution_guard(expected):
                 compiled[path] = compile(raw, filename, 'exec', dont_inherit=True, optimize=sys.flags.optimize)
             require(code == compiled[path], f'Executed code differs from approved source: {path}')
 
-    # Cached imports must not silently bypass the pre-execution check.
-    for module in list(sys.modules.values()):
+    # Cached imports have already executed outside this bootstrap.
+    for name, module in list(sys.modules.items()):
         filename = getattr(module, '__file__', None)
-        if filename and Path(filename).stem in names:
-            path = Path(filename).absolute()
-            require(path in expected and path.read_bytes() == expected[path],
-                    f'Preloaded helper or shadow: {path}')
-            # A preloaded helper has already executed outside this bootstrap.
-            raise ValueError(f'Helper imported before authentication: {path}')
+        if name in names or (filename and helper_name(Path(filename)) in names):
+            raise ValueError(f'Helper imported before authentication: {name}')
 
     def hook(event, args):
         if event == 'exec':

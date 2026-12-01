@@ -18,8 +18,8 @@ eight attempts and independently assigned grades.
   the launcher and three oracle or label files, against their Git objects at
   the approved benchmark base. The bootstrap binds the exact manifest,
   original freeze and response-chain correction before importing helpers.
-  Execution checks reject repository modules from another path, stale compiled
-  code and helpers imported before validation.
+  Execution checks reject repository modules and packages from another path,
+  stale compiled code and helpers imported before validation.
 
 ## Reproduce the checks
 

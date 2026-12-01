@@ -111,6 +111,28 @@ class ReplayControls(unittest.TestCase):
             self.assertIn('Unapproved helper or shadow', result.stderr)
             self.assertFalse(marker.exists())
 
+    def test_package_shadow_rejected_before_initializer_runs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            package = Path(tmp)/'trial'
+            package.mkdir()
+            marker = Path(tmp)/'executed'
+            (package/'__init__.py').write_text(
+                f"from pathlib import Path\nPath({str(marker)!r}).touch()\n")
+            code = (f"import sys; sys.path.insert(0, {str(replay.HERE)!r}); "
+                    f"import supported_replay as r; sys.path.insert(0, {tmp!r}); r.bootstrap()")
+            result = subprocess.run([sys.executable, '-B', '-c', code], capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('Unapproved helper or shadow', result.stderr)
+            self.assertFalse(marker.exists())
+
+    def test_preloaded_package_rejected_by_module_name(self):
+        code = (f"import sys; sys.path.insert(0, {str(replay.HERE)!r}); "
+                "import supported_replay as r; from types import ModuleType; "
+                "sys.modules['trial'] = ModuleType('trial'); r.bootstrap()")
+        result = subprocess.run([sys.executable, '-B', '-c', code], capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Helper imported before authentication: trial', result.stderr)
+
     def test_stale_compiled_code_cannot_use_approved_filename(self):
         with tempfile.TemporaryDirectory() as tmp:
             helper = (Path(tmp)/'trial.py').resolve()
