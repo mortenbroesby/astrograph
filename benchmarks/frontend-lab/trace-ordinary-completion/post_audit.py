@@ -20,6 +20,33 @@ FREEZE_REVISION = 'fc1229658cd62bc5498a258b84bcee48bd833b84'
 FREEZE_SHA256 = '1dbdee81977c749bed67ea1bd364b7e1b2103c6d159f044bb3bfecbd193190ee'
 
 
+def published_freeze(result, frozen):
+    t.require((result['base'], result['freeze_revision'], result['freeze_sha256']) ==
+              (frozen['base'], FREEZE_REVISION, FREEZE_SHA256),
+              'published freeze provenance differs')
+
+
+def first_guidance(request, treatment, guidance):
+    received = any(obj.get('type') == 'tool_search' and guidance in obj.get('description', '')
+                   for item in request['input'] if item.get('role') == 'developer'
+                   for obj in collection.walk(item))
+    t.require(received is (treatment == 'candidate'), 'first-request guidance differs')
+
+
+def session_trace(slot, treatment, guidance):
+    traces = list((slot / 'traces').rglob('trace.jsonl'))
+    t.require(len(traces) == 1, 'missing or ambiguous trace')
+    trace = traces[0]
+    rows = list(collection.audit.rows(trace))
+    threads = {row['thread_id'] for row in rows if row.get('thread_id')}
+    t.require(len(threads) == 1, 'expected exactly one thread in the retained trace')
+    first = next((row['payload'] for row in rows
+                  if row['payload']['type'] == 'inference_started'), None)
+    t.require(first is not None, 'missing first inference request')
+    request = collection.audit.event_payload(trace, first, 'request_payload', 'inference_request')
+    first_guidance(request, treatment, guidance)
+
+
 def roster(rows, arm_key):
     expected = {(p['slot'], p['variant'], p['arm']) for p in t.ROSTER}
     t.require(all(type(row['slot']) is int for row in rows), 'slot must be a JSON integer')
@@ -241,10 +268,13 @@ def run(private, binary, fixture):
     for variant, facts in frozen['tasks'].items():
         freeze_material(facts, pins[variant]['material'])
     result = t.read(t.HERE / 'results.json')
+    published_freeze(result, frozen)
     roster(result['slots'], 'treatment')
     preparation = t.read(private / 'preparation.json')
     roster(preparation['plans'], 'frozen_arm')
     launch_pins(private, binary, frozen, preparation)
+    for plan in preparation['plans']:
+        session_trace(private / f"slot-{plan['slot']}", plan['frozen_arm'], frozen['treatment']['text'])
     keys = t.read(private / 'blind-arm-key.json')
     roster(keys, 'arm')
     observed = collection.collect(private)['rows']

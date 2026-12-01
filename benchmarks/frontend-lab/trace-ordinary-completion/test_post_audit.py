@@ -103,6 +103,34 @@ class Audit(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'reported trace field differs'):
                     a.session_audits(row | change, observed, facts)
 
+    def test_reported_provenance_matches_frozen_base_commit_and_bytes(self):
+        frozen = t.read(t.HERE / 'freeze.json')
+        result = dict(base=frozen['base'], freeze_revision=a.FREEZE_REVISION, freeze_sha256=a.FREEZE_SHA256)
+        a.published_freeze(result, frozen)
+        for field in result:
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(ValueError, 'published freeze provenance differs'):
+                    a.published_freeze(result | {field: 'changed'}, frozen)
+
+    def test_first_request_requires_candidate_guidance_in_the_tool_source(self):
+        guidance = 'Exact guidance text'
+        request = dict(input=[dict(role='developer', source=dict(type='tool_search', description=guidance))])
+        a.first_guidance(request, 'candidate', guidance)
+        a.first_guidance(dict(input=[]), 'shell', guidance)
+        for input_items in ([], [dict(role='user', source=dict(type='tool_search', description=guidance))],
+                            [dict(role='developer', source=dict(type='other', description=guidance))]):
+            with self.assertRaisesRegex(ValueError, 'first-request guidance differs'):
+                a.first_guidance(dict(input=input_items), 'candidate', guidance)
+
+    def test_retained_trace_cannot_combine_two_threads(self):
+        with tempfile.TemporaryDirectory() as work:
+            slot = Path(work)
+            trace = slot / 'traces/trace.jsonl'
+            trace.parent.mkdir()
+            trace.write_text('{"thread_id":"first"}\n{"thread_id":"second"}\n')
+            with self.assertRaisesRegex(ValueError, 'exactly one thread'):
+                a.session_trace(slot, 'candidate', 'guidance')
+
     def test_retained_command_matches_frozen_prompt_and_treatment(self):
         stage = Path('/private/tmp/study/slot-1')
         for arm, launched in (('shell', 'shell'), ('candidate', 'mcp')):
