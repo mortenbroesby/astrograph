@@ -1439,6 +1439,37 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "controller-write-scopes",
+    "status": "approved",
+    "depends_on": [
+      "controller-worker-preflight"
+    ],
+    "goal": "Use exact file and directory-subtree semantics for reservation and submission and keep scheduling changes outside the acceptance pin.",
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "Literal-prefix checks block disjoint sibling files and can admit a similarly named file in plain submission. A mutable scheduling document can also block an otherwise valid refresh if it was pinned as acceptance.",
+      "developer_benefit": "Agents can reserve disjoint paths and refresh the integration base after unrelated scheduling changes without expanding an approved write or acceptance scope.",
+      "priority": "P2 after sandbox-matched preflight."
+    },
+    "acceptance": [
+      "Reproduce the two literal-prefix failures against the pinned controller. Use one exact-file and directory-subtree rule for candidate paths in plain and refreshed submission and preserve it in recovery. At reservation, reject real overlap and Git file/directory collisions while admitting similarly named sibling files and trees. Exercise these paths in disposable linked worktrees and retain exact-candidate and mutual-exclusion protections.",
+      "Replay a scheduling-only change with a narrow immutable acceptance pin, a changed or missing acceptance input, and a changed frozen contract. Permit only the scheduling case under refreshed submission. Preserve current ancestry, default-tip and exact frozen contract checks. Document where prospective contracts pin acceptance and where mutable scheduling context belongs. Keep live claim data unchanged.",
+      "Record the matched baseline and candidate observations and any operator reconciliation or verifier rerun needed by the fixtures in OpenSpec evidence. Keep case-specific data out of the controller and reusable guide."
+    ],
+    "specs": [
+      "openspec/changes/improve-controller-workflow/write-scope-acceptance.md"
+    ],
+    "write_roots": [
+      "engineering/runner.py",
+      "engineering/runner_test.py",
+      "engineering/controller.md",
+      "openspec/changes/improve-controller-workflow/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "bounded-traversal-trial",
     "status": "approved",
     "depends_on": [
