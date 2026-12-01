@@ -129,6 +129,7 @@ with (nullcontext(str(review / 'fixture')) if review_mode else tempfile.Temporar
                 del row['handle']
         assert decoded == original, (j, c)
         assert metadata(c) == metadata(j)
+        assert c['result']['content'][1:] == j['result']['content'][1:], 'notices differ'
         return j, c
     for mode in ['lexical', 'declarations']:
         j, c = paired({'query':'pear', 'mode':mode, 'limit':8})

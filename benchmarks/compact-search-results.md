@@ -38,6 +38,8 @@ The fixture checks the structured value against the text of the same call,
 then compares the decoded rows and coverage metadata across both encodings.
 The fixture reads each selection handle returned by each encoding and
 compares the stable source fields independently of the generated handles.
+It also compares the remaining content items so that coverage notices must
+agree between the JSON and compact calls.
 
 | Query | Rows | JSON bytes | MUNCH bytes | JSON first-text tokens | MUNCH first-text tokens |
 |---|---:|---:|---:|---:|---:|
@@ -60,6 +62,26 @@ wire format. The later paired sessions measure actual client cost.
 The compact response gains its first retained row between 775 and 776
 wire bytes with structured evidence. The released boundary is 519 to 520.
 The fixture enforces the full output cap, including both representations.
+
+### Contract replay on Darwin x86-64
+
+Retrieve the retained builds and pinned decoder from the original controller
+clone's Git common directory. Check both executable digests against the ones
+above, the decoder commit against the pin, and tiktoken version 0.14.0.
+
+```sh
+E="$(git rev-parse --path-format=absolute --git-common-dir)/astrograph-evidence/compact-structured-acceptance"
+P="$(uv tool dir)/jcodemunch-mcp/bin/python"
+shasum -a 256 "$E/released" "$E/delivery"
+git -C "$E/jcodemunch" rev-parse HEAD
+"$P" -B tests/compact_stdio.py "$E/released" "$E/jcodemunch/src"
+"$P" -B tests/compact_stdio.py "$E/delivery" "$E/jcodemunch/src"
+```
+
+The original fixture passed on release and rejected the corrected build at
+structured metadata equality. The revised fixture reproduced both tables and
+rejected three targeted mutations: a structured JSON excerpt, the packed
+structured string, and a compact notice altered without changing its size.
 
 ## Read-only review replay
 
