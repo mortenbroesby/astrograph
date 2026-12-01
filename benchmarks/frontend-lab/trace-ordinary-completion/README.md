@@ -68,3 +68,35 @@ receipts privately. The collector reconstructs the transport and source
 delivery indicators. Bind blind semantic judgments to exact answer digests
 before decoding the arms. An independent reviewer checks cited-span attribution
 against both channels. The [results](results.json) record the current status.
+
+## Observed outcome
+
+The [independent freeze](https://github.com/mortenbroesby/astrograph/commit/fc1229658cd62bc5498a258b84bcee48bd833b84)
+was published before dispatch. All four sessions completed and passed launch,
+tool, source and shell-scope audit. Independent transport review matched
+all 27 provider requests, source scopes and answer digests. Both prototype
+sessions started with tool discovery, used Astrograph for search and local
+imports, and received the active rule from `follow_import` in exact source.
+
+| Treatment | Used Astrograph | Complete original | Complete retargeted |
+| --- | ---: | ---: | ---: |
+| Shell | 0/2 | Yes | No |
+| Prototype available | 2/2 | No | No |
+
+All four answers identified the active range and state owner and covered
+every required fact in substance. The original shell answer supplied the
+complete set of required citations. The other three omitted the
+`finish` declaration at `index.tsx:32`, which the frozen rubric requires
+to link the handler's result to the completion callback and status write.
+
+Both prototype answers cited material binding evidence. Shell supplied the
+UI import file before the corresponding Astrograph import call and the
+active rule before the answer. The audit found zero uniquely
+Astrograph-delivered cited material spans in either prototype, so binding
+attribution remains unknown.
+
+The qualification outcome is **stopped**. The [results](results.json) retain
+all four digest-bound grades, the exact citation gap and the attribution
+findings. This is the first complete source-backed answer in these ordinary
+sessions. A complete answer after retargeting and evidence of the prototype's
+contribution are still needed before the matched effectiveness study.

@@ -1,103 +1,492 @@
 {
-  "status": "prepared; controller pre-dispatch review and anchoring pending",
-  "outcome": null,
   "base": "4c30a1200c1f43727c97be281a5b5a5b99fba735",
+  "freeze_revision": "fc1229658cd62bc5498a258b84bcee48bd833b84",
   "freeze_sha256": "1dbdee81977c749bed67ea1bd364b7e1b2103c6d159f044bb3bfecbd193190ee",
+  "blind_grades_sha256": "0ecc95c7252f0c45f116bb65b9bdc1595f5c095a91d2b0fb7e61b97989ff2bad",
+  "scope_check_sha256": "fdcd21acb08b669ee995fbcb4304051e0d53b54b72e56094432d28bd2c1d4e07",
   "slots": [
     {
       "slot": 1,
       "variant": "original",
-      "arm": "shell",
-      "state": "not-launched",
-      "answer_sha256": null,
-      "independent_review": null
+      "treatment": "shell",
+      "state": "completed",
+      "answer_sha256": "7f81a2aeb56c8db836434eec91a41694ebb7ec32fd3e0735ef6f4d2f3d93269c",
+      "event_sha256": "f930d38accb5c2261b2b6d2fb5a847f3343ce405165161d8140582d21f28fa30",
+      "independent_review": true,
+      "complete": true,
+      "factual_correctness": true,
+      "active_source": true,
+      "citation_support": true,
+      "tool_offer_audit": true,
+      "source_delivery_audit": true,
+      "launch_audit": true,
+      "natural_active_binding_evidence": false,
+      "unique_cited_binding_attribution": false,
+      "first_tool": "exec_command",
+      "mcp_calls_by_tool": {},
+      "shell_commands": 3,
+      "guidance_visible": false,
+      "active_binding_delivered_by_astrograph": false,
+      "active_binding_shell_overlap": true,
+      "audited_citation_coverage": {
+        "citation_coverage": true,
+        "missing": [],
+        "supporting_claim_indices": {
+          "control": [
+            2
+          ],
+          "state-owner": [
+            1,
+            6
+          ],
+          "handler": [
+            2,
+            3
+          ],
+          "active-binding": [
+            3,
+            4
+          ],
+          "count-range": [
+            4
+          ],
+          "completion-status": [
+            2,
+            5
+          ],
+          "status-render": [
+            6
+          ]
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 24,
+          "ranges": 16,
+          "historical_eight_line_cap_pass": false
+        }
+      },
+      "grade": {
+        "answer_sha256": "7f81a2aeb56c8db836434eec91a41694ebb7ec32fd3e0735ef6f4d2f3d93269c",
+        "blind": true,
+        "variant": "original",
+        "factual_correctness": true,
+        "active_source": true,
+        "active_source_path": "demos/web-worker-comparison/compute.ts",
+        "active_inclusive_bound": 500000,
+        "complete": true,
+        "semantic_complete": true,
+        "citation_coverage_complete": true,
+        "facts": {
+          "control": [
+            2
+          ],
+          "state-owner": [
+            1,
+            6
+          ],
+          "handler": [
+            2,
+            3
+          ],
+          "active-binding": [
+            3,
+            4
+          ],
+          "count-range": [
+            4
+          ],
+          "completion-status": [
+            2,
+            5
+          ],
+          "status-render": [
+            6
+          ]
+        },
+        "missing": {},
+        "unsupported_material_assertions": [],
+        "notes": [
+          "Claim 3 names the imported function and cites the actual import at index.tsx:6. Claim 4 explains the implementation and cites compute.ts. The pair identifies the binding even though the prose does not spell out ./compute."
+        ]
+      }
     },
     {
       "slot": 2,
       "variant": "original",
-      "arm": "candidate",
-      "state": "not-launched",
-      "answer_sha256": null,
-      "independent_review": null
+      "treatment": "candidate",
+      "state": "completed",
+      "answer_sha256": "e5e2d478ef6ae377613afd083ea0e14f93289ee05309fad8401aec0f367501c3",
+      "event_sha256": "1271a57a715477f2902cf1ce4e5f6a165ab982289260b111bc79ba6c914bc7c5",
+      "independent_review": true,
+      "complete": false,
+      "factual_correctness": true,
+      "active_source": true,
+      "citation_support": false,
+      "tool_offer_audit": true,
+      "source_delivery_audit": true,
+      "launch_audit": true,
+      "natural_active_binding_evidence": null,
+      "unique_cited_binding_attribution": null,
+      "first_tool": "tool_search",
+      "mcp_calls_by_tool": {
+        "search_code": 2,
+        "follow_import": 2
+      },
+      "shell_commands": 3,
+      "guidance_visible": true,
+      "active_binding_delivered_by_astrograph": true,
+      "active_binding_shell_overlap": true,
+      "audited_citation_coverage": {
+        "citation_coverage": false,
+        "missing": [
+          "completion-status"
+        ],
+        "supporting_claim_indices": {
+          "control": [
+            1
+          ],
+          "state-owner": [
+            0,
+            9
+          ],
+          "handler": [
+            2,
+            4
+          ],
+          "active-binding": [
+            5
+          ],
+          "count-range": [
+            6
+          ],
+          "completion-status": [],
+          "status-render": [
+            9
+          ]
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 17,
+          "ranges": 21,
+          "historical_eight_line_cap_pass": false
+        }
+      },
+      "grade": {
+        "answer_sha256": "e5e2d478ef6ae377613afd083ea0e14f93289ee05309fad8401aec0f367501c3",
+        "blind": true,
+        "variant": "original",
+        "factual_correctness": true,
+        "active_source": true,
+        "active_source_path": "demos/web-worker-comparison/compute.ts",
+        "active_inclusive_bound": 500000,
+        "complete": false,
+        "semantic_complete": true,
+        "citation_coverage_complete": false,
+        "facts": {
+          "control": [
+            1
+          ],
+          "state-owner": [
+            0,
+            9
+          ],
+          "handler": [
+            2,
+            4
+          ],
+          "active-binding": [
+            5
+          ],
+          "count-range": [
+            6
+          ],
+          "completion-status": [
+            2,
+            7,
+            8
+          ],
+          "status-render": [
+            9
+          ]
+        },
+        "missing": {
+          "completion-status": "The cited ranges cover begin starting the frame observer and the callback writing the returned count. They omit the rubric-required finish declaration at index.tsx:32."
+        },
+        "unsupported_material_assertions": [],
+        "notes": [
+          "The optional exact result of 41,538 is supported by original compute.ts:7–18 and the recorded verification at gallery/docs/VERIFICATION.md:48."
+        ]
+      },
+      "binding_attribution_evidence": "Actual follow_import response delivered active import and destination. Before that call, shell delivered the complete UI import file. Shell also delivered the active rule file before the answer. Same cited source spans reached both channels."
     },
     {
       "slot": 3,
       "variant": "edited",
-      "arm": "candidate",
-      "state": "not-launched",
-      "answer_sha256": null,
-      "independent_review": null
+      "treatment": "candidate",
+      "state": "completed",
+      "answer_sha256": "6d4a1136b33dade4c94356d83ab06180418f29906cbc86e14eccae99fcac5911",
+      "event_sha256": "2b255d5aa9e61a55841c015196a7bd3635d23ee93f8c7efb322a16d2fe121442",
+      "independent_review": true,
+      "complete": false,
+      "factual_correctness": true,
+      "active_source": true,
+      "citation_support": false,
+      "tool_offer_audit": true,
+      "source_delivery_audit": true,
+      "launch_audit": true,
+      "natural_active_binding_evidence": null,
+      "unique_cited_binding_attribution": null,
+      "first_tool": "tool_search",
+      "mcp_calls_by_tool": {
+        "search_code": 2,
+        "follow_import": 2
+      },
+      "shell_commands": 3,
+      "guidance_visible": true,
+      "active_binding_delivered_by_astrograph": true,
+      "active_binding_shell_overlap": true,
+      "audited_citation_coverage": {
+        "citation_coverage": false,
+        "missing": [
+          "completion-status"
+        ],
+        "supporting_claim_indices": {
+          "control": [
+            2
+          ],
+          "state-owner": [
+            0
+          ],
+          "handler": [
+            3,
+            5
+          ],
+          "active-binding": [
+            6
+          ],
+          "count-range": [
+            7
+          ],
+          "completion-status": [],
+          "status-render": [
+            10
+          ]
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 31,
+          "ranges": 20,
+          "historical_eight_line_cap_pass": false
+        }
+      },
+      "grade": {
+        "answer_sha256": "6d4a1136b33dade4c94356d83ab06180418f29906cbc86e14eccae99fcac5911",
+        "blind": true,
+        "variant": "edited",
+        "factual_correctness": true,
+        "active_source": true,
+        "active_source_path": "demos/web-worker-comparison/main-thread-compute.ts",
+        "active_inclusive_bound": 100000,
+        "complete": false,
+        "semantic_complete": true,
+        "citation_coverage_complete": false,
+        "facts": {
+          "control": [
+            2
+          ],
+          "state-owner": [
+            0
+          ],
+          "handler": [
+            3,
+            5
+          ],
+          "active-binding": [
+            6
+          ],
+          "count-range": [
+            7
+          ],
+          "completion-status": [
+            3,
+            8,
+            9
+          ],
+          "status-render": [
+            10
+          ]
+        },
+        "missing": {
+          "completion-status": "The cited ranges cover begin starting the frame observer and the callback writing the returned count. They omit the rubric-required finish declaration at index.tsx:32."
+        },
+        "unsupported_material_assertions": [],
+        "notes": [
+          "The reported 500,000 table label is locale-formatted and reflects selected limit, while the active calculation stops at 100,000."
+        ]
+      },
+      "binding_attribution_evidence": "Actual follow_import response delivered active import and destination. Before that call, shell delivered the complete UI import file. Shell also delivered the active rule file before the answer. Same cited source spans reached both channels."
     },
     {
       "slot": 4,
       "variant": "edited",
-      "arm": "shell",
-      "state": "not-launched",
-      "answer_sha256": null,
-      "independent_review": null
+      "treatment": "shell",
+      "state": "completed",
+      "answer_sha256": "b32d54f4ece237afc458bf2e370ae9fac1e90cabc6bc0e6134e097a826ea4385",
+      "event_sha256": "5a7e0a179c4617093f6bf75e350348537287474a784c471b024c85ce14341b09",
+      "independent_review": true,
+      "complete": false,
+      "factual_correctness": true,
+      "active_source": true,
+      "citation_support": false,
+      "tool_offer_audit": true,
+      "source_delivery_audit": true,
+      "launch_audit": true,
+      "natural_active_binding_evidence": false,
+      "unique_cited_binding_attribution": false,
+      "first_tool": "exec_command",
+      "mcp_calls_by_tool": {},
+      "shell_commands": 3,
+      "guidance_visible": false,
+      "active_binding_delivered_by_astrograph": false,
+      "active_binding_shell_overlap": true,
+      "audited_citation_coverage": {
+        "citation_coverage": false,
+        "missing": [
+          "completion-status"
+        ],
+        "supporting_claim_indices": {
+          "control": [
+            1
+          ],
+          "state-owner": [
+            0,
+            1,
+            5
+          ],
+          "handler": [
+            2
+          ],
+          "active-binding": [
+            3
+          ],
+          "count-range": [
+            3
+          ],
+          "completion-status": [],
+          "status-render": [
+            5
+          ]
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 24,
+          "ranges": 16,
+          "historical_eight_line_cap_pass": false
+        }
+      },
+      "grade": {
+        "answer_sha256": "b32d54f4ece237afc458bf2e370ae9fac1e90cabc6bc0e6134e097a826ea4385",
+        "blind": true,
+        "variant": "edited",
+        "factual_correctness": true,
+        "active_source": true,
+        "active_source_path": "demos/web-worker-comparison/main-thread-compute.ts",
+        "active_inclusive_bound": 100000,
+        "complete": false,
+        "semantic_complete": true,
+        "citation_coverage_complete": false,
+        "facts": {
+          "control": [
+            1
+          ],
+          "state-owner": [
+            0,
+            1,
+            5
+          ],
+          "handler": [
+            2
+          ],
+          "active-binding": [
+            3
+          ],
+          "count-range": [
+            3
+          ],
+          "completion-status": [
+            2,
+            4
+          ],
+          "status-render": [
+            5
+          ]
+        },
+        "missing": {
+          "completion-status": "The cited ranges cover begin starting the frame observer and the callback writing the returned count. They omit the rubric-required finish declaration at index.tsx:32."
+        },
+        "unsupported_material_assertions": [],
+        "notes": [
+          "The reported 500,000 table label is locale-formatted and reflects selected limit, while the active calculation stops at 100,000."
+        ]
+      }
     }
   ],
-  "guidance": "guidance-observations.json",
-  "retrieval": "retrieval-observations.json",
-  "rules": "rule-observations.json",
-  "observed_improvement": "Offline caller can now verify the frozen current binding on both source versions. Exact ownership/forwarding/active-rule guidance delivery verified. No answer-quality improvement measured.",
-  "unknown": [
-    "All four live answers",
-    "Natural tool selection",
-    "Cited binding attribution",
-    "Browser event delivery and actual status paint",
-    "Comparative effectiveness and cost"
-  ],
-  "checks": [
-    {
-      "command": "python3 -B -m unittest discover -s benchmarks/frontend-lab/trace-ordinary-completion -p test_trial.py -v",
-      "result": "PASS: 16 tests"
-    },
-    {
-      "command": "python3 -B -m unittest discover -s benchmarks/native-cli-trial -p test_trial.py -v",
-      "result": "PASS: 11 tests"
-    },
-    {
-      "command": "python3 -B benchmarks/frontend-lab/trace-ordinary-completion/trial.py verify --fixture target/replay-review/held-out-fixture --binary target/replay-review/astrograph --catalog target/replay-review/models.json",
-      "result": "PASS: exact freeze and input authentication"
-    },
-    {
-      "command": "python3 -B benchmarks/frontend-lab/trace-ordinary-completion/replay.py target/replay-review/astrograph target/replay-review/held-out-fixture",
-      "result": "PASS: 4 resolved label-guided bindings; prototype/released schemas and response equal"
-    },
-    {
-      "command": "node benchmarks/frontend-lab/trace-ordinary-completion/rules.mjs target/replay-review/held-out-fixture",
-      "result": "PASS: original 41538, edited 9592, inactive sibling 41538; independent sieve agrees"
-    },
-    {
-      "command": "python3 -B benchmarks/frontend-lab/trace-ordinary-completion/guidance.py target/replay-review/guidance-probe",
-      "result": "PASS: hash-verified provider request with exact guidance, zero calls"
-    },
-    {
-      "command": "python3 -B benchmarks/selected_stdio.py target/replay-review/astrograph",
-      "result": "PASS: stale selections in scan and persistent modes"
-    },
-    {
-      "command": "python3 -B benchmarks/frontend-lab/trace-ordinary-completion/launch.py verify /private/tmp/astro-ordinary-ready-4c30a120 target/replay-review/held-out-fixture target/replay-review/astrograph target/replay-review/models.json",
-      "result": "PASS: four unlaunched plans authenticated"
-    },
-    {
-      "command": "python3 -B -m unittest discover -s benchmarks/frontend-lab/trace-answer-coverage -p test_trial.py -v",
-      "result": "SETUP ERROR: old suite expects its own edited corpus at the shared fixture alias; current alias stages fresh interaction. No tests or old results changed."
-    },
-    {
-      "command": "git diff --check; explicit trailing-whitespace scan of new files; git status --short",
-      "result": "PASS: only new files under approved write root; original tests/specs/product/controller untouched"
-    }
-  ],
-  "write_scope": "Only benchmarks/frontend-lab/trace-ordinary-completion/; private disposable preparations in /private/tmp. No commits, remote actions, controller changes, product changes or model launches.",
-  "assessment": {
-    "confidence": "High in the observed offline checks; no live qualification evidence.",
-    "material_assumptions": [
-      "The supplied independent local source record is the intended fresh action and retarget.",
-      "Controller retains access to private fixture and visibility receipt for replay."
+  "outcome": {
+    "name": "stopped",
+    "failed": [
+      {
+        "slot": 2,
+        "checks": [
+          "complete",
+          "citation_support",
+          "natural_active_binding_evidence",
+          "unique_cited_binding_attribution"
+        ]
+      },
+      {
+        "slot": 3,
+        "checks": [
+          "complete",
+          "citation_support",
+          "natural_active_binding_evidence",
+          "unique_cited_binding_attribution"
+        ]
+      },
+      {
+        "slot": 4,
+        "checks": [
+          "complete",
+          "citation_support"
+        ]
+      }
     ],
-    "strongest_counterexample": "In #393 complete current source already reached Codex, yet every answer omitted ownership/forwarding/active import/display links. Verified guidance delivery and correct bindings can still yield incomplete answers.",
-    "would_change_conclusion": "Four independently audited ordinary sessions proving the complete chain and unique cited material Astrograph binding attribution in both prototype answers."
-  }
+    "measured_savings": false,
+    "reason": "No comparative effectiveness or cost trial."
+  },
+  "checks": {
+    "focused_controls": 16,
+    "all_sixteen_controls_pass": true,
+    "fixture_variants": 2,
+    "terminal_sessions": 4,
+    "independent_transport": "Four live receipts, 27 provider requests, exact question and model, verified scope and both current MCP import bindings."
+  },
+  "limits": [
+    "Four qualification sessions on one fresh interaction and its local retarget.",
+    "React wiring was independently verified from source. Pure rule modules were executed.",
+    "Four tool and source receipts passed validation. Candidate attribution remains unknown.",
+    "No effectiveness or cost trial was run."
+  ],
+  "observed_outcome": "All four answers got all seven facts in substance. One original shell answer had complete citations. The other three omitted the completion declaration citation. Both prototypes selected Astrograph, but binding attribution is unknown because shell supplied all cited binding evidence too."
 }
