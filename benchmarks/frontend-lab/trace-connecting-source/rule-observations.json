@@ -1,0 +1,20 @@
+{
+  "kind": "Actual pure-rule execution with generated links",
+  "rows": [
+    {
+      "variant": "original",
+      "direct": 1,
+      "indirect": 2,
+      "selectedRetained": true,
+      "unrelatedExcluded": true
+    },
+    {
+      "variant": "edited",
+      "direct": 1,
+      "indirect": 0,
+      "selectedRetained": true,
+      "unrelatedExcluded": true
+    }
+  ],
+  "limits": "Generated graph, not the build-time workspace graph. React event delivery, reset/remount and visible rendering remain source-inferred."
+}
