@@ -129,8 +129,8 @@ the binding tool. The [held-out qualification](https://github.com/mortenbroesby/
 also integrated as `stopped`. Both prototypes found the binding, but neither
 explained the hook-to-component connection. `frontend-trace-answer-coverage`
 tests whether source presentation is part of that gap. The source-supplied
-diagnostic cannot open the effectiveness gate. A new qualifying ordinary
-journey must precede any matched effectiveness comparison.
+diagnostic cannot open the effectiveness gate. A matched comparison must
+depend on a new ordinary-Codex qualification via its `@qualified` outcome.
 
 ## 4. Verify the boundaries identified in the comparator review
 
