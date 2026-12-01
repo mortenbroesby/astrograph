@@ -10,11 +10,18 @@ sys.path.insert(0, str(HERE.parent / "trace-connecting-source"))
 import guidance
 import trial as trace_trial
 
+native = trace_trial.load("delivery_native", trace_trial.ROOT / "benchmarks/native-cli-trial/preflight.py")
+VERSIONS = ("original", "edited")
+QUESTION = ("Use Astrograph search_code with query react-dom, limit 8, max_result_bytes 12000. "
+            "Then report whether it returned source rows and cite one returned match if present. "
+            "Do not use shell for this interface check.")
+DIRECT_VISIBILITY = 'mcp_servers.astrograph.omit_tools_from=["deferred"]'
+
 
 WIRE_RECORDER = "650047725eaef28732494bbd61a32edae0b873ea8d69388815be48e2dcab5a46"
 
 
-def staged_binary_sha256(stage):
+def staged_binary(stage):
     wrapper = stage / "tools/astrograph-local"
     assert not wrapper.is_symlink()
     raw = wrapper.read_text()
@@ -31,19 +38,26 @@ def staged_binary_sha256(stage):
     assert Path(output) == stage / "mcp-wire.jsonl"
     executable = Path(binary)
     assert executable.is_absolute() and executable.is_file()
-    return trace_trial.sha(executable)
+    return executable
 
 
 def checked_row(root, study, version, candidate, freeze, binary_sha256):
     stage = root / f"omit-deferred-{version}"
     corpus = stage / "corpus"
     plan = trace_trial.read(stage / "plan.json")
-    assert plan["argv"][0] == str(stage / "tools/astrograph-codex")
-    assert staged_binary_sha256(stage) == binary_sha256, "staged binary differs from reported digest"
-    assert 'mcp_servers.astrograph.omit_tools_from=["deferred"]' in plan["argv"]
-    assert trace_trial.sha(stage / "tools/codex") == freeze["client_executable_sha256"]
+    binary = staged_binary(stage)
+    assert trace_trial.sha(binary) == binary_sha256, "staged binary differs from reported digest"
+    client = (stage / "tools/codex").resolve()
+    assert trace_trial.sha(client) == freeze["client_executable_sha256"]
     assert trace_trial.sha(stage / "client-config/models.json") == freeze["model_catalog_sha256"]
-    assert trace_trial.sha(stage / "tools/astrograph-codex") == freeze["artifact_sha256"]["bin/astrograph-codex"]
+    launcher = stage / "tools/astrograph-codex"
+    assert not launcher.is_symlink()
+    assert trace_trial.sha(launcher) == freeze["artifact_sha256"]["bin/astrograph-codex"]
+    expected = trace_trial.command("candidate", stage, binary, client, QUESTION)
+    expected[-1:-1] = ["-c", DIRECT_VISIBILITY]
+    stages = [root / f"omit-deferred-{kind}" for kind in VERSIONS]
+    native.scope(expected, corpus, [*stages, Path("/private/var/tmp")], stage, "mcp")
+    assert plan["argv"] == expected, "staged launcher arguments differ"
     trace_trial.verify_source(corpus, version, study)
     trace, requests, calls = guidance.requests(stage)
     call, = calls
@@ -78,6 +92,9 @@ def checked_row(root, study, version, candidate, freeze, binary_sha256):
     assert wire_bytes <= arguments["max_result_bytes"]
 
     first = requests[0]
+    user_messages = ["".join(part.get("text", "") for part in item.get("content", []))
+                     for item in first["input"] if item.get("role") == "user"]
+    assert user_messages.count(expected[-1]) == 1, "recorded provider prompt differs"
     assert first["model"] == freeze["settings"]["model"]
     assert first["reasoning"]["effort"] == freeze["settings"]["effort"]
     tools = first.get("tools", []) + [tool for item in first["input"]
@@ -106,6 +123,7 @@ def checked_row(root, study, version, candidate, freeze, binary_sha256):
 
 
 def run(released, candidate):
+    released, candidate = released.resolve(), candidate.resolve()
     freeze = trace_trial.read(HERE.parent / "trace-connecting-source" / "freeze.json")
     study = freeze["interactions"]["dependency-map"]
     old, new = (trace_trial.read(root / "summary.json") for root in (released, candidate))
@@ -113,7 +131,7 @@ def run(released, candidate):
         assert old[key] == new[key]
     assert new["client_sha256"] == freeze["client_executable_sha256"]
     assert new["catalog_sha256"] == freeze["model_catalog_sha256"]
-    assert new["config_delta"] == 'mcp_servers.astrograph.omit_tools_from=["deferred"]'
+    assert new["config_delta"] == DIRECT_VISIBILITY
     assert old["binary_sha256"] == freeze["binary_sha256"]
     assert old["binary_sha256"] != new["binary_sha256"]
     return {
@@ -123,8 +141,8 @@ def run(released, candidate):
         "config_delta": new["config_delta"],
         "released_binary_sha256": old["binary_sha256"],
         "candidate_binary_sha256": new["binary_sha256"],
-        "released": [checked_row(released, study, version, False, freeze, old["binary_sha256"]) for version in ("original", "edited")],
-        "candidate": [checked_row(candidate, study, version, True, freeze, new["binary_sha256"]) for version in ("original", "edited")],
+        "released": [checked_row(released, study, version, False, freeze, old["binary_sha256"]) for version in VERSIONS],
+        "candidate": [checked_row(candidate, study, version, True, freeze, new["binary_sha256"]) for version in VERSIONS],
     }
 
 
