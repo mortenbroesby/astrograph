@@ -103,11 +103,14 @@ retarget the implementation.
   Astrograph and cited matching binding evidence. Shell supplied the same
   cited lines. All six missed the full chain.
   [Held-out result](https://github.com/mortenbroesby/astrograph/pull/391)
-- [ ] Hold the question and exact evidence constant. Test whether presenting
-  the evidence in causal order helps Codex explain ownership, forwarding and
-  the state change on both source versions. Use the result to choose an
-  intervention, then verify the complete journey in ordinary Codex on a
-  fresh, independently labeled interaction.
+- [x] Compare two orders of the same complete evidence. Causal order covered
+  five of ten required facts on both versions. Source order covered two and
+  three. All four missed the complete chain.
+  [Answer-order result](https://github.com/mortenbroesby/astrograph/pull/393)
+- [ ] Verify a complete trace in ordinary Codex on a fresh, independently
+  labeled interaction and its retarget. The answer must show who owns the
+  state, how the control reaches it, and which implementation is active.
+  Test one generic source-proof instruction in the prototype.
 - [ ] Run matched, fresh shell-only and Astrograph-available sessions with
   identical plain-language questions and equivalent source, model and budget
   settings. Give neither arm a tool, file or symbol hint. Verify that Codex
@@ -127,10 +130,12 @@ integrated as `stopped`. Both directed sessions received the current import
 lines and omitted them from their answers. Neither discovery response offered
 the binding tool. The [held-out qualification](https://github.com/mortenbroesby/astrograph/pull/391)
 also integrated as `stopped`. Both prototypes found the binding, but neither
-explained the hook-to-component connection. `frontend-trace-answer-coverage`
-tests whether source presentation is part of that gap. The source-supplied
-diagnostic cannot open the effectiveness gate. A matched comparison must
-depend on a new ordinary-Codex qualification via its `@qualified` outcome.
+explained the hook-to-component connection. The [answer-order diagnostic](https://github.com/mortenbroesby/astrograph/pull/393)
+confirmed that the complete evidence reached Codex and that all answers still
+omitted the ownership and forwarding links. `frontend-trace-ordinary-completion`
+tests whether a generic request for proof of those steps helps complete the
+whole journey. A matched comparison requires
+`frontend-trace-ordinary-completion@qualified`.
 
 ## 4. Verify the boundaries identified in the comparator review
 
