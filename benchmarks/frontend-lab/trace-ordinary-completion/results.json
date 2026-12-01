@@ -1,0 +1,103 @@
+{
+  "status": "prepared; controller pre-dispatch review and anchoring pending",
+  "outcome": null,
+  "base": "4c30a1200c1f43727c97be281a5b5a5b99fba735",
+  "freeze_sha256": "72c7498cae4230ed9925cb90ea38b1fd33c3386b34257f402129cea6afd2366a",
+  "slots": [
+    {
+      "slot": 1,
+      "variant": "original",
+      "arm": "shell",
+      "state": "not-launched",
+      "answer_sha256": null,
+      "independent_review": null
+    },
+    {
+      "slot": 2,
+      "variant": "original",
+      "arm": "candidate",
+      "state": "not-launched",
+      "answer_sha256": null,
+      "independent_review": null
+    },
+    {
+      "slot": 3,
+      "variant": "edited",
+      "arm": "candidate",
+      "state": "not-launched",
+      "answer_sha256": null,
+      "independent_review": null
+    },
+    {
+      "slot": 4,
+      "variant": "edited",
+      "arm": "shell",
+      "state": "not-launched",
+      "answer_sha256": null,
+      "independent_review": null
+    }
+  ],
+  "guidance": "guidance-observations.json",
+  "retrieval": "retrieval-observations.json",
+  "rules": "rule-observations.json",
+  "observed_improvement": "Offline caller can now verify the frozen current binding on both source versions. Exact ownership/forwarding/active-rule guidance delivery verified. No answer-quality improvement measured.",
+  "unknown": [
+    "All four live answers",
+    "Natural tool selection",
+    "Cited binding attribution",
+    "Browser event delivery and actual status paint",
+    "Comparative effectiveness and cost"
+  ],
+  "checks": [
+    {
+      "command": "python3 -B -m unittest discover -s benchmarks/frontend-lab/trace-ordinary-completion -p test_trial.py -v",
+      "result": "PASS: 16 tests"
+    },
+    {
+      "command": "python3 -B -m unittest discover -s benchmarks/native-cli-trial -p test_trial.py -v",
+      "result": "PASS: 11 tests"
+    },
+    {
+      "command": "python3 -B benchmarks/frontend-lab/trace-ordinary-completion/trial.py verify --fixture target/replay-review/held-out-fixture --binary target/replay-review/astrograph --catalog target/replay-review/models.json",
+      "result": "PASS: exact freeze and input authentication"
+    },
+    {
+      "command": "python3 -B benchmarks/frontend-lab/trace-ordinary-completion/replay.py target/replay-review/astrograph target/replay-review/held-out-fixture",
+      "result": "PASS: 4 resolved label-guided bindings; prototype/released schemas and response equal"
+    },
+    {
+      "command": "node benchmarks/frontend-lab/trace-ordinary-completion/rules.mjs target/replay-review/held-out-fixture",
+      "result": "PASS: original 41538, edited 9592, inactive sibling 41538; independent sieve agrees"
+    },
+    {
+      "command": "python3 -B benchmarks/frontend-lab/trace-ordinary-completion/guidance.py /private/tmp/astro-ordinary-visibility.xtmlgfqr",
+      "result": "PASS: hash-verified provider request with exact guidance, zero calls"
+    },
+    {
+      "command": "python3 -B benchmarks/selected_stdio.py target/replay-review/astrograph",
+      "result": "PASS: stale selections in scan and persistent modes"
+    },
+    {
+      "command": "python3 -B benchmarks/frontend-lab/trace-ordinary-completion/launch.py verify /private/tmp/astro-ordinary-ready-4c30a120 target/replay-review/held-out-fixture target/replay-review/astrograph target/replay-review/models.json",
+      "result": "PASS: four unlaunched plans authenticated"
+    },
+    {
+      "command": "python3 -B -m unittest discover -s benchmarks/frontend-lab/trace-answer-coverage -p test_trial.py -v",
+      "result": "SETUP ERROR: old suite expects its own edited corpus at the shared fixture alias; current alias stages fresh interaction. No tests or old results changed."
+    },
+    {
+      "command": "git diff --check; explicit trailing-whitespace scan of new files; git status --short",
+      "result": "PASS: only new files under approved write root; original tests/specs/product/controller untouched"
+    }
+  ],
+  "write_scope": "Only benchmarks/frontend-lab/trace-ordinary-completion/; private disposable preparations in /private/tmp. No commits, remote actions, controller changes, product changes or model launches.",
+  "assessment": {
+    "confidence": "High in the observed offline checks; no live qualification evidence.",
+    "material_assumptions": [
+      "The supplied independent local source record is the intended fresh action and retarget.",
+      "Controller retains access to private fixture and visibility receipt for replay."
+    ],
+    "strongest_counterexample": "In #393 complete current source already reached Codex, yet every answer omitted ownership/forwarding/active import/display links. Verified guidance delivery and correct bindings can still yield incomplete answers.",
+    "would_change_conclusion": "Four independently audited ordinary sessions proving the complete chain and unique cited material Astrograph binding attribution in both prototype answers."
+  }
+}

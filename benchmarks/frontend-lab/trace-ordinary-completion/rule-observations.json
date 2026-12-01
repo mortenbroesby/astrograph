@@ -1,0 +1,24 @@
+{
+  "kind": "actual-rule-execution",
+  "rows": [
+    {
+      "variant": "original",
+      "active": "compute.ts",
+      "selected": 500000,
+      "inclusive_bound": 500000,
+      "observed_count": 41538,
+      "independent_sieve": true,
+      "inactive_count": null
+    },
+    {
+      "variant": "edited",
+      "active": "main-thread-compute.ts",
+      "selected": 500000,
+      "inclusive_bound": 100000,
+      "observed_count": 9592,
+      "independent_sieve": true,
+      "inactive_count": 41538
+    }
+  ],
+  "limits": "Pure TypeScript calculation; React event delivery, frame completion and status rendering inferred from source."
+}

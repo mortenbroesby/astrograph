@@ -1,0 +1,47 @@
+{
+  "kind": "label-guided public stdio diagnostic",
+  "rows": [
+    {
+      "variant": "original",
+      "arm": "released",
+      "status": "resolved",
+      "import_path": "demos/web-worker-comparison/index.tsx",
+      "destination_path": "demos/web-worker-comparison/compute.ts",
+      "exact_source_bytes": true,
+      "exact_lines": true,
+      "binding_sha256": "c4645b0831f85875975fbcb3d720381251ecc5dc7898eae606d48590a1663517"
+    },
+    {
+      "variant": "original",
+      "arm": "candidate",
+      "status": "resolved",
+      "import_path": "demos/web-worker-comparison/index.tsx",
+      "destination_path": "demos/web-worker-comparison/compute.ts",
+      "exact_source_bytes": true,
+      "exact_lines": true,
+      "binding_sha256": "c4645b0831f85875975fbcb3d720381251ecc5dc7898eae606d48590a1663517"
+    },
+    {
+      "variant": "edited",
+      "arm": "released",
+      "status": "resolved",
+      "import_path": "demos/web-worker-comparison/index.tsx",
+      "destination_path": "demos/web-worker-comparison/main-thread-compute.ts",
+      "exact_source_bytes": true,
+      "exact_lines": true,
+      "binding_sha256": "449b44ca264a4526f6df17bbc5909a69d9a31fec99411d9fe0ec123f1da011ab"
+    },
+    {
+      "variant": "edited",
+      "arm": "candidate",
+      "status": "resolved",
+      "import_path": "demos/web-worker-comparison/index.tsx",
+      "destination_path": "demos/web-worker-comparison/main-thread-compute.ts",
+      "exact_source_bytes": true,
+      "exact_lines": true,
+      "binding_sha256": "449b44ca264a4526f6df17bbc5909a69d9a31fec99411d9fe0ec123f1da011ab"
+    }
+  ],
+  "schema_and_binding_equivalence": true,
+  "limits": "Supplied path/name; this is not natural client adoption, answer citation or browser execution."
+}

@@ -1,0 +1,13 @@
+{
+  "base": "4c30a1200c1f43727c97be281a5b5a5b99fba735",
+  "developer_failure": "All four prior answers omitted state ownership, handler return, component forwarding, active import proof and state-to-display handoff despite complete source delivery.",
+  "prior": "benchmarks/frontend-lab/trace-answer-coverage/results.json",
+  "fresh_action": "Room to think / Compare on main thread",
+  "initial_command": "python3 -B benchmarks/frontend-lab/trace-ordinary-completion/trial.py verify --fixture target/replay-review/held-out-fixture --binary target/replay-review/astrograph --catalog target/replay-review/models.json",
+  "exit_code": 2,
+  "error": "trial.py does not exist",
+  "distinction": "Missing runner is setup failure; prior incomplete explanations remain the developer failure. No fresh model call performed.",
+  "prior_sha256": "62202892ab52351235694ee1c74b4e7b68d5959b9ac966f8150f1b6987c91133",
+  "prior_complete_answers": 0,
+  "prior_attempts": 4
+}

@@ -1,0 +1,703 @@
+{
+  "version": 1,
+  "base": "4c30a1200c1f43727c97be281a5b5a5b99fba735",
+  "contract": {
+    "id": "frontend-trace-ordinary-completion",
+    "status": "approved",
+    "depends_on": [
+      "frontend-trace-answer-coverage"
+    ],
+    "allowed_outcomes": [
+      "stopped",
+      "qualified"
+    ],
+    "goal": "Demonstrate the complete source-backed control-to-state explanation in ordinary Codex on a fresh frontend interaction, before and after retargeting.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "In #393, causal ordering covered five of ten facts on both source versions. No answer completed the trace. All omitted ownership, forwarding, active import proof and the state-to-display connection despite the complete source packets.",
+      "developer_benefit": "From one plain question, a developer can verify which state changes, the full route to it, and the active rule after retargeting.",
+      "priority": "P1 developer-journey qualification. Only a qualified outcome clears the separate matched effectiveness gate."
+    },
+    "acceptance": [
+      "Independently label a fresh frontend action and a local implementation retarget. Freeze material causal links and exact citation alternatives, including state ownership, control forwarding and the active implementation. Require display or follow-on effects only when they are part of the user-visible question. Freeze one plain shared question with no tool, file or symbol hints, plus stale, inactive-sibling and omitted-link controls.",
+      "Run exactly one fresh shell and one fresh Astrograph-prototype session on each version, with the same pinned client, model, effort, prompt, isolation and budgets. Give neither arm source excerpts. Keep the prototype in the benchmark and change only one generic client-visible guidance surface. Before dispatch, verify exact client delivery of guidance that asks for source evidence of state ownership, forwarding and the active rule. Keep product interfaces and reusable controller unchanged.",
+      "Retain all four sessions and independently audit tool offer, naturally selected calls, source delivery, final citations and answer correctness. Qualify only when every answer proves the complete current-source chain and, in both prototype answers, a cited material binding span is independently attributable to an actual Astrograph response. Report overlapping shell evidence as unknown attribution unless uniquely verified. Record stopped with exact misses otherwise. No comparative effectiveness or cost trial."
+    ],
+    "specs": [
+      "openspec/changes/trace-frontend-behavior/tasks.md",
+      "specs/architecture/agent-interfaces.md",
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/trace-ordinary-completion/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  "question": "In Room to think, with 500,000 selected, what happens when I click Compare on main thread? Trace how the button reaches the calculation, what range it actually counts, and which component owns the state behind the status line. Cite the source at each step.",
+  "answer_format": " Return only JSON with a claims array; each claim has text and citations [{path,start,end}]. Use checkout-relative paths and one-based inclusive line ranges.",
+  "treatment": {
+    "surface": "initialize.result.instructions",
+    "text": "Trace the action from the control to the state change. State where the live state is owned and cite each callback, dispatch, or commit that carries the action there. For a local TS/TSX import, use follow_import to resolve the active implementation and cite the import and rule. Use one cited claim for each step so no link is implicit.",
+    "product_change": false,
+    "control": "Shell only; no MCP server or guidance.",
+    "delivery": "Exact instructions in developer-role source guidance, verified before dispatch."
+  },
+  "source_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+  "source_tree": "48cf57078af22a87803f92059ccc4e4478211380",
+  "source_pins": {
+    "original": {
+      "files": 566,
+      "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+    },
+    "edited": {
+      "files": 567,
+      "manifest_sha256": "515b66f8fec201ba92f31633fce2bdd5cec74cd5d7a48e2f88b19630415b49af"
+    }
+  },
+  "tasks": {
+    "original": [
+      {
+        "id": "control",
+        "path": "demos/web-worker-comparison/index.tsx",
+        "blob": "b7d3f75e13ebc0fbc2f249ddc4bbc5b3e63ec4ed",
+        "expected": "Named button forwards click to runMain.",
+        "alternatives": [
+          [
+            [
+              120,
+              121
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              4207,
+              4321
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "state-owner",
+        "path": "demos/web-worker-comparison/index.tsx",
+        "blob": "b7d3f75e13ebc0fbc2f249ddc4bbc5b3e63ec4ed",
+        "expected": "Workers owns the selected limit and status state.",
+        "alternatives": [
+          [
+            [
+              16,
+              17
+            ],
+            [
+              20,
+              20
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              696,
+              778
+            ],
+            [
+              905,
+              954
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "handler",
+        "path": "demos/web-worker-comparison/index.tsx",
+        "blob": "b7d3f75e13ebc0fbc2f249ddc4bbc5b3e63ec4ed",
+        "expected": "runMain begins main mode and synchronously passes countPrimes(limit) result to finish.",
+        "alternatives": [
+          [
+            [
+              83,
+              84
+            ],
+            [
+              86,
+              86
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              2783,
+              2831
+            ],
+            [
+              2871,
+              2971
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "active-binding",
+        "path": "demos/web-worker-comparison/index.tsx",
+        "blob": "b7d3f75e13ebc0fbc2f249ddc4bbc5b3e63ec4ed",
+        "expected": "Local named import binds countPrimes to the current implementation.",
+        "alternatives": [
+          [
+            [
+              6,
+              6
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              287,
+              327
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "count-range",
+        "path": "demos/web-worker-comparison/compute.ts",
+        "blob": "0f9c06665372e29a0c7972d1ab371226ca2737ca",
+        "expected": "Counts 2 plus odd primes through the active inclusive bound: 500,000 original; capped at 100,000 edited.",
+        "alternatives": [
+          [
+            [
+              7,
+              8
+            ],
+            [
+              18,
+              18
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              237,
+              348
+            ],
+            [
+              567,
+              582
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "completion-status",
+        "path": "demos/web-worker-comparison/index.tsx",
+        "blob": "b7d3f75e13ebc0fbc2f249ddc4bbc5b3e63ec4ed",
+        "expected": "finish registers the frame completion callback, which writes the returned count into status.",
+        "alternatives": [
+          [
+            [
+              32,
+              32
+            ],
+            [
+              41,
+              41
+            ],
+            [
+              46,
+              46
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1232,
+              1279
+            ],
+            [
+              1474,
+              1511
+            ],
+            [
+              1686,
+              1785
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "status-render",
+        "path": "demos/web-worker-comparison/index.tsx",
+        "blob": "b7d3f75e13ebc0fbc2f249ddc4bbc5b3e63ec4ed",
+        "expected": "The status region renders that same component-owned status state.",
+        "alternatives": [
+          [
+            [
+              150,
+              151
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              5538,
+              5601
+            ]
+          ]
+        ]
+      }
+    ],
+    "edited": [
+      {
+        "id": "control",
+        "path": "demos/web-worker-comparison/index.tsx",
+        "blob": "00b7ec04778a34827c2c9e0432150ead78c9fad5",
+        "expected": "Named button forwards click to runMain.",
+        "alternatives": [
+          [
+            [
+              120,
+              121
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              4219,
+              4333
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "state-owner",
+        "path": "demos/web-worker-comparison/index.tsx",
+        "blob": "00b7ec04778a34827c2c9e0432150ead78c9fad5",
+        "expected": "Workers owns the selected limit and status state.",
+        "alternatives": [
+          [
+            [
+              16,
+              17
+            ],
+            [
+              20,
+              20
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              708,
+              790
+            ],
+            [
+              917,
+              966
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "handler",
+        "path": "demos/web-worker-comparison/index.tsx",
+        "blob": "00b7ec04778a34827c2c9e0432150ead78c9fad5",
+        "expected": "runMain begins main mode and synchronously passes countPrimes(limit) result to finish.",
+        "alternatives": [
+          [
+            [
+              83,
+              84
+            ],
+            [
+              86,
+              86
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              2795,
+              2843
+            ],
+            [
+              2883,
+              2983
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "active-binding",
+        "path": "demos/web-worker-comparison/index.tsx",
+        "blob": "00b7ec04778a34827c2c9e0432150ead78c9fad5",
+        "expected": "Local named import binds countPrimes to the current implementation.",
+        "alternatives": [
+          [
+            [
+              6,
+              6
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              287,
+              339
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "count-range",
+        "path": "demos/web-worker-comparison/main-thread-compute.ts",
+        "blob": "a6cee0ed35a67df279a86454758be2fc0561ba90",
+        "expected": "Counts 2 plus odd primes through the active inclusive bound: 500,000 original; capped at 100,000 edited.",
+        "alternatives": [
+          [
+            [
+              7,
+              9
+            ],
+            [
+              19,
+              19
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              237,
+              404
+            ],
+            [
+              623,
+              638
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "completion-status",
+        "path": "demos/web-worker-comparison/index.tsx",
+        "blob": "00b7ec04778a34827c2c9e0432150ead78c9fad5",
+        "expected": "finish registers the frame completion callback, which writes the returned count into status.",
+        "alternatives": [
+          [
+            [
+              32,
+              32
+            ],
+            [
+              41,
+              41
+            ],
+            [
+              46,
+              46
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1244,
+              1291
+            ],
+            [
+              1486,
+              1523
+            ],
+            [
+              1698,
+              1797
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "status-render",
+        "path": "demos/web-worker-comparison/index.tsx",
+        "blob": "00b7ec04778a34827c2c9e0432150ead78c9fad5",
+        "expected": "The status region renders that same component-owned status state.",
+        "alternatives": [
+          [
+            [
+              150,
+              151
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              5550,
+              5613
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "source_review": {
+    "path": "target/replay-review/held-out-source.md",
+    "sha256": "8d96f231897e5ee67e3a19baa5fac3ba744786519cedbfaed3e82fa6048d9513",
+    "independent": true,
+    "scope": "Independent action, retarget and labels; exact freeze review reserved for controller."
+  },
+  "guidance_preflight": {
+    "scored": false,
+    "requests": 1,
+    "tool_calls": 0,
+    "exact_guidance_visible": true,
+    "surface": "developer-role tool source description",
+    "pins": {
+      "astrograph-codex": "7a18bccd1798de8c3dbeacaf29b65a36116ee6538827599b0d2ec31e8cfe5c97",
+      "astrograph": "45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281",
+      "codex": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+      "models.json": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec"
+    },
+    "trace_sha256": "a12388ccf25e40d9b016fac9dd06a9f7b68a55a388a7e64352b3602dbeabd7ef",
+    "guidance_sha256": "70490def278d0e8282d6795067ba2be8e7537a16e8d00e32367d75f2766b44f6",
+    "model": "gpt-6.1-sol",
+    "limits": "No study question or source. Verifies delivery, not natural selection or answer improvement."
+  },
+  "source_policy": "Local Frontend Lab corpus; publish identities and original labels, no source or private transcripts.",
+  "retarget": "Copy compute.ts to main-thread-compute.ts; cap inclusive bound at 100_000; change only index.tsx local countPrimes import. Old worker target remains.",
+  "expected_count": {
+    "original": 41538,
+    "edited": 9592
+  },
+  "roster": [
+    {
+      "slot": 1,
+      "variant": "original",
+      "arm": "shell"
+    },
+    {
+      "slot": 2,
+      "variant": "original",
+      "arm": "candidate"
+    },
+    {
+      "slot": 3,
+      "variant": "edited",
+      "arm": "candidate"
+    },
+    {
+      "slot": 4,
+      "variant": "edited",
+      "arm": "shell"
+    }
+  ],
+  "settings": {
+    "client": "codex-cli 0.162.1",
+    "model": "gpt-6.1-sol",
+    "effort": "low",
+    "context_window": 500000,
+    "deadline_seconds": 100,
+    "max_launches_per_slot": 1,
+    "token_limit": null,
+    "money_limit": null,
+    "isolation": "Private ephemeral profile, full source export, empty per-slot cache; no shell network; own source only.",
+    "prompt": "In Room to think, with 500,000 selected, what happens when I click Compare on main thread? Trace how the button reaches the calculation, what range it actually counts, and which component owns the state behind the status line. Cite the source at each step. Return only JSON with a claims array; each claim has text and citations [{path,start,end}]. Use checkout-relative paths and one-based inclusive line ranges.",
+    "tool_hints": false,
+    "launcher": "Unchanged bin/astrograph-codex.",
+    "command_templates": {
+      "shell": [
+        "/CLIENT",
+        "exec",
+        "--ignore-user-config",
+        "--ignore-rules",
+        "--ephemeral",
+        "--skip-git-repo-check",
+        "--disable",
+        "apps",
+        "--disable",
+        "plugins",
+        "--disable",
+        "memories",
+        "--disable",
+        "multi_agent",
+        "--disable",
+        "hooks",
+        "--enable",
+        "skip_host_skill_discovery",
+        "-c",
+        "project_doc_max_bytes=0",
+        "-c",
+        "web_search=\"disabled\"",
+        "-c",
+        "approval_policy=\"never\"",
+        "-c",
+        "default_permissions=\"trial\"",
+        "-c",
+        "permissions.trial.filesystem={\":root\"=\"read\",\"/Users\"=\"deny\",\"/private/tmp\"=\"deny\",\"/private/var/folders\"=\"deny\",\"/SLOT/corpus\"=\"read\"}",
+        "-c",
+        "permissions.trial.network.enabled=false",
+        "-m",
+        "gpt-6.1-sol",
+        "-c",
+        "model_reasoning_effort=\"low\"",
+        "-c",
+        "model_context_window=500000",
+        "--json",
+        "-o",
+        "/SLOT/answer",
+        "-c",
+        "model_catalog_json=\"/SLOT/client-config/models.json\"",
+        "-c",
+        "cli_auth_credentials_store=\"file\"",
+        "--disable",
+        "incremental_tools",
+        "--disable",
+        "code_mode_host",
+        "--disable",
+        "code_mode",
+        "--disable",
+        "code_mode_only",
+        "--disable",
+        "code_mode_tool_search",
+        "--disable",
+        "tool_suggest",
+        "--disable",
+        "remote_plugin",
+        "--disable",
+        "multi_agent_v2",
+        "--disable",
+        "sleep_tool",
+        "--disable",
+        "goals",
+        "--disable",
+        "image_generation",
+        "--disable",
+        "view_image",
+        "In Room to think, with 500,000 selected, what happens when I click Compare on main thread? Trace how the button reaches the calculation, what range it actually counts, and which component owns the state behind the status line. Cite the source at each step. Return only JSON with a claims array; each claim has text and citations [{path,start,end}]. Use checkout-relative paths and one-based inclusive line ranges."
+      ],
+      "candidate": [
+        "/SLOT/tools/astrograph-codex",
+        "/SLOT/corpus",
+        "exec",
+        "--ignore-user-config",
+        "--ignore-rules",
+        "--ephemeral",
+        "--skip-git-repo-check",
+        "--disable",
+        "apps",
+        "--disable",
+        "plugins",
+        "--disable",
+        "memories",
+        "--disable",
+        "multi_agent",
+        "--disable",
+        "hooks",
+        "--enable",
+        "skip_host_skill_discovery",
+        "-c",
+        "project_doc_max_bytes=0",
+        "-c",
+        "web_search=\"disabled\"",
+        "-c",
+        "approval_policy=\"never\"",
+        "-c",
+        "default_permissions=\"trial\"",
+        "-c",
+        "permissions.trial.filesystem={\":root\"=\"read\",\"/Users\"=\"deny\",\"/private/tmp\"=\"deny\",\"/private/var/folders\"=\"deny\",\"/SLOT/corpus\"=\"read\"}",
+        "-c",
+        "permissions.trial.network.enabled=false",
+        "-m",
+        "gpt-6.1-sol",
+        "-c",
+        "model_reasoning_effort=\"low\"",
+        "-c",
+        "model_context_window=500000",
+        "--json",
+        "-o",
+        "/SLOT/answer",
+        "-c",
+        "mcp_servers.astrograph.env={ASTROGRAPH_CACHE_DIR=\"/SLOT/cache\"}",
+        "-c",
+        "mcp_servers.astrograph.required=true",
+        "-c",
+        "model_catalog_json=\"/SLOT/client-config/models.json\"",
+        "-c",
+        "cli_auth_credentials_store=\"file\"",
+        "--disable",
+        "incremental_tools",
+        "--disable",
+        "code_mode_host",
+        "--disable",
+        "code_mode",
+        "--disable",
+        "code_mode_only",
+        "--disable",
+        "code_mode_tool_search",
+        "--disable",
+        "tool_suggest",
+        "--disable",
+        "remote_plugin",
+        "--disable",
+        "multi_agent_v2",
+        "--disable",
+        "sleep_tool",
+        "--disable",
+        "goals",
+        "--disable",
+        "image_generation",
+        "--disable",
+        "view_image",
+        "In Room to think, with 500,000 selected, what happens when I click Compare on main thread? Trace how the button reaches the calculation, what range it actually counts, and which component owns the state behind the status line. Cite the source at each step. Return only JSON with a claims array; each claim has text and citations [{path,start,end}]. Use checkout-relative paths and one-based inclusive line ranges."
+      ]
+    }
+  },
+  "client_executable_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+  "binary_sha256": "45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281",
+  "model_catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
+  "artifact_sha256": {
+    "benchmarks/frontend-lab/trace-ordinary-completion/trial.py": "0a60c465d84f90eda0547792fea5f80d79032797df258c3317ea71c31c56a2b7",
+    "benchmarks/frontend-lab/trace-ordinary-completion/proxy.py": "6f51ffd4607831c98bca9a2c7d13c18a90ae1c7b9fbd6cd58be5bc587e720a84",
+    "benchmarks/frontend-lab/trace-ordinary-completion/launch.py": "46c05ff118df4f61bb9a489596863ec50ff392490ce9f2facf0032c53c7da465",
+    "benchmarks/frontend-lab/trace-ordinary-completion/collect.py": "d50aa52fbb9a9c14d7ba8996f9cd0bf66b498252802a99f68fa5e5fea90ed69c",
+    "benchmarks/frontend-lab/trace-ordinary-completion/replay.py": "eaf2faae319cac0649e4768d05f9a59f6da1dc9dcdd7dbf7ec92167df3ea1f25",
+    "benchmarks/frontend-lab/trace-ordinary-completion/rules.mjs": "f8daeb2d092b1552576aeb5a16363c2aac3255e94549d99813f6866ea8a8a2a1",
+    "benchmarks/frontend-lab/trace-ordinary-completion/test_trial.py": "2c87daf0ba359896f5854f7d8753ffddbeb5af6015524e637a2e0a2c02f36512",
+    "benchmarks/frontend-lab/trace-ordinary-completion/guidance.py": "3ab943120e6a043e6fe022370e7e00e10bec3987a9ec812c9f0f51bc96081c3c",
+    "bin/astrograph-codex": "7a18bccd1798de8c3dbeacaf29b65a36116ee6538827599b0d2ec31e8cfe5c97",
+    "benchmarks/native-cli-trial/preflight.py": "48e6e7377b837efbc0ccf55ad6bef45cf2eb134b636a0a4f0c1785a96cef8499",
+    "benchmarks/native-cli-trial/audit.py": "0845dff52d80481e5966a09c78f7deb5174fdb430d963516ea1726654b0198f4",
+    "benchmarks/frontend-lab/trace-qualification/qualification.py": "b48f0563ea2dbe6c67d5e6e1b053f97655ae6d72cefc9c911d14098b45581461",
+    "benchmarks/frontend-lab/trace-qualification/collect.py": "a589f435cfd286893437e88f3375efd69d27a0e9c26eefafc4e70435aff49780",
+    "benchmarks/frontend-lab/grounded-trace-pairs/study.py": "bc1686ac82282841796c16fade9c3483779f785c5939cf36a2040cef3f5aa96e",
+    "benchmarks/frontend-lab/grounded-trace-pairs/audit_live.py": "d3c5592d0c5b1b88dc0d5e460bcc004cf0c9527e8619a9709db1342f662ca557",
+    "benchmarks/zustand-heldout/matched/capture.py": "2ec8a4b0cc6f0568d82b1ae83cb7ef077f24ba6a6a9115d05a9efe6e34e6beb5",
+    "openspec/changes/trace-frontend-behavior/tasks.md": "20320e14ba57fba9fe7416f9761fcb6d5738dce2154361fbf538521d6657e828",
+    "specs/architecture/agent-interfaces.md": "76b90435307786cc6305ae13db81b54bae25fd7d475baaf21eed24551f30481a",
+    "specs/implementation/benchmarks.md": "b624d60124c478d5eac0b206f36218dbb584a641e974a9711573d6dcdfac843c",
+    "benchmarks/frontend-lab/trace-evidence-handoff/trial.py": "aa701e807d8f20a37190667e6a93fee8f413f869573cb122af9ecd642065f1ab",
+    "benchmarks/frontend-lab/trace-evidence-handoff/freeze.json": "4ea1c0974b011059a3d0db1b1668cfe4b46595d9c5dabec64be280d0a382b353"
+  },
+  "negative_controls": [
+    "Inactive compute.ts on edited main-thread path even with correct prose.",
+    "Selected 500,000 substituted for actual capped bound.",
+    "Current rule without import proof.",
+    "Control and rule without state ownership, handler/result forwarding or status rendering.",
+    "Stale original export or same-length changed bytes.",
+    "Unrelated claim citation laundering.",
+    "Shell/MCP overlap treated as unknown attribution unless independently uniquely verified."
+  ],
+  "optional_claims": "Exact prime count, divisibility algorithm, error handling, frame timing, worker behavior and measurements need additional supporting citations if asserted; not required for the question. Running-status wording needs index.tsx 51–55; selection control behavior needs 99–102 and 109. Button disabling needs 120. Selected limit handoff is already required by state-owner and handler.",
+  "scoring": "Independent answer-digest-bound semantic review maps claims to frozen facts. Coordinates alone never qualify. Preserve failed, mixed and zero-use sessions.",
+  "gate": "Exactly four independently audited complete current-source answers, with uniquely attributable cited material Astrograph binding evidence in both prototypes. Otherwise stopped; no cost comparison."
+}

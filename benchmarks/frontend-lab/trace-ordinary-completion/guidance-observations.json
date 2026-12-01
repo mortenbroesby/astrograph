@@ -1,0 +1,17 @@
+{
+  "scored": false,
+  "requests": 1,
+  "tool_calls": 0,
+  "exact_guidance_visible": true,
+  "surface": "developer-role tool source description",
+  "pins": {
+    "astrograph-codex": "7a18bccd1798de8c3dbeacaf29b65a36116ee6538827599b0d2ec31e8cfe5c97",
+    "astrograph": "45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281",
+    "codex": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "models.json": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec"
+  },
+  "trace_sha256": "a12388ccf25e40d9b016fac9dd06a9f7b68a55a388a7e64352b3602dbeabd7ef",
+  "guidance_sha256": "70490def278d0e8282d6795067ba2be8e7537a16e8d00e32367d75f2766b44f6",
+  "model": "gpt-6.1-sol",
+  "limits": "No study question or source. Verifies delivery, not natural selection or answer improvement."
+}
