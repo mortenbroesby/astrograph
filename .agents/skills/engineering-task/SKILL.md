@@ -8,7 +8,7 @@ description: Execute or independently verify one approved Astrograph contract.
 3. Run the bounded native attempt. Check scope, commit, and `submit`. Record the candidate SHA, retries and friction. Keep guidance edits within scope, verify them and link the case in the PR. Use the [friction workflow](../../../.friction/README.md) for unresolved remedies.
 4. Run `python3 -B engineering/gate.py --revision "$(git rev-parse HEAD)"` on a clean checkout. Use the base's `engineering/review_scope.py` to find protected changes. Have a separate read-only reviewer check source, tests and a negative case against the frozen criteria. Include changes to verification.
 5. Open a draft PR. Record exact head, CI, outcomes and evidence gaps. Revise on failure and obtain fresh evidence for the new head.
-6. On the exact reviewed head, mark the PR ready and run `ready PR`, `merge PR`, and `integrate PR`. Update the backlog with the result and recheck eligibility. Keep consequential decisions with the owner.
+6. Follow the [controller delivery sequence](../../../engineering/controller.md#coordinate-linked-worktrees). Update the backlog with the result and recheck eligibility. Keep consequential decisions with the owner.
 
 Before claiming, match the observed developer problem to the roadmap, backlog and ledger. Reuse an existing contract or OpenSpec. Record the kind, benefit, priority, dependencies, scope and observable acceptance. For supporting work, identify the blocked journey or baseline. At review, show which action works, what remains, and what would reverse the conclusion. If the product criterion fails, record it and revise or defer.
 
@@ -16,7 +16,7 @@ Before claiming, match the observed developer problem to the roadmap, backlog an
 
 - For Rust or retrieval use the skills linked from [AGENTS.md](../../../AGENTS.md). Read verifier guidance from the pinned base.
 - Run the exact replay once under read-only conditions before submission. Prepare the contract's pinned inputs. If the verifier cannot build, pin hosted replay before claiming and include required CI wiring in scope.
-- For mutable tests, prepare exact hosted CI metadata and log in the [controller evidence directory](../../../engineering/controller.md). Run `attempt --role verifier --pr NUMBER`.
+- For mutable tests, prepare exact hosted CI metadata and log in the [controller evidence directory](../../../engineering/controller.md#prepare-review-evidence). Run `attempt --role verifier --pr NUMBER`.
 - For range changes, replay a disposable coordinate-shifted binary and record the failing assertion. For grounded-answer changes, show the scorer rejects a plausible wrong citation. Build or cache evidence alone cannot prove grounding. Preserve supplemental evidence after temporary fixtures are gone.
 
 ## Publication receipt
