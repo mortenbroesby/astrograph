@@ -115,10 +115,11 @@ retarget the implementation.
   All eight sessions found the visible outcome and active implementation.
   None gave complete citations, and none of the four prototypes opened tool
   discovery. [Trial result](https://github.com/mortenbroesby/astrograph/pull/397)
-- [ ] Verify that search results reaching Codex include retrieved source
+- [x] Verify that search results reaching Codex include retrieved source
   and coordinates when the client consumes structured output. Preserve the
   existing text result and response budget. Exercise the original failure
   and the corrected client path at the public boundary.
+  [Search delivery result](https://github.com/mortenbroesby/astrograph/pull/399)
 - [ ] On two fresh controls, verify complete cited traces before and after
   retargeting with Astrograph's corrected search delivery and directly visible
   public functions in Codex.
@@ -126,6 +127,14 @@ retarget the implementation.
   the same plain question. Require the exact current source for each
   material connection and at least one cited span from naturally selected
   Astrograph retrieval in each available session.
+  The first held-out qualification stopped. All eight answers used the active
+  implementation, and none cited every material supporting line. Two of four
+  available sessions selected Astrograph first and received exact source.
+  [Held-out result](https://github.com/mortenbroesby/astrograph/pull/406)
+- [ ] Test whether asking for exact supporting lines closes the citation gap.
+  Change only the citation sentence on the previously evaluated controls.
+  Keep the exact-source rubric and record every attempt and natural tool choice.
+  Use a separate fresh qualification before starting the effectiveness comparison.
 - [ ] Run matched, fresh shell-only and Astrograph-available sessions with
   identical plain-language questions and equivalent source, model and budget
   settings. Give neither arm a tool, file or symbol hint. Verify that Codex
