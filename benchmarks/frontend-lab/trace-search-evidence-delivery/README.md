@@ -3,9 +3,10 @@
 The released server sends search hits in MCP text and coverage in structured
 content. When Codex used the structured result, it saw only coverage and
 lost the source that the server had retrieved. The response now provides
-the same rows in both views. JSON adds a structured hit array. Compact
-mode adds the packed string with its existing format header. Metadata and
-both representations count against the same result budget.
+the same rows in both views. JSON exposes `structuredContent.hits`.
+Compact mode exposes `structuredContent.packed_hits`, with the existing
+MUNCH/1 format header. Metadata and both representations count against
+the same result budget.
 
 ## Directed client replay
 
