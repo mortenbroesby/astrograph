@@ -100,7 +100,7 @@ def transport(slot, plan, task):
 def natural(row, task, variant, answer, supporting_claims):
     """Match delivered anchors only against citations in independently supporting claims."""
     found = []
-    shell = {tuple(x) for x in row['shell_delivered_lines']}
+    shell = {tuple(x) for x in row.get('shell_delivered_lines', [])}
     for anchor in task['connecting_spans'][variant]:
         fact_id, path = anchor['fact_id'], anchor['path']
         indices = supporting_claims.get(fact_id, [])
@@ -108,7 +108,7 @@ def natural(row, task, variant, answer, supporting_claims):
         supporting = [i for i in indices if any(c['path'] == path and
                       c['start'] <= anchor['start_line'] <= anchor['end_line'] <= c['end']
                       for c in answer['claims'][i]['citations'])]
-        calls = [span for span in row['exact_astrograph_spans'] if span['path'] == path and
+        calls = [span for span in row.get('exact_astrograph_spans', []) if span['path'] == path and
                  span['start_byte'] <= anchor['start_byte'] < anchor['end_byte'] <= span['end_byte']]
         if supporting and calls:
             lines = [anchor['start_line'], anchor['end_line']]
@@ -139,16 +139,14 @@ def inspect_slot(private, plan, frozen):
         row.update(observed)
         t.require(observed.get('trace') == 'verified payload hashes', 'payload audit incomplete')
         row.update(transport(slot, plan, task))
-        raw = completed_answer(slot)
-        row.update(answer_sha256=t.digest(raw), final_message_audit=True,
-            source_manifest_sha256=task['source_pins'][plan['variant']]['manifest_sha256'],
-            criteria_sha256=t.sha(t.HERE / 'freeze.json'))
     except (OSError, ValueError, KeyError, TypeError, StopIteration) as error:
-        # Retain this slot; never replace it with a new session or positive default.
         row.update(transport_audit='invalid or incomplete', audit_error=type(error).__name__)
-        if row.get('final_message_audit') is not True:
-            row['partial_answer_sha256'] = row.get('answer_sha256')
-            row['answer_sha256'] = None
+    try:
+        # Bind final bytes even when provider provenance was missing or malformed.
+        row.update(answer_sha256=t.digest(completed_answer(slot)), final_message_audit=True)
+    except (OSError, ValueError, KeyError, TypeError):
+        row['partial_answer_sha256'] = row['answer_sha256']
+        row['answer_sha256'] = None
     return row
 
 

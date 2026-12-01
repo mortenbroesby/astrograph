@@ -219,6 +219,35 @@ class CompletedMessage(unittest.TestCase):
             self.assertIsNone(row['answer_sha256'])
             self.assertFalse(row['qualified'])
 
+    def test_completed_answer_survives_missing_provider_transport(self):
+        with tempfile.TemporaryDirectory() as work:
+            private = Path(work)
+            slot = private / 'slot-3'
+            slot.mkdir()
+            (slot / 'terminal.json').write_text('{"state":"completed","exit_code":0,"seconds":0.1}')
+            raw = b'{"claims":[]}'
+            (slot / 'answer').write_bytes(raw)
+            events = [dict(type='item.completed', item=dict(type='agent_message', text=raw.decode())),
+                      dict(type='turn.completed')]
+            (slot / 'events').write_text(''.join(json.dumps(row) + '\n' for row in events))
+            plan = dict(slot=3, interaction='dependency-map', variant='edited', frozen_arm='candidate')
+            frozen = dict(interactions={'dependency-map': dict(source_pins={
+                'edited': dict(manifest_sha256='a'*64)})}, settings=dict(model='model', effort='low'))
+            with patch.object(t, 'sha', return_value='b'*64):
+                row = collect.inspect_slot(private, plan, frozen)
+            self.assertEqual(row['transport_audit'], 'invalid or incomplete')
+            self.assertEqual(row['answer_sha256'], t.digest(raw))
+            self.assertTrue(row['final_message_audit'])
+            self.assertEqual(collect.natural(row, dict(connecting_spans={'edited': []}), 'edited',
+                                             json.loads(raw), {}), [])
+            grade_fields = {key:row[key] for key in ('interaction', 'variant', 'answer_sha256',
+                                                     'source_manifest_sha256', 'criteria_sha256')}
+            packet = grade_fields | dict(id='blind', answer=json.loads(raw))
+            judgment = grade_fields | dict(id='blind', blind=True, independent_review=True,
+                                           complete=False, factual_correctness=False,
+                                           active_source=False, citation_support=False)
+            grade.bound_grade(judgment, packet, row, raw)
+
     def test_malformed_final_answer_is_kept_for_blind_review(self):
         self.assertEqual(grade.parse_answer(b'plain final answer'),
                          {'unparsed_final_message': 'plain final answer'})
@@ -252,6 +281,22 @@ class CompletedMessage(unittest.TestCase):
 
 
 class LaunchSettings(unittest.TestCase):
+    def test_scored_launch_settings_and_pins_bind_to_the_freeze(self):
+        launcher = t.load('connecting_launch_inputs_test', t.HERE / 'launch.py')
+        pinned = dict(client='one', binary='two', catalog='three', proxy='four', wrapper='five')
+        frozen = dict(settings=dict(model='model', effort='low', deadline_seconds=100),
+                      guidance_preflight=dict(pins=pinned))
+        prep = dict(settings=dict(frozen['settings']), pins=dict(pinned))
+        launcher.verify_preparation_inputs(prep, frozen, pinned)
+        for key, value in (('model', 'other'), ('effort', 'high'), ('deadline_seconds', 9999),
+                           ('deadline_seconds', 100.0)):
+            with self.assertRaisesRegex(ValueError, 'differs from frozen settings'):
+                launcher.verify_preparation_inputs(prep | dict(settings=prep['settings'] | {key: value}),
+                                                    frozen, pinned)
+        wrong = pinned | dict(catalog='other')
+        with self.assertRaisesRegex(ValueError, 'differs from frozen pins'):
+            launcher.verify_preparation_inputs(prep | dict(pins=wrong), frozen, wrong)
+
     def test_both_arms_receive_identical_plain_question_and_settings(self):
         commands = {arm: t.command(arm, Path('/SLOT'), '/BINARY', '/CLIENT', 'What happens?')
                     for arm in ('shell', 'candidate')}

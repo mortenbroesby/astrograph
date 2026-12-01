@@ -27,6 +27,23 @@ def pins(binary, catalog):
                 proxy=t.sha(t.HERE / 'proxy.py'), wrapper=t.sha(t.ROOT / 'bin/astrograph-codex'))
 
 
+PROBE_SETTINGS = dict(model=t.legacy.study.MODEL, effort='low', deadline_seconds=100)
+
+
+def settings(frozen):
+    if frozen is None:
+        return PROBE_SETTINGS
+    return {key: frozen['settings'][key] for key in PROBE_SETTINGS}
+
+
+def verify_preparation_inputs(prep, frozen, current):
+    t.require(prep['settings'] == settings(frozen)
+              and type(prep['settings']['deadline_seconds']) is int,
+              'prepared model, effort or deadline differs from frozen settings')
+    expected = prep['pins'] if frozen is None else frozen['guidance_preflight']['pins']
+    t.require(current == prep['pins'] == expected, 'prepared executable/catalogue differs from frozen pins')
+
+
 def prepare(private, labels_path, binary, catalog, probe=False):
     t.require(private.parent == Path('/private/tmp') and not private.exists(), 'need fresh private directory')
     client = Path(shutil.which('codex')).resolve()
@@ -86,7 +103,7 @@ def prepare(private, labels_path, binary, catalog, probe=False):
         revision=native.git('rev-parse', 'HEAD').decode().strip(),
         freeze_sha256=None if probe else t.sha(t.HERE / 'freeze.json'),
         client=str(client), binary=str(binary), catalog=str(catalog),
-        settings=dict(model=t.legacy.study.MODEL, effort='low', deadline_seconds=100),
+        settings=settings(frozen),
         labels_path=None if probe else str(labels_path)))
     print('Prepared', len(plans), 'unlaunched', 'preflight' if probe else 'scored', 'slots:', private)
 
@@ -96,10 +113,10 @@ def verify(private):
               'private receipt directory required')
     prep = t.read(private / 'preparation.json')
     binary, catalog = Path(prep['binary']), Path(prep['catalog'])
-    t.require(prep['pins'] == pins(binary, catalog), 'prepared executable/catalogue changed')
     t.require(prep['client'] == str(Path(shutil.which('codex')).resolve()), 'client destination changed')
     probe = not prep['scored']
     frozen = None if probe else t.read(t.HERE / 'freeze.json')
+    verify_preparation_inputs(prep, frozen, pins(binary, catalog))
     if probe:
         t.require([(p['slot'], p['frozen_arm']) for p in prep['plans']] ==
                   [(1, 'shell'), (2, 'candidate')], 'preflight roster differs')
@@ -111,7 +128,8 @@ def verify(private):
             t.require(t.sha(t.ROOT / path) == digest, 'artifact changed: ' + path)
     for plan in prep['plans']:
         slot = private / f"slot-{plan['slot']}"
-        t.require(plan['stage'] == str(slot) and plan == t.read(slot / 'plan.json'), 'prepared plan differs')
+        t.require(plan['stage'] == str(slot) and plan == t.read(slot / 'plan.json') and
+                  plan['freeze_sha256'] == prep['freeze_sha256'], 'prepared plan or freeze differs')
         corpus = slot / 'corpus'
         if probe:
             t.require(not any(corpus.iterdir()), 'preflight source must be empty')
@@ -156,7 +174,8 @@ def dispatch(private):
         acceptance = t.read(private / 'freeze-acceptance.json')
         t.require(acceptance['independent_review'] is True and acceptance['accepted'] is True and
                   acceptance['freeze_sha256'] == t.sha(t.HERE / 'freeze.json') and
-                  acceptance['revision'] == native.git('rev-parse', 'HEAD').decode().strip(),
+                  acceptance['revision'] == prep['revision'] ==
+                  native.git('rev-parse', 'HEAD').decode().strip(),
                   'controller independent exact-freeze acceptance missing or stale')
         t.require(guidance.inspect_pair(Path(acceptance['preflight'])) == frozen['guidance_preflight'],
                   'first-request preflight changed')
