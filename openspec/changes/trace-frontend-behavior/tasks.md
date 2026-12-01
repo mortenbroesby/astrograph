@@ -88,6 +88,38 @@ records all 36 attempts, the zero-use available arm, observed provider costs and
 undefined cost per grounded answer. All reference controls passed. Warm query
 latency, in-session edit visibility and peak memory remain unmeasured.
 
+### 3.3 Complete the developer journey in ordinary Codex
+
+As a developer in an unfamiliar React checkout, I can ask what happens when I
+use a control and verify the answer in the current source, including after I
+retarget the implementation.
+
+- [ ] Qualify the journey from the control through the handler and any adapter
+  to the state change on an original and retargeted checkout. Freeze the
+  behavior-bearing source, acceptable citation alternatives and wrong-target
+  controls before launch. Both ordinary shell and directed Astrograph must
+  produce a complete answer. The directed arm tests whether the interface can
+  supply the evidence when used.
+- [ ] Identify the first demonstrated gap in natural tool selection, source
+  retrieval or answer completion. Make the smallest change that addresses it.
+  Verify the same journey on independently labeled held-out behavior.
+- [ ] Run matched, fresh shell-only and Astrograph-available sessions with
+  identical plain-language questions and equivalent source, model and budget
+  settings. Give neither arm a tool, file or symbol hint. Verify that Codex
+  naturally uses Astrograph and that availability improves grounded success or
+  lowers cost per grounded answer at comparable quality. Include every attempt
+  in the totals and retain zero use, fallbacks and failed or stale citations.
+
+The [previous preflight](../../../benchmarks/native-cli-trial/README.md)
+had six answers that cited source supporting their claims. None covered the
+full frozen range. Keep that verdict, and use only the lines that support each
+claim in the next prospective rubric. The earlier
+[matched baseline](../../../benchmarks/frontend-lab/grounded-trace-pairs/results.md)
+observed no natural selection in nine available sessions. A valid wrong-target
+citation format still fails if its source belongs to an inactive implementation.
+Register `frontend-trace-qualification` first. The matched comparison needs a
+separate reviewed contract that requires its `qualified` outcome.
+
 ## 4. Verify the boundaries identified in the comparator review
 
 - [ ] 4.1 Include a named re-export with two destinations, a local alias, an earlier quoted specifier and a computed import in the fixtures for 2.2. Verify each reported relationship kind, range and unresolved site.

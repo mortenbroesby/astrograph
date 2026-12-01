@@ -1501,6 +1501,38 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "frontend-trace-qualification",
+    "status": "approved",
+    "depends_on": [
+      "grounded-trace-pairs"
+    ],
+    "allowed_outcomes": [
+      "stopped",
+      "qualified"
+    ],
+    "goal": "Qualify a current-source frontend trace from a control to the state change in Codex before a natural-use comparison.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "The matched baseline had zero grounded answers; the narrower directed preflight rejected supported answers on incidental opening lines.",
+      "developer_benefit": "A developer can verify a whole behavior path before and after retargeting the implementation.",
+      "priority": "P1 prerequisite for a new matched ordinary-use comparison."
+    },
+    "acceptance": [
+      "Before model calls, independently label the exact behavior-bearing source and permissible citation alternatives for a plain-language frontend interaction on original and retargeted checkouts. Freeze the task, acceptance, and matched shell and directed Astrograph preflight settings. Reject stale, wrong-module and incomplete evidence.",
+      "Use isolated fresh Codex sessions to qualify the full control-to-state-change explanation in both preflight arms on both checkouts. Retain all attempts. Independently verify tool and source provenance and score factual, citation and edit correctness. Emit qualified only when all required sessions pass; otherwise record the gap and stop without a matched cost study."
+    ],
+    "specs": [
+      "openspec/changes/trace-frontend-behavior/tasks.md",
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/trace-qualification/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "bounded-traversal-trial",
     "status": "approved",
     "depends_on": [
