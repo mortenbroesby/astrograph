@@ -19,6 +19,25 @@ Use a separate linked worktree and branch for each active contract. Run `status`
 
 Workers can run concurrently when their contracts have disjoint write scopes and satisfied dependencies. Declare narrower write roots when the work genuinely has separate ownership. Serialize performance measurements that require a quiet host even if the contracts can run concurrently. The shared registry covers linked worktrees of this clone. Coordinate separate clones and machines through the issue and draft PR before taking ownership.
 
+A `write_roots` entry without a trailing slash owns exactly that path. An entry
+ending in `/` owns descendants of that directory at path-component boundaries,
+not a file replacing the directory itself. Plain submission, refreshed submission
+and recovery use this same ownership rule; recovery also remains limited to
+already submitted paths. Reservation rejects equal paths, overlapping subtrees
+and Git file/directory collisions in either order. Similarly named sibling files
+and trees can be reserved independently. Explicit conflicts and dependencies
+still apply.
+
+For prospective contracts, put the narrow, immutable documents defining
+acceptance in `specs`. Refresh compares their Git tree entries with the original
+claim base at the integration base, candidate and observed default-branch tip.
+Keep mutable roadmap, backlog and scheduling links in the contract's alignment
+context instead of `specs`, unless changes to those documents should deliberately
+require acceptance reconciliation. The complete selected contract remains frozen,
+including its alignment context; scheduling content can advance outside that
+contract. An existing broad pin still requires owner reconciliation; do not
+remove or narrow pins on a live claim to bypass a rejection.
+
 For an upgrade, tell active owners which controller revision will take over. Finish or reconcile live legacy claims using their installed controller. From a quiescent clone, run the reviewed new controller’s `migrate` command, then inspect `status` and compare the integrated and abandoned receipts with the pre-migration snapshot. All owners should use the same reviewed installation. Recover an interrupted attempt through its claim and recorded process evidence.
 
 If the default branch advances during a claim, fetch and rebase the task branch onto its reviewed tip. Run the candidate gate again, then use the trusted controller's `submit --integration-base SHA` with the full reviewed commit SHA. The controller verifies it belongs to GitHub's current default branch history, descends from the claimed base and is present in the candidate. Fetch any new upstream tip needed for that proof. An unrelated merge during verification can advance the tip. The controller compares the frozen contract and linked specifications at the integration base, candidate and observed tip before checking the candidate's paths against its original write scope. Changes to the claimed contract or its specifications require reconciliation. Successful submission records both revisions and the new candidate still needs independent review and CI. Plain `submit` continues to compare with the original claim base.

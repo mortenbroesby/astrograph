@@ -1077,6 +1077,236 @@ child.wait()
         attempts = json.loads(self.runner("status"))["attempts"]
         self.assertEqual([row["outcome"] for row in attempts], ["timeout"])
 
+    def scope_fixture(self, baseline=False, scheduling_pinned=False):
+        """The same developer actions against a pinned controller and this candidate."""
+        if baseline:
+            source = subprocess.check_output([
+                "git", "show", "aa7e1752d5fc326e1f07a3dab42b91f08a25bfdd:engineering/runner.py"], cwd=SOURCE)
+            (self.work / "engineering/runner.py").write_bytes(source)
+        tasks = json.loads((self.work / "engineering/tasks.json").read_text())
+        contract = dict(tasks[0], id="scope", specs=["specs/acceptance.md"],
+                        write_roots=["result.txt", "reports/"])
+        if scheduling_pinned:
+            contract["specs"].append("specs/schedule.md")
+        acceptance = self.work / "specs/acceptance.md"
+        acceptance.parent.mkdir(exist_ok=True)
+        acceptance.write_text("immutable acceptance")
+        (self.work / "specs/schedule.md").write_text("mutable scheduling context")
+        (self.work / "engineering/tasks.json").write_text(json.dumps([contract]))
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "freeze narrow acceptance")
+        self.base = self.call("git", "rev-parse", "HEAD")
+        gh = self.native.with_name("gh")
+        gh.write_text("#!/bin/sh\n" + """case "$*" in
+'api repos/mortenbroesby/astrograph') echo '{"default_branch":"main"}' ;;
+'api repos/mortenbroesby/astrograph/git/ref/heads/main') printf '{"object":{"sha":"%s"}}' "$TIP" ;;
+*) exit 2 ;;
+esac
+""")
+        gh.chmod(0o700)
+        self.env["TIP"] = self.base
+        self.native_script("exit 0\n")
+        return contract
+
+    def scope_reservations(self, baseline=False):
+        contract = self.scope_fixture(baseline)
+        contract["write_roots"] = ["src/ui.ts", "assets/icons/"]
+        allowed = ["src/ui.tsx", "src/ui.ts-extra/nested/", "assets/icons-extra/"]
+        blocked = ["src/ui.ts", "src/ui.ts/", "src/ui.ts/child", "src/",
+                   "assets/icons", "assets/icons/", "assets/icons/child", "assets/icons/nested/"]
+        tasks = [contract] + [dict(contract, id=f"case-{i}", write_roots=[root])
+                              for i, root in enumerate(allowed + blocked)]
+        (self.work / "engineering/tasks.json").write_text(json.dumps(tasks))
+        self.call("git", "commit", "-qam", "reservation matrix")
+        self.base = self.call("git", "rev-parse", "HEAD")
+        other = self.work.with_name("sibling")
+        self.call("git", "worktree", "add", "-qb", "sibling", str(other))
+        self.runner("start", "--base", self.base, "--task", "scope")
+        self.cwd = other
+        for i, root in enumerate(allowed + blocked):
+            with self.subTest(root=root):
+                permitted = root in allowed and (not baseline or root == "assets/icons-extra/")
+                self.runner("next", "--base", self.base, "--task", f"case-{i}", ok=permitted)
+                if not permitted:
+                    before = self.runner("status")
+                    self.runner("start", "--base", self.base, "--task", f"case-{i}", ok=False)
+                    self.assertEqual(self.runner("status"), before)
+        # Exercise a real reservation, not just advisory selection.
+        if not baseline:
+            for i in range(len(allowed)):
+                if i:
+                    other = self.work.with_name(f"sibling-{i}")
+                    self.call("git", "worktree", "add", "-qb", f"sibling-{i}", str(other), self.base)
+                    self.cwd = other
+                self.runner("start", "--base", self.base, "--task", f"case-{i}")
+            self.assertEqual(len(json.loads(self.runner("status"))["active_claims"]), 4)
+
+    def test_write_scope_reservation_order(self):
+        for left, right, expected in (
+            ("src/ui.ts", "src/ui.tsx", False),
+            ("src/ui.ts", "src/ui.ts-extra/nested/", False),
+            ("assets/icons/", "assets/icons-extra/", False),
+            ("src/ui.ts", "src/ui.ts", True),
+            ("src/", "src/ui.ts", True),
+            ("src/", "src/nested/", True),
+            ("src/ui.ts", "src/ui.ts/", True),
+            ("src/ui.ts", "src/ui.ts/child", True),
+            ("assets/icons/", "assets/icons", True),
+        ):
+            a = {"id": "a", "write_roots": [left]}
+            b = {"id": "b", "write_roots": [right]}
+            with self.subTest(left=left, right=right):
+                self.assertEqual(runner.conflicts(a, b), expected)
+                self.assertEqual(runner.conflicts(b, a), expected)
+
+    def test_write_scope_recovery_rejects_legacy_prefix_candidate(self):
+        contract = self.scope_fixture()
+        path = self.work / "result.txt.extra"
+        path.write_text("historical prefix submission")
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "legacy out of scope candidate")
+        original = self.call("git", "rev-parse", "HEAD")
+        path.write_text("correction to already submitted but unowned path")
+        self.call("git", "commit", "-qam", "legacy correction")
+        claim = "a" * 32
+        archived = {"phase": "abandoned", "claim": claim, "id": "scope", "branch": "fixture",
+                    "base": self.base, "candidate": original, "contract": contract,
+                    "attempts": [{"role": "verifier"}]}
+        folder = Path(self.temp.name)
+        (folder / (claim + ".json")).write_text(json.dumps(archived))
+        idle = {"phase": "idle", "abandoned": {"scope": {"claim": claim}}}
+        # Real Git paths and history; the rejection precedes any remote receipt lookup.
+        with contextlib.chdir(self.work):
+            with self.assertRaisesRegex(ValueError, "Recovery correction exceeds the previously submitted scope"):
+                runner.reissue_review(folder, idle, claim, "18", [], {})
+
+    def test_write_scope_baseline_reservations(self):
+        self.scope_reservations(baseline=True)
+
+    def test_write_scope_reservations(self):
+        self.scope_reservations()
+
+    def scope_reject(self, *args):
+        result = subprocess.run([sys.executable, "engineering/runner.py", "submit", *args],
+                                cwd=self.cwd, env=self.env, capture_output=True, text=True, timeout=20)
+        self.assertNotEqual(result.returncode, 0)
+        return result.stdout + result.stderr
+
+    def scope_submission(self, refreshed=False, baseline=False):
+        self.scope_fixture(baseline)
+        self.runner("start", "--base", self.base)
+        self.runner("attempt")
+        args = ("--integration-base", self.base) if refreshed else ()
+        invalid = ["result.txt.extra", "reports-extra/output", "result.txt/child", "reports"]
+        for name in invalid:
+            with self.subTest(path=name):
+                path = self.work / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("outside the frozen scope")
+                self.call("git", "add", ".")
+                self.call("git", "commit", "-qm", "out of scope candidate")
+                before = json.loads(self.runner("status"))
+                if baseline and not refreshed and name == invalid[0]:
+                    # Reproduce the unsafe plain-submit admission on the approved base.
+                    self.assertEqual(json.loads(self.runner("submit"))["phase"], "awaiting-review")
+                    return
+                result = self.scope_reject(*args)
+                self.assertIn("exceeds the pinned write scope", result)
+                self.assertEqual(json.loads(self.runner("status")), before)
+                self.call("git", "reset", "--hard", self.base)
+        (self.work / "result.txt").write_text("exact file")
+        (self.work / "reports/nested").mkdir(parents=True)
+        (self.work / "reports/nested/output").write_text("subtree descendant")
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "in scope candidate")
+        candidate = self.call("git", "rev-parse", "HEAD")
+        state = json.loads(self.runner("submit", *args))
+        self.assertEqual(state["candidate"], candidate)
+        self.assertEqual(state["phase"], "awaiting-review")
+
+    def test_write_scope_baseline_plain_prefix(self):
+        self.scope_submission(baseline=True)
+
+    def test_write_scope_plain_submission(self):
+        self.scope_submission()
+
+    def test_write_scope_baseline_refreshed_submission(self):
+        self.scope_submission(refreshed=True, baseline=True)
+
+    def test_write_scope_refreshed_submission(self):
+        self.scope_submission(refreshed=True)
+
+    def scheduling_refresh(self, baseline=False, scheduling_pinned=False):
+        self.scope_fixture(baseline, scheduling_pinned)
+        self.runner("start", "--base", self.base)
+        self.runner("attempt")
+        self.cwd = self.root
+        self.call("git", "merge", "--ff-only", "fixture")
+        (self.root / "specs/schedule.md").write_text("next priority changed")
+        self.call("git", "commit", "-qam", "scheduling only")
+        schedule_tip = self.call("git", "rev-parse", "HEAD")
+        self.env["TIP"] = schedule_tip
+        self.cwd = self.work
+        self.call("git", "merge", "--ff-only", "main")
+        (self.work / "result.txt").write_text("developer result")
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "scoped result")
+        if scheduling_pinned:
+            self.assertIn("Pinned acceptance input changed or missing: specs/schedule.md",
+                          self.scope_reject("--integration-base", schedule_tip))
+            return
+        self.runner("submit", "--integration-base", schedule_tip)
+        self.runner("revise", "--feedback", "exercise refreshed acceptance guards")
+        self.runner("attempt")
+        # Test each revision inspected by refresh, including a tip newer than
+        # the integration base. Restore immutable bytes only in this fixture.
+        for change in ("changed", "missing", "contract"):
+            self.cwd = self.root
+            acceptance = self.root / "specs/acceptance.md"
+            if change == "changed":
+                acceptance.write_text("weakened acceptance")
+            elif change == "missing":
+                acceptance.unlink()
+            else:
+                tasks = json.loads((self.root / "engineering/tasks.json").read_text())
+                tasks[0]["goal"] = "changed frozen contract"
+                (self.root / "engineering/tasks.json").write_text(json.dumps(tasks))
+            self.call("git", "add", ".")
+            self.call("git", "commit", "-qm", change + " frozen input")
+            self.env["TIP"] = self.call("git", "rev-parse", "HEAD")
+            self.cwd = self.work
+            before = self.runner("status")
+            result = self.scope_reject("--integration-base", schedule_tip)
+            self.assertIn("Pinned contract changed" if change == "contract" else
+                          "Pinned acceptance input changed or missing", result)
+            self.assertEqual(self.runner("status"), before)
+            self.call("git", "rebase", "main")
+            result = self.scope_reject("--integration-base", self.env["TIP"])
+            self.assertIn("Pinned contract changed" if change == "contract" else
+                          "Pinned acceptance input changed or missing", result)
+            self.cwd = self.root
+            self.call("git", "restore", "--source", schedule_tip, "specs/acceptance.md", "engineering/tasks.json")
+            self.call("git", "add", ".")
+            self.call("git", "commit", "-qm", "restore frozen inputs")
+            self.cwd = self.work
+            self.call("git", "rebase", "main")
+        self.env["TIP"] = self.call("git", "rev-parse", "main")
+        result = json.loads(self.runner("submit", "--integration-base", self.env["TIP"]))
+        self.assertEqual(result["contract"]["specs"], ["specs/acceptance.md"])
+        self.assertEqual(result["phase"], "awaiting-review")
+
+    def test_write_scope_scheduling_refresh(self):
+        self.scheduling_refresh()
+
+    def test_write_scope_baseline_scheduling_refresh(self):
+        self.scheduling_refresh(baseline=True)
+
+    def test_write_scope_baseline_broad_scheduling_pin_blocks_refresh(self):
+        self.scheduling_refresh(baseline=True, scheduling_pinned=True)
+
+    def test_write_scope_broad_scheduling_pin_still_blocks_refresh(self):
+        self.scheduling_refresh(scheduling_pinned=True)
+
     def test_rebased_submission_checks_reviewed_tip_and_frozen_inputs(self):
         before_claim = self.base
 

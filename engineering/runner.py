@@ -35,11 +35,22 @@ def save(path, state):
     os.replace(handle.name, path)
 
 
+def owns_path(roots, path):
+    """File roots own exactly one path; slash-terminated roots own descendants."""
+    return any(path == root or (root.endswith("/") and path.startswith(root)) for root in roots)
+
+
+def roots_collide(left, right):
+    """Reserve subtrees and prevent Git file/directory collisions in either order."""
+    left, right = left.rstrip("/"), right.rstrip("/")
+    return left == right or left.startswith(right + "/") or right.startswith(left + "/")
+
+
 def conflicts(task, active):
     return (task["id"] == active["id"]
             or task["id"] in active.get("conflicts_with", [])
             or active["id"] in task.get("conflicts_with", [])
-            or any(left.startswith(right) or right.startswith(left)
+            or any(roots_collide(left, right)
                    for left in task["write_roots"] for right in active["write_roots"]))
 
 
@@ -723,8 +734,7 @@ def reissue_review(folder, idle, claim, comment, active, integrated):
         submitted = changed_paths(old.get("integration_base", old["base"]), original)
         roots = old["contract"]["write_roots"]
         checked(changes and changes <= submitted and all(
-            any(path == root or (root.endswith("/") and path.startswith(root)) for root in roots)
-            for path in changes), "Recovery correction exceeds the previously submitted scope.")
+            owns_path(roots, path) for path in changes), "Recovery correction exceeds the previously submitted scope.")
         instruction = f"Reverify Astrograph claim {claim} corrected from {original} to {head}"
     digest = recovery_digest()
     approval = github_api(f"issues/comments/{comment}")
@@ -990,12 +1000,8 @@ def main():
                     checked(git("merge-base", base, head) == base, "Candidate misses base.")
                 changed = subprocess.check_output(["git", "diff", "--no-renames", "--name-only", "-z",
                                                    base, head]).split(b"\0")[:-1]
-                scopes = tuple(state["contract"]["write_roots"])
-                # The historical submit contract used literal prefixes. For an
-                # explicit refreshed base, file roots select the named file only.
-                prefixes = scopes if args.integration_base is None else tuple(s for s in scopes if s.endswith("/"))
                 paths = [os.fsdecode(name) for name in changed]
-                checked(paths and all(path in scopes or path.startswith(prefixes) for path in paths),
+                checked(paths and all(owns_path(state["contract"]["write_roots"], path) for path in paths),
                         "Candidate is empty or exceeds the pinned write scope.")
                 checked(head != state.get("previous_candidate"), "Revision must change after correction.")
                 state.update(phase="awaiting-review", candidate=head)
