@@ -21,6 +21,7 @@ FREEZE_SHA256 = '1dbdee81977c749bed67ea1bd364b7e1b2103c6d159f044bb3bfecbd193190e
 
 def roster(rows, arm_key):
     expected = {(p['slot'], p['variant'], p['arm']) for p in t.ROSTER}
+    t.require(all(type(row['slot']) is int for row in rows), 'slot must be a JSON integer')
     actual = [(r['slot'], r['variant'], r[arm_key]) for r in rows]
     t.require(len(actual) == 4 and set(actual) == expected, 'frozen roster identity differs')
 

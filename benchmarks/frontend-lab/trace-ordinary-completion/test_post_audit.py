@@ -29,6 +29,11 @@ class Audit(unittest.TestCase):
             bad[0][field] = bad[2][field]
             with self.assertRaises(ValueError):
                 a.outcome(bad)
+        for invalid_slot in (True, 1.0):
+            with self.subTest(invalid_slot=invalid_slot):
+                bad = [dict(rows[0], slot=invalid_slot), *rows[1:]]
+                with self.assertRaisesRegex(ValueError, 'slot must be a JSON integer'):
+                    a.outcome(bad)
         with self.assertRaises(ValueError):
             a.roster(rows[:-1], 'treatment')
         with self.assertRaises(ValueError):
