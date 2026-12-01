@@ -135,3 +135,35 @@ decoding the treatment and inspect each session's tool offer, call, source
 delivery and citations. [results.json](results.json) records the current
 trial status. The collector retains terminal failures without granting
 evidence for unavailable transport.
+
+## Observed outcome
+
+The [independently reviewed freeze](https://github.com/mortenbroesby/astrograph/commit/4d516cf28cddbe24fc7c000d81b09aa41c891b02)
+was published before dispatch. All six sessions completed and passed launch,
+tool, source and shell-scope audit. Independent transport review matched every
+answer and event digest, the fixed user prompt and model settings, and the
+candidate-only initialization guidance in actual provider requests.
+
+| Treatment | Used Astrograph | Cited the active import | Complete trace |
+| --- | ---: | ---: | ---: |
+| Shell | 0/2 | 1/2 | 0/2 |
+| Released Astrograph available | 0/2 | 1/2 | 0/2 |
+| Prototype available | 2/2 | 2/2 | 0/2 |
+
+Both prototype sessions used tool discovery first, called `search_code` twice
+and `follow_import` once, and also used shell. Each import result matched the
+current source at both ends. Blind review confirmed both answers cited the
+import and the corresponding rule. All six answers identified the right clock
+change and avoided attributing retargeted behavior to the inactive sibling.
+
+The qualification outcome is **stopped**. No answer explained the hook's round
+ownership, the handler returned by the hook, and the corresponding component
+wiring. All six gave click and clock-display details without citing the
+running-only control gate or the HUD's connection to the updated round.
+Both prototype sessions had already received exact lines for hook ownership
+and the returned handler. The original prototype session received exact lines
+for every required fact across Astrograph and shell. The gap persisted from
+available evidence to the final explanation.
+
+The [results](results.json) retain each slot, digest, semantic grades and
+source support. No comparative effectiveness or cost measurement ran.
