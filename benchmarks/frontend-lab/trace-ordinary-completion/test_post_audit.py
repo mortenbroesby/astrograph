@@ -167,14 +167,39 @@ class Audit(unittest.TestCase):
             with self.assertRaises(ValueError):
                 a.pin_source(pin, root)
 
+    def test_graded_answer_must_be_the_last_message_of_a_completed_turn(self):
+        def message(text):
+            return dict(type='item.completed', item=dict(type='agent_message', text=text))
+        events = [message('earlier'), message('final'), dict(type='turn.completed')]
+        a.completed_answer(events, b'final')
+        for wrong in (b'earlier', b'final\\n'):
+            with self.assertRaisesRegex(ValueError, 'differ from final'):
+                a.completed_answer(events, wrong)
+        with self.assertRaisesRegex(ValueError, 'no completed final turn'):
+            a.completed_answer(events[:-1], b'final')
+
+    def test_blind_grade_matches_variant_and_unlabelled_packet(self):
+        row = dict(independent_review=True, variant='edited')
+        key = dict(id='opaque', variant='edited')
+        grade = dict(blind=True, variant='edited')
+        packet = dict(id='opaque', variant='edited', answer={}, answer_sha256=a.hashlib.sha256(b'{}').hexdigest())
+        self.assertEqual(a.blind_answer(row, key, grade, packet, 'e30=', b'{}'), {})
+        for wrong in (dict(grade, blind=False), dict(grade, variant='original')):
+            with self.assertRaisesRegex(ValueError, 'blind grade or source variant differs'):
+                a.blind_answer(row, key, wrong, packet, 'e30=', b'{}')
+        with self.assertRaisesRegex(ValueError, 'blinded packet differs'):
+            a.blind_answer(row, key, grade, dict(packet, arm='candidate'), 'e30=', b'{}')
+
     def test_observed_use_does_not_claim_unique_attribution(self):
         fact = dict(path='active.ts', start_line=7, end_line=9)
         answer = dict(claims=[dict(citations=[dict(path='active.ts', start=7, end=9)])])
-        self.assertTrue(a.cites(answer, [fact]))
+        self.assertTrue(a.cites(answer, [fact], [0]))
+        answer['claims'].append(dict(citations=[]))
+        self.assertFalse(a.cites(answer, [fact], [1]))
         answer['claims'][0]['citations'][0]['end'] = 8
-        self.assertFalse(a.cites(answer, [fact]))
+        self.assertFalse(a.cites(answer, [fact], [0]))
         answer['claims'][0]['citations'][0]['path'] = 'inactive.ts'
-        self.assertFalse(a.cites(answer, [fact]))
+        self.assertFalse(a.cites(answer, [fact], [0]))
 
 if __name__ == '__main__':
     unittest.main()

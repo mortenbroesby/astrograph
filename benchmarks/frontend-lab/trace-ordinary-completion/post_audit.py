@@ -1,5 +1,6 @@
 """Post-collection audit only. Never dispatches a client or changes frozen study files."""
 import argparse
+import base64
 import copy
 import hashlib
 import json
@@ -183,8 +184,9 @@ def binding(result, root, pins):
                       row['end_byte'] >= span['end_byte'], 'material binding/count span omitted')
 
 
-def cites(answer, spans):
-    citations = [c for claim in answer['claims'] for c in claim['citations']]
+def cites(answer, spans, reviewed_indices):
+    citations = [citation for index in reviewed_indices
+                 for citation in answer['claims'][index]['citations']]
     return all(all(any(c['path'] == p['path'] and c['start'] <= n <= c['end']
         for c in citations) for n in range(p['start_line'], p['end_line'] + 1)) for p in spans)
 
@@ -215,7 +217,30 @@ def public_replay(binary, fixture, frozen, pins):
     return rows
 
 
-def natural(slot, variant, pins, answer):
+def completed_answer(events, answer_bytes):
+    t.require(events and events[-1]['type'] == 'turn.completed',
+              'answer has no completed final turn')
+    last_message = next((e['item']['text'] for e in reversed(events)
+                         if e['type'] == 'item.completed' and e['item']['type'] == 'agent_message'), None)
+    t.require(last_message is not None and last_message.encode() == answer_bytes,
+              'answer bytes differ from final agent message')
+
+
+def blind_answer(row, key, grade, packet, raw_packet, answer_bytes):
+    t.require(row['independent_review'] is True and grade['blind'] is True and
+              row['variant'] == key['variant'] == grade['variant'] == packet['variant'],
+              'blind grade or source variant differs')
+    t.require(set(packet) == {'id', 'variant', 'answer_sha256', 'answer'} and
+              packet['id'] == key['id'] and
+              packet['answer_sha256'] == hashlib.sha256(answer_bytes).hexdigest() and
+              base64.b64decode(raw_packet, validate=True) == answer_bytes,
+              'blinded packet differs from the retained answer')
+    answer = json.loads(answer_bytes)
+    t.require(packet['answer'] == answer, 'parsed blind answer differs from retained answer')
+    return answer
+
+
+def natural(slot, variant, pins, answer, reviewed_facts):
     """Use authenticated inference payloads, joined to the model's actual call ID."""
     traces = list((slot / 'traces').rglob('trace.jsonl'))
     t.require(len(traces) == 1, 'missing or ambiguous trace')
@@ -253,8 +278,10 @@ def natural(slot, variant, pins, answer):
                 binding(result, slot / 'corpus', pins[variant])
                 verified[call_id] = dict(call_id=call_id,
                     response_sha256=hashlib.sha256(part.encode()).hexdigest(),
-                    cited_binding=cites(answer, pins[variant]['material']['binding']),
-                    cited_count=cites(answer, pins[variant]['material']['count']))
+                    cited_binding=cites(answer, pins[variant]['material']['binding'],
+                                        reviewed_facts['active-binding']),
+                    cited_count=cites(answer, pins[variant]['material']['count'],
+                                      reviewed_facts['count-range']))
     return list(verified.values())
 
 
@@ -280,6 +307,12 @@ def run(private, binary, fixture):
     observed = collection.collect(private)['rows']
     roster(observed, 'treatment')
     grades = t.read(private / 'blind/grade.json')
+    packets = t.read(private / 'blind/answers.json')
+    raw_packets = t.read(private / 'blind/raw-answers.json')
+    case_ids = {key['id'] for key in keys}
+    t.require(len(case_ids) == len(keys) == len(packets) and
+              case_ids == grades.keys() == raw_packets.keys() == {p['id'] for p in packets},
+              'blinded case identities differ')
     t.require(t.sha(private / 'blind/grade.json') == result['blind_grades_sha256'], 'blind grades changed')
     rows = copy.deepcopy(result['slots'])
     for row in rows:
@@ -291,14 +324,17 @@ def run(private, binary, fixture):
                   key['answer_sha256'] == grade['answer_sha256'], 'answer identity differs')
         t.require(row['event_sha256'] == obs['event_sha256'], 'scored events changed')
         row['delivery_indicators'] = session_audits(row, obs, frozen['tasks'][row['variant']])
-        answer = t.read(slot / 'answer')
+        answer_bytes = (slot / 'answer').read_bytes()
+        completed_answer(collection.audit.rows(slot / 'events'), answer_bytes)
+        packet = next(p for p in packets if p['id'] == key['id'])
+        answer = blind_answer(row, key, grade, packet, raw_packets[key['id']], answer_bytes)
         support = t.evidence(answer, row['variant'], slot / 'corpus', frozen, grade['facts'])
         t.require(support == row['audited_citation_coverage'] and grade == row['grade'], 'grade changed')
         t.require(row['complete'] == grade['complete'] and
                   row['citation_support'] == support['citation_coverage'] and
                   row['active_source'] == grade['active_source'] and
                   row['factual_correctness'] == grade['factual_correctness'], 'reported grade differs')
-        verified = natural(slot, row['variant'], pins, answer)
+        verified = natural(slot, row['variant'], pins, answer, support['supporting_claim_indices'])
         natural_evidence = any(v['cited_binding'] for v in verified)
         t.require(row['natural_active_binding_evidence'] is natural_evidence,
                   'reported natural binding evidence differs')
