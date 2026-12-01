@@ -1,0 +1,15 @@
+{
+  "kind": "retained actual unscored discovery replay",
+  "base": "054c6f63414fb67fafd618d0cf8dfe6153755e46",
+  "observed": "The behavior discovery query at limit 2 omitted follow_import; the explicit binding query offered it.",
+  "expected": "Active binding evidence can be discovered and used in a final complete current-source answer.",
+  "evidence": "discovery.json",
+  "verified_pins": {
+    "astrograph-codex": "7a18bccd1798de8c3dbeacaf29b65a36116ee6538827599b0d2ec31e8cfe5c97",
+    "astrograph": "45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281",
+    "codex": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "models.json": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec"
+  },
+  "prior_answer_failure": "Predecessor #389: both directed runs received active imports and cited neither; four incomplete answers.",
+  "limits": "These probes verify discovery and candidate visibility only, not a scored answer. No session is promoted into the six-slot roster."
+}

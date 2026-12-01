@@ -1,0 +1,37 @@
+{
+  "status": "prepared; controller freeze review and six scored sessions pending",
+  "outcome": null,
+  "measured_savings": false,
+  "base": "054c6f63414fb67fafd618d0cf8dfe6153755e46",
+  "freeze_sha256": "ea23d316761eb2dddf60ea8beecfa1ed9acbf09ae91ca855003321d30047f6ca",
+  "checks": {
+    "new_controls": 14,
+    "preserved_native_controls": 11,
+    "preserved_qualification_controls": 20,
+    "preserved_qualification_initial_result": "8 pass, 12 errors: missing projector-fixture; unchanged tests pass with temporary historical fixture mapping",
+    "active_binding_replays": 4,
+    "retrieval_equivalence": true,
+    "release_freshness": "scan and persistent passed",
+    "candidate_proxy_freshness": "scan and persistent passed",
+    "pure_rules": "both variants and negative controls passed",
+    "frozen_inputs": "verified",
+    "private_plans": "six verified and unlaunched",
+    "dispatch": "expected refusal before any launch; freeze not committed in HEAD",
+    "whitespace": "all untracked files checked",
+    "python_syntax": "all trial files parsed"
+  },
+  "observed_improvement": "Generic evidence-handoff guidance visible in developer-role tool-search source metadata; identical current binding evidence retained.",
+  "limits": [
+    "No scored sessions, final answer improvement, natural binding evidence selection or savings measured.",
+    "Pure rules executed; React and browser behavior remain source inferences.",
+    "Source delivery parser fails closed on unknown output formats; independent review must investigate gaps."
+  ],
+  "evidence": [
+    "README.md",
+    "initial-failure.json",
+    "discovery.json",
+    "freeze.json",
+    "rule-observations.json",
+    "retrieval-observations.json"
+  ]
+}

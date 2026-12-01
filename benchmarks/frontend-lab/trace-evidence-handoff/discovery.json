@@ -1,0 +1,92 @@
+{
+  "behavior": {
+    "discovery_calls": [
+      {
+        "query": "+astrograph search code",
+        "limit": 2
+      }
+    ],
+    "offers": [
+      [
+        "search_code",
+        "read_selected"
+      ]
+    ],
+    "underlying_calls": [],
+    "guidance_in_provider_developer_input": false,
+    "provider_payloads": 12,
+    "scored": false,
+    "payload_sha256": {
+      "traces/trace-0773ba5e-7a60-43a1-bb05-7a5a95e0c5c9-01a231f8-201b-7b42-ad6b-a2b4506cc6e6/payloads/1.json": "91ca87ad012595f1014b2cb9744c4ba3afe81513e4c8123e3781d80b0b1ab355",
+      "traces/trace-0773ba5e-7a60-43a1-bb05-7a5a95e0c5c9-01a231f8-201b-7b42-ad6b-a2b4506cc6e6/payloads/10.json": "f753fc6ab89ff98e24aec88224f512605c93387d17b62498d782ab04db12a19e",
+      "traces/trace-0773ba5e-7a60-43a1-bb05-7a5a95e0c5c9-01a231f8-201b-7b42-ad6b-a2b4506cc6e6/payloads/11.json": "67337fb40e2289d7cf8d787f532cf79eda76bd35b495f2ac9e386bb86d15e017",
+      "traces/trace-0773ba5e-7a60-43a1-bb05-7a5a95e0c5c9-01a231f8-201b-7b42-ad6b-a2b4506cc6e6/payloads/12.json": "43568e86ce2556ab8da6303a89a2e0359509abc830739979977ac0efe671c432",
+      "traces/trace-0773ba5e-7a60-43a1-bb05-7a5a95e0c5c9-01a231f8-201b-7b42-ad6b-a2b4506cc6e6/payloads/2.json": "a0e3c3598588c38cf3c2a0bf94c554a389916f4c5072629f706e8135097d32d8",
+      "traces/trace-0773ba5e-7a60-43a1-bb05-7a5a95e0c5c9-01a231f8-201b-7b42-ad6b-a2b4506cc6e6/payloads/3.json": "edfcf91cee5776f7019375c6f60d53b802bac98e06552735870cb6a2d9f70d6b",
+      "traces/trace-0773ba5e-7a60-43a1-bb05-7a5a95e0c5c9-01a231f8-201b-7b42-ad6b-a2b4506cc6e6/payloads/4.json": "3037db54dc53346da072b2f93efb6b1f5ed635e154663f690804a20f4b258653",
+      "traces/trace-0773ba5e-7a60-43a1-bb05-7a5a95e0c5c9-01a231f8-201b-7b42-ad6b-a2b4506cc6e6/payloads/5.json": "6ffc75db983033af79b4cf741943b7fe2a66039a4780fd38e22de0c8591e8554",
+      "traces/trace-0773ba5e-7a60-43a1-bb05-7a5a95e0c5c9-01a231f8-201b-7b42-ad6b-a2b4506cc6e6/payloads/6.json": "40b45d28e73cf2e1de3cd0cb89bd0537782f2dde134f67cd129db6e78144859e",
+      "traces/trace-0773ba5e-7a60-43a1-bb05-7a5a95e0c5c9-01a231f8-201b-7b42-ad6b-a2b4506cc6e6/payloads/7.json": "ad39283e1946ddac21921ffbd354e5cc2e4f479c5d65c86b126e76a85a7d2b21",
+      "traces/trace-0773ba5e-7a60-43a1-bb05-7a5a95e0c5c9-01a231f8-201b-7b42-ad6b-a2b4506cc6e6/payloads/8.json": "b2161b9fb50195ed40913e126f42c55f3ed0afbd9a1ddf5cccd0e7f1828bbe6c",
+      "traces/trace-0773ba5e-7a60-43a1-bb05-7a5a95e0c5c9-01a231f8-201b-7b42-ad6b-a2b4506cc6e6/payloads/9.json": "9066f7bb733890cede2600429162507870d5e0d706773cca59d0f7c7efebf84a"
+    }
+  },
+  "explicit_binding": {
+    "discovery_calls": [
+      {
+        "query": "+astrograph follow import local binding",
+        "limit": 2
+      }
+    ],
+    "offers": [
+      [
+        "follow_import",
+        "read_selected"
+      ]
+    ],
+    "underlying_calls": [],
+    "guidance_in_provider_developer_input": false,
+    "provider_payloads": 12,
+    "scored": false,
+    "payload_sha256": {
+      "traces/trace-f43ed139-33b1-4c90-9458-0bba247359e8-01a231f8-4767-7092-99ad-c1cd938cb0d5/payloads/1.json": "753efaef63885eb6f35974c68f4521f7ed72e884cd1fcc0f7e29d36f9bff2f5c",
+      "traces/trace-f43ed139-33b1-4c90-9458-0bba247359e8-01a231f8-4767-7092-99ad-c1cd938cb0d5/payloads/10.json": "1639f903cc5c28e094f247a91f4f27637b4fa8a9484df58b446bf40548ed52b1",
+      "traces/trace-f43ed139-33b1-4c90-9458-0bba247359e8-01a231f8-4767-7092-99ad-c1cd938cb0d5/payloads/11.json": "d31649dbbe4d3cceea88179d06d99852e77ebd19dc0c9e5ee4ec8f2a8495d241",
+      "traces/trace-f43ed139-33b1-4c90-9458-0bba247359e8-01a231f8-4767-7092-99ad-c1cd938cb0d5/payloads/12.json": "43568e86ce2556ab8da6303a89a2e0359509abc830739979977ac0efe671c432",
+      "traces/trace-f43ed139-33b1-4c90-9458-0bba247359e8-01a231f8-4767-7092-99ad-c1cd938cb0d5/payloads/2.json": "8d8b011c1ae1a81179427b14e727ee58e7786950ddb71441f5cf7f161cf5aa49",
+      "traces/trace-f43ed139-33b1-4c90-9458-0bba247359e8-01a231f8-4767-7092-99ad-c1cd938cb0d5/payloads/3.json": "4b7c440eda31d3087e3c7baa5ba0fa0850e5a6e4596b356b45a1fef2317ae319",
+      "traces/trace-f43ed139-33b1-4c90-9458-0bba247359e8-01a231f8-4767-7092-99ad-c1cd938cb0d5/payloads/4.json": "cd923b85303b9412d07e5aca4f8f568ec137bc431d55d862f988ecfe213afa5b",
+      "traces/trace-f43ed139-33b1-4c90-9458-0bba247359e8-01a231f8-4767-7092-99ad-c1cd938cb0d5/payloads/5.json": "8f5cba11f23331888ef4dc53c842ce2465a17f612ab2946992c5d62d04e7018f",
+      "traces/trace-f43ed139-33b1-4c90-9458-0bba247359e8-01a231f8-4767-7092-99ad-c1cd938cb0d5/payloads/6.json": "f3e897ee1b6dcef307457e9c6dc5b37228cd3f8f33142cd8cb4eaf471d8444d4",
+      "traces/trace-f43ed139-33b1-4c90-9458-0bba247359e8-01a231f8-4767-7092-99ad-c1cd938cb0d5/payloads/7.json": "0a1a9bb91204e6f2e9cdc7d628e0a4f93fa210074058ba33e278bf46addfbf65",
+      "traces/trace-f43ed139-33b1-4c90-9458-0bba247359e8-01a231f8-4767-7092-99ad-c1cd938cb0d5/payloads/8.json": "3d7902ccb17ab5a03d5754cafb1353c843781199424af9bc7373342b8835afa0",
+      "traces/trace-f43ed139-33b1-4c90-9458-0bba247359e8-01a231f8-4767-7092-99ad-c1cd938cb0d5/payloads/9.json": "b910e4862641c3a08a9e2a36620a0ab143aa1d7179f60ca02fcc794ca0894942"
+    }
+  },
+  "visibility": {
+    "discovery_calls": [],
+    "offers": [],
+    "underlying_calls": [],
+    "guidance_in_provider_developer_input": true,
+    "provider_payloads": 8,
+    "scored": false,
+    "payload_sha256": {
+      "traces/trace-00c5ccfb-df08-4281-b486-dcf9d6f9b095-01a231f9-16e0-78b0-b215-4a9937f436bd/payloads/1.json": "93c2d0fb6a224d6aa9a26f71ae8dbd917e7bf6e05c73599cfc0362cafa549207",
+      "traces/trace-00c5ccfb-df08-4281-b486-dcf9d6f9b095-01a231f9-16e0-78b0-b215-4a9937f436bd/payloads/2.json": "25fcc6fbc7dd6f37b564ae537bf2f96ff91e4934b1ebe0903f5f7fdd7ef5a4b1",
+      "traces/trace-00c5ccfb-df08-4281-b486-dcf9d6f9b095-01a231f9-16e0-78b0-b215-4a9937f436bd/payloads/3.json": "043da21dac2a537d90272ad6c871e003668ef0d198dbb95154d07c3ff2e48e3c",
+      "traces/trace-00c5ccfb-df08-4281-b486-dcf9d6f9b095-01a231f9-16e0-78b0-b215-4a9937f436bd/payloads/4.json": "60d6b86066a193fa64fc17532349336df76108272d624af8767de7d298c9745b",
+      "traces/trace-00c5ccfb-df08-4281-b486-dcf9d6f9b095-01a231f9-16e0-78b0-b215-4a9937f436bd/payloads/5.json": "fb7079c5d8885b5000a2d5053b522f57c87cac0daa3b2022a82f1cbc60514f16",
+      "traces/trace-00c5ccfb-df08-4281-b486-dcf9d6f9b095-01a231f9-16e0-78b0-b215-4a9937f436bd/payloads/6.json": "60266527877617e8006110014c41688b491bc9ca2b15f600b33ba46d163c73a0",
+      "traces/trace-00c5ccfb-df08-4281-b486-dcf9d6f9b095-01a231f9-16e0-78b0-b215-4a9937f436bd/payloads/7.json": "f696371cec5c27e13814d8b87f628c25ff4d66b9d77700f47eefb387cbd16318",
+      "traces/trace-00c5ccfb-df08-4281-b486-dcf9d6f9b095-01a231f9-16e0-78b0-b215-4a9937f436bd/payloads/8.json": "43568e86ce2556ab8da6303a89a2e0359509abc830739979977ac0efe671c432"
+    }
+  },
+  "pins": {
+    "astrograph-codex": "7a18bccd1798de8c3dbeacaf29b65a36116ee6538827599b0d2ec31e8cfe5c97",
+    "astrograph": "45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281",
+    "codex": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "models.json": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec"
+  },
+  "observed_break": "Behavior discovery with cap 2 omits follow_import; explicit binding intent offers it.",
+  "limit": "Visibility is established; complete grounded answers and natural selection are untested."
+}

@@ -1,0 +1,920 @@
+{
+  "version": 1,
+  "base": "054c6f63414fb67fafd618d0cf8dfe6153755e46",
+  "contract": {
+    "id": "frontend-trace-evidence-handoff",
+    "status": "approved",
+    "depends_on": [
+      "frontend-trace-qualification"
+    ],
+    "allowed_outcomes": [
+      "stopped",
+      "qualified"
+    ],
+    "goal": "Find a pass-capable current-source frontend trace in ordinary Codex with verified import evidence that reaches the final answer.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "In #389, both directed sessions received the active imports and cited neither. Neither received follow_import in the two-tool discovery response. All four sessions missed required source support even after a range-only diagnostic.",
+      "developer_benefit": "From a plain question about an unfamiliar control, a developer gets a complete, checkable explanation of the current rule and state change before and after the implementation is retargeted.",
+      "priority": "P1 corrective slice on the frontend tracing story. A qualified outcome is required before registering a matched effectiveness comparison."
+    },
+    "acceptance": [
+      "Replay the observed discovery boundary with the current Codex launcher and advertised tools. Verify what is offered for the behavior search and for explicit binding intent. Then freeze one generic evidence-handoff treatment against the unchanged launch before any scored session. Change at most one client-visible discovery or evidence-handoff surface in the prototype. Use no repository-specific instructions and ship no interface change in this trial.",
+      "Independently label a held-out frontend interaction across its original and retargeted checkouts. Freeze the same plain-language prompt, pinned client, model and reasoning settings, and equivalent fresh-session isolation and budgets for shell, released Astrograph available, and candidate Astrograph available. Freeze both source identities and the all-attempt roster. Give no tool, file or symbol hints. Evaluate factual correctness, active source and supporting citations for every causal link, with citation format reported separately. Reject inactive siblings, stale data and omitted wiring on otherwise correct answers.",
+      "Retain six fresh sessions and independently verify tool offer, call, source delivery, final citation and outcome. Emit qualified only if the shell and candidate each produce a complete grounded answer on both versions, and both candidate answers use naturally selected Astrograph evidence for the active binding. Record all baseline, fallback and negative results. If any gate fails, record stopped, name the observed break and do not claim costs or savings."
+    ],
+    "specs": [
+      "openspec/changes/trace-frontend-behavior/tasks.md",
+      "specs/architecture/agent-interfaces.md",
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/trace-evidence-handoff/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  "question": "In Merge Bouncer, what happens to the round clock when I click the extra-time button once or try to use it again? Trace the click to the game state, with source citations.",
+  "answer_format": " Return only JSON with a claims array; each claim has text and citations [{path,start,end}]. Use checkout-relative paths and one-based inclusive line ranges.",
+  "treatment": {
+    "surface": "initialize.result.instructions",
+    "text": "For source questions about what a control does, trace its concrete handler to the state change and cite each connection. In TS/TSX, follow_import resolves the active local binding with source at both ends.",
+    "client_delivery": "Developer-role tool_search description source entry; verified by provider request.",
+    "control": "Identical proxy forwarding the original initialize response.",
+    "product_change": false
+  },
+  "source_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+  "source_tree": "48cf57078af22a87803f92059ccc4e4478211380",
+  "source_pins": {
+    "original": {
+      "files": 566,
+      "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+    },
+    "edited": {
+      "files": 567,
+      "manifest_sha256": "b57d7695cc045e0fb2ca23d5ce22de9a524b65acc93511d03a49eec638814062"
+    }
+  },
+  "tasks": {
+    "original": [
+      {
+        "id": "control",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+        "expected": "Running control dispatches extend; flag disables repeat.",
+        "alternatives": [
+          [
+            [
+              337,
+              337
+            ],
+            [
+              352,
+              353
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              9759,
+              9777
+            ],
+            [
+              10328,
+              10433
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "hook-state",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+        "expected": "Hook owns a stable current round and redraw.",
+        "alternatives": [
+          [
+            [
+              80,
+              84
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1970,
+              2208
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "handler-return",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+        "expected": "Hook returns the choose handler and round.",
+        "alternatives": [
+          [
+            [
+              136,
+              140
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              3763,
+              3816
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "component-wiring",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+        "expected": "Component consumes the hook handler and current state.",
+        "alternatives": [
+          [
+            [
+              270,
+              272
+            ],
+            [
+              276,
+              277
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              7733,
+              7844
+            ],
+            [
+              8004,
+              8067
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "handler",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+        "expected": "Running guard calls act on live state then refreshes.",
+        "alternatives": [
+          [
+            [
+              128,
+              134
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              3441,
+              3758
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "active-binding",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+        "expected": "Imported act name and current module specifier.",
+        "alternatives": [
+          [
+            [
+              4,
+              4
+            ],
+            [
+              13,
+              13
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              139,
+              145
+            ],
+            [
+              261,
+              278
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "playing-guard",
+        "path": "demos/merge-bouncer/rules.ts",
+        "blob": "4a9b8bdcc7d83d72b7eb0edd6f3eb8a375738b38",
+        "expected": "Rule ignores ended rounds.",
+        "alternatives": [
+          [
+            [
+              259,
+              260
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              7466,
+              7551
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "extend-once",
+        "path": "demos/merge-bouncer/rules.ts",
+        "blob": "4a9b8bdcc7d83d72b7eb0edd6f3eb8a375738b38",
+        "expected": "First extend sets flag, adds current increment to remaining and deadline and feedback; repeat changes nothing.",
+        "alternatives": [
+          [
+            [
+              269,
+              276
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              7853,
+              8051
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "tick-deadline",
+        "path": "demos/merge-bouncer/rules.ts",
+        "blob": "4a9b8bdcc7d83d72b7eb0edd6f3eb8a375738b38",
+        "expected": "Later valid ticks use deadline minus elapsed.",
+        "alternatives": [
+          [
+            [
+              229,
+              232
+            ],
+            [
+              248,
+              249
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              6371,
+              6588
+            ],
+            [
+              7099,
+              7151
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "clock-display",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+        "expected": "HUD receives current state and displays remaining.",
+        "alternatives": [
+          [
+            [
+              314,
+              314
+            ],
+            [
+              152,
+              153
+            ],
+            [
+              166,
+              170
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              9102,
+              9136
+            ],
+            [
+              4059,
+              4148
+            ],
+            [
+              4483,
+              4599
+            ]
+          ]
+        ]
+      }
+    ],
+    "edited": [
+      {
+        "id": "control",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+        "expected": "Running control dispatches extend; flag disables repeat.",
+        "alternatives": [
+          [
+            [
+              337,
+              337
+            ],
+            [
+              352,
+              353
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              9768,
+              9786
+            ],
+            [
+              10337,
+              10442
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "hook-state",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+        "expected": "Hook owns a stable current round and redraw.",
+        "alternatives": [
+          [
+            [
+              80,
+              84
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1979,
+              2217
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "handler-return",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+        "expected": "Hook returns the choose handler and round.",
+        "alternatives": [
+          [
+            [
+              136,
+              140
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              3772,
+              3825
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "component-wiring",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+        "expected": "Component consumes the hook handler and current state.",
+        "alternatives": [
+          [
+            [
+              270,
+              272
+            ],
+            [
+              276,
+              277
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              7742,
+              7853
+            ],
+            [
+              8013,
+              8076
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "handler",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+        "expected": "Running guard calls act on live state then refreshes.",
+        "alternatives": [
+          [
+            [
+              128,
+              134
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              3450,
+              3767
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "active-binding",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+        "expected": "Imported act name and current module specifier.",
+        "alternatives": [
+          [
+            [
+              4,
+              4
+            ],
+            [
+              13,
+              13
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              139,
+              145
+            ],
+            [
+              261,
+              287
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "playing-guard",
+        "path": "demos/merge-bouncer/deadline-rules.ts",
+        "blob": "bd4b8677c5d78f0677c42e67f8939bb01e5410f7",
+        "expected": "Rule ignores ended rounds.",
+        "alternatives": [
+          [
+            [
+              259,
+              260
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              7466,
+              7551
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "extend-once",
+        "path": "demos/merge-bouncer/deadline-rules.ts",
+        "blob": "bd4b8677c5d78f0677c42e67f8939bb01e5410f7",
+        "expected": "First extend sets flag, adds current increment to remaining and deadline and feedback; repeat changes nothing.",
+        "alternatives": [
+          [
+            [
+              269,
+              276
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              7853,
+              8048
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "tick-deadline",
+        "path": "demos/merge-bouncer/deadline-rules.ts",
+        "blob": "bd4b8677c5d78f0677c42e67f8939bb01e5410f7",
+        "expected": "Later valid ticks use deadline minus elapsed.",
+        "alternatives": [
+          [
+            [
+              229,
+              232
+            ],
+            [
+              248,
+              249
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              6371,
+              6588
+            ],
+            [
+              7099,
+              7151
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "clock-display",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+        "expected": "HUD receives current state and displays remaining.",
+        "alternatives": [
+          [
+            [
+              314,
+              314
+            ],
+            [
+              152,
+              153
+            ],
+            [
+              166,
+              170
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              9111,
+              9145
+            ],
+            [
+              4068,
+              4157
+            ],
+            [
+              4492,
+              4608
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "source_review": {
+    "path": "target/replay-review/held-out-source.md",
+    "sha256": "47f7184be4ea1727234c620cdeb037b76910d4ff907f6ad73318b4fd9ee87684",
+    "independent": true,
+    "scope": "Source and held-out selection; review of this freeze still pending."
+  },
+  "source_policy": "Existing local Frontend Lab corpus; publish identities and original labels, no source or private transcripts.",
+  "expected_increment": {
+    "original": 10,
+    "edited": 7
+  },
+  "roster": [
+    {
+      "slot": 1,
+      "variant": "original",
+      "arm": "shell"
+    },
+    {
+      "slot": 2,
+      "variant": "original",
+      "arm": "released"
+    },
+    {
+      "slot": 3,
+      "variant": "original",
+      "arm": "candidate"
+    },
+    {
+      "slot": 4,
+      "variant": "edited",
+      "arm": "candidate"
+    },
+    {
+      "slot": 5,
+      "variant": "edited",
+      "arm": "released"
+    },
+    {
+      "slot": 6,
+      "variant": "edited",
+      "arm": "shell"
+    }
+  ],
+  "settings": {
+    "client": "codex-cli 0.162.1",
+    "model": "gpt-6.1-sol",
+    "effort": "low",
+    "context_window": 500000,
+    "deadline_seconds": 100,
+    "max_launches_per_slot": 1,
+    "token_limit": null,
+    "money_limit": null,
+    "isolation": "Private ephemeral profile, full source export, empty per-slot cache; no shell network; own source only.",
+    "prompt": "In Merge Bouncer, what happens to the round clock when I click the extra-time button once or try to use it again? Trace the click to the game state, with source citations. Return only JSON with a claims array; each claim has text and citations [{path,start,end}]. Use checkout-relative paths and one-based inclusive line ranges.",
+    "tool_hints": false,
+    "launcher": "Unchanged bin/astrograph-codex for both MCP arms.",
+    "command_templates": {
+      "shell": [
+        "/CLIENT",
+        "exec",
+        "--ignore-user-config",
+        "--ignore-rules",
+        "--ephemeral",
+        "--skip-git-repo-check",
+        "--disable",
+        "apps",
+        "--disable",
+        "plugins",
+        "--disable",
+        "memories",
+        "--disable",
+        "multi_agent",
+        "--disable",
+        "hooks",
+        "--enable",
+        "skip_host_skill_discovery",
+        "-c",
+        "project_doc_max_bytes=0",
+        "-c",
+        "web_search=\"disabled\"",
+        "-c",
+        "approval_policy=\"never\"",
+        "-c",
+        "default_permissions=\"trial\"",
+        "-c",
+        "permissions.trial.filesystem={\":root\"=\"read\",\"/Users\"=\"deny\",\"/private/tmp\"=\"deny\",\"/private/var/folders\"=\"deny\",\"/SLOT/corpus\"=\"read\"}",
+        "-c",
+        "permissions.trial.network.enabled=false",
+        "-m",
+        "gpt-6.1-sol",
+        "-c",
+        "model_reasoning_effort=\"low\"",
+        "-c",
+        "model_context_window=500000",
+        "--json",
+        "-o",
+        "/SLOT/answer",
+        "-c",
+        "model_catalog_json=\"/SLOT/client-config/models.json\"",
+        "-c",
+        "cli_auth_credentials_store=\"file\"",
+        "--disable",
+        "incremental_tools",
+        "--disable",
+        "code_mode_host",
+        "--disable",
+        "code_mode",
+        "--disable",
+        "code_mode_only",
+        "--disable",
+        "code_mode_tool_search",
+        "--disable",
+        "tool_suggest",
+        "--disable",
+        "remote_plugin",
+        "--disable",
+        "multi_agent_v2",
+        "--disable",
+        "sleep_tool",
+        "--disable",
+        "goals",
+        "--disable",
+        "image_generation",
+        "--disable",
+        "view_image",
+        "In Merge Bouncer, what happens to the round clock when I click the extra-time button once or try to use it again? Trace the click to the game state, with source citations. Return only JSON with a claims array; each claim has text and citations [{path,start,end}]. Use checkout-relative paths and one-based inclusive line ranges."
+      ],
+      "released": [
+        "/SLOT/tools/astrograph-codex",
+        "/SLOT/corpus",
+        "exec",
+        "--ignore-user-config",
+        "--ignore-rules",
+        "--ephemeral",
+        "--skip-git-repo-check",
+        "--disable",
+        "apps",
+        "--disable",
+        "plugins",
+        "--disable",
+        "memories",
+        "--disable",
+        "multi_agent",
+        "--disable",
+        "hooks",
+        "--enable",
+        "skip_host_skill_discovery",
+        "-c",
+        "project_doc_max_bytes=0",
+        "-c",
+        "web_search=\"disabled\"",
+        "-c",
+        "approval_policy=\"never\"",
+        "-c",
+        "default_permissions=\"trial\"",
+        "-c",
+        "permissions.trial.filesystem={\":root\"=\"read\",\"/Users\"=\"deny\",\"/private/tmp\"=\"deny\",\"/private/var/folders\"=\"deny\",\"/SLOT/corpus\"=\"read\"}",
+        "-c",
+        "permissions.trial.network.enabled=false",
+        "-m",
+        "gpt-6.1-sol",
+        "-c",
+        "model_reasoning_effort=\"low\"",
+        "-c",
+        "model_context_window=500000",
+        "--json",
+        "-o",
+        "/SLOT/answer",
+        "-c",
+        "mcp_servers.astrograph.env={ASTROGRAPH_CACHE_DIR=\"/SLOT/cache\"}",
+        "-c",
+        "mcp_servers.astrograph.required=true",
+        "-c",
+        "model_catalog_json=\"/SLOT/client-config/models.json\"",
+        "-c",
+        "cli_auth_credentials_store=\"file\"",
+        "--disable",
+        "incremental_tools",
+        "--disable",
+        "code_mode_host",
+        "--disable",
+        "code_mode",
+        "--disable",
+        "code_mode_only",
+        "--disable",
+        "code_mode_tool_search",
+        "--disable",
+        "tool_suggest",
+        "--disable",
+        "remote_plugin",
+        "--disable",
+        "multi_agent_v2",
+        "--disable",
+        "sleep_tool",
+        "--disable",
+        "goals",
+        "--disable",
+        "image_generation",
+        "--disable",
+        "view_image",
+        "In Merge Bouncer, what happens to the round clock when I click the extra-time button once or try to use it again? Trace the click to the game state, with source citations. Return only JSON with a claims array; each claim has text and citations [{path,start,end}]. Use checkout-relative paths and one-based inclusive line ranges."
+      ],
+      "candidate": [
+        "/SLOT/tools/astrograph-codex",
+        "/SLOT/corpus",
+        "exec",
+        "--ignore-user-config",
+        "--ignore-rules",
+        "--ephemeral",
+        "--skip-git-repo-check",
+        "--disable",
+        "apps",
+        "--disable",
+        "plugins",
+        "--disable",
+        "memories",
+        "--disable",
+        "multi_agent",
+        "--disable",
+        "hooks",
+        "--enable",
+        "skip_host_skill_discovery",
+        "-c",
+        "project_doc_max_bytes=0",
+        "-c",
+        "web_search=\"disabled\"",
+        "-c",
+        "approval_policy=\"never\"",
+        "-c",
+        "default_permissions=\"trial\"",
+        "-c",
+        "permissions.trial.filesystem={\":root\"=\"read\",\"/Users\"=\"deny\",\"/private/tmp\"=\"deny\",\"/private/var/folders\"=\"deny\",\"/SLOT/corpus\"=\"read\"}",
+        "-c",
+        "permissions.trial.network.enabled=false",
+        "-m",
+        "gpt-6.1-sol",
+        "-c",
+        "model_reasoning_effort=\"low\"",
+        "-c",
+        "model_context_window=500000",
+        "--json",
+        "-o",
+        "/SLOT/answer",
+        "-c",
+        "mcp_servers.astrograph.env={ASTROGRAPH_CACHE_DIR=\"/SLOT/cache\"}",
+        "-c",
+        "mcp_servers.astrograph.required=true",
+        "-c",
+        "model_catalog_json=\"/SLOT/client-config/models.json\"",
+        "-c",
+        "cli_auth_credentials_store=\"file\"",
+        "--disable",
+        "incremental_tools",
+        "--disable",
+        "code_mode_host",
+        "--disable",
+        "code_mode",
+        "--disable",
+        "code_mode_only",
+        "--disable",
+        "code_mode_tool_search",
+        "--disable",
+        "tool_suggest",
+        "--disable",
+        "remote_plugin",
+        "--disable",
+        "multi_agent_v2",
+        "--disable",
+        "sleep_tool",
+        "--disable",
+        "goals",
+        "--disable",
+        "image_generation",
+        "--disable",
+        "view_image",
+        "In Merge Bouncer, what happens to the round clock when I click the extra-time button once or try to use it again? Trace the click to the game state, with source citations. Return only JSON with a claims array; each claim has text and citations [{path,start,end}]. Use checkout-relative paths and one-based inclusive line ranges."
+      ]
+    }
+  },
+  "client_executable_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+  "binary_sha256": "45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281",
+  "model_catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
+  "artifact_sha256": {
+    "benchmarks/frontend-lab/trace-evidence-handoff/trial.py": "1b5abd8c87605e1e2eb260e71e44b6d4a91cf6784d711946a7c6f8503904cf9a",
+    "benchmarks/frontend-lab/trace-evidence-handoff/proxy.py": "841feed43b7cff662deb377baec59d12ea7b1fa600bd3095267484dd57fbb4a7",
+    "benchmarks/frontend-lab/trace-evidence-handoff/launch.py": "9653fbba944cecb9247bbfbbc6e8d962067c32de1b94378cb96a5d0b0902252b",
+    "benchmarks/frontend-lab/trace-evidence-handoff/collect.py": "f4ddc83ee9c9a8b02d8d465d03cb281a32e6cb03e8c720a25e5c948372cbe0ff",
+    "benchmarks/frontend-lab/trace-evidence-handoff/replay.py": "4fd3968d7bc0a573ef9f895efbf2811379d6406805ba48374e864ffa3f398b18",
+    "benchmarks/frontend-lab/trace-evidence-handoff/rules.mjs": "971afc72a49608354fd0882cd9ac3484824f53da9d6c1a5175d660fbb3521a88",
+    "benchmarks/frontend-lab/trace-evidence-handoff/test_trial.py": "8604c6d49f688afb8699ca986d163743c238d9000be6ff611dc02245ecc9e178",
+    "benchmarks/frontend-lab/trace-evidence-handoff/audit_probes.py": "bb9668c502788d41449ef2dd1cd4e4de0a73366476c7653cac1c9014bae9bff5",
+    "bin/astrograph-codex": "7a18bccd1798de8c3dbeacaf29b65a36116ee6538827599b0d2ec31e8cfe5c97",
+    "benchmarks/native-cli-trial/preflight.py": "48e6e7377b837efbc0ccf55ad6bef45cf2eb134b636a0a4f0c1785a96cef8499",
+    "benchmarks/native-cli-trial/audit.py": "0845dff52d80481e5966a09c78f7deb5174fdb430d963516ea1726654b0198f4",
+    "benchmarks/frontend-lab/trace-qualification/qualification.py": "b48f0563ea2dbe6c67d5e6e1b053f97655ae6d72cefc9c911d14098b45581461",
+    "benchmarks/frontend-lab/trace-qualification/collect.py": "a589f435cfd286893437e88f3375efd69d27a0e9c26eefafc4e70435aff49780",
+    "benchmarks/frontend-lab/grounded-trace-pairs/study.py": "bc1686ac82282841796c16fade9c3483779f785c5939cf36a2040cef3f5aa96e",
+    "benchmarks/frontend-lab/grounded-trace-pairs/audit_live.py": "d3c5592d0c5b1b88dc0d5e460bcc004cf0c9527e8619a9709db1342f662ca557",
+    "benchmarks/zustand-heldout/matched/capture.py": "2ec8a4b0cc6f0568d82b1ae83cb7ef077f24ba6a6a9115d05a9efe6e34e6beb5",
+    "openspec/changes/trace-frontend-behavior/tasks.md": "db4cbc5402ecfbd1b6c4109979990734ca21075cf6e1cd3d2f8e6b9e918639e0",
+    "specs/architecture/agent-interfaces.md": "76b90435307786cc6305ae13db81b54bae25fd7d475baaf21eed24551f30481a",
+    "specs/implementation/benchmarks.md": "b624d60124c478d5eac0b206f36218dbb584a641e974a9711573d6dcdfac843c"
+  },
+  "optional_claims": {
+    "initial-state": "If asserted, cite active module 166–182.",
+    "expiration": "If asserted, cite active module 253–255.",
+    "sound": "If asserted, cite index.tsx 130–132.",
+    "exact-feedback-display": "If asserted, cite index.tsx 341–343 and active module 274."
+  },
+  "negative_controls": [
+    "Inactive rules.ts on retarget, even with correct answer prose.",
+    "Unchanged +10 button label on edited source.",
+    "Correct rule without imported-name/specifier proof.",
+    "Correct endpoints without hook-to-component handler and state forwarding.",
+    "Original export or same-length changed bytes claimed as current edited evidence.",
+    "Citations on an unrelated claim used to cover missing source support."
+  ],
+  "scoring": "Independent digest-bound semantic review maps supporting claims to each required fact; coordinate coverage cannot qualify. Reject unsupported material claims. Report JSON/range format separately.",
+  "gate": "Six retained audited sessions. Shell and candidate complete on both versions; candidate naturally uses Astrograph evidence for active binding twice. Preserve all released, fallback, negative and failed results. A failed gate stops; no cost or savings claims."
+}
