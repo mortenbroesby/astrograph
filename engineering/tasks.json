@@ -1667,6 +1667,7 @@
   {
     "id": "frontend-trace-search-evidence-delivery",
     "status": "approved",
+    "publication_issue": 225,
     "depends_on": [
       "frontend-trace-connecting-source"
     ],
@@ -1686,6 +1687,7 @@
     "specs": [
       "openspec/changes/trace-frontend-behavior/tasks.md",
       "openspec/changes/trace-frontend-behavior/design.md",
+      "openspec/changes/trace-frontend-behavior/specs/behavior-tracing/spec.md",
       "docs/retrieval.md",
       "specs/architecture/agent-interfaces.md",
       "docs/rust-verification.md"
@@ -1695,6 +1697,8 @@
       "docs/retrieval.md",
       "rust/tests/cache.rs",
       "rust/tests/stdio_contract.py",
+      "rust/tests/native_stdio.py",
+      "benchmarks/rmcp-trial/native-contract.json",
       "benchmarks/frontend-lab/trace-search-evidence-delivery/"
     ],
     "max_attempts": 3,
@@ -1703,6 +1707,7 @@
   {
     "id": "frontend-trace-direct-visibility",
     "status": "approved",
+    "publication_issue": 225,
     "depends_on": [
       "frontend-trace-search-evidence-delivery"
     ],
