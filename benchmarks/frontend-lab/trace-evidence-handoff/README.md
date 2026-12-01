@@ -156,6 +156,12 @@ current source at both ends. Blind review confirmed both answers cited the
 import and the corresponding rule. All six answers identified the right clock
 change and avoided attributing retargeted behavior to the inactive sibling.
 
+Shell delivered both import anchors before `follow_import` in each
+prototype session. Shell also delivered every cited active rule span before
+the answers. The report records both tool calls and citation matches. It marks
+attribution to Astrograph as unknown because both channels supplied the cited
+evidence.
+
 The qualification outcome is **stopped**. No answer explained the hook's round
 ownership, the handler returned by the hook, and the corresponding component
 wiring. All six gave click and clock-display details without citing the
@@ -166,4 +172,5 @@ for every required fact across Astrograph and shell. The gap persisted from
 available evidence to the final explanation.
 
 The [results](results.json) retain each slot, digest, semantic grades and
-source support. No comparative effectiveness or cost measurement ran.
+source support. Both prototype rows also record the unresolved attribution
+gate. No comparative effectiveness or cost measurement ran.

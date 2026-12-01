@@ -19,10 +19,22 @@
         ]
       },
       {
+        "slot": 3,
+        "checks": [
+          "natural_active_binding_evidence"
+        ]
+      },
+      {
         "slot": 4,
         "checks": [
           "complete",
           "citation_support"
+        ]
+      },
+      {
+        "slot": 4,
+        "checks": [
+          "natural_active_binding_evidence"
         ]
       },
       {
@@ -55,11 +67,12 @@
     "python_syntax": "all trial files parsed",
     "independent_transport": "Six payload sequences, 42 requests, fixed prompt and model, equivalent ordinary developer messages, candidate-only prototype and exact active import endpoints verified."
   },
-  "observed_improvement": "Both prototype sessions selected Astrograph, resolved the active import, and cited the import and rule. Both released sessions used only shell. Zero complete answers in any arm.",
+  "observed_improvement": "Both prototype sessions selected Astrograph, resolved the active import, and cited matching import and rule evidence. Both released sessions used only shell. Attribution of the candidate citations to Astrograph is unknown because shell also delivered the cited source. Zero complete answers in any arm.",
   "limits": [
     "Six qualification sessions on one interaction and two source versions. There was no matched effectiveness or savings comparison.",
     "Pure rules executed; React and browser behavior remain source inferences.",
-    "The required hook ownership and callback-to-component wiring were missing from all six answers."
+    "The required hook ownership and callback-to-component wiring were missing from all six answers.",
+    "Both candidates received import anchors from shell before follow_import and every cited active rule span from shell before the answer. Natural active binding evidence is null (not independently attributable), adding an unknown evidence gate in slots 3 and 4; observed tool selection and citation match do not establish provenance."
   ],
   "evidence": [
     "README.md",
@@ -358,7 +371,7 @@
       "tool_offer_audit": true,
       "source_delivery_audit": true,
       "launch_audit": true,
-      "natural_active_binding_evidence": true,
+      "natural_active_binding_evidence": null,
       "cited_current_import": true,
       "first_tool": "tool_search",
       "shell_commands": 4,
@@ -483,6 +496,16 @@
           "ranges": 14,
           "historical_eight_line_cap_pass": false
         }
+      },
+      "astrograph_citation_match": true,
+      "evidence_attribution": {
+        "independently_attributable": null,
+        "shell_import_anchors_before_follow_import": [
+          4,
+          13
+        ],
+        "all_cited_active_rule_spans_delivered_by_shell_before_answer": true,
+        "reason": "Observed Astrograph call and final citation match are retained. Shell and MCP delivered the same cited source lines; the final answer does not independently establish which delivery it used."
       }
     },
     {
@@ -500,7 +523,7 @@
       "tool_offer_audit": true,
       "source_delivery_audit": true,
       "launch_audit": true,
-      "natural_active_binding_evidence": true,
+      "natural_active_binding_evidence": null,
       "cited_current_import": true,
       "first_tool": "tool_search",
       "shell_commands": 4,
@@ -624,6 +647,16 @@
           "ranges": 12,
           "historical_eight_line_cap_pass": false
         }
+      },
+      "astrograph_citation_match": true,
+      "evidence_attribution": {
+        "independently_attributable": null,
+        "shell_import_anchors_before_follow_import": [
+          4,
+          13
+        ],
+        "all_cited_active_rule_spans_delivered_by_shell_before_answer": true,
+        "reason": "Observed Astrograph call and final citation match are retained. Shell and MCP delivered the same cited source lines; the final answer does not independently establish which delivery it used."
       }
     },
     {
@@ -894,5 +927,5 @@
       }
     }
   ],
-  "transport_limits": "False source-delivery indicators describe supported receipt formats only. Each slot provenance is audited."
+  "transport_limits": "False source-delivery indicators describe supported receipt formats only. Each slot delivery is audited. Matching Astrograph evidence and final citations do not establish exclusive provenance when shell delivered the same cited lines; candidate natural_active_binding_evidence is unknown."
 }
