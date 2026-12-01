@@ -28,7 +28,6 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 | P1 | [#225](backlog/225.md) | Compare shipped CLI retrieval, MCP and shell on a pass-capable evidence question | `native-cli-retrieval-trial` | [Interface trials](../specs/architecture/agent-interfaces.md) |
 | P1 | [#174](backlog/174.md) | Establish comparable Stage 0 baselines | `native-baselines` | [Design](../openspec/changes/replay-comparator-evidence/design.md) |
 | P1 | [#230](backlog/230.md) | Verify portable source identity and private cache behavior | `portable-source-cache` | [Design](../specs/architecture/README.md) |
-| P2 | [Delivery and recovery](#delivery-and-recovery--167) | Explain controller eligibility and resume blockers without changing state | `controller-read-only-diagnostics` | [Diagnostics acceptance](../openspec/changes/improve-controller-workflow/diagnostics-acceptance.md) |
 | P2 | [#231](backlog/231.md) | Compare binding infrastructure before expanding supported syntax | `binding-infrastructure-trial` | [Design](../openspec/changes/verify-local-import-step/design.md) |
 | P2 | [#245](backlog/245.md) | Distribute the same binary through Homebrew after npm | `macos-homebrew-retrieval` | [Design](../specs/implementation/native-distribution.md) |
 | P2 | [#238](backlog/238.md) | Measure repeat queries and scaling before optimization | `measure-repeated-query-work` | [Design](../openspec/changes/measure-repeated-query-work/design.md) |
@@ -62,7 +61,7 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 
 ## Delivery and recovery · [#167](https://github.com/mortenbroesby/astrograph/issues/167)
 
-The [controller workflow proposal](../openspec/changes/improve-controller-workflow/proposal.md) ranks the findings from the November 28–December 1 session review. The qualification replay integrated in [#376](https://github.com/mortenbroesby/astrograph/pull/376) with the stopped result recorded and measurement blocked. Worker preflight integrated in [#378](https://github.com/mortenbroesby/astrograph/pull/378). Exact write scopes and acceptance pins integrated in [#380](https://github.com/mortenbroesby/astrograph/pull/380). Read-only eligibility and resume diagnostics are the next P2 slice.
+The [controller workflow archive](../openspec/changes/archive/2026-12-01-improve-controller-workflow/tasks.md) records the findings from the November 28–December 1 session review and the paired delivery fixtures. The qualification replay integrated in [#376](https://github.com/mortenbroesby/astrograph/pull/376) with the stopped result recorded and measurement blocked. Worker preflight integrated in [#378](https://github.com/mortenbroesby/astrograph/pull/378). Exact write scopes and acceptance pins integrated in [#380](https://github.com/mortenbroesby/astrograph/pull/380). Read-only eligibility and resume diagnostics integrated in [#383](https://github.com/mortenbroesby/astrograph/pull/383).
 
 - [x] Establish bounded contracts, isolated execution and verification gates. [Harness foundation](https://github.com/mortenbroesby/astrograph/pull/168)
 - [x] Require Rust CI evidence at delivery and document reviewed autonomous merges. [CI gate](https://github.com/mortenbroesby/astrograph/pull/172) · [Merge workflow](https://github.com/mortenbroesby/astrograph/pull/179)

@@ -540,7 +540,7 @@ independent review, commits and remote integration remain with the controller.
 
 ## 5. Delivery evidence
 
-- [ ] Compare the before-and-after fixtures for verifier reruns, launches and operator interventions. Reconcile results with the guardrails and archive after the accepted slices integrate.
+- [x] Compare the before-and-after fixtures for verifier reruns, launches and operator interventions. Reconcile results with the guardrails and archive after the accepted slices integrate.
 
 The first submitted diagnostics candidate passed the hosted engineering
 workflow. Its local gate reported the existing watchdog classification failure.
@@ -550,3 +550,72 @@ signal raised a permission error, which the existing error handler recorded as
 `unavailable`. This trace identifies the observed failure site. It does not
 establish why the host sometimes refused the signal. Timeout and signal policy
 were unchanged in the diagnostics candidate.
+
+### Integrated diagnostics
+
+[PR #383](https://github.com/mortenbroesby/astrograph/pull/383) merged as
+`484d84d03df46205f080d793e6de3d0ff2464209` and the trusted controller recorded
+its delivery. Independent review and the native verifier accepted exact
+candidate `a18e0f1703150933b128ecbf8a50752602cdc47c`.
+The native review receipt is
+`cc819eb2e0fed7df1a91dfcbf801a2b249166ca6c6280c75cd6f3f50ab61d28b`.
+All 357 local tests and all seven reported GitHub checks passed on that
+candidate. [Hosted engineering run](https://github.com/mortenbroesby/astrograph/actions/runs/46646927115).
+
+The reviewed installation from the merge commit diagnosed the integrated
+task by selection and the historical claim by UUID. Both returned the
+exact controller ledger receipt. Byte hashes for the shared registry,
+task workspace state and archived receipt were identical before and after
+both calls. The independent disposable control also compared a changed review
+receipt with the same candidate and rejected it in diagnosis and trusted
+integration. The archived live claim has two implementation attempts,
+one accepted native review, and one recorded candidate revision. The
+first independent review required the legacy registry and abandoned
+claim guidance fixes. The repeat independent review accepted the
+correction. The native verifier needed no rerun.
+
+### Matched fixture comparison
+
+| Slice | Before | Delivered behavior | Verifier use and operator actions |
+| --- | --- | --- | --- |
+| Qualification stop | Coupled acceptance rejected the observed required stop. The cost comparison was ineligible. | Independently verified stopped qualification integrates. The measured comparison stays ineligible. A qualified control unlocks it, and an unsupported savings claim is rejected. | One fixture verifier launch per arm, with zero reruns. The baseline required at least one policy reconciliation. The reviewed split required no further reconciliation. |
+| Worker preflight | Two launches with missing setup. Four charged attempts through both corrected launches. | Both setup failures are reported before launch. The two corrected launches are charged, and a substantive review failure still uses budget. | One fixture verifier rerun falls to zero. The same two setup corrections are needed. Live delivery required a verifier rerun to supply stronger native-sandbox proof. |
+| Write scope and pins | Two disjoint path reservations were blocked by shared prefixes. Plain submission admitted an unowned sibling. | Disjoint scopes can proceed concurrently. Real path conflicts and out-of-scope diffs remain blocked. An unrelated scheduling edit can advance independently of a narrow acceptance pin. | Zero fixture verifier launches or reruns in both arms. Serialization or scope reconciliation was needed in the baseline. A changed broad pin still requires owner reconciliation in both arms. |
+| Read-only diagnostics | Seven matched ineligible states returned one generic rejection. The idle selector created registry paths. | All seven states identify a specific reason. Available controls preserve selection, and diagnostics made zero observed changes to claim, attempt, Git and mock remote state. Exact integration guidance matched the trusted ledger. | Zero launches or reruns from diagnosis. The squash fixture used two stub verifications, one per claim, with zero reruns. Correcting staged evidence and branch states was fixture setup. |
+
+The comparisons count commands through the same fixture inputs. The operator column
+counts the reconciliation or setup action the replay requires. Production
+operator time, provider cost, and throughput remain unmeasured.
+
+### Implementation complexity
+
+Selection now stops on the first eligible task while both callers use the same
+eligibility rules. Diagnostics reuse the trusted review and CI evidence and
+store no independent readiness state. Two separate existing issues have
+simplification potential. The shared controller carries a historical benchmark
+file list that can be specified by the reviewed benchmark. The ready event
+started a second engineering workflow with the same candidate SHA in observed
+runs. Reusing verified results would require the same candidate, base, and
+policy inputs.
+
+### Recorded delivery effort
+
+These counts come from the archived controller attempts for the four
+implementation contracts. Independent agent reviews sit outside the
+native attempt count.
+
+| Delivery | Implementer launches | Native verifier launches | Native verifier reruns | Recorded candidate revisions |
+| --- | ---: | ---: | ---: | ---: |
+| Qualification outcomes | 2 | 1 | 0 | 1 |
+| Worker preflight | 2 | 2 | 1 | 1 |
+| Write scope and pins | 1 | 1 | 0 | 0 |
+| Read-only diagnostics | 2 | 1 | 0 | 1 |
+
+The worker preflight rerun followed an evidence gap in the first native
+review. Diagnostics required an independent rereview after two incorrect
+next actions. The live catalogue claim remained separately owned during
+diagnostics integration. Exact-candidate CI, accepted review receipts,
+claim exclusivity, retained attempts and owner-authorized recovery remained
+enforced. The fixture comparisons above provide the evidence for changes
+in required operator actions. This delivery had no production comparison
+cohort.
