@@ -65,3 +65,29 @@ coordinates. A malformed answer or failed request remains in the roster.
 one attempt per cell. Its output informs the next ordinary-Codex test.
 Product effectiveness requires a fresh ordinary qualification and a separate
 matched comparison.
+
+## Observed contrast
+
+Four sessions completed after the
+[published independent freeze](https://github.com/mortenbroesby/astrograph/commit/6aabb3ffd376a4a99a3f26b7cf764a5039839abb).
+The independent audit verified one fresh request per cell, identical ordinary
+context and model settings, the exact assigned excerpt order, and zero tool
+offers or calls. Blind review checked all four exact answer digests.
+
+| Source version | Source order | Causal order |
+| --- | ---: | ---: |
+| Original | 2/10 required facts | 5/10 required facts |
+| Retargeted | 3/10 required facts | 5/10 required facts |
+
+All four correctly identified the active clock increment. The four complete
+trace counts were zero. Every answer omitted the hook's round ownership, the
+returned handler, its forwarding into the component, the active import
+binding, and the current-round handoff to the display. Those links were
+available in both evidence orders. The observed partial-coverage improvement
+is based on one attempt per cell.
+
+The [results](results.json) retain the source-support decisions and every
+terminal receipt digest. The next ordinary-Codex test needs to make state
+ownership and forwarding explicit in the final answer on a fresh,
+independently labeled interaction. This diagnostic leaves the full story and
+matched effectiveness comparison open.
