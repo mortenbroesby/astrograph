@@ -2,12 +2,15 @@
 import copy
 from contextlib import nullcontext
 import importlib.util
+import io
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'benchmarks/zustand-heldout/matched'))
@@ -280,7 +283,29 @@ class GroundedTracePairsTest(unittest.TestCase):
             self.assertEqual(quality['historical_strict'], last == 1)
 
     def test_freeze_is_exact_and_unknowns_are_explicit(self):
-        frozen = study.verify_freeze()
+        # The completed study records the planner from its integration commit.
+        # Check that planner and the entire frozen study together from Git.
+        revision = "02ee98346ef531862f55a6943f62ea02220d95f3"
+        exported = subprocess.check_output(
+            ["git", "archive", "--format=zip", revision, "benchmarks", "openspec"], cwd=ROOT
+        )
+        with tempfile.TemporaryDirectory() as temporary:
+            archived = Path(temporary)
+            with ZipFile(io.BytesIO(exported)) as tree:
+                tree.extractall(archived)
+            folder = archived / study.HERE.relative_to(ROOT)
+            immutable_manifest = (folder / "manifest.json").read_bytes()
+            self.assertEqual((study.HERE / "manifest.json").read_bytes(), immutable_manifest)
+            command = [sys.executable, "-B", str(folder / "study.py"), "check-freeze"]
+            accepted = subprocess.run(command, cwd=archived, capture_output=True, text=True)
+            self.assertEqual(accepted.returncode, 0, accepted.stderr)
+            archived_replay = archived / "benchmarks/frontend-lab/behavior-trace/replay.py"
+            with archived_replay.open("ab") as stream:
+                stream.write(b"\n# Mutated archived replay for negative control.\n")
+            rejected = subprocess.run(command, cwd=archived, capture_output=True, text=True)
+            self.assertEqual(rejected.returncode, 1)
+            self.assertIn("freeze differs", rejected.stderr)
+        frozen = json.loads(immutable_manifest)
         self.assertIsNone(frozen['token_limit'])
         self.assertIn('peak_memory', frozen['unknown_counters'])
         self.assertIn('jcodemunch-mcp 1.108.501', frozen['comparator']['client'])

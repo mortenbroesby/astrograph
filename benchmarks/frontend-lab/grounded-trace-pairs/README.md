@@ -147,7 +147,18 @@ comparator installation against the recorded pins; retain its full runtime,
 configuration, indexing scope and feature/tool inventory. Do not silently relax
 isolation, switch models or omit unsupported comparator operations.
 
-Reproduce preparation and dispatch from the frozen inputs:
+Verify the completed study's freeze from its exact integration tree. The
+historical manifest includes the Birthday House planner from that tree. Use
+a fresh linked checkout with the recorded revision.
+
+```sh
+git worktree add --detach /path/to/archived-frontend-study 02ee98346ef531862f55a6943f62ea02220d95f3
+python3 -B /path/to/archived-frontend-study/benchmarks/frontend-lab/grounded-trace-pairs/study.py check-freeze
+```
+
+The commands below describe the original study procedure. Its preparation
+and dispatch checks require the exact frozen inputs.
+
 
 ```sh
 python3 -B "$STUDY" check-freeze
