@@ -1729,6 +1729,37 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "compact-structured-acceptance",
+    "status": "approved",
+    "publication_issue": 225,
+    "depends_on": [
+      "compact-search-results"
+    ],
+    "goal": "Keep the public compact search acceptance fixture valid for both published response shapes while preserving the original measurements.",
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "The standalone compact fixture passes on released Astrograph but fails on the search-evidence candidate because it expects identical metadata objects from the two result encodings.",
+      "developer_benefit": "Verify equivalent exact JSON and compact evidence, notices, freshness and complete serialized budgets before using the corrected Astrograph in Codex trials.",
+      "priority": "P1. Resolve the standalone fixture failure found in search evidence delivery review."
+    },
+    "acceptance": [
+      "Run on the Darwin x86-64 controller. Retrieve released and delivery from its original clone's Git common directory under astrograph-evidence/compact-structured-acceptance, and verify both hashes before execution. Reproduce the original compact fixture passing with release binary SHA-256 45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281 and failing its structured-result equality on candidate Rust 1.90.0 dev build from e1e0acece486b8a356254026b19ca59e0d0cc322, SHA-256 f299b6bed1ae6a5103266352d6110aea2988690c32e9e247292fd4eb748b72aa. Retain the old benchmark observations.",
+      "Verify public stdio for both shapes with the retained jcodemunch checkout in that evidence directory at upstream decoder commit 42935709115e8b74b0b5f33164360785912c79e4 and tiktoken 0.14.0. In the new shape each JSON or packed payload must agree with its own text output. Compare the stable paths, coordinates, excerpts and coverage from both encodings. Validate each encoding's independently generated selection handles by reading them from their originating calls. Preserve the existing auto, fallback, partial coverage, serialized cap, stale handle and malformed-request checks, and reject a changed structured payload.",
+      "Run both digest-pinned builds. Record exact complete wire sizes and first-text tokens separately for both shapes, keeping the historical numbers. Preserve standalone and read-only review entry points. Keep production, existing CI gates and active claim pins unchanged."
+    ],
+    "specs": [
+      "docs/retrieval.md",
+      "openspec/specs/search-result-budget/spec.md"
+    ],
+    "write_roots": [
+      "tests/compact_stdio.py",
+      "benchmarks/compact-search-results.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "frontend-trace-search-evidence-delivery",
     "status": "approved",
     "publication_issue": 225,
@@ -1773,7 +1804,8 @@
     "status": "approved",
     "publication_issue": 225,
     "depends_on": [
-      "frontend-trace-search-evidence-delivery"
+      "frontend-trace-search-evidence-delivery",
+      "compact-structured-acceptance"
     ],
     "allowed_outcomes": [
       "stopped",
