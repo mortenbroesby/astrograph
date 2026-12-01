@@ -146,26 +146,37 @@ def discover(server, question, budget):
             for r in rows
             if feature in Path(r["path"]).parts and not r["path"].endswith(".test.ts")
         )
+    ignored = {
+        "if", "tr", "return", "function", "useState",
+        "useEffect", "useRef", "map", "useCallback",
+    }
     # Expand the discovered UI and reducer wiring by call sites, definitions,
     # imports and JSX props visible in returned excerpts.
     for _ in range(5):
         prior = len(t.rows)
+        # Follow visibly called imports before spending the budget on
+        # declaration and occurrence results. Each resolution can expose
+        # the next call site in the same pass.
+        for _ in range(5):
+            previous = len(t.rows)
+            for path in sorted(paths):
+                snippets = "\n".join(
+                    row["excerpt"] for row in t.rows if row["path"] == path
+                )
+                calls = set(re.findall(r"(?<![.\w])([a-zA-Z_]\w*)\s*\(", snippets))
+                local = set(re.findall(r"function (\w+)\s*\(", snippets))
+                for name in sorted(calls - local - ignored):
+                    for row in t.call("follow_import", path=path, name=name):
+                        if feature in Path(row["path"]).parts:
+                            paths.add(row["path"])
+            if len(t.rows) == previous:
+                break
         excerpts = "\n".join(r["excerpt"] for r in t.rows if r["path"] in paths)
         names = set(re.findall(r"\b([a-zA-Z_]\w*)\s*\(", excerpts))
         props = set(re.findall(r"\b(\w+)=\{\1\}", excerpts))
         definitions = set(re.findall(r"function (\w+)\s*\(", excerpts))
         for name in sorted(names | props):
-            if name in {
-                "if",
-                "tr",
-                "return",
-                "function",
-                "useState",
-                "useEffect",
-                "useRef",
-                "map",
-                "useCallback",
-            }:
+            if name in ignored:
                 continue
             # Only traverse names whose exact definition or uses relate to
             # words already in the behavior question or to component wiring.
