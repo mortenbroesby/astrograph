@@ -2,7 +2,7 @@
 
 - [x] Freeze a disposable #372 replay with the qualifying, stopped, and unsupported savings cases. Reproduce the current contradiction.
 - [x] Establish the smallest reviewed contract and receipt change. Verify that a stopped qualification integrates, the comparison stays ineligible, and a verified qualifying outcome admits it. Reject a stale receipt and unsupported cost claim.
-- [ ] Obtain independent review and record the disposable result without applying it to the live #372 claim.
+- [x] Obtain independent review and record the disposable result without applying it to the live #372 claim.
 
 ### Disposable qualification replay
 
@@ -63,15 +63,17 @@ upfront review of the new split. It is a lower bound from the demonstrated
 blocker, not a measured human-time saving. No verifier rerun was scheduled in
 either fixture, so no rerun reduction or throughput gain is established.
 Codex and GitHub responses are deterministic stubs; the unrelated dependency
-is seeded as an ordinary integrated fixture. Independent exact-candidate
-verification, hosted CI and any authorized migration of #372 remain controller
-work. The focused replay does not establish source-grading quality, provider
-cost savings, warm-cache behavior or unprompted adoption.
+is seeded as an ordinary integrated fixture. The focused replay cannot establish
+source-grading quality, provider cost savings, warm-cache behavior or
+unprompted adoption.
 
-The candidate also passed 29 runner tests and ten engineering checks before
-rebasing. The two follow-up controls cover older controller selection and
-changing a report during integration. Independent review and hosted checks
-are pending on the refreshed candidate.
+[PR #376](https://github.com/mortenbroesby/astrograph/pull/376) integrated
+candidate `a09c335c894497d52a852781cf988fbb5fb86692` after two independent
+reviews, the clean gate with 331 tests, and all seven hosted checks. The
+read-only verifier used authenticated CI evidence for the disposable worktree
+tests. The shared ledger still records the original trial as stopped, and a
+read-only replay confirmed that this receipt leaves a qualified-only comparison
+ineligible. The merged controller uses the general outcome rule.
 
 ## 2. P2 — Worker preflight
 

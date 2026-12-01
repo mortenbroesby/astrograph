@@ -1408,6 +1408,37 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "controller-worker-preflight",
+    "status": "approved",
+    "depends_on": [
+      "controller-qualification-outcomes"
+    ],
+    "goal": "Check declared launch prerequisites in the selected role sandbox before charging a worker attempt.",
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "Missing PATH tools and unreadable verifier inputs have been discovered after starting bounded review attempts.",
+      "developer_benefit": "An operator can correct a mechanical launch problem before it consumes a substantive verifier or implementer attempt.",
+      "priority": "P2 after verified qualification outcomes."
+    },
+    "acceptance": [
+      "Replay a missing executable and a missing or sandbox-unreadable input against the baseline. Add optional frozen prerequisites for the selected role. Check only declared mechanical inputs in the effective native role sandbox, working directory and environment, with bounded time and output. Prove a matching local sandbox with positive and negative inputs and use deterministic controls for portable CI.",
+      "Fail closed before charging an attempt or launching the role when a prerequisite or the probe itself fails. Keep bounded sanitized diagnostics separate from the attempt history, reject malformed or unsafe declarations, and let corrected setup resume the same claim. Do not execute candidate-provided probe code or transmit file contents. Existing contracts without prerequisites keep their behavior.",
+      "Demonstrate that a prepared input launches the appropriate role, an actual failed review consumes its normal attempt budget, repeated setup failures leave bounded history, and exact-candidate verification and shared claim exclusivity still hold. Compare launch counts, verifier reruns and operator interventions before and after on the same fixtures, and keep case evidence in OpenSpec rather than the reusable controller."
+    ],
+    "specs": [
+      "openspec/changes/improve-controller-workflow/specs/engineering-coordination/spec.md"
+    ],
+    "write_roots": [
+      "engineering/runner.py",
+      "engineering/runner_test.py",
+      "engineering/controller.md",
+      "openspec/changes/improve-controller-workflow/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "bounded-traversal-trial",
     "status": "approved",
     "depends_on": [
