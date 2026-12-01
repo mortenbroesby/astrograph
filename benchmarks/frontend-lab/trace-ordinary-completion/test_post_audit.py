@@ -1,0 +1,93 @@
+"""Post-collection regressions; the byte-pinned prospective tests stay intact."""
+import copy
+from pathlib import Path
+import tempfile
+import unittest
+import trial as t
+import post_audit as a
+
+
+class Audit(unittest.TestCase):
+    def test_roster_identity_is_required_even_when_every_check_passes(self):
+        rows = [dict(slot=p['slot'], variant=p['variant'], treatment=p['arm']) for p in t.ROSTER]
+        for row in rows:
+            row.update({key: True for key in ('independent_review', 'tool_offer_audit',
+                'source_delivery_audit', 'launch_audit', 'complete', 'factual_correctness',
+                'active_source', 'citation_support', 'natural_active_binding_evidence',
+                'unique_cited_binding_attribution')})
+        a.roster(rows, 'treatment')
+        self.assertEqual(a.outcome(rows)['name'], 'qualified')
+        overlap = copy.deepcopy(rows)
+        for row in overlap:
+            if row['treatment'] == 'candidate':
+                row['unique_cited_binding_attribution'] = None
+        self.assertEqual(a.outcome(overlap)['name'], 'stopped')
+        self.assertEqual(a.outcome(overlap)['failed'], [
+            dict(slot=i, checks=['unique_cited_binding_attribution']) for i in (2, 3)])
+        for field in ('slot', 'variant', 'treatment'):
+            bad = copy.deepcopy(rows)
+            bad[0][field] = bad[2][field]
+            with self.assertRaises(ValueError):
+                a.outcome(bad)
+        with self.assertRaises(ValueError):
+            a.roster(rows[:-1], 'treatment')
+        with self.assertRaises(ValueError):
+            a.roster(rows + [rows[0]], 'treatment')
+
+    def test_independent_pins_reject_valid_but_truncated_source(self):
+        pins = t.read(t.HERE / 'audit-pins.json')['variants']
+        for variant in ('original', 'edited'):
+            root = t.ROOT / 'target/replay-review/held-out-fixture' / variant
+            endpoints = {}
+            for key in ('import', 'destination'):
+                p = pins[variant][key + '_endpoint']
+                raw = (root / p['path']).read_bytes()
+                endpoints[key] = {k: p[k] for k in ('path','start_byte','end_byte','start_line','end_line')}
+                endpoints[key]['excerpt'] = raw[p['start_byte']:p['end_byte']].decode()
+            result = dict(status='resolved', kind='import', **endpoints)
+            a.binding(result, root, pins[variant])
+            bad = copy.deepcopy(result)
+            bad['destination'].update(end_byte=54, end_line=3,
+                                      excerpt=result['destination']['excerpt'][:10])
+            with self.assertRaises(ValueError):
+                a.binding(bad, root, pins[variant])
+            for key in ('import', 'destination'):
+                bad = copy.deepcopy(result)
+                bad[key]['start_byte'] += 1
+                with self.assertRaises(ValueError):
+                    a.binding(bad, root, pins[variant])
+                bad = copy.deepcopy(result)
+                bad[key]['end_line'] += 1
+                with self.assertRaises(ValueError):
+                    a.binding(bad, root, pins[variant])
+            bad = copy.deepcopy(result)
+            bad['destination']['path'] = t.PREFIX + 'compute.worker.ts'
+            with self.assertRaises(ValueError):
+                a.binding(bad, root, pins[variant])
+
+    def test_same_length_stale_span_fails_independent_blob_pin(self):
+        pin = t.read(t.HERE / 'audit-pins.json')['variants']['edited']['destination_endpoint']
+        fixture = t.ROOT / 'target/replay-review/held-out-fixture/edited'
+        raw = (fixture / pin['path']).read_bytes()
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            path = root / pin['path']
+            path.parent.mkdir(parents=True)
+            path.write_bytes(raw)
+            a.pin_source(pin, root)
+            path.write_bytes(raw.replace(b'100_000', b'200_000'))
+            self.assertEqual(path.stat().st_size, len(raw))
+            with self.assertRaises(ValueError):
+                a.pin_source(pin, root)
+
+    def test_observed_use_does_not_claim_unique_attribution(self):
+        fact = dict(path='active.ts', start_line=7, end_line=9)
+        answer = dict(claims=[dict(citations=[dict(path='active.ts', start=7, end=9)])])
+        self.assertTrue(a.cites(answer, [fact]))
+        answer['claims'][0]['citations'][0]['end'] = 8
+        self.assertFalse(a.cites(answer, [fact]))
+        answer['claims'][0]['citations'][0]['path'] = 'inactive.ts'
+        self.assertFalse(a.cites(answer, [fact]))
+
+if __name__ == '__main__':
+    unittest.main()

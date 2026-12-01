@@ -1,0 +1,219 @@
+"""Post-collection audit only. Never dispatches a client or changes frozen study files."""
+import argparse
+import copy
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+import trial as t
+
+collection = t.load('ordinary_post_collection', t.HERE / 'collect.py')
+replay = t.load('ordinary_post_replay', t.HERE / 'replay.py')
+from mcp_client import batch_replies, batch_requests
+
+FREEZE_REVISION = 'fc1229658cd62bc5498a258b84bcee48bd833b84'
+FREEZE_SHA256 = '1dbdee81977c749bed67ea1bd364b7e1b2103c6d159f044bb3bfecbd193190ee'
+
+
+def roster(rows, arm_key):
+    expected = {(p['slot'], p['variant'], p['arm']) for p in t.ROSTER}
+    actual = [(r['slot'], r['variant'], r[arm_key]) for r in rows]
+    t.require(len(actual) == 4 and set(actual) == expected, 'frozen roster identity differs')
+
+
+def outcome(rows):
+    roster(rows, 'treatment')
+    return t.outcome(rows)
+
+
+def preservation(frozen):
+    t.require(t.sha(t.HERE / 'freeze.json') == FREEZE_SHA256, 'freeze bytes changed')
+    for name, digest in frozen['artifact_sha256'].items():
+        t.require(t.sha(t.ROOT / name) == digest, 'pinned artifact changed: ' + name)
+
+
+def pin_source(pin, root):
+    path = root / pin['path']
+    t.require(path.resolve().is_relative_to(root.resolve()), 'pin escapes checkout')
+    raw = path.read_bytes()
+    t.require(t.blob(raw) == pin['blob'], 'pinned blob differs')
+    start, end = pin['start_byte'], pin['end_byte']
+    t.require(0 <= start < end <= len(raw), 'invalid pinned interval')
+    t.require(hashlib.sha256(raw[start:end]).hexdigest() == pin['sha256'], 'pinned span differs')
+    t.require(raw[:start].count(b'\n') + 1 == pin['start_line'] and
+              raw[:end-1].count(b'\n') + 1 == pin['end_line'], 'pinned display lines differ')
+
+
+def binding(result, root, pins):
+    t.require(result.get('status') == 'resolved' and result.get('kind') == 'import',
+              'not a resolved import')
+    for key in ('import', 'destination'):
+        row, expected = result[key], pins[key + '_endpoint']
+        pin_source(expected, root)
+        replay.authenticate(row, root)
+        t.require(all(row[field] == expected[field] for field in
+            ('path', 'start_byte', 'end_byte', 'start_line', 'end_line')),
+            'binding endpoint differs from independent pin')
+    for spans in pins['material'].values():
+        for span in spans:
+            pin_source(span, root)
+            row = result['import' if span['path'] == result['import']['path'] else 'destination']
+            t.require(row['path'] == span['path'] and row['start_byte'] <= span['start_byte'] and
+                      row['end_byte'] >= span['end_byte'], 'material binding/count span omitted')
+
+
+def cites(answer, spans):
+    citations = [c for claim in answer['claims'] for c in claim['citations']]
+    return all(all(any(c['path'] == p['path'] and c['start'] <= n <= c['end']
+        for c in citations) for n in range(p['start_line'], p['end_line'] + 1)) for p in spans)
+
+
+def public_replay(binary, fixture, frozen, pins):
+    t.require(t.sha(binary) == frozen['binary_sha256'], 'release binary differs')
+    request = batch_requests([dict(jsonrpc='2.0', id=2, method='tools/call', params=dict(
+        name='follow_import', arguments=dict(path=t.PREFIX + 'index.tsx', name='countPrimes',
+                                           max_result_bytes=8192)))])
+    rows = []
+    for variant in ('original', 'edited'):
+        root = (fixture / variant).resolve()
+        t.verify_source(root, variant, frozen)
+        pair = []
+        for arm in ('released', 'candidate'):
+            with tempfile.TemporaryDirectory() as cache:
+                process = subprocess.run([sys.executable, '-B', str(t.HERE / 'proxy.py'), arm,
+                    str(binary), 'serve', '--root', str(root)], input=request, text=True,
+                    capture_output=True, timeout=30, env=dict(os.environ, ASTROGRAPH_CACHE_DIR=cache))
+            t.require(process.returncode == 0, 'stdio failed: ' + process.stderr[-1000:])
+            response, = batch_replies(process.stdout)
+            result = json.loads(response['result']['content'][0]['text'])
+            binding(result, root, pins[variant])
+            pair.append(result)
+            rows.append(dict(variant=variant, arm=arm, independent_endpoints=True,
+                             material_binding_and_count_spans=True))
+        t.require(pair[0] == pair[1], 'prototype changed binding response')
+    return rows
+
+
+def natural(slot, variant, pins, answer):
+    """Use authenticated inference payloads, joined to the model's actual call ID."""
+    traces = list((slot / 'traces').rglob('trace.jsonl'))
+    t.require(len(traces) == 1, 'missing or ambiguous trace')
+    trace = traces[0]
+    calls, verified = {}, {}
+    for row in collection.audit.rows(trace):
+        event = row['payload']
+        if event['type'] == 'tool_call_started':
+            call = collection.audit.event_payload(trace, event, 'invocation_payload', 'tool_invocation')
+            calls[event['model_visible_call_id']] = call
+        if event['type'] != 'inference_started':
+            continue
+        request = collection.audit.event_payload(trace, event, 'request_payload', 'inference_request')
+        for item in request['input']:
+            call_id = item.get('call_id')
+            call = calls.get(call_id, {})
+            if call.get('tool_namespace') != 'mcp__astrograph' or call.get('tool_name') != 'follow_import':
+                continue
+            args = call.get('payload', {}).get('arguments', {})
+            if isinstance(args, str):
+                args = json.loads(args)
+            if args.get('path') != t.PREFIX + 'index.tsx' or args.get('name') != 'countPrimes':
+                continue
+            if item.get('type') not in ('function_call_output', 'custom_tool_call_output'):
+                continue
+            output = item.get('output')
+            parts = [output] if isinstance(output, str) else [p.get('text', '') for p in (output or [])]
+            for part in parts:
+                try:
+                    result = json.loads(part)
+                except (ValueError, TypeError):
+                    continue
+                if not isinstance(result, dict) or result.get('status') != 'resolved':
+                    continue
+                binding(result, slot / 'corpus', pins[variant])
+                verified[call_id] = dict(call_id=call_id,
+                    response_sha256=hashlib.sha256(part.encode()).hexdigest(),
+                    cited_binding=cites(answer, pins[variant]['material']['binding']),
+                    cited_count=cites(answer, pins[variant]['material']['count']))
+    return list(verified.values())
+
+
+def run(private, binary, fixture):
+    frozen = t.read(t.HERE / 'freeze.json')
+    preservation(frozen)
+    audit_pins = t.read(t.HERE / 'audit-pins.json')
+    t.require(audit_pins['source_review_sha256'] == frozen['source_review']['sha256'] ==
+              t.sha(t.ROOT / frozen['source_review']['path']), 'independent source review differs')
+    pins = audit_pins['variants']
+    result = t.read(t.HERE / 'results.json')
+    roster(result['slots'], 'treatment')
+    plans = t.read(private / 'preparation.json')['plans']
+    roster(plans, 'frozen_arm')
+    keys = t.read(private / 'blind-arm-key.json')
+    roster(keys, 'arm')
+    observed = collection.collect(private)['rows']
+    roster(observed, 'treatment')
+    grades = t.read(private / 'blind/grade.json')
+    t.require(t.sha(private / 'blind/grade.json') == result['blind_grades_sha256'], 'blind grades changed')
+    rows = copy.deepcopy(result['slots'])
+    for row in rows:
+        slot = private / f"slot-{row['slot']}"
+        obs = next(o for o in observed if o['slot'] == row['slot'])
+        key = next(k for k in keys if k['slot'] == row['slot'])
+        grade = grades[key['id']]
+        t.require(t.sha(slot / 'answer') == row['answer_sha256'] == obs['answer_sha256'] ==
+                  key['answer_sha256'] == grade['answer_sha256'], 'answer identity differs')
+        t.require(row['event_sha256'] == obs['event_sha256'], 'scored events changed')
+        t.require(obs.get('trace') == 'verified payload hashes' and obs.get('source_export_verified') and
+                  obs.get('launch_matches') and obs.get('shell_scope_verified') and
+                  obs.get('wrapper_scope_verified') and obs.get('tool_inventory_verified'),
+                  'retained session audit failed')
+        answer = t.read(slot / 'answer')
+        support = t.evidence(answer, row['variant'], slot / 'corpus', frozen, grade['facts'])
+        t.require(support == row['audited_citation_coverage'] and grade == row['grade'], 'grade changed')
+        t.require(row['complete'] == grade['complete'] and
+                  row['citation_support'] == support['citation_coverage'] and
+                  row['active_source'] == grade['active_source'] and
+                  row['factual_correctness'] == grade['factual_correctness'], 'reported grade differs')
+        verified = natural(slot, row['variant'], pins, answer)
+        natural_evidence = any(v['cited_binding'] for v in verified)
+        t.require(row['natural_active_binding_evidence'] is natural_evidence,
+                  'reported natural binding evidence differs')
+        unique_attribution = None if row['treatment'] == 'candidate' else False
+        t.require(row['unique_cited_binding_attribution'] is unique_attribution and
+                  row['active_binding_shell_overlap'] == obs['active_binding_shell_overlap'] and
+                  (unique_attribution is False or obs['active_binding_shell_overlap']),
+                  'reported unique attribution differs from observed overlap')
+        row['post_collection_binding_responses'] = verified
+        row['active_binding_shell_overlap'] = obs['active_binding_shell_overlap']
+        row['post_collection_attribution'] = ('unknown; shell overlap retained; natural use and exact '
+            'response delivery do not establish unique contribution' if row['treatment'] == 'candidate'
+            else 'not applicable; shell arm')
+    verdict = outcome(rows)
+    t.require(verdict == result['outcome'], 'reported verdict differs')
+    return dict(kind='post-collection audit; no scored redispatch', freeze_revision=FREEZE_REVISION,
+        freeze_sha256=FREEZE_SHA256, frozen_artifacts_preserved=True,
+        binary_sha256=t.sha(binary), results_sha256=t.sha(t.HERE / 'results.json'),
+        audit_pins_sha256=t.sha(t.HERE / 'audit-pins.json'),
+        roster_identities_verified=True, scored_answers_and_events_preserved=True,
+        public_stdio=public_replay(binary, fixture, frozen, pins),
+        slots=[{k: row[k] for k in ('slot','variant','treatment','answer_sha256','event_sha256',
+            'natural_active_binding_evidence','unique_cited_binding_attribution',
+            'active_binding_shell_overlap','post_collection_binding_responses',
+            'post_collection_attribution')} for row in rows],
+        outcome=verdict,
+        limits=['Post-collection audit does not change frozen criteria or grades.',
+                'Unique attribution unknown with overlapping shell evidence; no effectiveness/cost claim.',
+                'Pure rules and source wiring only; no React/browser runtime verification.'])
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('private', type=Path)
+    parser.add_argument('binary', type=Path)
+    parser.add_argument('fixture', type=Path)
+    args = parser.parse_args()
+    print(json.dumps(run(args.private.resolve(), args.binary.resolve(), args.fixture.resolve()), indent=2))

@@ -1,0 +1,112 @@
+{
+  "provenance": "Post-collection pins; endpoint coordinates independently recorded in held-out-source.md before dispatch. Material count spans cross-checked against source and the frozen rubric, never inferred from responses. No rubric changes.",
+  "source_review_sha256": "8d96f231897e5ee67e3a19baa5fac3ba744786519cedbfaed3e82fa6048d9513",
+  "variants": {
+    "original": {
+      "import_endpoint": {
+        "path": "demos/web-worker-comparison/index.tsx",
+        "blob": "b7d3f75e13ebc0fbc2f249ddc4bbc5b3e63ec4ed",
+        "start_byte": 287,
+        "end_byte": 327,
+        "start_line": 6,
+        "end_line": 6,
+        "sha256": "97e22084f3ecd5fc0e1dbbd1e509a831b54a17212f349d86ed8c51b635f0e680"
+      },
+      "destination_endpoint": {
+        "path": "demos/web-worker-comparison/compute.ts",
+        "blob": "0f9c06665372e29a0c7972d1ab371226ca2737ca",
+        "start_byte": 44,
+        "end_byte": 584,
+        "start_line": 3,
+        "end_line": 19,
+        "sha256": "886c964960ef5f3bad9385fd2a9625cc6f8e11735c0099bdd449393844431c59"
+      },
+      "material": {
+        "binding": [
+          {
+            "path": "demos/web-worker-comparison/index.tsx",
+            "blob": "b7d3f75e13ebc0fbc2f249ddc4bbc5b3e63ec4ed",
+            "start_byte": 287,
+            "end_byte": 327,
+            "start_line": 6,
+            "end_line": 6,
+            "sha256": "97e22084f3ecd5fc0e1dbbd1e509a831b54a17212f349d86ed8c51b635f0e680"
+          }
+        ],
+        "count": [
+          {
+            "path": "demos/web-worker-comparison/compute.ts",
+            "blob": "0f9c06665372e29a0c7972d1ab371226ca2737ca",
+            "start_byte": 237,
+            "end_byte": 348,
+            "start_line": 7,
+            "end_line": 8,
+            "sha256": "8c080b2b51a18efbb34d7b0d9ea735564f445e5ca0df0996ddd9d6443a1ce407"
+          },
+          {
+            "path": "demos/web-worker-comparison/compute.ts",
+            "blob": "0f9c06665372e29a0c7972d1ab371226ca2737ca",
+            "start_byte": 567,
+            "end_byte": 582,
+            "start_line": 18,
+            "end_line": 18,
+            "sha256": "887d4a0b7d0638959e6f1ee237ffd7f3a0a47478b94ff6bf4646d8fd597d0f52"
+          }
+        ]
+      }
+    },
+    "edited": {
+      "import_endpoint": {
+        "path": "demos/web-worker-comparison/index.tsx",
+        "blob": "00b7ec04778a34827c2c9e0432150ead78c9fad5",
+        "start_byte": 287,
+        "end_byte": 339,
+        "start_line": 6,
+        "end_line": 6,
+        "sha256": "7e0300cc6f68c1b09ee42a27ab7171c9688608ca57139893dda9b9f3fdf2dd72"
+      },
+      "destination_endpoint": {
+        "path": "demos/web-worker-comparison/main-thread-compute.ts",
+        "blob": "a6cee0ed35a67df279a86454758be2fc0561ba90",
+        "start_byte": 44,
+        "end_byte": 640,
+        "start_line": 3,
+        "end_line": 20,
+        "sha256": "da59625eed14757257627435439d7a53def11ca54354c16ac4ef2418715d1f54"
+      },
+      "material": {
+        "binding": [
+          {
+            "path": "demos/web-worker-comparison/index.tsx",
+            "blob": "00b7ec04778a34827c2c9e0432150ead78c9fad5",
+            "start_byte": 287,
+            "end_byte": 339,
+            "start_line": 6,
+            "end_line": 6,
+            "sha256": "7e0300cc6f68c1b09ee42a27ab7171c9688608ca57139893dda9b9f3fdf2dd72"
+          }
+        ],
+        "count": [
+          {
+            "path": "demos/web-worker-comparison/main-thread-compute.ts",
+            "blob": "a6cee0ed35a67df279a86454758be2fc0561ba90",
+            "start_byte": 237,
+            "end_byte": 404,
+            "start_line": 7,
+            "end_line": 9,
+            "sha256": "3520fecdea248a482923f56e6496202d3a3dd7d0c7a400a3f785e38f323b07d5"
+          },
+          {
+            "path": "demos/web-worker-comparison/main-thread-compute.ts",
+            "blob": "a6cee0ed35a67df279a86454758be2fc0561ba90",
+            "start_byte": 623,
+            "end_byte": 638,
+            "start_line": 19,
+            "end_line": 19,
+            "sha256": "887d4a0b7d0638959e6f1ee237ffd7f3a0a47478b94ff6bf4646d8fd597d0f52"
+          }
+        ]
+      }
+    }
+  }
+}

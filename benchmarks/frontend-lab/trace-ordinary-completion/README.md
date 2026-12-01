@@ -100,3 +100,66 @@ all four digest-bound grades, the exact citation gap and the attribution
 findings. This is the first complete source-backed answer in these ordinary
 sessions. A complete answer after retargeting and evidence of the prototype's
 contribution are still needed before the matched effectiveness study.
+
+## Post-collection audit correction
+
+The exact-head review found that the original outcome helper checked slot
+numbers without checking version/treatment identities, the byte authenticator
+accepted a valid but incomplete declaration, and the report left observed
+natural binding use unknown together with unique attribution. A local probe
+reproduced a `qualified` result for four all-true rows with incorrect roster
+identities. A ten-byte declaration fragment also passed the existing byte
+authenticator. The original 16 tests passed despite these audit gaps.
+
+[post_audit.py](post_audit.py) adds a separate audit after collection. It
+verifies each slot's frozen identity in the results, preparation, blind arm
+key and reconstructed collection. It checks all frozen artifact digests,
+the digest of the published `fc122965` freeze, source inventories, answer/event digests
+and the unchanged independent grades. The prospective study files, original
+tests, answer bytes, grades and all four scored sessions remain unchanged.
+
+[audit-pins.json](audit-pins.json) records the independently reviewed import
+and declaration endpoints, plus material binding/count spans, as paths, blob
+identities, half-open byte ranges, inclusive display lines and span hashes.
+These are post-collection audit pins, not new prospective labels. Endpoint
+coordinates were recorded in the independent source review before dispatch;
+material count spans also agree with the frozen rubric. The audit checks
+them against source bytes and responses from the exact pinned release
+(`45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281`),
+through both released and prototype stdio on both source versions. A
+truncated endpoint, wrong sibling, shifted coordinate or same-length changed
+source now fails the additional checks.
+
+The [post-collection observations](post-audit-observations.json) support the
+corrected natural-use fields in [results.json](results.json). Both prototype sessions naturally
+selected `follow_import`; authenticated provider inputs join its exact call
+ID to current binding/count spans cited by the final answer. Observed natural
+binding use is **true** in both, while unique attribution stays **unknown**
+because shell delivered overlapping source. The verdict remains **stopped**:
+slots 2, 3 and 4 omit the required `finish` declaration citation, and slots
+2 and 3 still lack unique attribution. No scored sessions were redispatched.
+
+Replay from the repository root with the retained private trial directory:
+
+```sh
+python3 -B -m unittest discover -s benchmarks/frontend-lab/trace-ordinary-completion -p 'test_*.py' -v
+python3 -B benchmarks/frontend-lab/trace-ordinary-completion/post_audit.py "$PRIVATE_TRIAL" target/replay-review/astrograph target/replay-review/held-out-fixture
+node benchmarks/frontend-lab/trace-ordinary-completion/rules.mjs target/replay-review/held-out-fixture
+python3 -X utf8 rust/tests/worktrees.py target/replay-review/astrograph -v -k test_byte_offsets_select_the_exact_excerpt
+git diff --check
+```
+
+All 20 tests pass, including the unchanged 16 prospective controls. The
+post-collection command verifies all four retained sessions and all four
+release/prototype × original/edited binding responses. Rule execution
+returns 41,538 original and 9,592 retargeted against the independent sieve;
+the inactive sibling still returns 41,538. `git diff --check` passes.
+The selected source-bytes check `test_byte_offsets_select_the_exact_excerpt`
+passes against the actual pinned release (one test). Replacing the two new
+audit guards in memory with the unchanged legacy outcome/byte helpers makes
+both new roster and truncated-endpoint regression tests fail with
+`ValueError not raised` (two expected failures, exit 1); restoring the new
+guards passes. No pinned file was edited for this negative replay.
+
+Private receipts and source exports are required for replay and remain
+unpublished. React wiring and rendering were assessed from source.

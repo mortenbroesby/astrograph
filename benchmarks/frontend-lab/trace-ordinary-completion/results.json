@@ -128,7 +128,7 @@
       "tool_offer_audit": true,
       "source_delivery_audit": true,
       "launch_audit": true,
-      "natural_active_binding_evidence": null,
+      "natural_active_binding_evidence": true,
       "unique_cited_binding_attribution": null,
       "first_tool": "tool_search",
       "mcp_calls_by_tool": {
@@ -240,7 +240,7 @@
       "tool_offer_audit": true,
       "source_delivery_audit": true,
       "launch_audit": true,
-      "natural_active_binding_evidence": null,
+      "natural_active_binding_evidence": true,
       "unique_cited_binding_attribution": null,
       "first_tool": "tool_search",
       "mcp_calls_by_tool": {
@@ -451,7 +451,6 @@
         "checks": [
           "complete",
           "citation_support",
-          "natural_active_binding_evidence",
           "unique_cited_binding_attribution"
         ]
       },
@@ -460,7 +459,6 @@
         "checks": [
           "complete",
           "citation_support",
-          "natural_active_binding_evidence",
           "unique_cited_binding_attribution"
         ]
       },
