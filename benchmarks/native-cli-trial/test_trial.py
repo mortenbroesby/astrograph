@@ -2,13 +2,14 @@
 import copy
 import json
 import shlex
+from argparse import Namespace
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from audit import cli_argv, cli_retrieval, scope_ok
-from preflight import coverage, digest, validate_executables, validate_fixture
+from preflight import coverage, digest, prepare, validate_executables, validate_fixture, validate_source
 from probe import exact, HERE
 
 
@@ -86,6 +87,53 @@ class TrialTests(unittest.TestCase):
         validate_fixture(Path("/private/tmp/fixture"))
         with self.assertRaisesRegex(ValueError, "explicitly denied"):
             validate_fixture(Path("/private/var/tmp/fixture"))
+
+    def test_prepare_rejects_variant_root_outside_deny_rule(self):
+        for variant in ("original", "edited"):
+            with self.subTest(variant=variant), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp).resolve()
+                fixture = root / "denied/fixture"
+                fixture.mkdir(parents=True)
+                outside = root / "outside"
+                outside.mkdir()
+                for name in ("original", "edited"):
+                    if name == variant:
+                        (fixture / name).symlink_to(outside, target_is_directory=True)
+                    else:
+                        (fixture / name).mkdir()
+                with patch('preflight.PRIVATE_SOURCE_ROOTS', (root / "denied",)):
+                    with patch('preflight.importlib.util.spec_from_file_location',
+                               side_effect=AssertionError("unsafe source reached preparation")), \
+                         self.assertRaisesRegex(ValueError, "explicitly denied"):
+                        prepare(Namespace(fixture=fixture))
+
+    def test_prepare_rejects_nested_source_directory_symlink(self):
+        for variant in ("original", "edited"):
+            with self.subTest(variant=variant), tempfile.TemporaryDirectory() as tmp:
+                fixture = Path(tmp).resolve()
+                for name in ("original", "edited"):
+                    (fixture / name).mkdir()
+                target = fixture / "unlisted"
+                target.mkdir()
+                (target / "extra.ts").write_text("unlisted source")
+                (fixture / variant / "nested").symlink_to(target, target_is_directory=True)
+                with patch('preflight.importlib.util.spec_from_file_location',
+                           side_effect=AssertionError("unsafe source reached preparation")), \
+                     self.assertRaisesRegex(ValueError, "source contains symlink"):
+                    prepare(Namespace(fixture=fixture))
+
+    def test_source_returns_resolved_root_and_ignores_git_links(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            source = root / "source"
+            source.mkdir()
+            (source / "one.ts").write_text("source")
+            (source / "nested").mkdir()
+            for directory in (source, source / "nested"):
+                (directory / ".git").symlink_to(root / "missing", target_is_directory=True)
+            alias = root / "alias"
+            alias.symlink_to(source, target_is_directory=True)
+            self.assertEqual(validate_source(alias), source)
 
     def test_exact_bytes_reject_character_coordinate_and_shift(self):
         with tempfile.TemporaryDirectory() as tmp:

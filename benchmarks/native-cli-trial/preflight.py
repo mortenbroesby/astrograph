@@ -64,6 +64,18 @@ def validate_fixture(fixture):
     fixture = fixture.resolve()
     require(any(fixture != root and fixture.is_relative_to(root) for root in PRIVATE_SOURCE_ROOTS),
             "unstaged source fixture must be beneath an explicitly denied directory")
+    return fixture
+
+
+def validate_source(source):
+    source = validate_fixture(source)
+    for directory, dirs, files in os.walk(source):
+        dirs[:] = [name for name in dirs if name != ".git"]
+        for name in dirs + files:
+            if name != ".git":
+                path = Path(directory) / name
+                require(not path.is_symlink(), f"source contains symlink: {path}")
+    return source
 
 
 def validate_executables(preparation, plan):
@@ -81,6 +93,8 @@ def validate_executables(preparation, plan):
 
 def prepare(args):
     validate_fixture(args.fixture)
+    sources = {variant: validate_source(args.fixture / variant)
+               for variant in ("original", "edited")}
     spec = importlib.util.spec_from_file_location("prior_study", PRIOR / "study.py")
     prior = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(prior)
@@ -94,8 +108,7 @@ def prepare(args):
     require(digest(client) == freeze["client_executable_sha256"], "client hash differs")
     require(digest(args.catalog) == freeze["model_catalog_sha256"], "catalog hash differs")
     require(digest(args.binary) == freeze["binary_sha256"], "release hash differs")
-    sources = (args.fixture / "original", args.fixture / "edited")
-    pins = prior.verify_sources(*sources)
+    pins = prior.verify_sources(sources["original"], sources["edited"])
     private = args.private.resolve()
     require(private.parent == Path("/private/tmp") and not private.exists(), "need a fresh private output")
     private.mkdir(mode=0o700)
@@ -110,7 +123,7 @@ def prepare(args):
         directory = private / f"slot-{slot}"
         directory.mkdir(mode=0o700)
         corpus = stage / "corpus"
-        shutil.copytree(args.fixture / variant, corpus, ignore=shutil.ignore_patterns(".git"))
+        shutil.copytree(sources[variant], corpus, ignore=shutil.ignore_patterns(".git"))
         cache = (stage if arm == "cli" else directory) / "cache"
         cache.mkdir(mode=0o700)
         binary = args.binary
