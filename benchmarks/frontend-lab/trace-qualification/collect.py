@@ -80,19 +80,41 @@ def delivered_lines(output, command, root):
         else:
             current.append(token)
     cursor = 0
+    rg_paths = []
+    bare_rg_safe = True
     for tokens in commands:
+        if not tokens:
+            continue
+        if tokens[:2] == ['rg', '-n'] and len(tokens) == 4 and not tokens[2].startswith('-'):
+            path = tokens[3]
+            if (not path.startswith('-') and re.fullmatch(r'[\w./-]+', path)
+                    and source(path) is not None):
+                rg_paths.append(path)
+                continue
+            # The retained multi-file brace search emits path-prefixed rows.
+            # Require two existing literal alternatives; do not infer identity
+            # from a glob, directory, option, or an unknown shell expression.
+            brace = re.fullmatch(r'([\w./-]+)\{([\w.,*?-]+)\}', path)
+            if (brace and source(path) is None and len({
+                    brace[1] + name for name in brace[2].split(',')
+                    if re.fullmatch(r'[\w.-]+', name)
+                    and source(brace[1] + name) is not None}) >= 2):
+                continue
+            bare_rg_safe = False
+            continue
         if len(tokens) < 3 or tokens[:2] not in (['nl', '-ba'], ['cat', '-n']):
+            bare_rg_safe = False
             continue
         live = source(tokens[2])
         if live is None:
-            break
+            return found
         indices = list(range(1, len(live[1])+1))
         pipeline = tokens[3:]
         if pipeline:
             if pipeline[:3] == ['|', 'sed', '-n'] and len(pipeline) == 4:
                 ranges = pipeline[3].split(';')
                 if not all(re.fullmatch(r'\d+(?:,\d+)?p', part) for part in ranges):
-                    break
+                    return found
                 indices = []
                 for part in ranges:
                     bounds = [int(n) for n in part[:-1].split(',')]
@@ -103,7 +125,7 @@ def delivered_lines(output, command, root):
                   and re.fullmatch(r'-\d+', pipeline[2])):
                 indices = indices[:int(pipeline[2][1:])]
             else:
-                break
+                return found
         for number in indices:
             if (cursor >= len(numbered) or number > len(live[1])
                     or numbered[cursor] != (number, live[1][number-1])):
@@ -111,6 +133,12 @@ def delivered_lines(output, command, root):
                 return found
             found.add((live[0], number))
             cursor += 1
+    # Bare number-colon rows have no path of their own. Bind them only when
+    # exactly one literal single-file rg can have produced them, and all other
+    # commands use the recognized, distinguishable output shapes above.
+    if bare_rg_safe and len(rg_paths) == 1:
+        for match in re.finditer(r'(?m)^([0-9]+):(.*)$', output):
+            row(rg_paths[0], int(match[1]), int(match[1]), match[2])
     return found
 
 

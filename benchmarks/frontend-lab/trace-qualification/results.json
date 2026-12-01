@@ -191,8 +191,8 @@
       "variant": "edited",
       "treatment": "shell",
       "delivery_indicators": {
-        "dialog_forwards_callback": false,
-        "overlay_forwards_callback": false,
+        "dialog_forwards_callback": true,
+        "overlay_forwards_callback": true,
         "project_action": true,
         "active_rule": true,
         "ui_active_import": true,

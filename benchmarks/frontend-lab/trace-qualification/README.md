@@ -75,7 +75,7 @@ python3 -B -m unittest discover -s benchmarks/native-cli-trial -p test_trial.py 
 git diff --check
 ```
 
-Local checks passed for 18 focused controls, 11 preserved preflight tests,
+Local checks passed for 20 focused controls, 11 preserved preflight tests,
 both source exports, both rule modules, full diagnostic coverage in both trees,
 and selected-source freshness in scan and persistent modes. The freshness
 scenario is the **Stale selections** check selected from
@@ -149,14 +149,19 @@ identifies a gap between server capability and the tools the model could call
 in these runs. It does not show that offering one more tool would complete
 the answer. The corrected source-delivery diagnostic authenticates the exact path,
 line/span and live text together in one output row or block. Numbered shell
-blocks are bound by call ID to the literal read pipeline; rg rows and MCP JSON
-excerpt rows carry their own path and coordinates. Unknown formats fail closed.
+blocks are bound by call ID to the literal read pipeline; path-prefixed rg rows
+and MCP JSON excerpt rows carry their own path and coordinates. Bare
+number-colon rows require exactly one literal single-file `rg -n` in that
+invocation. Other commands must be recognized numbered reads or the retained
+multi-file brace search with at least two existing literal file alternatives.
+Multiple single-file searches, unknown forms and exact-line mismatches fail
+closed.
 Identical text in an inactive sibling without active-path evidence cannot count.
-Recollection of all four existing private receipts found both callback links in
-slots 1–3, but neither in slot 4 (edited shell). The project action and active
-rule were delivered in all four. Both active import lines were delivered in
-three, including both directed runs. None cited them. Recollection preserved
-all four answers, scores and verdicts.
+The four audited receipts contain both callback links, the project action and
+the active rule. The edited shell run received both callback lines in a
+single-file `rg -n` response. Both active import lines reached three runs,
+including both directed runs. None cited them. Recollection preserved all four
+answers, scores and verdicts.
 
 The controller outcome is **stopped**. No matched cost study ran. The next
 product diagnostic should check whether the binding tool becomes discoverable

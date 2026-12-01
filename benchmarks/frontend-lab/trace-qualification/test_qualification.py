@@ -149,6 +149,55 @@ class EvidenceTest(unittest.TestCase):
 
 
 class DeliveryTest(unittest.TestCase):
+    def test_single_file_rg_in_mixed_receipt_shape(self):
+        root = q.ROOT / 'target/replay-review/projector-fixture/edited'
+        path = q.PREFIX + 'index.tsx'
+        lines = (root/path).read_text().splitlines()
+        command = (
+            "rg -n 'revealed|finale|onFinale' demos/birthday-house/"
+            "{scene.tsx,engine*.ts,moments.ts,sound-events.ts,index.tsx}; "
+            'nl -ba demos/birthday-house/moments.ts | head -100; '
+            'nl -ba demos/birthday-house/sound-events.ts | head -65; '
+            "rg -n 'perform|Inspection' demos/birthday-house/index.tsx; "
+            "nl -ba demos/birthday-house/engine-puzzles.ts | sed -n '115,160p'")
+        output = f'{path}:1:{lines[0]}\n'
+        for name, end in [('moments.ts', 100), ('sound-events.ts', 65)]:
+            output += ''.join(f'{n}\t{text}\n' for n, text in enumerate(
+                (root/q.PREFIX/name).read_text().splitlines()[:end], 1))
+        output += ''.join(f'{n}:{lines[n-1]}\n' for n in (174, 262))
+        output += ''.join(f'{n}\t{text}\n' for n, text in enumerate(
+            (root/q.PREFIX/'engine-puzzles.ts').read_text().splitlines()[114:160], 115))
+        delivered = collect.delivered_lines(output, command, root)
+        self.assertIn((path, 262), delivered)
+        self.assertIn((path, 174), delivered)
+
+    def test_single_file_rg_rejects_ambiguity_and_unknown_forms(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ('active.ts', 'inactive.ts', '-N'):
+                (root/name).write_text('same rule\n')
+            for command in [
+                "rg -n rule active.ts; rg -n rule inactive.ts",
+                "rg -n rule active.ts; rg -n rule active.ts",
+                "rg -n rule active.ts inactive.ts",
+                "rg -n rule '{active.ts,inactive.ts}'",
+                'rg -n rule *.ts',
+                'rg -n rule active.ts | head -1',
+                'rg -n rule active.ts; printf unexpected',
+                'rg -n rule active.ts; nl -ba inactive.ts | tail -1',
+                "rg -n rule active.ts; nl -ba inactive.ts | sed -n unknown",
+                'rg -n rule active.ts; nl -ba missing.ts',
+                'rg -n rule active.ts && rg -n rule inactive.ts',
+                'rg --line-number rule active.ts',
+                'rg -n rule -N',
+                '',
+            ]:
+                with self.subTest(command=command):
+                    self.assertEqual(collect.delivered_lines('1:same rule\n', command, root), set())
+            command = 'rg -n rule active.ts'
+            self.assertEqual(collect.delivered_lines('1:stale rule\n2:same rule\n', command, root), set())
+            self.assertEqual(collect.delivered_lines('1:same rule\n', command, root), {('active.ts', 1)})
+
     def test_wire_rejects_inactive_rule_with_identical_text(self):
         from types import SimpleNamespace
         with tempfile.TemporaryDirectory() as directory:
