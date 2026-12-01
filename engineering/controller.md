@@ -23,7 +23,11 @@ conflict rules, and include the blocking claim, owner, base and candidate when
 available. Integrated, abandoned, unapproved and unknown tasks remain distinct.
 The top-level action also identifies an existing local claim that must be
 resumed before selecting again. Availability does not reserve a task or prove
-that the checkout is clean and ready for `start`.
+that the checkout is clean and ready for `start`. A present idle v1 registry
+requires `migrate`; an active v1 claim must finish through its installed legacy
+controller first. Neither case is treated as an absent registry. Abandoned
+claims point to archive inspection or another task; review reissue requires a
+submitted candidate, verifier history and the recovery checks below.
 
 Use `diagnose` for the current claim, or `diagnose --claim UUID` from another
 workspace or after archival. Add `--role implementer|verifier` to inspect that

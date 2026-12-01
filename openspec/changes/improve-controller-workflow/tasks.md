@@ -470,6 +470,83 @@ are explicitly checked. Live GitHub behavior, independent acceptance and the
 cause of intermittent watchdog classification remain open. No human-effort or
 frontend quality improvement is inferred from this mechanical harness trial.
 
+### Exact-candidate review correction (worker evidence, 2026-12-01)
+
+Correction scope: supplied `controller-read-only-diagnostics` contract, reference
+base `3fb7041f0fec0cd5a6115cb4255eeba4b3278ca5`; assigned checkout initially clean
+at `f088a13e360a4af0ee9cec808f18a946e650af50`. Only the four contracted paths
+were edited. The worker inspected the existing implementation and linked
+acceptance/spec before changing it; no claim transition, commit, remote action
+or independent verifier was run against the real repository.
+
+Failing examples on the unchanged runner: the extended legacy migration test
+reported `no-claim` for a present idle v1 registry instead of migration guidance;
+the removed-workspace abandonment test still reported unconditional
+`owner-authorized reissue-review`. Both focused tests failed on those assertions.
+The correction distinguishes absent storage (no allocation), idle v1 storage
+(`legacy-migration-required`, action `migrate`), and active v1 storage (finish
+through the installed legacy controller). Abandoned selection and claim output
+now recommends archive inspection or another task without promising reissue.
+
+The developer action replay compares plain and selection diagnosis immediately
+with real `next`, `start` and `migrate`: active legacy claims reject all three;
+idle legacy claims reject next/start and accept migration after the existing
+lease-fencing negative control. Existing receipt preservation and repeated
+migration controls remain. Every diagnosis uses the filesystem snapshot helper,
+covering claims, attempts, locks, refs, index, worktree files and idle storage.
+The new original-workspace abandonment replay archives an unsubmitted claim
+with no attempts, diagnoses its archive and selection row, observes trusted next
+reject that task, and observes real `reissue-review` reject specifically for
+missing archived submitted-candidate/verifier history. Existing positive
+owner-pinned recovery and scope-negative controls remain unchanged.
+
+Focused commands (repository root; Python `-B`; same uncommitted runner changes):
+
+```sh
+python3 -B -m unittest discover -s engineering -p runner_test.py -k legacy_migration -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -k removed_workspace -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -k abandoned_unsubmitted -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -k archived_candidate -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -k write_scope_recovery -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -k abandonment_requires -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -k squash_merge_recovery -v
+python3 -B -m unittest discover -s engineering -p runner_test.py -k recovery_resources -v
+```
+
+All eight focused tests passed. Actual friction: the first real reissue assertion
+in the recreated-workspace fixture reached `No claim in this workspace` before
+candidate validation. The worker retained that workspace-identity scenario and
+added the original-workspace replay to reach the intended rejection. The initial
+two failures and this fixture failure were corrected without weakening existing
+controls. No broad suite or full exact-head gate was run for this correction.
+
+Comparative operator cost: diagnosis adds zero state transitions, operator
+interventions or verifier launches/reruns. The migration replay still requires
+the simulated legacy owner to finish (fixture changes phase to idle), release
+the simulated held lease, and explicitly run migrate. The new abandonment replay
+uses one simulated owner archival authorization; diagnosis cannot replace it.
+Existing recovery tests launch only their existing disposable fake workers;
+no provider-backed verifier or independent review was launched. GitHub responses
+are disposable stubs; live remote immutability or readiness is not measured.
+
+Assessment: 96% confidence for this narrow correction. Observed guidance now
+matches the trusted migration and unsubmitted-archive checks while snapshots
+remain equal. Archive inspection and owner-controlled legacy completion remain
+necessary fallbacks. A present idle v1 state recommending start, or an archive
+without candidate/history recommending reissue, would lower confidence; these
+are the regression assertions. This is a mechanical action replay, with no
+measurement of human time or frontend tracing quality. Full exact-head checks,
+independent review, commits and remote integration remain with the controller.
+
 ## 5. Delivery evidence
 
 - [ ] Compare the before-and-after fixtures for verifier reruns, launches and operator interventions. Reconcile results with the guardrails and archive after the accepted slices integrate.
+
+The first submitted diagnostics candidate passed the hosted engineering
+workflow. Its local gate reported the existing watchdog classification failure.
+An instrumented disposable replay of the controller from main reproduced two
+failures in ten runs. After the wait deadline, the supervisor's process-group
+signal raised a permission error, which the existing error handler recorded as
+`unavailable`. This trace identifies the observed failure site. It does not
+establish why the host sometimes refused the signal. Timeout and signal policy
+were unchanged in the diagnostics candidate.

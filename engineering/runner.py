@@ -75,7 +75,7 @@ def selection_rows(base, completed, abandoned, active, requested):
             row.update(reason="integrated", evidence=completed[task["id"]], next_action="select another task")
         elif task["id"] in abandoned:
             row.update(reason="abandoned", evidence=abandoned[task["id"]],
-                       next_action="owner-authorized reissue-review or select another task")
+                       next_action="inspect the archive or select another task")
         elif task["status"] != "approved":
             row.update(reason="unapproved-task", status=task["status"], next_action="owner approval required")
         else:
@@ -874,12 +874,12 @@ def verified_review(state):
             "Fresh independent verifier session required.")
     digest, outcome = accepted_review(Path(latest["report"]), state)
     checked(latest.get("review_sha256") == digest, "Fresh independent verifier session required.")
-    return digest, outcome, latest
+    return digest, outcome
 
 
 def integration_evidence(state, number, action):
     """Read the same exact-candidate review and CI evidence for actions and guidance."""
-    _, outcome, latest = verified_review(state)
+    digest, outcome = verified_review(state)
     pr = json.loads(subprocess.check_output(["gh", "pr", "view", str(number),
                     "--repo", "mortenbroesby/astrograph", "--json",
                     "title,state,headRefOid,baseRefName,url,mergeCommit,isDraft,mergeStateStatus"], text=True))
@@ -892,9 +892,7 @@ def integration_evidence(state, number, action):
             and pr["headRefOid"] == state["candidate"], "PR state, target or candidate does not match the claim.")
     previous = state.get("ready_ci") if action == "integrate" else None
     url, binding, _ = successful_ci(state["candidate"], number, pr["baseRefName"], previous)
-    evidence = {"candidate": state["candidate"], "pr": pr["url"],
-                "review": latest["review_sha256"],
-                "ci": url}
+    evidence = {"candidate": state["candidate"], "pr": pr["url"], "review": digest, "ci": url}
     if outcome is not None:
         evidence["outcome"] = outcome
     if "integration_base" in state:
@@ -911,8 +909,12 @@ def integration_evidence(state, number, action):
 
 def diagnose(folder, git_dir, args):
     """Advisory snapshots only: no mkdir, lock creation, identity allocation or save."""
-    registry = read_state(folder / "state.json")
-    if registry["phase"] not in (REGISTRY_PHASE, "idle"):
+    registry_path = folder / "state.json"
+    registry = read_state(registry_path)
+    if registry_path.exists() and registry["phase"] != REGISTRY_PHASE:
+        if registry["phase"] == "idle":
+            return dict(advisory=True, reason="legacy-migration-required", evidence=registry,
+                        next_action="migrate")
         return dict(advisory=True, reason="legacy-registry", evidence=registry,
                     next_action="use the installed legacy controller until its claim drains")
     integrated, abandoned, active = snapshot(folder, registry)
@@ -949,7 +951,7 @@ def diagnose(folder, git_dir, args):
     if phase == "idle":
         return waiting("no-claim", "diagnose --base FULL_SHA to inspect selection")
     if phase == "abandoned":
-        return waiting("abandoned", "owner-authorized reissue-review", authorization=state.get("authorization"))
+        return waiting("abandoned", "inspect the archive or select another task", authorization=state.get("authorization"))
     if state.get("id") in integrated:
         return waiting("integrated", "select another task", evidence=integrated[state["id"]])
     for row in state["attempts"]:
@@ -987,7 +989,7 @@ def diagnose(folder, git_dir, args):
     result.update(role=role, attempts_used=count, max_attempts=limit)
     if role == "verifier" and phase == "awaiting-review":
         try:
-            digest, _, _ = verified_review(state)
+            digest, _ = verified_review(state)
             return waiting("pr-required", "supply --pr NUMBER to check ready or merged reconciliation; no new verifier is needed for this receipt",
                            review=digest)
         except (OSError, ValueError, KeyError, TypeError) as exc:

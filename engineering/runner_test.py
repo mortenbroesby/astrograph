@@ -1178,20 +1178,68 @@ else: sys.exit(2)
             self.assertEqual(diagnosis["reason"], "abandoned" if authorized else "owning-workspace-required")
             if authorized:
                 self.assertEqual(diagnosis["authorization"], approval["html_url"])
-                self.assertIn("owner-authorized", diagnosis["next_action"])
+                self.assertIn("archive", diagnosis["next_action"])
+                self.assertIn("another task", diagnosis["next_action"])
+                self.assertNotIn("reissue-review", diagnosis["next_action"])
+                selection = self.diagnose("--base", self.base, "--task", "citation-replay")
+                self.assertEqual(selection["tasks"][0]["reason"], "abandoned")
+                self.assertNotIn("reissue-review", selection["tasks"][0]["next_action"])
         result = json.loads(self.runner("status"))
         self.assertEqual(result["active_claims"], [])
         self.assertEqual(result["abandoned"]["citation-replay"]["claim"], claim)
 
+    def test_abandoned_unsubmitted_candidate_rejects_reissue(self):
+        self.runner("start", "--base", self.base)
+        state = json.loads(self.runner("status"))
+        claim = state["claim"]
+        self.assertNotIn("candidate", state)
+        self.assertEqual(state["attempts"], [])
+        approval = {"html_url": "fixture/approval", "user": {"login": "mortenbroesby"},
+                    "issue_url": "https://api.github.com/repos/mortenbroesby/astrograph/issues/167",
+                    "body": f"Abandon Astrograph claim {claim}"}
+        gh = self.native.with_name("gh")
+        gh.write_text("#!/bin/sh\ncat <<'EOF'\n" + json.dumps(approval) + "\nEOF\n")
+        gh.chmod(0o700)
+        self.runner("abandon", "17")
+        diagnosis = self.diagnose("--claim", claim)
+        self.assertEqual(diagnosis["reason"], "abandoned")
+        self.assertEqual(diagnosis["next_action"], "inspect the archive or select another task")
+        selection = self.diagnose("--base", self.base, "--task", state["id"])
+        self.assertEqual(selection["tasks"][0]["reason"], "abandoned")
+        self.assertNotIn("reissue-review", selection["tasks"][0]["next_action"])
+        self.runner("next", "--base", self.base, "--task", state["id"], ok=False)
+        rejected = subprocess.run(
+            [sys.executable, "engineering/runner.py", "reissue-review", claim, "17"],
+            cwd=self.cwd, env=self.env, capture_output=True, text=True, timeout=20)
+        self.assertNotEqual(rejected.returncode, 0)
+        self.assertIn("Recovery requires the archived clean submitted candidate", rejected.stderr)
+
     def test_legacy_migration_fences_old_writers_and_preserves_receipts(self):
         store = self.root / ".git/astrograph-engineering"
+        # Absent storage is different from a present idle v1 registry.
+        self.assertEqual(self.diagnose()["reason"], "no-claim")
+        self.assertIn("tasks", self.diagnose("--base", self.base))
+        self.assertFalse(store.exists())
         store.mkdir()
         old = {"phase": "idle", "integrated": {"citation-replay": {"pr": "fixture"}},
                "abandoned": {"earlier": {"claim": "archived"}}}
         path = store / "state.json"
         path.write_text(json.dumps(dict(old, phase="implementing")))
+        for args in ((), ("--base", self.base)):
+            diagnosis = self.diagnose(*args)
+            self.assertEqual(diagnosis["reason"], "legacy-registry")
+            self.assertIn("legacy controller", diagnosis["next_action"])
+            self.assertEqual(diagnosis["evidence"]["phase"], "implementing")
+        self.runner("next", "--base", self.base, ok=False)
+        self.runner("start", "--base", self.base, ok=False)
         self.runner("migrate", ok=False)
         path.write_text(json.dumps(old))
+        for args in ((), ("--base", self.base)):
+            diagnosis = self.diagnose(*args)
+            self.assertEqual(diagnosis["reason"], "legacy-migration-required")
+            self.assertEqual(diagnosis["next_action"], "migrate")
+            self.assertEqual(diagnosis["evidence"], old)
+        self.runner("next", "--base", self.base, ok=False)
         self.runner("start", "--base", self.base, ok=False)
         with (store / "lock").open("a") as lease:
             fcntl.flock(lease, fcntl.LOCK_EX)
