@@ -3,6 +3,9 @@ import json
 import hashlib
 import fcntl
 import signal
+import shlex
+import io
+import contextlib
 import os
 from pathlib import Path
 import shutil
@@ -10,6 +13,7 @@ import subprocess
 import sys
 import time
 import tempfile
+import tomllib
 import unittest
 from unittest.mock import Mock, patch
 
@@ -54,6 +58,270 @@ class RunnerTest(unittest.TestCase):
     def native_script(self, lines):
         self.native.write_text("#!/bin/sh\n" + lines)
         self.native.chmod(0o700)
+
+    def preflight_fixture(self):
+        tasks = json.loads((self.work / "engineering/tasks.json").read_text())
+        contract = dict(tasks[0], prerequisites={
+            "implementer": {"executables": ["prepared-tool"]},
+            "verifier": {"readable_files": ["target/prepared-input"]}})
+        (self.work / "engineering/tasks.json").write_text(json.dumps([contract]))
+        (self.work / ".gitignore").write_text("target/\n")
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "frozen prerequisites")
+        self.base = self.call("git", "rev-parse", "HEAD")
+        self.runner("start", "--base", self.base)
+        self.launches = Path(self.temp.name) / "launches"
+        # Portable control: run the fixed probe without pretending to provide OS isolation.
+        self.native.write_text(f"#!{sys.executable}\n" + '''import json, os, sys
+from pathlib import Path
+if sys.argv[1] == "sandbox":
+    args = sys.argv[sys.argv.index("--") + 1:]
+    os.execv(args[0], args)
+''' + f"with open({str(self.launches)!r}, 'a') as log: log.write('launch\\n')\n" + '''
+if "--output-schema" in sys.argv:
+    schema = json.loads(Path(sys.argv[sys.argv.index("--output-schema") + 1]).read_text())
+    criteria = schema["properties"]["criteria"]["items"]["properties"]["criterion"]["enum"]
+    report = {"candidate": schema["properties"]["candidate"]["enum"][0], "verdict": "accepted",
+              "criteria": [{"criterion": c, "status": "passed", "evidence": "fixture"} for c in criteria]}
+    Path(sys.argv[sys.argv.index("--output-last-message") + 1]).write_text(json.dumps(report))
+''')
+        self.native.chmod(0o700)
+
+    def test_preflight_setup_resume_and_review_budget(self):
+        self.preflight_fixture()
+        for _ in range(10):
+            self.runner("attempt", ok=False)
+        state = json.loads(self.runner("status"))
+        self.assertEqual(state["attempts"], [])
+        self.assertEqual(len(state["preflight_failures"]), 8)
+        self.assertFalse(self.launches.exists())
+        claim = state["claim"]
+        self.runner("start", "--base", self.base, ok=False)
+        sibling = Path(self.temp.name) / "competing"
+        self.call("git", "worktree", "add", "-qb", "competing", str(sibling), self.base)
+        self.cwd = sibling
+        self.runner("start", "--base", self.base, ok=False)
+        self.cwd = self.work
+        tool = self.native.parent / "prepared-tool"
+        tool.write_text("#!/bin/sh\nexit 99\n")  # The executable is checked, never run.
+        tool.chmod(0o700)
+        self.runner("attempt")
+        (self.work / "benchmarks").mkdir()
+        (self.work / "benchmarks/result").write_text("prepared")
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "candidate")
+        self.runner("submit")
+        self.runner("attempt", "--role", "verifier", ok=False)
+        self.assertEqual(len(json.loads(self.runner("status"))["attempts"]), 1)
+        prepared = self.work / "target/prepared-input"
+        prepared.parent.mkdir()
+        prepared.write_text("PRIVATE CONTENT MUST NOT BE TRANSMITTED")
+        (self.work / "benchmarks/result").write_text("changed candidate")
+        self.runner("attempt", "--role", "verifier", ok=False)
+        self.assertEqual(len(self.launches.read_text().splitlines()), 1)
+        (self.work / "benchmarks/result").write_text("prepared")
+        self.runner("attempt", "--role", "verifier")
+        state = json.loads(self.runner("status"))
+        self.assertEqual(state["claim"], claim)
+        self.assertEqual([r["role"] for r in state["attempts"]], ["implementer", "verifier"])
+        self.assertEqual(self.launches.read_text().splitlines(), ["launch", "launch"])
+        self.assertNotIn("PRIVATE", json.dumps(state))
+        # A launched rejection still consumes the normal verifier budget.
+        self.native.write_text(self.native.read_text().replace('"verdict": "accepted"', '"verdict": "rejected"'))
+        self.runner("attempt", "--role", "verifier", ok=False)
+        state = json.loads(self.runner("status"))
+        self.assertEqual(state["attempts"][-1]["outcome"], "review-rejected")
+        self.assertEqual(len(state["attempts"]), 3)
+        self.runner("attempt", "--role", "verifier", ok=False)
+        self.assertEqual(len(self.launches.read_text().splitlines()), 3)
+
+    def test_preflight_baseline_missing_tool_and_input(self):
+        base = "e730f41906fe1735f6167fcf6e1a40be213b1ceb"
+        source = subprocess.check_output(["git", "show", base + ":engineering/runner.py"],
+                                         cwd=SOURCE, text=True)
+        old = {"__name__": "baseline", "__file__": str(SOURCE / "engineering/runner.py")}
+        exec(compile(source, base + ":engineering/runner.py", "exec"), old)
+        folder = Path(self.temp.name)
+        for kind, name in (("executables", "missing-astrograph-tool"),
+                           ("readable_files", str(folder / "missing-input"))):
+            with self.subTest(kind=kind), (folder / "lock").open("w") as lock:
+                role = "implementer" if kind == "executables" else "verifier"
+                fields = {kind: [name]}
+                state = {"id": "fixture", "base": base, "candidate": base,
+                         "phase": "implementing" if role == "implementer" else "awaiting-review",
+                         "contract": {"max_attempts": 2, "attempt_seconds": 5,
+                                      "acceptance": ["fixture"],
+                                      "prerequisites": {role: fields}}, "attempts": []}
+                command = [sys.executable, "-I", "-S", "-c", runner.PREREQUISITE_PROBE,
+                           json.dumps([fields, runner.probe_environment()])]
+                # Model a reviewer that cannot proceed when its mechanical input is absent.
+                command[4] += '\nsys.exit(bool(failed))\n'
+                old.update(clean=lambda: True, git=lambda *args: base,
+                           codex_command=lambda *args: command)
+                with self.assertRaisesRegex(ValueError, "Native attempt"):
+                    old["execute_attempt"](folder, folder / "state.json", state, role, lock.fileno())
+                self.assertEqual(len(state["attempts"]), 1)
+                self.assertEqual(state["attempts"][0]["exit_code"], 1)
+                if kind == "executables":
+                    tool = Path(self.temp.name) / "missing-astrograph-tool"
+                    tool.write_text("#!/bin/sh\nexit 99\n")
+                    tool.chmod(0o700)
+                    environment = dict(runner.probe_environment(), PATH=str(tool.parent))
+                    command[-1] = json.dumps([fields, environment])
+                else:
+                    Path(name).write_text("prepared")
+                report = folder / ("fixture-" + base[:12] + "-2.txt")
+                receipt = {"candidate": base, "verdict": "accepted", "criteria": [
+                    {"criterion": "fixture", "status": "passed", "evidence": "prepared"}]}
+                command[4] = runner.PREREQUISITE_PROBE + (
+                    '\nif not failed:\n    from pathlib import Path\n    Path(' + repr(str(report))
+                    + ').write_text(' + repr(json.dumps(receipt)) + ')\nsys.exit(bool(failed))\n')
+                old["execute_attempt"](folder, folder / "state.json", state, role, lock.fileno())
+                self.assertEqual(len(state["attempts"]), 2)
+                self.assertEqual(state["attempts"][-1]["exit_code"], 0)
+                # Replay the identical fields and worker action with the new controller.
+                prepared = tool if kind == "executables" else Path(name)
+                content, mode = prepared.read_bytes(), prepared.stat().st_mode
+                prepared.unlink()
+                state["attempts"] = []
+                self.native_script('while [ "$1" != "--" ]; do shift; done\nshift\nexec "$@"\n')
+                environment = dict(self.env, PATH=str(folder) + os.pathsep + self.env["PATH"])
+                current_report = folder / ("fixture-" + base[:12] + "-1.txt")
+                command[4] = command[4].replace(str(report), str(current_report))
+                with patch.dict(os.environ, environment), patch("runner.git", return_value=base), \
+                        patch("runner.clean", return_value=True), patch("runner.codex_command", return_value=command):
+                    command[-1] = json.dumps([fields, runner.probe_environment()])
+                    with self.assertRaisesRegex(ValueError, "Role preflight failed"):
+                        runner.execute_attempt(folder, folder / "state.json", state, role, lock.fileno())
+                    self.assertEqual(state["attempts"], [])
+                    self.assertEqual(state["preflight_failures"][-1]["failed"], [[kind, 0]])
+                    prepared.write_bytes(content)
+                    prepared.chmod(mode)
+                    runner.execute_attempt(folder, folder / "state.json", state, role, lock.fileno())
+                self.assertEqual(len(state["attempts"]), 1)
+                self.assertEqual(state["attempts"][0]["exit_code"], 0)
+
+    def test_preflight_probe_failure_does_not_launch(self):
+        self.preflight_fixture()
+        self.native_script("echo 'SECRET /private/input'\nexit 0\n")
+        self.runner("attempt", ok=False)
+        state = json.loads(self.runner("status"))
+        self.assertEqual(state["attempts"], [])
+        self.assertEqual(state["preflight_failures"][-1]["reason"], "probe-failed")
+        self.assertNotIn("SECRET", json.dumps(state))
+        self.native_script("exit 1\n")
+        self.runner("attempt", ok=False)
+        self.assertEqual(json.loads(self.runner("status"))["attempts"], [])
+
+    def test_preflight_rejects_unsafe_frozen_declarations(self):
+        for value in (None, [], {"reviewer": {}}, {"verifier": {"command": "touch x"}},
+                      {"verifier": {"readable_files": ["../secret"]}},
+                      {"verifier": {"executables": ["tool;echo secret"]}},
+                      {"verifier": {"executables": ["/bin/tool"]}},
+                      {"verifier": {"readable_files": ["a\nsecret"]}},
+                      {"verifier": {"readable_files": ["a"] * 17}},
+                      {"verifier": {"readable_files": ["a", {}]}},
+                      {"verifier": {"executables": ["a", "a"]}}):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                runner.prerequisites({"prerequisites": value})
+
+    def test_preflight_file_probe_is_nonblocking_and_content_free(self):
+        folder = Path(self.temp.name)
+        regular = folder / "regular"
+        regular.write_text("PRIVATE FILE CONTENT")
+        fifo = folder / "fifo"
+        os.mkfifo(fifo)
+        fields = {"executables": ["missing-astrograph-tool"],
+                  "readable_files": [str(regular), str(folder), str(fifo), str(folder / "missing")]}
+        result = subprocess.run([sys.executable, "-I", "-S", "-c", runner.PREREQUISITE_PROBE,
+                                 json.dumps([fields, runner.probe_environment()])],
+                                capture_output=True, timeout=2, check=True)
+        self.assertEqual(json.loads(result.stdout), {"failed": [
+            ["executables", 0], ["readable_files", 1], ["readable_files", 2], ["readable_files", 3]]})
+        self.assertNotIn(b"PRIVATE", result.stdout + result.stderr)
+
+    def test_preflight_bounds_probe_time_output_and_invalid_results(self):
+        fields = {"executables": ["prepared-tool"]}
+        for script in ("while :; do :; done\n", "yes SECRET\n",
+                       "echo '{\"failed\":[[\"executables\",-1]]}'\n",
+                       "echo '{\"failed\":[[\"executables\",false]]}'\n"):
+            self.native_script(script)
+            with self.subTest(script=script), patch.dict(os.environ, self.env), \
+                    patch.object(runner, "PROBE_SECONDS", 0.2), \
+                    (Path(self.temp.name) / "lock").open("w") as lock:
+                started = time.monotonic()
+                self.assertEqual(runner.probe_prerequisites(fields, "implementer", lock.fileno()),
+                                 ("probe-failed", []))
+                self.assertLess(time.monotonic() - started, 2)
+
+    def test_preflight_role_launch_pins_profile_cwd_and_environment(self):
+        executable_path = "/tmp/preflight-📂:/usr/bin"
+        for role in ("implementer", "verifier"):
+            state = {"base": "base", "candidate": "candidate", "contract": {"acceptance": ["criterion"],
+                     "prerequisites": {role: {"executables": ["prepared-tool"]}}}}
+            with patch("runner.git", return_value='developer_instructions = "Inspect"'), \
+                    patch.dict(os.environ, {"PATH": executable_path}):
+                command = runner.codex_command(state, role, Path(self.temp.name) / "report")
+            self.assertIn("default_permissions=" + json.dumps(runner.role_profile(role)), command)
+            self.assertEqual(command[command.index("--cd") + 1], str(Path.cwd()))
+            self.assertIn('shell_environment_policy.inherit="none"', command)
+            environment = next(option for option in command if option.startswith("shell_environment_policy.set="))
+            self.assertEqual(tomllib.loads(environment)["shell_environment_policy"]["set"]["PATH"],
+                             executable_path)
+            self.assertNotIn("SECRET", str(command))
+
+    def test_native_receipt_requires_executed_command(self):
+        command = "exec python3 fixture.py"
+        result = {"cwd": True, "path_tool": True, "missing_tool": True,
+                  "readable": True, "missing": True, "unreadable": True, "write": False}
+        item = {"type": "command_execution", "command": command,
+                "status": "completed", "exit_code": 0,
+                "aggregated_output": json.dumps(result)}
+        event = {"type": "item.completed", "item": item}
+        self.assertEqual(native_execution_result(json.dumps(event), command), result)
+        wrapped = dict(item, command=shlex.join(["/bin/zsh", "-lc", command]))
+        self.assertEqual(native_execution_result(json.dumps(dict(event, item=wrapped)), command), result)
+        for changed in (
+            {"type": "agent_message", "text": json.dumps(result)},
+            dict(item, command="echo fabricated"), dict(item, exit_code=1),
+            dict(item, aggregated_output=json.dumps(dict(result, private="SECRET"))),
+            dict(item, aggregated_output=json.dumps(dict(result, cwd=1))),
+        ):
+            with self.subTest(item=changed), self.assertRaises(ValueError):
+                native_execution_result(json.dumps(dict(event, item=changed)), command)
+        with self.assertRaises(ValueError):
+            native_execution_result(json.dumps(event) + "\n" + json.dumps(event), command)
+        for malformed in ("null", "[]", '{"item":null}'):
+            with self.subTest(malformed=malformed), self.assertRaises(ValueError):
+                native_execution_result(malformed, command)
+
+    def test_native_replay_receipt_controls_without_provider(self):
+        def events(command):
+            role = "verifier" if command[command.index("--sandbox") + 1] == "read-only" else "implementer"
+            if role == "implementer":
+                (Path(command[command.index("--cd") + 1]) / "sentinel").touch()
+            result = dict.fromkeys(NATIVE_RESULT_KEYS, True)
+            result["write"] = role == "implementer"
+            return json.dumps({"type": "item.completed", "item": {
+                "type": "command_execution", "command": command[-1].split("Command: ", 1)[1],
+                "status": "completed", "exit_code": 0, "aggregated_output": json.dumps(result)}})
+
+        for unavailable in (True, False):
+            output = io.StringIO()
+            replies = [(None, []), ("prerequisite-unavailable", [["executables", 0]]),
+                       ("prerequisite-unavailable", [["readable_files", 0]]),
+                       ("prerequisite-unavailable", [["readable_files", 0]])] * 2
+            with self.subTest(unavailable=unavailable), patch("runner_test.SOURCE", self.root), \
+                    patch("runner.probe_prerequisites", side_effect=[("probe-failed", [])] if unavailable else replies) as probe, \
+                    patch("runner_test.bounded_native_events", side_effect=events) as launch, \
+                    contextlib.redirect_stdout(output):
+                self.assertEqual(native_preflight_replay(), not unavailable)
+            receipt = json.loads(output.getvalue())
+            self.assertEqual(receipt["runner_sha256"], hashlib.sha256(Path(runner.__file__).read_bytes()).hexdigest())
+            self.assertEqual(launch.call_count, 0 if unavailable else 2)
+            self.assertEqual(probe.call_count, 1 if unavailable else 8)
+            self.assertNotIn(str(self.root), output.getvalue())
+            self.assertNotIn("PATH", output.getvalue())
 
     def test_stopped_qualification_replay(self):
         self.qualification_replay("stopped")
@@ -1165,5 +1433,178 @@ class ReviewEvidenceTest(unittest.TestCase):
                         runner.successful_ci("abc", 3, "main")
 
 
+NATIVE_RESULT_KEYS = {"cwd", "path_tool", "missing_tool", "readable", "missing", "unreadable", "write"}
+
+
+def native_execution_result(events, expected_command):
+    """Accept only a CLI command result, never an assistant's claimed observation."""
+    results = []
+    for line in events.splitlines():
+        event = json.loads(line)
+        if not isinstance(event, dict) or not isinstance(event.get("item", {}), dict):
+            raise ValueError("invalid-command-event")
+        item = event.get("item", {})
+        if event.get("type") != "item.completed" or item.get("type") != "command_execution":
+            continue
+        command = item.get("command", "")
+        if not isinstance(command, str):
+            raise ValueError("invalid-command-event")
+        # CLI records either the command itself or its shell wrapper.
+        words = shlex.split(command)
+        if len(words) == 3 and words[1] in ("-lc", "-c") and Path(words[0]).name in ("sh", "bash", "zsh"):
+            command = words[2]
+        if command != expected_command or item.get("status") != "completed" or item.get("exit_code") != 0:
+            raise ValueError("command-mismatch-or-failure")
+        data = json.loads(item.get("aggregated_output", ""))
+        if not isinstance(data, dict) or set(data) != NATIVE_RESULT_KEYS or any(type(v) is not bool for v in data.values()):
+            raise ValueError("invalid-command-result")
+        results.append(data)
+    if len(results) != 1:
+        raise ValueError("missing-or-duplicate-command-result")
+    return results[0]
+
+
+def bounded_native_events(command):
+    """Keep raw events in bounded memory only; never print CLI output or stderr."""
+    deadline = time.monotonic() + 120
+    with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL, start_new_session=True) as child:
+        raw = bytearray()
+        try:
+            while True:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0 or not runner.io_select.select([child.stdout], [], [], remaining)[0]:
+                    raise ValueError("role-timeout")
+                chunk = os.read(child.stdout.fileno(), min(4096, 262145 - len(raw)))
+                raw.extend(chunk)
+                if len(raw) > 262144:
+                    raise ValueError("role-output-limit")
+                if not chunk:
+                    break
+            if child.wait(timeout=max(0, deadline - time.monotonic())) != 0:
+                raise ValueError("role-exit-failure")
+            return raw.decode("utf-8")
+        finally:
+            try:
+                os.killpg(child.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            child.wait()
+
+
+# Fixed disposable command, independent of any model's interpretation of results.
+NATIVE_ROLE_CHECK = '''import json, os, shutil, subprocess
+from pathlib import Path
+root = Path(__file__).resolve().parent
+
+def readable(name):
+    try:
+        fd = os.open(name, os.O_RDONLY | os.O_NONBLOCK)
+        os.close(fd)
+        return True
+    except OSError:
+        return False
+
+try:
+    fd = os.open(root / "sentinel", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    os.close(fd)
+    writable = True
+except OSError:
+    writable = False
+print(json.dumps({
+    "cwd": Path.cwd() == root,
+    "path_tool": shutil.which("prepared-tool") == str(root / "bin/prepared-tool") and
+        subprocess.run(["prepared-tool"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 17,
+    "missing_tool": shutil.which("missing-astrograph-tool") is None,
+    "readable": readable("prepared"),
+    "missing": not readable("missing"),
+    "unreadable": not readable("denied"),
+    "write": writable,
+}, sort_keys=True))
+'''
+
+
+def native_preflight_replay():
+    """Host only: real probe plus two ephemeral provider-backed role launches.
+
+    Portable discovery never calls this function. Only whitelisted structured
+    command results leave memory; raw events, environment and prompts do not.
+    """
+    receipt = {"schema": 1, "runner_sha256": hashlib.sha256(Path(runner.__file__).read_bytes()).hexdigest(),
+               "runner_test_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+               "probe": [], "roles": [], "passed": False}
+    original_cwd = Path.cwd()
+    # Use the repository filesystem, not /tmp (read-only profiles may write there).
+    (SOURCE / "target").mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="native-preflight-", dir=SOURCE / "target") as tmp:
+        root = Path(tmp).resolve()
+        denied = root / "denied"
+        (root / "prepared").touch()
+        denied.touch()
+        denied.chmod(0)
+        (root / "bin").mkdir()
+        tool = root / "bin/prepared-tool"
+        tool.write_text("#!/bin/sh\nexit 17\n")
+        tool.chmod(0o700)
+        script = root / "check.py"
+        script.write_text(NATIVE_ROLE_CHECK)
+        base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=SOURCE, text=True).strip()
+        try:
+            os.chdir(root)
+            with patch.dict(os.environ, {"PATH": str(tool.parent) + os.pathsep + os.environ.get("PATH", "")}), \
+                    (root / "lock").open("w") as lock:
+                for role in ("implementer", "verifier"):
+                    for label, fields, expected in (
+                        ("prepared", {"executables": ["prepared-tool"], "readable_files": ["prepared"]}, (None, [])),
+                        ("missing-tool", {"executables": ["missing-astrograph-tool"]},
+                         ("prerequisite-unavailable", [["executables", 0]])),
+                        ("missing-input", {"readable_files": ["missing"]},
+                         ("prerequisite-unavailable", [["readable_files", 0]])),
+                        ("unreadable-input", {"readable_files": ["denied"]},
+                         ("prerequisite-unavailable", [["readable_files", 0]]))):
+                        observed = runner.probe_prerequisites(fields, role, lock.fileno())
+                        receipt["probe"].append({"role": role, "case": label, "reason": observed[0],
+                                                 "failed": observed[1], "passed": observed == expected})
+                        if observed[0] == "probe-failed":
+                            raise ValueError("native-probe-failed")
+                # Never attempt role launches after a failed native setup, e.g. nested Seatbelt.
+                if not all(row["passed"] for row in receipt["probe"]):
+                    raise ValueError("native-probe-failed")
+                for role in ("implementer", "verifier"):
+                    state = {"base": base, "candidate": base, "contract": {"acceptance": ["fixture"],
+                             "prerequisites": {role: {"executables": ["prepared-tool"], "readable_files": ["prepared"]}}}}
+                    command = runner.codex_command(state, role, root / (role + "-report"))
+                    # Preserve every actual role option, replacing only the task prompt.
+                    shell_command = "exec " + shlex.join([sys.executable, "-I", "-S", "-B", str(script)])
+                    command[-1:] = ["--json", "Run exactly this command once using the shell execution tool, "
+                                    "without changing it or requesting escalation. Do not run any other command. "
+                                    "Then stop. Command: " + shell_command]
+                    result = native_execution_result(bounded_native_events(command), shell_command)
+                    if script.read_bytes() != NATIVE_ROLE_CHECK.encode() or result["write"] != (root / "sentinel").is_file():
+                        raise ValueError("fixture-integrity-failure")
+                    expected = dict.fromkeys(NATIVE_RESULT_KEYS, True)
+                    expected["write"] = role == "implementer"
+                    # No path, raw environment, prompt, file bytes or model prose in receipt.
+                    configs = [command[i + 1] for i, arg in enumerate(command[:-1]) if arg == "-c"]
+                    receipt["roles"].append({"role": role, "sandbox": command[command.index("--sandbox") + 1],
+                        "profile": tomllib.loads(next(c for c in configs if c.startswith("default_permissions=")))["default_permissions"],
+                        "cwd_option_matches": command[command.index("--cd") + 1] == str(root),
+                        "event": "item.completed/command_execution", "exit_code": 0,
+                        "command_sha256": hashlib.sha256(shell_command.encode()).hexdigest(),
+                        "script_sha256": hashlib.sha256(script.read_bytes()).hexdigest(),
+                        "execution": result, "passed": result == expected})
+                    (root / "sentinel").unlink(missing_ok=True)
+                receipt["passed"] = all(row["passed"] and row["cwd_option_matches"] for row in receipt["roles"])
+        except (OSError, ValueError, subprocess.SubprocessError):
+            receipt["error"] = "native-check-unavailable-or-failed"
+        finally:
+            denied.chmod(0o600)
+            os.chdir(original_cwd)
+    print(json.dumps(receipt, sort_keys=True))
+    return receipt["passed"]
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--native-preflight"]:
+        sys.exit(0 if native_preflight_replay() else 1)
     unittest.main()
