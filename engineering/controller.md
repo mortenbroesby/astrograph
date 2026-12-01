@@ -16,7 +16,7 @@ python3 -I -B "$control/runner.py" status
 Use the installed script for each command below. Use a clean linked worktree and separate branch for each live contract. Changing controller versions requires a separately reviewed SHA.
 
 1. Run `status` to check clone-wide ownership. Resume an existing claim. Otherwise use `next --base SHA [--task ID]` to select and `start` with the same arguments to reserve and pin the contract. Selection is advisory.
-2. Run `attempt --role implementer`, commit the scoped result and `submit`. After a failed check or review, use `revise --feedback TEXT` with bounded, sanitized evidence and rerun the needed steps.
+2. Run `attempt --role implementer`, commit the scoped result and `submit`. If the submitted head fails CI or review, use `revise --feedback TEXT` with bounded, sanitized evidence and rerun the needed steps.
 3. Run the exact-candidate gate and prepare [read-only review evidence](#prepare-review-evidence). After hosted CI passes, use `attempt --role verifier --pr NUMBER`. Record failed local checks.
 4. Mark the PR ready when its review prerequisites pass. With accepted exact-head review and all current checks passing, run `ready PR`, then `merge PR` to squash the exact head. After GitHub reports the merge, run `integrate PR`. After interruption check GitHub before retrying.
 
@@ -35,7 +35,7 @@ Diagnostics are advisory and read-only, including on an idle clone. They read Gi
 
 ### Scope and acceptance pins
 
-Run independent contracts concurrently when scopes and dependencies permit. Serialize measurements that require a quiet host. Coordinate separate clones and machines through the issue and draft PR before claiming.
+Run contracts concurrently when scopes, dependencies and explicit conflicts permit. Serialize measurements that require a quiet host. Coordinate separate clones and machines through the issue and draft PR before claiming.
 
 A plain `write_roots` path owns one file. A trailing `/` owns its descendants at path boundaries. Equal paths, overlapping subtrees and file/directory collisions conflict. Similar sibling names can coexist. Plain and refreshed submission and recovery use the same path rules. Recovery is limited to previously submitted paths.
 
@@ -57,7 +57,7 @@ A reviewed contract may pin prerequisites per role.
 }
 ```
 
-Use at most 16 distinct names per list, each up to 256 characters. Executables are bare PATH names. File paths may be absolute or relative to the worktree without traversal or dot components. Use ASCII letters, digits, underscore, dot, plus and hyphen, with slashes for file paths. Changes require separate contract review.
+Use only the roles and keys shown. Each list permits 16 distinct names of up to 256 characters. Executables are bare PATH names. File paths may be absolute or relative to the worktree without traversal or dot components. Use ASCII letters, digits, underscore, dot, plus and hyphen, with slashes for file paths. Changes require separate contract review.
 
 A nonempty declaration uses the built-in native role profile, managed requirements, worktree cwd and the same pinned shell environment for the probe and worker. The environment is limited to the available PATH, HOME, TMPDIR, LANG and LC_ALL. Workspace network access is disabled. The fixed probe resolves executables without running them and opens regular files nonblocking without reading contents. It allows ten seconds and 4096 bytes of stdout. Use a trusted Codex CLI supporting the profiles and `--include-managed-config`. Sandbox errors fail closed.
 
@@ -74,17 +74,17 @@ Use ignored regular files under `target/replay-review/` in the claimed worktree.
 | `ci.json` | `gh run view RUN --repo mortenbroesby/astrograph --json headSha,conclusion,jobs` |
 | `verify.log` | `gh run view --repo mortenbroesby/astrograph --job VERIFY_JOB_ID --log` |
 | `publication.json` | A receipt for the frozen `publication_issue`. Use the [single-comment recipe](../.agents/skills/engineering-task/SKILL.md#publication-receipt) or the chronology format below. |
-| `jobs.json` and `job-ID.log` | Up to four numeric job IDs and their raw `gh api repos/mortenbroesby/astrograph/actions/jobs/ID/logs` responses, up to 4 MiB each. |
+| `jobs.json` and `job-ID.log` | A JSON array of up to four numeric job IDs and their raw `gh api repos/mortenbroesby/astrograph/actions/jobs/ID/logs` responses, up to 4 MiB each. |
 
 The controller matches CI metadata to the exact PR head, run and verify job. Local logs must match GitHub bytes. Missing or stale CI metadata falls back to the verified CI URL. Baseline job logs may come from an earlier submitted commit between base and candidate. Candidate jobs must come from the verified engineering run. Use the [benchmark replay checks](../benchmarks/README.md) to verify any supplemental provider source or named trial fixtures.
 
-For chronology, write a `comments` array of one to twelve distinct receipts. Each contains `comment` with `id`, `html_url`, `issue_url`, `body`, `created_at` and `updated_at`, plus `sha256` of canonical UTF-8 JSON with sorted keys, preserved Unicode and compact separators. The controller checks the live comments and contracted issue before launch. Compare timestamps with independent generation and dispatch records.
+For chronology, write an object with a `comments` array of one to twelve distinct receipts. Each contains `comment` with `id`, `html_url`, `issue_url`, `body`, `created_at` and `updated_at`, plus `sha256` of canonical UTF-8 comment JSON with sorted keys, preserved Unicode and compact separators. The controller checks the live comments and contracted issue before launch. Compare timestamps with independent generation and dispatch records.
 
 A successful `ready` stores the candidate, PR, base branch and run ID. If GitHub omits the workflow association after a squash, `integrate` can use that exact saved association and still checks the latest run attempt, both jobs, merged head and review. For older claims without it, establish live association or seek owner-authorized archival.
 
 ## Qualification outcomes
 
-Freeze `"allowed_outcomes": ["stopped", "qualified"]` or a subset. Keep qualification and measurement in separate contracts. Verify all frozen criteria, including observations and compliance with the required stop. Changing a live acceptance contract requires reconciliation.
+Freeze `"allowed_outcomes": ["stopped", "qualified"]` or a nonempty subset. Keep qualification and measurement in separate contracts. Verify all frozen criteria, including observations and compliance with the required stop. Changing a live acceptance contract requires reconciliation.
 
 The verifier adds an allowed `name`, nonempty `evidence` and boolean `measured_savings` set to `false`:
 
@@ -94,14 +94,14 @@ The verifier adds an allowed `name`, nonempty `evidence` and boolean `measured_s
 
 Reject unsupported savings claims in the candidate itself. The controller binds the verified outcome and digest to the same report bytes and exact candidate. Normal verification gates still apply.
 
-Gate comparison with `"depends_on": ["qualification@qualified"]`. A stopped or outcome-less receipt leaves the gate closed. Use an outcome-aware controller for this dependency. Older controllers leave it blocked. Use the dependency string for the gate and preserve historical receipts.
+Gate comparison with `"depends_on": ["qualification@qualified"]`. A stopped or outcome-less receipt leaves the gate closed. Use an outcome-aware controller for this dependency. Older controllers leave it blocked. The separate `required_outcomes` field is rejected when nonempty. Preserve historical receipts.
 
 ## Recover or archive a claim
 
 An unresolved attempt blocks relaunch. Check the process and keep the existing claim. An exhausted claim needs reconciliation. Preserve the issue and PR handoff before archival.
 
 - **Archive** with `abandon COMMENT --claim UUID`. Only the owner can authorize it on issue 167 with `Abandon Astrograph claim UUID`. A removed worktree can be located with clone-wide `status`. Archival preserves attempts and releases the lease without completing the dependency.
-- **Reissue review** from the original clean workspace and branch after a submitted candidate has verifier history. Prepare sanitized `target/replay-review/recovery.txt` up to 1 MiB. The owner posts `Reverify Astrograph claim CLAIM at HEAD with evidence SHA256` on issue 167. Run `reissue-review CLAIM COMMENT_ID`, then `attempt --role verifier --pr NUMBER`. The new claim permits one fresh read-only attempt and keeps the original criteria and historical reports.
+- **Reissue review** from the idle workspace that archived the claim and its original branch, with a clean checkout. The archive must contain a submitted candidate and end with a verifier attempt. Prepare sanitized `target/replay-review/recovery.txt` up to 1 MiB and hash its bytes with SHA-256. The owner posts `Reverify Astrograph claim CLAIM at HEAD with evidence SHA256` on issue 167. Run `reissue-review CLAIM COMMENT_ID`, then `attempt --role verifier --pr NUMBER`. The new claim permits one fresh read-only attempt and keeps the original criteria and historical reports.
 - **Review a correction** with `Reverify Astrograph claim CLAIM corrected from ORIGINAL to HEAD with evidence SHA256`. HEAD must descend from ORIGINAL with a nonempty diff limited to previously submitted paths in frozen scope. Fresh exact-head CI and independent review still apply.
 
 Recovery JSON can include a `github` map of up to four REST resources. For `issues/comments/ID`, supply `id`, `html_url`, `issue_url`, `body` and `updated_at`. For `releases`, supply the first page with `id`, `tag_name`, `draft` and `prerelease`. The controller verifies the listed fields before launch. Other evidence needs its own provenance.
