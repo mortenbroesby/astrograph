@@ -1,6 +1,7 @@
 """Prepare blind answer packets, then verify grades and source delivery."""
 import argparse
 import json
+import os
 from pathlib import Path
 import secrets
 import sys
@@ -23,14 +24,35 @@ def terminal_answer(stage):
     return final, trial.digest(final)
 
 
-def packet_rows(private, plans):
+def attempt_status(slot, plan, retain_unresolved):
+    launch, terminal = slot / "launch.json", slot / "terminal.json"
+    if launch.is_file():
+        trial.require(trial.read(launch)["plan"] == plan, "Launch differs from the frozen plan")
+    if terminal.is_file():
+        state = trial.read(terminal)
+        trial.require(launch.is_file() and state["state"] in ("completed", "failed", "timeout", "launch-failed"),
+                      "Invalid terminal receipt")
+        return state
+    trial.require(retain_unresolved, "Scored slot has no terminal receipt")
+    process = slot / "process.json"
+    if process.is_file():
+        group = trial.read(process)["pgid"]
+        trial.require(type(group) is int and group > 0, "Invalid retained process group")
+        try:
+            os.killpg(group, 0)
+        except ProcessLookupError:
+            pass
+        else:
+            raise ValueError(f"Slot {plan['slot']} still has a live process group")
+    return dict(state="reserved-without-terminal" if launch.is_file() else "not-launched",
+                exit_code=None, seconds=None)
+
+
+def packet_rows(plans, retain_unresolved):
     rows = []
     for plan in plans:
         slot = Path(plan["stage"])
-        state = trial.read(slot / "terminal.json")
-        trial.require(state["state"] in ("completed", "failed", "timeout", "launch-failed"),
-                      "Every scored slot needs a terminal receipt")
-        trial.require(trial.read(slot / "launch.json")["plan"] == plan, "Launch differs from the frozen plan")
+        state = attempt_status(slot, plan, retain_unresolved)
         try:
             raw, answer_sha = terminal_answer(slot)
         except (OSError, ValueError, KeyError, TypeError):
@@ -145,6 +167,8 @@ def assess(private, rows, settings, labels, unpack):
         report.update(blind_grade=verified, citation_audit=verdict, cited_astrograph_spans=natural,
                       grounded=state["state"] == "completed" and raw is not None and all(verified.values())
                       and verdict["citation_coverage"])
+        if state["state"] in ("reserved-without-terminal", "not-launched"):
+            failures.append(dict(slot=slot, requirement="terminal scored attempt retained"))
         if not transport["first_request"]:
             failures.append(dict(slot=slot, requirement="first-request transport verified"))
         elif "delivery_error" in transport:
@@ -164,6 +188,8 @@ def main():
     for name in ("private", "binary", "catalog", "preflight"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--decoder", type=Path)
+    parser.add_argument("--retain-unresolved", action="store_true",
+                        help="Record a stopped roster after the supervisor is gone")
     args = parser.parse_args()
     private, binary, catalog, raw_preflight = (getattr(args, name).resolve() for name in
                                               ("private", "binary", "catalog", "preflight"))
@@ -172,7 +198,7 @@ def main():
     settings, client = preflight.pins(binary, catalog)
     qualification.validate_preflight(raw_preflight, binary, catalog)
     plans = qualification.check_prepared(private, labels, binary, client)
-    rows = packet_rows(private, plans)
+    rows = packet_rows(plans, args.retain_unresolved)
     if args.action == "packets":
         packets(private, rows)
     else:

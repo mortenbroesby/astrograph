@@ -13,3 +13,5 @@ This qualification checks whether ordinary Codex can explain a visible React con
 ## Scored roster
 
 `qualification.py` freezes the inputs and stages the eight source-version and arm assignments. Dispatch requires a committed freeze, authenticated preflight and independent acceptance of the exact revision and private preparation. Each slot writes a reservation before invoking the client and has at most one attempt. `assess.py packets` creates shuffled answer packets for the independent review described in [grading.md](grading.md). `assess.py assess` verifies those grades against exact final message bytes and joins current citations to authenticated source delivery. Qualification requires complete grounded traces and at least one independently supported citation from Astrograph in every available slot.
+
+If dispatch is interrupted, keep the reservation and raw files. Check the original supervisor and any recorded process group. Once the supervisor and any known group have stopped, use `--retain-unresolved` for both assessment steps to record the reserved attempt and all unlaunched slots as a stopped qualification. A reserved slot is never launched again.

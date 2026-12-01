@@ -81,6 +81,8 @@ def dispatch(private, plans, catalog, freeze):
         stage = Path(plan["stage"])
         if (stage / "terminal.json").exists():
             continue
+        preflight.require(not (stage / "launch.json").exists(),
+                          f"Slot {plan['slot']} has an unresolved reservation. Preserve it without rerunning.")
         state = run_slot(stage, plan, catalog, freeze["scored_deadline_seconds"],
                          Path.home() / ".codex/auth.json")
         print(json.dumps({"slot": plan["slot"], "state": state}), flush=True)

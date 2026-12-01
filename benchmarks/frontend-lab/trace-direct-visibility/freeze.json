@@ -2,8 +2,8 @@
   "approved_main": "6abf7a9641a1c030163de58b768d79994ce63852",
   "scored_deadline_seconds": 100,
   "artifacts": {
-    "README.md": "5c308b92dcc17385e5919c0951eecff17e378bb0b5c4eb793a2c8b33d7f4ae01",
-    "assess.py": "41a5e3d100621330f84335cd54b412fa07bc1c0b082eca3a190e42a7eea39094",
+    "README.md": "abaffedf39b157fbe928d203a31d5db8bfd8f4b15a460d487654a2ec89d7ae36",
+    "assess.py": "01d4fb9e1d61f0b8e00af7b37a05733bb29f6204def8ea9813ae62d0a13c4307",
     "browser-witness.json": "c47f161b870ffddf844ffdb3d0f4eb77119c777e814dc065bbf9b7482100a870",
     "citation-controls.json": "0ce8e77ff9aa67c50b0608a6dc0bd64213a5444e347b333c07e2a3122b17f2ef",
     "citation_controls.py": "a54c1f6accadc60f2c3a1a0af806a7c4d5eb758eff0f466fcd0a896204deddf2",
@@ -16,7 +16,7 @@
     "preflight-observations.json": "baafba30e581d50b0cc420104f5dd7754a4b773b758ba05222ccded46454dbba",
     "preflight.py": "28346a42cf478a6d70c6329824004c2456204b775bbe224c55a42b0b00fab6fd",
     "prepare.py": "edd74c9e6ff615c1c4c2c6b844e3bbf2799a24b0bccaef71e571231f787e71fe",
-    "qualification.py": "9721450a1eb6ef7bb7ee946de4c5a54a2945e6635d06152b8c8dd2818ec56163",
+    "qualification.py": "e22eca8e4d64b8ff07fc4d1d1b6eefdabde36f01719798ac9743b1ca85ef8b1b",
     "slots.py": "b691ff3e2cd9378225097b6495a916e53ec77d3485e3428a62613025df389251",
     "source-labels.json": "e57e8046e84db84aecca6beda0c2d9f5869fc1da33114659bedea759d7574c3f"
   },
