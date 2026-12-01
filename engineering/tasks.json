@@ -1396,13 +1396,13 @@
       "Preserve ordinary receipt behavior, shared claim exclusivity, existing review and CI rules, and ledger history. Use the existing runner and disposable test fixtures to exercise selection and integration. Document a repeatable comparison of operator interventions and verifier launches using the same inputs. Leave the live #372 worktree and its claim with the owning session."
     ],
     "specs": [
-      "openspec/changes/improve-controller-workflow/specs/engineering-coordination/spec.md"
+      "openspec/changes/archive/2026-12-01-improve-controller-workflow/specs/engineering-coordination/spec.md"
     ],
     "write_roots": [
       "engineering/runner.py",
       "engineering/runner_test.py",
       "engineering/controller.md",
-      "openspec/changes/improve-controller-workflow/tasks.md"
+      "openspec/changes/archive/2026-12-01-improve-controller-workflow/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
@@ -1427,13 +1427,13 @@
       "Demonstrate that a prepared input launches the appropriate role, an actual failed review consumes its normal attempt budget, repeated setup failures leave bounded history, and exact-candidate verification and shared claim exclusivity still hold. Compare launch counts, verifier reruns and operator interventions before and after on the same fixtures, and keep case evidence in OpenSpec rather than the reusable controller."
     ],
     "specs": [
-      "openspec/changes/improve-controller-workflow/specs/engineering-coordination/spec.md"
+      "openspec/changes/archive/2026-12-01-improve-controller-workflow/specs/engineering-coordination/spec.md"
     ],
     "write_roots": [
       "engineering/runner.py",
       "engineering/runner_test.py",
       "engineering/controller.md",
-      "openspec/changes/improve-controller-workflow/tasks.md"
+      "openspec/changes/archive/2026-12-01-improve-controller-workflow/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
@@ -1458,13 +1458,13 @@
       "Record the matched baseline and candidate observations and any operator reconciliation or verifier rerun needed by the fixtures in OpenSpec evidence. Keep case-specific data out of the controller and reusable guide."
     ],
     "specs": [
-      "openspec/changes/improve-controller-workflow/write-scope-acceptance.md"
+      "openspec/changes/archive/2026-12-01-improve-controller-workflow/write-scope-acceptance.md"
     ],
     "write_roots": [
       "engineering/runner.py",
       "engineering/runner_test.py",
       "engineering/controller.md",
-      "openspec/changes/improve-controller-workflow/tasks.md"
+      "openspec/changes/archive/2026-12-01-improve-controller-workflow/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
@@ -1489,13 +1489,13 @@
       "Replay identical disposable states through the diagnosis and the corresponding trusted action, with positive and negative controls. Prove diagnosis leaves claim files, attempts, Git refs and worktree, and remote PRs untouched, including in an idle clone. Record comparative commands, operator interventions and verifier launches or reruns in OpenSpec evidence. Keep case-specific data out of the controller and reusable guide."
     ],
     "specs": [
-      "openspec/changes/improve-controller-workflow/diagnostics-acceptance.md"
+      "openspec/changes/archive/2026-12-01-improve-controller-workflow/diagnostics-acceptance.md"
     ],
     "write_roots": [
       "engineering/runner.py",
       "engineering/runner_test.py",
       "engineering/controller.md",
-      "openspec/changes/improve-controller-workflow/tasks.md"
+      "openspec/changes/archive/2026-12-01-improve-controller-workflow/tasks.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
