@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 import qualification as q
+import collect
 
 
 class EvidenceTest(unittest.TestCase):
@@ -145,6 +146,89 @@ class EvidenceTest(unittest.TestCase):
                 for spans, byte_spans in zip(fact['alternatives'], fact['byte_alternatives'], strict=True):
                     for (first, last), (start, end) in zip(spans, byte_spans, strict=True):
                         self.assertEqual(raw[start:end], b'\n'.join(lines[first-1:last]))
+
+
+class DeliveryTest(unittest.TestCase):
+    def test_wire_rejects_inactive_rule_with_identical_text(self):
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as directory:
+            stage = Path(directory)
+            root = stage/'corpus'/q.PREFIX
+            root.mkdir(parents=True)
+            for name in ('index.tsx', 'inspection.tsx', 'use-house-round.ts',
+                         'game.ts', 'projector-game.ts'):
+                (root/name).write_text('same expression\n' * 320)
+            trace = stage/'traces/trace.jsonl'
+            trace.parent.mkdir()
+            trace.touch()
+            audit = SimpleNamespace(
+                rows=lambda _: [dict(payload=dict(type='inference_started'))],
+                event_payload=lambda *args: dict(input=[dict(type='function_call_output',
+                    output=q.PREFIX+'game.ts:60:same expression')]))
+            result = collect.wire_diagnostics(audit, stage, dict(stage=str(stage), variant='edited'))
+            self.assertFalse(result['delivery_indicators']['active_rule'])
+            invocation = dict(tool_name='exec_command', payload=dict(arguments=json.dumps(
+                dict(cmd="nl -ba demos/birthday-house/projector-game.ts | sed -n '60,60p'"))))
+            for call_id, expected in [('active-call', True), ('other-call', False)]:
+                request = dict(input=[dict(type='function_call_output', call_id=call_id,
+                                          output='    60\tsame expression\n')])
+                audit.rows = lambda _: [
+                    dict(payload=dict(type='tool_call_started', model_visible_call_id='active-call')),
+                    dict(payload=dict(type='inference_started'))]
+                audit.event_payload = lambda _, event, *args: (
+                    invocation if event['type'] == 'tool_call_started' else request)
+                result = collect.wire_diagnostics(audit, stage, dict(stage=str(stage), variant='edited'))
+                self.assertEqual(result['delivery_indicators']['active_rule'], expected)
+
+    def test_inactive_identical_text_cannot_count_without_active_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ('game.ts', 'projector-game.ts'):
+                (root/name).write_text('same rule\n')
+            outputs = [
+                ('game.ts:1:same rule', ''),
+                ('same rule', ''),
+                ('projector-game.ts:2:same rule', ''),
+                ('projector-game.ts:1:stale rule', ''),
+                ('projector-game.ts\n1\tsame rule', ''),
+            ]
+            for output, command in outputs:
+                self.assertNotIn(('projector-game.ts', 1),
+                                 collect.delivered_lines(output, command, root))
+
+    def test_shell_and_mcp_bind_path_coordinates_and_live_text(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root/'active.ts').write_text('first\nsame rule\nlast\n')
+            (root/'inactive.ts').write_text('first\nsame rule\nlast\n')
+            row = dict(path='active.ts', start_line=1, end_line=3,
+                       excerpt='first\nsame rule\nlast')
+            for output, command in [
+                ('./active.ts:2:same rule', ''),
+                ('     2\tsame rule\n', "nl -ba active.ts | sed -n '2,2p'"),
+                ('     1\tfirst\n     2\tsame rule\n', 'cat -n active.ts | head -2'),
+                ('     1\tfirst\n     2\tsame rule\n     3\tlast\n',
+                 "nl -ba active.ts | sed -n '3,9p;1,2p'"),
+                (json.dumps([row]), ''),
+                ('Wall time: 0.1 seconds\nOutput:\n'+json.dumps([row]), ''),
+                (json.dumps({'content': [{'type': 'text', 'text': json.dumps([row])}]}), ''),
+            ]:
+                self.assertIn(('active.ts', 2), collect.delivered_lines(output, command, root))
+            for changes in (dict(path='inactive.ts'), dict(start_line=2),
+                            dict(end_line=4), dict(excerpt='stale')):
+                self.assertNotIn(('active.ts', 2), collect.delivered_lines(
+                    json.dumps([dict(row, **changes)]), '', root))
+
+    def test_shell_blocks_do_not_borrow_another_commands_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root/'active.ts').write_text('active\nsame rule\n')
+            (root/'inactive.ts').write_text('inactive\nsame rule\n')
+            command = 'nl -ba inactive.ts | head -2; nl -ba active.ts | head -1'
+            output = '1\tinactive\n2\tsame rule\n1\tactive\n'
+            lines = collect.delivered_lines(output, command, root)
+            self.assertIn(('inactive.ts', 2), lines)
+            self.assertNotIn(('active.ts', 2), lines)
 
 
 if __name__ == '__main__':

@@ -191,8 +191,8 @@
       "variant": "edited",
       "treatment": "shell",
       "delivery_indicators": {
-        "dialog_forwards_callback": true,
-        "overlay_forwards_callback": true,
+        "dialog_forwards_callback": false,
+        "overlay_forwards_callback": false,
         "project_action": true,
         "active_rule": true,
         "ui_active_import": true,
@@ -722,7 +722,7 @@
   },
   "diagnostics": {
     "citation_splitting": "Post-hoc coordinate diagnostic only. The original answers and verdicts are unchanged.",
-    "delivered_lines": "Literal source indicators found in provider-visible tool outputs. They do not authenticate a citation on their own.",
+    "delivered_lines": "Path, line/span and live text authenticated together in one provider-visible rg row, invocation-bound numbered shell block, or MCP excerpt row. Unknown formats fail closed. These diagnostics do not validate answer citations.",
     "tool_discovery": "Both directed sessions asked the broker for two tools. It offered search_code and read_selected, and neither session used follow_import."
   }
 }

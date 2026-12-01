@@ -2,6 +2,8 @@
 import argparse
 from collections import Counter
 import json
+import re
+import shlex
 from pathlib import Path
 
 import qualification as q
@@ -9,13 +11,117 @@ import qualification as q
 LEGACY_AUDIT = q.ROOT / "benchmarks/native-cli-trial/audit.py"
 
 
+def delivered_lines(output, command, root):
+    """Authenticate each delivered row/block against its own source identity.
+
+    Support the receipts' rg rows, numbered shell pipelines (bound through the
+    call ID to their invocation), and JSON MCP excerpt rows. Unknown formats
+    fail closed; an invocation path alone never establishes delivery.
+    """
+    found = set()
+
+    def source(path):
+        if not isinstance(path, str):
+            return None
+        relative = path.removeprefix('./')
+        candidate = root / relative
+        if (Path(relative).is_absolute() or '..' in Path(relative).parts
+                or not candidate.resolve().is_relative_to(root.resolve())
+                or not candidate.is_file()):
+            return None
+        return relative, candidate.read_text().splitlines()
+
+    def row(path, first, last, excerpt):
+        live = source(path)
+        if (live is None or type(first) is not int or type(last) is not int
+                or not 1 <= first <= last <= len(live[1]) or not isinstance(excerpt, str)):
+            return
+        if excerpt.splitlines() == live[1][first-1:last]:
+            found.update((live[0], n) for n in range(first, last+1))
+
+    def structured(value):
+        if isinstance(value, str):
+            try:
+                structured(json.loads(value))
+            except (ValueError, RecursionError):
+                pass
+        elif isinstance(value, list):
+            for item in value:
+                structured(item)
+        elif isinstance(value, dict):
+            if {'path', 'start_line', 'end_line', 'excerpt'} <= value.keys():
+                row(value['path'], value['start_line'], value['end_line'], value['excerpt'])
+            for key, item in value.items():
+                if key != 'excerpt':
+                    structured(item)
+
+    structured(output)
+    # Provider wrappers put JSON after Output:, rather than at byte zero.
+    if '\nOutput:\n' in output:
+        structured(output.split('\nOutput:\n', 1)[1])
+    for match in re.finditer(r'(?m)^([^\n:]+):(\d+):(.*)$', output):
+        row(match[1], int(match[2]), int(match[2]), match[3])
+
+    numbered = [(int(m[1]), m[2]) for m in
+                re.finditer(r'(?m)^ *([0-9]+)\t(.*)$', output)]
+    # Only the literal read pipelines used in the retained receipts are parsed.
+    # shlex preserves semicolons inside quoted sed ranges; no shell is executed.
+    lexer = shlex.shlex(command.replace('\n', ';'), posix=True, punctuation_chars=';|')
+    lexer.whitespace_split = True
+    try:
+        tokens = list(lexer)
+    except ValueError:
+        return found
+    commands, current = [], []
+    for token in tokens + [';']:
+        if token == ';':
+            commands.append(current)
+            current = []
+        else:
+            current.append(token)
+    cursor = 0
+    for tokens in commands:
+        if len(tokens) < 3 or tokens[:2] not in (['nl', '-ba'], ['cat', '-n']):
+            continue
+        live = source(tokens[2])
+        if live is None:
+            break
+        indices = list(range(1, len(live[1])+1))
+        pipeline = tokens[3:]
+        if pipeline:
+            if pipeline[:3] == ['|', 'sed', '-n'] and len(pipeline) == 4:
+                ranges = pipeline[3].split(';')
+                if not all(re.fullmatch(r'\d+(?:,\d+)?p', part) for part in ranges):
+                    break
+                indices = []
+                for part in ranges:
+                    bounds = [int(n) for n in part[:-1].split(',')]
+                    indices.extend(range(bounds[0], min(bounds[-1], len(live[1]))+1))
+                # sed visits source lines in order, even when ranges are reversed.
+                indices = sorted(set(indices))
+            elif (pipeline[:2] == ['|', 'head'] and len(pipeline) == 3
+                  and re.fullmatch(r'-\d+', pipeline[2])):
+                indices = indices[:int(pipeline[2][1:])]
+            else:
+                break
+        for number in indices:
+            if (cursor >= len(numbered) or number > len(live[1])
+                    or numbered[cursor] != (number, live[1][number-1])):
+                # Truncated or unrecognized blocks cannot lend identity to later text.
+                return found
+            found.add((live[0], number))
+            cursor += 1
+    return found
+
+
 def wire_diagnostics(audit, slot, plan):
-    """Match distinctive source text in provider-visible tool outputs."""
+    """Match path- and coordinate-authenticated provider-visible source."""
     traces = list((slot / "traces").rglob("trace.jsonl"))
     if len(traces) != 1:
         return None
     trace = traces[0]
     delivered = []
+    commands = {}
     offered = set()
     called = Counter()
     broker_limits = []
@@ -23,6 +129,11 @@ def wire_diagnostics(audit, slot, plan):
         event = row["payload"]
         if event["type"] == "tool_call_started":
             call = audit.event_payload(trace, event, "invocation_payload", "tool_invocation")
+            if call.get("tool_name") == "exec_command":
+                arguments = call.get("payload", {}).get("arguments", {})
+                if isinstance(arguments, str):
+                    arguments = json.loads(arguments)
+                commands[event["model_visible_call_id"]] = arguments.get("cmd", "")
             if call.get("tool_namespace") == "mcp__astrograph":
                 called[call["tool_name"]] += 1
             if call.get("tool_name") == "tool_search":
@@ -43,9 +154,10 @@ def wire_diagnostics(audit, slot, plan):
                 continue
             output = item.get("output")
             if isinstance(output, str):
-                delivered.append(output)
+                delivered.append((output, commands.get(item.get("call_id"), "")))
             elif isinstance(output, list):
-                delivered.extend(part.get("text", "") for part in output if isinstance(part, dict))
+                delivered.extend((part.get("text", ""), commands.get(item.get("call_id"), ""))
+                                 for part in output if isinstance(part, dict))
     root = Path(plan["stage"]) / "corpus" / "demos/birthday-house"
     active = "game.ts" if plan["variant"] == "original" else "projector-game.ts"
     anchors = {
@@ -56,11 +168,11 @@ def wire_diagnostics(audit, slot, plan):
         "ui_active_import": ("inspection.tsx", 5),
         "round_active_import": ("use-house-round.ts", 2),
     }
+    lines = set().union(*(delivered_lines(output, command, root.parent.parent)
+                          for output, command in delivered))
     present = {}
     for key, (path, line) in anchors.items():
-        expression = (root / path).read_text().splitlines()[line - 1].strip()
-        escaped = json.dumps(expression, ensure_ascii=False)[1:-1]
-        present[key] = any(expression in output or escaped in output for output in delivered)
+        present[key] = (q.PREFIX + path, line) in lines
     return dict(delivery_indicators=present, offered_mcp_tools=sorted(offered),
                 mcp_calls_by_tool=dict(called), broker_search_limits=broker_limits)
 

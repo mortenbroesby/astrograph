@@ -3,8 +3,8 @@
 This qualification checks whether ordinary shell and directed Astrograph can
 each explain the complete projector path on both source versions. A fresh
 session must trace the click to the round state, cite the active rule and
-explain the reveal and miss. The verified outcome will come from the live
-sessions and independent review. Base: `37bcbc883324bfa6da821f2d76e189452ae488bb`.
+explain the reveal and miss. The qualification stopped after the four live
+sessions and independent review. Frozen base `37bcbc883324bfa6da821f2d76e189452ae488bb`.
 
 [freeze.json](freeze.json) pins the question, source identities, required
 facts, alternative source spans, exact coordinates, four scheduled sessions
@@ -18,27 +18,33 @@ The labels refine the existing independent
 [projector source labels](../../../../openspec/changes/trace-frontend-behavior/projector-trace-labels.md)
 and the supplied independent review in `target/replay-review/local-inputs.md`
 (digest in the freeze). That review inspected both exports and executed their
-TypeScript rules. It is evidence for these source candidates, **not independent
-approval of this newly encoded rubric**. The freeze and wrong-target controls
-still need the controller's independent review before inference. Source remains
+TypeScript rules. A separate reviewer checked the complete freeze and
+wrong-target controls before inference. Source remains
 in the existing local fixture; no upstream excerpts or private transcripts are
 included here. Full-export manifests authenticate 566 original and 567 edited
 files at Frontend Lab `1f7ac856af8054cdc1fedd9a9d54637fb2415771`.
 
-The failure and improvement are reproducible:
+The diagnostic replays exercise the following evidence.
 
 - [initial-failure.json](initial-failure.json) records the first failing case.
   The historical scorer rejects a handler citation at 307–314 because its frozen
   range starts at 305. The new checker accepts the actual click expressions at
   307–311 and identifies the control at 314. That narrower answer still fails
   the full journey. Historical grades are preserved.
-- [occurrence-observations.json](occurrence-observations.json) retains the first
+- [occurrence-observations.json](occurrence-observations.json) retains the historical first
   successful retrieval diagnostic: 20 calls and 80 authenticated live rows per
-  checkout, with `perform-export` and `feedback-miss` missing. Some occurrence
-  responses report omission even though source coverage is complete.
+  checkout, with `perform-export` and `feedback-miss` missing under its older
+  rubric. Its referenced freeze (`ce94f291…`) is absent, so its grades cannot be
+  reproduced from the final freeze. Do not treat it as final-rubric evidence.
+  [occurrence-final-observations.json](occurrence-final-observations.json) records
+  the same inputs and 20-call policy replayed against the final rubric: 80 live
+  rows per checkout, with only `perform-export` missing. `--occurrence-only`
+  keeps the two import checks and 18 occurrence queries, omits selected reads,
+  and emits only summary evidence and an operation digest. Some occurrence
+  responses report omission even though they contain the relevant source lines.
 - [observations.json](observations.json) records the diagnostic with targeted
   selection/read expansion: 24 calls and 82 authenticated rows per checkout,
-  covering all 21 evidence facts. Both active imports resolve to `game.ts`
+  covering all 19 frozen evidence facts per variant. Both active imports resolve to `game.ts`
   originally and `projector-game.ts` after retargeting. The two added declarations
   are read as `current` in the same server. Every excerpt is checked against
   disk bytes and display coordinates before source is discarded from the report.
@@ -62,20 +68,20 @@ Run from the Astrograph root with the existing local released binary and fixture
 python3 -B benchmarks/frontend-lab/trace-qualification/qualification.py verify --fixture target/replay-review/projector-fixture --binary target/replay-review/astrograph
 python3 -B -m unittest discover -s benchmarks/frontend-lab/trace-qualification -p test_qualification.py -v
 python3 -B benchmarks/frontend-lab/trace-qualification/replay.py target/replay-review/astrograph target/replay-review/projector-fixture
+python3 -B benchmarks/frontend-lab/trace-qualification/replay.py target/replay-review/astrograph target/replay-review/projector-fixture --occurrence-only
 node benchmarks/frontend-lab/trace-qualification/rules.mjs target/replay-review/projector-fixture
 python3 -B benchmarks/selected_stdio.py target/replay-review/astrograph
 python3 -B -m unittest discover -s benchmarks/native-cli-trial -p test_trial.py -v
 git diff --check
 ```
 
-All final checks passed: 13 prospective controls, 11 preserved preflight tests,
+Local checks passed for 18 focused controls, 11 preserved preflight tests,
 both source exports, both rule modules, full diagnostic coverage in both trees,
 and selected-source freshness in scan and persistent modes. The freshness
 scenario is the **Stale selections** check selected from
 [the Rust verification guide](../../../../docs/rust-verification.md). It exercised
 the actual released Astrograph 2.1.0 binary, SHA-256
 `45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281`.
-No Rust source changed, so no rebuild or full Cargo gates were run here.
 The tests challenge same-length stale bytes, wrong checkout, symlinks, inactive
 module with correct answer text, wrong sibling export in the correct module,
 rendering geometry, missing forwarding edge, claim-level evidence laundering,
@@ -87,9 +93,7 @@ Friction: the first diagnostic requested occurrence limit 20; the real MCP
 boundary rejected it with `-32602`, “limit must be an integer from 1 to 10”.
 Correcting the caller to the advertised limit 10 allowed replay; no product or
 acceptance was changed. The previous all-lines handler requirement is retained
-as a failure control. Indexed exploration was unnecessary for these known pinned
-files; JCodeMunch tools are unavailable in this worker. LAN preview, GitHub
-inspection, commits, ledger writes and review were outside this worker's delivery.
+as a failure control.
 
 ## Live qualification
 
@@ -143,10 +147,16 @@ Each discovery request asked for two tools. The provider requests offered
 The same release returned all three tools to the offline handshake. This
 identifies a gap between server capability and the tools the model could call
 in these runs. It does not show that offering one more tool would complete
-the answer. The literal source-delivery diagnostic found the callback links,
-project action and active rule in tool output for all four sessions. It found
-both active import lines in three, including both directed runs. None cited
-them.
+the answer. The corrected source-delivery diagnostic authenticates the exact path,
+line/span and live text together in one output row or block. Numbered shell
+blocks are bound by call ID to the literal read pipeline; rg rows and MCP JSON
+excerpt rows carry their own path and coordinates. Unknown formats fail closed.
+Identical text in an inactive sibling without active-path evidence cannot count.
+Recollection of all four existing private receipts found both callback links in
+slots 1–3, but neither in slot 4 (edited shell). The project action and active
+rule were delivered in all four. Both active import lines were delivered in
+three, including both directed runs. None cited them. Recollection preserved
+all four answers, scores and verdicts.
 
 The controller outcome is **stopped**. No matched cost study ran. The next
 product diagnostic should check whether the binding tool becomes discoverable

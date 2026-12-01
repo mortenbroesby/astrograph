@@ -1,5 +1,6 @@
 """Label-guided retrieval diagnostic, not a fresh-client qualification attempt."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -32,7 +33,7 @@ def missing_facts(rows, facts):
                    for spans in fact['alternatives'])]
 
 
-def replay(fixture, binary):
+def replay(fixture, binary, occurrence_only=False):
     frozen = q.read(q.HERE / 'freeze.json')
     q.require(q.freeze(fixture, binary) == frozen, 'changed prospective inputs')
     summaries = []
@@ -77,8 +78,9 @@ def replay(fixture, binary):
                                   if key in ('source_coverage', 'occurrences_omitted', 'budget_truncated')}))
             initial_missing = missing_facts(rows, frozen['tasks'][variant])
             # Narrow expansion of the two demonstrated omissions, in the same server.
-            for path, name in [('use-house-round.ts', 'useHouseRound'),
-                               ('inspection.tsx', 'aimingMessage')]:
+            for path, name in ([] if occurrence_only else [
+                    ('use-house-round.ts', 'useHouseRound'),
+                    ('inspection.tsx', 'aimingMessage')]):
                 selections = server.call('search_code', dict(mode='selections', query=name,
                     include=q.PREFIX+path, limit=1, max_result_bytes=8192))
                 q.require(len(selections) == 1, 'missing or nonunique selected declaration')
@@ -94,6 +96,17 @@ def replay(fixture, binary):
         summaries.append(dict(variant=variant, active=active, exact_live_rows=len(rows),
                               initial_missing_facts=initial_missing,
                               missing_facts=missing, operations=operations))
+    if occurrence_only:
+        return dict(kind='occurrence-only diagnostic against final frozen rubric',
+                    freeze_sha256=q.sha(q.HERE/'freeze.json'),
+                    source_and_coordinates_authenticated=True,
+                    retrieval=[dict(variant=s['variant'], active=s['active'],
+                        facts=len(frozen['tasks'][s['variant']]),
+                        calls=len(s['operations']), exact_live_rows=s['exact_live_rows'],
+                        missing_facts=s['missing_facts'],
+                        operations_sha256=hashlib.sha256(json.dumps(s['operations'],
+                            sort_keys=True, separators=(',', ':')).encode()).hexdigest())
+                        for s in summaries], fresh_model_sessions=0, qualified=False)
     rules = subprocess.run(['node', str(q.HERE/'rules.mjs'), str(fixture)],
                            capture_output=True, text=True, timeout=30, check=True)
     return dict(kind='scripted label-guided diagnostic', freeze_sha256=q.sha(q.HERE/'freeze.json'),
@@ -105,5 +118,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('binary', type=Path)
     parser.add_argument('fixture', type=Path)
+    parser.add_argument('--occurrence-only', action='store_true',
+                        help='Replay the two imports and 18 occurrence queries, without selected reads.')
     args = parser.parse_args()
-    print(json.dumps(replay(args.fixture.resolve(), args.binary.resolve()), indent=2))
+    print(json.dumps(replay(args.fixture.resolve(), args.binary.resolve(), args.occurrence_only), indent=2))
