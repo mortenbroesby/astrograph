@@ -1533,6 +1533,40 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "frontend-trace-evidence-handoff",
+    "status": "approved",
+    "depends_on": [
+      "frontend-trace-qualification"
+    ],
+    "allowed_outcomes": [
+      "stopped",
+      "qualified"
+    ],
+    "goal": "Find a pass-capable current-source frontend trace in ordinary Codex with verified import evidence that reaches the final answer.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "In #389, both directed sessions received the active imports and cited neither. Neither received follow_import in the two-tool discovery response. All four sessions missed required source support even after a range-only diagnostic.",
+      "developer_benefit": "From a plain question about an unfamiliar control, a developer gets a complete, checkable explanation of the current rule and state change before and after the implementation is retargeted.",
+      "priority": "P1 corrective slice on the frontend tracing story. A qualified outcome is required before registering a matched effectiveness comparison."
+    },
+    "acceptance": [
+      "Replay the observed discovery boundary with the current Codex launcher and advertised tools. Verify what is offered for the behavior search and for explicit binding intent. Then freeze one generic evidence-handoff treatment against the unchanged launch before any scored session. Change at most one client-visible discovery or evidence-handoff surface in the prototype. Use no repository-specific instructions and ship no interface change in this trial.",
+      "Independently label a held-out frontend interaction across its original and retargeted checkouts. Freeze the same plain-language prompt, pinned client, model and reasoning settings, and equivalent fresh-session isolation and budgets for shell, released Astrograph available, and candidate Astrograph available. Freeze both source identities and the all-attempt roster. Give no tool, file or symbol hints. Evaluate factual correctness, active source and supporting citations for every causal link, with citation format reported separately. Reject inactive siblings, stale data and omitted wiring on otherwise correct answers.",
+      "Retain six fresh sessions and independently verify tool offer, call, source delivery, final citation and outcome. Emit qualified only if the shell and candidate each produce a complete grounded answer on both versions, and both candidate answers use naturally selected Astrograph evidence for the active binding. Record all baseline, fallback and negative results. If any gate fails, record stopped, name the observed break and do not claim costs or savings."
+    ],
+    "specs": [
+      "openspec/changes/trace-frontend-behavior/tasks.md",
+      "specs/architecture/agent-interfaces.md",
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/trace-evidence-handoff/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "bounded-traversal-trial",
     "status": "approved",
     "depends_on": [
