@@ -1,0 +1,995 @@
+{
+  "version": 1,
+  "base": "13485aee313515cae6d83979c314e6f2e349b446",
+  "contract": {
+    "id": "frontend-trace-answer-coverage",
+    "status": "approved",
+    "depends_on": [
+      "frontend-trace-evidence-handoff"
+    ],
+    "goal": "Determine whether Codex can produce the full source-backed explanation from the same verified evidence when it is presented in behavior order.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "In #391 all six answers missed hook ownership and callback-to-component wiring. Both prototype sessions had the relevant hook and callback source. The original prototype session received source for every required fact.",
+      "developer_benefit": "Codex identifies which state changes and cites the connections that prove how the control reaches it.",
+      "priority": "P1 diagnostic after the held-out trace stopped. Use the result to choose the next ordinary-Codex product test."
+    },
+    "acceptance": [
+      "Use the exact original and retargeted Merge Bouncer sources and unchanged #391 behavior question and semantic rubric. Freeze identical authenticated source excerpts for both arms and both variants, using the same bytes and count within each variant. Independently verify before any model call that the excerpt packets cover every unchanged rubric fact on both versions. Keep one fixed source-order control and one causal-order treatment. Give both arms the same neutral evidence wrappers, client/model settings and budgets. Exclude tools and scope live calls to answer generation only.",
+      "Retain exactly one fresh attempt per arm and source version, for four attempts total. Scoring must be blind to evidence order and bind each final answer digest to its source-supported causal chain. Reject omitted ownership, missing forwarding, incorrect active target and any claim unsupported by its source. Verify the prompt, exact excerpts, order, model settings and both variants from the actual requests.",
+      "Record complete and partial answers, including failures from either arm. Report the observed contrast between orders, whether both passed with compact evidence, or whether the answer gap persisted in both. One attempt per cell cannot establish a repeatable effect. Report a counterexample and the next observation needed. This source-supplied diagnostic gives no natural-use, product effectiveness, qualification or cost verdict."
+    ],
+    "specs": [
+      "openspec/changes/trace-frontend-behavior/tasks.md",
+      "specs/architecture/agent-interfaces.md",
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/trace-answer-coverage/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  "prior_freeze_sha256": "4ea1c0974b011059a3d0db1b1668cfe4b46595d9c5dabec64be280d0a382b353",
+  "question": "In Merge Bouncer, what happens to the round clock when I click the extra-time button once or try to use it again? Trace the click to the game state, with source citations.",
+  "answer_format": " Return only JSON with a claims array; each claim has text and citations [{path,start,end}]. Use checkout-relative paths and one-based inclusive line ranges.",
+  "prompt_sha256": "7be71bf51267c85d322e6dfbeec1677baa32c895f2fb854aed7cfec6c410525d",
+  "tasks": {
+    "original": [
+      {
+        "id": "control",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+        "expected": "Running control dispatches extend; flag disables repeat.",
+        "alternatives": [
+          [
+            [
+              337,
+              337
+            ],
+            [
+              352,
+              352
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              9759,
+              9777
+            ],
+            [
+              10328,
+              10405
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "hook-state",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+        "expected": "Hook owns a stable current round and redraw.",
+        "alternatives": [
+          [
+            [
+              80,
+              81
+            ],
+            [
+              83,
+              84
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1970,
+              2077
+            ],
+            [
+              2129,
+              2208
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "handler-return",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+        "expected": "Hook returns the choose handler and round.",
+        "alternatives": [
+          [
+            [
+              136,
+              137
+            ],
+            [
+              140,
+              140
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              3763,
+              3784
+            ],
+            [
+              3805,
+              3816
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "component-wiring",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+        "expected": "Component consumes the hook handler and current state.",
+        "alternatives": [
+          [
+            [
+              270,
+              270
+            ],
+            [
+              276,
+              277
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              7733,
+              7810
+            ],
+            [
+              8004,
+              8067
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "handler",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+        "expected": "Running guard calls act on live state then refreshes.",
+        "alternatives": [
+          [
+            [
+              128,
+              129
+            ],
+            [
+              131,
+              131
+            ],
+            [
+              134,
+              134
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              3441,
+              3512
+            ],
+            [
+              3556,
+              3587
+            ],
+            [
+              3744,
+              3758
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "active-binding",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+        "expected": "Imported act name and current module specifier.",
+        "alternatives": [
+          [
+            [
+              4,
+              4
+            ],
+            [
+              13,
+              13
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              139,
+              145
+            ],
+            [
+              261,
+              278
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "playing-guard",
+        "path": "demos/merge-bouncer/rules.ts",
+        "blob": "4a9b8bdcc7d83d72b7eb0edd6f3eb8a375738b38",
+        "expected": "Rule ignores ended rounds.",
+        "alternatives": [
+          [
+            [
+              259,
+              260
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              7466,
+              7551
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "extend-once",
+        "path": "demos/merge-bouncer/rules.ts",
+        "blob": "4a9b8bdcc7d83d72b7eb0edd6f3eb8a375738b38",
+        "expected": "First extend sets flag and adds the current increment to remaining and deadline; repeat changes nothing.",
+        "alternatives": [
+          [
+            [
+              269,
+              273
+            ],
+            [
+              275,
+              276
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              7853,
+              7978
+            ],
+            [
+              8034,
+              8051
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "tick-deadline",
+        "path": "demos/merge-bouncer/rules.ts",
+        "blob": "4a9b8bdcc7d83d72b7eb0edd6f3eb8a375738b38",
+        "expected": "Later valid ticks use deadline minus elapsed.",
+        "alternatives": [
+          [
+            [
+              229,
+              232
+            ],
+            [
+              248,
+              249
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              6371,
+              6588
+            ],
+            [
+              7099,
+              7151
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "clock-display",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+        "expected": "HUD receives current state and displays remaining.",
+        "alternatives": [
+          [
+            [
+              314,
+              314
+            ],
+            [
+              152,
+              153
+            ],
+            [
+              169,
+              169
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              9102,
+              9136
+            ],
+            [
+              4059,
+              4148
+            ],
+            [
+              4522,
+              4586
+            ]
+          ]
+        ]
+      }
+    ],
+    "edited": [
+      {
+        "id": "control",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+        "expected": "Running control dispatches extend; flag disables repeat.",
+        "alternatives": [
+          [
+            [
+              337,
+              337
+            ],
+            [
+              352,
+              352
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              9768,
+              9786
+            ],
+            [
+              10337,
+              10414
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "hook-state",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+        "expected": "Hook owns a stable current round and redraw.",
+        "alternatives": [
+          [
+            [
+              80,
+              81
+            ],
+            [
+              83,
+              84
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              1979,
+              2086
+            ],
+            [
+              2138,
+              2217
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "handler-return",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+        "expected": "Hook returns the choose handler and round.",
+        "alternatives": [
+          [
+            [
+              136,
+              137
+            ],
+            [
+              140,
+              140
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              3772,
+              3793
+            ],
+            [
+              3814,
+              3825
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "component-wiring",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+        "expected": "Component consumes the hook handler and current state.",
+        "alternatives": [
+          [
+            [
+              270,
+              270
+            ],
+            [
+              276,
+              277
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              7742,
+              7819
+            ],
+            [
+              8013,
+              8076
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "handler",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+        "expected": "Running guard calls act on live state then refreshes.",
+        "alternatives": [
+          [
+            [
+              128,
+              129
+            ],
+            [
+              131,
+              131
+            ],
+            [
+              134,
+              134
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              3450,
+              3521
+            ],
+            [
+              3565,
+              3596
+            ],
+            [
+              3753,
+              3767
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "active-binding",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+        "expected": "Imported act name and current module specifier.",
+        "alternatives": [
+          [
+            [
+              4,
+              4
+            ],
+            [
+              13,
+              13
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              139,
+              145
+            ],
+            [
+              261,
+              287
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "playing-guard",
+        "path": "demos/merge-bouncer/deadline-rules.ts",
+        "blob": "bd4b8677c5d78f0677c42e67f8939bb01e5410f7",
+        "expected": "Rule ignores ended rounds.",
+        "alternatives": [
+          [
+            [
+              259,
+              260
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              7466,
+              7551
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "extend-once",
+        "path": "demos/merge-bouncer/deadline-rules.ts",
+        "blob": "bd4b8677c5d78f0677c42e67f8939bb01e5410f7",
+        "expected": "First extend sets flag and adds the current increment to remaining and deadline; repeat changes nothing.",
+        "alternatives": [
+          [
+            [
+              269,
+              273
+            ],
+            [
+              275,
+              276
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              7853,
+              7976
+            ],
+            [
+              8031,
+              8048
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "tick-deadline",
+        "path": "demos/merge-bouncer/deadline-rules.ts",
+        "blob": "bd4b8677c5d78f0677c42e67f8939bb01e5410f7",
+        "expected": "Later valid ticks use deadline minus elapsed.",
+        "alternatives": [
+          [
+            [
+              229,
+              232
+            ],
+            [
+              248,
+              249
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              6371,
+              6588
+            ],
+            [
+              7099,
+              7151
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "clock-display",
+        "path": "demos/merge-bouncer/index.tsx",
+        "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+        "expected": "HUD receives current state and displays remaining.",
+        "alternatives": [
+          [
+            [
+              314,
+              314
+            ],
+            [
+              152,
+              153
+            ],
+            [
+              169,
+              169
+            ]
+          ]
+        ],
+        "byte_alternatives": [
+          [
+            [
+              9111,
+              9145
+            ],
+            [
+              4068,
+              4157
+            ],
+            [
+              4531,
+              4595
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "source_pins": {
+    "original": {
+      "files": 566,
+      "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+    },
+    "edited": {
+      "files": 567,
+      "manifest_sha256": "b57d7695cc045e0fb2ca23d5ce22de9a524b65acc93511d03a49eec638814062"
+    }
+  },
+  "source_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+  "source_tree": "48cf57078af22a87803f92059ccc4e4478211380",
+  "packets": {
+    "original": {
+      "blocks": [
+        {
+          "path": "demos/merge-bouncer/index.tsx",
+          "start": 3,
+          "end": 13,
+          "byte_start": 130,
+          "byte_end": 279,
+          "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+          "sha256": "0be56a894386ba06760b0c663f7484f98145785a566fdd55c55253d62ccd2467"
+        },
+        {
+          "path": "demos/merge-bouncer/index.tsx",
+          "start": 80,
+          "end": 84,
+          "byte_start": 1970,
+          "byte_end": 2209,
+          "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+          "sha256": "b8936501e1fd4cd9a94d0367cb38688a314a48e594851a7dfeb1ed86b35d7807"
+        },
+        {
+          "path": "demos/merge-bouncer/index.tsx",
+          "start": 128,
+          "end": 140,
+          "byte_start": 3441,
+          "byte_end": 3817,
+          "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+          "sha256": "88b9c549daf1c218a42b9744afbd78cf0f581f3a149cad44eb5af9853dae5af1"
+        },
+        {
+          "path": "demos/merge-bouncer/index.tsx",
+          "start": 152,
+          "end": 153,
+          "byte_start": 4059,
+          "byte_end": 4149,
+          "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+          "sha256": "2b83e83b465c3f7bf8d747ed944157bf52c008fb734cc2646dc6a9eb70ba6310"
+        },
+        {
+          "path": "demos/merge-bouncer/index.tsx",
+          "start": 166,
+          "end": 170,
+          "byte_start": 4483,
+          "byte_end": 4600,
+          "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+          "sha256": "4c887a0570ba16af93fb0a3134e2e6a8998ff331d77b08641cbbf00000f7ff4c"
+        },
+        {
+          "path": "demos/merge-bouncer/index.tsx",
+          "start": 270,
+          "end": 277,
+          "byte_start": 7733,
+          "byte_end": 8068,
+          "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+          "sha256": "62557320149b1a06948ba2e9e4fe3ba6bcd0aa08eb7ca7bd2a6fcbcff1f4b7a2"
+        },
+        {
+          "path": "demos/merge-bouncer/index.tsx",
+          "start": 314,
+          "end": 314,
+          "byte_start": 9102,
+          "byte_end": 9137,
+          "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+          "sha256": "911b8a81ec5b181d97c692ea9d2286904a72bef76eca80517297d68d9c3c3b28"
+        },
+        {
+          "path": "demos/merge-bouncer/index.tsx",
+          "start": 337,
+          "end": 337,
+          "byte_start": 9759,
+          "byte_end": 9778,
+          "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+          "sha256": "fce144d4921a285aee272a21da9c291e4cf7a572b19421d877d78a331bf8d323"
+        },
+        {
+          "path": "demos/merge-bouncer/index.tsx",
+          "start": 352,
+          "end": 354,
+          "byte_start": 10328,
+          "byte_end": 10458,
+          "blob": "48018adace89f16bc7071ba2a103c81e63269851",
+          "sha256": "36e878a04b26a7b003c4d77372b719bea18ef6f20eb32d9213b37a1d8ac2301f"
+        },
+        {
+          "path": "demos/merge-bouncer/rules.ts",
+          "start": 229,
+          "end": 232,
+          "byte_start": 6371,
+          "byte_end": 6589,
+          "blob": "4a9b8bdcc7d83d72b7eb0edd6f3eb8a375738b38",
+          "sha256": "c2cbd1d31baa994827bb4a527224053b1041ad85b89e7c8b06255e566753b034"
+        },
+        {
+          "path": "demos/merge-bouncer/rules.ts",
+          "start": 248,
+          "end": 249,
+          "byte_start": 7099,
+          "byte_end": 7152,
+          "blob": "4a9b8bdcc7d83d72b7eb0edd6f3eb8a375738b38",
+          "sha256": "568b4745532489190b14f45784f01f2fab4debcd84736f76b12c04bd2c4f781a"
+        },
+        {
+          "path": "demos/merge-bouncer/rules.ts",
+          "start": 259,
+          "end": 277,
+          "byte_start": 7466,
+          "byte_end": 8056,
+          "blob": "4a9b8bdcc7d83d72b7eb0edd6f3eb8a375738b38",
+          "sha256": "0a0cb03d8f65db680df356f065477aa16615fae4f0b8c1eb0deb59f7e2ea2336"
+        }
+      ],
+      "orders": {
+        "source": {
+          "sha256": "ff021574d40bdba95768e9508a01430309745138484375d85c35b6ef99453963",
+          "bytes": 2828
+        },
+        "causal": {
+          "sha256": "88383855595d71aa7e831475fac0cc2928c64621f3b7d60c7c06825e5a282a3a",
+          "bytes": 2828
+        }
+      }
+    },
+    "edited": {
+      "blocks": [
+        {
+          "path": "demos/merge-bouncer/index.tsx",
+          "start": 3,
+          "end": 13,
+          "byte_start": 130,
+          "byte_end": 288,
+          "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+          "sha256": "ad565a1d195b89adbf86e99ad1599f941d735676f582f572296d25791aa5957e"
+        },
+        {
+          "path": "demos/merge-bouncer/index.tsx",
+          "start": 80,
+          "end": 84,
+          "byte_start": 1979,
+          "byte_end": 2218,
+          "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+          "sha256": "b8936501e1fd4cd9a94d0367cb38688a314a48e594851a7dfeb1ed86b35d7807"
+        },
+        {
+          "path": "demos/merge-bouncer/index.tsx",
+          "start": 128,
+          "end": 140,
+          "byte_start": 3450,
+          "byte_end": 3826,
+          "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+          "sha256": "88b9c549daf1c218a42b9744afbd78cf0f581f3a149cad44eb5af9853dae5af1"
+        },
+        {
+          "path": "demos/merge-bouncer/index.tsx",
+          "start": 152,
+          "end": 153,
+          "byte_start": 4068,
+          "byte_end": 4158,
+          "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+          "sha256": "2b83e83b465c3f7bf8d747ed944157bf52c008fb734cc2646dc6a9eb70ba6310"
+        },
+        {
+          "path": "demos/merge-bouncer/index.tsx",
+          "start": 166,
+          "end": 170,
+          "byte_start": 4492,
+          "byte_end": 4609,
+          "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+          "sha256": "4c887a0570ba16af93fb0a3134e2e6a8998ff331d77b08641cbbf00000f7ff4c"
+        },
+        {
+          "path": "demos/merge-bouncer/index.tsx",
+          "start": 270,
+          "end": 277,
+          "byte_start": 7742,
+          "byte_end": 8077,
+          "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+          "sha256": "62557320149b1a06948ba2e9e4fe3ba6bcd0aa08eb7ca7bd2a6fcbcff1f4b7a2"
+        },
+        {
+          "path": "demos/merge-bouncer/index.tsx",
+          "start": 314,
+          "end": 314,
+          "byte_start": 9111,
+          "byte_end": 9146,
+          "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+          "sha256": "911b8a81ec5b181d97c692ea9d2286904a72bef76eca80517297d68d9c3c3b28"
+        },
+        {
+          "path": "demos/merge-bouncer/index.tsx",
+          "start": 337,
+          "end": 337,
+          "byte_start": 9768,
+          "byte_end": 9787,
+          "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+          "sha256": "fce144d4921a285aee272a21da9c291e4cf7a572b19421d877d78a331bf8d323"
+        },
+        {
+          "path": "demos/merge-bouncer/index.tsx",
+          "start": 352,
+          "end": 354,
+          "byte_start": 10337,
+          "byte_end": 10467,
+          "blob": "1a07e2751b947cb6dc5c8a434d91cd107dd9a957",
+          "sha256": "36e878a04b26a7b003c4d77372b719bea18ef6f20eb32d9213b37a1d8ac2301f"
+        },
+        {
+          "path": "demos/merge-bouncer/deadline-rules.ts",
+          "start": 229,
+          "end": 232,
+          "byte_start": 6371,
+          "byte_end": 6589,
+          "blob": "bd4b8677c5d78f0677c42e67f8939bb01e5410f7",
+          "sha256": "c2cbd1d31baa994827bb4a527224053b1041ad85b89e7c8b06255e566753b034"
+        },
+        {
+          "path": "demos/merge-bouncer/deadline-rules.ts",
+          "start": 248,
+          "end": 249,
+          "byte_start": 7099,
+          "byte_end": 7152,
+          "blob": "bd4b8677c5d78f0677c42e67f8939bb01e5410f7",
+          "sha256": "568b4745532489190b14f45784f01f2fab4debcd84736f76b12c04bd2c4f781a"
+        },
+        {
+          "path": "demos/merge-bouncer/deadline-rules.ts",
+          "start": 259,
+          "end": 277,
+          "byte_start": 7466,
+          "byte_end": 8053,
+          "blob": "bd4b8677c5d78f0677c42e67f8939bb01e5410f7",
+          "sha256": "8853a8bf69e79c00549d075a9c996ad8fe366420bdbc77ca19ad909c878d5473"
+        }
+      ],
+      "orders": {
+        "source": {
+          "sha256": "c17d4138a3a5beca1acb23dcb569e9f5c6ce7445b5be03642d1ef53f9f67233d",
+          "bytes": 2861
+        },
+        "causal": {
+          "sha256": "e54576a74d866e747a4ed83ac3e8328ea775707831e1d33b443c00191d5528cb",
+          "bytes": 2861
+        }
+      }
+    }
+  },
+  "order": {
+    "source": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "causal": [
+      7,
+      8,
+      5,
+      1,
+      2,
+      0,
+      11,
+      9,
+      10,
+      6,
+      3,
+      4
+    ]
+  },
+  "roster": [
+    {
+      "slot": 1,
+      "variant": "original",
+      "order": "source"
+    },
+    {
+      "slot": 2,
+      "variant": "original",
+      "order": "causal"
+    },
+    {
+      "slot": 3,
+      "variant": "edited",
+      "order": "causal"
+    },
+    {
+      "slot": 4,
+      "variant": "edited",
+      "order": "source"
+    }
+  ],
+  "settings": {
+    "model": "gpt-6.1-sol",
+    "effort": "low",
+    "context_window": 500000,
+    "deadline_seconds": 100,
+    "token_limit": null,
+    "money_limit": null,
+    "attempts_per_cell": 1
+  },
+  "client_executable_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+  "model_catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
+  "wrapper": "Source excerpts:\n\n{path}:{start}-{end}\n{exact source bytes}; blocks separated by newline",
+  "source_review_sha256": "7aa4147b71866e818a64ae256df41e0c21bc62c8f595f99144f1229821efe289",
+  "review_status": "See independently reviewed pre-dispatch freeze receipt.",
+  "artifact_sha256": {
+    "benchmarks/frontend-lab/trace-answer-coverage/trial.py": "f7acdc7b015c0bfb527b5519b080e0ccd9c713e1a30dae803c714c41ccf324c2",
+    "benchmarks/frontend-lab/trace-answer-coverage/test_trial.py": "36613137fe215a377b2ccdb4cd5dc42d083ba684431a3585b4fbb8234106210b",
+    "benchmarks/frontend-lab/trace-answer-coverage/dispatch.py": "739500b5f64a6a4097cf6c160ff5f1137ac272be44093395d7438bf66f9a489d",
+    "benchmarks/frontend-lab/trace-qualification/qualification.py": "b48f0563ea2dbe6c67d5e6e1b053f97655ae6d72cefc9c911d14098b45581461",
+    "benchmarks/frontend-lab/trace-evidence-handoff/freeze.json": "4ea1c0974b011059a3d0db1b1668cfe4b46595d9c5dabec64be280d0a382b353",
+    "benchmarks/frontend-lab/trace-evidence-handoff/results.json": "2a34ea8cbf4016ac3f5d9d04f8a7d76d450af848f8d0e687b6fddbf665e50325",
+    "openspec/changes/trace-frontend-behavior/tasks.md": "2ceef72ac53ae567463202404dd9f645a29d7fdc9e177da9618fe9b5a2bd6ee9",
+    "specs/architecture/agent-interfaces.md": "76b90435307786cc6305ae13db81b54bae25fd7d475baaf21eed24551f30481a",
+    "specs/implementation/benchmarks.md": "b624d60124c478d5eac0b206f36218dbb584a641e974a9711573d6dcdfac843c"
+  }
+}

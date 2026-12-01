@@ -1,0 +1,49 @@
+{
+  "base": "13485aee313515cae6d83979c314e6f2e349b446",
+  "status": "prepared; independent packet acceptance and live evaluation pending",
+  "model_calls": 0,
+  "attempts": [
+    {
+      "slot": 1,
+      "variant": "original",
+      "order": "source",
+      "state": "pending"
+    },
+    {
+      "slot": 2,
+      "variant": "original",
+      "order": "causal",
+      "state": "pending"
+    },
+    {
+      "slot": 3,
+      "variant": "edited",
+      "order": "causal",
+      "state": "pending"
+    },
+    {
+      "slot": 4,
+      "variant": "edited",
+      "order": "source",
+      "state": "pending"
+    }
+  ],
+  "checks": {
+    "focused_controls": 14,
+    "source_packet_facts": "10 of 10 on both variants",
+    "unscored_tool_inventory": "no tools offered or called"
+  },
+  "observed_improvement": "Offline preparation and audit controls pass; answer improvement not measured.",
+  "observed_contrast": null,
+  "repeatable_effect": null,
+  "measured_savings": false,
+  "counterexample": "#391 original prototype slot 3 received every fact and still omitted ownership and forwarding.",
+  "next_observation": "Independently accept both packets and exact freeze, then retain four answer-only calls and blind digest-bound source grades.",
+  "limits": [
+    "No live calls or blind semantic review performed by implementer.",
+    "Coordinate coverage is not semantic packet sufficiency.",
+    "One attempt per cell cannot establish a repeatable effect.",
+    "No natural-use, product effectiveness, qualification or cost verdict."
+  ],
+  "freeze_sha256": "33e90d71d69c0dc8ba0e92d0c3dcf68c0b47577682ab127b5c869f5812aee3df"
+}

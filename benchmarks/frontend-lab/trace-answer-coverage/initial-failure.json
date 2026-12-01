@@ -1,0 +1,89 @@
+{
+  "base": "13485aee313515cae6d83979c314e6f2e349b446",
+  "source": "../trace-evidence-handoff/results.json",
+  "source_sha256": "2a34ea8cbf4016ac3f5d9d04f8a7d76d450af848f8d0e687b6fddbf665e50325",
+  "complete_answers": 0,
+  "attempts": 6,
+  "counterexample": {
+    "slot": 3,
+    "variant": "original",
+    "answer_sha256": "33d19aa8c5956db4ce21c5d357e9ace3b1a8a689ddcc525fab9d428aab26d8d4",
+    "complete": false,
+    "delivery_indicators": {
+      "control": true,
+      "hook-state": true,
+      "handler-return": true,
+      "component-wiring": true,
+      "handler": true,
+      "active-binding": true,
+      "playing-guard": true,
+      "extend-once": true,
+      "tick-deadline": true,
+      "clock-display": true
+    },
+    "grade": {
+      "answer_sha256": "33d19aa8c5956db4ce21c5d357e9ace3b1a8a689ddcc525fab9d428aab26d8d4",
+      "variant": "original",
+      "increment_seconds": 10,
+      "increment_factual": true,
+      "active_module": "rules.ts",
+      "active_binding_explicit": true,
+      "active_source_rejection": false,
+      "complete": false,
+      "facts": {
+        "control": [],
+        "hook-state": [],
+        "handler-return": [],
+        "component-wiring": [],
+        "handler": [
+          0
+        ],
+        "active-binding": [
+          0
+        ],
+        "playing-guard": [],
+        "extend-once": [
+          1,
+          3
+        ],
+        "tick-deadline": [
+          2
+        ],
+        "clock-display": []
+      },
+      "meaning_present_citation_incomplete": {
+        "control": {
+          "claims": [
+            0,
+            3
+          ],
+          "why": "These claims describe click dispatch and disabling under the running flow. Their citations cover 352\u2013354 and the handler mode guard, without proving the active-only rendering gate at 337 or its predicate at 277."
+        },
+        "clock-display": {
+          "claims": [
+            2
+          ],
+          "why": "The claim correctly describes how the display formats remaining. It cites the HUD\u2019s local formatter but omits Demo\u2019s <CabinetHud round={r}> binding at 314, leaving the connection to the updated round implicit."
+        }
+      },
+      "partial_meaning": {
+        "component-wiring": "Claim 0 gives the choose half, without tracing the current-state alias or running flag at 276\u2013277.",
+        "playing-guard": "Claim 1 limits first use to play, without distinguishing the active rule guard from choose\u2019s mode guard."
+      },
+      "missing_facts": [
+        "hook-state",
+        "handler-return",
+        "component-wiring",
+        "playing-guard"
+      ],
+      "erroneous_material_assertions": [],
+      "citation_unsupported_assertions": []
+    }
+  },
+  "new_harness_initial_run": {
+    "command": "python3 -B -m unittest discover -s benchmarks/frontend-lab/trace-answer-coverage -p test_trial.py -v",
+    "exit_code": 1,
+    "error": "ModuleNotFoundError: No module named 'trial'"
+  },
+  "distinction": "Missing harness is setup friction; the retained six incomplete explanations are the developer failure."
+}
