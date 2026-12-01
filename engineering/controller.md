@@ -51,6 +51,50 @@ The archived evidence records the candidate and the GitHub merge commit.
 A changed PR head requires fresh verification. An older claim missing this
 checkpoint needs live PR association evidence or explicit archival.
 
+## Qualification outcomes
+
+New reviewed qualification contracts may declare
+`"allowed_outcomes": ["stopped", "qualified"]` (or a nonempty subset).
+Keep qualification and measured comparison in separate contracts. Keep every
+qualification acceptance criterion mandatory: the verifier must establish the
+observations and compliance with the frozen stop rule. Move the original
+comparison criteria intact into the dependent comparison contract; a stop does
+not waive a criterion in a live frozen claim. Changing an existing claim's
+acceptance requires controller/owner reconciliation.
+
+The independent exact-candidate verifier must additionally return:
+
+```json
+{"outcome":{"name":"stopped","evidence":"Pinned observations fail the frozen gate; required stop verified.","measured_savings":false}}
+```
+
+`name` must be allowed by the frozen contract, evidence must be nonempty, and
+`measured_savings` must be the boolean `false`. Neither qualification outcome
+establishes measured savings. The verifier must reject unsupported cost claims
+in the candidate itself; structural validation of the receipt cannot adjudicate
+prose or source evidence. All original criterion statuses, verdict, candidate,
+receipt digest, PR, review and CI checks still apply. The verified outcome is
+recorded alongside the candidate and review digest on integration, and the
+complete frozen contract and report binding remain in the archived claim.
+Each validation reads the report bytes once and derives both the validated
+outcome and SHA-256 from that snapshot. Ready, merge and integrate compare the
+digest with the earlier verifier-attempt receipt before using that outcome;
+they do not reopen the report to extract it. Later report changes require
+revalidation and cannot change the authenticated snapshot's outcome.
+
+A comparison contract declares `"depends_on": ["qualification@qualified", "other"]`.
+The outcome requirement must be part of the dependency string itself. The
+separate `required_outcomes` field is rejected when nonempty: deployed controllers
+ignore it and could admit a comparison after STOP. The string encoding keeps
+those controllers fail closed: both stopped and qualified receipts leave the
+comparison blocked, while unrelated eligible work remains selectable. Use an
+approved outcome-aware controller to unlock a qualifying comparison; do not
+seed an artificial `qualification@qualified` ledger entry. A stopped receipt or a legacy integrated receipt without
+an outcome does not satisfy this gate. Other dependencies and conflicting
+claims can still block selection. Existing unconditional dependencies and
+ordinary receipts retain their behavior. Ordinary contracts cannot issue an
+outcome. This change does not migrate or overwrite historical receipts.
+
 For an archived submitted candidate whose verifier lacked external evidence,
 prepare the sanitized receipts in the original clean worktree at
 `target/replay-review/recovery.txt` (at most 1 MiB). The owner can authorize
@@ -86,20 +130,3 @@ against GitHub before consuming the verifier attempt. Baseline jobs may come
 from an earlier submitted commit between the contract base and candidate.
 Candidate jobs must come from the verified engineering run. The verifier gets
 the filename, revision, conclusion and SHA-256 of each matching log.
-
-## Recovery for the verified CLI trial stop
-
-PR #372 reached the contract's required stop. The frozen citation check failed
-and two independent reviewers accepted stopping before the cost study. The
-original controller could not record an accepted review with a skipped
-downstream measurement criterion, and its verifier budget is exhausted.
-
-Use the separately reviewed controller recovery for this claim only. Its policy
-pins the original claim, contract digest, candidate, PR and exact latest
-independent receipt. The receipt must accept the candidate, pass every other
-criterion and skip only the named downstream measurement. Normal PR identity,
-mergeability, exact-head CI and merge verification still apply. The controller
-records `stopped` in the integration evidence and preserves the
-original attempts and verdicts. Other claims continue to require passed
-criteria. The integration record credits the required stop and leaves the
-measurement open.
