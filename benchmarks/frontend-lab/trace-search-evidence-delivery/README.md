@@ -31,9 +31,13 @@ result stayed inside the requested budget. A standard Rust 1.90.0
 `cargo build --locked` from the correction reproduced the recorded
 candidate executable digest. A second directed pair using that immutable
 build returned the same eight exact excerpts on each source version.
-See the [retained receipt digests](observations.json).
+The [immutable repeat receipt](observations.json) uses the recorded
+executable. The [first capture](initial-observations.json) records the
+older scratch path, whose target later changed.
 
-Replay the retained private capture from the repository root.
+Replay the release and immutable candidate captures from the repository
+root. The verifier checks the recorder and executable in each staged
+launcher against the reported digest.
 
     python3 -B benchmarks/frontend-lab/trace-search-evidence-delivery/verify.py RELEASE_RECEIPTS CANDIDATE_RECEIPTS
 

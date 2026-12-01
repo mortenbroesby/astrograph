@@ -1,5 +1,6 @@
 """Audit retained raw MCP and authenticated Codex requests from the same calls."""
 import argparse
+import ast
 import json
 from pathlib import Path
 import sys
@@ -10,10 +11,35 @@ import guidance
 import trial as trace_trial
 
 
-def checked_row(root, study, version, candidate, freeze):
+WIRE_RECORDER = "650047725eaef28732494bbd61a32edae0b873ea8d69388815be48e2dcab5a46"
+
+
+def staged_binary_sha256(stage):
+    wrapper = stage / "tools/astrograph-local"
+    assert not wrapper.is_symlink()
+    raw = wrapper.read_text()
+    invocation = ast.parse(raw).body[-1].value
+    argv = ast.literal_eval(invocation.args[1].left)
+    python, flag, recorder, binary, output = argv
+    assert raw == (
+        "#!/usr/bin/env python3\nimport os,sys\n"
+        f"os.execv({python!r},{argv!r}+sys.argv[1:])\n"
+    )
+    assert flag == "-B"
+    assert Path(recorder) == stage / "tools/record_wire.py"
+    assert trace_trial.sha(recorder) == WIRE_RECORDER
+    assert Path(output) == stage / "mcp-wire.jsonl"
+    executable = Path(binary)
+    assert executable.is_absolute() and executable.is_file()
+    return trace_trial.sha(executable)
+
+
+def checked_row(root, study, version, candidate, freeze, binary_sha256):
     stage = root / f"omit-deferred-{version}"
     corpus = stage / "corpus"
     plan = trace_trial.read(stage / "plan.json")
+    assert plan["argv"][0] == str(stage / "tools/astrograph-codex")
+    assert staged_binary_sha256(stage) == binary_sha256, "staged binary differs from reported digest"
     assert 'mcp_servers.astrograph.omit_tools_from=["deferred"]' in plan["argv"]
     assert trace_trial.sha(stage / "tools/codex") == freeze["client_executable_sha256"]
     assert trace_trial.sha(stage / "client-config/models.json") == freeze["model_catalog_sha256"]
@@ -97,8 +123,8 @@ def run(released, candidate):
         "config_delta": new["config_delta"],
         "released_binary_sha256": old["binary_sha256"],
         "candidate_binary_sha256": new["binary_sha256"],
-        "released": [checked_row(released, study, version, False, freeze) for version in ("original", "edited")],
-        "candidate": [checked_row(candidate, study, version, True, freeze) for version in ("original", "edited")],
+        "released": [checked_row(released, study, version, False, freeze, old["binary_sha256"]) for version in ("original", "edited")],
+        "candidate": [checked_row(candidate, study, version, True, freeze, new["binary_sha256"]) for version in ("original", "edited")],
     }
 
 
