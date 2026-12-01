@@ -980,10 +980,11 @@
   "model_catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
   "wrapper": "Source excerpts:\n\n{path}:{start}-{end}\n{exact source bytes}; blocks separated by newline",
   "source_review_sha256": "7aa4147b71866e818a64ae256df41e0c21bc62c8f595f99144f1229821efe289",
+  "environment_context_sha256": "beeb3cee81365f2685f9ee897063920e8440860fe18339eaf247bed8514d7df6",
   "review_status": "See independently reviewed pre-dispatch freeze receipt.",
   "artifact_sha256": {
-    "benchmarks/frontend-lab/trace-answer-coverage/trial.py": "f7acdc7b015c0bfb527b5519b080e0ccd9c713e1a30dae803c714c41ccf324c2",
-    "benchmarks/frontend-lab/trace-answer-coverage/test_trial.py": "36613137fe215a377b2ccdb4cd5dc42d083ba684431a3585b4fbb8234106210b",
+    "benchmarks/frontend-lab/trace-answer-coverage/trial.py": "b7d75888f50d3f61792c917accef226292dcb949f1b2397dcf9629295de7e18c",
+    "benchmarks/frontend-lab/trace-answer-coverage/test_trial.py": "c59be20421d681584515704c935b95220355e6619b4982a1e52787ce23bb897e",
     "benchmarks/frontend-lab/trace-answer-coverage/dispatch.py": "739500b5f64a6a4097cf6c160ff5f1137ac272be44093395d7438bf66f9a489d",
     "benchmarks/frontend-lab/trace-qualification/qualification.py": "b48f0563ea2dbe6c67d5e6e1b053f97655ae6d72cefc9c911d14098b45581461",
     "benchmarks/frontend-lab/trace-evidence-handoff/freeze.json": "4ea1c0974b011059a3d0db1b1668cfe4b46595d9c5dabec64be280d0a382b353",

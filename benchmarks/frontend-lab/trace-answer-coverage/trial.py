@@ -17,6 +17,7 @@ prior = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(prior)
 OLD = prior.read(PRIOR / 'freeze.json')
 VARIANTS = ('original', 'edited')
+ENVIRONMENT_SHA256 = 'beeb3cee81365f2685f9ee897063920e8440860fe18339eaf247bed8514d7df6'
 PROMPT = OLD['question'] + OLD['answer_format']
 SETTINGS = dict(model=OLD['settings']['model'], effort='low', context_window=500000,
                 deadline_seconds=100, token_limit=None, money_limit=None, attempts_per_cell=1)
@@ -86,8 +87,11 @@ def command(client, workdir, answer, evidence):
     # the pinned catalogue; no checkout, skills, tools or earlier answers.
     cmd = [str(client), 'exec', '--ignore-user-config', '--ignore-rules', '--ephemeral',
            '--skip-git-repo-check']
-    for feature in ('apps', 'plugins', 'memories', 'multi_agent', 'hooks', 'shell_tool',
-                    'unified_exec', 'skill_search', 'sleep_tool', 'default_mode_request_user_input'):
+    for feature in ('apps', 'plugins', 'memories', 'multi_agent', 'hooks', 'incremental_tools',
+                    'code_mode_host', 'code_mode', 'code_mode_only', 'code_mode_tool_search',
+                    'tool_suggest', 'remote_plugin', 'multi_agent_v2', 'goals', 'image_generation',
+                    'view_image', 'shell_tool', 'unified_exec', 'skill_search', 'sleep_tool',
+                    'default_mode_request_user_input'):
         cmd += ['--disable', feature]
     cmd += ['--enable', 'skip_host_skill_discovery']
     for setting in ('project_doc_max_bytes=0', 'web_search="disabled"', 'approval_policy="never"',
@@ -97,6 +101,8 @@ def command(client, workdir, answer, evidence):
                     '"/private/tmp"="deny","/private/var/tmp"="deny","/private/var/folders"="deny",'
                     + json.dumps(str(workdir)) + '="read"}',
                     'model_reasoning_effort="low"', 'model_context_window=500000',
+                    'model_catalog_json=' + json.dumps(str(Path(answer).parent / 'client-config/models.json')),
+                    'cli_auth_credentials_store="file"',
                     'developer_instructions=' + json.dumps(evidence, ensure_ascii=False)):
         cmd += ['-c', setting]
     return cmd + ['-m', SETTINGS['model'], '--json', '-o', str(answer), PROMPT]
@@ -123,11 +129,30 @@ def freeze(fixture):
         client_executable_sha256=prior.sha(client), model_catalog_sha256=OLD['model_catalog_sha256'],
         wrapper='Source excerpts:\n\n{path}:{start}-{end}\n{exact source bytes}; blocks separated by newline',
         source_review_sha256=prior.sha(ROOT / 'target/replay-review/packet-review.md'),
+        environment_context_sha256=ENVIRONMENT_SHA256,
         review_status='See independently reviewed pre-dispatch freeze receipt.',
         artifact_sha256={str(p.relative_to(ROOT)): prior.sha(p) for p in
             (HERE / 'trial.py', HERE / 'test_trial.py', HERE / 'dispatch.py',
              HERE.parent / 'trace-qualification/qualification.py', PRIOR / 'freeze.json',
              PRIOR / 'results.json', *(ROOT / p for p in OLD['contract']['specs']))})
+
+
+
+def environment_digest(text, workdir):
+    """Normalize dynamic fields in the installed client's exact envelope."""
+    require(re.findall(r'<cwd>(.*?)</cwd>', text) == [str(workdir)],
+            'unexpected question environment')
+    value = text.rstrip().replace(str(workdir), '<WORKDIR>')
+    value = value.replace(str(Path(workdir).parent), '<SLOT>')
+    value = re.sub(r'<current_date>[0-9]{4}-[0-9]{2}-[0-9]{2}</current_date>',
+                   '<current_date>DATE</current_date>', value)
+    value = re.sub(r'/codex-arg0[A-Za-z0-9]+(?=</path>)', '/codex-arg0REDACTED', value)
+    prefix, opening, rest = value.partition('<file_system type="restricted">')
+    entries, closing, suffix = rest.partition('</file_system>')
+    items = re.findall(r'<entry [^>]+>[^<]*(?:<[^>]+>[^<]*)*?</entry>', entries)
+    require(opening and closing and items and ''.join(items) == entries,
+            'unexpected question environment')
+    return digest((prefix + opening + ''.join(sorted(items)) + closing + suffix).encode())
 
 
 def audit_request(request, fixture, variant, order, workdir=None):
@@ -144,9 +169,7 @@ def audit_request(request, fixture, variant, order, workdir=None):
     user_items = [text for role, text in messages if role == 'user']
     if workdir is not None:
         require(Path(workdir).is_absolute(), 'absolute slot workdir required')
-        require(len(user_items) == 2 and user_items[0].startswith('<environment_context>')
-                and user_items[0].rstrip().endswith('</environment_context>')
-                and re.findall(r'<cwd>(.*?)</cwd>', user_items[0]) == [str(workdir)],
+        require(len(user_items) == 2 and environment_digest(user_items[0], workdir) == ENVIRONMENT_SHA256,
                 'unexpected question environment')
         user_items = user_items[1:]
     require(user_items == [PROMPT], 'actual question differs')
@@ -247,22 +270,31 @@ def summarize(rows):
             sorted((r['slot'], r['variant'], r['order']) for r in ROSTER), 'exact four-attempt roster required')
     contexts = set()
     for row in rows:
-        require(row['state'] in ('completed', 'failed', 'timeout', 'launch-failed'), 'nonterminal attempt')
+        require(row['state'] in ('completed', 'failed', 'timeout', 'launch-failed', 'interrupted'),
+                'nonterminal attempt')
         if row['state'] == 'completed':
+            if row.get('transport_error'):
+                require(not row.get('grade'), 'unverified transport cannot supply a grade')
+                continue
             require(row.get('transport_review') is True, 'independent transport review required')
-            require(row['answer_sha256'] == row['grade']['answer_sha256'], 'answer/grade digest mismatch')
             requests = row['audit']['requests']
             require(len(requests) == 1, 'one audited request required')
             frozen = prior.read(HERE / 'freeze.json')
             require(requests[0]['packet_sha256'] == frozen['packets'][row['variant']]['orders'][row['order']]['sha256'],
                     'actual packet does not match assigned cell')
+            contexts.add(requests[0]['context_sha256'])
+            if row.get('answer_error'):
+                require(not row.get('grade'), 'score failure cannot supply a grade')
+                continue
+            require(row['answer_sha256'] == row['grade']['answer_sha256'], 'answer/grade digest mismatch')
             require({k: (v['path'], v['blob']) for k, v in row['grade']['chain'].items()} ==
                     {f['id']: (f['path'], f['blob']) for f in OLD['tasks'][row['variant']]}, 'grade source version differs')
-            contexts.add(requests[0]['context_sha256'])
     require(len(contexts) <= 1, 'ordinary request context differs across attempts')
-    passing = {order: sum(r['state'] == 'completed' and r['grade']['complete']
-                          for r in rows if r['order'] == order) for order in ORDER}
-    contrast = ('transport failures retained; no complete answer contrast' if any(r['state'] != 'completed' for r in rows)
+    passing = {order: sum((r.get('grade') or {}).get('complete', False) is True
+                          for r in rows if r['order'] == order and r['state'] == 'completed')
+               for order in ORDER}
+    missing_transport = any(r['state'] != 'completed' or r.get('transport_error') for r in rows)
+    contrast = ('transport failures retained; no complete answer contrast' if missing_transport
                 else 'both orders passed both versions with compact evidence' if all(n == 2 for n in passing.values())
                 else 'answer gap persisted in both orders' if all(n == 0 for n in passing.values())
                 else 'mixed observed contrast; inspect each version and missing causal link')

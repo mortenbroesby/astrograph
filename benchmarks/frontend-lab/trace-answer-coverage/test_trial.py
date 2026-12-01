@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 import trial as t
 
@@ -167,11 +168,19 @@ class TrialTest(unittest.TestCase):
                 dict(type='input_text', text=f'cwd: {workdir}')]))
             with self.assertRaisesRegex(ValueError, 'question environment'):
                 t.audit_request(request, self.fixture, 'original', 'source', workdir)
-            request['input'][0]['content'][0]['text'] = (
-                f'<environment_context>\n  <cwd>{workdir}</cwd>\n</environment_context>')
-            with self.assertRaisesRegex(ValueError, 'question environment'):
-                t.audit_request(request, self.fixture, 'original', 'source', workdir + '-other')
-            contexts.append(t.audit_request(request, self.fixture, 'original', 'source', workdir)['context_sha256'])
+            evidence = (f'<environment_context>\n  <cwd>{workdir}</cwd>\n'
+                        '<file_system type="restricted"><entry access="read"><path>'
+                        f'{workdir}</path></entry></file_system>\n</environment_context>')
+            request['input'][0]['content'][0]['text'] = evidence
+            with mock.patch.object(t, 'ENVIRONMENT_SHA256', t.environment_digest(evidence, workdir)):
+                with self.assertRaisesRegex(ValueError, 'question environment'):
+                    t.audit_request(request, self.fixture, 'original', 'source', workdir + '-other')
+                contexts.append(t.audit_request(request, self.fixture, 'original', 'source',
+                                                workdir)['context_sha256'])
+                request['input'][0]['content'][0]['text'] = evidence.replace(
+                    '</environment_context>', 'Hidden extra instruction.</environment_context>')
+                with self.assertRaisesRegex(ValueError, 'question environment'):
+                    t.audit_request(request, self.fixture, 'original', 'source', workdir)
         self.assertEqual(contexts[0], contexts[1])
 
     def test_summary_binds_each_grade_and_packet_to_its_version(self):
@@ -184,6 +193,11 @@ class TrialTest(unittest.TestCase):
             rows.append(dict(plan, state='completed', answer_sha256=t.digest(raw), grade=grade,
                              audit={'requests': [audit]}, transport_review=True))
         self.assertEqual(t.summarize(rows)['complete'], {'source': 2, 'causal': 2})
+        malformed = [dict(rows[0], answer_error='malformed JSON', grade=None), *rows[1:]]
+        self.assertEqual(t.summarize(malformed)['complete'], {'source': 1, 'causal': 2})
+        interrupted = [dict(t.ROSTER[0], state='interrupted'), *rows[1:]]
+        self.assertEqual(t.summarize(interrupted)['observed_contrast'],
+                         'transport failures retained; no complete answer contrast')
         rows[0]['audit']['requests'][0]['packet_sha256'] = rows[1]['audit']['requests'][0]['packet_sha256']
         with self.assertRaisesRegex(ValueError, 'assigned cell'):
             t.summarize(rows)
