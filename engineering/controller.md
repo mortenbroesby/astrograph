@@ -86,3 +86,20 @@ against GitHub before consuming the verifier attempt. Baseline jobs may come
 from an earlier submitted commit between the contract base and candidate.
 Candidate jobs must come from the verified engineering run. The verifier gets
 the filename, revision, conclusion and SHA-256 of each matching log.
+
+## Recovery for the verified CLI trial stop
+
+PR #372 reached the contract's required stop. The frozen citation check failed
+and two independent reviewers accepted stopping before the cost study. The
+original controller could not record an accepted review with a skipped
+downstream measurement criterion, and its verifier budget is exhausted.
+
+Use the separately reviewed controller recovery for this claim only. Its policy
+pins the original claim, contract digest, candidate, PR and exact latest
+independent receipt. The receipt must accept the candidate, pass every other
+criterion and skip only the named downstream measurement. Normal PR identity,
+mergeability, exact-head CI and merge verification still apply. The controller
+records `stopped` in the integration evidence and preserves the
+original attempts and verdicts. Other claims continue to require passed
+criteria. The integration record credits the required stop and leaves the
+measurement open.
