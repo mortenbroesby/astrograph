@@ -26,8 +26,11 @@ The caller used no shell fallback in these directed sessions.
 
 Every wire excerpt matched its file bytes, path and coordinates. Codex
 received the complete structured hits in both candidate sessions. The
-result stayed inside the requested budget. See the [retained receipt
-digests](observations.json).
+result stayed inside the requested budget. A standard Rust 1.90.0
+`cargo build --locked` from the correction reproduced the recorded
+candidate executable digest. A second directed pair using that immutable
+build returned the same eight exact excerpts on each source version.
+See the [retained receipt digests](observations.json).
 
 Replay the retained private capture from the repository root.
 

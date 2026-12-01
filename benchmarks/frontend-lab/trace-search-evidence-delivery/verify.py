@@ -10,9 +10,14 @@ import guidance
 import trial as trace_trial
 
 
-def checked_row(root, study, version, candidate):
+def checked_row(root, study, version, candidate, freeze):
     stage = root / f"omit-deferred-{version}"
     corpus = stage / "corpus"
+    plan = trace_trial.read(stage / "plan.json")
+    assert 'mcp_servers.astrograph.omit_tools_from=["deferred"]' in plan["argv"]
+    assert trace_trial.sha(stage / "tools/codex") == freeze["client_executable_sha256"]
+    assert trace_trial.sha(stage / "client-config/models.json") == freeze["model_catalog_sha256"]
+    assert trace_trial.sha(stage / "tools/astrograph-codex") == freeze["artifact_sha256"]["bin/astrograph-codex"]
     trace_trial.verify_source(corpus, version, study)
     trace, requests, calls = guidance.requests(stage)
     call, = calls
@@ -47,6 +52,8 @@ def checked_row(root, study, version, candidate):
     assert wire_bytes <= arguments["max_result_bytes"]
 
     first = requests[0]
+    assert first["model"] == freeze["settings"]["model"]
+    assert first["reasoning"]["effort"] == freeze["settings"]["effort"]
     tools = first.get("tools", []) + [tool for item in first["input"]
                                     for tool in item.get("tools", [])]
     astrograph, = [tool for tool in tools if tool.get("name") == "mcp__astrograph"]
@@ -73,10 +80,15 @@ def checked_row(root, study, version, candidate):
 
 
 def run(released, candidate):
-    study = trace_trial.read(HERE.parent / "trace-connecting-source" / "freeze.json")["interactions"]["dependency-map"]
+    freeze = trace_trial.read(HERE.parent / "trace-connecting-source" / "freeze.json")
+    study = freeze["interactions"]["dependency-map"]
     old, new = (trace_trial.read(root / "summary.json") for root in (released, candidate))
     for key in ("client_sha256", "catalog_sha256", "config_delta"):
         assert old[key] == new[key]
+    assert new["client_sha256"] == freeze["client_executable_sha256"]
+    assert new["catalog_sha256"] == freeze["model_catalog_sha256"]
+    assert new["config_delta"] == 'mcp_servers.astrograph.omit_tools_from=["deferred"]'
+    assert old["binary_sha256"] == freeze["binary_sha256"]
     assert old["binary_sha256"] != new["binary_sha256"]
     return {
         "kind": "directed same-call MCP delivery check",
@@ -85,8 +97,8 @@ def run(released, candidate):
         "config_delta": new["config_delta"],
         "released_binary_sha256": old["binary_sha256"],
         "candidate_binary_sha256": new["binary_sha256"],
-        "released": [checked_row(released, study, version, False) for version in ("original", "edited")],
-        "candidate": [checked_row(candidate, study, version, True) for version in ("original", "edited")],
+        "released": [checked_row(released, study, version, False, freeze) for version in ("original", "edited")],
+        "candidate": [checked_row(candidate, study, version, True, freeze) for version in ("original", "edited")],
     }
 
 
