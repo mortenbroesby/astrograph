@@ -18,9 +18,15 @@ Use the installed script for each command below. Use a clean linked worktree and
 1. Run `status` to check clone-wide ownership. Resume an existing claim. Otherwise use `next --base SHA [--task ID]` to select and `start` with the same arguments to reserve and pin the contract. Selection is advisory.
 2. Run `attempt --role implementer`, commit the scoped result and `submit`. If the submitted head fails CI or review, use `revise --feedback TEXT` with bounded, sanitized evidence and rerun the needed steps.
 3. Run the exact-candidate gate and prepare [read-only review evidence](#prepare-review-evidence). After hosted CI passes, use `attempt --role verifier --pr NUMBER`. Record failed local checks.
-4. Mark the PR ready when its review prerequisites pass. With accepted exact-head review and all current checks passing, run `ready PR`, then `merge PR` to squash the exact head. After GitHub reports the merge, run `integrate PR`. After interruption check GitHub before retrying.
+4. Mark the PR ready when its review prerequisites pass. [Check external reviews](#check-external-pr-reviews). With accepted exact-head review and all current checks passing, run `ready PR`, then `merge PR` to squash the exact head. After GitHub reports the merge, run `integrate PR`. After interruption check GitHub before retrying.
 
 Use [diagnostics](#diagnose-a-blocker) when the next step is unclear. For a changed base, legacy registry, or exhausted claim, use [migration and refresh](#migrate-or-refresh) or [owner-authorized recovery](#recover-or-archive-a-claim).
+
+### Check external PR reviews
+
+Before any PR merge, read the bot's **Codex Review Summary** in the PR conversation. Wait for the enabled Code Review and Security Review to show **Completed** on the current head. Read the review bodies and inline findings. Address actionable feedback and record why any findings remain. After a push, repeat the check on the new head. Leave the PR open if a required review is missing, still running, stale, or unavailable, and report the blocker.
+
+Use `gh pr view NUMBER --json headRefOid,comments,reviews` for the summary and review bodies. For inline findings use `gh api "repos/{owner}/{repo}/pulls/NUMBER/comments" --paginate`. GitHub check results alone do not report completion.
 
 ### Diagnose a blocker
 
