@@ -1,0 +1,113 @@
+{
+  "approved_main": "6abf7a9641a1c030163de58b768d79994ce63852",
+  "scored_deadline_seconds": 100,
+  "artifacts": {
+    "README.md": "5c308b92dcc17385e5919c0951eecff17e378bb0b5c4eb793a2c8b33d7f4ae01",
+    "assess.py": "cb30e37b15b8017ffdb5fddce85d65ec140c3180eed8345cda82b5ad98ff7397",
+    "browser-witness.json": "c47f161b870ffddf844ffdb3d0f4eb77119c777e814dc065bbf9b7482100a870",
+    "citation-controls.json": "0ce8e77ff9aa67c50b0608a6dc0bd64213a5444e347b333c07e2a3122b17f2ef",
+    "citation_controls.py": "a54c1f6accadc60f2c3a1a0af806a7c4d5eb758eff0f466fcd0a896204deddf2",
+    "citations.py": "875d569f18816e74669f64d4a9e80ad4c844f949ca566064cf572c6c42ee4b34",
+    "delivery.py": "83d4a7658e7e77b64e8c03a1a21df7705a2ba50dacbf73f756277c3205997444",
+    "first_request.py": "e19e7326771ad5370e634f1a58dca121ea3faa089d53263684ab04d4765ea324",
+    "fixtures.py": "f1c6c9c2e7ca15731987b6de4d9d28a7538f9f0e6de8378858dbdefc068ad8ae",
+    "grading.md": "579476d03d6ede797756c45ec9b136c84d9260677c5a5f8064b27407f7c46efc",
+    "preflight-inputs.json": "ccb0cd586a6b85ae0247f1e87b23971264e73d219d6ff60d88f1e22c6f44080f",
+    "preflight-observations.json": "baafba30e581d50b0cc420104f5dd7754a4b773b758ba05222ccded46454dbba",
+    "preflight.py": "28346a42cf478a6d70c6329824004c2456204b775bbe224c55a42b0b00fab6fd",
+    "prepare.py": "edd74c9e6ff615c1c4c2c6b844e3bbf2799a24b0bccaef71e571231f787e71fe",
+    "qualification.py": "9721450a1eb6ef7bb7ee946de4c5a54a2945e6635d06152b8c8dd2818ec56163",
+    "slots.py": "b691ff3e2cd9378225097b6495a916e53ec77d3485e3428a62613025df389251",
+    "source-labels.json": "e57e8046e84db84aecca6beda0c2d9f5869fc1da33114659bedea759d7574c3f"
+  },
+  "roster": [
+    {
+      "slot": 1,
+      "control": "signal-garden",
+      "version": "original",
+      "arm": "shell",
+      "source": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      },
+      "question_sha256": "064d639c6c5e3d59ed63c5eb51f787c7378b24779a104d9f29a59ea863c8a14f"
+    },
+    {
+      "slot": 2,
+      "control": "signal-garden",
+      "version": "original",
+      "arm": "candidate",
+      "source": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      },
+      "question_sha256": "064d639c6c5e3d59ed63c5eb51f787c7378b24779a104d9f29a59ea863c8a14f"
+    },
+    {
+      "slot": 3,
+      "control": "signal-garden",
+      "version": "edited",
+      "arm": "candidate",
+      "source": {
+        "files": 567,
+        "manifest_sha256": "85b9b8764fda00acb633e8841b07eee294bd844f39c69e2e42308584b67d553d"
+      },
+      "question_sha256": "064d639c6c5e3d59ed63c5eb51f787c7378b24779a104d9f29a59ea863c8a14f"
+    },
+    {
+      "slot": 4,
+      "control": "signal-garden",
+      "version": "edited",
+      "arm": "shell",
+      "source": {
+        "files": 567,
+        "manifest_sha256": "85b9b8764fda00acb633e8841b07eee294bd844f39c69e2e42308584b67d553d"
+      },
+      "question_sha256": "064d639c6c5e3d59ed63c5eb51f787c7378b24779a104d9f29a59ea863c8a14f"
+    },
+    {
+      "slot": 5,
+      "control": "pond",
+      "version": "original",
+      "arm": "shell",
+      "source": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      },
+      "question_sha256": "11727ce55fb8d4c09245eccc351e42173fc79655fb174a8063da3108846164dc"
+    },
+    {
+      "slot": 6,
+      "control": "pond",
+      "version": "original",
+      "arm": "candidate",
+      "source": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      },
+      "question_sha256": "11727ce55fb8d4c09245eccc351e42173fc79655fb174a8063da3108846164dc"
+    },
+    {
+      "slot": 7,
+      "control": "pond",
+      "version": "edited",
+      "arm": "candidate",
+      "source": {
+        "files": 567,
+        "manifest_sha256": "14a8d4253b0559fd10758c92aaaf45ae16ca46709a4ad5d597f9ccc88048d0ff"
+      },
+      "question_sha256": "11727ce55fb8d4c09245eccc351e42173fc79655fb174a8063da3108846164dc"
+    },
+    {
+      "slot": 8,
+      "control": "pond",
+      "version": "edited",
+      "arm": "shell",
+      "source": {
+        "files": 567,
+        "manifest_sha256": "14a8d4253b0559fd10758c92aaaf45ae16ca46709a4ad5d597f9ccc88048d0ff"
+      },
+      "question_sha256": "11727ce55fb8d4c09245eccc351e42173fc79655fb174a8063da3108846164dc"
+    }
+  ]
+}
