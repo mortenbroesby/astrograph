@@ -1352,7 +1352,7 @@
   },
   {
     "id": "native-cli-retrieval-trial",
-    "status": "planned",
+    "status": "approved",
     "depends_on": [
       "grounded-trace-pairs"
     ],
@@ -1366,6 +1366,7 @@
     },
     "acceptance": [
       "Use the shipped search, occurrences and follow-import commands and the existing MCP tools. Verify matching checkout selection, exact bytes, unresolved and ambiguous bindings and response budgets. Reproduce current request failures where possible and record schema, error and recovery.",
+      "Before the measured runs, freeze a narrow question and independent source labels. Require a fully cited answer from each of shell, CLI and MCP in preflight. If any arm cannot pass, record the gap and stop before the cost comparison.",
       "Compare shell, CLI and MCP on frozen tasks. Separate cold process and warm cache, report grounded successes, tool choice, fallback, latency and tokens including failures. Isolate optional skill exposure and its context cost."
     ],
     "specs": [
