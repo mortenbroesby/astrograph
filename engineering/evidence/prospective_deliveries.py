@@ -20,13 +20,13 @@ def approved(commit):
 
 def report(revision):
     end = git("rev-parse", "--verify", f"{revision}^{{commit}}")
-    if git("rev-parse", "--is-shallow-repository") == "true":
-        raise ValueError("Full Git history required. Run git fetch --unshallow.")
     additions = git("log", "--first-parent", "--diff-filter=A", "--format=%H", end,
                     "--", OBSERVATIONS).splitlines()
     if not additions:
         raise ValueError("The selected revision predates cohort registration.")
     start = additions[-1]
+    if len(git("rev-list", "--parents", "-1", start).split()) < 2:
+        raise ValueError("Registration history is incomplete. Fetch through its parent.")
     seen = set(approved(start))
     members = {}
     commits = git("log", "--first-parent", "--reverse", "--format=%H",
