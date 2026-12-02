@@ -1854,8 +1854,10 @@
       "Freeze eight fresh available sessions, a matched pair per control and source version. Change only the citation wording in the user question. Hold the stock client, launcher, exact direct tool offer, adapter, model, effort, source and budgets fixed. Add no tool, file, symbol or answer hint. Authenticate the full first request in each slot and preserve every attempt.",
       "Independently grade exact final answers without disclosing question condition or tool history. Report material citation completeness, natural tool use and current supplier spans separately. Claim a citation improvement only if the revised question succeeds on both controls before and after the edit and improves the matched result. Preserve every negative result. Interpret the outcome as a wording diagnosis and keep the fresh qualification and effectiveness comparison separate."
     ],
+    "publication_issue": 225,
     "specs": [
       "benchmarks/frontend-lab/trace-direct-visibility/source-labels.json",
+      "benchmarks/frontend-lab/trace-direct-visibility/preflight-inputs.json",
       "benchmarks/frontend-lab/trace-direct-visibility/grading.md",
       "benchmarks/frontend-lab/trace-direct-visibility/results.md",
       "openspec/changes/trace-frontend-behavior/tasks.md"
