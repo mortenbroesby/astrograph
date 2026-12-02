@@ -1937,6 +1937,8 @@ class ReviewEvidenceTest(unittest.TestCase):
                      head, "ordinary verification"),
                     ([{"role": "verifier", "outcome": "exited", "revision": original,
                        "review_sha256": digest}] * 3, original, "existing accepted review"),
+                    ([{"role": "verifier", "outcome": "exited", "revision": head,
+                       "review_sha256": digest}] * 3, head, "existing accepted review"),
                 ):
                     with patch.dict(state, {"attempts": rows}), \
                          patch.object(runner, "recovery_candidate", return_value=candidate), \

@@ -808,7 +808,7 @@ def recover_review(folder, old, receipt, active, integrated, root):
     rejected = last.get("revision") == old["candidate"] and last.get("outcome") == "review-rejected"
     checked(rejected or len(attempts) >= old["contract"]["max_attempts"],
             "Use the remaining ordinary verification attempts before recovery.")
-    checked(head != old["candidate"] or not any(
+    checked(not any(
         row.get("revision") == head and row.get("review_sha256") for row in attempts),
         "Use the existing accepted review on this candidate.")
     digest = recovery_digest()
