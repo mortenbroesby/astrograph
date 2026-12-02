@@ -8,7 +8,7 @@ Make it possible to review the path from an approved outcome to integration or d
 
 ## Decisions
 
-Maintain the architecture map in [the engineering design](../../../engineering/DESIGN.md#developer-agent-system). Use the clone-wide ledger for ownership and GitHub for cross-clone coordination. Treat the reviewed controller and pinned acceptance criteria as the trust boundary. A worker cannot grant itself new permissions or approve its own candidate.
+Maintain the architecture map in [the engineering design](../../../../engineering/DESIGN.md#developer-agent-system). Use the clone-wide ledger for ownership and GitHub for cross-clone coordination. Treat the reviewed controller and pinned acceptance criteria as the trust boundary. A worker cannot grant itself new permissions or approve its own candidate.
 
 Reuse historical receipts where they establish the required behavior. Run a fresh bounded demonstration only for missing evidence. Track the next decision in the existing priority index.
 
