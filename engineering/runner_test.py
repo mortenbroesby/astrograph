@@ -1976,6 +1976,22 @@ class ReviewEvidenceTest(unittest.TestCase):
                 self.assertEqual(recovered["attempts"], [])
                 self.assertEqual(recovered["candidate"], head)
                 self.assertNotEqual(recovered["claim"], claim)
+                first_archive = archive.read_bytes()
+                next_approval = approval | {"claim": recovered["claim"], "previous": head}
+                with patch.dict(state, recovered, clear=True):
+                    with self.assertRaisesRegex(ValueError, "rejected review"):
+                        recover(next_approval)
+                    state["attempts"] = [dict(role="verifier", outcome="review-rejected", revision=head)]
+                    with self.assertRaisesRegex(ValueError, "approval"):
+                        recover(approval)
+                    following = recover(next_approval)
+                    self.assertEqual(following["reissued_from"], recovered["claim"])
+                    self.assertEqual(following["attempts"], [])
+                    previous = json.loads((folder / (recovered["claim"] + ".json")).read_bytes())
+                    self.assertEqual(previous["reissued_from"], claim)
+                    self.assertEqual(previous["attempts"], state["attempts"])
+                    self.assertEqual(previous["recovery_authorization"], approval)
+                self.assertEqual(archive.read_bytes(), first_archive)
                 archive.unlink()
                 with patch.dict(state, {"attempts": [
                     {"role": "verifier", "outcome": "timeout", "revision": "earlier"}
