@@ -43,11 +43,15 @@ def run(inputs):
         # Identity-only copy must reproduce the real observations exactly.
         assert replay(['--capture-copy', str(copy)]) == baseline
         for fault in ('model', 'effort', 'offer', 'digest', 'namespace', 'shell-scope',
-                      'malformed-payload', 'malformed-tail', 'malformed-event'):
+                      'malformed-payload', 'malformed-tail', 'malformed-event',
+                      'shell-output-bool', 'shell-text-type', 'shell-command-type'):
             rows = [json.loads(line) for line in trace_raw.splitlines()]
-            if fault in ('model', 'effort', 'offer', 'digest', 'malformed-payload'):
+            if fault in ('model', 'effort', 'offer', 'digest', 'malformed-payload', 'shell-output-bool', 'shell-text-type'):
                 request = json.loads(payload_raw)
-                if fault == 'effort':
+                if fault in ('shell-output-bool', 'shell-text-type'):
+                    item, = request['input']
+                    item['output'] = True if fault == 'shell-output-bool' else [{'type':'input_text','text':7}]
+                elif fault == 'effort':
                     request['reasoning']['effort'] = 'high'
                 elif fault == 'offer':
                     request['tools'] = [dict(type='namespace', name='unexpected', tools=[])]
@@ -58,7 +62,7 @@ def run(inputs):
                 event = [r['payload'] for r in rows if r['payload']['type']=='inference_started'][-1]
                 # Refresh for semantic faults; retain the old digest for integrity failure.
                 event['request_payload']['sha256'] = sha256(payload_raw if fault == 'digest' else raw).hexdigest()
-            elif fault in ('namespace', 'shell-scope'):
+            elif fault in ('namespace', 'shell-scope', 'shell-command-type'):
                 call = [r['payload'] for r in rows if r['payload']['type']=='tool_call_started'][-1]
                 call_path = trace.parent/call['invocation_payload']['path']
                 call_raw = call_path.read_bytes()
@@ -67,7 +71,10 @@ def run(inputs):
                     value['tool_namespace'] = 'unexpected_namespace'
                 else:
                     arguments = json.loads(value['payload']['arguments'])
-                    arguments['workdir'] = '/'
+                    if fault == 'shell-command-type':
+                        arguments['cmd'] = 7
+                    else:
+                        arguments['workdir'] = '/'
                     value['payload']['arguments'] = json.dumps(arguments)
                 call_path.write_text(json.dumps(value))
             trace.write_bytes(b'\n'.join(json.dumps(r).encode() for r in rows)+b'\n')
@@ -107,7 +114,7 @@ def run(inputs):
                 packets_prepared=8, errors=after['protocol_errors']))
             payload.write_bytes(payload_raw)
             trace.write_bytes(trace_raw)
-            if fault in ('namespace','shell-scope'):
+            if fault in ('namespace', 'shell-scope', 'shell-command-type'):
                 call_path.write_bytes(call_raw)
         assert replay(['--capture-copy', str(copy)]) == baseline
     return dict(provider_dispatches=0, immutable_captures=True, controls=results)

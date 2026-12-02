@@ -41,7 +41,7 @@ def verify_continuation_offer(request, schema, expected):
     return "explicit"
 
 
-ERRORS = (OSError, ValueError, KeyError, TypeError, IndexError, AssertionError)
+ERRORS = (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError, AssertionError)
 PAYLOADS = {'request_payload': 'inference_request', 'response_payload': 'inference_response',
             'invocation_payload': 'tool_invocation', 'result_payload': 'tool_result',
             'event_payload': 'protocol_event'}
@@ -80,6 +80,7 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
         raise ValueError('Missing or ambiguous trace')
     trace = traces[0]
     errors, events, calls = [], [], []
+    shell_calls, shell = {}, set()
     first, preceding, thread, configs = None, None, None, 0
     for row in bounded_rows(trace, errors):
         event = row.get('payload', {})
@@ -112,6 +113,14 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                 if (namespace not in allowed or call.get('tool_name') not in audit.EXPECTED_TOOLS.get(
                         None if namespace == 'functions' else namespace, set())):
                     raise ValueError('Unexpected tool namespace or function')
+                if call.get('tool_name') == 'exec_command':
+                    args = json.loads(call['payload']['arguments'])
+                    cid = event.get('model_visible_call_id')
+                    if not isinstance(args, dict) or not isinstance(args.get('cmd'), str):
+                        raise ValueError('Invalid shell command')
+                    if not isinstance(cid, str) or not cid or cid in shell_calls:
+                        raise ValueError('Invalid shell call identity')
+                    shell_calls[cid] = call
                 if not audit.shell_scope(call, corpus):
                     raise ValueError('Shell call differs from frozen scope')
             elif kind == 'tool_call_ended':
@@ -143,6 +152,23 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                 if request.get('previous_response_id') is not None and request['previous_response_id'] != preceding:
                     raise ValueError('Continuation differs from preceding authenticated response')
                 verify_continuation_offer(request, schema, offer)
+                if not errors:
+                    linked = []
+                    for item in request['input']:
+                        if item.get('type') not in ('function_call_output', 'custom_tool_call_output'):
+                            continue
+                        cid = item['call_id']
+                        if cid in shell_calls:
+                            output = item.get('output')
+                            if not isinstance(output, str) and not (
+                                isinstance(output, list) and all(isinstance(part, dict)
+                                    and isinstance(part.get('text', ''), str) for part in output)
+                            ):
+                                raise ValueError('Invalid shell output content')
+                            linked.append(('call', (cid, shell_calls[cid])))
+                    if linked:
+                        linked.append(('request', request))
+                        shell.update(assess.shell_spans(linked, stage/'corpus'))
             elif kind == 'inference_completed':
                 response = event['response_payload']
                 if not response.get('response_id') or response['response_id'] != event['response_id']:
@@ -157,7 +183,7 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
             errors.append(f'{label}: {type(error).__name__}: {error}')
     if first is None:
         raise ValueError('No verified first request')
-    return trace, events, calls, errors
+    return trace, events, calls, errors, shell
 
 
 def calls_for_attempt(stage, decode, assess, events=None):
@@ -251,19 +277,11 @@ def verify(plan, pins, decode, capture_copy=None):
     candidate = plan['frozen_arm']=='candidate'
     schema = pins['available_schema_sha256'] if candidate else None
     offer = pins['full_offer_sha256'][plan['frozen_arm']]
-    trace, events, calls, errors = authenticated_prefix(stage, plan, pins, schema, offer)
+    trace, events, calls, errors, shell = authenticated_prefix(stage, plan, pins, schema, offer)
     outcomes = calls_for_attempt(stage, decode, assess, events=events)
     if any(row['state'] in ('unobserved','invalid','undecodable') for row in outcomes):
         errors.append('Incomplete or invalid selected-tool evidence')
     spans = [span for row in outcomes for span in row['exact_spans']]
-    delivered = []
-    for row in events:
-        event = row['payload']
-        if event['type'] == 'tool_call_started' and isinstance(event.get('model_visible_call_id'), str):
-            delivered.append(('call', (event.get('model_visible_call_id'), event['invocation_payload'])))
-        elif event['type'] == 'inference_started':
-            delivered.append(('request', event['request_payload']))
-    shell = assess.shell_spans(delivered, stage/'corpus')
     # Client terminal/usage receipts are independent of later provider delivery.
     retained = list(bounded_rows(stage/'events', errors))
     usage = next((row.get('usage') for row in retained if row.get('type')=='turn.completed'), None)

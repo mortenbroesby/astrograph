@@ -161,3 +161,17 @@ an independently trusted provenance envelope for the historical capture. The
 private evidence, decoder environment and installed client remain prerequisites.
 The `--capture-copy` route is for offline replay and does not authorize dispatch.
 Commits, remote actions and independent review remain with the controller.
+
+### Shell output decoding
+
+A separate review changed the last linked shell output in a disposable copy
+of slot 8 to a Boolean. Decoding shell lines after validating the entire
+request sequence erased the earlier evidence. The corrected scorer reads each
+shell response as its request is validated. It retains the accumulated lines
+when a later response fails.
+
+The public capture replay now runs twelve controls. A Boolean output, a
+non-string text field and a non-string shell command each retained the first
+request, usage, eight earlier tool spans and 331 earlier shell lines. Each
+excluded the final 577 lines. The healthy replay reproduced the previous
+output digest. [Correction receipts](review-corrections.json)

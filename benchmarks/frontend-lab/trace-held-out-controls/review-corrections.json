@@ -393,5 +393,56 @@
       "source-labels.json"
     ],
     "next_owner": "Controller: commits, remote actions and independent review."
+  },
+  "shell_output_correction": {
+    "base": "043321ab2b48ad54f0d2b35e6260d4fc1795c459",
+    "additional_cases": [
+      {
+        "fault": "shell-output-bool",
+        "first_request": true,
+        "earlier_spans": 8,
+        "shell_lines": 331,
+        "usage_preserved": true,
+        "selected_calls": 4,
+        "outcome": "stopped",
+        "packets_prepared": 8,
+        "errors": [
+          "inference_started: ValueError: Invalid shell output content"
+        ]
+      },
+      {
+        "fault": "shell-text-type",
+        "first_request": true,
+        "earlier_spans": 8,
+        "shell_lines": 331,
+        "usage_preserved": true,
+        "selected_calls": 4,
+        "outcome": "stopped",
+        "packets_prepared": 8,
+        "errors": [
+          "inference_started: ValueError: Invalid shell output content"
+        ]
+      },
+      {
+        "fault": "shell-command-type",
+        "first_request": true,
+        "earlier_spans": 8,
+        "shell_lines": 331,
+        "usage_preserved": true,
+        "selected_calls": 4,
+        "outcome": "stopped",
+        "packets_prepared": 8,
+        "errors": [
+          "tool_call_started: ValueError: Invalid shell command"
+        ]
+      }
+    ],
+    "provider_dispatches": 0,
+    "all_controls": 12,
+    "healthy_replay_sha256": "1260ffcb48bf04bebeb7314a4b5b868c18e63b4c53eef80d698baa23d0923965",
+    "code_sha256": {
+      "exercise_capture.py": "305d3b8c115a07fcaaa15c05aae7ee2aeddc7e6997573a97cf43372da985086c",
+      "qualification_transport.py": "ceaf920e7aa28ffc3757dd24f0d53ed91d934ab4294d0ec0c15e615241f4f329"
+    }
   }
 }
