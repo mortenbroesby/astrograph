@@ -1,0 +1,359 @@
+[
+  {
+    "task": "frontend-trace-qualification",
+    "pr": 389,
+    "candidate": "1de74683b7d68d417f1fb369f5547555da5c039e",
+    "run": 46662384561,
+    "final_claim": "b750a0f9873e4db8a69c7dac4da770d7",
+    "review_sha256": "3ec8e496f1e7401e89dc34b06faa8037ac86c7c8f72a50ac70aa8539b1993935",
+    "claims": [
+      {
+        "id": "b750a0f9873e4db8a69c7dac4da770d7",
+        "previous": null,
+        "attempts": [
+          {
+            "role": "implementer",
+            "outcome": "exited",
+            "revision": "37bcbc883324bfa6da821f2d76e189452ae488bb"
+          },
+          {
+            "role": "verifier",
+            "outcome": "exited",
+            "revision": "ac27ee69690ab506d98653fc8b396d18a93b1aa0"
+          },
+          {
+            "role": "implementer",
+            "outcome": "exited",
+            "revision": "ac27ee69690ab506d98653fc8b396d18a93b1aa0"
+          },
+          {
+            "role": "implementer",
+            "outcome": "exited",
+            "revision": "436e7d37d42fcaf489f73699b251fc036d602a61"
+          },
+          {
+            "role": "verifier",
+            "outcome": "exited",
+            "revision": "1de74683b7d68d417f1fb369f5547555da5c039e"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "task": "frontend-trace-evidence-handoff",
+    "pr": 391,
+    "candidate": "c9207801c7816b03c9c443d1b9f9db23de586a10",
+    "run": 46672555805,
+    "final_claim": "ee69289ab86e4cd3b31d0f3c48f873fa",
+    "review_sha256": "690c883ff6facd5843a4c81b9d9b33e6ee688161693e6664d2b46b3500fa8747",
+    "claims": [
+      {
+        "id": "ee69289ab86e4cd3b31d0f3c48f873fa",
+        "previous": null,
+        "attempts": [
+          {
+            "role": "implementer",
+            "outcome": "exited",
+            "revision": "054c6f63414fb67fafd618d0cf8dfe6153755e46"
+          },
+          {
+            "role": "implementer",
+            "outcome": "exited",
+            "revision": "2033bee362896b2413b7acd43916e14d7cec6273"
+          },
+          {
+            "role": "verifier",
+            "outcome": "exited",
+            "revision": "c9207801c7816b03c9c443d1b9f9db23de586a10"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "task": "frontend-trace-answer-coverage",
+    "pr": 393,
+    "candidate": "6c4200c1323cf3417ff01caae5d55414b245db2e",
+    "run": 46680097496,
+    "final_claim": "fd989fda143c4e73a90c5a631f970123",
+    "review_sha256": "0db15d5f533f1c93d617bee8916153744854867c389200900c45f4eb3c1c55e8",
+    "claims": [
+      {
+        "id": "fd989fda143c4e73a90c5a631f970123",
+        "previous": null,
+        "attempts": [
+          {
+            "role": "implementer",
+            "outcome": "exited",
+            "revision": "13485aee313515cae6d83979c314e6f2e349b446"
+          },
+          {
+            "role": "verifier",
+            "outcome": "exited",
+            "revision": "6c4200c1323cf3417ff01caae5d55414b245db2e"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "task": "frontend-trace-ordinary-completion",
+    "pr": 395,
+    "candidate": "579b083f2a135db46f1fd02b0aa2ffaf26b63f02",
+    "run": 46720045043,
+    "final_claim": "75e2e056a1624c70acdc7539cf26c2f6",
+    "review_sha256": "bc7ce8bf6071d4d2dd5a0b3ac00fea7d3e2d9513118afe870f91d5d992bee9c2",
+    "claims": [
+      {
+        "id": "75e2e056a1624c70acdc7539cf26c2f6",
+        "previous": "0ded72e9c6174bf990585eb536488e7c",
+        "attempts": [
+          {
+            "role": "verifier",
+            "outcome": "exited",
+            "revision": "579b083f2a135db46f1fd02b0aa2ffaf26b63f02"
+          }
+        ]
+      },
+      {
+        "id": "0ded72e9c6174bf990585eb536488e7c",
+        "previous": "8fc559ab60b947dfb4ef40259a21e898",
+        "attempts": [
+          {
+            "role": "verifier",
+            "outcome": "exited",
+            "revision": "bae20bbf9715d9023b08765ed5416e9fa85a0975"
+          }
+        ]
+      },
+      {
+        "id": "8fc559ab60b947dfb4ef40259a21e898",
+        "previous": null,
+        "attempts": [
+          {
+            "role": "implementer",
+            "outcome": "exited",
+            "revision": "4c30a1200c1f43727c97be281a5b5a5b99fba735"
+          },
+          {
+            "role": "verifier",
+            "outcome": "exited",
+            "revision": "122b5d3469ef16674739e1cccc6b66ab7b54d5ec"
+          },
+          {
+            "role": "implementer",
+            "outcome": "exited",
+            "revision": "122b5d3469ef16674739e1cccc6b66ab7b54d5ec"
+          },
+          {
+            "role": "verifier",
+            "outcome": "exited",
+            "revision": "a5961acfe2d23254b088373f715181aca518e7d7"
+          },
+          {
+            "role": "implementer",
+            "outcome": "exited",
+            "revision": "10eb58f81f283d653c245149b16b67ebd4c18f03"
+          },
+          {
+            "role": "verifier",
+            "outcome": "exited",
+            "revision": "10eb58f81f283d653c245149b16b67ebd4c18f03"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "task": "frontend-trace-connecting-source",
+    "pr": 397,
+    "candidate": "af9d924be6fa887a3f67e50a91bf6a0aa412012f",
+    "run": 46728223585,
+    "final_claim": "1a9a9c646c2643a588d342bdda1cb49a",
+    "review_sha256": "a35f4344351dd98f76c8972d37e99346082d27aa241fb03b81832bf8ccaf49be",
+    "claims": [
+      {
+        "id": "1a9a9c646c2643a588d342bdda1cb49a",
+        "previous": null,
+        "attempts": [
+          {
+            "role": "implementer",
+            "outcome": "exited",
+            "revision": "7be2226855a6314c26ff4dd94e34669a6b8ec42d"
+          },
+          {
+            "role": "verifier",
+            "outcome": "exited",
+            "revision": "af9d924be6fa887a3f67e50a91bf6a0aa412012f"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "task": "frontend-trace-search-evidence-delivery",
+    "pr": 399,
+    "candidate": "c152c0847c54cc62eb39142f9e79191750b98c05",
+    "run": 46757036589,
+    "final_claim": "01c08e7b0b7148f79393dc423c820ebc",
+    "review_sha256": "b19ac7503b75e88e527a53e8f6b112e2b35eb3808a5addbc4ccf7d6f7a2fde35",
+    "claims": [
+      {
+        "id": "01c08e7b0b7148f79393dc423c820ebc",
+        "previous": null,
+        "attempts": [
+          {
+            "role": "implementer",
+            "outcome": "exited",
+            "revision": "e1e0acece486b8a356254026b19ca59e0d0cc322"
+          },
+          {
+            "role": "verifier",
+            "outcome": "exited",
+            "revision": "d43f40ca6f5a7e603d8c144d4625035f4573c999"
+          },
+          {
+            "role": "implementer",
+            "outcome": "exited",
+            "revision": "47250ce2ff9c4f6c2d2ded4e0a3299d6ad81a742"
+          },
+          {
+            "role": "verifier",
+            "outcome": "exited",
+            "revision": "c152c0847c54cc62eb39142f9e79191750b98c05"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "task": "frontend-trace-fixed-budget-replay",
+    "pr": 401,
+    "candidate": "79868ea37b92112cd671e581b90c3a0482b4087f",
+    "run": 46745956247,
+    "final_claim": "4bd3567d42254f2fbbaaa4679feed237",
+    "review_sha256": "0474866c4fd6589e16da44998849507a26a8f13e209748edec8f7ae4cdc305a4",
+    "claims": [
+      {
+        "id": "4bd3567d42254f2fbbaaa4679feed237",
+        "previous": null,
+        "attempts": [
+          {
+            "role": "implementer",
+            "outcome": "exited",
+            "revision": "f5aa845971b3364748d54e85b7cacd8f24f54985"
+          },
+          {
+            "role": "verifier",
+            "outcome": "exited",
+            "revision": "79868ea37b92112cd671e581b90c3a0482b4087f"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "task": "frontend-trace-direct-visibility",
+    "pr": 406,
+    "candidate": "a257e49e00107a59d5af7634d8d5b7558d404672",
+    "run": 46822194994,
+    "final_claim": "79b247be77d048259cfc609716657918",
+    "review_sha256": "10ef58fbc1a4c52165bbdd1933794182e4d83c81c9653038f3153962fda4b9f1",
+    "claims": [
+      {
+        "id": "79b247be77d048259cfc609716657918",
+        "previous": "a27f80d1b894464694f1af1aa652ca16",
+        "attempts": [
+          {
+            "role": "verifier",
+            "outcome": "exited",
+            "revision": "a257e49e00107a59d5af7634d8d5b7558d404672"
+          }
+        ]
+      },
+      {
+        "id": "a27f80d1b894464694f1af1aa652ca16",
+        "previous": null,
+        "attempts": [
+          {
+            "role": "implementer",
+            "outcome": "exited",
+            "revision": "0fd18755173236d96556809e7fd55091134d015d"
+          },
+          {
+            "role": "verifier",
+            "outcome": "exited",
+            "revision": "0fd18755173236d96556809e7fd55091134d015d"
+          },
+          {
+            "role": "implementer",
+            "outcome": "exited",
+            "revision": "07cbb5b9f5b29057bf84fb96a9f2a9b10ae7ffa8"
+          },
+          {
+            "role": "verifier",
+            "outcome": "exited",
+            "revision": "07cbb5b9f5b29057bf84fb96a9f2a9b10ae7ffa8"
+          },
+          {
+            "role": "implementer",
+            "outcome": "exited",
+            "revision": "07cbb5b9f5b29057bf84fb96a9f2a9b10ae7ffa8"
+          },
+          {
+            "role": "verifier",
+            "outcome": "review-rejected",
+            "revision": "b7516ab487def2afb7b334bd1a70e977beec77d2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "task": "frontend-trace-exact-lines-diagnostic",
+    "pr": 410,
+    "candidate": "e7c695509f8429745ede9fd147c32a47587919c3",
+    "run": 46832471471,
+    "final_claim": "668f92cbef724eb290042f900f1eb113",
+    "review_sha256": "a4fc72da4c053dba6a4b90c14c28321aa7c6b4df5309860e4b4e64cec879c80f",
+    "claims": [
+      {
+        "id": "668f92cbef724eb290042f900f1eb113",
+        "previous": null,
+        "attempts": [
+          {
+            "role": "implementer",
+            "outcome": "exited",
+            "revision": "fb6f9877f7e8f6f8d2be74895349dc9509fbde3f"
+          },
+          {
+            "role": "implementer",
+            "outcome": "exited",
+            "revision": "a11991ec52b8727b39f03942a4064978ab3c16e0"
+          },
+          {
+            "role": "verifier",
+            "outcome": "review-rejected",
+            "revision": "70509bd2f90c1d5e75c2bdaa9ee15582019f85b9"
+          },
+          {
+            "role": "verifier",
+            "outcome": "exited",
+            "revision": "70509bd2f90c1d5e75c2bdaa9ee15582019f85b9"
+          },
+          {
+            "role": "implementer",
+            "outcome": "exited",
+            "revision": "70509bd2f90c1d5e75c2bdaa9ee15582019f85b9"
+          },
+          {
+            "role": "verifier",
+            "outcome": "exited",
+            "revision": "e7c695509f8429745ede9fd147c32a47587919c3"
+          }
+        ]
+      }
+    ]
+  }
+]
