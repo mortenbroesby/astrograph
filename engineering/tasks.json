@@ -1916,7 +1916,7 @@
       "stopped",
       "qualified"
     ],
-    "goal": "Let a developer start from a visible frontend control and follow the current handler, active import, state update and visible result in ordinary Codex, including after the implementation has moved.",
+    "goal": "Let a developer find an unfamiliar frontend control in ordinary Codex, then follow symbols from the handler use site through its active binding to the implementation that changes the visible state, including after that implementation has moved.",
     "alignment": {
       "kind": "product",
       "milestone": "Trace frontend behavior across files",

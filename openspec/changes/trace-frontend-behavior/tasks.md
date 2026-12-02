@@ -139,8 +139,9 @@ retarget the implementation.
   All eight answers described the behavior correctly. The available answers
   missed evidence linking the component to the active implementation.
   [Measured result](../../../benchmarks/frontend-lab/trace-held-out-controls/results.md)
-- [ ] Follow the first component search result to its active handler, import
-  and state change using the public MCP interface. Verify retargeted imports
+- [ ] Find the component from the visible control, then follow its handler symbol
+  from use site to binding and definition through the public MCP interface.
+  Cite the state change in the active implementation. Verify retargeted imports
   and source coordinates, then test natural use in ordinary Codex.
 - [ ] After the prototype qualifies on the known controls, freeze fresh held-out
   controls and verify complete, cited explanations before and after retargeting.
