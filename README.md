@@ -72,7 +72,7 @@ astrograph follow-import src/view.ts calculate
 | <a id="rust-development"></a>Build, test, or verify a release | [Rust development](docs/development.md) |
 | <a id="install-the-pinned-rust-build-with-homebrew-on-macos"></a>Reproduce the historical Homebrew install | [Pinned Homebrew build](docs/homebrew.md) |
 
-[Browse all documentation](docs/README.md) · [Benchmarks and measured results](benchmarks/README.md) · [Roadmap](specs/roadmap.md) · [Specifications](specs/README.md) · [Original Node implementation](https://github.com/mortenbroesby/astrograph/tree/2da8774)
+[Browse all documentation](docs/README.md) · [Benchmarks and measured results](benchmarks/README.md) · [Roadmap](https://github.com/mortenbroesby/astrograph/blob/main/specs/roadmap.md) · [Specifications](specs/README.md) · [Original Node implementation](https://github.com/mortenbroesby/astrograph/tree/2da8774)
 
 ---
 

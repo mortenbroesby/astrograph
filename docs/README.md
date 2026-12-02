@@ -6,6 +6,7 @@ The setup guide also covers [source builds and other MCP clients](installation.m
 - [Search and verify source](retrieval.md) — queries, declaration handles, exact excerpts, coverage and response budgets.
 - [Local indexing](local-index.md) — cache locations, environment variables, scan-only operation and reset.
 - [Rust development](development.md) — build and test commands, worktree checks and npm release verification.
+- [How agents work on Astrograph](agent-workflow.md) — roles, ownership, verification and the path to merge.
 - [Pinned Homebrew build](homebrew.md) — reproduce, test and roll back the historical evaluation formula.
 
-[Benchmarks](../benchmarks/README.md) · [Roadmap](../specs/roadmap.md) · [Design specifications](../specs/README.md)
+[Benchmarks](../benchmarks/README.md) · [Roadmap](https://github.com/mortenbroesby/astrograph/blob/main/specs/roadmap.md) · [Design specifications](../specs/README.md)

@@ -15,7 +15,7 @@ wording of the hint, component styling and the audio call are optional details. 
 from an unrelated claim cannot fill a missing edge without reviewer support.
 
 The labels refine the existing independent
-[projector source labels](../../../../openspec/changes/trace-frontend-behavior/projector-trace-labels.md)
+[projector source labels](../../../openspec/changes/trace-frontend-behavior/projector-trace-labels.md)
 and the supplied independent review in `target/replay-review/local-inputs.md`
 (digest in the freeze). That review inspected both exports and executed their
 TypeScript rules. A separate reviewer checked the complete freeze and
@@ -79,7 +79,7 @@ Local checks passed for 20 focused controls, 11 preserved preflight tests,
 both source exports, both rule modules, full diagnostic coverage in both trees,
 and selected-source freshness in scan and persistent modes. The freshness
 scenario is the **Stale selections** check selected from
-[the Rust verification guide](../../../../docs/rust-verification.md). It exercised
+[the Rust verification guide](../../../docs/rust-verification.md). It exercised
 the actual released Astrograph 2.1.0 binary, SHA-256
 `45936b492ce596a2943ac2bce5c9c24505d93548d6d755d51c3d662668350281`.
 The tests challenge same-length stale bytes, wrong checkout, symlinks, inactive
