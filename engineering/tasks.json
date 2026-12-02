@@ -1947,6 +1947,7 @@
       "src/search.rs",
       "src/local_import.rs",
       "benchmarks/frontend-lab/control-source-continuation/",
+      "benchmarks/rmcp-trial/native-contract.json",
       "tests/test_control_source_continuation.py"
     ],
     "max_attempts": 3,
