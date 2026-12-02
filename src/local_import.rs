@@ -144,12 +144,12 @@ fn config_allows_lookup(root: &Path, importer: &Path) -> bool {
     true
 }
 
-// A module-level import does not prove that the name at a particular use
-// resolves to it. Only accept simple reads when every other occurrence can
-// also be accounted for. Unsupported bindings keep the result unresolved.
+// Keep the trial's use-line contract and destination resolver identical.
+// Ask Oxc whether the single eligible use resolves to this import binding.
 fn unique_use<'a>(
     root: Node<'a>,
     binding: Node<'a>,
+    path: &Path,
     source: &str,
     name: &str,
     line: usize,
@@ -158,41 +158,47 @@ fn unique_use<'a>(
     let mut pending = vec![root];
     let mut cursor = root.walk();
     while let Some(node) = pending.pop() {
-        let kind = node.kind();
-        if kind == "with_statement" {
-            return None;
-        }
-        if node.child_count() != 0 {
-            pending.extend(node.named_children(&mut cursor));
+        if line <= node.start_position().row || line > node.end_position().row + 1 {
             continue;
         }
-        if !kind.contains("identifier") || node == binding {
-            continue;
-        }
-        let spelling = &source[node.byte_range()];
-        if spelling.contains('\\') {
-            return None;
-        }
-        if spelling != name {
-            continue;
-        }
-        let parent = node.parent()?;
-        // A type query reads the type of the value. It cannot bind the runtime name.
-        if kind == "identifier" && parent.kind() == "type_query" {
-            continue;
-        }
-        let is_read = kind == "identifier"
-            && (parent.kind() == "jsx_expression"
+        if node.kind() == "identifier" && &source[node.byte_range()] == name {
+            let parent = node.parent()?;
+            let eligible = parent.kind() == "jsx_expression"
                 || parent.kind() == "call_expression"
-                    && parent.child_by_field_name("function") == Some(node));
-        if !is_read {
-            return None;
+                    && parent.child_by_field_name("function") == Some(node);
+            if eligible && matched.replace(node).is_some() {
+                return None;
+            }
         }
-        if node.start_position().row + 1 == line && matched.replace(node).is_some() {
-            return None;
-        }
+        pending.extend(node.named_children(&mut cursor));
     }
-    matched
+    let use_node = matched?;
+    let arena = oxc_allocator::Allocator::default();
+    let syntax = oxc_span::SourceType::from_path(path).ok()?;
+    let parsed = oxc_parser::Parser::new(&arena, source, syntax).parse();
+    if !parsed.errors.is_empty() || parsed.panicked {
+        return None;
+    }
+    let analyzed = oxc_semantic::SemanticBuilder::new()
+        .with_check_syntax_error(true)
+        .build(&parsed.program);
+    if !analyzed.errors.is_empty() {
+        return None;
+    }
+    let semantic = analyzed.semantic;
+    let scope = semantic.scoping();
+    let symbol = scope.symbol_ids().find(|&id| {
+        scope.symbol_name(id) == name
+            && scope.symbol_span(id).start as usize == binding.start_byte()
+            && scope.symbol_span(id).end as usize == binding.end_byte()
+    })?;
+    scope
+        .get_resolved_references(symbol)
+        .any(|reference| {
+            let span = semantic.reference_span(reference);
+            span.start as usize == use_node.start_byte() && span.end as usize == use_node.end_byte()
+        })
+        .then_some(use_node)
 }
 
 pub(crate) fn follow(root: &Path, path: &Path, name: &str) -> io::Result<Value> {
@@ -260,7 +266,7 @@ pub(crate) fn follow_at(
                 n.children(&mut cursor).any(|token| token.kind() == "type")
             });
         let Some(node) =
-            unique_use(tree.root_node(), *local, &source, name, line).filter(|_| !type_only)
+            unique_use(tree.root_node(), *local, path, &source, name, line).filter(|_| !type_only)
         else {
             return Ok(
                 json!({"status":"unresolved","reason":"use site does not uniquely confirm this import"}),
