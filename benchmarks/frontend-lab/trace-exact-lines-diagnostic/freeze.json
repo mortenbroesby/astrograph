@@ -1,0 +1,36 @@
+{
+  "approved_base": "fb6f9877f7e8f6f8d2be74895349dc9509fbde3f",
+  "citation_controls_sha256": "3d271ddcd6015b4580e7cf1b879d50ece4812c311544980f20c41fe9a2acf064",
+  "contract_sha256": "5a1a42159ad5edff8ab8e2f7652aa76f92ed1cc3d9b02a3852b82b45adff7207",
+  "diagnostic_inputs": {
+    "check_wording_freeze.py": "13841a6c8baf96ccf6545eba9c5a9079cde57d3a0091033ebd0632c95ab179b0",
+    "freeze_wording_roster.py": "83b0be8370e7ea68936c727d9356e9b5c2b993b95371dd87ae89117f2892c776",
+    "grader_packet.py": "4dc4867c01cb7502104a6c097636244fcfc1d48714e2ec8e118585e18983d4c5",
+    "paired_report.py": "5abe1006c669d2a5ff96819ad4500f501f1807606e44f1b21b81782ac0e0d391",
+    "score_wording.py": "ca64e06fa6749f00a53df215f22575f8c602e830982e4f3ed291470aea1eaf11",
+    "shared_inputs.py": "726d6fe7deae30782b2543a7b81b73d85dd49152a56f673d1a7458b723591013",
+    "single_line_controls.py": "add309578b9d920578066a826f38b7f49b9f3d31fc21bec1ce733513a28523fb",
+    "test_diagnostic.py": "58abcc66a1a88aa7f2c4194a67b1f2acf9d8f0410848b233133f98ee551e5d18",
+    "verify_matched_questions.py": "84923bfe775490c70f611508e304c9e7b036c6858e85e3eb7474f039443c31f8",
+    "wording_transport.py": "f32678722411d0942796f5238eebcd3fae5c377bff7ea793d27a00ffb80034f3"
+  },
+  "predecessor_inputs": {
+    "freeze.json": "d4d1ee6a49f28d44645dcdfe440a8c8e3351ef18b4dce35f0a35330b021391e0",
+    "grading.md": "cbf3185877a7aefbac8cffb7e5812d91414380e9428e24c11aa1cb29a0150053",
+    "preflight-inputs.json": "ccb0cd586a6b85ae0247f1e87b23971264e73d219d6ff60d88f1e22c6f44080f",
+    "source-labels.json": "e57e8046e84db84aecca6beda0c2d9f5869fc1da33114659bedea759d7574c3f"
+  },
+  "private_roster_sha256": "924a9153e06e5e5aaca723fe5305e4e457710931214ad6717138ab65adbf73f9",
+  "provider_dispatches": 0,
+  "runtime": {
+    "adapter_sha256": "d788a2fa54e32af117b777eb191277056b77adf796ea234dd42adddcd5f54e80",
+    "available_schema_sha256": "a5c129d7118e2611b99d2664fa41f8744acbdfb553e3542b2cd17a1b811d8479",
+    "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "deadline_seconds": 100,
+    "effort": "low",
+    "model": "gpt-6.1-sol",
+    "model_catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec"
+  },
+  "scored": false,
+  "slots": 8
+}

@@ -1,0 +1,177 @@
+{
+  "historical_freeze_sha256": "d4d1ee6a49f28d44645dcdfe440a8c8e3351ef18b4dce35f0a35330b021391e0",
+  "historical_rubric_sha256": "cbf3185877a7aefbac8cffb7e5812d91414380e9428e24c11aa1cb29a0150053",
+  "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+  "adapter_sha256": "d788a2fa54e32af117b777eb191277056b77adf796ea234dd42adddcd5f54e80",
+  "model_catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
+  "model": "gpt-6.1-sol",
+  "effort": "low",
+  "available_schema_sha256": "a5c129d7118e2611b99d2664fa41f8744acbdfb553e3542b2cd17a1b811d8479",
+  "deadline_seconds": 100,
+  "registration_base": "fb6f9877f7e8f6f8d2be74895349dc9509fbde3f",
+  "private_roster_sha256": "924a9153e06e5e5aaca723fe5305e4e457710931214ad6717138ab65adbf73f9",
+  "slots": [
+    {
+      "slot": 1,
+      "control": "signal-garden",
+      "source_version": "original",
+      "revised_question": false,
+      "question_sha256": "064d639c6c5e3d59ed63c5eb51f787c7378b24779a104d9f29a59ea863c8a14f",
+      "source_pin": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      },
+      "plan_sha256": "5ea11ce08ee25eca4a378c7529e4f1d04902258a913cca46f00770e5ced4e7b4"
+    },
+    {
+      "slot": 2,
+      "control": "signal-garden",
+      "source_version": "original",
+      "revised_question": true,
+      "question_sha256": "a4865575df14e5f1690db4f67fce258d64b59106969f3172fa9a03bde2541b92",
+      "source_pin": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      },
+      "plan_sha256": "d3d70dc658b13e82507a50e905680fad8562eb123b17c8dcd14c82893706cda9"
+    },
+    {
+      "slot": 3,
+      "control": "signal-garden",
+      "source_version": "edited",
+      "revised_question": true,
+      "question_sha256": "a4865575df14e5f1690db4f67fce258d64b59106969f3172fa9a03bde2541b92",
+      "source_pin": {
+        "files": 567,
+        "manifest_sha256": "85b9b8764fda00acb633e8841b07eee294bd844f39c69e2e42308584b67d553d"
+      },
+      "plan_sha256": "061529c51ed1cc97990200e3329b8ac0cdb51f6a97ce26ef0e7a916610376e5b"
+    },
+    {
+      "slot": 4,
+      "control": "signal-garden",
+      "source_version": "edited",
+      "revised_question": false,
+      "question_sha256": "064d639c6c5e3d59ed63c5eb51f787c7378b24779a104d9f29a59ea863c8a14f",
+      "source_pin": {
+        "files": 567,
+        "manifest_sha256": "85b9b8764fda00acb633e8841b07eee294bd844f39c69e2e42308584b67d553d"
+      },
+      "plan_sha256": "b97f16f7e27609a10d3eb1b0aa687abc711f1356be589ef2a605295eab58300e"
+    },
+    {
+      "slot": 5,
+      "control": "pond",
+      "source_version": "original",
+      "revised_question": true,
+      "question_sha256": "a39425c93634b3d9c534dd119804c8285a5ef99ebab1688f7e5db19db72ba59d",
+      "source_pin": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      },
+      "plan_sha256": "09ed23f989fca0804b67b37bc801825996b2ff2e3aff8897ab1fb694d9b81937"
+    },
+    {
+      "slot": 6,
+      "control": "pond",
+      "source_version": "original",
+      "revised_question": false,
+      "question_sha256": "11727ce55fb8d4c09245eccc351e42173fc79655fb174a8063da3108846164dc",
+      "source_pin": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      },
+      "plan_sha256": "1ff78e9d8af8bfe884aa70906088cabc2cc5a8c568368d831967ea4def4d9535"
+    },
+    {
+      "slot": 7,
+      "control": "pond",
+      "source_version": "edited",
+      "revised_question": false,
+      "question_sha256": "11727ce55fb8d4c09245eccc351e42173fc79655fb174a8063da3108846164dc",
+      "source_pin": {
+        "files": 567,
+        "manifest_sha256": "14a8d4253b0559fd10758c92aaaf45ae16ca46709a4ad5d597f9ccc88048d0ff"
+      },
+      "plan_sha256": "3356b73efebcbe312264302a8061eea5c87a8e5d62ef454be3e10c05ff92cbca"
+    },
+    {
+      "slot": 8,
+      "control": "pond",
+      "source_version": "edited",
+      "revised_question": true,
+      "question_sha256": "a39425c93634b3d9c534dd119804c8285a5ef99ebab1688f7e5db19db72ba59d",
+      "source_pin": {
+        "files": 567,
+        "manifest_sha256": "14a8d4253b0559fd10758c92aaaf45ae16ca46709a4ad5d597f9ccc88048d0ff"
+      },
+      "plan_sha256": "e46dc47aa9dfe5414329d01c0c553fe5534cfa4b1e7eed428959dfe856aa1de2"
+    }
+  ],
+  "roster_citation_controls": [
+    {
+      "control": "signal-garden",
+      "version": "original",
+      "complete": {
+        "answer_sha256": "8e3dc243f6d8192b580d0002ea723e3fe766ec69bd685ec3373fdaf019bb4cfc",
+        "coverage": true,
+        "missing": []
+      },
+      "first_only": {
+        "answer_sha256": "6fdb98e379370f391f6c66f5b34434dcee9f25c2fe5a3be11760ac30e21ae8ca",
+        "coverage": false,
+        "missing": [
+          "ripple-trigger"
+        ]
+      }
+    },
+    {
+      "control": "signal-garden",
+      "version": "edited",
+      "complete": {
+        "answer_sha256": "8339646e43307828bbcad550fdc47e3d509b81bc5c965b04409a0a6e0b372cd2",
+        "coverage": true,
+        "missing": []
+      },
+      "first_only": {
+        "answer_sha256": "e491d5f9dfc6b96ccddca8c90cfac667fe5407190dff24fe7d12c63190c61c9a",
+        "coverage": false,
+        "missing": [
+          "ripple-trigger"
+        ]
+      }
+    },
+    {
+      "control": "pond",
+      "version": "original",
+      "complete": {
+        "answer_sha256": "79f55886584cfc0952efeb24ba5eec418f4a679a4a8ef126ecc329ebaad1d9ff",
+        "coverage": true,
+        "missing": []
+      },
+      "first_only": {
+        "answer_sha256": "e823b381e195ecc2b29c686d8473a973f7d3d8b0bfe9f495424914cde3728546",
+        "coverage": false,
+        "missing": [
+          "reset-trigger"
+        ]
+      }
+    },
+    {
+      "control": "pond",
+      "version": "edited",
+      "complete": {
+        "answer_sha256": "cf6201608ef85e064455c4a591add0dda6b2a91cc91c709082cee67340c3413f",
+        "coverage": true,
+        "missing": []
+      },
+      "first_only": {
+        "answer_sha256": "8f3ee08ce776433929b4a87b95b564b94c7b843e1cffc60a2e4e9207de8c6604",
+        "coverage": false,
+        "missing": [
+          "reset-trigger"
+        ]
+      }
+    }
+  ]
+}

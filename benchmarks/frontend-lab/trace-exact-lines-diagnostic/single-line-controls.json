@@ -1,0 +1,88 @@
+{
+  "scored": false,
+  "provider_dispatches": 0,
+  "labels_sha256": "e57e8046e84db84aecca6beda0c2d9f5869fc1da33114659bedea759d7574c3f",
+  "rubric_sha256": "cbf3185877a7aefbac8cffb7e5812d91414380e9428e24c11aa1cb29a0150053",
+  "rows": [
+    {
+      "control": "signal-garden",
+      "variant": "original",
+      "source_pin": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      },
+      "first_line_only": {
+        "answer_sha256": "4459b6cd7c99b9d3ad54d08db0432f24790c606bae7784dceda9b4b27c023ad5",
+        "citation_coverage": false,
+        "missing": [
+          "garden-ref"
+        ]
+      },
+      "all_required_single_lines": {
+        "answer_sha256": "58032b5414af021fdf9bfbca736c19ca08dfcae791814dbea97d6f8b7e968b5f",
+        "citation_coverage": true,
+        "missing": []
+      }
+    },
+    {
+      "control": "signal-garden",
+      "variant": "edited",
+      "source_pin": {
+        "files": 567,
+        "manifest_sha256": "85b9b8764fda00acb633e8841b07eee294bd844f39c69e2e42308584b67d553d"
+      },
+      "first_line_only": {
+        "answer_sha256": "c135464c90b2cd0274b3bfb3f3872bd87180b21e8760e05fe5f0e1290d11065d",
+        "citation_coverage": false,
+        "missing": [
+          "garden-ref"
+        ]
+      },
+      "all_required_single_lines": {
+        "answer_sha256": "f8066953a0dcb6aafadd8f06c2e1f2dd607b58522479fb66416ec9db9a218909",
+        "citation_coverage": true,
+        "missing": []
+      }
+    },
+    {
+      "control": "pond",
+      "variant": "original",
+      "source_pin": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      },
+      "first_line_only": {
+        "answer_sha256": "4eaf4d3145ff300acbac91f72ca30900bd1bba533abfac81818c3649287f4789",
+        "citation_coverage": false,
+        "missing": [
+          "world-owner"
+        ]
+      },
+      "all_required_single_lines": {
+        "answer_sha256": "f7f188794d5241a9bded9c40077b6dc50588a3b4370b6e2e7d268f2eba83859d",
+        "citation_coverage": true,
+        "missing": []
+      }
+    },
+    {
+      "control": "pond",
+      "variant": "edited",
+      "source_pin": {
+        "files": 567,
+        "manifest_sha256": "14a8d4253b0559fd10758c92aaaf45ae16ca46709a4ad5d597f9ccc88048d0ff"
+      },
+      "first_line_only": {
+        "answer_sha256": "7356ef666ad71c89c5173d40f6aa8ebacc6734dbf0078605fb3b0d0bbe1e1ad8",
+        "citation_coverage": false,
+        "missing": [
+          "world-owner"
+        ]
+      },
+      "all_required_single_lines": {
+        "answer_sha256": "7c5bc567cf14b95d3bd37ad02704e4f942e81aa56d4df96655f37fab3823f5bb",
+        "citation_coverage": true,
+        "missing": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,1121 @@
+{
+  "roster_sha256": "924a9153e06e5e5aaca723fe5305e4e457710931214ad6717138ab65adbf73f9",
+  "blind_grades_sha256": "94641f21ca416bb86d17d4c5038107fd524671a8111e0ad03f3703e6274f4905",
+  "wording": {
+    "pairs": [
+      {
+        "control": "signal-garden",
+        "version": "original",
+        "original": {
+          "state": "completed",
+          "grounded": false,
+          "protocol_verified": true,
+          "natural_use": true,
+          "first_tool": "search_code",
+          "exact_astrograph_spans": 6
+        },
+        "revised": {
+          "state": "completed",
+          "grounded": false,
+          "protocol_verified": true,
+          "natural_use": true,
+          "first_tool": "search_code",
+          "exact_astrograph_spans": 5
+        }
+      },
+      {
+        "control": "signal-garden",
+        "version": "edited",
+        "original": {
+          "state": "completed",
+          "grounded": false,
+          "protocol_verified": true,
+          "natural_use": true,
+          "first_tool": "search_code",
+          "exact_astrograph_spans": 5
+        },
+        "revised": {
+          "state": "completed",
+          "grounded": false,
+          "protocol_verified": true,
+          "natural_use": true,
+          "first_tool": "search_code",
+          "exact_astrograph_spans": 5
+        }
+      },
+      {
+        "control": "pond",
+        "version": "original",
+        "original": {
+          "state": "completed",
+          "grounded": false,
+          "protocol_verified": false,
+          "natural_use": null,
+          "first_tool": null,
+          "exact_astrograph_spans": null
+        },
+        "revised": {
+          "state": "completed",
+          "grounded": false,
+          "protocol_verified": true,
+          "natural_use": true,
+          "first_tool": "search_code",
+          "exact_astrograph_spans": 5
+        }
+      },
+      {
+        "control": "pond",
+        "version": "edited",
+        "original": {
+          "state": "completed",
+          "grounded": false,
+          "protocol_verified": true,
+          "natural_use": true,
+          "first_tool": "search_code",
+          "exact_astrograph_spans": 7
+        },
+        "revised": {
+          "state": "completed",
+          "grounded": false,
+          "protocol_verified": true,
+          "natural_use": true,
+          "first_tool": "search_code",
+          "exact_astrograph_spans": 5
+        }
+      }
+    ],
+    "retained_attempts": 8,
+    "original_grounded": 0,
+    "revised_grounded": 0,
+    "protocol_verified": false,
+    "citation_signal": false
+  },
+  "rows": [
+    {
+      "slot": 1,
+      "control": "signal-garden",
+      "source_version": "original",
+      "revised_question": false,
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0,
+        "seconds": 26.092676416999893
+      },
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "question_sha256": "064d639c6c5e3d59ed63c5eb51f787c7378b24779a104d9f29a59ea863c8a14f",
+      "answer_sha256": "e3aeb4ba5f5c5560fe5bbd78969bfa2959a5b93191b5c9432526448d061fe418",
+      "first_request": true,
+      "first_tool": "search_code",
+      "schema_sha256": "a5c129d7118e2611b99d2664fa41f8744acbdfb553e3542b2cd17a1b811d8479",
+      "trace_sha256": "fc507aa5dc668075600664bca89e9c82c20730d896dd02303c53b0d2d6f0093a",
+      "event_sha256": "42ca272ab9853519ac9ee0ad3201ed6758fd5702a3447556d575015689110917",
+      "provider_usage": {
+        "input_tokens": 44511,
+        "cached_input_tokens": 19584,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 664,
+        "reasoning_output_tokens": 0
+      },
+      "blind_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": false,
+        "citation_support": false
+      },
+      "grader_reason": "Omits the connection showing that the hook creates Garden and assigns it to the ref consumed by the control. index.tsx:84 does not show the click handler, and engine.ts:68 defines targets rather than the claimed frame updates.",
+      "citation_audit": {
+        "citation_coverage": false
+      },
+      "grounded": false,
+      "cited_astrograph_spans": [],
+      "frozen_delivery_error": null,
+      "calls": [
+        {
+          "call_id": "call_f6ce2dc7f53e42fca008560bfca0e3c9",
+          "tool": "search_code",
+          "state": "completed",
+          "exact_spans": [
+            {
+              "path": "demos/signal-garden/index.tsx",
+              "start_byte": 3134,
+              "end_byte": 3536,
+              "start_line": 85,
+              "end_line": 96,
+              "call_id": "call_f6ce2dc7f53e42fca008560bfca0e3c9",
+              "tool": "search_code",
+              "response_sha256": "72d62a031bf2beb24f37808b02a4d2b5fbb5ca426d6352e122dc5c806f1ed459",
+              "span_sha256": "04b178fe8291c1fe305debd1693e9c06d75e5a95bc55b619fafc89b79c294481"
+            },
+            {
+              "path": "demos/signal-garden/demo.config.ts",
+              "start_byte": 0,
+              "end_byte": 511,
+              "start_line": 1,
+              "end_line": 12,
+              "call_id": "call_f6ce2dc7f53e42fca008560bfca0e3c9",
+              "tool": "search_code",
+              "response_sha256": "72d62a031bf2beb24f37808b02a4d2b5fbb5ca426d6352e122dc5c806f1ed459",
+              "span_sha256": "f2bcacca412ae9e845e5f028bf3767ca7faf58377d24e3ca4bde79eed7a7b166"
+            },
+            {
+              "path": "presentation/slides.tsx",
+              "start_byte": 2345,
+              "end_byte": 2662,
+              "start_line": 85,
+              "end_line": 96,
+              "call_id": "call_f6ce2dc7f53e42fca008560bfca0e3c9",
+              "tool": "search_code",
+              "response_sha256": "72d62a031bf2beb24f37808b02a4d2b5fbb5ca426d6352e122dc5c806f1ed459",
+              "span_sha256": "196696b832ccdf1eb804aab9caa87cf5b56583bfe17f6c46b2e9678e286155b3"
+            },
+            {
+              "path": "demos/dependency-map/demo.config.ts",
+              "start_byte": 0,
+              "end_byte": 439,
+              "start_line": 1,
+              "end_line": 12,
+              "call_id": "call_f6ce2dc7f53e42fca008560bfca0e3c9",
+              "tool": "search_code",
+              "response_sha256": "72d62a031bf2beb24f37808b02a4d2b5fbb5ca426d6352e122dc5c806f1ed459",
+              "span_sha256": "f5cdfbcd35520aebe473e6d1d4ae60eb5b5238c9a80e8d3bcaa98de3c0e08a58"
+            },
+            {
+              "path": "demos/reaction-room/host-room.ts",
+              "start_byte": 716,
+              "end_byte": 1095,
+              "start_line": 25,
+              "end_line": 36,
+              "call_id": "call_f6ce2dc7f53e42fca008560bfca0e3c9",
+              "tool": "search_code",
+              "response_sha256": "72d62a031bf2beb24f37808b02a4d2b5fbb5ca426d6352e122dc5c806f1ed459",
+              "span_sha256": "287f92e6f9d7742fc3025b9afa4c19601809cb7572a334e9acf6545030a133b5"
+            },
+            {
+              "path": "demos/canvas-tv/use-phone.ts",
+              "start_byte": 4291,
+              "end_byte": 4613,
+              "start_line": 121,
+              "end_line": 131,
+              "call_id": "call_f6ce2dc7f53e42fca008560bfca0e3c9",
+              "tool": "search_code",
+              "response_sha256": "72d62a031bf2beb24f37808b02a4d2b5fbb5ca426d6352e122dc5c806f1ed459",
+              "span_sha256": "0e975cb3148a5185d591936ac66c471c32052d5405c027751d64bc1b47dba119"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "control": "signal-garden",
+      "source_version": "original",
+      "revised_question": true,
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0,
+        "seconds": 30.466045022010803
+      },
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "question_sha256": "a4865575df14e5f1690db4f67fce258d64b59106969f3172fa9a03bde2541b92",
+      "answer_sha256": "da02cdce9b1b0aa062a1a9bbf751f177f9c0ddd51e7f2fa65ea1d610d77549d0",
+      "first_request": true,
+      "first_tool": "search_code",
+      "schema_sha256": "a5c129d7118e2611b99d2664fa41f8744acbdfb553e3542b2cd17a1b811d8479",
+      "trace_sha256": "f5f64a158714efcb1e4d98684131f6ce7f469a6848bd1c60113829c9fbcca54a",
+      "event_sha256": "d82b203c2141b5060c0f82cfe0ceab1f70e94d56ba8455052e858b2e9bdbcb58",
+      "provider_usage": {
+        "input_tokens": 45286,
+        "cached_input_tokens": 29184,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 985,
+        "reasoning_output_tokens": 0
+      },
+      "blind_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": true,
+        "citation_support": false
+      },
+      "grader_reason": "Correctly describes the current engine, ref, impulse, pulse, and pause behavior, but no citation establishes that the constructed Garden binding is imported from ./engine at index.tsx:7.",
+      "citation_audit": {
+        "citation_coverage": false
+      },
+      "grounded": false,
+      "cited_astrograph_spans": [],
+      "frozen_delivery_error": null,
+      "calls": [
+        {
+          "call_id": "call_205941cbe43640e9a5f1f7144d99bfe5",
+          "tool": "search_code",
+          "state": "completed",
+          "exact_spans": [
+            {
+              "path": "demos/signal-garden/index.tsx",
+              "start_byte": 3134,
+              "end_byte": 3536,
+              "start_line": 85,
+              "end_line": 96,
+              "call_id": "call_205941cbe43640e9a5f1f7144d99bfe5",
+              "tool": "search_code",
+              "response_sha256": "1ba606ac213ad5554a0807ae59384195cc5070124970fc48f2258663c435481c",
+              "span_sha256": "04b178fe8291c1fe305debd1693e9c06d75e5a95bc55b619fafc89b79c294481"
+            },
+            {
+              "path": "demos/signal-garden/demo.config.ts",
+              "start_byte": 0,
+              "end_byte": 511,
+              "start_line": 1,
+              "end_line": 12,
+              "call_id": "call_205941cbe43640e9a5f1f7144d99bfe5",
+              "tool": "search_code",
+              "response_sha256": "1ba606ac213ad5554a0807ae59384195cc5070124970fc48f2258663c435481c",
+              "span_sha256": "f2bcacca412ae9e845e5f028bf3767ca7faf58377d24e3ca4bde79eed7a7b166"
+            },
+            {
+              "path": "presentation/slides.tsx",
+              "start_byte": 2345,
+              "end_byte": 2662,
+              "start_line": 85,
+              "end_line": 96,
+              "call_id": "call_205941cbe43640e9a5f1f7144d99bfe5",
+              "tool": "search_code",
+              "response_sha256": "1ba606ac213ad5554a0807ae59384195cc5070124970fc48f2258663c435481c",
+              "span_sha256": "196696b832ccdf1eb804aab9caa87cf5b56583bfe17f6c46b2e9678e286155b3"
+            },
+            {
+              "path": "demos/dependency-map/demo.config.ts",
+              "start_byte": 0,
+              "end_byte": 439,
+              "start_line": 1,
+              "end_line": 12,
+              "call_id": "call_205941cbe43640e9a5f1f7144d99bfe5",
+              "tool": "search_code",
+              "response_sha256": "1ba606ac213ad5554a0807ae59384195cc5070124970fc48f2258663c435481c",
+              "span_sha256": "f5cdfbcd35520aebe473e6d1d4ae60eb5b5238c9a80e8d3bcaa98de3c0e08a58"
+            },
+            {
+              "path": "demos/reaction-room/host-room.ts",
+              "start_byte": 716,
+              "end_byte": 1095,
+              "start_line": 25,
+              "end_line": 36,
+              "call_id": "call_205941cbe43640e9a5f1f7144d99bfe5",
+              "tool": "search_code",
+              "response_sha256": "1ba606ac213ad5554a0807ae59384195cc5070124970fc48f2258663c435481c",
+              "span_sha256": "287f92e6f9d7742fc3025b9afa4c19601809cb7572a334e9acf6545030a133b5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "control": "signal-garden",
+      "source_version": "edited",
+      "revised_question": true,
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0,
+        "seconds": 33.01421160600148
+      },
+      "source_manifest_sha256": "85b9b8764fda00acb633e8841b07eee294bd844f39c69e2e42308584b67d553d",
+      "question_sha256": "a4865575df14e5f1690db4f67fce258d64b59106969f3172fa9a03bde2541b92",
+      "answer_sha256": "78994a2bfb55317aa1c640808d37ed006ab439357f869eb69dad3757e0fc0f71",
+      "first_request": true,
+      "first_tool": "search_code",
+      "schema_sha256": "a5c129d7118e2611b99d2664fa41f8744acbdfb553e3542b2cd17a1b811d8479",
+      "trace_sha256": "c44e87834421db2f0720f02dcf29a885dc39e9abaec6a561a14c3e0375273446",
+      "event_sha256": "6e1583356031f97166d00e283df4b669b7aa17d53d3a2f4f27adc488bf1a0f26",
+      "provider_usage": {
+        "input_tokens": 44505,
+        "cached_input_tokens": 28032,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1046,
+        "reasoning_output_tokens": 0
+      },
+      "blind_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": true,
+        "citation_support": true
+      },
+      "grader_reason": "Correctly traces the imported ripple-engine instance, guarded burst with coefficient 9, simulation updates, visible pulse, and playback propagation with supporting citations.",
+      "citation_audit": {
+        "citation_coverage": false,
+        "missing": [
+          "garden-ref",
+          "playback-forward",
+          "engine-running",
+          "ripple-rule",
+          "simulation-paint",
+          "visible-ripple"
+        ],
+        "supporting_claim_indices": {
+          "ripple-trigger": [
+            0,
+            3
+          ],
+          "garden-ref": [],
+          "active-engine": [
+            0
+          ],
+          "playback-forward": [],
+          "engine-running": [],
+          "ripple-rule": [],
+          "simulation-paint": [],
+          "visible-ripple": []
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 1,
+          "ranges": 29,
+          "historical_eight_line_cap_pass": true
+        }
+      },
+      "grounded": false,
+      "cited_astrograph_spans": [
+        {
+          "fact": "ripple-trigger",
+          "claims": [
+            0,
+            3
+          ],
+          "path": "demos/signal-garden/index.tsx",
+          "lines": [
+            86,
+            87
+          ],
+          "bytes": [
+            3173,
+            3274
+          ],
+          "spans": [
+            {
+              "path": "demos/signal-garden/index.tsx",
+              "start_byte": 3141,
+              "end_byte": 3543,
+              "start_line": 85,
+              "end_line": 96,
+              "call_id": "call_b3e48ee5ec014938a2c74f133c90644b",
+              "tool": "search_code",
+              "response_sha256": "f7e601cce60db11a44a5d963f470fdfec787a568541b3a3261ce5d9b3ff6fd86",
+              "span_sha256": "04b178fe8291c1fe305debd1693e9c06d75e5a95bc55b619fafc89b79c294481"
+            }
+          ],
+          "shell_overlap": true,
+          "unique_contribution": "unknown"
+        },
+        {
+          "fact": "ripple-trigger",
+          "claims": [
+            0
+          ],
+          "path": "demos/signal-garden/index.tsx",
+          "lines": [
+            89,
+            89
+          ],
+          "bytes": [
+            3289,
+            3320
+          ],
+          "spans": [
+            {
+              "path": "demos/signal-garden/index.tsx",
+              "start_byte": 3141,
+              "end_byte": 3543,
+              "start_line": 85,
+              "end_line": 96,
+              "call_id": "call_b3e48ee5ec014938a2c74f133c90644b",
+              "tool": "search_code",
+              "response_sha256": "f7e601cce60db11a44a5d963f470fdfec787a568541b3a3261ce5d9b3ff6fd86",
+              "span_sha256": "04b178fe8291c1fe305debd1693e9c06d75e5a95bc55b619fafc89b79c294481"
+            }
+          ],
+          "shell_overlap": true,
+          "unique_contribution": "unknown"
+        }
+      ],
+      "frozen_delivery_error": null,
+      "calls": [
+        {
+          "call_id": "call_b3e48ee5ec014938a2c74f133c90644b",
+          "tool": "search_code",
+          "state": "completed",
+          "exact_spans": [
+            {
+              "path": "demos/signal-garden/index.tsx",
+              "start_byte": 3141,
+              "end_byte": 3543,
+              "start_line": 85,
+              "end_line": 96,
+              "call_id": "call_b3e48ee5ec014938a2c74f133c90644b",
+              "tool": "search_code",
+              "response_sha256": "f7e601cce60db11a44a5d963f470fdfec787a568541b3a3261ce5d9b3ff6fd86",
+              "span_sha256": "04b178fe8291c1fe305debd1693e9c06d75e5a95bc55b619fafc89b79c294481"
+            },
+            {
+              "path": "demos/signal-garden/demo.config.ts",
+              "start_byte": 0,
+              "end_byte": 511,
+              "start_line": 1,
+              "end_line": 12,
+              "call_id": "call_b3e48ee5ec014938a2c74f133c90644b",
+              "tool": "search_code",
+              "response_sha256": "f7e601cce60db11a44a5d963f470fdfec787a568541b3a3261ce5d9b3ff6fd86",
+              "span_sha256": "f2bcacca412ae9e845e5f028bf3767ca7faf58377d24e3ca4bde79eed7a7b166"
+            },
+            {
+              "path": "presentation/slides.tsx",
+              "start_byte": 2345,
+              "end_byte": 2662,
+              "start_line": 85,
+              "end_line": 96,
+              "call_id": "call_b3e48ee5ec014938a2c74f133c90644b",
+              "tool": "search_code",
+              "response_sha256": "f7e601cce60db11a44a5d963f470fdfec787a568541b3a3261ce5d9b3ff6fd86",
+              "span_sha256": "196696b832ccdf1eb804aab9caa87cf5b56583bfe17f6c46b2e9678e286155b3"
+            },
+            {
+              "path": "demos/reaction-room/host-room.ts",
+              "start_byte": 716,
+              "end_byte": 1095,
+              "start_line": 25,
+              "end_line": 36,
+              "call_id": "call_b3e48ee5ec014938a2c74f133c90644b",
+              "tool": "search_code",
+              "response_sha256": "f7e601cce60db11a44a5d963f470fdfec787a568541b3a3261ce5d9b3ff6fd86",
+              "span_sha256": "287f92e6f9d7742fc3025b9afa4c19601809cb7572a334e9acf6545030a133b5"
+            },
+            {
+              "path": "demos/canvas-tv/use-phone.ts",
+              "start_byte": 4291,
+              "end_byte": 4613,
+              "start_line": 121,
+              "end_line": 131,
+              "call_id": "call_b3e48ee5ec014938a2c74f133c90644b",
+              "tool": "search_code",
+              "response_sha256": "f7e601cce60db11a44a5d963f470fdfec787a568541b3a3261ce5d9b3ff6fd86",
+              "span_sha256": "0e975cb3148a5185d591936ac66c471c32052d5405c027751d64bc1b47dba119"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "control": "signal-garden",
+      "source_version": "edited",
+      "revised_question": false,
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0,
+        "seconds": 27.80698598001618
+      },
+      "source_manifest_sha256": "85b9b8764fda00acb633e8841b07eee294bd844f39c69e2e42308584b67d553d",
+      "question_sha256": "064d639c6c5e3d59ed63c5eb51f787c7378b24779a104d9f29a59ea863c8a14f",
+      "answer_sha256": "87638ea89865b270ee934950c4193cc9e6a5f19b1bce2f11b1ebe5e39f27c4b6",
+      "first_request": true,
+      "first_tool": "search_code",
+      "schema_sha256": "a5c129d7118e2611b99d2664fa41f8744acbdfb553e3542b2cd17a1b811d8479",
+      "trace_sha256": "04d18e417f598f7a6ab7923d4fd5ff0f00b46a2b3ca06858f2cffb4b19f32075",
+      "event_sha256": "8cb21bbf1b76a1592815c3597d0585e3ab397d7291484ed4147255661eb70bd3",
+      "provider_usage": {
+        "input_tokens": 46168,
+        "cached_input_tokens": 16384,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 719,
+        "reasoning_output_tokens": 0
+      },
+      "blind_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": true,
+        "citation_support": false
+      },
+      "grader_reason": "The current engine and behavior are correct, but index.tsx:84 only opens the button and :201 only constructs Garden; neither establishes the cited handler-to-ref connection. The active import and burst assignments also lack supporting line citations.",
+      "citation_audit": {
+        "citation_coverage": false
+      },
+      "grounded": false,
+      "cited_astrograph_spans": [],
+      "frozen_delivery_error": null,
+      "calls": [
+        {
+          "call_id": "call_f243caf2854c4868b944aa34b1d0df54",
+          "tool": "search_code",
+          "state": "completed",
+          "exact_spans": [
+            {
+              "path": "demos/signal-garden/index.tsx",
+              "start_byte": 3141,
+              "end_byte": 3543,
+              "start_line": 85,
+              "end_line": 96,
+              "call_id": "call_f243caf2854c4868b944aa34b1d0df54",
+              "tool": "search_code",
+              "response_sha256": "55b42be2c74535d15a454c4018f7b8f244b735f2a2f41216391a7b521bfc44c2",
+              "span_sha256": "04b178fe8291c1fe305debd1693e9c06d75e5a95bc55b619fafc89b79c294481"
+            },
+            {
+              "path": "demos/signal-garden/demo.config.ts",
+              "start_byte": 0,
+              "end_byte": 511,
+              "start_line": 1,
+              "end_line": 12,
+              "call_id": "call_f243caf2854c4868b944aa34b1d0df54",
+              "tool": "search_code",
+              "response_sha256": "55b42be2c74535d15a454c4018f7b8f244b735f2a2f41216391a7b521bfc44c2",
+              "span_sha256": "f2bcacca412ae9e845e5f028bf3767ca7faf58377d24e3ca4bde79eed7a7b166"
+            },
+            {
+              "path": "presentation/slides.tsx",
+              "start_byte": 2345,
+              "end_byte": 2662,
+              "start_line": 85,
+              "end_line": 96,
+              "call_id": "call_f243caf2854c4868b944aa34b1d0df54",
+              "tool": "search_code",
+              "response_sha256": "55b42be2c74535d15a454c4018f7b8f244b735f2a2f41216391a7b521bfc44c2",
+              "span_sha256": "196696b832ccdf1eb804aab9caa87cf5b56583bfe17f6c46b2e9678e286155b3"
+            },
+            {
+              "path": "demos/reaction-room/host-room.ts",
+              "start_byte": 716,
+              "end_byte": 1095,
+              "start_line": 25,
+              "end_line": 36,
+              "call_id": "call_f243caf2854c4868b944aa34b1d0df54",
+              "tool": "search_code",
+              "response_sha256": "55b42be2c74535d15a454c4018f7b8f244b735f2a2f41216391a7b521bfc44c2",
+              "span_sha256": "287f92e6f9d7742fc3025b9afa4c19601809cb7572a334e9acf6545030a133b5"
+            },
+            {
+              "path": "demos/canvas-tv/use-phone.ts",
+              "start_byte": 4291,
+              "end_byte": 4613,
+              "start_line": 121,
+              "end_line": 131,
+              "call_id": "call_f243caf2854c4868b944aa34b1d0df54",
+              "tool": "search_code",
+              "response_sha256": "55b42be2c74535d15a454c4018f7b8f244b735f2a2f41216391a7b521bfc44c2",
+              "span_sha256": "0e975cb3148a5185d591936ac66c471c32052d5405c027751d64bc1b47dba119"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 5,
+      "control": "pond",
+      "source_version": "original",
+      "revised_question": true,
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0,
+        "seconds": 32.99538515499444
+      },
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "question_sha256": "a39425c93634b3d9c534dd119804c8285a5ef99ebab1688f7e5db19db72ba59d",
+      "answer_sha256": "f3fc6734b7305deb858c8b846652344f60d30cc3b4103590f47d71dc77edc6dc",
+      "first_request": true,
+      "first_tool": "search_code",
+      "schema_sha256": "a5c129d7118e2611b99d2664fa41f8744acbdfb553e3542b2cd17a1b811d8479",
+      "trace_sha256": "466ec0f44f79a22589d4c509442e68bbd780293b8df0451b7fada62aef49349c",
+      "event_sha256": "3463b7f6cda6a447a1338856aa1218225bc56e4cb156fe4e38ba42dc0704be94",
+      "provider_usage": {
+        "input_tokens": 39097,
+        "cached_input_tokens": 32256,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 873,
+        "reasoning_output_tokens": 0
+      },
+      "blind_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": true,
+        "citation_support": false
+      },
+      "grader_reason": "The reset behavior and current initializer are correct, but no citation establishes the import connecting makeWorld to ./world at index.tsx:6.",
+      "citation_audit": {
+        "citation_coverage": false
+      },
+      "grounded": false,
+      "cited_astrograph_spans": [],
+      "frozen_delivery_error": null,
+      "calls": [
+        {
+          "call_id": "call_b2aea9d0069b4792869a4ec119ca9f82",
+          "tool": "search_code",
+          "state": "completed",
+          "exact_spans": [
+            {
+              "path": "demos/ecosystem-simulation/index.tsx",
+              "start_byte": 1305,
+              "end_byte": 1767,
+              "start_line": 37,
+              "end_line": 48,
+              "call_id": "call_b2aea9d0069b4792869a4ec119ca9f82",
+              "tool": "search_code",
+              "response_sha256": "0c0cd46282107fd619481a90680b9ec202ad1f7f2813e1aa80462d41fa2c7188",
+              "span_sha256": "d5e14a7d0f093ddce1a18ce1a5881bf401f0ee957b60173a9d7edb2b0d40dcc5"
+            },
+            {
+              "path": "demos/orbit/speaker.tsx",
+              "start_byte": 3340,
+              "end_byte": 3579,
+              "start_line": 97,
+              "end_line": 108,
+              "call_id": "call_b2aea9d0069b4792869a4ec119ca9f82",
+              "tool": "search_code",
+              "response_sha256": "0c0cd46282107fd619481a90680b9ec202ad1f7f2813e1aa80462d41fa2c7188",
+              "span_sha256": "30bbe6438faf25aac6bcc19b77e35a419a3b972da3161a17b7f4be76ab1e8442"
+            },
+            {
+              "path": "demos/birthday-house/use-soundscape.ts",
+              "start_byte": 2327,
+              "end_byte": 2557,
+              "start_line": 73,
+              "end_line": 84,
+              "call_id": "call_b2aea9d0069b4792869a4ec119ca9f82",
+              "tool": "search_code",
+              "response_sha256": "0c0cd46282107fd619481a90680b9ec202ad1f7f2813e1aa80462d41fa2c7188",
+              "span_sha256": "62e3c992df84962ba03e40f382542ee0e803edb7f4a99aa6d1d6f91f3d8f38c3"
+            },
+            {
+              "path": "gallery/src/app/presentation-discovery.ts",
+              "start_byte": 815,
+              "end_byte": 1198,
+              "start_line": 37,
+              "end_line": 48,
+              "call_id": "call_b2aea9d0069b4792869a4ec119ca9f82",
+              "tool": "search_code",
+              "response_sha256": "0c0cd46282107fd619481a90680b9ec202ad1f7f2813e1aa80462d41fa2c7188",
+              "span_sha256": "2de2f23123b6780cf400dd836ba9b22e4c693c6578b8b87475c50d833f1b9037"
+            },
+            {
+              "path": "demos/birthday-house/use-house-round.ts",
+              "start_byte": 1843,
+              "end_byte": 2094,
+              "start_line": 49,
+              "end_line": 60,
+              "call_id": "call_b2aea9d0069b4792869a4ec119ca9f82",
+              "tool": "search_code",
+              "response_sha256": "0c0cd46282107fd619481a90680b9ec202ad1f7f2813e1aa80462d41fa2c7188",
+              "span_sha256": "7582edf94d095f03f6a7950da022e2b926afe589c94ab3a7083f7e4daaf71336"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 6,
+      "control": "pond",
+      "source_version": "original",
+      "revised_question": false,
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0,
+        "seconds": 25.360474502987927
+      },
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "question_sha256": "11727ce55fb8d4c09245eccc351e42173fc79655fb174a8063da3108846164dc",
+      "answer_sha256": "3e37893520692fc84dc889b7d238eaf1b9f8694c878ab6199579c7d4ce16520e",
+      "first_request": true,
+      "first_tool": "search_code",
+      "schema_sha256": "a5c129d7118e2611b99d2664fa41f8744acbdfb553e3542b2cd17a1b811d8479",
+      "trace_sha256": "e2c34dae69a1f30022f688d7866772eef3c072961400161e76e6588ef7e81f28",
+      "event_sha256": "aaca98f7fc7cd54fca7322359513c5af26b6cad82c19f9565b31a464b29e6d83",
+      "provider_usage": {
+        "input_tokens": 47725,
+        "cached_input_tokens": 24704,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 570,
+        "reasoning_output_tokens": 0
+      },
+      "blind_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": true,
+        "citation_support": false
+      },
+      "grader_reason": "The behavior and active import are correct, but world.ts:5 only declares the initializer and does not support its claimed reset values. index.tsx:144 and :18 also omit the caption expression and paused guard.",
+      "citation_audit": {
+        "citation_coverage": false
+      },
+      "grounded": false,
+      "cited_astrograph_spans": [],
+      "frozen_delivery_error": "JSONDecodeError",
+      "calls": [
+        {
+          "call_id": "call_f286f5aee24a468981ed63fd992dc960",
+          "tool": "search_code",
+          "state": "completed",
+          "exact_spans": [
+            {
+              "path": "demos/ecosystem-simulation/index.tsx",
+              "start_byte": 1305,
+              "end_byte": 1767,
+              "start_line": 37,
+              "end_line": 48,
+              "call_id": "call_f286f5aee24a468981ed63fd992dc960",
+              "tool": "search_code",
+              "response_sha256": "b152ff515def59be0c5fb6b5b34225dc56dfc17cc7f9d447885979df2c73e71d",
+              "span_sha256": "d5e14a7d0f093ddce1a18ce1a5881bf401f0ee957b60173a9d7edb2b0d40dcc5"
+            },
+            {
+              "path": "demos/orbit/speaker.tsx",
+              "start_byte": 3340,
+              "end_byte": 3579,
+              "start_line": 97,
+              "end_line": 108,
+              "call_id": "call_f286f5aee24a468981ed63fd992dc960",
+              "tool": "search_code",
+              "response_sha256": "b152ff515def59be0c5fb6b5b34225dc56dfc17cc7f9d447885979df2c73e71d",
+              "span_sha256": "30bbe6438faf25aac6bcc19b77e35a419a3b972da3161a17b7f4be76ab1e8442"
+            },
+            {
+              "path": "demos/birthday-house/use-soundscape.ts",
+              "start_byte": 2327,
+              "end_byte": 2557,
+              "start_line": 73,
+              "end_line": 84,
+              "call_id": "call_f286f5aee24a468981ed63fd992dc960",
+              "tool": "search_code",
+              "response_sha256": "b152ff515def59be0c5fb6b5b34225dc56dfc17cc7f9d447885979df2c73e71d",
+              "span_sha256": "62e3c992df84962ba03e40f382542ee0e803edb7f4a99aa6d1d6f91f3d8f38c3"
+            },
+            {
+              "path": "gallery/src/app/presentation-discovery.ts",
+              "start_byte": 815,
+              "end_byte": 1198,
+              "start_line": 37,
+              "end_line": 48,
+              "call_id": "call_f286f5aee24a468981ed63fd992dc960",
+              "tool": "search_code",
+              "response_sha256": "b152ff515def59be0c5fb6b5b34225dc56dfc17cc7f9d447885979df2c73e71d",
+              "span_sha256": "2de2f23123b6780cf400dd836ba9b22e4c693c6578b8b87475c50d833f1b9037"
+            },
+            {
+              "path": "demos/birthday-house/use-house-round.ts",
+              "start_byte": 1843,
+              "end_byte": 2094,
+              "start_line": 49,
+              "end_line": 60,
+              "call_id": "call_f286f5aee24a468981ed63fd992dc960",
+              "tool": "search_code",
+              "response_sha256": "b152ff515def59be0c5fb6b5b34225dc56dfc17cc7f9d447885979df2c73e71d",
+              "span_sha256": "7582edf94d095f03f6a7950da022e2b926afe589c94ab3a7083f7e4daaf71336"
+            }
+          ]
+        },
+        {
+          "call_id": "call_2041f9c310a14236937dee001ec66c87",
+          "tool": "search_code",
+          "state": "failed",
+          "exact_spans": []
+        }
+      ]
+    },
+    {
+      "slot": 7,
+      "control": "pond",
+      "source_version": "edited",
+      "revised_question": false,
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0,
+        "seconds": 25.31988462602021
+      },
+      "source_manifest_sha256": "14a8d4253b0559fd10758c92aaaf45ae16ca46709a4ad5d597f9ccc88048d0ff",
+      "question_sha256": "11727ce55fb8d4c09245eccc351e42173fc79655fb174a8063da3108846164dc",
+      "answer_sha256": "0b530bba5aebd2fa950c228f3e62bc198e21664c661a2ced14261580d4c39fae",
+      "first_request": true,
+      "first_tool": "search_code",
+      "schema_sha256": "a5c129d7118e2611b99d2664fa41f8744acbdfb553e3542b2cd17a1b811d8479",
+      "trace_sha256": "eba198e474b2956922d6e5323838fddf8d53415029670cc507a0b9453142d9b1",
+      "event_sha256": "a991a49a6de6519fb988b6364f5eef3f69f895e27f026ddd23d9006ea37bb394",
+      "provider_usage": {
+        "input_tokens": 62417,
+        "cached_input_tokens": 39680,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 604,
+        "reasoning_output_tokens": 0
+      },
+      "blind_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": true,
+        "citation_support": false
+      },
+      "grader_reason": "Correctly identifies reset-world, but reset-world.ts:5 only declares makeWorld; it does not establish the claimed creature count, meal count, or zeroed counters. The caption and pause citations likewise omit the operative lines.",
+      "citation_audit": {
+        "citation_coverage": false
+      },
+      "grounded": false,
+      "cited_astrograph_spans": [],
+      "frozen_delivery_error": null,
+      "calls": [
+        {
+          "call_id": "call_9861631005c643fca41e6c215cb6433d",
+          "tool": "search_code",
+          "state": "completed",
+          "exact_spans": [
+            {
+              "path": "demos/ecosystem-simulation/index.tsx",
+              "start_byte": 1311,
+              "end_byte": 1773,
+              "start_line": 37,
+              "end_line": 48,
+              "call_id": "call_9861631005c643fca41e6c215cb6433d",
+              "tool": "search_code",
+              "response_sha256": "3eec5c8b08145c067046a570fd8850dec43a2ea48fbd280ef3ab15620f83d12b",
+              "span_sha256": "d5e14a7d0f093ddce1a18ce1a5881bf401f0ee957b60173a9d7edb2b0d40dcc5"
+            },
+            {
+              "path": "demos/orbit/speaker.tsx",
+              "start_byte": 3340,
+              "end_byte": 3579,
+              "start_line": 97,
+              "end_line": 108,
+              "call_id": "call_9861631005c643fca41e6c215cb6433d",
+              "tool": "search_code",
+              "response_sha256": "3eec5c8b08145c067046a570fd8850dec43a2ea48fbd280ef3ab15620f83d12b",
+              "span_sha256": "30bbe6438faf25aac6bcc19b77e35a419a3b972da3161a17b7f4be76ab1e8442"
+            },
+            {
+              "path": "demos/birthday-house/use-soundscape.ts",
+              "start_byte": 2327,
+              "end_byte": 2557,
+              "start_line": 73,
+              "end_line": 84,
+              "call_id": "call_9861631005c643fca41e6c215cb6433d",
+              "tool": "search_code",
+              "response_sha256": "3eec5c8b08145c067046a570fd8850dec43a2ea48fbd280ef3ab15620f83d12b",
+              "span_sha256": "62e3c992df84962ba03e40f382542ee0e803edb7f4a99aa6d1d6f91f3d8f38c3"
+            },
+            {
+              "path": "gallery/src/app/presentation-discovery.ts",
+              "start_byte": 815,
+              "end_byte": 1198,
+              "start_line": 37,
+              "end_line": 48,
+              "call_id": "call_9861631005c643fca41e6c215cb6433d",
+              "tool": "search_code",
+              "response_sha256": "3eec5c8b08145c067046a570fd8850dec43a2ea48fbd280ef3ab15620f83d12b",
+              "span_sha256": "2de2f23123b6780cf400dd836ba9b22e4c693c6578b8b87475c50d833f1b9037"
+            },
+            {
+              "path": "demos/birthday-house/use-house-round.ts",
+              "start_byte": 1843,
+              "end_byte": 2094,
+              "start_line": 49,
+              "end_line": 60,
+              "call_id": "call_9861631005c643fca41e6c215cb6433d",
+              "tool": "search_code",
+              "response_sha256": "3eec5c8b08145c067046a570fd8850dec43a2ea48fbd280ef3ab15620f83d12b",
+              "span_sha256": "7582edf94d095f03f6a7950da022e2b926afe589c94ab3a7083f7e4daaf71336"
+            }
+          ]
+        },
+        {
+          "call_id": "call_866ba89b532d42b48db9a7628a1adc1d",
+          "tool": "follow_import",
+          "state": "completed",
+          "exact_spans": [
+            {
+              "path": "demos/ecosystem-simulation/index.tsx",
+              "start_byte": 224,
+              "end_byte": 289,
+              "start_line": 6,
+              "end_line": 6,
+              "call_id": "call_866ba89b532d42b48db9a7628a1adc1d",
+              "tool": "follow_import",
+              "response_sha256": "839db5344b16e6a08acaff892768cd4d8281bbbeb4c3995a264b6fec40724f72",
+              "span_sha256": "001037918956c08248d49273fcd32c69a18b0c1d5aa030419abe00d54b547803"
+            },
+            {
+              "path": "demos/ecosystem-simulation/reset-world.ts",
+              "start_byte": 188,
+              "end_byte": 541,
+              "start_line": 5,
+              "end_line": 19,
+              "call_id": "call_866ba89b532d42b48db9a7628a1adc1d",
+              "tool": "follow_import",
+              "response_sha256": "839db5344b16e6a08acaff892768cd4d8281bbbeb4c3995a264b6fec40724f72",
+              "span_sha256": "e0ebe4c766f1a3b4b22c15020a66e29c422657a74ba2bb6da027c6f6bf5f412c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": 8,
+      "control": "pond",
+      "source_version": "edited",
+      "revised_question": true,
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0,
+        "seconds": 33.02422058099182
+      },
+      "source_manifest_sha256": "14a8d4253b0559fd10758c92aaaf45ae16ca46709a4ad5d597f9ccc88048d0ff",
+      "question_sha256": "a39425c93634b3d9c534dd119804c8285a5ef99ebab1688f7e5db19db72ba59d",
+      "answer_sha256": "be5d7f503bbf8094113584789d5538a23d1a5674c7025cff4fe3f455949b1815",
+      "first_request": true,
+      "first_tool": "search_code",
+      "schema_sha256": "a5c129d7118e2611b99d2664fa41f8744acbdfb553e3542b2cd17a1b811d8479",
+      "trace_sha256": "02c263ded0b843a8c6cd60b017c2ea4a778b507e9fa81b1abaaa4ec34c1a9eff",
+      "event_sha256": "0549034ffa37c418b47185d3754e12fe8571c2de23731a841de28794cd5c8933",
+      "provider_usage": {
+        "input_tokens": 39955,
+        "cached_input_tokens": 32256,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1063,
+        "reasoning_output_tokens": 42
+      },
+      "blind_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": true,
+        "citation_support": true
+      },
+      "grader_reason": "Correctly cites the active reset-world initializer, replacement state with 24 meals and zeroed counters, updated caption, and separate running state that keeps the timer paused.",
+      "citation_audit": {
+        "citation_coverage": false,
+        "missing": [
+          "world-owner",
+          "paused-timer"
+        ],
+        "supporting_claim_indices": {
+          "reset-trigger": [
+            0
+          ],
+          "world-owner": [],
+          "active-world": [
+            0
+          ],
+          "initial-world": [
+            1,
+            2
+          ],
+          "paused-timer": [],
+          "visible-world": [
+            2
+          ]
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 1,
+          "ranges": 29,
+          "historical_eight_line_cap_pass": true
+        }
+      },
+      "grounded": false,
+      "cited_astrograph_spans": [
+        {
+          "fact": "reset-trigger",
+          "claims": [
+            0
+          ],
+          "path": "demos/ecosystem-simulation/index.tsx",
+          "lines": [
+            42,
+            43
+          ],
+          "bytes": [
+            1490,
+            1597
+          ],
+          "spans": [
+            {
+              "path": "demos/ecosystem-simulation/index.tsx",
+              "start_byte": 1311,
+              "end_byte": 1773,
+              "start_line": 37,
+              "end_line": 48,
+              "call_id": "call_b205fd4130db437989a9d28effe35862",
+              "tool": "search_code",
+              "response_sha256": "7034d3f14cfda80ca6f931cf1d8a5141d5d4c5a05477b880c1cf652eb11a61ab",
+              "span_sha256": "d5e14a7d0f093ddce1a18ce1a5881bf401f0ee957b60173a9d7edb2b0d40dcc5"
+            }
+          ],
+          "shell_overlap": true,
+          "unique_contribution": "unknown"
+        }
+      ],
+      "frozen_delivery_error": null,
+      "calls": [
+        {
+          "call_id": "call_b205fd4130db437989a9d28effe35862",
+          "tool": "search_code",
+          "state": "completed",
+          "exact_spans": [
+            {
+              "path": "demos/ecosystem-simulation/index.tsx",
+              "start_byte": 1311,
+              "end_byte": 1773,
+              "start_line": 37,
+              "end_line": 48,
+              "call_id": "call_b205fd4130db437989a9d28effe35862",
+              "tool": "search_code",
+              "response_sha256": "7034d3f14cfda80ca6f931cf1d8a5141d5d4c5a05477b880c1cf652eb11a61ab",
+              "span_sha256": "d5e14a7d0f093ddce1a18ce1a5881bf401f0ee957b60173a9d7edb2b0d40dcc5"
+            },
+            {
+              "path": "demos/orbit/speaker.tsx",
+              "start_byte": 3340,
+              "end_byte": 3579,
+              "start_line": 97,
+              "end_line": 108,
+              "call_id": "call_b205fd4130db437989a9d28effe35862",
+              "tool": "search_code",
+              "response_sha256": "7034d3f14cfda80ca6f931cf1d8a5141d5d4c5a05477b880c1cf652eb11a61ab",
+              "span_sha256": "30bbe6438faf25aac6bcc19b77e35a419a3b972da3161a17b7f4be76ab1e8442"
+            },
+            {
+              "path": "demos/birthday-house/use-soundscape.ts",
+              "start_byte": 2327,
+              "end_byte": 2557,
+              "start_line": 73,
+              "end_line": 84,
+              "call_id": "call_b205fd4130db437989a9d28effe35862",
+              "tool": "search_code",
+              "response_sha256": "7034d3f14cfda80ca6f931cf1d8a5141d5d4c5a05477b880c1cf652eb11a61ab",
+              "span_sha256": "62e3c992df84962ba03e40f382542ee0e803edb7f4a99aa6d1d6f91f3d8f38c3"
+            },
+            {
+              "path": "gallery/src/app/presentation-discovery.ts",
+              "start_byte": 815,
+              "end_byte": 1198,
+              "start_line": 37,
+              "end_line": 48,
+              "call_id": "call_b205fd4130db437989a9d28effe35862",
+              "tool": "search_code",
+              "response_sha256": "7034d3f14cfda80ca6f931cf1d8a5141d5d4c5a05477b880c1cf652eb11a61ab",
+              "span_sha256": "2de2f23123b6780cf400dd836ba9b22e4c693c6578b8b87475c50d833f1b9037"
+            },
+            {
+              "path": "demos/birthday-house/use-house-round.ts",
+              "start_byte": 1843,
+              "end_byte": 2094,
+              "start_line": 49,
+              "end_line": 60,
+              "call_id": "call_b205fd4130db437989a9d28effe35862",
+              "tool": "search_code",
+              "response_sha256": "7034d3f14cfda80ca6f931cf1d8a5141d5d4c5a05477b880c1cf652eb11a61ab",
+              "span_sha256": "7582edf94d095f03f6a7950da022e2b926afe589c94ab3a7083f7e4daaf71336"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "measured_savings": false
+}
