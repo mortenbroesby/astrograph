@@ -42,7 +42,16 @@ impl Session {
                         _ => return Err(invalid("invalid max_result_bytes")),
                     },
                 };
-                match local_import::follow(root, Path::new(path), name) {
+                let use_line = args
+                    .get("use_line")
+                    .map(|v| {
+                        v.as_u64()
+                            .and_then(|n| usize::try_from(n).ok())
+                            .filter(|n| *n > 0)
+                            .ok_or_else(|| invalid("use_line requires a positive source line"))
+                    })
+                    .transpose()?;
+                match local_import::follow_at(root, Path::new(path), name, use_line) {
                     Ok(value) => response::import_result(value, budget),
                     Err(e) => response::discovery_error(&e, budget),
                 }
@@ -150,7 +159,13 @@ impl Session {
                     }
                 };
                 match result {
-                    Ok(result) => response::search_result(result, max_result_bytes, store, format),
+                    Ok(result) => response::search_result(
+                        result,
+                        max_result_bytes,
+                        store,
+                        format,
+                        include.is_some(),
+                    ),
                     Err(e) => response::discovery_error(&e, max_result_bytes),
                 }
             }

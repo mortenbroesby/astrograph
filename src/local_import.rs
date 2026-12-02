@@ -47,6 +47,29 @@ fn target_path(importer: &Path, specifier: &str) -> Option<PathBuf> {
     Some(path)
 }
 
+// TypeScript and runtime loaders can prefer different suffixes. When the
+// caller asks about an actual use, decline an extensionless link if there is
+// another same-stem file or directory, even one ignored by source discovery.
+fn has_unique_filename(path: &Path) -> bool {
+    let (Some(parent), Some(stem)) = (path.parent(), path.file_stem()) else {
+        return false;
+    };
+    let Ok(mut entries) = std::fs::read_dir(parent) else {
+        return false;
+    };
+    entries.all(|entry| {
+        let Ok(entry) = entry else { return false };
+        let other = entry.path();
+        other == path
+            || !(other
+                .file_name()
+                .is_some_and(|n| n.eq_ignore_ascii_case(stem))
+                || other
+                    .file_stem()
+                    .is_some_and(|n| n.eq_ignore_ascii_case(stem)))
+    })
+}
+
 // Only plain, local JSON configurations with settings compatible with this
 // direct-file lookup can establish a binding. Never follow a config outside
 // the checkout or through a symlink; read_source also bounds each read.
@@ -121,7 +144,67 @@ fn config_allows_lookup(root: &Path, importer: &Path) -> bool {
     true
 }
 
+// A module-level import does not prove that the name at a particular use
+// resolves to it. Only accept simple reads when every other occurrence can
+// also be accounted for. Unsupported bindings keep the result unresolved.
+fn unique_use<'a>(
+    root: Node<'a>,
+    binding: Node<'a>,
+    source: &str,
+    name: &str,
+    line: usize,
+) -> Option<Node<'a>> {
+    let mut matched = None;
+    let mut pending = vec![root];
+    let mut cursor = root.walk();
+    while let Some(node) = pending.pop() {
+        let kind = node.kind();
+        if kind == "with_statement" {
+            return None;
+        }
+        if node.child_count() != 0 {
+            pending.extend(node.named_children(&mut cursor));
+            continue;
+        }
+        if !kind.contains("identifier") || node == binding {
+            continue;
+        }
+        let spelling = &source[node.byte_range()];
+        if spelling.contains('\\') {
+            return None;
+        }
+        if spelling != name {
+            continue;
+        }
+        let parent = node.parent()?;
+        // A type query reads the type of the value. It cannot bind the runtime name.
+        if kind == "identifier" && parent.kind() == "type_query" {
+            continue;
+        }
+        let is_read = kind == "identifier"
+            && (parent.kind() == "jsx_expression"
+                || parent.kind() == "call_expression"
+                    && parent.child_by_field_name("function") == Some(node));
+        if !is_read {
+            return None;
+        }
+        if node.start_position().row + 1 == line && matched.replace(node).is_some() {
+            return None;
+        }
+    }
+    matched
+}
+
 pub(crate) fn follow(root: &Path, path: &Path, name: &str) -> io::Result<Value> {
+    follow_at(root, path, name, None)
+}
+
+pub(crate) fn follow_at(
+    root: &Path,
+    path: &Path,
+    name: &str,
+    use_line: Option<usize>,
+) -> io::Result<Value> {
     let paths = walker::discover(root)?;
     if !paths.iter().any(|p| p == path) {
         return Err(io::Error::new(
@@ -154,6 +237,7 @@ pub(crate) fn follow(root: &Path, path: &Path, name: &str) -> io::Result<Value> 
                 if &source[local.byte_range()] == name {
                     found.push((
                         statement,
+                        local,
                         source[original.byte_range()].to_owned(),
                         source[module.byte_range()].to_owned(),
                     ));
@@ -166,7 +250,26 @@ pub(crate) fn follow(root: &Path, path: &Path, name: &str) -> io::Result<Value> 
     if found.len() != 1 {
         return Ok(json!({"status":"unresolved","reason":"import not uniquely found"}));
     }
-    let (site, original, quoted) = &found[0];
+    let (site, local, original, quoted) = &found[0];
+    let use_site = if let Some(line) = use_line {
+        let type_only = [Some(*site), local.parent()]
+            .into_iter()
+            .flatten()
+            .any(|n| {
+                let mut cursor = n.walk();
+                n.children(&mut cursor).any(|token| token.kind() == "type")
+            });
+        let Some(node) =
+            unique_use(tree.root_node(), *local, &source, name, line).filter(|_| !type_only)
+        else {
+            return Ok(
+                json!({"status":"unresolved","reason":"use site does not uniquely confirm this import"}),
+            );
+        };
+        Some(endpoint(path, &source, node))
+    } else {
+        None
+    };
     let import = endpoint(path, &source, *site);
     let unresolved = || json!({"status":"unresolved","kind":"import","import":import,"reason":"destination not uniquely confirmed"});
     let Some(specifier) = quoted
@@ -182,7 +285,8 @@ pub(crate) fn follow(root: &Path, path: &Path, name: &str) -> io::Result<Value> 
     if !config_allows_lookup(root, path) {
         return Ok(unresolved());
     }
-    let candidates: Vec<_> = if base.extension().is_some() {
+    let extensionless = base.extension().is_none();
+    let candidates: Vec<_> = if !extensionless {
         vec![base]
     } else {
         vec![base.with_extension("ts"), base.with_extension("tsx")]
@@ -205,6 +309,12 @@ pub(crate) fn follow(root: &Path, path: &Path, name: &str) -> io::Result<Value> 
     let Some(target) = search::read_source(root, destination) else {
         return Ok(unresolved());
     };
+    if use_site.is_some()
+        && (destination.to_string_lossy().ends_with(".d.ts")
+            || extensionless && !has_unique_filename(&root.join(destination)))
+    {
+        return Ok(unresolved());
+    }
     let Some(tree) = parse(destination, &target) else {
         return Ok(unresolved());
     };
@@ -253,7 +363,78 @@ pub(crate) fn follow(root: &Path, path: &Path, name: &str) -> io::Result<Value> 
     {
         return Ok(unresolved());
     }
-    Ok(
-        json!({"status":"resolved","kind":"import","import":import,"destination":endpoint(destination, &target, matches[0])}),
-    )
+    let destination_node = matches[0];
+    let mut result = json!({"status":"resolved","kind":"import","import":import,"destination":endpoint(destination, &target, destination_node)});
+    if let Some(use_site) = use_site {
+        if !matches!(
+            destination_node.kind(),
+            "function_declaration" | "generator_function_declaration" | "variable_declarator"
+        ) {
+            return Ok(unresolved());
+        }
+        result["use_site"] = use_site;
+    }
+    Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn follows_handler_at_use_after_retarget() -> io::Result<()> {
+        let root =
+            std::env::temp_dir().join(format!("astrograph-handler-use-{}", std::process::id()));
+        std::fs::create_dir(&root)?;
+        let root = root.canonicalize()?;
+        std::fs::create_dir(root.join(".git"))?;
+        let path = Path::new("Control.tsx");
+        for (module, value) in [("before", "false"), ("after", "true")] {
+            let code = format!("export function change() {{ setPressed({value}); }}");
+            std::fs::write(root.join(format!("{module}.ts")), &code)?;
+            let source = format!(
+                "// café\r\nimport {{ change as flip }} from './{module}';\r\nexport function Control() {{ return <button onClick={{flip}}>Bass</button>; }}"
+            );
+            std::fs::write(root.join(path), &source)?;
+            let found = follow_at(&root, path, "flip", Some(3))?;
+            assert_eq!(
+                found["use_site"]["start_byte"],
+                source
+                    .rfind("flip")
+                    .ok_or_else(|| io::Error::other("missing fixture name"))?
+            );
+            assert_eq!(found["use_site"]["excerpt"], "flip");
+            assert_eq!(found["destination"]["path"], format!("{module}.ts"));
+            assert_eq!(found["destination"]["excerpt"], &code["export ".len()..]);
+            assert_eq!(
+                follow_at(&root, path, "flip", Some(2))?["status"],
+                "unresolved"
+            );
+            let competing = root.join(format!("{module}.js"));
+            std::fs::write(&competing, "export function change() { different(); }")?;
+            assert_eq!(
+                follow_at(&root, path, "flip", Some(3))?["status"],
+                "unresolved"
+            );
+            assert_eq!(follow(&root, path, "flip")?["status"], "resolved");
+            std::fs::remove_file(competing)?;
+            let type_read = format!("{source}\ntype Handler = typeof flip;");
+            std::fs::write(root.join(path), type_read)?;
+            assert_eq!(
+                follow_at(&root, path, "flip", Some(3))?["status"],
+                "resolved"
+            );
+            for unsupported in [
+                source.replace("Control()", "Control({ flip })"),
+                source.replace("import {", "import type {"),
+                source.replace("onClick={flip}", "onClick={flip} onFocus={flip}"),
+            ] {
+                std::fs::write(root.join(path), unsupported)?;
+                assert_eq!(
+                    follow_at(&root, path, "flip", Some(3))?["status"],
+                    "unresolved"
+                );
+            }
+        }
+        std::fs::remove_dir_all(root)
+    }
 }

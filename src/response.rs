@@ -131,7 +131,9 @@ pub(super) fn search_result(
     max_bytes: Option<u32>,
     store: &mut crate::selection::Store,
     format: Format,
+    filtered: bool,
 ) -> Value {
+    let suggest_retry = filtered && search.hits.is_empty();
     let partial = search.partial;
     bounded_hits(search, max_bytes, Some(store), |rows, metadata| {
         let render = |text: String, field: &str, hits: Value| {
@@ -146,7 +148,20 @@ pub(super) fn search_result(
                     json!({"type":"text","text":"Results truncated to fit the byte budget."}),
                 );
             }
-            json!({"content":content,"structuredContent":structured})
+            let mut result = json!({"content":content,"structuredContent":structured});
+            if suggest_retry {
+                let content = result["content"]
+                    .as_array_mut()
+                    .expect("content is an array");
+                content.push(json!({"type":"text","text":"No matches within the filter. To search the rest of the checkout, omit include."}));
+                if !fits(&result, max_bytes) {
+                    result["content"]
+                        .as_array_mut()
+                        .expect("content is an array")
+                        .pop();
+                }
+            }
+            result
         };
         let json_result = render(
             serde_json::to_string(rows).expect("rows contain only JSON values"),
@@ -273,7 +288,7 @@ mod tests {
             }
         };
         let mut selections = crate::selection::Store::default();
-        let full = search_result(search(), None, &mut selections, Format::Json);
+        let full = search_result(search(), None, &mut selections, Format::Json, false);
         let text_hits: Value =
             serde_json::from_str(full["content"][0]["text"].as_str().unwrap()).unwrap();
         assert_eq!(text_hits.as_array().unwrap().len(), 1);
@@ -283,10 +298,16 @@ mod tests {
 
         let exact = full.to_string().len() as u32;
         assert_eq!(
-            search_result(search(), Some(exact), &mut selections, Format::Json),
+            search_result(search(), Some(exact), &mut selections, Format::Json, false),
             full
         );
-        let shortened = search_result(search(), Some(exact - 1), &mut selections, Format::Json);
+        let shortened = search_result(
+            search(),
+            Some(exact - 1),
+            &mut selections,
+            Format::Json,
+            false,
+        );
         assert_eq!(shortened["structuredContent"]["hits"], json!([]));
         assert_eq!(shortened["structuredContent"]["budget_truncated"], true);
         assert!(fits(&shortened, Some(exact - 1)));
@@ -309,6 +330,28 @@ mod tests {
         // MCP includes the content envelope and its escaping in the same budget.
         let wrapped = import_result(resolved, Some(exact));
         assert_eq!(wrapped["content"][0]["text"], omitted.to_string());
+    }
+
+    #[test]
+    fn empty_filtered_search_suggests_retry_within_budget() {
+        let empty = || SearchResult {
+            hits: Vec::new(),
+            partial: false,
+            occurrences_omitted: false,
+        };
+        let mut store = crate::selection::Store::default();
+        for budget in [None, Some(MIN_RESULT_BYTES)] {
+            let result = search_result(empty(), budget, &mut store, Format::Json, true);
+            assert_eq!(result["structuredContent"]["hits"], json!([]));
+            assert!(
+                result["content"][1]["text"]
+                    .as_str()
+                    .is_some_and(|s| s.contains("omit include"))
+            );
+            assert!(fits(&result, budget));
+        }
+        let plain = search_result(empty(), None, &mut store, Format::Json, false);
+        assert_eq!(plain["content"].as_array().map(Vec::len), Some(1));
     }
 
     #[test]
