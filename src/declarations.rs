@@ -152,16 +152,10 @@ impl<'a> Visit<'a> for Collector<'_> {
     }
 }
 
-fn source_type(path: &Path) -> Option<SourceType> {
-    let ext = path.extension()?.to_str()?;
-    // Discovery accepts mixed-case extensions. Let Oxc inspect the filename for
-    // declaration forms such as .d.ts, .d.cts and .d.css.ts.
-    let syntax = if ext.bytes().any(|b| b.is_ascii_uppercase()) {
-        SourceType::from_path(path.with_extension(ext.to_ascii_lowercase()))
-    } else {
-        SourceType::from_path(path)
-    }
-    .ok()?;
+pub(crate) fn source_type(path: &Path) -> Option<SourceType> {
+    // Oxc infers definition and CommonJS modes from the complete filename.
+    let filename = path.file_name()?.to_str()?.to_ascii_lowercase();
+    let syntax = SourceType::from_path(filename).ok()?;
     syntax.is_typescript().then_some(syntax)
 }
 
@@ -185,6 +179,7 @@ fn extract(source: &str, syntax: SourceType, collect_spans: bool) -> Declaration
         records: Vec::new(),
     };
     collector.visit_program(&parsed.program);
+    collector.records.sort_by_key(|record| record.span.start);
     Some(collector.records)
 }
 
@@ -317,6 +312,24 @@ mod tests {
     use proptest::prelude::*;
     use proptest::test_runner::{Config, TestRunner};
     use std::fs;
+
+    #[test]
+    fn decorator_declarations_precede_the_decorated_method() {
+        let source = "class C { @dec({ target() {} }) target() {} }";
+        let records = extract(source, SourceType::ts(), true).expect("valid decorated class");
+        let starts: Vec<_> = records
+            .iter()
+            .filter(|r| &source[r.name.clone()] == "target")
+            .map(|r| r.span.start)
+            .collect();
+        assert_eq!(
+            starts,
+            source
+                .match_indices("target()")
+                .map(|(i, _)| i)
+                .collect::<Vec<_>>()
+        );
+    }
 
     #[test]
     fn signatures_decorators_and_loop_bindings_keep_their_source_bounds() {

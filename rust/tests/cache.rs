@@ -111,7 +111,7 @@ fn declaration_cache_respects_module_and_definition_modes() -> Result<(), Box<dy
     for file in ["common.CTS", "module.mts"] {
         fs::write(root.join(file), source)?;
     }
-    fs::write(root.join("api.d.ts"), "export const candidate: number;")?;
+    fs::write(root.join("api.D.TS"), "export const candidate: number;")?;
     fs::write(root.join("app.ts"), "export const candidate: number;")?;
     let baseline = search(&root, None, "candidate", "declarations")?.0;
     let hits = &baseline["result"]["structuredContent"]["hits"];
@@ -121,7 +121,7 @@ fn declaration_cache_respects_module_and_definition_modes() -> Result<(), Box<dy
         .iter()
         .map(|h| h["path"].as_str().unwrap())
         .collect::<Vec<_>>();
-    assert_eq!(paths, ["api.d.ts", "common.CTS"]);
+    assert_eq!(paths, ["api.D.TS", "common.CTS"]);
     // Warm without a name hit, exercising the deferred parser in the index worker.
     search(&root, Some(&cache), "absent", "declarations")?;
     let (warm, stats) = search(&root, Some(&cache), "candidate", "declarations")?;

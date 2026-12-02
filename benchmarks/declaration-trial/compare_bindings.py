@@ -31,6 +31,9 @@ def compare(root, binaries, cases):
                     assert status in {"resolved", "unresolved"}
                     statuses[arm].add(status)
                     if status == "unresolved":
+                        # Only the historical baseline may miss the two known binding gains.
+                        baseline_miss = arm == 0 and label in {"sibling/imported", "unrelated property"}
+                        assert expected is None or baseline_miss, (label, arm, result)
                         continue
                     assert expected, (label, arm, result)
                     target, import_line, first, last = expected

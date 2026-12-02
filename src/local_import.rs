@@ -12,13 +12,13 @@ use oxc_ast::{
     AstKind,
     ast::{ImportDeclarationSpecifier, ImportSpecifier, Program, Statement},
 };
-use oxc_span::{GetSpan, SourceType, Span};
+use oxc_span::{GetSpan, Span};
 
 fn parse<'a>(arena: &'a Allocator, path: &Path, source: &'a str) -> Option<Program<'a>> {
     if !matches!(path.extension()?.to_str()?, "ts" | "tsx") {
         return None;
     }
-    let syntax = SourceType::from_path(path).ok()?;
+    let syntax = crate::declarations::source_type(path)?;
     let parsed = oxc_parser::Parser::new(arena, source, syntax).parse();
     (parsed.errors.is_empty() && !parsed.panicked).then_some(parsed.program)
 }
