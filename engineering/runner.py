@@ -746,9 +746,7 @@ def reissue_review(folder, idle, claim, comment, active, integrated):
             and idle.get("abandoned", {}).get(old["id"], {}).get("claim") == claim
             and old["id"] not in integrated and not any(conflicts(old["contract"], a["contract"]) for a in active),
             "Archived claim is unavailable or conflicts with current work.")
-    checked(old["attempts"] and old["attempts"][-1]["role"] == "verifier",
-            "Legacy recovery requires the archived verifier attempt.")
-    head = recovery_candidate(old)
+    head = recovery_candidate(old, legacy=True)
     original = old["candidate"]
     instruction = (f"Reverify Astrograph claim {claim} at {head}" if head == original
                    else f"Reverify Astrograph claim {claim} corrected from {original} to {head}")
@@ -761,11 +759,12 @@ def reissue_review(folder, idle, claim, comment, active, integrated):
     return reissued_state(idle, old, head, approval["html_url"], digest)
 
 
-def recovery_candidate(old):
+def recovery_candidate(old, *, legacy=False):
     head = git("rev-parse", "HEAD")
     checked(old.get("candidate") and old["branch"] == git("symbolic-ref", "--short", "HEAD")
-            and clean(),
-            "Recovery requires the clean submitted candidate on its original branch.")
+            and clean() and (not legacy or old["attempts"] and old["attempts"][-1]["role"] == "verifier"),
+            "Recovery requires the archived clean submitted candidate on its original branch." if legacy
+            else "Recovery requires the clean submitted candidate on its original branch.")
     original = old["candidate"]
     if head != original:
         checked(git("merge-base", original, head) == original, "Correction must retain the submitted candidate.")
