@@ -746,6 +746,8 @@ def reissue_review(folder, idle, claim, comment, active, integrated):
             and idle.get("abandoned", {}).get(old["id"], {}).get("claim") == claim
             and old["id"] not in integrated and not any(conflicts(old["contract"], a["contract"]) for a in active),
             "Archived claim is unavailable or conflicts with current work.")
+    checked(old["attempts"] and old["attempts"][-1]["role"] == "verifier",
+            "Legacy recovery requires the archived verifier attempt.")
     head = recovery_candidate(old)
     original = old["candidate"]
     instruction = (f"Reverify Astrograph claim {claim} at {head}" if head == original
@@ -762,7 +764,7 @@ def reissue_review(folder, idle, claim, comment, active, integrated):
 def recovery_candidate(old):
     head = git("rev-parse", "HEAD")
     checked(old.get("candidate") and old["branch"] == git("symbolic-ref", "--short", "HEAD")
-            and clean() and old["attempts"] and old["attempts"][-1]["role"] == "verifier",
+            and clean(),
             "Recovery requires the clean submitted candidate on its original branch.")
     original = old["candidate"]
     if head != original:
@@ -802,10 +804,9 @@ def recover_review(folder, old, receipt, active, integrated, root):
     check_no_live_attempt(old)
     head = recovery_candidate(old)
     attempts = [row for row in old["attempts"] if row["role"] == "verifier"]
-    checked(attempts and attempts[-1].get("revision") == old["candidate"],
-            "Recovery requires a verification attempt on the submitted candidate.")
-    checked(attempts[-1]["outcome"] == "review-rejected"
-            or len(attempts) >= old["contract"]["max_attempts"],
+    last = attempts[-1] if attempts else {}
+    rejected = last.get("revision") == old["candidate"] and last.get("outcome") == "review-rejected"
+    checked(rejected or len(attempts) >= old["contract"]["max_attempts"],
             "Use the remaining ordinary verification attempts before recovery.")
     checked(head != old["candidate"] or not any(
         row.get("revision") == head and row.get("review_sha256") for row in attempts),

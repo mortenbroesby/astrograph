@@ -1934,7 +1934,7 @@ class ReviewEvidenceTest(unittest.TestCase):
                     ([{"role": "verifier", "outcome": "timeout", "revision": original}],
                      head, "ordinary verification"),
                     ([{"role": "verifier", "outcome": "review-rejected", "revision": head}],
-                     head, "verification attempt on the submitted candidate"),
+                     head, "ordinary verification"),
                     ([{"role": "verifier", "outcome": "exited", "revision": original,
                        "review_sha256": digest}] * 3, original, "existing accepted review"),
                 ):
@@ -1952,6 +1952,11 @@ class ReviewEvidenceTest(unittest.TestCase):
                 self.assertEqual(recovered["attempts"], [])
                 self.assertEqual(recovered["candidate"], head)
                 self.assertNotEqual(recovered["claim"], claim)
+                archive.unlink()
+                with patch.dict(state, {"attempts": [
+                    {"role": "verifier", "outcome": "timeout", "revision": "earlier"}
+                ] * 3 + [{"role": "implementer", "outcome": "exited"}]}):
+                    self.assertEqual(recover(approval)["candidate"], head)
 
     def test_abandonment_requires_owner_authorization_and_keeps_history(self):
         state = {"phase": "implementing", "id": "sample", "claim": "unique",
