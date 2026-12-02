@@ -286,10 +286,7 @@ pub(crate) fn follow_at(
     let Some(target) = search::read_source(root, destination) else {
         return Ok(unresolved());
     };
-    if use_site.is_some()
-        && (destination.to_string_lossy().ends_with(".d.ts")
-            || extensionless && !has_unique_filename(&root.join(destination)))
-    {
+    if use_site.is_some() && extensionless && !has_unique_filename(&root.join(destination)) {
         return Ok(unresolved());
     }
     let target_arena = Allocator::default();
@@ -321,6 +318,31 @@ mod tests {
         let source = "export const target: number;";
         assert!(parse(&arena, Path::new("types.d.ts"), source).is_some());
         assert!(parse(&arena, Path::new("runtime.ts"), source).is_none());
+    }
+
+    #[test]
+    fn follows_asset_declarations_only_for_import_navigation() -> io::Result<()> {
+        let root =
+            std::env::temp_dir().join(format!("astrograph-asset-import-{}", std::process::id()));
+        std::fs::create_dir(&root)?;
+        let root = root.canonicalize()?;
+        std::fs::create_dir(root.join(".git"))?;
+        let path = Path::new("Control.ts");
+        std::fs::write(
+            root.join(path),
+            "import { flip } from './types.d.css.ts';\nflip();",
+        )?;
+        std::fs::write(
+            root.join("types.d.css.ts"),
+            "export const flip: () => void;",
+        )?;
+        let import = follow(&root, path, "flip")?;
+        let runtime = follow_at(&root, path, "flip", Some(2))?;
+        std::fs::remove_dir_all(&root)?;
+        assert_eq!(import["destination"]["path"], "types.d.css.ts");
+        assert_eq!(import["destination"]["excerpt"], "flip: () => void");
+        assert_eq!(runtime["status"], "unresolved");
+        Ok(())
     }
 
     #[test]

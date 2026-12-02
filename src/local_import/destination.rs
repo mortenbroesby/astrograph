@@ -9,6 +9,9 @@ pub(super) fn find(
     original: &str,
     from_use: bool,
 ) -> Option<Span> {
+    if from_use && program.source_type.is_typescript_definition() {
+        return None;
+    }
     let mut matched = None;
     for statement in &program.body {
         let Statement::ExportNamedDeclaration(export) = statement else {
