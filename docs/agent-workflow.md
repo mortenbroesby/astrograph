@@ -4,8 +4,6 @@ Every change starts with an agreed outcome. The team writes down what someone sh
 
 ## Who does what?
 
-![The owner and planner guide the main agent, which coordinates the implementer and independent verifier through the controller.](assets/agent-workflow/roles.png)
-
 - **Human owner** sets direction and decides questions involving permissions, deployment, irreversible actions, or consequential architecture.
 - **Planner** turns an approved milestone into a proposed contract. It explains who benefits and what evidence would change its recommendation. An existing approved contract can go straight to implementation.
 - **Main agent** owns delivery. It checks for an existing owner, coordinates the work, commits the scoped change, follows the pull request through review, and confirms the merge.
@@ -17,7 +15,32 @@ The repo defines three specialist roles. Codex can load their role files directl
 
 ## How one change reaches main
 
-![A contract moves from worktree to draft PR, verification, external review, merge and integration. Failed checks or review findings return it to implementation.](assets/agent-workflow/delivery.png)
+```mermaid
+stateDiagram-v2
+    state "Approved contract" as Approved
+    state "Claimed in a worktree" as Claimed
+    state "Implementing" as Implementing
+    state "Candidate submitted" as Submitted
+    state "Independent verification" as Verifying
+    state "PR ready for external review" as Reviewing
+    state "Blocked pending owner decision" as Blocked
+    state "Merged on GitHub" as Merged
+    state "Integration recorded" as Integrated
+    [*] --> Approved
+    Approved --> Claimed : Controller reserves eligible work
+    Claimed --> Implementing
+    Implementing --> Submitted : Coordinator commits candidate
+    Submitted --> Verifying : Exact candidate checks pass
+    Submitted --> Implementing : Checks require a revision
+    Verifying --> Implementing : Revise within budget
+    Verifying --> Blocked : Verification budget exhausted
+    Blocked --> Verifying : Owner authorizes eligible recovery
+    Verifying --> Reviewing : Verifier accepts the candidate
+    Reviewing --> Implementing : Address actionable findings
+    Reviewing --> Merged : Required reviews and checks pass on the same head
+    Merged --> Integrated : Controller confirms the merge
+    Integrated --> [*]
+```
 
 A **worktree** is a separate checkout with its own branch. Independent contracts can run side by side when their scopes and dependencies allow it. After an interruption, the main agent checks the ledger, branch, and pull request and resumes the existing claim. [Controller guide](../engineering/controller.md#coordinate-linked-worktrees)
 
@@ -28,8 +51,6 @@ To follow a change, read its **contract** for the promise, its **pull request** 
 ## How close are we to the target architecture?
 
 [Issue #414](https://github.com/mortenbroesby/astrograph/issues/414) describes three connected activities. The delivery path has run on real contracts. People and agents also use the planning and improvement paths today. Their repeatability with minimal human coordination remains an open measurement.
-
-![Vision and roadmap decisions lead to a contract, execution, verification and integration. Blocked work goes to the owner, and evidence feeds the next priority and harness improvement.](assets/agent-workflow/architecture.png)
 
 | Path in the target | What we can demonstrate | What would close the evidence gap |
 | --- | --- | --- |
@@ -42,8 +63,6 @@ These observations can use the existing controller and roles. Broader permission
 ## Set up delivery evaluation
 
 The historical audit follows workers across claim recoveries. For nine merged deliveries it counted 19 implementer launches and 20 verifier launches. The prospective pilot starts earlier, when a contract receives queue approval. This lets a maintainer see a selected contract even if it never reaches a PR. Approval can precede eligibility to run because dependencies or an existing claim can still block work. [Historical audit](../engineering/evaluation.md#repeated-delivery-on-the-frontend-trace-contracts)
-
-![Historical claim records and the first three newly approved contracts feed two reports that the owner reviews together.](assets/agent-workflow/evaluation.png)
 
 From a full clone, use Git and Python 3.11 or newer. From the repository root run:
 
@@ -74,5 +93,3 @@ The first command after the fetch prints historical totals. The second prints JS
    Use `open`, `integrated`, `stopped` or `abandoned` for status. For a witnessed intervention, append an object with `reason` and `evidence` and set coverage to `partial`. Retain earlier events when updating status. An empty list means no event was documented. A worker launch or GitHub account name alone cannot identify human involvement.
 3. **Verify the change.** Commit the observation on a branch based on main and run the prospective command with `HEAD`. It reads committed files at that revision. Have a fresh reviewer check the source, claim ancestry and exact candidate. Keep private chat contents, local paths and credentials out of evidence. Merge through the normal PR checks.
 4. **Decide what to change.** Review all enrolled rows, including open or abandoned contracts. Use a recurring, documented difficulty to propose one bounded improvement. Repeat the same measurement afterward. Global intervention totals and unattended completion rates remain unknown while coverage is partial or unknown.
-
-The [editable Mermaid diagrams](assets/agent-workflow/) are stored beside their rendered images. After editing a source, render it with Mermaid CLI 12.2.0. For example, from that directory run `mmdc -i roles.mmd -o roles.png -b white -s 2` and commit both files.
