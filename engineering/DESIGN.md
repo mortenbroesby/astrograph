@@ -2,6 +2,23 @@
 
 The developer harness serves the benchmark-first Rust roadmap. Product retrieval quality and engineering throughput have different inputs, owners and measurements. Start a session from the task contract and exact revision, then open linked evidence on demand.
 
+## Developer-agent system
+
+The human owner approves the outcome. The coordinator selects an eligible contract and reserves its scope. The implementer returns a candidate to the coordinator. A fresh verifier evaluates the candidate against the frozen criteria. The coordinator checks the exact PR head, records integration and returns to the priority index. On failure it records the attempt and either revises within budget or hands the decision to the owner. [Controller procedure](controller.md) · [Illustrated role guide](../docs/agent-workflow.md)
+
+| Layer | Interface and evidence | Current limit |
+| --- | --- | --- |
+| Vision and strategy | Owner sets outcomes in the [roadmap](../specs/roadmap.md). Coordinator orders eligible work in the [priority index](BACKLOG.md#priority-index). | Strategic changes require owner judgment. |
+| Contract | Planner proposes scope, dependencies and observable acceptance in the [queue](tasks.json). Controller pins the approved contract. | Queue eligibility alone establishes no delivery result. |
+| Orchestration | Controller reserves work across linked worktrees and records integration. [Delivery and recovery receipts](BACKLOG.md#delivery-and-recovery--167) | Separate clones coordinate through GitHub. |
+| Role composition | [Native role files](../.codex/agents/) and [task skill](../.agents/skills/engineering-task/SKILL.md) define responsibilities. | A separate factory service is unnecessary for these roles. |
+| Execution harness | [Controller](controller.md) launches bounded attempts in the assigned worktree with role-specific sandbox permissions. | Full-access workers require trusted supervision. |
+| Context and retrieval | [Agent instructions](../AGENTS.md) route agents to pinned specs, source and caller searches. | Routing instructions alone do not demonstrate natural adoption. |
+| Memory | Controller ledger preserves claim and attempt history. Git and PRs preserve evidence and handoff. [Recovery rehearsal](SESSION.md#disposable-controller-recovery-rehearsal) | An interrupted session must reconcile the live claim and remote PR. |
+| Gates | Trusted controller checks frozen criteria, independent verdict and exact-head CI before integration. [Verified handoff](../benchmarks/frontend-lab/native-repeat.md) | Missing required evidence blocks advancement. |
+| Learning | [Friction records](../.friction/README.md) connect observed failures to fixes. The [archive extraction regression](../.friction/archived/2026-11-28-full-corpus-export.md) checked 693 source paths. | A fixture establishes the repair. Its effect on agent performance needs a separate trial. |
+| Evaluation | [Harness evaluation](evaluation.md) tracks engineering outcomes. The [product protocol](../specs/implementation/benchmarks.md) evaluates developer journeys. | Repeatable evidence for broader autonomy remains open. |
+
 ## Audit and design choices
 
 | Observed source | Reuse or decision |
