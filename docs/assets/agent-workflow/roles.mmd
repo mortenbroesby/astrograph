@@ -1,6 +1,0 @@
-flowchart LR
-    Owner["Human owner"] -->|Approves direction| Main["Main agent"]
-    Planner["Planner"] -->|Proposes a contract| Main
-    Main -->|Coordinates through| Controller["Controller script"]
-    Controller -->|Assigns scoped work| Builder["Implementer"]
-    Controller -->|Requests independent review| Reviewer["Verifier"]

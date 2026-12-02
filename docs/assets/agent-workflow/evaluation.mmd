@@ -1,7 +1,0 @@
-flowchart LR
-    Receipts["Published claim records"] --> Replay["Replay nine deliveries"]
-    Queue["Approvals on main"] --> Members["First three contracts"]
-    Members --> Report["Report every member"]
-    Evidence["Reviewed status and intervention evidence"] --> Report
-    Replay --> Decision["Owner reviews evidence"]
-    Report --> Decision

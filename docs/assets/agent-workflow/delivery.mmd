@@ -1,9 +1,0 @@
-flowchart TD
-    Claim["Reserve one contract in its own worktree"] --> Build["Make the change and commit it"]
-    Build --> Submit["Submit the commit and open a draft PR"]
-    Submit --> Check["Run checks and obtain independent review"]
-    Check -->|Revision needed| Build
-    Check -->|Accepted| Ready["Mark PR ready and read external reviews"]
-    Ready -->|Finding requires a fix| Build
-    Ready -->|Reviews complete and checks pass| Merge["Squash merge the reviewed commit"]
-    Merge --> Record["Confirm merge and record completion"]
