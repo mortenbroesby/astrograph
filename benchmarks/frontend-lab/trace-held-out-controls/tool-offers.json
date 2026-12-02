@@ -1,0 +1,31 @@
+{
+  "scored": false,
+  "archived_requests": {
+    "shell": 4,
+    "candidate": 12
+  },
+  "full_offer_sha256": {
+    "shell": "024657d2c51c593da92d953edfd99b50041c6a634919d31af0693876ebc48288",
+    "candidate": "37cdebc15ea1cd790f4fe877c0e2afedd7ec93b2e34494df65ef63228d1a58e5"
+  },
+  "identical_shared_functions": [
+    "exec_command",
+    "request_user_input",
+    "write_stdin"
+  ],
+  "stock_mcp_companions": [
+    "list_mcp_resource_templates",
+    "list_mcp_resources",
+    "read_mcp_resource"
+  ],
+  "negative_controls": [
+    "unexpected namespace",
+    "changed shell definition",
+    "missing standard helper"
+  ],
+  "verified_request_offers": {
+    "explicit": 16,
+    "inherited": 52
+  },
+  "observed_companion_calls": {}
+}

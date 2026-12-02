@@ -1,0 +1,34 @@
+{
+  "pre_dispatch_review": {
+    "accepted": true,
+    "independent_review": true,
+    "reviewer": "review_frontend_story",
+    "revision": "610ffabaf5f0f28ce10228c7bdc549df0d965ac9",
+    "freeze_sha256": "0c378dd518dc3bdbf6a9ce82d31c1f322bc50f07eee23f3b7ffd3c3fe3f1a89a",
+    "roster_sha256": "1b3961b30d4716c8a4242a40f8a8d3d98f94b3d7e8cfd3020f2e51525ae29304",
+    "supervisor_sha256": "a54ac02caf74114918f01929451b561dc2fd9f227d154220497973de978f4a20",
+    "evidence": "Before dispatch the reviewer reproduced all 52 citation control digests, material source spans, all eight exact invocations, and unused reservations. Verified matched questions, browser observations, blind grading and the source-delivery requirement."
+  },
+  "all_terminal": 8,
+  "authenticated_first_requests": 8,
+  "observations_sha256": "e9fbac7232a0a0397efb9cfc94e2ebd4b1cb9e61c1721cc55f718e98aa9425ba",
+  "freeze_acceptance_sha256": "a33d33dcad54e0dbfa72f8bfb8c89f830db18aacf6b12e289a23af00e3d44a74",
+  "blind_grades_sha256": "e32cad1d6f02dbf6bcfab84bea38d99543bdb27641bd521c235e9aee30bd391c",
+  "shuffled_packets_sha256": "9f66857a29a0c57d7535db4629474aafce0415696654dde49fa12dd0f63b64db",
+  "grader_input_sha256": "c54ec578a1980290cfd8dbcad6162db6a70c524a3005dc2274264aa8c088850e",
+  "grader_output_sha256": "88a4d69ac477bafa9e0fcfafbc99cd5363b3167b2834351db8a07cbe33f78cc1",
+  "grader_events_sha256": "27d36aa85becf476aba2646ef8ae16a00991e335b8f597d06419030825d3685d",
+  "grader_tool_calls": 0,
+  "private_archive": {
+    "files": 4872,
+    "bytes": 213161646,
+    "sha256": "5b96ea0342adcdb2e6482933393bccdeee14071ed6e84300188e1b7591be1878"
+  },
+  "decision_controls": {
+    "complete": "qualified",
+    "partial": "stopped",
+    "missing_delivery": "stopped"
+  },
+  "outcome": "stopped",
+  "measured_savings": false
+}
