@@ -802,6 +802,31 @@ def rejected_candidate_review(state):
     return latest.get("revision") == state["candidate"] and latest.get("outcome") == "review-rejected"
 
 
+def verify_external_findings(old, evidence):
+    """Bind the owner-approved findings to the open PR for the accepted head."""
+    pr_number = evidence.get("pr")
+    findings = evidence.get("external_findings")
+    checked(type(pr_number) is int and pr_number > 0 and isinstance(findings, dict)
+            and 0 < len(findings) <= 16, "Supply the PR and a bounded external finding inventory.")
+    pr = github_api(f"pulls/{pr_number}")
+    checked(pr["state"] == "open" and pr["head"]["sha"] == old["candidate"]
+            and pr["head"]["ref"] == old["branch"]
+            and pr["head"]["repo"]["full_name"] == pr["base"]["repo"]["full_name"],
+            "External findings must concern the open claim PR at its accepted head.")
+    for identity, digest in findings.items():
+        checked(re.fullmatch(r"[1-9][0-9]{0,19}", identity) and isinstance(digest, str)
+                and re.fullmatch(r"[0-9a-f]{64}", digest), "Invalid external finding receipt.")
+        comment = github_api(f"pulls/comments/{identity}")
+        body = comment["body"]
+        checked(comment["id"] == int(identity) and comment["pull_request_url"] == pr["url"]
+                and comment["original_commit_id"] == old["candidate"]
+                and not comment.get("in_reply_to_id")
+                and comment["user"]["login"] == "chatgpt-codex-connector[bot]"
+                and "<!-- codex-code-review-finding:v1 -->" in body
+                and hashlib.sha256(body.encode()).hexdigest() == digest,
+                "External finding identity, provenance or bytes differ.")
+
+
 def recover_review(folder, old, receipt, active, integrated, root):
     """Replace an exhausted review in its existing workspace after chat approval."""
     owner = os.environ.get("CODEX_THREAD_ID")
@@ -815,9 +840,25 @@ def recover_review(folder, old, receipt, active, integrated, root):
     head = recovery_candidate(old)
     attempts = [row for row in old["attempts"] if row["role"] == "verifier"]
     rejected = rejected_candidate_review(old)
+    digest = recovery_digest()
+    external = False
+    if not rejected and head != old["candidate"]:
+        # Plain-text receipts continue to use ordinary budget/rejection recovery.
+        evidence_path = REVIEW_DIR / "recovery.txt"
+        if evidence_path.is_file():
+            raw = evidence_path.read_bytes()
+            checked(hashlib.sha256(raw).hexdigest() == digest, "Recovery evidence changed.")
+            try:
+                evidence = json.loads(raw)
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                evidence = None
+            if isinstance(evidence, dict) and "external_findings" in evidence:
+                verified_review(old)
+                verify_external_findings(old, evidence)
+                external = True
     if old.get("reissued_from"):
-        checked(rejected, "Further chat recovery requires a rejected review on the submitted candidate.")
-    checked(rejected or len(attempts) >= old["contract"]["max_attempts"],
+        checked(rejected or external, "Further chat recovery requires a rejected review on the submitted candidate.")
+    checked(rejected or external or len(attempts) >= old["contract"]["max_attempts"],
             "Use the remaining ordinary verification attempts before recovery.")
     try:
         verified_review(old | {"candidate": head})
@@ -825,7 +866,6 @@ def recover_review(folder, old, receipt, active, integrated, root):
         pass
     else:
         raise ValueError("Use the existing accepted review on this candidate.")
-    digest = recovery_digest()
     receipt = receipt.absolute()
     checked(not receipt.resolve().is_relative_to(root) and receipt.is_file() and not receipt.is_symlink(),
             "Use a regular approval receipt outside the worker checkout.")
