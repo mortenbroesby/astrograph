@@ -1,0 +1,102 @@
+{
+  "acceptance": {
+    "all_four_required": true,
+    "any_incomplete_case": "stopped",
+    "blind_grade_all_facts_with_exact_current_source": true,
+    "every_attempt_retained": true,
+    "fresh_held_out_required_after_qualification": true,
+    "require_call_output_delivered_to_later_model_request": true,
+    "require_delivered_span_for_previously_missed_independently_cited_fact": {
+      "browser-instrument/edited": [
+        "active-grid-rule"
+      ],
+      "browser-instrument/original": [
+        "active-grid-rule"
+      ],
+      "lunar-lander/edited": [
+        "hook-exposes-command"
+      ],
+      "lunar-lander/original": [
+        "active-flight-hook",
+        "hook-exposes-command"
+      ]
+    },
+    "require_model_selected_use_line_call": true,
+    "shell_overlap_permitted_and_recorded": true
+  },
+  "adapter_sha256": "9ea1f41dbcbf34a14a0abfa5dee684ce70317e6ae19f8aedd738be8b495fdc7c",
+  "answer_grading_sha256": "6ffbc737c1efda9fd30929457e463c8ee1a7d54491cb263f1d1e1e9252191606",
+  "available_schema_sha256": "b94b2a865051f6570a6984576c63bc7974f313850934598f4f242ac5df68574a",
+  "cases": [
+    {
+      "control": "browser-instrument",
+      "plan_sha256": "7852ef4861087ac2f8f81caecad707d2fb35cabd3250ff36be088f93fb9ee29c",
+      "question_sha256": "7d3a94be24dc89fe39e88af862f5202cf489629c8bc612fdc163ad01a27acd24",
+      "slot": 1,
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "variant": "original"
+    },
+    {
+      "control": "browser-instrument",
+      "plan_sha256": "f7cf056d4563f48cf313f651bdb5f4dd850c720dacb9e92668ef1caa75079be6",
+      "question_sha256": "7d3a94be24dc89fe39e88af862f5202cf489629c8bc612fdc163ad01a27acd24",
+      "slot": 2,
+      "source_manifest_sha256": "d78b20b52ca6eebe5a5782940fcc15021300870a3a0bd45a86d9ff7218193a81",
+      "variant": "edited"
+    },
+    {
+      "control": "lunar-lander",
+      "plan_sha256": "1bfa153d625fa52de8f253aec6ba842ec4012c131703ca02a958c75f65fa59a1",
+      "question_sha256": "1ef5dc1a7bc52c6b9bb0e2ce87890e7ad3f98a9f311ea9e3aa9c7e0e1cee3275",
+      "slot": 3,
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "variant": "original"
+    },
+    {
+      "control": "lunar-lander",
+      "plan_sha256": "8e25ba2cc3d492f7dcae82eb806bf5d0645225a6961560c71995f0a853c78629",
+      "question_sha256": "1ef5dc1a7bc52c6b9bb0e2ce87890e7ad3f98a9f311ea9e3aa9c7e0e1cee3275",
+      "slot": 4,
+      "source_manifest_sha256": "7dd6aa1ab7349d59bba9a1c72a18c273deb4bc7dfe6db7b3b78518c0322d2a35",
+      "variant": "edited"
+    }
+  ],
+  "catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
+  "citation_controls_sha256": "2cb3466f76e29e5f0f9b449c1620b3883f10cc6e41accda6d3f279176721d46f",
+  "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+  "context_window": 500000,
+  "deadline_seconds": 100,
+  "effort": "low",
+  "files": {
+    "run.py": "bb6d3b8f2db37ff11b9dc5320079f0021e8911ef692262b54b7680799dcaed34",
+    "score.py": "e7b50d474db48842de9cab72c7e36155b1c714fd77dbfd2badb3e11c1e3637f8",
+    "test_score.py": "025a85dbbe36990be59ece9dd25f9d41635a4c10d805d3af870f27c8669f2e64"
+  },
+  "full_tool_offer_sha256": "605863c4951135b3625efef9db0d51a575f43127a0c7f84cc9aaed4656368db2",
+  "implementation": "4b1f99325e533b573c28bfcc3addba3eb5906e46",
+  "labels_sha256": "1eefe54e0fe3049aac674a371b021658b3516bf368ae9058f978ac889bf15e97",
+  "max_launches_per_slot": 1,
+  "missed_connection_policy": "At least one listed fact for each case must have independently cited support from the same verified use-line call.",
+  "model": "gpt-6.1-sol",
+  "preparation_only": true,
+  "preparation_sha256": "98dfc0d0f0c5cd332b6c154ffc49e8aab1cf52e421646a35f17bfc9119ebc1a8",
+  "provider_dispatches": 0,
+  "release_build": {
+    "binary_sha256": "9ea1f41dbcbf34a14a0abfa5dee684ce70317e6ae19f8aedd738be8b495fdc7c",
+    "cargo_lock_blob": "0a4272869a00c3d33a6514a41b6c211cdb2865e3",
+    "cargo_manifest_blob": "92845332255424fdd8fa798de58a8518263d9436",
+    "command": "cargo build --locked --release",
+    "commit": "4b1f99325e533b573c28bfcc3addba3eb5906e46",
+    "compiler": "rustc 1.90.0 (1159e78c4 2025-09-14)\nbinary: rustc\ncommit-hash: 1159e78c4747b02ef996e55082b704c09b970588\ncommit-date: 2025-09-14\nhost: x86_64-apple-darwin\nrelease: 1.90.0\nLLVM version: 20.1.8",
+    "source_tree": "1f3cad054ce6d76e14d391aa46e011e8a3ee8c47",
+    "toolchain_blob": "66f329f54a1f87bd30757316f1cd84298486f992"
+  },
+  "scorer": "65eee4de8b0373cf5b2b5d5c709177ba62bd4c0d",
+  "source_free_offer_check": {
+    "available_schema_sha256": "b94b2a865051f6570a6984576c63bc7974f313850934598f4f242ac5df68574a",
+    "full_tool_offer_sha256": "605863c4951135b3625efef9db0d51a575f43127a0c7f84cc9aaed4656368db2",
+    "local_request_count": 1,
+    "model_dispatches": 0
+  },
+  "wrapper_sha256": "7a18bccd1798de8c3dbeacaf29b65a36116ee6538827599b0d2ec31e8cfe5c97"
+}
