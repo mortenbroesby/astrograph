@@ -15,7 +15,7 @@ The human owner approves the outcome. The coordinator selects an eligible contra
 | Execution harness | [Controller](controller.md) launches bounded attempts in the assigned worktree with role-specific sandbox permissions. | Full-access workers require trusted supervision. |
 | Context and retrieval | [Agent instructions](../AGENTS.md) route agents to pinned specs, source and caller searches. | Routing instructions alone do not demonstrate natural adoption. |
 | Memory | Controller ledger preserves claim and attempt history. Git and PRs preserve evidence and handoff. [Recovery rehearsal](SESSION.md#disposable-controller-recovery-rehearsal) | An interrupted session must reconcile the live claim and remote PR. |
-| Gates | Trusted controller checks frozen criteria, independent verdict and exact-head CI before integration. [Verified handoff](../benchmarks/frontend-lab/native-repeat.md) | Missing required evidence blocks advancement. |
+| Gates | Trusted controller checks frozen criteria, independent verdict and exact-head CI before integration. [Verified handoff](backlog/414.md#evidence-audit-on-2-december-2026) | Missing required evidence blocks advancement. |
 | Learning | [Friction records](../.friction/README.md) connect observed failures to fixes. The [archive extraction regression](../.friction/archived/2026-11-28-full-corpus-export.md) checked 693 source paths. | A fixture establishes the repair. Its effect on agent performance needs a separate trial. |
 | Evaluation | [Harness evaluation](evaluation.md) tracks engineering outcomes. The [product protocol](../specs/implementation/benchmarks.md) evaluates developer journeys. | Repeatable evidence for broader autonomy remains open. |
 
