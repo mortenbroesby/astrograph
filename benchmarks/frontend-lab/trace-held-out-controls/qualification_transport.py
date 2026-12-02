@@ -80,7 +80,7 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
         raise ValueError('Missing or ambiguous trace')
     trace = traces[0]
     errors, events, calls = [], [], []
-    shell_calls, shell = {}, set()
+    shell_calls, shell_runtime, shell_receipts, shell = {}, {}, {}, set()
     first, preceding, thread, configs = None, None, None, 0
     active_inference = None
     seen_inferences, seen_responses = set(), set()
@@ -124,12 +124,25 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                         raise ValueError('Invalid shell command')
                     if not isinstance(cid, str) or not cid or cid in shell_calls:
                         raise ValueError('Invalid shell call identity')
+                    runtime_id = event.get('tool_call_id')
+                    if not isinstance(runtime_id, str) or not runtime_id or runtime_id in shell_runtime:
+                        raise ValueError('Invalid shell runtime identity')
+                    shell_runtime[runtime_id] = cid
                     shell_calls[cid] = call
                 if not audit.shell_scope(call, corpus):
                     raise ValueError('Shell call differs from frozen scope')
             elif kind == 'tool_call_ended':
                 if not isinstance(event.get('tool_call_id'), str):
                     raise ValueError('Invalid terminal tool-call identity')
+                cid = shell_runtime.get(event['tool_call_id'])
+                if cid is not None:
+                    result = event['result_payload']
+                    item = result['response_item']
+                    if (cid in shell_receipts or result['type'] != 'direct_response'
+                            or event['status'] not in ('completed', 'failed')
+                            or item['type'] != 'function_call_output' or item['call_id'] != cid):
+                        raise ValueError('Invalid shell terminal receipt')
+                    shell_receipts[cid] = (event['status'], item['output'])
             elif event.get('event_type') == 'session_configured':
                 configs += 1
                 if configs != 1 or not audit.scope_ok(event['event_payload'], corpus, plan, logical_stage):
@@ -179,7 +192,12 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                                     and isinstance(part.get('text', ''), str) for part in output)
                             ):
                                 raise ValueError('Invalid shell output content')
-                            linked.append(('call', (cid, shell_calls[cid])))
+                            receipt = shell_receipts.get(cid)
+                            if (receipt is None or item['type'] != 'function_call_output'
+                                    or output != receipt[1]):
+                                raise ValueError('Shell provider output differs from terminal receipt')
+                            if receipt[0] == 'completed':
+                                linked.append(('call', (cid, shell_calls[cid])))
                     if linked:
                         linked.append(('request', request))
                         shell.update(assess.shell_spans(linked, stage/'corpus'))
@@ -201,6 +219,8 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                 raise ValueError(f'Initial session proof failed: {error}') from error
             label = event.get('type', 'unknown') if isinstance(event, dict) else 'malformed payload'
             errors.append(f'{label}: {type(error).__name__}: {error}')
+    if shell_calls.keys() - shell_receipts.keys():
+        errors.append('Missing shell terminal receipt')
     if active_inference is not None:
         errors.append('Missing inference completion')
     if first is None:

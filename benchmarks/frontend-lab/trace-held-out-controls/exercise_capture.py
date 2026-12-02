@@ -42,7 +42,7 @@ def run(inputs):
         payload_raw = payload.read_bytes()
         # Identity-only copy must reproduce the real observations exactly.
         assert replay(['--capture-copy', str(copy)]) == baseline
-        for fault in ('model', 'effort', 'offer', 'digest', 'namespace', 'shell-scope',
+        for fault in ('missing-shell-receipt', 'different-shell-receipt', 'model', 'effort', 'offer', 'digest', 'namespace', 'shell-scope',
                       'malformed-payload', 'malformed-tail', 'malformed-event',
                       'shell-output-bool', 'shell-text-type', 'shell-command-type',
                       'missing-previous', 'null-previous', 'early-call', 'initial-output', 'stale-completion'):
@@ -50,7 +50,23 @@ def run(inputs):
             initial_request = next(r['payload'] for r in rows if r['payload']['type']=='inference_started')
             initial_file = trace.parent/initial_request['request_payload']['path']
             initial_raw = initial_file.read_bytes()
-            if fault == 'early-call':
+            if fault in ('missing-shell-receipt', 'different-shell-receipt'):
+                delivered, = json.loads(payload_raw)['input']
+                start, = (r['payload'] for r in rows if r['payload']['type'] == 'tool_call_started'
+                          and r['payload']['model_visible_call_id'] == delivered['call_id'])
+                terminal, = (r for r in rows if r['payload']['type'] == 'tool_call_ended'
+                             and r['payload']['tool_call_id'] == start['tool_call_id'])
+                if fault == 'missing-shell-receipt':
+                    rows.remove(terminal)
+                else:
+                    ref = terminal['payload']['result_payload']
+                    original_result = trace.parent / ref['path']
+                    result_raw = original_result.read_bytes()
+                    value = json.loads(result_raw)
+                    value['response_item']['output'] = 'different shell output'
+                    original_result.write_text(json.dumps(value))
+                    ref['sha256'] = sha256(original_result.read_bytes()).hexdigest()
+            elif fault == 'early-call':
                 i = next(i for i, r in enumerate(rows) if r['payload']['type']=='inference_started')
                 call = next(r for r in rows if r['payload']['type']=='tool_call_started')
                 rows.insert(i, call)
@@ -134,6 +150,9 @@ def run(inputs):
                 continue
             assert after['first_request'], (fault, after)
             assert not after['protocol_verified'], (fault, after)
+            if fault in ('missing-shell-receipt', 'different-shell-receipt'):
+                assert any('Shell provider output differs from terminal receipt' in error
+                           for error in after['protocol_errors']), fault
             assert after['exact_spans'] == before['exact_spans'], fault
             assert after['provider_usage'] == before['provider_usage'], fault
             assert after['astrograph_calls'] == before['astrograph_calls'], fault
@@ -147,6 +166,8 @@ def run(inputs):
                 shell_lines=len(after['shell_delivered_lines']), usage_preserved=True,
                 selected_calls=len(after['selected_tools']), outcome=observed['outcome'],
                 packets_prepared=8, errors=after['protocol_errors']))
+            if fault == 'different-shell-receipt':
+                original_result.write_bytes(result_raw)
             payload.write_bytes(payload_raw)
             trace.write_bytes(trace_raw)
             if fault in ('namespace', 'shell-scope', 'shell-command-type'):

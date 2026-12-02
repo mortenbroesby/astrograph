@@ -1,4 +1,5 @@
 """Offline regression controls; never launch a provider client."""
+from hashlib import sha256
 import json
 from pathlib import Path
 import tempfile
@@ -10,6 +11,13 @@ import replay_restart
 
 
 class Corrections(unittest.TestCase):
+    def test_current_correction_manifest_matches_sources(self):
+        root = Path(__file__).resolve().parent
+        recorded = json.loads((root / 'review-corrections.json').read_bytes())['code_sha256']
+        expected = {p.relative_to(root).as_posix(): sha256(p.read_bytes()).hexdigest()
+                    for pattern in ('*.py', 'historical/*.py') for p in root.glob(pattern)}
+        self.assertEqual(recorded, expected)
+
     def test_mixed_success_keeps_verified_prefix(self):
         # Exercise the actual delivery decoder/authenticator on source bytes.
         with tempfile.TemporaryDirectory() as temporary:
