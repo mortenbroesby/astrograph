@@ -1,6 +1,7 @@
 """Challenge a retained preparation without launching clients; restore every mutation."""
 import argparse
 import json
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -61,7 +62,35 @@ def run(root, source, binary, catalog):
         checks.append('Staged tool inventory differs')
     finally:
         tool.unlink()
+    candidate = next(stage for stage in stages if roster.trial.read(stage/'plan.json')['frozen_arm']=='candidate')
+    wrapper = candidate/'tools/astrograph-codex'
+    mode = wrapper.stat().st_mode
+    try:
+        wrapper.chmod(mode & ~0o111)
+        verify('not executable')
+        checks.append('Nonexecutable copied wrapper rejected')
+    finally:
+        wrapper.chmod(mode)
+    # Never chmod the measured executable or installed client: challenge private copies.
+    for name in ('astrograph-local', 'codex'):
+        link = candidate/'tools'/name
+        original = link.readlink()
+        copied = candidate/('nonexecutable-'+name)
+        shutil.copyfile(link.resolve(strict=True), copied)
+        copied.chmod(0o600)
+        try:
+            link.unlink()
+            link.symlink_to(copied)
+            verify('not executable')
+            checks.append('Nonexecutable target rejected: '+name)
+        finally:
+            link.unlink()
+            link.symlink_to(original)
+            copied.unlink()
     verify(None)
+    # Every drift check, including the temporary reservation control, is restored.
+    assert not any((stage/name).exists() for stage in stages for name in
+                   ('launch.json','terminal.json','process.json'))
     return dict(preparation_only=True, provider_dispatches=0, baseline_and_restoration_pass=True,
                 rejected_mutations=checks)
 

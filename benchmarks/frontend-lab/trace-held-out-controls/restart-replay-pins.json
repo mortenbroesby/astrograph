@@ -1,0 +1,261 @@
+{
+  "manual": true,
+  "scored": false,
+  "provider_dispatches": 0,
+  "adapter_sha256": "d788a2fa54e32af117b777eb191277056b77adf796ea234dd42adddcd5f54e80",
+  "source_pins": {
+    "original": {
+      "files": 566,
+      "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+    },
+    "edited": {
+      "files": 567,
+      "manifest_sha256": "7dd6aa1ab7349d59bba9a1c72a18c273deb4bc7dfe6db7b3b78518c0322d2a35"
+    }
+  },
+  "recorded_results_sha256": "ddd32c08768ba6ab25bddc9a421a02513692799500bcc127ac8b13ec84809119",
+  "rows": [
+    {
+      "version": "original",
+      "arguments": {
+        "query": "Restart",
+        "limit": 10,
+        "include": "*lunar*"
+      },
+      "hits": 0,
+      "output_sha256": "1aeecd4907b934b50333dc81ef3d809c4b46b87e2b4987d37801346d21a2ffcf",
+      "spans": [],
+      "source_coverage": "complete"
+    },
+    {
+      "version": "original",
+      "arguments": {
+        "query": "Restart",
+        "limit": 10,
+        "include": "**/*lunar*/**"
+      },
+      "hits": 2,
+      "output_sha256": "28d256e17dd8e54e5edf9bb9726cdb3569c4b60aa6b04b1b914bf175210ac551",
+      "spans": [
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start_byte": 3467,
+          "end_byte": 3828,
+          "start_line": 109,
+          "end_line": 120,
+          "span_sha256": "b9bb4e09dbedf0930c680f775787a0a20b5bce10a3611986bcf7a1a05d11d746"
+        },
+        {
+          "path": "demos/lunar-lander/use-flight.ts",
+          "start_byte": 694,
+          "end_byte": 1189,
+          "start_line": 25,
+          "end_line": 36,
+          "span_sha256": "9a2f491a0a660c0a29bd3b2f58f2d7c3d8b759a9aa7b352fa7be0808268a415b"
+        }
+      ],
+      "source_coverage": "partial"
+    },
+    {
+      "version": "original",
+      "arguments": {
+        "query": "Restart",
+        "limit": 10
+      },
+      "hits": 8,
+      "output_sha256": "dbdf73c2361d1885e3b02cfeec970aa8f9464f8be472f462fb6b1766ff1cb311",
+      "spans": [
+        {
+          "path": "demos/birthday-house/index.tsx",
+          "start_byte": 4985,
+          "end_byte": 5413,
+          "start_line": 169,
+          "end_line": 180,
+          "span_sha256": "7f9d806ac40581ba4329f281848b16decefe93f9c5ac6af6a3af8865787be885"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start_byte": 3467,
+          "end_byte": 3828,
+          "start_line": 109,
+          "end_line": 120,
+          "span_sha256": "b9bb4e09dbedf0930c680f775787a0a20b5bce10a3611986bcf7a1a05d11d746"
+        },
+        {
+          "path": "demos/lunar-lander/use-flight.ts",
+          "start_byte": 694,
+          "end_byte": 1189,
+          "start_line": 25,
+          "end_line": 36,
+          "span_sha256": "9a2f491a0a660c0a29bd3b2f58f2d7c3d8b759a9aa7b352fa7be0808268a415b"
+        },
+        {
+          "path": "demos/dependency-map/use-dependency-layout.ts",
+          "start_byte": 2232,
+          "end_byte": 2590,
+          "start_line": 61,
+          "end_line": 72,
+          "span_sha256": "c691cab487cf6202e2ac276b4cba504a35682088382e1f3c662eac848a2553c3"
+        },
+        {
+          "path": "presentation/slides.tsx",
+          "start_byte": 5266,
+          "end_byte": 5577,
+          "start_line": 193,
+          "end_line": 204,
+          "span_sha256": "fdd88567c828cc811d258e3d616f73ff1f2762d705220fdc339b5aa1f119b892"
+        },
+        {
+          "path": "demos/birthday-house/hud.tsx",
+          "start_byte": 265,
+          "end_byte": 430,
+          "start_line": 13,
+          "end_line": 24,
+          "span_sha256": "5b6f8e0c41b1f9f27482cfe0b3b91ac1cbb080e5013216c7c56ee431eb5e4b04"
+        },
+        {
+          "path": "demos/web-worker-comparison/index.tsx",
+          "start_byte": 2594,
+          "end_byte": 2832,
+          "start_line": 73,
+          "end_line": 84,
+          "span_sha256": "1c045d8a569b63eef7d49bfd6c11f31cc57fd7d547b00f1f4c6f0b5b79b75ff3"
+        },
+        {
+          "path": "gallery/tests/presentation-discovery.test.ts",
+          "start_byte": 259,
+          "end_byte": 748,
+          "start_line": 13,
+          "end_line": 24,
+          "span_sha256": "240cad12c799158281fd64007d2e614144e65901e403852e79c4869959a05951"
+        }
+      ],
+      "source_coverage": "complete"
+    },
+    {
+      "version": "edited",
+      "arguments": {
+        "query": "Restart",
+        "limit": 8,
+        "include": "*lander*"
+      },
+      "hits": 0,
+      "output_sha256": "1aeecd4907b934b50333dc81ef3d809c4b46b87e2b4987d37801346d21a2ffcf",
+      "spans": [],
+      "source_coverage": "complete"
+    },
+    {
+      "version": "edited",
+      "arguments": {
+        "query": "Restart",
+        "limit": 8,
+        "include": "**/*lander*/**"
+      },
+      "hits": 3,
+      "output_sha256": "ae02ebfc76d299fa90a3e4b684f0071ee88f05c7d3d7c6ce12efb475de2b6532",
+      "spans": [
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start_byte": 694,
+          "end_byte": 1189,
+          "start_line": 25,
+          "end_line": 36,
+          "span_sha256": "8cb508672afa6358f484961c7fd6430078eea99002b04e86dcb32cb46c7abd7d"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start_byte": 3497,
+          "end_byte": 3858,
+          "start_line": 109,
+          "end_line": 120,
+          "span_sha256": "b9bb4e09dbedf0930c680f775787a0a20b5bce10a3611986bcf7a1a05d11d746"
+        },
+        {
+          "path": "demos/lunar-lander/use-flight.ts",
+          "start_byte": 694,
+          "end_byte": 1189,
+          "start_line": 25,
+          "end_line": 36,
+          "span_sha256": "9a2f491a0a660c0a29bd3b2f58f2d7c3d8b759a9aa7b352fa7be0808268a415b"
+        }
+      ],
+      "source_coverage": "partial"
+    },
+    {
+      "version": "edited",
+      "arguments": {
+        "query": "Restart",
+        "limit": 8
+      },
+      "hits": 8,
+      "output_sha256": "aae31834896af8d6fbece61da3bb54abec906b78c961a27e7a77eecc8ecf4153",
+      "spans": [
+        {
+          "path": "demos/birthday-house/index.tsx",
+          "start_byte": 4985,
+          "end_byte": 5413,
+          "start_line": 169,
+          "end_line": 180,
+          "span_sha256": "7f9d806ac40581ba4329f281848b16decefe93f9c5ac6af6a3af8865787be885"
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start_byte": 694,
+          "end_byte": 1189,
+          "start_line": 25,
+          "end_line": 36,
+          "span_sha256": "8cb508672afa6358f484961c7fd6430078eea99002b04e86dcb32cb46c7abd7d"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start_byte": 3497,
+          "end_byte": 3858,
+          "start_line": 109,
+          "end_line": 120,
+          "span_sha256": "b9bb4e09dbedf0930c680f775787a0a20b5bce10a3611986bcf7a1a05d11d746"
+        },
+        {
+          "path": "demos/lunar-lander/use-flight.ts",
+          "start_byte": 694,
+          "end_byte": 1189,
+          "start_line": 25,
+          "end_line": 36,
+          "span_sha256": "9a2f491a0a660c0a29bd3b2f58f2d7c3d8b759a9aa7b352fa7be0808268a415b"
+        },
+        {
+          "path": "demos/dependency-map/use-dependency-layout.ts",
+          "start_byte": 2232,
+          "end_byte": 2590,
+          "start_line": 61,
+          "end_line": 72,
+          "span_sha256": "c691cab487cf6202e2ac276b4cba504a35682088382e1f3c662eac848a2553c3"
+        },
+        {
+          "path": "presentation/slides.tsx",
+          "start_byte": 5266,
+          "end_byte": 5577,
+          "start_line": 193,
+          "end_line": 204,
+          "span_sha256": "fdd88567c828cc811d258e3d616f73ff1f2762d705220fdc339b5aa1f119b892"
+        },
+        {
+          "path": "demos/birthday-house/hud.tsx",
+          "start_byte": 265,
+          "end_byte": 430,
+          "start_line": 13,
+          "end_line": 24,
+          "span_sha256": "5b6f8e0c41b1f9f27482cfe0b3b91ac1cbb080e5013216c7c56ee431eb5e4b04"
+        },
+        {
+          "path": "demos/web-worker-comparison/index.tsx",
+          "start_byte": 2594,
+          "end_byte": 2832,
+          "start_line": 73,
+          "end_line": 84,
+          "span_sha256": "1c045d8a569b63eef7d49bfd6c11f31cc57fd7d547b00f1f4c6f0b5b79b75ff3"
+        }
+      ],
+      "source_coverage": "complete"
+    }
+  ]
+}

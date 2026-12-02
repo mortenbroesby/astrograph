@@ -1,6 +1,8 @@
 """Prepare or read-only verify eight opaque reservations; never dispatch Codex."""
 import argparse
 import json
+import os
+import stat
 from pathlib import Path
 import re
 import secrets
@@ -18,6 +20,11 @@ BASE = '4c9df96a601e57a5e34766f88359791595061aa6'
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def require_executable(path):
+    require(path.is_file() and bool(path.stat().st_mode & 0o111)
+            and os.access(path, os.X_OK), f'Tool is not executable: {path.name}')
 
 
 def schedule():
@@ -71,6 +78,8 @@ def ordered_stages(root):
 
 def check(root, source, binary, catalog):
     settings, client = preflight.pins(binary, catalog)
+    require_executable(binary)
+    require_executable(client)
     labels = trial.read(HERE / 'source-labels.json')
     checked = checked_controls(source, labels)
     stages = ordered_stages(root)
@@ -94,6 +103,8 @@ def check(root, source, binary, catalog):
                 'Staged tool inventory differs')
         if arm == 'candidate':
             wrapper = tools / 'astrograph-codex'
+            for executable in (wrapper, tools / 'astrograph-local', tools / 'codex'):
+                require_executable(executable)
             require(not wrapper.is_symlink() and trial.sha(wrapper) == pins['astrograph-codex']
                     and (tools / 'astrograph-local').is_symlink()
                     and (tools / 'astrograph-local').resolve(strict=True) == binary
@@ -158,7 +169,9 @@ def main():
                                      ('private', 'source', 'binary', 'catalog'))
     require(root.parent == Path('/private/tmp'), 'Unexpected private root')
     if args.action == 'prepare':
+        require_executable(binary)
         settings, client = preflight.pins(binary, catalog)
+        require_executable(client)
         labels = trial.read(HERE / 'source-labels.json')
         checked_controls(source, labels)
         root.mkdir(mode=0o700)

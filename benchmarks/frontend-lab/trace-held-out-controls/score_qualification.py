@@ -16,9 +16,15 @@ FREEZE = HERE / 'prospective-freeze.json'
 
 
 def retained_rows(private):
+    trial.require(trial.sha(FREEZE) == '0c378dd518dc3bdbf6a9ce82d31c1f322bc50f07eee23f3b7ffd3c3fe3f1a89a',
+                  'Historical freeze identity differs')
     freeze = trial.read(FREEZE)
     for name, digest in freeze['dependency_sha256'].items():
-        trial.require(trial.sha(trial.ROOT / name) == digest, f'Frozen input differs: {name}')
+        path = trial.ROOT / name
+        historical = HERE / 'historical' / path.name
+        if path.parent == HERE and historical.is_file():
+            path = historical
+        trial.require(not path.is_symlink() and trial.sha(path) == digest, f'Frozen input differs: {name}')
     roster = private / 'roster.json'
     trial.require(trial.sha(roster) == freeze['private_roster_sha256'], 'Private roster differs')
     plans = plans_from_roster(private, trial.read(roster)['rows'])
@@ -69,7 +75,7 @@ def score(private, rows, unpack):
         reports.append(dict(slot=plan['slot'], arm=plan['frozen_arm'], terminal=terminal, **binding,
             blind_grade=semantic, grader_reason=vote.get('reason'), disclosure=vote.get('disclosure'),
             grounded=grounded, transport=supplied, citation_audit=audit, cited_astrograph_spans=credited))
-    eligible = all(r['transport']['first_request'] and r['terminal']['state'] not in ('reserved-without-terminal','not-launched')
+    eligible = all(r['transport']['first_request'] and r['transport'].get('protocol_verified', False) and r['terminal']['state'] not in ('reserved-without-terminal','not-launched')
                    for r in reports)
     candidates = [r for r in reports if r['arm'] == 'candidate']
     qualified = eligible and len(candidates) == 4 and all(r['grounded'] and r['cited_astrograph_spans'] for r in candidates)

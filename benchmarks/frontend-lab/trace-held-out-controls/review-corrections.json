@@ -1,0 +1,174 @@
+{
+  "candidate_base": "36732f8bdfd4c6d583c9d79784b55bc2c505bd35",
+  "scope": "Offline correction; no new provider evidence or pre-dispatch claim",
+  "outcome": "stopped",
+  "measured_savings": false,
+  "provider_dispatches": 0,
+  "initial_regression": {
+    "mixed_success": "JSONDecodeError escaped and discarded the earlier result",
+    "execute_permission": "Executable validator absent",
+    "tests": 2,
+    "errors": 2
+  },
+  "historical": {
+    "exact_original": true,
+    "output_sha256": "e9fbac7232a0a0397efb9cfc94e2ebd4b1cb9e61c1721cc55f718e98aa9425ba"
+  },
+  "corrected": {
+    "output_sha256": "1260ffcb48bf04bebeb7314a4b5b868c18e63b4c53eef80d698baa23d0923965",
+    "first_requests": 8,
+    "protocol_verified": 8,
+    "authenticated_spans": 18,
+    "independently_credited_spans": 0
+  },
+  "mixed_success": {
+    "provider_dispatches": 0,
+    "synthetic_later_events": true,
+    "recorded_slot": 8,
+    "controls": [
+      {
+        "later_state": "failed",
+        "first_request": true,
+        "earlier_verified_spans": 8,
+        "shell_lines": 908,
+        "usage_preserved": true,
+        "selected_calls": 3,
+        "protocol_verified": true,
+        "later_error": "Tool failed; output retained in authenticated capture"
+      },
+      {
+        "later_state": "unobserved",
+        "first_request": true,
+        "earlier_verified_spans": 8,
+        "shell_lines": 908,
+        "usage_preserved": true,
+        "selected_calls": 3,
+        "protocol_verified": false,
+        "later_error": "No terminal output delivered in a subsequent provider request"
+      },
+      {
+        "later_state": "invalid",
+        "first_request": true,
+        "earlier_verified_spans": 8,
+        "shell_lines": 908,
+        "usage_preserved": true,
+        "selected_calls": 3,
+        "protocol_verified": false,
+        "later_error": "Invalid terminal tool-call receipt; Provider-visible output differs from the terminal receipt"
+      },
+      {
+        "later_state": "undecodable",
+        "first_request": true,
+        "earlier_verified_spans": 8,
+        "shell_lines": 908,
+        "usage_preserved": true,
+        "selected_calls": 3,
+        "protocol_verified": false,
+        "later_error": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+      },
+      {
+        "later_state": "invalid-protocol",
+        "first_request": true,
+        "earlier_verified_spans": 8,
+        "shell_lines": 908,
+        "usage_preserved": true,
+        "selected_calls": 3,
+        "protocol_verified": false,
+        "later_error": "No terminal output delivered in a subsequent provider request"
+      },
+      {
+        "later_state": "wrong-source",
+        "first_request": true,
+        "earlier_verified_spans": 8,
+        "shell_lines": 908,
+        "usage_preserved": true,
+        "selected_calls": 3,
+        "protocol_verified": false,
+        "later_error": "ValueError: source path escapes checkout or is absent"
+      }
+    ]
+  },
+  "preparation": {
+    "preparation_only": true,
+    "provider_dispatches": 0,
+    "baseline_and_restoration_pass": true,
+    "rejected_mutations": [
+      "Staged invocation differs",
+      "stale or different full export",
+      "Private roster differs",
+      "Prospective freeze differs",
+      "Reservation already used",
+      "Staged tool inventory differs",
+      "Nonexecutable copied wrapper rejected",
+      "Nonexecutable target rejected: astrograph-local",
+      "Nonexecutable target rejected: codex"
+    ]
+  },
+  "unused_roster": {
+    "sha256": "8cc06898f9cbe5d3f1477a92f55e56e3b936a555568a9eeedda1ea4d299fe784",
+    "prospective_freeze_sha256": "a0652f8c477d21b0d623caac9a1d03aeace3962dd0b69ef45891aaac6e95ca8a",
+    "slots": 8,
+    "launch_receipts": 0,
+    "terminal_receipts": 0,
+    "process_receipts": 0
+  },
+  "no_ancestor_replay": {
+    "git_directory": false,
+    "historical_exact": true,
+    "corrected_matches_normal": true
+  },
+  "preservation": {
+    "original_json_sha256": {
+      "browser-witness.json": "d7adec31f4a7d926692a3ea066926ae8bd968958a7d79c054cfde29857758dc4",
+      "citation-controls.json": "2cb3466f76e29e5f0f9b449c1620b3883f10cc6e41accda6d3f279176721d46f",
+      "observations.json": "e9fbac7232a0a0397efb9cfc94e2ebd4b1cb9e61c1721cc55f718e98aa9425ba",
+      "preparation-checks.json": "30631db4936a4cd72e7616e0f89e6761da3e0f5d7a7c7df55e3523c4faead7fa",
+      "prospective-freeze.json": "0c378dd518dc3bdbf6a9ce82d31c1f322bc50f07eee23f3b7ffd3c3fe3f1a89a",
+      "receipts.json": "2b1cae3bb4dad2c2b14929bcc27fb37a0bd92691c354973f02d871fa925c0d42",
+      "restart-search-replay.json": "ddd32c08768ba6ab25bddc9a421a02513692799500bcc127ac8b13ec84809119",
+      "source-labels.json": "1eefe54e0fe3049aac674a371b021658b3516bf368ae9058f978ac889bf15e97",
+      "tool-offers.json": "9bde85b6ad19f4b9cec1ad92840a7e39fb8166c9d143511a519aea06e34a56e2"
+    },
+    "archive_sha256": "5b96ea0342adcdb2e6482933393bccdeee14071ed6e84300188e1b7591be1878",
+    "historical_helpers_exact": true
+  },
+  "code_sha256": {
+    "check_preparation.py": "8510326f593ecefaa2c9e99081233afc98090dc7cffa8fcf91a903c59fd5552c",
+    "exercise_mixed.py": "d94d60b91a64689f8aff8a2728cca91dee0374da0dd69c43bc501d7a79393591",
+    "grader_input.py": "9f93393041244dabf01b088690eefcbb3cd2f4911964bf0442713c329f83e07a",
+    "historical/check_preparation.py": "56c77919745ae566808823f2e2702bd48bea18d4298a80c12b584ba3673c3303",
+    "historical/prepare_roster.py": "4b92c7bf4b9de01c46703824ca8de18d3dfdae6814b0a78e29f0000ba6705920",
+    "historical/qualification_transport.py": "bb0ded00049d7e3c8029df4843d0dff4386f06be27645035bcecbf7e18dffb4c",
+    "historical/score_qualification.py": "0515c40c538985fa29a8a82c062693a6cd85788af2c3aa948e7e562598d2eab9",
+    "prepare_roster.py": "016ffea87b1b2ca66b900a8a2e1d48a6d801592c8e7a6a6ae07da39e6ee1aed2",
+    "qualification_transport.py": "8c05f9de00ca621d065874b1f30fc85fe3f5efa279ead78d48cb481dcc0a0c02",
+    "rebuild_fixtures.py": "a0fea89624dab20d0169382a4b255dde8f3381dcad234d9ddd4f24410b087984",
+    "replay_restart.py": "a4b03ed7e70e678dafdd85b2ff1a2050f0fa0264abb98867efb5fdecc61d945e",
+    "replay_review.py": "27a5ed13d434777d8cb4ff61e8dc5171c716107daaaa1f41a36c439c2495f7b5",
+    "score_qualification.py": "831a131fa645b1b59d20323cbe7ecaef96430a05fd725d847732dd2e34d2a49f",
+    "shared_inputs.py": "7b684bb75e86d59acb488943cb3bc24c8aa2ae3430ee1a8eb4ac32af124bb3b1",
+    "test_corrections.py": "6b498a0998c06392198bd0e37c4773744d8e838a5e702a437ae3f42bf4d84a5d",
+    "verify_citation_controls.py": "2f7334ab13730b715ff4cef1d7c1e43129814c6cf01375d410fe21bef597c4e2"
+  },
+  "restart_pins_sha256": "fd709a42ddcfc58b79ffcbf20367ffff8a1725efd3f49eb81f833352be541094",
+  "checks": {
+    "unit_tests": "3 passed",
+    "restart_manual": "6 exact output identities passed",
+    "source_byte_boundary": "test_byte_offsets_select_the_exact_excerpt: 1 passed",
+    "selected_source": "scan and persistent modes passed",
+    "cargo_generated_bindings": "exit 127: cargo unavailable",
+    "diff_check": "passed"
+  },
+  "friction": [
+    "Stock client could not create PATH aliases in sandbox; checks still passed",
+    "One preparation restoration rejected helper drift during verification; fresh fixed-code roster passed",
+    "Cargo unavailable; no Rust source changed"
+  ],
+  "limits": [
+    "Private evidence and pinned clean decoder remain local prerequisites",
+    "Directory-glob source coverage is partial",
+    "No measured frontend answer improvement or comparative savings",
+    "Permission verification is at check time; controller must verify immediately before future dispatch"
+  ],
+  "next_owner": "Controller: independent review, commits and any remote actions"
+}
