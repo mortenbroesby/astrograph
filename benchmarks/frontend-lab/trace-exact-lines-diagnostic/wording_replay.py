@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from types import ModuleType
 
 HERE = Path(__file__).resolve().parent
 FREEZE_COMMIT = "a7a3a53dcb0c7924f110bd4db2b2b9364202b9fe"
@@ -78,8 +79,17 @@ def replay(private, binary, catalog, decoder):
             raise ValueError(f"Predecessor input changed after the freeze: {name}")
     if git(decoder, "rev-parse", "HEAD").decode().strip() != DECODER_COMMIT or git(decoder, "status", "--porcelain"):
         raise ValueError("Expected the pinned, clean decoder checkout")
+    support_file = predecessor / "supported_replay.py"
+    raw = git(HERE, "show", f"{FREEZE_COMMIT}:{relative.parent}/trace-direct-visibility/supported_replay.py")
+    if (support_file.is_symlink() or support_file.read_bytes() != raw
+            or (HERE / support_file.name).exists() or (HERE / support_file.stem).exists()
+            or "supported_replay" in sys.modules):
+        raise ValueError("Unexpected supported replay helper or import shadow")
+    supported_replay = ModuleType("supported_replay")
+    supported_replay.__file__ = str(support_file)
+    exec(compile(raw, str(support_file), "exec"), supported_replay.__dict__)
+    sys.modules["supported_replay"] = supported_replay
     sys.path[:0] = [str(HERE), str(predecessor), str(decoder / "src")]
-    import supported_replay
     supported_replay.execution_guard(supported_replay.trusted_inputs() | diagnostic)
     import score_wording
     import preflight

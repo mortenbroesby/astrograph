@@ -52,3 +52,7 @@ cmp "$private_report" "$study/observations.json"
 ```
 
 [Measured results](results.md) · [Blind review and capture receipts](receipts.json)
+
+To reproduce the grader input digest, run `python3 -B blind_material.py PRIVATE_EXPORTED_PACKET_DIR` from this directory. The private export contains verbatim answers, their byte offsets, the original material facts and matching source files. The generated input omits the question, tool history and slot map. Local capture paths and the decoder interpreter for a read-only replay can be recorded in the ignored `target/replay-review/inputs.json`.
+
+The replay reads the inherited helper from the frozen Git commit, checks the local bytes and runs the authenticated source. Run `python3 -B -m unittest discover -s benchmarks/frontend-lab/trace-exact-lines-diagnostic -p 'test_*.py'` to exercise the scoring, tool outcome and helper-loading controls.
