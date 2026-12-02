@@ -177,6 +177,7 @@ class RunnerTest(unittest.TestCase):
             self.runner("attempt", ok=False)
         path.write_text(json.dumps(dict(state, attempts=[dict(state["attempts"][0], exit_code=1)] * state["contract"]["max_attempts"])))
         self.assertEqual(self.diagnose()["reason"], "budget-exhausted")
+        self.assertIn("authorization for archival", self.diagnose()["next_action"])
         self.runner("attempt", ok=False)
         path.write_text(json.dumps(state))
         self.assertEqual(self.diagnose("--role", "verifier")["reason"], "wrong-phase")

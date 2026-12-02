@@ -1067,10 +1067,13 @@ def diagnose(folder, git_dir, args):
         latest = state["attempts"][-1]
         if latest["role"] == role and latest.get("exit_code") == 0:
             return waiting("submission-required", "in owning workspace, commit the scoped candidate and submit; submission checks still apply")
-    if count >= limit and state.get("reissued_from"):
-        return waiting("recovered-review-exhausted", "preserve the failed recovery and reconcile with the owner before archival")
     if count >= limit:
-        return waiting("budget-exhausted", "preserve the failure handoff and ask the owner in chat to approve recovery")
+        if state.get("reissued_from"):
+            return waiting("recovered-review-exhausted",
+                           "preserve the failed recovery and reconcile with the owner before archival")
+        if role == "verifier" and phase == "awaiting-review":
+            return waiting("budget-exhausted", "preserve the failure handoff and ask the owner in chat to approve recovery")
+        return waiting("budget-exhausted", "preserve the failure handoff and request owner authorization for archival")
     if state.get("reissued_from"):
         return waiting("recovery-evidence-required", "in owning workspace, verify recovery digest and exact-head PR; attempt --role verifier --pr NUMBER")
     if phase != ("awaiting-review" if role == "verifier" else "implementing"):
