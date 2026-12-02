@@ -71,7 +71,9 @@ with tempfile.TemporaryDirectory() as temporary:
         assert args[1].endswith("/trace-direct-visibility/supported_replay.py"), args
         return raw
 
-    with patch.object(replay, "HERE", here), patch.object(replay, "git", git):
+    expected = {support: raw, here / "freeze.json": b'{}'}
+    with (patch.object(replay, "HERE", here), patch.object(replay, "git", git),
+          patch.object(replay, "authenticated_inputs", return_value=expected)):
         try:
             replay.replay(root, root, root, root)
         except (ValueError, RuntimeError) as error:

@@ -48,11 +48,35 @@ Run the offline replay using the retained private stages at their original paths
 ```sh
 study=benchmarks/frontend-lab/trace-exact-lines-diagnostic
 "$decoder_python" -I -B "$study/wording_replay.py" "$stages" "$binary" "$catalog" "$decoder" > "$private_report"
-cmp "$private_report" "$study/observations.json"
+python3 -B - "$private_report" "$study" <<'PY_CHECK'
+import hashlib, json, pathlib, sys
+report_path, study = map(pathlib.Path, sys.argv[1:])
+raw = report_path.read_bytes()
+report = json.loads(raw)
+corrections = json.loads((study / "review-corrections.json").read_bytes())
+for key in ("authenticated_wording", "citation_control_reconciliation"):
+    assert report.pop(key) == corrections[key], key
+assert report == json.loads((study / "observations.json").read_bytes())
+assert hashlib.sha256(raw).hexdigest() == corrections["full_replay_sha256"]
+print("Historical observations and corrections verified")
+PY_CHECK
 ```
 
 [Measured results](results.md) · [Blind review and capture receipts](receipts.json)
 
 To reproduce the grader input digest, run `python3 -B blind_material.py PRIVATE_EXPORTED_PACKET_DIR` from this directory. The private export contains verbatim answers, their byte offsets, the original material facts and matching source files. The generated input omits the question, tool history and slot map. Local capture paths and the decoder interpreter for a read-only replay can be recorded in the ignored `target/replay-review/inputs.json`.
 
-The replay reads the inherited helper from the frozen Git commit, checks the local bytes and runs the authenticated source. Run `python3 -B -m unittest discover -s benchmarks/frontend-lab/trace-exact-lines-diagnostic -p 'test_*.py'` to exercise the scoring, tool outcome and helper-loading controls.
+The replay authenticates the unchanged inherited helper and all transitive scoring
+inputs through [replay-inputs.json](replay-inputs.json), whose SHA-256 is pinned in
+the entry point. It checks source bytes before executing the helper and rejects
+symlinks, shadows and altered bytecode. Intermediate diagnostic or predecessor
+Git commits are unnecessary; an integrated squash checkout or source export can
+replay the evidence. The separate decoder still requires its pinned clean checkout.
+
+[Review corrections](review-corrections.json) reconcile the historical public
+citation controls with the distinct controls in the frozen artifact, retaining
+both sets of answer digests and missing facts. `wording` remains the historical
+summary. `authenticated_wording` independently reports the question/answer and
+citation gate, without treating late source-delivery decoding as a question or
+answer authentication failure. Supplier spans and delivery failures remain in
+the per-attempt rows. Run `python3 -B -m unittest discover -s benchmarks/frontend-lab/trace-exact-lines-diagnostic -p 'test_*.py'` to exercise the scoring, tool outcome and helper-loading controls.

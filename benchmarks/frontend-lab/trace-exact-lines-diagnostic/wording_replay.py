@@ -8,12 +8,65 @@ import sys
 from types import ModuleType
 
 HERE = Path(__file__).resolve().parent
-FREEZE_COMMIT = "a7a3a53dcb0c7924f110bd4db2b2b9364202b9fe"
+INPUTS_SHA256 = "272e121682b4f616a673ee27f5071dc9fa737b619ae531b688aa615c9acd6f0b"
 DECODER_COMMIT = "42935709115e8b74b0b5f33164360785912c79e4"
 
 
 def git(root, *args):
     return subprocess.check_output(["git", "-C", root, *args])
+
+
+def authenticated_inputs():
+    """Authenticate integrated source bytes without intermediate Git objects."""
+    manifest = HERE / "replay-inputs.json"
+    raw = manifest.read_bytes()
+    if manifest.is_symlink() or sha256(raw).hexdigest() != INPUTS_SHA256:
+        raise ValueError("Replay input manifest differs")
+    root = HERE.parents[2]
+    expected = {}
+    for relative, digest in json.loads(raw).items():
+        path = root / relative
+        if not path.is_relative_to(root) or path.resolve() != path:
+            raise ValueError(f"Invalid replay input path: {relative}")
+        source = path.read_bytes()
+        if sha256(source).hexdigest() != digest:
+            raise ValueError(f"Replay input differs: {relative}")
+        expected[path] = source
+    return expected
+
+
+def citation_control_reconciliation():
+    """Retain historical identities alongside the different frozen controls."""
+    historical = json.loads((HERE / "preregistered-roster.json").read_bytes())
+    frozen = json.loads((HERE / "single-line-controls.json").read_bytes())
+    by_case = {(row["control"], row["variant"]): row for row in frozen["rows"]}
+    return [dict(control=row["control"], version=row["version"], historical=row,
+                 frozen=by_case[(row["control"], row["version"])])
+            for row in historical["roster_citation_controls"]]
+
+
+def wording_gate(rows, roster):
+    """Separate authenticated question/answer and citation quality from delivery.
+
+    Call only after the frozen assessor binds exact final bytes to blind grades
+    and authenticates the first request. Late supplier decoding is independent.
+    """
+    if [row["slot"] for row in rows] != list(range(1, 9)) or len(roster) != 8:
+        raise ValueError("Retain eight ordered attempts")
+    verified = []
+    for row, plan in zip(rows, roster, strict=True):
+        if (row["slot"], row["control"], row["source_version"], row["revised_question"]) != (
+                plan["slot"], plan["control"], plan["source_version"], plan["revised_question"]):
+            raise ValueError("Wording case differs from roster")
+        verified.append(row["first_request"] is True
+                        and row["question_sha256"] == plan["question_sha256"]
+                        and row["terminal"]["state"] == "completed"
+                        and bool(row["answer_sha256"]))
+    original = sum(row["grounded"] for row in rows if not row["revised_question"])
+    revised = sum(row["grounded"] for row in rows if row["revised_question"])
+    return dict(protocol_verified=all(verified), original_grounded=original,
+                revised_grounded=revised,
+                citation_signal=all(verified) and revised == 4 and revised > original)
 
 
 def calls_for_attempt(stage, decode, assess):
@@ -66,21 +119,13 @@ def calls_for_attempt(stage, decode, assess):
 
 
 def replay(private, binary, catalog, decoder):
-    relative = HERE.relative_to(HERE.parents[2])
-    freeze = json.loads(git(HERE, "show", f"{FREEZE_COMMIT}:{relative}/freeze.json"))
-    diagnostic = {}
-    for name, digest in freeze["diagnostic_inputs"].items():
-        diagnostic[HERE / name] = (HERE / name).read_bytes()
-        if sha256(diagnostic[HERE / name]).hexdigest() != digest:
-            raise ValueError(f"Diagnostic helper changed after the freeze: {name}")
+    expected = authenticated_inputs()
+    freeze = json.loads(expected[HERE / "freeze.json"])
     predecessor = HERE.parent / "trace-direct-visibility"
-    for name, digest in freeze["predecessor_inputs"].items():
-        if sha256((predecessor / name).read_bytes()).hexdigest() != digest:
-            raise ValueError(f"Predecessor input changed after the freeze: {name}")
     if git(decoder, "rev-parse", "HEAD").decode().strip() != DECODER_COMMIT or git(decoder, "status", "--porcelain"):
         raise ValueError("Expected the pinned, clean decoder checkout")
     support_file = predecessor / "supported_replay.py"
-    raw = git(HERE, "show", f"{FREEZE_COMMIT}:{relative.parent}/trace-direct-visibility/supported_replay.py")
+    raw = expected[support_file]
     if (support_file.is_symlink() or support_file.read_bytes() != raw
             or (HERE / support_file.name).exists() or (HERE / support_file.stem).exists()
             or "supported_replay" in sys.modules):
@@ -90,7 +135,8 @@ def replay(private, binary, catalog, decoder):
     exec(compile(raw, str(support_file), "exec"), supported_replay.__dict__)
     sys.modules["supported_replay"] = supported_replay
     sys.path[:0] = [str(HERE), str(predecessor), str(decoder / "src")]
-    supported_replay.execution_guard(supported_replay.trusted_inputs() | diagnostic)
+    supported_replay.execution_guard({path: raw for path, raw in expected.items()
+                                      if path != support_file})
     import score_wording
     import preflight
     from jcodemunch_mcp.encoding.decoder import decode
@@ -125,7 +171,9 @@ def replay(private, binary, catalog, decoder):
                          frozen_delivery_error=transport.get("delivery_error"),
                          calls=calls_for_attempt(stage, decode, assess)))
     return dict(roster_sha256=result["roster_sha256"], blind_grades_sha256=result["blind_grades_sha256"],
-                wording=result["wording"], rows=rows, measured_savings=False)
+                wording=result["wording"], rows=rows, measured_savings=False,
+                authenticated_wording=wording_gate(rows, roster),
+                citation_control_reconciliation=citation_control_reconciliation())
 
 
 if __name__ == "__main__":
