@@ -68,7 +68,9 @@ def run(inputs):
                     dict(type='tool_call_ended',tool_call_id=cid,
                          status='failed' if state=='failed' else 'completed',
                          result_payload=ref(dict(type='direct_response',response_item=terminal),'tool_result')),
-                    dict(type='inference_started', request_payload=ref(request,'inference_request'))])
+                    dict(type='inference_started', inference_call_id=cid, request_payload=ref(request,'inference_request')),
+                    dict(type='inference_completed', inference_call_id=cid, response_id=cid,
+                         response_payload=ref(dict(response_id=cid),'inference_response'))])
             appended = []
             for i, event in enumerate(extra, len(events)+1):
                 row = dict(events[-1], seq=i, payload=event)

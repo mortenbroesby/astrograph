@@ -184,3 +184,9 @@ checks both conditions before crediting delivery. Four additional disposable
 controls exercised an early call, initial tool output, and a missing or null
 continuation reference with an explicit tool offer. All sixteen controls passed.
 The clean eight-session replay remained byte-identical.
+
+A reviewer also replaced a completion with one from an older inference and
+pointed the next request at that stale response. The scorer now pairs each
+completion with its pending inference ID and requires unique response IDs.
+This seventeenth control kept the eight earlier spans and 331 verified shell
+lines. It excluded the final 577 lines. The healthy replay stayed byte-identical.

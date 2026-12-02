@@ -486,6 +486,22 @@
       }
     ],
     "clean_replay_sha256": "1260ffcb48bf04bebeb7314a4b5b868c18e63b4c53eef80d698baa23d0923965",
-    "provider_dispatches": 0
+    "provider_dispatches": 0,
+    "stale_completion_control": {
+      "fault": "stale-completion",
+      "first_request": true,
+      "earlier_spans": 8,
+      "shell_lines": 331,
+      "usage_preserved": true,
+      "selected_calls": 4,
+      "outcome": "stopped",
+      "packets_prepared": 8,
+      "errors": [
+        "inference_completed: ValueError: Completion does not match the active inference",
+        "inference_started: ValueError: Missing, duplicate or overlapping inference",
+        "inference_completed: ValueError: Completion does not match the active inference",
+        "Missing inference completion"
+      ]
+    }
   }
 }

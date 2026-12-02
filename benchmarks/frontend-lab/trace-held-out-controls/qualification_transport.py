@@ -82,6 +82,8 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
     errors, events, calls = [], [], []
     shell_calls, shell = {}, set()
     first, preceding, thread, configs = None, None, None, 0
+    active_inference = None
+    seen_inferences, seen_responses = set(), set()
     for row in bounded_rows(trace, errors):
         event = row.get('payload', {})
         try:
@@ -133,6 +135,11 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                 if configs != 1 or not audit.scope_ok(event['event_payload'], corpus, plan, logical_stage):
                     raise ValueError('Session differs from frozen scope')
             elif kind == 'inference_started':
+                identity = event.get('inference_call_id')
+                if active_inference is not None or not isinstance(identity, str) or not identity or identity in seen_inferences:
+                    raise ValueError('Missing, duplicate or overlapping inference')
+                active_inference = identity
+                seen_inferences.add(identity)
                 request = event['request_payload']
                 if (not isinstance(request.get('input'), list)
                         or any(not isinstance(item, dict) for item in request['input'])):
@@ -180,6 +187,12 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                 response = event['response_payload']
                 if not response.get('response_id') or response['response_id'] != event['response_id']:
                     raise ValueError('Completed response identity differs from authenticated payload')
+                if active_inference is None or event.get('inference_call_id') != active_inference:
+                    raise ValueError('Completion does not match the active inference')
+                if not isinstance(response['response_id'], str) or response['response_id'] in seen_responses:
+                    raise ValueError('Duplicate or malformed completed response identity')
+                active_inference = None
+                seen_responses.add(response['response_id'])
                 preceding = response['response_id']
             if not errors or kind in ('tool_call_started', 'tool_call_ended'):
                 events.append(dict(payload=event))
@@ -188,6 +201,8 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                 raise ValueError(f'Initial session proof failed: {error}') from error
             label = event.get('type', 'unknown') if isinstance(event, dict) else 'malformed payload'
             errors.append(f'{label}: {type(error).__name__}: {error}')
+    if active_inference is not None:
+        errors.append('Missing inference completion')
     if first is None:
         raise ValueError('No verified first request')
     return trace, events, calls, errors, shell

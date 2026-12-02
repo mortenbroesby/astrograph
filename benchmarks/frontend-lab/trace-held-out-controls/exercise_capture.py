@@ -45,7 +45,7 @@ def run(inputs):
         for fault in ('model', 'effort', 'offer', 'digest', 'namespace', 'shell-scope',
                       'malformed-payload', 'malformed-tail', 'malformed-event',
                       'shell-output-bool', 'shell-text-type', 'shell-command-type',
-                      'missing-previous', 'null-previous', 'early-call', 'initial-output'):
+                      'missing-previous', 'null-previous', 'early-call', 'initial-output', 'stale-completion'):
             rows = [json.loads(line) for line in trace_raw.splitlines()]
             initial_request = next(r['payload'] for r in rows if r['payload']['type']=='inference_started')
             initial_file = trace.parent/initial_request['request_payload']['path']
@@ -58,6 +58,13 @@ def run(inputs):
                 request = json.loads(initial_raw)
                 request['input'].append({'type':'function_call_output','call_id':'early','output':'early'})
                 initial_file.write_text(json.dumps(request))
+            elif fault == 'stale-completion':
+                last = max(i for i, row in enumerate(rows) if row['payload']['type']=='inference_started')
+                completions = [row for row in rows[:last] if row['payload']['type']=='inference_completed']
+                completions[-1]['payload'] = completions[-2]['payload'].copy()
+                request = json.loads(payload_raw)
+                request['previous_response_id'] = completions[-1]['payload']['response_id']
+                payload.write_text(json.dumps(request))
             elif fault in ('missing-previous', 'null-previous'):
                 request = json.loads(payload_raw)
                 del request['previous_response_id']
