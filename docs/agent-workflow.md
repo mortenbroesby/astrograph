@@ -1,6 +1,6 @@
 # How agents work on Astrograph
 
-Every change starts with an agreed outcome. The team writes down what someone should be able to do, an example that fails today, which files may change, and what evidence will count as success. That agreement is the **contract**. It gives the person building the change and the person checking it the same definition of done. [Task registry](../engineering/tasks.json)
+Every change starts with an agreed outcome. The team writes down what someone should be able to do, an example that fails today, which files may change, and what evidence will count as success. That agreement is the **contract**. It gives the person building the change and the person checking it the same definition of done. [Roadmap](https://github.com/mortenbroesby/astrograph/blob/main/specs/roadmap.md) · [Task registry](../engineering/tasks.json)
 
 ## Who does what?
 

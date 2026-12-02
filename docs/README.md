@@ -9,4 +9,4 @@ The setup guide also covers [source builds and other MCP clients](installation.m
 - [How agents work on Astrograph](agent-workflow.md) — roles, ownership, verification and the path to merge.
 - [Pinned Homebrew build](homebrew.md) — reproduce, test and roll back the historical evaluation formula.
 
-[Benchmarks](../benchmarks/README.md) · [Roadmap](../specs/roadmap.md) · [Design specifications](../specs/README.md)
+[Benchmarks](../benchmarks/README.md) · [Roadmap](https://github.com/mortenbroesby/astrograph/blob/main/specs/roadmap.md) · [Design specifications](../specs/README.md)
