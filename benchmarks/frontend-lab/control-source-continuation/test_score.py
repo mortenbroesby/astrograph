@@ -79,8 +79,11 @@ class SourceCredit(unittest.TestCase):
         for calls, expected in [({'a': [self.binding, use]}, True),
                                 ({'a': [self.binding], 'b': [use]}, False),
                                 ({'a': [self.binding]}, False)]:
-            found = score.missed_evidence(answer, audit, [fact], calls, set(), [fact['id']])
+            found = score.missed_evidence(answer, audit, [fact], calls, {(self.path, 1)}, [fact['id']])
             self.assertEqual(bool(found), expected)
+            if expected:
+                self.assertEqual(found[0]['shell_overlap_lines'], [1])
+                self.assertTrue(found[0]['shell_overlap'])
 
     def test_mismatched_returned_use_is_rejected(self):
         self.use['start_line'] = 7

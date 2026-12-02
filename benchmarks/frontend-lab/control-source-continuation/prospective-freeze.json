@@ -69,8 +69,8 @@
   "effort": "low",
   "files": {
     "run.py": "bb6d3b8f2db37ff11b9dc5320079f0021e8911ef692262b54b7680799dcaed34",
-    "score.py": "e7b50d474db48842de9cab72c7e36155b1c714fd77dbfd2badb3e11c1e3637f8",
-    "test_score.py": "025a85dbbe36990be59ece9dd25f9d41635a4c10d805d3af870f27c8669f2e64"
+    "score.py": "3df7b883388747abe600f8af99faa11b952354998a0b9e8746ea4ccd98fd611f",
+    "test_score.py": "18034f10197401141dd996d9dda390ca7daa7afd9d30f87cb730d69a42f15972"
   },
   "full_tool_offer_sha256": "605863c4951135b3625efef9db0d51a575f43127a0c7f84cc9aaed4656368db2",
   "implementation": "4b1f99325e533b573c28bfcc3addba3eb5906e46",

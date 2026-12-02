@@ -98,8 +98,9 @@ def missed_evidence(answer, audit, facts, calls, shell, required):
                             witnesses.append(span)
                             break
                 if len(witnesses) == len(lines):
+                    overlap = sorted(n for n in needed if (fact['path'], n) in shell)
                     matched.append(dict(call_id=cid, fact=fact['id'], lines=lines, spans=witnesses,
-                                        claims=indices, shell_overlap=all((fact['path'], n) in shell for n in needed),
+                                        claims=indices, shell_overlap=bool(overlap), shell_overlap_lines=overlap,
                                         unique_contribution='unknown'))
     return matched
 
