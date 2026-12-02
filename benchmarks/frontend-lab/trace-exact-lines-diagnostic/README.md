@@ -40,3 +40,15 @@ delivery spans, cited supplier spans and shell overlap. Its `wording` summary
 reports natural use separately and requires authenticated requests for a citation
 signal. Tool use is not required for the wording signal; the later qualification
 has its own natural-use criterion. Keep every failure and unknown observation.
+
+## Reproduce the result
+
+Run the offline replay using the retained private stages at their original paths, the pinned executable and model catalog, and the clean decoder checkout. Use the decoder's Python environment. The replay verifies the frozen score and records each terminal tool response that reappeared in a provider request.
+
+```sh
+study=benchmarks/frontend-lab/trace-exact-lines-diagnostic
+"$decoder_python" -I -B "$study/wording_replay.py" "$stages" "$binary" "$catalog" "$decoder" > "$private_report"
+cmp "$private_report" "$study/observations.json"
+```
+
+[Measured results](results.md) · [Blind review and capture receipts](receipts.json)

@@ -1,0 +1,37 @@
+{
+  "freeze_commit": "a7a3a53dcb0c7924f110bd4db2b2b9364202b9fe",
+  "pre_dispatch": {
+    "accepted": true,
+    "independent_review": true,
+    "reviewer": "review_connecting_freeze",
+    "revision": "a7a3a53dcb0c7924f110bd4db2b2b9364202b9fe",
+    "roster_sha256": "924a9153e06e5e5aaca723fe5305e4e457710931214ad6717138ab65adbf73f9",
+    "supervisor_sha256": "78920c97c56928facbbca94a52da1b3434fcea795f167f4afbdaded1e0ae463e"
+  },
+  "start_unix_ns": [
+    1796193697129780000,
+    1796193723224489000,
+    1796193753692995000,
+    1796193786709668000,
+    1796193814517629000,
+    1796193847515201000,
+    1796193872878278000,
+    1796193898199626000
+  ],
+  "terminal_attempts": 8,
+  "grader": {
+    "model": "gpt-6.1-sol",
+    "effort": "high",
+    "tool_calls": 0,
+    "spontaneous_disclosures": [],
+    "input_sha256": "1704f6634437a6da953a76651dcc3e7f18506a7771e03de0463f8c56c993bfba",
+    "output_sha256": "d1e3a16b70ea2c1c4f3596b6eac0a04303cb38bab831410513f4fa0e87b00f6d",
+    "packets_sha256": "4595aca24d9ca355e84316a07449e60395e10d60b94ef717470149e767ceb420",
+    "events_sha256": "dbd1d04d479879f5dc694e7e58ce6b005a577703ea1b0b62df9974195576132d"
+  },
+  "private_archive": {
+    "files": 4836,
+    "bytes": 213044320,
+    "sha256": "e28cbccb0a897d9fa4e17b70540771c27a5d13563f237b32d0bb2f02bd8f8dfd"
+  }
+}
