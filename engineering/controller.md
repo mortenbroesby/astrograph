@@ -104,7 +104,26 @@ Gate comparison with `"depends_on": ["qualification@qualified"]`. A stopped or o
 
 ## Recover or archive a claim
 
-An unresolved attempt blocks relaunch. Check the process and keep the existing claim. An exhausted claim needs reconciliation. Preserve the issue and PR handoff before archival.
+An unresolved attempt blocks relaunch. Check the process and keep the existing claim. Preserve the PR handoff before recovery.
+
+For a submitted claim whose review needs recovery, ask the owner in the active chat to approve one fresh verification. Include the claim ID, previously submitted SHA, proposed SHA, and SHA-256 of the sanitized `target/replay-review/recovery.txt`. Explain that recovery archives the prior attempts, keeps the workspace's reservation, and permits one new exact-head verifier attempt. Use the chat's human-in-the-loop input when available. Record an explicit approval already given for this recovery.
+
+From the clean owning branch at the approved candidate, save a private JSON receipt outside the worker checkout with these fields:
+
+```json
+{
+  "action": "recover-review",
+  "owner": "<owning CODEX_THREAD_ID>",
+  "claim": "<prior claim ID>",
+  "previous": "<previously submitted SHA>",
+  "candidate": "<approved candidate SHA>",
+  "evidence_sha256": "<recovery.txt SHA-256>"
+}
+```
+
+Run `recover-review --approval FILE` with the reviewed installed controller, then `attempt --role verifier --pr NUMBER` after exact-head CI succeeds. The controller checks the owning chat thread, approved values, repository scope and process state. The local receipt records approval obtained by the supervising agent in chat. The controller has no direct access to the transcript. Keep receipt creation outside worker execution.
+
+Previously issued GitHub receipts can still use the legacy commands:
 
 - **Archive** with `abandon COMMENT --claim UUID`. Only the owner can authorize it on issue 167 with `Abandon Astrograph claim UUID`. A removed worktree can be located with clone-wide `status`. Archival preserves attempts and releases the lease without completing the dependency.
 - **Reissue review** from the idle workspace that archived the claim and its original branch, with a clean checkout. The archive must contain a submitted candidate and end with a verifier attempt. Prepare sanitized `target/replay-review/recovery.txt` up to 1 MiB and hash its bytes with SHA-256. The owner posts `Reverify Astrograph claim CLAIM at HEAD with evidence SHA256` on issue 167. Run `reissue-review CLAIM COMMENT_ID`, then `attempt --role verifier --pr NUMBER`. The new claim permits one fresh read-only attempt and keeps the original criteria and historical reports.

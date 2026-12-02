@@ -746,12 +746,25 @@ def reissue_review(folder, idle, claim, comment, active, integrated):
             and idle.get("abandoned", {}).get(old["id"], {}).get("claim") == claim
             and old["id"] not in integrated and not any(conflicts(old["contract"], a["contract"]) for a in active),
             "Archived claim is unavailable or conflicts with current work.")
+    head = recovery_candidate(old)
+    original = old["candidate"]
+    instruction = (f"Reverify Astrograph claim {claim} at {head}" if head == original
+                   else f"Reverify Astrograph claim {claim} corrected from {original} to {head}")
+    digest = recovery_digest()
+    approval = github_api(f"issues/comments/{comment}")
+    checked(approval.get("user", {}).get("login") == "mortenbroesby"
+            and approval.get("issue_url") == "https://api.github.com/repos/mortenbroesby/astrograph/issues/167"
+            and approval["body"].strip() == f"{instruction} with evidence {digest}",
+            "Issue 167 needs owner authorization for this claim, revision and evidence digest.")
+    return reissued_state(idle, old, head, approval["html_url"], digest)
+
+
+def recovery_candidate(old):
     head = git("rev-parse", "HEAD")
     checked(old.get("candidate") and old["branch"] == git("symbolic-ref", "--short", "HEAD")
             and clean() and old["attempts"] and old["attempts"][-1]["role"] == "verifier",
-            "Recovery requires the archived clean submitted candidate on its original branch.")
+            "Recovery requires the clean submitted candidate on its original branch.")
     original = old["candidate"]
-    instruction = f"Reverify Astrograph claim {claim} at {head}"
     if head != original:
         checked(git("merge-base", original, head) == original, "Correction must retain the submitted candidate.")
 
@@ -764,29 +777,57 @@ def reissue_review(folder, idle, claim, comment, active, integrated):
         roots = old["contract"]["write_roots"]
         checked(changes and changes <= submitted and all(
             owns_path(roots, path) for path in changes), "Recovery correction exceeds the previously submitted scope.")
-        instruction = f"Reverify Astrograph claim {claim} corrected from {original} to {head}"
-    digest = recovery_digest()
-    approval = github_api(f"issues/comments/{comment}")
-    checked(approval.get("user", {}).get("login") == "mortenbroesby"
-            and approval.get("issue_url") == "https://api.github.com/repos/mortenbroesby/astrograph/issues/167"
-            and approval["body"].strip() == f"{instruction} with evidence {digest}",
-            "Issue 167 needs owner authorization for this claim, revision and evidence digest.")
+    return head
+
+
+def reissued_state(idle, old, head, authorization, digest):
+    claim = old["claim"]
     return {**idle, **{k: old[k] for k in ("id", "branch", "workspace", "owner", "base", "contract",
                                             "candidate", "integration_base", "integration_tip") if k in old},
             "candidate": head, "worktree": str(Path(git("rev-parse", "--show-toplevel")).resolve()), "phase": "awaiting-review",
             "claim": uuid.uuid4().hex, "attempts": [], "reissued_from": claim,
-            "recovery_authorization": approval["html_url"], "recovery_evidence": digest}
+            "recovery_authorization": authorization, "recovery_evidence": digest}
+
+
+def recover_review(folder, old, receipt, active, integrated, root):
+    """Replace an exhausted review in its existing workspace after chat approval."""
+    owner = os.environ.get("CODEX_THREAD_ID")
+    checked(owner and owner == old.get("owner"), "Recovery requires the owning chat thread.")
+    claim = old["claim"]
+    checked(old["phase"] == "awaiting-review" and not old.get("reissued_from"),
+            "Recovery requires an original submitted claim awaiting review.")
+    checked(old["id"] not in integrated and not any(
+        item["claim"] != claim and conflicts(old["contract"], item["contract"]) for item in active),
+        "Claim is already integrated or conflicts with current work.")
+    check_no_live_attempt(old)
+    head = recovery_candidate(old)
+    digest = recovery_digest()
+    receipt = receipt.absolute()
+    checked(not receipt.resolve().is_relative_to(root) and receipt.is_file() and not receipt.is_symlink(),
+            "Use a regular approval receipt outside the worker checkout.")
+    with receipt.open("rb") as handle:
+        raw = handle.read(4097)
+    checked(0 < len(raw) <= 4096, "Invalid approval receipt size.")
+    approval = json.loads(raw)
+    expected = dict(action="recover-review", owner=owner, claim=claim, previous=old["candidate"],
+                    candidate=head, evidence_sha256=digest)
+    checked(approval == expected, "The chat approval does not match this claim, revision and evidence.")
+    history = dict(old.get("abandoned", {}))
+    history[old["id"]] = {"claim": claim, "approval": approval}
+    idle = {"phase": "idle", "integrated": old["integrated"], "abandoned": history}
+    recovered = reissued_state(idle, old, head, approval, digest)
+    archive = folder / (claim + ".json")
+    archived = dict(old, phase="abandoned", authorization=approval)
+    if archive.exists():
+        checked(read_state(archive) == archived, "The original archive already contains different evidence.")
+    else:
+        save(archive, archived)
+    return recovered
 
 
 def archive_abandoned(folder, state, comment):
     checked(state["phase"] != "idle", "There is no active claim.")
-    for row in state["attempts"]:
-        if row["outcome"] == "interrupted-or-running" and row.get("process_group"):
-            try:
-                os.killpg(row["process_group"], 0)
-            except ProcessLookupError:
-                continue
-            raise ValueError("Reconcile the surviving process group before closing its claim.")
+    check_no_live_attempt(state)
     approval = github_api(f"issues/comments/{comment}")
     claim = state["claim"]
     checked(approval.get("user", {}).get("login") == "mortenbroesby"
@@ -798,6 +839,16 @@ def archive_abandoned(folder, state, comment):
     abandoned = dict(state.get("abandoned", {}))
     abandoned[state["id"]] = {"claim": claim, "approval": approval["html_url"]}
     return {"phase": "idle", "integrated": state["integrated"], "abandoned": abandoned}
+
+
+def check_no_live_attempt(state):
+    for row in state["attempts"]:
+        if row["outcome"] == "interrupted-or-running" and row.get("process_group"):
+            try:
+                os.killpg(row["process_group"], 0)
+            except ProcessLookupError:
+                continue
+            raise ValueError("Reconcile the surviving process group before closing its claim.")
 
 
 REGISTRY_PHASE = "workspace-registry-v2"
@@ -1000,7 +1051,7 @@ def diagnose(folder, git_dir, args):
         if latest["role"] == role and latest.get("exit_code") == 0:
             return waiting("submission-required", "in owning workspace, commit the scoped candidate and submit; submission checks still apply")
     if count >= limit:
-        return waiting("budget-exhausted", "preserve the failure handoff and request owner authorization for archival")
+        return waiting("budget-exhausted", "preserve the failure handoff and ask the owner in chat to approve recovery")
     if state.get("reissued_from"):
         return waiting("recovery-evidence-required", "in owning workspace, verify recovery digest and exact-head PR; attempt --role verifier --pr NUMBER")
     if phase != ("awaiting-review" if role == "verifier" else "implementing"):
@@ -1042,6 +1093,7 @@ def main():
     reissue = sub.add_parser("reissue-review")
     reissue.add_argument("claim")
     reissue.add_argument("comment", type=int)
+    sub.add_parser("recover-review").add_argument("--approval", required=True, type=Path)
     sub.add_parser("integrate").add_argument("pr", type=int)
     for op in ("attempt", "_supervise"):
         role_parser = sub.add_parser(op)
@@ -1073,7 +1125,7 @@ def main():
     # Selection and publication of a new claim share a short registry lease.
     # Active workers and network calls use only the owning workspace lease.
     with contextlib.ExitStack() as locks:
-        if args.action in ("start", "next", "migrate", "reissue-review"):
+        if args.action in ("start", "next", "migrate", "reissue-review", "recover-review"):
             locks.enter_context(locked(folder / "claims.lock", blocking=True))
         registry = read_state(legacy)
         if args.action in ("migrate", "start") and registry["phase"] != REGISTRY_PHASE:
@@ -1125,6 +1177,9 @@ def main():
         if args.action == "reissue-review":
             integrated, _, active = snapshot(folder, registry)
             state = reissue_review(local, state, args.claim, args.comment, active, integrated)
+        elif args.action == "recover-review":
+            integrated, _, active = snapshot(folder, registry)
+            state = recover_review(local, state, args.approval, active, integrated, root)
         elif args.action == "abandon":
             state = archive_abandoned(local, state, args.comment)
         elif args.action == "start":

@@ -1895,6 +1895,51 @@ class ReviewEvidenceTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify(run)
 
+    def test_chat_recovery_binds_approval_and_preserves_receipts(self):
+        claim, owner, original, head = "a" * 32, "owner-thread", "b" * 40, "c" * 40
+        state = dict(phase="awaiting-review", claim=claim, owner=owner, workspace="workspace",
+                     id="sample", branch="branch", candidate=original, base="base",
+                     contract={"write_roots": ["result.txt"], "max_attempts": 3},
+                     integrated={"earlier": {"outcome": "stopped"}}, abandoned={},
+                     attempts=[{"role": "verifier", "outcome": "review-rejected"}])
+        digest = "d" * 64
+        approval = dict(action="recover-review", owner=owner, claim=claim, previous=original,
+                        candidate=head, evidence_sha256=digest)
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            receipt = folder / "approval.json"
+            archive = folder / (claim + ".json")
+
+            def recover(value):
+                runner.save(receipt, value)
+                return runner.recover_review(folder, state, receipt, [state], {}, folder / "checkout")
+
+            with patch.dict(runner.os.environ, {"CODEX_THREAD_ID": owner}), \
+                 patch.object(runner, "recovery_candidate", return_value=head), \
+                 patch.object(runner, "recovery_digest", return_value=digest), \
+                 patch.object(runner, "github_api", side_effect=AssertionError("network lookup")):
+                for key in approval:
+                    with self.subTest(key=key), self.assertRaisesRegex(ValueError, "approval"):
+                        recover(approval | {key: "different"})
+                    self.assertFalse(archive.exists())
+                with patch.dict(runner.os.environ, {"CODEX_THREAD_ID": "another-thread"}), \
+                     self.assertRaisesRegex(ValueError, "owning chat"):
+                    recover(approval)
+                with patch.object(runner, "check_no_live_attempt",
+                                  side_effect=ValueError("surviving process")), \
+                     self.assertRaisesRegex(ValueError, "surviving process"):
+                    recover(approval)
+                self.assertFalse(archive.exists())
+                archived_attempts = list(state["attempts"])
+                recovered = recover(approval)
+                self.assertEqual(json.loads(archive.read_text())["attempts"], archived_attempts)
+                self.assertEqual(recovered["integrated"], state["integrated"])
+                self.assertEqual(recovered["reissued_from"], claim)
+                self.assertEqual(recovered["recovery_authorization"], approval)
+                self.assertEqual(recovered["attempts"], [])
+                self.assertEqual(recovered["candidate"], head)
+                self.assertNotEqual(recovered["claim"], claim)
+
     def test_abandonment_requires_owner_authorization_and_keeps_history(self):
         state = {"phase": "implementing", "id": "sample", "claim": "unique",
                  "integrated": {}, "attempts": [{"outcome": "timeout"}]}
