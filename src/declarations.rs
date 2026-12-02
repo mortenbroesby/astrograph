@@ -2,33 +2,12 @@
 use crate::search::{Hit, MAX_EXCERPT, PendingSource, SearchResult, read_source};
 use crate::walker;
 use globset::GlobMatcher;
+use oxc_allocator::Allocator;
+use oxc_ast::{AstKind, ast::*};
+use oxc_ast_visit::Visit;
+use oxc_parser::Parser;
+use oxc_span::{SourceType, Span};
 use std::{io, path::Path};
-use tree_sitter::{Node, Parser};
-
-fn declaration_name(node: Node<'_>) -> Option<Node<'_>> {
-    match node.kind() {
-        "function_declaration"
-        | "generator_function_declaration"
-        | "function_signature"
-        | "method_definition"
-        | "method_signature"
-        | "class_declaration"
-        | "abstract_class_declaration"
-        | "interface_declaration"
-        | "type_alias_declaration"
-        | "enum_declaration"
-        | "variable_declarator" => node.child_by_field_name("name").filter(|name| {
-            matches!(
-                name.kind(),
-                "identifier"
-                    | "type_identifier"
-                    | "property_identifier"
-                    | "private_property_identifier"
-            )
-        }),
-        _ => None,
-    }
-}
 
 #[derive(serde::Serialize, serde::Deserialize)]
 pub(crate) struct Declaration {
@@ -40,46 +19,169 @@ pub(crate) struct Declaration {
 // None records incomplete syntax coverage, including on a warm lookup.
 pub(crate) type Declarations = Option<Vec<Declaration>>;
 
-fn extract(parser: &mut Parser, source: &str, collect_spans: bool) -> Declarations {
-    let tree = parser.parse(source, None)?;
-    if tree.root_node().has_error() {
-        return None;
-    }
-    let mut records = Vec::new();
-    if !collect_spans {
-        return Some(records);
-    }
-    let mut cursor = tree.walk();
-    'walk: loop {
-        let node = cursor.node();
-        if let Some(binding) = declaration_name(node) {
-            records.push(Declaration {
-                name: binding.byte_range(),
-                span: node.byte_range(),
-                first_line: node.start_position().row + 1,
-            });
-        }
-        if cursor.goto_first_child() {
-            continue;
-        }
-        while !cursor.goto_next_sibling() {
-            if !cursor.goto_parent() {
-                break 'walk;
-            }
-        }
-    }
-    Some(records)
+struct Collector<'s> {
+    source: &'s str,
+    comments: &'s [Comment],
+    line_starts: Vec<u32>,
+    loop_binding: Option<Span>,
+    records: Vec<Declaration>,
 }
 
-pub(crate) fn populate(index: &crate::index::Index, parser: &mut Parser, source: &str, tsx: bool) {
-    let grammar = if tsx {
-        tree_sitter_typescript::LANGUAGE_TSX
-    } else {
-        tree_sitter_typescript::LANGUAGE_TYPESCRIPT
-    };
-    if parser.set_language(&grammar.into()).is_ok() {
-        index.write(&index.key(tsx, source), &extract(parser, source, true));
+impl Collector<'_> {
+    // Skip trivia only at a known syntactic boundary, e.g. after `declare`.
+    fn next_token(&self, mut offset: u32) -> u32 {
+        loop {
+            let tail = &self.source[offset as usize..];
+            offset += (tail.len()
+                - tail
+                    .trim_start_matches(|c: char| c.is_whitespace() || c == '\u{feff}')
+                    .len()) as u32;
+            let Ok(index) = self
+                .comments
+                .binary_search_by_key(&offset, |c| c.span.start)
+            else {
+                return offset;
+            };
+            offset = self.comments[index].span.end;
+        }
     }
+
+    fn declared_span(&self, mut span: Span, ambient: bool) -> Span {
+        if ambient && span.source_text(self.source).starts_with("declare") {
+            span.start = self.next_token(span.start + 7);
+        }
+        span
+    }
+}
+
+fn property_name(key: &PropertyKey<'_>) -> Option<Span> {
+    match key {
+        PropertyKey::StaticIdentifier(id) => Some(id.span),
+        PropertyKey::PrivateIdentifier(id) => Some(id.span),
+        _ => None,
+    }
+}
+
+impl<'a> Visit<'a> for Collector<'_> {
+    fn visit_for_statement_left(&mut self, left: &ForStatementLeft<'a>) {
+        // Loop iteration bindings are outside the declaration-search contract.
+        // Still visit the left side to find declarations nested in its expression.
+        let previous = self.loop_binding;
+        self.loop_binding = match left {
+            ForStatementLeft::VariableDeclaration(d) => d.declarations.first().map(|d| d.span),
+            _ => None,
+        };
+        oxc_ast_visit::walk::walk_for_statement_left(self, left);
+        self.loop_binding = previous;
+    }
+
+    fn enter_node(&mut self, kind: AstKind<'a>) {
+        let (name, span) = match kind {
+            AstKind::Function(f)
+                if matches!(
+                    f.r#type,
+                    FunctionType::FunctionDeclaration | FunctionType::TSDeclareFunction
+                ) =>
+            {
+                let Some(id) = &f.id else { return };
+                (id.span, self.declared_span(f.span, f.declare))
+            }
+            AstKind::Class(c) if c.r#type == ClassType::ClassDeclaration => {
+                let Some(id) = &c.id else { return };
+                (id.span, self.declared_span(c.span, c.declare))
+            }
+            AstKind::TSInterfaceDeclaration(d) => {
+                (d.id.span, self.declared_span(d.span, d.declare))
+            }
+            AstKind::TSEnumDeclaration(d) => (d.id.span, self.declared_span(d.span, d.declare)),
+            AstKind::TSTypeAliasDeclaration(d) => {
+                (d.id.span, self.declared_span(d.span, d.declare))
+            }
+            AstKind::VariableDeclarator(d) if self.loop_binding != Some(d.span) => {
+                let BindingPattern::BindingIdentifier(id) = &d.id else {
+                    return;
+                };
+                (id.span, d.span)
+            }
+            AstKind::MethodDefinition(m) if m.r#type == MethodDefinitionType::MethodDefinition => {
+                let Some(id) = property_name(&m.key) else {
+                    return;
+                };
+                let mut span = m.span;
+                if let Some(decorator) = m.decorators.last() {
+                    span.start = self.next_token(decorator.span.end);
+                }
+                if m.value.body.is_none() {
+                    span.end = m
+                        .value
+                        .return_type
+                        .as_ref()
+                        .map_or(m.value.params.span.end, |r| r.span.end);
+                }
+                (id, span)
+            }
+            AstKind::TSMethodSignature(m) => {
+                let Some(id) = property_name(&m.key) else {
+                    return;
+                };
+                (
+                    id,
+                    Span::new(
+                        m.span.start,
+                        m.return_type
+                            .as_ref()
+                            .map_or(m.params.span.end, |r| r.span.end),
+                    ),
+                )
+            }
+            AstKind::ObjectProperty(p) if p.method || p.kind != PropertyKind::Init => {
+                let Some(id) = property_name(&p.key) else {
+                    return;
+                };
+                (id, p.span)
+            }
+            _ => return,
+        };
+        self.records.push(Declaration {
+            name: name.start as usize..name.end as usize,
+            span: span.start as usize..span.end as usize,
+            first_line: self
+                .line_starts
+                .partition_point(|&start| start <= span.start),
+        });
+    }
+}
+
+fn extract(source: &str, tsx: bool, collect_spans: bool) -> Declarations {
+    let arena = Allocator::default();
+    let syntax = if tsx {
+        SourceType::tsx()
+    } else {
+        SourceType::ts()
+    };
+    let parsed = Parser::new(&arena, source, syntax).parse();
+    if parsed.panicked || !parsed.errors.is_empty() {
+        return None;
+    }
+    if !collect_spans {
+        return Some(Vec::new());
+    }
+    let line_starts = std::iter::once(0)
+        .chain(source.match_indices('\n').map(|(i, _)| (i + 1) as u32))
+        .collect();
+    let mut collector = Collector {
+        source,
+        comments: &parsed.program.comments,
+        line_starts,
+        loop_binding: None,
+        records: Vec::new(),
+    };
+    collector.visit_program(&parsed.program);
+    Some(collector.records)
+}
+
+pub(crate) fn populate(index: &crate::index::Index, source: &str, tsx: bool) {
+    index.write(&index.key(tsx, source), &extract(source, tsx, true));
 }
 
 pub(crate) fn search(
@@ -90,13 +192,10 @@ pub(crate) fn search(
     select: bool,
     warmup: &mut crate::search::Warmup,
 ) -> io::Result<SearchResult> {
-    let mut parser = Parser::new();
     let enabled = crate::index::enabled();
     let index = crate::index::Index::declarations(root, false);
     let mut parsed = 0usize;
     let mut reused = 0usize;
-    let ts = tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into();
-    let tsx = tree_sitter_typescript::LANGUAGE_TSX.into();
     let mut paths = walker::discover(root)?;
     paths.sort_unstable();
     let mut result = SearchResult {
@@ -115,34 +214,28 @@ pub(crate) fn search(
         let Some(ext) = path.extension().and_then(|ext| ext.to_str()) else {
             continue;
         };
-        let language = if ext.eq_ignore_ascii_case("tsx") {
-            &tsx
-        } else if ["ts", "cts", "mts"]
-            .iter()
-            .any(|value| ext.eq_ignore_ascii_case(value))
+        let is_tsx = ext.eq_ignore_ascii_case("tsx");
+        if !is_tsx
+            && !["ts", "cts", "mts"]
+                .iter()
+                .any(|value| ext.eq_ignore_ascii_case(value))
         {
-            &ts
-        } else {
             continue;
-        };
+        }
         let Some(source) = read_source(root, &path) else {
             result.partial = true;
             continue;
         };
-        let entry = index
-            .as_ref()
-            .map(|db| (db, db.key(ext.eq_ignore_ascii_case("tsx"), &source)));
+        let entry = index.as_ref().map(|db| (db, db.key(is_tsx, &source)));
         let cached = entry.as_ref().and_then(|(db, key)| db.read(key));
         let populate = enabled && cached.is_none();
-        let is_tsx = ext.eq_ignore_ascii_case("tsx");
         let records = if let Some(records) = cached {
             reused += 1;
             records
         } else {
-            parser.set_language(language).map_err(io::Error::other)?;
             parsed += 1;
             let contains_name = source.contains(name);
-            let records = extract(&mut parser, &source, contains_name);
+            let records = extract(&source, is_tsx, contains_name);
             if !contains_name && records.is_some() {
                 if populate {
                     warmup.retain(source.len(), || PendingSource::Declaration {
@@ -221,6 +314,39 @@ mod tests {
     use proptest::prelude::*;
     use proptest::test_runner::{Config, TestRunner};
     use std::fs;
+
+    #[test]
+    fn signatures_decorators_and_loop_bindings_keep_their_source_bounds() {
+        let source = concat!(
+            "// café\r\n",
+            "declare /* trivia */ function task(n: number): void;\r\n",
+            "interface Api { handle(): void; }\r\n",
+            "class C { @mark #refresh() {} }\r\n",
+            "for (const value of items) { const result = () => value; }",
+        );
+        let records = extract(source, false, true).expect("fixture should parse");
+        let actual: Vec<_> = records
+            .iter()
+            .map(|d| {
+                (
+                    &source[d.name.clone()],
+                    &source[d.span.clone()],
+                    d.first_line,
+                )
+            })
+            .collect();
+        assert_eq!(
+            actual,
+            [
+                ("task", "function task(n: number): void;", 2),
+                ("Api", "interface Api { handle(): void; }", 3),
+                ("handle", "handle(): void", 3),
+                ("C", "class C { @mark #refresh() {} }", 4),
+                ("#refresh", "#refresh() {}", 4),
+                ("result", "result = () => value", 5),
+            ]
+        );
+    }
 
     #[test]
     fn generated_bindings_recover_the_exact_live_bytes() -> Result<(), Box<dyn std::error::Error>> {

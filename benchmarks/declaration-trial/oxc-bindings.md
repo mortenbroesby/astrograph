@@ -39,4 +39,8 @@ Reproduce with release binaries from the two revisions. The [fixture builder](ht
 python3 -B benchmarks/declaration-trial/compare_bindings.py BASELINE_BINARY CANDIDATE_BINARY FIXTURE_ROOT
 ```
 
-Keep Oxc as a candidate for use-site binding. The next adoption question is how often an imported handler in ordinary frontend code becomes navigable this way. This experiment measured neither agent task completion nor the economics of replacing the parser.
+## Oxc-only follow-up
+
+The Rust product now uses Oxc for the importer, use, destination, declaration search and index warm-up. The table above measures the earlier two-parser build. The follow-up retained both shadowing gains and all four demo links. A fresh verifier compared fourteen call and JSX cases through MCP and checked persistent-cache isolation and a same-size rename.
+
+Across seven declaration queries on the original Frontend Lab tree (initialPattern, frequency, stepDuration, toggleStep, songs, Control and useFlight), both builds returned the same eight source excerpts. Coverage improved on six files that previously reported partial coverage. TypeScript's parser independently reported zero syntax diagnostics for each of those files. Malformed files in the frozen declaration trial continued to report partial coverage.

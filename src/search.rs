@@ -180,7 +180,6 @@ impl Warmup {
                     None => return,
                 };
                 let Some(index) = index else { return };
-                let mut parser = tree_sitter::Parser::new();
                 for entry in sources {
                     match entry {
                         PendingSource::Lexical(source) => {
@@ -195,7 +194,7 @@ impl Warmup {
                             index.write(&index.key(tsx, &source), &records);
                         }
                         PendingSource::Declaration { source, tsx } => {
-                            crate::declarations::populate(&index, &mut parser, &source, tsx);
+                            crate::declarations::populate(&index, &source, tsx);
                         }
                     }
                 }
