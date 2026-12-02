@@ -32,7 +32,6 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 | P2 | [#245](backlog/245.md) | Distribute the same binary through Homebrew after npm | `macos-homebrew-retrieval` | [Design](../specs/implementation/native-distribution.md) |
 | P2 | [#238](backlog/238.md) | Measure repeat queries and scaling before optimization | `measure-repeated-query-work` | [Design](../openspec/changes/measure-repeated-query-work/design.md) |
 | P2 | [#239](backlog/239.md) | Gate comparisons on grounded results and report failed trials | `offline-grounded-study-report` | [Design](../openspec/changes/report-grounded-agent-studies/design.md) |
-| P2 | [#414](backlog/414.md) | Audit an existing integrated contract before proposing broader autonomy | Planning | [Engineering coordination delta](../openspec/changes/reconcile-engineering-architecture/tasks.md) |
 | P3 | [#233](backlog/233.md) | Review dependency selection before adopting new crates | `rust-dependency-gates` | [Design](../openspec/changes/evaluate-retrieval-crates/design.md) |
 | P4 | [#237](backlog/237.md) | Resume the deferred catalogue only for a concrete Astrograph measurement | `extend-offline-benchmark-catalogue` | [Design](../openspec/changes/extend-offline-benchmark-catalogue/design.md) |
 | P4 | [#234](backlog/234.md) | Compare lexical engines after freezing the workload | `lexical-engine-comparison` | [Design](../openspec/changes/evaluate-retrieval-crates/design.md) |
@@ -45,6 +44,8 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 | P3 | [#175 · Remaining architecture and API decisions](backlog/175.md) | Revisit unresolved public contracts when the paired client results identify a specific missing or ambiguous operation. The completed projector replay supplies the fixture. |
 
 ### Integrated intake records
+
+- [#414 · Developer-agent architecture](backlog/414.md) integrated in [#415](https://github.com/mortenbroesby/astrograph/pull/415). The audit verified one delivery and its recovery controls. Broader autonomy requires repeated evidence.
 
 - [#225 · Matched frontend investigation](backlog/225.md) integrated in [#368](https://github.com/mortenbroesby/astrograph/pull/368). All 36 scheduled trials completed. Available use was 0/9 and every arm had zero grounded answers. Cost per grounded answer is undefined. Retain the native baseline and require comparable grounded passes before drawing a cost conclusion.
 
