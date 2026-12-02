@@ -144,8 +144,8 @@ fn config_allows_lookup(root: &Path, importer: &Path) -> bool {
     true
 }
 
-// Keep the trial's use-line contract and destination resolver identical.
-// Ask Oxc whether the single eligible use resolves to this import binding.
+// Tree-sitter selects the single eligible use on the requested line. Oxc
+// confirms that its byte span refers to this exact import binding.
 fn unique_use<'a>(
     root: Node<'a>,
     binding: Node<'a>,
@@ -415,6 +415,16 @@ mod tests {
                 follow_at(&root, path, "flip", Some(2))?["status"],
                 "unresolved"
             );
+            let siblings = format!(
+                "{source}\r\nfunction Second({{ flip }}) {{\r\n  return <button onClick={{flip}}/>;\r\n}}"
+            );
+            std::fs::write(root.join(path), siblings)?;
+            assert_eq!(follow_at(&root, path, "flip", Some(3))?, found);
+            assert_eq!(
+                follow_at(&root, path, "flip", Some(5))?["status"],
+                "unresolved"
+            );
+            std::fs::write(root.join(path), &source)?;
             let competing = root.join(format!("{module}.js"));
             std::fs::write(&competing, "export function change() { different(); }")?;
             assert_eq!(
