@@ -1836,6 +1836,39 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "frontend-trace-exact-lines-diagnostic",
+    "status": "approved",
+    "depends_on": [
+      "frontend-trace-direct-visibility"
+    ],
+    "goal": "Determine whether a plain request for the exact supporting lines closes the citation gap in ordinary Codex with Astrograph available.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "All eight retained answers used the current implementation but none cited all material supporting lines. Some citations stop at a declaration or opening tag while the necessary source is already in the session.",
+      "developer_benefit": "A developer can verify which source lines establish each step from a visible control to its state change.",
+      "priority": "P1 diagnostic after the held-out qualification result is recorded."
+    },
+    "acceptance": [
+      "Use the two previously evaluated controls and both source versions. Preserve the signed source manifests, material facts and scoring rubric. Before dispatch, show that several exact single-line links can satisfy a multi-line claim, while linking only the first line fails when a necessary line is missing.",
+      "Freeze eight fresh available sessions, a matched pair per control and source version. Change only the citation wording in the user question. Hold the stock client, launcher, exact direct tool offer, adapter, model, effort, source and budgets fixed. Add no tool, file, symbol or answer hint. Authenticate the full first request in each slot and preserve every attempt.",
+      "Independently grade exact final answers without disclosing question condition or tool history. Report material citation completeness, natural tool use and current supplier spans separately. Claim a citation improvement only if the revised question succeeds on both controls before and after the edit and improves the matched result. Preserve every negative result. Interpret the outcome as a wording diagnosis and keep the fresh qualification and effectiveness comparison separate."
+    ],
+    "publication_issue": 225,
+    "specs": [
+      "benchmarks/frontend-lab/trace-direct-visibility/source-labels.json",
+      "benchmarks/frontend-lab/trace-direct-visibility/preflight-inputs.json",
+      "benchmarks/frontend-lab/trace-direct-visibility/grading.md",
+      "benchmarks/frontend-lab/trace-direct-visibility/results.md",
+      "openspec/changes/trace-frontend-behavior/tasks.md"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/trace-exact-lines-diagnostic/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "bounded-traversal-trial",
     "status": "approved",
     "depends_on": [
