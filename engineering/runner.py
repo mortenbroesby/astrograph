@@ -489,6 +489,8 @@ def codex_command(state, role, report):
                     *probe_environment_options(probe_environment()),
                     "--cd", str(Path.cwd())]
     if role == "verifier":
+        prompt += ("\nReturn exactly one criteria row for each frozen acceptance string, copied verbatim. "
+                   "Record supplemental checks and their limits within the relevant evidence field.")
         # The provider restricts strict-schema literals. The trusted receipt
         # check matches the original frozen criterion text after generation.
         item = {"type": "object", "properties": {
@@ -795,21 +797,26 @@ def reissued_state(idle, old, head, authorization, digest):
             "recovery_authorization": authorization, "recovery_evidence": digest}
 
 
+def rejected_candidate_review(state):
+    latest = next((row for row in reversed(state["attempts"]) if row["role"] == "verifier"), {})
+    return latest.get("revision") == state["candidate"] and latest.get("outcome") == "review-rejected"
+
+
 def recover_review(folder, old, receipt, active, integrated, root):
     """Replace an exhausted review in its existing workspace after chat approval."""
     owner = os.environ.get("CODEX_THREAD_ID")
     checked(owner and owner == old.get("owner"), "Recovery requires the owning chat thread.")
     claim = old["claim"]
-    checked(old["phase"] == "awaiting-review" and not old.get("reissued_from"),
-            "Recovery requires an original submitted claim awaiting review.")
+    checked(old["phase"] == "awaiting-review", "Recovery requires a submitted claim awaiting review.")
     checked(old["id"] not in integrated and not any(
         item["claim"] != claim and conflicts(old["contract"], item["contract"]) for item in active),
         "Claim is already integrated or conflicts with current work.")
     check_no_live_attempt(old)
     head = recovery_candidate(old)
     attempts = [row for row in old["attempts"] if row["role"] == "verifier"]
-    last = attempts[-1] if attempts else {}
-    rejected = last.get("revision") == old["candidate"] and last.get("outcome") == "review-rejected"
+    rejected = rejected_candidate_review(old)
+    if old.get("reissued_from"):
+        checked(rejected, "Further chat recovery requires a rejected review on the submitted candidate.")
     checked(rejected or len(attempts) >= old["contract"]["max_attempts"],
             "Use the remaining ordinary verification attempts before recovery.")
     try:
@@ -1069,8 +1076,9 @@ def diagnose(folder, git_dir, args):
             return waiting("submission-required", "in owning workspace, commit the scoped candidate and submit; submission checks still apply")
     if count >= limit:
         if state.get("reissued_from"):
-            return waiting("recovered-review-exhausted",
-                           "preserve the failed recovery and reconcile with the owner before archival")
+            if rejected_candidate_review(state):
+                return waiting("recovered-review-exhausted", "ask the owner for a new claim-bound approval in chat")
+            return waiting("recovered-review-exhausted", "preserve the failed recovery and reconcile with the owner before archival")
         if role == "verifier" and phase == "awaiting-review":
             return waiting("budget-exhausted", "preserve the failure handoff and ask the owner in chat to approve recovery")
         return waiting("budget-exhausted", "preserve the failure handoff and request owner authorization for archival")

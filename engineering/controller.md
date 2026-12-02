@@ -108,6 +108,8 @@ An unresolved attempt blocks relaunch. Check the process and keep the existing c
 
 For a submitted claim with a rejected review or exhausted verification budget, ask the owner in the active chat to approve one fresh verification. Include the claim ID, previously submitted SHA, proposed SHA, and SHA-256 of the sanitized `target/replay-review/recovery.txt`. Explain that recovery archives the prior attempts, keeps the workspace's reservation, and permits one new exact-head verifier attempt. Use the chat's human-in-the-loop input when available. Record an explicit approval already given for this recovery.
 
+If a recovered verifier rejects its submitted candidate, the owner can approve one further verification in chat. Bind the new receipt to the active recovery claim and its submitted revision. Each archived claim retains its attempts, authorization and link to its predecessor.
+
 From the clean owning branch at the approved candidate, save a private JSON receipt outside the worker checkout with these fields:
 
 ```json
