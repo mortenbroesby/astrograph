@@ -12,7 +12,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets.",
+      "description": "Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets. If a result locates the component but misses the control, use occurrences in that path to find its label or handler.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -80,7 +80,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "After finding an import in a TS/TSX file, follow its local name (the alias when present) to a directly exported declaration in a relative module. Returns exact source at both ends or an unresolved reason.",
+      "description": "After finding an import in a TS/TSX file, follow its local name (the alias when present) to a directly exported declaration in a relative module. For a call or JSX handler found in a search result, supply its use_line to verify the use, binding and definition together. Returns exact source or an unresolved reason.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -100,6 +100,11 @@
             "maxLength": 512,
             "minLength": 1,
             "type": "string"
+          },
+          "use_line": {
+            "description": "One-based line containing the local name at a call or JSX use site.",
+            "minimum": 1,
+            "type": "integer"
           }
         },
         "required": [
