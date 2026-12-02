@@ -1901,7 +1901,7 @@ class ReviewEvidenceTest(unittest.TestCase):
                      id="sample", branch="branch", candidate=original, base="base",
                      contract={"write_roots": ["result.txt"], "max_attempts": 3},
                      integrated={"earlier": {"outcome": "stopped"}}, abandoned={},
-                     attempts=[{"role": "verifier", "outcome": "review-rejected"}])
+                     attempts=[{"role": "verifier", "outcome": "review-rejected", "revision": original}])
         digest = "d" * 64
         approval = dict(action="recover-review", owner=owner, claim=claim, previous=original,
                         candidate=head, evidence_sha256=digest)
@@ -1931,7 +1931,10 @@ class ReviewEvidenceTest(unittest.TestCase):
                     recover(approval)
                 self.assertFalse(archive.exists())
                 for rows, candidate, reason in (
-                    ([{"role": "verifier", "outcome": "timeout"}], head, "ordinary verification"),
+                    ([{"role": "verifier", "outcome": "timeout", "revision": original}],
+                     head, "ordinary verification"),
+                    ([{"role": "verifier", "outcome": "review-rejected", "revision": head}],
+                     head, "verification attempt on the submitted candidate"),
                     ([{"role": "verifier", "outcome": "exited", "revision": original,
                        "review_sha256": digest}] * 3, original, "existing accepted review"),
                 ):
