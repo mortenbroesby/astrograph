@@ -41,3 +41,47 @@ A **worktree** is a separate checkout with its own branch. Independent contracts
 For example, suppose a source citation points one line too low. The implementer shows that the corrected citation lands on the intended line. The verifier also tries a deliberately shifted citation and checks that the test rejects it. A new commit needs fresh evidence. Before merging, the main agent reads the enabled external code and security reviews for that exact commit and resolves actionable findings. [Verification procedure](../.agents/skills/engineering-task/SKILL.md#read-only-evidence) · [External review requirements](../engineering/controller.md#check-external-pr-reviews)
 
 To follow a change, read its **contract** for the promise, its **pull request** for the evidence and remaining gaps, and the **controller ledger** for current ownership.
+
+## Set up delivery evaluation
+
+The historical audit follows workers across claim recoveries. For nine merged deliveries it counted 19 implementer launches and 20 verifier launches. The prospective pilot starts earlier, when a contract receives queue approval. This lets a maintainer see a selected contract even if it never reaches a PR. Approval can precede eligibility to run because dependencies or an existing claim can still block work. [Historical audit](../engineering/evaluation.md#repeated-delivery-on-the-frontend-trace-contracts)
+
+```mermaid
+flowchart LR
+    Receipts["Published claim records"] --> Replay["Replay nine deliveries"]
+    Queue["Approvals on main"] --> Members["First three contracts"]
+    Members --> Report["Report every member"]
+    Evidence["Reviewed status and intervention evidence"] --> Report
+    Replay --> Decision["Owner reviews evidence"]
+    Report --> Decision
+```
+
+From a full clone, use Git and Python 3.11 or newer. From the repository root run:
+
+```sh
+git fetch origin main
+python3 engineering/evidence/replay_deliveries.py
+python3 engineering/evidence/prospective_deliveries.py origin/main
+```
+
+The first command after the fetch prints historical totals. The second prints JSON with the registration commit, the report revision and the enrolled contracts. Save the report revision to reproduce that snapshot later. An empty list at registration means no contract has enrolled yet.
+
+### How to keep improving the workflow
+
+1. **Enroll from Git history.** Registration begins with the first main commit adding the observations file. Exclude contracts approved at registration. Scan later first-parent queue revisions in order. Take the first three distinct additional IDs seen as approved, using queue order for ties. Keep each ID even if its status changes later. Three is the size of this pilot.
+2. **Record evidence as work happens.** The coordinator proposes an entry keyed by the enrolled task ID in the [observations file](../engineering/evidence/delivery-observations.json). Record the observed status, its source, and any directly evidenced human decisions. A missing entry appears as `unobserved`. For example, an open task awaiting an owner decision can have this entry once a real source is available:
+
+   ```json
+   {
+     "example-task": {
+       "status": "open",
+       "evidence": "Permalink to the open claim or PR handoff",
+       "interventions": [],
+       "intervention_coverage": "unknown"
+     }
+   }
+   ```
+
+   Use `open`, `integrated`, `stopped` or `abandoned` for status. For a witnessed intervention, append an object with `reason` and `evidence` and set coverage to `partial`. Retain earlier events when updating status. An empty list means no event was documented. A worker launch or GitHub account name alone cannot identify human involvement.
+3. **Verify the change.** Commit the observation on a branch based on main and run the prospective command with `HEAD`. It reads committed files at that revision. Have a fresh reviewer check the source, claim ancestry and exact candidate. Keep private chat contents, local paths and credentials out of evidence. Merge through the normal PR checks.
+4. **Decide what to change.** Review all enrolled rows, including open or abandoned contracts. Use a recurring, documented difficulty to propose one bounded improvement. Repeat the same measurement afterward. Global intervention totals and unattended completion rates remain unknown while coverage is partial or unknown.
