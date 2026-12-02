@@ -791,7 +791,7 @@ def recovery_candidate(old, *, legacy=False):
 def reissued_state(idle, old, head, authorization, digest):
     claim = old["claim"]
     return {**idle, **{k: old[k] for k in ("id", "branch", "workspace", "owner", "base", "contract",
-                                            "candidate", "integration_base", "integration_tip") if k in old},
+                                            "candidate", "integration_base", "integration_tip", "external_review_pr") if k in old},
             "candidate": head, "worktree": str(Path(git("rev-parse", "--show-toplevel")).resolve()), "phase": "awaiting-review",
             "claim": uuid.uuid4().hex, "attempts": [], "reissued_from": claim,
             "recovery_authorization": authorization, "recovery_evidence": digest}
@@ -1007,6 +1007,12 @@ def verified_review(state):
     return digest, outcome
 
 
+def check_review_pr(state, number, target):
+    if state.get("external_review_pr"):
+        checked(state["external_review_pr"] == {"number": number, "target": target},
+                "Use the approved external finding PR and target.")
+
+
 def integration_evidence(state, number, action):
     """Read the same exact-candidate review and CI evidence for actions and guidance."""
     digest, outcome = verified_review(state)
@@ -1020,6 +1026,7 @@ def integration_evidence(state, number, action):
             ["gh", "repo", "view", "mortenbroesby/astrograph", "--json", "defaultBranchRef",
              "--jq", ".defaultBranchRef.name"], text=True).strip()
             and pr["headRefOid"] == state["candidate"], "PR state, target or candidate does not match the claim.")
+    check_review_pr(state, number, pr["baseRefName"])
     previous = state.get("ready_ci") if action == "integrate" else None
     url, binding, _ = successful_ci(state["candidate"], number, pr["baseRefName"], previous)
     evidence = {"candidate": state["candidate"], "pr": pr["url"], "review": digest, "ci": url}
@@ -1293,9 +1300,7 @@ def main():
                             "CI evidence belongs to a submitted verifier attempt.")
                     pr = github_api(f"pulls/{args.pr}")
                     checked(pr["head"]["sha"] == state["candidate"], "PR head differs from candidate.")
-                    if state.get("external_review_pr"):
-                        checked(state["external_review_pr"] == {"number": args.pr, "target": pr["base"]["ref"]},
-                                "Fresh verification must use the approved external finding PR and target.")
+                    check_review_pr(state, args.pr, pr["base"]["ref"])
                     url, binding, verify_job = successful_ci(state["candidate"], args.pr, pr["base"]["ref"])
                     state["verification_ci"] = url
                     inventory = review_inventory(binding, verify_job)

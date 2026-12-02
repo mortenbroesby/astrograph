@@ -2051,6 +2051,12 @@ class ReviewEvidenceTest(unittest.TestCase):
                 self.assertEqual(recovered["reissued_from"], claim)
                 self.assertEqual(recovered["attempts"], [])
                 self.assertEqual(recovered["external_review_pr"], {"number":7, "target":"main"})
+                runner.check_review_pr(recovered, 7, "main")
+                for number, target in ((8, "main"), (7, "another")):
+                    with self.assertRaisesRegex(ValueError, "approved external finding PR"):
+                        runner.check_review_pr(recovered, number, target)
+                following = runner.reissued_state({}, recovered, head, {}, "")
+                self.assertEqual(following["external_review_pr"], recovered["external_review_pr"])
                 self.assertEqual(json.loads(archive.read_bytes())["attempts"], [attempt])
 
     def test_abandonment_requires_owner_authorization_and_keeps_history(self):
