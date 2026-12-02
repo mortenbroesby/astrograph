@@ -25,7 +25,7 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 
 | Priority | Backlog record | Decision or deliverable | Queue contract | Specification or change |
 | --- | --- | --- | --- | --- |
-| P1 | [#225](backlog/225.md) | Test whether asking for exact supporting lines closes the citation gap in ordinary Codex | `frontend-trace-exact-lines-diagnostic` | [Developer journey](../openspec/changes/trace-frontend-behavior/tasks.md#33-complete-the-developer-journey-in-ordinary-codex) |
+| P1 | [#225](backlog/225.md) | Trace two fresh controls from click to visible state before and after the implementation changes | `frontend-trace-held-out-controls` | [Developer journey](../openspec/changes/trace-frontend-behavior/tasks.md#33-complete-the-developer-journey-in-ordinary-codex) |
 | P1 | [#174](backlog/174.md) | Establish comparable Stage 0 baselines | `native-baselines` | [Design](../openspec/changes/replay-comparator-evidence/design.md) |
 | P1 | [#230](backlog/230.md) | Verify portable source identity and private cache behavior | `portable-source-cache` | [Design](../specs/architecture/README.md) |
 | P2 | [#231](backlog/231.md) | Compare binding infrastructure before expanding supported syntax | `binding-infrastructure-trial` | [Design](../openspec/changes/verify-local-import-step/design.md) |

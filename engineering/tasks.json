@@ -1869,6 +1869,43 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "frontend-trace-held-out-controls",
+    "status": "approved",
+    "publication_issue": 225,
+    "depends_on": [
+      "frontend-trace-exact-lines-diagnostic"
+    ],
+    "allowed_outcomes": [
+      "stopped",
+      "qualified"
+    ],
+    "goal": "From an ordinary question, explain the behavior of two fresh frontend controls before and after the active implementation changes, with exact source links that let a developer verify every material connection.",
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "All eight diagnostic sessions selected Astrograph first. Blind review found sufficient source in two revised answers and zero originals. Neither wording satisfied the full frozen source check. Several answers omitted a real connection, while some failed on incidental lines.",
+      "developer_benefit": "A developer can follow the button, active state update and visible change using current source, even with an obsolete implementation still present.",
+      "priority": "P1 story qualification before a separately registered effectiveness comparison."
+    },
+    "acceptance": [
+      "Use Browser Instrument’s Bass step 2 and Lunar Lander’s Restart. Independently freeze the behavior observed in a browser and its retarget with the prior implementation still present. Freeze source identities, the exact rendered plain questions and the material facts that answer them. Independently verify the frozen question digests and the exact answer digests for every positive, omission and inactive-source control before dispatch. Each citation alternative must establish the actual connection. Accept split exact links, reject an omitted connection and an inactive implementation, and exclude incidental formatting from the required proof.",
+      "Use eight fresh sessions, one ordinary-shell and one directly available Astrograph session per control and source version. Give both sessions in a pair the same question asking for every exact line needed to verify each material step. Match source, stock client, model, effort, context and budget. Give no tool, file, symbol or answer hint. Record the first request, exact tool offer and all attempts. Preserve failed tool calls separately from successful source delivery in the same session.",
+      "Grade the exact final answers blind to treatment and history. Reconstruct the path from button to active implementation to visible state using the independently frozen facts and authenticated source bytes. Qualify only when all four available sessions give complete current-source answers and each naturally selects Astrograph to retrieve at least one source span cited by an independently supporting claim. Authenticate each credited span against current source and the actual tool output delivered in a subsequent provider request. Preserve every shell outcome, fallback, error, missing span and shared supplier. Shared source has unknown unique attribution. A later effectiveness contract requires frontend-trace-held-out-controls@qualified. A stop leaves effectiveness unmeasured."
+    ],
+    "specs": [
+      "openspec/changes/trace-frontend-behavior/tasks.md",
+      "benchmarks/frontend-lab/trace-exact-lines-diagnostic/results.md",
+      "benchmarks/frontend-lab/trace-direct-visibility/preflight-inputs.json",
+      "specs/architecture/agent-interfaces.md",
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/trace-held-out-controls/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "bounded-traversal-trial",
     "status": "approved",
     "depends_on": [

@@ -131,10 +131,14 @@ retarget the implementation.
   implementation, and none cited every material supporting line. Two of four
   available sessions selected Astrograph first and received exact source.
   [Held-out result](https://github.com/mortenbroesby/astrograph/pull/406)
-- [ ] Test whether asking for exact supporting lines closes the citation gap.
-  Change only the citation sentence on the previously evaluated controls.
-  Keep the exact-source rubric and record every attempt and natural tool choice.
-  Use a separate fresh qualification before starting the effectiveness comparison.
+- [x] Test whether asking for exact supporting lines closes the citation gap.
+  All eight sessions chose Astrograph first. Two revised answers met the blind
+  reviewer’s citation standard. Neither wording passed the full frozen check.
+  [Wording result](../../../benchmarks/frontend-lab/trace-exact-lines-diagnostic/results.md)
+- [ ] Qualify Browser Instrument and Lunar Lander on both source versions.
+  Freeze the observable effect, active supplier and acceptable source lines
+  for each connection. Keep omissions and inactive-supplier citations as
+  negative controls. Give both arms the same ordinary question.
 - [ ] Run matched, fresh shell-only and Astrograph-available sessions with
   identical plain-language questions and equivalent source, model and budget
   settings. Give neither arm a tool, file or symbol hint. Verify that Codex
@@ -182,7 +186,8 @@ original prototype session chose shell. These observations use previously
 evaluated source and establish neither grounded success nor comparative cost.
 Verify the response correction before the new held-out qualification.
 
-A matched comparison requires `frontend-trace-direct-visibility@qualified`.
+The earlier direct-visibility qualification stopped. Register the matched
+comparison only after `frontend-trace-held-out-controls@qualified` integrates.
 Record which cited source Astrograph and shell each delivered during
 qualification. If both supplied the same evidence, unique attribution remains
 unknown. The later comparison isolates Astrograph availability with equivalent
