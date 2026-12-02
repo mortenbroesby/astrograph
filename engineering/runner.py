@@ -813,6 +813,17 @@ def verify_external_findings(old, evidence):
             and pr["head"]["ref"] == old["branch"]
             and pr["head"]["repo"]["full_name"] == pr["base"]["repo"]["full_name"],
             "External findings must concern the open claim PR at its accepted head.")
+    run_ref = re.fullmatch(r"https://github\.com/mortenbroesby/astrograph/actions/runs/([1-9][0-9]*)",
+                           old.get("verification_ci", ""))
+    checked(run_ref, "Accepted verification lacks a hosted CI run.")
+    run = github_api("actions/runs/" + run_ref[1])
+    associations = [(item["number"], item["head"]["sha"], item["base"]["ref"])
+                    for item in run["pull_requests"]]
+    checked(run["html_url"] == old["verification_ci"] and run["head_sha"] == old["candidate"]
+            and run["path"] == ".github/workflows/engineering.yml" and run["event"] == "pull_request"
+            and run["conclusion"] == "success"
+            and associations == [(pr_number, old["candidate"], pr["base"]["ref"])],
+            "External finding PR differs from the accepted verifier's hosted run.")
     for identity, digest in findings.items():
         checked(re.fullmatch(r"[1-9][0-9]{0,19}", identity) and isinstance(digest, str)
                 and re.fullmatch(r"[0-9a-f]{64}", digest), "Invalid external finding receipt.")
@@ -825,6 +836,7 @@ def verify_external_findings(old, evidence):
                 and "<!-- codex-code-review-finding:v1 -->" in body
                 and hashlib.sha256(body.encode()).hexdigest() == digest,
                 "External finding identity, provenance or bytes differ.")
+    return pr["base"]["ref"]
 
 
 def recover_review(folder, old, receipt, active, integrated, root):
@@ -854,7 +866,7 @@ def recover_review(folder, old, receipt, active, integrated, root):
                 evidence = None
             if isinstance(evidence, dict) and "external_findings" in evidence:
                 verified_review(old)
-                verify_external_findings(old, evidence)
+                external_target = verify_external_findings(old, evidence)
                 external = True
     if old.get("reissued_from"):
         checked(rejected or external, "Further chat recovery requires a rejected review on the submitted candidate.")
@@ -880,6 +892,8 @@ def recover_review(folder, old, receipt, active, integrated, root):
     history[old["id"]] = {"claim": claim, "approval": approval}
     idle = {"phase": "idle", "integrated": old["integrated"], "abandoned": history}
     recovered = reissued_state(idle, old, head, approval, digest)
+    if external:
+        recovered["external_review_pr"] = {"number": evidence["pr"], "target": external_target}
     archive = folder / (claim + ".json")
     archived = dict(old, phase="abandoned", authorization=approval)
     if archive.exists():
@@ -1279,6 +1293,9 @@ def main():
                             "CI evidence belongs to a submitted verifier attempt.")
                     pr = github_api(f"pulls/{args.pr}")
                     checked(pr["head"]["sha"] == state["candidate"], "PR head differs from candidate.")
+                    if state.get("external_review_pr"):
+                        checked(state["external_review_pr"] == {"number": args.pr, "target": pr["base"]["ref"]},
+                                "Fresh verification must use the approved external finding PR and target.")
                     url, binding, verify_job = successful_ci(state["candidate"], args.pr, pr["base"]["ref"])
                     state["verification_ci"] = url
                     inventory = review_inventory(binding, verify_job)
