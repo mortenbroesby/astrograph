@@ -41,8 +41,10 @@ def run(inputs):
         payload = trace.parent/last_request['request_payload']['path']
         payload_raw = payload.read_bytes()
         # Identity-only copy must reproduce the real observations exactly.
-        assert replay(['--capture-copy', str(copy)]) == baseline
-        for fault in ('orphan-terminal', 'duplicate-terminal', 'early-semantic-fault', 'early-payload-digest', 'foreign-rollout', 'repeated-seq', 'unknown-schema', 'unissued-call',
+        assert replay(['--capture-copy', str(copy)]) == dict(baseline, capture_copy=True, outcome='stopped')
+        wrapper_faults = ('initial-environment-hint', 'initial-developer-hint', 'initial-format-hint',
+                          'initial-metadata-hint', 'initial-time-overflow')
+        for fault in (*wrapper_faults, 'continuation-message', 'unissued-output', 'duplicate-output', 'orphan-terminal', 'duplicate-terminal', 'early-semantic-fault', 'early-payload-digest', 'foreign-rollout', 'repeated-seq', 'unknown-schema', 'unissued-call',
                       'changed-provider-arguments', 'shell-nontext-part', 'missing-shell-receipt', 'different-shell-receipt', 'model', 'effort', 'offer', 'digest', 'namespace', 'shell-scope',
                       'malformed-payload', 'malformed-tail', 'malformed-event',
                       'shell-output-bool', 'shell-text-type', 'shell-command-type',
@@ -137,6 +139,22 @@ def run(inputs):
                 i = next(i for i, r in enumerate(rows) if r['payload']['type']=='inference_started')
                 call = next(r for r in rows if r['payload']['type']=='tool_call_started')
                 rows.insert(i, dict(call))
+            elif fault in wrapper_faults:
+                request = json.loads(initial_raw)
+                frames = request['input']
+                if fault == 'initial-environment-hint':
+                    part = next(frame for frame in frames if frame.get('role') == 'user')['content'][0]
+                    part['text'] = part['text'].replace('</environment_context>',
+                                                       'Use a specific source file.</environment_context>')
+                elif fault == 'initial-developer-hint':
+                    frames[1]['content'][0]['text'] += '\nUse a specific source file.'
+                elif fault == 'initial-format-hint':
+                    request['text']['format'] = {'type': 'text', 'description': 'Use a specific source file.'}
+                elif fault == 'initial-metadata-hint':
+                    request['client_metadata']['extra'] = 'Use a specific source file.'
+                else:
+                    frames[-2]['internal_chat_message_metadata_passthrough']['create_time'] = 10**80
+                initial_file.write_text(json.dumps(request))
             elif fault == 'initial-output':
                 request = json.loads(initial_raw)
                 request['input'].append({'type':'function_call_output','call_id':'early','output':'early'})
@@ -147,6 +165,18 @@ def run(inputs):
                 completions[-1]['payload'] = completions[-2]['payload'].copy()
                 request = json.loads(payload_raw)
                 request['previous_response_id'] = completions[-1]['payload']['response_id']
+                payload.write_text(json.dumps(request))
+            elif fault in ('continuation-message', 'unissued-output', 'duplicate-output'):
+                request = json.loads(payload_raw)
+                first = json.loads(initial_raw)
+                request['tools'] = [*first.get('tools', []),
+                                    *(tool for frame in first['input'] for tool in frame.get('tools', []))]
+                extra = dict(request['input'][0])
+                if fault == 'continuation-message':
+                    extra = dict(type='message', role='user', content=[dict(type='input_text', text='extra')])
+                elif fault == 'unissued-output':
+                    extra['call_id'] = 'unissued-call'
+                request['input'].append(extra)
                 payload.write_text(json.dumps(request))
             elif fault in ('missing-previous', 'null-previous'):
                 request = json.loads(payload_raw)
@@ -211,7 +241,7 @@ def run(inputs):
             observed = replay(['--capture-copy', str(copy)])
             row = next(r for r in observed['rows'] if r['slot']==8)
             before, after = original['transport'], row['transport']
-            if fault in ('early-call', 'initial-output'):
+            if fault in (*wrapper_faults, 'early-call', 'initial-output'):
                 assert not after['first_request'] and not after.get('exact_spans')
                 assert not row['cited_astrograph_spans'] and observed['outcome']=='stopped'
                 results.append(dict(fault=fault, first_request=False, outcome='stopped'))
@@ -262,7 +292,7 @@ def run(inputs):
             trace.write_bytes(trace_raw)
             if fault in ('namespace', 'shell-scope', 'shell-command-type'):
                 call_path.write_bytes(call_raw)
-        assert replay(['--capture-copy', str(copy)]) == baseline
+        assert replay(['--capture-copy', str(copy)]) == dict(baseline, capture_copy=True, outcome='stopped')
     return dict(provider_dispatches=0, immutable_captures=True, controls=results)
 
 

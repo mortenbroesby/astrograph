@@ -1,6 +1,10 @@
 """Authenticate the request tool offer, subsequent delivery, and shell overlap."""
 from hashlib import sha256
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from xml.sax.saxutils import escape
 import json
+import re
 import sys
 from pathlib import Path
 import shared_inputs
@@ -26,6 +30,85 @@ def verify_offer(request, expected):
         raise ValueError("Complete stock tool offer differs from the frozen arm")
 
 
+# All eight predecessor first requests produced this digest before the held-out trial.
+INITIAL_WRAPPER_SHA256 = 'd7295ca10311ffd3ff8742e66d91cd7d6c94ab22fef94d945e131b0a81c9f797'
+
+
+def initial_wrapper_digest(request, plan, config):
+    """Normalize only runtime fields of the pinned stock client's initial input."""
+    entries = config['permission_profile']['file_system']['entries']
+    rendered, denied = [], []
+    for entry in entries:
+        access, path = entry['access'], entry['path']
+        attr = ' escalatable="false"' if access == 'deny' else ''
+        if path['type'] == 'special':
+            inner = '<special>:root</special>'
+        else:
+            name = path['path']
+            inner = f'<path>{escape(name)}</path>'
+            if access == 'deny':
+                denied.append(f'- path `{name}`')
+        rendered.append(f'<entry access="{access}"{attr}>{inner}</entry>')
+    # scope_ok already checked this native configuration against the frozen plan.
+    # Require the rendered scope (including sibling exclusions) in the actual frames.
+    wrapper = json.loads(json.dumps(request))
+    frames = wrapper['input']
+    tools, _, developer, environment, question = frames
+    del tools['tools']  # independently authenticated by verify_offer
+    uuid = r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}'
+    metadata = wrapper['client_metadata']
+    turn, session = metadata['turn_id'], metadata['session_id']
+    detail = json.loads(metadata['x-codex-turn-metadata'])
+    metadata['x-codex-turn-metadata'] = detail
+    for value, keys in (
+            (turn, ('turn_id', 'root_turn_id')),
+            (session, ('thread_id', 'session_id')),
+            (metadata['x-codex-installation-id'], ('installation_id',)),
+            (detail['context_window_id'], ('context_window_id',))):
+        if not re.fullmatch(uuid, value):
+            raise ValueError('Invalid initial wrapper identity')
+        for key in keys:
+            if detail.pop(key) != value:
+                raise ValueError('Inconsistent initial wrapper identity')
+    if (metadata['thread_id'] != session or metadata['root_turn_id'] != turn
+            or wrapper.pop('prompt_cache_key') != session
+            or metadata.pop('x-codex-window-id') != session + ':0'
+            or detail.pop('window_id') != session + ':0'
+            or type(detail.pop('turn_started_at_unix_ms')) is not int):
+        raise ValueError('Inconsistent initial provider session')
+    for key in ('thread_id', 'session_id', 'turn_id', 'root_turn_id', 'x-codex-installation-id'):
+        del metadata[key]
+    for index, frame in enumerate(frames):
+        if not re.fullmatch(('at_' if frame is tools else 'msg_') + uuid, frame.pop('id')):
+            raise ValueError('Invalid initial wrapper frame id')
+        if index >= 2:
+            meta = frame['internal_chat_message_metadata_passthrough']
+            when = meta.pop('create_time')
+            # Keep conversion in the range of ordinary positive Unix timestamps.
+            if (meta.pop('turn_id') != turn or type(when) not in (float, int)
+                    or not 0 < when < 2**32):
+                raise ValueError('Invalid initial wrapper frame metadata')
+            if frame is environment:
+                date = datetime.fromtimestamp(when, ZoneInfo('Europe/Copenhagen')).date().isoformat()
+
+    def normalize(part, actual, label):
+        text = part['text']
+        marker = '{' + label + '}'
+        if marker in text or actual not in text:
+            raise ValueError(f'Initial wrapper differs from frozen {label}')
+        part['text'] = text.replace(actual, marker)
+
+    normalize(developer['content'][0], plan['stage'], 'stage')
+    normalize(developer['content'][1], '\n'.join(denied), 'denied paths')
+    env = environment['content'][0]
+    normalize(env, ''.join(rendered), 'filesystem entries')
+    normalize(env, str(Path(plan['stage'])/'corpus'), 'corpus')
+    normalize(env, date, 'date')
+    normalize(question['content'][0], plan['argv'][-1], 'question')
+    return sha256(json.dumps(wrapper, ensure_ascii=False, sort_keys=True,
+                             separators=(',', ':')).encode()).hexdigest()
+
+
 def verify_continuation_offer(request, schema, expected):
     frames = request["input"]
     inherits_offer = (request.get("previous_response_id") and frames
@@ -39,6 +122,20 @@ def verify_continuation_offer(request, schema, expected):
     if observed != schema:
         raise ValueError("Continuation changed the frozen tool offer")
     return "explicit"
+
+
+def verify_output_frame(item, turn):
+    # The wire adapter adds an output ID and timing metadata to native receipts.
+    # Neither field can supply additional message content.
+    if item.keys() - {'type', 'output', 'call_id', 'id', 'internal_chat_message_metadata_passthrough'}:
+        raise ValueError('Unexpected continuation output fields')
+    if 'id' in item and not re.fullmatch(r'fco_[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', item['id']):
+        raise ValueError('Invalid continuation output ID')
+    if 'internal_chat_message_metadata_passthrough' in item:
+        metadata = item['internal_chat_message_metadata_passthrough']
+        if (not isinstance(metadata, dict) or set(metadata) != {'turn_id', 'create_time'}
+                or not turn or metadata['turn_id'] != turn or type(metadata['create_time']) not in (int, float)):
+            raise ValueError('Invalid continuation output metadata')
 
 
 ERRORS = (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError, AssertionError)
@@ -82,6 +179,7 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
     errors, events, calls = [], [], []
     native_calls, native_ids = {}, set()
     shell_calls, shell_receipts, shell = {}, {}, set()
+    awaiting_delivery = {}
     first, preceding, thread, configs = None, None, None, 0
     active_inference = None
     seen_inferences, seen_responses = set(), set()
@@ -151,8 +249,10 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                 shell_calls[cid] = call
             if not audit.shell_scope(call, corpus):
                 raise ValueError('Shell call differs from frozen scope')
+            awaiting_delivery[cid] = None
         elif kind == 'tool_call_ended':
             cid = native_calls[event['tool_call_id']]['call_id']
+            awaiting_delivery[cid] = event['result_payload']['response_item']
             if cid in shell_calls:
                 shell_receipts[cid] = (event['status'], event['result_payload']['response_item']['output'])
 
@@ -204,6 +304,7 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                 continue
             elif event.get('event_type') == 'session_configured':
                 configs += 1
+                config = event['event_payload']
                 if configs != 1 or not audit.scope_ok(event['event_payload'], corpus, plan, logical_stage):
                     raise ValueError('Session differs from frozen scope')
             elif kind == 'inference_started':
@@ -229,8 +330,7 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                     if configs != 1 or not thread:
                         raise ValueError('Missing initial scope or thread')
                     assess.first_request.verify(request, plan['argv'][-1], pins['model'], pins['effort'], schema)
-                    environment = next(item for item in request['input'] if item.get('role') == 'user')
-                    if str(corpus) not in environment['content'][0]['text'] or request.get('previous_response_id'):
+                    if initial_wrapper_digest(request, plan, config) != INITIAL_WRAPPER_SHA256:
                         raise ValueError('First wrapper differs from frozen scope')
                     verify_offer(request, offer)
                     first = request
@@ -240,12 +340,26 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                     raise ValueError('Continuation differs from preceding authenticated response')
                 verify_continuation_offer(request, schema, offer)
                 preceding = None
-                if not errors:
+                if not initial:
+                    # Only the response link, wire metadata and separately authenticated
+                    # input / tool offer vary between requests in this captured protocol.
+                    varying = {'input', 'tools', 'client_metadata', 'previous_response_id', 'type'}
+                    if (request.get('type') != 'response.create' or
+                            {k: v for k, v in request.items() if k not in varying}
+                            != {k: v for k, v in first.items() if k not in varying}):
+                        raise ValueError('Continuation changed the initial request settings')
                     linked = []
+                    if not request['input']:
+                        raise ValueError('Continuation has no tool output')
                     for item in request['input']:
-                        if item.get('type') not in ('function_call_output', 'custom_tool_call_output'):
-                            continue
+                        if item.get('type') != 'function_call_output':
+                            raise ValueError('Unexpected continuation input frame')
                         cid = item['call_id']
+                        terminal = awaiting_delivery.pop(cid, None)
+                        if (terminal is None or 'output' not in item or item['output'] != terminal['output']):
+                            label = 'Shell' if cid in shell_calls else 'Tool'
+                            raise ValueError(f'{label} provider output differs from terminal receipt')
+                        verify_output_frame(item, event.get('codex_turn_id'))
                         if cid in shell_calls:
                             output = item.get('output')
                             if not isinstance(output, str) and not (
@@ -254,12 +368,10 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                                     for part in output)
                             ):
                                 raise ValueError('Invalid shell output content')
-                            receipt = shell_receipts.get(cid)
-                            if (receipt is None or item['type'] != 'function_call_output'
-                                    or output != receipt[1]):
-                                raise ValueError('Shell provider output differs from terminal receipt')
-                            if receipt[0] == 'completed':
+                            if shell_receipts[cid][0] == 'completed':
                                 linked.append(('call', (cid, shell_calls[cid])))
+                    if awaiting_delivery:
+                        raise ValueError('Continuation omitted an issued tool result')
                     if linked:
                         linked.append(('request', request))
                         shell.update(assess.shell_spans(linked, stage/'corpus'))

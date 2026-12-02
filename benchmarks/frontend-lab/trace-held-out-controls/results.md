@@ -208,3 +208,7 @@ The clean replay reproduced the eight-session digest above. The capture controls
 The published replay verifies the blind grades and shuffled packets against their recorded digests. It verifies the archive digest and checks the retained scoring files against the archive before grading. The historical and corrected eight-session outputs still match their recorded digests, including the stopped result.
 
 A terminal receipt now requires a matching native start. After a later protocol fault, subsequent valid native starts and terminals remain visible in the inventory while source credit stays closed. An unused slot must contain exactly the four entries created during preparation. A stale output or dangling link therefore fails before launch. These checks use existing captures and disposable local fixtures. They add no provider sessions.
+
+Disposable capture copies report `capture_copy: true` and always return `stopped`. Their per-session observations can be compared with the archived sessions to test how the scorer handles a change. Only the original stages can qualify.
+
+The first-request comparison uses the eight archived predecessor requests from before this trial. All eight produced the same normalized wrapper digest as the held-out requests. This comparison was added during review. It checks the developer and environment text, the plain question, and provider settings. Each subsequent input must contain the output of a recorded call with a matching terminal receipt. The eight sessions contained 33 such continuations.

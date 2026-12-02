@@ -171,8 +171,11 @@ def score(private, rows, unpack, capture_copy=None, archive=None, prepublication
                    for r in reports)
     candidates = [r for r in reports if r['arm'] == 'candidate']
     qualified = eligible and len(candidates) == 4 and all(r['grounded'] and r['cited_astrograph_spans'] for r in candidates)
-    return dict(rows=reports, blind_grades_sha256=grade_digest,
-                outcome='qualified' if qualified else 'stopped', measured_savings=False)
+    result = dict(rows=reports, blind_grades_sha256=grade_digest,
+                  outcome='qualified' if qualified else 'stopped', measured_savings=False)
+    if capture_copy is not None:
+        result.update(capture_copy=True, outcome='stopped')
+    return result
 
 
 if __name__ == '__main__':

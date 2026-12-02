@@ -134,7 +134,7 @@
   },
   "code_sha256": {
     "check_preparation.py": "f34d339c6ce25e26402e6da0015a0ea2e71f3577bf191581096e70ed5cbe517f",
-    "exercise_capture.py": "4c4dc66a99f78f5455909802a1f2bb535d928b5d4e7f063878ae0441d55c1924",
+    "exercise_capture.py": "461355920319495547a79d5d8142ab14fbc1c8b4283f09eb5d94353e8123cd1a",
     "exercise_mixed.py": "65ccc6e25f091f74f656f58ef3ffa50841276ff42c9d6c1a00c59db74d34808c",
     "grader_input.py": "9f93393041244dabf01b088690eefcbb3cd2f4911964bf0442713c329f83e07a",
     "historical/check_preparation.py": "56c77919745ae566808823f2e2702bd48bea18d4298a80c12b584ba3673c3303",
@@ -142,11 +142,11 @@
     "historical/qualification_transport.py": "bb0ded00049d7e3c8029df4843d0dff4386f06be27645035bcecbf7e18dffb4c",
     "historical/score_qualification.py": "0515c40c538985fa29a8a82c062693a6cd85788af2c3aa948e7e562598d2eab9",
     "prepare_roster.py": "3ff1c84e570618ed891b08f1e7ec958a36f7292a9954767ba7a3b332035db536",
-    "qualification_transport.py": "c41cf217550fdca9eb1b52a990437fb1de25e35ece6912d83c06302f859f145d",
+    "qualification_transport.py": "cfeb8dbf0faa496fe89797ea2d1ea4a74c5010b9e55514a67d4aa4d90041b29b",
     "rebuild_fixtures.py": "a0fea89624dab20d0169382a4b255dde8f3381dcad234d9ddd4f24410b087984",
     "replay_restart.py": "a4b03ed7e70e678dafdd85b2ff1a2050f0fa0264abb98867efb5fdecc61d945e",
     "replay_review.py": "52496823b5b5aeaf2b93efe0707a8a3d6e95ae389043220d79509b3d2ef8caca",
-    "score_qualification.py": "0c099341dcedf8ac3df7250999ba61d2a8838edc96fb3d5aed60ba437e67d074",
+    "score_qualification.py": "78e7d89ad68b1d4e33973ecb2d7fe33150e73ad7b56a9d7837ba7eb12451fc55",
     "shared_inputs.py": "7b684bb75e86d59acb488943cb3bc24c8aa2ae3430ee1a8eb4ac32af124bb3b1",
     "test_corrections.py": "14345a210a75fcb9ea8ee14b3731ff194dc56b696d0736afa0b5b976e144c1b5",
     "verify_citation_controls.py": "2f7334ab13730b715ff4cef1d7c1e43129814c6cf01375d410fe21bef597c4e2"
