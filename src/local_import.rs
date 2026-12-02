@@ -161,12 +161,18 @@ fn unique_use<'a>(
         if line <= node.start_position().row || line > node.end_position().row + 1 {
             continue;
         }
-        if node.kind() == "identifier" && &source[node.byte_range()] == name {
+        if node.kind() == "identifier" {
             let parent = node.parent()?;
             let eligible = parent.kind() == "jsx_expression"
                 || parent.kind() == "call_expression"
                     && parent.child_by_field_name("function") == Some(node);
-            if eligible && matched.replace(node).is_some() {
+            let spelling = &source[node.byte_range()];
+            // An escaped identifier can denote the same name on this line.
+            // A line-only request cannot distinguish those two uses.
+            if eligible && spelling.contains('\\') {
+                return None;
+            }
+            if eligible && spelling == name && matched.replace(node).is_some() {
                 return None;
             }
         }
@@ -443,6 +449,7 @@ mod tests {
                 source.replace("Control()", "Control({ flip })"),
                 source.replace("import {", "import type {"),
                 source.replace("onClick={flip}", "onClick={flip} onFocus={flip}"),
+                source.replace("onClick={flip}", r"onClick={flip} onFocus={fl\u0069p}"),
             ] {
                 std::fs::write(root.join(path), unsupported)?;
                 assert_eq!(
