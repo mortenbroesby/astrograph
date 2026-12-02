@@ -2,7 +2,7 @@
 
 ### Requirement: Chat-approved review recovery
 
-The controller SHALL accept an explicit approval from the supervising chat for the exact submitted claim, previous and proposed revisions, and recovery evidence digest. It SHALL retain the owner, reservation, original attempts and scope and SHALL allow one fresh independent review using the ordinary exact-head integration checks.
+The controller SHALL accept an explicit approval from the supervising chat for a submitted claim with a rejected review or exhausted verification budget, bound to the exact claim, previous and proposed revisions, and recovery evidence digest. It SHALL retain the owner, reservation, original attempts and scope and SHALL allow one fresh independent review using the ordinary exact-head integration checks.
 
 #### Scenario: An owner approves a bounded review recovery
 
@@ -11,5 +11,5 @@ The controller SHALL accept an explicit approval from the supervising chat for t
 
 #### Scenario: Approval or candidate changes
 
-- **WHEN** the receipt, thread, claim, submitted scope, candidate or evidence differs, or a previous attempt is still running
+- **WHEN** the receipt, thread, claim, submitted scope, candidate or evidence differs, a previous attempt is still running, or an accepted review already covers the proposed revision
 - **THEN** the controller rejects recovery before replacing the active claim

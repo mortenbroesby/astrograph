@@ -106,7 +106,7 @@ Gate comparison with `"depends_on": ["qualification@qualified"]`. A stopped or o
 
 An unresolved attempt blocks relaunch. Check the process and keep the existing claim. Preserve the PR handoff before recovery.
 
-For a submitted claim whose review needs recovery, ask the owner in the active chat to approve one fresh verification. Include the claim ID, previously submitted SHA, proposed SHA, and SHA-256 of the sanitized `target/replay-review/recovery.txt`. Explain that recovery archives the prior attempts, keeps the workspace's reservation, and permits one new exact-head verifier attempt. Use the chat's human-in-the-loop input when available. Record an explicit approval already given for this recovery.
+For a submitted claim with a rejected review or exhausted verification budget, ask the owner in the active chat to approve one fresh verification. Include the claim ID, previously submitted SHA, proposed SHA, and SHA-256 of the sanitized `target/replay-review/recovery.txt`. Explain that recovery archives the prior attempts, keeps the workspace's reservation, and permits one new exact-head verifier attempt. Use the chat's human-in-the-loop input when available. Record an explicit approval already given for this recovery.
 
 From the clean owning branch at the approved candidate, save a private JSON receipt outside the worker checkout with these fields:
 

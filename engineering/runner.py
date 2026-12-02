@@ -801,6 +801,13 @@ def recover_review(folder, old, receipt, active, integrated, root):
         "Claim is already integrated or conflicts with current work.")
     check_no_live_attempt(old)
     head = recovery_candidate(old)
+    attempts = [row for row in old["attempts"] if row["role"] == "verifier"]
+    checked(attempts and (attempts[-1]["outcome"] == "review-rejected"
+            or len(attempts) >= old["contract"]["max_attempts"]),
+            "Use the remaining ordinary verification attempts before recovery.")
+    checked(head != old["candidate"] or not any(
+        row.get("revision") == head and row.get("review_sha256") for row in attempts),
+        "Use the existing accepted review on this candidate.")
     digest = recovery_digest()
     receipt = receipt.absolute()
     checked(not receipt.resolve().is_relative_to(root) and receipt.is_file() and not receipt.is_symlink(),

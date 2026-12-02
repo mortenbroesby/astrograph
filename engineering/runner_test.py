@@ -1930,6 +1930,16 @@ class ReviewEvidenceTest(unittest.TestCase):
                      self.assertRaisesRegex(ValueError, "surviving process"):
                     recover(approval)
                 self.assertFalse(archive.exists())
+                for rows, candidate, reason in (
+                    ([{"role": "verifier", "outcome": "timeout"}], head, "ordinary verification"),
+                    ([{"role": "verifier", "outcome": "exited", "revision": original,
+                       "review_sha256": digest}] * 3, original, "existing accepted review"),
+                ):
+                    with patch.dict(state, {"attempts": rows}), \
+                         patch.object(runner, "recovery_candidate", return_value=candidate), \
+                         self.assertRaisesRegex(ValueError, reason):
+                        recover(approval)
+                    self.assertFalse(archive.exists())
                 archived_attempts = list(state["attempts"])
                 recovered = recover(approval)
                 self.assertEqual(json.loads(archive.read_text())["attempts"], archived_attempts)
