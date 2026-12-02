@@ -1,0 +1,89 @@
+{
+  "manual": true,
+  "scored": false,
+  "rows": [
+    {
+      "version": "original",
+      "arguments": {
+        "query": "Restart",
+        "limit": 10,
+        "include": "*lunar*"
+      },
+      "hits": 0,
+      "paths": []
+    },
+    {
+      "version": "original",
+      "arguments": {
+        "query": "Restart",
+        "limit": 10,
+        "include": "**/*lunar*/**"
+      },
+      "hits": 2,
+      "paths": [
+        "demos/lunar-lander/index.tsx",
+        "demos/lunar-lander/use-flight.ts"
+      ]
+    },
+    {
+      "version": "original",
+      "arguments": {
+        "query": "Restart",
+        "limit": 10
+      },
+      "hits": 8,
+      "paths": [
+        "demos/birthday-house/hud.tsx",
+        "demos/birthday-house/index.tsx",
+        "demos/dependency-map/use-dependency-layout.ts",
+        "demos/lunar-lander/index.tsx",
+        "demos/lunar-lander/use-flight.ts",
+        "demos/web-worker-comparison/index.tsx",
+        "gallery/tests/presentation-discovery.test.ts",
+        "presentation/slides.tsx"
+      ]
+    },
+    {
+      "version": "edited",
+      "arguments": {
+        "query": "Restart",
+        "limit": 8,
+        "include": "*lander*"
+      },
+      "hits": 0,
+      "paths": []
+    },
+    {
+      "version": "edited",
+      "arguments": {
+        "query": "Restart",
+        "limit": 8,
+        "include": "**/*lander*/**"
+      },
+      "hits": 3,
+      "paths": [
+        "demos/lunar-lander/index.tsx",
+        "demos/lunar-lander/use-flight.ts",
+        "demos/lunar-lander/use-paused-restart-flight.ts"
+      ]
+    },
+    {
+      "version": "edited",
+      "arguments": {
+        "query": "Restart",
+        "limit": 8
+      },
+      "hits": 8,
+      "paths": [
+        "demos/birthday-house/hud.tsx",
+        "demos/birthday-house/index.tsx",
+        "demos/dependency-map/use-dependency-layout.ts",
+        "demos/lunar-lander/index.tsx",
+        "demos/lunar-lander/use-flight.ts",
+        "demos/lunar-lander/use-paused-restart-flight.ts",
+        "demos/web-worker-comparison/index.tsx",
+        "presentation/slides.tsx"
+      ]
+    }
+  ]
+}

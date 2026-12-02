@@ -1,0 +1,881 @@
+{
+  "draft": true,
+  "browser_behavior_observed": true,
+  "independently_reviewed": true,
+  "provider_dispatches": 0,
+  "interactions": {
+    "browser-instrument": {
+      "question": "In Browser Instrument, starting with Bass step 2 off, what changes when I click it twice? Trace the control to the pressed state. For each step, cite the exact source line that supports it. If the step depends on more than one line, cite each line needed to verify it.",
+      "source_pins": {
+        "original": {
+          "files": 566,
+          "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+        },
+        "edited": {
+          "files": 567,
+          "manifest_sha256": "d78b20b52ca6eebe5a5782940fcc15021300870a3a0bd45a86d9ff7218193a81"
+        }
+      },
+      "tasks": {
+        "original": [
+          {
+            "id": "step-address",
+            "path": "demos/browser-instrument/index.tsx",
+            "blob": "dd8512b603f2f0d6ce2cfd8067d8ef27299229e6",
+            "expected": "The row label and numbered step identify the same cell that the button renders.",
+            "alternatives": [
+              [
+                [
+                  171,
+                  171
+                ],
+                [
+                  200,
+                  200
+                ],
+                [
+                  205,
+                  205
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  5367,
+                  5410
+                ],
+                [
+                  6544,
+                  6606
+                ],
+                [
+                  6758,
+                  6822
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "step-handler",
+            "path": "demos/browser-instrument/index.tsx",
+            "blob": "dd8512b603f2f0d6ce2cfd8067d8ef27299229e6",
+            "expected": "The button updates settings by passing the prior pattern and this row and column to its helper.",
+            "alternatives": [
+              [
+                [
+                  209,
+                  210
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  6951,
+                  7087
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "active-grid-rule",
+            "path": "demos/browser-instrument/index.tsx",
+            "blob": "dd8512b603f2f0d6ce2cfd8067d8ef27299229e6",
+            "expected": "The component imports its active pattern helper from the module used by this checkout.",
+            "alternatives": [
+              [
+                [
+                  8,
+                  8
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  338,
+                  400
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "grid-change",
+            "path": "demos/browser-instrument/pattern.ts",
+            "blob": "36f08c0bf1e0b35408ef5c2550ab9f09f6fb42bc",
+            "expected": "Starting off, two clicks first press and then unpress the cell because the helper inverts it each time.",
+            "alternatives": [
+              [
+                [
+                  7,
+                  8
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  390,
+                  510
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "pressed-status",
+            "path": "demos/browser-instrument/index.tsx",
+            "blob": "dd8512b603f2f0d6ce2cfd8067d8ef27299229e6",
+            "expected": "The corresponding rendered cell drives the pressed state.",
+            "alternatives": [
+              [
+                [
+                  200,
+                  200
+                ],
+                [
+                  206,
+                  206
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  6544,
+                  6606
+                ],
+                [
+                  6823,
+                  6862
+                ]
+              ]
+            ]
+          }
+        ],
+        "edited": [
+          {
+            "id": "step-address",
+            "path": "demos/browser-instrument/index.tsx",
+            "blob": "25117e1dd6fda40d108a0eddf5ff8c18bf308ae8",
+            "expected": "The row label and numbered step identify the same cell that the button renders.",
+            "alternatives": [
+              [
+                [
+                  171,
+                  171
+                ],
+                [
+                  200,
+                  200
+                ],
+                [
+                  205,
+                  205
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  5380,
+                  5423
+                ],
+                [
+                  6557,
+                  6619
+                ],
+                [
+                  6771,
+                  6835
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "step-handler",
+            "path": "demos/browser-instrument/index.tsx",
+            "blob": "25117e1dd6fda40d108a0eddf5ff8c18bf308ae8",
+            "expected": "The button updates settings by passing the prior pattern and this row and column to its helper.",
+            "alternatives": [
+              [
+                [
+                  209,
+                  210
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  6964,
+                  7100
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "active-grid-rule",
+            "path": "demos/browser-instrument/index.tsx",
+            "blob": "25117e1dd6fda40d108a0eddf5ff8c18bf308ae8",
+            "expected": "The component imports its active pattern helper from the module used by this checkout.",
+            "alternatives": [
+              [
+                [
+                  8,
+                  8
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  338,
+                  413
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "grid-change",
+            "path": "demos/browser-instrument/single-press-pattern.ts",
+            "blob": "dc798e7041a3b1dd54aeb1571d7e8182d445f0e1",
+            "expected": "Starting off, two clicks leave the cell pressed after both clicks because the helper enables that cell.",
+            "alternatives": [
+              [
+                [
+                  7,
+                  8
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  390,
+                  511
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "pressed-status",
+            "path": "demos/browser-instrument/index.tsx",
+            "blob": "25117e1dd6fda40d108a0eddf5ff8c18bf308ae8",
+            "expected": "The corresponding rendered cell drives the pressed state.",
+            "alternatives": [
+              [
+                [
+                  200,
+                  200
+                ],
+                [
+                  206,
+                  206
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  6557,
+                  6619
+                ],
+                [
+                  6836,
+                  6875
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "connecting_spans": {
+        "original": [
+          {
+            "fact_id": "step-handler",
+            "path": "demos/browser-instrument/index.tsx",
+            "blob": "dd8512b603f2f0d6ce2cfd8067d8ef27299229e6",
+            "start_line": 209,
+            "end_line": 210,
+            "start_byte": 6951,
+            "end_byte": 7087
+          },
+          {
+            "fact_id": "active-grid-rule",
+            "path": "demos/browser-instrument/index.tsx",
+            "blob": "dd8512b603f2f0d6ce2cfd8067d8ef27299229e6",
+            "start_line": 8,
+            "end_line": 8,
+            "start_byte": 338,
+            "end_byte": 400
+          },
+          {
+            "fact_id": "grid-change",
+            "path": "demos/browser-instrument/pattern.ts",
+            "blob": "36f08c0bf1e0b35408ef5c2550ab9f09f6fb42bc",
+            "start_line": 7,
+            "end_line": 8,
+            "start_byte": 390,
+            "end_byte": 510
+          }
+        ],
+        "edited": [
+          {
+            "fact_id": "step-handler",
+            "path": "demos/browser-instrument/index.tsx",
+            "blob": "25117e1dd6fda40d108a0eddf5ff8c18bf308ae8",
+            "start_line": 209,
+            "end_line": 210,
+            "start_byte": 6964,
+            "end_byte": 7100
+          },
+          {
+            "fact_id": "active-grid-rule",
+            "path": "demos/browser-instrument/index.tsx",
+            "blob": "25117e1dd6fda40d108a0eddf5ff8c18bf308ae8",
+            "start_line": 8,
+            "end_line": 8,
+            "start_byte": 338,
+            "end_byte": 413
+          },
+          {
+            "fact_id": "grid-change",
+            "path": "demos/browser-instrument/single-press-pattern.ts",
+            "blob": "dc798e7041a3b1dd54aeb1571d7e8182d445f0e1",
+            "start_line": 7,
+            "end_line": 8,
+            "start_byte": 390,
+            "end_byte": 511
+          }
+        ]
+      },
+      "connecting_fact_ids": {
+        "original": [
+          "step-handler",
+          "active-grid-rule",
+          "grid-change"
+        ],
+        "edited": [
+          "step-handler",
+          "active-grid-rule",
+          "grid-change"
+        ]
+      }
+    },
+    "lunar-lander": {
+      "question": "In Lunar Lander, once the controls are enabled, what happens to held inputs when I click Restart, and does the lander start flying or wait? Trace the button to the visible flight state. For each step, cite the exact source line that supports it. If the step depends on more than one line, cite each line needed to verify it.",
+      "source_pins": {
+        "original": {
+          "files": 566,
+          "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+        },
+        "edited": {
+          "files": 567,
+          "manifest_sha256": "7dd6aa1ab7349d59bba9a1c72a18c273deb4bc7dfe6db7b3b78518c0322d2a35"
+        }
+      },
+      "tasks": {
+        "original": [
+          {
+            "id": "restart-button",
+            "path": "demos/lunar-lander/index.tsx",
+            "blob": "9c5c87c876ff242c7a45160a4b594abf680ed475",
+            "expected": "Restart invokes the game restart command.",
+            "alternatives": [
+              [
+                [
+                  111,
+                  112
+                ],
+                [
+                  116,
+                  116
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  3531,
+                  3598
+                ],
+                [
+                  3670,
+                  3689
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "active-flight-hook",
+            "path": "demos/lunar-lander/index.tsx",
+            "blob": "9c5c87c876ff242c7a45160a4b594abf680ed475",
+            "expected": "The component uses the flight hook imported by the current checkout.",
+            "alternatives": [
+              [
+                [
+                  3,
+                  3
+                ],
+                [
+                  49,
+                  49
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  86,
+                  127
+                ],
+                [
+                  1509,
+                  1536
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "hook-exposes-command",
+            "path": "demos/lunar-lander/use-flight.ts",
+            "blob": "41b78f27ff41240bce7f497da7bdbf4bdd9f7054",
+            "expected": "The hook returns its command and current view.",
+            "alternatives": [
+              [
+                [
+                  116,
+                  116
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  3811,
+                  3861
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "release-held-inputs",
+            "path": "demos/lunar-lander/use-flight.ts",
+            "blob": "41b78f27ff41240bce7f497da7bdbf4bdd9f7054",
+            "expected": "Restart clears both the held keyboard and touch inputs.",
+            "alternatives": [
+              [
+                [
+                  28,
+                  30
+                ],
+                [
+                  34,
+                  34
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  819,
+                  896
+                ],
+                [
+                  994,
+                  1008
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "phase-transition",
+            "path": "demos/lunar-lander/use-flight.ts",
+            "blob": "41b78f27ff41240bce7f497da7bdbf4bdd9f7054",
+            "expected": "The restart mapping resumes flying after reset.",
+            "alternatives": [
+              [
+                [
+                  36,
+                  38
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  1106,
+                  1296
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "phase-rendered",
+            "path": "demos/lunar-lander/index.tsx",
+            "blob": "9c5c87c876ff242c7a45160a4b594abf680ed475",
+            "expected": "The updated phase reaches the visible status or action label.",
+            "alternatives": [
+              [
+                [
+                  51,
+                  51
+                ],
+                [
+                  96,
+                  96
+                ]
+              ],
+              [
+                [
+                  51,
+                  51
+                ],
+                [
+                  30,
+                  30
+                ],
+                [
+                  106,
+                  106
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  1571,
+                  1609
+                ],
+                [
+                  3015,
+                  3061
+                ]
+              ],
+              [
+                [
+                  1571,
+                  1609
+                ],
+                [
+                  996,
+                  1014
+                ],
+                [
+                  3400,
+                  3428
+                ]
+              ]
+            ]
+          }
+        ],
+        "edited": [
+          {
+            "id": "restart-button",
+            "path": "demos/lunar-lander/index.tsx",
+            "blob": "8b37c841b08318754c444ae900e7fdd758c71338",
+            "expected": "Restart invokes the game restart command.",
+            "alternatives": [
+              [
+                [
+                  111,
+                  112
+                ],
+                [
+                  116,
+                  116
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  3561,
+                  3628
+                ],
+                [
+                  3700,
+                  3719
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "active-flight-hook",
+            "path": "demos/lunar-lander/index.tsx",
+            "blob": "8b37c841b08318754c444ae900e7fdd758c71338",
+            "expected": "The component uses the flight hook imported by the current checkout.",
+            "alternatives": [
+              [
+                [
+                  3,
+                  3
+                ],
+                [
+                  49,
+                  49
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  86,
+                  142
+                ],
+                [
+                  1539,
+                  1566
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "hook-exposes-command",
+            "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+            "blob": "c6974e41fd47fa711ea7e882128701bfa5f55af4",
+            "expected": "The hook returns its command and current view.",
+            "alternatives": [
+              [
+                [
+                  116,
+                  116
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  3811,
+                  3861
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "release-held-inputs",
+            "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+            "blob": "c6974e41fd47fa711ea7e882128701bfa5f55af4",
+            "expected": "Restart clears both the held keyboard and touch inputs.",
+            "alternatives": [
+              [
+                [
+                  28,
+                  30
+                ],
+                [
+                  34,
+                  34
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  819,
+                  896
+                ],
+                [
+                  994,
+                  1008
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "phase-transition",
+            "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+            "blob": "c6974e41fd47fa711ea7e882128701bfa5f55af4",
+            "expected": "The restart mapping leaves the restored flight paused.",
+            "alternatives": [
+              [
+                [
+                  36,
+                  38
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  1106,
+                  1296
+                ]
+              ]
+            ]
+          },
+          {
+            "id": "phase-rendered",
+            "path": "demos/lunar-lander/index.tsx",
+            "blob": "8b37c841b08318754c444ae900e7fdd758c71338",
+            "expected": "The updated phase reaches the visible status or action label.",
+            "alternatives": [
+              [
+                [
+                  51,
+                  51
+                ],
+                [
+                  96,
+                  96
+                ]
+              ],
+              [
+                [
+                  51,
+                  51
+                ],
+                [
+                  31,
+                  31
+                ],
+                [
+                  106,
+                  106
+                ]
+              ]
+            ],
+            "byte_alternatives": [
+              [
+                [
+                  1601,
+                  1639
+                ],
+                [
+                  3045,
+                  3091
+                ]
+              ],
+              [
+                [
+                  1601,
+                  1639
+                ],
+                [
+                  1045,
+                  1064
+                ],
+                [
+                  3430,
+                  3458
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "connecting_spans": {
+        "original": [
+          {
+            "fact_id": "restart-button",
+            "path": "demos/lunar-lander/index.tsx",
+            "blob": "9c5c87c876ff242c7a45160a4b594abf680ed475",
+            "start_line": 111,
+            "end_line": 112,
+            "start_byte": 3531,
+            "end_byte": 3598
+          },
+          {
+            "fact_id": "restart-button",
+            "path": "demos/lunar-lander/index.tsx",
+            "blob": "9c5c87c876ff242c7a45160a4b594abf680ed475",
+            "start_line": 116,
+            "end_line": 116,
+            "start_byte": 3670,
+            "end_byte": 3689
+          },
+          {
+            "fact_id": "active-flight-hook",
+            "path": "demos/lunar-lander/index.tsx",
+            "blob": "9c5c87c876ff242c7a45160a4b594abf680ed475",
+            "start_line": 3,
+            "end_line": 3,
+            "start_byte": 86,
+            "end_byte": 127
+          },
+          {
+            "fact_id": "active-flight-hook",
+            "path": "demos/lunar-lander/index.tsx",
+            "blob": "9c5c87c876ff242c7a45160a4b594abf680ed475",
+            "start_line": 49,
+            "end_line": 49,
+            "start_byte": 1509,
+            "end_byte": 1536
+          },
+          {
+            "fact_id": "phase-transition",
+            "path": "demos/lunar-lander/use-flight.ts",
+            "blob": "41b78f27ff41240bce7f497da7bdbf4bdd9f7054",
+            "start_line": 36,
+            "end_line": 38,
+            "start_byte": 1106,
+            "end_byte": 1296
+          }
+        ],
+        "edited": [
+          {
+            "fact_id": "restart-button",
+            "path": "demos/lunar-lander/index.tsx",
+            "blob": "8b37c841b08318754c444ae900e7fdd758c71338",
+            "start_line": 111,
+            "end_line": 112,
+            "start_byte": 3561,
+            "end_byte": 3628
+          },
+          {
+            "fact_id": "restart-button",
+            "path": "demos/lunar-lander/index.tsx",
+            "blob": "8b37c841b08318754c444ae900e7fdd758c71338",
+            "start_line": 116,
+            "end_line": 116,
+            "start_byte": 3700,
+            "end_byte": 3719
+          },
+          {
+            "fact_id": "active-flight-hook",
+            "path": "demos/lunar-lander/index.tsx",
+            "blob": "8b37c841b08318754c444ae900e7fdd758c71338",
+            "start_line": 3,
+            "end_line": 3,
+            "start_byte": 86,
+            "end_byte": 142
+          },
+          {
+            "fact_id": "active-flight-hook",
+            "path": "demos/lunar-lander/index.tsx",
+            "blob": "8b37c841b08318754c444ae900e7fdd758c71338",
+            "start_line": 49,
+            "end_line": 49,
+            "start_byte": 1539,
+            "end_byte": 1566
+          },
+          {
+            "fact_id": "phase-transition",
+            "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+            "blob": "c6974e41fd47fa711ea7e882128701bfa5f55af4",
+            "start_line": 36,
+            "end_line": 38,
+            "start_byte": 1106,
+            "end_byte": 1296
+          }
+        ]
+      },
+      "connecting_fact_ids": {
+        "original": [
+          "restart-button",
+          "active-flight-hook",
+          "phase-transition"
+        ],
+        "edited": [
+          "restart-button",
+          "active-flight-hook",
+          "phase-transition"
+        ]
+      }
+    }
+  },
+  "review_scope": "Draft source and material facts, rendered prompt bytes, paired dry schedules and source controls. Fresh scored freeze and sessions remain outstanding.",
+  "source_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+  "source_tree": "48cf57078af22a87803f92059ccc4e4478211380"
+}
