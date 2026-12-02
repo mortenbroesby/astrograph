@@ -1,0 +1,876 @@
+{
+  "interactions": {
+    "pond": {
+      "connecting_fact_ids": {
+        "edited": [
+          "active-world",
+          "world-owner"
+        ],
+        "original": [
+          "active-world",
+          "world-owner"
+        ]
+      },
+      "connecting_spans": {
+        "edited": [
+          {
+            "blob": "ad6ba18f23691886bb03285d2619d231ee81881c",
+            "end_byte": 440,
+            "end_line": 11,
+            "fact_id": "world-owner",
+            "path": "demos/ecosystem-simulation/index.tsx",
+            "start_byte": 350,
+            "start_line": 10
+          },
+          {
+            "blob": "ad6ba18f23691886bb03285d2619d231ee81881c",
+            "end_byte": 289,
+            "end_line": 6,
+            "fact_id": "active-world",
+            "path": "demos/ecosystem-simulation/index.tsx",
+            "start_byte": 224,
+            "start_line": 6
+          }
+        ],
+        "original": [
+          {
+            "blob": "b69300eba1d7ef6bd690197bb03135917a4a3d73",
+            "end_byte": 434,
+            "end_line": 11,
+            "fact_id": "world-owner",
+            "path": "demos/ecosystem-simulation/index.tsx",
+            "start_byte": 344,
+            "start_line": 10
+          },
+          {
+            "blob": "b69300eba1d7ef6bd690197bb03135917a4a3d73",
+            "end_byte": 283,
+            "end_line": 6,
+            "fact_id": "active-world",
+            "path": "demos/ecosystem-simulation/index.tsx",
+            "start_byte": 224,
+            "start_line": 6
+          }
+        ]
+      },
+      "question": "In Ecosystem Simulation, with the pond paused after a few meals have been eaten, what does “Reset pond” reset and what stays paused? Trace the control to the state change and cite the source at each step.",
+      "source_pins": {
+        "edited": {
+          "files": 567,
+          "manifest_sha256": "14a8d4253b0559fd10758c92aaaf45ae16ca46709a4ad5d597f9ccc88048d0ff"
+        },
+        "original": {
+          "files": 566,
+          "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+        }
+      },
+      "tasks": {
+        "edited": [
+          {
+            "alternatives": [
+              [
+                [
+                  42,
+                  43
+                ]
+              ]
+            ],
+            "blob": "ad6ba18f23691886bb03285d2619d231ee81881c",
+            "byte_alternatives": [
+              [
+                [
+                  1490,
+                  1597
+                ]
+              ]
+            ],
+            "expected": "Reset pond calls setWorld with a new makeWorld result.",
+            "id": "reset-trigger",
+            "path": "demos/ecosystem-simulation/index.tsx"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  9,
+                  11
+                ]
+              ]
+            ],
+            "blob": "ad6ba18f23691886bb03285d2619d231ee81881c",
+            "byte_alternatives": [
+              [
+                [
+                  312,
+                  440
+                ]
+              ]
+            ],
+            "expected": "The component owns the world and running state separately.",
+            "id": "world-owner",
+            "path": "demos/ecosystem-simulation/index.tsx"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  6,
+                  6
+                ]
+              ]
+            ],
+            "blob": "ad6ba18f23691886bb03285d2619d231ee81881c",
+            "byte_alternatives": [
+              [
+                [
+                  224,
+                  289
+                ]
+              ]
+            ],
+            "expected": "The makeWorld binding is imported from ./reset-world.",
+            "id": "active-world",
+            "path": "demos/ecosystem-simulation/index.tsx"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  5,
+                  7
+                ],
+                [
+                  12,
+                  12
+                ],
+                [
+                  16,
+                  17
+                ]
+              ]
+            ],
+            "blob": "bfc21a05f7036d3c453e5fbf5278efe1335cc2c9",
+            "byte_alternatives": [
+              [
+                [
+                  181,
+                  283
+                ],
+                [
+                  384,
+                  433
+                ],
+                [
+                  508,
+                  534
+                ]
+              ]
+            ],
+            "expected": "The initial world has 16 creatures, 24 meals, and zero eaten count and simulation time.",
+            "id": "initial-world",
+            "path": "demos/ecosystem-simulation/reset-world.ts"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  18,
+                  25
+                ]
+              ]
+            ],
+            "blob": "ad6ba18f23691886bb03285d2619d231ee81881c",
+            "byte_alternatives": [
+              [
+                [
+                  673,
+                  925
+                ]
+              ]
+            ],
+            "expected": "The timer effect returns immediately while running is false; resetting world leaves that paused state unchanged.",
+            "id": "paused-timer",
+            "path": "demos/ecosystem-simulation/index.tsx"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  146,
+                  146
+                ]
+              ]
+            ],
+            "blob": "ad6ba18f23691886bb03285d2619d231ee81881c",
+            "byte_alternatives": [
+              [
+                [
+                  4988,
+                  5072
+                ]
+              ]
+            ],
+            "expected": "The caption uses the new meals length and eaten count.",
+            "id": "visible-world",
+            "path": "demos/ecosystem-simulation/index.tsx"
+          }
+        ],
+        "original": [
+          {
+            "alternatives": [
+              [
+                [
+                  42,
+                  43
+                ]
+              ]
+            ],
+            "blob": "b69300eba1d7ef6bd690197bb03135917a4a3d73",
+            "byte_alternatives": [
+              [
+                [
+                  1484,
+                  1591
+                ]
+              ]
+            ],
+            "expected": "Reset pond calls setWorld with a new makeWorld result.",
+            "id": "reset-trigger",
+            "path": "demos/ecosystem-simulation/index.tsx"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  9,
+                  11
+                ]
+              ]
+            ],
+            "blob": "b69300eba1d7ef6bd690197bb03135917a4a3d73",
+            "byte_alternatives": [
+              [
+                [
+                  306,
+                  434
+                ]
+              ]
+            ],
+            "expected": "The component owns the world and running state separately.",
+            "id": "world-owner",
+            "path": "demos/ecosystem-simulation/index.tsx"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  6,
+                  6
+                ]
+              ]
+            ],
+            "blob": "b69300eba1d7ef6bd690197bb03135917a4a3d73",
+            "byte_alternatives": [
+              [
+                [
+                  224,
+                  283
+                ]
+              ]
+            ],
+            "expected": "The makeWorld binding is imported from ./world.",
+            "id": "active-world",
+            "path": "demos/ecosystem-simulation/index.tsx"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  5,
+                  7
+                ],
+                [
+                  12,
+                  12
+                ],
+                [
+                  16,
+                  17
+                ]
+              ]
+            ],
+            "blob": "d43cdeac2992e5d7e91322927456dff73a055ebd",
+            "byte_alternatives": [
+              [
+                [
+                  181,
+                  283
+                ],
+                [
+                  384,
+                  433
+                ],
+                [
+                  508,
+                  534
+                ]
+              ]
+            ],
+            "expected": "The initial world has 16 creatures, 32 meals, and zero eaten count and simulation time.",
+            "id": "initial-world",
+            "path": "demos/ecosystem-simulation/world.ts"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  18,
+                  25
+                ]
+              ]
+            ],
+            "blob": "b69300eba1d7ef6bd690197bb03135917a4a3d73",
+            "byte_alternatives": [
+              [
+                [
+                  667,
+                  919
+                ]
+              ]
+            ],
+            "expected": "The timer effect returns immediately while running is false; resetting world leaves that paused state unchanged.",
+            "id": "paused-timer",
+            "path": "demos/ecosystem-simulation/index.tsx"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  146,
+                  146
+                ]
+              ]
+            ],
+            "blob": "b69300eba1d7ef6bd690197bb03135917a4a3d73",
+            "byte_alternatives": [
+              [
+                [
+                  4982,
+                  5066
+                ]
+              ]
+            ],
+            "expected": "The caption uses the new meals length and eaten count.",
+            "id": "visible-world",
+            "path": "demos/ecosystem-simulation/index.tsx"
+          }
+        ]
+      }
+    },
+    "signal-garden": {
+      "connecting_fact_ids": {
+        "edited": [
+          "active-engine",
+          "garden-ref"
+        ],
+        "original": [
+          "active-engine",
+          "garden-ref"
+        ]
+      },
+      "connecting_spans": {
+        "edited": [
+          {
+            "blob": "fed0e53c370516b5812abe918237395216ae4cb3",
+            "end_byte": 7084,
+            "end_line": 202,
+            "fact_id": "garden-ref",
+            "path": "demos/signal-garden/index.tsx",
+            "start_byte": 7007,
+            "start_line": 201
+          },
+          {
+            "blob": "fed0e53c370516b5812abe918237395216ae4cb3",
+            "end_byte": 372,
+            "end_line": 7,
+            "fact_id": "active-engine",
+            "path": "demos/signal-garden/index.tsx",
+            "start_byte": 331,
+            "start_line": 7
+          }
+        ],
+        "original": [
+          {
+            "blob": "9a69e5aad1808e545855bbb1ca5a5cc540716f4d",
+            "end_byte": 7077,
+            "end_line": 202,
+            "fact_id": "garden-ref",
+            "path": "demos/signal-garden/index.tsx",
+            "start_byte": 7000,
+            "start_line": 201
+          },
+          {
+            "blob": "9a69e5aad1808e545855bbb1ca5a5cc540716f4d",
+            "end_byte": 365,
+            "end_line": 7,
+            "fact_id": "active-engine",
+            "path": "demos/signal-garden/index.tsx",
+            "start_byte": 331,
+            "start_line": 7
+          }
+        ]
+      },
+      "question": "In Signal Garden, while motion is playing, what changes when I click “Send a ripple,” and why is that control unavailable when motion is paused? Trace the control to the state change and cite the source at each step.",
+      "source_pins": {
+        "edited": {
+          "files": 567,
+          "manifest_sha256": "85b9b8764fda00acb633e8841b07eee294bd844f39c69e2e42308584b67d553d"
+        },
+        "original": {
+          "files": 566,
+          "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+        }
+      },
+      "tasks": {
+        "edited": [
+          {
+            "alternatives": [
+              [
+                [
+                  86,
+                  87
+                ],
+                [
+                  89,
+                  89
+                ]
+              ]
+            ],
+            "blob": "fed0e53c370516b5812abe918237395216ae4cb3",
+            "byte_alternatives": [
+              [
+                [
+                  3173,
+                  3274
+                ],
+                [
+                  3289,
+                  3320
+                ]
+              ]
+            ],
+            "expected": "The Send a ripple button requires an available canvas and playing motion and calls burst on the current Garden ref.",
+            "id": "ripple-trigger",
+            "path": "demos/signal-garden/index.tsx"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  30,
+                  30
+                ],
+                [
+                  201,
+                  202
+                ],
+                [
+                  213,
+                  213
+                ]
+              ]
+            ],
+            "blob": "fed0e53c370516b5812abe918237395216ae4cb3",
+            "byte_alternatives": [
+              [
+                [
+                  1111,
+                  1191
+                ],
+                [
+                  7007,
+                  7084
+                ],
+                [
+                  7341,
+                  7380
+                ]
+              ]
+            ],
+            "expected": "The component consumes the ref returned by its hook; the hook creates the Garden and assigns that instance to the ref.",
+            "id": "garden-ref",
+            "path": "demos/signal-garden/index.tsx"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  7,
+                  7
+                ]
+              ]
+            ],
+            "blob": "fed0e53c370516b5812abe918237395216ae4cb3",
+            "byte_alternatives": [
+              [
+                [
+                  331,
+                  372
+                ]
+              ]
+            ],
+            "expected": "Garden is imported from ./ripple-engine.",
+            "id": "active-engine",
+            "path": "demos/signal-garden/index.tsx"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  208,
+                  211
+                ]
+              ]
+            ],
+            "blob": "fed0e53c370516b5812abe918237395216ae4cb3",
+            "byte_alternatives": [
+              [
+                [
+                  7176,
+                  7339
+                ]
+              ]
+            ],
+            "expected": "A hook effect forwards playing to the same instance as an option.",
+            "id": "playback-forward",
+            "path": "demos/signal-garden/index.tsx"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  44,
+                  44
+                ],
+                [
+                  48,
+                  50
+                ]
+              ]
+            ],
+            "blob": "34f284ebb2716fdc39411f037c8407c35847c02f",
+            "byte_alternatives": [
+              [
+                [
+                  1721,
+                  1750
+                ],
+                [
+                  1773,
+                  1883
+                ]
+              ]
+            ],
+            "expected": "The option is passed to setRunning, which updates the engine running flag.",
+            "id": "engine-running",
+            "path": "demos/signal-garden/ripple-engine.ts"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  58,
+                  64
+                ]
+              ]
+            ],
+            "blob": "34f284ebb2716fdc39411f037c8407c35847c02f",
+            "byte_alternatives": [
+              [
+                [
+                  2042,
+                  2294
+                ]
+              ]
+            ],
+            "expected": "Burst exits if the engine is not running. Otherwise it records the pulse time and assigns both outward velocity components with coefficient 9.",
+            "id": "ripple-rule",
+            "path": "demos/signal-garden/ripple-engine.ts"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  77,
+                  79
+                ],
+                [
+                  121,
+                  125
+                ]
+              ]
+            ],
+            "blob": "34f284ebb2716fdc39411f037c8407c35847c02f",
+            "byte_alternatives": [
+              [
+                [
+                  2609,
+                  2678
+                ],
+                [
+                  4005,
+                  4156
+                ]
+              ]
+            ],
+            "expected": "The running frame steps the simulation and draws, passing the nodes and elapsed time since the pulse to the painter.",
+            "id": "simulation-paint",
+            "path": "demos/signal-garden/ripple-engine.ts"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  79,
+                  86
+                ]
+              ]
+            ],
+            "blob": "d1165453d8f50665257def694739f6c5b63fb972",
+            "byte_alternatives": [
+              [
+                [
+                  2271,
+                  2615
+                ]
+              ]
+            ],
+            "expected": "The painter draws the updated particles and an expanding ring for the first two seconds after the pulse, with radius increasing and opacity fading.",
+            "id": "visible-ripple",
+            "path": "demos/signal-garden/paint.ts"
+          }
+        ],
+        "original": [
+          {
+            "alternatives": [
+              [
+                [
+                  86,
+                  87
+                ],
+                [
+                  89,
+                  89
+                ]
+              ]
+            ],
+            "blob": "9a69e5aad1808e545855bbb1ca5a5cc540716f4d",
+            "byte_alternatives": [
+              [
+                [
+                  3166,
+                  3267
+                ],
+                [
+                  3282,
+                  3313
+                ]
+              ]
+            ],
+            "expected": "The Send a ripple button requires an available canvas and playing motion and calls burst on the current Garden ref.",
+            "id": "ripple-trigger",
+            "path": "demos/signal-garden/index.tsx"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  30,
+                  30
+                ],
+                [
+                  201,
+                  202
+                ],
+                [
+                  213,
+                  213
+                ]
+              ]
+            ],
+            "blob": "9a69e5aad1808e545855bbb1ca5a5cc540716f4d",
+            "byte_alternatives": [
+              [
+                [
+                  1104,
+                  1184
+                ],
+                [
+                  7000,
+                  7077
+                ],
+                [
+                  7334,
+                  7373
+                ]
+              ]
+            ],
+            "expected": "The component consumes the ref returned by its hook; the hook creates the Garden and assigns that instance to the ref.",
+            "id": "garden-ref",
+            "path": "demos/signal-garden/index.tsx"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  7,
+                  7
+                ]
+              ]
+            ],
+            "blob": "9a69e5aad1808e545855bbb1ca5a5cc540716f4d",
+            "byte_alternatives": [
+              [
+                [
+                  331,
+                  365
+                ]
+              ]
+            ],
+            "expected": "Garden is imported from ./engine.",
+            "id": "active-engine",
+            "path": "demos/signal-garden/index.tsx"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  208,
+                  211
+                ]
+              ]
+            ],
+            "blob": "9a69e5aad1808e545855bbb1ca5a5cc540716f4d",
+            "byte_alternatives": [
+              [
+                [
+                  7169,
+                  7332
+                ]
+              ]
+            ],
+            "expected": "A hook effect forwards playing to the same instance as an option.",
+            "id": "playback-forward",
+            "path": "demos/signal-garden/index.tsx"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  44,
+                  44
+                ],
+                [
+                  48,
+                  50
+                ]
+              ]
+            ],
+            "blob": "60d4a266961e3f2ff9367e78746b74bcb2885e8e",
+            "byte_alternatives": [
+              [
+                [
+                  1721,
+                  1750
+                ],
+                [
+                  1773,
+                  1883
+                ]
+              ]
+            ],
+            "expected": "The option is passed to setRunning, which updates the engine running flag.",
+            "id": "engine-running",
+            "path": "demos/signal-garden/engine.ts"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  58,
+                  64
+                ]
+              ]
+            ],
+            "blob": "60d4a266961e3f2ff9367e78746b74bcb2885e8e",
+            "byte_alternatives": [
+              [
+                [
+                  2042,
+                  2296
+                ]
+              ]
+            ],
+            "expected": "Burst exits if the engine is not running. Otherwise it records the pulse time and assigns both outward velocity components with coefficient 16.",
+            "id": "ripple-rule",
+            "path": "demos/signal-garden/engine.ts"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  77,
+                  79
+                ],
+                [
+                  121,
+                  125
+                ]
+              ]
+            ],
+            "blob": "60d4a266961e3f2ff9367e78746b74bcb2885e8e",
+            "byte_alternatives": [
+              [
+                [
+                  2611,
+                  2680
+                ],
+                [
+                  4007,
+                  4158
+                ]
+              ]
+            ],
+            "expected": "The running frame steps the simulation and draws, passing the nodes and elapsed time since the pulse to the painter.",
+            "id": "simulation-paint",
+            "path": "demos/signal-garden/engine.ts"
+          },
+          {
+            "alternatives": [
+              [
+                [
+                  79,
+                  86
+                ]
+              ]
+            ],
+            "blob": "d1165453d8f50665257def694739f6c5b63fb972",
+            "byte_alternatives": [
+              [
+                [
+                  2271,
+                  2615
+                ]
+              ]
+            ],
+            "expected": "The painter draws the updated particles and an expanding ring for the first two seconds after the pulse, with radius increasing and opacity fading.",
+            "id": "visible-ripple",
+            "path": "demos/signal-garden/paint.ts"
+          }
+        ]
+      }
+    }
+  },
+  "source_revision": "1f7ac856af8054cdc1fedd9a9d54637fb2415771",
+  "source_tree": "48cf57078af22a87803f92059ccc4e4478211380"
+}
