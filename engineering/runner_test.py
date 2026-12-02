@@ -224,6 +224,10 @@ class RunnerTest(unittest.TestCase):
         recovered = dict(state, reissued_from="a" * 32, attempts=[failed])
         path.write_text(json.dumps(recovered))
         self.assertEqual(self.diagnose()["reason"], "recovered-review-exhausted")
+        self.assertIn("approval in chat", self.diagnose()["next_action"])
+        recovered["attempts"] = [dict(failed, outcome="timeout")]
+        path.write_text(json.dumps(recovered))
+        self.assertIn("archival", self.diagnose()["next_action"])
         # Accepted existing review takes precedence over exhaustion; no relaunch.
         report = Path(failed["report"])
         report.write_text(json.dumps({"candidate": state["candidate"], "verdict": "accepted",
