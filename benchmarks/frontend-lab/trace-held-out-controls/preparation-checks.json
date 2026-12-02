@@ -1,0 +1,13 @@
+{
+  "preparation_only": true,
+  "provider_dispatches": 0,
+  "baseline_and_restoration_pass": true,
+  "rejected_mutations": [
+    "Staged invocation differs",
+    "stale or different full export",
+    "Private roster differs",
+    "Prospective freeze differs",
+    "Reservation already used",
+    "Staged tool inventory differs"
+  ]
+}

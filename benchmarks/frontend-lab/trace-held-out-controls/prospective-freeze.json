@@ -1,0 +1,198 @@
+{
+  "approved_base": "4c9df96a601e57a5e34766f88359791595061aa6",
+  "preparation_only": true,
+  "scored": false,
+  "provider_dispatches": 0,
+  "independent_freeze_review": "pending controller",
+  "contract_sha256": "d8674da9d3251f37ac8dff90638a723bf887fa5b77da79e548a9ae4c824cc00c",
+  "spec_sha256": {
+    "openspec/changes/trace-frontend-behavior/tasks.md": "9eb451b909549b6f05d4acff0cd7e1688576b104bc369929d7bdfa02d8bde9e0",
+    "benchmarks/frontend-lab/trace-exact-lines-diagnostic/results.md": "c7cc953020ec8ea3436d33d6832e7005f22de6e5a21f36460929d0688b1c244e",
+    "benchmarks/frontend-lab/trace-direct-visibility/preflight-inputs.json": "ccb0cd586a6b85ae0247f1e87b23971264e73d219d6ff60d88f1e22c6f44080f",
+    "specs/architecture/agent-interfaces.md": "76b90435307786cc6305ae13db81b54bae25fd7d475baaf21eed24551f30481a",
+    "specs/implementation/benchmarks.md": "b624d60124c478d5eac0b206f36218dbb584a641e974a9711573d6dcdfac843c"
+  },
+  "private_roster_sha256": "1b3961b30d4716c8a4242a40f8a8d3d98f94b3d7e8cfd3020f2e51525ae29304",
+  "runtime": {
+    "adapter_sha256": "d788a2fa54e32af117b777eb191277056b77adf796ea234dd42adddcd5f54e80",
+    "launcher_sha256": "7a18bccd1798de8c3dbeacaf29b65a36116ee6538827599b0d2ec31e8cfe5c97",
+    "client_version": "codex-cli 0.162.1",
+    "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "model_catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
+    "model": "gpt-6.1-sol",
+    "effort": "low",
+    "context_window": 500000,
+    "adapter_config": "mcp_servers.astrograph.omit_tools_from=[\"deferred\"]",
+    "available_schema_sha256": "a5c129d7118e2611b99d2664fa41f8744acbdfb553e3542b2cd17a1b811d8479"
+  },
+  "deadline_seconds": 100,
+  "context_window": 500000,
+  "token_limit": null,
+  "money_limit": null,
+  "max_launches_per_slot": 1,
+  "roster": [
+    {
+      "slot": 1,
+      "control": "browser-instrument",
+      "version": "original",
+      "arm": "shell",
+      "plan_sha256": "58fd704557b2374e2518e81b136dcc529c9246bfcb2684e921fc3a1f2c249473",
+      "source_pin": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      },
+      "question_sha256": "7d3a94be24dc89fe39e88af862f5202cf489629c8bc612fdc163ad01a27acd24"
+    },
+    {
+      "slot": 2,
+      "control": "browser-instrument",
+      "version": "original",
+      "arm": "candidate",
+      "plan_sha256": "d94485daf960e253def13c61ba7b6c771ea9ddfb801a44698e6d2090a61f1432",
+      "source_pin": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      },
+      "question_sha256": "7d3a94be24dc89fe39e88af862f5202cf489629c8bc612fdc163ad01a27acd24"
+    },
+    {
+      "slot": 3,
+      "control": "browser-instrument",
+      "version": "edited",
+      "arm": "candidate",
+      "plan_sha256": "a20b58a7b5b80b065444be24a75c0e4f430bdee2e66d15f13b899a8778c602fa",
+      "source_pin": {
+        "files": 567,
+        "manifest_sha256": "d78b20b52ca6eebe5a5782940fcc15021300870a3a0bd45a86d9ff7218193a81"
+      },
+      "question_sha256": "7d3a94be24dc89fe39e88af862f5202cf489629c8bc612fdc163ad01a27acd24"
+    },
+    {
+      "slot": 4,
+      "control": "browser-instrument",
+      "version": "edited",
+      "arm": "shell",
+      "plan_sha256": "ddeab5523a2578360156372a692c0b1be00545489b88825c139ae3ee1d592abf",
+      "source_pin": {
+        "files": 567,
+        "manifest_sha256": "d78b20b52ca6eebe5a5782940fcc15021300870a3a0bd45a86d9ff7218193a81"
+      },
+      "question_sha256": "7d3a94be24dc89fe39e88af862f5202cf489629c8bc612fdc163ad01a27acd24"
+    },
+    {
+      "slot": 5,
+      "control": "lunar-lander",
+      "version": "original",
+      "arm": "candidate",
+      "plan_sha256": "f76db844b4c2708f09860d33625953f027f0bae72aa51b5fbcc1077b22e6c855",
+      "source_pin": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      },
+      "question_sha256": "1ef5dc1a7bc52c6b9bb0e2ce87890e7ad3f98a9f311ea9e3aa9c7e0e1cee3275"
+    },
+    {
+      "slot": 6,
+      "control": "lunar-lander",
+      "version": "original",
+      "arm": "shell",
+      "plan_sha256": "341641a6633fd08901a58ad9e26a91235f7f5f93d77c4d1d14d71b2a98a64572",
+      "source_pin": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      },
+      "question_sha256": "1ef5dc1a7bc52c6b9bb0e2ce87890e7ad3f98a9f311ea9e3aa9c7e0e1cee3275"
+    },
+    {
+      "slot": 7,
+      "control": "lunar-lander",
+      "version": "edited",
+      "arm": "shell",
+      "plan_sha256": "bfa3de31859fc1b2eec163c8c3602ea90690ac562777dfa426d33f12d12a5cf7",
+      "source_pin": {
+        "files": 567,
+        "manifest_sha256": "7dd6aa1ab7349d59bba9a1c72a18c273deb4bc7dfe6db7b3b78518c0322d2a35"
+      },
+      "question_sha256": "1ef5dc1a7bc52c6b9bb0e2ce87890e7ad3f98a9f311ea9e3aa9c7e0e1cee3275"
+    },
+    {
+      "slot": 8,
+      "control": "lunar-lander",
+      "version": "edited",
+      "arm": "candidate",
+      "plan_sha256": "fb9893c7ac94641b74e3dbad2593c07c3875335b84fb18530caef4dc22aaeaef",
+      "source_pin": {
+        "files": 567,
+        "manifest_sha256": "7dd6aa1ab7349d59bba9a1c72a18c273deb4bc7dfe6db7b3b78518c0322d2a35"
+      },
+      "question_sha256": "1ef5dc1a7bc52c6b9bb0e2ce87890e7ad3f98a9f311ea9e3aa9c7e0e1cee3275"
+    }
+  ],
+  "dependency_sha256": {
+    "benchmarks/fresh_native_replay.py": "10e65020d5e13ac4a30674522fbff0dda59c207555de4fb905c4c6921f2aac49",
+    "benchmarks/frontend-lab/behavior-trace/replay.py": "c8b097a990928df1499966600adda81e036194d1520a0dafcbdd024ad6e6189c",
+    "benchmarks/frontend-lab/birthday-house-oracle.json": "ea6b5006d94b80578e45bf479586d6f27054bf1e005e3c594487a9c89a843188",
+    "benchmarks/frontend-lab/grounded-trace-pairs/audit_live.py": "d3c5592d0c5b1b88dc0d5e460bcc004cf0c9527e8619a9709db1342f662ca557",
+    "benchmarks/frontend-lab/grounded-trace-pairs/prospective-labels.json": "8f51ffde74208883e94d8b199057b7222654b9c2d620d61ebd503aa058031717",
+    "benchmarks/frontend-lab/grounded-trace-pairs/study.py": "bc1686ac82282841796c16fade9c3483779f785c5939cf36a2040cef3f5aa96e",
+    "benchmarks/frontend-lab/trace-connecting-source/collect.py": "01a409ed29e6cc29dc93a115e2d4476a1c273b29f8846cf147a46374037a1ff4",
+    "benchmarks/frontend-lab/trace-connecting-source/grade.py": "030bc818da4812cb5b64eac2b0e953772681df1724f16d1757a791634c440397",
+    "benchmarks/frontend-lab/trace-connecting-source/guidance.py": "918d2fbe6faa637071746e98474635382e564d36c972cb34430f9bb9e700cd27",
+    "benchmarks/frontend-lab/trace-connecting-source/launch.py": "6136b821da06abf5d43ea994eca861ea12a43ad5f6ff74f8b335baa8c04ee4f4",
+    "benchmarks/frontend-lab/trace-connecting-source/proxy.py": "4e57e9e729558fafd536a0df1d287d3335872ba11373568c8f5f6acd4ab65625",
+    "benchmarks/frontend-lab/trace-connecting-source/trial.py": "73f8c04d2ca9606c483924294a1c4ac2aa14ea62e7627676f9f91d45ff73bc78",
+    "benchmarks/frontend-lab/trace-direct-visibility/assess.py": "01d4fb9e1d61f0b8e00af7b37a05733bb29f6204def8ea9813ae62d0a13c4307",
+    "benchmarks/frontend-lab/trace-direct-visibility/citation_controls.py": "a54c1f6accadc60f2c3a1a0af806a7c4d5eb758eff0f466fcd0a896204deddf2",
+    "benchmarks/frontend-lab/trace-direct-visibility/citations.py": "875d569f18816e74669f64d4a9e80ad4c844f949ca566064cf572c6c42ee4b34",
+    "benchmarks/frontend-lab/trace-direct-visibility/continuation_replay.py": "5ca8662eba5027730e8a9b4fad0586bf79d03f4cb4b2358f03e48a87b45f0b09",
+    "benchmarks/frontend-lab/trace-direct-visibility/delivery.py": "83d4a7658e7e77b64e8c03a1a21df7705a2ba50dacbf73f756277c3205997444",
+    "benchmarks/frontend-lab/trace-direct-visibility/first_request.py": "e19e7326771ad5370e634f1a58dca121ea3faa089d53263684ab04d4765ea324",
+    "benchmarks/frontend-lab/trace-direct-visibility/fixtures.py": "f1c6c9c2e7ca15731987b6de4d9d28a7538f9f0e6de8378858dbdefc068ad8ae",
+    "benchmarks/frontend-lab/trace-direct-visibility/preflight-inputs.json": "ccb0cd586a6b85ae0247f1e87b23971264e73d219d6ff60d88f1e22c6f44080f",
+    "benchmarks/frontend-lab/trace-direct-visibility/preflight.py": "28346a42cf478a6d70c6329824004c2456204b775bbe224c55a42b0b00fab6fd",
+    "benchmarks/frontend-lab/trace-direct-visibility/prepare.py": "edd74c9e6ff615c1c4c2c6b844e3bbf2799a24b0bccaef71e571231f787e71fe",
+    "benchmarks/frontend-lab/trace-direct-visibility/qualification.py": "e22eca8e4d64b8ff07fc4d1d1b6eefdabde36f01719798ac9743b1ca85ef8b1b",
+    "benchmarks/frontend-lab/trace-direct-visibility/replay-dependencies.json": "b118b334066fffe19a2a0000e16cd42c06d5c8d435407458b4e9849aff0d1fbe",
+    "benchmarks/frontend-lab/trace-direct-visibility/slots.py": "b691ff3e2cd9378225097b6495a916e53ec77d3485e3428a62613025df389251",
+    "benchmarks/frontend-lab/trace-direct-visibility/supported_replay.py": "a82702d5d81511b5cdad75bb149018b0fb88d275c86ac16612797b4c2cfcdccf",
+    "benchmarks/frontend-lab/trace-direct-visibility/test_supported_replay.py": "0286f79a3b7aef5d3ff9da644430c228da8a626b1ee61155b680b4c7bd4922ca",
+    "benchmarks/frontend-lab/trace-evidence-handoff/trial.py": "aa701e807d8f20a37190667e6a93fee8f413f869573cb122af9ecd642065f1ab",
+    "benchmarks/frontend-lab/trace-exact-lines-diagnostic/blind_material.py": "7c26b6d3b7c25f61d86373e80789d021bc0ece230301a8da535b1d18743cfbb6",
+    "benchmarks/frontend-lab/trace-exact-lines-diagnostic/paired_report.py": "5abe1006c669d2a5ff96819ad4500f501f1807606e44f1b21b81782ac0e0d391",
+    "benchmarks/frontend-lab/trace-exact-lines-diagnostic/score_wording.py": "ca64e06fa6749f00a53df215f22575f8c602e830982e4f3ed291470aea1eaf11",
+    "benchmarks/frontend-lab/trace-exact-lines-diagnostic/shared_inputs.py": "726d6fe7deae30782b2543a7b81b73d85dd49152a56f673d1a7458b723591013",
+    "benchmarks/frontend-lab/trace-exact-lines-diagnostic/wording_replay.py": "75a09a0d07b643c4d137dea318c8a651d2b8c2004afce762e7c71c93cd119588",
+    "benchmarks/frontend-lab/trace-exact-lines-diagnostic/wording_transport.py": "f32678722411d0942796f5238eebcd3fae5c377bff7ea793d27a00ffb80034f3",
+    "benchmarks/frontend-lab/trace-held-out-controls/browser-witness.json": "d7adec31f4a7d926692a3ea066926ae8bd968958a7d79c054cfde29857758dc4",
+    "benchmarks/frontend-lab/trace-held-out-controls/check_preparation.py": "56c77919745ae566808823f2e2702bd48bea18d4298a80c12b584ba3673c3303",
+    "benchmarks/frontend-lab/trace-held-out-controls/citation-controls.json": "2cb3466f76e29e5f0f9b449c1620b3883f10cc6e41accda6d3f279176721d46f",
+    "benchmarks/frontend-lab/trace-held-out-controls/grader_input.py": "9f93393041244dabf01b088690eefcbb3cd2f4911964bf0442713c329f83e07a",
+    "benchmarks/frontend-lab/trace-held-out-controls/grading.md": "6ffbc737c1efda9fd30929457e463c8ee1a7d54491cb263f1d1e1e9252191606",
+    "benchmarks/frontend-lab/trace-held-out-controls/prepare_roster.py": "4b92c7bf4b9de01c46703824ca8de18d3dfdae6814b0a78e29f0000ba6705920",
+    "benchmarks/frontend-lab/trace-held-out-controls/qualification_transport.py": "bb0ded00049d7e3c8029df4843d0dff4386f06be27645035bcecbf7e18dffb4c",
+    "benchmarks/frontend-lab/trace-held-out-controls/rebuild_fixtures.py": "a0fea89624dab20d0169382a4b255dde8f3381dcad234d9ddd4f24410b087984",
+    "benchmarks/frontend-lab/trace-held-out-controls/score_qualification.py": "0515c40c538985fa29a8a82c062693a6cd85788af2c3aa948e7e562598d2eab9",
+    "benchmarks/frontend-lab/trace-held-out-controls/shared_inputs.py": "7b684bb75e86d59acb488943cb3bc24c8aa2ae3430ee1a8eb4ac32af124bb3b1",
+    "benchmarks/frontend-lab/trace-held-out-controls/source-labels.json": "1eefe54e0fe3049aac674a371b021658b3516bf368ae9058f978ac889bf15e97",
+    "benchmarks/frontend-lab/trace-held-out-controls/tool-offers.json": "9bde85b6ad19f4b9cec1ad92840a7e39fb8166c9d143511a519aea06e34a56e2",
+    "benchmarks/frontend-lab/trace-held-out-controls/verify_citation_controls.py": "2f7334ab13730b715ff4cef1d7c1e43129814c6cf01375d410fe21bef597c4e2",
+    "benchmarks/frontend-lab/trace-qualification/collect.py": "a589f435cfd286893437e88f3375efd69d27a0e9c26eefafc4e70435aff49780",
+    "benchmarks/frontend-lab/trace-qualification/qualification.py": "b48f0563ea2dbe6c67d5e6e1b053f97655ae6d72cefc9c911d14098b45581461",
+    "benchmarks/mcp_client.py": "0c85f8f742b565e012f0ac17ccd675ec70daca9a77559fffc6415b427645e0aa",
+    "benchmarks/measurement_replay.py": "15d5c8e76e38115cb20db9d4858c351305c9abe5211f2a8aa46b87ab9fb59051",
+    "benchmarks/native-cli-trial/audit.py": "0845dff52d80481e5966a09c78f7deb5174fdb430d963516ea1726654b0198f4",
+    "benchmarks/native-cli-trial/preflight.py": "48e6e7377b837efbc0ccf55ad6bef45cf2eb134b636a0a4f0c1785a96cef8499",
+    "benchmarks/native_trial.py": "afd6e4127f77b2b7649752fcd14de41a1b756052ce21bb8c1b799dbca8c97c9b",
+    "benchmarks/replay.py": "cf5585fcc45c93d6518f879108bdba73645a9f20cbb96fa173309dc63f77ec55",
+    "benchmarks/report.py": "d3fe406c368ad788a51beee686cfd3cc6ea872abea094e479cff73e91e20b42b",
+    "benchmarks/selected_source.py": "2900f27c65c3868c3011efaa5b6cbe127d8d7292ff4ed0884d2a0dec47d8b168",
+    "benchmarks/selected_stdio.py": "43ee88810178357d52099893e069c49fe4e557d6dd8690e0eda7809c6859b41a",
+    "benchmarks/visible_tokens.py": "44aa3a3df16058f4e893d6ede7da80273a6368e298ecfd1b3b7f92f30f3667b9",
+    "benchmarks/zustand-heldout/matched/capture.py": "2ec8a4b0cc6f0568d82b1ae83cb7ef077f24ba6a6a9115d05a9efe6e34e6beb5",
+    "benchmarks/zustand-heldout/matched/check_private.py": "c95c465cf86554162745207c88f93a6c8c252955639088ce3870afb5ff7915ae",
+    "benchmarks/zustand-heldout/matched/collect.py": "b97b88dc2d7980d68dba69e09e207ec8905f4cc0dbc09e6670ddd7377ee2cba6",
+    "benchmarks/zustand-heldout/matched/matched_replay.py": "7d3d2e5671e9e95d3622a71e008122b839a17f37b0eb31cbb4e8bbcdf9bab418",
+    "benchmarks/zustand-heldout/oracle.json": "5637cb20dcf2a284da8e16917ac260182020aae83a8e6ca1644c788400a41ea4",
+    "bin/astrograph-codex": "7a18bccd1798de8c3dbeacaf29b65a36116ee6538827599b0d2ec31e8cfe5c97"
+  }
+}

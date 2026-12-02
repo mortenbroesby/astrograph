@@ -1,0 +1,112 @@
+{
+  "preparation_only": true,
+  "provider_dispatches": 0,
+  "origin": "Controller preparation; carried forward, not a new browser run or independent review in this worktree.",
+  "preparation_manifest_sha256": "b7addb9b71baa8d69428b71b8cdd4e09fbbf3a8ab6ce64040fd4625e36787c9e",
+  "observations": {
+    "fresh-runtime-observations.json": {
+      "sha256": "2873d96aa994b0d9bf728534a307816f29533d7783e27f94246213b150b3ea83",
+      "observation": {
+        "scored": false,
+        "newProviderDispatches": 0,
+        "browser": "158.0.8127.37",
+        "result": [
+          {
+            "caseName": "browser-instrument",
+            "version": "original",
+            "activeModule": "/pattern.ts",
+            "pressedAfterFirstClick": true,
+            "pressedAfterSecondClick": false
+          },
+          {
+            "caseName": "browser-instrument",
+            "version": "edited",
+            "activeModule": "/single-press-pattern.ts",
+            "pressedAfterFirstClick": true,
+            "pressedAfterSecondClick": true
+          },
+          {
+            "caseName": "lunar-lander",
+            "version": "original",
+            "activeModule": "/use-flight.ts",
+            "flightStatus": "Aim for the green pad. Brake early.",
+            "actionVisible": "Pause"
+          },
+          {
+            "caseName": "lunar-lander",
+            "version": "edited",
+            "activeModule": "/use-paused-restart-flight.ts",
+            "flightStatus": "Flight paused. Take your time.",
+            "actionVisible": "Resume"
+          }
+        ]
+      }
+    },
+    "fresh-runtime-source-check.json": {
+      "sha256": "71571d6b6000e96afee477f033b0b4bb31de27ea07ac21fea43c844ebf141e23",
+      "observation": {
+        "scored": false,
+        "new_provider_dispatches": 0,
+        "runtime_browser_verified": true,
+        "rows": [
+          {
+            "control": "browser-instrument",
+            "version": "original",
+            "active_source": "demos/browser-instrument/pattern.ts",
+            "exact_rendered_sources": 566,
+            "package_lock_sha256": "f86b70d80dfb3117bf84ad2790d2755dab6f7f29abb88292c325379f7e8ab2f3"
+          },
+          {
+            "control": "browser-instrument",
+            "version": "edited",
+            "active_source": "demos/browser-instrument/single-press-pattern.ts",
+            "exact_rendered_sources": 567,
+            "package_lock_sha256": "f86b70d80dfb3117bf84ad2790d2755dab6f7f29abb88292c325379f7e8ab2f3"
+          },
+          {
+            "control": "lunar-lander",
+            "version": "original",
+            "active_source": "demos/lunar-lander/use-flight.ts",
+            "exact_rendered_sources": 566,
+            "package_lock_sha256": "f86b70d80dfb3117bf84ad2790d2755dab6f7f29abb88292c325379f7e8ab2f3"
+          },
+          {
+            "control": "lunar-lander",
+            "version": "edited",
+            "active_source": "demos/lunar-lander/use-paused-restart-flight.ts",
+            "exact_rendered_sources": 567,
+            "package_lock_sha256": "f86b70d80dfb3117bf84ad2790d2755dab6f7f29abb88292c325379f7e8ab2f3"
+          }
+        ]
+      }
+    },
+    "fresh-restart-held-input-observations.json": {
+      "sha256": "6fb5a09a2e6dcdd35788649a834228f87b57c5839e1d49720551a67f24e7a8e5",
+      "observation": {
+        "scored": false,
+        "newProviderDispatches": 0,
+        "browser": "158.0.8127.91",
+        "result": [
+          {
+            "caseName": "lunar-lander",
+            "version": "original",
+            "activeModule": "/use-flight.ts",
+            "flightStatus": "Aim for the green pad. Brake early.",
+            "actionVisible": "Pause",
+            "heldFuel": "Fuel \u00b7 98%",
+            "postResetFuel": "Fuel \u00b7 100%"
+          },
+          {
+            "caseName": "lunar-lander",
+            "version": "edited",
+            "activeModule": "/use-paused-restart-flight.ts",
+            "flightStatus": "Flight paused. Take your time.",
+            "actionVisible": "Resume",
+            "heldFuel": "Fuel \u00b7 98%",
+            "postResetFuel": "Fuel \u00b7 100%"
+          }
+        ]
+      }
+    }
+  }
+}

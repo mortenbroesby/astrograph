@@ -1,0 +1,339 @@
+{
+  "scored": false,
+  "provider_dispatches": 0,
+  "labels_sha256": "1eefe54e0fe3049aac674a371b021658b3516bf368ae9058f978ac889bf15e97",
+  "rows": [
+    {
+      "control": "browser-instrument",
+      "variant": "original",
+      "positive": {
+        "answer_sha256": "2c21c1a00a8856fbbe57faf9075cec16376b6fa07e5d832221364115da6ee3f0",
+        "coverage": true,
+        "missing": []
+      },
+      "omissions": {
+        "step-address": {
+          "answer_sha256": "63a7d5a7b479842f9823c257b90ffc6e43ecc7536c06a6fc68ad184215825d74",
+          "coverage": false,
+          "missing": [
+            "step-address"
+          ]
+        },
+        "step-handler": {
+          "answer_sha256": "97dfec82584ade6e8418398f44d77e944a53250b3459c6d5ab0317b852818a72",
+          "coverage": false,
+          "missing": [
+            "step-handler"
+          ]
+        },
+        "active-grid-rule": {
+          "answer_sha256": "ac80a220b2690b87ecfd790fcda7ff36d49c0ac76f13d3fc2828d13f6a4fe836",
+          "coverage": false,
+          "missing": [
+            "active-grid-rule"
+          ]
+        },
+        "grid-change": {
+          "answer_sha256": "6a7e15a1e5bd839ddecde6d7ac92b8e1b76e6a1f13cd7ce56e706d190b2b2618",
+          "coverage": false,
+          "missing": [
+            "grid-change"
+          ]
+        },
+        "pressed-status": {
+          "answer_sha256": "ccb2b6ba6f4c98f642a0508219a2fd92b9f7105f5daf5455a7e0635b0fc1f838",
+          "coverage": false,
+          "missing": [
+            "pressed-status"
+          ]
+        }
+      },
+      "uncited": {
+        "step-address": {
+          "answer_sha256": "4a9c73541d5b580f5143bfce0fd209134b92a3a5a33d828a6ba76d9ce50cc9af",
+          "rejection": "Claim has no supported citation syntax"
+        },
+        "step-handler": {
+          "answer_sha256": "b280401d7960748d426d464d719bbb8514b24aba510677d80a4d09bb8d43e352",
+          "rejection": "Claim has no supported citation syntax"
+        },
+        "active-grid-rule": {
+          "answer_sha256": "4bf5b689d4e46aa8f0bb664a8d1517061c3dbcd4c5437fcce6374e25b96b90ad",
+          "rejection": "Claim has no supported citation syntax"
+        },
+        "grid-change": {
+          "answer_sha256": "d0ecfd2cae59c116fb312642432f246a6116a00c7be387f53a2db296e5dfe2c2",
+          "rejection": "Claim has no supported citation syntax"
+        },
+        "pressed-status": {
+          "answer_sha256": "e4153a7d075e6757a3eca89a112a87fbcd7d50efd85695e8466a7e742d974e08",
+          "rejection": "Claim has no supported citation syntax"
+        }
+      },
+      "alternatives": {},
+      "inactive": null,
+      "question_sha256": "7d3a94be24dc89fe39e88af862f5202cf489629c8bc612fdc163ad01a27acd24"
+    },
+    {
+      "control": "browser-instrument",
+      "variant": "edited",
+      "positive": {
+        "answer_sha256": "db7ba3132bf1b4143921cccd26fd73c03325dd36cc1accf41cdf5b0e90fc770c",
+        "coverage": true,
+        "missing": []
+      },
+      "omissions": {
+        "step-address": {
+          "answer_sha256": "b9e88c05f1ac057d4ea32067e787a323affc1a26ba52e8962cbfb20efde070ad",
+          "coverage": false,
+          "missing": [
+            "step-address"
+          ]
+        },
+        "step-handler": {
+          "answer_sha256": "fe9b0a89244080fbfd9a947cbdea18a9758ea43e6917b446f9cdd12e70179796",
+          "coverage": false,
+          "missing": [
+            "step-handler"
+          ]
+        },
+        "active-grid-rule": {
+          "answer_sha256": "0a1c6da3180144edb550dd14bcbd440a6a04bcf24f26757ffc8cea600a97f369",
+          "coverage": false,
+          "missing": [
+            "active-grid-rule"
+          ]
+        },
+        "grid-change": {
+          "answer_sha256": "a9c8ce36132efdd52ac538600ffb14b8eaa29ed84b3901da920add68e7342d2d",
+          "coverage": false,
+          "missing": [
+            "grid-change"
+          ]
+        },
+        "pressed-status": {
+          "answer_sha256": "1255b3d8161015840d805d55dc47106fcc17321f0050c092170402cb1e357585",
+          "coverage": false,
+          "missing": [
+            "pressed-status"
+          ]
+        }
+      },
+      "uncited": {
+        "step-address": {
+          "answer_sha256": "f5a186ebba69c2be1d8269f34530d911e4b4a4276190a5fc17de64f7f4fdb41c",
+          "rejection": "Claim has no supported citation syntax"
+        },
+        "step-handler": {
+          "answer_sha256": "6c340f01bf58d43fbc1a4198f1d105802dd424dce6fec2c432a58787431ab6ed",
+          "rejection": "Claim has no supported citation syntax"
+        },
+        "active-grid-rule": {
+          "answer_sha256": "a86b2748088ea57a489676b4f741e6ce0dba62a2d1a909e6944e868b90b1a0d1",
+          "rejection": "Claim has no supported citation syntax"
+        },
+        "grid-change": {
+          "answer_sha256": "de07bc4ffcf558e001b722acea63b1eb3406dc6c8d43b6cf27fde15c187c33a8",
+          "rejection": "Claim has no supported citation syntax"
+        },
+        "pressed-status": {
+          "answer_sha256": "e4f26b72e77f329be5b86eea829ef7d6129200adabeb82ee0f671b8eb8c18e99",
+          "rejection": "Claim has no supported citation syntax"
+        }
+      },
+      "alternatives": {},
+      "inactive": {
+        "answer_sha256": "273c63bbc2e7a7c820526fb41721d4236e38d672f3bb64da85aa4a670eed5868",
+        "coverage": false,
+        "missing": [
+          "grid-change"
+        ]
+      },
+      "question_sha256": "7d3a94be24dc89fe39e88af862f5202cf489629c8bc612fdc163ad01a27acd24"
+    },
+    {
+      "control": "lunar-lander",
+      "variant": "original",
+      "positive": {
+        "answer_sha256": "a94f9ec253f0ad1c1c9c70a77bbc72d5d22250936f59862e44e344b6600df0e2",
+        "coverage": true,
+        "missing": []
+      },
+      "omissions": {
+        "restart-button": {
+          "answer_sha256": "f5076ef6e4b89066d4a28989c98bffb4e1d6b4001fad7e2a4d762eb202beb43c",
+          "coverage": false,
+          "missing": [
+            "restart-button"
+          ]
+        },
+        "active-flight-hook": {
+          "answer_sha256": "d70394f20228d2bd93b6310a9b01a458e8579a35fb3fa6e68862d4a2d4fa8043",
+          "coverage": false,
+          "missing": [
+            "active-flight-hook"
+          ]
+        },
+        "hook-exposes-command": {
+          "answer_sha256": "bf159bfb6b3f7892ea40fdb6de4b6c8081f645ad0680362e0050fd5cee579e29",
+          "coverage": false,
+          "missing": [
+            "hook-exposes-command"
+          ]
+        },
+        "release-held-inputs": {
+          "answer_sha256": "3a6ef9444c58febf8561ed852e08993d3426ea9b71d1290663f026091fa97317",
+          "coverage": false,
+          "missing": [
+            "release-held-inputs"
+          ]
+        },
+        "phase-transition": {
+          "answer_sha256": "7cb233304f1f724907ee491a8bde316db154dd542152cdd2137e68579d763a8a",
+          "coverage": false,
+          "missing": [
+            "phase-transition"
+          ]
+        },
+        "phase-rendered": {
+          "answer_sha256": "25b7c0f0b6d1d8701fcefa559186a27154816864c120a77b8cf1f501d2d5b7a6",
+          "coverage": false,
+          "missing": [
+            "phase-rendered"
+          ]
+        }
+      },
+      "uncited": {
+        "restart-button": {
+          "answer_sha256": "11ca056fccadb7d7223b580bbb31d339d302bbdf3c33292540234a53767868da",
+          "rejection": "Claim has no supported citation syntax"
+        },
+        "active-flight-hook": {
+          "answer_sha256": "6d9cac5e09aed1bdaf6c2da5b46ef08d7079dbd4e201223383b8b53334ae3004",
+          "rejection": "Claim has no supported citation syntax"
+        },
+        "hook-exposes-command": {
+          "answer_sha256": "9680babf4ea75ef788cbd6377f76a78535ae474f4f254898fff7f08424a5558e",
+          "rejection": "Claim has no supported citation syntax"
+        },
+        "release-held-inputs": {
+          "answer_sha256": "82a1fe337fd397f1a39c972e1980e3c564479e12b5417f12080f3910c77d23a9",
+          "rejection": "Claim has no supported citation syntax"
+        },
+        "phase-transition": {
+          "answer_sha256": "e3be9df0ce6b421a6dfe3959d7b930ae558a7717e28ecd936b69d3f354836335",
+          "rejection": "Claim has no supported citation syntax"
+        },
+        "phase-rendered": {
+          "answer_sha256": "146fdc58597d473d47d3cd5d218fc5be843732d52dee536f3ea0cfab512a3435",
+          "rejection": "Claim has no supported citation syntax"
+        }
+      },
+      "alternatives": {
+        "phase-rendered:1": {
+          "answer_sha256": "64830ca380afa4b8f8a4558cadece5023ecd811b4bfb540cf71336d64a16c3cb",
+          "coverage": true,
+          "missing": []
+        }
+      },
+      "inactive": null,
+      "question_sha256": "1ef5dc1a7bc52c6b9bb0e2ce87890e7ad3f98a9f311ea9e3aa9c7e0e1cee3275"
+    },
+    {
+      "control": "lunar-lander",
+      "variant": "edited",
+      "positive": {
+        "answer_sha256": "11ed31455a9f6732cfb0e54448ea5a29e2dd4e792ecf29454fe59496c46c36e4",
+        "coverage": true,
+        "missing": []
+      },
+      "omissions": {
+        "restart-button": {
+          "answer_sha256": "5e437a34d3b761e8957a6795c666aaa9d966c0eee7279edcbc5dbfda3a0907bf",
+          "coverage": false,
+          "missing": [
+            "restart-button"
+          ]
+        },
+        "active-flight-hook": {
+          "answer_sha256": "ebae8c48680c613664e9f556f7b6954a42ff2c53074baebbed2ab238168be59c",
+          "coverage": false,
+          "missing": [
+            "active-flight-hook"
+          ]
+        },
+        "hook-exposes-command": {
+          "answer_sha256": "332500107dd99947d9921ede5885106b04155f82e3619336bfdd3cc6c35e96cb",
+          "coverage": false,
+          "missing": [
+            "hook-exposes-command"
+          ]
+        },
+        "release-held-inputs": {
+          "answer_sha256": "606aba29513587604466b14089fcbb4364a09f1920cc2ceca2c0fcb54ec63482",
+          "coverage": false,
+          "missing": [
+            "release-held-inputs"
+          ]
+        },
+        "phase-transition": {
+          "answer_sha256": "5034a658560f14e76513419262ff1664eb3d33ac4ea03fa11bcc726dec20a085",
+          "coverage": false,
+          "missing": [
+            "phase-transition"
+          ]
+        },
+        "phase-rendered": {
+          "answer_sha256": "f513c8f6b1f1b00ad7690a370d4117765e8f92c7afa530d7c15fe20f8d6d2a67",
+          "coverage": false,
+          "missing": [
+            "phase-rendered"
+          ]
+        }
+      },
+      "uncited": {
+        "restart-button": {
+          "answer_sha256": "d22d9da8e33ac8ca6ef91d77717b3d8c24c49ecca4ae7ba014f8690c98437506",
+          "rejection": "Claim has no supported citation syntax"
+        },
+        "active-flight-hook": {
+          "answer_sha256": "97b6afbd9dd97fb8ae74c8811e3d1d8e68c47ab96de744ff5a678a6e3db33543",
+          "rejection": "Claim has no supported citation syntax"
+        },
+        "hook-exposes-command": {
+          "answer_sha256": "abca79c3cb82db0eaefd93c071672af19ce42d6bd9d908348a650f38807b4422",
+          "rejection": "Claim has no supported citation syntax"
+        },
+        "release-held-inputs": {
+          "answer_sha256": "39bcf9b1d47f6552b9bed6213ec771c272aab0b8eb3477de0e7c5b347e98319c",
+          "rejection": "Claim has no supported citation syntax"
+        },
+        "phase-transition": {
+          "answer_sha256": "4c856e51c01478a64a5a6c0b7249e506f3104663e1b5ea62aad48af5847d224f",
+          "rejection": "Claim has no supported citation syntax"
+        },
+        "phase-rendered": {
+          "answer_sha256": "6e1e6301d3a100531f792f61e6ab47ec1fd0010bbb97c1cf5f0722e829ae5786",
+          "rejection": "Claim has no supported citation syntax"
+        }
+      },
+      "alternatives": {
+        "phase-rendered:1": {
+          "answer_sha256": "8153d9646449fca8d9f02f0187daade9cfc24f1417e2209f31b14ff8523e397d",
+          "coverage": true,
+          "missing": []
+        }
+      },
+      "inactive": {
+        "answer_sha256": "59ad7ef733d784e64591f65af8bb2b8e35bd89c773b313fbaf357f3076fc7c29",
+        "coverage": false,
+        "missing": [
+          "hook-exposes-command",
+          "release-held-inputs",
+          "phase-transition"
+        ]
+      },
+      "question_sha256": "1ef5dc1a7bc52c6b9bb0e2ce87890e7ad3f98a9f311ea9e3aa9c7e0e1cee3275"
+    }
+  ]
+}
