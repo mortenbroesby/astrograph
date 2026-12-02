@@ -1,0 +1,134 @@
+[
+  {
+    "slot": 1,
+    "recognized_shell_fact_ids": [
+      "ripple-trigger",
+      "garden-ref",
+      "active-engine",
+      "playback-forward",
+      "engine-running",
+      "ripple-rule",
+      "simulation-paint",
+      "visible-ripple"
+    ],
+    "recognized_astrograph_fact_ids": [],
+    "stock_guidance_discourages_citation_ranges": true,
+    "single_line_links": 9,
+    "range_links": 0
+  },
+  {
+    "slot": 2,
+    "recognized_shell_fact_ids": [
+      "ripple-trigger",
+      "garden-ref",
+      "active-engine",
+      "playback-forward",
+      "engine-running",
+      "ripple-rule",
+      "simulation-paint",
+      "visible-ripple"
+    ],
+    "recognized_astrograph_fact_ids": [],
+    "stock_guidance_discourages_citation_ranges": true,
+    "single_line_links": 12,
+    "range_links": 0
+  },
+  {
+    "slot": 3,
+    "recognized_shell_fact_ids": [
+      "ripple-trigger",
+      "garden-ref",
+      "active-engine",
+      "playback-forward",
+      "engine-running",
+      "ripple-rule",
+      "simulation-paint",
+      "visible-ripple"
+    ],
+    "recognized_astrograph_fact_ids": [],
+    "stock_guidance_discourages_citation_ranges": true,
+    "single_line_links": 10,
+    "range_links": 0
+  },
+  {
+    "slot": 4,
+    "recognized_shell_fact_ids": [
+      "ripple-trigger",
+      "garden-ref",
+      "active-engine",
+      "playback-forward",
+      "engine-running",
+      "ripple-rule",
+      "simulation-paint",
+      "visible-ripple"
+    ],
+    "recognized_astrograph_fact_ids": [],
+    "stock_guidance_discourages_citation_ranges": true,
+    "single_line_links": 14,
+    "range_links": 0
+  },
+  {
+    "slot": 5,
+    "recognized_shell_fact_ids": [
+      "reset-trigger",
+      "world-owner",
+      "active-world",
+      "initial-world",
+      "paused-timer",
+      "visible-world"
+    ],
+    "recognized_astrograph_fact_ids": [],
+    "stock_guidance_discourages_citation_ranges": true,
+    "single_line_links": 8,
+    "range_links": 0
+  },
+  {
+    "slot": 6,
+    "recognized_shell_fact_ids": [
+      "reset-trigger",
+      "world-owner",
+      "active-world",
+      "initial-world",
+      "paused-timer",
+      "visible-world"
+    ],
+    "recognized_astrograph_fact_ids": [
+      "reset-trigger"
+    ],
+    "stock_guidance_discourages_citation_ranges": true,
+    "single_line_links": 7,
+    "range_links": 0
+  },
+  {
+    "slot": 7,
+    "recognized_shell_fact_ids": [
+      "reset-trigger",
+      "world-owner",
+      "active-world",
+      "initial-world",
+      "paused-timer",
+      "visible-world"
+    ],
+    "recognized_astrograph_fact_ids": [
+      "reset-trigger"
+    ],
+    "stock_guidance_discourages_citation_ranges": true,
+    "single_line_links": 8,
+    "range_links": 0
+  },
+  {
+    "slot": 8,
+    "recognized_shell_fact_ids": [
+      "reset-trigger",
+      "world-owner",
+      "active-world",
+      "initial-world",
+      "paused-timer",
+      "visible-world"
+    ],
+    "recognized_astrograph_fact_ids": [],
+    "stock_guidance_discourages_citation_ranges": true,
+    "single_line_links": 8,
+    "range_links": 0
+  }
+]

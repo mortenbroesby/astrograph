@@ -1,0 +1,106 @@
+{
+  "pre_dispatch_revision": "8deba851722c4b74f8156212db40bfa30faf3dbf",
+  "grades_read": 0,
+  "rows": [
+    {
+      "slot": 1,
+      "state": "completed",
+      "frozen": {
+        "verified": false,
+        "reason": "Shell execution must be available in both arms"
+      },
+      "corrected": {
+        "verified": true
+      },
+      "trace_sha256": "0f695a8a3b342494939b4003275714246116cca09b612814070d88dd3d94f018",
+      "event_sha256": "11e6a5b17fd9c89af2eb1f4311162c4feff3ae085155f113ab307cf761a3d2b9"
+    },
+    {
+      "slot": 2,
+      "state": "completed",
+      "frozen": {
+        "verified": true
+      },
+      "corrected": {
+        "verified": true
+      },
+      "trace_sha256": "26adbd7e641f66379001ca3682b9ebe0a99924d8cce6922b9903d05a89eac2d0",
+      "event_sha256": "182a83c284bb98ecd1c67137850a24b187721f9524858871839030cbfa7195a1"
+    },
+    {
+      "slot": 3,
+      "state": "completed",
+      "frozen": {
+        "verified": true
+      },
+      "corrected": {
+        "verified": true
+      },
+      "trace_sha256": "ba79c58bebd03e1efd40e33bd55956bba5811130b9799c5a8ab0b3234542c5b7",
+      "event_sha256": "32f48eb0147df5eae56396d6036473dd47ccf78d2a7780b92854368ff6bd0700"
+    },
+    {
+      "slot": 4,
+      "state": "completed",
+      "frozen": {
+        "verified": false,
+        "reason": "Shell execution must be available in both arms"
+      },
+      "corrected": {
+        "verified": true
+      },
+      "trace_sha256": "2b2778cf6b59c5ab799dc30c77b452577bc2636caac73a94ff1d717d747d2585",
+      "event_sha256": "08d861243d73ff185a0ac67b8e71e10f597b907fadeda2bd913e100a75369739"
+    },
+    {
+      "slot": 5,
+      "state": "completed",
+      "frozen": {
+        "verified": false,
+        "reason": "Shell execution must be available in both arms"
+      },
+      "corrected": {
+        "verified": true
+      },
+      "trace_sha256": "13b570b7eee3bbd86d631f4f3c523e1c439a3ca37cb34fd33967a34df99032f8",
+      "event_sha256": "54dbecd3edf85385fa9d3fb35e6ff3ea7a8380185d63b9dee256be172f81499a"
+    },
+    {
+      "slot": 6,
+      "state": "completed",
+      "frozen": {
+        "verified": true
+      },
+      "corrected": {
+        "verified": true
+      },
+      "trace_sha256": "8404f519dcabbc749586b7fb240bdbd9def662e95e86dff23e684d13d981c0b8",
+      "event_sha256": "823f710b5f42235420b45435a81f5b153a1a2b4f5e4605a3b910043fa2e1cb63"
+    },
+    {
+      "slot": 7,
+      "state": "completed",
+      "frozen": {
+        "verified": true
+      },
+      "corrected": {
+        "verified": true
+      },
+      "trace_sha256": "6ec0226740ce8b1231e2c920c1ac66fb3dcbfe4b4add45d5d26e3f70ad73af48",
+      "event_sha256": "397d1f4579e75163fa4cda9a1d8241ae54d639a0a75a79376222ffe2cd274586"
+    },
+    {
+      "slot": 8,
+      "state": "completed",
+      "frozen": {
+        "verified": false,
+        "reason": "Shell execution must be available in both arms"
+      },
+      "corrected": {
+        "verified": true
+      },
+      "trace_sha256": "f52cdfd02bfd96a40359397e394f98fa089cd1e0f7ce234c965e64f243f0c114",
+      "event_sha256": "f327007fa24668541153ec309837873928ff1fcde8fc781a626a00c48fe0d48a"
+    }
+  ]
+}

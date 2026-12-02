@@ -1,0 +1,17 @@
+{
+  "approved_main": "6abf7a9641a1c030163de58b768d79994ce63852",
+  "adapter_sha256": "d788a2fa54e32af117b777eb191277056b77adf796ea234dd42adddcd5f54e80",
+  "launcher_sha256": "7a18bccd1798de8c3dbeacaf29b65a36116ee6538827599b0d2ec31e8cfe5c97",
+  "client_version": "codex-cli 0.162.1",
+  "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+  "model_catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
+  "model": "gpt-6.1-sol",
+  "effort": "low",
+  "context_window": 500000,
+  "adapter_config": "mcp_servers.astrograph.omit_tools_from=[\"deferred\"]",
+  "inventory_prompt": "Reply READY without using any tools.",
+  "source_labels_sha256": "e57e8046e84db84aecca6beda0c2d9f5869fc1da33114659bedea759d7574c3f",
+  "browser_witness_sha256": "c47f161b870ffddf844ffdb3d0f4eb77119c777e814dc065bbf9b7482100a870",
+  "inventory_deadline_seconds": 100,
+  "available_schema_sha256": "a5c129d7118e2611b99d2664fa41f8744acbdfb553e3542b2cd17a1b811d8479"
+}

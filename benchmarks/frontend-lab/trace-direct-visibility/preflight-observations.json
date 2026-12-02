@@ -1,0 +1,24 @@
+{
+  "scored": false,
+  "input_sha256": "ccb0cd586a6b85ae0247f1e87b23971264e73d219d6ff60d88f1e22c6f44080f",
+  "rows": [
+    {
+      "available": false,
+      "schema_sha256": null,
+      "trace_sha256": "fd43f565d5a9e4b9e9cd2aeb08760ee2abc9200273c5fd0c48b056fb7ded5e94",
+      "event_sha256": "1e28d41944a5be637508cbdb1444582f9e9bba87a2b9172986574da6f18fd51f",
+      "answer_sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526",
+      "inference_count": 1,
+      "tool_calls": 0
+    },
+    {
+      "available": true,
+      "schema_sha256": "a5c129d7118e2611b99d2664fa41f8744acbdfb553e3542b2cd17a1b811d8479",
+      "trace_sha256": "bdf567cb0fcc4026e426538ae96e08f8edba9c81e37cb037856ce48f94ad12e7",
+      "event_sha256": "6cb1f60dadbd5cda572185a4f1a25fe25f5271d86e9889f8b489db7421d3a323",
+      "answer_sha256": "c2e3ac47f4a325469c1a2d5f117e463ec943c721986d5d9f09ac4540b7d80526",
+      "inference_count": 1,
+      "tool_calls": 0
+    }
+  ]
+}
