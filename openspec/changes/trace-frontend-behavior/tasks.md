@@ -135,10 +135,15 @@ retarget the implementation.
   All eight sessions chose Astrograph first. Two revised answers met the blind
   reviewer’s citation standard. Neither wording passed the full frozen check.
   [Wording result](../../../benchmarks/frontend-lab/trace-exact-lines-diagnostic/results.md)
-- [ ] Qualify Browser Instrument and Lunar Lander on both source versions.
-  Freeze the observable effect, active supplier and acceptable source lines
-  for each connection. Keep omissions and inactive-supplier citations as
-  negative controls. Give both arms the same ordinary question.
+- [x] Run the Browser Instrument and Lunar Lander qualification. It stopped.
+  All eight answers described the behavior correctly. The available answers
+  missed evidence linking the component to the active implementation.
+  [Measured result](../../../benchmarks/frontend-lab/trace-held-out-controls/results.md)
+- [ ] Follow the first component search result to its active handler, import
+  and state change using the public MCP interface. Verify retargeted imports
+  and source coordinates, then test natural use in ordinary Codex.
+- [ ] After the prototype qualifies on the known controls, freeze fresh held-out
+  controls and verify complete, cited explanations before and after retargeting.
 - [ ] Run matched, fresh shell-only and Astrograph-available sessions with
   identical plain-language questions and equivalent source, model and budget
   settings. Give neither arm a tool, file or symbol hint. Verify that Codex
@@ -186,8 +191,9 @@ original prototype session chose shell. These observations use previously
 evaluated source and establish neither grounded success nor comparative cost.
 Verify the response correction before the new held-out qualification.
 
-The earlier direct-visibility qualification stopped. Register the matched
-comparison only after `frontend-trace-held-out-controls@qualified` integrates.
+The held-out qualification stopped. The control-to-source prototype uses these
+known cases. A positive prototype requires a fresh held-out qualification
+before registering the matched effectiveness comparison.
 Record which cited source Astrograph and shell each delivered during
 qualification. If both supplied the same evidence, unique attribution remains
 unknown. The later comparison isolates Astrograph availability with equivalent

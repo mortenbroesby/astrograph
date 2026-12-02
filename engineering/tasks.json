@@ -1906,6 +1906,53 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "frontend-control-source-continuation",
+    "status": "approved",
+    "publication_issue": 225,
+    "depends_on": [
+      "frontend-trace-held-out-controls@stopped"
+    ],
+    "allowed_outcomes": [
+      "stopped",
+      "qualified"
+    ],
+    "goal": "Let a developer start from a visible frontend control and follow the current handler, active import, state update and visible result in ordinary Codex, including after the implementation has moved.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "All four available sessions naturally searched first, then switched to shell. None completed the cited active chain. The two broad Bass searches returned an irrelevant component tail. The first Restart search in both versions excluded the intended directory. Correctly scoped occurrence and named-import calls on the released binary can recover the handler, active import and destination when their arguments are manually supplied. A manual replay started with the visible screen and control words, used the existing TSX file filter, and followed names in returned source. Three public calls per Bass version and four per Restart version recovered all 22 frozen facts. No file or symbol was supplied in the first query. Natural discovery and citation of that path remain unverified. All four available sessions also received every required source line in shell output before answering. Access to more raw lines alone cannot establish that the prototype helped.",
+      "developer_benefit": "Follow the button into the implementation that actually runs and verify the deciding source lines without knowing the repository layout beforehand.",
+      "priority": "P1 product correction after the stopped held-out qualification."
+    },
+    "acceptance": [
+      "Implement a bounded, reusable continuation from a component search result to source evidence for its UI handler and local state update. Start with existing scoped occurrences and named-import lookup. Make the next action available from returned source or interface affordances without a developer supplying a file or symbol. Reuse the current resolver. The released operations already returned the exact lines for all 22 required facts when given source-derived arguments. Present the verified source connection and its citation coordinates in a compact form that ordinary Codex can use after its first search. Preserve exact source bytes, ambiguity and no-match behavior, result budgets and current callers. Never hard-code this trial’s controls, paths, prompts or names in the product.",
+      "Demonstrate a concrete model-visible change from stock to prototype in the public tool definition or delivered result, with a follow-up grounded in source paths or names. A manually selected call sequence or generic advice alone cannot pass. Before testing live, replay the stock and prototype public interfaces on the original and retargeted controls. Begin from the visible words in the question, record any manually supplied argument, and show the handler use site, active import and current state-producing declaration or returned command with source coordinates. Exercise an inactive sibling, a shifted line and a handler parameter that shadows a valid module import. On the released binary the named import resolves to an exact declaration in that fixture, although the button calls the parameter. Require the prototype to omit or explicitly decline the handler-to-import connection when source cannot establish that binding. Replay the four actual first search requests from the retained qualification alongside the successful manual queries. Show how a user can continue after each observed starting point: a title hit with an irrelevant excerpt or a strict include glob that produces no result. Check that the empty-result path cannot present invented source coordinates. Preserve the existing strict glob semantics. Independently freeze the prototype, exact controls, plain questions, grading and authenticating runtime pins before dispatch.",
+      "Run four fresh ordinary Codex sessions, one per known control and version, with the prototype available and shell enabled. Use the same questions and material grading as the stopped qualification. Retain all first requests, selections, fallbacks and final answers. Qualify the prototype only if every answer cites the complete active chain and each naturally uses a prototype continuation that delivers source in a subsequent provider request for an independently supporting cited claim on a previously missed connection: the active Bass import, the original Restart hook binding or returned command, and the edited Restart returned command. Track any shell overlap and leave unique attribution unknown. Report a stopped result for any miss. These known cases establish prototype readiness only; a fresh held-out qualification remains necessary before a separate effectiveness comparison. Keep an unsuccessful prototype out of the default shipped interface."
+    ],
+    "specs": [
+      "openspec/changes/trace-frontend-behavior/design.md",
+      "openspec/changes/trace-frontend-behavior/tasks.md",
+      "benchmarks/frontend-lab/trace-held-out-controls/results.md",
+      "specs/architecture/agent-interfaces.md",
+      "specs/implementation/benchmarks.md",
+      "benchmarks/frontend-lab/trace-held-out-controls/restart-search-replay.json",
+      "openspec/changes/trace-frontend-behavior/specs/behavior-tracing/spec.md"
+    ],
+    "write_roots": [
+      "src/main.rs",
+      "src/control_source.rs",
+      "src/tools.json",
+      "src/mcp.rs",
+      "src/response.rs",
+      "src/search.rs",
+      "src/local_import.rs",
+      "benchmarks/frontend-lab/control-source-continuation/",
+      "tests/test_control_source_continuation.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "bounded-traversal-trial",
     "status": "approved",
     "depends_on": [
