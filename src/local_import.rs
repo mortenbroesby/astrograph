@@ -15,11 +15,10 @@ use oxc_ast::{
 use oxc_span::{GetSpan, SourceType, Span};
 
 fn parse<'a>(arena: &'a Allocator, path: &Path, source: &'a str) -> Option<Program<'a>> {
-    let syntax = match path.extension()?.to_str()? {
-        "ts" => SourceType::ts(),
-        "tsx" => SourceType::tsx(),
-        _ => return None,
-    };
+    if !matches!(path.extension()?.to_str()?, "ts" | "tsx") {
+        return None;
+    }
+    let syntax = SourceType::from_path(path).ok()?;
     let parsed = oxc_parser::Parser::new(arena, source, syntax).parse();
     (parsed.errors.is_empty() && !parsed.panicked).then_some(parsed.program)
 }
@@ -316,6 +315,14 @@ pub(crate) fn follow_at(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn parses_implicit_ambient_exports_in_declaration_files() {
+        let arena = Allocator::default();
+        let source = "export const target: number;";
+        assert!(parse(&arena, Path::new("types.d.ts"), source).is_some());
+        assert!(parse(&arena, Path::new("runtime.ts"), source).is_none());
+    }
+
     #[test]
     fn follows_handler_at_use_after_retarget() -> io::Result<()> {
         let root =

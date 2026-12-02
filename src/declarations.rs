@@ -152,13 +152,21 @@ impl<'a> Visit<'a> for Collector<'_> {
     }
 }
 
-fn extract(source: &str, tsx: bool, collect_spans: bool) -> Declarations {
-    let arena = Allocator::default();
-    let syntax = if tsx {
-        SourceType::tsx()
+fn source_type(path: &Path) -> Option<SourceType> {
+    let ext = path.extension()?.to_str()?;
+    // Discovery accepts mixed-case extensions. Let Oxc inspect the filename for
+    // declaration forms such as .d.ts, .d.cts and .d.css.ts.
+    let syntax = if ext.bytes().any(|b| b.is_ascii_uppercase()) {
+        SourceType::from_path(path.with_extension(ext.to_ascii_lowercase()))
     } else {
-        SourceType::ts()
-    };
+        SourceType::from_path(path)
+    }
+    .ok()?;
+    syntax.is_typescript().then_some(syntax)
+}
+
+fn extract(source: &str, syntax: SourceType, collect_spans: bool) -> Declarations {
+    let arena = Allocator::default();
     let parsed = Parser::new(&arena, source, syntax).parse();
     if parsed.panicked || !parsed.errors.is_empty() {
         return None;
@@ -180,8 +188,11 @@ fn extract(source: &str, tsx: bool, collect_spans: bool) -> Declarations {
     Some(collector.records)
 }
 
-pub(crate) fn populate(index: &crate::index::Index, source: &str, tsx: bool) {
-    index.write(&index.key(tsx, source), &extract(source, tsx, true));
+pub(crate) fn populate(index: &crate::index::Index, source: &str, syntax: SourceType) {
+    index.write(
+        &index.key(Some(syntax), source),
+        &extract(source, syntax, true),
+    );
 }
 
 pub(crate) fn search(
@@ -211,22 +222,14 @@ pub(crate) fn search(
         if include.is_some_and(|pattern| !pattern.is_match(&path)) {
             continue;
         }
-        let Some(ext) = path.extension().and_then(|ext| ext.to_str()) else {
+        let Some(syntax) = source_type(&path) else {
             continue;
         };
-        let is_tsx = ext.eq_ignore_ascii_case("tsx");
-        if !is_tsx
-            && !["ts", "cts", "mts"]
-                .iter()
-                .any(|value| ext.eq_ignore_ascii_case(value))
-        {
-            continue;
-        }
         let Some(source) = read_source(root, &path) else {
             result.partial = true;
             continue;
         };
-        let entry = index.as_ref().map(|db| (db, db.key(is_tsx, &source)));
+        let entry = index.as_ref().map(|db| (db, db.key(Some(syntax), &source)));
         let cached = entry.as_ref().and_then(|(db, key)| db.read(key));
         let populate = enabled && cached.is_none();
         let records = if let Some(records) = cached {
@@ -235,12 +238,12 @@ pub(crate) fn search(
         } else {
             parsed += 1;
             let contains_name = source.contains(name);
-            let records = extract(&source, is_tsx, contains_name);
+            let records = extract(&source, syntax, contains_name);
             if !contains_name && records.is_some() {
                 if populate {
                     warmup.retain(source.len(), || PendingSource::Declaration {
                         source,
-                        tsx: is_tsx,
+                        syntax,
                     });
                 }
                 continue;
@@ -252,7 +255,7 @@ pub(crate) fn search(
             if populate {
                 warmup.retain(source.len(), || PendingSource::Extracted {
                     source,
-                    tsx: is_tsx,
+                    syntax,
                     records: None,
                 });
             }
@@ -297,7 +300,7 @@ pub(crate) fn search(
             let size = source.len() + matches.capacity() * std::mem::size_of::<Declaration>();
             warmup.retain(size, || PendingSource::Extracted {
                 source,
-                tsx: is_tsx,
+                syntax,
                 records,
             });
         }
@@ -324,7 +327,7 @@ mod tests {
             "class C { @mark #refresh() {} }\r\n",
             "for (const value of items) { const result = () => value; }",
         );
-        let records = extract(source, false, true).expect("fixture should parse");
+        let records = extract(source, SourceType::ts(), true).expect("fixture should parse");
         let actual: Vec<_> = records
             .iter()
             .map(|d| {

@@ -17,8 +17,9 @@ pub(super) fn find(
         let Some(declaration) = &export.declaration else {
             continue;
         };
-        // Ambient declarations and import aliases do not define a destination here.
-        if declaration.declare() || matches!(declaration, Declaration::TSImportEqualsDeclaration(_))
+        // An ambient declaration identifies the imported symbol but has no runtime implementation.
+        if (from_use && declaration.declare())
+            || matches!(declaration, Declaration::TSImportEqualsDeclaration(_))
         {
             continue;
         }
@@ -73,6 +74,17 @@ mod tests {
             ("export type flip = number;", true, None),
             ("export default function flip() {}", true, None),
             ("export { flip } from './elsewhere';", true, None),
+            (
+                "export declare function flip(): void;",
+                false,
+                Some("declare function flip(): void;"),
+            ),
+            ("export declare function flip(): void;", true, None),
+            (
+                "export declare const flip: number;",
+                false,
+                Some("flip: number"),
+            ),
             ("export declare const flip: number;", true, None),
             ("export function flip(): void;", true, None),
             (

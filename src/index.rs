@@ -151,9 +151,15 @@ impl Index {
         })
     }
 
-    pub(crate) fn key(&self, tsx: bool, source: &str) -> blake3::Hash {
+    pub(crate) fn key(&self, syntax: Option<oxc_span::SourceType>, source: &str) -> blake3::Hash {
         let mut hash = self.namespace.clone();
-        hash.update(&[u8::from(tsx)]);
+        if let Some(syntax) = syntax {
+            hash.update(&[
+                syntax.module_kind() as u8,
+                u8::from(syntax.is_jsx()),
+                u8::from(syntax.is_typescript_definition()),
+            ]);
+        }
         hash.update(source.as_bytes());
         hash.finalize()
     }
