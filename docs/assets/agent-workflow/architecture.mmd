@@ -1,0 +1,16 @@
+flowchart TD
+    V["Owner approves vision"] --> P["Coordinator orders roadmap work"]
+    P --> C["Planner proposes bounded contract for approval"]
+    C --> O["Controller claims work and records ownership"]
+    O --> F["Native role, skills and sandbox"]
+    F --> H["Native execution harness"]
+    H --> I["Isolated implementation"]
+    I --> G["Deterministic gates and fresh verifier"]
+    G -->|Pass| R["Exact-head review and integration"]
+    G -->|Budget remains| O
+    G -->|Blocked| E["Owner decision and durable handoff"]
+    R -->|Coordinator revisits priorities| P
+    H --> L["Attempt records and observed friction"]
+    G --> L
+    L --> K["Select and verify one improvement"]
+    K -->|Reviewed change| H
