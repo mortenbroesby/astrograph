@@ -106,3 +106,58 @@ correction. The strongest counterexample remains the actual stopped result:
 18 delivered spans yielded zero independently credited Astrograph spans, and no
 available answer supplied every required citation. This correction does not
 supply evidence that a fresh developer answer would improve.
+
+## Remaining late-fault evidence loss at c9f10a7d
+
+The normal scorer now authenticates the trace one event at a time instead of
+requiring whole-run `inspect` booleans and eagerly decoding every request first.
+It reuses the native audit's launch/source, scope, invocation and payload
+predicates and the unchanged first-request validator. Initial launch, immutable
+source, question, tool offer and wrapper failures still block source proof.
+Every subsequent request checks model, effort, offer and response continuity;
+every call checks namespace/function and shell scope. An invalid continuation
+cannot deliver source, including through a later valid request. Known call
+terminal state remains visible when its output was not verifiably delivered.
+Malformed trace bytes stop further scanning, retaining evidence already proved.
+
+The first disposable-copy regression failed before this correction on clean-copy
+score equality. That exposed the need to keep physical receipt I/O separate from
+the frozen logical source/permission identity. The review's semantic failure is
+exercised by changing the real last request's model or effort and refreshing its
+reference digest; no audit or request function is mocked. Nine negative controls
+run **both public packet preparation and scoring**, retaining all eight earlier
+spans, terminal/answer identities, usage and authenticated tool selections. Seven
+faults before the last request's delivery retain exactly 331 earlier shell lines;
+they exclude 577 lines only carried by the invalid/unproven continuation. The two
+malformed-tail controls retain all 908 lines already delivered. Every case stops.
+The original six mixed-call controls now also use real disposable capture files,
+replacing the clean-aggregate mocks that hid the remaining loss.
+
+Checks from the assigned repository root at
+`c9f10a7d163bfb46dfc97ac983de360f6111bfba` plus scoped working changes:
+
+| Command | Result |
+| --- | --- |
+| `"$DECODER_PYTHON" -B benchmarks/frontend-lab/trace-held-out-controls/exercise_capture.py` | Exit 0; nine byte-mutation controls; eight packets prepared per control; clean-copy score restored exactly |
+| `"$DECODER_PYTHON" -B benchmarks/frontend-lab/trace-held-out-controls/exercise_mixed.py` | Exit 0; all six earlier mixed-call assertions retained; eight spans and 908 shell lines each |
+| `"$DECODER_PYTHON" -B benchmarks/frontend-lab/trace-held-out-controls/replay_review.py` | Exit 0; parsed result equals the normal scorer at c9f10a7d on all eight authentic sessions: 18 spans, eight verified protocols, stopped |
+| `"$DECODER_PYTHON" -B benchmarks/frontend-lab/trace-held-out-controls/replay_review.py --historical` | Exit 0; frozen observation reproduced exactly as parsed JSON |
+| `python3 -B -m unittest discover -s benchmarks/frontend-lab/trace-held-out-controls -p 'test_corrections.py' -v` | Four pass, including the three preserved earlier tests and malformed-tail prefix recovery |
+| `python3 -B benchmarks/frontend-lab/trace-held-out-controls/replay_restart.py` | Exit 0; six pinned query/source identities pass |
+| `python3 -X utf8 rust/tests/worktrees.py "$BINARY" -v -k test_byte_offsets_select_the_exact_excerpt` | Exit 0; selected source-byte/Unicode check from `docs/rust-verification.md` |
+| `python3 -B benchmarks/selected_stdio.py "$BINARY"` | Exit 0; scan and persistent freshness scenarios pass |
+| `cargo test --locked generated_bindings_recover_the_exact_live_bytes` | Exit 127; Cargo unavailable; no Rust source changed |
+| `git diff --check` | Pass |
+
+Limits: this is offline evidence retention, with zero provider dispatches and no
+improved developer answer or effectiveness claim. The authentic eight-session
+result, prospective freeze, earlier acceptance tests and historical helpers are
+unchanged. The native historical raw payload format has no content digests on
+its references: it authenticates kind, ID and path, while exact source spans and
+terminal/provider output equality are checked independently. The regression
+references add checked `sha256` values, refreshing them for semantic changes and
+leaving one stale for the integrity fault. Those synthetic local hashes are not
+an independently trusted provenance envelope for the historical capture. The
+private evidence, decoder environment and installed client remain prerequisites.
+The `--capture-copy` route is for offline replay and does not authorize dispatch.
+Commits, remote actions and independent review remain with the controller.

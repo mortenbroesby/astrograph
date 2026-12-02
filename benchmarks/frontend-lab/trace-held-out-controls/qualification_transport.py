@@ -6,8 +6,17 @@ from pathlib import Path
 import shared_inputs
 sys.path.append(str(Path(__file__).resolve().parents[1] / "trace-exact-lines-diagnostic"))
 import assess
-from wording_transport import ReceiptDirectory
 
+
+
+def capture_stage(plan, capture_copy=None):
+    """Replay copied receipts while retaining the original immutable plan identity."""
+    stage = Path(plan['stage'])
+    if capture_copy is not None:
+        stage = Path(capture_copy).resolve(strict=True) / stage.name
+        if stage.is_symlink() or assess.trial.read(stage / 'plan.json') != plan:
+            raise ValueError('Copied receipt differs from the frozen plan')
+    return stage
 
 
 def verify_offer(request, expected):
@@ -32,49 +41,141 @@ def verify_continuation_offer(request, schema, expected):
     return "explicit"
 
 
-def request_digest(request):
-    return sha256(json.dumps(request, sort_keys=True, ensure_ascii=False,
-                             separators=(',', ':')).encode()).hexdigest()
+ERRORS = (OSError, ValueError, KeyError, TypeError, IndexError, AssertionError)
+PAYLOADS = {'request_payload': 'inference_request', 'response_payload': 'inference_response',
+            'invocation_payload': 'tool_invocation', 'result_payload': 'tool_result',
+            'event_payload': 'protocol_event'}
 
 
-def verified_request_prefix(stage, schema, offer):
-    """Keep valid requests before a broken continuation; never credit beyond it."""
-    trace, requests, _ = assess.first_request.guidance.requests(stage)
-    preceding, valid, errors, count = None, set(), [], 0
-    for row in assess.audit.rows(trace):
-        event = row['payload']
+def bounded_rows(path, errors):
+    """Stop at malformed bytes; never eagerly decode a later line."""
+    with path.open('rb') as stream:
+        for number, line in enumerate(stream, 1):
+            try:
+                value = json.loads(line)
+                if not isinstance(value, dict):
+                    raise ValueError('Expected an event object')
+                yield value
+            except ERRORS as error:
+                errors.append(f'{path.name}:{number}: {type(error).__name__}: {error}')
+                break
+
+
+def authenticated_prefix(stage, plan, pins, schema, offer):
+    """Authenticate events once; a late fault closes source proof, not inventory.
+
+    Reuse the native audit's scope, invocation and export predicates. The frozen
+    first-request validator supplies the wrapper/question/model/inventory checks.
+    Raw capture payloads carry no digest in the historical format; when a replay
+    reference supplies one it is checked in addition to the native reader.
+    """
+    audit = assess.audit
+    logical_stage = Path(plan['stage'])
+    corpus = logical_stage / 'corpus'
+    if (audit.load(stage/'plan.json') != plan or audit.load(stage/'launch.json')['plan'] != plan
+            or not audit.export_matches(stage/'corpus', plan['source_pin'])):
+        raise ValueError('Native launch or immutable source differs')
+    traces = list((stage/'traces').rglob('trace.jsonl'))
+    if len(traces) != 1:
+        raise ValueError('Missing or ambiguous trace')
+    trace = traces[0]
+    errors, events, calls = [], [], []
+    first, preceding, thread, configs = None, None, None, 0
+    for row in bounded_rows(trace, errors):
+        event = row.get('payload', {})
         try:
-            if event['type'] == 'inference_started':
-                request = assess.audit.event_payload(trace, event, 'request_payload', 'inference_request')
-                count += 1
+            if row.get('thread_id'):
+                if not isinstance(row['thread_id'], str):
+                    raise ValueError('Invalid thread identity')
+                if thread is not None and thread != row['thread_id']:
+                    raise ValueError('Expected exactly one fresh thread')
+                thread = row['thread_id']
+            if not isinstance(event, dict):
+                raise ValueError('Expected a trace payload object')
+            event = dict(event)
+            for field, kind in PAYLOADS.items():
+                if field in event:
+                    ref = event[field]
+                    value = audit.event_payload(trace, event, field, kind)
+                    if 'sha256' in ref and audit.digest((trace.parent/ref['path']).read_bytes()) != ref['sha256']:
+                        raise ValueError('Payload digest differs')
+                    if not isinstance(value, dict):
+                        raise ValueError('Expected a captured payload object')
+                    event[field] = value
+            kind = event['type']
+            # Keep authenticated selection even if this invocation violates scope.
+            if kind == 'tool_call_started':
+                call = event['invocation_payload']
+                calls.append(call)
+                namespace = call.get('tool_namespace')
+                allowed = {None, 'functions'} | ({'mcp__astrograph'} if schema else set())
+                if (namespace not in allowed or call.get('tool_name') not in audit.EXPECTED_TOOLS.get(
+                        None if namespace == 'functions' else namespace, set())):
+                    raise ValueError('Unexpected tool namespace or function')
+                if not audit.shell_scope(call, corpus):
+                    raise ValueError('Shell call differs from frozen scope')
+            elif kind == 'tool_call_ended':
+                if not isinstance(event.get('tool_call_id'), str):
+                    raise ValueError('Invalid terminal tool-call identity')
+            elif event.get('event_type') == 'session_configured':
+                configs += 1
+                if configs != 1 or not audit.scope_ok(event['event_payload'], corpus, plan, logical_stage):
+                    raise ValueError('Session differs from frozen scope')
+            elif kind == 'inference_started':
+                request = event['request_payload']
+                if (not isinstance(request.get('input'), list)
+                        or any(not isinstance(item, dict) for item in request['input'])):
+                    raise ValueError('Invalid provider request input')
+                if any(item.get('type') in ('function_call_output', 'custom_tool_call_output')
+                       and not isinstance(item.get('call_id'), str) for item in request['input']):
+                    raise ValueError('Invalid provider output identity')
+                if first is None:
+                    if configs != 1 or not thread:
+                        raise ValueError('Missing initial scope or thread')
+                    assess.first_request.verify(request, plan['argv'][-1], pins['model'], pins['effort'], schema)
+                    environment = next(item for item in request['input'] if item.get('role') == 'user')
+                    if str(corpus) not in environment['content'][0]['text'] or request.get('previous_response_id'):
+                        raise ValueError('First wrapper differs from frozen scope')
+                    verify_offer(request, offer)
+                    first = request
+                if request['model'] != pins['model'] or request['reasoning']['effort'] != pins['effort']:
+                    raise ValueError('Continuation differs from frozen model or effort')
                 if request.get('previous_response_id') is not None and request['previous_response_id'] != preceding:
-                    raise ValueError('Continuation differs from the preceding authenticated response')
+                    raise ValueError('Continuation differs from preceding authenticated response')
                 verify_continuation_offer(request, schema, offer)
-                if not errors:
-                    valid.add(request_digest(request))
-            elif event['type'] == 'inference_completed':
-                response = assess.audit.event_payload(trace, event, 'response_payload', 'inference_response')
+            elif kind == 'inference_completed':
+                response = event['response_payload']
                 if not response.get('response_id') or response['response_id'] != event['response_id']:
                     raise ValueError('Completed response identity differs from authenticated payload')
                 preceding = response['response_id']
-        except (ValueError, KeyError, TypeError) as error:
-            errors.append(str(error))
-    if count != len(requests):
-        errors.append('Response chain does not cover every retained request')
-    return valid, errors
+            if not errors or kind in ('tool_call_started', 'tool_call_ended'):
+                events.append(dict(payload=event))
+        except ERRORS as error:
+            if first is None:
+                raise ValueError(f'Initial session proof failed: {error}') from error
+            label = event.get('type', 'unknown') if isinstance(event, dict) else 'malformed payload'
+            errors.append(f'{label}: {type(error).__name__}: {error}')
+    if first is None:
+        raise ValueError('No verified first request')
+    return trace, events, calls, errors
 
 
-def calls_for_attempt(stage, decode, assess, verified_requests=None):
+def calls_for_attempt(stage, decode, assess, events=None):
     """Retain each observed call independently; invalid bytes supply no source."""
-    trace, _, _ = assess.first_request.guidance.requests(stage)
+    if events is None:
+        trace, _, _ = assess.first_request.guidance.requests(stage)
+        events = assess.audit.rows(trace)
+        payload = lambda event, field, kind: assess.audit.event_payload(trace, event, field, kind)
+    else:
+        payload = lambda event, field, kind: event[field]
     runtime, calls, receipts, invalid = {}, {}, {}, {}
     def invalidate(cid, message):
         invalid.setdefault(cid, []).append(message)
-    for row in assess.audit.rows(trace):
+    for row in events:
         event = row['payload']
         kind = event['type']
         if kind == 'tool_call_started':
-            invocation = assess.audit.event_payload(trace, event, 'invocation_payload', 'tool_invocation')
+            invocation = payload(event, 'invocation_payload', 'tool_invocation')
             if invocation.get('tool_namespace') != assess.delivery.ASTROGRAPH_NAMESPACE:
                 continue
             key, cid = event.get('tool_call_id'), event.get('model_visible_call_id')
@@ -94,10 +195,10 @@ def calls_for_attempt(stage, decode, assess, verified_requests=None):
             calls.setdefault(cid, invocation)
             if invocation.get('tool_name') not in assess.delivery.ASTROGRAPH_FUNCTIONS:
                 invalidate(cid, 'Unknown Astrograph function')
-        elif kind == 'tool_call_ended' and event['tool_call_id'] in runtime:
+        elif kind == 'tool_call_ended' and event.get('tool_call_id') in runtime:
             cid = runtime[event['tool_call_id']]
             try:
-                result = assess.audit.event_payload(trace, event, 'result_payload', 'tool_result')
+                result = payload(event, 'result_payload', 'tool_result')
                 item = result['response_item']
                 if (cid in receipts or result['type'] != 'direct_response' or item['call_id'] != cid
                         or 'output' not in item or item['type'] != 'function_call_output' or event['status'] not in ('failed','completed')):
@@ -106,9 +207,7 @@ def calls_for_attempt(stage, decode, assess, verified_requests=None):
             except (ValueError, KeyError, TypeError) as error:
                 invalidate(cid, str(error))
         elif kind == 'inference_started':
-            request = assess.audit.event_payload(trace, event, 'request_payload', 'inference_request')
-            if verified_requests is not None and request_digest(request) not in verified_requests:
-                continue
+            request = payload(event, 'request_payload', 'inference_request')
             for item in request['input']:
                 cid = item.get('call_id')
                 if item.get('type') in ('function_call_output','custom_tool_call_output') and cid in calls:
@@ -140,40 +239,40 @@ def calls_for_attempt(stage, decode, assess, verified_requests=None):
             else:
                 report['error'] = 'Tool failed; output retained in authenticated capture'
         else:
+            if receipt is not None:
+                report['terminal_state'] = receipt['state']
             report['error'] = 'No terminal output delivered in a subsequent provider request'
         reports.append(report)
     return reports
 
 
-def verify(plan, pins, decode):
-    stage = Path(plan['stage'])
-    directory = ReceiptDirectory(stage, plan['slot'])
-    summary = assess.audit.inspect(directory, plan, {'model':pins['model'], 'reasoning':pins['effort']})
-    required = ('launch_matches', 'source_export_verified', 'wrapper_scope_verified',
-                'tool_inventory_verified', 'shell_scope_verified')
-    if summary.get('trace') != 'verified payload hashes' or not all(summary.get(k) is True for k in required):
-        raise ValueError('Native session scope or payload hashes differ')
-    trace, requests, calls = assess.first_request.guidance.requests(stage)
+def verify(plan, pins, decode, capture_copy=None):
+    stage = capture_stage(plan, capture_copy)
     candidate = plan['frozen_arm']=='candidate'
     schema = pins['available_schema_sha256'] if candidate else None
-    assess.first_request.verify(requests[0], plan['argv'][-1], pins['model'], pins['effort'], schema)
     offer = pins['full_offer_sha256'][plan['frozen_arm']]
-    verify_offer(requests[0], offer)
-    valid_requests, errors = verified_request_prefix(stage, schema, offer)
-    outcomes = calls_for_attempt(stage, decode, assess, valid_requests)
-    selected = [c.get('tool_name') for c in calls if c.get('tool_namespace')=='mcp__astrograph']
-    if (selected!=[row['tool'] for row in outcomes] or (selected and not candidate)
-            or any(row['state'] in ('unobserved','invalid','undecodable') for row in outcomes)):
+    trace, events, calls, errors = authenticated_prefix(stage, plan, pins, schema, offer)
+    outcomes = calls_for_attempt(stage, decode, assess, events=events)
+    if any(row['state'] in ('unobserved','invalid','undecodable') for row in outcomes):
         errors.append('Incomplete or invalid selected-tool evidence')
     spans = [span for row in outcomes for span in row['exact_spans']]
-    events = ((kind, value) for kind, value in assess.delivery.trace_events(trace, assess.audit)
-              if kind != 'request' or request_digest(value) in valid_requests)
-    shell = assess.shell_spans(events, stage/'corpus')
-    return dict(first_request=True, protocol_verified=not errors, protocol_errors=errors, schema_sha256=schema, trace_sha256=assess.trial.sha(trace),
+    delivered = []
+    for row in events:
+        event = row['payload']
+        if event['type'] == 'tool_call_started' and isinstance(event.get('model_visible_call_id'), str):
+            delivered.append(('call', (event.get('model_visible_call_id'), event['invocation_payload'])))
+        elif event['type'] == 'inference_started':
+            delivered.append(('request', event['request_payload']))
+    shell = assess.shell_spans(delivered, stage/'corpus')
+    # Client terminal/usage receipts are independent of later provider delivery.
+    retained = list(bounded_rows(stage/'events', errors))
+    usage = next((row.get('usage') for row in retained if row.get('type')=='turn.completed'), None)
+    return dict(first_request=True, protocol_verified=not errors, protocol_errors=errors, schema_sha256=schema,
+                trace_sha256=assess.trial.sha(trace),
                 question_sha256=assess.trial.digest(plan['argv'][-1].encode()),
-                first_tool=summary['first_tool'], provider_usage=summary['provider_usage'],
+                first_tool=calls[0].get('tool_name') if calls else None, provider_usage=usage,
                 full_offer_sha256=offer, selected_tools=[dict(namespace=c.get('tool_namespace'),
                 name=c.get('tool_name')) for c in calls],
                 astrograph_calls={row['call_id']:row['tool'] for row in outcomes},
                 calls=outcomes, exact_spans=spans, shell_delivered_lines=sorted(shell),
-                event_sha256=summary['event_sha256']), shell
+                event_sha256=assess.trial.sha(stage/'events')), shell

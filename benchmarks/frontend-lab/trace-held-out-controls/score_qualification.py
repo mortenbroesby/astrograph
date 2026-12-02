@@ -15,7 +15,7 @@ trial = assess.trial
 FREEZE = HERE / 'prospective-freeze.json'
 
 
-def retained_rows(private):
+def retained_rows(private, capture_copy=None):
     trial.require(trial.sha(FREEZE) == '0c378dd518dc3bdbf6a9ce82d31c1f322bc50f07eee23f3b7ffd3c3fe3f1a89a',
                   'Historical freeze identity differs')
     freeze = trial.read(FREEZE)
@@ -28,14 +28,25 @@ def retained_rows(private):
     roster = private / 'roster.json'
     trial.require(trial.sha(roster) == freeze['private_roster_sha256'], 'Private roster differs')
     plans = plans_from_roster(private, trial.read(roster)['rows'])
-    rows = assess.packet_rows(plans, retain_unresolved=True)
+    rows = []
+    for plan in plans:
+        stage = transport.capture_stage(plan, capture_copy)
+        state = assess.attempt_status(stage, plan, retain_unresolved=True)
+        try:
+            raw, answer_sha = assess.terminal_answer(stage)
+        except (OSError, ValueError, KeyError, TypeError):
+            raw, answer_sha = None, None
+        binding = dict(interaction=plan['interaction'], variant=plan['variant'],
+                       answer_sha256=answer_sha,
+                       source_manifest_sha256=plan['source_pin']['manifest_sha256'])
+        rows.append((plan, state, raw, binding))
     for plan, _, _, binding in rows:
         binding['criteria_sha256'] = trial.sha(FREEZE)
         trial.require(Path(plan['stage']).resolve().parent == private, 'Plan names a different receipt directory')
     return rows
 
 
-def score(private, rows, unpack):
+def score(private, rows, unpack, capture_copy=None):
     labels = trial.read(HERE / 'source-labels.json')['interactions']
     settings = trial.read(FREEZE)['runtime'] | {'full_offer_sha256': trial.read(HERE / 'tool-offers.json')['full_offer_sha256']}
     keys = {r['slot']: r['id'] for r in trial.read(private / 'blind-key.json')}
@@ -55,10 +66,10 @@ def score(private, rows, unpack):
         case = labels[plan['interaction']]
         variant = plan['variant']
         facts = case['tasks'][variant]
-        corpus = Path(plan['stage']) / 'corpus'
+        corpus = transport.capture_stage(plan, capture_copy) / 'corpus'
         trial.verify_source(corpus, variant, case)
         try:
-            supplied, shell = transport.verify(plan, settings, unpack)
+            supplied, shell = transport.verify(plan, settings, unpack, capture_copy=capture_copy)
         except (OSError, ValueError, KeyError, TypeError, IndexError, AssertionError) as error:
             supplied, shell = dict(first_request=False, error=type(error).__name__, detail=str(error)), set()
         audit = dict(citation_coverage=False, missing=[f['id'] for f in facts])
@@ -88,11 +99,12 @@ if __name__ == '__main__':
     parser.add_argument('action', choices=('packets','score'))
     parser.add_argument('private', type=Path)
     parser.add_argument('--decoder', type=Path)
+    parser.add_argument('--capture-copy', type=Path, help='Offline disposable receipt copy; frozen plans stay unchanged')
     args = parser.parse_args()
     private = args.private.resolve(strict=True)
-    rows = retained_rows(private)
+    rows = retained_rows(private, args.capture_copy)
     if args.action == 'packets':
-        assess.packets(private, rows)
+        assess.packets(args.capture_copy.resolve(strict=True) if args.capture_copy else private, rows)
     else:
         decoder = args.decoder.resolve(strict=True)
         revision = subprocess.check_output(['git','-C',decoder,'rev-parse','HEAD'],text=True).strip()
@@ -100,4 +112,4 @@ if __name__ == '__main__':
                       not subprocess.check_output(['git','-C',decoder,'status','--porcelain']), 'Decoder differs')
         sys.path.insert(0,str(decoder/'src'))
         from jcodemunch_mcp.encoding.decoder import decode
-        print(json.dumps(score(private, rows, decode), indent=2, ensure_ascii=False))
+        print(json.dumps(score(private, rows, decode, args.capture_copy), indent=2, ensure_ascii=False))

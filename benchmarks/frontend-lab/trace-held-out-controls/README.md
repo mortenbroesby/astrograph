@@ -14,6 +14,7 @@ provider session. Locate `PRIVATE`, `SOURCE`, `BINARY`, `CATALOG`, `DECODER` and
 "$DECODER_PYTHON" -B benchmarks/frontend-lab/trace-held-out-controls/replay_review.py
 "$DECODER_PYTHON" -B benchmarks/frontend-lab/trace-held-out-controls/score_qualification.py score "$PRIVATE" --decoder "$DECODER"
 "$DECODER_PYTHON" -B benchmarks/frontend-lab/trace-held-out-controls/exercise_mixed.py
+"$DECODER_PYTHON" -B benchmarks/frontend-lab/trace-held-out-controls/exercise_capture.py
 python3 -B benchmarks/frontend-lab/trace-held-out-controls/replay_restart.py
 python3 -B -m unittest discover -s benchmarks/frontend-lab/trace-held-out-controls -p 'test_corrections.py' -v
 ```
@@ -30,11 +31,31 @@ Unobserved, invalid or undecodable calls supply no spans. A verified failed call
 is retained without invalidating earlier valid delivery. Exact captures remain
 untouched. These corrections establish no new client result.
 
-`exercise_mixed.py` appends synthetic later events **in memory** to recorded
-slot 8 after authenticating the real capture. It exercises failed, unobserved,
-invalid-receipt, undecodable, broken-continuation and wrong-source controls using
-the actual delivery parser and source authenticator. It checks earlier spans,
-shell evidence, selected calls, usage and the first request separately.
+`exercise_mixed.py` appends synthetic later events to **disposable capture
+copies** of recorded slot 8, including payload files and checked reference
+digests. Its six existing failed, unobserved, invalid-receipt, undecodable,
+broken-continuation and wrong-source controls retain the original assertions.
+It uses the actual audit payload reader, delivery parser and source authenticator,
+with no mocks of audit, request loading or aggregate results.
+
+`exercise_capture.py` changes real late request/invocation bytes in a disposable
+copy. It exercises model, effort, offer, namespace, shell scope, bad digest,
+malformed payload, malformed trace bytes and malformed event structure. Each
+case runs the public `score_qualification.py packets` and `score` commands with
+`--capture-copy COPY`, preserving the original frozen roster, plans, source and
+bound grades. Copy routing changes only receipt/source I/O; scope and first
+request checks still use the original logical source identity. Clean copies
+must exactly reproduce the authentic eight-session score. No packets or captures
+in the scored roster are changed.
+
+A protocol fault closes further source proof, while separately readable calls,
+terminal receipts and usage remain observable. Malformed JSONL stops trace
+scanning at that line. Historical raw payload references contain no content
+hash; the native reader validates reference kind, ID and path. The correction
+also checks a `sha256` when supplied on a replay reference. The semantic controls
+supply refreshed reference digests; the integrity control leaves a stale digest.
+These synthetic digests exercise integrity handling and do not retroactively
+provide cryptographic provenance for historical raw payloads.
 
 `replay_restart.py` verifies the measured binary SHA and both full source
 manifests before starting local stdio, then checks all six original query

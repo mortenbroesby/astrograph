@@ -1,0 +1,120 @@
+"""Disposable capture-byte regressions through the normal scorer CLI; no dispatch."""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+import score_qualification as scorer
+
+HERE = Path(__file__).resolve().parent
+
+
+def run(inputs):
+    private = Path(inputs['private_stages'])
+    command = [sys.executable, '-B', str(HERE/'score_qualification.py'), 'score',
+               str(private), '--decoder', inputs['pinned_inputs']['decoder']]
+    def replay(extra=()):
+        process = subprocess.run(command + list(extra), capture_output=True, text=True)
+        if process.returncode:
+            raise AssertionError(process.stderr)
+        return json.loads(process.stdout)
+    baseline = replay()
+    plan = next(row[0] for row in scorer.retained_rows(private) if row[0]['slot'] == 8)
+    original = next(row for row in baseline['rows'] if row['slot'] == 8)
+    trace_original, _, _ = scorer.assess.first_request.guidance.requests(Path(plan['stage']))
+    delivery = list(scorer.assess.delivery.trace_events(trace_original, scorer.assess.audit))
+    final_request = max(i for i, (kind, _) in enumerate(delivery) if kind == 'request')
+    earlier_shell = scorer.assess.shell_spans(delivery[:final_request], Path(plan['stage'])/'corpus')
+    results = []
+    with tempfile.TemporaryDirectory(prefix='heldout-capture-', dir='/private/tmp') as temporary:
+        copy = Path(temporary)/'receipts'
+        shutil.copytree(private, copy)
+        stage = copy/Path(plan['stage']).name
+        trace, = (stage/'traces').rglob('trace.jsonl')
+        trace_raw = trace.read_bytes()
+        rows = [json.loads(line) for line in trace_raw.splitlines()]
+        last_request = [r['payload'] for r in rows if r['payload']['type']=='inference_started'][-1]
+        payload = trace.parent/last_request['request_payload']['path']
+        payload_raw = payload.read_bytes()
+        # Identity-only copy must reproduce the real observations exactly.
+        assert replay(['--capture-copy', str(copy)]) == baseline
+        for fault in ('model', 'effort', 'offer', 'digest', 'namespace', 'shell-scope',
+                      'malformed-payload', 'malformed-tail', 'malformed-event'):
+            rows = [json.loads(line) for line in trace_raw.splitlines()]
+            if fault in ('model', 'effort', 'offer', 'digest', 'malformed-payload'):
+                request = json.loads(payload_raw)
+                if fault == 'effort':
+                    request['reasoning']['effort'] = 'high'
+                elif fault == 'offer':
+                    request['tools'] = [dict(type='namespace', name='unexpected', tools=[])]
+                else:
+                    request['model'] = 'invalid-late-model'
+                raw = b'{bad payload' if fault == 'malformed-payload' else json.dumps(request).encode()
+                payload.write_bytes(raw)
+                event = [r['payload'] for r in rows if r['payload']['type']=='inference_started'][-1]
+                # Refresh for semantic faults; retain the old digest for integrity failure.
+                event['request_payload']['sha256'] = sha256(payload_raw if fault == 'digest' else raw).hexdigest()
+            elif fault in ('namespace', 'shell-scope'):
+                call = [r['payload'] for r in rows if r['payload']['type']=='tool_call_started'][-1]
+                call_path = trace.parent/call['invocation_payload']['path']
+                call_raw = call_path.read_bytes()
+                value = json.loads(call_raw)
+                if fault == 'namespace':
+                    value['tool_namespace'] = 'unexpected_namespace'
+                else:
+                    arguments = json.loads(value['payload']['arguments'])
+                    arguments['workdir'] = '/'
+                    value['payload']['arguments'] = json.dumps(arguments)
+                call_path.write_text(json.dumps(value))
+            trace.write_bytes(b'\n'.join(json.dumps(r).encode() for r in rows)+b'\n')
+            if fault == 'malformed-tail':
+                with trace.open('ab') as stream:
+                    stream.write(b'{malformed late trace\n')
+            if fault == 'malformed-event':
+                with trace.open('ab') as stream:
+                    stream.write(b'{"payload":null}\n')
+            # Public packet preparation must succeed before transport too.
+            shutil.rmtree(copy/'blind')
+            packet_command = list(command)
+            packet_command[packet_command.index('score')] = 'packets'
+            packet_process = subprocess.run(packet_command + ['--capture-copy', str(copy)],
+                                            capture_output=True, text=True)
+            assert packet_process.returncode == 0, packet_process.stderr
+            packets = json.loads((copy/'blind/answers.json').read_bytes())
+            assert len(packets) == 8
+            assert sorted(p['answer_sha256'] for p in packets) == sorted(r['answer_sha256'] for r in baseline['rows'])
+            observed = replay(['--capture-copy', str(copy)])
+            row = next(r for r in observed['rows'] if r['slot']==8)
+            before, after = original['transport'], row['transport']
+            assert after['first_request'], (fault, after)
+            assert not after['protocol_verified'], (fault, after)
+            assert after['exact_spans'] == before['exact_spans'], fault
+            assert after['provider_usage'] == before['provider_usage'], fault
+            assert after['astrograph_calls'] == before['astrograph_calls'], fault
+            assert set(map(tuple, after['shell_delivered_lines'])) <= set(map(tuple, before['shell_delivered_lines']))
+            expected_shell = (set(map(tuple, before['shell_delivered_lines']))
+                              if fault in ('malformed-tail','malformed-event') else earlier_shell)
+            assert set(map(tuple, after['shell_delivered_lines'])) == expected_shell, fault
+            assert row['terminal']==original['terminal'] and row['answer_sha256']==original['answer_sha256']
+            assert observed['outcome']=='stopped' and not observed['measured_savings']
+            results.append(dict(fault=fault, first_request=True, earlier_spans=len(after['exact_spans']),
+                shell_lines=len(after['shell_delivered_lines']), usage_preserved=True,
+                selected_calls=len(after['selected_tools']), outcome=observed['outcome'],
+                packets_prepared=8, errors=after['protocol_errors']))
+            payload.write_bytes(payload_raw)
+            trace.write_bytes(trace_raw)
+            if fault in ('namespace','shell-scope'):
+                call_path.write_bytes(call_raw)
+        assert replay(['--capture-copy', str(copy)]) == baseline
+    return dict(provider_dispatches=0, immutable_captures=True, controls=results)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--inputs', type=Path, default=HERE.parents[2]/'target/replay-review/inputs.json')
+    args = parser.parse_args()
+    print(json.dumps(run(json.loads(args.inputs.read_bytes())), indent=2))

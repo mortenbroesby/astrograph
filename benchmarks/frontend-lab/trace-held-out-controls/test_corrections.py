@@ -42,6 +42,16 @@ class Corrections(unittest.TestCase):
             self.assertEqual(outcomes[1]['exact_spans'], [])
             self.assertIn('error', outcomes[1])
 
+    def test_malformed_tail_keeps_decoded_prefix(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary)/'trace.jsonl'
+            path.write_bytes(b'{"payload":{"type":"known"}}\n{bad tail\n{"later":true}\n')
+            errors = []
+            self.assertEqual(list(transport.bounded_rows(path, errors)),
+                             [dict(payload=dict(type='known'))])
+            self.assertEqual(len(errors), 1)
+            self.assertIn('trace.jsonl:2:', errors[0])
+
     def test_wrong_adapter_rejected_before_process_start(self):
         with tempfile.TemporaryDirectory() as temporary:
             binary = Path(temporary)/'binary'

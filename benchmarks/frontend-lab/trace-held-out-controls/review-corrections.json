@@ -170,5 +170,228 @@
     "No measured frontend answer improvement or comparative savings",
     "Permission verification is at check time; controller must verify immediately before future dispatch"
   ],
-  "next_owner": "Controller: independent review, commits and any remote actions"
+  "next_owner": "Controller: independent review, commits and any remote actions",
+  "incremental_prefix_correction": {
+    "base": "c9f10a7d163bfb46dfc97ac983de360f6111bfba",
+    "provider_dispatches": 0,
+    "outcome": "stopped",
+    "authentic_eight_parsed_equal_to_prior_head": true,
+    "historical_output_sha256": "e9fbac7232a0a0397efb9cfc94e2ebd4b1cb9e61c1721cc55f718e98aa9425ba",
+    "corrected_output_sha256": "1260ffcb48bf04bebeb7314a4b5b868c18e63b4c53eef80d698baa23d0923965",
+    "capture_copy_controls": {
+      "provider_dispatches": 0,
+      "immutable_captures": true,
+      "controls": [
+        {
+          "fault": "model",
+          "first_request": true,
+          "earlier_spans": 8,
+          "shell_lines": 331,
+          "usage_preserved": true,
+          "selected_calls": 4,
+          "outcome": "stopped",
+          "packets_prepared": 8,
+          "errors": [
+            "inference_started: ValueError: Continuation differs from frozen model or effort"
+          ]
+        },
+        {
+          "fault": "effort",
+          "first_request": true,
+          "earlier_spans": 8,
+          "shell_lines": 331,
+          "usage_preserved": true,
+          "selected_calls": 4,
+          "outcome": "stopped",
+          "packets_prepared": 8,
+          "errors": [
+            "inference_started: ValueError: Continuation differs from frozen model or effort"
+          ]
+        },
+        {
+          "fault": "offer",
+          "first_request": true,
+          "earlier_spans": 8,
+          "shell_lines": 331,
+          "usage_preserved": true,
+          "selected_calls": 4,
+          "outcome": "stopped",
+          "packets_prepared": 8,
+          "errors": [
+            "inference_started: ValueError: Complete stock tool offer differs from the frozen arm"
+          ]
+        },
+        {
+          "fault": "digest",
+          "first_request": true,
+          "earlier_spans": 8,
+          "shell_lines": 331,
+          "usage_preserved": true,
+          "selected_calls": 4,
+          "outcome": "stopped",
+          "packets_prepared": 8,
+          "errors": [
+            "inference_started: ValueError: Payload digest differs"
+          ]
+        },
+        {
+          "fault": "namespace",
+          "first_request": true,
+          "earlier_spans": 8,
+          "shell_lines": 331,
+          "usage_preserved": true,
+          "selected_calls": 4,
+          "outcome": "stopped",
+          "packets_prepared": 8,
+          "errors": [
+            "tool_call_started: ValueError: Unexpected tool namespace or function"
+          ]
+        },
+        {
+          "fault": "shell-scope",
+          "first_request": true,
+          "earlier_spans": 8,
+          "shell_lines": 331,
+          "usage_preserved": true,
+          "selected_calls": 4,
+          "outcome": "stopped",
+          "packets_prepared": 8,
+          "errors": [
+            "tool_call_started: ValueError: Shell call differs from frozen scope"
+          ]
+        },
+        {
+          "fault": "malformed-payload",
+          "first_request": true,
+          "earlier_spans": 8,
+          "shell_lines": 331,
+          "usage_preserved": true,
+          "selected_calls": 4,
+          "outcome": "stopped",
+          "packets_prepared": 8,
+          "errors": [
+            "inference_started: JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+          ]
+        },
+        {
+          "fault": "malformed-tail",
+          "first_request": true,
+          "earlier_spans": 8,
+          "shell_lines": 908,
+          "usage_preserved": true,
+          "selected_calls": 4,
+          "outcome": "stopped",
+          "packets_prepared": 8,
+          "errors": [
+            "trace.jsonl:40: JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+          ]
+        },
+        {
+          "fault": "malformed-event",
+          "first_request": true,
+          "earlier_spans": 8,
+          "shell_lines": 908,
+          "usage_preserved": true,
+          "selected_calls": 4,
+          "outcome": "stopped",
+          "packets_prepared": 8,
+          "errors": [
+            "malformed payload: ValueError: Expected a trace payload object"
+          ]
+        }
+      ]
+    },
+    "mixed_controls": {
+      "provider_dispatches": 0,
+      "synthetic_later_events": true,
+      "recorded_slot": 8,
+      "controls": [
+        {
+          "later_state": "failed",
+          "first_request": true,
+          "earlier_verified_spans": 8,
+          "shell_lines": 908,
+          "usage_preserved": true,
+          "selected_calls": 3,
+          "protocol_verified": true,
+          "later_error": "Tool failed; output retained in authenticated capture"
+        },
+        {
+          "later_state": "unobserved",
+          "first_request": true,
+          "earlier_verified_spans": 8,
+          "shell_lines": 908,
+          "usage_preserved": true,
+          "selected_calls": 3,
+          "protocol_verified": false,
+          "later_error": "No terminal output delivered in a subsequent provider request"
+        },
+        {
+          "later_state": "invalid",
+          "first_request": true,
+          "earlier_verified_spans": 8,
+          "shell_lines": 908,
+          "usage_preserved": true,
+          "selected_calls": 3,
+          "protocol_verified": false,
+          "later_error": "Invalid terminal tool-call receipt; Provider-visible output differs from the terminal receipt"
+        },
+        {
+          "later_state": "undecodable",
+          "first_request": true,
+          "earlier_verified_spans": 8,
+          "shell_lines": 908,
+          "usage_preserved": true,
+          "selected_calls": 3,
+          "protocol_verified": false,
+          "later_error": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+        },
+        {
+          "later_state": "invalid-protocol",
+          "first_request": true,
+          "earlier_verified_spans": 8,
+          "shell_lines": 908,
+          "usage_preserved": true,
+          "selected_calls": 3,
+          "protocol_verified": false,
+          "later_error": "No terminal output delivered in a subsequent provider request"
+        },
+        {
+          "later_state": "wrong-source",
+          "first_request": true,
+          "earlier_verified_spans": 8,
+          "shell_lines": 908,
+          "usage_preserved": true,
+          "selected_calls": 3,
+          "protocol_verified": false,
+          "later_error": "ValueError: source path escapes checkout or is absent"
+        }
+      ]
+    },
+    "checks": {
+      "unit_tests": 4,
+      "source_byte_unicode_boundary": "passed",
+      "selected_stdio": "passed",
+      "restart_replay": "passed",
+      "cargo": "unavailable: exit 127",
+      "diff_check": "passed"
+    },
+    "code_sha256": {
+      "qualification_transport.py": "04f33feb65196dc4e2d6d4071dc8d9feb37f111972389c1c12c416049e376707",
+      "score_qualification.py": "7ee75945e3fc5160af8aa4beee7f225ec43fa6eeb17f0cd10480700c233dab26",
+      "exercise_capture.py": "ec415308c5737fb2947383ac633b193f6b4d5d7e3a603e88445ae8468188ade9",
+      "exercise_mixed.py": "849c3da351458d253d2b95c7b0fb1aa0fc67b1403417b13819f4be7d884fc7c1",
+      "test_corrections.py": "03caf1869fb1fa72ff807cc8be85b421d467119b2c52a0687e8ee52decae8993"
+    },
+    "initial_failure": "Disposable clean-copy normal score equality failed before logical/physical receipt routing correction; real copied late model mutation separately changes native whole-run wrapper gate true to false.",
+    "integrity_limit": "Historical references have no content digest: native validation binds kind, ID and path. Regression copies add checked reference sha256 fields; refreshed for semantic changes, stale for integrity failure. These local hashes do not independently authenticate historical provenance.",
+    "unchanged": [
+      "prospective-freeze.json",
+      "observations.json",
+      "historical/",
+      "citation-controls.json",
+      "source-labels.json"
+    ],
+    "next_owner": "Controller: commits, remote actions and independent review."
+  }
 }
