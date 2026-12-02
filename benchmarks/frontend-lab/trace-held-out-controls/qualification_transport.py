@@ -84,9 +84,65 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
     first, preceding, thread, configs = None, None, None, 0
     active_inference = None
     seen_inferences, seen_responses = set(), set()
-    for row in bounded_rows(trace, errors):
+    manifest = audit.load(trace.with_name('manifest.json'))
+    rollout = manifest['rollout_id']
+    if (type(manifest['schema_version']) is not int or manifest['schema_version'] != 1
+            or not isinstance(rollout, str) or not rollout):
+        raise ValueError('Invalid native rollout manifest')
+    issued, pending, seen_call_ids = {}, [], set()
+
+    def accept_tool_event(event):
+        kind = event['type']
+        if kind == 'tool_call_started':
+            call = event['invocation_payload']
+            cid = event['model_visible_call_id']
+            emitted = issued.pop(cid, None)
+            if (emitted is None or call.get('tool_name') != emitted['name']
+                    or call.get('tool_namespace') != emitted.get('namespace')
+                    or call['payload']['type'] != 'function'
+                    or call['payload']['arguments'] != emitted['arguments']):
+                raise ValueError('Tool start differs from the issuing provider response')
+            calls.append(call)
+            namespace = call.get('tool_namespace')
+            allowed = {None, 'functions'} | ({'mcp__astrograph'} if schema else set())
+            if (namespace not in allowed or call.get('tool_name') not in audit.EXPECTED_TOOLS.get(
+                    None if namespace == 'functions' else namespace, set())):
+                raise ValueError('Unexpected tool namespace or function')
+            if call.get('tool_name') == 'exec_command':
+                args = json.loads(call['payload']['arguments'])
+                cid = event.get('model_visible_call_id')
+                if not isinstance(args, dict) or not isinstance(args.get('cmd'), str):
+                    raise ValueError('Invalid shell command')
+                if not isinstance(cid, str) or not cid or cid in shell_calls:
+                    raise ValueError('Invalid shell call identity')
+                runtime_id = event.get('tool_call_id')
+                if not isinstance(runtime_id, str) or not runtime_id or runtime_id in shell_runtime:
+                    raise ValueError('Invalid shell runtime identity')
+                shell_runtime[runtime_id] = cid
+                shell_calls[cid] = call
+            if not audit.shell_scope(call, corpus):
+                raise ValueError('Shell call differs from frozen scope')
+        elif kind == 'tool_call_ended':
+            if not isinstance(event.get('tool_call_id'), str):
+                raise ValueError('Invalid terminal tool-call identity')
+            cid = shell_runtime.get(event['tool_call_id'])
+            if cid is not None:
+                result = event['result_payload']
+                item = result['response_item']
+                if (cid in shell_receipts or result['type'] != 'direct_response'
+                        or event['status'] not in ('completed', 'failed')
+                        or item['type'] != 'function_call_output' or item['call_id'] != cid):
+                    raise ValueError('Invalid shell terminal receipt')
+                shell_receipts[cid] = (event['status'], item['output'])
+        events.append(dict(payload=event))
+
+    for seq, row in enumerate(bounded_rows(trace, errors), 1):
         event = row.get('payload', {})
         try:
+            if (type(row.get('schema_version')) is not int or row['schema_version'] != 1
+                    or type(row.get('seq')) is not int or row['seq'] != seq
+                    or row.get('rollout_id') != rollout):
+                raise ValueError('Invalid native trace schema, sequence or rollout identity')
             if row.get('thread_id'):
                 if not isinstance(row['thread_id'], str):
                     raise ValueError('Invalid thread identity')
@@ -108,41 +164,13 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
             kind = event['type']
             if first is None and kind in ('tool_call_started', 'tool_call_ended'):
                 raise ValueError('Tool event precedes the initial provider request')
-            # Keep authenticated selection even if this invocation violates scope.
-            if kind == 'tool_call_started':
-                call = event['invocation_payload']
-                calls.append(call)
-                namespace = call.get('tool_namespace')
-                allowed = {None, 'functions'} | ({'mcp__astrograph'} if schema else set())
-                if (namespace not in allowed or call.get('tool_name') not in audit.EXPECTED_TOOLS.get(
-                        None if namespace == 'functions' else namespace, set())):
-                    raise ValueError('Unexpected tool namespace or function')
-                if call.get('tool_name') == 'exec_command':
-                    args = json.loads(call['payload']['arguments'])
-                    cid = event.get('model_visible_call_id')
-                    if not isinstance(args, dict) or not isinstance(args.get('cmd'), str):
-                        raise ValueError('Invalid shell command')
-                    if not isinstance(cid, str) or not cid or cid in shell_calls:
-                        raise ValueError('Invalid shell call identity')
-                    runtime_id = event.get('tool_call_id')
-                    if not isinstance(runtime_id, str) or not runtime_id or runtime_id in shell_runtime:
-                        raise ValueError('Invalid shell runtime identity')
-                    shell_runtime[runtime_id] = cid
-                    shell_calls[cid] = call
-                if not audit.shell_scope(call, corpus):
-                    raise ValueError('Shell call differs from frozen scope')
-            elif kind == 'tool_call_ended':
-                if not isinstance(event.get('tool_call_id'), str):
-                    raise ValueError('Invalid terminal tool-call identity')
-                cid = shell_runtime.get(event['tool_call_id'])
-                if cid is not None:
-                    result = event['result_payload']
-                    item = result['response_item']
-                    if (cid in shell_receipts or result['type'] != 'direct_response'
-                            or event['status'] not in ('completed', 'failed')
-                            or item['type'] != 'function_call_output' or item['call_id'] != cid):
-                        raise ValueError('Invalid shell terminal receipt')
-                    shell_receipts[cid] = (event['status'], item['output'])
+            if kind in ('tool_call_started', 'tool_call_ended'):
+                # Streamed calls may start and finish before their inference completes.
+                if active_inference is not None:
+                    pending.append(event)
+                else:
+                    accept_tool_event(event)
+                continue
             elif event.get('event_type') == 'session_configured':
                 configs += 1
                 if configs != 1 or not audit.scope_ok(event['event_payload'], corpus, plan, logical_stage):
@@ -151,6 +179,8 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                 identity = event.get('inference_call_id')
                 if active_inference is not None or not isinstance(identity, str) or not identity or identity in seen_inferences:
                     raise ValueError('Missing, duplicate or overlapping inference')
+                if issued:
+                    raise ValueError('Provider-emitted tool call has no native start')
                 active_inference = identity
                 seen_inferences.add(identity)
                 request = event['request_payload']
@@ -189,7 +219,8 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                             output = item.get('output')
                             if not isinstance(output, str) and not (
                                 isinstance(output, list) and all(isinstance(part, dict)
-                                    and isinstance(part.get('text', ''), str) for part in output)
+                                    and part.get('type') == 'input_text' and isinstance(part.get('text'), str)
+                                    for part in output)
                             ):
                                 raise ValueError('Invalid shell output content')
                             receipt = shell_receipts.get(cid)
@@ -212,13 +243,28 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                 active_inference = None
                 seen_responses.add(response['response_id'])
                 preceding = response['response_id']
-            if not errors or kind in ('tool_call_started', 'tool_call_ended'):
-                events.append(dict(payload=event))
+                output = response['output_items']
+                if not isinstance(output, list):
+                    raise ValueError('Invalid provider response output items')
+                for item in output:
+                    if item['type'] == 'function_call':
+                        cid = item['call_id']
+                        if not isinstance(cid, str) or not cid or cid in seen_call_ids:
+                            raise ValueError('Invalid or duplicate provider tool-call identity')
+                        seen_call_ids.add(cid)
+                        issued[cid] = item
+                for tool_event in pending:
+                    accept_tool_event(tool_event)
+                pending.clear()
+            events.append(dict(payload=event))
         except ERRORS as error:
             if first is None:
                 raise ValueError(f'Initial session proof failed: {error}') from error
             label = event.get('type', 'unknown') if isinstance(event, dict) else 'malformed payload'
             errors.append(f'{label}: {type(error).__name__}: {error}')
+            break
+    if issued:
+        errors.append('Provider-emitted tool call has no native start')
     if shell_calls.keys() - shell_receipts.keys():
         errors.append('Missing shell terminal receipt')
     if active_inference is not None:

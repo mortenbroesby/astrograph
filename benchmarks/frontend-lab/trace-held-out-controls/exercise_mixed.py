@@ -26,18 +26,21 @@ def run(inputs):
     original_trace, requests, _ = transport.assess.first_request.guidance.requests(Path(plan['stage']))
     events = transport.assess.audit.rows(original_trace)
     payload = transport.assess.audit.event_payload
-    preceding = [payload(original_trace,row['payload'],'response_payload','inference_response')['response_id']
-                 for row in events if row['payload']['type']=='inference_completed'][-1]
+    last_completion = max(i for i, row in enumerate(events) if row['payload']['type']=='inference_completed')
+    completed = events[last_completion]['payload']
+    last_response = payload(original_trace, completed, 'response_payload', 'inference_response')
+    preceding = last_response['response_id']
     results = []
     with tempfile.TemporaryDirectory(prefix='heldout-mixed-', dir='/private/tmp') as temporary:
         root = Path(temporary)
         stage = root/Path(plan['stage']).name
         shutil.copytree(Path(plan['stage']), stage)
         trace = stage/original_trace.relative_to(Path(plan['stage']))
-        trace_raw = trace.read_bytes()
         for state in ('failed','unobserved','invalid','undecodable','invalid-protocol','wrong-source'):
             cid = 'controlled-later-'+state
-            invocation = dict(tool_namespace='mcp__astrograph',tool_name='search_code')
+            arguments = json.dumps({'query': 'controlled-later-search'})
+            invocation = dict(tool_namespace='mcp__astrograph', tool_name='search_code',
+                              payload=dict(type='function', arguments=arguments))
             item = dict(type='function_call_output',call_id=cid,output='{invalid JSON')
             if state in ('invalid-protocol','wrong-source'):
                 prior_cid = baseline['exact_spans'][0]['call_id']
@@ -70,12 +73,19 @@ def run(inputs):
                          result_payload=ref(dict(type='direct_response',response_item=terminal),'tool_result')),
                     dict(type='inference_started', inference_call_id=cid, request_payload=ref(request,'inference_request')),
                     dict(type='inference_completed', inference_call_id=cid, response_id=cid,
-                         response_payload=ref(dict(response_id=cid),'inference_response'))])
-            appended = []
-            for i, event in enumerate(extra, len(events)+1):
-                row = dict(events[-1], seq=i, payload=event)
-                appended.append(json.dumps(row).encode())
-            trace.write_bytes(trace_raw+b'\n'.join(appended)+b'\n')
+                         response_payload=ref(dict(response_id=cid, output_items=[]),'inference_response'))])
+            # Add the synthetic call to its issuing response in the copied trace.
+            # Keep turn/rollout termination after all synthetic activity.
+            response = copy.deepcopy(last_response)
+            response['output_items'].append(dict(type='function_call', call_id=cid, arguments=arguments,
+                                                 name='search_code', namespace='mcp__astrograph'))
+            copied = copy.deepcopy(events)
+            copied[last_completion]['payload']['response_payload'] = ref(response, 'inference_response')
+            extra_rows = [dict(copied[last_completion], payload=event) for event in extra]
+            copied[last_completion+1:last_completion+1] = extra_rows
+            for seq, row in enumerate(copied, 1):
+                row['seq'] = seq
+            trace.write_bytes(b'\n'.join(json.dumps(row).encode() for row in copied)+b'\n')
             observed, observed_shell = transport.verify(plan,settings,decode,capture_copy=root)
             assert observed['first_request'] and observed['provider_usage']==baseline['provider_usage']
             assert observed['exact_spans']==baseline['exact_spans'] and observed_shell==shell

@@ -42,7 +42,8 @@ def run(inputs):
         payload_raw = payload.read_bytes()
         # Identity-only copy must reproduce the real observations exactly.
         assert replay(['--capture-copy', str(copy)]) == baseline
-        for fault in ('missing-shell-receipt', 'different-shell-receipt', 'model', 'effort', 'offer', 'digest', 'namespace', 'shell-scope',
+        for fault in ('foreign-rollout', 'repeated-seq', 'unknown-schema', 'unissued-call',
+                      'changed-provider-arguments', 'shell-nontext-part', 'missing-shell-receipt', 'different-shell-receipt', 'model', 'effort', 'offer', 'digest', 'namespace', 'shell-scope',
                       'malformed-payload', 'malformed-tail', 'malformed-event',
                       'shell-output-bool', 'shell-text-type', 'shell-command-type',
                       'missing-previous', 'null-previous', 'early-call', 'initial-output', 'stale-completion'):
@@ -50,7 +51,38 @@ def run(inputs):
             initial_request = next(r['payload'] for r in rows if r['payload']['type']=='inference_started')
             initial_file = trace.parent/initial_request['request_payload']['path']
             initial_raw = initial_file.read_bytes()
-            if fault in ('missing-shell-receipt', 'different-shell-receipt'):
+            restored = {}
+            if fault in ('foreign-rollout', 'repeated-seq', 'unknown-schema'):
+                index = max(i for i, r in enumerate(rows) if r['payload']['type'] == 'inference_started')
+                if fault == 'foreign-rollout':
+                    rows[index]['rollout_id'] = 'another-rollout'
+                elif fault == 'repeated-seq':
+                    rows[index]['seq'] = rows[index-1]['seq']
+                else:
+                    rows[index]['schema_version'] = 999
+            elif fault in ('unissued-call', 'changed-provider-arguments'):
+                delivered, = json.loads(payload_raw)['input']
+                for entry in rows:
+                    event = entry['payload']
+                    if event['type'] != 'inference_completed':
+                        continue
+                    ref = event['response_payload']
+                    target = trace.parent/ref['path']
+                    raw = target.read_bytes()
+                    response = json.loads(raw)
+                    emitted = [item for item in response['output_items']
+                               if item.get('call_id') == delivered['call_id']]
+                    if emitted:
+                        restored[target] = raw
+                        if fault == 'unissued-call':
+                            response['output_items'].remove(emitted[0])
+                        else:
+                            emitted[0]['arguments'] = '{}'
+                        target.write_text(json.dumps(response))
+                        ref['sha256'] = sha256(target.read_bytes()).hexdigest()
+                        break
+                assert restored, 'Expected a recorded provider call'
+            elif fault in ('missing-shell-receipt', 'different-shell-receipt', 'shell-nontext-part'):
                 delivered, = json.loads(payload_raw)['input']
                 start, = (r['payload'] for r in rows if r['payload']['type'] == 'tool_call_started'
                           and r['payload']['model_visible_call_id'] == delivered['call_id'])
@@ -63,13 +95,24 @@ def run(inputs):
                     original_result = trace.parent / ref['path']
                     result_raw = original_result.read_bytes()
                     value = json.loads(result_raw)
-                    value['response_item']['output'] = 'different shell output'
+                    if fault == 'shell-nontext-part':
+                        text = delivered['output']
+                        invalid = [{'type': 'input_image', 'text': text if isinstance(text, str) else text[0]['text']}]
+                        value['response_item']['output'] = invalid
+                        request = json.loads(payload_raw)
+                        request['input'][0]['output'] = invalid
+                        payload.write_text(json.dumps(request))
+                        final_ref = [r['payload']['request_payload'] for r in rows
+                                     if r['payload']['type'] == 'inference_started'][-1]
+                        final_ref['sha256'] = sha256(payload.read_bytes()).hexdigest()
+                    else:
+                        value['response_item']['output'] = 'different shell output'
                     original_result.write_text(json.dumps(value))
                     ref['sha256'] = sha256(original_result.read_bytes()).hexdigest()
             elif fault == 'early-call':
                 i = next(i for i, r in enumerate(rows) if r['payload']['type']=='inference_started')
                 call = next(r for r in rows if r['payload']['type']=='tool_call_started')
-                rows.insert(i, call)
+                rows.insert(i, dict(call))
             elif fault == 'initial-output':
                 request = json.loads(initial_raw)
                 request['input'].append({'type':'function_call_output','call_id':'early','output':'early'})
@@ -121,13 +164,16 @@ def run(inputs):
                         arguments['workdir'] = '/'
                     value['payload']['arguments'] = json.dumps(arguments)
                 call_path.write_text(json.dumps(value))
+            if fault in ('missing-shell-receipt', 'early-call'):
+                for seq, row in enumerate(rows, start=1):
+                    row['seq'] = seq
             trace.write_bytes(b'\n'.join(json.dumps(r).encode() for r in rows)+b'\n')
             if fault == 'malformed-tail':
                 with trace.open('ab') as stream:
                     stream.write(b'{malformed late trace\n')
             if fault == 'malformed-event':
                 with trace.open('ab') as stream:
-                    stream.write(b'{"payload":null}\n')
+                    stream.write(json.dumps(dict(rows[-1], seq=rows[-1]['seq']+1, payload=None)).encode()+b'\n')
             # Public packet preparation must succeed before transport too.
             shutil.rmtree(copy/'blind')
             packet_command = list(command)
@@ -166,7 +212,9 @@ def run(inputs):
                 shell_lines=len(after['shell_delivered_lines']), usage_preserved=True,
                 selected_calls=len(after['selected_tools']), outcome=observed['outcome'],
                 packets_prepared=8, errors=after['protocol_errors']))
-            if fault == 'different-shell-receipt':
+            for path, raw in restored.items():
+                path.write_bytes(raw)
+            if fault in ('different-shell-receipt', 'shell-nontext-part'):
                 original_result.write_bytes(result_raw)
             payload.write_bytes(payload_raw)
             trace.write_bytes(trace_raw)

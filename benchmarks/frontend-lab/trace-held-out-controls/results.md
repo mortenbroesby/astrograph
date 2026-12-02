@@ -196,3 +196,9 @@ lines. It excluded the final 577 lines. The healthy replay stayed byte-identical
 Shell line counts now require a matching runtime call, a completed terminal receipt and identical output in the subsequent provider request. The source verifier still checks the delivered lines against the pinned checkout. The top-level `code_sha256` map covers the current local Python helpers and frozen historical copies. Digest maps nested in earlier correction records describe those historical corrections.
 
 The healthy eight-session replay remained byte-identical (SHA-256 `1260ffcb48bf04bebeb7314a4b5b868c18e63b4c53eef80d698baa23d0923965`). Its outcome remains stopped. The two additional disposable controls remove a shell terminal receipt or change its content while retaining the provider-visible output. Both require rejection and preservation of the previously verified prefix. [Capture controls](exercise_capture.py) · [Current helper digests](review-corrections.json)
+
+### Which calls count as selected
+
+The scorer checks each trace row's schema, rollout and sequence against the capture. A runtime tool start also needs a matching function call in the provider response, including the call ID, namespace, name and arguments. In the retained traces, 25 of the 33 calls started before the corresponding inference completed, so the scorer holds those events until it can match the response. Shell output supplied as parts must contain text parts throughout.
+
+The clean replay reproduced the eight-session digest above. The capture controls change the rollout, sequence, schema, issued call, arguments or shell part type in disposable copies. The mixed-result controls include provider-issued calls so they continue to exercise result handling. [Capture controls](exercise_capture.py) · [Mixed-result controls](exercise_mixed.py)
