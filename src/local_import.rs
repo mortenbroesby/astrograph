@@ -47,6 +47,29 @@ fn target_path(importer: &Path, specifier: &str) -> Option<PathBuf> {
     Some(path)
 }
 
+// TypeScript and runtime loaders can prefer different suffixes. When the
+// caller asks about an actual use, decline an extensionless link if there is
+// another same-stem file or directory, even one ignored by source discovery.
+fn has_unique_filename(path: &Path) -> bool {
+    let (Some(parent), Some(stem)) = (path.parent(), path.file_stem()) else {
+        return false;
+    };
+    let Ok(mut entries) = std::fs::read_dir(parent) else {
+        return false;
+    };
+    entries.all(|entry| {
+        let Ok(entry) = entry else { return false };
+        let other = entry.path();
+        other == path
+            || !(other
+                .file_name()
+                .is_some_and(|n| n.eq_ignore_ascii_case(stem))
+                || other
+                    .file_stem()
+                    .is_some_and(|n| n.eq_ignore_ascii_case(stem)))
+    })
+}
+
 // Only plain, local JSON configurations with settings compatible with this
 // direct-file lookup can establish a binding. Never follow a config outside
 // the checkout or through a symlink; read_source also bounds each read.
@@ -262,7 +285,8 @@ pub(crate) fn follow_at(
     if !config_allows_lookup(root, path) {
         return Ok(unresolved());
     }
-    let candidates: Vec<_> = if base.extension().is_some() {
+    let extensionless = base.extension().is_none();
+    let candidates: Vec<_> = if !extensionless {
         vec![base]
     } else {
         vec![base.with_extension("ts"), base.with_extension("tsx")]
@@ -285,6 +309,12 @@ pub(crate) fn follow_at(
     let Some(target) = search::read_source(root, destination) else {
         return Ok(unresolved());
     };
+    if use_site.is_some()
+        && (destination.to_string_lossy().ends_with(".d.ts")
+            || extensionless && !has_unique_filename(&root.join(destination)))
+    {
+        return Ok(unresolved());
+    }
     let Some(tree) = parse(destination, &target) else {
         return Ok(unresolved());
     };
@@ -379,6 +409,14 @@ mod tests {
                 follow_at(&root, path, "flip", Some(2))?["status"],
                 "unresolved"
             );
+            let competing = root.join(format!("{module}.js"));
+            std::fs::write(&competing, "export function change() { different(); }")?;
+            assert_eq!(
+                follow_at(&root, path, "flip", Some(3))?["status"],
+                "unresolved"
+            );
+            assert_eq!(follow(&root, path, "flip")?["status"], "resolved");
+            std::fs::remove_file(competing)?;
             let type_read = format!("{source}\ntype Handler = typeof flip;");
             std::fs::write(root.join(path), type_read)?;
             assert_eq!(

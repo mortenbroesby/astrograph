@@ -159,7 +159,13 @@ impl Session {
                     }
                 };
                 match result {
-                    Ok(result) => response::search_result(result, max_result_bytes, store, format),
+                    Ok(result) => response::search_result(
+                        result,
+                        max_result_bytes,
+                        store,
+                        format,
+                        include.is_some(),
+                    ),
                     Err(e) => response::discovery_error(&e, max_result_bytes),
                 }
             }
