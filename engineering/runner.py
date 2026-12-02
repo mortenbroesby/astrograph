@@ -766,18 +766,23 @@ def recovery_candidate(old, *, legacy=False):
             "Recovery requires the archived clean submitted candidate on its original branch." if legacy
             else "Recovery requires the clean submitted candidate on its original branch.")
     original = old["candidate"]
+    base = old.get("integration_base", old["base"])
+    roots = old["contract"]["write_roots"]
+
+    def changed_paths(base, tip):
+        data = subprocess.check_output(["git", "diff", "--no-renames", "--name-only", "-z", base, tip])
+        return {os.fsdecode(path) for path in data.split(b"\0") if path}
+
     if head != original:
         checked(git("merge-base", original, head) == original, "Correction must retain the submitted candidate.")
-
-        def changed_paths(base, tip):
-            data = subprocess.check_output(["git", "diff", "--no-renames", "--name-only", "-z", base, tip])
-            return {os.fsdecode(path) for path in data.split(b"\0") if path}
-
         changes = changed_paths(original, head)
-        submitted = changed_paths(old.get("integration_base", old["base"]), original)
-        roots = old["contract"]["write_roots"]
+        submitted = changed_paths(base, original)
         checked(changes and changes <= submitted and all(
             owns_path(roots, path) for path in changes), "Recovery correction exceeds the previously submitted scope.")
+    if not legacy:
+        final = changed_paths(base, head)
+        checked(final and all(owns_path(roots, path) for path in final),
+                "Recovery candidate is empty or outside its submitted scope.")
     return head
 
 
@@ -807,9 +812,12 @@ def recover_review(folder, old, receipt, active, integrated, root):
     rejected = last.get("revision") == old["candidate"] and last.get("outcome") == "review-rejected"
     checked(rejected or len(attempts) >= old["contract"]["max_attempts"],
             "Use the remaining ordinary verification attempts before recovery.")
-    checked(not any(
-        row.get("revision") == head and row.get("review_sha256") for row in attempts),
-        "Use the existing accepted review on this candidate.")
+    try:
+        verified_review(old | {"candidate": head})
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    else:
+        raise ValueError("Use the existing accepted review on this candidate.")
     digest = recovery_digest()
     receipt = receipt.absolute()
     checked(not receipt.resolve().is_relative_to(root) and receipt.is_file() and not receipt.is_symlink(),
@@ -1059,6 +1067,8 @@ def diagnose(folder, git_dir, args):
         latest = state["attempts"][-1]
         if latest["role"] == role and latest.get("exit_code") == 0:
             return waiting("submission-required", "in owning workspace, commit the scoped candidate and submit; submission checks still apply")
+    if count >= limit and state.get("reissued_from"):
+        return waiting("recovered-review-exhausted", "preserve the failed recovery and reconcile with the owner before archival")
     if count >= limit:
         return waiting("budget-exhausted", "preserve the failure handoff and ask the owner in chat to approve recovery")
     if state.get("reissued_from"):

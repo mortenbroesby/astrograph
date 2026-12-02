@@ -220,6 +220,9 @@ class RunnerTest(unittest.TestCase):
         path.write_text(json.dumps(exhausted))
         self.assertEqual(self.diagnose()["reason"], "budget-exhausted")
         self.runner("attempt", "--role", "verifier", ok=False)
+        recovered = dict(state, reissued_from="a" * 32, attempts=[failed])
+        path.write_text(json.dumps(recovered))
+        self.assertEqual(self.diagnose()["reason"], "recovered-review-exhausted")
         # Accepted existing review takes precedence over exhaustion; no relaunch.
         report = Path(failed["report"])
         report.write_text(json.dumps({"candidate": state["candidate"], "verdict": "accepted",
@@ -1417,6 +1420,19 @@ esac
                 self.assertEqual(runner.conflicts(a, b), expected)
                 self.assertEqual(runner.conflicts(b, a), expected)
 
+    def test_chat_recovery_rejects_empty_final_candidate(self):
+        contract = self.scope_fixture()
+        result = self.work / "result.txt"
+        result.write_text("submitted change")
+        self.call("git", "add", "result.txt")
+        self.call("git", "commit", "-qm", "submit result")
+        original = self.call("git", "rev-parse", "HEAD")
+        self.call("git", "rm", "-q", "result.txt")
+        self.call("git", "commit", "-qm", "revert result")
+        state = dict(branch="fixture", base=original + "^", candidate=original, contract=contract)
+        with contextlib.chdir(self.work), self.assertRaisesRegex(ValueError, "candidate is empty"):
+            runner.recovery_candidate(state)
+
     def test_write_scope_recovery_rejects_legacy_prefix_candidate(self):
         contract = self.scope_fixture()
         path = self.work / "result.txt.extra"
@@ -1899,7 +1915,7 @@ class ReviewEvidenceTest(unittest.TestCase):
         claim, owner, original, head = "a" * 32, "owner-thread", "b" * 40, "c" * 40
         state = dict(phase="awaiting-review", claim=claim, owner=owner, workspace="workspace",
                      id="sample", branch="branch", candidate=original, base="base",
-                     contract={"write_roots": ["result.txt"], "max_attempts": 3},
+                     contract={"write_roots": ["result.txt"], "max_attempts": 3, "acceptance": []},
                      integrated={"earlier": {"outcome": "stopped"}}, abandoned={},
                      attempts=[{"role": "verifier", "outcome": "review-rejected", "revision": original}])
         digest = "d" * 64
@@ -1909,6 +1925,12 @@ class ReviewEvidenceTest(unittest.TestCase):
             folder = Path(tmp)
             receipt = folder / "approval.json"
             archive = folder / (claim + ".json")
+
+            def accepted(candidate):
+                report = folder / (candidate + ".json")
+                runner.save(report, dict(candidate=candidate, verdict="accepted", criteria=[]))
+                return dict(role="verifier", outcome="exited", revision=candidate, report=str(report),
+                            review_sha256=hashlib.sha256(report.read_bytes()).hexdigest())
 
             def recover(value):
                 runner.save(receipt, value)
@@ -1935,16 +1957,15 @@ class ReviewEvidenceTest(unittest.TestCase):
                      head, "ordinary verification"),
                     ([{"role": "verifier", "outcome": "review-rejected", "revision": head}],
                      head, "ordinary verification"),
-                    ([{"role": "verifier", "outcome": "exited", "revision": original,
-                       "review_sha256": digest}] * 3, original, "existing accepted review"),
-                    ([{"role": "verifier", "outcome": "exited", "revision": head,
-                       "review_sha256": digest}] * 3, head, "existing accepted review"),
+                    ([accepted(original)] * 3, original, "existing accepted review"),
+                    ([accepted(head)] * 3, head, "existing accepted review"),
                 ):
                     with patch.dict(state, {"attempts": rows}), \
                          patch.object(runner, "recovery_candidate", return_value=candidate), \
                          self.assertRaisesRegex(ValueError, reason):
                         recover(approval)
                     self.assertFalse(archive.exists())
+                state["attempts"].insert(0, accepted(head))
                 archived_attempts = list(state["attempts"])
                 recovered = recover(approval)
                 self.assertEqual(json.loads(archive.read_text())["attempts"], archived_attempts)

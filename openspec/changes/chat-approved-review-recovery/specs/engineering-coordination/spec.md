@@ -11,5 +11,5 @@ The controller SHALL accept an explicit approval from the supervising chat for a
 
 #### Scenario: Approval or candidate changes
 
-- **WHEN** the receipt, thread, claim, submitted scope, candidate or evidence differs, a previous attempt is still running, or an accepted review already covers the proposed revision
+- **WHEN** the receipt, thread, claim, submitted scope, candidate or evidence differs, a previous attempt is still running, the proposed change is empty, or a usable accepted review already covers the proposed revision
 - **THEN** the controller rejects recovery before replacing the active claim
