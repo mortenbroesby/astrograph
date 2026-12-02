@@ -42,6 +42,37 @@ For example, suppose a source citation points one line too low. The implementer 
 
 To follow a change, read its **contract** for the promise, its **pull request** for the evidence and remaining gaps, and the **controller ledger** for current ownership.
 
+## How close are we to the target architecture?
+
+[Issue #414](https://github.com/mortenbroesby/astrograph/issues/414) describes three connected activities. The delivery path has run on real contracts. People and agents also use the planning and improvement paths today. Their repeatability with minimal human coordination remains an open measurement.
+
+```mermaid
+flowchart TD
+    V["Owner approves vision"] --> P["Coordinator orders roadmap work"]
+    P --> C["Planner proposes bounded contract for approval"]
+    C --> O["Controller claims work and records ownership"]
+    O --> F["Native role, skills and sandbox"]
+    F --> H["Native execution harness"]
+    H --> I["Isolated implementation"]
+    I --> G["Deterministic gates and fresh verifier"]
+    G -->|Pass| R["Exact-head review and integration"]
+    G -->|Budget remains| O
+    G -->|Blocked| E["Owner decision and durable handoff"]
+    R -->|Coordinator revisits priorities| P
+    H --> L["Attempt records and observed friction"]
+    G --> L
+    L --> K["Select and verify one improvement"]
+    K -->|Reviewed change| H
+```
+
+| Path in the target | What we can demonstrate | What would close the evidence gap |
+| --- | --- | --- |
+| Approved contract through verified integration | A fresh reviewer traced one live delivery end to end. Nine merged contracts have replayable worker histories. Native role profiles, skills and sandbox selection perform the issue’s “agent factory” function. | Follow contracts selected before their outcomes are known, retaining stalled and abandoned work. Record when a person actually had to step in. |
+| Integration back to prioritization | The roadmap, priority index and eligibility checks guide the coordinator. The human owner retains strategic decisions. | Trace one integration result to the next eligible contract, including the reason for selecting it and any owner decision needed. |
+| Friction through improvement and back to execution | A real corpus preparation failure led to a reviewed fix and a regression check covering 693 files. | Choose a recurring failure, freeze the comparison, and observe comparable agent tasks before and after the fix. Record failures, retries and interventions alongside successful runs. |
+
+These observations can use the existing controller and roles. Broader permissions or deployment changes require a separate owner decision. [Architecture and ownership](../engineering/DESIGN.md#developer-agent-system) · [Delivery and recovery audit](../engineering/backlog/414.md) · [Nine-delivery comparison](../engineering/evaluation.md#repeated-delivery-on-the-frontend-trace-contracts)
+
 ## Set up delivery evaluation
 
 The historical audit follows workers across claim recoveries. For nine merged deliveries it counted 19 implementer launches and 20 verifier launches. The prospective pilot starts earlier, when a contract receives queue approval. This lets a maintainer see a selected contract even if it never reaches a PR. Approval can precede eligibility to run because dependencies or an existing claim can still block work. [Historical audit](../engineering/evaluation.md#repeated-delivery-on-the-frontend-trace-contracts)
