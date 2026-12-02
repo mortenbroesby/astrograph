@@ -112,6 +112,15 @@ When the owner is in a coordinating chat, include authorization to relay the dec
 
 If a recovered verifier rejects its submitted candidate, the owner can approve one further verification in chat. Bind the new receipt to the active recovery claim and its submitted revision. Each archived claim retains its attempts, authorization and link to its predecessor.
 
+When a verifier accepted the submitted head and Codex subsequently found a defect,
+keep the PR on that head while preparing a scoped descendant locally. Put the PR
+number in the JSON recovery evidence field `pr`. In `external_findings`, map each
+original inline finding ID (a decimal string) to the SHA-256 of its full UTF-8
+GitHub comment body. The controller checks the PR, accepted review and original
+finding provenance before archival. Obtain fresh approval for the previous and
+corrected commits and the digest of that evidence. Push the correction after
+recovery and run the independent verifier against its exact hosted checks.
+
 From the clean owning branch at the approved candidate, save a private JSON receipt outside the worker checkout with these fields:
 
 ```json

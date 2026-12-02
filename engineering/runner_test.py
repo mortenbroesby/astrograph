@@ -2002,6 +2002,63 @@ class ReviewEvidenceTest(unittest.TestCase):
                 ] * 3 + [{"role": "implementer", "outcome": "exited"}]}):
                     self.assertEqual(recover(approval)["candidate"], head)
 
+    def test_accepted_recovery_requires_live_findings_and_a_changed_head(self):
+        old_head, head = "b" * 40, "c" * 40
+        owner, claim = "owner-thread", "a" * 32
+        body = "Review finding\n<!-- codex-code-review-finding:v1 -->"
+        repo = {"full_name": "example/project"}
+        pr = dict(url="pull-url", state="open", head=dict(sha=old_head, ref="feature", repo=repo),
+                  base=dict(ref="main", repo=repo))
+        url = "https://github.com/mortenbroesby/astrograph/actions/runs/42"
+        association = dict(number=7, head={"sha":old_head}, base={"ref":"main"})
+        run = dict(html_url=url, head_sha=old_head, path=".github/workflows/engineering.yml",
+                   event="pull_request", conclusion="success", pull_requests=[association])
+        comment = dict(id=19, original_commit_id=old_head, pull_request_url=pr["url"], body=body,
+                       user={"login": "chatgpt-codex-connector[bot]"})
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp).resolve()
+            report = folder / "report.json"
+            runner.save(report, dict(candidate=old_head, verdict="accepted", criteria=[]))
+            attempt = dict(role="verifier", revision=old_head, outcome="exited", report=str(report),
+                           review_sha256=hashlib.sha256(report.read_bytes()).hexdigest())
+            state = dict(phase="awaiting-review", claim=claim, owner=owner, workspace="workspace",
+                         id="sample", branch="feature", candidate=old_head, base="base",
+                         verification_ci=url, reissued_from="earlier", contract=dict(max_attempts=3, acceptance=[]),
+                         integrated={}, attempts=[attempt])
+            runner.save(folder / "recovery.txt", dict(pr=7, external_findings={
+                "19": hashlib.sha256(body.encode()).hexdigest()}))
+            receipt = folder / "approval.json"
+            with patch.object(runner, "REVIEW_DIR", folder), patch.dict(os.environ, CODEX_THREAD_ID=owner):
+                runner.save(receipt, dict(action="recover-review", owner=owner, claim=claim,
+                            previous=old_head, candidate=head, evidence_sha256=runner.recovery_digest()))
+                def recover(candidate, remote):
+                    with patch.object(runner, "recovery_candidate", return_value=candidate), \
+                         patch.object(runner, "github_api", side_effect=lambda path: {
+                             "actions/runs/42": run, "pulls/7": pr, "pulls/comments/19": remote}[path]):
+                        return runner.recover_review(folder, state, receipt, [state], {}, folder/"checkout")
+                for bad in (dict(comment, original_commit_id=head), dict(comment, body="edited"),
+                            dict(comment, user={"login":"other"}), dict(comment, pull_request_url="other"),
+                            dict(comment, in_reply_to_id=5)):
+                    with self.assertRaisesRegex(ValueError, "finding identity"):
+                        recover(head, bad)
+                with self.assertRaises(ValueError):
+                    recover(old_head, comment)
+                with patch.dict(association, number=8), self.assertRaisesRegex(ValueError, "hosted run"):
+                    recover(head, comment)
+                archive = folder / (claim + ".json")
+                self.assertFalse(archive.exists())
+                recovered = recover(head, comment)
+                self.assertEqual(recovered["reissued_from"], claim)
+                self.assertEqual(recovered["attempts"], [])
+                self.assertEqual(recovered["external_review_pr"], {"number":7, "target":"main"})
+                runner.check_review_pr(recovered, 7, "main")
+                for number, target in ((8, "main"), (7, "another")):
+                    with self.assertRaisesRegex(ValueError, "approved external finding PR"):
+                        runner.check_review_pr(recovered, number, target)
+                following = runner.reissued_state({}, recovered, head, {}, "")
+                self.assertEqual(following["external_review_pr"], recovered["external_review_pr"])
+                self.assertEqual(json.loads(archive.read_bytes())["attempts"], [attempt])
+
     def test_abandonment_requires_owner_authorization_and_keeps_history(self):
         state = {"phase": "implementing", "id": "sample", "claim": "unique",
                  "integrated": {}, "attempts": [{"outcome": "timeout"}]}
