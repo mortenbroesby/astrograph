@@ -148,8 +148,7 @@
     "replay_review.py": "52496823b5b5aeaf2b93efe0707a8a3d6e95ae389043220d79509b3d2ef8caca",
     "score_qualification.py": "0c099341dcedf8ac3df7250999ba61d2a8838edc96fb3d5aed60ba437e67d074",
     "shared_inputs.py": "7b684bb75e86d59acb488943cb3bc24c8aa2ae3430ee1a8eb4ac32af124bb3b1",
-    "test_corrections.py": "468cfa79b95d4c3cc1fc421b9db6882e9b02036214bb5233e1cb24bfbb720486",
-    "test_retained_inputs.py": "9884d8d9602ebbc24940bda0d331d56c5728e8cbca75336417e3ca2480ec2d28",
+    "test_corrections.py": "14345a210a75fcb9ea8ee14b3731ff194dc56b696d0736afa0b5b976e144c1b5",
     "verify_citation_controls.py": "2f7334ab13730b715ff4cef1d7c1e43129814c6cf01375d410fe21bef597c4e2"
   },
   "restart_pins_sha256": "fd709a42ddcfc58b79ffcbf20367ffff8a1725efd3f49eb81f833352be541094",
