@@ -104,6 +104,8 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                         raise ValueError('Expected a captured payload object')
                     event[field] = value
             kind = event['type']
+            if first is None and kind in ('tool_call_started', 'tool_call_ended'):
+                raise ValueError('Tool event precedes the initial provider request')
             # Keep authenticated selection even if this invocation violates scope.
             if kind == 'tool_call_started':
                 call = event['invocation_payload']
@@ -138,7 +140,11 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                 if any(item.get('type') in ('function_call_output', 'custom_tool_call_output')
                        and not isinstance(item.get('call_id'), str) for item in request['input']):
                     raise ValueError('Invalid provider output identity')
-                if first is None:
+                initial = first is None
+                if initial:
+                    if any(item.get('type') in ('function_call_output', 'custom_tool_call_output')
+                           for item in request['input']):
+                        raise ValueError('Initial provider request contains tool output')
                     if configs != 1 or not thread:
                         raise ValueError('Missing initial scope or thread')
                     assess.first_request.verify(request, plan['argv'][-1], pins['model'], pins['effort'], schema)
@@ -149,9 +155,10 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                     first = request
                 if request['model'] != pins['model'] or request['reasoning']['effort'] != pins['effort']:
                     raise ValueError('Continuation differs from frozen model or effort')
-                if request.get('previous_response_id') is not None and request['previous_response_id'] != preceding:
+                if not initial and (not preceding or request.get('previous_response_id') != preceding):
                     raise ValueError('Continuation differs from preceding authenticated response')
                 verify_continuation_offer(request, schema, offer)
+                preceding = None
                 if not errors:
                     linked = []
                     for item in request['input']:

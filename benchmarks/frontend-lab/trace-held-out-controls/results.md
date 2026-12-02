@@ -175,3 +175,12 @@ non-string text field and a non-string shell command each retained the first
 request, usage, eight earlier tool spans and 331 earlier shell lines. Each
 excluded the final 577 lines. The healthy replay reproduced the previous
 output digest. [Correction receipts](review-corrections.json)
+
+### Provider request ordering
+
+All eight retained traces began without a tool result. Each of the 33 later
+requests referenced the preceding completed response. The normal scorer now
+checks both conditions before crediting delivery. Four additional disposable
+controls exercised an early call, initial tool output, and a missing or null
+continuation reference with an explicit tool offer. All sixteen controls passed.
+The clean eight-session replay remained byte-identical.

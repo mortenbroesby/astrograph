@@ -44,9 +44,30 @@ def run(inputs):
         assert replay(['--capture-copy', str(copy)]) == baseline
         for fault in ('model', 'effort', 'offer', 'digest', 'namespace', 'shell-scope',
                       'malformed-payload', 'malformed-tail', 'malformed-event',
-                      'shell-output-bool', 'shell-text-type', 'shell-command-type'):
+                      'shell-output-bool', 'shell-text-type', 'shell-command-type',
+                      'missing-previous', 'null-previous', 'early-call', 'initial-output'):
             rows = [json.loads(line) for line in trace_raw.splitlines()]
-            if fault in ('model', 'effort', 'offer', 'digest', 'malformed-payload', 'shell-output-bool', 'shell-text-type'):
+            initial_request = next(r['payload'] for r in rows if r['payload']['type']=='inference_started')
+            initial_file = trace.parent/initial_request['request_payload']['path']
+            initial_raw = initial_file.read_bytes()
+            if fault == 'early-call':
+                i = next(i for i, r in enumerate(rows) if r['payload']['type']=='inference_started')
+                call = next(r for r in rows if r['payload']['type']=='tool_call_started')
+                rows.insert(i, call)
+            elif fault == 'initial-output':
+                request = json.loads(initial_raw)
+                request['input'].append({'type':'function_call_output','call_id':'early','output':'early'})
+                initial_file.write_text(json.dumps(request))
+            elif fault in ('missing-previous', 'null-previous'):
+                request = json.loads(payload_raw)
+                del request['previous_response_id']
+                if fault == 'null-previous':
+                    request['previous_response_id'] = None
+                first = json.loads(initial_raw)
+                request['tools'] = [*first.get('tools', []),
+                                    *(tool for frame in first['input'] for tool in frame.get('tools', []))]
+                payload.write_text(json.dumps(request))
+            elif fault in ('model', 'effort', 'offer', 'digest', 'malformed-payload', 'shell-output-bool', 'shell-text-type'):
                 request = json.loads(payload_raw)
                 if fault in ('shell-output-bool', 'shell-text-type'):
                     item, = request['input']
@@ -97,6 +118,13 @@ def run(inputs):
             observed = replay(['--capture-copy', str(copy)])
             row = next(r for r in observed['rows'] if r['slot']==8)
             before, after = original['transport'], row['transport']
+            if fault in ('early-call', 'initial-output'):
+                assert not after['first_request'] and not after.get('exact_spans')
+                assert not row['cited_astrograph_spans'] and observed['outcome']=='stopped'
+                results.append(dict(fault=fault, first_request=False, outcome='stopped'))
+                initial_file.write_bytes(initial_raw)
+                trace.write_bytes(trace_raw)
+                continue
             assert after['first_request'], (fault, after)
             assert not after['protocol_verified'], (fault, after)
             assert after['exact_spans'] == before['exact_spans'], fault

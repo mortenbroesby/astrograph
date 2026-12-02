@@ -444,5 +444,48 @@
       "exercise_capture.py": "305d3b8c115a07fcaaa15c05aae7ee2aeddc7e6997573a97cf43372da985086c",
       "qualification_transport.py": "ceaf920e7aa28ffc3757dd24f0d53ed91d934ab4294d0ec0c15e615241f4f329"
     }
+  },
+  "request_order_correction": {
+    "base": "a825ad4f7404709c44b2ab0a832a3910d36a0ac5",
+    "additional_controls": [
+      {
+        "fault": "missing-previous",
+        "first_request": true,
+        "earlier_spans": 8,
+        "shell_lines": 331,
+        "usage_preserved": true,
+        "selected_calls": 4,
+        "outcome": "stopped",
+        "packets_prepared": 8,
+        "errors": [
+          "inference_started: ValueError: Continuation differs from preceding authenticated response"
+        ]
+      },
+      {
+        "fault": "null-previous",
+        "first_request": true,
+        "earlier_spans": 8,
+        "shell_lines": 331,
+        "usage_preserved": true,
+        "selected_calls": 4,
+        "outcome": "stopped",
+        "packets_prepared": 8,
+        "errors": [
+          "inference_started: ValueError: Continuation differs from preceding authenticated response"
+        ]
+      },
+      {
+        "fault": "early-call",
+        "first_request": false,
+        "outcome": "stopped"
+      },
+      {
+        "fault": "initial-output",
+        "first_request": false,
+        "outcome": "stopped"
+      }
+    ],
+    "clean_replay_sha256": "1260ffcb48bf04bebeb7314a4b5b868c18e63b4c53eef80d698baa23d0923965",
+    "provider_dispatches": 0
   }
 }
