@@ -46,14 +46,15 @@ def run(root, source, binary, catalog):
     frozen = json.loads(frozen_path.read_bytes())
     frozen['dependency_sha256']['benchmarks/frontend-lab/trace-evidence-handoff/trial.py'] = '0' * 64
     changed(frozen_path, json.dumps(frozen).encode(), 'Prospective freeze differs')
-    reservation = stages[0] / 'launch.json'
-    with reservation.open('x') as output:
-        output.write('{}')
-    try:
-        verify('Reservation already used')
-        checks.append('Reservation already used')
-    finally:
-        reservation.unlink()
+    for name in ('launch.json', 'events', 'stderr'):
+        artifact = stages[0] / name
+        with artifact.open('x') as output:
+            output.write('{}')
+        try:
+            verify('Reservation already used')
+            checks.append('Rejected stale stage artifact: '+name)
+        finally:
+            artifact.unlink()
     tool = stages[0] / 'tools/unexpected'
     with tool.open('x') as output:
         output.write('')

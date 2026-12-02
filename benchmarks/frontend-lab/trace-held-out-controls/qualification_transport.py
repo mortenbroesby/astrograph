@@ -80,7 +80,8 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
         raise ValueError('Missing or ambiguous trace')
     trace = traces[0]
     errors, events, calls = [], [], []
-    shell_calls, shell_runtime, shell_receipts, shell = {}, {}, {}, set()
+    native_calls, native_ids = {}, set()
+    shell_calls, shell_receipts, shell = {}, {}, set()
     first, preceding, thread, configs = None, None, None, 0
     active_inference = None
     seen_inferences, seen_responses = set(), set()
@@ -90,6 +91,39 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
             or not isinstance(rollout, str) or not rollout):
         raise ValueError('Invalid native rollout manifest')
     issued, pending, seen_call_ids = {}, [], set()
+
+    def record_native_event(event):
+        # Observe well-formed native selections and terminals in capture order,
+        # independently of whether a provider request later authenticates delivery.
+        runtime = event.get('tool_call_id')
+        if not isinstance(runtime, str) or not runtime:
+            raise ValueError('Invalid native runtime identity')
+        if event['type'] == 'tool_call_started':
+            cid = event.get('model_visible_call_id')
+            call = event['invocation_payload']
+            if (not isinstance(cid, str) or not cid or cid in native_ids or runtime in native_calls
+                    or not isinstance(call.get('tool_name'), str)):
+                raise ValueError('Invalid or duplicate native tool start')
+            native_ids.add(cid)
+            native_calls[runtime] = dict(tool_call_id=runtime, call_id=cid, namespace=call.get('tool_namespace'),
+                                         name=call['tool_name'])
+            calls.append(call)
+            events.append(dict(payload=event))
+        else:
+            start = native_calls.get(runtime)
+            if start is None or 'terminal_state' in start:
+                raise ValueError('Native terminal without one open runtime start')
+            # Consume a paired terminal exactly once, including a malformed receipt.
+            # The selected-tool report preserves its invalid state without source.
+            start['terminal_state'] = 'invalid'
+            events.append(dict(payload=event))
+            result = event['result_payload']
+            item = result['response_item']
+            if (result['type'] != 'direct_response' or event['status'] not in ('completed', 'failed')
+                    or item['type'] != 'function_call_output' or item['call_id'] != start['call_id']
+                    or 'output' not in item):
+                raise ValueError('Invalid native terminal receipt')
+            start['terminal_state'] = event['status']
 
     def accept_tool_event(event):
         kind = event['type']
@@ -102,7 +136,6 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                     or call['payload']['type'] != 'function'
                     or call['payload']['arguments'] != emitted['arguments']):
                 raise ValueError('Tool start differs from the issuing provider response')
-            calls.append(call)
             namespace = call.get('tool_namespace')
             allowed = {None, 'functions'} | ({'mcp__astrograph'} if schema else set())
             if (namespace not in allowed or call.get('tool_name') not in audit.EXPECTED_TOOLS.get(
@@ -115,26 +148,13 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                     raise ValueError('Invalid shell command')
                 if not isinstance(cid, str) or not cid or cid in shell_calls:
                     raise ValueError('Invalid shell call identity')
-                runtime_id = event.get('tool_call_id')
-                if not isinstance(runtime_id, str) or not runtime_id or runtime_id in shell_runtime:
-                    raise ValueError('Invalid shell runtime identity')
-                shell_runtime[runtime_id] = cid
                 shell_calls[cid] = call
             if not audit.shell_scope(call, corpus):
                 raise ValueError('Shell call differs from frozen scope')
         elif kind == 'tool_call_ended':
-            if not isinstance(event.get('tool_call_id'), str):
-                raise ValueError('Invalid terminal tool-call identity')
-            cid = shell_runtime.get(event['tool_call_id'])
-            if cid is not None:
-                result = event['result_payload']
-                item = result['response_item']
-                if (cid in shell_receipts or result['type'] != 'direct_response'
-                        or event['status'] not in ('completed', 'failed')
-                        or item['type'] != 'function_call_output' or item['call_id'] != cid):
-                    raise ValueError('Invalid shell terminal receipt')
-                shell_receipts[cid] = (event['status'], item['output'])
-        events.append(dict(payload=event))
+            cid = native_calls[event['tool_call_id']]['call_id']
+            if cid in shell_calls:
+                shell_receipts[cid] = (event['status'], event['result_payload']['response_item']['output'])
 
     for seq, row in enumerate(bounded_rows(trace, errors), 1):
         event = row.get('payload', {})
@@ -152,6 +172,12 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
             if not isinstance(event, dict):
                 raise ValueError('Expected a trace payload object')
             event = dict(event)
+        except ERRORS as error:
+            if first is None:
+                raise ValueError(f'Initial session proof failed: {error}') from error
+            errors.append(f'Invalid native envelope: {type(error).__name__}: {error}')
+            break
+        try:
             for field, kind in PAYLOADS.items():
                 if field in event:
                     ref = event[field]
@@ -165,11 +191,16 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
             if first is None and kind in ('tool_call_started', 'tool_call_ended'):
                 raise ValueError('Tool event precedes the initial provider request')
             if kind in ('tool_call_started', 'tool_call_ended'):
+                record_native_event(event)
+                if errors:
+                    continue
                 # Streamed calls may start and finish before their inference completes.
                 if active_inference is not None:
                     pending.append(event)
                 else:
                     accept_tool_event(event)
+                continue
+            elif errors:
                 continue
             elif event.get('event_type') == 'session_configured':
                 configs += 1
@@ -262,7 +293,8 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
                 raise ValueError(f'Initial session proof failed: {error}') from error
             label = event.get('type', 'unknown') if isinstance(event, dict) else 'malformed payload'
             errors.append(f'{label}: {type(error).__name__}: {error}')
-            break
+            # Only native inventory is observed from here. No subsequent request
+            # reaches delivery decoding or contributes shell source lines.
     if issued:
         errors.append('Provider-emitted tool call has no native start')
     if shell_calls.keys() - shell_receipts.keys():
@@ -271,7 +303,7 @@ def authenticated_prefix(stage, plan, pins, schema, offer):
         errors.append('Missing inference completion')
     if first is None:
         raise ValueError('No verified first request')
-    return trace, events, calls, errors, shell
+    return trace, events, calls, errors, shell, list(native_calls.values())
 
 
 def calls_for_attempt(stage, decode, assess, events=None):
@@ -365,7 +397,7 @@ def verify(plan, pins, decode, capture_copy=None):
     candidate = plan['frozen_arm']=='candidate'
     schema = pins['available_schema_sha256'] if candidate else None
     offer = pins['full_offer_sha256'][plan['frozen_arm']]
-    trace, events, calls, errors, shell = authenticated_prefix(stage, plan, pins, schema, offer)
+    trace, events, calls, errors, shell, inventory = authenticated_prefix(stage, plan, pins, schema, offer)
     outcomes = calls_for_attempt(stage, decode, assess, events=events)
     if any(row['state'] in ('unobserved','invalid','undecodable') for row in outcomes):
         errors.append('Incomplete or invalid selected-tool evidence')
@@ -381,4 +413,5 @@ def verify(plan, pins, decode, capture_copy=None):
                 name=c.get('tool_name')) for c in calls],
                 astrograph_calls={row['call_id']:row['tool'] for row in outcomes},
                 calls=outcomes, exact_spans=spans, shell_delivered_lines=sorted(shell),
-                event_sha256=assess.trial.sha(stage/'events')), shell
+                event_sha256=assess.trial.sha(stage/'events'),
+                **({'native_inventory': inventory} if errors else {})), shell

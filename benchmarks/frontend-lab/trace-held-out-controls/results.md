@@ -202,3 +202,9 @@ The healthy eight-session replay remained byte-identical (SHA-256 `1260ffcb48bf0
 The scorer checks each trace row's schema, rollout and sequence against the capture. A runtime tool start also needs a matching function call in the provider response, including the call ID, namespace, name and arguments. In the retained traces, 25 of the 33 calls started before the corresponding inference completed, so the scorer holds those events until it can match the response. Shell output supplied as parts must contain text parts throughout.
 
 The clean replay reproduced the eight-session digest above. The capture controls change the rollout, sequence, schema, issued call, arguments or shell part type in disposable copies. The mixed-result controls include provider-issued calls so they continue to exercise result handling. [Capture controls](exercise_capture.py) · [Mixed-result controls](exercise_mixed.py)
+
+### Retained evidence and late faults
+
+The published replay verifies the blind grades and shuffled packets against their recorded digests. It verifies the archive digest and checks the retained scoring files against the archive before grading. The historical and corrected eight-session outputs still match their recorded digests, including the stopped result.
+
+A terminal receipt now requires a matching native start. After a later protocol fault, subsequent valid native starts and terminals remain visible in the inventory while source credit stays closed. An unused slot must contain exactly the four entries created during preparation. A stale output or dangling link therefore fails before launch. These checks use existing captures and disposable local fixtures. They add no provider sessions.

@@ -16,7 +16,7 @@ provider session. Locate `PRIVATE`, `SOURCE`, `BINARY`, `CATALOG`, `DECODER` and
 "$DECODER_PYTHON" -B benchmarks/frontend-lab/trace-held-out-controls/exercise_mixed.py
 "$DECODER_PYTHON" -B benchmarks/frontend-lab/trace-held-out-controls/exercise_capture.py
 python3 -B benchmarks/frontend-lab/trace-held-out-controls/replay_restart.py
-python3 -B -m unittest discover -s benchmarks/frontend-lab/trace-held-out-controls -p 'test_corrections.py' -v
+python3 -B -m unittest discover -s benchmarks/frontend-lab/trace-held-out-controls -p 'test_*.py' -v
 ```
 
 `replay_review.py --historical` authenticates the unchanged freeze, dependencies
@@ -106,7 +106,7 @@ python3 -B benchmarks/frontend-lab/trace-held-out-controls/check_preparation.py 
 
 The control replay must equal `citation-controls.json` as parsed JSON, including
 all question and answer digests. The roster checker reconstructs each command,
-checks the staged source, wrapper and client, and requires unused reservations.
+checks the staged source, wrapper and client, and accepts only the original plan, corpus, tools and cache entries in each unused stage.
 `check_preparation.py` temporarily mutates private preparation files, verifies
 rejection and restores each file, then verifies the restored preparation. Run
 this before independent freeze review, never against a dispatched roster.
@@ -140,6 +140,6 @@ and remaining work.
 
 ## Score the live sessions
 
-After all eight terminal receipts exist, run `score_qualification.py packets PRIVATE` once. Export the shuffled verbatim packets, matching immutable sources, rubric and material facts to an isolated reviewer. Render its input with `grader_input.py EXPORT`. Keep the arm key, tool history and original questions outside that export. Bind the independent grades to the original answer bytes, then run `score_qualification.py score PRIVATE --decoder DECODER` with the pinned decoder environment. The full stock tool offers are recorded in [tool-offers.json](tool-offers.json). The available arm includes the stock MCP resource helpers. Report any selections separately from calls to Astrograph.
+After all eight terminal receipts exist, run `score_qualification.py packets PRIVATE` once. Export the shuffled verbatim packets, matching immutable sources, rubric and material facts to an isolated reviewer. Render its input with `grader_input.py EXPORT`. Keep the arm key, tool history and original questions outside that export. Bind the independent grades to the original answer bytes, then run `score_qualification.py score PRIVATE --decoder DECODER --prepublication` with the pinned decoder environment for the first score, before publishing receipts. Subsequent scoring verifies the archived observations and published blind grade and packet digests. The full stock tool offers are recorded in [tool-offers.json](tool-offers.json). The available arm includes the stock MCP resource helpers. Report any selections separately from calls to Astrograph.
 
 The live qualification stopped. The [measured result](results.md) links all eight judgments and the separate query replay. For read-only reproduction use the retained paths in the owning worktree’s ignored `target/replay-review/inputs.json`, with the private roster and pinned decoder interpreter. The [receipts](receipts.json) identify the exact inputs, grades and private capture archive by digest. Use the supported historical command above for exact reproduction of [observations.json](observations.json); the corrected score adds explicit protocol and shell evidence fields.

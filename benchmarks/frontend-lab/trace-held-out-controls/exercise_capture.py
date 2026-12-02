@@ -42,7 +42,7 @@ def run(inputs):
         payload_raw = payload.read_bytes()
         # Identity-only copy must reproduce the real observations exactly.
         assert replay(['--capture-copy', str(copy)]) == baseline
-        for fault in ('foreign-rollout', 'repeated-seq', 'unknown-schema', 'unissued-call',
+        for fault in ('orphan-terminal', 'duplicate-terminal', 'early-semantic-fault', 'early-payload-digest', 'foreign-rollout', 'repeated-seq', 'unknown-schema', 'unissued-call',
                       'changed-provider-arguments', 'shell-nontext-part', 'missing-shell-receipt', 'different-shell-receipt', 'model', 'effort', 'offer', 'digest', 'namespace', 'shell-scope',
                       'malformed-payload', 'malformed-tail', 'malformed-event',
                       'shell-output-bool', 'shell-text-type', 'shell-command-type',
@@ -52,7 +52,31 @@ def run(inputs):
             initial_file = trace.parent/initial_request['request_payload']['path']
             initial_raw = initial_file.read_bytes()
             restored = {}
-            if fault in ('foreign-rollout', 'repeated-seq', 'unknown-schema'):
+            if fault in ('orphan-terminal', 'duplicate-terminal'):
+                terminal = next(r for r in rows if r['payload']['type'] == 'tool_call_ended')
+                extra = dict(terminal['payload'])
+                if fault == 'orphan-terminal':
+                    extra['tool_call_id'] = 'absent-runtime-start'
+                rows.append(dict(terminal, seq=len(rows) + 1, payload=extra))
+            elif fault in ('early-semantic-fault', 'early-payload-digest'):
+                # The second request would first deliver Astrograph output. Later calls,
+                # terminal receipts and fallbacks remain readable, but prove no source.
+                second = [r['payload'] for r in rows if r['payload']['type']=='inference_started'][1]
+                ref = second['request_payload']
+                target = trace.parent/ref['path']
+                if fault == 'early-payload-digest':
+                    ref['sha256'] = '0' * 64
+                else:
+                    restored[target] = target.read_bytes()
+                    request = json.loads(restored[target])
+                    request['model'] = 'wrong-model'
+                    target.write_text(json.dumps(request))
+                    ref['sha256'] = sha256(target.read_bytes()).hexdigest()
+                    later_call = [r['payload'] for r in rows if r['payload']['type']=='tool_call_started'][1]
+                    later_terminal = next(r['payload'] for r in rows if r['payload']['type']=='tool_call_ended'
+                                          and r['payload']['tool_call_id'] == later_call['tool_call_id'])
+                    later_terminal['status'] = 'failed'
+            elif fault in ('foreign-rollout', 'repeated-seq', 'unknown-schema'):
                 index = max(i for i, r in enumerate(rows) if r['payload']['type'] == 'inference_started')
                 if fault == 'foreign-rollout':
                     rows[index]['rollout_id'] = 'another-rollout'
@@ -199,12 +223,30 @@ def run(inputs):
             if fault in ('missing-shell-receipt', 'different-shell-receipt'):
                 assert any('Shell provider output differs from terminal receipt' in error
                            for error in after['protocol_errors']), fault
-            assert after['exact_spans'] == before['exact_spans'], fault
+            if fault in ('early-semantic-fault', 'early-payload-digest'):
+                semantic = fault == 'early-semantic-fault'
+                reason = 'model or effort' if semantic else 'Payload digest differs'
+                assert reason in after['protocol_errors'][0]
+                second_state = 'failed' if semantic else 'completed'
+                assert after['selected_tools'] == before['selected_tools']
+                assert after['astrograph_calls'] == before['astrograph_calls']
+                assert not after['exact_spans'] and not after['shell_delivered_lines']
+                assert all(call['state'] == 'unobserved' and not call['exact_spans'] for call in after['calls'])
+                assert [call.get('terminal_state') for call in after['calls']] == ['completed', second_state]
+                assert len(after['native_inventory']) == len(before['selected_tools'])
+                assert [item.get('terminal_state') for item in after['native_inventory']] == [
+                    'completed', second_state, 'completed', 'completed']
+            else:
+                assert after['exact_spans'] == before['exact_spans'], fault
+            if fault in ('orphan-terminal', 'duplicate-terminal'):
+                assert any('terminal without one open runtime start' in e for e in after['protocol_errors'])
+
             assert after['provider_usage'] == before['provider_usage'], fault
             assert after['astrograph_calls'] == before['astrograph_calls'], fault
             assert set(map(tuple, after['shell_delivered_lines'])) <= set(map(tuple, before['shell_delivered_lines']))
             expected_shell = (set(map(tuple, before['shell_delivered_lines']))
-                              if fault in ('malformed-tail','malformed-event') else earlier_shell)
+                              if fault in ('malformed-tail','malformed-event', 'orphan-terminal', 'duplicate-terminal')
+                              else set() if fault in ('early-semantic-fault', 'early-payload-digest') else earlier_shell)
             assert set(map(tuple, after['shell_delivered_lines'])) == expected_shell, fault
             assert row['terminal']==original['terminal'] and row['answer_sha256']==original['answer_sha256']
             assert observed['outcome']=='stopped' and not observed['measured_savings']

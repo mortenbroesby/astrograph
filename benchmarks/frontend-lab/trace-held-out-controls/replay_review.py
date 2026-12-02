@@ -31,8 +31,9 @@ def main():
     import score_qualification as corrected
     private = Path(inputs['private_stages']).resolve(strict=True)
     rows = corrected.retained_rows(private)
-    scorer = corrected
+    archive = Path(inputs["preserved_capture"])
     if args.historical:
+        corrected.verify_retained(private, archive)
         # Compile exact frozen originals with their original logical filenames.
         # This preserves path-based source/receipt identity after an ordinary squash.
         for name in ('qualification_transport', 'score_qualification'):
@@ -41,8 +42,9 @@ def main():
             sys.modules[name] = module
             raw = (HERE/'historical'/(name+'.py')).read_bytes()
             exec(compile(raw, module.__file__, 'exec'), module.__dict__)
-        scorer = sys.modules['score_qualification']
-    result = scorer.score(private, rows, decode)
+        result = sys.modules['score_qualification'].score(private, rows, decode)
+    else:
+        result = corrected.score(private, rows, decode, archive=archive)
     if args.historical and result != json.loads((HERE/'observations.json').read_bytes()):
         raise ValueError('Historical observation differs')
     print(json.dumps(result, indent=2, ensure_ascii=False))

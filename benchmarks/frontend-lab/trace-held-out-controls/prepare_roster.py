@@ -76,6 +76,11 @@ def ordered_stages(root):
     return [stage for _, stage in sorted(entries)]
 
 
+def require_unused_stage(stage):
+    require({entry.name for entry in stage.iterdir()} == {'plan.json', 'corpus', 'tools', 'cache'},
+            'Reservation already used or stage inventory differs')
+
+
 def check(root, source, binary, catalog):
     settings, client = preflight.pins(binary, catalog)
     require_executable(binary)
@@ -110,8 +115,7 @@ def check(root, source, binary, catalog):
                     and (tools / 'astrograph-local').resolve(strict=True) == binary
                     and (tools / 'codex').is_symlink()
                     and (tools / 'codex').resolve(strict=True) == client, 'Staged launcher differs')
-        require(not any((stage / p).exists() for p in
-                ('launch.json', 'terminal.json', 'process.json')), 'Reservation already used')
+        require_unused_stage(stage)
         rows.append(dict(slot=index, control=name, version=version, arm=arm,
             private_stage=stage.name, plan_sha256=trial.sha(stage / 'plan.json'),
             source_pin=expected['source_pin'], question_sha256=expected['question_sha256']))
