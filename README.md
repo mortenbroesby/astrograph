@@ -84,7 +84,7 @@ MIT. See [LICENSE](./LICENSE).
 
 ## 🙏 Acknowledgements
 
-- [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) and its grammar maintainers for local, structured parsing
+- [Oxc](https://oxc.rs/) for TypeScript and TSX parsing and lexical binding analysis
 - the [Model Context Protocol](https://modelcontextprotocol.io/) ecosystem for a common agent integration surface
 - the open-source maintainers whose work makes local-first developer tooling possible
 

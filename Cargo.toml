@@ -20,11 +20,15 @@ path = "rust/tests/cli.rs"
 serde_json = "1"
 globset = "0.4"
 ignore = "0.4"
-tree-sitter = "0.27.2"
-tree-sitter-typescript = "0.23.2"
 rusqlite = { version = "0.43.0", features = ["bundled"] }
 blake3 = "1.8.8"
 serde = { version = "1.0.229", features = ["derive"] }
+oxc_allocator = "=0.110.0"
+oxc_parser = "=0.110.0"
+oxc_semantic = "=0.110.0"
+oxc_span = "=0.110.0"
+oxc_ast = "=0.110.0"
+oxc_ast_visit = "=0.110.0"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

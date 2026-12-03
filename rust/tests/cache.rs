@@ -99,6 +99,39 @@ fn fresh_server_reuses_current_declarations() -> Result<(), Box<dyn std::error::
 }
 
 #[test]
+fn declaration_cache_respects_module_and_definition_modes() -> Result<(), Box<dyn std::error::Error>>
+{
+    let tmp = std::env::temp_dir().join(format!("astrograph-module-cache-{}", std::process::id()));
+    let root = tmp.join("repo");
+    let cache = tmp.join("cache");
+    fs::create_dir_all(&root)?;
+    fs::create_dir(&cache)?;
+    // The identical content is valid in a CommonJS wrapper and invalid in an ES module.
+    let source = "function candidate() {}\nreturn;\n";
+    for file in ["common.CTS", "module.mts"] {
+        fs::write(root.join(file), source)?;
+    }
+    fs::write(root.join("api.D.TS"), "export const candidate: number;")?;
+    fs::write(root.join("app.ts"), "export const candidate: number;")?;
+    let baseline = search(&root, None, "candidate", "declarations")?.0;
+    let hits = &baseline["result"]["structuredContent"]["hits"];
+    let paths = hits
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|h| h["path"].as_str().unwrap())
+        .collect::<Vec<_>>();
+    assert_eq!(paths, ["api.D.TS", "common.CTS"]);
+    // Warm without a name hit, exercising the deferred parser in the index worker.
+    search(&root, Some(&cache), "absent", "declarations")?;
+    let (warm, stats) = search(&root, Some(&cache), "candidate", "declarations")?;
+    assert_eq!(warm, baseline);
+    assert!(stats.contains("parsed=0 reused=4"), "{stats}");
+    fs::remove_dir_all(tmp)?;
+    Ok(())
+}
+
+#[test]
 fn lexical_statistics_follow_live_membership_across_restarts()
 -> Result<(), Box<dyn std::error::Error>> {
     let tmp = std::env::temp_dir().join(format!("astrograph-lexical-test-{}", std::process::id()));

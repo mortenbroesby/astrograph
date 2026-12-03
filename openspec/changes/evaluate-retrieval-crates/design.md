@@ -23,6 +23,9 @@ Astrograph pins Rust 1.90. Criterion 0.8.2 declares Rust 1.86 and MIT/Apache-2.0
 
 Cargo on Rust 1.90 selected Oxc parser 0.110.0 while reporting 0.160.0 as latest. Treat version and toolchain drift as part of the tradeoff. SWC 48.1.0 reports no declared minimum Rust version in its package metadata. Neither alternative was compiled in this trial.
 
+**Use-site binding decision.** Use Oxc semantic analysis for TS/TSX navigation from a supported call or JSX use to a named import. Match the reference and binding to the original source bytes. Oxc also supplies the import, use, and export spans and extracts declarations for search and indexing. Parse the importing file once and run semantic analysis only when a caller requests use-site verification. The existing module resolver verifies the destination. The [binding comparison](../../../benchmarks/declaration-trial/oxc-bindings.md) shows where scope resolution recovers an otherwise missed link and records the dependency cost.
+
+
 ## Experiment sequence
 
 First establish that a fresh Codex session can call the current tool, then measure unprompted adoption separately. Compare scan methods on the same pinned source and hardware. For parser trials freeze a held-out picker-to-draft task with a duplicate symbol, a renamed import, a TSX callback, malformed code and a post-edit case. Compare lexical blocks with syntax spans under the same serialized budget. Record required evidence recovered, false links, missed evidence, fallback reads, tokens and latency. Retain or reject each candidate with the raw results. Keep semantic search, persistent indexes and parallel traversal conditional on a measured gap.

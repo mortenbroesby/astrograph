@@ -1,5 +1,6 @@
 use crate::walker;
 use globset::GlobMatcher;
+use oxc_span::SourceType;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io;
@@ -130,11 +131,11 @@ pub(crate) enum PendingSource {
     Lexical(String),
     Declaration {
         source: String,
-        tsx: bool,
+        syntax: SourceType,
     },
     Extracted {
         source: String,
-        tsx: bool,
+        syntax: SourceType,
         records: crate::declarations::Declarations,
     },
 }
@@ -180,22 +181,21 @@ impl Warmup {
                     None => return,
                 };
                 let Some(index) = index else { return };
-                let mut parser = tree_sitter::Parser::new();
                 for entry in sources {
                     match entry {
                         PendingSource::Lexical(source) => {
-                            let key = index.key(false, &source);
+                            let key = index.key(None, &source);
                             index.write(&key, &FilePostings::build(&source));
                         }
                         PendingSource::Extracted {
                             source,
-                            tsx,
+                            syntax,
                             records,
                         } => {
-                            index.write(&index.key(tsx, &source), &records);
+                            index.write(&index.key(Some(syntax), &source), &records);
                         }
-                        PendingSource::Declaration { source, tsx } => {
-                            crate::declarations::populate(&index, &mut parser, &source, tsx);
+                        PendingSource::Declaration { source, syntax } => {
+                            crate::declarations::populate(&index, &source, syntax);
                         }
                     }
                 }
@@ -355,7 +355,7 @@ pub(crate) fn search(
         let path_words = words(&path.to_string_lossy());
         let cached: Option<FilePostings> = index
             .as_ref()
-            .and_then(|db| db.read(&db.key(false, &source)));
+            .and_then(|db| db.read(&db.key(None, &source)));
         let mut path_counts = vec![0; terms.len()];
         for token in &path_words {
             if let Ok(j) = terms.binary_search(&token) {

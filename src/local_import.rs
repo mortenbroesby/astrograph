@@ -5,24 +5,30 @@ use std::{
     io,
     path::{Path, PathBuf},
 };
-use tree_sitter::{Node, Parser};
+mod destination;
 
-fn parse(path: &Path, source: &str) -> Option<tree_sitter::Tree> {
-    let language = match path.extension()?.to_str()? {
-        "ts" => tree_sitter_typescript::LANGUAGE_TYPESCRIPT,
-        "tsx" => tree_sitter_typescript::LANGUAGE_TSX,
-        _ => return None,
-    };
-    let mut parser = Parser::new();
-    parser.set_language(&language.into()).ok()?;
-    let tree = parser.parse(source, None)?;
-    (!tree.root_node().has_error()).then_some(tree)
+use oxc_allocator::Allocator;
+use oxc_ast::{
+    AstKind,
+    ast::{ImportDeclarationSpecifier, ImportSpecifier, Program, Statement},
+};
+use oxc_span::{GetSpan, Span};
+
+fn parse<'a>(arena: &'a Allocator, path: &Path, source: &'a str) -> Option<Program<'a>> {
+    if !matches!(path.extension()?.to_str()?, "ts" | "tsx") {
+        return None;
+    }
+    let syntax = crate::declarations::source_type(path)?;
+    let parsed = oxc_parser::Parser::new(arena, source, syntax).parse();
+    (parsed.errors.is_empty() && !parsed.panicked).then_some(parsed.program)
 }
 
-fn endpoint(path: &Path, source: &str, node: Node<'_>) -> Value {
-    let range = node.byte_range();
-    json!({"path":path,"start_line":node.start_position().row+1,"end_line":node.end_position().row+1,
-        "start_byte":range.start,"end_byte":range.end,"excerpt":&source[range]})
+fn endpoint(path: &Path, source: &str, span: Span) -> Value {
+    let newlines = |s: &str| s.bytes().filter(|&b| b == b'\n').count();
+    let first = 1 + newlines(&source[..span.start as usize]);
+    let excerpt = span.source_text(source);
+    json!({"path":path,"start_line":first,"end_line":first+newlines(excerpt),
+        "start_byte":span.start,"end_byte":span.end,"excerpt":excerpt})
 }
 
 fn target_path(importer: &Path, specifier: &str) -> Option<PathBuf> {
@@ -144,55 +150,54 @@ fn config_allows_lookup(root: &Path, importer: &Path) -> bool {
     true
 }
 
-// A module-level import does not prove that the name at a particular use
-// resolves to it. Only accept simple reads when every other occurrence can
-// also be accounted for. Unsupported bindings keep the result unresolved.
 fn unique_use<'a>(
-    root: Node<'a>,
-    binding: Node<'a>,
+    program: &'a Program<'a>,
+    binding: &ImportSpecifier<'a>,
     source: &str,
-    name: &str,
     line: usize,
-) -> Option<Node<'a>> {
+) -> Option<Span> {
+    let mut starts = std::iter::once(0).chain(source.match_indices('\n').map(|(i, _)| i + 1));
+    let start = starts.nth(line.checked_sub(1)?)?;
+    let range = start..starts.next().unwrap_or(source.len());
+    let analyzed = oxc_semantic::SemanticBuilder::new()
+        .with_check_syntax_error(true)
+        .build(program);
+    if !analyzed.errors.is_empty() {
+        return None;
+    }
+    let semantic = analyzed.semantic;
+    let nodes = semantic.nodes();
     let mut matched = None;
-    let mut pending = vec![root];
-    let mut cursor = root.walk();
-    while let Some(node) = pending.pop() {
-        let kind = node.kind();
-        if kind == "with_statement" {
+    for node in nodes.iter() {
+        let AstKind::IdentifierReference(id) = node.kind() else {
+            continue;
+        };
+        if !range.contains(&(id.span.start as usize)) {
+            continue;
+        }
+        let eligible = match nodes.parent_kind(node.id()) {
+            AstKind::JSXExpressionContainer(_) => true,
+            AstKind::CallExpression(call) => call.callee.span() == id.span,
+            _ => false,
+        };
+        if !eligible {
+            continue;
+        }
+        if id.span.source_text(source).contains('\\') {
             return None;
         }
-        if node.child_count() != 0 {
-            pending.extend(node.named_children(&mut cursor));
-            continue;
-        }
-        if !kind.contains("identifier") || node == binding {
-            continue;
-        }
-        let spelling = &source[node.byte_range()];
-        if spelling.contains('\\') {
-            return None;
-        }
-        if spelling != name {
-            continue;
-        }
-        let parent = node.parent()?;
-        // A type query reads the type of the value. It cannot bind the runtime name.
-        if kind == "identifier" && parent.kind() == "type_query" {
-            continue;
-        }
-        let is_read = kind == "identifier"
-            && (parent.kind() == "jsx_expression"
-                || parent.kind() == "call_expression"
-                    && parent.child_by_field_name("function") == Some(node));
-        if !is_read {
-            return None;
-        }
-        if node.start_position().row + 1 == line && matched.replace(node).is_some() {
+        if id.name == binding.local.name && matched.replace(id).is_some() {
             return None;
         }
     }
-    matched
+    let id = matched?;
+    let symbol = binding.local.symbol_id.get()?;
+    (semantic
+        .scoping()
+        .get_reference(id.reference_id.get()?)
+        .symbol_id()
+        == Some(symbol))
+    .then_some(id.span)
 }
 
 pub(crate) fn follow(root: &Path, path: &Path, name: &str) -> io::Result<Value> {
@@ -214,72 +219,44 @@ pub(crate) fn follow_at(
     }
     let source = search::read_source(root, path)
         .ok_or_else(|| io::Error::other("cannot read import source"))?;
-    let tree = parse(path, &source)
+    let arena = Allocator::default();
+    let program = parse(&arena, path, &source)
         .ok_or_else(|| io::Error::other("unsupported or invalid import source"))?;
-    let mut found = Vec::new();
-    let mut cursor = tree.root_node().walk();
-    for statement in tree
-        .root_node()
-        .named_children(&mut cursor)
-        .filter(|n| n.kind() == "import_statement")
-    {
-        let Some(module) = statement.child_by_field_name("source") else {
+    let mut found = None;
+    for statement in &program.body {
+        let Statement::ImportDeclaration(import) = statement else {
             continue;
         };
-        let mut walk = statement.walk();
-        let mut stack = vec![statement];
-        while let Some(node) = stack.pop() {
-            if node.kind() == "import_specifier" {
-                let Some(original) = node.child_by_field_name("name") else {
-                    continue;
-                };
-                let local = node.child_by_field_name("alias").unwrap_or(original);
-                if &source[local.byte_range()] == name {
-                    found.push((
-                        statement,
-                        local,
-                        source[original.byte_range()].to_owned(),
-                        source[module.byte_range()].to_owned(),
-                    ));
-                }
-            } else {
-                stack.extend(node.named_children(&mut walk));
+        for specifier in import.specifiers.iter().flatten() {
+            if let ImportDeclarationSpecifier::ImportSpecifier(binding) = specifier
+                && binding.local.span.source_text(&source) == name
+                && found.replace((import, binding)).is_some()
+            {
+                return Ok(json!({"status":"unresolved","reason":"import not uniquely found"}));
             }
         }
     }
-    if found.len() != 1 {
+    let Some((site, binding)) = found else {
         return Ok(json!({"status":"unresolved","reason":"import not uniquely found"}));
-    }
-    let (site, local, original, quoted) = &found[0];
+    };
+    let original = binding.imported.span().source_text(&source);
     let use_site = if let Some(line) = use_line {
-        let type_only = [Some(*site), local.parent()]
-            .into_iter()
+        let type_only = site.import_kind.is_type() || binding.import_kind.is_type();
+        let Some(span) = (!type_only)
+            .then(|| unique_use(&program, binding, &source, line))
             .flatten()
-            .any(|n| {
-                let mut cursor = n.walk();
-                n.children(&mut cursor).any(|token| token.kind() == "type")
-            });
-        let Some(node) =
-            unique_use(tree.root_node(), *local, &source, name, line).filter(|_| !type_only)
         else {
             return Ok(
                 json!({"status":"unresolved","reason":"use site does not uniquely confirm this import"}),
             );
         };
-        Some(endpoint(path, &source, node))
+        Some(endpoint(path, &source, span))
     } else {
         None
     };
-    let import = endpoint(path, &source, *site);
+    let import = endpoint(path, &source, site.span);
     let unresolved = || json!({"status":"unresolved","kind":"import","import":import,"reason":"destination not uniquely confirmed"});
-    let Some(specifier) = quoted
-        .strip_prefix('\'')
-        .and_then(|s| s.strip_suffix('\''))
-        .or_else(|| quoted.strip_prefix('"').and_then(|s| s.strip_suffix('"')))
-    else {
-        return Ok(unresolved());
-    };
-    let Some(base) = target_path(path, specifier) else {
+    let Some(base) = target_path(path, site.source.value.as_str()) else {
         return Ok(unresolved());
     };
     if !config_allows_lookup(root, path) {
@@ -309,69 +286,24 @@ pub(crate) fn follow_at(
     let Some(target) = search::read_source(root, destination) else {
         return Ok(unresolved());
     };
-    if use_site.is_some()
-        && (destination.to_string_lossy().ends_with(".d.ts")
-            || extensionless && !has_unique_filename(&root.join(destination)))
-    {
+    if use_site.is_some() && extensionless && !has_unique_filename(&root.join(destination)) {
         return Ok(unresolved());
     }
-    let Some(tree) = parse(destination, &target) else {
+    let target_arena = Allocator::default();
+    let Some(target_program) = parse(&target_arena, destination, &target) else {
         return Ok(unresolved());
     };
-    let mut cursor = tree.root_node().walk();
-    let mut matches = Vec::new();
-    for export in tree
-        .root_node()
-        .named_children(&mut cursor)
-        .filter(|n| n.kind() == "export_statement")
-    {
-        let mut tokens = export.walk();
-        if export
-            .children(&mut tokens)
-            .any(|child| child.kind() == "default")
-        {
-            continue;
-        }
-        let Some(declaration) = export.child_by_field_name("declaration") else {
-            continue;
-        };
-        if let Some(binding) = declaration.child_by_field_name("name") {
-            if &target[binding.byte_range()] == original {
-                matches.push(declaration);
-            }
-        } else if matches!(
-            declaration.kind(),
-            "lexical_declaration" | "variable_declaration"
-        ) {
-            let mut children = declaration.walk();
-            for binding in declaration
-                .named_children(&mut children)
-                .filter(|n| n.kind() == "variable_declarator")
-            {
-                if binding
-                    .child_by_field_name("name")
-                    .is_some_and(|n| &target[n.byte_range()] == original)
-                {
-                    matches.push(binding);
-                }
-            }
-        }
-    }
-    if matches.len() != 1
-        || search::read_source(root, path).as_deref() != Some(&source)
+    let Some(span) = destination::find(&target_program, &target, original, use_site.is_some())
+    else {
+        return Ok(unresolved());
+    };
+    if search::read_source(root, path).as_deref() != Some(&source)
         || search::read_source(root, destination).as_deref() != Some(&target)
     {
         return Ok(unresolved());
     }
-    let destination_node = matches[0];
-    let mut result = json!({"status":"resolved","kind":"import","import":import,"destination":endpoint(destination, &target, destination_node)});
+    let mut result = json!({"status":"resolved","kind":"import","import":import,"destination":endpoint(destination, &target, span)});
     if let Some(use_site) = use_site {
-        if !matches!(
-            destination_node.kind(),
-            "function_declaration" | "generator_function_declaration" | "variable_declarator"
-        ) {
-            return Ok(unresolved());
-        }
         result["use_site"] = use_site;
     }
     Ok(result)
@@ -380,6 +312,39 @@ pub(crate) fn follow_at(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn parses_implicit_ambient_exports_in_declaration_files() {
+        let arena = Allocator::default();
+        let source = "export const target: number;";
+        assert!(parse(&arena, Path::new("types.d.ts"), source).is_some());
+        assert!(parse(&arena, Path::new("runtime.ts"), source).is_none());
+    }
+
+    #[test]
+    fn follows_asset_declarations_only_for_import_navigation() -> io::Result<()> {
+        let root =
+            std::env::temp_dir().join(format!("astrograph-asset-import-{}", std::process::id()));
+        std::fs::create_dir(&root)?;
+        let root = root.canonicalize()?;
+        std::fs::create_dir(root.join(".git"))?;
+        let path = Path::new("Control.ts");
+        std::fs::write(
+            root.join(path),
+            "import { flip } from './types.d.css.ts';\nflip();",
+        )?;
+        std::fs::write(
+            root.join("types.d.css.ts"),
+            "export const flip: () => void;",
+        )?;
+        let import = follow(&root, path, "flip")?;
+        let runtime = follow_at(&root, path, "flip", Some(2))?;
+        std::fs::remove_dir_all(&root)?;
+        assert_eq!(import["destination"]["path"], "types.d.css.ts");
+        assert_eq!(import["destination"]["excerpt"], "flip: () => void");
+        assert_eq!(runtime["status"], "unresolved");
+        Ok(())
+    }
+
     #[test]
     fn follows_handler_at_use_after_retarget() -> io::Result<()> {
         let root =
@@ -409,6 +374,16 @@ mod tests {
                 follow_at(&root, path, "flip", Some(2))?["status"],
                 "unresolved"
             );
+            let siblings = format!(
+                "{source}\r\nfunction Second({{ flip }}) {{\r\n  return <button onClick={{flip}}/>;\r\n}}"
+            );
+            std::fs::write(root.join(path), siblings)?;
+            assert_eq!(follow_at(&root, path, "flip", Some(3))?, found);
+            assert_eq!(
+                follow_at(&root, path, "flip", Some(5))?["status"],
+                "unresolved"
+            );
+            std::fs::write(root.join(path), &source)?;
             let competing = root.join(format!("{module}.js"));
             std::fs::write(&competing, "export function change() { different(); }")?;
             assert_eq!(
@@ -427,6 +402,7 @@ mod tests {
                 source.replace("Control()", "Control({ flip })"),
                 source.replace("import {", "import type {"),
                 source.replace("onClick={flip}", "onClick={flip} onFocus={flip}"),
+                source.replace("onClick={flip}", r"onClick={flip} onFocus={fl\u0069p}"),
             ] {
                 std::fs::write(root.join(path), unsupported)?;
                 assert_eq!(
