@@ -11,7 +11,7 @@ GitHub Issues is the inbox. Use the [issue template](../.github/ISSUE_TEMPLATE/i
 P0 is the highest priority. Read top to bottom within each tier. Issue titles retain their historical priorities. This table owns the current order.
 
 - **P0 — current outcome.** Demonstrate naturally selected, complete and grounded Codex evidence at lower all-attempt cost. The matched baseline informs the next bounded experiment.
-- **P1 — next product work and prerequisites.** Qualify the control-to-source journey on the known cases, then test on fresh held-out questions before comparing local interfaces. A public composed operation requires a separate decision.
+- **P1 — next product work and prerequisites.** Investigate the missing Restart hook evidence and the unused continuations. Qualify the known cases before advancing to fresh questions or a matched comparison. A public composed operation requires a separate decision.
 - **P2 — supporting work.** Advance when the higher-priority journey needs the result.
 - **P3 — conditional engineering work.** Review when a concrete integration or dependency decision needs evidence.
 - **P4 — parked work.** Reconsider when a measured product limitation or changed owner priority justifies the experiment.
@@ -25,7 +25,7 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 
 | Priority | Backlog record | Decision or deliverable | Queue contract | Specification or change |
 | --- | --- | --- | --- | --- |
-| P1 | [#225](backlog/225.md) | Follow a component search result through the active handler to the visible state | `frontend-control-source-continuation` | [Developer journey](../openspec/changes/trace-frontend-behavior/tasks.md#33-complete-the-developer-journey-in-ordinary-codex) |
+| P1 | [#225](backlog/225.md) | Explain the missing Restart evidence and why Codex bypassed the suggested calls | Next contract to scope after the [prototype trial](../benchmarks/frontend-lab/control-source-continuation/README.md) | [Developer journey](../openspec/changes/trace-frontend-behavior/tasks.md#33-complete-the-developer-journey-in-ordinary-codex) |
 | P1 | [#174](backlog/174.md) | Establish comparable Stage 0 baselines | `native-baselines` | [Design](../openspec/changes/replay-comparator-evidence/design.md) |
 | P1 | [#230](backlog/230.md) | Verify portable source identity and private cache behavior | `portable-source-cache` | [Design](../specs/architecture/README.md) |
 | P2 | [#231](backlog/231.md) | Compare binding infrastructure before expanding supported syntax | `binding-infrastructure-trial` | [Design](../openspec/changes/verify-local-import-step/design.md) |
