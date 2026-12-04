@@ -215,6 +215,7 @@ struct Block {
     first: usize,
     text: String,
     counts: Vec<usize>,
+    supporting: bool,
     len: usize,
 }
 
@@ -308,6 +309,47 @@ pub(crate) fn occurrences(
     })
 }
 
+// A lexical cue for a named definition. It only chooses the excerpt to show;
+// the result remains a lexical hit rather than a verified semantic binding.
+fn defines_name(line: &str, query: &str) -> bool {
+    let mut fields = line.split_whitespace();
+    let kind = fields.find(|field| !matches!(*field, "async" | "export" | "default" | "pub"));
+    matches!(kind, Some("def" | "class" | "fn" | "function" | "func"))
+        && fields.next().is_some_and(|field| {
+            let name = field
+                .split(|c: char| !c.is_alphanumeric() && c != '_')
+                .next();
+            name.is_some_and(|name| name.eq_ignore_ascii_case(query))
+        })
+}
+
+// Keep the contiguous, indented implementation, including a dedented signature
+// terminator or closing brace. Stop on a whole line at the existing byte cap.
+fn definition_window(source: &str) -> usize {
+    let mut lines = source.split_inclusive('\n');
+    let Some(header) = lines.next() else { return 0 };
+    let indent = |line: &str| line.len() - line.trim_start_matches([' ', '\t']).len();
+    let depth = indent(header);
+    let mut offset = header.len();
+    let mut end = offset;
+    for line in lines {
+        let trimmed = line.trim();
+        if offset + line.len() > MAX_EXCERPT
+            || (!trimmed.is_empty() && indent(line) <= depth && !trimmed.starts_with([')', '}']))
+        {
+            break;
+        }
+        offset += line.len();
+        if !trimmed.is_empty() {
+            end = offset;
+        }
+        if indent(line) <= depth && trimmed.starts_with('}') {
+            break;
+        }
+    }
+    end
+}
+
 pub(crate) fn search(
     root: &Path,
     query: &str,
@@ -323,6 +365,18 @@ pub(crate) fn search(
     let mut scanned = 0usize;
     let mut partial = false;
     let terms: BTreeSet<_> = words(query).into_iter().collect();
+    let role_words = [
+        "test",
+        "tests",
+        "spec",
+        "specs",
+        "docs",
+        "examples",
+        "example",
+        "benchmarks",
+    ];
+    let prefer_implementation =
+        include.is_none() && !terms.iter().any(|term| role_words.contains(&term.as_str()));
     let terms: Vec<_> = terms.iter().collect();
     let mut candidates = Vec::new();
     let mut df = vec![0; terms.len()];
@@ -353,6 +407,10 @@ pub(crate) fn search(
             continue;
         };
         let path_words = words(&path.to_string_lossy());
+        let supporting = prefer_implementation
+            && path_words
+                .iter()
+                .any(|word| role_words.contains(&word.as_str()));
         let cached: Option<FilePostings> = index
             .as_ref()
             .and_then(|db| db.read(&db.key(None, &source)));
@@ -374,6 +432,7 @@ pub(crate) fn search(
                         first: id * BLOCK + 1,
                         text: source[span.clone()].to_owned(),
                         counts,
+                        supporting,
                         len: token_len + path_words.len(),
                     });
                 }
@@ -405,6 +464,7 @@ pub(crate) fn search(
                         first: i * BLOCK + 1,
                         text,
                         counts,
+                        supporting,
                         len,
                     });
                 }
@@ -419,6 +479,9 @@ pub(crate) fn search(
     }
     let avg = total_len as f64 / documents.max(1) as f64;
     let prefer_exact_expression = query.contains(['.', '(', '[']);
+    let identifier_query = include.is_none()
+        && !query.is_empty()
+        && query.chars().all(|c| c.is_alphanumeric() || c == '_');
     let mut ranked: Vec<_> = candidates
         .into_iter()
         .map(|b| {
@@ -432,20 +495,29 @@ pub(crate) fn search(
                 let tf = *n as f64;
                 score += idf * tf * 2.2 / (tf + 1.2 * (0.25 + 0.75 * b.len as f64 / avg));
             }
+            if b.supporting {
+                score *= 0.5;
+            }
             let exact = prefer_exact_expression && b.text.contains(query);
-            (exact, score, b)
+            let definition_line = if identifier_query && !b.supporting {
+                b.text.lines().position(|line| defines_name(line, query))
+            } else {
+                None
+            };
+            (exact, definition_line, score, b)
         })
         .collect();
-    ranked.sort_by(|(exact_a, a, x), (exact_b, b, y)| {
+    ranked.sort_by(|(exact_a, def_a, a, x), (exact_b, def_b, b, y)| {
         exact_b
             .cmp(exact_a)
+            .then_with(|| def_b.is_some().cmp(&def_a.is_some()))
             .then_with(|| b.total_cmp(a))
             .then(x.path.cmp(&y.path))
             .then(x.first.cmp(&y.first))
     });
     let mut seen = BTreeSet::new();
     let mut hits = Vec::new();
-    for (_, _, b) in ranked {
+    for (_, definition_line, _, mut b) in ranked {
         if seen.contains(&b.path) {
             continue;
         }
@@ -456,10 +528,22 @@ pub(crate) fn search(
         let mut lines = fresh.split_inclusive('\n');
         let start: usize = lines.by_ref().take(b.first - 1).map(str::len).sum();
         let length: usize = lines.take(BLOCK).map(str::len).sum();
-        let bytes = start..start + length;
+        let mut bytes = start..start + length;
         if fresh.get(bytes.clone()) != Some(b.text.as_str()) {
             partial = true;
             continue;
+        }
+        if let Some(line) = definition_line {
+            let offset = b
+                .text
+                .split_inclusive('\n')
+                .take(line)
+                .map(str::len)
+                .sum::<usize>();
+            b.first += line;
+            bytes.start += offset;
+            bytes.end = bytes.start + definition_window(&fresh[bytes.start..]);
+            b.text = fresh[bytes.clone()].to_owned();
         }
         seen.insert(b.path.clone());
         hits.push(Hit {
@@ -514,6 +598,50 @@ mod tests {
             assert_eq!(hits.len(), 1, "{query}");
             assert_eq!(hits[0].path, std::path::Path::new(expected), "{query}");
         }
+        Ok(())
+    }
+
+    #[test]
+    fn implementation_lookup_keeps_test_evidence_available() -> io::Result<()> {
+        let root =
+            std::env::temp_dir().join(format!("astrograph-path-role-{}", std::process::id()));
+        fs::create_dir(&root)?;
+        let fixture = FixtureDirectory(root);
+        let root = fixture.0.canonicalize()?;
+        fs::create_dir(root.join("tests"))?;
+        fs::write(root.join("tests/cache.ts"), "cache cache cache eviction")?;
+        fs::write(root.join("store.ts"), "eviction cache")?;
+
+        for (query, expected) in [
+            ("cache eviction", "store.ts"),
+            ("tests cache eviction", "tests/cache.ts"),
+        ] {
+            let hits = search(&root, query, 2, None, &mut super::Warmup::default())?.hits;
+            assert_eq!(hits.len(), 2);
+            assert_eq!(hits[0].path, std::path::Path::new(expected), "{query}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn exact_definition_returns_its_bounded_implementation() -> io::Result<()> {
+        let root =
+            std::env::temp_dir().join(format!("astrograph-definition-{}", std::process::id()));
+        fs::create_dir(&root)?;
+        let fixture = FixtureDirectory(root);
+        let root = fixture.0.canonicalize()?;
+        let source = format!(
+            "# café\r\nasync def fold(\r\n    value,\r\n):\r\n{}    return value\r\n\r\ndef after(): pass\r\n",
+            "    # implementation\r\n".repeat(18)
+        );
+        fs::write(root.join("store.py"), &source)?;
+        fs::write(root.join("consumer.py"), "fold(fold(fold(input)))")?;
+
+        let hits = search(&root, "fold", 1, None, &mut super::Warmup::default())?.hits;
+        assert_eq!(hits[0].path, std::path::Path::new("store.py"));
+        assert_eq!((hits[0].first, hits[0].last), (2, 23));
+        assert_eq!(&source[hits[0].bytes.clone()], hits[0].text);
+        assert!(hits[0].text.ends_with("return value\r\n"));
         Ok(())
     }
 
