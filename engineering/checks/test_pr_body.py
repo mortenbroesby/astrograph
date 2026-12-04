@@ -28,7 +28,7 @@ class PullRequestBodyTest(unittest.TestCase):
             path = Path(folder) / "body.md"
             path.write_text(body)
             return subprocess.run([sys.executable, str(ROOT / "engineering/pr_body.py"), str(path)],
-                                  capture_output=True, text=True)
+                                  capture_output=True, text=True, check=False)
 
     def test_completed_body(self):
         self.assertEqual(self.check(BODY).returncode, 0)

@@ -1,21 +1,21 @@
 """Exercise the shipped runner like a new session in an isolated linked worktree."""
-import json
-import hashlib
-import fcntl
-import signal
-import shlex
-import io
 import contextlib
+import fcntl
+import hashlib
+import io
+import json
 import os
-from pathlib import Path
+import shlex
 import shutil
+import signal
 import subprocess
 import sys
-import time
 import tempfile
+import time
 import tomllib
 import unittest
 import zipfile
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 import runner
@@ -49,7 +49,7 @@ class RunnerTest(unittest.TestCase):
 
     def call(self, *args, ok=True):
         result = subprocess.run(args, cwd=self.cwd, env=getattr(self, "env", None),
-                                capture_output=True, text=True, timeout=20)
+                                capture_output=True, text=True, timeout=20, check=False)
         self.assertEqual(result.returncode == 0, ok, result.stdout + result.stderr)
         return result.stdout.strip()
 
@@ -132,7 +132,7 @@ class RunnerTest(unittest.TestCase):
                 self.runner("next", "--base", self.base, "--task", task, ok=reason == "available")
                 prior = subprocess.run([sys.executable, "-B", str(baseline), "next", "--base", self.base,
                                         "--task", task], cwd=self.cwd, env=self.env,
-                                       capture_output=True, text=True, timeout=20)
+                                       capture_output=True, text=True, timeout=20, check=False)
                 self.assertEqual(prior.returncode == 0, reason == "available")
                 if reason != "available":
                     self.assertEqual(prior.stderr.strip(), "No eligible approved task.")
@@ -166,7 +166,7 @@ class RunnerTest(unittest.TestCase):
         (workspace / f"{claim}.json").write_bytes(archive.read_bytes())
         before = self.diagnosis_snapshot()
         result = subprocess.run([sys.executable, "engineering/runner.py", "diagnose", "--claim", claim],
-                                cwd=self.work, capture_output=True, text=True)
+                                cwd=self.work, capture_output=True, text=True, check=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("No unique matching claim", result.stderr)
         self.assertEqual(self.diagnosis_snapshot(), before)
@@ -236,8 +236,8 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(self.diagnose()["reason"], "candidate-changed")
         self.runner("attempt", "--role", "verifier", ok=False)
         self.call("git", "checkout", "-B", "fixture", state["candidate"])
-        failed = dict(role="verifier", revision=state["candidate"], outcome="review-rejected",
-                      report=str(Path(self.temp.name) / "missing-review"))
+        failed = {"role": "verifier", "revision": state["candidate"], "outcome": "review-rejected",
+                  "report": str(Path(self.temp.name) / "missing-review")}
         exhausted = dict(state, attempts=state["attempts"] + [failed] * state["contract"]["max_attempts"])
         path.write_text(json.dumps(exhausted))
         self.assertEqual(self.diagnose()["reason"], "budget-exhausted")
@@ -358,7 +358,7 @@ if "--output-schema" in sys.argv:
                 # Model a reviewer that cannot proceed when its mechanical input is absent.
                 command[4] += '\nsys.exit(bool(failed))\n'
                 old.update(clean=lambda: True, git=lambda *args: base,
-                           codex_command=lambda *args: command)
+                           codex_command=Mock(return_value=command))
                 with self.assertRaisesRegex(ValueError, "Native attempt"):
                     old["execute_attempt"](folder, folder / "state.json", state, role, lock.fileno())
                 self.assertEqual(len(state["attempts"]), 1)
@@ -825,7 +825,7 @@ else: sys.exit(2)
             self.assertFalse(Path(self.env["SAVED_PROMPT"]).exists())
         changed = dict(comment, body="changed")
         changed_bytes = json.dumps(changed, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
-        publication.write_text(json.dumps(dict(comment=changed, sha256=hashlib.sha256(changed_bytes).hexdigest())))
+        publication.write_text(json.dumps({"comment": changed, "sha256": hashlib.sha256(changed_bytes).hexdigest()}))
         self.runner("attempt", "--role", "verifier", "--pr", "4", ok=False)
         self.assertEqual(len(json.loads(self.runner("status"))["attempts"]), before)
         publication.unlink()
@@ -1252,7 +1252,7 @@ else: sys.exit(2)
         self.runner("next", "--base", self.base, "--task", state["id"], ok=False)
         rejected = subprocess.run(
             [sys.executable, "engineering/runner.py", "reissue-review", claim, "17"],
-            cwd=self.cwd, env=self.env, capture_output=True, text=True, timeout=20)
+            cwd=self.cwd, env=self.env, capture_output=True, text=True, timeout=20, check=False)
         self.assertNotEqual(rejected.returncode, 0)
         self.assertIn("Recovery requires the archived clean submitted candidate", rejected.stderr)
 
@@ -1467,7 +1467,7 @@ esac
         original = self.call("git", "rev-parse", "HEAD")
         self.call("git", "rm", "-q", "result.txt")
         self.call("git", "commit", "-qm", "revert result")
-        state = dict(branch="fixture", base=original + "^", candidate=original, contract=contract)
+        state = {"branch": "fixture", "base": original + "^", "candidate": original, "contract": contract}
         with contextlib.chdir(self.work), self.assertRaisesRegex(ValueError, "candidate is empty"):
             runner.recovery_candidate(state)
 
@@ -1488,9 +1488,9 @@ esac
         (folder / (claim + ".json")).write_text(json.dumps(archived))
         idle = {"phase": "idle", "abandoned": {"scope": {"claim": claim}}}
         # Real Git paths and history; the rejection precedes any remote receipt lookup.
-        with contextlib.chdir(self.work):
-            with self.assertRaisesRegex(ValueError, "Recovery correction exceeds the previously submitted scope"):
-                runner.reissue_review(folder, idle, claim, "18", [], {})
+        with (contextlib.chdir(self.work),
+              self.assertRaisesRegex(ValueError, "Recovery correction exceeds the previously submitted scope")):
+            runner.reissue_review(folder, idle, claim, "18", [], {})
 
     def test_write_scope_baseline_reservations(self):
         self.scope_reservations(baseline=True)
@@ -1500,7 +1500,7 @@ esac
 
     def scope_reject(self, *args):
         result = subprocess.run([sys.executable, "engineering/runner.py", "submit", *args],
-                                cwd=self.cwd, env=self.env, capture_output=True, text=True, timeout=20)
+                                cwd=self.cwd, env=self.env, capture_output=True, text=True, timeout=20, check=False)
         self.assertNotEqual(result.returncode, 0)
         return result.stdout + result.stderr
 
@@ -1625,7 +1625,7 @@ esac
         def reject(base, reason):
             result = subprocess.run([sys.executable, "engineering/runner.py", "submit",
                                      "--integration-base", base], cwd=self.cwd, env=self.env,
-                                    capture_output=True, text=True, timeout=20)
+                                    capture_output=True, text=True, timeout=20, check=False)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(reason, result.stderr)
 
@@ -1902,7 +1902,7 @@ class ReviewEvidenceTest(unittest.TestCase):
     def test_recovery_resources_require_exact_live_values(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(runner, "REVIEW_DIR", Path(tmp)):
             path = Path(tmp) / "recovery.txt"
-            comment = dict(id=17, html_url="link", issue_url="issue", body="handoff", updated_at="time")
+            comment = {"id": 17, "html_url": "link", "issue_url": "issue", "body": "handoff", "updated_at": "time"}
             resources = {"issues/comments/17": comment, "releases": []}
             path.write_text(json.dumps({"github": resources}))
             with patch("runner.github_api", side_effect=[dict(comment, user={}), []]):
@@ -1920,9 +1920,9 @@ class ReviewEvidenceTest(unittest.TestCase):
     def test_native_job_log_is_bound_to_bytes_and_revision(self):
         head = "a" * 40
         base = "b" * 40
-        binding = dict(candidate=head, run_id=24)
-        job = dict(id=10, head_sha=head, status="completed", conclusion="success", run_id=24, run_attempt=2)
-        run = dict(event="pull_request", path=".github/workflows/engineering.yml", head_sha=head, id=24, run_attempt=2)
+        binding = {"candidate": head, "run_id": 24}
+        job = {"id": 10, "head_sha": head, "status": "completed", "conclusion": "success", "run_id": 24, "run_attempt": 2}
+        run = {"event": "pull_request", "path": ".github/workflows/engineering.yml", "head_sha": head, "id": 24, "run_attempt": 2}
         with tempfile.TemporaryDirectory() as folder, patch.object(runner, "REVIEW_DIR", Path(folder).resolve()):
             self.assertEqual(runner.verified_job_logs(base, binding), [])
             Path(folder, "jobs.json").write_text("[10]")
@@ -1951,14 +1951,14 @@ class ReviewEvidenceTest(unittest.TestCase):
 
     def test_chat_recovery_binds_approval_and_preserves_receipts(self):
         claim, owner, original, head = "a" * 32, "owner-thread", "b" * 40, "c" * 40
-        state = dict(phase="awaiting-review", claim=claim, owner=owner, workspace="workspace",
-                     id="sample", branch="branch", candidate=original, base="base",
-                     contract={"write_roots": ["result.txt"], "max_attempts": 3, "acceptance": []},
-                     integrated={"earlier": {"outcome": "stopped"}}, abandoned={},
-                     attempts=[{"role": "verifier", "outcome": "review-rejected", "revision": original}])
+        state = {"phase": "awaiting-review", "claim": claim, "owner": owner, "workspace": "workspace",
+                 "id": "sample", "branch": "branch", "candidate": original, "base": "base",
+                 "contract": {"write_roots": ["result.txt"], "max_attempts": 3, "acceptance": []},
+                 "integrated": {"earlier": {"outcome": "stopped"}}, "abandoned": {},
+                 "attempts": [{"role": "verifier", "outcome": "review-rejected", "revision": original}]}
         digest = "d" * 64
-        approval = dict(action="recover-review", owner=owner, claim=claim, previous=original,
-                        candidate=head, evidence_sha256=digest)
+        approval = {"action": "recover-review", "owner": owner, "claim": claim, "previous": original,
+                    "candidate": head, "evidence_sha256": digest}
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
             receipt = folder / "approval.json"
@@ -1966,9 +1966,9 @@ class ReviewEvidenceTest(unittest.TestCase):
 
             def accepted(candidate):
                 report = folder / (candidate + ".json")
-                runner.save(report, dict(candidate=candidate, verdict="accepted", criteria=[]))
-                return dict(role="verifier", outcome="exited", revision=candidate, report=str(report),
-                            review_sha256=hashlib.sha256(report.read_bytes()).hexdigest())
+                runner.save(report, {"candidate": candidate, "verdict": "accepted", "criteria": []})
+                return {"role": "verifier", "outcome": "exited", "revision": candidate, "report": str(report),
+                        "review_sha256": hashlib.sha256(report.read_bytes()).hexdigest()}
 
             def recover(value):
                 runner.save(receipt, value)
@@ -2018,7 +2018,7 @@ class ReviewEvidenceTest(unittest.TestCase):
                 with patch.dict(state, recovered, clear=True):
                     with self.assertRaisesRegex(ValueError, "rejected review"):
                         recover(next_approval)
-                    state["attempts"] = [dict(role="verifier", outcome="review-rejected", revision=head)]
+                    state["attempts"] = [{"role": "verifier", "outcome": "review-rejected", "revision": head}]
                     with self.assertRaisesRegex(ValueError, "approval"):
                         recover(approval)
                     following = recover(next_approval)
@@ -2040,30 +2040,30 @@ class ReviewEvidenceTest(unittest.TestCase):
         owner, claim = "owner-thread", "a" * 32
         body = "Review finding\n<!-- codex-code-review-finding:v1 -->"
         repo = {"full_name": "example/project"}
-        pr = dict(url="pull-url", state="open", head=dict(sha=old_head, ref="feature", repo=repo),
-                  base=dict(ref="main", repo=repo))
+        pr = {"url": "pull-url", "state": "open", "head": {"sha": old_head, "ref": "feature", "repo": repo},
+              "base": {"ref": "main", "repo": repo}}
         url = "https://github.com/mortenbroesby/astrograph/actions/runs/42"
-        association = dict(number=7, head={"sha":old_head}, base={"ref":"main"})
-        run = dict(html_url=url, head_sha=old_head, path=".github/workflows/engineering.yml",
-                   event="pull_request", conclusion="success", pull_requests=[association])
-        comment = dict(id=19, original_commit_id=old_head, pull_request_url=pr["url"], body=body,
-                       user={"login": "chatgpt-codex-connector[bot]"})
+        association = {"number": 7, "head": {"sha":old_head}, "base": {"ref":"main"}}
+        run = {"html_url": url, "head_sha": old_head, "path": ".github/workflows/engineering.yml",
+               "event": "pull_request", "conclusion": "success", "pull_requests": [association]}
+        comment = {"id": 19, "original_commit_id": old_head, "pull_request_url": pr["url"], "body": body,
+                   "user": {"login": "chatgpt-codex-connector[bot]"}}
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp).resolve()
             report = folder / "report.json"
-            runner.save(report, dict(candidate=old_head, verdict="accepted", criteria=[]))
-            attempt = dict(role="verifier", revision=old_head, outcome="exited", report=str(report),
-                           review_sha256=hashlib.sha256(report.read_bytes()).hexdigest())
-            state = dict(phase="awaiting-review", claim=claim, owner=owner, workspace="workspace",
-                         id="sample", branch="feature", candidate=old_head, base="base",
-                         verification_ci=url, reissued_from="earlier", contract=dict(max_attempts=3, acceptance=[]),
-                         integrated={}, attempts=[attempt])
-            runner.save(folder / "recovery.txt", dict(pr=7, external_findings={
-                "19": hashlib.sha256(body.encode()).hexdigest()}))
+            runner.save(report, {"candidate": old_head, "verdict": "accepted", "criteria": []})
+            attempt = {"role": "verifier", "revision": old_head, "outcome": "exited", "report": str(report),
+                       "review_sha256": hashlib.sha256(report.read_bytes()).hexdigest()}
+            state = {"phase": "awaiting-review", "claim": claim, "owner": owner, "workspace": "workspace",
+                     "id": "sample", "branch": "feature", "candidate": old_head, "base": "base",
+                     "verification_ci": url, "reissued_from": "earlier", "contract": {"max_attempts": 3, "acceptance": []},
+                     "integrated": {}, "attempts": [attempt]}
+            runner.save(folder / "recovery.txt", {"pr": 7, "external_findings": {
+                "19": hashlib.sha256(body.encode()).hexdigest()}})
             receipt = folder / "approval.json"
             with patch.object(runner, "REVIEW_DIR", folder), patch.dict(os.environ, CODEX_THREAD_ID=owner):
-                runner.save(receipt, dict(action="recover-review", owner=owner, claim=claim,
-                            previous=old_head, candidate=head, evidence_sha256=runner.recovery_digest()))
+                runner.save(receipt, {"action": "recover-review", "owner": owner, "claim": claim,
+                                      "previous": old_head, "candidate": head, "evidence_sha256": runner.recovery_digest()})
                 def recover(candidate, remote):
                     with patch.object(runner, "recovery_candidate", return_value=candidate), \
                          patch.object(runner, "github_api", side_effect=lambda path: {
