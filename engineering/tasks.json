@@ -2146,9 +2146,7 @@
       "specs/implementation/benchmarks.md"
     ],
     "write_roots": [
-      "src/",
-      "rust/tests/",
-      "tests/",
+      "src/search.rs",
       "benchmarks/jcodemunch-matched/"
     ],
     "max_attempts": 2,
