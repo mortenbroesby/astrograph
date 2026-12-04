@@ -215,6 +215,7 @@ struct Block {
     first: usize,
     text: String,
     counts: Vec<usize>,
+    supporting: bool,
     len: usize,
 }
 
@@ -323,6 +324,18 @@ pub(crate) fn search(
     let mut scanned = 0usize;
     let mut partial = false;
     let terms: BTreeSet<_> = words(query).into_iter().collect();
+    let role_words = [
+        "test",
+        "tests",
+        "spec",
+        "specs",
+        "docs",
+        "examples",
+        "example",
+        "benchmarks",
+    ];
+    let prefer_implementation =
+        include.is_none() && !terms.iter().any(|term| role_words.contains(&term.as_str()));
     let terms: Vec<_> = terms.iter().collect();
     let mut candidates = Vec::new();
     let mut df = vec![0; terms.len()];
@@ -353,6 +366,10 @@ pub(crate) fn search(
             continue;
         };
         let path_words = words(&path.to_string_lossy());
+        let supporting = prefer_implementation
+            && path_words
+                .iter()
+                .any(|word| role_words.contains(&word.as_str()));
         let cached: Option<FilePostings> = index
             .as_ref()
             .and_then(|db| db.read(&db.key(None, &source)));
@@ -374,6 +391,7 @@ pub(crate) fn search(
                         first: id * BLOCK + 1,
                         text: source[span.clone()].to_owned(),
                         counts,
+                        supporting,
                         len: token_len + path_words.len(),
                     });
                 }
@@ -405,6 +423,7 @@ pub(crate) fn search(
                         first: i * BLOCK + 1,
                         text,
                         counts,
+                        supporting,
                         len,
                     });
                 }
@@ -431,6 +450,9 @@ pub(crate) fn search(
                     (1.0 + (documents as f64 - *freq as f64 + 0.5) / (*freq as f64 + 0.5)).ln();
                 let tf = *n as f64;
                 score += idf * tf * 2.2 / (tf + 1.2 * (0.25 + 0.75 * b.len as f64 / avg));
+            }
+            if b.supporting {
+                score *= 0.5;
             }
             let exact = prefer_exact_expression && b.text.contains(query);
             (exact, score, b)
@@ -512,6 +534,28 @@ mod tests {
         ] {
             let hits = search(&root, query, 1, None, &mut super::Warmup::default())?.hits;
             assert_eq!(hits.len(), 1, "{query}");
+            assert_eq!(hits[0].path, std::path::Path::new(expected), "{query}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn implementation_lookup_keeps_test_evidence_available() -> io::Result<()> {
+        let root =
+            std::env::temp_dir().join(format!("astrograph-path-role-{}", std::process::id()));
+        fs::create_dir(&root)?;
+        let fixture = FixtureDirectory(root);
+        let root = fixture.0.canonicalize()?;
+        fs::create_dir(root.join("tests"))?;
+        fs::write(root.join("tests/cache.ts"), "cache cache cache eviction")?;
+        fs::write(root.join("store.ts"), "eviction cache")?;
+
+        for (query, expected) in [
+            ("cache eviction", "store.ts"),
+            ("tests cache eviction", "tests/cache.ts"),
+        ] {
+            let hits = search(&root, query, 2, None, &mut super::Warmup::default())?.hits;
+            assert_eq!(hits.len(), 2);
             assert_eq!(hits[0].path, std::path::Path::new(expected), "{query}");
         }
         Ok(())
