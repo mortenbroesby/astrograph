@@ -65,6 +65,12 @@ def main():
             assert evidence['return']['excerpt'] == 'return { canvas, keys, touches, view, command };', evidence
             assert connection['call']['arguments']['name'] in connection['local_binding']['excerpt']
             spans = [check(e, root) for e in (restart_use, connection['local_binding'], evidence['import'], evidence['return'])]
+            # Replay the use-site lookup selected by the edited ordinary session.
+            direct = server.call(connection['call']['name'], connection['call']['arguments'])
+            assert direct['returned_object'] == evidence
+            assert direct['use_site']['path'] == component['path']
+            assert direct['use_site']['start_line'] == connection['local_binding']['start_line']
+            calls.append(connection['call'])
             shifted = dict(evidence['return'], start_byte=evidence['return']['start_byte'] + 1)
             try:
                 check(shifted, root)

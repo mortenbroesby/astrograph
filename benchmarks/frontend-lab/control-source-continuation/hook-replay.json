@@ -1,5 +1,5 @@
 {
-  "binary_sha256": "1269447f7ad332b097a32ac62aa904d87f31bf86049a2ff5aa81787264b1aeb2",
+  "binary_sha256": "68b22326f0a1387f56fe51ecb7ad1c77b82c6ee6b83ed172d3b2b361d7ba0661",
   "provider_dispatches": 0,
   "natural_adoption": null,
   "matched_cost": null,
@@ -27,6 +27,14 @@
             "query": "onClick"
           },
           "name": "search_code"
+        },
+        {
+          "arguments": {
+            "name": "useFlight",
+            "path": "demos/lunar-lander/index.tsx",
+            "use_line": 49
+          },
+          "name": "follow_import"
         }
       ],
       "spans": [
@@ -88,6 +96,14 @@
             "query": "onClick"
           },
           "name": "search_code"
+        },
+        {
+          "arguments": {
+            "name": "useFlight",
+            "path": "demos/lunar-lander/index.tsx",
+            "use_line": 49
+          },
+          "name": "follow_import"
         }
       ],
       "spans": [

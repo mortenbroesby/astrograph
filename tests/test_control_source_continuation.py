@@ -111,6 +111,25 @@ class Continuation(unittest.TestCase):
                 for use in [action['source_use'], *action.get('additional_source_uses', [])]
             ))
 
+    def test_direct_use_site_lookup_preserves_stock_evidence_at_tight_budget(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'active.ts').write_text('export function factory() { return { command }; }')
+            (root / 'panel.tsx').write_text("import { factory } from './active';\nconst game = factory();")
+            args = {'path': 'panel.tsx', 'name': 'factory', 'use_line': 2}
+            with Stdio(BINARY, folder, dict(os.environ, ASTROGRAPH_CONTROL_SOURCE='0')) as stock:
+                original = stock.result('follow_import', args)
+            self.assertNotIn('returned_object', json.loads(original['content'][0]['text']))
+            budget = len(json.dumps(original, ensure_ascii=False, separators=(',', ':')).encode())
+            with Stdio(BINARY, folder, dict(os.environ, ASTROGRAPH_CONTROL_SOURCE='1')) as server:
+                result = server.call('follow_import', args)
+                self.assertEqual(result['returned_object']['return']['excerpt'], 'return { command };')
+                self.assertEqual(result['returned_object']['return']['path'], 'active.ts')
+                self.assertEqual(server.result('follow_import', dict(args, max_result_bytes=budget)), original)
+                self.assertNotIn('returned_object', server.call('follow_import', {'path': 'panel.tsx', 'name': 'factory'}))
+                (root / 'active.ts').write_text('export function factory() { return { name: "' + 'x'*5000 + '" }; }')
+                self.assertNotIn('returned_object', server.call('follow_import', args))
+
     def test_return_evidence_abstains_and_refreshes(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

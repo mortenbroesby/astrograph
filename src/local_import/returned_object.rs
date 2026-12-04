@@ -33,6 +33,9 @@ pub(super) fn find(program: &Program<'_>, destination: Span) -> Option<Span> {
     let Statement::ReturnStatement(returned) = body.statements.last()? else {
         return None;
     };
+    if returned.span.size() as usize > crate::search::MAX_EXCERPT {
+        return None;
+    }
     let Some(Expression::ObjectExpression(object)) = &returned.argument else {
         return None;
     };
