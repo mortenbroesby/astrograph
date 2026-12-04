@@ -14,7 +14,7 @@ See the [technical vision](architecture/README.md#technical-vision) for the retr
 
 The Rust server can [search source](../src/search.rs), [find declarations](../src/declarations.rs), and [verify a selected declaration after an edit](../src/selection.rs). A [local index](../src/index.rs) reuses work across sessions.
 
-Cross-file discovery is still an open problem. On two pinned Frontend Lab questions, scripted searches found two of four required steps on one and all four on the other. Both initial native trials missed the citation requirements. Two subsequent Codex runs passed on Canvas TV. [Traversal results](../benchmarks/frontend-lab/README.md) · [Native repeats](../benchmarks/frontend-lab/native-repeat.md)
+Astrograph can now follow a TypeScript handler from its use site to a directly imported declaration. It checks which binding is active, including when a component parameter shadows the import. The remaining cross-file problem is getting from a developer’s question to a complete, cited answer in ordinary Codex. [Use-site navigation](https://github.com/mortenbroesby/astrograph/pull/425) · [Oxc binding results](../benchmarks/declaration-trial/oxc-bindings.md)
 
 ## Plan
 
@@ -45,4 +45,8 @@ natural tool selection and lower all-attempt cost. [Matched trial](../benchmarks
 
 The bounded composition diagnostic recovered the same two bindings on both projector fixtures. The composed prototype delivered more bytes with the same number of retrieval operations. Defer a client composition trial and public operation pending new evidence. Improve answer completion and test natural adoption before another client composition comparison. [Diagnostic result](../engineering/backlog/224.md)
 
-The approved interface trial compares the shipped CLI, MCP and ordinary shell on a narrower grounded question. Diagnose reproducible tool-request failures using the current schema. Broader TypeScript relationships follow demonstrated gaps, and a public composition operation requires a separate decision. [Strategic assessment #354](https://github.com/mortenbroesby/astrograph/issues/354) · [Local interface plan and decision criteria](architecture/agent-interfaces.md)
+The CLI, MCP and shell preflight stopped before the cost comparison. The later held-out control trial narrowed the gap further. All four available Codex sessions searched Astrograph first and then used shell. None cited the complete chain from control to state. [Interface preflight](../benchmarks/native-cli-trial/README.md) · [Held-out controls](../benchmarks/frontend-lab/trace-held-out-controls/results.md)
+
+**Next product increment.** Starting with a question about Bass step 2 or Restart, help ordinary Codex continue from its first search to the active handler, import and visible state. Test all four known control/version cases, including recovery from an empty search. Each answer must cite the complete active chain and use evidence delivered by the prototype for a previously missed connection. A passing prototype advances to fresh held-out questions, then a matched comparison of grounded success and all-attempt cost. [Ranked work](../engineering/BACKLOG.md#priority-index) · [Qualification checklist](../engineering/backlog/225.md#verified-result-and-remaining-decisions)
+
+The strategic intakes [#314](https://github.com/mortenbroesby/astrograph/issues/314) and [#354](https://github.com/mortenbroesby/astrograph/issues/354) share this outcome. Broader resolution follows a demonstrated gap in the supported syntax. [Binding infrastructure](../engineering/backlog/231.md)

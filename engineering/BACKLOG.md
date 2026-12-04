@@ -11,7 +11,7 @@ GitHub Issues is the inbox. Use the [issue template](../.github/ISSUE_TEMPLATE/i
 P0 is the highest priority. Read top to bottom within each tier. Issue titles retain their historical priorities. This table owns the current order.
 
 - **P0 — current outcome.** Demonstrate naturally selected, complete and grounded Codex evidence at lower all-attempt cost. The matched baseline informs the next bounded experiment.
-- **P1 — next product work and prerequisites.** Compare local interfaces once the measured client baseline is available. A public composed operation requires a separate decision.
+- **P1 — next product work and prerequisites.** Qualify the control-to-source journey on the known cases, then test on fresh held-out questions before comparing local interfaces. A public composed operation requires a separate decision.
 - **P2 — supporting work.** Advance when the higher-priority journey needs the result.
 - **P3 — conditional engineering work.** Review when a concrete integration or dependency decision needs evidence.
 - **P4 — parked work.** Reconsider when a measured product limitation or changed owner priority justifies the experiment.
