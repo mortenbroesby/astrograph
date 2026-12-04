@@ -1906,6 +1906,41 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "frontend-restart-hook-evidence",
+    "status": "approved",
+    "depends_on": [
+      "frontend-control-source-continuation@stopped"
+    ],
+    "goal": "Help a developer connect a component handler to the active imported function and the object it returns, including after an import retarget.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "Both Restart sessions received the active hook return through shell and omitted it. The edited search also showed the same return in two hook files. The caller binding and returned object were never presented together as a verified connection.",
+      "developer_benefit": "Read a compact, citable connection from the actual caller to its returned command without opening both hook implementations.",
+      "priority": "First P1 product investigation in #225."
+    },
+    "acceptance": [
+      "Replay the two frozen Restart histories and distinguish delivered source, offered calls, selected calls, and final citation omissions. Record directly observed behavior and keep reasons for model choices explicitly uncertain.",
+      "Under the existing opt-in prototype, attach compact source evidence for the active returned object to a semantically verified component-to-import binding. Use the existing resolver, identify the exact caller, import and return in the active implementation and make them visible together in a public MCP response. Support a bounded simple case for synchronous direct functions returning a static object. Abstain on ambiguous returns, shadowed bindings, or unverified source. Preserve existing source bytes, budgets, checkout identity and default behavior.",
+      "Exercise both known Restart versions through public stdio from source-derived calls. Independently check paths, one-based lines, byte ranges and excerpts; include an inactive identical return, a retarget, shifted Unicode/CRLF, a nested or conditional return, and tight budgets. Report scripted coverage separately from any ordinary-use effect. Keep natural adoption and matched cost unchecked without independent live evidence."
+    ],
+    "specs": [
+      "openspec/changes/trace-frontend-behavior/tasks.md",
+      "benchmarks/frontend-lab/control-source-continuation/README.md",
+      "engineering/backlog/225.md"
+    ],
+    "write_roots": [
+      "src/control_source.rs",
+      "src/local_import.rs",
+      "src/local_import/",
+      "src/response.rs",
+      "tests/test_control_source_continuation.py",
+      "benchmarks/frontend-lab/control-source-continuation/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "frontend-control-source-continuation",
     "status": "approved",
     "publication_issue": 225,
