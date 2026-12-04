@@ -87,6 +87,14 @@ impl Session {
                     None => 5,
                     Some(n) => match n.as_u64() {
                         Some(i @ 1..=10) => i as usize,
+                        Some(11..)
+                            if args["mode"] == "occurrences"
+                                && crate::control_source::enabled() =>
+                        {
+                            return Err(invalid(
+                                "limit must be an integer from 1 to 10; retry search_code with limit=10 and all other arguments unchanged",
+                            ));
+                        }
                         _ => return Err(invalid("limit must be an integer from 1 to 10")),
                     },
                 };
