@@ -147,9 +147,11 @@ retarget the implementation.
 - [x] Show the component binding and the object returned by its active imported
   function together in the opt-in MCP result. Verify both Restart versions,
   including the identical return in the inactive sibling. [Verified replay](https://github.com/mortenbroesby/astrograph/pull/432)
-- [ ] Recover the handler search after an over-limit request and verify that an
-  ordinary session receives and cites the active connection. The four follow-up
-  sessions missed the return.
+- [x] Recover the handler search after an over-limit request. Both ordinary
+  sessions and both directed sessions retried with the supported limit and
+  received verified source. [Observed calls and grades](../../../benchmarks/frontend-lab/control-source-continuation/limit-recovery.md)
+- [ ] Verify ordinary Codex cites the active Restart return, button binding
+  and input release after receiving evidence from the recovered search.
 - [ ] After the prototype qualifies on the known controls, freeze fresh held-out
   controls and verify complete, cited explanations before and after retargeting.
 - [ ] Run matched, fresh shell-only and Astrograph-available sessions with
