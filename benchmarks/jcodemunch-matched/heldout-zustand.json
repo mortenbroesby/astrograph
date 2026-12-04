@@ -1,0 +1,31 @@
+{
+  "corpus": {
+    "upstream": "https://github.com/pmndrs/zustand",
+    "tag": "v5.0.8",
+    "commit": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+    "license": "MIT",
+    "license_blob": "a2c2649deec2aabf248294a60a6e2e63a58f4a2b"
+  },
+  "method": "Each independently authored question gets one unscoped public search_code call on the same clean checkout. Return JSON, top three excerpts and at most 8192 serialized result bytes. Award one point only if one source-exact excerpt contains the complete acceptable span. The near miss for each row must earn zero on its own. Score queries independently and report per-row ranks, misses, bytes and tokens. No upstream source is redistributed.",
+  "arguments": {"format": "json", "limit": 3, "max_result_bytes": 8192},
+  "queries": [
+    {
+      "id": "listener-removal",
+      "query": "How does unsubscribing remove a listener from a vanilla store?",
+      "accept": [["src/vanilla.ts", 88, 91]],
+      "near_miss": ["tests/vanilla/subscribe.test.tsx", 76, 80]
+    },
+    {
+      "id": "eager-listener-values",
+      "query": "Where does subscribeWithSelector decide which values a listener receives when fireImmediately is enabled?",
+      "accept": [["src/middleware/subscribeWithSelector.ts", 63, 64]],
+      "near_miss": ["tests/vanilla/subscribe.test.tsx", 129, 132]
+    },
+    {
+      "id": "eager-listener-test",
+      "query": "Which test checks the listener arguments after subscribing with fireImmediately?",
+      "accept": [["tests/vanilla/subscribe.test.tsx", 129, 132]],
+      "near_miss": ["src/middleware/subscribeWithSelector.ts", 63, 64]
+    }
+  ]
+}

@@ -23,6 +23,8 @@ The initial replay included 378 extra tokens across the first FastAPI and Gin se
 
 **Decision.** Keep these 15 cases as the shared payload comparison. Use the evidence misses to guide ranking and source extraction before changing the default encoding. In particular, Astrograph returned FastAPI tests and documentation examples for several queries and recovered none of the preselected FastAPI spans. The two tools' token totals span different evidence coverage. A cost-per-answered-question comparison needs broader independently graded answers.
 
+The [implementation lookup follow-up](implementation-lookup.md) replays these same cases on newer revisions and includes an independently labeled TypeScript transfer check.
+
 ## What is counted
 
 - Published grep-and-read counts come from the pinned release result table. The denominator is the same in both comparisons. It includes a path list and three whole files.
