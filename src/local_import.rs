@@ -6,6 +6,7 @@ use std::{
     path::{Path, PathBuf},
 };
 mod destination;
+mod returned_object;
 
 use oxc_allocator::Allocator;
 use oxc_ast::{
@@ -210,6 +211,22 @@ pub(crate) fn follow_at(
     name: &str,
     use_line: Option<usize>,
 ) -> io::Result<Value> {
+    resolve(
+        root,
+        path,
+        name,
+        use_line,
+        use_line.is_some() && crate::control_source::enabled(),
+    )
+}
+
+pub(crate) fn resolve(
+    root: &Path,
+    path: &Path,
+    name: &str,
+    use_line: Option<usize>,
+    include_return: bool,
+) -> io::Result<Value> {
     let paths = walker::discover(root)?;
     if !paths.iter().any(|p| p == path) {
         return Err(io::Error::new(
@@ -297,6 +314,9 @@ pub(crate) fn follow_at(
     else {
         return Ok(unresolved());
     };
+    let returned = include_return
+        .then(|| returned_object::find(&target_program, span))
+        .flatten();
     if search::read_source(root, path).as_deref() != Some(&source)
         || search::read_source(root, destination).as_deref() != Some(&target)
     {
@@ -305,6 +325,10 @@ pub(crate) fn follow_at(
     let mut result = json!({"status":"resolved","kind":"import","import":import,"destination":endpoint(destination, &target, span)});
     if let Some(use_site) = use_site {
         result["use_site"] = use_site;
+    }
+    if let Some(returned) = returned {
+        result["returned_object"] =
+            json!({"import": result["import"], "return": endpoint(destination, &target, returned)});
     }
     Ok(result)
 }

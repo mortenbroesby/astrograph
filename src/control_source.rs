@@ -5,6 +5,7 @@ use oxc_ast::{
     AstKind,
     ast::{BindingPattern, Expression},
 };
+use oxc_span::GetSpan;
 use serde_json::{Value, json};
 use std::path::Path;
 
@@ -109,9 +110,30 @@ pub(crate) fn actions(root: &Path, hit: &search::Hit, occurrences: bool) -> Vec<
         let previous = actions
             .iter()
             .position(|a: &Value| a["call"]["arguments"] == args);
-        if previous.is_some_and(|i| binding.is_none() || actions[i].get("local_binding").is_some())
-        {
-            continue;
+        if let Some(i) = previous {
+            let action = &mut actions[i];
+            if action.get("returned_object").is_some()
+                && binding
+                    .as_ref()
+                    .is_some_and(|b| action.get("local_binding") == Some(b))
+            {
+                // Overlapping handler excerpts can use one hook instance in
+                // several controls. Keep the distinct use sites with one call.
+                let extra = action
+                    .as_object_mut()
+                    .expect("action is an object")
+                    .entry("additional_source_uses")
+                    .or_insert_with(|| json!([]))
+                    .as_array_mut()
+                    .expect("source uses are an array");
+                if extra.len() < 5 {
+                    extra.push(local_import::endpoint(&hit.path, &source, id.span));
+                }
+                continue;
+            }
+            if binding.is_none() || action.get("local_binding").is_some() {
+                continue;
+            }
         }
         // Reuse the resolver, including its semantic use-site, ambiguity,
         // configuration and current-byte checks. Navigation alone is not proof.
@@ -119,10 +141,14 @@ pub(crate) fn actions(root: &Path, hit: &search::Hit, occurrences: bool) -> Vec<
             break;
         }
         lookups += 1;
-        let Ok(resolved) = local_import::follow_at(root, &hit.path, name, Some(line)) else {
+        let Ok(resolved) =
+            local_import::resolve(root, &hit.path, name, Some(line), binding.is_some())
+        else {
             continue;
         };
-        if resolved["status"] != "resolved" {
+        if resolved["status"] != "resolved"
+            || resolved["use_site"] != local_import::endpoint(&hit.path, &source, target.span())
+        {
             continue;
         }
         let mut action = json!({"reason":"Verified source binding; follow for import and declaration evidence",
@@ -130,6 +156,9 @@ pub(crate) fn actions(root: &Path, hit: &search::Hit, occurrences: bool) -> Vec<
             "call":call("follow_import",args)});
         if let Some(binding) = binding {
             action["local_binding"] = binding;
+            if let Some(evidence) = resolved.get("returned_object") {
+                action["returned_object"] = evidence.clone();
+            }
         }
         if let Some(i) = previous {
             actions[i] = action;

@@ -33,3 +33,7 @@ The scorer checks the terminal answers, blinded grades, first requests, provider
 Two public stdio regression tests failed against the trial binary. At an exact 443-byte response budget, the omission notice displaced the only source hit. A 513-character checkout-relative path produced a suggested call that the destination tool rejected.
 
 The corrected build drops optional metadata before dropping source and checks generated paths and import names against the adapter’s 512-character limit. All six [stdio tests](../../../tests/test_control_source_continuation.py) passed, including exact budget boundaries and 512/513-character arguments. Scripted replay still reached the active import in all four cases. The live results above apply to the frozen trial binary. The corrected build has had no further ordinary-Codex trial.
+
+## Active hook return follow-up
+
+The opt-in result now links the Restart receiver to its caller binding, import and active returned object. Scripted public-interface replay verified the exact connection on both known checkouts. [Restart results](hook-evidence.md)

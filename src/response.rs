@@ -253,11 +253,19 @@ pub(super) fn discovery_error(error: &io::Error, max_bytes: Option<u32>) -> Valu
 }
 
 pub(super) fn import_result(value: Value, budget: Option<u32>) -> Value {
-    bounded_import(
-        value,
-        budget,
-        |value| json!({"content":[{"type":"text","text":value.to_string()}]}),
-    )
+    let render = |value: &Value| json!({"content":[{"type":"text","text":value.to_string()}]});
+    let mut value = value;
+    if budget.is_some() && value.get("returned_object").is_some() {
+        let enriched = render(&value);
+        if fits(&enriched, budget) {
+            return enriched;
+        }
+        value
+            .as_object_mut()
+            .expect("import result is an object")
+            .remove("returned_object");
+    }
+    bounded_import(value, budget, |value| render(&value))
 }
 
 pub(super) fn direct_import_result(value: Value, budget: Option<u32>) -> Value {
