@@ -25,8 +25,7 @@ def filled(text):
     return bool(re.search(r"[^\W_]", text)) and not PLACEHOLDER.fullmatch(text.strip())
 
 
-def errors(body):
-    template = blocks(HEADING, TEMPLATE.read_text(encoding="utf-8"))
+def visible_markdown(body):
     visible = re.sub(r"<!--.*?(?:-->|$)", "", body, flags=re.S)
     # Quoted Markdown examples inside fences cannot supply a required heading.
     lines = []
@@ -41,7 +40,12 @@ def errors(body):
             lines.append(line)
             if marker:
                 fence = marker[1]
-    sections = blocks(HEADING, "\n".join(lines))
+    return "\n".join(lines)
+
+
+def errors(body):
+    template = blocks(HEADING, TEMPLATE.read_text(encoding="utf-8"))
+    sections = blocks(HEADING, visible_markdown(body))
     for title, instructions in template.items():
         content = sections.get(title, "")
         if not filled(content):
