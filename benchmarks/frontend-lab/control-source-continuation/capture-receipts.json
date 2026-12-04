@@ -1,0 +1,21 @@
+{
+  "freeze_acceptance_sha256": "82cb2f68524757efc238b865a4255c9728a49b6859a5af7890075e4d80a979a6",
+  "captures": [
+    {
+      "files": 64,
+      "sha256": "befb0e50f0d9cd0963cc7977f1bdcddfe0da1c7716a3c0dd46cf055d09c5f428"
+    },
+    {
+      "files": 40,
+      "sha256": "bb94c42e96770d401c87d69d1f809a49dd0caa6aa6305ded3a5ea24988d5eb94"
+    },
+    {
+      "files": 34,
+      "sha256": "9beafc6bcf946ca45bdb4c8744b580cef951d72efc3592f8c14ac0ac4d3103f7"
+    },
+    {
+      "files": 40,
+      "sha256": "3dba32dad10dc19285e92e7bb9a2bfd854fa1c4bbf4240612e48d4a5fd11ea3d"
+    }
+  ]
+}
