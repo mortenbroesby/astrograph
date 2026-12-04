@@ -6,6 +6,8 @@ Install rustup and run `cargo run --locked -- --version` from the repository roo
 
 Run the [Rust checks](docs/development.md) before pushing. The local command `cargo lint` runs the same locked Clippy invocation as CI. Test CLI behavior through the executable, including its exit status. Keep fixture bytes intact when testing source ranges or line endings.
 
+For a substantive refactor, run a test that captures the affected behavior before and after the change. Add a case if existing tests miss that behavior. For Python under `engineering/`, CI compares Ruff C901 scores with the PR merge base. A function over 10 fails when it is new or its score increases. Moving a function to another file or changing its qualified name counts as new.
+
 Open a draft PR with the exact commit, the behavior exercised, and any checks that failed or could not run. Changes to CI and acceptance tests receive separate review under the engineering workflow.
 
 ## Commit titles and release plans
