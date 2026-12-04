@@ -18,21 +18,21 @@ fn invalid(message: &'static str) -> ErrorData {
     ErrorData::invalid_params(message, None)
 }
 
+// Source-derived continuation arguments must obey the same public limits as
+// incoming calls. Count Unicode characters, as the tool schemas do.
+pub(crate) fn valid_source_argument(value: &str) -> bool {
+    !value.is_empty() && value.chars().count() <= 512
+}
+
 impl Session {
     fn call(&mut self, root: &Path, name: &str, args: &Value) -> Result<Value, ErrorData> {
         let Session { store, warmup, .. } = self;
         Ok(match name {
             "follow_import" => {
-                let Some(path) = args["path"]
-                    .as_str()
-                    .filter(|s| !s.is_empty() && s.chars().count() <= 512)
-                else {
+                let Some(path) = args["path"].as_str().filter(|s| valid_source_argument(s)) else {
                     return Err(invalid("expected import path"));
                 };
-                let Some(name) = args["name"]
-                    .as_str()
-                    .filter(|s| !s.is_empty() && s.chars().count() <= 512)
-                else {
+                let Some(name) = args["name"].as_str().filter(|s| valid_source_argument(s)) else {
                     return Err(invalid("expected local import name"));
                 };
                 let budget = match args.get("max_result_bytes") {
@@ -127,7 +127,7 @@ impl Session {
                         let Some(path) = args
                             .get("path")
                             .and_then(Value::as_str)
-                            .filter(|p| !p.is_empty() && p.chars().count() <= 512)
+                            .filter(|p| valid_source_argument(p))
                         else {
                             return Err(invalid("occurrences requires a checkout-relative path"));
                         };
@@ -159,13 +159,46 @@ impl Session {
                     }
                 };
                 match result {
-                    Ok(result) => response::search_result(
-                        result,
-                        max_result_bytes,
-                        store,
-                        format,
-                        include.is_some(),
-                    ),
+                    Ok(result) => {
+                        let continuations = if crate::control_source::enabled() {
+                            result
+                                .hits
+                                .iter()
+                                .map(|hit| {
+                                    crate::control_source::actions(
+                                        root,
+                                        hit,
+                                        args["mode"] == "occurrences",
+                                    )
+                                })
+                                .collect()
+                        } else {
+                            Vec::new()
+                        };
+                        let retry = (crate::control_source::enabled()
+                            && include.is_some()
+                            && result.hits.is_empty())
+                        .then(|| crate::control_source::retry(args));
+                        if crate::control_source::enabled() {
+                            response::continued_search_result(
+                                result,
+                                max_result_bytes,
+                                store,
+                                format,
+                                include.is_some(),
+                                &continuations,
+                                retry.as_ref(),
+                            )
+                        } else {
+                            response::search_result(
+                                result,
+                                max_result_bytes,
+                                store,
+                                format,
+                                include.is_some(),
+                            )
+                        }
+                    }
                     Err(e) => response::discovery_error(&e, max_result_bytes),
                 }
             }

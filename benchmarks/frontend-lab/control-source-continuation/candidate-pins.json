@@ -1,0 +1,138 @@
+{
+  "status": "candidate only; awaiting controller independent freeze and exact launch plans",
+  "base": "e0b0ab1167f3cad1f895c726c0aac38d7e26e6be",
+  "contract": {
+    "id": "frontend-control-source-continuation",
+    "status": "approved",
+    "publication_issue": 225,
+    "depends_on": [
+      "frontend-trace-held-out-controls@stopped"
+    ],
+    "allowed_outcomes": [
+      "stopped",
+      "qualified"
+    ],
+    "goal": "Let a developer find an unfamiliar frontend control in ordinary Codex, then follow symbols from the handler use site through its active binding to the implementation that changes the visible state, including after that implementation has moved.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "All four available sessions naturally searched first, then switched to shell. None completed the cited active chain. The two broad Bass searches returned an irrelevant component tail. The first Restart search in both versions excluded the intended directory. Correctly scoped occurrence and named-import calls on the released binary can recover the handler, active import and destination when their arguments are manually supplied. A manual replay started with the visible screen and control words, used the existing TSX file filter, and followed names in returned source. Three public calls per Bass version and four per Restart version recovered all 22 frozen facts. No file or symbol was supplied in the first query. Natural discovery and citation of that path remain unverified. All four available sessions also received every required source line in shell output before answering. Access to more raw lines alone cannot establish that the prototype helped.",
+      "developer_benefit": "Follow the button into the implementation that actually runs and verify the deciding source lines without knowing the repository layout beforehand.",
+      "priority": "P1 product correction after the stopped held-out qualification."
+    },
+    "acceptance": [
+      "Implement a bounded, reusable continuation from a component search result to source evidence for its UI handler and local state update. Start with existing scoped occurrences and named-import lookup. Make the next action available from returned source or interface affordances without a developer supplying a file or symbol. Reuse the current resolver. The released operations already returned the exact lines for all 22 required facts when given source-derived arguments. Present the verified source connection and its citation coordinates in a compact form that ordinary Codex can use after its first search. Preserve exact source bytes, ambiguity and no-match behavior, result budgets and current callers. Never hard-code this trial\u2019s controls, paths, prompts or names in the product.",
+      "Demonstrate a concrete model-visible change from stock to prototype in the public tool definition or delivered result, with a follow-up grounded in source paths or names. A manually selected call sequence or generic advice alone cannot pass. Before testing live, replay the stock and prototype public interfaces on the original and retargeted controls. Begin from the visible words in the question, record any manually supplied argument, and show the handler use site, active import and current state-producing declaration or returned command with source coordinates. Exercise an inactive sibling, a shifted line and a handler parameter that shadows a valid module import. On the released binary the named import resolves to an exact declaration in that fixture, although the button calls the parameter. Require the prototype to omit or explicitly decline the handler-to-import connection when source cannot establish that binding. Replay the four actual first search requests from the retained qualification alongside the successful manual queries. Show how a user can continue after each observed starting point: a title hit with an irrelevant excerpt or a strict include glob that produces no result. Check that the empty-result path cannot present invented source coordinates. Preserve the existing strict glob semantics. Independently freeze the prototype, exact controls, plain questions, grading and authenticating runtime pins before dispatch.",
+      "Run four fresh ordinary Codex sessions, one per known control and version, with the prototype available and shell enabled. Use the same questions and material grading as the stopped qualification. Retain all first requests, selections, fallbacks and final answers. Qualify the prototype only if every answer cites the complete active chain and each naturally uses a prototype continuation that delivers source in a subsequent provider request for an independently supporting cited claim on a previously missed connection: the active Bass import, the original Restart hook binding or returned command, and the edited Restart returned command. Track any shell overlap and leave unique attribution unknown. Report a stopped result for any miss. These known cases establish prototype readiness only; a fresh held-out qualification remains necessary before a separate effectiveness comparison. Keep an unsuccessful prototype out of the default shipped interface."
+    ],
+    "specs": [
+      "openspec/changes/trace-frontend-behavior/design.md",
+      "openspec/changes/trace-frontend-behavior/tasks.md",
+      "benchmarks/frontend-lab/trace-held-out-controls/results.md",
+      "specs/architecture/agent-interfaces.md",
+      "specs/implementation/benchmarks.md",
+      "benchmarks/frontend-lab/trace-held-out-controls/restart-search-replay.json",
+      "openspec/changes/trace-frontend-behavior/specs/behavior-tracing/spec.md"
+    ],
+    "write_roots": [
+      "src/main.rs",
+      "src/control_source.rs",
+      "src/tools.json",
+      "src/mcp.rs",
+      "src/response.rs",
+      "src/search.rs",
+      "src/local_import.rs",
+      "benchmarks/frontend-lab/control-source-continuation/",
+      "benchmarks/rmcp-trial/native-contract.json",
+      "tests/test_control_source_continuation.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  "provider_dispatches": 0,
+  "scored": false,
+  "outcome": "stopped",
+  "independent_freeze_review": "not performed; controller owns review",
+  "binary_sha256": {
+    "stock": "d788a2fa54e32af117b777eb191277056b77adf796ea234dd42adddcd5f54e80",
+    "prototype": "ea624d8db99c16009d3e2766a14a7be0a9153093986d6f333adbb928864ef5b3"
+  },
+  "runtime": {
+    "inherited": {
+      "adapter_sha256": "d788a2fa54e32af117b777eb191277056b77adf796ea234dd42adddcd5f54e80",
+      "launcher_sha256": "7a18bccd1798de8c3dbeacaf29b65a36116ee6538827599b0d2ec31e8cfe5c97",
+      "client_version": "codex-cli 0.162.1",
+      "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+      "model_catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
+      "model": "gpt-6.1-sol",
+      "effort": "low",
+      "context_window": 500000,
+      "adapter_config": "mcp_servers.astrograph.omit_tools_from=[\"deferred\"]",
+      "available_schema_sha256": "a5c129d7118e2611b99d2664fa41f8744acbdfb553e3542b2cd17a1b811d8479"
+    },
+    "prototype_environment": {
+      "ASTROGRAPH_CONTROL_SOURCE": "1"
+    },
+    "locally_authenticated_client_and_catalog": true,
+    "prototype_build": "cargo build --locked --offline; debug; Rust 1.90.0"
+  },
+  "questions": {
+    "browser-instrument": {
+      "text": "In Browser Instrument, starting with Bass step 2 off, what changes when I click it twice? Trace the control to the pressed state. For each step, cite the exact source line that supports it. If the step depends on more than one line, cite each line needed to verify it.",
+      "sha256": "7d3a94be24dc89fe39e88af862f5202cf489629c8bc612fdc163ad01a27acd24",
+      "source_pins": {
+        "original": {
+          "files": 566,
+          "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+        },
+        "edited": {
+          "files": 567,
+          "manifest_sha256": "d78b20b52ca6eebe5a5782940fcc15021300870a3a0bd45a86d9ff7218193a81"
+        }
+      }
+    },
+    "lunar-lander": {
+      "text": "In Lunar Lander, once the controls are enabled, what happens to held inputs when I click Restart, and does the lander start flying or wait? Trace the button to the visible flight state. For each step, cite the exact source line that supports it. If the step depends on more than one line, cite each line needed to verify it.",
+      "sha256": "1ef5dc1a7bc52c6b9bb0e2ce87890e7ad3f98a9f311ea9e3aa9c7e0e1cee3275",
+      "source_pins": {
+        "original": {
+          "files": 566,
+          "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+        },
+        "edited": {
+          "files": 567,
+          "manifest_sha256": "7dd6aa1ab7349d59bba9a1c72a18c273deb4bc7dfe6db7b3b78518c0322d2a35"
+        }
+      }
+    }
+  },
+  "file_sha256": {
+    "Cargo.lock": "0024e296d72f2ea8cc49ee68416456738ab18707c640a76f23069697913338c9",
+    "Cargo.toml": "df0ffd146a1dcd10a8895d7c2b37f6b55491c88a07966ea548982dbe3c7d9c51",
+    "benchmarks/frontend-lab/control-source-continuation/first-searches.json": "7c1f665e09ed1fdef0e385c29f6e49c89b344b84b79e05bbe7a6ac2ce864dfc6",
+    "benchmarks/frontend-lab/control-source-continuation/replay.json": "dfd979d76a56602fe6d278ac88cdb5e705abe7df1a534fc5c4a71cfccb479251",
+    "benchmarks/frontend-lab/control-source-continuation/replay.py": "786928129f3cca2f47d9e3f9d19e9b0a166ce4421fa339eb2f9e1b5226683417",
+    "benchmarks/frontend-lab/control-source-continuation/results.md": "9ed0230cfd7290491e08c77d6207945edfe57223a1efe18df9f9a15a895bb807",
+    "benchmarks/frontend-lab/trace-held-out-controls/citation-controls.json": "2cb3466f76e29e5f0f9b449c1620b3883f10cc6e41accda6d3f279176721d46f",
+    "benchmarks/frontend-lab/trace-held-out-controls/grading.md": "6ffbc737c1efda9fd30929457e463c8ee1a7d54491cb263f1d1e1e9252191606",
+    "benchmarks/frontend-lab/trace-held-out-controls/observations.json": "e9fbac7232a0a0397efb9cfc94e2ebd4b1cb9e61c1721cc55f718e98aa9425ba",
+    "benchmarks/frontend-lab/trace-held-out-controls/prospective-freeze.json": "0c378dd518dc3bdbf6a9ce82d31c1f322bc50f07eee23f3b7ffd3c3fe3f1a89a",
+    "benchmarks/frontend-lab/trace-held-out-controls/restart-search-replay.json": "ddd32c08768ba6ab25bddc9a421a02513692799500bcc127ac8b13ec84809119",
+    "benchmarks/frontend-lab/trace-held-out-controls/results.md": "0f1cb25589d6ea1ee250697a87d0268837fce7e6735988d29f306ef67119ee09",
+    "benchmarks/frontend-lab/trace-held-out-controls/source-labels.json": "1eefe54e0fe3049aac674a371b021658b3516bf368ae9058f978ac889bf15e97",
+    "benchmarks/rmcp-trial/native-contract.json": "2f96ebb5f94e619e5d07dfd2f64dec8fb8f7ea256aff5dc570d1836497fd8444",
+    "openspec/changes/trace-frontend-behavior/design.md": "dda8270267ed41a540b2a404a352df973a34a2a377ee3fdd8f1e9e12b2af0d8f",
+    "openspec/changes/trace-frontend-behavior/specs/behavior-tracing/spec.md": "bda15410047ec41e5126532528a1a3d57d6e452cb3b2ebd5c2c42dc2a16bcc82",
+    "openspec/changes/trace-frontend-behavior/tasks.md": "e1c53a3f0b506227fe972fc746ef3f4e456bb7f3752a61622609be05087291e1",
+    "rust-toolchain.toml": "5597a94fc41b6f56313d195195fbeb63df9eb694cfe9fa5d0a8011c999e335ed",
+    "specs/architecture/agent-interfaces.md": "76b90435307786cc6305ae13db81b54bae25fd7d475baaf21eed24551f30481a",
+    "specs/implementation/benchmarks.md": "b624d60124c478d5eac0b206f36218dbb584a641e974a9711573d6dcdfac843c",
+    "src/control_source.rs": "fff23bdc77234df9de1a0fd8beb445a5943d8eec75f549a19b16855dca03821b",
+    "src/local_import.rs": "447db62598eab122e7b1a403b70d82f0ff08ccace8327a08859b31f4bdc5a9c3",
+    "src/main.rs": "9bd1f34115187051d57a707339cfc4ea86fb300be4fe9d3c6922d562005f3c45",
+    "src/mcp.rs": "5e13f82f91c31daec709b4effa9ecb076631211b902afabf2c5361faf0384d44",
+    "src/response.rs": "1a20d1d61a051a2ca74ecbebce2e9c0304f0e8b61557e2d90a6a0a5cad55825e",
+    "src/tools.json": "a17034dcc509a3a7fa53a5ebe9f0adc7cd6dcdf5ada81e3bc8ef403cb990afd6",
+    "tests/test_control_source_continuation.py": "727c9b36bfd9be9f5e97388a8532d00943702b65c88ee75492f5eaae4f2ce5ff"
+  }
+}

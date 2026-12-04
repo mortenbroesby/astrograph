@@ -14,7 +14,7 @@ use oxc_ast::{
 };
 use oxc_span::{GetSpan, Span};
 
-fn parse<'a>(arena: &'a Allocator, path: &Path, source: &'a str) -> Option<Program<'a>> {
+pub(crate) fn parse<'a>(arena: &'a Allocator, path: &Path, source: &'a str) -> Option<Program<'a>> {
     if !matches!(path.extension()?.to_str()?, "ts" | "tsx") {
         return None;
     }
@@ -23,7 +23,7 @@ fn parse<'a>(arena: &'a Allocator, path: &Path, source: &'a str) -> Option<Progr
     (parsed.errors.is_empty() && !parsed.panicked).then_some(parsed.program)
 }
 
-fn endpoint(path: &Path, source: &str, span: Span) -> Value {
+pub(crate) fn endpoint(path: &Path, source: &str, span: Span) -> Value {
     let newlines = |s: &str| s.bytes().filter(|&b| b == b'\n').count();
     let first = 1 + newlines(&source[..span.start as usize]);
     let excerpt = span.source_text(source);

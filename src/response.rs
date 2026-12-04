@@ -133,12 +133,36 @@ pub(super) fn search_result(
     format: Format,
     filtered: bool,
 ) -> Value {
+    continued_search_result(search, max_bytes, store, format, filtered, &[], None)
+}
+
+pub(super) fn continued_search_result(
+    search: SearchResult,
+    max_bytes: Option<u32>,
+    store: &mut crate::selection::Store,
+    format: Format,
+    filtered: bool,
+    continuations: &[Vec<Value>],
+    retry: Option<&Value>,
+) -> Value {
     let suggest_retry = filtered && search.hits.is_empty();
     let partial = search.partial;
     bounded_hits(search, max_bytes, Some(store), |rows, metadata| {
         let render = |text: String, field: &str, hits: Value| {
             let mut structured = metadata.clone();
             structured[field] = hits;
+            let mut actions: Vec<_> = continuations
+                .iter()
+                .take(rows.len())
+                .flatten()
+                .cloned()
+                .collect();
+            if let Some(retry) = retry {
+                actions.push(retry.clone());
+            }
+            if !actions.is_empty() {
+                structured["continuations"] = json!(actions);
+            }
             let mut content = vec![json!({"type":"text","text":text})];
             if partial {
                 content.push(json!({"type":"text","text":"Source coverage is partial: some sources could not be searched or verified."}));
@@ -149,6 +173,34 @@ pub(super) fn search_result(
                 );
             }
             let mut result = json!({"content":content,"structuredContent":structured});
+            // Optional continuations must never displace source evidence or
+            // escape the serialized budget, including empty filtered results.
+            while !fits(&result, max_bytes) {
+                let Some(actions) = result["structuredContent"]
+                    .get_mut("continuations")
+                    .and_then(Value::as_array_mut)
+                else {
+                    break;
+                };
+                if actions.pop().is_none() {
+                    break;
+                }
+                if actions.is_empty() {
+                    result["structuredContent"]
+                        .as_object_mut()
+                        .expect("metadata is an object")
+                        .remove("continuations");
+                }
+                result["structuredContent"]["continuations_omitted"] = json!(true);
+            }
+            // Even the omission notice is optional: preserve the ordinary
+            // source prefix when it fits exactly without continuation metadata.
+            if !fits(&result, max_bytes) {
+                result["structuredContent"]
+                    .as_object_mut()
+                    .expect("metadata is an object")
+                    .remove("continuations_omitted");
+            }
             if suggest_retry {
                 let content = result["content"]
                     .as_array_mut()

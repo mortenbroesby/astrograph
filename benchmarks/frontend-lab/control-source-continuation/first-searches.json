@@ -1,0 +1,49 @@
+[
+  {
+    "slot": 2,
+    "control": "browser-instrument",
+    "version": "original",
+    "arguments": {
+      "query": "Browser Instrument",
+      "limit": 5
+    },
+    "invocation_sha256": "84b827f924f0d7e76402c27ad98fd7440faee3f11b23ca097b882aa6b6b859ff",
+    "trace_sha256": "fca3a6271f30ff1a1ae9a3ef8afe88ecbcb0d9d43d5a4ca20d36e2493568100c"
+  },
+  {
+    "slot": 3,
+    "control": "browser-instrument",
+    "version": "edited",
+    "arguments": {
+      "query": "Browser Instrument",
+      "mode": "lexical",
+      "limit": 5
+    },
+    "invocation_sha256": "040a0a171080b659c66f4d0fc7d8d19f96385c7081146b73f40ed2f4936e34d6",
+    "trace_sha256": "78b66ddbb1bc1aa9f15eeebd89e1f09c51311eeb16682ab23e7bc1a1873bf6fa"
+  },
+  {
+    "slot": 5,
+    "control": "lunar-lander",
+    "version": "original",
+    "arguments": {
+      "query": "Restart",
+      "include": "*lunar*",
+      "limit": 10
+    },
+    "invocation_sha256": "7a5c1ccdd8e70cdc2ea8b86955d323a0172a8cdf00a72f621db13206ebdfe5e8",
+    "trace_sha256": "c15783c0b498f597926c0c36beccdc8789ee543517effcef7d34561d9cf163cb"
+  },
+  {
+    "slot": 8,
+    "control": "lunar-lander",
+    "version": "edited",
+    "arguments": {
+      "query": "Restart",
+      "limit": 8,
+      "include": "*lander*"
+    },
+    "invocation_sha256": "503a6a663d10f24a10298efc01baf64470850a1aa86cafca8017a25bf55ead73",
+    "trace_sha256": "af3f1fec95319e1feb4bc73ac23773700fc40a1631b574bfe3d3fda2443a78a7"
+  }
+]
