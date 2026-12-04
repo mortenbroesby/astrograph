@@ -22,6 +22,13 @@ pub(crate) fn actions(root: &Path, hit: &search::Hit, occurrences: bool) -> Vec<
     if hit.path.extension().and_then(|v| v.to_str()) != Some("tsx") {
         return Vec::new();
     }
+    if !hit
+        .path
+        .to_str()
+        .is_some_and(crate::mcp::valid_source_argument)
+    {
+        return Vec::new();
+    }
     let Some(source) = search::read_source(root, &hit.path) else {
         return Vec::new();
     };
@@ -95,6 +102,9 @@ pub(crate) fn actions(root: &Path, hit: &search::Hit, occurrences: bool) -> Vec<
             .filter(|&b| b == b'\n')
             .count();
         let name = target.span.source_text(&source);
+        if !crate::mcp::valid_source_argument(name) {
+            continue;
+        }
         let args = json!({"path":hit.path,"name":name,"use_line":line});
         let previous = actions
             .iter()

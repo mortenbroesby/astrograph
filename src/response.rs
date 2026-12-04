@@ -176,7 +176,9 @@ pub(super) fn continued_search_result(
             // Optional continuations must never displace source evidence or
             // escape the serialized budget, including empty filtered results.
             while !fits(&result, max_bytes) {
-                let Some(actions) = result["structuredContent"]["continuations"].as_array_mut()
+                let Some(actions) = result["structuredContent"]
+                    .get_mut("continuations")
+                    .and_then(Value::as_array_mut)
                 else {
                     break;
                 };
@@ -190,6 +192,14 @@ pub(super) fn continued_search_result(
                         .remove("continuations");
                 }
                 result["structuredContent"]["continuations_omitted"] = json!(true);
+            }
+            // Even the omission notice is optional: preserve the ordinary
+            // source prefix when it fits exactly without continuation metadata.
+            if !fits(&result, max_bytes) {
+                result["structuredContent"]
+                    .as_object_mut()
+                    .expect("metadata is an object")
+                    .remove("continuations_omitted");
             }
             if suggest_retry {
                 let content = result["content"]

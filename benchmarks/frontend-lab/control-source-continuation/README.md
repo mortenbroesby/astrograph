@@ -27,3 +27,9 @@ cmp /tmp/control-source-score.json benchmarks/frontend-lab/control-source-contin
 ```
 
 The scorer checks the terminal answers, blinded grades, first requests, provider-issued calls, native terminal receipts and delivered output. It credits a suggestion only after its issuing result reached a provider request, and only if a later call used its name and arguments. A delivered source span must match current fixture bytes and support a cited material fact. [Chronology controls](test_transport.py)
+
+## Boundary fixes after the trial
+
+Two public stdio regression tests failed against the trial binary. At an exact 443-byte response budget, the omission notice displaced the only source hit. A 513-character checkout-relative path produced a suggested call that the destination tool rejected.
+
+The corrected build drops optional metadata before dropping source and checks generated paths and import names against the adapter’s 512-character limit. All six [stdio tests](../../../tests/test_control_source_continuation.py) passed, including exact budget boundaries and 512/513-character arguments. Scripted replay still reached the active import in all four cases. The live results above apply to the frozen trial binary. The corrected build has had no further ordinary-Codex trial.

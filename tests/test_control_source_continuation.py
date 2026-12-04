@@ -114,6 +114,73 @@ class Continuation(unittest.TestCase):
                     result=server.result('search_code',{'query':'Switch','max_result_bytes':budget})
                     self.assertLessEqual(len(json.dumps(result,ensure_ascii=False,separators=(',',':')).encode()),budget)
 
+    def test_optional_marker_preserves_exact_stock_budget(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in ('one', 'two'):
+                (root/f'{name}.tsx').write_text(
+                    'export const Panel = () => <button onClick={() => true}>Switch</button>;\n')
+            for fmt in ('json', 'compact', 'auto'):
+                for limit in (1, 2):
+                    query = {'query': 'Switch', 'format': fmt, 'limit': limit}
+                    with Stdio(BINARY, folder, dict(os.environ, ASTROGRAPH_CONTROL_SOURCE='0')) as stock:
+                        ordinary = stock.result('search_code', query)
+                    size = len(json.dumps(ordinary, ensure_ascii=False, separators=(',', ':')).encode())
+                    with Stdio(BINARY, folder, dict(os.environ, ASTROGRAPH_CONTROL_SOURCE='1')) as prototype:
+                        # The optional marker itself must fit; it cannot evict a hit.
+                        marker_size = len(',"continuations_omitted":true')
+                        for budget in (size, size + marker_size - 1, size + marker_size):
+                            result = prototype.result('search_code', dict(query, max_result_bytes=budget))
+                            self.assertLessEqual(len(json.dumps(result, ensure_ascii=False, separators=(',', ':')).encode()), budget)
+                            self.assertEqual(result['content'], ordinary['content'])
+                            for key, value in ordinary['structuredContent'].items():
+                                self.assertEqual(result['structuredContent'][key], value)
+                            self.assertNotIn('budget_truncated', result['structuredContent'])
+                            self.assertNotIn('continuations', result['structuredContent'])
+                            self.assertEqual('continuations_omitted' in result['structuredContent'], budget == size + marker_size)
+
+    def test_offered_calls_respect_public_argument_limits(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/'state.ts').write_text('export function change() { return true; }\n')
+            with Stdio(BINARY, folder, dict(os.environ, ASTROGRAPH_CONTROL_SOURCE='1')) as server:
+                for length in (512, 513):
+                    # Several legal directory components produce an over-limit relative path.
+                    relative = Path('a'*180)/('b'*180)/('c'*(length - 180 - 180 - 2 - len('/panel.tsx')))/'panel.tsx'
+                    self.assertEqual(len(relative.as_posix()), length)
+                    path = root/relative
+                    path.parent.mkdir(parents=True)
+                    path.write_text('export const Panel = () => <button onClick={() => true}>Switch</button>;\n')
+                    result = server.result('search_code', {'query': 'Switch', 'include': '**/panel.tsx'})
+                    hit, = result['structuredContent']['hits']
+                    self.assertEqual(hit['path'], relative.as_posix())
+                    self.assertEqual(path.read_bytes()[hit['start_byte']:hit['end_byte']], hit['excerpt'].encode())
+                    offered = result['structuredContent'].get('continuations', [])
+                    self.assertEqual(len(offered), 1 if length == 512 else 0)
+                    for action in offered:
+                        self.assertTrue(server.result(action['call']['name'], action['call']['arguments'])['structuredContent']['hits'])
+                    if length == 513:
+                        with self.assertRaises(ValueError):
+                            server.result('search_code', {'query':'onClick', 'mode':'occurrences', 'path':relative.as_posix()})
+                    path.unlink()
+                for letter in ('x', 'ø'):
+                    for length in (512, 513):
+                        name = letter * length
+                        (root/'panel.tsx').write_text(
+                            f"import {{ change as {name} }} from './state';\n"
+                            f'export function Panel() {{ return <button onClick={{{name}}}>Switch</button>; }}\n')
+                        result = server.result('search_code', {'query':'onClick', 'mode':'occurrences', 'path':'panel.tsx'})
+                        hit, = result['structuredContent']['hits']
+                        self.assertEqual(hit['path'], 'panel.tsx')
+                        self.assertEqual((root/'panel.tsx').read_bytes()[hit['start_byte']:hit['end_byte']], hit['excerpt'].encode())
+                        offered = result['structuredContent'].get('continuations', [])
+                        self.assertEqual(len(offered), 1 if length == 512 else 0)
+                        for action in offered:
+                            self.assertEqual(server.call(action['call']['name'], action['call']['arguments'])['status'], 'resolved')
+                        if length == 513:
+                            with self.assertRaises(ValueError):
+                                server.result('follow_import', {'path':'panel.tsx', 'name':name})
+
 
 if __name__ == '__main__':
     unittest.main()
