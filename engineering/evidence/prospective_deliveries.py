@@ -1,8 +1,8 @@
 """Report the first three new queue approvals after the cohort opened on main."""
 import argparse
 import json
-from pathlib import Path
 import subprocess
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 QUEUE = "engineering/tasks.json"
@@ -60,14 +60,14 @@ def report(revision):
         raise ValueError("Observation for a contract outside the cohort")
     rows = []
     for task, approval in members.items():
-        row = dict(task=task, approval=approval, status="unobserved",
-                   evidence=None, interventions=[], intervention_coverage="unknown")
+        row = {"task": task, "approval": approval, "status": "unobserved",
+               "evidence": None, "interventions": [], "intervention_coverage": "unknown"}
         if task in observations:
             obs = observations[task]
             validate_observation(task, obs)
             row.update(obs)
         rows.append(row)
-    return dict(registration=start, as_of=end, capacity=3, contracts=rows)
+    return {"registration": start, "as_of": end, "capacity": 3, "contracts": rows}
 
 
 if __name__ == "__main__":

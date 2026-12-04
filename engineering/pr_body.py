@@ -9,7 +9,7 @@ TEMPLATE = Path(__file__).resolve().parents[1] / ".github/pull_request_template.
 HEADING = re.compile(r"^##[ \t]+(.+?)\s*$", re.MULTILINE)
 FIELD = re.compile(r"^[-*] \*\*(.+?)\*\*[ \t]*(?:—|–|:|-)?[ \t]*", re.MULTILINE)
 CONFIDENCE = re.compile(r"^(100(?:\.0+)?|[0-9]{1,2}(?:\.[0-9]+)?)\s*%")
-PLACEHOLDER = re.compile(r"(?:tbd|todo|fixme|pending|\.\.\.|…)[.! ]*", re.I)
+PLACEHOLDER = re.compile(r"(?:tbd|todo|fixme|pending|\.\.\.|…)[.! ]*", re.IGNORECASE)
 
 
 def blocks(pattern, text):
@@ -26,7 +26,7 @@ def filled(text):
 
 
 def visible_markdown(body):
-    visible = re.sub(r"<!--.*?(?:-->|$)", "", body, flags=re.S)
+    visible = re.sub(r"<!--.*?(?:-->|$)", "", body, flags=re.DOTALL)
     # Quoted Markdown examples inside fences cannot supply a required heading.
     lines = []
     fence = ""

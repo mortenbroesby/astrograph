@@ -1,14 +1,13 @@
 """Run one approved engineering contract in a linked worktree (POSIX, Python 3.11+)."""
 import argparse
 import contextlib
-import hashlib
 import fcntl
+import hashlib
 import json
 import os
-from pathlib import Path
 import re
-import signal
 import select as io_select
+import signal
 import subprocess
 import sys
 import tempfile
@@ -16,6 +15,7 @@ import time
 import tomllib
 import uuid
 import zipfile
+from pathlib import Path
 from urllib.parse import quote
 
 
@@ -75,7 +75,7 @@ def selection_rows(base, completed, abandoned, active, requested):
         validate_selection_task(task)
         if requested not in (None, task["id"]):
             continue
-        row = dict(id=task["id"], reason="available", next_action="start", base=base)
+        row = {"id": task["id"], "reason": "available", "next_action": "start", "base": base}
         if task["id"] in completed:
             row.update(reason="integrated", evidence=completed[task["id"]], next_action="select another task")
         elif task["id"] in abandoned:
@@ -92,8 +92,8 @@ def selection_rows(base, completed, abandoned, active, requested):
                                                           or receipt.get("outcome") != outcome)):
                     dependency_owners = [{key: other.get(key) for key in ("claim", "owner", "base", "candidate", "worktree")}
                                          for other in active if other["id"] == name]
-                    blockers.append(dict(dependency=dependency, evidence=receipt, owners=dependency_owners,
-                                         reason="missing-dependency" if name not in completed else "wrong-outcome"))
+                    blockers.append({"dependency": dependency, "evidence": receipt, "owners": dependency_owners,
+                                     "reason": "missing-dependency" if name not in completed else "wrong-outcome"})
             owners = [{key: other.get(key) for key in
                        ("id", "claim", "owner", "base", "candidate", "worktree", "branch")}
                       for other in active if conflicts(task, other["contract"])]
@@ -246,7 +246,7 @@ def preflight(path, state, role, lock_fd):
     if reason:
         # Only controller-owned codes and declaration indices, never raw output,
         # paths, environment or input bytes. Keep failures outside attempt history.
-        row = dict(role=role, time=int(time.time()), reason=reason, failed=failed)
+        row = {"role": role, "time": int(time.time()), "reason": reason, "failed": failed}
         state["preflight_failures"] = (state.get("preflight_failures", []) + [row])[-8:]
         save(path, state)
         raise ValueError("Role preflight failed; inspect preflight_failures and the frozen prerequisite indices. "
@@ -300,7 +300,7 @@ def review_inventory(binding, verify_job):
     if not verify_job or not regular("ci.json"):
         return []
     if (git("ls-files", "--", str(REVIEW_DIR))
-            or subprocess.run(["git", "check-ignore", "-q", "--", str(REVIEW_DIR / "ci.json")]).returncode):
+            or subprocess.run(["git", "check-ignore", "-q", "--", str(REVIEW_DIR / "ci.json")], check=False).returncode):
         return []
     try:
         with (REVIEW_DIR / "ci.json").open("rb") as source:
@@ -386,7 +386,7 @@ def verified_job_logs(base, binding):
                     (run["id"] == binding["run_id"] and job["run_attempt"] == run["run_attempt"])),
                 "Job does not belong to the expected engineering run.")
         digest = matching_job_digest(path, number)
-        receipts.append(dict(file=name, revision=sha, conclusion=job["conclusion"], sha256=digest))
+        receipts.append({"file": name, "revision": sha, "conclusion": job["conclusion"], "sha256": digest})
     return receipts
 
 
@@ -420,7 +420,7 @@ def verify_publication_comment(receipt, issue, *, timestamped=False):
     resource = f"issues/comments/{number}"
     checked(comment_projection(github_api(resource), timestamped=timestamped) == comment,
             "Publication differs from GitHub.")
-    return dict(resource=resource, sha256=digest)
+    return {"resource": resource, "sha256": digest}
 
 
 def verified_publication(contract):
@@ -430,7 +430,7 @@ def verified_publication(contract):
     checked(not any(p.is_symlink() for p in (path, *path.parents)) and path.is_file()
             and 0 < path.stat().st_size <= 1024 * 1024, "Invalid publication receipt file.")
     checked(not git("ls-files", "--", str(REVIEW_DIR))
-            and subprocess.run(["git", "check-ignore", "-q", "--", str(path)]).returncode == 0,
+            and subprocess.run(["git", "check-ignore", "-q", "--", str(path)], check=False).returncode == 0,
             "Publication receipt must be ignored.")
     with path.open("rb") as source:
         raw = source.read(1024 * 1024 + 1)
@@ -444,7 +444,7 @@ def verified_publication(contract):
                 "Expected one to twelve timestamped publication receipts.")
         matches = [verify_publication_comment(item, issue, timestamped=True) for item in comments]
         checked(len({item["resource"] for item in matches}) == len(matches), "Duplicate publication receipt.")
-        return dict(file=path.name, comments=matches)
+        return {"file": path.name, "comments": matches}
     return dict(file=path.name, **verify_publication_comment(receipt, issue))
 
 
@@ -565,7 +565,7 @@ def verify_integration_base(state, integration_base, head):
     tip = github_api("git/ref/heads/" + quote(default, safe="/"))["object"]["sha"]
     checked(re.fullmatch(r"[0-9a-f]{40}", tip), "GitHub returned an invalid default branch tip.")
     checked(subprocess.run(["git", "cat-file", "-e", tip + "^{commit}"],
-                           stderr=subprocess.DEVNULL).returncode == 0,
+                           stderr=subprocess.DEVNULL, check=False).returncode == 0,
             "Fetch the current default branch to verify its tip: " + tip)
     original = state["base"]
     for ancestor, descendant, failure in (
@@ -573,7 +573,7 @@ def verify_integration_base(state, integration_base, head):
         (original, integration_base, "Integration base misses the original claim base."),
         (integration_base, head, "Candidate misses the reviewed integration base."),
     ):
-        checked(subprocess.run(["git", "merge-base", "--is-ancestor", ancestor, descendant]).returncode == 0,
+        checked(subprocess.run(["git", "merge-base", "--is-ancestor", ancestor, descendant], check=False).returncode == 0,
                 failure)
     frozen = state["contract"]
     revisions = tuple(dict.fromkeys((integration_base, head, tip)))
@@ -709,8 +709,8 @@ def execute_attempt(folder, path, state, role, lock_fd):
         checked(role == "verifier" and not attempts, "Recovery authorizes a single fresh verification.")
         report = folder / (state["claim"] + "-verification.txt")
     command = codex_command(state, role, report)
-    row = dict(role=role, started=int(time.time()), revision=git("rev-parse", "HEAD"),
-               outcome="interrupted-or-running", report=str(report))
+    row = {"role": role, "started": int(time.time()), "revision": git("rev-parse", "HEAD"),
+           "outcome": "interrupted-or-running", "report": str(report)}
     state["attempts"].append(row)
     save(path, state)
     started = time.monotonic()
@@ -932,8 +932,8 @@ def recover_review(folder, old, receipt, active, integrated, root):
         raw = handle.read(4097)
     checked(0 < len(raw) <= 4096, "Invalid approval receipt size.")
     approval = json.loads(raw)
-    expected = dict(action="recover-review", owner=owner, claim=claim, previous=old["candidate"],
-                    candidate=head, evidence_sha256=digest)
+    expected = {"action": "recover-review", "owner": owner, "claim": claim, "previous": old["candidate"],
+                "candidate": head, "evidence_sha256": digest}
     checked(approval == expected, "The chat approval does not match this claim, revision and evidence.")
     history = dict(old.get("abandoned", {}))
     history[old["id"]] = {"claim": claim, "approval": approval}
@@ -1113,10 +1113,10 @@ def diagnose(folder, git_dir, args):
     registry = read_state(registry_path)
     if registry_path.exists() and registry["phase"] != REGISTRY_PHASE:
         if registry["phase"] == "idle":
-            return dict(advisory=True, reason="legacy-migration-required", evidence=registry,
-                        next_action="migrate")
-        return dict(advisory=True, reason="legacy-registry", evidence=registry,
-                    next_action="use the installed legacy controller until its claim drains")
+            return {"advisory": True, "reason": "legacy-migration-required", "evidence": registry,
+                    "next_action": "migrate"}
+        return {"advisory": True, "reason": "legacy-registry", "evidence": registry,
+                "next_action": "use the installed legacy controller until its claim drains"}
     integrated, abandoned, active = snapshot(folder, registry)
     identity = workspace_id(git_dir, False)
     if args.base:
@@ -1139,11 +1139,11 @@ def local_claim_state(folder, identity):
 def diagnose_selection(folder, identity, args, integrated, abandoned, active):
     rows = [row for _, row in selection_rows(args.base, integrated, abandoned, active, args.task)]
     if args.task and not rows:
-        rows.append(dict(id=args.task, reason="unknown-task", next_action="select a task from the approved base"))
+        rows.append({"id": args.task, "reason": "unknown-task", "next_action": "select a task from the approved base"})
     current = local_claim_state(folder, identity)
-    return dict(advisory=True, base=args.base, tasks=rows,
-                workspace_claim=current.get("claim"),
-                next_action="resume current claim" if current.get("claim") else "start an available task from a clean linked worktree at base")
+    return {"advisory": True, "base": args.base, "tasks": rows,
+            "workspace_claim": current.get("claim"),
+            "next_action": "resume current claim" if current.get("claim") else "start an available task from a clean linked worktree at base"}
 
 
 def guidance(reason, action, **evidence):
@@ -1202,7 +1202,7 @@ def diagnose_attempt(state, identity, phase, requested_role):
     role = requested_role or ("verifier" if phase == "awaiting-review" else "implementer")
     count = sum(row["role"] == role for row in state["attempts"])
     limit = 1 if state.get("reissued_from") and role == "verifier" else state["contract"]["max_attempts"]
-    budget = dict(role=role, attempts_used=count, max_attempts=limit)
+    budget = {"role": role, "attempts_used": count, "max_attempts": limit}
     if role == "verifier" and phase == "awaiting-review":
         try:
             digest, _ = verified_review(state)

@@ -1,9 +1,9 @@
 import json
-from pathlib import Path
 import shutil
 import subprocess
-from tempfile import TemporaryDirectory
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 
 class ReminderTests(unittest.TestCase):
@@ -46,7 +46,7 @@ class CaptureTests(unittest.TestCase):
 
             def capture(slug):
                 return subprocess.run(["node", root / "engineering/friction.mjs", "new", slug],
-                                      cwd=root, capture_output=True, text=True)
+                                      cwd=root, capture_output=True, text=True, check=False)
 
             self.assertNotEqual(capture("../escape").returncode, 0)
             result = capture("fixture-delay")
