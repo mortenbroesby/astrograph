@@ -1,5 +1,29 @@
 [
   {
+    "id": "matched-implementation-lookup",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Test a corpus-independent lexical retrieval change against the frozen JCodeMunch lookup benchmark and retain only an improvement supported by source-exact evidence.",
+    "acceptance": [
+      "Replay all fifteen original query and checkout pairs through public stdio. Compare top-three and top-five source-exact matches and response tokens against current main and the pinned comparator. Preserve the historical report and every failed row.",
+      "Require at least one new FastAPI top-three match and preserve every existing top-three match before considering a product change. Test the ranking signal on original fixtures including explicit intent for examples or tests. Keep pathless queries, exact anchors, tie ordering and existing result limits.",
+      "If these criteria fail, record the experiment and the next measured gap without changing default retrieval."
+    ],
+    "specs": [
+      "benchmarks/jcodemunch-matched/README.md",
+      "benchmarks/jcodemunch-matched/anchors.json",
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "src/",
+      "rust/tests/",
+      "tests/",
+      "benchmarks/jcodemunch-matched/"
+    ],
+    "max_attempts": 2,
+    "attempt_seconds": 900
+  },
+  {
     "id": "citation-replay",
     "status": "approved",
     "depends_on": [],
