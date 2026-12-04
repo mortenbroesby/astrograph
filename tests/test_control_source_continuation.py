@@ -55,27 +55,100 @@ class Continuation(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder)
             (root/'active.ts').write_text("export function useStateSource() { return { command: () => 'flying' }; }\n")
-            (root/'moved.ts').write_text("// moved\nexport function useStateSource() { return { command: () => 'paused' }; }\n")
+            (root/'moved.ts').write_bytes("// moved ø 🎛\r\nexport function useStateSource() { return { command: () => 'flying' }; }\r\n".encode())
             text = ("import { useStateSource } from './active';\n"
                     "export function Panel() {\n const game = useStateSource();\n"
                     " return <button onClick={() => game.command()}>Reset</button>;\n}\n")
             with Stdio(BINARY,folder,dict(os.environ,ASTROGRAPH_CONTROL_SOURCE='1')) as server:
                 for version in (0,1):
-                    source=text if version==0 else '// ø\n// shifted\n'+text.replace('./active','./moved')
-                    (root/'panel.tsx').write_text(source)
+                    source=text if version==0 else ('// ø\n// shifted\n'+text.replace('./active','./moved')).replace('\n', '\r\n')
+                    (root/'panel.tsx').write_bytes(source.encode())
                     result=server.result('search_code',{'query':'onClick','mode':'occurrences','path':'panel.tsx'})
                     action=next(a for a in result['structuredContent']['continuations'] if a['call']['name']=='follow_import')
                     self.assertIn('game = useStateSource()',action['local_binding']['excerpt'])
+                    connection = action['returned_object']
+                    self.assertEqual(connection['import']['path'], 'panel.tsx')
+                    self.assertEqual(connection['return']['path'], 'active.ts' if version == 0 else 'moved.ts')
+                    self.assertIn('return { command:', connection['return']['excerpt'])
                     resolved=server.call('follow_import',action['call']['arguments'])
                     self.assertEqual(resolved['destination']['path'],'active.ts' if version==0 else 'moved.ts')
                     self.assertEqual(action['call']['arguments']['use_line'],3+2*version)
-                    for endpoint in (action['local_binding'],action['source_use'],resolved['destination']):
+                    for endpoint in (action['local_binding'],action['source_use'],resolved['destination'],connection['import'],connection['return']):
                         raw=(root/endpoint['path']).read_bytes()
                         self.assertEqual(raw[endpoint['start_byte']:endpoint['end_byte']],endpoint['excerpt'].encode())
+                        self.assertEqual(endpoint['start_line'], 1 + raw[:endpoint['start_byte']].count(b'\n'))
+                        self.assertEqual(endpoint['end_line'], endpoint['start_line'] + endpoint['excerpt'].count('\n'))
+                    for fmt in ('json', 'compact', 'auto'):
+                        for budget in (320, 512, 1024, 4096):
+                            bounded = server.result('search_code', {'query':'onClick','mode':'occurrences','path':'panel.tsx', 'format':fmt, 'max_result_bytes':budget})
+                            self.assertLessEqual(len(json.dumps(bounded,ensure_ascii=False,separators=(',',':')).encode()), budget)
+                            for offered in bounded['structuredContent'].get('continuations', []):
+                                self.assertEqual(offered['returned_object'], connection)
                 # Reassignment invalidates the simple-binding continuation.
                 (root/'panel.tsx').write_text(text.replace('const game','let game').replace(' return <button',' game = external();\n return <button'))
                 result=server.result('search_code',{'query':'onClick','mode':'occurrences','path':'panel.tsx'})
                 self.assertFalse(any('local_binding' in a for a in result['structuredContent'].get('continuations',[])))
+
+    def test_neighboring_controls_retain_each_receiver(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'actions.ts').write_text('export function controls() { return { act }; }')
+            source = ("import { controls } from './actions';\n"
+                      "export function Panel() {\n const ui = controls();\n return <>\n"
+                      " <button onClick={() => ui.act('pause')}>Pause</button>\n"
+                      " <button onClick={() => ui.act('restart')}>Restart</button>\n"
+                      " </>;\n}\n")
+            (root / 'panel.tsx').write_text(source)
+            with Stdio(BINARY, folder, dict(os.environ, ASTROGRAPH_CONTROL_SOURCE='1')) as server:
+                result = server.result('search_code', {
+                    'query': 'onClick', 'mode': 'occurrences', 'path': 'panel.tsx'
+                })
+            actions = result['structuredContent']['continuations']
+            wanted = source.index("ui.act('restart')")
+            self.assertTrue(any(
+                use['start_byte'] == wanted and use['excerpt'] == 'ui'
+                for action in actions if action.get('returned_object', {}).get('return', {}).get('path') == 'actions.ts'
+                for use in [action['source_use'], *action.get('additional_source_uses', [])]
+            ))
+
+    def test_return_evidence_abstains_and_refreshes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            panel = ("import { make } from './state';\n"
+                     "export function Panel() { const game = make();\n"
+                     " return <button onClick={() => game.command()}>Reset</button>; }\n")
+            (root/'panel.tsx').write_text(panel)
+            query = {'query':'onClick', 'mode':'occurrences', 'path':'panel.tsx'}
+            with Stdio(BINARY, folder, dict(os.environ, ASTROGRAPH_CONTROL_SOURCE='1')) as server:
+                for body in (
+                    "if (flag) return { command }; return { command };",
+                    "if (flag) { return { command }; }",
+                    "return flag ? { command } : { command };",
+                    "return { ...other, command };",
+                    "return { [key]: command };",
+                    "return { get command() { return other; } };",
+                    "return { command }; return { command };",
+                ):
+                    (root/'state.ts').write_text('export function make() { '+body+' }')
+                    result = server.result('search_code', query)
+                    self.assertTrue(result['structuredContent']['continuations'])
+                    self.assertFalse(any('returned_object' in a for a in result['structuredContent']['continuations']), body)
+                for declaration in ('async function', 'function*'):
+                    (root/'state.ts').write_text(f'export {declaration} make() {{ return {{ command }}; }}')
+                    self.assertFalse(any('returned_object' in a for a in server.result('search_code', query)['structuredContent']['continuations']))
+                (root/'state.ts').write_text('export function make() { return { command }; } make = other;')
+                self.assertFalse(any('returned_object' in a for a in server.result('search_code', query)['structuredContent']['continuations']))
+                (root/'state.ts').write_text('export function make() { function nested() { return 1; } return { command }; }')
+                result = server.result('search_code', query)
+                self.assertEqual(result['structuredContent']['continuations'][0]['returned_object']['return']['excerpt'], 'return { command };')
+                (root/'panel.tsx').write_text(panel.replace('Panel()', 'Panel(make: () => unknown)'))
+                self.assertNotIn('continuations', server.result('search_code', query)['structuredContent'])
+                (root/'panel.tsx').write_text(panel)
+                (root/'state.ts').write_text('export function make() { return { changed }; }')
+                refreshed = server.result('search_code', query)['structuredContent']['continuations'][0]
+                self.assertEqual(refreshed['returned_object']['return']['excerpt'], 'return { changed };')
+                (root/'state.ts').write_text('export function make() { return { broken')
+                self.assertNotIn('continuations', server.result('search_code', query)['structuredContent'])
 
     def test_default_and_ambiguous_destinations(self):
         with tempfile.TemporaryDirectory() as folder:

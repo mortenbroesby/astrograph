@@ -1,0 +1,130 @@
+{
+  "binary_sha256": "1269447f7ad332b097a32ac62aa904d87f31bf86049a2ff5aa81787264b1aeb2",
+  "provider_dispatches": 0,
+  "natural_adoption": null,
+  "matched_cost": null,
+  "rows": [
+    {
+      "variant": "original",
+      "source_manifest": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      },
+      "calls": [
+        {
+          "name": "search_code",
+          "arguments": {
+            "query": "Restart",
+            "include": "**/*.tsx",
+            "limit": 10
+          }
+        },
+        {
+          "arguments": {
+            "limit": 10,
+            "mode": "occurrences",
+            "path": "demos/lunar-lander/index.tsx",
+            "query": "onClick"
+          },
+          "name": "search_code"
+        }
+      ],
+      "spans": [
+        {
+          "end_byte": 3578,
+          "end_line": 112,
+          "path": "demos/lunar-lander/index.tsx",
+          "start_byte": 3574,
+          "start_line": 112,
+          "sha256": "6ca5cab77e702c787b4c14b3d3bf26bad43da606be6eed04ab0b9720120ae081"
+        },
+        {
+          "end_byte": 1535,
+          "end_line": 49,
+          "path": "demos/lunar-lander/index.tsx",
+          "start_byte": 1517,
+          "start_line": 49,
+          "sha256": "05ea02c0d9ef3e8ab8ef2009b02d9f154b89aade761c6243f984812504be35ad"
+        },
+        {
+          "end_byte": 127,
+          "end_line": 3,
+          "path": "demos/lunar-lander/index.tsx",
+          "start_byte": 86,
+          "start_line": 3,
+          "sha256": "ffa55abfa68859b8db4895e5c91dd243f1fcbfacd1881772370eaacffb29392b"
+        },
+        {
+          "end_byte": 3861,
+          "end_line": 116,
+          "path": "demos/lunar-lander/use-flight.ts",
+          "start_byte": 3813,
+          "start_line": 116,
+          "sha256": "c8d5bbcff8e744f752561e1bf1a7536c3b0aa599cae99692dbd04063a627dcf0"
+        }
+      ],
+      "result_bytes": 8789
+    },
+    {
+      "variant": "edited",
+      "source_manifest": {
+        "files": 567,
+        "manifest_sha256": "7dd6aa1ab7349d59bba9a1c72a18c273deb4bc7dfe6db7b3b78518c0322d2a35"
+      },
+      "calls": [
+        {
+          "name": "search_code",
+          "arguments": {
+            "query": "Restart",
+            "include": "**/*.tsx",
+            "limit": 10
+          }
+        },
+        {
+          "arguments": {
+            "limit": 10,
+            "mode": "occurrences",
+            "path": "demos/lunar-lander/index.tsx",
+            "query": "onClick"
+          },
+          "name": "search_code"
+        }
+      ],
+      "spans": [
+        {
+          "end_byte": 3608,
+          "end_line": 112,
+          "path": "demos/lunar-lander/index.tsx",
+          "start_byte": 3604,
+          "start_line": 112,
+          "sha256": "6ca5cab77e702c787b4c14b3d3bf26bad43da606be6eed04ab0b9720120ae081"
+        },
+        {
+          "end_byte": 1565,
+          "end_line": 49,
+          "path": "demos/lunar-lander/index.tsx",
+          "start_byte": 1547,
+          "start_line": 49,
+          "sha256": "05ea02c0d9ef3e8ab8ef2009b02d9f154b89aade761c6243f984812504be35ad"
+        },
+        {
+          "end_byte": 142,
+          "end_line": 3,
+          "path": "demos/lunar-lander/index.tsx",
+          "start_byte": 86,
+          "start_line": 3,
+          "sha256": "cd67c76fc785b08e24478d10add092b29d0aa520785c98e75a94f90947665b12"
+        },
+        {
+          "end_byte": 3861,
+          "end_line": 116,
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start_byte": 3813,
+          "start_line": 116,
+          "sha256": "c8d5bbcff8e744f752561e1bf1a7536c3b0aa599cae99692dbd04063a627dcf0"
+        }
+      ],
+      "result_bytes": 8879
+    }
+  ]
+}
