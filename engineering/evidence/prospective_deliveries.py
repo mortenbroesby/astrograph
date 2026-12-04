@@ -18,6 +18,25 @@ def approved(commit):
     return [task["id"] for task in queue if task["status"] == "approved"]
 
 
+def validate_observation(task, obs):
+    if set(obs) != {"status", "evidence", "interventions", "intervention_coverage"}:
+        raise ValueError(f"{task}: incomplete or unexpected observation fields")
+    if obs["status"] not in {"open", "integrated", "stopped", "abandoned"}:
+        raise ValueError(f"{task}: unknown status")
+    if obs["intervention_coverage"] not in {"partial", "unknown"}:
+        raise ValueError(f"{task}: exhaustive intervention coverage is unverified")
+    if not isinstance(obs["evidence"], str) or not obs["evidence"].strip():
+        raise ValueError(f"{task}: missing source")
+    events = obs["interventions"]
+    if not isinstance(events, list) or not all(
+        isinstance(e, dict) and set(e) == {"reason", "evidence"}
+        and all(isinstance(v, str) and v.strip() for v in e.values()) for e in events
+    ):
+        raise ValueError(f"{task}: each intervention needs a reason and evidence")
+    if events and obs["intervention_coverage"] != "partial":
+        raise ValueError(f"{task}: observed interventions require partial coverage")
+
+
 def report(revision):
     end = git("rev-parse", "--verify", f"{revision}^{{commit}}")
     additions = git("log", "--first-parent", "--diff-filter=A", "--format=%H", end,
@@ -45,22 +64,7 @@ def report(revision):
                    evidence=None, interventions=[], intervention_coverage="unknown")
         if task in observations:
             obs = observations[task]
-            if set(obs) != {"status", "evidence", "interventions", "intervention_coverage"}:
-                raise ValueError(f"{task}: incomplete or unexpected observation fields")
-            if obs["status"] not in {"open", "integrated", "stopped", "abandoned"}:
-                raise ValueError(f"{task}: unknown status")
-            if obs["intervention_coverage"] not in {"partial", "unknown"}:
-                raise ValueError(f"{task}: exhaustive intervention coverage is unverified")
-            if not isinstance(obs["evidence"], str) or not obs["evidence"].strip():
-                raise ValueError(f"{task}: missing source")
-            events = obs["interventions"]
-            if not isinstance(events, list) or not all(
-                isinstance(e, dict) and set(e) == {"reason", "evidence"}
-                and all(isinstance(v, str) and v.strip() for v in e.values()) for e in events
-            ):
-                raise ValueError(f"{task}: each intervention needs a reason and evidence")
-            if events and obs["intervention_coverage"] != "partial":
-                raise ValueError(f"{task}: observed interventions require partial coverage")
+            validate_observation(task, obs)
             row.update(obs)
         rows.append(row)
     return dict(registration=start, as_of=end, capacity=3, contracts=rows)
