@@ -1078,6 +1078,21 @@ def integration_evidence(state, number, action):
     return evidence, binding, pr
 
 
+def lookup_claim(folder, active, claim):
+    checked(re.fullmatch(r"[0-9a-f]{32}", claim), "Pass a full claim UUID.")
+    matches = [row for row in active if row["claim"] == claim]
+    if not matches:
+        archive_paths = (*folder.glob("*.json"), *folder.glob(f"workspaces/*/{claim}.json"))
+        for path in archive_paths:
+            if path.name == "state.json":
+                continue
+            archived = read_state(path)
+            if archived.get("claim") == claim:
+                matches.append(archived)
+    checked(len(matches) == 1, "No unique matching claim; inspect status and supply its UUID.")
+    return matches[0]
+
+
 def diagnose(folder, git_dir, args):
     """Advisory snapshots only: no mkdir, lock creation, identity allocation or save."""
     registry_path = folder / "state.json"
@@ -1099,18 +1114,7 @@ def diagnose(folder, git_dir, args):
                     workspace_claim=current.get("claim"),
                     next_action="resume current claim" if current.get("claim") else "start an available task from a clean linked worktree at base")
     if args.claim:
-        checked(re.fullmatch(r"[0-9a-f]{32}", args.claim), "Pass a full claim UUID.")
-        matches = [row for row in active if row["claim"] == args.claim]
-        if not matches:
-            archive_paths = (*folder.glob("*.json"), *folder.glob(f"workspaces/*/{args.claim}.json"))
-            for path in archive_paths:
-                if path.name == "state.json":
-                    continue
-                archived = read_state(path)
-                if archived.get("claim") == args.claim:
-                    matches.append(archived)
-        checked(len(matches) == 1, "No unique matching claim; inspect status and supply its UUID.")
-        state = matches[0]
+        state = lookup_claim(folder, active, args.claim)
     else:
         state = read_state(folder / "workspaces" / identity / "state.json") if identity else {}
     result = {key: state.get(key) for key in

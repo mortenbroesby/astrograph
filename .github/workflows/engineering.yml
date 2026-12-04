@@ -18,6 +18,14 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Check new or worsened Python complexity
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 -m pip install 'ruff==0.17.6'
+          base_tree="$RUNNER_TEMP/complexity-base"
+          git worktree add --quiet --detach "$base_tree" "$(git merge-base "$BASE" HEAD)"
+          python3 -B engineering/complexity.py "$base_tree" .
       - name: Check candidate and print evidence
         env:
           CANDIDATE: ${{ github.event.pull_request.head.sha }}

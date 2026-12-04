@@ -151,6 +151,26 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(self.diagnose("--base", self.base, "--task", "outcome")["tasks"][0]["reason"], "available")
         self.runner("start", "--base", self.base, "--task", "outcome")
 
+    def test_claim_lookup_prefers_active_and_rejects_ambiguous_archives(self):
+        self.runner("start", "--base", self.base)
+        state = json.loads(self.runner("status"))
+        folder = self.root / ".git/astrograph-engineering"
+        claim = state["claim"]
+        archive = folder / f"{claim}.json"
+        archive.write_text(json.dumps(dict(state, phase="abandoned")))
+        self.assertEqual(self.diagnose("--claim", claim)["reason"], "attempt-available")
+
+        workspace = folder / "workspaces" / state["workspace"]
+        (workspace / "state.json").unlink()
+        self.assertEqual(self.diagnose("--claim", claim)["reason"], "abandoned")
+        (workspace / f"{claim}.json").write_bytes(archive.read_bytes())
+        before = self.diagnosis_snapshot()
+        result = subprocess.run([sys.executable, "engineering/runner.py", "diagnose", "--claim", claim],
+                                cwd=self.work, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("No unique matching claim", result.stderr)
+        self.assertEqual(self.diagnosis_snapshot(), before)
+
     def test_diagnosis_resume_controls(self):
         self.runner("start", "--base", self.base)
         state = json.loads(self.runner("status"))
