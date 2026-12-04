@@ -1,0 +1,123 @@
+[
+  {
+    "roster_sha256": "87decb4e46a1e4924c688a896ddcdf14f494542c8932025dd0d31fed9403341a",
+    "binary_sha256": "1269447f7ad332b097a32ac62aa904d87f31bf86049a2ff5aa81787264b1aeb2",
+    "grade_sha256": "21eb9541f474dbd86fc893b0bbf5645a0101e9750725c74d379be63f810e5dc3",
+    "attempts": [
+      {
+        "variant": "original",
+        "terminal": "completed",
+        "trace_sha256": "2715d0c438248b2f5ea089c0603d35e968ff99236e04642a1873245ef545a5a0",
+        "terminal_sha256": "11ea84a9a9639347324037686cf59bcf4fb2bab556b94c1568411c04549d28dc",
+        "answer_sha256": "cd9bf59bac3562d3145a60c349ae7cf61966a2175f2f0b6d989e165206d7572f",
+        "tools": [
+          "search_code",
+          "exec_command",
+          "exec_command"
+        ],
+        "active_return_delivered_by": [],
+        "shell_also_delivered_return": true,
+        "grade": {
+          "factual_correctness": true,
+          "active_source": true,
+          "complete": false,
+          "citation_support": false
+        },
+        "missing_cited_facts": [
+          "restart-button",
+          "active-flight-hook",
+          "hook-exposes-command",
+          "release-held-inputs"
+        ]
+      },
+      {
+        "variant": "edited",
+        "terminal": "completed",
+        "trace_sha256": "76937a855a9b1dce6358f7f21f62b4e9a5206e5a7d809ed5e1987a48e11d635d",
+        "terminal_sha256": "344e912de8cc8854a69997d0622c6c2093387cee27b73e9aca68d4b0acc0c8da",
+        "answer_sha256": "93e02afd757e34a163bdde2439176b1b356083b0974b177d59fc4112e37b1bdc",
+        "tools": [
+          "search_code",
+          "exec_command",
+          "follow_import",
+          "exec_command"
+        ],
+        "active_return_delivered_by": [],
+        "shell_also_delivered_return": true,
+        "grade": {
+          "factual_correctness": true,
+          "active_source": true,
+          "complete": false,
+          "citation_support": false
+        },
+        "missing_cited_facts": [
+          "restart-button",
+          "hook-exposes-command",
+          "release-held-inputs"
+        ]
+      }
+    ]
+  },
+  {
+    "roster_sha256": "7a85b55ead8f2f64c02b9665b6197c6cb43477e68b0e70acaad16b6c0fdda1ab",
+    "binary_sha256": "68b22326f0a1387f56fe51ecb7ad1c77b82c6ee6b83ed172d3b2b361d7ba0661",
+    "grade_sha256": "a0c04d41b287490ed469ca6864614a7e510cfccca15c72054e218e3bf8c1f1ba",
+    "attempts": [
+      {
+        "variant": "original",
+        "terminal": "completed",
+        "trace_sha256": "fa0450267e446a18509abdcdeb9f74cf4385d463e13e4f59bf1b90d026bc1756",
+        "terminal_sha256": "26b8e2948769f63eb8b59620c3b949023b9d75c8bef9bc5b3b2075efb5d5ee16",
+        "answer_sha256": "d844209d1e4ef8c9a75d11724b4175be7ca06d11f8b29d7e5f9789aec542ad91",
+        "tools": [
+          "search_code",
+          "exec_command",
+          "exec_command",
+          "exec_command"
+        ],
+        "active_return_delivered_by": [],
+        "shell_also_delivered_return": true,
+        "grade": {
+          "factual_correctness": true,
+          "active_source": true,
+          "complete": false,
+          "citation_support": false
+        },
+        "missing_cited_facts": [
+          "restart-button",
+          "active-flight-hook",
+          "hook-exposes-command",
+          "release-held-inputs",
+          "phase-rendered"
+        ]
+      },
+      {
+        "variant": "edited",
+        "terminal": "completed",
+        "trace_sha256": "f2c8f9b36b37b68d2e31ec4d1b82abc9e5431c5b44757bbf641ee7c0b20fbbd2",
+        "terminal_sha256": "d32a31283a769b8b34bf703095c01341322a95c547e56b9cb6ab211991b2b329",
+        "answer_sha256": "ffb2f9c0267a263d022408f3b8b9b86dd5708cc485ebed3508323940871f5d88",
+        "tools": [
+          "search_code",
+          "search_code",
+          "search_code",
+          "exec_command",
+          "exec_command"
+        ],
+        "active_return_delivered_by": [],
+        "shell_also_delivered_return": true,
+        "grade": {
+          "factual_correctness": true,
+          "active_source": true,
+          "complete": false,
+          "citation_support": false
+        },
+        "missing_cited_facts": [
+          "restart-button",
+          "hook-exposes-command",
+          "release-held-inputs"
+        ]
+      }
+    ]
+  }
+]
