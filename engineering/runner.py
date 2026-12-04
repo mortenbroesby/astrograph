@@ -602,10 +602,10 @@ def scheduler_matches_pr(logs, number):
 def merged_run_association(run, number):
     repo = "repos/mortenbroesby/astrograph"
     # The scheduler records the PR number. Its target is still the merged target
-    # only if GitHub recorded no later base branch change.
+    # only if its history has no manual or automatic base branch change.
     changes = subprocess.check_output(["gh", "api", "--paginate", f"{repo}/issues/{number}/events",
-        "--jq", '.[] | select(.event == "base_ref_changed") | .created_at'], text=True).splitlines()
-    if any(change >= run["created_at"] for change in changes):
+        "--jq", '.[] | select(.event == "base_ref_changed" or .event == "automatic_base_change_succeeded") | .event'], text=True).splitlines()
+    if changes:
         return False
     endpoint = f"{repo}/actions/runs/{run['id']}/attempts/{run['run_attempt']}/logs"
     with tempfile.TemporaryFile() as logs:
