@@ -61,3 +61,16 @@ Five alternating pairs on Intel macOS measured process startup, initialization, 
 Use the combined ordering for unscoped lexical search. Scope and source identity continue to come from the returned path, coordinates and excerpt. A Python triple-quoted example containing a definition-shaped line ranked ahead of the actual function in a separate two-file check. This ranking cue can select a code example. Use a binding-aware operation when the task requires proof of a declaration.
 
 The next measured FastAPI miss is `error exception`. The path prior promoted the correct handler file, but its best 12-line passage began at line 25, after the labeled definitions at lines 15 and 23. Even an exact file filter on the baseline returned that passage. Test whether a multiword query can retrieve the matching declaration and body together while preserving queries explicitly asking for tests.
+
+## Replay evidence
+
+The [per-query record](implementation-lookup-results.json) includes the source-exact anchor ranks, payload counts and executable digests for the baseline and combined candidate. On the [30 explicit-intent requests](probe_intent.py), prefixing each original query with `tests` or `examples` returned identical responses in both versions. Those 30 checks measure preservation of results. The independent Zustand questions measure relevance.
+
+At depth five, Astrograph covered 4/15 on main and 6/15 with the combined change. A separate comparator run expanded all five symbols returned by the same search. It covered 6/15 and used 28,258 content tokens. The first three source reads reproduced the published-protocol result on every row. The additional reads belong only to this depth comparison.
+
+Use the [original reproduction commands](README.md#reproduce) for the published three-source workflow. To repeat the extra checks, use the same environment and pinned repos:
+
+```sh
+"$scratch/.venv/bin/python" -B benchmarks/jcodemunch-matched/live-jcm.py "$scratch" "$scratch/.venv/bin/jcodemunch-mcp" "$scratch/astrograph.json" --source-limit 5
+"$scratch/.venv/bin/python" -B benchmarks/jcodemunch-matched/probe_intent.py "$scratch" "$base_binary" "$binary"
+```
