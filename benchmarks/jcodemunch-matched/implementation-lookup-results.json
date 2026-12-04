@@ -1719,13 +1719,13 @@
       {
         "command": "python3 -X utf8 rust/tests/worktrees.py target/release/astrograph -v",
         "exit_code": 0,
-        "result": "16 cases, 1 permission-denial skip"
+        "result": "16 cases, 1 non-UTF-8 filename skip"
       },
       {
         "command": "python3 -X utf8 rust/tests/worktrees.py target/debug/astrograph -v",
         "exit_code": 0,
-        "result": "16 cases, 1 permission-denial skip",
-        "binary_sha256": "1daf3abc595545535c8fec4b8cb7e56a16ad7776369e1db3223bb28ace5257bc"
+        "result": "16 cases, 1 non-UTF-8 filename skip; rerun after final cargo build replaced the executable",
+        "binary_sha256": "6c95452ec019b4d90e5cba5d0cc8183dd7ec45a08c6e98d9bdb13957fca2a914"
       },
       {
         "command": "python3 -B benchmarks/selected_stdio.py target/release/astrograph",
@@ -1739,6 +1739,10 @@
       },
       {
         "command": "git diff --check",
+        "exit_code": 0
+      },
+      {
+        "command": "cargo build --locked",
         "exit_code": 0
       }
     ],

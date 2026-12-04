@@ -74,3 +74,5 @@ Use the [original reproduction commands](README.md#reproduce) for the published 
 "$scratch/.venv/bin/python" -B benchmarks/jcodemunch-matched/live-jcm.py "$scratch" "$scratch/.venv/bin/jcodemunch-mcp" "$scratch/astrograph.json" --source-limit 5
 "$scratch/.venv/bin/python" -B benchmarks/jcodemunch-matched/probe_intent.py "$scratch" "$base_binary" "$binary"
 ```
+
+Formatting, Clippy, debug and release builds, 31 Rust tests, selection freshness and the 31 frozen stdio observations passed. The worktree suite ran 16 cases against each build, including the tied-hit and checkout-isolation check. The macOS filesystem could not represent the non-UTF-8 filename required by one case, which was skipped on both runs.
