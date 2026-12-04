@@ -159,13 +159,46 @@ impl Session {
                     }
                 };
                 match result {
-                    Ok(result) => response::search_result(
-                        result,
-                        max_result_bytes,
-                        store,
-                        format,
-                        include.is_some(),
-                    ),
+                    Ok(result) => {
+                        let continuations = if crate::control_source::enabled() {
+                            result
+                                .hits
+                                .iter()
+                                .map(|hit| {
+                                    crate::control_source::actions(
+                                        root,
+                                        hit,
+                                        args["mode"] == "occurrences",
+                                    )
+                                })
+                                .collect()
+                        } else {
+                            Vec::new()
+                        };
+                        let retry = (crate::control_source::enabled()
+                            && include.is_some()
+                            && result.hits.is_empty())
+                        .then(|| crate::control_source::retry(args));
+                        if crate::control_source::enabled() {
+                            response::continued_search_result(
+                                result,
+                                max_result_bytes,
+                                store,
+                                format,
+                                include.is_some(),
+                                &continuations,
+                                retry.as_ref(),
+                            )
+                        } else {
+                            response::search_result(
+                                result,
+                                max_result_bytes,
+                                store,
+                                format,
+                                include.is_some(),
+                            )
+                        }
+                    }
                     Err(e) => response::discovery_error(&e, max_result_bytes),
                 }
             }

@@ -1,3 +1,4 @@
+mod control_source;
 mod declarations;
 mod direct_cli;
 mod index;
