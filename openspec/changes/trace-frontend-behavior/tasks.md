@@ -139,6 +139,7 @@ retarget the implementation.
   All eight answers described the behavior correctly. The available answers
   missed evidence linking the component to the active implementation.
   [Measured result](../../../benchmarks/frontend-lab/trace-held-out-controls/results.md)
+- [x] Implement the opt-in continuation prototype and exercise all four known control/version cases in ordinary Codex. [Trial result](https://github.com/mortenbroesby/astrograph/blob/f3c426b91c9b559b7d3c37c29931d5bb740ac345/benchmarks/frontend-lab/control-source-continuation/README.md)
 - [ ] Find the component from the visible control, then follow its handler symbol
   from use site to binding and definition through the public MCP interface.
   Cite the state change in the active implementation. Verify retargeted imports
@@ -192,8 +193,9 @@ original prototype session chose shell. These observations use previously
 evaluated source and establish neither grounded success nor comparative cost.
 Verify the response correction before the new held-out qualification.
 
-The held-out qualification stopped. The control-to-source prototype uses these
-known cases. A positive prototype requires a fresh held-out qualification
+The control-to-source prototype stopped on the known cases. Both Bass answers
+passed blind grading, both Restart answers missed the hook return, and none
+qualified through a suggested call. A positive prototype requires a fresh held-out qualification
 before registering the matched effectiveness comparison.
 Record which cited source Astrograph and shell each delivered during
 qualification. If both supplied the same evidence, unique attribution remains
