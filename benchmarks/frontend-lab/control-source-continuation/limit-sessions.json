@@ -1,0 +1,194 @@
+{
+  "roster_sha256": "7108aace95665babe7ad0b262118e8c2d74478cd511bdc4501eb19638dae6050",
+  "binary_sha256": "ab6dee4b9aedef094e7d8372268ebb5b280fcfdf256ef6173e8f53e6c6310e3f",
+  "grades_sha256": "2c8287d0f55dec3d48f0e48797ea5a14d22dbc41829c1b290e33288cc4b99369",
+  "transport_report_sha256": "692c5c01cfc89b27515456f8c899c86c57525a03779a977d82dd76595c11ed1f",
+  "criteria": "Report ordinary sessions separately from the explicitly directed first-request diagnostic. Count an exposure only for an over-limit scoped occurrence call receiving the new invalid-params instruction. Credit recovery only for a later successful call retaining the tool and arguments except limit 10. Authenticate its subsequent source delivery. Separately grade all material facts and citations using the unchanged rubric. Record every attempt, fallback and unexposed case. No comparative savings or causal attribution.",
+  "attempts": [
+    {
+      "slot": 1,
+      "condition": "ordinary",
+      "interaction": "browser-instrument",
+      "variant": "original",
+      "terminal": "completed",
+      "answer_sha256": "ad710ae736bd56090785016b652afa0498a84c01f4e56bab5510f4306b020dc1",
+      "grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": true,
+        "citation_support": true
+      },
+      "missing_cited_facts": [],
+      "trace_sha256": "98ed7e62e2938bc20d7f201475658eb98a369a9a0cfd396c7281ecafc2e1cc8b",
+      "terminal_sha256": "15c9612a3d15f66a349ec692c501f612df5b02bb7e68b409abac487b858ce3ef",
+      "selected_tools": [
+        "search_code",
+        "search_code",
+        "search_code",
+        "follow_import",
+        "exec_command",
+        "exec_command",
+        "exec_command"
+      ],
+      "error_call": 2,
+      "retry_call": 3,
+      "changed_arguments": [
+        "limit"
+      ],
+      "verified_retry_spans": 5,
+      "target_source": {
+        "path": "demos/browser-instrument/index.tsx",
+        "start_byte": 338,
+        "end_byte": 400,
+        "start_line": 8,
+        "end_line": 8,
+        "kind": "import",
+        "source_sha256": "978849b881c67af21210d15b2fe2b9ec0975edc917195c57eb2bbe6f8c72baee",
+        "call": 4,
+        "received": 34
+      },
+      "target_also_seen_in_shell": [
+        8
+      ]
+    },
+    {
+      "slot": 2,
+      "condition": "ordinary",
+      "interaction": "lunar-lander",
+      "variant": "edited",
+      "terminal": "completed",
+      "answer_sha256": "62fc134ec58759bfdb3ea9e003c0bb7450eefe489a210ba61116c4de288fcc6a",
+      "grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": false,
+        "citation_support": false
+      },
+      "missing_cited_facts": [
+        "restart-button",
+        "hook-exposes-command",
+        "release-held-inputs"
+      ],
+      "trace_sha256": "af2fb15955257ca584938a4d545d01ab500f49900ad77b101b661a925cc8b048",
+      "terminal_sha256": "90bcff5950965c12fe7586471c85c0d2aa9586e7ece073e868e1040049845ca1",
+      "selected_tools": [
+        "search_code",
+        "search_code",
+        "search_code",
+        "follow_import",
+        "exec_command"
+      ],
+      "error_call": 2,
+      "retry_call": 3,
+      "changed_arguments": [
+        "limit"
+      ],
+      "verified_retry_spans": 3,
+      "target_source": {
+        "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+        "start_byte": 3813,
+        "end_byte": 3861,
+        "start_line": 116,
+        "end_line": 116,
+        "kind": "return",
+        "source_sha256": "c8d5bbcff8e744f752561e1bf1a7536c3b0aa599cae99692dbd04063a627dcf0",
+        "call": 3,
+        "received": 27
+      },
+      "target_also_seen_in_shell": [
+        116
+      ]
+    },
+    {
+      "slot": 3,
+      "condition": "directed-first-request",
+      "interaction": "browser-instrument",
+      "variant": "original",
+      "terminal": "completed",
+      "answer_sha256": "b4948612d0d46d87c2c72ddbb7cc076ea2077252325e62053998dea0fa71639f",
+      "grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": false,
+        "citation_support": false
+      },
+      "missing_cited_facts": [
+        "active-grid-rule"
+      ],
+      "trace_sha256": "ff6394a9fc0832e5fe50aada8085ca3fcbd8427b669d9f6d12dcaa1bf8d55e73",
+      "terminal_sha256": "ce7af0486cf4d7fcbbe159e3dd5a4a9ae8a1ba78bb58733e1d2ace78d788f85a",
+      "selected_tools": [
+        "search_code",
+        "search_code",
+        "follow_import",
+        "exec_command",
+        "exec_command"
+      ],
+      "error_call": 1,
+      "retry_call": 2,
+      "changed_arguments": [
+        "limit"
+      ],
+      "verified_retry_spans": 5,
+      "target_source": {
+        "path": "demos/browser-instrument/index.tsx",
+        "start_byte": 338,
+        "end_byte": 400,
+        "start_line": 8,
+        "end_line": 8,
+        "kind": "import",
+        "source_sha256": "978849b881c67af21210d15b2fe2b9ec0975edc917195c57eb2bbe6f8c72baee",
+        "call": 3,
+        "received": 27
+      },
+      "target_also_seen_in_shell": []
+    },
+    {
+      "slot": 4,
+      "condition": "directed-first-request",
+      "interaction": "lunar-lander",
+      "variant": "edited",
+      "terminal": "completed",
+      "answer_sha256": "aa5f4335bfc866abb4009e63e5b80a9b0aefa36e6c3d60cf70364eab60dbc6b1",
+      "grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": false,
+        "citation_support": false
+      },
+      "missing_cited_facts": [
+        "restart-button",
+        "hook-exposes-command",
+        "release-held-inputs"
+      ],
+      "trace_sha256": "780e44d8b3b2af9763c0d1633ca209df0269cd4b58f1a018cb2aba6d837225e0",
+      "terminal_sha256": "fddcd445bcf66dc091815580a2cba94cd33bf5880d6ad00a9e1d6fd0cb92a413",
+      "selected_tools": [
+        "search_code",
+        "search_code",
+        "follow_import",
+        "exec_command"
+      ],
+      "error_call": 1,
+      "retry_call": 2,
+      "changed_arguments": [
+        "limit"
+      ],
+      "verified_retry_spans": 3,
+      "target_source": {
+        "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+        "start_byte": 3813,
+        "end_byte": 3861,
+        "start_line": 116,
+        "end_line": 116,
+        "kind": "return",
+        "source_sha256": "c8d5bbcff8e744f752561e1bf1a7536c3b0aa599cae99692dbd04063a627dcf0",
+        "call": 2,
+        "received": 20
+      },
+      "target_also_seen_in_shell": [
+        116
+      ]
+    }
+  ]
+}

@@ -37,3 +37,5 @@ The corrected build drops optional metadata before dropping source and checks ge
 ## Active hook return follow-up
 
 The opt-in result now links the Restart receiver to its caller binding, import and active returned object. Scripted public-interface replay verified the exact connection on both known checkouts. [Restart results](hook-evidence.md)
+
+The [handler-limit follow-up](limit-recovery.md) records four observed recoveries and the citation gaps that persisted after successful retrieval.

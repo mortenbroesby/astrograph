@@ -20,6 +20,61 @@ class Continuation(unittest.TestCase):
             subprocess.run(['cargo', 'build', '--locked'], cwd=Path(__file__).resolve().parents[1], check=True)
 
 
+    def test_occurrence_limit_recovery(self):
+        stock = 'limit must be an integer from 1 to 10'
+        retry = stock + '; retry search_code with limit=10 and all other arguments unchanged'
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            raw = ('// ø 🎛\r\n' + 'onClick();\r\n' * 12).encode()
+            (root / 'panel.tsx').write_bytes(raw)
+            args = {'query': 'onClick', 'mode': 'occurrences', 'path': 'panel.tsx'}
+            schemas = []
+            for opt in (None, '0', '1'):
+                env = dict(os.environ, ASTROGRAPH_NO_CACHE='1')
+                env.pop('ASTROGRAPH_CONTROL_SOURCE', None)
+                if opt is not None:
+                    env['ASTROGRAPH_CONTROL_SOURCE'] = opt
+                with Stdio(BINARY, folder, env) as server:
+                    server.process.stdin.write(json.dumps({'jsonrpc':'2.0', 'id':2, 'method':'tools/list'}) + '\n')
+                    server.process.stdin.flush()
+                    schemas.append(json.loads(server.process.stdout.readline())['result'])
+                    for limit in (11, 20, 2**64-1, 0, -1, 10.5, 20.0, '20', True, None, [], {}):
+                        with self.subTest(opt=opt, limit=limit):
+                            with self.assertRaises(ValueError) as caught:
+                                server.result('search_code', dict(args, limit=limit))
+                            error = caught.exception.args[0]['error']
+                            self.assertEqual(error['code'], -32602)
+                            self.assertEqual(error['message'], retry if opt == '1' and type(limit) is int and limit > 10 else stock)
+                    for mode in (None, 'lexical', 'declarations', 'selections', 'unknown'):
+                        other = {'query':'onClick', 'limit':20}
+                        if mode is not None:
+                            other['mode'] = mode
+                        with self.assertRaises(ValueError) as caught:
+                            server.result('search_code', other)
+                        self.assertEqual(caught.exception.args[0]['error']['message'], stock)
+                    # No untrusted query/path is interpolated into the retry.
+                    with self.assertRaises(ValueError) as caught:
+                        server.result('search_code', dict(args, query='UNTRUSTED', path='UNTRUSTED', limit=20))
+                    self.assertNotIn('UNTRUSTED', str(caught.exception))
+                    for limit, count in ((1, 1), (10, 10), (None, 5)):
+                        legal = args if limit is None else dict(args, limit=limit)
+                        result = server.result('search_code', legal)['structuredContent']
+                        self.assertEqual(len(result['hits']), count)
+                        for hit in result['hits']:
+                            self.assertEqual(raw[hit['start_byte']:hit['end_byte']], hit['excerpt'].encode())
+                    # A rejected request leaves the same public connection usable.
+                    for fmt in ('json', 'compact', 'auto'):
+                        for budget in (320, 512, 1024, 4096):
+                            result = server.result('search_code', dict(args, limit=10, format=fmt, max_result_bytes=budget))
+                            self.assertLessEqual(len(json.dumps(result, ensure_ascii=False, separators=(',', ':')).encode()), budget)
+                    for extra, message in (({'format':'unknown'}, 'format must be json, compact or auto'),
+                                           ({'max_result_bytes':319}, 'max_result_bytes must be an integer from 320 to 4294967295')):
+                        with self.assertRaises(ValueError) as caught:
+                            server.result('search_code', dict(args, **extra))
+                        self.assertEqual(caught.exception.args[0]['error']['message'], message)
+            self.assertEqual(schemas[0], schemas[1])
+            self.assertEqual(schemas[0], schemas[2])
+
     def test_handler_binding_and_shadow(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
