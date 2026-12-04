@@ -1,10 +1,10 @@
 """Report engineering functions that newly exceed Ruff's C901 limit or get worse."""
 import ast
 import json
-from pathlib import Path
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 
 def function_names(source):
