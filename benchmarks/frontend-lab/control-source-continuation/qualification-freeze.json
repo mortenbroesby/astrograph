@@ -1,0 +1,70 @@
+{
+  "prototype_revision": "788c08fccfbcf2a038af615d211fdcd1f4ee0a01",
+  "prototype_sha256": "ea624d8db99c16009d3e2766a14a7be0a9153093986d6f333adbb928864ef5b3",
+  "roster_sha256": "9c55e47b2e0ea907a85672369d7ec62d9073977493145ae279725476217d8def",
+  "launcher_script_sha256": "f5680eb44b696a0282955070c8972107b3320c3857338e7d04f820cbf1413e21",
+  "schema_and_offer": {
+    "available_schema_sha256": "b94b2a865051f6570a6984576c63bc7974f313850934598f4f242ac5df68574a",
+    "full_offer_sha256": "605863c4951135b3625efef9db0d51a575f43127a0c7f84cc9aaed4656368db2"
+  },
+  "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+  "catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
+  "model": "gpt-6.1-sol",
+  "effort": "low",
+  "deadline_seconds": 300,
+  "slots": [
+    {
+      "slot": 1,
+      "interaction": "browser-instrument",
+      "variant": "original",
+      "plan_sha256": "d975b588c9c5068695f4050056b3911bc3455356b2d394fd4991a78e31aa80dd",
+      "question_sha256": "7d3a94be24dc89fe39e88af862f5202cf489629c8bc612fdc163ad01a27acd24",
+      "manifest": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      }
+    },
+    {
+      "slot": 2,
+      "interaction": "browser-instrument",
+      "variant": "edited",
+      "plan_sha256": "731c13bf8816f1892c8d2b4290a71eb9d0d867d9e4a58ded39b62645c2d7d2df",
+      "question_sha256": "7d3a94be24dc89fe39e88af862f5202cf489629c8bc612fdc163ad01a27acd24",
+      "manifest": {
+        "files": 567,
+        "manifest_sha256": "d78b20b52ca6eebe5a5782940fcc15021300870a3a0bd45a86d9ff7218193a81"
+      }
+    },
+    {
+      "slot": 3,
+      "interaction": "lunar-lander",
+      "variant": "original",
+      "plan_sha256": "933c13170c419446fe6fea8590af77a0861c118456ebe6716e6d11cb513081bb",
+      "question_sha256": "1ef5dc1a7bc52c6b9bb0e2ce87890e7ad3f98a9f311ea9e3aa9c7e0e1cee3275",
+      "manifest": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      }
+    },
+    {
+      "slot": 4,
+      "interaction": "lunar-lander",
+      "variant": "edited",
+      "plan_sha256": "a33160a5d20b77e05dc8829e76f13ffa796f103cf709b16e79fde102501b2224",
+      "question_sha256": "1ef5dc1a7bc52c6b9bb0e2ce87890e7ad3f98a9f311ea9e3aa9c7e0e1cee3275",
+      "manifest": {
+        "files": 567,
+        "manifest_sha256": "7dd6aa1ab7349d59bba9a1c72a18c273deb4bc7dfe6db7b3b78518c0322d2a35"
+      }
+    }
+  ],
+  "labels_sha256": "1eefe54e0fe3049aac674a371b021658b3516bf368ae9058f978ac889bf15e97",
+  "grading_sha256": "6ffbc737c1efda9fd30929457e463c8ee1a7d54491cb263f1d1e1e9252191606",
+  "rules": [
+    "Retain one ordinary Codex attempt for each of the four known controls, shell enabled. Use each plain question and material grading from the held-out control study unchanged. Do not retry failed slots.",
+    "Blind grade the exact final answer against the active fixture. Bind substantive claims and citations to UTF-8 byte ranges and frozen fact IDs. Every answer must be complete, factually correct, cite the active source chain and pass the exact supporting citation audit.",
+    "Credit a continuation only when an authenticated provider request included the suggestion before a subsequent model-issued Astrograph call with its suggested name and arguments. Match the native start, terminal result and later provider input by call ID and payload. Authenticate its returned span against current fixture bytes and the cited, independently supporting claim. An earlier parallel call cannot qualify.",
+    "Both Bass versions require the active module import. Original Restart requires the hook binding or the returned command. Edited Restart requires the returned command. For a multi-line fact the cited claim must support every required line, and the continuation must supply at least one of its previously missed supporting lines. Track shell overlap. Unique attribution remains unknown.",
+    "Any miss, unavailable evidence or incomplete execution stops qualification. A four-of-four pass establishes readiness on known cases only."
+  ]
+}
