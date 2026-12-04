@@ -15,6 +15,7 @@ import tempfile
 import time
 import tomllib
 import uuid
+import zipfile
 from urllib.parse import quote
 
 
@@ -584,7 +585,38 @@ def check_mergeable(pr, number):
             "All reported CI checks must pass before merge.")
 
 
-def successful_ci(candidate, number, target, prior=None):
+def scheduler_matches_pr(logs, number):
+    expected = f"mortenbroesby/astrograph/.github/workflows/engineering.yml@refs/pull/{number}/merge".encode()
+    with zipfile.ZipFile(logs) as archive:
+        for job in ("verify", "rust"):
+            path = f"{job}/system.txt"
+            if archive.namelist().count(path) != 1 or archive.getinfo(path).file_size > 65536:
+                return False
+            definitions = re.findall(rb"^\d{4}-\d{2}-\d{2}T[\d:.]+Z Job defined at: ([^\r\n]+)\r?$",
+                                     archive.read(path), re.MULTILINE)
+            if definitions != [expected]:
+                return False
+    return True
+
+
+def merged_run_association(run, number):
+    repo = "repos/mortenbroesby/astrograph"
+    # The scheduler records the PR number. Its target is still the merged target
+    # only if GitHub recorded no later base branch change.
+    changes = subprocess.check_output(["gh", "api", "--paginate", f"{repo}/issues/{number}/events",
+        "--jq", '.[] | select(.event == "base_ref_changed") | .created_at'], text=True).splitlines()
+    if any(change >= run["created_at"] for change in changes):
+        return False
+    endpoint = f"{repo}/actions/runs/{run['id']}/attempts/{run['run_attempt']}/logs"
+    with tempfile.TemporaryFile() as logs:
+        subprocess.run(["gh", "api", endpoint], stdout=logs, check=True)
+        try:
+            return scheduler_matches_pr(logs, number)
+        except zipfile.BadZipFile as exc:
+            raise ValueError("Invalid GitHub Actions attempt log archive.") from exc
+
+
+def successful_ci(candidate, number, target, prior=None, *, merged=False):
 
     api = "repos/mortenbroesby/astrograph/actions/workflows/engineering.yml/runs"
     result = json.loads(subprocess.check_output(["gh", "api", f"{api}?event=pull_request&head_sha={candidate}"]))
@@ -596,8 +628,6 @@ def successful_ci(candidate, number, target, prior=None):
     checked(runs, "Engineering CI unavailable for exact candidate.")
     latest = max(runs, key=lambda run: (run["run_number"], run["run_attempt"]))
     binding = {"candidate": candidate, "pr": number, "target": target, "run_id": latest["id"]}
-    checked(latest["pull_requests"] or prior == binding,
-            "Missing PR association for the latest run and no matching pre-merge evidence.")
     checked(latest["status"] == "completed" and latest["conclusion"] == "success",
             "Engineering CI did not pass on the exact candidate.")
     jobs = json.loads(subprocess.check_output(["gh", "api", f"repos/mortenbroesby/astrograph/actions/runs/{latest['id']}/attempts/{latest['run_attempt']}/jobs"]))
@@ -606,6 +636,9 @@ def successful_ci(candidate, number, target, prior=None):
         checked(len(matches) == 1 and matches[0]["head_sha"] == candidate and
                 matches[0]["conclusion"] == "success",
                 f"Expected one successful exact-candidate {name} job.")
+    checked(latest["pull_requests"] or prior == binding or
+            (merged and prior is None and merged_run_association(latest, number)),
+            "Missing PR association for the latest run and no matching integration evidence.")
     verify_job = next(job for job in jobs["jobs"] if job["name"] == "verify")
     return latest["html_url"], binding, verify_job.get("id")
 
@@ -1028,7 +1061,8 @@ def integration_evidence(state, number, action):
             and pr["headRefOid"] == state["candidate"], "PR state, target or candidate does not match the claim.")
     check_review_pr(state, number, pr["baseRefName"])
     previous = state.get("ready_ci") if action == "integrate" else None
-    url, binding, _ = successful_ci(state["candidate"], number, pr["baseRefName"], previous)
+    url, binding, _ = successful_ci(state["candidate"], number, pr["baseRefName"], previous,
+                                     merged=action == "integrate")
     evidence = {"candidate": state["candidate"], "pr": pr["url"], "review": digest, "ci": url}
     if outcome is not None:
         evidence["outcome"] = outcome

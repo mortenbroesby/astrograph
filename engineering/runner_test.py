@@ -15,6 +15,7 @@ import time
 import tempfile
 import tomllib
 import unittest
+import zipfile
 from unittest.mock import Mock, patch
 
 import runner
@@ -2076,6 +2077,24 @@ class ReviewEvidenceTest(unittest.TestCase):
             self.assertFalse(closed["integrated"])
             self.assertIn("sample", closed["abandoned"])
             self.assertEqual(json.loads((folder / "unique.json").read_text())["attempts"], state["attempts"])
+
+    def test_merged_run_scheduler_records_bind_both_jobs_to_one_pr(self):
+        def archive(verify, rust, extra=False):
+            data = io.BytesIO()
+            with zipfile.ZipFile(data, "w") as logs:
+                logs.writestr("verify/system.txt", verify)
+                logs.writestr("rust/system.txt", rust)
+                if extra:
+                    logs.writestr("0_verify.txt", good)
+            return data.getvalue()
+
+        good = b"2026-12-02T21:50:19.6850000Z Job defined at: mortenbroesby/astrograph/.github/workflows/engineering.yml@refs/pull/413/merge"
+        wrong = good.replace(b"413", b"4")
+        for data, accepted in [(archive(good, good), True), (archive(wrong, good, True), False),
+                               (archive(good, wrong), False), (archive(good + b"\n" + wrong, good), False)]:
+            with self.subTest(accepted=accepted), tempfile.TemporaryFile() as logs:
+                logs.write(data)
+                self.assertEqual(runner.scheduler_matches_pr(logs, 413), accepted)
 
     def test_only_current_successful_run_and_verified_job_qualify(self):
         completed = {"status": "completed", "conclusion": "success", "head_sha": "abc",
