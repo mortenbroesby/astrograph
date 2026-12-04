@@ -144,6 +144,10 @@ retarget the implementation.
   from use site to binding and definition through the public MCP interface.
   Cite the state change in the active implementation. Verify retargeted imports
   and source coordinates, then test natural use in ordinary Codex.
+- [ ] Show the component binding and the object returned by its active imported
+  function together in the opt-in MCP result. Verify both Restart versions,
+  including the identical return in the inactive sibling. Keep ordinary-use
+  qualification open until a developer session cites the active connection.
 - [ ] After the prototype qualifies on the known controls, freeze fresh held-out
   controls and verify complete, cited explanations before and after retargeting.
 - [ ] Run matched, fresh shell-only and Astrograph-available sessions with
