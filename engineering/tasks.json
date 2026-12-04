@@ -1906,6 +1906,38 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "frontend-handler-limit-recovery",
+    "status": "approved",
+    "depends_on": [
+      "frontend-restart-hook-evidence"
+    ],
+    "goal": "Recover the selected public MCP handler search after an excessive result count and observe whether ordinary Codex cites the active source.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Trace frontend behavior across files",
+      "observed_gap": "The final edited Restart session and an earlier original Bass session chose the offered occurrence query and file but requested 20 rows. Both received invalid-params and switched away. Replaying Restart with limit 10 returned three handler excerpts and the active return.",
+      "developer_benefit": "Continue the selected source search in the same file within its supported budget.",
+      "priority": "First P1 product work in #225."
+    },
+    "acceptance": [
+      "Behind the existing opt-in, give an actionable bounded retry instruction in the model-visible invalid-params error for a positive integer above 10 in an occurrence search. Keep the error code, supported range, default behavior, schema, unrelated errors and all result-byte limits. Do not silently clamp, automatically execute, or echo untrusted input.",
+      "Replay the two retained Bass and Restart requests over public stdio. Check the original rejection, the corrected request changing only the limit, exact source on the active checkout and the requested byte budget. Cover legal boundaries, invalid types, other modes and opt-out.",
+      "Use fresh ordinary Codex sessions on the two known failing cases with the original plain questions and frozen source. Record every attempt, valid versus rejected calls, next selection, subsequent source delivery and final cited facts. Separate unexposed sessions from recoveries. Preserve the stopped historical results and withhold comparative or causal claims."
+    ],
+    "specs": [
+      "engineering/backlog/225.md",
+      "openspec/changes/trace-frontend-behavior/tasks.md",
+      "benchmarks/frontend-lab/control-source-continuation/hook-evidence.md"
+    ],
+    "write_roots": [
+      "src/mcp.rs",
+      "tests/test_control_source_continuation.py",
+      "benchmarks/frontend-lab/control-source-continuation/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "frontend-restart-hook-evidence",
     "status": "approved",
     "depends_on": [
