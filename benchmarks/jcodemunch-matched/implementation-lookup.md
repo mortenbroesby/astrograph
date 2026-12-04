@@ -56,6 +56,8 @@ A fresh read-only Codex session was asked to use the single-word lookup to expla
 
 Five alternating pairs on Intel macOS measured process startup, initialization, the first uncached FastAPI `middleware` search at limit three, and shutdown. Main took a median 209 ms (203–1,070 ms). The combined change took 226 ms (200–935 ms). This one-query sample does not establish a speed advantage. A UTF-8/CRLF window of 4,091 bytes stayed below the 4,096-byte cap and matched source bytes with caching disabled, on a cold index and after a cached restart.
 
+A review fixture exposed a declaration window that stopped at the header when a TypeScript opening brace or Rust `where` clause began on the next line. The corrected public lookup returns the body through the closing brace in both fixtures, with exact byte ranges and the following item excluded. [Review case](https://github.com/mortenbroesby/astrograph/pull/442#discussion_r4806646945)
+
 ## Interpretation and limits
 
 Use the combined ordering for unscoped lexical search. Scope and source identity continue to come from the returned path, coordinates and excerpt. A Python triple-quoted example containing a definition-shaped line ranked ahead of the actual function in a separate two-file check. This ranking cue can select a code example. Use a binding-aware operation when the task requires proof of a declaration.

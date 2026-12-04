@@ -330,14 +330,23 @@ fn definition_window(source: &str) -> usize {
     let Some(header) = lines.next() else { return 0 };
     let indent = |line: &str| line.len() - line.trim_start_matches([' ', '\t']).len();
     let depth = indent(header);
+    let mut in_signature = !header.trim_end().ends_with(['{', '}', ':', ';']);
     let mut offset = header.len();
     let mut end = offset;
     for line in lines {
         let trimmed = line.trim();
+        let signature_continuation = in_signature
+            && (trimmed.starts_with('{') || trimmed.split_whitespace().next() == Some("where"));
         if offset + line.len() > MAX_EXCERPT
-            || (!trimmed.is_empty() && indent(line) <= depth && !trimmed.starts_with([')', '}']))
+            || (!trimmed.is_empty()
+                && indent(line) <= depth
+                && !trimmed.starts_with([')', '}'])
+                && !signature_continuation)
         {
             break;
+        }
+        if trimmed.starts_with('{') || trimmed.ends_with(['{', ':']) {
+            in_signature = false;
         }
         offset += line.len();
         if !trimmed.is_empty() {
@@ -643,6 +652,18 @@ mod tests {
         assert_eq!(&source[hits[0].bytes.clone()], hits[0].text);
         assert!(hits[0].text.ends_with("return value\r\n"));
         Ok(())
+    }
+
+    #[test]
+    fn same_indent_signatures_keep_the_body_and_stop_at_the_next_item() {
+        for definition in [
+            "function load()\n{\n    return 42;\n}\n",
+            "fn load<T>(x: T) -> T\nwhere\n    T: Copy,\n{\n    x\n}\n",
+            "fn load<T>(x: T) -> T\nwhere T: Copy\n{\n    x\n}\n",
+        ] {
+            let source = format!("{definition}fn another() {{}}\n");
+            assert_eq!(super::definition_window(&source), definition.len());
+        }
     }
 
     #[test]
