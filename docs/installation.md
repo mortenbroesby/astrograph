@@ -26,6 +26,38 @@ The npm tarball contains one universal executable, its manifest, the package
 README and the license. The [GitHub release](https://github.com/mortenbroesby/astrograph/releases/tag/v2.1.0)
 also provides a standalone binary archive and checksums.
 
+## GitHub Copilot CLI
+
+From the checkout you want Copilot to search, register the installed executable
+and inspect the saved root. The registration stays pointed at this checkout
+when you start Copilot in another directory.
+
+```sh
+copilot mcp add astrograph -- "$(command -v astrograph)" serve --root "$(pwd -P)"
+copilot mcp get astrograph --json
+```
+
+Check that `enabled` is true and the final argument is your checkout. To verify a
+real tool call, replace the two example names below with a TS or TSX function
+and a named import it uses in your checkout.
+
+```sh
+copilot --available-tools astrograph-search_code astrograph-read_selected astrograph-follow_import \
+  --allow-tool astrograph \
+  -p 'Use Astrograph to find FUNCTION_NAME in selections mode, read the returned handle, and follow IMPORT_NAME from that file. Cite the caller and destination lines.'
+```
+
+Copilot CLI 1.0.117 uses a hyphen between the registered server name and the
+tool name in this filter. With Astrograph 2.1.0 on macOS, this check returned
+both source locations for a two-file relative import. An import can also return
+`unresolved`. In that case, search for the declaration and inspect its source
+before citing a destination. With unrestricted tools, Copilot can choose its own
+file search even when Astrograph is available.
+
+To remove the registration, run `copilot mcp remove astrograph`.
+See [GitHub’s Copilot CLI MCP guide](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers)
+for other configuration options.
+
 ## Build from source and connect a client
 
 On macOS or Linux with rustup and a C compiler, build the locked
@@ -44,7 +76,7 @@ On macOS with the Xcode Command Line Tools installed:
 codex mcp add astrograph -- "$PWD/target/release/astrograph" serve --root "/absolute/path/to/frontend app"
 ```
 
-Copilot CLI accepts the same command and arguments with `copilot mcp add`.
+For Copilot, use the [CLI setup above](#github-copilot-cli) with the absolute path to the built executable.
 These commands register a fixed checkout in the client's user configuration.
 If `CARGO_TARGET_DIR` is set, use the corresponding release path below that
 directory instead.
