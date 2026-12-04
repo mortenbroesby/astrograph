@@ -1,0 +1,1086 @@
+{
+  "outcome": "stopped",
+  "rows": [
+    {
+      "slot": 1,
+      "interaction": "browser-instrument",
+      "variant": "original",
+      "answer_sha256": "a3b5455f5fa19ee6eb49f5cc7033c8c7c05a7518977d80fdbf631cd65d587311",
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "criteria_sha256": "93ba170ab07776d714026803e764cd8ba6234e5727e07730a51b73adbb2c1733",
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0,
+        "seconds": 42.43482958903769
+      },
+      "grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": true,
+        "citation_support": true
+      },
+      "grader_reason": "The citations establish the cell address, settings update, active import, inversion on each click and rendered pressed state.",
+      "grounded": true,
+      "citation_audit": {
+        "citation_coverage": true,
+        "missing": [],
+        "supporting_claim_indices": {
+          "step-address": [
+            0
+          ],
+          "step-handler": [
+            1
+          ],
+          "active-grid-rule": [
+            1
+          ],
+          "grid-change": [
+            1,
+            3
+          ],
+          "pressed-status": [
+            2
+          ]
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 1,
+          "ranges": 21,
+          "historical_eight_line_cap_pass": true
+        }
+      },
+      "transport": {
+        "first_request": true,
+        "first_tool": "search_code",
+        "calls": [
+          {
+            "call_id": "call_57e64582935c432a8ee3e340fec51bc7",
+            "tool": "search_code",
+            "state": "completed",
+            "exact_spans": [
+              {
+                "path": "demos/browser-instrument/main.tsx",
+                "start_byte": 468,
+                "end_byte": 613,
+                "start_line": 13,
+                "end_line": 20,
+                "call_id": "call_57e64582935c432a8ee3e340fec51bc7",
+                "tool": "search_code",
+                "response_sha256": "68d0ce807ba5457ecac0bbdd5ddd6b282aebfb68a6c2932f0b1bece03e88d59a",
+                "span_sha256": "0fb40a72774d34bd5147830de425b9c7733713c2b3dffae8cf1072928cd012a9"
+              },
+              {
+                "path": "demos/browser-instrument/audio.ts",
+                "start_byte": 4984,
+                "end_byte": 5053,
+                "start_line": 157,
+                "end_line": 159,
+                "call_id": "call_57e64582935c432a8ee3e340fec51bc7",
+                "tool": "search_code",
+                "response_sha256": "68d0ce807ba5457ecac0bbdd5ddd6b282aebfb68a6c2932f0b1bece03e88d59a",
+                "span_sha256": "38bed33b7d829ba71a75397f23a06c7e4dc648a5f107c5a249c74ba6c952eb1b"
+              },
+              {
+                "path": "presentation/slides.tsx",
+                "start_byte": 9249,
+                "end_byte": 9695,
+                "start_line": 337,
+                "end_line": 348,
+                "call_id": "call_57e64582935c432a8ee3e340fec51bc7",
+                "tool": "search_code",
+                "response_sha256": "68d0ce807ba5457ecac0bbdd5ddd6b282aebfb68a6c2932f0b1bece03e88d59a",
+                "span_sha256": "1b55c2341100b72c2bd49b4efe5eec1b219ed81d9d35ddf18439e35eb9b1d7c8"
+              },
+              {
+                "path": "demos/browser-instrument/walkthrough.ts",
+                "start_byte": 1214,
+                "end_byte": 1222,
+                "start_line": 37,
+                "end_line": 38,
+                "call_id": "call_57e64582935c432a8ee3e340fec51bc7",
+                "tool": "search_code",
+                "response_sha256": "68d0ce807ba5457ecac0bbdd5ddd6b282aebfb68a6c2932f0b1bece03e88d59a",
+                "span_sha256": "a01bf2a568dbf62c4e480cb19b8fc3d153c3232dcb75ed5d191b0dc1818c6732"
+              },
+              {
+                "path": "demos/browser-instrument/index.tsx",
+                "start_byte": 9578,
+                "end_byte": 9596,
+                "start_line": 289,
+                "end_line": 291,
+                "call_id": "call_57e64582935c432a8ee3e340fec51bc7",
+                "tool": "search_code",
+                "response_sha256": "68d0ce807ba5457ecac0bbdd5ddd6b282aebfb68a6c2932f0b1bece03e88d59a",
+                "span_sha256": "80867a63874d34a2a0024c3adcc7c7112c665233b76a845a616cfb3ffd344595"
+              }
+            ],
+            "output_sha256": "68d0ce807ba5457ecac0bbdd5ddd6b282aebfb68a6c2932f0b1bece03e88d59a",
+            "arguments": {
+              "query": "Browser Instrument",
+              "limit": 5
+            }
+          },
+          {
+            "call_id": "call_8777f594a3f24cd28f3988db1cd6068a",
+            "tool": "search_code",
+            "state": "failed",
+            "exact_spans": [],
+            "output_sha256": "84b98488cecf1240faddbcf5b96017462eb738751917a4170ea270c896e500a1",
+            "error": "Tool failed; output retained in authenticated capture",
+            "arguments": {
+              "mode": "occurrences",
+              "path": "demos/browser-instrument/index.tsx",
+              "query": "onClick",
+              "limit": 20,
+              "max_result_bytes": 16000
+            }
+          },
+          {
+            "call_id": "call_d97601fba13649dea4f46cec0c42a7fa",
+            "tool": "follow_import",
+            "state": "completed",
+            "exact_spans": [
+              {
+                "path": "demos/browser-instrument/index.tsx",
+                "start_byte": 338,
+                "end_byte": 400,
+                "start_line": 8,
+                "end_line": 8,
+                "call_id": "call_d97601fba13649dea4f46cec0c42a7fa",
+                "tool": "follow_import",
+                "response_sha256": "5c3961c81669e0260f04a79fc4b3cd3a75376f845b2349af18cde9e8e24eafdd",
+                "span_sha256": "978849b881c67af21210d15b2fe2b9ec0975edc917195c57eb2bbe6f8c72baee"
+              },
+              {
+                "path": "demos/browser-instrument/pattern.ts",
+                "start_byte": 319,
+                "end_byte": 517,
+                "start_line": 6,
+                "end_line": 10,
+                "call_id": "call_d97601fba13649dea4f46cec0c42a7fa",
+                "tool": "follow_import",
+                "response_sha256": "5c3961c81669e0260f04a79fc4b3cd3a75376f845b2349af18cde9e8e24eafdd",
+                "span_sha256": "40516b86cf849de2dbe8775f89e0ec83cf8f93104722f3054a0261ff3f71398b"
+              },
+              {
+                "path": "demos/browser-instrument/index.tsx",
+                "start_byte": 7049,
+                "end_byte": 7059,
+                "start_line": 210,
+                "end_line": 210,
+                "call_id": "call_d97601fba13649dea4f46cec0c42a7fa",
+                "tool": "follow_import",
+                "span_sha256": "14fb74c1795259c5fe25eeac2345d78779a233a0628c17b119ef496639057df3",
+                "response_sha256": "5c3961c81669e0260f04a79fc4b3cd3a75376f845b2349af18cde9e8e24eafdd"
+              }
+            ],
+            "output_sha256": "5c3961c81669e0260f04a79fc4b3cd3a75376f845b2349af18cde9e8e24eafdd",
+            "arguments": {
+              "path": "demos/browser-instrument/index.tsx",
+              "name": "toggleStep",
+              "use_line": 210
+            }
+          },
+          {
+            "call_id": "call_f7c4f0cbf1654512a428c68677655777",
+            "tool": "follow_import",
+            "state": "completed",
+            "exact_spans": [],
+            "output_sha256": "b47bf3705f041d59e08bc34f9ba5b7be4d130c9f2c9ed2b64156f306a5f9fd39",
+            "arguments": {
+              "path": "demos/browser-instrument/index.tsx",
+              "name": "Button",
+              "use_line": 201
+            }
+          }
+        ],
+        "selected_tools": [
+          {
+            "namespace": "mcp__astrograph",
+            "name": "search_code"
+          },
+          {
+            "namespace": "mcp__astrograph",
+            "name": "search_code"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": "mcp__astrograph",
+            "name": "follow_import"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": "mcp__astrograph",
+            "name": "follow_import"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          }
+        ],
+        "continuation_links": [],
+        "eligible_spans": [],
+        "provider_usage": {
+          "input_tokens": 102666,
+          "cached_input_tokens": 86272,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1253,
+          "reasoning_output_tokens": 0
+        },
+        "protocol_errors": [],
+        "schema_sha256": "b94b2a865051f6570a6984576c63bc7974f313850934598f4f242ac5df68574a",
+        "full_offer_sha256": "605863c4951135b3625efef9db0d51a575f43127a0c7f84cc9aaed4656368db2",
+        "trace_sha256": "823676190bb92c49f0541eaeedd715f2cef452a93ee5b07875b54f51ed40a04e",
+        "native_inventory": [
+          {
+            "tool_call_id": "call_57e64582935c432a8ee3e340fec51bc7",
+            "call_id": "call_57e64582935c432a8ee3e340fec51bc7",
+            "namespace": "mcp__astrograph",
+            "name": "search_code",
+            "terminal_state": "completed"
+          },
+          {
+            "tool_call_id": "call_8777f594a3f24cd28f3988db1cd6068a",
+            "call_id": "call_8777f594a3f24cd28f3988db1cd6068a",
+            "namespace": "mcp__astrograph",
+            "name": "search_code",
+            "terminal_state": "failed"
+          },
+          {
+            "tool_call_id": "call_f42024f16a1145fbb38764c4c8db3757",
+            "call_id": "call_f42024f16a1145fbb38764c4c8db3757",
+            "namespace": null,
+            "name": "exec_command",
+            "terminal_state": "completed"
+          },
+          {
+            "tool_call_id": "call_d97601fba13649dea4f46cec0c42a7fa",
+            "call_id": "call_d97601fba13649dea4f46cec0c42a7fa",
+            "namespace": "mcp__astrograph",
+            "name": "follow_import",
+            "terminal_state": "completed"
+          },
+          {
+            "tool_call_id": "call_7f3911cace2f4f9ab2c80e6b324687e7",
+            "call_id": "call_7f3911cace2f4f9ab2c80e6b324687e7",
+            "namespace": null,
+            "name": "exec_command",
+            "terminal_state": "completed"
+          },
+          {
+            "tool_call_id": "call_f7c4f0cbf1654512a428c68677655777",
+            "call_id": "call_f7c4f0cbf1654512a428c68677655777",
+            "namespace": "mcp__astrograph",
+            "name": "follow_import",
+            "terminal_state": "completed"
+          },
+          {
+            "tool_call_id": "call_d287f2ea21d3475fb2e8c39184e76258",
+            "call_id": "call_d287f2ea21d3475fb2e8c39184e76258",
+            "namespace": null,
+            "name": "exec_command",
+            "terminal_state": "completed"
+          },
+          {
+            "tool_call_id": "call_2f56c0140ef74bbd8812923b60b91ba6",
+            "call_id": "call_2f56c0140ef74bbd8812923b60b91ba6",
+            "namespace": null,
+            "name": "exec_command",
+            "terminal_state": "completed"
+          }
+        ],
+        "terminal_state": "completed",
+        "final_present": true,
+        "protocol_verified": true,
+        "shell_delivered_ranges": {
+          "demos/browser-instrument/index.tsx": [
+            [
+              1,
+              291
+            ]
+          ],
+          "demos/browser-instrument/pattern.ts": [
+            [
+              1,
+              35
+            ]
+          ]
+        }
+      },
+      "cited_continuation_evidence": [],
+      "qualifies": false
+    },
+    {
+      "slot": 2,
+      "interaction": "browser-instrument",
+      "variant": "edited",
+      "answer_sha256": "198d7bb1f083bac405fa2aa6c777da9e13973f00894722486482a6de7545bda6",
+      "source_manifest_sha256": "d78b20b52ca6eebe5a5782940fcc15021300870a3a0bd45a86d9ff7218193a81",
+      "criteria_sha256": "93ba170ab07776d714026803e764cd8ba6234e5727e07730a51b73adbb2c1733",
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0,
+        "seconds": 27.348017081967555
+      },
+      "grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": true,
+        "citation_support": true
+      },
+      "grader_reason": "The active helper assigns true on each click, and the answer traces the addressed cell through settings to aria-pressed.",
+      "grounded": true,
+      "citation_audit": {
+        "citation_coverage": true,
+        "missing": [],
+        "supporting_claim_indices": {
+          "step-address": [
+            0
+          ],
+          "step-handler": [
+            1
+          ],
+          "active-grid-rule": [
+            1
+          ],
+          "grid-change": [
+            2,
+            4
+          ],
+          "pressed-status": [
+            3
+          ]
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 1,
+          "ranges": 16,
+          "historical_eight_line_cap_pass": true
+        }
+      },
+      "transport": {
+        "first_request": true,
+        "first_tool": "search_code",
+        "calls": [
+          {
+            "call_id": "call_22e5d73db56640748a962374de1eb92a",
+            "tool": "search_code",
+            "state": "completed",
+            "exact_spans": [
+              {
+                "path": "demos/browser-instrument/main.tsx",
+                "start_byte": 468,
+                "end_byte": 613,
+                "start_line": 13,
+                "end_line": 20,
+                "call_id": "call_22e5d73db56640748a962374de1eb92a",
+                "tool": "search_code",
+                "response_sha256": "f912cd258c04c6f0219f3c56df9928d7bfd7744dfa5db0fcfa1d8098185df3ad",
+                "span_sha256": "0fb40a72774d34bd5147830de425b9c7733713c2b3dffae8cf1072928cd012a9"
+              },
+              {
+                "path": "demos/browser-instrument/audio.ts",
+                "start_byte": 4984,
+                "end_byte": 5053,
+                "start_line": 157,
+                "end_line": 159,
+                "call_id": "call_22e5d73db56640748a962374de1eb92a",
+                "tool": "search_code",
+                "response_sha256": "f912cd258c04c6f0219f3c56df9928d7bfd7744dfa5db0fcfa1d8098185df3ad",
+                "span_sha256": "38bed33b7d829ba71a75397f23a06c7e4dc648a5f107c5a249c74ba6c952eb1b"
+              },
+              {
+                "path": "presentation/slides.tsx",
+                "start_byte": 9249,
+                "end_byte": 9695,
+                "start_line": 337,
+                "end_line": 348,
+                "call_id": "call_22e5d73db56640748a962374de1eb92a",
+                "tool": "search_code",
+                "response_sha256": "f912cd258c04c6f0219f3c56df9928d7bfd7744dfa5db0fcfa1d8098185df3ad",
+                "span_sha256": "1b55c2341100b72c2bd49b4efe5eec1b219ed81d9d35ddf18439e35eb9b1d7c8"
+              },
+              {
+                "path": "demos/browser-instrument/walkthrough.ts",
+                "start_byte": 1214,
+                "end_byte": 1222,
+                "start_line": 37,
+                "end_line": 38,
+                "call_id": "call_22e5d73db56640748a962374de1eb92a",
+                "tool": "search_code",
+                "response_sha256": "f912cd258c04c6f0219f3c56df9928d7bfd7744dfa5db0fcfa1d8098185df3ad",
+                "span_sha256": "a01bf2a568dbf62c4e480cb19b8fc3d153c3232dcb75ed5d191b0dc1818c6732"
+              },
+              {
+                "path": "demos/browser-instrument/index.tsx",
+                "start_byte": 9591,
+                "end_byte": 9609,
+                "start_line": 289,
+                "end_line": 291,
+                "call_id": "call_22e5d73db56640748a962374de1eb92a",
+                "tool": "search_code",
+                "response_sha256": "f912cd258c04c6f0219f3c56df9928d7bfd7744dfa5db0fcfa1d8098185df3ad",
+                "span_sha256": "80867a63874d34a2a0024c3adcc7c7112c665233b76a845a616cfb3ffd344595"
+              }
+            ],
+            "output_sha256": "f912cd258c04c6f0219f3c56df9928d7bfd7744dfa5db0fcfa1d8098185df3ad",
+            "arguments": {
+              "query": "Browser Instrument",
+              "mode": "lexical",
+              "limit": 5
+            }
+          },
+          {
+            "call_id": "call_4026ca141caa4ef387301f54fd49cf94",
+            "tool": "follow_import",
+            "state": "completed",
+            "exact_spans": [
+              {
+                "path": "demos/browser-instrument/index.tsx",
+                "start_byte": 338,
+                "end_byte": 413,
+                "start_line": 8,
+                "end_line": 8,
+                "call_id": "call_4026ca141caa4ef387301f54fd49cf94",
+                "tool": "follow_import",
+                "response_sha256": "43e6b78eec2b41076d0ea263410655beb83ddaff893ef662dd5ae9072e0e4f32",
+                "span_sha256": "7e205a6d7084a4d77255849a13e15faf3db06440d55ed4bf1df7e2641f551622"
+              },
+              {
+                "path": "demos/browser-instrument/single-press-pattern.ts",
+                "start_byte": 319,
+                "end_byte": 518,
+                "start_line": 6,
+                "end_line": 10,
+                "call_id": "call_4026ca141caa4ef387301f54fd49cf94",
+                "tool": "follow_import",
+                "response_sha256": "43e6b78eec2b41076d0ea263410655beb83ddaff893ef662dd5ae9072e0e4f32",
+                "span_sha256": "28eb322dac1eeaff95e7b0dc19ff3a92b6e71c7bc0aff32b146deb5ac091f8a2"
+              },
+              {
+                "path": "demos/browser-instrument/index.tsx",
+                "start_byte": 7062,
+                "end_byte": 7072,
+                "start_line": 210,
+                "end_line": 210,
+                "call_id": "call_4026ca141caa4ef387301f54fd49cf94",
+                "tool": "follow_import",
+                "span_sha256": "14fb74c1795259c5fe25eeac2345d78779a233a0628c17b119ef496639057df3",
+                "response_sha256": "43e6b78eec2b41076d0ea263410655beb83ddaff893ef662dd5ae9072e0e4f32"
+              }
+            ],
+            "output_sha256": "43e6b78eec2b41076d0ea263410655beb83ddaff893ef662dd5ae9072e0e4f32",
+            "arguments": {
+              "path": "demos/browser-instrument/index.tsx",
+              "name": "toggleStep",
+              "use_line": 210
+            }
+          }
+        ],
+        "selected_tools": [
+          {
+            "namespace": "mcp__astrograph",
+            "name": "search_code"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": "mcp__astrograph",
+            "name": "follow_import"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          }
+        ],
+        "continuation_links": [],
+        "eligible_spans": [],
+        "provider_usage": {
+          "input_tokens": 52532,
+          "cached_input_tokens": 38528,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 790,
+          "reasoning_output_tokens": 42
+        },
+        "protocol_errors": [],
+        "schema_sha256": "b94b2a865051f6570a6984576c63bc7974f313850934598f4f242ac5df68574a",
+        "full_offer_sha256": "605863c4951135b3625efef9db0d51a575f43127a0c7f84cc9aaed4656368db2",
+        "trace_sha256": "43350daa9502f8a317a0575f4117edc8268f0d534c96acb5f1f827a81e1b0c57",
+        "native_inventory": [
+          {
+            "tool_call_id": "call_22e5d73db56640748a962374de1eb92a",
+            "call_id": "call_22e5d73db56640748a962374de1eb92a",
+            "namespace": "mcp__astrograph",
+            "name": "search_code",
+            "terminal_state": "completed"
+          },
+          {
+            "tool_call_id": "call_bcc517aa28be4c02b464b2db7b449a48",
+            "call_id": "call_bcc517aa28be4c02b464b2db7b449a48",
+            "namespace": null,
+            "name": "exec_command",
+            "terminal_state": "completed"
+          },
+          {
+            "tool_call_id": "call_4026ca141caa4ef387301f54fd49cf94",
+            "call_id": "call_4026ca141caa4ef387301f54fd49cf94",
+            "namespace": "mcp__astrograph",
+            "name": "follow_import",
+            "terminal_state": "completed"
+          },
+          {
+            "tool_call_id": "call_c1972216f5684cc99c678a9b693b9d1d",
+            "call_id": "call_c1972216f5684cc99c678a9b693b9d1d",
+            "namespace": null,
+            "name": "exec_command",
+            "terminal_state": "completed"
+          }
+        ],
+        "terminal_state": "completed",
+        "final_present": true,
+        "protocol_verified": true,
+        "shell_delivered_ranges": {
+          "demos/browser-instrument/index.tsx": [
+            [
+              1,
+              291
+            ]
+          ],
+          "demos/browser-instrument/single-press-pattern.ts": [
+            [
+              1,
+              78
+            ]
+          ]
+        }
+      },
+      "cited_continuation_evidence": [],
+      "qualifies": false
+    },
+    {
+      "slot": 3,
+      "interaction": "lunar-lander",
+      "variant": "original",
+      "answer_sha256": "d55c196440278cd3f7056b54fe423a888d055f8e0b51cabc4dfe001981672354",
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "criteria_sha256": "93ba170ab07776d714026803e764cd8ba6234e5727e07730a51b73adbb2c1733",
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0,
+        "seconds": 26.845721022982616
+      },
+      "grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": false,
+        "citation_support": false
+      },
+      "grader_reason": "The answer uses the active hook but omits its import, invocation and return. The button omits lines 111 and 116, release omits line 28, and the phase and render steps rely on abbreviated basenames and standalone line numbers instead of complete inline source coordinates.",
+      "grounded": false,
+      "citation_audit": {
+        "citation_coverage": false,
+        "missing": [
+          "restart-button",
+          "active-flight-hook",
+          "hook-exposes-command",
+          "release-held-inputs",
+          "phase-transition",
+          "phase-rendered"
+        ]
+      },
+      "transport": {
+        "first_request": true,
+        "first_tool": "exec_command",
+        "calls": [],
+        "selected_tools": [
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          }
+        ],
+        "continuation_links": [],
+        "eligible_spans": [],
+        "provider_usage": {
+          "input_tokens": 43850,
+          "cached_input_tokens": 27392,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 784,
+          "reasoning_output_tokens": 0
+        },
+        "protocol_errors": [],
+        "schema_sha256": "b94b2a865051f6570a6984576c63bc7974f313850934598f4f242ac5df68574a",
+        "full_offer_sha256": "605863c4951135b3625efef9db0d51a575f43127a0c7f84cc9aaed4656368db2",
+        "trace_sha256": "e96def1e0d10f9fd6eb4238dc5609f164f7c2bde1340e3b0c8fd059fae312709",
+        "native_inventory": [
+          {
+            "tool_call_id": "call_e476f747977d48fba696f3e0c56f1498",
+            "call_id": "call_e476f747977d48fba696f3e0c56f1498",
+            "namespace": null,
+            "name": "exec_command",
+            "terminal_state": "completed"
+          },
+          {
+            "tool_call_id": "call_296b73cf17cf4ef78ef30f6dda626bba",
+            "call_id": "call_296b73cf17cf4ef78ef30f6dda626bba",
+            "namespace": null,
+            "name": "exec_command",
+            "terminal_state": "completed"
+          },
+          {
+            "tool_call_id": "call_5627311d5091435da31866697de0c4f9",
+            "call_id": "call_5627311d5091435da31866697de0c4f9",
+            "namespace": null,
+            "name": "exec_command",
+            "terminal_state": "completed"
+          }
+        ],
+        "terminal_state": "completed",
+        "final_present": true,
+        "protocol_verified": true,
+        "shell_delivered_ranges": {
+          "demos/birthday-house/README.md": [
+            [
+              46,
+              46
+            ]
+          ],
+          "demos/birthday-house/hud.tsx": [
+            [
+              9,
+              9
+            ],
+            [
+              20,
+              20
+            ],
+            [
+              53,
+              53
+            ]
+          ],
+          "demos/birthday-house/index.tsx": [
+            [
+              124,
+              124
+            ],
+            [
+              172,
+              172
+            ],
+            [
+              177,
+              177
+            ]
+          ],
+          "demos/lunar-lander/README.md": [
+            [
+              1,
+              1
+            ],
+            [
+              9,
+              9
+            ],
+            [
+              25,
+              25
+            ],
+            [
+              31,
+              31
+            ]
+          ],
+          "demos/lunar-lander/demo.config.ts": [
+            [
+              4,
+              4
+            ]
+          ],
+          "demos/lunar-lander/engine.test.mjs": [
+            [
+              7,
+              7
+            ],
+            [
+              9,
+              9
+            ],
+            [
+              14,
+              14
+            ]
+          ],
+          "demos/lunar-lander/engine.ts": [
+            [
+              1,
+              44
+            ]
+          ],
+          "demos/lunar-lander/index.html": [
+            [
+              3,
+              3
+            ]
+          ],
+          "demos/lunar-lander/index.tsx": [
+            [
+              1,
+              214
+            ]
+          ],
+          "demos/lunar-lander/preview.svg": [
+            [
+              2,
+              2
+            ]
+          ],
+          "demos/lunar-lander/rust/src/lib.rs": [
+            [
+              1,
+              204
+            ]
+          ],
+          "demos/lunar-lander/use-flight.ts": [
+            [
+              1,
+              117
+            ]
+          ],
+          "demos/ui-library/developer-patterns.tsx": [
+            [
+              12,
+              12
+            ]
+          ],
+          "gallery/src/content/tracks/modern-web/ideas.mdx": [
+            [
+              42,
+              42
+            ]
+          ]
+        }
+      },
+      "cited_continuation_evidence": [],
+      "qualifies": false
+    },
+    {
+      "slot": 4,
+      "interaction": "lunar-lander",
+      "variant": "edited",
+      "answer_sha256": "006cc15ea73e51b027a4f4a0d180c3615a139970aecaa2863a766f0647653052",
+      "source_manifest_sha256": "7dd6aa1ab7349d59bba9a1c72a18c273deb4bc7dfe6db7b3b78518c0322d2a35",
+      "criteria_sha256": "93ba170ab07776d714026803e764cd8ba6234e5727e07730a51b73adbb2c1733",
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0,
+        "seconds": 36.28547347098356
+      },
+      "grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": false,
+        "citation_support": false
+      },
+      "grader_reason": "The hook return connecting game.command and game.view to the component is missing. The button trace omits index.tsx:111 and the release trace omits the function declaration at use-paused-restart-flight.ts:28.",
+      "grounded": false,
+      "citation_audit": {
+        "citation_coverage": false,
+        "missing": [
+          "restart-button",
+          "hook-exposes-command",
+          "release-held-inputs"
+        ],
+        "supporting_claim_indices": {
+          "restart-button": [],
+          "active-flight-hook": [
+            0
+          ],
+          "hook-exposes-command": [],
+          "release-held-inputs": [],
+          "phase-transition": [
+            1
+          ],
+          "phase-rendered": [
+            2
+          ]
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 1,
+          "ranges": 21,
+          "historical_eight_line_cap_pass": true
+        }
+      },
+      "transport": {
+        "first_request": true,
+        "first_tool": "search_code",
+        "calls": [
+          {
+            "call_id": "call_c3621a34f83949b5b3c31051e2465f05",
+            "tool": "search_code",
+            "state": "completed",
+            "exact_spans": [],
+            "output_sha256": "e1010af3452e21bcd2c1fd055e729fef3e89948ddee6bcc50131943c6f2e5508",
+            "arguments": {
+              "query": "Restart",
+              "include": "*lander*",
+              "limit": 10
+            }
+          },
+          {
+            "call_id": "call_b838c61039dc4e7baa11dc27717c84ba",
+            "tool": "search_code",
+            "state": "completed",
+            "exact_spans": [
+              {
+                "path": "demos/lunar-lander/main.tsx",
+                "start_byte": 0,
+                "end_byte": 163,
+                "start_line": 1,
+                "end_line": 5,
+                "call_id": "call_b838c61039dc4e7baa11dc27717c84ba",
+                "tool": "search_code",
+                "response_sha256": "0a7a8f23b282f707977df495a201d1877d0c8e81857d276617706c0160973794",
+                "span_sha256": "528d10e4e5486cfabf8e480c9137a7246d1564ff0c9a00be363d53a1843b168a"
+              },
+              {
+                "path": "demos/lunar-lander/use-game-screen.ts",
+                "start_byte": 2478,
+                "end_byte": 2480,
+                "start_line": 73,
+                "end_line": 73,
+                "call_id": "call_b838c61039dc4e7baa11dc27717c84ba",
+                "tool": "search_code",
+                "response_sha256": "0a7a8f23b282f707977df495a201d1877d0c8e81857d276617706c0160973794",
+                "span_sha256": "412ca345ccf75bf9c0806bce695be8de808b79984251a7a54d202cf6101dd451"
+              },
+              {
+                "path": "demos/lunar-lander/build-wasm.mjs",
+                "start_byte": 327,
+                "end_byte": 562,
+                "start_line": 13,
+                "end_line": 22,
+                "call_id": "call_b838c61039dc4e7baa11dc27717c84ba",
+                "tool": "search_code",
+                "response_sha256": "0a7a8f23b282f707977df495a201d1877d0c8e81857d276617706c0160973794",
+                "span_sha256": "01aa2e0c21dd462b3c08a5b8afa033c34cec5e305963b9ada62de81a3b945c88"
+              },
+              {
+                "path": "demos/lunar-lander/index.tsx",
+                "start_byte": 3858,
+                "end_byte": 4272,
+                "start_line": 121,
+                "end_line": 132,
+                "call_id": "call_b838c61039dc4e7baa11dc27717c84ba",
+                "tool": "search_code",
+                "response_sha256": "0a7a8f23b282f707977df495a201d1877d0c8e81857d276617706c0160973794",
+                "span_sha256": "8863be8229554d3a8e464341471319285b7657a8eb5e4d4348b214e81fba940b"
+              },
+              {
+                "path": "demos/lunar-lander/demo.config.ts",
+                "start_byte": 484,
+                "end_byte": 571,
+                "start_line": 13,
+                "end_line": 15,
+                "call_id": "call_b838c61039dc4e7baa11dc27717c84ba",
+                "tool": "search_code",
+                "response_sha256": "0a7a8f23b282f707977df495a201d1877d0c8e81857d276617706c0160973794",
+                "span_sha256": "96808e127c6bf72dca883c25dc75b673d06d79b2a55df4bd994a225f9588bcd2"
+              },
+              {
+                "path": "demos/lunar-lander/engine.ts",
+                "start_byte": 0,
+                "end_byte": 175,
+                "start_line": 1,
+                "end_line": 12,
+                "call_id": "call_b838c61039dc4e7baa11dc27717c84ba",
+                "tool": "search_code",
+                "response_sha256": "0a7a8f23b282f707977df495a201d1877d0c8e81857d276617706c0160973794",
+                "span_sha256": "c9b82e9dd69f8b4895066d49b5f2f3a72b841fca88b5edef8874db3abef0b0e8"
+              },
+              {
+                "path": "demos/lunar-lander/paint.ts",
+                "start_byte": 3027,
+                "end_byte": 3247,
+                "start_line": 109,
+                "end_line": 120,
+                "call_id": "call_b838c61039dc4e7baa11dc27717c84ba",
+                "tool": "search_code",
+                "response_sha256": "0a7a8f23b282f707977df495a201d1877d0c8e81857d276617706c0160973794",
+                "span_sha256": "38408da7032f652a57ab7c40b61304ced31ae002ba1a775dbbe3774eb9f2c937"
+              },
+              {
+                "path": "demos/lunar-lander/rust/src/lib.rs",
+                "start_byte": 1485,
+                "end_byte": 1700,
+                "start_line": 61,
+                "end_line": 72,
+                "call_id": "call_b838c61039dc4e7baa11dc27717c84ba",
+                "tool": "search_code",
+                "response_sha256": "0a7a8f23b282f707977df495a201d1877d0c8e81857d276617706c0160973794",
+                "span_sha256": "0019fd33f78b298eaf1a4bfe5a801bb44c8b9ba30830e857c9144993aecd201e"
+              },
+              {
+                "path": "demos/lunar-lander/use-flight.ts",
+                "start_byte": 3596,
+                "end_byte": 3864,
+                "start_line": 109,
+                "end_line": 117,
+                "call_id": "call_b838c61039dc4e7baa11dc27717c84ba",
+                "tool": "search_code",
+                "response_sha256": "0a7a8f23b282f707977df495a201d1877d0c8e81857d276617706c0160973794",
+                "span_sha256": "ab53a9d2d8b5353aeae1839959eebfae9963b17f2711a6aed1b7a9263ba41680"
+              },
+              {
+                "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+                "start_byte": 3596,
+                "end_byte": 3864,
+                "start_line": 109,
+                "end_line": 117,
+                "call_id": "call_b838c61039dc4e7baa11dc27717c84ba",
+                "tool": "search_code",
+                "response_sha256": "0a7a8f23b282f707977df495a201d1877d0c8e81857d276617706c0160973794",
+                "span_sha256": "ab53a9d2d8b5353aeae1839959eebfae9963b17f2711a6aed1b7a9263ba41680"
+              }
+            ],
+            "output_sha256": "0a7a8f23b282f707977df495a201d1877d0c8e81857d276617706c0160973794",
+            "arguments": {
+              "query": "Lunar Lander",
+              "limit": 10
+            }
+          }
+        ],
+        "selected_tools": [
+          {
+            "namespace": "mcp__astrograph",
+            "name": "search_code"
+          },
+          {
+            "namespace": "mcp__astrograph",
+            "name": "search_code"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          },
+          {
+            "namespace": null,
+            "name": "exec_command"
+          }
+        ],
+        "continuation_links": [],
+        "eligible_spans": [],
+        "provider_usage": {
+          "input_tokens": 57349,
+          "cached_input_tokens": 32128,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1190,
+          "reasoning_output_tokens": 47
+        },
+        "protocol_errors": [],
+        "schema_sha256": "b94b2a865051f6570a6984576c63bc7974f313850934598f4f242ac5df68574a",
+        "full_offer_sha256": "605863c4951135b3625efef9db0d51a575f43127a0c7f84cc9aaed4656368db2",
+        "trace_sha256": "236a08680ed15d5b4a641f52f5cf8fc0deab477aaa8fe616c0edcb23e354072a",
+        "native_inventory": [
+          {
+            "tool_call_id": "call_c3621a34f83949b5b3c31051e2465f05",
+            "call_id": "call_c3621a34f83949b5b3c31051e2465f05",
+            "namespace": "mcp__astrograph",
+            "name": "search_code",
+            "terminal_state": "completed"
+          },
+          {
+            "tool_call_id": "call_b838c61039dc4e7baa11dc27717c84ba",
+            "call_id": "call_b838c61039dc4e7baa11dc27717c84ba",
+            "namespace": "mcp__astrograph",
+            "name": "search_code",
+            "terminal_state": "completed"
+          },
+          {
+            "tool_call_id": "call_0e03ef70448c43f8a77ba5d88d6ad41b",
+            "call_id": "call_0e03ef70448c43f8a77ba5d88d6ad41b",
+            "namespace": null,
+            "name": "exec_command",
+            "terminal_state": "completed"
+          },
+          {
+            "tool_call_id": "call_1a9d87f34ca5454f9f443c1ba8484458",
+            "call_id": "call_1a9d87f34ca5454f9f443c1ba8484458",
+            "namespace": null,
+            "name": "exec_command",
+            "terminal_state": "completed"
+          }
+        ],
+        "terminal_state": "completed",
+        "final_present": true,
+        "protocol_verified": true,
+        "shell_delivered_ranges": {
+          "demos/lunar-lander/engine.ts": [
+            [
+              1,
+              44
+            ]
+          ],
+          "demos/lunar-lander/index.tsx": [
+            [
+              1,
+              214
+            ]
+          ],
+          "demos/lunar-lander/rust/src/lib.rs": [
+            [
+              1,
+              204
+            ]
+          ],
+          "demos/lunar-lander/use-flight.ts": [
+            [
+              1,
+              117
+            ]
+          ],
+          "demos/lunar-lander/use-paused-restart-flight.ts": [
+            [
+              1,
+              117
+            ]
+          ]
+        }
+      },
+      "cited_continuation_evidence": [],
+      "qualifies": false
+    }
+  ],
+  "blind_grades_sha256": "b162513b7d5025c8db92ac50ef4b827f0274758b8c07d9e07b724368762b0148",
+  "freeze_sha256": "93ba170ab07776d714026803e764cd8ba6234e5727e07730a51b73adbb2c1733",
+  "measured_savings": false
+}
