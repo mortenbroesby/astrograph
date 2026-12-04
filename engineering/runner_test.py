@@ -15,6 +15,7 @@ import time
 import tempfile
 import tomllib
 import unittest
+import zipfile
 from unittest.mock import Mock, patch
 
 import runner
@@ -949,6 +950,14 @@ p, runs, jobs = json.load(open(os.environ["GH_FIXTURE"]))
 if sys.argv[1:3] == ["pr", "checks"]: print(json.dumps([{"bucket":"pass"}]))
 elif sys.argv[1:3] == ["pr", "view"]: print(json.dumps(p))
 elif sys.argv[1] == "repo": print("main")
+elif sys.argv[1:4] == ["api", "--paginate", "repos/mortenbroesby/astrograph/issues/5/events"]:
+    assert "automatic_base_change_succeeded" in sys.argv[-1] and "base_ref_changed" in sys.argv[-1]
+    if p.get("retarget"): print(p["retarget"])
+elif sys.argv[-1] == "repos/mortenbroesby/astrograph/actions/runs/17/attempts/1/logs":
+    import zipfile
+    with zipfile.ZipFile(sys.stdout.buffer, "w") as archive:
+        for name in ("rust", "verify"):
+            archive.writestr(name + "/system.txt", "2026-01-02T03:04:05.123Z Job defined at: mortenbroesby/astrograph/.github/workflows/engineering.yml@refs/pull/5/merge")
 elif sys.argv[-1].endswith("/jobs"): print(json.dumps({"jobs": jobs}))
 elif "workflows/engineering.yml/runs?" in sys.argv[-1]: print(json.dumps({"workflow_runs": runs}))
 else: sys.exit(2)
@@ -991,10 +1000,14 @@ else: sys.exit(2)
         self.call("git", "commit", "-qm", "other squash")
         other_merge = self.call("git", "rev-parse", "HEAD")
         other_pr = dict(pr, headRefOid=other_head, mergeCommit={"oid": other_merge})
-        other_run = dict(run, head_sha=other_head, pull_requests=[
-            {"number": 5, "head": {"sha": other_head}, "base": {"ref": "main"}}])
-        replies.write_text(json.dumps([other_pr, [other_run], [dict(job, head_sha=other_head) for job in jobs]]))
+        other_run = dict(run, head_sha=other_head, pull_requests=[])
+        other_jobs = [dict(job, head_sha=other_head) for job in jobs]
         self.cwd = other
+        for event in ("base_ref_changed", "automatic_base_change_succeeded"):
+            replies.write_text(json.dumps([dict(other_pr, retarget=event), [other_run], other_jobs]))
+            self.assertEqual(self.diagnose("--pr", "5")["reason"], "integration-blocked")
+        replies.write_text(json.dumps([other_pr, [other_run], other_jobs]))
+        self.assertEqual(self.diagnose("--pr", "5")["reason"], "integration-available")
         self.runner("integrate", "5")
         self.cwd = self.work
         respond(run)
@@ -2076,6 +2089,24 @@ class ReviewEvidenceTest(unittest.TestCase):
             self.assertFalse(closed["integrated"])
             self.assertIn("sample", closed["abandoned"])
             self.assertEqual(json.loads((folder / "unique.json").read_text())["attempts"], state["attempts"])
+
+    def test_merged_run_scheduler_records_bind_both_jobs_to_one_pr(self):
+        def archive(verify, rust, extra=False):
+            data = io.BytesIO()
+            with zipfile.ZipFile(data, "w") as logs:
+                logs.writestr("verify/system.txt", verify)
+                logs.writestr("rust/system.txt", rust)
+                if extra:
+                    logs.writestr("0_verify.txt", good)
+            return data.getvalue()
+
+        good = b"2026-12-02T21:50:19.6850000Z Job defined at: mortenbroesby/astrograph/.github/workflows/engineering.yml@refs/pull/413/merge"
+        wrong = good.replace(b"413", b"4")
+        for data, accepted in [(archive(good, good), True), (archive(wrong, good, True), False),
+                               (archive(good, wrong), False), (archive(good + b"\n" + wrong, good), False)]:
+            with self.subTest(accepted=accepted), tempfile.TemporaryFile() as logs:
+                logs.write(data)
+                self.assertEqual(runner.scheduler_matches_pr(logs, 413), accepted)
 
     def test_only_current_successful_run_and_verified_job_qualify(self):
         completed = {"status": "completed", "conclusion": "success", "head_sha": "abc",

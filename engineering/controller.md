@@ -86,7 +86,7 @@ The controller matches CI metadata to the exact PR head, run and verify job. Loc
 
 For chronology, write an object with a `comments` array of one to twelve distinct receipts. Each contains `comment` with `id`, `html_url`, `issue_url`, `body`, `created_at` and `updated_at`, plus `sha256` of canonical UTF-8 comment JSON with sorted keys, preserved Unicode and compact separators. The controller checks the live comments and contracted issue before launch. Compare timestamps with independent generation and dispatch records.
 
-A successful `ready` stores the candidate, PR, base branch and run ID. If GitHub omits the workflow association after a squash, `integrate` can use that exact saved association and still checks the latest run attempt, both jobs, merged head and review. For older claims without it, establish live association or seek owner-authorized archival.
+A successful `ready` stores the candidate, PR, base branch and run ID. If GitHub omits the workflow association after a squash, `integrate` can use that exact saved association and still checks the latest run attempt, both jobs, merged head and review. For a merged claim without a saved association, the controller downloads the exact run attempt from GitHub. Both required jobs’ scheduler logs must identify the PR, and its event history must show no manual or automatic retarget. Use `diagnose --pr NUMBER` in the owning worktree, then `integrate NUMBER` when available. Owner-authorized archival remains available if the evidence cannot be established.
 
 ## Qualification outcomes
 
