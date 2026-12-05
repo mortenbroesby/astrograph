@@ -23,6 +23,12 @@ Start with a tiny hand-verifiable TypeScript fixture and the original Astrograph
 
 For the behavior-tracing presentation trial, fix candidate order and response limits. Compare excerpts on discovery with compact candidates followed by selected reads. Record the first correct selection, actual bytes per response, follow-up calls, fallback reads and missing evidence. Grade the connecting expression at each hop. Include a plausible sibling export in the correct file as a negative control. [Trial tasks](../../openspec/changes/trace-frontend-behavior/tasks.md)
 
+## Challenge the grader
+
+Write down the decision a result could change. Give the grader a plausible incomplete answer and a valid alternative that proves the same facts. Record both verdicts and what evidence accounts for each. If the incomplete answer passes, narrow the claim or repair the grader before spending on client runs. When both arms consistently pass, keep the case for regression coverage and use a held-out task with room for improvement to compare capability.
+
+For example, the original runner task accepted a helper name as a workflow trace. The current trace evidence grader can be challenged with an exact citation of the helper name, then with full evidence for construction and persistence delivered in different groupings. Run the [focused regression](../../tests/test_birthday_house_trace.py) with `python3 -B -m unittest tests.test_birthday_house_trace.ProjectorTraceTests.test_artifact_trace_requires_construction_and_persistence`. This checks source coverage. A client study also needs to grade the facts in the final answer. For related evaluation guidance see the [grader](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/skill-creator/agents/grader.md) and [results analyzer](https://github.com/anthropics/skills/blob/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/skill-creator/agents/analyzer.md).
+
 ## Score and decide
 
 - **Grounded success** requires all required answer facts with supporting current source and no unsupported material claim. Score abstentions separately. Identify acceptable alternate paths before blind review of disputed results.
