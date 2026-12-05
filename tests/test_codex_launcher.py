@@ -44,7 +44,7 @@ class LauncherTest(unittest.TestCase):
                     config = tomllib.loads(args[index + 1])["mcp_servers"]["astrograph"]
                     self.assertEqual(config["command"], str(binary.resolve()))
                     self.assertEqual(config["args"], ["serve", "--root", str(checkout.resolve())])
-                    self.assertEqual(config["enabled_tools"], ["search_code", "read_selected", "follow_import"])
+                    self.assertEqual(config["enabled_tools"], ["search_code", "read_selected", "follow_import", "get_call_hierarchy"])
                     self.assertEqual(config["disabled_tools"], [])
                     self.assertEqual(args[:index] + args[index + 2:], forwarded)
 
@@ -107,7 +107,7 @@ def probe(launcher, checkout, runtime, previous):
         inventory = ask(3, "mcpServerStatus/list", dict(threadId=thread, serverName="astrograph"))
         server, = [entry for entry in inventory["data"] if entry["name"] == "astrograph"]
         names = set(server["tools"])
-        expected = OLD_TOOLS if previous else OLD_TOOLS | {"follow_import"}
+        expected = OLD_TOOLS if previous else OLD_TOOLS | {"follow_import", "get_call_hierarchy"}
         if names != expected:
             raise AssertionError((names, expected))
         print("Codex discovered", sorted(names), flush=True)
@@ -121,6 +121,24 @@ def probe(launcher, checkout, runtime, previous):
         check_endpoint(result["import"], checkout, "ui.ts", IMPORT)
         check_endpoint(result["destination"], checkout, "game.ts", DECLARATION)
         print("PASS installed Codex follow_import resolved both exact source endpoints")
+        reply = ask(5, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
+                    tool="get_call_hierarchy", arguments=dict(repo=str(checkout),
+                    symbol_id="game.ts::target#function", direction="callers", depth=1, format="json")))
+        result = json.loads(reply["content"][0]["text"])
+        assert result["coverage"] == "supported_subset" and result["limits"], result
+        caller, = result["callers"]
+        assert (caller["id"], caller["name"], caller["file"], caller["call_lines"]) == (
+            "ui.ts::caller#function", "caller", "ui.ts", [3]), caller
+        site, = caller["call_sites"]
+        check_endpoint(site, checkout, "ui.ts", b"local()")
+        source = checkout / "ui.ts"
+        source.write_bytes(source.read_bytes().replace(b"return local()", b"return 7"))
+        reply = ask(6, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
+                    tool="get_call_hierarchy", arguments=dict(repo=str(checkout),
+                    symbol_id="game.ts::target#function")))
+        result = json.loads(reply["content"][0]["text"])
+        assert result["callers"] == [] and result["direct_caller_count"] == 0, result
+        print("PASS installed Codex caller lookup cited exact bytes and dropped a redirected call in the same server")
     finally:
         signal.alarm(0)
         signal.signal(signal.SIGALRM, previous_handler)
@@ -149,7 +167,7 @@ def live(binary, codex):
         checkout = root / "checkout"
         subprocess.run(["git", "init", "-q", str(checkout)], check=True)
         prefix = "// café\r\n".encode()
-        (checkout / "ui.ts").write_bytes(prefix + IMPORT + b"\r\n")
+        (checkout / "ui.ts").write_bytes(prefix + IMPORT + b"\r\nfunction caller() { return local(); }\r\n")
         (checkout / "game.ts").write_bytes(prefix + b"export " + DECLARATION + b"\r\n")
         probe(launcher, checkout, root / "previous", previous=True)
         probe(launcher, checkout, root / "current", previous=False)

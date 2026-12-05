@@ -130,5 +130,53 @@
       ],
       "additionalProperties": false
     }
+  },
+  {
+    "name": "get_call_hierarchy",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": false
+    },
+    "description": "Verified depth-one JS/TS callers of a named function in the active checkout. Resolves direct identifiers, immutable local aliases and direct relative named imports. Excludes member and dynamic dispatch; reports subset limits and skipped files. Symbol ID: relative/path::name#function.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "repo": {
+          "type": "string",
+          "description": "Absolute active checkout path; owner/repo also accepted when it matches the local Git origin."
+        },
+        "symbol_id": {
+          "type": "string"
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "callers"
+          ],
+          "default": "callers"
+        },
+        "depth": {
+          "type": "integer",
+          "enum": [
+            1
+          ],
+          "default": 1
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "json"
+          ],
+          "default": "json"
+        }
+      },
+      "required": [
+        "repo",
+        "symbol_id"
+      ],
+      "additionalProperties": false
+    }
   }
 ]

@@ -1,0 +1,549 @@
+"""Public MCP caller regressions; original fixtures are separate from Express."""
+import json
+import copy
+import errno
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'benchmarks'))
+from mcp_client import initialize
+
+# None means no binary was supplied by the environment or native_stdio.py.
+BINARY = Path(os.environ['ASTROGRAPH_BINARY']).resolve() if 'ASTROGRAPH_BINARY' in os.environ else None
+FIXTURES = Path(__file__).resolve().parents[1] / 'benchmarks/jcodemunch-matched/direct-callers/fixtures'
+
+
+class Client:
+    def __init__(self, command, root, env=None):
+        self.process = subprocess.Popen(command, cwd=root, env=env, text=True,
+                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                        stderr=subprocess.DEVNULL)
+        self.process.text_mode = True
+        initialize(self.process)
+
+    def call(self, name='get_call_hierarchy', **arguments):
+        p = self.process
+        p.stdin.write(json.dumps({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call',
+                                 'params': {'name': name, 'arguments': arguments}}) + '\n')
+        p.stdin.flush()
+        return json.loads(p.stdout.readline())
+
+    def close(self):
+        self.process.stdin.close()
+        self.process.wait(timeout=30)
+        self.process.stdout.close()
+
+
+def consume(reply):
+    """The same field access is used for both services; no response translation."""
+    result = json.loads(reply['result']['content'][0]['text'])
+    symbol = result['symbol']
+    callers = result['callers']
+    assert isinstance(symbol['name'], str)
+    assert result['direct_caller_count'] == len(callers)
+    for caller in callers:
+        assert isinstance(caller['name'], str)
+        assert isinstance(caller['file'], str)
+        assert isinstance(caller['call_lines'], list)
+    return result
+
+
+def exact(site, root):
+    data = (root / site['path']).read_bytes()
+    start, end = site['start_byte'], site['end_byte']
+    assert data[start:end] == site['excerpt'].encode()
+    assert site['start_line'] == data[:start].count(b'\n') + 1
+    assert site['end_line'] == data[:end-1].count(b'\n') + 1
+
+
+class CallerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        global BINARY
+        if BINARY is None:
+            root = Path(__file__).resolve().parents[1]
+            subprocess.run(['cargo', 'build', '--locked'], cwd=root, check=True)
+            BINARY = root / 'target/debug/astrograph'
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='callers é ')
+        self.root = Path(self.temp.name).resolve()
+        (self.root / '.git').mkdir()
+        for path in FIXTURES.iterdir():
+            (self.root / path.name).write_bytes(path.read_bytes())
+        self.client = Client([str(BINARY), 'serve', '--root', str(self.root)], self.root)
+
+    def tearDown(self):
+        self.client.close()
+        self.temp.cleanup()
+
+    def request(self, symbol='target.ts::encode#function', **overrides):
+        return self.client.call(**dict(repo=str(self.root), symbol_id=symbol,
+                                       direction='callers', depth=1, format='json') | overrides)
+
+    def test_self_import_respects_export_visibility(self):
+        path = self.root / "self.ts"
+        source = ("import { hidden as imported } from './self.ts';\n"
+                  "function hidden() {}\n"
+                  "function probe() { return imported(); }\n"
+                  "function genuine() { return hidden(); }\n")
+        path.write_text(source)
+        def callers():
+            result = consume(self.request("self.ts::hidden#function"))
+            return {caller["name"] for caller in result["callers"]}
+        self.assertEqual(callers(), {"genuine"})
+        path.write_text(source.replace("function hidden", "export function hidden"))
+        self.assertEqual(callers(), {"probe", "genuine"})
+
+    def test_initialized_var_redeclaration_is_not_a_verified_target(self):
+        path = self.root / 'redecl.js'
+        path.write_text('function outer() {\n'
+                        '  function chosen() {}\n'
+                        '  var chosen;\n'
+                        '  function caller() { chosen(); }\n'
+                        '}\n')
+        selected = 'redecl.js::chosen#function'
+        self.assertEqual(consume(self.request(selected))['direct_caller_count'], 1)
+        original = path.read_text()
+        for declaration in ('var chosen = () => 1;',
+                            'var {chosen} = {chosen: () => 1};',
+                            'var [chosen] = [() => 1];'):
+            with self.subTest(declaration=declaration):
+                path.write_text(original.replace('var chosen;', declaration))
+                result = consume(self.request(selected))
+                self.assertEqual(result['direct_caller_count'], 0)
+                self.assertEqual(result['coverage'], 'supported_subset')
+        path.write_text(original)
+        recovered = consume(self.request(selected))
+        self.assertEqual([c['name'] for c in recovered['callers']], ['caller'])
+        exact(recovered['callers'][0]['call_sites'][0], self.root)
+
+    def test_iteration_assigned_var_is_not_a_verified_target(self):
+        source = ('function outer() {\n'
+                  '  function chosen() {}\n'
+                  '  LOOP\n'
+                  '  function caller() { chosen(); }\n'
+                  '}\n')
+        ordinary = ('var chosen;',
+                    'for (const item of []) var chosen;',
+                    'for (const item in {}) var chosen;',
+                    'for (var chosen; false;) {}',
+                    'for (let chosen of []) {}')
+        assigned = ('for (var chosen of [() => 1]) {}',
+                    'for (var chosen in { key: true }) {}',
+                    'for (var [chosen] of [[() => 1]]) {}',
+                    'for (var [chosen] in { key: true }) {}',
+                    'for (var {length: chosen} in { key: true }) {}',
+                    'for (var {value: chosen} of [{value: () => 1}]) {}',
+                    'for (var {value: [chosen]} of [{value: [() => 1]}]) {}',
+                    'for (var [...chosen] of [[]]) {}',
+                    'for (var {...chosen} of [{}]) {}',
+                    'for (const item of []) var chosen = () => 1;')
+        path = self.root / 'redecl-loop.ts'
+        selected = f'{path.name}::chosen#function'
+        # Repeated edits exercise binding invalidation and recovery in one server.
+        for loop in ordinary + assigned + ordinary:
+            with self.subTest(loop=loop):
+                path.write_text(source.replace('LOOP', loop))
+                result = consume(self.request(selected))
+                self.assertEqual(result['coverage'], 'supported_subset')
+                self.assertEqual(result['skipped_files'], [])
+                if loop in assigned:
+                    self.assertEqual(result['callers'], [])
+                    continue
+                self.assertEqual([c['name'] for c in result['callers']], ['caller'])
+                caller = result['callers'][0]
+                self.assertEqual(caller['file'], path.name)
+                self.assertEqual(len(caller['call_sites']), 1)
+                site = caller['call_sites'][0]
+                data = path.read_bytes()
+                start = data.index(b'chosen();')
+                self.assertEqual((site['path'], site['start_byte'], site['end_byte'],
+                                  site['start_line'], site['end_line'], site['excerpt']),
+                                 (path.name, start, start + len(b'chosen()'), 4, 4, 'chosen()'))
+                exact(site, self.root)
+
+    def test_wrapped_eval_skips_importer(self):
+        (self.root / 'chosen.ts').write_text('export function chosen() {}\n')
+        importer = self.root / 'eval-wrapper.ts'
+        source = "import { chosen } from './chosen';\nfunction caller() { chosen(); }\n"
+        importer.write_text(source)
+        selected = 'chosen.ts::chosen#function'
+        self.assertEqual(consume(self.request(selected))['direct_caller_count'], 1)
+        # These wrappers preserve the runtime identifier reference.
+        for callee in ('(eval)', 'eval!', '(eval as any)',
+                       '(eval satisfies any)', '(<any>eval)',
+                       'eval<string>', '((eval as any)!)'):
+            with self.subTest(callee=callee):
+                importer.write_text(source + callee + "('1');\n")
+                result = consume(self.request(selected))
+                self.assertEqual(result['direct_caller_count'], 0)
+                self.assertIn('eval-wrapper.ts', result['skipped_files'])
+                self.assertIn('eval/with-containing files are skipped',
+                              '; '.join(result['limits']))
+        # Sequence and member calls are indirect eval; they do not change local scope.
+        for callee in ('(0, eval)', 'globalThis.eval'):
+            with self.subTest(indirect=callee):
+                importer.write_text(source + callee + "('1');\n")
+                result = consume(self.request(selected))
+                self.assertEqual([c['name'] for c in result['callers']], ['caller'])
+                self.assertNotIn('eval-wrapper.ts', result['skipped_files'])
+                exact(result['callers'][0]['call_sites'][0], self.root)
+
+    def test_escaped_declaration_has_the_same_local_and_imported_callers(self):
+        (self.root / 'escaped.ts').write_text(
+            r'export function \u0063hosen() {}' + '\nfunction local() { chosen(); }\n'
+            'function aliased() { const alias = chosen; alias(); }\n'
+            'function shadow(chosen) { chosen(); }\n'
+            'function property(obj) { obj.chosen(); }\n')
+        (self.root / 'escaped-importer.ts').write_text(
+            "import { chosen as alias } from './escaped';\nfunction imported() { alias(); }\n")
+        for selected in (r'escaped.ts::\u0063hosen#function', 'escaped.ts::chosen#function'):
+            result = consume(self.request(selected))
+            self.assertEqual({caller['name'] for caller in result['callers']},
+                             {'local', 'aliased', 'imported'})
+            self.assertEqual(result['coverage'], 'supported_subset')
+            self.assertEqual({caller['file'] for caller in result['callers']},
+                             {'escaped.ts', 'escaped-importer.ts'})
+            for caller in result['callers']:
+                for site in caller['call_sites']:
+                    self.assertEqual(site['excerpt'],
+                                     'chosen()' if caller['name'] == 'local' else 'alias()')
+                    exact(site, self.root)
+
+    def test_returned_class_field_is_not_a_factory_call(self):
+        path = self.root / 'fields.ts'
+        path.write_text('export function target() {}\n'
+                        'function factory() {\n'
+                        '  target();\n'
+                        '  return class { value = target(); };\n'
+                        '}\n')
+        value = consume(self.request('fields.ts::target#function'))
+        self.assertEqual([(c['name'], c['call_lines']) for c in value['callers']],
+                         [('factory', [3])])
+        site, = value['callers'][0]['call_sites']
+        self.assertEqual((site['path'], site['excerpt'], site['start_byte'], site['end_byte']),
+                         ('fields.ts', 'target()', 51, 59))
+        exact(site, self.root)
+
+    def test_static_field_and_computed_key_run_when_factory_creates_class(self):
+        (self.root / 'fields.js').write_text(
+            'function key() {}\n'
+            'function factory() { return class { static x = key(); [key()] = key(); }; }')
+        result = consume(self.request('fields.js::key#function'))
+        caller, = result['callers']
+        self.assertEqual(caller['name'], 'factory')
+        data = (self.root / 'fields.js').read_bytes()
+        self.assertEqual([site['start_byte'] for site in caller['call_sites']],
+                         [data.index(b'key(); [key()]'), data.index(b'[key()]') + 1])
+        for site in caller['call_sites']:
+            exact(site, self.root)
+
+    def test_explicit_js_import_from_ts_declines_competing_sibling(self):
+        (self.root / 'sibling.js').write_text('export function chosen() {}\n')
+        (self.root / 'sibling.ts').write_text('export function chosen() {}\n')
+        (self.root / 'use.ts').write_text(
+            "import { chosen as local } from './sibling.js';\n"
+            'function imported() { return local(); }\n')
+        # A TypeScript loader may substitute .ts for the written .js suffix.
+        # Refusal is supported; attributing this to the JS sibling is not.
+        js = consume(self.request('sibling.js::chosen#function'))
+        ts = consume(self.request('sibling.ts::chosen#function'))
+        self.assertEqual(js['callers'], [])
+        self.assertTrue(ts['caller_count'] == 0 or
+                        [c['name'] for c in ts['callers']] == ['imported'])
+        self.assertTrue(js['limits'])
+        (self.root / 'sibling.ts').unlink()
+        declaration = self.root / 'sibling.d.ts'
+        declaration.write_text('export declare function chosen(): void;')
+        self.assertEqual(consume(self.request('sibling.js::chosen#function'))['callers'], [])
+        declaration.unlink()
+        unambiguous = consume(self.request('sibling.js::chosen#function'))
+        self.assertEqual([c['name'] for c in unambiguous['callers']], ['imported'])
+        exact(unambiguous['callers'][0]['call_sites'][0], self.root)
+        # A declaration-file substitution also prevents confirming the JS binding.
+        (self.root / 'sibling.d.ts').write_text('export declare function chosen(): void;\n')
+        self.assertEqual(consume(self.request('sibling.js::chosen#function'))['callers'], [])
+
+    def test_dotted_basename_and_declaration_competitor(self):
+        module = self.root / 'helpers.server.ts'
+        module.write_text('export function chosen() {}\n')
+        (self.root / 'use.ts').write_text(
+            "import { chosen } from './helpers.server';\n"
+            'function imported() { return chosen(); }\n')
+        selected = 'helpers.server.ts::chosen#function'
+        callers = consume(self.request(selected))['callers']
+        self.assertEqual([c['name'] for c in callers], ['imported'])
+        exact(callers[0]['call_sites'][0], self.root)
+        (self.root / 'helpers.server.d.ts').write_text('export declare function chosen(): void;\n')
+        self.assertEqual(consume(self.request(selected))['callers'], [])
+
+    def test_extensionless_js_target_with_declaration(self):
+        (self.root / 'sibling.js').write_text('export function chosen() {}\n')
+        (self.root / 'use.ts').write_text(
+            "import { chosen } from './sibling';\nfunction imported() { chosen(); }\n")
+        declaration = self.root / 'sibling.d.ts'
+        declaration.write_text('export declare function chosen(): void;\n')
+        selected = 'sibling.js::chosen#function'
+        self.assertEqual(consume(self.request(selected))['callers'], [])
+        declaration.unlink()
+        self.assertEqual([c['name'] for c in consume(self.request(selected))['callers']],
+                         ['imported'])
+
+    @unittest.skipUnless(os.name == 'posix', 'requires byte-oriented Unix paths')
+    def test_non_utf8_paths_do_not_hide_representable_callers(self):
+        # A valid basename under an invalid directory can reach the parser.
+        # An invalid basename is also eligible by suffix and must be counted.
+        directory = os.path.join(os.fsencode(self.root), b'invalid-\xff')
+        try:
+            os.mkdir(directory)
+        except OSError as error:
+            if error.errno == errno.EILSEQ or (sys.platform == 'darwin' and error.errno == errno.EPERM):
+                self.skipTest('filesystem or macOS sandbox rejects non-UTF-8 names')
+            raise
+        for name, source in [(b'caller.ts', b"import { encode } from '../target.ts';\n"
+                                           b'function hidden() { encode(1); }\n'),
+                             (b'broken.ts', b'function ('),
+                             (b'bad-\xfe.ts', b'function (')]:
+            with open(os.path.join(directory, name), 'wb') as stream:
+                stream.write(source)
+        value = consume(self.request())
+        self.assertEqual(value['skipped_non_utf8_paths'], 3)
+        self.assertEqual(value['coverage'], 'supported_subset')
+        self.assertEqual(value['direct_caller_count'], 3)
+        self.assertEqual(value['skipped_files'], [])
+        self.assertEqual(consume(self.request())['direct_caller_count'], 3)
+
+    def test_namespace_member_is_not_a_module_export(self):
+        path = self.root / 'namespace.ts'
+        path.write_text('namespace Hidden { export function chosen() {} }\n')
+        (self.root / 'use.ts').write_text(
+            "import { chosen as local } from './namespace.ts';\n"
+            'function imported() { return local(); }\n')
+        self.assertEqual(consume(self.request('namespace.ts::chosen#function'))['callers'], [])
+        path.write_text('export function chosen() {}\n')
+        value = consume(self.request('namespace.ts::chosen#function'))
+        self.assertEqual([c['name'] for c in value['callers']], ['imported'])
+        exact(value['callers'][0]['call_sites'][0], self.root)
+
+    def test_direct_alias_import_and_live_redirect(self):
+        result = consume(self.request())
+        self.assertEqual({c['name'] for c in result['callers']}, {'direct', 'aliased', 'imported'})
+        for caller in result['callers']:
+            for site in caller['call_sites']:
+                exact(site, self.root)
+                self.assertIn(site['start_line'], caller['call_lines'])
+        path = self.root / 'target.ts'
+        path.write_text(path.read_text().replace('return encode(value)', 'return JSON.stringify(value)'))
+        result = consume(self.request())
+        self.assertEqual({c['name'] for c in result['callers']}, {'aliased', 'imported'})
+
+    def test_javascript(self):
+        result = consume(self.request('target.js::pack#function'))
+        self.assertEqual({c['name'] for c in result['callers']}, {'jsDirect', 'jsAlias', 'jsImported'})
+        for caller in result['callers']:
+            for site in caller['call_sites']:
+                exact(site, self.root)
+
+    def test_invalid_requests_and_recovery(self):
+        for args in ({'repo': '/not/this/checkout'}, {'symbol_id': '../target.ts::encode#function'},
+                     {'symbol_id': 'target.ts::absent#function'}, {'depth': 2}, {'depth': True},
+                     {'direction': 'callees'}, {'format': 'auto'}, {'unexpected': 1}):
+            with self.subTest(args=args):
+                reply = self.request(**args)
+                self.assertTrue('error' in reply or reply.get('result', {}).get('isError'), reply)
+        self.assertEqual(consume(self.request())['direct_caller_count'], 3)
+
+    def test_label_boundary_reports_partial_evidence_and_recovers(self):
+        path = self.root / 'bounded.ts'
+        prefix = 'handlers.'
+        label = prefix + 'a' * (1024 - len(prefix))
+        def write(name):
+            path.write_text('export function hit() {}\n'
+                            + name + ' = function () { hit(); };\n')
+        selected = 'bounded.ts::hit#function'
+        write(label)
+        complete = consume(self.request(selected))
+        self.assertEqual(complete['coverage'], 'supported_subset')
+        self.assertEqual(complete['callers'][0]['name'], label)
+        exact(complete['callers'][0]['call_sites'][0], self.root)
+        write(label + 'b')
+        partial = consume(self.request(selected))
+        self.assertEqual(partial['coverage'], 'partial')
+        self.assertEqual(partial['coverage_reason'], 'caller label exceeds analysis length limit')
+        self.assertEqual(partial['callers'], [])
+        write('handlers.short')
+        self.assertEqual(consume(self.request(selected))['callers'][0]['name'], 'handlers.short')
+
+    def test_candidate_edges_share_a_cross_file_budget_and_recover(self):
+        # These edges do not match the query. A response-only limit cannot bound them.
+        (self.root / 'z.ts').write_text('export function hit() {}\n'
+                                       'export function noise() {}\n'
+                                       'function kept() { hit(); }\n')
+        for name in ('a.ts', 'b.ts'):
+            (self.root / name).write_text("import { noise } from './z.ts';\n"
+                                         'function many() { ' + 'noise();' * 9000 + ' }\n')
+        (self.root / 'c.ts').write_bytes(b'\xff')
+        result = consume(self.request('z.ts::hit#function'))
+        self.assertEqual(result['coverage'], 'partial')
+        self.assertEqual(result['coverage_reason'], 'caller analysis exceeds candidate edge budget')
+        self.assertEqual([c['name'] for c in result['callers']], ['kept'])
+        self.assertNotIn('c.ts', result['skipped_files'])  # stopped before reading this file
+        exact(result['callers'][0]['call_sites'][0], self.root)
+        for name in ('a.ts', 'b.ts', 'c.ts'):
+            (self.root / name).unlink()
+        ordinary = consume(self.request('z.ts::hit#function'))
+        self.assertEqual(ordinary['coverage'], 'supported_subset')
+        self.assertEqual(ordinary['caller_count'], 1)
+
+    def test_extensionless_directory_work_is_bounded_cached_and_refreshed(self):
+        folder = self.root / 'modules'
+        folder.mkdir()
+        # 183 distinct destinations in a 183-entry directory exceed 32,768
+        # visits cumulatively; each individual uniqueness check is small.
+        for i in range(183):
+            (folder / f'm{i:03}.ts').write_text('export function hit() {}\n')
+        selected = 'modules/m000.ts::hit#function'
+        (self.root / 'a-explicit.ts').write_text(
+            "import { hit } from './modules/m000.ts';\nfunction kept() { hit(); }\n")
+        importer = self.root / 'b-many.ts'
+        def imports(destination):
+            return ''.join(f"import {{ hit as h{i} }} from './modules/m{destination(i):03}';\n"
+                           for i in range(183)) + 'function many() { h0(); }\n'
+        importer.write_text(imports(lambda i: i))
+        # If analysis stops early, this unreadable later file is never examined.
+        later = self.root / 'z-unreadable.ts'
+        later.write_bytes(b'\xff')
+        partial = consume(self.request(selected))
+        self.assertEqual(partial['coverage'], 'partial')
+        self.assertEqual(partial['coverage_reason'],
+                         'caller analysis exceeds import directory entry budget')
+        self.assertEqual([c['name'] for c in partial['callers']], ['kept'])
+        self.assertNotIn(later.name, partial['skipped_files'])
+        exact(partial['callers'][0]['call_sites'][0], self.root)
+        later.unlink()
+        # The same number of imports to one destination consumes one scan.
+        importer.write_text(imports(lambda i: 0))
+        cached = consume(self.request(selected))
+        self.assertEqual(cached['coverage'], 'supported_subset')
+        self.assertEqual([c['name'] for c in cached['callers']], ['kept', 'many'])
+        for caller in cached['callers']:
+            for site in caller['call_sites']:
+                exact(site, self.root)
+        # An ignored non-source sibling must invalidate only the extensionless
+        # relationship on the next query in this same server.
+        competitor = folder / 'm000.json'
+        competitor.write_text('{}')
+        refreshed = consume(self.request(selected))
+        self.assertEqual(refreshed['coverage'], 'supported_subset')
+        self.assertEqual([c['name'] for c in refreshed['callers']], ['kept'])
+        exact(refreshed['callers'][0]['call_sites'][0], self.root)
+        competitor.unlink()
+        recovered = consume(self.request(selected))
+        self.assertEqual(recovered['coverage'], 'supported_subset')
+        self.assertEqual([c['name'] for c in recovered['callers']], ['kept', 'many'])
+
+    def test_import_config_is_local_and_refreshed_each_query(self):
+        (self.root / 'entry.ts').write_text('export function entry() {}\n')
+        for directory in ('east', 'west'):
+            folder = self.root / directory
+            folder.mkdir()
+            (folder / 'caller.ts').write_text(
+                "import { entry } from '../entry.ts';\n"
+                f'function {directory}() {{ entry(); }}\n')
+        config = self.root / 'east/tsconfig.json'
+        def callers():
+            result = consume(self.request('entry.ts::entry#function'))
+            return [caller['name'] for caller in result['callers']]
+        self.assertEqual(callers(), ['east', 'west'])
+        config.write_text('{"compilerOptions":{"moduleSuffixes":[".native", ""]}}')
+        self.assertEqual(callers(), ['west'])
+        config.write_text('{}')
+        self.assertEqual(callers(), ['east', 'west'])
+
+    def test_partial_sources_and_truthful_limits(self):
+        (self.root / 'broken.js').write_bytes(b'function (')
+        (self.root / 'undecodable.ts').write_bytes(b'\xff')
+        value = consume(self.request())
+        self.assertEqual(value['coverage'], 'supported_subset')
+        self.assertEqual(set(value['skipped_files']), {'broken.js', 'undecodable.ts'})
+        self.assertTrue(value['limits'])
+        self.assertEqual(value['direct_caller_count'], 3)
+
+    def test_ambiguous_import_and_private_export_are_excluded(self):
+        path = self.root / 'importer.ts'
+        path.write_text(path.read_text().replace("'./target.ts'", "'./target'"))
+        self.assertEqual(consume(self.request())['direct_caller_count'], 2)
+        path.write_bytes((FIXTURES / path.name).read_bytes())
+        target = self.root / 'target.ts'
+        target.write_text(target.read_text().replace('export function encode', 'function encode'))
+        self.assertEqual(consume(self.request())['direct_caller_count'], 2)
+
+    def test_ambiguous_function_and_ignored_selection(self):
+        path = self.root / 'target.ts'
+        original = path.read_bytes()
+        path.write_bytes(original + b'\nfunction outer() { function encode() {} }\n')
+        self.assertIn('error', self.request())
+        path.write_bytes(original)
+        (self.root / '.ignore').write_text('target.ts\n')
+        self.assertIn('error', self.request())
+
+    def test_multibyte_crlf_sites_and_oracle_negative(self):
+        path = self.root / 'target.ts'
+        path.write_bytes(path.read_bytes().replace(b'\n', b'\r\n'))
+        value = consume(self.request())
+        for caller in value['callers']:
+            for site in caller['call_sites']:
+                exact(site, self.root)
+                with self.assertRaises(AssertionError):
+                    exact(dict(site, start_byte=site['start_byte']+1), self.root)
+
+    def test_mutated_target_binding_is_unconfirmed(self):
+        path = self.root / 'target.js'
+        path.write_bytes(path.read_bytes() + b'\npack = String;\n')
+        # Cross-module calls also decline a target that has been reassigned.
+        value = consume(self.request('target.js::pack#function'))
+        self.assertEqual(value['direct_caller_count'], 0)
+
+    def test_eval_prevents_confirmed_binding_claim(self):
+        path = self.root / 'target.js'
+        path.write_bytes(path.read_bytes() + b'\neval("pack = String");\n')
+        self.assertIn('error', self.request('target.js::pack#function'))
+
+    def test_excessive_call_sites_error_without_truncating_count(self):
+        path = self.root / 'target.ts'
+        path.write_bytes(path.read_bytes() + b'\nfunction many() { ' + b'encode(1);' * 1001 + b' }')
+        self.assertIn('error', self.request())
+
+
+class IntegrationOracleTests(unittest.TestCase):
+    def test_only_one_additive_schema_is_permitted(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'rust/tests'))
+        from native_stdio import ORACLE_PATH, assert_additive_caller_schema
+        candidate = json.loads(ORACLE_PATH.read_text(encoding="utf-8"))
+        assert_additive_caller_schema(candidate)
+        for mutation in ('existing-schema', 'observation', 'extra-schema',
+                         'extra-observation', 'removed-schema', 'missing-caller'):
+            wrong = copy.deepcopy(candidate)
+            if mutation == 'existing-schema':
+                wrong['schemas']['search_code']['description'] += ' changed'
+            elif mutation == 'observation':
+                wrong['ping'] = {'result': {'changed': True}}
+            elif mutation == 'extra-schema':
+                wrong['schemas']['extra'] = {'name': 'extra'}
+            elif mutation == 'extra-observation':
+                wrong['extra'] = {}
+            elif mutation == 'removed-schema':
+                del wrong['schemas']['search_code']
+            else:
+                del wrong['schemas']['get_call_hierarchy']
+            with self.subTest(mutation=mutation), self.assertRaises(AssertionError):
+                assert_additive_caller_schema(wrong)
+
+
+if __name__ == '__main__':
+    unittest.main()
