@@ -2575,5 +2575,42 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "read-bounded-source-range",
+    "status": "approved",
+    "depends_on": [
+      "select-enclosing-handler-excerpt"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Read exact current source by known path and range",
+      "observed_gap": "An agent that knows a path and line range cannot retrieve it directly through both Astrograph adapters.",
+      "developer_benefit": "Verify a citation or inspect an edited section in one bounded request across languages.",
+      "priority": "Next navigation story after Python handler excerpt selection."
+    },
+    "goal": "Add a shared bounded read of inclusive one-based lines in a known file to MCP and the native CLI.",
+    "acceptance": [
+      "Both public adapters return the same checkout-relative path, inclusive lines, half-open byte offsets and exact current UTF-8 bytes for LF, CRLF and an unterminated final line. Assert exact bytes from disk using independently set expected boundaries on fixtures from at least two source formats.",
+      "Reject outside-root paths, symlink paths, missing or unsupported files and zero, reversed or out-of-file ranges without returning source. Apply the existing excerpt and serialized byte limits, including JSON escaping, and return a bounded failure without partial source if either cap is exceeded.",
+      "Repeat the same request after inserting a line in one of two linked worktrees and assert each adapter returns the exact current range from its own worktree. Prove a wrong coordinate or stale source fails the check. Run the existing gates."
+    ],
+    "specs": [
+      "openspec/changes/read-bounded-source-range/specs/source-range/spec.md"
+    ],
+    "write_roots": [
+      "src/main.rs",
+      "src/source_range.rs",
+      "src/tools.json",
+      "src/mcp.rs",
+      "src/direct_cli.rs",
+      "src/response.rs",
+      "rust/tests/native_cli.py",
+      "rust/tests/worktrees.py",
+      "docs/cli.md",
+      "docs/retrieval.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
