@@ -63,7 +63,7 @@ A reviewed contract may pin prerequisites per role.
 }
 ```
 
-Use only the roles and keys shown. Each list permits 16 distinct names of up to 256 characters. Executables are bare PATH names. File paths may be absolute or relative to the worktree without traversal or dot components. Use ASCII letters, digits, underscore, dot, plus and hyphen, with slashes for file paths. Changes require separate contract review.
+Both roles accept `executables` and `readable_files`. Each of these lists permits 16 distinct names of up to 256 characters. Only the verifier also accepts the `candidate_replay` pair described below. Executables are bare PATH names. File paths may be absolute or relative to the worktree without traversal or dot components. Use ASCII letters, digits, underscore, dot, plus and hyphen, with slashes for file paths. Changes require separate contract review.
 
 A nonempty declaration uses the built-in native role profile, managed requirements, worktree cwd and the same pinned shell environment for the probe and worker. The environment is limited to the available PATH, HOME, TMPDIR, LANG and LC_ALL. Workspace network access is disabled. The fixed probe resolves executables without running them and checks readable files with a nonblocking open. It allows ten seconds and 4096 bytes of stdout. Use a trusted Codex CLI supporting the profiles and `--include-managed-config`. Sandbox errors fail closed.
 
