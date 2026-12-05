@@ -1,7 +1,8 @@
 use crate::{local_import, response, search};
+use clap::{Parser, error::ErrorKind, value_parser};
 use std::ffi::{OsStr, OsString};
 use std::io::{self, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 pub(super) const HELP: &str = "\
 Usage: astrograph COMMAND [OPTIONS]
@@ -24,69 +25,41 @@ includes import and destination. An empty search or unresolved binding exits 0.
 Invalid arguments and retrieval failures exit 2 with a diagnostic on stderr.
 ";
 
-fn number(raw: &OsStr, option: &str) -> Result<u32, String> {
-    raw.to_str()
-        .and_then(|s| s.parse().ok())
-        .ok_or_else(|| format!("{option} requires an unsigned integer"))
-}
-
 fn text<'a>(raw: &'a OsStr, label: &str) -> Result<&'a str, String> {
     raw.to_str()
         .filter(|s| !s.trim().is_empty() && s.chars().count() <= 512)
         .ok_or_else(|| format!("{label} requires 1–512 characters"))
 }
 
+#[derive(Parser)]
+#[command(name = "astrograph", no_binary_name = true, args_override_self = true)]
+struct Options {
+    #[arg(long, default_value = ".", allow_hyphen_values = true)]
+    root: PathBuf,
+    #[arg(long, value_parser = value_parser!(u32).range(1..=10))]
+    limit: Option<u32>,
+    #[arg(long, value_parser = value_parser!(u32).range(i64::from(response::MIN_RESULT_BYTES)..))]
+    max_result_bytes: Option<u32>,
+    positional: Vec<OsString>,
+}
+
 pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
-    let mut root = Path::new(".");
-    let mut positional = Vec::new();
-    let mut limit = None;
-    let mut budget = None;
-    let mut args = args.iter().map(OsString::as_os_str);
-    while let Some(arg) = args.next() {
-        match arg.to_str() {
-            Some("--help" | "-h") => {
-                return io::stdout()
-                    .lock()
-                    .write_all(HELP.as_bytes())
-                    .map_err(|e| e.to_string());
-            }
-            Some("--") => {
-                positional.extend(args);
-                break;
-            }
-            Some(option @ ("--root" | "--limit" | "--max-result-bytes")) => {
-                let value = args
-                    .next()
-                    .ok_or_else(|| format!("missing value for {option}"))?;
-                match option {
-                    "--root" => root = Path::new(value),
-                    "--limit" => {
-                        let n = number(value, option)?;
-                        if !(1..=10).contains(&n) {
-                            return Err("--limit must be 1–10".into());
-                        }
-                        limit = Some(n as usize);
-                    }
-                    _ => {
-                        let n = number(value, option)?;
-                        if n < response::MIN_RESULT_BYTES {
-                            return Err(format!(
-                                "--max-result-bytes must be at least {}",
-                                response::MIN_RESULT_BYTES
-                            ));
-                        }
-                        budget = Some(n);
-                    }
-                }
-            }
-            Some(s) if s.starts_with('-') => {
-                return Err(format!(
-                    "unknown option {s}; use -- before a literal starting with '-'"
-                ));
-            }
-            _ => positional.push(arg),
+    let Options {
+        root,
+        limit,
+        max_result_bytes: budget,
+        positional,
+    } = match Options::try_parse_from(args) {
+        Ok(options) => options,
+        Err(error) if error.kind() == ErrorKind::DisplayHelp => {
+            return io::stdout()
+                .lock()
+                .write_all(HELP.as_bytes())
+                .map_err(|error| error.to_string());
         }
-    }
+        Err(error) => return Err(error.to_string()),
+    };
+    let limit = limit.map(|value| value as usize);
     let root = root
         .canonicalize()
         .map_err(|e| format!("opening checkout {}: {e}", root.display()))?;
