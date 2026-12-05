@@ -5,7 +5,7 @@ use oxc_ast::{AstKind, ast::*};
 use oxc_span::{GetSpan, SourceType, Span};
 use serde_json::{Value, json};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, HashSet},
     path::{Path, PathBuf},
     rc::Rc,
 };
@@ -22,8 +22,10 @@ const LIMITS: &[&str] = &[
 ];
 
 struct Function {
-    // Keep the declaration label in the retained source, without copying it.
-    name: Span,
+    spelling: Span,
+    // Most identities borrow their source spelling. Only escaped identifiers
+    // need a decoded copy, bounded by the public selection limit first.
+    decoded_name: Option<String>,
     span: Span,
     exported: bool,
 }
@@ -195,11 +197,29 @@ fn analyze(
     if nodes.iter().any(|node| match node.kind() {
         AstKind::WithStatement(_) => true,
         AstKind::CallExpression(call) => {
-            matches!(&call.callee, Expression::Identifier(id) if id.name == "eval")
+            matches!(call.callee.get_inner_expression(), Expression::Identifier(id) if id.name == "eval")
         }
         _ => false,
     }) {
         return Ok(None);
+    }
+    // Declarator initializers assign to their bindings without producing Oxc
+    // write references. Include destructuring declarations as well.
+    budget.visit(nodes.len())?;
+    let mut initialized_vars = HashSet::new();
+    for node in nodes.iter() {
+        if let AstKind::VariableDeclarator(declaration) = node.kind()
+            && declaration.kind == VariableDeclarationKind::Var
+            && declaration.init.is_some()
+        {
+            initialized_vars.extend(
+                declaration
+                    .id
+                    .get_binding_identifiers()
+                    .iter()
+                    .filter_map(|id| id.symbol_id.get()),
+            );
+        }
     }
     let file_path: Rc<Path> = Rc::from(path);
     let mut bindings = std::collections::HashMap::new();
@@ -213,12 +233,16 @@ fn analyze(
                         budget.visit(scoping.get_resolved_reference_ids(symbol).len())?;
                     }
                     let immutable = id.symbol_id.get().is_some_and(|symbol| {
-                        !scoping
-                            .get_resolved_references(symbol)
-                            .any(|r| r.is_write())
+                        !initialized_vars.contains(&symbol)
+                            && !scoping
+                                .get_resolved_references(symbol)
+                                .any(|r| r.is_write())
                     });
                     let record = Function {
-                        name: id.span,
+                        spelling: id.span,
+                        decoded_name: (id.name.len() <= 1024
+                            && id.name.as_str() != id.span.source_text(&source))
+                        .then(|| id.name.to_string()),
                         span: function.span,
                         exported: matches!(
                             nodes.parent_kind(node.id()),
@@ -551,18 +575,25 @@ fn lookup_with_budget(root: &Path, args: &Value, mut budget: ScanBudget) -> Resu
     let selected: Vec<_> = target_file
         .functions
         .iter()
-        .filter(|f| f.name.source_text(&target_file.source) == name)
+        .filter(|f| {
+            f.decoded_name.as_deref() == Some(name)
+                || f.spelling.source_text(&target_file.source) == name
+        })
         .collect();
     let [target] = selected.as_slice() else {
         return fail("selected function is absent or ambiguous");
     };
+    let target_name = target
+        .decoded_name
+        .as_deref()
+        .unwrap_or_else(|| target.spelling.source_text(&target_file.source));
     let mut callers = BTreeMap::<(PathBuf, u32), Value>::new();
     let mut site_count = 0;
     let mut site_bytes = 0;
     for (path, file) in &files {
         for edge in &file.edges {
             if edge.target.path.as_ref() != target_path
-                || edge.target.name != name
+                || edge.target.name != target_name
                 || (edge.target.via_import && !target.exported)
             {
                 continue;
@@ -619,6 +650,41 @@ fn lookup_with_budget(root: &Path, args: &Value, mut budget: ScanBudget) -> Resu
 mod tests {
     use super::*;
     use std::{ffi::OsString, os::unix::ffi::OsStringExt};
+
+    #[test]
+    fn copy_only_selectable_escaped_declaration_names() -> Result<(), &'static str> {
+        let mut budget = ScanBudget {
+            visits: 1000,
+            edges: 1,
+            label_bytes: 1024,
+            max_label: 1024,
+            config_by_directory: BTreeMap::new(),
+            config_directories_left: 16,
+            stopped: None,
+        };
+        let source = format!(
+            "function plain() {{}} function {}() {{}} function {}() {{}}",
+            r"\u0061".repeat(1024),
+            r"\u0062".repeat(1025),
+        );
+        let file = analyze(
+            Path::new("/unused"),
+            Path::new("a.ts"),
+            &[],
+            source,
+            &mut budget,
+        )?
+        .ok_or("fixture must parse")?;
+        assert_eq!(file.functions.len(), 3);
+        assert!(file.functions[0].decoded_name.is_none());
+        assert_eq!(
+            file.functions[1].decoded_name.as_deref(),
+            Some("a".repeat(1024).as_str())
+        );
+        assert!(file.functions[2].decoded_name.is_none());
+        assert!(budget.stopped.is_none());
+        Ok(())
+    }
 
     #[test]
     fn retain_only_budgeted_edges_and_share_binding_identity() -> Result<(), &'static str> {

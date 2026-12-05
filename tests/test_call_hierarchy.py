@@ -99,6 +99,77 @@ class CallerTests(unittest.TestCase):
         path.write_text(source.replace("function hidden", "export function hidden"))
         self.assertEqual(callers(), {"probe", "genuine"})
 
+    def test_initialized_var_redeclaration_is_not_a_verified_target(self):
+        path = self.root / 'redecl.js'
+        path.write_text('function outer() {\n'
+                        '  function chosen() {}\n'
+                        '  var chosen;\n'
+                        '  function caller() { chosen(); }\n'
+                        '}\n')
+        selected = 'redecl.js::chosen#function'
+        self.assertEqual(consume(self.request(selected))['direct_caller_count'], 1)
+        original = path.read_text()
+        for declaration in ('var chosen = () => 1;',
+                            'var {chosen} = {chosen: () => 1};',
+                            'var [chosen] = [() => 1];'):
+            with self.subTest(declaration=declaration):
+                path.write_text(original.replace('var chosen;', declaration))
+                result = consume(self.request(selected))
+                self.assertEqual(result['direct_caller_count'], 0)
+                self.assertEqual(result['coverage'], 'supported_subset')
+        path.write_text(original)
+        recovered = consume(self.request(selected))
+        self.assertEqual([c['name'] for c in recovered['callers']], ['caller'])
+        exact(recovered['callers'][0]['call_sites'][0], self.root)
+
+    def test_wrapped_eval_skips_importer(self):
+        (self.root / 'chosen.ts').write_text('export function chosen() {}\n')
+        importer = self.root / 'eval-wrapper.ts'
+        source = "import { chosen } from './chosen';\nfunction caller() { chosen(); }\n"
+        importer.write_text(source)
+        selected = 'chosen.ts::chosen#function'
+        self.assertEqual(consume(self.request(selected))['direct_caller_count'], 1)
+        # These wrappers preserve the runtime identifier reference.
+        for callee in ('(eval)', 'eval!', '(eval as any)',
+                       '(eval satisfies any)', '(<any>eval)',
+                       'eval<string>', '((eval as any)!)'):
+            with self.subTest(callee=callee):
+                importer.write_text(source + callee + "('1');\n")
+                result = consume(self.request(selected))
+                self.assertEqual(result['direct_caller_count'], 0)
+                self.assertIn('eval-wrapper.ts', result['skipped_files'])
+                self.assertIn('eval/with-containing files are skipped',
+                              '; '.join(result['limits']))
+        # Sequence and member calls are indirect eval; they do not change local scope.
+        for callee in ('(0, eval)', 'globalThis.eval'):
+            with self.subTest(indirect=callee):
+                importer.write_text(source + callee + "('1');\n")
+                result = consume(self.request(selected))
+                self.assertEqual([c['name'] for c in result['callers']], ['caller'])
+                self.assertNotIn('eval-wrapper.ts', result['skipped_files'])
+                exact(result['callers'][0]['call_sites'][0], self.root)
+
+    def test_escaped_declaration_has_the_same_local_and_imported_callers(self):
+        (self.root / 'escaped.ts').write_text(
+            r'export function \u0063hosen() {}' + '\nfunction local() { chosen(); }\n'
+            'function aliased() { const alias = chosen; alias(); }\n'
+            'function shadow(chosen) { chosen(); }\n'
+            'function property(obj) { obj.chosen(); }\n')
+        (self.root / 'escaped-importer.ts').write_text(
+            "import { chosen as alias } from './escaped';\nfunction imported() { alias(); }\n")
+        for selected in (r'escaped.ts::\u0063hosen#function', 'escaped.ts::chosen#function'):
+            result = consume(self.request(selected))
+            self.assertEqual({caller['name'] for caller in result['callers']},
+                             {'local', 'aliased', 'imported'})
+            self.assertEqual(result['coverage'], 'supported_subset')
+            self.assertEqual({caller['file'] for caller in result['callers']},
+                             {'escaped.ts', 'escaped-importer.ts'})
+            for caller in result['callers']:
+                for site in caller['call_sites']:
+                    self.assertEqual(site['excerpt'],
+                                     'chosen()' if caller['name'] == 'local' else 'alias()')
+                    exact(site, self.root)
+
     def test_returned_class_field_is_not_a_factory_call(self):
         path = self.root / 'fields.ts'
         path.write_text('export function target() {}\n'
