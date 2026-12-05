@@ -4,7 +4,7 @@ A developer removed one paired-device feature in a checkout with three QR-code w
 
 ## Finding the removal boundary
 
-Using public stdio, lexical search for `synced QR code` returned the presenter remote first, Reaction Room second and Canvas TV third. All three were plausible. A scope question identified Canvas TV. Searching for `PhoneRemote` then returned the exact component in `demos/canvas-tv/phone-remote.tsx` first and its entry-point file second. The caller's returned passage contained the import and render branch. Lexical excerpts were checked against their paths and half-open byte ranges.
+Using public stdio, lexical search for `synced QR code` returned the presenter remote first, Reaction Room second and Canvas TV third. All three were plausible. A scope question identified Canvas TV. Searching for `PhoneRemote` then returned the exact component in `demos/canvas-tv/phone-remote.tsx` first and its entry-point file second. The caller's returned passage contained the render branch. Lexical excerpts were checked against their paths and half-open byte ranges.
 
 A repository-wide text search and direct file reads traced the pairing-only hook, message protocol, tests, styles, workspace dependencies, lockfile entry and instructions in the gallery and presentation. The local pad and the embedded presentation bridge could be retained. The lexical search also returned nearby presenter code, so treating the ranked list as a deletion list would have crossed the feature boundary.
 
@@ -23,6 +23,6 @@ To repeat, use a disposable checkout of the parent of the linked change. Keep on
 
 ## Outcome and next experiment
 
-The Frontend Lab root check passed, including 38 typecheck/build tasks. Fallow found no newly introduced issues. Browser checks exercised keyboard browsing and playback in standalone and embedded modes and with a former phone-pairing URL. Each loaded the TV and its six local pad buttons. No outside HTTP request was observed in those standalone-preview checks.
+The Frontend Lab root check passed, including 38 typecheck/build tasks. Fallow found no newly introduced issues. Browser checks exercised keyboard browsing and playback in standalone and embedded modes and with a former phone-pairing URL. Each loaded the TV and its six local pad buttons. Clicking the on-screen right button changed the selection in all three modes. No outside HTTP request was observed in those standalone-preview checks.
 
 Astrograph helped locate the implementation and validate deletion. The operator still had to establish the feature boundary and search for non-code consumers. The next refactor trial should measure whether an agent can discover the docs, styles and manifest edits unaided and distinguish neighboring features before proposing deletions. This run measured neither autonomous tool selection nor end-to-end time savings.
