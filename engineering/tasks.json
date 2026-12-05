@@ -2199,5 +2199,36 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "qualify-direct-caller-parity",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Deliver a jCodeMunch-compatible direct-caller request and improve verified JS/TS caller accuracy, including simple aliases.",
+    "acceptance": [
+      "Accept the pinned public get_call_hierarchy JSON request for depth-one callers. Demonstrate that the same client consumes symbol, caller, path, call_lines and direct_caller_count fields on both services. Exercise invalid selections and truthful limits.",
+      "Verify call-site bytes and lines for the two real Express stringify callers, exclude the JSON property calls and shadowed names, and cover direct identifier, immutable local alias and named imported alias calls on separate original JS/TS fixtures. A redirected edit must remove the obsolete call in the same live server.",
+      "Run matched checks on the pinned Express corpus and unseen labelled JS/TS with original and edited sources. Report missing/spurious callers, source correctness, latency and response token counts for both tools with limitations and reversal criteria. Preserve existing source retrieval and its controls."
+    ],
+    "specs": [
+      "engineering/backlog/174.md",
+      "openspec/changes/qualify-direct-caller-parity/specs/direct-caller-traversal/spec.md",
+      "openspec/changes/qualify-direct-caller-parity/tasks.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/",
+      "src/main.rs",
+      "src/mcp.rs",
+      "src/tools.json",
+      "src/local_import.rs",
+      "src/response.rs",
+      "tests/test_call_hierarchy.py",
+      "benchmarks/jcodemunch-matched/direct-callers/",
+      "rust/tests/native_stdio.py",
+      "openspec/changes/qualify-direct-caller-parity/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
