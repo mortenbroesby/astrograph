@@ -1,4 +1,17 @@
-# Stage 0 citation replay
+# Benchmark guide
+
+## Choose a benchmark by decision
+
+| Evidence | Decision it supports | What would change the decision |
+| --- | --- | --- |
+| [Historical TypeScript runner task](https://github.com/mortenbroesby/astrograph/blob/0e0a308f/bench/tests/fixtures/benchmarks/tasks/task-runner-artifacts.md) | Interpret a pass as finding a relevant symbol. | A workflow-tracing claim needs evidence of artifact construction and persistence. The [historical scorer](https://github.com/mortenbroesby/astrograph/blob/0e0a308f/bench/src/workflows.ts#L98-L104) accepts the name `runBenchmark` alone. |
+| [Stage 0 citation pilot](#pilot-observations) | Replay the frozen attempts when checking citation scoring. | Investigate if the scorer accepts either recorded wrong-line citation or rejects a verified citation. |
+| [Targeted lookup](token-savings/README.md) | Compare returned text sizes for known locations. | Investigate a size increase for the same lookup and workflow. Keep the shell and whole-file baselines visible. Use the [fixed-hit experiment](compact-search-results.md) to compare encodings. |
+| [Matched frontend investigation](frontend-lab/grounded-trace-pairs/results.md) | Decide whether to pursue ordinary client adoption on these cross-file tasks. | Revisit after a change that yields observed unprompted use and grounded answers. The available arm recorded zero uses in nine sessions. Both native and available had zero grounded answers, so cost per success is undefined. |
+
+See the [grader challenge](../specs/implementation/benchmarks.md#challenge-the-grader) before commissioning fresh trials.
+
+## Stage 0 citation replay
 
 This local benchmark asks two literal questions whose answers can be checked directly against pinned source. It supplies a small end-to-end test of citation scoring and native client evidence collection before a Rust retriever exists.
 

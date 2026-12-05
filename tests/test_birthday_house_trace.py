@@ -35,6 +35,34 @@ class ProjectorTraceTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             replay.negative_evidence("sibling", [], "retrieve the distance declaration")
 
+    def test_artifact_trace_requires_construction_and_persistence(self):
+        replay = load_replay()
+        lines = ["function runBenchmark() {", "  const report = render(rows);",
+                 "  writeFile(path, report);", "}"]
+        data = "\n".join(lines).encode()
+        blob = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+
+        def cite(text):
+            excerpt = text.encode()
+            lo = data.index(excerpt)
+            hi = lo + len(excerpt)
+            return dict(path="runner.ts", start_byte=lo, end_byte=hi,
+                        start_line=1 + data[:lo].count(b"\n"),
+                        end_line=1 + data[:hi - 1].count(b"\n"), excerpt=text)
+
+        build, write = map(cite, lines[1:3])
+        labels = [(name, "runner.ts", blob, row["start_line"], row["end_line"],
+                   row["start_byte"], row["end_byte"])
+                  for name, row in [("construction", build), ("persistence", write)]]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(replay, "labels", return_value=labels):
+            root = Path(tmp)
+            (root / "runner.ts").write_bytes(data)
+            self.assertEqual(replay.grade(root, [cite("runBenchmark")], False),
+                             ["construction", "persistence"])
+            self.assertEqual(replay.grade(root, [build], False), ["persistence"])
+            self.assertEqual(replay.grade(root, [build, write], False), [])
+            self.assertEqual(replay.grade(root, [cite("\n".join(lines[1:3]))], False), [])
+
     def test_only_current_bytes_at_the_labeled_export_count(self):
         replay = load_replay()
         first = "function near() { return '梨'; }"
