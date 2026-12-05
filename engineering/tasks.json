@@ -2353,10 +2353,61 @@
     }
   },
   {
+    "id": "verify-refreshed-direct-callers",
+    "status": "approved",
+    "supersedes": {
+      "task": "ship-verified-direct-callers",
+      "claim": "1a957afe47b5483ea6a9faf7fec19210",
+      "candidate": "d9eaa3be598365e4d3c1bea6d5082e3dd8abd4ec",
+      "pr": 468
+    },
+    "depends_on": [],
+    "goal": "Independently verify and integrate the exact product changes from the submitted caller candidate on reviewed current main. Preserve its frozen criteria and earlier attempts.",
+    "acceptance": [
+      "Through each product’s public interface, select the same declaration and find its direct callers. Verify caller identity, source path, call sites and coverage against independent labels. Exercise invalid selections and truthful limits.",
+      "Verify call-site bytes and lines for the two real Express stringify callers, exclude the JSON property calls and shadowed names, and cover direct identifier, immutable local alias and named imported alias calls on separate original JS/TS fixtures. A redirected edit must remove the obsolete call in the same live server.",
+      "Verify the integrated candidate against independent original and edited source labels and preserve the existing matched evidence for Express and unseen JS/TS. Record measured limits and reversal criteria from that evidence. Schedule new comparator runs after implementation; preserve all source, regression and normal review gates.",
+      "Compare the candidate wire oracle with the approved integration base. Its sole permitted difference is exactly one new schema for the caller operation in schemas. Preserve all earlier schema entries and every non-schema observation exactly. Independently reject a changed existing schema, changed observation or extra addition. Exercise real stdio discovery and preserve the original semantic and source-evidence assertions.",
+      "Verify that a call in an instance field initializer of a class returned by a factory is never attributed to the factory. Preserve verified direct calls in the surrounding function body.",
+      "With an explicit .js import from TypeScript and same-stem .ts and .js siblings, verify the supported TypeScript resolution or report the relationship as unresolved. Never attribute a call to the wrong sibling. Preserve unambiguous supported imports.",
+      "Verify a namespace member exported inside a TypeScript namespace is never treated as a named module export when resolving an import from another file. Preserve valid module-level named exports.",
+      "Expose the caller operation through the installed astrograph-codex launcher allowlist. Its launcher argument and public server discovery tests must agree on tool availability and preserve existing tools.",
+      "Before verification, compare the full binary Git diff with full object IDs and rename detection disabled from bee0a9e1251fdbd14a72e7a8368d98dcb187d469 to d9eaa3be598365e4d3c1bea6d5082e3dd8abd4ec against the identical command from reviewed integration base to candidate. Require byte-for-byte equality, unchanged frozen specification blobs and unchanged product criteria. Reject added, dropped or changed patch content. Any mismatch ends this refresh. Require fresh exact-head CI, independent verification and external reviews; give no credit for the previous review."
+    ],
+    "specs": [
+      "openspec/changes/qualify-direct-caller-parity/specs/direct-caller-traversal/spec.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/",
+      "src/main.rs",
+      "src/mcp.rs",
+      "src/tools.json",
+      "src/local_import.rs",
+      "src/response.rs",
+      "tests/test_call_hierarchy.py",
+      "benchmarks/jcodemunch-matched/direct-callers/",
+      "rust/tests/native_stdio.py",
+      "openspec/changes/qualify-direct-caller-parity/tasks.md",
+      "benchmarks/rmcp-trial/native-contract.json",
+      "bin/astrograph-codex",
+      "tests/test_codex_launcher.py"
+    ],
+    "max_attempts": 1,
+    "attempt_seconds": 1800,
+    "alignment": {
+      "kind": "product",
+      "milestone": "Verified direct callers",
+      "observed_gap": "An independent main integration made PR #468 behind during its final verifier attempt; its preserved patch requires a new exact-head verification slot.",
+      "developer_benefit": "Find verified direct callers on current JS/TS source with the released retrieval behavior preserved.",
+      "priority": "One implementation attempt to reproduce the patch and one independent verifier attempt. Record the original history through automatic supersession."
+    }
+  },
+  {
     "id": "pair-control-use-with-handler",
     "status": "approved",
     "depends_on": [
-      "ship-verified-direct-callers",
+      "verify-refreshed-direct-callers",
       "diagnose-restart-evidence-loss"
     ],
     "alignment": {
