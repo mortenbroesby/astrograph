@@ -1,0 +1,59 @@
+{
+  "binary_sha256": "ab6dee4b9aedef094e7d8372268ebb5b280fcfdf256ef6173e8f53e6c6310e3f",
+  "provider_dispatches": 0,
+  "rows": [
+    {
+      "slot": 1,
+      "condition": "ordinary",
+      "variant": "original",
+      "error_code": -32602,
+      "changed_arguments": [
+        "limit"
+      ],
+      "recovery": true,
+      "hits": 5,
+      "result_bytes": 7681,
+      "exact_source_spans_checked": 6
+    },
+    {
+      "slot": 2,
+      "condition": "ordinary",
+      "variant": "edited",
+      "error_code": -32602,
+      "changed_arguments": [
+        "limit"
+      ],
+      "recovery": true,
+      "hits": 3,
+      "result_bytes": 8879,
+      "exact_source_spans_checked": 27
+    },
+    {
+      "slot": 3,
+      "condition": "directed-first-request",
+      "variant": "original",
+      "error_code": -32602,
+      "changed_arguments": [
+        "limit"
+      ],
+      "recovery": true,
+      "hits": 5,
+      "result_bytes": 7681,
+      "exact_source_spans_checked": 6
+    },
+    {
+      "slot": 4,
+      "condition": "directed-first-request",
+      "variant": "edited",
+      "error_code": -32602,
+      "changed_arguments": [
+        "limit"
+      ],
+      "recovery": true,
+      "hits": 3,
+      "result_bytes": 8879,
+      "exact_source_spans_checked": 27
+    }
+  ],
+  "limitation": "Retained request replay, not a new ordinary session or answer repair."
+}

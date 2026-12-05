@@ -1,0 +1,7485 @@
+{
+  "archive_sha256": "6ce49766df16fe1e00c2387eea1591b4757fb966aba2b1d21653a673bc0e0c41",
+  "roster_sha256": "7108aace95665babe7ad0b262118e8c2d74478cd511bdc4501eb19638dae6050",
+  "labels_sha256": "1eefe54e0fe3049aac674a371b021658b3516bf368ae9058f978ac889bf15e97",
+  "grades_sha256": "2c8287d0f55dec3d48f0e48797ea5a14d22dbc41829c1b290e33288cc4b99369",
+  "provider_dispatches": 0,
+  "records": [
+    {
+      "slot": 1,
+      "condition": "ordinary",
+      "interaction": "browser-instrument",
+      "variant": "original",
+      "manifest": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      },
+      "answer_sha256": "ad710ae736bd56090785016b652afa0498a84c01f4e56bab5510f4306b020dc1",
+      "trace_sha256": "98ed7e62e2938bc20d7f201475658eb98a369a9a0cfd396c7281ecafc2e1cc8b",
+      "plan_sha256": "5645d4215235fa7f2dae3b11a4c1b39d7d808ec2535556bf4e4636f94fc09dc3",
+      "historical_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": true,
+        "citation_support": true
+      },
+      "historical_missing": [],
+      "historical_support": {
+        "step-address": [
+          0
+        ],
+        "step-handler": [
+          1
+        ],
+        "grid-change": [
+          2,
+          4
+        ],
+        "pressed-status": [
+          3
+        ],
+        "active-grid-rule": [
+          2
+        ]
+      },
+      "facts": [
+        {
+          "id": "step-address",
+          "path": "demos/browser-instrument/index.tsx",
+          "blob": "dd8512b603f2f0d6ce2cfd8067d8ef27299229e6",
+          "expected": "The row label and numbered step identify the same cell that the button renders.",
+          "alternatives": [
+            [
+              [
+                171,
+                171
+              ],
+              [
+                200,
+                200
+              ],
+              [
+                205,
+                205
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                5367,
+                5410
+              ],
+              [
+                6544,
+                6606
+              ],
+              [
+                6758,
+                6822
+              ]
+            ]
+          ],
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073"
+        },
+        {
+          "id": "step-handler",
+          "path": "demos/browser-instrument/index.tsx",
+          "blob": "dd8512b603f2f0d6ce2cfd8067d8ef27299229e6",
+          "expected": "The button updates settings by passing the prior pattern and this row and column to its helper.",
+          "alternatives": [
+            [
+              [
+                209,
+                210
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                6951,
+                7087
+              ]
+            ]
+          ],
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073"
+        },
+        {
+          "id": "active-grid-rule",
+          "path": "demos/browser-instrument/index.tsx",
+          "blob": "dd8512b603f2f0d6ce2cfd8067d8ef27299229e6",
+          "expected": "The component imports its active pattern helper from the module used by this checkout.",
+          "alternatives": [
+            [
+              [
+                8,
+                8
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                338,
+                400
+              ]
+            ]
+          ],
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073"
+        },
+        {
+          "id": "grid-change",
+          "path": "demos/browser-instrument/pattern.ts",
+          "blob": "36f08c0bf1e0b35408ef5c2550ab9f09f6fb42bc",
+          "expected": "Starting off, two clicks first press and then unpress the cell because the helper inverts it each time.",
+          "alternatives": [
+            [
+              [
+                7,
+                8
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                390,
+                510
+              ]
+            ]
+          ],
+          "file_sha256": "4df4555f1c4612d2abd0393534bd0dc5b5a1355d73e0cd1e1b0cb0cbdb406f74"
+        },
+        {
+          "id": "pressed-status",
+          "path": "demos/browser-instrument/index.tsx",
+          "blob": "dd8512b603f2f0d6ce2cfd8067d8ef27299229e6",
+          "expected": "The corresponding rendered cell drives the pressed state.",
+          "alternatives": [
+            [
+              [
+                200,
+                200
+              ],
+              [
+                206,
+                206
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                6544,
+                6606
+              ],
+              [
+                6823,
+                6862
+              ]
+            ]
+          ],
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073"
+        }
+      ],
+      "citations": [
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 24,
+          "end": 24,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 171,
+          "end": 171,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 200,
+          "end": 200,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 205,
+          "end": 205,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 209,
+          "end": 209,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 210,
+          "end": 210,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 8,
+          "end": 8,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/pattern.ts",
+          "start": 6,
+          "end": 6,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/pattern.ts",
+          "start": 7,
+          "end": 7,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/pattern.ts",
+          "start": 8,
+          "end": 8,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 200,
+          "end": 200,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 206,
+          "end": 206,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 207,
+          "end": 207,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 210,
+          "end": 210,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/pattern.ts",
+          "start": 8,
+          "end": 8,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 200,
+          "end": 200,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 206,
+          "end": 206,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 207,
+          "end": 207,
+          "label_range_disagrees": false
+        }
+      ],
+      "tool_spans": [
+        {
+          "path": "demos/browser-instrument/main.tsx",
+          "start": 13,
+          "end": 20,
+          "start_byte": 468,
+          "end_byte": 613,
+          "source_sha256": "0fb40a72774d34bd5147830de425b9c7733713c2b3dffae8cf1072928cd012a9",
+          "file_sha256": "d7a5f37ffe4183d354a20a5d8c2847b9fb241161156a3692e4c08ef437bca085",
+          "call": 1,
+          "field": "/hits/0"
+        },
+        {
+          "path": "demos/browser-instrument/audio.ts",
+          "start": 157,
+          "end": 159,
+          "start_byte": 4984,
+          "end_byte": 5053,
+          "source_sha256": "38bed33b7d829ba71a75397f23a06c7e4dc648a5f107c5a249c74ba6c952eb1b",
+          "file_sha256": "dbdf65cb4bdd2c50fa255cb5773ea26fa51adab92f781db99709daceb868b7ac",
+          "call": 1,
+          "field": "/hits/1"
+        },
+        {
+          "path": "presentation/slides.tsx",
+          "start": 337,
+          "end": 348,
+          "start_byte": 9249,
+          "end_byte": 9695,
+          "source_sha256": "1b55c2341100b72c2bd49b4efe5eec1b219ed81d9d35ddf18439e35eb9b1d7c8",
+          "file_sha256": "95aefe98e6267223ef12df90a8e5465e503acc7b7ec5ac3506ae3f96615eddbc",
+          "call": 1,
+          "field": "/hits/2"
+        },
+        {
+          "path": "demos/browser-instrument/walkthrough.ts",
+          "start": 37,
+          "end": 38,
+          "start_byte": 1214,
+          "end_byte": 1222,
+          "source_sha256": "a01bf2a568dbf62c4e480cb19b8fc3d153c3232dcb75ed5d191b0dc1818c6732",
+          "file_sha256": "94a66c113587a1d93e0180b6b9b27759e9ed37679333750fe274b10472f839cf",
+          "call": 1,
+          "field": "/hits/3"
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 289,
+          "end": 291,
+          "start_byte": 9578,
+          "end_byte": 9596,
+          "source_sha256": "80867a63874d34a2a0024c3adcc7c7112c665233b76a845a616cfb3ffd344595",
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073",
+          "call": 1,
+          "field": "/hits/4"
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 210,
+          "end": 210,
+          "start_byte": 7049,
+          "end_byte": 7059,
+          "source_sha256": "14fb74c1795259c5fe25eeac2345d78779a233a0628c17b119ef496639057df3",
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073",
+          "call": 3,
+          "field": "/continuations/0/source_use"
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 203,
+          "end": 215,
+          "start_byte": 6670,
+          "end_byte": 7284,
+          "source_sha256": "fc32f72b360ad6e609f2d90a7808fc9913f6b4fce470b95c234ab4088ecbd533",
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073",
+          "call": 3,
+          "field": "/hits/0"
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 227,
+          "end": 239,
+          "start_byte": 7581,
+          "end_byte": 8068,
+          "source_sha256": "20ac72a2d44529d55a84abf798037f0268f31ca7895ad8354f3127d4e437bff0",
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073",
+          "call": 3,
+          "field": "/hits/1"
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 260,
+          "end": 272,
+          "start_byte": 8375,
+          "end_byte": 9037,
+          "source_sha256": "d6d92d37c63d270c712a65dc8427be9930aaa457d1de9e888f2aac91b22cc5d2",
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073",
+          "call": 3,
+          "field": "/hits/2"
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 267,
+          "end": 279,
+          "start_byte": 8808,
+          "end_byte": 9331,
+          "source_sha256": "fd2b129b2b61c550e6445f3c4d5d9cb8e170a858cd7c971400b65c86769cd2ab",
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073",
+          "call": 3,
+          "field": "/hits/3"
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 272,
+          "end": 284,
+          "start_byte": 9022,
+          "end_byte": 9478,
+          "source_sha256": "5efa5a63d38402c1fa833339a926823e5dbb7a4ca34cb617fd0ef3e2dccb5a75",
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073",
+          "call": 3,
+          "field": "/hits/4"
+        },
+        {
+          "path": "demos/browser-instrument/pattern.ts",
+          "start": 6,
+          "end": 10,
+          "start_byte": 319,
+          "end_byte": 517,
+          "source_sha256": "40516b86cf849de2dbe8775f89e0ec83cf8f93104722f3054a0261ff3f71398b",
+          "file_sha256": "4df4555f1c4612d2abd0393534bd0dc5b5a1355d73e0cd1e1b0cb0cbdb406f74",
+          "call": 4,
+          "field": "/destination"
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 8,
+          "end": 8,
+          "start_byte": 338,
+          "end_byte": 400,
+          "source_sha256": "978849b881c67af21210d15b2fe2b9ec0975edc917195c57eb2bbe6f8c72baee",
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073",
+          "call": 4,
+          "field": "/import"
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 210,
+          "end": 210,
+          "start_byte": 7049,
+          "end_byte": 7059,
+          "source_sha256": "14fb74c1795259c5fe25eeac2345d78779a233a0628c17b119ef496639057df3",
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073",
+          "call": 4,
+          "field": "/use_site"
+        }
+      ],
+      "shell_lines": [
+        [
+          "demos/browser-instrument/index.tsx",
+          1,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          2,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          3,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          4,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          5,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          6,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          7,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          8,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          9,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          10,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          11,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          12,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          13,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          14,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          15,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          16,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          17,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          18,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          19,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          20,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          21,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          22,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          23,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          24,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          25,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          26,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          27,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          28,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          29,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          30,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          31,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          32,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          33,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          34,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          35,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          36,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          37,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          38,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          39,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          40,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          41,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          42,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          43,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          44,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          45,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          46,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          47,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          48,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          49,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          50,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          51,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          52,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          53,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          54,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          55,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          56,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          57,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          58,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          59,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          60,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          61,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          62,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          63,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          64,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          64,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          65,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          65,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          66,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          67,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          68,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          69,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          70,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          71,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          72,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          73,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          74,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          75,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          76,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          77,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          168,
+          7
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          169,
+          7
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          170,
+          7
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          171,
+          7
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          172,
+          7
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          173,
+          7
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          174,
+          7
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          175,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          175,
+          7
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          176,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          177,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          178,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          179,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          180,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          181,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          182,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          183,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          184,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          184,
+          6
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          185,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          186,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          187,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          188,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          189,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          190,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          191,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          192,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          193,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          194,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          195,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          196,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          197,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          198,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          199,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          200,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          201,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          202,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          203,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          204,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          205,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          206,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          207,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          208,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          209,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          210,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          211,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          212,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          213,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          214,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          215,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          216,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          217,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          218,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          1,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          2,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          3,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          4,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          5,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          6,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          7,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          8,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          9,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          10,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          11,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          12,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          13,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          14,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          15,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          16,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          17,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          18,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          19,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          20,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          21,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          22,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          23,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          24,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          25,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          26,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          27,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          28,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          29,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          30,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          31,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          32,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          33,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          34,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          35,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          36,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          37,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          38,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          39,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          40,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          41,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          42,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          43,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          44,
+          5
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          45,
+          5
+        ]
+      ],
+      "receipts": [
+        {
+          "call": 1,
+          "tool": "search_code",
+          "result_event": 13,
+          "provider_input_event": 14,
+          "result_payload_sha256": "be3e1d2427995f68be7d93b6a699f0dce9109a0cb465f0dd569552b1de2ba951",
+          "provider_input_sha256": "4ac2ab6aabae28cba09ba6058852f3ab0a6fc955a3fb9a21236f6b70330c5d66",
+          "output_sha256": "7dcef69439cc170b072897c6d93891bfb08ed2960486d1fee380d933a820b347",
+          "arguments": {
+            "query": "Browser Instrument",
+            "mode": "lexical",
+            "limit": 5
+          }
+        },
+        {
+          "call": 2,
+          "tool": "search_code",
+          "result_event": 19,
+          "provider_input_event": 21,
+          "result_payload_sha256": "f0aeb7bfc2b779d91edd889385daf223f35aefb699dd7d23b8806cc904eb843a",
+          "provider_input_sha256": "04ca8930d6ca2f539f2c8b12202c1904116435280bcb62dc0d88be9442499c58",
+          "output_sha256": "e25e69a86740cb13424f2ff5508eee79c76868a44a75f1e5a82aa69ba37c4bb8",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/browser-instrument/index.tsx",
+            "query": "onClick",
+            "limit": 20,
+            "max_result_bytes": 16000
+          }
+        },
+        {
+          "call": 3,
+          "tool": "search_code",
+          "result_event": 27,
+          "provider_input_event": 28,
+          "result_payload_sha256": "93bbf6ccc0906154a8c354fc919ef971d5de3638ad27e6eb5ae4bb318edb5471",
+          "provider_input_sha256": "543daf0474e545438ed04ddbb161329b663f971c80199c83e3857b2959bb287e",
+          "output_sha256": "8bba34b0b1c529caa6e97489bef5bf87ec1ea40f69f8527445e8068212dd5d9c",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/browser-instrument/index.tsx",
+            "query": "onClick",
+            "limit": 10,
+            "max_result_bytes": 16000
+          }
+        },
+        {
+          "call": 4,
+          "tool": "follow_import",
+          "result_event": 33,
+          "provider_input_event": 35,
+          "result_payload_sha256": "3e58bda6c14e7b47e79d90cbcbb58b1d52e95e6b129dc133b5e9c63bf018f290",
+          "provider_input_sha256": "78258058631cf76aa0c856df5acde0d26a1edc57ef7ca07a14bae628ad5e0872",
+          "output_sha256": "c19b16747bdde92c1303a5ccac90bc3ce1c1351dacb2cd06ace1e2232f2d815c",
+          "arguments": {
+            "name": "toggleStep",
+            "path": "demos/browser-instrument/index.tsx",
+            "use_line": 210
+          }
+        },
+        {
+          "call": 5,
+          "tool": "exec_command",
+          "result_event": 40,
+          "provider_input_event": 41,
+          "result_payload_sha256": "59b7ae50fba5989f50438c5bb4cb996333551611311b0b4527e3b1ec63d5c4d8",
+          "provider_input_sha256": "7370b8abb7c7464096abe7cd402e8a4c28e2cbda17f5f9364c897d087c13e254",
+          "output_sha256": "5f0fc92a1150c310ffc993d276873123f70547e1cc32e2ba57817dc4367c9ffb"
+        },
+        {
+          "call": 6,
+          "tool": "exec_command",
+          "result_event": 46,
+          "provider_input_event": 47,
+          "result_payload_sha256": "feac4000dd53277659248687f78320a71fddcac742b647d68702355e85d239a4",
+          "provider_input_sha256": "56f88472f97c21b3fa546da6aa8289814d24f1ea258d858b7da4665f4a43b27f",
+          "output_sha256": "d1d471ea6b407c1489718c93db1a43a553a9c278881a92351e62ad9a070bb33f"
+        },
+        {
+          "call": 7,
+          "tool": "exec_command",
+          "result_event": 52,
+          "provider_input_event": 53,
+          "result_payload_sha256": "b0f563c95871d91aec23c0a21172395d35578156775a8b44c7b44f7f9ba65645",
+          "provider_input_sha256": "2ba1739a79da1f9d2f27b42d773ed6c8d87d08b505b83a6ca17e3f1e98d2e608",
+          "output_sha256": "4efce0d471958be1ed5e2697a19e559ce623312e262794da9a76cb9c503651a2"
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "condition": "ordinary",
+      "interaction": "lunar-lander",
+      "variant": "edited",
+      "manifest": {
+        "files": 567,
+        "manifest_sha256": "7dd6aa1ab7349d59bba9a1c72a18c273deb4bc7dfe6db7b3b78518c0322d2a35"
+      },
+      "answer_sha256": "62fc134ec58759bfdb3ea9e003c0bb7450eefe489a210ba61116c4de288fcc6a",
+      "trace_sha256": "af2fb15955257ca584938a4d545d01ab500f49900ad77b101b661a925cc8b048",
+      "plan_sha256": "36629c60adc27264e956174592fd95afbf08085620e127104b63be3054d8a100",
+      "historical_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": false,
+        "citation_support": false
+      },
+      "historical_missing": [
+        "restart-button",
+        "hook-exposes-command",
+        "release-held-inputs"
+      ],
+      "historical_support": {
+        "active-flight-hook": [
+          0
+        ],
+        "phase-transition": [
+          1
+        ],
+        "phase-rendered": [
+          2
+        ]
+      },
+      "facts": [
+        {
+          "id": "restart-button",
+          "path": "demos/lunar-lander/index.tsx",
+          "blob": "8b37c841b08318754c444ae900e7fdd758c71338",
+          "expected": "Restart invokes the game restart command.",
+          "alternatives": [
+            [
+              [
+                111,
+                112
+              ],
+              [
+                116,
+                116
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                3561,
+                3628
+              ],
+              [
+                3700,
+                3719
+              ]
+            ]
+          ],
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7"
+        },
+        {
+          "id": "active-flight-hook",
+          "path": "demos/lunar-lander/index.tsx",
+          "blob": "8b37c841b08318754c444ae900e7fdd758c71338",
+          "expected": "The component uses the flight hook imported by the current checkout.",
+          "alternatives": [
+            [
+              [
+                3,
+                3
+              ],
+              [
+                49,
+                49
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                86,
+                142
+              ],
+              [
+                1539,
+                1566
+              ]
+            ]
+          ],
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7"
+        },
+        {
+          "id": "hook-exposes-command",
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "blob": "c6974e41fd47fa711ea7e882128701bfa5f55af4",
+          "expected": "The hook returns its command and current view.",
+          "alternatives": [
+            [
+              [
+                116,
+                116
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                3811,
+                3861
+              ]
+            ]
+          ],
+          "file_sha256": "cd66476b1bf6db1044f1398ec2dacd460db3bfecb84d04e75a2ea044a24ee89a"
+        },
+        {
+          "id": "release-held-inputs",
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "blob": "c6974e41fd47fa711ea7e882128701bfa5f55af4",
+          "expected": "Restart clears both the held keyboard and touch inputs.",
+          "alternatives": [
+            [
+              [
+                28,
+                30
+              ],
+              [
+                34,
+                34
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                819,
+                896
+              ],
+              [
+                994,
+                1008
+              ]
+            ]
+          ],
+          "file_sha256": "cd66476b1bf6db1044f1398ec2dacd460db3bfecb84d04e75a2ea044a24ee89a"
+        },
+        {
+          "id": "phase-transition",
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "blob": "c6974e41fd47fa711ea7e882128701bfa5f55af4",
+          "expected": "The restart mapping leaves the restored flight paused.",
+          "alternatives": [
+            [
+              [
+                36,
+                38
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                1106,
+                1296
+              ]
+            ]
+          ],
+          "file_sha256": "cd66476b1bf6db1044f1398ec2dacd460db3bfecb84d04e75a2ea044a24ee89a"
+        },
+        {
+          "id": "phase-rendered",
+          "path": "demos/lunar-lander/index.tsx",
+          "blob": "8b37c841b08318754c444ae900e7fdd758c71338",
+          "expected": "The updated phase reaches the visible status or action label.",
+          "alternatives": [
+            [
+              [
+                51,
+                51
+              ],
+              [
+                96,
+                96
+              ]
+            ],
+            [
+              [
+                51,
+                51
+              ],
+              [
+                31,
+                31
+              ],
+              [
+                106,
+                106
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                1601,
+                1639
+              ],
+              [
+                3045,
+                3091
+              ]
+            ],
+            [
+              [
+                1601,
+                1639
+              ],
+              [
+                1045,
+                1064
+              ],
+              [
+                3430,
+                3458
+              ]
+            ]
+          ],
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7"
+        }
+      ],
+      "citations": [
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 3,
+          "end": 3,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 49,
+          "end": 49,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 53,
+          "end": 53,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 110,
+          "end": 110,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 112,
+          "end": 112,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 113,
+          "end": 113,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 33,
+          "end": 33,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 34,
+          "end": 34,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 29,
+          "end": 29,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 30,
+          "end": 30,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 35,
+          "end": 35,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 36,
+          "end": 36,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 37,
+          "end": 37,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 38,
+          "end": 38,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 58,
+          "end": 58,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 62,
+          "end": 62,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 65,
+          "end": 65,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 80,
+          "end": 80,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 51,
+          "end": 51,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 52,
+          "end": 52,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 13,
+          "end": 13,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 96,
+          "end": 96,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 22,
+          "end": 22,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 130,
+          "end": 130,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 133,
+          "end": 133,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 31,
+          "end": 31,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 106,
+          "end": 106,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 138,
+          "end": 138,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 188,
+          "end": 188,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 105,
+          "end": 105,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 63,
+          "end": 63,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 36,
+          "end": 36,
+          "label_range_disagrees": false
+        }
+      ],
+      "tool_spans": [
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 109,
+          "end": 120,
+          "start_byte": 3497,
+          "end_byte": 3858,
+          "source_sha256": "b9bb4e09dbedf0930c680f775787a0a20b5bce10a3611986bcf7a1a05d11d746",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 1,
+          "field": "/hits/0"
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 25,
+          "end": 36,
+          "start_byte": 694,
+          "end_byte": 1189,
+          "source_sha256": "8cb508672afa6358f484961c7fd6430078eea99002b04e86dcb32cb46c7abd7d",
+          "file_sha256": "cd66476b1bf6db1044f1398ec2dacd460db3bfecb84d04e75a2ea044a24ee89a",
+          "call": 1,
+          "field": "/hits/1"
+        },
+        {
+          "path": "demos/lunar-lander/use-flight.ts",
+          "start": 25,
+          "end": 36,
+          "start_byte": 694,
+          "end_byte": 1189,
+          "source_sha256": "9a2f491a0a660c0a29bd3b2f58f2d7c3d8b759a9aa7b352fa7be0808268a415b",
+          "file_sha256": "fca8a61b78f3d836715f14b7d6b7d83e914a5363fbc3fb25afb5d2697b7f71d6",
+          "call": 1,
+          "field": "/hits/2"
+        },
+        {
+          "path": "demos/lunar-lander/main.tsx",
+          "start": 1,
+          "end": 5,
+          "start_byte": 0,
+          "end_byte": 163,
+          "source_sha256": "528d10e4e5486cfabf8e480c9137a7246d1564ff0c9a00be363d53a1843b168a",
+          "file_sha256": "528d10e4e5486cfabf8e480c9137a7246d1564ff0c9a00be363d53a1843b168a",
+          "call": 1,
+          "field": "/hits/3"
+        },
+        {
+          "path": "demos/lunar-lander/use-game-screen.ts",
+          "start": 73,
+          "end": 73,
+          "start_byte": 2478,
+          "end_byte": 2480,
+          "source_sha256": "412ca345ccf75bf9c0806bce695be8de808b79984251a7a54d202cf6101dd451",
+          "file_sha256": "f7a8ba44f20452afb024a3d2ce2ccd948a224e92433507274b692dba95ef832e",
+          "call": 1,
+          "field": "/hits/4"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 103,
+          "end": 103,
+          "start_byte": 3300,
+          "end_byte": 3306,
+          "source_sha256": "4cd6c2914887dd4a68e4c9ffbed8b077f048cf795d6cfa0b801d43e0ea5a1560",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/continuations/0/additional_source_uses/0"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 50,
+          "end": 50,
+          "start_byte": 1575,
+          "end_byte": 1599,
+          "source_sha256": "d0601eaebced114ac067bf6a208de1f4741850da8c9c29bf3a24978478fe35d9",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/continuations/0/local_binding"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 4,
+          "end": 4,
+          "start_byte": 143,
+          "end_byte": 193,
+          "source_sha256": "e624156bad1790f222777bf1e8c504e674582e89a74f0ba5a71bbabbbd961447",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/continuations/0/returned_object/import"
+        },
+        {
+          "path": "demos/lunar-lander/use-game-screen.ts",
+          "start": 50,
+          "end": 55,
+          "start_byte": 1671,
+          "end_byte": 1824,
+          "source_sha256": "2745939a3bb6862e4687c7a923da908bd59679db049f4e1ac722a813147b664b",
+          "file_sha256": "f7a8ba44f20452afb024a3d2ce2ccd948a224e92433507274b692dba95ef832e",
+          "call": 3,
+          "field": "/continuations/0/returned_object/return"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 101,
+          "end": 101,
+          "start_byte": 3258,
+          "end_byte": 3264,
+          "source_sha256": "4cd6c2914887dd4a68e4c9ffbed8b077f048cf795d6cfa0b801d43e0ea5a1560",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/continuations/0/source_use"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 49,
+          "end": 49,
+          "start_byte": 1547,
+          "end_byte": 1565,
+          "source_sha256": "05ea02c0d9ef3e8ab8ef2009b02d9f154b89aade761c6243f984812504be35ad",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/continuations/1/local_binding"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 3,
+          "end": 3,
+          "start_byte": 86,
+          "end_byte": 142,
+          "source_sha256": "cd67c76fc785b08e24478d10add092b29d0aa520785c98e75a94f90947665b12",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/continuations/1/returned_object/import"
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 116,
+          "end": 116,
+          "start_byte": 3813,
+          "end_byte": 3861,
+          "source_sha256": "c8d5bbcff8e744f752561e1bf1a7536c3b0aa599cae99692dbd04063a627dcf0",
+          "file_sha256": "cd66476b1bf6db1044f1398ec2dacd460db3bfecb84d04e75a2ea044a24ee89a",
+          "call": 3,
+          "field": "/continuations/1/returned_object/return"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 105,
+          "end": 105,
+          "start_byte": 3398,
+          "end_byte": 3402,
+          "source_sha256": "6ca5cab77e702c787b4c14b3d3bf26bad43da606be6eed04ab0b9720120ae081",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/continuations/1/source_use"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 103,
+          "end": 103,
+          "start_byte": 3300,
+          "end_byte": 3306,
+          "source_sha256": "4cd6c2914887dd4a68e4c9ffbed8b077f048cf795d6cfa0b801d43e0ea5a1560",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/continuations/2/additional_source_uses/0"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 50,
+          "end": 50,
+          "start_byte": 1575,
+          "end_byte": 1599,
+          "source_sha256": "d0601eaebced114ac067bf6a208de1f4741850da8c9c29bf3a24978478fe35d9",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/continuations/2/local_binding"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 4,
+          "end": 4,
+          "start_byte": 143,
+          "end_byte": 193,
+          "source_sha256": "e624156bad1790f222777bf1e8c504e674582e89a74f0ba5a71bbabbbd961447",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/continuations/2/returned_object/import"
+        },
+        {
+          "path": "demos/lunar-lander/use-game-screen.ts",
+          "start": 50,
+          "end": 55,
+          "start_byte": 1671,
+          "end_byte": 1824,
+          "source_sha256": "2745939a3bb6862e4687c7a923da908bd59679db049f4e1ac722a813147b664b",
+          "file_sha256": "f7a8ba44f20452afb024a3d2ce2ccd948a224e92433507274b692dba95ef832e",
+          "call": 3,
+          "field": "/continuations/2/returned_object/return"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 101,
+          "end": 101,
+          "start_byte": 3258,
+          "end_byte": 3264,
+          "source_sha256": "4cd6c2914887dd4a68e4c9ffbed8b077f048cf795d6cfa0b801d43e0ea5a1560",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/continuations/2/source_use"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 49,
+          "end": 49,
+          "start_byte": 1547,
+          "end_byte": 1565,
+          "source_sha256": "05ea02c0d9ef3e8ab8ef2009b02d9f154b89aade761c6243f984812504be35ad",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/continuations/3/local_binding"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 3,
+          "end": 3,
+          "start_byte": 86,
+          "end_byte": 142,
+          "source_sha256": "cd67c76fc785b08e24478d10add092b29d0aa520785c98e75a94f90947665b12",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/continuations/3/returned_object/import"
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 116,
+          "end": 116,
+          "start_byte": 3813,
+          "end_byte": 3861,
+          "source_sha256": "c8d5bbcff8e744f752561e1bf1a7536c3b0aa599cae99692dbd04063a627dcf0",
+          "file_sha256": "cd66476b1bf6db1044f1398ec2dacd460db3bfecb84d04e75a2ea044a24ee89a",
+          "call": 3,
+          "field": "/continuations/3/returned_object/return"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 105,
+          "end": 105,
+          "start_byte": 3398,
+          "end_byte": 3402,
+          "source_sha256": "6ca5cab77e702c787b4c14b3d3bf26bad43da606be6eed04ab0b9720120ae081",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/continuations/3/source_use"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 112,
+          "end": 112,
+          "start_byte": 3604,
+          "end_byte": 3608,
+          "source_sha256": "6ca5cab77e702c787b4c14b3d3bf26bad43da606be6eed04ab0b9720120ae081",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/continuations/4/additional_source_uses/0"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 113,
+          "end": 113,
+          "start_byte": 3643,
+          "end_byte": 3647,
+          "source_sha256": "6ca5cab77e702c787b4c14b3d3bf26bad43da606be6eed04ab0b9720120ae081",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/continuations/4/additional_source_uses/1"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 49,
+          "end": 49,
+          "start_byte": 1547,
+          "end_byte": 1565,
+          "source_sha256": "05ea02c0d9ef3e8ab8ef2009b02d9f154b89aade761c6243f984812504be35ad",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/continuations/4/local_binding"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 3,
+          "end": 3,
+          "start_byte": 86,
+          "end_byte": 142,
+          "source_sha256": "cd67c76fc785b08e24478d10add092b29d0aa520785c98e75a94f90947665b12",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/continuations/4/returned_object/import"
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 116,
+          "end": 116,
+          "start_byte": 3813,
+          "end_byte": 3861,
+          "source_sha256": "c8d5bbcff8e744f752561e1bf1a7536c3b0aa599cae99692dbd04063a627dcf0",
+          "file_sha256": "cd66476b1bf6db1044f1398ec2dacd460db3bfecb84d04e75a2ea044a24ee89a",
+          "call": 3,
+          "field": "/continuations/4/returned_object/return"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 105,
+          "end": 105,
+          "start_byte": 3398,
+          "end_byte": 3402,
+          "source_sha256": "6ca5cab77e702c787b4c14b3d3bf26bad43da606be6eed04ab0b9720120ae081",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/continuations/4/source_use"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 95,
+          "end": 107,
+          "start_byte": 3003,
+          "end_byte": 3479,
+          "source_sha256": "cd90a1304da6ef135d27d9f6f38ebf14725c0f2c1c345570aefcdc05dedef41b",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/hits/0"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 99,
+          "end": 111,
+          "start_byte": 3151,
+          "end_byte": 3590,
+          "source_sha256": "1d0e754208b4ee98401a889200edc045585e10f770057482c6f1ffd5175644a9",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/hits/1"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 105,
+          "end": 117,
+          "start_byte": 3334,
+          "end_byte": 3740,
+          "source_sha256": "abdd8c75df10136c0dcda892cd22b00c93215b082c66797cb4f87d0fc05d143b",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/hits/2"
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 20,
+          "end": 117,
+          "start_byte": 454,
+          "end_byte": 3863,
+          "source_sha256": "cd1555414cf6e2fbc97f357a3a9e1060aa1703457295ce2a3d46baca613dd31e",
+          "file_sha256": "cd66476b1bf6db1044f1398ec2dacd460db3bfecb84d04e75a2ea044a24ee89a",
+          "call": 4,
+          "field": "/destination"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 3,
+          "end": 3,
+          "start_byte": 86,
+          "end_byte": 142,
+          "source_sha256": "cd67c76fc785b08e24478d10add092b29d0aa520785c98e75a94f90947665b12",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 4,
+          "field": "/import"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 3,
+          "end": 3,
+          "start_byte": 86,
+          "end_byte": 142,
+          "source_sha256": "cd67c76fc785b08e24478d10add092b29d0aa520785c98e75a94f90947665b12",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 4,
+          "field": "/returned_object/import"
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 116,
+          "end": 116,
+          "start_byte": 3813,
+          "end_byte": 3861,
+          "source_sha256": "c8d5bbcff8e744f752561e1bf1a7536c3b0aa599cae99692dbd04063a627dcf0",
+          "file_sha256": "cd66476b1bf6db1044f1398ec2dacd460db3bfecb84d04e75a2ea044a24ee89a",
+          "call": 4,
+          "field": "/returned_object/return"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 49,
+          "end": 49,
+          "start_byte": 1554,
+          "end_byte": 1563,
+          "source_sha256": "2f4cc3a5c249f72c54f9dd0505ca160b0c82c60a07b30dbfe7fe8eedc6db0672",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 4,
+          "field": "/use_site"
+        }
+      ],
+      "shell_lines": [
+        [
+          "demos/lunar-lander/index.tsx",
+          1,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          2,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          3,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          4,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          5,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          6,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          7,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          8,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          9,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          10,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          11,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          12,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          13,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          14,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          15,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          16,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          17,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          18,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          19,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          20,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          21,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          22,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          23,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          24,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          25,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          26,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          27,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          28,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          29,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          30,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          31,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          32,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          33,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          34,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          35,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          36,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          37,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          38,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          39,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          40,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          41,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          42,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          43,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          44,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          45,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          46,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          47,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          48,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          49,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          50,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          51,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          52,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          53,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          54,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          55,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          56,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          57,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          58,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          59,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          60,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          61,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          62,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          63,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          64,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          65,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          66,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          67,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          68,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          69,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          70,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          71,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          72,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          73,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          74,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          75,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          76,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          77,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          78,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          79,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          80,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          81,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          82,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          83,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          84,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          85,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          86,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          87,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          88,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          89,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          90,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          91,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          92,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          93,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          94,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          95,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          96,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          97,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          98,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          99,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          100,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          101,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          102,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          103,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          104,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          105,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          106,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          107,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          108,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          109,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          110,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          111,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          112,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          113,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          114,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          115,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          116,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          117,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          118,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          119,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          120,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          121,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          122,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          123,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          124,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          125,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          126,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          127,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          128,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          129,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          130,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          131,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          132,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          133,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          134,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          135,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          136,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          137,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          138,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          139,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          140,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          141,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          142,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          143,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          144,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          145,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          146,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          147,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          148,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          149,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          150,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          151,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          152,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          153,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          154,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          155,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          156,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          157,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          158,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          159,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          160,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          161,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          162,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          163,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          164,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          165,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          166,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          167,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          168,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          169,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          170,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          171,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          172,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          173,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          174,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          175,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          176,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          177,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          178,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          179,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          180,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          181,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          182,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          183,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          184,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          185,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          186,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          187,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          188,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          189,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          190,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          191,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          192,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          193,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          194,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          195,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          196,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          197,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          198,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          199,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          200,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          201,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          202,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          203,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          204,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          205,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          206,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          207,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          208,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          209,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          210,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          211,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          212,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          213,
+          5
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          214,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          1,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          2,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          3,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          4,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          5,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          6,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          7,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          8,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          9,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          10,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          11,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          12,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          13,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          14,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          15,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          16,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          17,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          18,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          19,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          20,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          21,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          22,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          23,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          24,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          25,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          26,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          27,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          28,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          29,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          30,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          31,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          32,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          33,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          34,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          35,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          36,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          37,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          38,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          39,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          40,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          41,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          42,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          43,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          44,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          45,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          46,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          47,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          48,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          49,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          50,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          51,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          52,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          53,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          54,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          55,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          56,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          57,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          58,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          59,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          60,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          61,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          62,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          63,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          64,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          65,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          66,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          67,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          68,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          69,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          70,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          71,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          72,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          73,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          74,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          75,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          76,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          77,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          78,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          79,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          80,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          81,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          82,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          83,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          84,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          85,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          86,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          87,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          88,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          89,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          90,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          91,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          92,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          93,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          94,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          95,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          96,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          97,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          98,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          99,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          100,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          101,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          102,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          103,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          104,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          105,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          106,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          107,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          108,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          109,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          110,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          111,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          112,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          113,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          114,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          115,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          116,
+          5
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          117,
+          5
+        ]
+      ],
+      "receipts": [
+        {
+          "call": 1,
+          "tool": "search_code",
+          "result_event": 13,
+          "provider_input_event": 14,
+          "result_payload_sha256": "ef6951bf3f8b184f48af59a85ad7810917d22d16304bd4b4eaeae9300257ea38",
+          "provider_input_sha256": "1e80713354d921a0c987b3d6ff5fb011bdefc30585e8b978956dcfd0738324a1",
+          "output_sha256": "11ae1563321779dc5b7069ca38c5ff62281ad9d4a02630fbe629dc8eb010c846",
+          "arguments": {
+            "query": "Lunar Lander Restart",
+            "limit": 5
+          }
+        },
+        {
+          "call": 2,
+          "tool": "search_code",
+          "result_event": 19,
+          "provider_input_event": 21,
+          "result_payload_sha256": "4d58a2b884a8b2f86e3697262d8539db7f4450042057b7d37c67affc5137cd7a",
+          "provider_input_sha256": "61e98d267cd071a4c8ec5e635fd5d817c3b6992d5dbb37c6d7490dd41bfe2e63",
+          "output_sha256": "a4e1e35fa400446abff27d358512894941477bf749e12fab4f0739c8d4ea37b8",
+          "arguments": {
+            "query": "onClick",
+            "mode": "occurrences",
+            "path": "demos/lunar-lander/index.tsx",
+            "limit": 20
+          }
+        },
+        {
+          "call": 3,
+          "tool": "search_code",
+          "result_event": 27,
+          "provider_input_event": 28,
+          "result_payload_sha256": "c8e2deab009c863dc2b8a216a0570c394e7a254f976b8dcdb8f590bdf933d28c",
+          "provider_input_sha256": "9f53e926d4e8c8e8b9e53114e98b4add70b489024743e34270ee847278f179ac",
+          "output_sha256": "9cd1575c3ecc687748ac9f477c996c52d9e970a4b975541e319a7e12c7dc5d0b",
+          "arguments": {
+            "query": "onClick",
+            "mode": "occurrences",
+            "path": "demos/lunar-lander/index.tsx",
+            "limit": 10
+          }
+        },
+        {
+          "call": 4,
+          "tool": "follow_import",
+          "result_event": 33,
+          "provider_input_event": 35,
+          "result_payload_sha256": "1eeaf62e975fcdb760e8d63d488aa9c0b059de6fb5f0cd6e09d8bc548117b972",
+          "provider_input_sha256": "5af7ee188975f72acd58bf912c2b736c3514de9dea53615d18e8504ed05c91ca",
+          "output_sha256": "cc9b0c5e36947d348dc6780b2a0e9bb6b1d5dec7bf08029949ed74a294e48aac",
+          "arguments": {
+            "name": "useFlight",
+            "path": "demos/lunar-lander/index.tsx",
+            "use_line": 49
+          }
+        },
+        {
+          "call": 5,
+          "tool": "exec_command",
+          "result_event": 40,
+          "provider_input_event": 41,
+          "result_payload_sha256": "74f68d35d8dbc50cb3cd22398a34036311b64a9518db1d22ef4f6790d24be2c5",
+          "provider_input_sha256": "fea179df066a39af88c189119404b5470a5d9868c93eee54ead041e032397bfd",
+          "output_sha256": "ec9498840a8319aa1fd981f131bf2956da1dd3065d033b1a5c54f740229f30d7"
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "condition": "directed-first-request",
+      "interaction": "browser-instrument",
+      "variant": "original",
+      "manifest": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      },
+      "answer_sha256": "b4948612d0d46d87c2c72ddbb7cc076ea2077252325e62053998dea0fa71639f",
+      "trace_sha256": "ff6394a9fc0832e5fe50aada8085ca3fcbd8427b669d9f6d12dcaa1bf8d55e73",
+      "plan_sha256": "a6c4578975ebc32436aecacfb5298c7a3f345d30c6cf51523dc021552ac812ce",
+      "historical_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": false,
+        "citation_support": false
+      },
+      "historical_missing": [
+        "active-grid-rule"
+      ],
+      "historical_support": {
+        "step-address": [
+          0
+        ],
+        "step-handler": [
+          1,
+          4
+        ],
+        "grid-change": [
+          2,
+          4
+        ],
+        "pressed-status": [
+          3
+        ]
+      },
+      "facts": [
+        {
+          "id": "step-address",
+          "path": "demos/browser-instrument/index.tsx",
+          "blob": "dd8512b603f2f0d6ce2cfd8067d8ef27299229e6",
+          "expected": "The row label and numbered step identify the same cell that the button renders.",
+          "alternatives": [
+            [
+              [
+                171,
+                171
+              ],
+              [
+                200,
+                200
+              ],
+              [
+                205,
+                205
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                5367,
+                5410
+              ],
+              [
+                6544,
+                6606
+              ],
+              [
+                6758,
+                6822
+              ]
+            ]
+          ],
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073"
+        },
+        {
+          "id": "step-handler",
+          "path": "demos/browser-instrument/index.tsx",
+          "blob": "dd8512b603f2f0d6ce2cfd8067d8ef27299229e6",
+          "expected": "The button updates settings by passing the prior pattern and this row and column to its helper.",
+          "alternatives": [
+            [
+              [
+                209,
+                210
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                6951,
+                7087
+              ]
+            ]
+          ],
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073"
+        },
+        {
+          "id": "active-grid-rule",
+          "path": "demos/browser-instrument/index.tsx",
+          "blob": "dd8512b603f2f0d6ce2cfd8067d8ef27299229e6",
+          "expected": "The component imports its active pattern helper from the module used by this checkout.",
+          "alternatives": [
+            [
+              [
+                8,
+                8
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                338,
+                400
+              ]
+            ]
+          ],
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073"
+        },
+        {
+          "id": "grid-change",
+          "path": "demos/browser-instrument/pattern.ts",
+          "blob": "36f08c0bf1e0b35408ef5c2550ab9f09f6fb42bc",
+          "expected": "Starting off, two clicks first press and then unpress the cell because the helper inverts it each time.",
+          "alternatives": [
+            [
+              [
+                7,
+                8
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                390,
+                510
+              ]
+            ]
+          ],
+          "file_sha256": "4df4555f1c4612d2abd0393534bd0dc5b5a1355d73e0cd1e1b0cb0cbdb406f74"
+        },
+        {
+          "id": "pressed-status",
+          "path": "demos/browser-instrument/index.tsx",
+          "blob": "dd8512b603f2f0d6ce2cfd8067d8ef27299229e6",
+          "expected": "The corresponding rendered cell drives the pressed state.",
+          "alternatives": [
+            [
+              [
+                200,
+                200
+              ],
+              [
+                206,
+                206
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                6544,
+                6606
+              ],
+              [
+                6823,
+                6862
+              ]
+            ]
+          ],
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073"
+        }
+      ],
+      "citations": [
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 24,
+          "end": 24,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 171,
+          "end": 171,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 200,
+          "end": 200,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 205,
+          "end": 205,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 209,
+          "end": 209,
+          "label_range_disagrees": true
+        },
+        {
+          "path": "demos/browser-instrument/pattern.ts",
+          "start": 7,
+          "end": 7,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/pattern.ts",
+          "start": 8,
+          "end": 8,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 200,
+          "end": 200,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 206,
+          "end": 206,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 207,
+          "end": 207,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 210,
+          "end": 210,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/pattern.ts",
+          "start": 7,
+          "end": 7,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/pattern.ts",
+          "start": 8,
+          "end": 8,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 200,
+          "end": 200,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 206,
+          "end": 206,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 207,
+          "end": 207,
+          "label_range_disagrees": false
+        }
+      ],
+      "tool_spans": [
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 210,
+          "end": 210,
+          "start_byte": 7049,
+          "end_byte": 7059,
+          "source_sha256": "14fb74c1795259c5fe25eeac2345d78779a233a0628c17b119ef496639057df3",
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073",
+          "call": 2,
+          "field": "/continuations/0/source_use"
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 203,
+          "end": 215,
+          "start_byte": 6670,
+          "end_byte": 7284,
+          "source_sha256": "fc32f72b360ad6e609f2d90a7808fc9913f6b4fce470b95c234ab4088ecbd533",
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073",
+          "call": 2,
+          "field": "/hits/0"
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 227,
+          "end": 239,
+          "start_byte": 7581,
+          "end_byte": 8068,
+          "source_sha256": "20ac72a2d44529d55a84abf798037f0268f31ca7895ad8354f3127d4e437bff0",
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073",
+          "call": 2,
+          "field": "/hits/1"
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 260,
+          "end": 272,
+          "start_byte": 8375,
+          "end_byte": 9037,
+          "source_sha256": "d6d92d37c63d270c712a65dc8427be9930aaa457d1de9e888f2aac91b22cc5d2",
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073",
+          "call": 2,
+          "field": "/hits/2"
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 267,
+          "end": 279,
+          "start_byte": 8808,
+          "end_byte": 9331,
+          "source_sha256": "fd2b129b2b61c550e6445f3c4d5d9cb8e170a858cd7c971400b65c86769cd2ab",
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073",
+          "call": 2,
+          "field": "/hits/3"
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 272,
+          "end": 284,
+          "start_byte": 9022,
+          "end_byte": 9478,
+          "source_sha256": "5efa5a63d38402c1fa833339a926823e5dbb7a4ca34cb617fd0ef3e2dccb5a75",
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073",
+          "call": 2,
+          "field": "/hits/4"
+        },
+        {
+          "path": "demos/browser-instrument/pattern.ts",
+          "start": 6,
+          "end": 10,
+          "start_byte": 319,
+          "end_byte": 517,
+          "source_sha256": "40516b86cf849de2dbe8775f89e0ec83cf8f93104722f3054a0261ff3f71398b",
+          "file_sha256": "4df4555f1c4612d2abd0393534bd0dc5b5a1355d73e0cd1e1b0cb0cbdb406f74",
+          "call": 3,
+          "field": "/destination"
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 8,
+          "end": 8,
+          "start_byte": 338,
+          "end_byte": 400,
+          "source_sha256": "978849b881c67af21210d15b2fe2b9ec0975edc917195c57eb2bbe6f8c72baee",
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073",
+          "call": 3,
+          "field": "/import"
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start": 210,
+          "end": 210,
+          "start_byte": 7049,
+          "end_byte": 7059,
+          "source_sha256": "14fb74c1795259c5fe25eeac2345d78779a233a0628c17b119ef496639057df3",
+          "file_sha256": "f0946756fdcf2aa7ac44af1eccf0d9d8491d2c3909e959f20a3d359ab775e073",
+          "call": 3,
+          "field": "/use_site"
+        }
+      ],
+      "shell_lines": [
+        [
+          "demos/browser-instrument/index.tsx",
+          30,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          31,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          32,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          33,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          34,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          35,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          36,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          37,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          38,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          39,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          40,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          41,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          42,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          43,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          44,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          45,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          46,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          47,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          48,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          49,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          50,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          51,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          52,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          53,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          54,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          55,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          56,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          57,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          58,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          59,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          60,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          61,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          62,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          63,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          64,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          65,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          164,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          165,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          166,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          167,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          168,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          169,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          170,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          171,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          172,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          173,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          174,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          175,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          176,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          177,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          178,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          179,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          180,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          180,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          181,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          181,
+          5
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          182,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          183,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          184,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          185,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          186,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          187,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          188,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          189,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          190,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          191,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          192,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          193,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          194,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          195,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          196,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          197,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          198,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          199,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          200,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          201,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          202,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          203,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          204,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          205,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          206,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          207,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          208,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          209,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          210,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          211,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          212,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          213,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          214,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          215,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          216,
+          4
+        ],
+        [
+          "demos/browser-instrument/index.tsx",
+          217,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          1,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          2,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          3,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          4,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          5,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          6,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          7,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          8,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          9,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          10,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          11,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          12,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          13,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          14,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          15,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          16,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          17,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          18,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          19,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          20,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          21,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          22,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          23,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          24,
+          4
+        ],
+        [
+          "demos/browser-instrument/pattern.ts",
+          25,
+          4
+        ]
+      ],
+      "receipts": [
+        {
+          "call": 1,
+          "tool": "search_code",
+          "result_event": 12,
+          "provider_input_event": 14,
+          "result_payload_sha256": "adf6f1ce0eb04200554170b784512a836e43b2ad3ae6915245a863d45bfc06cc",
+          "provider_input_sha256": "0b319141b8220d30cb6ceff16023d87d4f9266f1054b890ca07179818214119a",
+          "output_sha256": "3cf22b20b5f11f80941bbebd668da90494a77afd054bb7b5d43f6ce9648ea4a6",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/browser-instrument/index.tsx",
+            "query": "onClick",
+            "limit": 20,
+            "max_result_bytes": 16000
+          }
+        },
+        {
+          "call": 2,
+          "tool": "search_code",
+          "result_event": 20,
+          "provider_input_event": 21,
+          "result_payload_sha256": "f7afbfa7594f2d42e20b238455fd7ed1d25850a68d260c45b6b3738f701ed873",
+          "provider_input_sha256": "7466285d899260e44cd75d8343474104772776531aa45af44b6b2b024b12b1e8",
+          "output_sha256": "db0eb16089a0e5307fcd7e9fcc17d13a9f8495121bb41439ac1c122f81044c0f",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/browser-instrument/index.tsx",
+            "query": "onClick",
+            "limit": 10,
+            "max_result_bytes": 16000
+          }
+        },
+        {
+          "call": 3,
+          "tool": "follow_import",
+          "result_event": 26,
+          "provider_input_event": 28,
+          "result_payload_sha256": "cdf403227535a0a8ee64bb5e03e907e845a27d9f5c4e76badae87b5d19ff84c8",
+          "provider_input_sha256": "2ea7af459d28346cd4410faffd5e34dcc95d64a7a975df9586acfe4b8e3c9b2b",
+          "output_sha256": "7f2c9af3020b1ebce70bf6967c4dce38954525529ab456ec340a859c40b2c9a3",
+          "arguments": {
+            "name": "toggleStep",
+            "path": "demos/browser-instrument/index.tsx",
+            "use_line": 210
+          }
+        },
+        {
+          "call": 4,
+          "tool": "exec_command",
+          "result_event": 33,
+          "provider_input_event": 34,
+          "result_payload_sha256": "8aa6117c90a8f61f06202944b9c4451c79ca46c1f5c8657e99513b6c112993d9",
+          "provider_input_sha256": "34cc04ca2a927c631ba33bd179a96040cc5174c647a38f4ef2f1d580db5bad26",
+          "output_sha256": "c52362bf9ddacde417b637e35a200c23e3e4652d236a01eb6963db7d7b1a6264"
+        },
+        {
+          "call": 5,
+          "tool": "exec_command",
+          "result_event": 39,
+          "provider_input_event": 40,
+          "result_payload_sha256": "3d4abc8e095bab89dd1dc84db0855b14fce51051c415b3fbe92c1091c2d347e2",
+          "provider_input_sha256": "99a09b23ae854501ee63d0ca0a9fed748b13eabde5ce16e54e9eb950df7468b7",
+          "output_sha256": "609e521d0f7a7e694de64b1277c875be9dae7927151f0acd8f0122ffb9fd89f0"
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "condition": "directed-first-request",
+      "interaction": "lunar-lander",
+      "variant": "edited",
+      "manifest": {
+        "files": 567,
+        "manifest_sha256": "7dd6aa1ab7349d59bba9a1c72a18c273deb4bc7dfe6db7b3b78518c0322d2a35"
+      },
+      "answer_sha256": "aa5f4335bfc866abb4009e63e5b80a9b0aefa36e6c3d60cf70364eab60dbc6b1",
+      "trace_sha256": "780e44d8b3b2af9763c0d1633ca209df0269cd4b58f1a018cb2aba6d837225e0",
+      "plan_sha256": "34a4922e3b9468ace8406acd76bd687f5dcd34100c96b2bd4a08f02c9097cbae",
+      "historical_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": false,
+        "citation_support": false
+      },
+      "historical_missing": [
+        "restart-button",
+        "hook-exposes-command",
+        "release-held-inputs"
+      ],
+      "historical_support": {
+        "active-flight-hook": [
+          0
+        ],
+        "phase-transition": [
+          1
+        ],
+        "phase-rendered": [
+          2
+        ]
+      },
+      "facts": [
+        {
+          "id": "restart-button",
+          "path": "demos/lunar-lander/index.tsx",
+          "blob": "8b37c841b08318754c444ae900e7fdd758c71338",
+          "expected": "Restart invokes the game restart command.",
+          "alternatives": [
+            [
+              [
+                111,
+                112
+              ],
+              [
+                116,
+                116
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                3561,
+                3628
+              ],
+              [
+                3700,
+                3719
+              ]
+            ]
+          ],
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7"
+        },
+        {
+          "id": "active-flight-hook",
+          "path": "demos/lunar-lander/index.tsx",
+          "blob": "8b37c841b08318754c444ae900e7fdd758c71338",
+          "expected": "The component uses the flight hook imported by the current checkout.",
+          "alternatives": [
+            [
+              [
+                3,
+                3
+              ],
+              [
+                49,
+                49
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                86,
+                142
+              ],
+              [
+                1539,
+                1566
+              ]
+            ]
+          ],
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7"
+        },
+        {
+          "id": "hook-exposes-command",
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "blob": "c6974e41fd47fa711ea7e882128701bfa5f55af4",
+          "expected": "The hook returns its command and current view.",
+          "alternatives": [
+            [
+              [
+                116,
+                116
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                3811,
+                3861
+              ]
+            ]
+          ],
+          "file_sha256": "cd66476b1bf6db1044f1398ec2dacd460db3bfecb84d04e75a2ea044a24ee89a"
+        },
+        {
+          "id": "release-held-inputs",
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "blob": "c6974e41fd47fa711ea7e882128701bfa5f55af4",
+          "expected": "Restart clears both the held keyboard and touch inputs.",
+          "alternatives": [
+            [
+              [
+                28,
+                30
+              ],
+              [
+                34,
+                34
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                819,
+                896
+              ],
+              [
+                994,
+                1008
+              ]
+            ]
+          ],
+          "file_sha256": "cd66476b1bf6db1044f1398ec2dacd460db3bfecb84d04e75a2ea044a24ee89a"
+        },
+        {
+          "id": "phase-transition",
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "blob": "c6974e41fd47fa711ea7e882128701bfa5f55af4",
+          "expected": "The restart mapping leaves the restored flight paused.",
+          "alternatives": [
+            [
+              [
+                36,
+                38
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                1106,
+                1296
+              ]
+            ]
+          ],
+          "file_sha256": "cd66476b1bf6db1044f1398ec2dacd460db3bfecb84d04e75a2ea044a24ee89a"
+        },
+        {
+          "id": "phase-rendered",
+          "path": "demos/lunar-lander/index.tsx",
+          "blob": "8b37c841b08318754c444ae900e7fdd758c71338",
+          "expected": "The updated phase reaches the visible status or action label.",
+          "alternatives": [
+            [
+              [
+                51,
+                51
+              ],
+              [
+                96,
+                96
+              ]
+            ],
+            [
+              [
+                51,
+                51
+              ],
+              [
+                31,
+                31
+              ],
+              [
+                106,
+                106
+              ]
+            ]
+          ],
+          "byte_alternatives": [
+            [
+              [
+                1601,
+                1639
+              ],
+              [
+                3045,
+                3091
+              ]
+            ],
+            [
+              [
+                1601,
+                1639
+              ],
+              [
+                1045,
+                1064
+              ],
+              [
+                3430,
+                3458
+              ]
+            ]
+          ],
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7"
+        }
+      ],
+      "citations": [
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 49,
+          "end": 49,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 3,
+          "end": 3,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 112,
+          "end": 112,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 113,
+          "end": 113,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 34,
+          "end": 34,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 29,
+          "end": 29,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 30,
+          "end": 30,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 35,
+          "end": 35,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 36,
+          "end": 36,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 37,
+          "end": 37,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 38,
+          "end": 38,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 58,
+          "end": 58,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 62,
+          "end": 62,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 65,
+          "end": 65,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 51,
+          "end": 51,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 52,
+          "end": 52,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 13,
+          "end": 13,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 96,
+          "end": 96,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 22,
+          "end": 22,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 130,
+          "end": 130,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 133,
+          "end": 133,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 31,
+          "end": 31,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 106,
+          "end": 106,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 105,
+          "end": 105,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 63,
+          "end": 63,
+          "label_range_disagrees": false
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 36,
+          "end": 36,
+          "label_range_disagrees": false
+        }
+      ],
+      "tool_spans": [
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 103,
+          "end": 103,
+          "start_byte": 3300,
+          "end_byte": 3306,
+          "source_sha256": "4cd6c2914887dd4a68e4c9ffbed8b077f048cf795d6cfa0b801d43e0ea5a1560",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/continuations/0/additional_source_uses/0"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 50,
+          "end": 50,
+          "start_byte": 1575,
+          "end_byte": 1599,
+          "source_sha256": "d0601eaebced114ac067bf6a208de1f4741850da8c9c29bf3a24978478fe35d9",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/continuations/0/local_binding"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 4,
+          "end": 4,
+          "start_byte": 143,
+          "end_byte": 193,
+          "source_sha256": "e624156bad1790f222777bf1e8c504e674582e89a74f0ba5a71bbabbbd961447",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/continuations/0/returned_object/import"
+        },
+        {
+          "path": "demos/lunar-lander/use-game-screen.ts",
+          "start": 50,
+          "end": 55,
+          "start_byte": 1671,
+          "end_byte": 1824,
+          "source_sha256": "2745939a3bb6862e4687c7a923da908bd59679db049f4e1ac722a813147b664b",
+          "file_sha256": "f7a8ba44f20452afb024a3d2ce2ccd948a224e92433507274b692dba95ef832e",
+          "call": 2,
+          "field": "/continuations/0/returned_object/return"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 101,
+          "end": 101,
+          "start_byte": 3258,
+          "end_byte": 3264,
+          "source_sha256": "4cd6c2914887dd4a68e4c9ffbed8b077f048cf795d6cfa0b801d43e0ea5a1560",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/continuations/0/source_use"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 49,
+          "end": 49,
+          "start_byte": 1547,
+          "end_byte": 1565,
+          "source_sha256": "05ea02c0d9ef3e8ab8ef2009b02d9f154b89aade761c6243f984812504be35ad",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/continuations/1/local_binding"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 3,
+          "end": 3,
+          "start_byte": 86,
+          "end_byte": 142,
+          "source_sha256": "cd67c76fc785b08e24478d10add092b29d0aa520785c98e75a94f90947665b12",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/continuations/1/returned_object/import"
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 116,
+          "end": 116,
+          "start_byte": 3813,
+          "end_byte": 3861,
+          "source_sha256": "c8d5bbcff8e744f752561e1bf1a7536c3b0aa599cae99692dbd04063a627dcf0",
+          "file_sha256": "cd66476b1bf6db1044f1398ec2dacd460db3bfecb84d04e75a2ea044a24ee89a",
+          "call": 2,
+          "field": "/continuations/1/returned_object/return"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 105,
+          "end": 105,
+          "start_byte": 3398,
+          "end_byte": 3402,
+          "source_sha256": "6ca5cab77e702c787b4c14b3d3bf26bad43da606be6eed04ab0b9720120ae081",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/continuations/1/source_use"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 103,
+          "end": 103,
+          "start_byte": 3300,
+          "end_byte": 3306,
+          "source_sha256": "4cd6c2914887dd4a68e4c9ffbed8b077f048cf795d6cfa0b801d43e0ea5a1560",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/continuations/2/additional_source_uses/0"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 50,
+          "end": 50,
+          "start_byte": 1575,
+          "end_byte": 1599,
+          "source_sha256": "d0601eaebced114ac067bf6a208de1f4741850da8c9c29bf3a24978478fe35d9",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/continuations/2/local_binding"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 4,
+          "end": 4,
+          "start_byte": 143,
+          "end_byte": 193,
+          "source_sha256": "e624156bad1790f222777bf1e8c504e674582e89a74f0ba5a71bbabbbd961447",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/continuations/2/returned_object/import"
+        },
+        {
+          "path": "demos/lunar-lander/use-game-screen.ts",
+          "start": 50,
+          "end": 55,
+          "start_byte": 1671,
+          "end_byte": 1824,
+          "source_sha256": "2745939a3bb6862e4687c7a923da908bd59679db049f4e1ac722a813147b664b",
+          "file_sha256": "f7a8ba44f20452afb024a3d2ce2ccd948a224e92433507274b692dba95ef832e",
+          "call": 2,
+          "field": "/continuations/2/returned_object/return"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 101,
+          "end": 101,
+          "start_byte": 3258,
+          "end_byte": 3264,
+          "source_sha256": "4cd6c2914887dd4a68e4c9ffbed8b077f048cf795d6cfa0b801d43e0ea5a1560",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/continuations/2/source_use"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 49,
+          "end": 49,
+          "start_byte": 1547,
+          "end_byte": 1565,
+          "source_sha256": "05ea02c0d9ef3e8ab8ef2009b02d9f154b89aade761c6243f984812504be35ad",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/continuations/3/local_binding"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 3,
+          "end": 3,
+          "start_byte": 86,
+          "end_byte": 142,
+          "source_sha256": "cd67c76fc785b08e24478d10add092b29d0aa520785c98e75a94f90947665b12",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/continuations/3/returned_object/import"
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 116,
+          "end": 116,
+          "start_byte": 3813,
+          "end_byte": 3861,
+          "source_sha256": "c8d5bbcff8e744f752561e1bf1a7536c3b0aa599cae99692dbd04063a627dcf0",
+          "file_sha256": "cd66476b1bf6db1044f1398ec2dacd460db3bfecb84d04e75a2ea044a24ee89a",
+          "call": 2,
+          "field": "/continuations/3/returned_object/return"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 105,
+          "end": 105,
+          "start_byte": 3398,
+          "end_byte": 3402,
+          "source_sha256": "6ca5cab77e702c787b4c14b3d3bf26bad43da606be6eed04ab0b9720120ae081",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/continuations/3/source_use"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 112,
+          "end": 112,
+          "start_byte": 3604,
+          "end_byte": 3608,
+          "source_sha256": "6ca5cab77e702c787b4c14b3d3bf26bad43da606be6eed04ab0b9720120ae081",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/continuations/4/additional_source_uses/0"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 113,
+          "end": 113,
+          "start_byte": 3643,
+          "end_byte": 3647,
+          "source_sha256": "6ca5cab77e702c787b4c14b3d3bf26bad43da606be6eed04ab0b9720120ae081",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/continuations/4/additional_source_uses/1"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 49,
+          "end": 49,
+          "start_byte": 1547,
+          "end_byte": 1565,
+          "source_sha256": "05ea02c0d9ef3e8ab8ef2009b02d9f154b89aade761c6243f984812504be35ad",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/continuations/4/local_binding"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 3,
+          "end": 3,
+          "start_byte": 86,
+          "end_byte": 142,
+          "source_sha256": "cd67c76fc785b08e24478d10add092b29d0aa520785c98e75a94f90947665b12",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/continuations/4/returned_object/import"
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 116,
+          "end": 116,
+          "start_byte": 3813,
+          "end_byte": 3861,
+          "source_sha256": "c8d5bbcff8e744f752561e1bf1a7536c3b0aa599cae99692dbd04063a627dcf0",
+          "file_sha256": "cd66476b1bf6db1044f1398ec2dacd460db3bfecb84d04e75a2ea044a24ee89a",
+          "call": 2,
+          "field": "/continuations/4/returned_object/return"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 105,
+          "end": 105,
+          "start_byte": 3398,
+          "end_byte": 3402,
+          "source_sha256": "6ca5cab77e702c787b4c14b3d3bf26bad43da606be6eed04ab0b9720120ae081",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/continuations/4/source_use"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 95,
+          "end": 107,
+          "start_byte": 3003,
+          "end_byte": 3479,
+          "source_sha256": "cd90a1304da6ef135d27d9f6f38ebf14725c0f2c1c345570aefcdc05dedef41b",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/hits/0"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 99,
+          "end": 111,
+          "start_byte": 3151,
+          "end_byte": 3590,
+          "source_sha256": "1d0e754208b4ee98401a889200edc045585e10f770057482c6f1ffd5175644a9",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/hits/1"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 105,
+          "end": 117,
+          "start_byte": 3334,
+          "end_byte": 3740,
+          "source_sha256": "abdd8c75df10136c0dcda892cd22b00c93215b082c66797cb4f87d0fc05d143b",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 2,
+          "field": "/hits/2"
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 20,
+          "end": 117,
+          "start_byte": 454,
+          "end_byte": 3863,
+          "source_sha256": "cd1555414cf6e2fbc97f357a3a9e1060aa1703457295ce2a3d46baca613dd31e",
+          "file_sha256": "cd66476b1bf6db1044f1398ec2dacd460db3bfecb84d04e75a2ea044a24ee89a",
+          "call": 3,
+          "field": "/destination"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 3,
+          "end": 3,
+          "start_byte": 86,
+          "end_byte": 142,
+          "source_sha256": "cd67c76fc785b08e24478d10add092b29d0aa520785c98e75a94f90947665b12",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/import"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 3,
+          "end": 3,
+          "start_byte": 86,
+          "end_byte": 142,
+          "source_sha256": "cd67c76fc785b08e24478d10add092b29d0aa520785c98e75a94f90947665b12",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/returned_object/import"
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start": 116,
+          "end": 116,
+          "start_byte": 3813,
+          "end_byte": 3861,
+          "source_sha256": "c8d5bbcff8e744f752561e1bf1a7536c3b0aa599cae99692dbd04063a627dcf0",
+          "file_sha256": "cd66476b1bf6db1044f1398ec2dacd460db3bfecb84d04e75a2ea044a24ee89a",
+          "call": 3,
+          "field": "/returned_object/return"
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start": 49,
+          "end": 49,
+          "start_byte": 1554,
+          "end_byte": 1563,
+          "source_sha256": "2f4cc3a5c249f72c54f9dd0505ca160b0c82c60a07b30dbfe7fe8eedc6db0672",
+          "file_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+          "call": 3,
+          "field": "/use_site"
+        }
+      ],
+      "shell_lines": [
+        [
+          "demos/lunar-lander/index.tsx",
+          1,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          2,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          3,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          4,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          5,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          6,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          7,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          8,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          9,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          10,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          11,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          12,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          13,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          14,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          15,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          16,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          17,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          18,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          19,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          20,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          21,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          22,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          23,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          24,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          25,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          26,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          27,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          28,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          29,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          30,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          31,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          32,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          33,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          34,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          35,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          36,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          37,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          38,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          39,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          40,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          41,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          42,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          43,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          44,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          45,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          46,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          47,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          48,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          49,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          50,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          51,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          52,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          53,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          54,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          55,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          56,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          57,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          58,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          59,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          60,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          61,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          62,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          63,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          64,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          65,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          66,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          67,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          68,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          69,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          70,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          71,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          72,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          73,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          74,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          75,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          76,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          77,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          78,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          79,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          80,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          81,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          82,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          83,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          84,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          85,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          86,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          87,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          88,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          89,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          90,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          91,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          92,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          93,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          94,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          95,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          96,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          97,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          98,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          99,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          100,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          101,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          102,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          103,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          104,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          105,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          106,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          107,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          108,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          109,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          110,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          111,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          112,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          113,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          114,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          115,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          116,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          117,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          118,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          119,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          120,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          121,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          122,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          123,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          124,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          125,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          126,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          127,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          128,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          129,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          130,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          131,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          132,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          133,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          134,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          135,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          136,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          137,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          138,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          139,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          140,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          141,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          142,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          143,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          144,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          145,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          146,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          147,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          148,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          149,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          150,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          151,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          152,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          153,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          154,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          155,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          156,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          157,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          158,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          159,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          160,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          161,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          162,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          163,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          164,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          165,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          166,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          167,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          168,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          169,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          170,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          171,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          172,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          173,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          174,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          175,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          176,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          177,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          178,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          179,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          180,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          181,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          182,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          183,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          184,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          185,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          186,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          187,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          188,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          189,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          190,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          191,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          192,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          193,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          194,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          195,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          196,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          197,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          198,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          199,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          200,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          201,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          202,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          203,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          204,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          205,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          206,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          207,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          208,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          209,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          210,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          211,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          212,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          213,
+          4
+        ],
+        [
+          "demos/lunar-lander/index.tsx",
+          214,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          1,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          2,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          3,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          4,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          5,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          6,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          7,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          8,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          9,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          10,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          11,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          12,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          13,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          14,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          15,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          16,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          17,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          18,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          19,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          20,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          21,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          22,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          23,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          24,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          25,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          26,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          27,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          28,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          29,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          30,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          31,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          32,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          33,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          34,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          35,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          36,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          37,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          38,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          39,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          40,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          41,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          42,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          43,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          44,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          45,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          46,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          47,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          48,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          49,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          50,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          51,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          52,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          53,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          54,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          55,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          56,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          57,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          58,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          59,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          60,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          61,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          62,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          63,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          64,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          65,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          66,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          67,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          68,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          69,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          70,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          71,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          72,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          73,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          74,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          75,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          76,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          77,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          78,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          79,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          80,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          81,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          82,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          83,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          84,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          85,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          86,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          87,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          88,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          89,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          90,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          91,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          92,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          93,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          94,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          95,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          96,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          97,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          98,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          99,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          100,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          101,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          102,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          103,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          104,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          105,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          106,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          107,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          108,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          109,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          110,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          111,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          112,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          113,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          114,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          115,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          116,
+          4
+        ],
+        [
+          "demos/lunar-lander/use-paused-restart-flight.ts",
+          117,
+          4
+        ]
+      ],
+      "receipts": [
+        {
+          "call": 1,
+          "tool": "search_code",
+          "result_event": 12,
+          "provider_input_event": 14,
+          "result_payload_sha256": "78a6c8ad92dad9840bb0da05ca5f05bd240fa65ec87bb62f31975e8565a56cde",
+          "provider_input_sha256": "6da3b1d7430902ae5f73240ab9af1e0dc082c8ea0b3d5608878393e7fd5f0db4",
+          "output_sha256": "a4e1e35fa400446abff27d358512894941477bf749e12fab4f0739c8d4ea37b8",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/lunar-lander/index.tsx",
+            "query": "onClick",
+            "limit": 20,
+            "max_result_bytes": 16000
+          }
+        },
+        {
+          "call": 2,
+          "tool": "search_code",
+          "result_event": 20,
+          "provider_input_event": 21,
+          "result_payload_sha256": "8be153e057779ec3e5570dbdb2e288117848b5a3e0c702fe69115058709ac207",
+          "provider_input_sha256": "09cf233fef5989b4bd677c6efff42bb216793ee0b8723657dbbb18a1827131c2",
+          "output_sha256": "a622b28a35e228b77eb952a8fa507ec8c0cf9ef2995a4506ff3c4dbc5e96897c",
+          "arguments": {
+            "mode": "occurrences",
+            "path": "demos/lunar-lander/index.tsx",
+            "query": "onClick",
+            "limit": 10,
+            "max_result_bytes": 16000
+          }
+        },
+        {
+          "call": 3,
+          "tool": "follow_import",
+          "result_event": 26,
+          "provider_input_event": 28,
+          "result_payload_sha256": "c8a6146445bee10962b179dd760aafa7274c5717f5d30f9c4c03a78461dfabe7",
+          "provider_input_sha256": "7fdefbec74156a13b8d991a15b5bb1d1a3ad8064dd6324f634551211ce5b02c3",
+          "output_sha256": "8c253f61b4a115b552ae83b0629e5917fa711bad676ddfb3a0b59ca72232553b",
+          "arguments": {
+            "name": "useFlight",
+            "path": "demos/lunar-lander/index.tsx",
+            "use_line": 49
+          }
+        },
+        {
+          "call": 4,
+          "tool": "exec_command",
+          "result_event": 33,
+          "provider_input_event": 34,
+          "result_payload_sha256": "3da7000caf79fcb6b5d8e30df6b72fc5532b9707860a8e68d91845c964381a52",
+          "provider_input_sha256": "ae94156ff51c0bf0c142306790632c5c0d5fb014ddeca031257dca48e1a43c3a",
+          "output_sha256": "e1b246d0d3bd6e07ed1e0b32985fc9f125397c937fa239536c7e15e8cede0ebb"
+        }
+      ]
+    }
+  ]
+}

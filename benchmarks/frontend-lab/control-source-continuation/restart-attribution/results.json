@@ -1,0 +1,590 @@
+{
+  "decision": "revise",
+  "provider_dispatches": 0,
+  "rows": [
+    {
+      "slot": 1,
+      "condition": "ordinary",
+      "variant": "original",
+      "historical_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": true,
+        "citation_support": true
+      },
+      "historical_cited": 5,
+      "exact_destination_cited": 5,
+      "facts": [
+        {
+          "id": "step-address",
+          "path": "demos/browser-instrument/index.tsx",
+          "retrieval": "partial or unknown; raw pre-serialization retrieval absent",
+          "relationship": "source relation verified at labeled anchors; internal resolution unobserved",
+          "serialization": "partial or absent required lines",
+          "tool_delivery": false,
+          "tool_calls": [
+            1,
+            3,
+            4
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            5,
+            6,
+            7
+          ],
+          "exact_destination_citation_support": true,
+          "missing_citation_lines": [],
+          "historical_support": true,
+          "answer_fact": "stated correctly",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        },
+        {
+          "id": "step-handler",
+          "path": "demos/browser-instrument/index.tsx",
+          "retrieval": "observed source spans",
+          "relationship": "source relation verified at labeled anchors; internal resolution unobserved",
+          "serialization": "complete required lines",
+          "tool_delivery": true,
+          "tool_calls": [
+            1,
+            3,
+            4
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            5,
+            6,
+            7
+          ],
+          "exact_destination_citation_support": true,
+          "missing_citation_lines": [],
+          "historical_support": true,
+          "answer_fact": "stated correctly",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        },
+        {
+          "id": "active-grid-rule",
+          "path": "demos/browser-instrument/index.tsx",
+          "retrieval": "observed source spans",
+          "relationship": "source relation verified at labeled anchors; internal resolution unobserved",
+          "serialization": "complete required lines",
+          "tool_delivery": true,
+          "tool_calls": [
+            1,
+            3,
+            4
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            5,
+            6,
+            7
+          ],
+          "exact_destination_citation_support": true,
+          "missing_citation_lines": [],
+          "historical_support": true,
+          "answer_fact": "stated correctly",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        },
+        {
+          "id": "grid-change",
+          "path": "demos/browser-instrument/pattern.ts",
+          "retrieval": "observed source spans",
+          "relationship": "source relation verified at labeled anchors; internal resolution unobserved",
+          "serialization": "complete required lines",
+          "tool_delivery": true,
+          "tool_calls": [
+            4
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            5
+          ],
+          "exact_destination_citation_support": true,
+          "missing_citation_lines": [],
+          "historical_support": true,
+          "answer_fact": "stated correctly",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        },
+        {
+          "id": "pressed-status",
+          "path": "demos/browser-instrument/index.tsx",
+          "retrieval": "partial or unknown; raw pre-serialization retrieval absent",
+          "relationship": "source relation verified at labeled anchors; internal resolution unobserved",
+          "serialization": "partial or absent required lines",
+          "tool_delivery": false,
+          "tool_calls": [
+            1,
+            3,
+            4
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            5,
+            6,
+            7
+          ],
+          "exact_destination_citation_support": true,
+          "missing_citation_lines": [],
+          "historical_support": true,
+          "answer_fact": "stated correctly",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "condition": "ordinary",
+      "variant": "edited",
+      "historical_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": false,
+        "citation_support": false
+      },
+      "historical_cited": 3,
+      "exact_destination_cited": 3,
+      "facts": [
+        {
+          "id": "restart-button",
+          "path": "demos/lunar-lander/index.tsx",
+          "retrieval": "observed source spans",
+          "relationship": "source relation verified at labeled anchors; internal resolution unobserved",
+          "serialization": "complete required lines",
+          "tool_delivery": true,
+          "tool_calls": [
+            1,
+            3,
+            4
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            5
+          ],
+          "exact_destination_citation_support": false,
+          "missing_citation_lines": [
+            111,
+            116
+          ],
+          "historical_support": false,
+          "answer_fact": "stated correctly",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        },
+        {
+          "id": "active-flight-hook",
+          "path": "demos/lunar-lander/index.tsx",
+          "retrieval": "observed source spans",
+          "relationship": "adapter returned active import and hook object; source relation verified, model resolution unknown",
+          "serialization": "complete required lines",
+          "tool_delivery": true,
+          "tool_calls": [
+            1,
+            3,
+            4
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            5
+          ],
+          "exact_destination_citation_support": true,
+          "missing_citation_lines": [],
+          "historical_support": true,
+          "answer_fact": "stated correctly",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        },
+        {
+          "id": "hook-exposes-command",
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "retrieval": "observed source spans",
+          "relationship": "adapter returned active import and hook object; source relation verified, model resolution unknown",
+          "serialization": "complete required lines",
+          "tool_delivery": true,
+          "tool_calls": [
+            1,
+            3,
+            4
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            5
+          ],
+          "exact_destination_citation_support": false,
+          "missing_citation_lines": [
+            116
+          ],
+          "historical_support": false,
+          "answer_fact": "omitted",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        },
+        {
+          "id": "release-held-inputs",
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "retrieval": "observed source spans",
+          "relationship": "source relation verified at labeled anchors; internal resolution unobserved",
+          "serialization": "complete required lines",
+          "tool_delivery": true,
+          "tool_calls": [
+            1,
+            3,
+            4
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            5
+          ],
+          "exact_destination_citation_support": false,
+          "missing_citation_lines": [
+            28
+          ],
+          "historical_support": false,
+          "answer_fact": "stated correctly",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        },
+        {
+          "id": "phase-transition",
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "retrieval": "observed source spans",
+          "relationship": "source relation verified at labeled anchors; internal resolution unobserved",
+          "serialization": "complete required lines",
+          "tool_delivery": true,
+          "tool_calls": [
+            1,
+            3,
+            4
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            5
+          ],
+          "exact_destination_citation_support": true,
+          "missing_citation_lines": [],
+          "historical_support": true,
+          "answer_fact": "stated correctly",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        },
+        {
+          "id": "phase-rendered",
+          "path": "demos/lunar-lander/index.tsx",
+          "retrieval": "partial or unknown; raw pre-serialization retrieval absent",
+          "relationship": "source relation verified at labeled anchors; internal resolution unobserved",
+          "serialization": "partial or absent required lines",
+          "tool_delivery": false,
+          "tool_calls": [
+            1,
+            3,
+            4
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            5
+          ],
+          "exact_destination_citation_support": true,
+          "missing_citation_lines": [],
+          "historical_support": true,
+          "answer_fact": "stated correctly",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "condition": "directed-first-request",
+      "variant": "original",
+      "historical_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": false,
+        "citation_support": false
+      },
+      "historical_cited": 4,
+      "exact_destination_cited": 4,
+      "facts": [
+        {
+          "id": "step-address",
+          "path": "demos/browser-instrument/index.tsx",
+          "retrieval": "partial or unknown; raw pre-serialization retrieval absent",
+          "relationship": "source relation verified at labeled anchors; internal resolution unobserved",
+          "serialization": "partial or absent required lines",
+          "tool_delivery": false,
+          "tool_calls": [
+            2,
+            3
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            4,
+            5
+          ],
+          "exact_destination_citation_support": true,
+          "missing_citation_lines": [],
+          "historical_support": true,
+          "answer_fact": "stated correctly",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        },
+        {
+          "id": "step-handler",
+          "path": "demos/browser-instrument/index.tsx",
+          "retrieval": "observed source spans",
+          "relationship": "source relation verified at labeled anchors; internal resolution unobserved",
+          "serialization": "complete required lines",
+          "tool_delivery": true,
+          "tool_calls": [
+            2,
+            3
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            4,
+            5
+          ],
+          "exact_destination_citation_support": true,
+          "missing_citation_lines": [],
+          "historical_support": true,
+          "answer_fact": "stated correctly",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        },
+        {
+          "id": "active-grid-rule",
+          "path": "demos/browser-instrument/index.tsx",
+          "retrieval": "observed source spans",
+          "relationship": "source relation verified at labeled anchors; internal resolution unobserved",
+          "serialization": "complete required lines",
+          "tool_delivery": true,
+          "tool_calls": [
+            2,
+            3
+          ],
+          "shell_delivery": false,
+          "shell_calls": [
+            4,
+            5
+          ],
+          "exact_destination_citation_support": false,
+          "missing_citation_lines": [
+            8
+          ],
+          "historical_support": false,
+          "answer_fact": "omitted",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        },
+        {
+          "id": "grid-change",
+          "path": "demos/browser-instrument/pattern.ts",
+          "retrieval": "observed source spans",
+          "relationship": "source relation verified at labeled anchors; internal resolution unobserved",
+          "serialization": "complete required lines",
+          "tool_delivery": true,
+          "tool_calls": [
+            3
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            4
+          ],
+          "exact_destination_citation_support": true,
+          "missing_citation_lines": [],
+          "historical_support": true,
+          "answer_fact": "stated correctly",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        },
+        {
+          "id": "pressed-status",
+          "path": "demos/browser-instrument/index.tsx",
+          "retrieval": "partial or unknown; raw pre-serialization retrieval absent",
+          "relationship": "source relation verified at labeled anchors; internal resolution unobserved",
+          "serialization": "partial or absent required lines",
+          "tool_delivery": false,
+          "tool_calls": [
+            2,
+            3
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            4,
+            5
+          ],
+          "exact_destination_citation_support": true,
+          "missing_citation_lines": [],
+          "historical_support": true,
+          "answer_fact": "stated correctly",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "condition": "directed-first-request",
+      "variant": "edited",
+      "historical_grade": {
+        "factual_correctness": true,
+        "active_source": true,
+        "complete": false,
+        "citation_support": false
+      },
+      "historical_cited": 3,
+      "exact_destination_cited": 3,
+      "facts": [
+        {
+          "id": "restart-button",
+          "path": "demos/lunar-lander/index.tsx",
+          "retrieval": "observed source spans",
+          "relationship": "source relation verified at labeled anchors; internal resolution unobserved",
+          "serialization": "complete required lines",
+          "tool_delivery": true,
+          "tool_calls": [
+            2,
+            3
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            4
+          ],
+          "exact_destination_citation_support": false,
+          "missing_citation_lines": [
+            111,
+            116
+          ],
+          "historical_support": false,
+          "answer_fact": "stated correctly",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        },
+        {
+          "id": "active-flight-hook",
+          "path": "demos/lunar-lander/index.tsx",
+          "retrieval": "observed source spans",
+          "relationship": "adapter returned active import and hook object; source relation verified, model resolution unknown",
+          "serialization": "complete required lines",
+          "tool_delivery": true,
+          "tool_calls": [
+            2,
+            3
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            4
+          ],
+          "exact_destination_citation_support": true,
+          "missing_citation_lines": [],
+          "historical_support": true,
+          "answer_fact": "stated correctly",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        },
+        {
+          "id": "hook-exposes-command",
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "retrieval": "observed source spans",
+          "relationship": "adapter returned active import and hook object; source relation verified, model resolution unknown",
+          "serialization": "complete required lines",
+          "tool_delivery": true,
+          "tool_calls": [
+            2,
+            3
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            4
+          ],
+          "exact_destination_citation_support": false,
+          "missing_citation_lines": [
+            116
+          ],
+          "historical_support": false,
+          "answer_fact": "omitted",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        },
+        {
+          "id": "release-held-inputs",
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "retrieval": "observed source spans",
+          "relationship": "source relation verified at labeled anchors; internal resolution unobserved",
+          "serialization": "complete required lines",
+          "tool_delivery": true,
+          "tool_calls": [
+            2,
+            3
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            4
+          ],
+          "exact_destination_citation_support": false,
+          "missing_citation_lines": [
+            28
+          ],
+          "historical_support": false,
+          "answer_fact": "stated correctly",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        },
+        {
+          "id": "phase-transition",
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "retrieval": "observed source spans",
+          "relationship": "source relation verified at labeled anchors; internal resolution unobserved",
+          "serialization": "complete required lines",
+          "tool_delivery": true,
+          "tool_calls": [
+            2,
+            3
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            4
+          ],
+          "exact_destination_citation_support": true,
+          "missing_citation_lines": [],
+          "historical_support": true,
+          "answer_fact": "stated correctly",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        },
+        {
+          "id": "phase-rendered",
+          "path": "demos/lunar-lander/index.tsx",
+          "retrieval": "partial or unknown; raw pre-serialization retrieval absent",
+          "relationship": "source relation verified at labeled anchors; internal resolution unobserved",
+          "serialization": "partial or absent required lines",
+          "tool_delivery": false,
+          "tool_calls": [
+            2,
+            3
+          ],
+          "shell_delivery": true,
+          "shell_calls": [
+            4
+          ],
+          "exact_destination_citation_support": true,
+          "missing_citation_lines": [],
+          "historical_support": true,
+          "answer_fact": "stated correctly",
+          "contradiction": false,
+          "model_interpretation": "unknown; no hidden reasoning attribution"
+        }
+      ]
+    }
+  ],
+  "negative_controls": [
+    "wrong-source citation rejected",
+    "unsubstantiated delivery rejected"
+  ]
+}
