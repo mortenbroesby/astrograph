@@ -146,6 +146,8 @@ From the clean owning branch at the approved candidate, save a private JSON rece
 
 Run `recover-review --approval FILE` with the reviewed installed controller, then `attempt --role verifier --pr NUMBER` after exact-head CI succeeds. The controller checks the owning chat thread, approved values, repository scope and process state. The local receipt records approval obtained by the supervising agent in chat. The controller has no direct access to the transcript. Keep receipt creation outside worker execution.
 
+On verifier exhaustion, run `diagnose --pr NUMBER` before requesting owner recovery. Diagnosis first checks for usable exact-head verification. Otherwise it checks the approved successor tuple on current main against the preserved PR. A remote failure requires retrying the check. Run the reported supersession in the owning thread and worktree.
+
 For a submitted claim replaced by an approved successor, include a `supersedes` object in the successor queue row with the predecessor task ID (`task`), claim UUID, submitted `candidate` SHA and `pr` number. Use keys `claim` and `pr` for the UUID and number. Once this change is reviewed and merged, fetch main and run `supersede SUCCESSOR_TASK_ID` with the reviewed controller in the clean original worktree and owning chat. The controller checks the live default branch and preserved PR, archives the history and releases the reservation. Start the successor normally. This handoff needs no issue comment and gives no completion credit to either task.
 
 Previously issued GitHub receipts can still use the legacy commands:
