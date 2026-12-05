@@ -1,13 +1,13 @@
 ## ADDED Requirements
 
-### Requirement: Compatible direct caller lookup
+### Requirement: Direct caller lookup
 
-The server SHALL accept the pinned JSON MCP direct-caller request for a supported declaration and report caller identities and cited call sites from the active checkout, with truthful coverage.
+The server SHALL find direct callers of a supported declaration and report caller identities and cited call sites from the active checkout, with truthful coverage.
 
-#### Scenario: An existing caller client selects a function
+#### Scenario: A developer selects a function
 
-- **WHEN** a client invokes `get_call_hierarchy` with the checkout repository, a supported function symbol ID, direction `callers`, depth one and JSON format
-- **THEN** the client can consume the symbol, caller names, relative files, call lines and direct caller count, and verify each reported connection against live source
+- **WHEN** a developer selects a supported function in the active checkout and asks for its direct callers
+- **THEN** the result identifies the calling functions and their call sites, and the developer can verify each reported connection against live source
 
 #### Scenario: A call is aliased or redirected
 

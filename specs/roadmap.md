@@ -43,15 +43,15 @@ natural tool selection and lower all-attempt cost. [Matched trial](../benchmarks
 
 ## Next traversal priority
 
-Prioritize jCodeMunch-compatible navigation. Begin with the question “Who directly calls this declaration?” Match the selected symbol, direction and depth, then compare the reported callers and call-site lines against current source. A small Express probe found that checking the callee binding distinguished two real calls from two same-name property calls. Qualify this on unseen cases and edited worktrees before expanding to multiple hops. Track client request/response compatibility separately from answer quality. [Ranked work](../engineering/BACKLOG.md#priority-index) · [Pilot and decision criteria](../engineering/backlog/174.md#direct-caller-traversal)
+Implement the feature sets developers use jCodeMunch for, starting with code traversal. Count a feature as delivered when a released or merged Astrograph entry point performs it on a representative checkout and the result passes an independent source check. Compare the same task, target, source revision and budget using each product’s own interface. Record partial language coverage and unsupported cases per feature. [Feature inventory](../engineering/backlog/174.md#feature-set-parity) · [Ranked work](../engineering/BACKLOG.md#priority-index)
 
 ### Current traversal work
 
 | Track | Developer question | Current work |
 | --- | --- | --- |
-| A · Compatibility | Can a jCodeMunch client ask Astrograph for the direct callers of a selected declaration? | Use the same public request and check the response fields the client consumes. This is the acceptance test for B. |
+| A · Feature-set parity | Which jCodeMunch features can a developer actually use in Astrograph? | Track implemented, partial and unverified capabilities. Ship missing functionality and verify each feature through the product. |
 | B · Caller accuracy | Which functions actually call this declaration, including through a simple alias? | Start here. Resolve the callee binding, verify each call site against current source and count missed and spurious callers. [Implementation contract](../openspec/changes/qualify-direct-caller-parity/tasks.md) |
-| C · Traversal after an edit | Which connections in this call chain appeared, disappeared or changed destination? | Run an independent experiment on original and edited source in parallel with B. Show both sides of each changed connection and test an edit that only moves lines. [Experiment scope](../engineering/backlog/174.md#call-chain-changes-after-an-edit) |
+| C · Traversal after an edit | Which connections in this call chain appeared, disappeared or changed destination? | The [independent pilot](https://github.com/mortenbroesby/astrograph/pull/454) distinguishes added, removed and redirected connections and a line-only shift. Public product delivery remains open. [Experiment scope](../engineering/backlog/174.md#call-chain-changes-after-an-edit) |
 
 ## Next retrieval decision
 
