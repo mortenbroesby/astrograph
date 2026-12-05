@@ -28,6 +28,11 @@ impl Session {
     fn call(&mut self, root: &Path, name: &str, args: &Value) -> Result<Value, ErrorData> {
         let Session { store, warmup, .. } = self;
         Ok(match name {
+            "get_call_hierarchy" => {
+                let value = crate::call_hierarchy::lookup(root, args)
+                    .map_err(|message| ErrorData::invalid_params(message, None))?;
+                json!({"content":[{"type":"text","text":value.to_string()}]})
+            }
             "follow_import" => {
                 let Some(path) = args["path"].as_str().filter(|s| valid_source_argument(s)) else {
                     return Err(invalid("expected import path"));

@@ -1,0 +1,4060 @@
+{
+  "base": "04f0c70ced0aadd6afe685c5f7d370c79b66503b",
+  "host": {
+    "system": "Darwin",
+    "machine": "x86_64",
+    "python": "3.12.13",
+    "profile": "debug"
+  },
+  "binary_sha256": "6d24d2a5f3e077e96d9e53f7a697d31efd3a3bc5060704ce52467e3351a4815c",
+  "express": "1faf228935aa0a13111f92c28ee795be64ce3f0f",
+  "jcodemunch": "1.108.473",
+  "tokenizer": "tiktoken 0.14.0 cl100k_base",
+  "label_sha256": "456c853d7527e086f47593dd351ce28e5e86c8674ab181b15efac2ce62497db1",
+  "records": [
+    {
+      "case": "express",
+      "state": "original",
+      "tool": "astrograph",
+      "index": {
+        "repo": "expressjs/express",
+        "file_count": 186,
+        "symbol_count": 1085
+      },
+      "trials": [
+        {
+          "request": {
+            "repo": "expressjs/express",
+            "symbol_id": "lib/response.js::stringify#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 220.809,
+          "response_text_tokens": 404,
+          "response_bytes": 1846,
+          "result": {
+            "call_lines_basis": "resolved_binding",
+            "caller_count": 2,
+            "callers": [
+              {
+                "call_lines": [
+                  271
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 6461,
+                    "end_line": 271,
+                    "excerpt": "stringify(val, replacer, spaces, escape)",
+                    "path": "lib/response.js",
+                    "start_byte": 6421,
+                    "start_line": 271
+                  }
+                ],
+                "file": "lib/response.js",
+                "id": "lib/response.js::json#function",
+                "line": 250,
+                "name": "json",
+                "target": "lib/response.js::stringify#function"
+              },
+              {
+                "call_lines": [
+                  314
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 7505,
+                    "end_line": 314,
+                    "excerpt": "stringify(val, replacer, spaces, escape)",
+                    "path": "lib/response.js",
+                    "start_byte": 7465,
+                    "start_line": 314
+                  }
+                ],
+                "file": "lib/response.js",
+                "id": "lib/response.js::jsonp#function",
+                "line": 293,
+                "name": "jsonp",
+                "target": "lib/response.js::stringify#function"
+              }
+            ],
+            "coverage": "supported_subset",
+            "depth": 1,
+            "depth_reached": 1,
+            "direct_caller_count": 2,
+            "direction": "callers",
+            "limits": [
+              "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+              "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+              "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+              "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+              "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+              "Files are read live and rechecked before publication; concurrent edits can require a retry"
+            ],
+            "repo": "expressjs/express",
+            "skipped_files": [],
+            "symbol": {
+              "file": "lib/response.js",
+              "id": "lib/response.js::stringify#function",
+              "line": 1155,
+              "name": "stringify"
+            }
+          },
+          "missing": [],
+          "spurious": [],
+          "line_disagreements": [],
+          "missing_sites": [],
+          "spurious_sites": [],
+          "source_bytes": "exact",
+          "verified_call_sites": [
+            {
+              "path": "lib/response.js",
+              "start_byte": 6421,
+              "end_byte": 6461,
+              "line": 271,
+              "sha256": "f8243922a9c832a0639fe1254ff235b84b2e496718381721951eeeb6eee8bc60"
+            },
+            {
+              "path": "lib/response.js",
+              "start_byte": 7465,
+              "end_byte": 7505,
+              "line": 314,
+              "sha256": "f8243922a9c832a0639fe1254ff235b84b2e496718381721951eeeb6eee8bc60"
+            }
+          ]
+        },
+        {
+          "request": {
+            "repo": "expressjs/express",
+            "symbol_id": "lib/response.js::stringify#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 215.238,
+          "response_text_tokens": 404,
+          "response_bytes": 1846,
+          "result": {
+            "call_lines_basis": "resolved_binding",
+            "caller_count": 2,
+            "callers": [
+              {
+                "call_lines": [
+                  271
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 6461,
+                    "end_line": 271,
+                    "excerpt": "stringify(val, replacer, spaces, escape)",
+                    "path": "lib/response.js",
+                    "start_byte": 6421,
+                    "start_line": 271
+                  }
+                ],
+                "file": "lib/response.js",
+                "id": "lib/response.js::json#function",
+                "line": 250,
+                "name": "json",
+                "target": "lib/response.js::stringify#function"
+              },
+              {
+                "call_lines": [
+                  314
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 7505,
+                    "end_line": 314,
+                    "excerpt": "stringify(val, replacer, spaces, escape)",
+                    "path": "lib/response.js",
+                    "start_byte": 7465,
+                    "start_line": 314
+                  }
+                ],
+                "file": "lib/response.js",
+                "id": "lib/response.js::jsonp#function",
+                "line": 293,
+                "name": "jsonp",
+                "target": "lib/response.js::stringify#function"
+              }
+            ],
+            "coverage": "supported_subset",
+            "depth": 1,
+            "depth_reached": 1,
+            "direct_caller_count": 2,
+            "direction": "callers",
+            "limits": [
+              "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+              "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+              "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+              "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+              "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+              "Files are read live and rechecked before publication; concurrent edits can require a retry"
+            ],
+            "repo": "expressjs/express",
+            "skipped_files": [],
+            "symbol": {
+              "file": "lib/response.js",
+              "id": "lib/response.js::stringify#function",
+              "line": 1155,
+              "name": "stringify"
+            }
+          },
+          "missing": [],
+          "spurious": [],
+          "line_disagreements": [],
+          "missing_sites": [],
+          "spurious_sites": [],
+          "source_bytes": "exact",
+          "verified_call_sites": [
+            {
+              "path": "lib/response.js",
+              "start_byte": 6421,
+              "end_byte": 6461,
+              "line": 271,
+              "sha256": "f8243922a9c832a0639fe1254ff235b84b2e496718381721951eeeb6eee8bc60"
+            },
+            {
+              "path": "lib/response.js",
+              "start_byte": 7465,
+              "end_byte": 7505,
+              "line": 314,
+              "sha256": "f8243922a9c832a0639fe1254ff235b84b2e496718381721951eeeb6eee8bc60"
+            }
+          ]
+        },
+        {
+          "request": {
+            "repo": "expressjs/express",
+            "symbol_id": "lib/response.js::stringify#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 215.917,
+          "response_text_tokens": 404,
+          "response_bytes": 1846,
+          "result": {
+            "call_lines_basis": "resolved_binding",
+            "caller_count": 2,
+            "callers": [
+              {
+                "call_lines": [
+                  271
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 6461,
+                    "end_line": 271,
+                    "excerpt": "stringify(val, replacer, spaces, escape)",
+                    "path": "lib/response.js",
+                    "start_byte": 6421,
+                    "start_line": 271
+                  }
+                ],
+                "file": "lib/response.js",
+                "id": "lib/response.js::json#function",
+                "line": 250,
+                "name": "json",
+                "target": "lib/response.js::stringify#function"
+              },
+              {
+                "call_lines": [
+                  314
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 7505,
+                    "end_line": 314,
+                    "excerpt": "stringify(val, replacer, spaces, escape)",
+                    "path": "lib/response.js",
+                    "start_byte": 7465,
+                    "start_line": 314
+                  }
+                ],
+                "file": "lib/response.js",
+                "id": "lib/response.js::jsonp#function",
+                "line": 293,
+                "name": "jsonp",
+                "target": "lib/response.js::stringify#function"
+              }
+            ],
+            "coverage": "supported_subset",
+            "depth": 1,
+            "depth_reached": 1,
+            "direct_caller_count": 2,
+            "direction": "callers",
+            "limits": [
+              "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+              "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+              "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+              "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+              "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+              "Files are read live and rechecked before publication; concurrent edits can require a retry"
+            ],
+            "repo": "expressjs/express",
+            "skipped_files": [],
+            "symbol": {
+              "file": "lib/response.js",
+              "id": "lib/response.js::stringify#function",
+              "line": 1155,
+              "name": "stringify"
+            }
+          },
+          "missing": [],
+          "spurious": [],
+          "line_disagreements": [],
+          "missing_sites": [],
+          "spurious_sites": [],
+          "source_bytes": "exact",
+          "verified_call_sites": [
+            {
+              "path": "lib/response.js",
+              "start_byte": 6421,
+              "end_byte": 6461,
+              "line": 271,
+              "sha256": "f8243922a9c832a0639fe1254ff235b84b2e496718381721951eeeb6eee8bc60"
+            },
+            {
+              "path": "lib/response.js",
+              "start_byte": 7465,
+              "end_byte": 7505,
+              "line": 314,
+              "sha256": "f8243922a9c832a0639fe1254ff235b84b2e496718381721951eeeb6eee8bc60"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "express",
+      "state": "original",
+      "tool": "jcodemunch",
+      "index": {
+        "repo": "expressjs/express",
+        "file_count": 186,
+        "symbol_count": 1085
+      },
+      "trials": [
+        {
+          "request": {
+            "repo": "expressjs/express",
+            "symbol_id": "lib/response.js::stringify#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 11.245,
+          "response_text_tokens": 428,
+          "response_bytes": 1860,
+          "result": {
+            "repo": "expressjs/express",
+            "symbol": {
+              "id": "lib/response.js::stringify#function",
+              "name": "stringify",
+              "kind": "function",
+              "file": "lib/response.js",
+              "line": 1155
+            },
+            "direction": "callers",
+            "depth": 1,
+            "depth_reached": 1,
+            "caller_count": 4,
+            "callee_count": 0,
+            "callers": [
+              {
+                "id": "lib/response.js::res.status#method",
+                "name": "status",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 67,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  69
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "lib/response.js::res.json#method",
+                "name": "json",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 250,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  271
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "lib/response.js::res.jsonp#method",
+                "name": "jsonp",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 293,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  314
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "lib/response.js::res.cookie#method",
+                "name": "cookie",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 862,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  872
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              }
+            ],
+            "callees": [],
+            "dispatches": [],
+            "direct_caller_count": 4,
+            "callers_by_depth": {
+              "1": 4
+            },
+            "direct_callee_count": 0,
+            "callees_by_depth": {},
+            "call_sites": [
+              "lib/response.js:69",
+              "lib/response.js:271",
+              "lib/response.js:314",
+              "lib/response.js:872"
+            ],
+            "call_sites_total": 4,
+            "call_sites_truncated": false,
+            "call_sites_unknown_callers": 0,
+            "call_lines_unknown_count": 0,
+            "call_lines_basis": "name_in_caller_body"
+          },
+          "missing": [],
+          "spurious": [
+            [
+              "lib/response.js",
+              "cookie"
+            ],
+            [
+              "lib/response.js",
+              "status"
+            ]
+          ],
+          "line_disagreements": [],
+          "missing_sites": null,
+          "spurious_sites": null,
+          "source_bytes": "not_provided",
+          "verified_call_sites": []
+        },
+        {
+          "request": {
+            "repo": "expressjs/express",
+            "symbol_id": "lib/response.js::stringify#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 9.645,
+          "response_text_tokens": 428,
+          "response_bytes": 1860,
+          "result": {
+            "repo": "expressjs/express",
+            "symbol": {
+              "id": "lib/response.js::stringify#function",
+              "name": "stringify",
+              "kind": "function",
+              "file": "lib/response.js",
+              "line": 1155
+            },
+            "direction": "callers",
+            "depth": 1,
+            "depth_reached": 1,
+            "caller_count": 4,
+            "callee_count": 0,
+            "callers": [
+              {
+                "id": "lib/response.js::res.status#method",
+                "name": "status",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 67,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  69
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "lib/response.js::res.json#method",
+                "name": "json",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 250,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  271
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "lib/response.js::res.jsonp#method",
+                "name": "jsonp",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 293,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  314
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "lib/response.js::res.cookie#method",
+                "name": "cookie",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 862,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  872
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              }
+            ],
+            "callees": [],
+            "dispatches": [],
+            "direct_caller_count": 4,
+            "callers_by_depth": {
+              "1": 4
+            },
+            "direct_callee_count": 0,
+            "callees_by_depth": {},
+            "call_sites": [
+              "lib/response.js:69",
+              "lib/response.js:271",
+              "lib/response.js:314",
+              "lib/response.js:872"
+            ],
+            "call_sites_total": 4,
+            "call_sites_truncated": false,
+            "call_sites_unknown_callers": 0,
+            "call_lines_unknown_count": 0,
+            "call_lines_basis": "name_in_caller_body"
+          },
+          "missing": [],
+          "spurious": [
+            [
+              "lib/response.js",
+              "cookie"
+            ],
+            [
+              "lib/response.js",
+              "status"
+            ]
+          ],
+          "line_disagreements": [],
+          "missing_sites": null,
+          "spurious_sites": null,
+          "source_bytes": "not_provided",
+          "verified_call_sites": []
+        },
+        {
+          "request": {
+            "repo": "expressjs/express",
+            "symbol_id": "lib/response.js::stringify#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 8.935,
+          "response_text_tokens": 428,
+          "response_bytes": 1860,
+          "result": {
+            "repo": "expressjs/express",
+            "symbol": {
+              "id": "lib/response.js::stringify#function",
+              "name": "stringify",
+              "kind": "function",
+              "file": "lib/response.js",
+              "line": 1155
+            },
+            "direction": "callers",
+            "depth": 1,
+            "depth_reached": 1,
+            "caller_count": 4,
+            "callee_count": 0,
+            "callers": [
+              {
+                "id": "lib/response.js::res.status#method",
+                "name": "status",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 67,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  69
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "lib/response.js::res.json#method",
+                "name": "json",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 250,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  271
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "lib/response.js::res.jsonp#method",
+                "name": "jsonp",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 293,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  314
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "lib/response.js::res.cookie#method",
+                "name": "cookie",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 862,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  872
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              }
+            ],
+            "callees": [],
+            "dispatches": [],
+            "direct_caller_count": 4,
+            "callers_by_depth": {
+              "1": 4
+            },
+            "direct_callee_count": 0,
+            "callees_by_depth": {},
+            "call_sites": [
+              "lib/response.js:69",
+              "lib/response.js:271",
+              "lib/response.js:314",
+              "lib/response.js:872"
+            ],
+            "call_sites_total": 4,
+            "call_sites_truncated": false,
+            "call_sites_unknown_callers": 0,
+            "call_lines_unknown_count": 0,
+            "call_lines_basis": "name_in_caller_body"
+          },
+          "missing": [],
+          "spurious": [
+            [
+              "lib/response.js",
+              "cookie"
+            ],
+            [
+              "lib/response.js",
+              "status"
+            ]
+          ],
+          "line_disagreements": [],
+          "missing_sites": null,
+          "spurious_sites": null,
+          "source_bytes": "not_provided",
+          "verified_call_sites": []
+        }
+      ]
+    },
+    {
+      "case": "express",
+      "state": "edited",
+      "tool": "astrograph",
+      "index": {
+        "repo": "expressjs/express",
+        "file_count": 186,
+        "symbol_count": 1085
+      },
+      "trials": [
+        {
+          "request": {
+            "repo": "expressjs/express",
+            "symbol_id": "lib/response.js::stringify#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 211.596,
+          "response_text_tokens": 319,
+          "response_bytes": 1491,
+          "result": {
+            "call_lines_basis": "resolved_binding",
+            "caller_count": 1,
+            "callers": [
+              {
+                "call_lines": [
+                  314
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 7510,
+                    "end_line": 314,
+                    "excerpt": "stringify(val, replacer, spaces, escape)",
+                    "path": "lib/response.js",
+                    "start_byte": 7470,
+                    "start_line": 314
+                  }
+                ],
+                "file": "lib/response.js",
+                "id": "lib/response.js::jsonp#function",
+                "line": 293,
+                "name": "jsonp",
+                "target": "lib/response.js::stringify#function"
+              }
+            ],
+            "coverage": "supported_subset",
+            "depth": 1,
+            "depth_reached": 1,
+            "direct_caller_count": 1,
+            "direction": "callers",
+            "limits": [
+              "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+              "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+              "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+              "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+              "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+              "Files are read live and rechecked before publication; concurrent edits can require a retry"
+            ],
+            "repo": "expressjs/express",
+            "skipped_files": [],
+            "symbol": {
+              "file": "lib/response.js",
+              "id": "lib/response.js::stringify#function",
+              "line": 1155,
+              "name": "stringify"
+            }
+          },
+          "missing": [],
+          "spurious": [],
+          "line_disagreements": [],
+          "missing_sites": [],
+          "spurious_sites": [],
+          "source_bytes": "exact",
+          "verified_call_sites": [
+            {
+              "path": "lib/response.js",
+              "start_byte": 7470,
+              "end_byte": 7510,
+              "line": 314,
+              "sha256": "f8243922a9c832a0639fe1254ff235b84b2e496718381721951eeeb6eee8bc60"
+            }
+          ]
+        },
+        {
+          "request": {
+            "repo": "expressjs/express",
+            "symbol_id": "lib/response.js::stringify#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 209.375,
+          "response_text_tokens": 319,
+          "response_bytes": 1491,
+          "result": {
+            "call_lines_basis": "resolved_binding",
+            "caller_count": 1,
+            "callers": [
+              {
+                "call_lines": [
+                  314
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 7510,
+                    "end_line": 314,
+                    "excerpt": "stringify(val, replacer, spaces, escape)",
+                    "path": "lib/response.js",
+                    "start_byte": 7470,
+                    "start_line": 314
+                  }
+                ],
+                "file": "lib/response.js",
+                "id": "lib/response.js::jsonp#function",
+                "line": 293,
+                "name": "jsonp",
+                "target": "lib/response.js::stringify#function"
+              }
+            ],
+            "coverage": "supported_subset",
+            "depth": 1,
+            "depth_reached": 1,
+            "direct_caller_count": 1,
+            "direction": "callers",
+            "limits": [
+              "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+              "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+              "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+              "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+              "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+              "Files are read live and rechecked before publication; concurrent edits can require a retry"
+            ],
+            "repo": "expressjs/express",
+            "skipped_files": [],
+            "symbol": {
+              "file": "lib/response.js",
+              "id": "lib/response.js::stringify#function",
+              "line": 1155,
+              "name": "stringify"
+            }
+          },
+          "missing": [],
+          "spurious": [],
+          "line_disagreements": [],
+          "missing_sites": [],
+          "spurious_sites": [],
+          "source_bytes": "exact",
+          "verified_call_sites": [
+            {
+              "path": "lib/response.js",
+              "start_byte": 7470,
+              "end_byte": 7510,
+              "line": 314,
+              "sha256": "f8243922a9c832a0639fe1254ff235b84b2e496718381721951eeeb6eee8bc60"
+            }
+          ]
+        },
+        {
+          "request": {
+            "repo": "expressjs/express",
+            "symbol_id": "lib/response.js::stringify#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 212.057,
+          "response_text_tokens": 319,
+          "response_bytes": 1491,
+          "result": {
+            "call_lines_basis": "resolved_binding",
+            "caller_count": 1,
+            "callers": [
+              {
+                "call_lines": [
+                  314
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 7510,
+                    "end_line": 314,
+                    "excerpt": "stringify(val, replacer, spaces, escape)",
+                    "path": "lib/response.js",
+                    "start_byte": 7470,
+                    "start_line": 314
+                  }
+                ],
+                "file": "lib/response.js",
+                "id": "lib/response.js::jsonp#function",
+                "line": 293,
+                "name": "jsonp",
+                "target": "lib/response.js::stringify#function"
+              }
+            ],
+            "coverage": "supported_subset",
+            "depth": 1,
+            "depth_reached": 1,
+            "direct_caller_count": 1,
+            "direction": "callers",
+            "limits": [
+              "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+              "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+              "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+              "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+              "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+              "Files are read live and rechecked before publication; concurrent edits can require a retry"
+            ],
+            "repo": "expressjs/express",
+            "skipped_files": [],
+            "symbol": {
+              "file": "lib/response.js",
+              "id": "lib/response.js::stringify#function",
+              "line": 1155,
+              "name": "stringify"
+            }
+          },
+          "missing": [],
+          "spurious": [],
+          "line_disagreements": [],
+          "missing_sites": [],
+          "spurious_sites": [],
+          "source_bytes": "exact",
+          "verified_call_sites": [
+            {
+              "path": "lib/response.js",
+              "start_byte": 7470,
+              "end_byte": 7510,
+              "line": 314,
+              "sha256": "f8243922a9c832a0639fe1254ff235b84b2e496718381721951eeeb6eee8bc60"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "express",
+      "state": "edited",
+      "tool": "jcodemunch",
+      "index": {
+        "repo": "expressjs/express",
+        "file_count": 186,
+        "symbol_count": 1085
+      },
+      "trials": [
+        {
+          "request": {
+            "repo": "expressjs/express",
+            "symbol_id": "lib/response.js::stringify#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 32.008,
+          "response_text_tokens": 428,
+          "response_bytes": 1860,
+          "result": {
+            "repo": "expressjs/express",
+            "symbol": {
+              "id": "lib/response.js::stringify#function",
+              "name": "stringify",
+              "kind": "function",
+              "file": "lib/response.js",
+              "line": 1155
+            },
+            "direction": "callers",
+            "depth": 1,
+            "depth_reached": 1,
+            "caller_count": 4,
+            "callee_count": 0,
+            "callers": [
+              {
+                "id": "lib/response.js::res.status#method",
+                "name": "status",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 67,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  69
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "lib/response.js::res.json#method",
+                "name": "json",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 250,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  271
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "lib/response.js::res.jsonp#method",
+                "name": "jsonp",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 293,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  314
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "lib/response.js::res.cookie#method",
+                "name": "cookie",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 862,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  872
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              }
+            ],
+            "callees": [],
+            "dispatches": [],
+            "direct_caller_count": 4,
+            "callers_by_depth": {
+              "1": 4
+            },
+            "direct_callee_count": 0,
+            "callees_by_depth": {},
+            "call_sites": [
+              "lib/response.js:69",
+              "lib/response.js:271",
+              "lib/response.js:314",
+              "lib/response.js:872"
+            ],
+            "call_sites_total": 4,
+            "call_sites_truncated": false,
+            "call_sites_unknown_callers": 0,
+            "call_lines_unknown_count": 0,
+            "call_lines_basis": "name_in_caller_body"
+          },
+          "missing": [],
+          "spurious": [
+            [
+              "lib/response.js",
+              "cookie"
+            ],
+            [
+              "lib/response.js",
+              "json"
+            ],
+            [
+              "lib/response.js",
+              "status"
+            ]
+          ],
+          "line_disagreements": [],
+          "missing_sites": null,
+          "spurious_sites": null,
+          "source_bytes": "not_provided",
+          "verified_call_sites": []
+        },
+        {
+          "request": {
+            "repo": "expressjs/express",
+            "symbol_id": "lib/response.js::stringify#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 9.153,
+          "response_text_tokens": 428,
+          "response_bytes": 1860,
+          "result": {
+            "repo": "expressjs/express",
+            "symbol": {
+              "id": "lib/response.js::stringify#function",
+              "name": "stringify",
+              "kind": "function",
+              "file": "lib/response.js",
+              "line": 1155
+            },
+            "direction": "callers",
+            "depth": 1,
+            "depth_reached": 1,
+            "caller_count": 4,
+            "callee_count": 0,
+            "callers": [
+              {
+                "id": "lib/response.js::res.status#method",
+                "name": "status",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 67,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  69
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "lib/response.js::res.json#method",
+                "name": "json",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 250,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  271
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "lib/response.js::res.jsonp#method",
+                "name": "jsonp",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 293,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  314
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "lib/response.js::res.cookie#method",
+                "name": "cookie",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 862,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  872
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              }
+            ],
+            "callees": [],
+            "dispatches": [],
+            "direct_caller_count": 4,
+            "callers_by_depth": {
+              "1": 4
+            },
+            "direct_callee_count": 0,
+            "callees_by_depth": {},
+            "call_sites": [
+              "lib/response.js:69",
+              "lib/response.js:271",
+              "lib/response.js:314",
+              "lib/response.js:872"
+            ],
+            "call_sites_total": 4,
+            "call_sites_truncated": false,
+            "call_sites_unknown_callers": 0,
+            "call_lines_unknown_count": 0,
+            "call_lines_basis": "name_in_caller_body"
+          },
+          "missing": [],
+          "spurious": [
+            [
+              "lib/response.js",
+              "cookie"
+            ],
+            [
+              "lib/response.js",
+              "json"
+            ],
+            [
+              "lib/response.js",
+              "status"
+            ]
+          ],
+          "line_disagreements": [],
+          "missing_sites": null,
+          "spurious_sites": null,
+          "source_bytes": "not_provided",
+          "verified_call_sites": []
+        },
+        {
+          "request": {
+            "repo": "expressjs/express",
+            "symbol_id": "lib/response.js::stringify#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 8.99,
+          "response_text_tokens": 428,
+          "response_bytes": 1860,
+          "result": {
+            "repo": "expressjs/express",
+            "symbol": {
+              "id": "lib/response.js::stringify#function",
+              "name": "stringify",
+              "kind": "function",
+              "file": "lib/response.js",
+              "line": 1155
+            },
+            "direction": "callers",
+            "depth": 1,
+            "depth_reached": 1,
+            "caller_count": 4,
+            "callee_count": 0,
+            "callers": [
+              {
+                "id": "lib/response.js::res.status#method",
+                "name": "status",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 67,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  69
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "lib/response.js::res.json#method",
+                "name": "json",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 250,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  271
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "lib/response.js::res.jsonp#method",
+                "name": "jsonp",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 293,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  314
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "lib/response.js::res.cookie#method",
+                "name": "cookie",
+                "kind": "method",
+                "file": "lib/response.js",
+                "line": 862,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  872
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              }
+            ],
+            "callees": [],
+            "dispatches": [],
+            "direct_caller_count": 4,
+            "callers_by_depth": {
+              "1": 4
+            },
+            "direct_callee_count": 0,
+            "callees_by_depth": {},
+            "call_sites": [
+              "lib/response.js:69",
+              "lib/response.js:271",
+              "lib/response.js:314",
+              "lib/response.js:872"
+            ],
+            "call_sites_total": 4,
+            "call_sites_truncated": false,
+            "call_sites_unknown_callers": 0,
+            "call_lines_unknown_count": 0,
+            "call_lines_basis": "name_in_caller_body"
+          },
+          "missing": [],
+          "spurious": [
+            [
+              "lib/response.js",
+              "cookie"
+            ],
+            [
+              "lib/response.js",
+              "json"
+            ],
+            [
+              "lib/response.js",
+              "status"
+            ]
+          ],
+          "line_disagreements": [],
+          "missing_sites": null,
+          "spurious_sites": null,
+          "source_bytes": "not_provided",
+          "verified_call_sites": []
+        }
+      ]
+    },
+    {
+      "case": "heldout_ts",
+      "state": "original",
+      "tool": "astrograph",
+      "index": {
+        "repo": "local/heldout_ts-b388658b",
+        "file_count": 4,
+        "symbol_count": 15
+      },
+      "trials": [
+        {
+          "request": {
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_ts",
+            "symbol_id": "charge.ts::charge#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 9.646,
+          "response_text_tokens": 411,
+          "response_bytes": 1859,
+          "result": {
+            "call_lines_basis": "resolved_binding",
+            "caller_count": 2,
+            "callers": [
+              {
+                "call_lines": [
+                  7
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 311,
+                    "end_line": 7,
+                    "excerpt": "charge(cents)",
+                    "path": "charge.ts",
+                    "start_byte": 298,
+                    "start_line": 7
+                  },
+                  {
+                    "end_byte": 328,
+                    "end_line": 7,
+                    "excerpt": "forward(cents)",
+                    "path": "charge.ts",
+                    "start_byte": 314,
+                    "start_line": 7
+                  }
+                ],
+                "file": "charge.ts",
+                "id": "charge.ts::invoice#function",
+                "line": 6,
+                "name": "invoice",
+                "target": "charge.ts::charge#function"
+              },
+              {
+                "call_lines": [
+                  2
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 93,
+                    "end_line": 2,
+                    "excerpt": "subtotal(7)",
+                    "path": "ticket.ts",
+                    "start_byte": 82,
+                    "start_line": 2
+                  }
+                ],
+                "file": "ticket.ts",
+                "id": "ticket.ts::receipt#function",
+                "line": 2,
+                "name": "receipt",
+                "target": "charge.ts::charge#function"
+              }
+            ],
+            "coverage": "supported_subset",
+            "depth": 1,
+            "depth_reached": 1,
+            "direct_caller_count": 2,
+            "direction": "callers",
+            "limits": [
+              "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+              "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+              "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+              "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+              "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+              "Files are read live and rechecked before publication; concurrent edits can require a retry"
+            ],
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_ts",
+            "skipped_files": [],
+            "symbol": {
+              "file": "charge.ts",
+              "id": "charge.ts::charge#function",
+              "line": 3,
+              "name": "charge"
+            }
+          },
+          "missing": [],
+          "spurious": [],
+          "line_disagreements": [],
+          "missing_sites": [],
+          "spurious_sites": [],
+          "source_bytes": "exact",
+          "verified_call_sites": [
+            {
+              "path": "charge.ts",
+              "start_byte": 298,
+              "end_byte": 311,
+              "line": 7,
+              "sha256": "4f870bccaee6d20c7004d2c8c0b0060708643b079b4b74b58859efc0547597ca"
+            },
+            {
+              "path": "charge.ts",
+              "start_byte": 314,
+              "end_byte": 328,
+              "line": 7,
+              "sha256": "ef9b7b28ecd581848e80c866dcb5866625e7888de68eb6a3e9eac6a266b5841e"
+            },
+            {
+              "path": "ticket.ts",
+              "start_byte": 82,
+              "end_byte": 93,
+              "line": 2,
+              "sha256": "ef6a6df79126588d1cbe723cd366158099eebe69e41e83aa673b4f21ff0e142a"
+            }
+          ]
+        },
+        {
+          "request": {
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_ts",
+            "symbol_id": "charge.ts::charge#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 7.807,
+          "response_text_tokens": 411,
+          "response_bytes": 1859,
+          "result": {
+            "call_lines_basis": "resolved_binding",
+            "caller_count": 2,
+            "callers": [
+              {
+                "call_lines": [
+                  7
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 311,
+                    "end_line": 7,
+                    "excerpt": "charge(cents)",
+                    "path": "charge.ts",
+                    "start_byte": 298,
+                    "start_line": 7
+                  },
+                  {
+                    "end_byte": 328,
+                    "end_line": 7,
+                    "excerpt": "forward(cents)",
+                    "path": "charge.ts",
+                    "start_byte": 314,
+                    "start_line": 7
+                  }
+                ],
+                "file": "charge.ts",
+                "id": "charge.ts::invoice#function",
+                "line": 6,
+                "name": "invoice",
+                "target": "charge.ts::charge#function"
+              },
+              {
+                "call_lines": [
+                  2
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 93,
+                    "end_line": 2,
+                    "excerpt": "subtotal(7)",
+                    "path": "ticket.ts",
+                    "start_byte": 82,
+                    "start_line": 2
+                  }
+                ],
+                "file": "ticket.ts",
+                "id": "ticket.ts::receipt#function",
+                "line": 2,
+                "name": "receipt",
+                "target": "charge.ts::charge#function"
+              }
+            ],
+            "coverage": "supported_subset",
+            "depth": 1,
+            "depth_reached": 1,
+            "direct_caller_count": 2,
+            "direction": "callers",
+            "limits": [
+              "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+              "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+              "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+              "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+              "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+              "Files are read live and rechecked before publication; concurrent edits can require a retry"
+            ],
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_ts",
+            "skipped_files": [],
+            "symbol": {
+              "file": "charge.ts",
+              "id": "charge.ts::charge#function",
+              "line": 3,
+              "name": "charge"
+            }
+          },
+          "missing": [],
+          "spurious": [],
+          "line_disagreements": [],
+          "missing_sites": [],
+          "spurious_sites": [],
+          "source_bytes": "exact",
+          "verified_call_sites": [
+            {
+              "path": "charge.ts",
+              "start_byte": 298,
+              "end_byte": 311,
+              "line": 7,
+              "sha256": "4f870bccaee6d20c7004d2c8c0b0060708643b079b4b74b58859efc0547597ca"
+            },
+            {
+              "path": "charge.ts",
+              "start_byte": 314,
+              "end_byte": 328,
+              "line": 7,
+              "sha256": "ef9b7b28ecd581848e80c866dcb5866625e7888de68eb6a3e9eac6a266b5841e"
+            },
+            {
+              "path": "ticket.ts",
+              "start_byte": 82,
+              "end_byte": 93,
+              "line": 2,
+              "sha256": "ef6a6df79126588d1cbe723cd366158099eebe69e41e83aa673b4f21ff0e142a"
+            }
+          ]
+        },
+        {
+          "request": {
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_ts",
+            "symbol_id": "charge.ts::charge#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 7.738,
+          "response_text_tokens": 411,
+          "response_bytes": 1859,
+          "result": {
+            "call_lines_basis": "resolved_binding",
+            "caller_count": 2,
+            "callers": [
+              {
+                "call_lines": [
+                  7
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 311,
+                    "end_line": 7,
+                    "excerpt": "charge(cents)",
+                    "path": "charge.ts",
+                    "start_byte": 298,
+                    "start_line": 7
+                  },
+                  {
+                    "end_byte": 328,
+                    "end_line": 7,
+                    "excerpt": "forward(cents)",
+                    "path": "charge.ts",
+                    "start_byte": 314,
+                    "start_line": 7
+                  }
+                ],
+                "file": "charge.ts",
+                "id": "charge.ts::invoice#function",
+                "line": 6,
+                "name": "invoice",
+                "target": "charge.ts::charge#function"
+              },
+              {
+                "call_lines": [
+                  2
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 93,
+                    "end_line": 2,
+                    "excerpt": "subtotal(7)",
+                    "path": "ticket.ts",
+                    "start_byte": 82,
+                    "start_line": 2
+                  }
+                ],
+                "file": "ticket.ts",
+                "id": "ticket.ts::receipt#function",
+                "line": 2,
+                "name": "receipt",
+                "target": "charge.ts::charge#function"
+              }
+            ],
+            "coverage": "supported_subset",
+            "depth": 1,
+            "depth_reached": 1,
+            "direct_caller_count": 2,
+            "direction": "callers",
+            "limits": [
+              "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+              "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+              "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+              "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+              "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+              "Files are read live and rechecked before publication; concurrent edits can require a retry"
+            ],
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_ts",
+            "skipped_files": [],
+            "symbol": {
+              "file": "charge.ts",
+              "id": "charge.ts::charge#function",
+              "line": 3,
+              "name": "charge"
+            }
+          },
+          "missing": [],
+          "spurious": [],
+          "line_disagreements": [],
+          "missing_sites": [],
+          "spurious_sites": [],
+          "source_bytes": "exact",
+          "verified_call_sites": [
+            {
+              "path": "charge.ts",
+              "start_byte": 298,
+              "end_byte": 311,
+              "line": 7,
+              "sha256": "4f870bccaee6d20c7004d2c8c0b0060708643b079b4b74b58859efc0547597ca"
+            },
+            {
+              "path": "charge.ts",
+              "start_byte": 314,
+              "end_byte": 328,
+              "line": 7,
+              "sha256": "ef9b7b28ecd581848e80c866dcb5866625e7888de68eb6a3e9eac6a266b5841e"
+            },
+            {
+              "path": "ticket.ts",
+              "start_byte": 82,
+              "end_byte": 93,
+              "line": 2,
+              "sha256": "ef6a6df79126588d1cbe723cd366158099eebe69e41e83aa673b4f21ff0e142a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "heldout_ts",
+      "state": "original",
+      "tool": "jcodemunch",
+      "index": {
+        "repo": "local/heldout_ts-b388658b",
+        "file_count": 4,
+        "symbol_count": 15
+      },
+      "trials": [
+        {
+          "request": {
+            "repo": "local/heldout_ts-b388658b",
+            "symbol_id": "charge.ts::charge#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 10.889,
+          "response_text_tokens": 348,
+          "response_bytes": 1492,
+          "result": {
+            "repo": "local/heldout_ts-b388658b",
+            "symbol": {
+              "id": "charge.ts::charge#function",
+              "name": "charge",
+              "kind": "function",
+              "file": "charge.ts",
+              "line": 3
+            },
+            "direction": "callers",
+            "depth": 1,
+            "depth_reached": 1,
+            "caller_count": 3,
+            "callee_count": 0,
+            "callers": [
+              {
+                "id": "charge.ts::invoice#function",
+                "name": "invoice",
+                "kind": "function",
+                "file": "charge.ts",
+                "line": 6,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  7
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "charge.ts::rebate#function",
+                "name": "rebate",
+                "kind": "function",
+                "file": "charge.ts",
+                "line": 9,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  9
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "charge.ts::external#function",
+                "name": "external",
+                "kind": "function",
+                "file": "charge.ts",
+                "line": 10,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  10
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              }
+            ],
+            "callees": [],
+            "dispatches": [],
+            "direct_caller_count": 3,
+            "callers_by_depth": {
+              "1": 3
+            },
+            "direct_callee_count": 0,
+            "callees_by_depth": {},
+            "call_sites": [
+              "charge.ts:7",
+              "charge.ts:9",
+              "charge.ts:10"
+            ],
+            "call_sites_total": 3,
+            "call_sites_truncated": false,
+            "call_sites_unknown_callers": 0,
+            "call_lines_unknown_count": 0,
+            "call_lines_basis": "name_in_caller_body"
+          },
+          "missing": [
+            [
+              "ticket.ts",
+              "receipt"
+            ]
+          ],
+          "spurious": [
+            [
+              "charge.ts",
+              "external"
+            ],
+            [
+              "charge.ts",
+              "rebate"
+            ]
+          ],
+          "line_disagreements": [],
+          "missing_sites": null,
+          "spurious_sites": null,
+          "source_bytes": "not_provided",
+          "verified_call_sites": []
+        },
+        {
+          "request": {
+            "repo": "local/heldout_ts-b388658b",
+            "symbol_id": "charge.ts::charge#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 8.122,
+          "response_text_tokens": 348,
+          "response_bytes": 1492,
+          "result": {
+            "repo": "local/heldout_ts-b388658b",
+            "symbol": {
+              "id": "charge.ts::charge#function",
+              "name": "charge",
+              "kind": "function",
+              "file": "charge.ts",
+              "line": 3
+            },
+            "direction": "callers",
+            "depth": 1,
+            "depth_reached": 1,
+            "caller_count": 3,
+            "callee_count": 0,
+            "callers": [
+              {
+                "id": "charge.ts::invoice#function",
+                "name": "invoice",
+                "kind": "function",
+                "file": "charge.ts",
+                "line": 6,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  7
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "charge.ts::rebate#function",
+                "name": "rebate",
+                "kind": "function",
+                "file": "charge.ts",
+                "line": 9,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  9
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "charge.ts::external#function",
+                "name": "external",
+                "kind": "function",
+                "file": "charge.ts",
+                "line": 10,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  10
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              }
+            ],
+            "callees": [],
+            "dispatches": [],
+            "direct_caller_count": 3,
+            "callers_by_depth": {
+              "1": 3
+            },
+            "direct_callee_count": 0,
+            "callees_by_depth": {},
+            "call_sites": [
+              "charge.ts:7",
+              "charge.ts:9",
+              "charge.ts:10"
+            ],
+            "call_sites_total": 3,
+            "call_sites_truncated": false,
+            "call_sites_unknown_callers": 0,
+            "call_lines_unknown_count": 0,
+            "call_lines_basis": "name_in_caller_body"
+          },
+          "missing": [
+            [
+              "ticket.ts",
+              "receipt"
+            ]
+          ],
+          "spurious": [
+            [
+              "charge.ts",
+              "external"
+            ],
+            [
+              "charge.ts",
+              "rebate"
+            ]
+          ],
+          "line_disagreements": [],
+          "missing_sites": null,
+          "spurious_sites": null,
+          "source_bytes": "not_provided",
+          "verified_call_sites": []
+        },
+        {
+          "request": {
+            "repo": "local/heldout_ts-b388658b",
+            "symbol_id": "charge.ts::charge#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 8.164,
+          "response_text_tokens": 348,
+          "response_bytes": 1492,
+          "result": {
+            "repo": "local/heldout_ts-b388658b",
+            "symbol": {
+              "id": "charge.ts::charge#function",
+              "name": "charge",
+              "kind": "function",
+              "file": "charge.ts",
+              "line": 3
+            },
+            "direction": "callers",
+            "depth": 1,
+            "depth_reached": 1,
+            "caller_count": 3,
+            "callee_count": 0,
+            "callers": [
+              {
+                "id": "charge.ts::invoice#function",
+                "name": "invoice",
+                "kind": "function",
+                "file": "charge.ts",
+                "line": 6,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  7
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "charge.ts::rebate#function",
+                "name": "rebate",
+                "kind": "function",
+                "file": "charge.ts",
+                "line": 9,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  9
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "charge.ts::external#function",
+                "name": "external",
+                "kind": "function",
+                "file": "charge.ts",
+                "line": 10,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  10
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              }
+            ],
+            "callees": [],
+            "dispatches": [],
+            "direct_caller_count": 3,
+            "callers_by_depth": {
+              "1": 3
+            },
+            "direct_callee_count": 0,
+            "callees_by_depth": {},
+            "call_sites": [
+              "charge.ts:7",
+              "charge.ts:9",
+              "charge.ts:10"
+            ],
+            "call_sites_total": 3,
+            "call_sites_truncated": false,
+            "call_sites_unknown_callers": 0,
+            "call_lines_unknown_count": 0,
+            "call_lines_basis": "name_in_caller_body"
+          },
+          "missing": [
+            [
+              "ticket.ts",
+              "receipt"
+            ]
+          ],
+          "spurious": [
+            [
+              "charge.ts",
+              "external"
+            ],
+            [
+              "charge.ts",
+              "rebate"
+            ]
+          ],
+          "line_disagreements": [],
+          "missing_sites": null,
+          "spurious_sites": null,
+          "source_bytes": "not_provided",
+          "verified_call_sites": []
+        }
+      ]
+    },
+    {
+      "case": "heldout_ts",
+      "state": "edited",
+      "tool": "astrograph",
+      "index": {
+        "repo": "local/heldout_ts-b388658b",
+        "file_count": 4,
+        "symbol_count": 15
+      },
+      "trials": [
+        {
+          "request": {
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_ts",
+            "symbol_id": "charge.ts::charge#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 7.41,
+          "response_text_tokens": 340,
+          "response_bytes": 1566,
+          "result": {
+            "call_lines_basis": "resolved_binding",
+            "caller_count": 1,
+            "callers": [
+              {
+                "call_lines": [
+                  7
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 311,
+                    "end_line": 7,
+                    "excerpt": "charge(cents)",
+                    "path": "charge.ts",
+                    "start_byte": 298,
+                    "start_line": 7
+                  },
+                  {
+                    "end_byte": 328,
+                    "end_line": 7,
+                    "excerpt": "forward(cents)",
+                    "path": "charge.ts",
+                    "start_byte": 314,
+                    "start_line": 7
+                  }
+                ],
+                "file": "charge.ts",
+                "id": "charge.ts::invoice#function",
+                "line": 6,
+                "name": "invoice",
+                "target": "charge.ts::charge#function"
+              }
+            ],
+            "coverage": "supported_subset",
+            "depth": 1,
+            "depth_reached": 1,
+            "direct_caller_count": 1,
+            "direction": "callers",
+            "limits": [
+              "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+              "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+              "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+              "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+              "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+              "Files are read live and rechecked before publication; concurrent edits can require a retry"
+            ],
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_ts",
+            "skipped_files": [],
+            "symbol": {
+              "file": "charge.ts",
+              "id": "charge.ts::charge#function",
+              "line": 3,
+              "name": "charge"
+            }
+          },
+          "missing": [],
+          "spurious": [],
+          "line_disagreements": [],
+          "missing_sites": [],
+          "spurious_sites": [],
+          "source_bytes": "exact",
+          "verified_call_sites": [
+            {
+              "path": "charge.ts",
+              "start_byte": 298,
+              "end_byte": 311,
+              "line": 7,
+              "sha256": "4f870bccaee6d20c7004d2c8c0b0060708643b079b4b74b58859efc0547597ca"
+            },
+            {
+              "path": "charge.ts",
+              "start_byte": 314,
+              "end_byte": 328,
+              "line": 7,
+              "sha256": "ef9b7b28ecd581848e80c866dcb5866625e7888de68eb6a3e9eac6a266b5841e"
+            }
+          ]
+        },
+        {
+          "request": {
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_ts",
+            "symbol_id": "charge.ts::charge#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 5.819,
+          "response_text_tokens": 340,
+          "response_bytes": 1566,
+          "result": {
+            "call_lines_basis": "resolved_binding",
+            "caller_count": 1,
+            "callers": [
+              {
+                "call_lines": [
+                  7
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 311,
+                    "end_line": 7,
+                    "excerpt": "charge(cents)",
+                    "path": "charge.ts",
+                    "start_byte": 298,
+                    "start_line": 7
+                  },
+                  {
+                    "end_byte": 328,
+                    "end_line": 7,
+                    "excerpt": "forward(cents)",
+                    "path": "charge.ts",
+                    "start_byte": 314,
+                    "start_line": 7
+                  }
+                ],
+                "file": "charge.ts",
+                "id": "charge.ts::invoice#function",
+                "line": 6,
+                "name": "invoice",
+                "target": "charge.ts::charge#function"
+              }
+            ],
+            "coverage": "supported_subset",
+            "depth": 1,
+            "depth_reached": 1,
+            "direct_caller_count": 1,
+            "direction": "callers",
+            "limits": [
+              "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+              "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+              "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+              "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+              "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+              "Files are read live and rechecked before publication; concurrent edits can require a retry"
+            ],
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_ts",
+            "skipped_files": [],
+            "symbol": {
+              "file": "charge.ts",
+              "id": "charge.ts::charge#function",
+              "line": 3,
+              "name": "charge"
+            }
+          },
+          "missing": [],
+          "spurious": [],
+          "line_disagreements": [],
+          "missing_sites": [],
+          "spurious_sites": [],
+          "source_bytes": "exact",
+          "verified_call_sites": [
+            {
+              "path": "charge.ts",
+              "start_byte": 298,
+              "end_byte": 311,
+              "line": 7,
+              "sha256": "4f870bccaee6d20c7004d2c8c0b0060708643b079b4b74b58859efc0547597ca"
+            },
+            {
+              "path": "charge.ts",
+              "start_byte": 314,
+              "end_byte": 328,
+              "line": 7,
+              "sha256": "ef9b7b28ecd581848e80c866dcb5866625e7888de68eb6a3e9eac6a266b5841e"
+            }
+          ]
+        },
+        {
+          "request": {
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_ts",
+            "symbol_id": "charge.ts::charge#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 5.847,
+          "response_text_tokens": 340,
+          "response_bytes": 1566,
+          "result": {
+            "call_lines_basis": "resolved_binding",
+            "caller_count": 1,
+            "callers": [
+              {
+                "call_lines": [
+                  7
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 311,
+                    "end_line": 7,
+                    "excerpt": "charge(cents)",
+                    "path": "charge.ts",
+                    "start_byte": 298,
+                    "start_line": 7
+                  },
+                  {
+                    "end_byte": 328,
+                    "end_line": 7,
+                    "excerpt": "forward(cents)",
+                    "path": "charge.ts",
+                    "start_byte": 314,
+                    "start_line": 7
+                  }
+                ],
+                "file": "charge.ts",
+                "id": "charge.ts::invoice#function",
+                "line": 6,
+                "name": "invoice",
+                "target": "charge.ts::charge#function"
+              }
+            ],
+            "coverage": "supported_subset",
+            "depth": 1,
+            "depth_reached": 1,
+            "direct_caller_count": 1,
+            "direction": "callers",
+            "limits": [
+              "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+              "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+              "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+              "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+              "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+              "Files are read live and rechecked before publication; concurrent edits can require a retry"
+            ],
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_ts",
+            "skipped_files": [],
+            "symbol": {
+              "file": "charge.ts",
+              "id": "charge.ts::charge#function",
+              "line": 3,
+              "name": "charge"
+            }
+          },
+          "missing": [],
+          "spurious": [],
+          "line_disagreements": [],
+          "missing_sites": [],
+          "spurious_sites": [],
+          "source_bytes": "exact",
+          "verified_call_sites": [
+            {
+              "path": "charge.ts",
+              "start_byte": 298,
+              "end_byte": 311,
+              "line": 7,
+              "sha256": "4f870bccaee6d20c7004d2c8c0b0060708643b079b4b74b58859efc0547597ca"
+            },
+            {
+              "path": "charge.ts",
+              "start_byte": 314,
+              "end_byte": 328,
+              "line": 7,
+              "sha256": "ef9b7b28ecd581848e80c866dcb5866625e7888de68eb6a3e9eac6a266b5841e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "heldout_ts",
+      "state": "edited",
+      "tool": "jcodemunch",
+      "index": {
+        "repo": "local/heldout_ts-b388658b",
+        "file_count": 4,
+        "symbol_count": 15
+      },
+      "trials": [
+        {
+          "request": {
+            "repo": "local/heldout_ts-b388658b",
+            "symbol_id": "charge.ts::charge#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 13.531,
+          "response_text_tokens": 348,
+          "response_bytes": 1492,
+          "result": {
+            "repo": "local/heldout_ts-b388658b",
+            "symbol": {
+              "id": "charge.ts::charge#function",
+              "name": "charge",
+              "kind": "function",
+              "file": "charge.ts",
+              "line": 3
+            },
+            "direction": "callers",
+            "depth": 1,
+            "depth_reached": 1,
+            "caller_count": 3,
+            "callee_count": 0,
+            "callers": [
+              {
+                "id": "charge.ts::invoice#function",
+                "name": "invoice",
+                "kind": "function",
+                "file": "charge.ts",
+                "line": 6,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  7
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "charge.ts::rebate#function",
+                "name": "rebate",
+                "kind": "function",
+                "file": "charge.ts",
+                "line": 9,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  9
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "charge.ts::external#function",
+                "name": "external",
+                "kind": "function",
+                "file": "charge.ts",
+                "line": 10,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  10
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              }
+            ],
+            "callees": [],
+            "dispatches": [],
+            "direct_caller_count": 3,
+            "callers_by_depth": {
+              "1": 3
+            },
+            "direct_callee_count": 0,
+            "callees_by_depth": {},
+            "call_sites": [
+              "charge.ts:7",
+              "charge.ts:9",
+              "charge.ts:10"
+            ],
+            "call_sites_total": 3,
+            "call_sites_truncated": false,
+            "call_sites_unknown_callers": 0,
+            "call_lines_unknown_count": 0,
+            "call_lines_basis": "name_in_caller_body"
+          },
+          "missing": [],
+          "spurious": [
+            [
+              "charge.ts",
+              "external"
+            ],
+            [
+              "charge.ts",
+              "rebate"
+            ]
+          ],
+          "line_disagreements": [],
+          "missing_sites": null,
+          "spurious_sites": null,
+          "source_bytes": "not_provided",
+          "verified_call_sites": []
+        },
+        {
+          "request": {
+            "repo": "local/heldout_ts-b388658b",
+            "symbol_id": "charge.ts::charge#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 8.915,
+          "response_text_tokens": 348,
+          "response_bytes": 1492,
+          "result": {
+            "repo": "local/heldout_ts-b388658b",
+            "symbol": {
+              "id": "charge.ts::charge#function",
+              "name": "charge",
+              "kind": "function",
+              "file": "charge.ts",
+              "line": 3
+            },
+            "direction": "callers",
+            "depth": 1,
+            "depth_reached": 1,
+            "caller_count": 3,
+            "callee_count": 0,
+            "callers": [
+              {
+                "id": "charge.ts::invoice#function",
+                "name": "invoice",
+                "kind": "function",
+                "file": "charge.ts",
+                "line": 6,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  7
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "charge.ts::rebate#function",
+                "name": "rebate",
+                "kind": "function",
+                "file": "charge.ts",
+                "line": 9,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  9
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "charge.ts::external#function",
+                "name": "external",
+                "kind": "function",
+                "file": "charge.ts",
+                "line": 10,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  10
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              }
+            ],
+            "callees": [],
+            "dispatches": [],
+            "direct_caller_count": 3,
+            "callers_by_depth": {
+              "1": 3
+            },
+            "direct_callee_count": 0,
+            "callees_by_depth": {},
+            "call_sites": [
+              "charge.ts:7",
+              "charge.ts:9",
+              "charge.ts:10"
+            ],
+            "call_sites_total": 3,
+            "call_sites_truncated": false,
+            "call_sites_unknown_callers": 0,
+            "call_lines_unknown_count": 0,
+            "call_lines_basis": "name_in_caller_body"
+          },
+          "missing": [],
+          "spurious": [
+            [
+              "charge.ts",
+              "external"
+            ],
+            [
+              "charge.ts",
+              "rebate"
+            ]
+          ],
+          "line_disagreements": [],
+          "missing_sites": null,
+          "spurious_sites": null,
+          "source_bytes": "not_provided",
+          "verified_call_sites": []
+        },
+        {
+          "request": {
+            "repo": "local/heldout_ts-b388658b",
+            "symbol_id": "charge.ts::charge#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 9.714,
+          "response_text_tokens": 348,
+          "response_bytes": 1492,
+          "result": {
+            "repo": "local/heldout_ts-b388658b",
+            "symbol": {
+              "id": "charge.ts::charge#function",
+              "name": "charge",
+              "kind": "function",
+              "file": "charge.ts",
+              "line": 3
+            },
+            "direction": "callers",
+            "depth": 1,
+            "depth_reached": 1,
+            "caller_count": 3,
+            "callee_count": 0,
+            "callers": [
+              {
+                "id": "charge.ts::invoice#function",
+                "name": "invoice",
+                "kind": "function",
+                "file": "charge.ts",
+                "line": 6,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  7
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "charge.ts::rebate#function",
+                "name": "rebate",
+                "kind": "function",
+                "file": "charge.ts",
+                "line": 9,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  9
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "charge.ts::external#function",
+                "name": "external",
+                "kind": "function",
+                "file": "charge.ts",
+                "line": 10,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  10
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              }
+            ],
+            "callees": [],
+            "dispatches": [],
+            "direct_caller_count": 3,
+            "callers_by_depth": {
+              "1": 3
+            },
+            "direct_callee_count": 0,
+            "callees_by_depth": {},
+            "call_sites": [
+              "charge.ts:7",
+              "charge.ts:9",
+              "charge.ts:10"
+            ],
+            "call_sites_total": 3,
+            "call_sites_truncated": false,
+            "call_sites_unknown_callers": 0,
+            "call_lines_unknown_count": 0,
+            "call_lines_basis": "name_in_caller_body"
+          },
+          "missing": [],
+          "spurious": [
+            [
+              "charge.ts",
+              "external"
+            ],
+            [
+              "charge.ts",
+              "rebate"
+            ]
+          ],
+          "line_disagreements": [],
+          "missing_sites": null,
+          "spurious_sites": null,
+          "source_bytes": "not_provided",
+          "verified_call_sites": []
+        }
+      ]
+    },
+    {
+      "case": "heldout_js",
+      "state": "original",
+      "tool": "astrograph",
+      "index": {
+        "repo": "local/heldout_js-02373156",
+        "file_count": 4,
+        "symbol_count": 15
+      },
+      "trials": [
+        {
+          "request": {
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_js",
+            "symbol_id": "route.js::lookup#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 11.741,
+          "response_text_tokens": 448,
+          "response_bytes": 2003,
+          "result": {
+            "call_lines_basis": "resolved_binding",
+            "caller_count": 3,
+            "callers": [
+              {
+                "call_lines": [
+                  2
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 91,
+                    "end_line": 2,
+                    "excerpt": "find(key)",
+                    "path": "page.js",
+                    "start_byte": 82,
+                    "start_line": 2
+                  }
+                ],
+                "file": "page.js",
+                "id": "page.js::screen#function",
+                "line": 2,
+                "name": "screen",
+                "target": "route.js::lookup#function"
+              },
+              {
+                "call_lines": [
+                  4
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 173,
+                    "end_line": 4,
+                    "excerpt": "lookup(key)",
+                    "path": "route.js",
+                    "start_byte": 162,
+                    "start_line": 4
+                  }
+                ],
+                "file": "route.js",
+                "id": "route.js::direct#function",
+                "line": 4,
+                "name": "direct",
+                "target": "route.js::lookup#function"
+              },
+              {
+                "call_lines": [
+                  5
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 226,
+                    "end_line": 5,
+                    "excerpt": "dispatch(key)",
+                    "path": "route.js",
+                    "start_byte": 213,
+                    "start_line": 5
+                  }
+                ],
+                "file": "route.js",
+                "id": "route.js::later#function",
+                "line": 5,
+                "name": "later",
+                "target": "route.js::lookup#function"
+              }
+            ],
+            "coverage": "supported_subset",
+            "depth": 1,
+            "depth_reached": 1,
+            "direct_caller_count": 3,
+            "direction": "callers",
+            "limits": [
+              "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+              "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+              "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+              "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+              "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+              "Files are read live and rechecked before publication; concurrent edits can require a retry"
+            ],
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_js",
+            "skipped_files": [],
+            "symbol": {
+              "file": "route.js",
+              "id": "route.js::lookup#function",
+              "line": 2,
+              "name": "lookup"
+            }
+          },
+          "missing": [],
+          "spurious": [],
+          "line_disagreements": [],
+          "missing_sites": [],
+          "spurious_sites": [],
+          "source_bytes": "exact",
+          "verified_call_sites": [
+            {
+              "path": "page.js",
+              "start_byte": 82,
+              "end_byte": 91,
+              "line": 2,
+              "sha256": "cb4ea0265e0b3d0e9c197423a1cd2bf11c5462ef8ca8c24f77d9d50515164bc3"
+            },
+            {
+              "path": "route.js",
+              "start_byte": 162,
+              "end_byte": 173,
+              "line": 4,
+              "sha256": "b5c984a537a2597ef13f2af1205998b6c8319865ce91b9e40bfb1932a4e95424"
+            },
+            {
+              "path": "route.js",
+              "start_byte": 213,
+              "end_byte": 226,
+              "line": 5,
+              "sha256": "9e281217a9264bf87189be7a1b592cd430d097e92598ded2bf571726cbd47290"
+            }
+          ]
+        },
+        {
+          "request": {
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_js",
+            "symbol_id": "route.js::lookup#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 7.703,
+          "response_text_tokens": 448,
+          "response_bytes": 2003,
+          "result": {
+            "call_lines_basis": "resolved_binding",
+            "caller_count": 3,
+            "callers": [
+              {
+                "call_lines": [
+                  2
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 91,
+                    "end_line": 2,
+                    "excerpt": "find(key)",
+                    "path": "page.js",
+                    "start_byte": 82,
+                    "start_line": 2
+                  }
+                ],
+                "file": "page.js",
+                "id": "page.js::screen#function",
+                "line": 2,
+                "name": "screen",
+                "target": "route.js::lookup#function"
+              },
+              {
+                "call_lines": [
+                  4
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 173,
+                    "end_line": 4,
+                    "excerpt": "lookup(key)",
+                    "path": "route.js",
+                    "start_byte": 162,
+                    "start_line": 4
+                  }
+                ],
+                "file": "route.js",
+                "id": "route.js::direct#function",
+                "line": 4,
+                "name": "direct",
+                "target": "route.js::lookup#function"
+              },
+              {
+                "call_lines": [
+                  5
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 226,
+                    "end_line": 5,
+                    "excerpt": "dispatch(key)",
+                    "path": "route.js",
+                    "start_byte": 213,
+                    "start_line": 5
+                  }
+                ],
+                "file": "route.js",
+                "id": "route.js::later#function",
+                "line": 5,
+                "name": "later",
+                "target": "route.js::lookup#function"
+              }
+            ],
+            "coverage": "supported_subset",
+            "depth": 1,
+            "depth_reached": 1,
+            "direct_caller_count": 3,
+            "direction": "callers",
+            "limits": [
+              "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+              "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+              "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+              "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+              "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+              "Files are read live and rechecked before publication; concurrent edits can require a retry"
+            ],
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_js",
+            "skipped_files": [],
+            "symbol": {
+              "file": "route.js",
+              "id": "route.js::lookup#function",
+              "line": 2,
+              "name": "lookup"
+            }
+          },
+          "missing": [],
+          "spurious": [],
+          "line_disagreements": [],
+          "missing_sites": [],
+          "spurious_sites": [],
+          "source_bytes": "exact",
+          "verified_call_sites": [
+            {
+              "path": "page.js",
+              "start_byte": 82,
+              "end_byte": 91,
+              "line": 2,
+              "sha256": "cb4ea0265e0b3d0e9c197423a1cd2bf11c5462ef8ca8c24f77d9d50515164bc3"
+            },
+            {
+              "path": "route.js",
+              "start_byte": 162,
+              "end_byte": 173,
+              "line": 4,
+              "sha256": "b5c984a537a2597ef13f2af1205998b6c8319865ce91b9e40bfb1932a4e95424"
+            },
+            {
+              "path": "route.js",
+              "start_byte": 213,
+              "end_byte": 226,
+              "line": 5,
+              "sha256": "9e281217a9264bf87189be7a1b592cd430d097e92598ded2bf571726cbd47290"
+            }
+          ]
+        },
+        {
+          "request": {
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_js",
+            "symbol_id": "route.js::lookup#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 7.72,
+          "response_text_tokens": 448,
+          "response_bytes": 2003,
+          "result": {
+            "call_lines_basis": "resolved_binding",
+            "caller_count": 3,
+            "callers": [
+              {
+                "call_lines": [
+                  2
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 91,
+                    "end_line": 2,
+                    "excerpt": "find(key)",
+                    "path": "page.js",
+                    "start_byte": 82,
+                    "start_line": 2
+                  }
+                ],
+                "file": "page.js",
+                "id": "page.js::screen#function",
+                "line": 2,
+                "name": "screen",
+                "target": "route.js::lookup#function"
+              },
+              {
+                "call_lines": [
+                  4
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 173,
+                    "end_line": 4,
+                    "excerpt": "lookup(key)",
+                    "path": "route.js",
+                    "start_byte": 162,
+                    "start_line": 4
+                  }
+                ],
+                "file": "route.js",
+                "id": "route.js::direct#function",
+                "line": 4,
+                "name": "direct",
+                "target": "route.js::lookup#function"
+              },
+              {
+                "call_lines": [
+                  5
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 226,
+                    "end_line": 5,
+                    "excerpt": "dispatch(key)",
+                    "path": "route.js",
+                    "start_byte": 213,
+                    "start_line": 5
+                  }
+                ],
+                "file": "route.js",
+                "id": "route.js::later#function",
+                "line": 5,
+                "name": "later",
+                "target": "route.js::lookup#function"
+              }
+            ],
+            "coverage": "supported_subset",
+            "depth": 1,
+            "depth_reached": 1,
+            "direct_caller_count": 3,
+            "direction": "callers",
+            "limits": [
+              "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+              "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+              "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+              "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+              "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+              "Files are read live and rechecked before publication; concurrent edits can require a retry"
+            ],
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_js",
+            "skipped_files": [],
+            "symbol": {
+              "file": "route.js",
+              "id": "route.js::lookup#function",
+              "line": 2,
+              "name": "lookup"
+            }
+          },
+          "missing": [],
+          "spurious": [],
+          "line_disagreements": [],
+          "missing_sites": [],
+          "spurious_sites": [],
+          "source_bytes": "exact",
+          "verified_call_sites": [
+            {
+              "path": "page.js",
+              "start_byte": 82,
+              "end_byte": 91,
+              "line": 2,
+              "sha256": "cb4ea0265e0b3d0e9c197423a1cd2bf11c5462ef8ca8c24f77d9d50515164bc3"
+            },
+            {
+              "path": "route.js",
+              "start_byte": 162,
+              "end_byte": 173,
+              "line": 4,
+              "sha256": "b5c984a537a2597ef13f2af1205998b6c8319865ce91b9e40bfb1932a4e95424"
+            },
+            {
+              "path": "route.js",
+              "start_byte": 213,
+              "end_byte": 226,
+              "line": 5,
+              "sha256": "9e281217a9264bf87189be7a1b592cd430d097e92598ded2bf571726cbd47290"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "heldout_js",
+      "state": "original",
+      "tool": "jcodemunch",
+      "index": {
+        "repo": "local/heldout_js-02373156",
+        "file_count": 4,
+        "symbol_count": 15
+      },
+      "trials": [
+        {
+          "request": {
+            "repo": "local/heldout_js-02373156",
+            "symbol_id": "route.js::lookup#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 10.268,
+          "response_text_tokens": 346,
+          "response_bytes": 1478,
+          "result": {
+            "repo": "local/heldout_js-02373156",
+            "symbol": {
+              "id": "route.js::lookup#function",
+              "name": "lookup",
+              "kind": "function",
+              "file": "route.js",
+              "line": 2
+            },
+            "direction": "callers",
+            "depth": 1,
+            "depth_reached": 1,
+            "caller_count": 3,
+            "callee_count": 0,
+            "callers": [
+              {
+                "id": "route.js::direct#function",
+                "name": "direct",
+                "kind": "function",
+                "file": "route.js",
+                "line": 4,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  4
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "route.js::alternate#function",
+                "name": "alternate",
+                "kind": "function",
+                "file": "route.js",
+                "line": 6,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  6
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "route.js::shadow#function",
+                "name": "shadow",
+                "kind": "function",
+                "file": "route.js",
+                "line": 7,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  7
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              }
+            ],
+            "callees": [],
+            "dispatches": [],
+            "direct_caller_count": 3,
+            "callers_by_depth": {
+              "1": 3
+            },
+            "direct_callee_count": 0,
+            "callees_by_depth": {},
+            "call_sites": [
+              "route.js:4",
+              "route.js:6",
+              "route.js:7"
+            ],
+            "call_sites_total": 3,
+            "call_sites_truncated": false,
+            "call_sites_unknown_callers": 0,
+            "call_lines_unknown_count": 0,
+            "call_lines_basis": "name_in_caller_body"
+          },
+          "missing": [
+            [
+              "page.js",
+              "screen"
+            ],
+            [
+              "route.js",
+              "later"
+            ]
+          ],
+          "spurious": [
+            [
+              "route.js",
+              "alternate"
+            ],
+            [
+              "route.js",
+              "shadow"
+            ]
+          ],
+          "line_disagreements": [],
+          "missing_sites": null,
+          "spurious_sites": null,
+          "source_bytes": "not_provided",
+          "verified_call_sites": []
+        },
+        {
+          "request": {
+            "repo": "local/heldout_js-02373156",
+            "symbol_id": "route.js::lookup#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 8.708,
+          "response_text_tokens": 346,
+          "response_bytes": 1478,
+          "result": {
+            "repo": "local/heldout_js-02373156",
+            "symbol": {
+              "id": "route.js::lookup#function",
+              "name": "lookup",
+              "kind": "function",
+              "file": "route.js",
+              "line": 2
+            },
+            "direction": "callers",
+            "depth": 1,
+            "depth_reached": 1,
+            "caller_count": 3,
+            "callee_count": 0,
+            "callers": [
+              {
+                "id": "route.js::direct#function",
+                "name": "direct",
+                "kind": "function",
+                "file": "route.js",
+                "line": 4,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  4
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "route.js::alternate#function",
+                "name": "alternate",
+                "kind": "function",
+                "file": "route.js",
+                "line": 6,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  6
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "route.js::shadow#function",
+                "name": "shadow",
+                "kind": "function",
+                "file": "route.js",
+                "line": 7,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  7
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              }
+            ],
+            "callees": [],
+            "dispatches": [],
+            "direct_caller_count": 3,
+            "callers_by_depth": {
+              "1": 3
+            },
+            "direct_callee_count": 0,
+            "callees_by_depth": {},
+            "call_sites": [
+              "route.js:4",
+              "route.js:6",
+              "route.js:7"
+            ],
+            "call_sites_total": 3,
+            "call_sites_truncated": false,
+            "call_sites_unknown_callers": 0,
+            "call_lines_unknown_count": 0,
+            "call_lines_basis": "name_in_caller_body"
+          },
+          "missing": [
+            [
+              "page.js",
+              "screen"
+            ],
+            [
+              "route.js",
+              "later"
+            ]
+          ],
+          "spurious": [
+            [
+              "route.js",
+              "alternate"
+            ],
+            [
+              "route.js",
+              "shadow"
+            ]
+          ],
+          "line_disagreements": [],
+          "missing_sites": null,
+          "spurious_sites": null,
+          "source_bytes": "not_provided",
+          "verified_call_sites": []
+        },
+        {
+          "request": {
+            "repo": "local/heldout_js-02373156",
+            "symbol_id": "route.js::lookup#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 8.319,
+          "response_text_tokens": 346,
+          "response_bytes": 1478,
+          "result": {
+            "repo": "local/heldout_js-02373156",
+            "symbol": {
+              "id": "route.js::lookup#function",
+              "name": "lookup",
+              "kind": "function",
+              "file": "route.js",
+              "line": 2
+            },
+            "direction": "callers",
+            "depth": 1,
+            "depth_reached": 1,
+            "caller_count": 3,
+            "callee_count": 0,
+            "callers": [
+              {
+                "id": "route.js::direct#function",
+                "name": "direct",
+                "kind": "function",
+                "file": "route.js",
+                "line": 4,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  4
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "route.js::alternate#function",
+                "name": "alternate",
+                "kind": "function",
+                "file": "route.js",
+                "line": 6,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  6
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "route.js::shadow#function",
+                "name": "shadow",
+                "kind": "function",
+                "file": "route.js",
+                "line": 7,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  7
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              }
+            ],
+            "callees": [],
+            "dispatches": [],
+            "direct_caller_count": 3,
+            "callers_by_depth": {
+              "1": 3
+            },
+            "direct_callee_count": 0,
+            "callees_by_depth": {},
+            "call_sites": [
+              "route.js:4",
+              "route.js:6",
+              "route.js:7"
+            ],
+            "call_sites_total": 3,
+            "call_sites_truncated": false,
+            "call_sites_unknown_callers": 0,
+            "call_lines_unknown_count": 0,
+            "call_lines_basis": "name_in_caller_body"
+          },
+          "missing": [
+            [
+              "page.js",
+              "screen"
+            ],
+            [
+              "route.js",
+              "later"
+            ]
+          ],
+          "spurious": [
+            [
+              "route.js",
+              "alternate"
+            ],
+            [
+              "route.js",
+              "shadow"
+            ]
+          ],
+          "line_disagreements": [],
+          "missing_sites": null,
+          "spurious_sites": null,
+          "source_bytes": "not_provided",
+          "verified_call_sites": []
+        }
+      ]
+    },
+    {
+      "case": "heldout_js",
+      "state": "edited",
+      "tool": "astrograph",
+      "index": {
+        "repo": "local/heldout_js-02373156",
+        "file_count": 4,
+        "symbol_count": 15
+      },
+      "trials": [
+        {
+          "request": {
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_js",
+            "symbol_id": "route.js::lookup#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 7.09,
+          "response_text_tokens": 378,
+          "response_bytes": 1714,
+          "result": {
+            "call_lines_basis": "resolved_binding",
+            "caller_count": 2,
+            "callers": [
+              {
+                "call_lines": [
+                  2
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 91,
+                    "end_line": 2,
+                    "excerpt": "find(key)",
+                    "path": "page.js",
+                    "start_byte": 82,
+                    "start_line": 2
+                  }
+                ],
+                "file": "page.js",
+                "id": "page.js::screen#function",
+                "line": 2,
+                "name": "screen",
+                "target": "route.js::lookup#function"
+              },
+              {
+                "call_lines": [
+                  5
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 234,
+                    "end_line": 5,
+                    "excerpt": "dispatch(key)",
+                    "path": "route.js",
+                    "start_byte": 221,
+                    "start_line": 5
+                  }
+                ],
+                "file": "route.js",
+                "id": "route.js::later#function",
+                "line": 5,
+                "name": "later",
+                "target": "route.js::lookup#function"
+              }
+            ],
+            "coverage": "supported_subset",
+            "depth": 1,
+            "depth_reached": 1,
+            "direct_caller_count": 2,
+            "direction": "callers",
+            "limits": [
+              "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+              "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+              "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+              "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+              "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+              "Files are read live and rechecked before publication; concurrent edits can require a retry"
+            ],
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_js",
+            "skipped_files": [],
+            "symbol": {
+              "file": "route.js",
+              "id": "route.js::lookup#function",
+              "line": 2,
+              "name": "lookup"
+            }
+          },
+          "missing": [],
+          "spurious": [],
+          "line_disagreements": [],
+          "missing_sites": [],
+          "spurious_sites": [],
+          "source_bytes": "exact",
+          "verified_call_sites": [
+            {
+              "path": "page.js",
+              "start_byte": 82,
+              "end_byte": 91,
+              "line": 2,
+              "sha256": "cb4ea0265e0b3d0e9c197423a1cd2bf11c5462ef8ca8c24f77d9d50515164bc3"
+            },
+            {
+              "path": "route.js",
+              "start_byte": 221,
+              "end_byte": 234,
+              "line": 5,
+              "sha256": "9e281217a9264bf87189be7a1b592cd430d097e92598ded2bf571726cbd47290"
+            }
+          ]
+        },
+        {
+          "request": {
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_js",
+            "symbol_id": "route.js::lookup#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 9.178,
+          "response_text_tokens": 378,
+          "response_bytes": 1714,
+          "result": {
+            "call_lines_basis": "resolved_binding",
+            "caller_count": 2,
+            "callers": [
+              {
+                "call_lines": [
+                  2
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 91,
+                    "end_line": 2,
+                    "excerpt": "find(key)",
+                    "path": "page.js",
+                    "start_byte": 82,
+                    "start_line": 2
+                  }
+                ],
+                "file": "page.js",
+                "id": "page.js::screen#function",
+                "line": 2,
+                "name": "screen",
+                "target": "route.js::lookup#function"
+              },
+              {
+                "call_lines": [
+                  5
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 234,
+                    "end_line": 5,
+                    "excerpt": "dispatch(key)",
+                    "path": "route.js",
+                    "start_byte": 221,
+                    "start_line": 5
+                  }
+                ],
+                "file": "route.js",
+                "id": "route.js::later#function",
+                "line": 5,
+                "name": "later",
+                "target": "route.js::lookup#function"
+              }
+            ],
+            "coverage": "supported_subset",
+            "depth": 1,
+            "depth_reached": 1,
+            "direct_caller_count": 2,
+            "direction": "callers",
+            "limits": [
+              "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+              "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+              "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+              "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+              "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+              "Files are read live and rechecked before publication; concurrent edits can require a retry"
+            ],
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_js",
+            "skipped_files": [],
+            "symbol": {
+              "file": "route.js",
+              "id": "route.js::lookup#function",
+              "line": 2,
+              "name": "lookup"
+            }
+          },
+          "missing": [],
+          "spurious": [],
+          "line_disagreements": [],
+          "missing_sites": [],
+          "spurious_sites": [],
+          "source_bytes": "exact",
+          "verified_call_sites": [
+            {
+              "path": "page.js",
+              "start_byte": 82,
+              "end_byte": 91,
+              "line": 2,
+              "sha256": "cb4ea0265e0b3d0e9c197423a1cd2bf11c5462ef8ca8c24f77d9d50515164bc3"
+            },
+            {
+              "path": "route.js",
+              "start_byte": 221,
+              "end_byte": 234,
+              "line": 5,
+              "sha256": "9e281217a9264bf87189be7a1b592cd430d097e92598ded2bf571726cbd47290"
+            }
+          ]
+        },
+        {
+          "request": {
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_js",
+            "symbol_id": "route.js::lookup#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 7.697,
+          "response_text_tokens": 378,
+          "response_bytes": 1714,
+          "result": {
+            "call_lines_basis": "resolved_binding",
+            "caller_count": 2,
+            "callers": [
+              {
+                "call_lines": [
+                  2
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 91,
+                    "end_line": 2,
+                    "excerpt": "find(key)",
+                    "path": "page.js",
+                    "start_byte": 82,
+                    "start_line": 2
+                  }
+                ],
+                "file": "page.js",
+                "id": "page.js::screen#function",
+                "line": 2,
+                "name": "screen",
+                "target": "route.js::lookup#function"
+              },
+              {
+                "call_lines": [
+                  5
+                ],
+                "call_sites": [
+                  {
+                    "end_byte": 234,
+                    "end_line": 5,
+                    "excerpt": "dispatch(key)",
+                    "path": "route.js",
+                    "start_byte": 221,
+                    "start_line": 5
+                  }
+                ],
+                "file": "route.js",
+                "id": "route.js::later#function",
+                "line": 5,
+                "name": "later",
+                "target": "route.js::lookup#function"
+              }
+            ],
+            "coverage": "supported_subset",
+            "depth": 1,
+            "depth_reached": 1,
+            "direct_caller_count": 2,
+            "direction": "callers",
+            "limits": [
+              "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+              "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+              "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+              "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+              "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+              "Files are read live and rechecked before publication; concurrent edits can require a retry"
+            ],
+            "repo": "/private/tmp/caller-b-matched-verified/heldout_js",
+            "skipped_files": [],
+            "symbol": {
+              "file": "route.js",
+              "id": "route.js::lookup#function",
+              "line": 2,
+              "name": "lookup"
+            }
+          },
+          "missing": [],
+          "spurious": [],
+          "line_disagreements": [],
+          "missing_sites": [],
+          "spurious_sites": [],
+          "source_bytes": "exact",
+          "verified_call_sites": [
+            {
+              "path": "page.js",
+              "start_byte": 82,
+              "end_byte": 91,
+              "line": 2,
+              "sha256": "cb4ea0265e0b3d0e9c197423a1cd2bf11c5462ef8ca8c24f77d9d50515164bc3"
+            },
+            {
+              "path": "route.js",
+              "start_byte": 221,
+              "end_byte": 234,
+              "line": 5,
+              "sha256": "9e281217a9264bf87189be7a1b592cd430d097e92598ded2bf571726cbd47290"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": "heldout_js",
+      "state": "edited",
+      "tool": "jcodemunch",
+      "index": {
+        "repo": "local/heldout_js-02373156",
+        "file_count": 4,
+        "symbol_count": 15
+      },
+      "trials": [
+        {
+          "request": {
+            "repo": "local/heldout_js-02373156",
+            "symbol_id": "route.js::lookup#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 12.943,
+          "response_text_tokens": 281,
+          "response_bytes": 1204,
+          "result": {
+            "repo": "local/heldout_js-02373156",
+            "symbol": {
+              "id": "route.js::lookup#function",
+              "name": "lookup",
+              "kind": "function",
+              "file": "route.js",
+              "line": 2
+            },
+            "direction": "callers",
+            "depth": 1,
+            "depth_reached": 1,
+            "caller_count": 2,
+            "callee_count": 0,
+            "callers": [
+              {
+                "id": "route.js::alternate#function",
+                "name": "alternate",
+                "kind": "function",
+                "file": "route.js",
+                "line": 6,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  6
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "route.js::shadow#function",
+                "name": "shadow",
+                "kind": "function",
+                "file": "route.js",
+                "line": 7,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  7
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              }
+            ],
+            "callees": [],
+            "dispatches": [],
+            "direct_caller_count": 2,
+            "callers_by_depth": {
+              "1": 2
+            },
+            "direct_callee_count": 0,
+            "callees_by_depth": {},
+            "call_sites": [
+              "route.js:6",
+              "route.js:7"
+            ],
+            "call_sites_total": 2,
+            "call_sites_truncated": false,
+            "call_sites_unknown_callers": 0,
+            "call_lines_unknown_count": 0,
+            "call_lines_basis": "name_in_caller_body"
+          },
+          "missing": [
+            [
+              "page.js",
+              "screen"
+            ],
+            [
+              "route.js",
+              "later"
+            ]
+          ],
+          "spurious": [
+            [
+              "route.js",
+              "alternate"
+            ],
+            [
+              "route.js",
+              "shadow"
+            ]
+          ],
+          "line_disagreements": [],
+          "missing_sites": null,
+          "spurious_sites": null,
+          "source_bytes": "not_provided",
+          "verified_call_sites": []
+        },
+        {
+          "request": {
+            "repo": "local/heldout_js-02373156",
+            "symbol_id": "route.js::lookup#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 7.871,
+          "response_text_tokens": 281,
+          "response_bytes": 1204,
+          "result": {
+            "repo": "local/heldout_js-02373156",
+            "symbol": {
+              "id": "route.js::lookup#function",
+              "name": "lookup",
+              "kind": "function",
+              "file": "route.js",
+              "line": 2
+            },
+            "direction": "callers",
+            "depth": 1,
+            "depth_reached": 1,
+            "caller_count": 2,
+            "callee_count": 0,
+            "callers": [
+              {
+                "id": "route.js::alternate#function",
+                "name": "alternate",
+                "kind": "function",
+                "file": "route.js",
+                "line": 6,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  6
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "route.js::shadow#function",
+                "name": "shadow",
+                "kind": "function",
+                "file": "route.js",
+                "line": 7,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  7
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              }
+            ],
+            "callees": [],
+            "dispatches": [],
+            "direct_caller_count": 2,
+            "callers_by_depth": {
+              "1": 2
+            },
+            "direct_callee_count": 0,
+            "callees_by_depth": {},
+            "call_sites": [
+              "route.js:6",
+              "route.js:7"
+            ],
+            "call_sites_total": 2,
+            "call_sites_truncated": false,
+            "call_sites_unknown_callers": 0,
+            "call_lines_unknown_count": 0,
+            "call_lines_basis": "name_in_caller_body"
+          },
+          "missing": [
+            [
+              "page.js",
+              "screen"
+            ],
+            [
+              "route.js",
+              "later"
+            ]
+          ],
+          "spurious": [
+            [
+              "route.js",
+              "alternate"
+            ],
+            [
+              "route.js",
+              "shadow"
+            ]
+          ],
+          "line_disagreements": [],
+          "missing_sites": null,
+          "spurious_sites": null,
+          "source_bytes": "not_provided",
+          "verified_call_sites": []
+        },
+        {
+          "request": {
+            "repo": "local/heldout_js-02373156",
+            "symbol_id": "route.js::lookup#function",
+            "direction": "callers",
+            "depth": 1,
+            "format": "json"
+          },
+          "latency_ms": 9.164,
+          "response_text_tokens": 281,
+          "response_bytes": 1204,
+          "result": {
+            "repo": "local/heldout_js-02373156",
+            "symbol": {
+              "id": "route.js::lookup#function",
+              "name": "lookup",
+              "kind": "function",
+              "file": "route.js",
+              "line": 2
+            },
+            "direction": "callers",
+            "depth": 1,
+            "depth_reached": 1,
+            "caller_count": 2,
+            "callee_count": 0,
+            "callers": [
+              {
+                "id": "route.js::alternate#function",
+                "name": "alternate",
+                "kind": "function",
+                "file": "route.js",
+                "line": 6,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  6
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              },
+              {
+                "id": "route.js::shadow#function",
+                "name": "shadow",
+                "kind": "function",
+                "file": "route.js",
+                "line": 7,
+                "resolution": "ast_resolved",
+                "depth": 1,
+                "call_lines": [
+                  7
+                ],
+                "call_lines_total": 1,
+                "call_lines_truncated": false,
+                "call_lines_unknown": null
+              }
+            ],
+            "callees": [],
+            "dispatches": [],
+            "direct_caller_count": 2,
+            "callers_by_depth": {
+              "1": 2
+            },
+            "direct_callee_count": 0,
+            "callees_by_depth": {},
+            "call_sites": [
+              "route.js:6",
+              "route.js:7"
+            ],
+            "call_sites_total": 2,
+            "call_sites_truncated": false,
+            "call_sites_unknown_callers": 0,
+            "call_lines_unknown_count": 0,
+            "call_lines_basis": "name_in_caller_body"
+          },
+          "missing": [
+            [
+              "page.js",
+              "screen"
+            ],
+            [
+              "route.js",
+              "later"
+            ]
+          ],
+          "spurious": [
+            [
+              "route.js",
+              "alternate"
+            ],
+            [
+              "route.js",
+              "shadow"
+            ]
+          ],
+          "line_disagreements": [],
+          "missing_sites": null,
+          "spurious_sites": null,
+          "source_bytes": "not_provided",
+          "verified_call_sites": []
+        }
+      ]
+    }
+  ]
+}

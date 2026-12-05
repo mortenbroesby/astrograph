@@ -80,5 +80,12 @@ if __name__ == "__main__":
         raise SystemExit(f"usage: {sys.argv[0]} RELEASE_BINARY")
     binary = Path(sys.argv[1])
     main(binary)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
+    import unittest
+    import test_call_hierarchy
+    test_call_hierarchy.BINARY = binary.resolve(strict=True)
+    callers = unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromModule(test_call_hierarchy))
+    if not callers.wasSuccessful():
+        raise SystemExit(1)
     check_contract(binary)
-    print("Native release stdio scenario passed")
+    print("Native release stdio and caller scenarios passed")

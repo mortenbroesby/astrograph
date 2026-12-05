@@ -1,0 +1,198 @@
+{
+  "express": {
+    "symbol_id": "lib/response.js::stringify#function",
+    "original": [
+      [
+        "lib/response.js",
+        "json",
+        [
+          271
+        ]
+      ],
+      [
+        "lib/response.js",
+        "jsonp",
+        [
+          314
+        ]
+      ]
+    ],
+    "edited": [
+      [
+        "lib/response.js",
+        "jsonp",
+        [
+          314
+        ]
+      ]
+    ],
+    "edit": [
+      "lib/response.js",
+      "var body = stringify(val, replacer, spaces, escape)",
+      "var body = JSON.stringify(val, replacer, spaces, escape)"
+    ],
+    "sites": {
+      "original": [
+        [
+          "lib/response.js",
+          271,
+          "stringify(val, replacer, spaces, escape)"
+        ],
+        [
+          "lib/response.js",
+          314,
+          "stringify(val, replacer, spaces, escape)"
+        ]
+      ],
+      "edited": [
+        [
+          "lib/response.js",
+          314,
+          "stringify(val, replacer, spaces, escape)"
+        ]
+      ]
+    }
+  },
+  "heldout_ts": {
+    "symbol_id": "charge.ts::charge#function",
+    "original": [
+      [
+        "charge.ts",
+        "invoice",
+        [
+          7
+        ]
+      ],
+      [
+        "ticket.ts",
+        "receipt",
+        [
+          2
+        ]
+      ]
+    ],
+    "edited": [
+      [
+        "charge.ts",
+        "invoice",
+        [
+          7
+        ]
+      ]
+    ],
+    "edit": [
+      "ticket.ts",
+      "return subtotal(7)",
+      "return JSON.stringify(7)"
+    ],
+    "sites": {
+      "original": [
+        [
+          "charge.ts",
+          7,
+          "charge(cents)"
+        ],
+        [
+          "charge.ts",
+          7,
+          "forward(cents)"
+        ],
+        [
+          "ticket.ts",
+          2,
+          "subtotal(7)"
+        ]
+      ],
+      "edited": [
+        [
+          "charge.ts",
+          7,
+          "charge(cents)"
+        ],
+        [
+          "charge.ts",
+          7,
+          "forward(cents)"
+        ]
+      ]
+    }
+  },
+  "heldout_js": {
+    "symbol_id": "route.js::lookup#function",
+    "original": [
+      [
+        "route.js",
+        "direct",
+        [
+          4
+        ]
+      ],
+      [
+        "route.js",
+        "later",
+        [
+          5
+        ]
+      ],
+      [
+        "page.js",
+        "screen",
+        [
+          2
+        ]
+      ]
+    ],
+    "edited": [
+      [
+        "route.js",
+        "later",
+        [
+          5
+        ]
+      ],
+      [
+        "page.js",
+        "screen",
+        [
+          2
+        ]
+      ]
+    ],
+    "edit": [
+      "route.js",
+      "return lookup(key)",
+      "return JSON.stringify(key)"
+    ],
+    "sites": {
+      "original": [
+        [
+          "route.js",
+          4,
+          "lookup(key)"
+        ],
+        [
+          "route.js",
+          5,
+          "dispatch(key)"
+        ],
+        [
+          "page.js",
+          2,
+          "find(key)"
+        ]
+      ],
+      "edited": [
+        [
+          "route.js",
+          5,
+          "dispatch(key)"
+        ],
+        [
+          "page.js",
+          2,
+          "find(key)"
+        ]
+      ]
+    }
+  }
+}
