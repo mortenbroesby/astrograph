@@ -1,1 +1,0 @@
-{"ledger.ts::tally#function":{"original":[["ledger.ts","checkout",3],["receipt.ts","printFee",2]],"edited":[["ledger.ts","checkout",3]],"edit":"replace return subtotal(2) with return 2"},"route.js::lookup#function":{"original":[["route.js","direct",2],["route.js","later",4]],"edited":[["route.js","later",4]],"edit":"replace return lookup(x) with return x in direct"}}

@@ -14,4 +14,4 @@
 - [x] 3.2 Reproduce the native wire failure, add only the caller schema, reject historical observation/schema changes and extra additions, and retain live discovery and source assertions.
 - [x] 3.3 Replay independent controller-provided original/edited JS/TS labels and rerun matched Express and original JS/TS observations after implementation. Preserve source, regression and Rust gates.
 
-Evidence, commands, measurements, limits, reversal criteria and friction: [successor integration record](../../../benchmarks/jcodemunch-matched/direct-callers/README.md#successor-integration). The checklist records local implementation and verification. Independent review, clean committed-head gates, hosted checks, commits and remote delivery remain with the controller.
+[Archived comparison, labels and replay](https://github.com/mortenbroesby/astrograph/tree/0cc2117eb12949590becdda79ace74eb3f135f41/benchmarks/jcodemunch-matched/direct-callers) · [Caller regression tests](../../../tests/test_call_hierarchy.py)

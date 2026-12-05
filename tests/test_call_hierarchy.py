@@ -11,7 +11,8 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'benchmarks'))
 from mcp_client import initialize
 
-BINARY = Path(os.environ.get('ASTROGRAPH_BINARY', 'target/debug/astrograph')).resolve()
+# None means no binary was supplied by the environment or native_stdio.py.
+BINARY = Path(os.environ['ASTROGRAPH_BINARY']).resolve() if 'ASTROGRAPH_BINARY' in os.environ else None
 FIXTURES = Path(__file__).resolve().parents[1] / 'benchmarks/jcodemunch-matched/direct-callers/fixtures'
 
 
@@ -59,6 +60,14 @@ def exact(site, root):
 
 
 class CallerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        global BINARY
+        if BINARY is None:
+            root = Path(__file__).resolve().parents[1]
+            subprocess.run(['cargo', 'build', '--locked'], cwd=root, check=True)
+            BINARY = root / 'target/debug/astrograph'
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='callers é ')
         self.root = Path(self.temp.name).resolve()
