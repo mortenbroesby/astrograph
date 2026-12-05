@@ -11,7 +11,7 @@ use std::{
 };
 
 const LIMITS: &[&str] = &[
-    "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+    "Unwritten JS/TS named function bindings (excluding shared parameters with mapped arguments); named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
     "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
     "Deferred instance-field values have no supported named caller; namespace members are not module exports; explicit JS imports from TypeScript with competing typed sources and extensionless imports with competing declaration files are unresolved",
     "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
@@ -225,11 +225,27 @@ fn analyze(
     }) {
         return Ok(None);
     }
-    // Declarator initializers and for-in/of loop heads assign bindings without
-    // producing Oxc write references. Include destructuring declarations.
+    // Declarator initializers, loop heads and mapped arguments can assign
+    // bindings without producing Oxc identifier write references. A sloppy
+    // function with simple parameters aliases its parameters through arguments;
+    // strict mode and non-simple parameter lists do not create that mapping.
     budget.visit(nodes.len())?;
     let mut assigned_vars = HashSet::new();
     for node in nodes.iter() {
+        if let AstKind::Function(function) = node.kind()
+            && function
+                .scope_id
+                .get()
+                .is_some_and(|scope| !scoping.scope_flags(scope).is_strict_mode())
+            && function.params.rest.is_none()
+            && function.params.items.iter().all(|parameter| {
+                parameter.initializer.is_none() && parameter.pattern.is_binding_identifier()
+            })
+        {
+            assigned_vars.extend(function.params.items.iter().filter_map(|parameter| {
+                parameter.pattern.get_binding_identifier()?.symbol_id.get()
+            }));
+        }
         let AstKind::VariableDeclaration(var) = node.kind() else {
             continue;
         };

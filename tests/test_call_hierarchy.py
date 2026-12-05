@@ -215,6 +215,50 @@ class CallerTests(unittest.TestCase):
                                      'chosen()' if caller['name'] == 'local' else 'alias()')
                     exact(site, self.root)
 
+    def test_function_targets_exclude_mapped_parameter_bindings(self):
+        path = self.root / 'mapped.cjs'
+        selected = 'mapped.cjs::chosen#function'
+        # In a sloppy function with simple parameters, arguments[0] and
+        # the parameter/function declaration share one mutable binding.
+        for parameters, prefix, directive, count in (
+            ('chosen', '', '', 0),
+            ('chosen, other', '', '', 0),
+            ('chosen', '', '"use strict";', 1),
+            ('chosen', '"use strict";\n', '', 1),
+            ('chosen = null', '', '', 1),
+            ('chosen, other = null', '', '', 1),
+            ('chosen, ...rest', '', '', 1),
+            ('{chosen}', '', '', 1),
+            ('[chosen]', '', '', 1),
+            ('value', '', '', 1),
+            ('chosen', '', '', 0),
+            ('value', '', '', 1),
+        ):
+            with self.subTest(parameters=parameters, prefix=prefix, directive=directive):
+                source = (prefix + f'function outer({parameters}) {{ {directive}\n'
+                          '  function chosen() {}\n'
+                          '  arguments[0] = () => "replacement";\n'
+                          '  function caller() { chosen(); }\n'
+                          '}\n')
+                path.write_text(source)
+                result = consume(self.request(selected))
+                self.assertEqual(result['coverage'], 'supported_subset')
+                self.assertEqual(result['skipped_files'], [])
+                self.assertEqual(result['direct_caller_count'], count)
+                self.assertEqual([c['name'] for c in result['callers']],
+                                 ['caller'] if count else [])
+                for caller in result['callers']:
+                    self.assertEqual(caller['file'], path.name)
+                    site, = caller['call_sites']
+                    data = source.encode()
+                    start = data.index(b'chosen();')
+                    line = data[:start].count(b'\n') + 1
+                    self.assertEqual((site['path'], site['start_byte'], site['end_byte'],
+                                      site['start_line'], site['end_line'], site['excerpt']),
+                                     (path.name, start, start + len(b'chosen()'),
+                                      line, line, 'chosen()'))
+                    exact(site, self.root)
+
     def test_returned_class_field_is_not_a_factory_call(self):
         path = self.root / 'fields.ts'
         path.write_text('export function target() {}\n'
