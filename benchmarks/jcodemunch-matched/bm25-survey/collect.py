@@ -29,7 +29,7 @@ def cases(corpus):
             for task, spans in zip(manifest['tasks'], anchors[name], strict=True)]
     held = json.loads((MATCHED / 'heldout-zustand.json').read_text())
     for case in held['queries']:
-        check_near_miss(corpus / 'zustand', case)
+        check_near_miss((corpus / 'zustand').resolve(), case)
     yield 'zustand', held['corpus']['commit'], [
         (dict(held['arguments'], query=case['query']), case['accept']) for case in held['queries']]
 

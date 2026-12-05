@@ -33,7 +33,7 @@ Use the [matched suite setup](../README.md#reproduce) to obtain the manifest, pi
 study="$PWD/benchmarks/jcodemunch-matched/bm25-survey"
 scratch=$(mktemp -d)
 mkdir "$scratch/src"
-git archive 47212da589dff8f368ebb08dd3013e77576fe31b | tar -xf - -C "$scratch/src"
+git archive 46fb379146bf1decc236ecd95daf3fabfe18502f | tar -xf - -C "$scratch/src"
 export CARGO_TARGET_DIR="$scratch/target"
 (
   cd "$scratch/src"
