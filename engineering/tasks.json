@@ -2173,5 +2173,31 @@
     ],
     "max_attempts": 2,
     "attempt_seconds": 900
+  },
+  {
+    "id": "cache-lifecycle-decision",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Determine the default for lexical and declaration caching from source-graded public stdio trials on pinned FastAPI and Zustand.",
+    "acceptance": [
+      "Replay cold, immediate repeat, restarted and post-edit requests with retained cache and scan-only controls. Pin source, binaries, corpus and oracle, retain all rows, and report paired timings and source-byte checks by mode.",
+      "Attribute warm lexical cost and retained cache growth. Compare a bounded candidate or scan fallback on both workloads with diagnostics off; quantify instrumentation limits and distinguish foreground and background work.",
+      "Require current paths, coordinates and bytes through timestamp-preserving edits, rename, delete, same-path replacement, shared worktrees and unavailable cache. Record unsupported environments and retain all failures.",
+      "Record a justified default decision for each mode and the strongest counterexample. Retain the current implementation unless the tested alternative preserves correctness and shows a reproducible benefit on its intended workload."
+    ],
+    "specs": [
+      "engineering/backlog/238.md",
+      "benchmarks/jcodemunch-matched/README.md",
+      "benchmarks/jcodemunch-matched/heldout-zustand.json"
+    ],
+    "write_roots": [
+      "benchmarks/local-index/lifecycle/",
+      "src/index.rs",
+      "src/search.rs",
+      "src/declarations.rs",
+      "rust/tests/cache.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
