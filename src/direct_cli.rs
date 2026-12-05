@@ -1,7 +1,8 @@
-use crate::{local_import, response, search};
+use crate::{local_import, response, search, source_range};
+use clap::{Parser, Subcommand, error::ErrorKind, value_parser};
 use std::ffi::{OsStr, OsString};
 use std::io::{self, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 pub(super) const HELP: &str = "\
 Usage: astrograph COMMAND [OPTIONS]
@@ -9,6 +10,7 @@ Usage: astrograph COMMAND [OPTIONS]
   search QUERY                  Search source for keywords or identifiers
   occurrences PATH SYMBOL       List case-sensitive literal matches in one file
   follow-import PATH NAME       Resolve a local TypeScript import by its bound name
+  read-source PATH FIRST LAST   Read exact source lines by inclusive range
   serve --root ABS              Start the MCP stdio server
   --version                     Print the version
 
@@ -24,69 +26,64 @@ includes import and destination. An empty search or unresolved binding exits 0.
 Invalid arguments and retrieval failures exit 2 with a diagnostic on stderr.
 ";
 
-fn number(raw: &OsStr, option: &str) -> Result<u32, String> {
-    raw.to_str()
-        .and_then(|s| s.parse().ok())
-        .ok_or_else(|| format!("{option} requires an unsigned integer"))
-}
-
 fn text<'a>(raw: &'a OsStr, label: &str) -> Result<&'a str, String> {
     raw.to_str()
         .filter(|s| !s.trim().is_empty() && s.chars().count() <= 512)
         .ok_or_else(|| format!("{label} requires 1–512 characters"))
 }
 
+#[derive(Parser)]
+#[command(name = "astrograph", no_binary_name = true, args_override_self = true)]
+struct Options {
+    #[arg(long, global = true, default_value = ".", allow_hyphen_values = true)]
+    root: PathBuf,
+    #[arg(long, global = true, value_parser = value_parser!(u32).range(1..=10))]
+    limit: Option<u32>,
+    #[arg(long, global = true, value_parser = value_parser!(u32).range(i64::from(response::MIN_RESULT_BYTES)..))]
+    max_result_bytes: Option<u32>,
+    #[command(subcommand)]
+    command: Retrieval,
+}
+
+#[derive(Subcommand)]
+enum Retrieval {
+    Search {
+        query: OsString,
+    },
+    Occurrences {
+        path: PathBuf,
+        symbol: OsString,
+    },
+    FollowImport {
+        path: PathBuf,
+        name: OsString,
+    },
+    ReadSource {
+        path: PathBuf,
+        first: usize,
+        last: usize,
+    },
+}
+
 pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
-    let mut root = Path::new(".");
-    let mut positional = Vec::new();
-    let mut limit = None;
-    let mut budget = None;
-    let mut args = args.iter().map(OsString::as_os_str);
-    while let Some(arg) = args.next() {
-        match arg.to_str() {
-            Some("--help" | "-h") => {
-                return io::stdout()
-                    .lock()
-                    .write_all(HELP.as_bytes())
-                    .map_err(|e| e.to_string());
-            }
-            Some("--") => {
-                positional.extend(args);
-                break;
-            }
-            Some(option @ ("--root" | "--limit" | "--max-result-bytes")) => {
-                let value = args
-                    .next()
-                    .ok_or_else(|| format!("missing value for {option}"))?;
-                match option {
-                    "--root" => root = Path::new(value),
-                    "--limit" => {
-                        let n = number(value, option)?;
-                        if !(1..=10).contains(&n) {
-                            return Err("--limit must be 1–10".into());
-                        }
-                        limit = Some(n as usize);
-                    }
-                    _ => {
-                        let n = number(value, option)?;
-                        if n < response::MIN_RESULT_BYTES {
-                            return Err(format!(
-                                "--max-result-bytes must be at least {}",
-                                response::MIN_RESULT_BYTES
-                            ));
-                        }
-                        budget = Some(n);
-                    }
-                }
-            }
-            Some(s) if s.starts_with('-') => {
-                return Err(format!(
-                    "unknown option {s}; use -- before a literal starting with '-'"
-                ));
-            }
-            _ => positional.push(arg),
+    let Options {
+        root,
+        limit,
+        max_result_bytes: budget,
+        command,
+    } = match Options::try_parse_from(
+        std::iter::once(OsStr::new(command)).chain(args.iter().map(OsString::as_os_str)),
+    ) {
+        Ok(options) => options,
+        Err(error) if error.kind() == ErrorKind::DisplayHelp => {
+            return io::stdout()
+                .lock()
+                .write_all(HELP.as_bytes())
+                .map_err(|error| error.to_string());
         }
-    }
+        Err(error) => return Err(error.to_string()),
+    };
+    let limit = limit.map(|value| value as usize);
     let root = root
         .canonicalize()
         .map_err(|e| format!("opening checkout {}: {e}", root.display()))?;
@@ -94,11 +91,11 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
         return Err(format!("checkout is not a directory: {}", root.display()));
     }
     let mut warmup = search::Warmup::default();
-    let value = match (command, positional.as_slice()) {
-        ("search", [query]) => {
+    let value = match command {
+        Retrieval::Search { query } => {
             let hits = search::search(
                 &root,
-                text(query, "query")?,
+                text(&query, "query")?,
                 limit.unwrap_or(5),
                 None,
                 &mut warmup,
@@ -106,8 +103,8 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
             .map_err(|e| format!("search failed: {e}"))?;
             response::direct_search_result(hits, budget)
         }
-        ("occurrences", [path, symbol]) => {
-            let query = text(symbol, "symbol")?;
+        Retrieval::Occurrences { path, symbol } => {
+            let query = text(&symbol, "symbol")?;
             if query.contains(['\r', '\n']) {
                 return Err("occurrences requires a single-line literal".into());
             }
@@ -119,7 +116,15 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
                 .map_err(|e| format!("reading {}: {e}", path.display()))?;
             response::direct_search_result(hits, budget)
         }
-        ("follow-import", [path, name]) => {
+        Retrieval::ReadSource { path, first, last } => {
+            if limit.is_some() {
+                return Err("--limit applies to search and occurrences".into());
+            }
+            text(path.as_os_str(), "source path")?;
+            let value = source_range::read(&root, &path, first, last);
+            response::direct_evidence_result(value, budget)
+        }
+        Retrieval::FollowImport { path, name } => {
             if limit.is_some() {
                 return Err("--limit applies to search and occurrences".into());
             }
@@ -127,14 +132,9 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
                 path.to_str()
                     .ok_or("source path must be UTF-8 to include in JSON")?,
             );
-            let value = local_import::follow(&root, path, text(name, "name")?)
+            let value = local_import::follow(&root, path, text(&name, "name")?)
                 .map_err(|e| format!("following import in {}: {e}", path.display()))?;
-            response::direct_import_result(value, budget)
-        }
-        _ => {
-            return Err(format!(
-                "invalid arguments for {command}; run astrograph {command} --help"
-            ));
+            response::direct_evidence_result(value, budget)
         }
     };
     {

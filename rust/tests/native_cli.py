@@ -37,6 +37,39 @@ def main(executable):
         assert follow["destination"]["path"] == "math.ts", follow
         assert "function calculate" in follow["destination"]["excerpt"], follow
 
+        ranged = run("read-source", "view.ts", "2", "2")
+        assert ranged == dict(status="current", path="view.ts", start_line=2, end_line=2,
+                              start_byte=46, end_byte=56, excerpt="total();\r\n"), ranged
+
+        dash = root / "-checkout"
+        dash.mkdir()
+        (dash / ".git").mkdir()
+        (dash / "-literal.rs").write_bytes(b"// --help\n")
+        ranged = run("read-source", "--root", "-checkout", "--", "-literal.rs", "1", "1")
+        assert ranged["excerpt"] == "// --help\n", ranged
+        matches = run("occurrences", "--root", "-checkout", "--", "-literal.rs", "--help")
+        assert matches["hits"][0]["path"] == "-literal.rs", matches
+        assert run("search", "--root=-checkout", "--", "--help")["hits"]
+
+        for command in ("search", "occurrences", "follow-import", "read-source"):
+            help_result = subprocess.run([executable, command, "--help"], capture_output=True)
+            assert help_result.returncode == 0 and b"Usage:" in help_result.stdout, help_result
+        for args, diagnostic in [
+            (["search", "total", "--limit", "0"], b"invalid value"),
+            (["search", "total", "--limit", "11"], b"invalid value"),
+            (["search", "total", "--limit", "1.5"], b"invalid value"),
+            (["search", "total", "--max-result-bytes", "4294967296"], b"invalid value"),
+            (["search", "total", "--max-result-bytes", "319"], b"invalid value"),
+            (["read-source", "view.ts", "no", "2"], b"invalid value"),
+            (["read-source", "view.ts", "1"], b"required arguments"),
+            (["read-source", "view.ts", "1", "2", "extra"], b"unexpected argument"),
+            (["search", "total", "--unknown"], b"unexpected argument"),
+        ]:
+            result = subprocess.run([executable, *args], cwd=root, capture_output=True)
+            assert result.returncode == 2 and not result.stdout, result
+            assert diagnostic in result.stderr, result.stderr
+        print("PASS direct retrieval commands, typed limits, diagnostics, dash roots and literals")
+
 
 if __name__ == "__main__":
     main(Path(sys.argv[1]).resolve(strict=True))

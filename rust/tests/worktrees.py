@@ -187,6 +187,133 @@ class WorktreeSearchTests(unittest.TestCase):
                     self.assertEqual(source[hit["start_byte"]:hit["end_byte"]], expected)
                     self.assertIn(b"error exception", expected)
 
+    def test_range_read_exact_lines_in_linked_worktrees(self):
+        path = "sample.rs"
+        source = '// 🍐\r\n"port"\r\n} '.encode()
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE="1")
+        for root in (self.left, self.right):
+            (root / path).write_bytes(source)
+
+        def read(root, server, start, end):
+            cli = subprocess.check_output(
+                [self.binary, "read-source", path, "2", "3", "--root", root],
+                env=env, timeout=15)
+            mcp = server.result("read_source", dict(path=path, start_line=2, end_line=3))
+            selected = (root / path).read_bytes()[start:end]
+            reply = dict(status="current", path=path, start_line=2, end_line=3,
+                         start_byte=start, end_byte=end,
+                         excerpt=selected.decode())
+            self.assertEqual(json.loads(cli), reply)
+            self.assertEqual(json.loads(mcp["content"][0]["text"]), reply)
+
+        with Stdio(self.binary, self.left, env) as left, Stdio(self.binary, self.right, env) as right:
+            read(self.left, left, 9, 19)
+            read(self.right, right, 9, 19)
+            edited = b"// inserted\r\n" + source
+            (self.left / path).write_bytes(edited)
+            read(self.left, left, 13, 30)
+            read(self.right, right, 9, 19)
+
+    def test_range_read_keeps_source_boundaries_and_result_budget(self):
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE="1")
+        (self.left / "sample.py").write_bytes(b"first line\n" + b'\\' * 180 + b"\n" + b"a" * 4300)
+        (self.left / "excluded.rs").write_text("excluded\n")
+        (self.left / "notes.txt").write_text("unsupported\n")
+        (self.left / "empty.rs").write_bytes(b"")
+        (self.left / "invalid.rs").write_bytes(b"\xff")
+        (self.left / "nul.rs").write_bytes(b"a\0b")
+        (self.left / "large.rs").write_bytes(b"a" * (512 * 1024 + 1))
+        (self.left / "exact.rs").write_bytes(b"a" * 4096)
+        (self.left / "file-cap.rs").write_bytes(b"ok\n" + b"a" * (512 * 1024 - 3))
+        (self.left / "git-ignored.rs").write_text("excluded\n")
+        (self.left / ".gitignore").write_text("git-ignored.rs\n")
+        (self.left / "alias").symlink_to(self.right, target_is_directory=True)
+        (self.left / ".rgignore").write_text("excluded.rs\n")
+        (self.left / "sub").mkdir()
+        (self.left / "sub" / "hidden.py").write_text("excluded\n")
+        (self.left / "sub" / ".ignore").write_text("hidden.py\n")
+        (self.left / "link.rs").symlink_to(self.right / "sample.rs")
+        (self.right / "sample.rs").write_text("outside\n")
+
+        with Stdio(self.binary, self.left, env) as server:
+            cli = subprocess.check_output(
+                [self.binary, "read-source", "sample.py", "1", "1", "--root", self.left],
+                env=env, timeout=15)
+            mcp = server.result("read_source", dict(path="sample.py", start_line=1, end_line=1))
+            expected = dict(status="current", path="sample.py", start_line=1, end_line=1,
+                            start_byte=0, end_byte=11, excerpt="first line\n")
+            self.assertEqual(json.loads(cli), expected)
+            self.assertEqual(json.loads(mcp["content"][0]["text"]), expected)
+            # LF Python ranges have independently pinned byte boundaries.
+            for first, last, start, end in [(2, 2, 11, 192), (1, 2, 0, 192)]:
+                disk = (self.left / "sample.py").read_bytes()
+                expected = dict(status="current", path="sample.py", start_line=first,
+                                end_line=last, start_byte=start, end_byte=end,
+                                excerpt=disk[start:end].decode())
+                args = dict(path="sample.py", start_line=first, end_line=last)
+                direct = [self.binary, "read-source", "sample.py", str(first), str(last),
+                          "--root", self.left]
+                self.assertEqual(json.loads(subprocess.check_output(direct)), expected)
+                wrapped = server.result("read_source", args)
+                self.assertEqual(json.loads(wrapped["content"][0]["text"]), expected)
+                # Exact serialized boundaries include quotes, backslashes and the MCP envelope.
+                for adapter in ("cli", "mcp"):
+                    exact = len((json.dumps(expected if adapter == "cli" else wrapped,
+                                           ensure_ascii=False, separators=(",", ":"))).encode())
+                    for budget in (exact, exact - 1):
+                        if adapter == "cli":
+                            raw = subprocess.check_output(direct + ["--max-result-bytes", str(budget)])
+                            value = json.loads(raw)
+                            size = len(raw.rstrip(b"\n"))
+                        else:
+                            reply = server.result("read_source", dict(args, max_result_bytes=budget))
+                            size = len(json.dumps(reply, ensure_ascii=False, separators=(",", ":")).encode())
+                            value = json.loads(reply["content"][0]["text"])
+                        self.assertLessEqual(size, budget)
+                        if budget == exact:
+                            self.assertEqual(value, expected)
+                        else:
+                            self.assertEqual(value["status"], "unresolved")
+                            self.assertNotIn("excerpt", value)
+            # The excerpt limit is inclusive and independent of the serialized budget.
+            for path, expected_bytes in [("exact.rs", b"a" * 4096), ("file-cap.rs", b"ok\n")]:
+                args = dict(path=path, start_line=1, end_line=1)
+                direct = [self.binary, "read-source", path, "1", "1", "--root", self.left]
+                for value in (json.loads(subprocess.check_output(direct)),
+                              json.loads(server.result("read_source", args)["content"][0]["text"])):
+                    self.assertEqual(value["excerpt"].encode(), expected_bytes)
+                    self.assertEqual(value["start_byte"], 0)
+                    self.assertEqual(value["end_byte"], len(expected_bytes))
+                with (self.left / path).open("ab") as file:
+                    file.write(b"a")
+                for value in (json.loads(subprocess.check_output(direct)),
+                              json.loads(server.result("read_source", args)["content"][0]["text"])):
+                    self.assertEqual(value["status"], "unresolved")
+                    self.assertNotIn("excerpt", value)
+            for path, first, last in (
+                ("sample.py", 0, 1), ("sample.py", 3, 2), ("sample.py", 2, 20),
+                ("sample.py", 2, 2), ("sample.py", 3, 3), ("missing.rs", 1, 1),
+                ("../right/sample.rs", 1, 1), ("link.rs", 1, 1),
+                ("excluded.rs", 1, 1), ("sub/hidden.py", 1, 1), ("notes.txt", 1, 1),
+                (str(self.right / "sample.rs"), 1, 1), ("alias/sample.rs", 1, 1),
+                ("empty.rs", 1, 1), ("invalid.rs", 1, 1), ("nul.rs", 1, 1),
+                ("large.rs", 1, 1), ("sample.py", 4, 4), ("git-ignored.rs", 1, 1),
+            ):
+                with self.subTest(path=path, first=first, last=last):
+                    cli = subprocess.check_output(
+                        [self.binary, "read-source", path, str(first), str(last), "--root",
+                         self.left, "--max-result-bytes", "320"], env=env, timeout=15)
+                    mcp = server.result(
+                        "read_source", dict(path=path, start_line=first, end_line=last,
+                                            max_result_bytes=320))
+                    self.assertLessEqual(len(cli.rstrip(b"\n")), 320)
+                    self.assertLessEqual(
+                        len(json.dumps(mcp, ensure_ascii=False, separators=(",", ":")).encode()),
+                        320)
+                    for result in (json.loads(cli), json.loads(mcp["content"][0]["text"])):
+                        self.assertEqual(result["status"], "unresolved")
+                        self.assertNotIn("excerpt", result)
+
     def test_scoped_occurrences_in_divergent_worktrees(self):
         source = ('// café\r\nneedle first\r\n' + 'padding\r\n' * 20 + 'needle second\r\n').encode()
         (self.left / 'sample.ts').write_bytes(source)

@@ -166,6 +166,20 @@ def check_contract(binary):
     expected = json.loads(oracle.read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory() as directory:
         actual = exercise(binary.resolve(strict=True), Path(directory).resolve())
+    # Check the new tool independently and keep the prior protocol observations frozen.
+    range_tool = actual["schemas"].pop("read_source")
+    assert range_tool["annotations"]["readOnlyHint"] is True
+    assert range_tool["inputSchema"] == {
+        "type": "object",
+        "properties": {
+            "path": {"type": "string", "minLength": 1, "maxLength": 512},
+            "start_line": {"type": "integer", "minimum": 1},
+            "end_line": {"type": "integer", "minimum": 1},
+            "max_result_bytes": {"type": "integer", "minimum": 320, "maximum": 4294967295},
+        },
+        "required": ["path", "start_line", "end_line"],
+        "additionalProperties": False,
+    }
     differences = sorted(key for key in actual.keys() | expected.keys()
                          if key not in actual or key not in expected or actual[key] != expected[key])
     assert not differences, f"stdio contract differs at {differences}"

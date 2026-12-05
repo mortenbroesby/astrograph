@@ -17,6 +17,7 @@ name = "cli"
 path = "rust/tests/cli.rs"
 
 [dependencies]
+clap = { version = "=4.6.10", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
 # Python excerpt boundaries only: runtime and grammar are MIT licensed.
 # Runtime: regex, streaming-iterator, tree-sitter-language (default std feature).
 # Both compile bundled C with cc (C11 compiler + archiver); no Python runtime,

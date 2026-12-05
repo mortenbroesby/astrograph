@@ -7,6 +7,7 @@ mod local_import;
 mod response;
 mod search;
 mod selection;
+mod source_range;
 mod walker;
 
 mod mcp;
@@ -22,7 +23,7 @@ fn main() -> ExitCode {
             print!("{}", direct_cli::HELP);
             ExitCode::SUCCESS
         }
-        (Some(cmd @ ("search" | "occurrences" | "follow-import")), rest) => {
+        (Some(cmd @ ("search" | "occurrences" | "follow-import" | "read-source")), rest) => {
             match direct_cli::run(cmd, rest) {
                 Ok(()) => ExitCode::SUCCESS,
                 Err(e) => {
