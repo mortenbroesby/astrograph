@@ -217,5 +217,40 @@
       ],
       "additionalProperties": false
     }
+  },
+  {
+    "name": "find_declaration",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": true
+    },
+    "description": "Find a case-sensitive declared source name in one literal checkout-relative TS/TSX file. Returns current exact source, missing, ambiguous or unresolved within the existing declaration extractor scope. Counts survive bounded evidence omissions.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "max_result_bytes": {
+          "type": "integer",
+          "minimum": 320,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "path",
+        "name"
+      ],
+      "additionalProperties": false
+    }
   }
 ]

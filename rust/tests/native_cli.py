@@ -78,11 +78,15 @@ def main(executable):
             assert run("search", "unique_needle", "--root", name) == run(
                 "search", "unique_needle", "--root", str(literal_root))
 
+        (dash / "-literal.ts").write_text("function load() {}\n")
+        declared = run("find-declaration", "--root", "-checkout", "--", "-literal.ts", "load")
+        assert declared["status"] == "resolved" and declared["hits"][0]["path"] == "-literal.ts", declared
+
         bounded = run("occurrences", "view.ts", "total", "--max-result-bytes", "320")
         assert run("occurrences", "--max-result-bytes", "9999", "view.ts",
                    "--max-result-bytes", "320", "total") == bounded
 
-        for command in ("search", "occurrences", "follow-import", "read-source"):
+        for command in ("search", "occurrences", "follow-import", "read-source", "find-declaration"):
             help_result = subprocess.run([executable, command, "--help"], capture_output=True)
             assert help_result.returncode == 0 and b"Usage:" in help_result.stdout, help_result
         for args, diagnostic in [
@@ -91,6 +95,9 @@ def main(executable):
             (["search", "total", "--limit", "1.5"], b"invalid value"),
             (["search", "total", "--max-result-bytes", "4294967296"], b"invalid value"),
             (["search", "total", "--max-result-bytes", "319"], b"invalid value"),
+            (["find-declaration", "view.ts"], b"required arguments"),
+            (["find-declaration", "view.ts", "total", "extra"], b"unexpected argument"),
+            (["find-declaration", "view.ts", "total", "--limit", "1"], b"--limit applies"),
             (["read-source", "view.ts", "no", "2"], b"invalid value"),
             (["read-source", "view.ts", "1"], b"required arguments"),
             (["read-source", "view.ts", "1", "2", "extra"], b"unexpected argument"),

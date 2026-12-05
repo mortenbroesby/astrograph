@@ -1,4 +1,4 @@
-use crate::{local_import, response, search, source_range};
+use crate::{declarations, local_import, response, search, source_range};
 use clap::{Parser, Subcommand, error::ErrorKind, value_parser};
 use std::ffi::{OsStr, OsString};
 use std::io::{self, Write};
@@ -10,6 +10,7 @@ Usage: astrograph COMMAND [OPTIONS]
   search QUERY                  Search source for keywords or identifiers
   occurrences PATH SYMBOL       List case-sensitive literal matches in one file
   follow-import PATH NAME       Resolve a local TypeScript import by its bound name
+  find-declaration PATH NAME    Find an exact declared name in a literal TS/TSX path
   read-source PATH FIRST LAST   Read exact source lines by inclusive range
   serve --root ABS              Start the MCP stdio server
   --version                     Print the version
@@ -55,6 +56,10 @@ enum Retrieval {
         symbol: OsString,
     },
     FollowImport {
+        path: PathBuf,
+        name: OsString,
+    },
+    FindDeclaration {
         path: PathBuf,
         name: OsString,
     },
@@ -115,6 +120,14 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
             let hits = search::occurrences(&root, query, path, limit.unwrap_or(5))
                 .map_err(|e| format!("reading {}: {e}", path.display()))?;
             response::direct_search_result(hits, budget)
+        }
+        Retrieval::FindDeclaration { path, name } => {
+            if limit.is_some() {
+                return Err("--limit applies to search and occurrences".into());
+            }
+            text(path.as_os_str(), "source path")?;
+            let result = declarations::lookup(&root, &path, text(&name, "name")?);
+            response::declaration_result(result, budget, false)
         }
         Retrieval::ReadSource { path, first, last } => {
             if limit.is_some() {

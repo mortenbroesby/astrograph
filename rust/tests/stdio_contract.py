@@ -180,6 +180,18 @@ def check_contract(binary):
         "required": ["path", "start_line", "end_line"],
         "additionalProperties": False,
     }
+    declaration_tool = actual["schemas"].pop("find_declaration")
+    assert declaration_tool["annotations"] == range_tool["annotations"]
+    assert declaration_tool["inputSchema"] == {
+        "type": "object",
+        "properties": {
+            "path": {"type": "string", "minLength": 1, "maxLength": 512},
+            "name": {"type": "string", "minLength": 1, "maxLength": 512},
+            "max_result_bytes": {"type": "integer", "minimum": 320, "maximum": 4294967295},
+        },
+        "required": ["path", "name"],
+        "additionalProperties": False,
+    }
     differences = sorted(key for key in actual.keys() | expected.keys()
                          if key not in actual or key not in expected or actual[key] != expected[key])
     assert not differences, f"stdio contract differs at {differences}"

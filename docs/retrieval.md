@@ -42,6 +42,28 @@ that starts at its name. An import alias or call site needs a lexical search.
 Files with syntax errors and matching declarations over 4096 bytes
 yield partial coverage. The same result budget applies in either mode.
 
+When you know the file and declared name, use
+`find_declaration({"path":"routes/[id].ts","name":"load"})` in a current source
+build, or `astrograph find-declaration 'routes/[id].ts' load`. The path is literal,
+so brackets do not select a different file. This reads and parses current source
+using the same TS/TSX extractor described above, without an index lookup or
+searching unrelated file contents. Names match source spelling exactly and are
+case-sensitive. It returns `resolved` for one match, `ambiguous` for multiple
+matches, `missing` for none in supported parsable source, or `unresolved` with a
+reason when the file is unavailable, unsupported or unparsable. A miss describes
+only the extractor’s supported forms, not every possible language binding.
+Imports, destructuring patterns, loop iteration bindings and computed method
+names are outside this lookup’s scope.
+
+Results include `match_count`, `source_coverage` and up to ten `hits` in source
+order with the same exact byte and line coordinates as declaration search.
+Checkout containment, symlink exclusions, ignore rules and the 512 KiB file and
+4096-byte excerpt limits apply. `hits_omitted` identifies evidence omitted by row
+or excerpt limits. `max_result_bytes` counts the complete serialized tool result,
+including escaped content; `budget_truncated` identifies budget omissions.
+Counts and ambiguity survive evidence truncation. Repeat the lookup after edits
+to obtain current matches; this operation does not retain a selection handle.
+
 To verify a declaration across edits, use `mode: "selections"` and pass its
 opaque `handle` to `read_selected` in the same server session. Selection rows
 contain paths and coordinates without excerpts. A current read returns the exact

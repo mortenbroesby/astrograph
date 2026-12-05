@@ -23,15 +23,19 @@ fn main() -> ExitCode {
             print!("{}", direct_cli::HELP);
             ExitCode::SUCCESS
         }
-        (Some(cmd @ ("search" | "occurrences" | "follow-import" | "read-source")), rest) => {
-            match direct_cli::run(cmd, rest) {
-                Ok(()) => ExitCode::SUCCESS,
-                Err(e) => {
-                    eprintln!("astrograph: {e}");
-                    ExitCode::from(2)
-                }
+        (
+            Some(
+                cmd @ ("search" | "occurrences" | "follow-import" | "read-source"
+                | "find-declaration"),
+            ),
+            rest,
+        ) => match direct_cli::run(cmd, rest) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("astrograph: {e}");
+                ExitCode::from(2)
             }
-        }
+        },
         (Some("--version"), []) => {
             println!("astrograph {}", env!("CARGO_PKG_VERSION"));
             ExitCode::SUCCESS

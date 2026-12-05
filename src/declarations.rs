@@ -183,6 +183,98 @@ fn extract(source: &str, syntax: SourceType, collect_spans: bool) -> Declaration
     Some(collector.records)
 }
 
+/// Live evidence from one literal file, within the existing extractor's scope.
+#[derive(serde::Serialize)]
+pub(crate) struct Lookup {
+    status: &'static str,
+    source_coverage: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    reason: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    match_count: Option<usize>,
+    hits: Vec<Evidence>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    hits_omitted: bool,
+}
+
+#[derive(serde::Serialize)]
+struct Evidence {
+    path: std::path::PathBuf,
+    start_line: usize,
+    end_line: usize,
+    start_byte: usize,
+    end_byte: usize,
+    excerpt: String,
+}
+
+pub(crate) fn lookup(root: &Path, path: &Path, name: &str) -> Lookup {
+    let unresolved = |reason| Lookup {
+        status: "unresolved",
+        source_coverage: "partial",
+        reason: Some(reason),
+        match_count: None,
+        hits: Vec::new(),
+        hits_omitted: false,
+    };
+    let Some(syntax) = source_type(path) else {
+        return unresolved("unsupported declaration source");
+    };
+    if !walker::eligible_path(root, path) {
+        return unresolved("source unavailable");
+    }
+    let Some(source) = read_source(root, path) else {
+        return unresolved("source unavailable");
+    };
+    // Always parse, even for an absent name: invalid syntax cannot prove a miss.
+    let Some(records) = extract(&source, syntax, true) else {
+        return unresolved("unparsable declaration source");
+    };
+    let mut result = Lookup {
+        status: "missing",
+        source_coverage: "complete",
+        reason: None,
+        match_count: Some(0),
+        hits: Vec::new(),
+        hits_omitted: false,
+    };
+    let mut count = 0;
+    for record in records {
+        if source.get(record.name) != Some(name) {
+            continue;
+        }
+        count += 1;
+        if record.span.len() > MAX_EXCERPT {
+            result.source_coverage = "partial";
+            result.hits_omitted = true;
+            continue;
+        }
+        if result.hits.len() == 10 {
+            result.hits_omitted = true;
+            continue;
+        }
+        let text = &source[record.span.clone()];
+        result.hits.push(Evidence {
+            path: path.to_owned(),
+            start_line: record.first_line,
+            end_line: record.first_line + text.lines().count() - 1,
+            start_byte: record.span.start,
+            end_byte: record.span.end,
+            excerpt: text.to_owned(),
+        });
+    }
+    // Recheck identity, content and eligibility before publishing even a miss.
+    if !walker::eligible_path(root, path) || read_source(root, path).as_deref() != Some(&source) {
+        return unresolved("source changed during lookup");
+    }
+    result.match_count = Some(count);
+    result.status = match count {
+        0 => "missing",
+        1 => "resolved",
+        _ => "ambiguous",
+    };
+    result
+}
+
 pub(crate) fn populate(index: &crate::index::Index, source: &str, syntax: SourceType) {
     index.write(
         &index.key(Some(syntax), source),
