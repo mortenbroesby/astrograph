@@ -1,7 +1,9 @@
 ## 1. Reconcile and prioritize
 
-- [ ] 1.1 Read complete strategic intake, linked implementation and reports, four prior reviews and matched comparison; establish current main, architecture, active handoffs, dependencies, hold decisions and execution ownership.
-- [ ] 1.2 Reconcile the existing roadmap, ranked backlog and feature inventory. Preserve completed work and historical experiments, consolidate duplicate planned work, link measurable acceptance and dependencies to the next eligible contract.
+- [x] 1.1 Read complete strategic intake, linked implementation and reports, four prior reviews and matched comparison; establish current main, architecture, active handoffs, dependencies, hold decisions and execution ownership.
+- [x] 1.2 Reconcile the existing roadmap, ranked backlog and feature inventory. Preserve completed work and historical experiments, consolidate duplicate planned work, link measurable acceptance and dependencies to the next eligible contract.
+
+[Reconciled intake and capability evidence](../../../engineering/backlog/458.md) · [Queue and roadmap review](https://github.com/mortenbroesby/astrograph/pull/460)
 
 ## 2. Integrate verified callers
 
