@@ -2,7 +2,7 @@
 
 A developer asks “What happens when I press Restart?” Starting with those words, Astrograph should help the agent find the control, follow the active handler to the state change, and cite the source for each step. After an edit, the same question should reveal the new destination. If a target is selected at runtime, the answer should identify the last verified step and explain what remains unknown.
 
-The product objective is **implemented feature-set parity with jCodeMunch**, with a measurable advantage where Astrograph can produce better evidence. Start with frontend JS/TS traversal. Record each feature, entry point, supported language and known limit in the [parity inventory](../../engineering/backlog/174.md#feature-set-parity). Broader feature families remain in that inventory until individually demonstrated.
+The product objective is **implemented feature-set parity with jCodeMunch across the languages our developer workflows need**, with a measurable advantage where Astrograph produces better evidence. Frontend JS and TS gave us the first verified traversal cases. The FastAPI excerpt contract adds a Python implementation workflow through the shared CLI and MCP search path. Report coverage by capability and language in the [parity inventory](../../engineering/backlog/174.md#feature-set-parity).
 
 ## What the evidence changes
 

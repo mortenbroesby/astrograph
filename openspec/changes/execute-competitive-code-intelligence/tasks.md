@@ -29,6 +29,7 @@ As a developer investigating an unfamiliar handler, I can see its implementation
 - [ ] 4.2 After handler pairing, ship `select-enclosing-handler-excerpt` through CLI and MCP. Recover `request_validation_exception_handler` and its return at pinned lines 20–26 while retaining the explicit `exception_handlers[key]` assignment at pinned line 1031. Keep ordered files and byte budgets fixed and exclude adjacent implementations.
 - [ ] 4.3 Insert a line in one worktree. Check that CLI and MCP cite the edited bytes there and the original bytes in the second worktree. Preserve exact UTF-8/CRLF coordinates. Check held-out expression, declaration and bounded-body questions before broadening the policy.
 - [ ] 4.4 Select the next navigation story from the [capability assessment](../../../engineering/backlog/458.md#capability-assessment). A candidate is reading a known path and range directly. Confirm a developer need, pin the supported range and source oracle, and test the same range before and after an edit against native shell and jCodeMunch before recording a parity decision.
+- [ ] 4.5 Choose the next language and workflow after the Python excerpt story. Use the capability inventory and a representative developer task, and label exact source, unsupported relationships and one post-edit result before qualifying semantic coverage. Record results for that language.
 
 ## 5. Maintain permanent comparative evidence
 
