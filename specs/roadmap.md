@@ -4,7 +4,7 @@
 
 An agent should be able to explain an unfamiliar behavior, trace it across files, and cite the current source for each step. The next milestone is to establish whether agents using Astrograph reach grounded answers more efficiently than agents using their ordinary tools. Astrograph supplies evidence from one local checkout within the caller’s response budget.
 
-The first release targets frontend TypeScript and React in Codex CLI. Repository hosting, automated edits and organization-wide search are outside its scope.
+Astrograph serves developers working across languages and mixed-language repositories. Frontend TypeScript and React in Codex CLI were the first release workflow. The next excerpt improvement uses Python and FastAPI through both CLI and MCP.
 
 A daily-use example is “What happens when I press Down on the last row?” Starting with that question alone, the agent should locate the handler, follow the adapter to the state update, and let the developer inspect the source expression behind each step. If a target is selected at runtime, show where the trace stops. After the developer edits the import, repeating the question should follow the active worktree. [Proposed features and scope](../openspec/changes/trace-frontend-behavior/proposal.md)
 
@@ -14,7 +14,7 @@ Implement the scoped feature first. Verify exact source, regressions, negative c
 
 ## Where we are
 
-The Rust server can [search source](../src/search.rs), [find declarations](../src/declarations.rs), and [verify a selected declaration after an edit](../src/selection.rs). A [local index](../src/index.rs) reuses work across sessions.
+[Lexical source search](../src/search.rs) already searches Python, Rust, Go, and other source formats. The current [declaration and selection path](../src/declarations.rs) supports TypeScript. Verified callers support the JS and TS subset documented in the capability inventory. A [local index](../src/index.rs) reuses work across sessions.
 
 Astrograph can now follow a TypeScript handler from its use site to a directly imported declaration. It checks which binding is active, including when a component parameter shadows the import. The remaining cross-file problem is getting from a developer’s question to a complete, cited answer in ordinary Codex. [Use-site navigation](https://github.com/mortenbroesby/astrograph/pull/425) · [Oxc binding results](../benchmarks/declaration-trial/oxc-bindings.md)
 
@@ -22,7 +22,7 @@ Astrograph can now follow a TypeScript handler from its use site to a directly i
 
 Verified direct JS/TS callers are integrated. Next, pair each Restart control with its own handler and receiver. Then improve excerpts in files search already finds and qualify the next navigation feature against a developer task. Recheck each journey after an edit.
 
-The [epic plan](implementation/grounded-traversal-epic.md) owns milestone order. Its [developer stories and tasks](../openspec/changes/execute-competitive-code-intelligence/tasks.md) link completed work to evidence and name the next acceptance checks. The [capability assessment](../engineering/backlog/458.md) records supported scope, gaps and promotion conditions. Copilot portability follows the ordinary Codex post-edit trace. Further languages need independently labelled cases.
+The [epic plan](implementation/grounded-traversal-epic.md) owns milestone order. Its [developer stories and tasks](../openspec/changes/execute-competitive-code-intelligence/tasks.md) link completed work to evidence and name the next acceptance checks. The [capability assessment](../engineering/backlog/458.md) records supported scope, gaps and promotion conditions. Copilot portability follows the ordinary Codex post-edit trace. Qualify each capability by language with independently labelled source and an edit case.
 
 Use the [acceptance scenarios](implementation/acceptance.md) to design a trial and the [benchmark protocol](implementation/benchmarks.md) to score it. The [engineering backlog](../engineering/BACKLOG.md) tracks outstanding decisions and delivery evidence. The [task queue](../engineering/tasks.json) defines individual execution contracts.
 
