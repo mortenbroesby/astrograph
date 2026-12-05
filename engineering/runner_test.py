@@ -58,6 +58,18 @@ class RunnerTest(unittest.TestCase):
                     self.assertIn("owner decision", diagnose()["next_action"])
                 with patch.dict(pr["head"], sha=tip):
                     self.assertEqual(diagnose()["reason"], "successor-unconfirmed")
+                with patch.dict(pr, state="closed"):
+                    self.assertEqual(diagnose()["reason"], "successor-unconfirmed")
+                with patch.object(runner, "git", return_value=json.dumps([contract, dict(contract, id="sibling")])):
+                    self.assertEqual(diagnose()["reason"], "successor-unconfirmed")
+                    with self.assertRaisesRegex(ValueError, "Conflicting"):
+                        runner.reviewed_successor(state, successor="new")
+                with patch.object(runner, "github_api", side_effect=OSError("offline")):
+                    self.assertEqual(diagnose()["reason"], "successor-unconfirmed")
+                with patch.object(runner, "verified_review", return_value=("receipt", None)), \
+                     patch.object(runner, "diagnose_integration", return_value={"reason": "ready-available"}), \
+                     patch.object(runner, "reviewed_successor", side_effect=AssertionError):
+                    self.assertEqual(diagnose()["reason"], "ready-available")
                 self.assertFalse((folder / "claim.json").exists())
             idle = runner.supersede_claim(folder, state, "new")
             responses["git/ref/heads/main"]["object"]["sha"] = "c" * 40

@@ -1002,26 +1002,26 @@ def reviewed_successor(state, *, successor=None, pr_number=None):
     for task in tasks:
         if task["status"] != "approved" or task["id"] == state["id"]:
             continue
-        if successor is not None and task["id"] != successor:
-            continue
         receipt = task.get("supersedes", {})
         number = receipt.get("pr")
-        if type(number) is not int or number <= 0 or (pr_number is not None and number != pr_number):
+        if type(number) is not int or number <= 0:
             continue
         if receipt == {"task": state["id"], "claim": state["claim"], "candidate": state["candidate"], "pr": number}:
             matches.append((task["id"], receipt))
     if not matches:
         return None
     checked(len(matches) == 1, "Conflicting approved successors.")
-    successor, receipt = matches[0]
-    checked(sum(t["id"] == successor and t["status"] == "approved" for t in tasks) == 1,
+    selected, receipt = matches[0]
+    checked(successor in (None, selected) and pr_number in (None, receipt["pr"]),
+            "Requested successor or PR differs from the approved handoff.")
+    checked(sum(t["id"] == selected and t["status"] == "approved" for t in tasks) == 1,
             "Conflicting approved successor IDs.")
     pr = github_api(f"pulls/{receipt['pr']}")
     checked(pr["state"] == "open" and pr["head"]["sha"] == state["candidate"]
             and pr["head"]["ref"] == state["branch"] and pr["base"]["ref"] == default
             and pr["head"]["repo"]["full_name"] == "mortenbroesby/astrograph",
             "The original PR must preserve the exact submitted branch and candidate.")
-    return dict(receipt, successor=successor, reviewed_tip=tip)
+    return dict(receipt, successor=selected, reviewed_tip=tip)
 
 
 def check_no_live_attempt(state):
@@ -1224,15 +1224,19 @@ def diagnose_claim(state, identity, args, integrated):
         if phase == "awaiting-review":
             attempt = diagnose_attempt(state, identity, phase, "verifier")
             if attempt["reason"] in ("budget-exhausted", "recovered-review-exhausted"):
-                try:
-                    receipt = reviewed_successor(state, pr_number=args.pr)
-                except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
-                    return guidance("successor-unconfirmed", "restore the reviewed main and preserved PR evidence; repeat diagnosis", missing=str(exc))
-                if receipt:
-                    return guidance("reviewed-successor", "in the clean owning workspace and thread run supersede " + receipt["successor"], authorization=receipt)
-                return guidance(attempt["reason"], "no matching approved successor; preserve the handoff and request the existing claim-bound owner decision")
+                return diagnose_successor(state, args.pr, attempt["reason"])
         return diagnose_integration(state, args.pr)
     return diagnose_attempt(state, identity, phase, args.role)
+
+
+def diagnose_successor(state, number, exhausted):
+    try:
+        receipt = reviewed_successor(state, pr_number=number)
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+        return guidance("successor-unconfirmed", "restore the reviewed main and preserved PR evidence; repeat diagnosis", missing=str(exc))
+    if receipt:
+        return guidance("reviewed-successor", "in the clean owning workspace and thread run supersede " + receipt["successor"], authorization=receipt)
+    return guidance(exhausted, "no matching approved successor; preserve the handoff and request the existing claim-bound owner decision")
 
 
 def diagnose_interrupted_attempt(row):
