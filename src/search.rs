@@ -366,6 +366,113 @@ fn definition_window(source: &str) -> usize {
     end
 }
 
+// Check only the boundary cues needed by the conservative Python window.
+// Backslash escapes and multiline strings are rejected by the caller.
+fn python_delimiters_complete(source: &str) -> bool {
+    let mut delimiters = Vec::new();
+    let mut quote = None;
+    for line in source.lines() {
+        for c in line.chars() {
+            if let Some(open) = quote {
+                if c == open {
+                    quote = None;
+                }
+                continue;
+            }
+            match c {
+                '#' => break,
+                '\'' | '"' => quote = Some(c),
+                '(' => delimiters.push(')'),
+                '[' => delimiters.push(']'),
+                '{' => delimiters.push('}'),
+                ')' | ']' | '}' if delimiters.pop() != Some(c) => return false,
+                _ => {}
+            }
+        }
+        if quote.is_some() {
+            return false;
+        }
+    }
+    delimiters.is_empty()
+}
+
+// Lexical excerpt selection only. An uncertain boundary leaves the ranked
+// passage intact, and even a complete function must fit that passage's budget.
+fn enclosing_python_function(
+    source: &str,
+    start: usize,
+    line_limit: usize,
+    byte_limit: usize,
+    terms: &[&String],
+) -> Option<(usize, std::ops::Range<usize>)> {
+    let indent = |line: &str| line.len() - line.trim_start_matches(' ').len();
+    let mut first = start;
+    for (back, line) in source[..start]
+        .split_inclusive('\n')
+        .rev()
+        .take(line_limit.saturating_sub(1))
+        .enumerate()
+    {
+        first -= line.len();
+        let trimmed = line.trim();
+        let Some(signature) = trimmed
+            .strip_prefix("async def ")
+            .or_else(|| trimmed.strip_prefix("def "))
+        else {
+            continue;
+        };
+        let Some((name, _)) = signature.split_once('(') else {
+            continue;
+        };
+        if name.is_empty()
+            || !name
+                .trim_end()
+                .chars()
+                .all(|c| c.is_alphanumeric() || c == '_')
+        {
+            continue;
+        }
+        let end = first + definition_window(&source[first..]);
+        if end <= start {
+            continue;
+        }
+        let function = &source[first..end];
+        let depth = indent(line);
+        // A definition-looking line in a multiline literal is not a header.
+        // When quote context is uncertain, keep the original lexical excerpt.
+        let open_multiline_literal = ["\"\"\"", "'''"]
+            .iter()
+            .any(|quote| source[..first].match_indices(quote).count() % 2 != 0);
+        if end - first > byte_limit
+            || function.lines().count() > line_limit
+            || open_multiline_literal
+            || function.contains(['\t', '\\'])
+            || function.contains("\"\"\"")
+            || function.contains("'''")
+            || !python_delimiters_complete(function)
+            || !function
+                .lines()
+                .skip(1)
+                .any(|line| !line.trim().is_empty() && indent(line) > depth)
+            || source[end..]
+                .lines()
+                .find(|line| !line.trim().is_empty())
+                .is_some_and(|next| {
+                    // Python ignores comment indentation. A dedented comment
+                    // cannot prove that the following body has ended.
+                    indent(next) > depth || next.trim_start().starts_with('#')
+                })
+            || !words(function)
+                .iter()
+                .any(|term| terms.binary_search(&term).is_ok())
+        {
+            return None;
+        }
+        return Some((back + 1, first..end));
+    }
+    None
+}
+
 pub(crate) fn search(
     root: &Path,
     query: &str,
@@ -588,6 +695,23 @@ pub(crate) fn search(
             bytes.start += offset;
             bytes.end = bytes.start + definition_window(&fresh[bytes.start..]);
             b.text = fresh[bytes.clone()].to_owned();
+        } else if prefer_implementation
+            && !prefer_exact_expression
+            && !b.supporting
+            && b.path
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("py"))
+            && let Some((back, range)) = enclosing_python_function(
+                &fresh,
+                start,
+                b.text.lines().count(),
+                b.text.len(),
+                &terms,
+            )
+        {
+            b.first -= back;
+            bytes = range;
+            b.text = fresh[bytes.clone()].to_owned();
         }
         seen.insert(b.path.clone());
         hits.push(Hit {
@@ -700,6 +824,69 @@ mod tests {
             let source = format!("{definition}fn another() {{}}\n");
             assert_eq!(super::definition_window(&source), definition.len());
         }
+    }
+
+    #[test]
+    fn dedented_python_comments_do_not_end_the_implementation() {
+        let source = "def handler():\n    error = 1\n# still inside the function\n    return error\n\ndef adjacent():\n    return 2\n";
+        let term = "error".to_owned();
+        let selected = super::enclosing_python_function(
+            source,
+            source.find("    error").unwrap(),
+            3,
+            100,
+            &[&term],
+        );
+        // The complete four-line function exceeds the original three lines.
+        assert!(
+            selected.is_none(),
+            "a comment cannot certify a complete body"
+        );
+    }
+
+    #[test]
+    fn dedented_python_continuation_does_not_end_the_implementation() {
+        let source = "def handler():\n    error = (\n'exception)'\n    )\n    return error\n";
+        let term = "error".to_owned();
+        assert!(
+            super::enclosing_python_function(
+                source,
+                source.find("    error").unwrap(),
+                4,
+                200,
+                &[&term],
+            )
+            .is_none()
+        );
+    }
+
+    #[test]
+    fn incomplete_python_boundaries_keep_the_original_passage() {
+        let term = "error".to_owned();
+        let terms = [&term];
+        let definition = "def handler():\n    error = 1\n    return error\n";
+        let start = definition.find("    error").unwrap();
+        let quoted = format!("\"\"\"\n{definition}\"\"\"\n");
+        assert!(
+            super::enclosing_python_function(
+                &quoted,
+                quoted.find("    error").unwrap(),
+                6,
+                200,
+                &terms,
+            )
+            .is_none()
+        );
+        assert!(super::enclosing_python_function(definition, start, 2, 200, &terms).is_none());
+        assert!(super::enclosing_python_function(definition, start, 6, 14, &terms).is_none());
+        let long = format!(
+            "def handler():\n{}    return error\n",
+            "    error = 1\n".repeat(300)
+        );
+        assert!(
+            super::enclosing_python_function(&long, start, 8, super::MAX_EXCERPT, &terms,)
+                .is_none()
+        );
     }
 
     #[test]
