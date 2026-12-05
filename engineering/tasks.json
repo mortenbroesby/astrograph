@@ -2744,7 +2744,7 @@
   },
   {
     "id": "verify-direct-callees",
-    "status": "approved",
+    "status": "superseded",
     "depends_on": [
       "exact-declaration-navigation"
     ],
@@ -2778,5 +2778,49 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "ship-verified-direct-callees",
+    "status": "approved",
+    "depends_on": [
+      "exact-declaration-navigation"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Trace direct calls out of a selected function",
+      "observed_gap": "Public hierarchy has verified incoming calls only. The installed Codex launcher cannot discover exact declaration lookup.",
+      "developer_benefit": "Locate a declaration and cite the current destinations it directly calls in the same client.",
+      "priority": "Core traversal after known-file declaration lookup."
+    },
+    "goal": "Add a bounded depth-one outgoing view using the existing Oxc call analysis and expose exact declaration lookup in the installed Astrograph Codex launcher.",
+    "acceptance": [
+      "Use the public MCP hierarchy to resolve supported local calls, immutable aliases and direct relative named imports from one selected function. Use independently labelled exact source for both endpoints and exclude same-name shadows and nested callers. Report unsupported or ambiguous destinations explicitly. Preserve incoming behavior and established source and response limits.",
+      "Verify original and retargeted imports in linked checkouts. Show that only the edited checkout follows the new destination and that a disposable candidate with a wrong destination fails the exact source oracle. Run existing gates.",
+      "Verify ordinary installed Astrograph Codex launcher exposes existing tools and find_declaration. Replay exact declaration lookup and outgoing relationships against a supported candidate fixture and current edited source through that client."
+    ],
+    "specs": [
+      "openspec/changes/verify-direct-callees/specs/direct-callees/spec.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy.rs",
+      "src/mcp.rs",
+      "src/tools.json",
+      "src/local_import.rs",
+      "src/response.rs",
+      "bin/astrograph-codex",
+      "tests/test_codex_launcher.py",
+      "rust/tests/worktrees.py",
+      "rust/tests/stdio_contract.py",
+      "docs/retrieval.md",
+      "tests/test_call_hierarchy.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800,
+    "supersedes": {
+      "task": "verify-direct-callees",
+      "claim": "e2a67c7748ae42ba8d396622ebf833f8",
+      "candidate": "11611b1984b239770f64447b7393831bf095beb0",
+      "pr": 491
+    }
   }
 ]
