@@ -2234,6 +2234,12 @@
   {
     "id": "integrate-verified-direct-callers",
     "status": "approved",
+    "supersedes": {
+      "task": "qualify-direct-caller-parity",
+      "claim": "e9ad3eb7b1ff46e9948a88160c6fe4d4",
+      "candidate": "f4e07dc740e856a0f5fdb860a24d00a175c99ef7",
+      "pr": 459
+    },
     "depends_on": [],
     "goal": "Preserve and integrate the implementation submitted for qualify-direct-caller-parity after the original claim is dispositioned. Reuse its candidate, independent labels and published evidence.",
     "acceptance": [
