@@ -3,13 +3,29 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-/// Enumerate regular files under a canonical checkout, honoring ripgrep's ignore files.
-pub(crate) fn discover(root: &Path) -> io::Result<Vec<PathBuf>> {
+fn source_walk(root: &Path) -> WalkBuilder {
     let mut builder = WalkBuilder::new(root);
     builder
         .current_dir(root)
-        .add_custom_ignore_filename(".rgignore")
-        .threads(4);
+        .add_custom_ignore_filename(".rgignore");
+    builder
+}
+
+/// Check a known file with the same ignore rules as discovery.
+pub(crate) fn eligible_path(root: &Path, path: &Path) -> bool {
+    let target = root.join(path);
+    let branch = target.clone();
+    source_walk(root)
+        .filter_entry(move |entry| branch.starts_with(entry.path()))
+        .build()
+        .filter_map(Result::ok)
+        .any(|entry| entry.path() == target && entry.file_type().is_some_and(|kind| kind.is_file()))
+}
+
+/// Enumerate regular files under a canonical checkout, honoring ripgrep's ignore files.
+pub(crate) fn discover(root: &Path) -> io::Result<Vec<PathBuf>> {
+    let mut builder = source_walk(root);
+    builder.threads(4);
     let result = Mutex::new(Ok(Vec::new()));
     builder.build_parallel().run(|| {
         Box::new(|entry| {

@@ -1,4 +1,4 @@
-use crate::{declarations, local_import, response, search, selection};
+use crate::{declarations, local_import, response, search, selection, source_range};
 use rmcp::{ErrorData, RoleServer, ServerHandler, ServiceExt, model::*, service::RequestContext};
 use serde_json::{Value, json};
 use std::{
@@ -57,9 +57,37 @@ impl Session {
                     })
                     .transpose()?;
                 match local_import::follow_at(root, Path::new(path), name, use_line) {
-                    Ok(value) => response::import_result(value, budget),
+                    Ok(value) => response::evidence_result(value, budget),
                     Err(e) => response::discovery_error(&e, budget),
                 }
+            }
+            "read_source" => {
+                let path = args["path"]
+                    .as_str()
+                    .filter(|s| valid_source_argument(s))
+                    .ok_or_else(|| invalid("expected source path"))?;
+                let line = |key| {
+                    args[key]
+                        .as_u64()
+                        .and_then(|n| usize::try_from(n).ok())
+                        .ok_or_else(|| invalid("source lines must be positive integers"))
+                };
+                let budget = args
+                    .get("max_result_bytes")
+                    .map(|v| {
+                        v.as_u64()
+                            .and_then(|n| u32::try_from(n).ok())
+                            .filter(|&n| n >= response::MIN_RESULT_BYTES)
+                            .ok_or_else(|| invalid("invalid max_result_bytes"))
+                    })
+                    .transpose()?;
+                let value = source_range::read(
+                    root,
+                    Path::new(path),
+                    line("start_line")?,
+                    line("end_line")?,
+                );
+                response::evidence_result(value, budget)
             }
             "read_selected" => {
                 let Some(handle) = args["handle"].as_str() else {

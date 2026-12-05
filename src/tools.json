@@ -178,5 +178,44 @@
       ],
       "additionalProperties": false
     }
+  },
+  {
+    "name": "read_source",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": true
+    },
+    "description": "Read exact current source by checkout-relative path and inclusive line range.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_result_bytes": {
+          "type": "integer",
+          "minimum": 320,
+          "maximum": 4294967295
+        }
+      },
+      "required": [
+        "path",
+        "start_line",
+        "end_line"
+      ],
+      "additionalProperties": false
+    }
   }
 ]

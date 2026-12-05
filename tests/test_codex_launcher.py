@@ -44,7 +44,7 @@ class LauncherTest(unittest.TestCase):
                     config = tomllib.loads(args[index + 1])["mcp_servers"]["astrograph"]
                     self.assertEqual(config["command"], str(binary.resolve()))
                     self.assertEqual(config["args"], ["serve", "--root", str(checkout.resolve())])
-                    self.assertEqual(config["enabled_tools"], ["search_code", "read_selected", "follow_import", "get_call_hierarchy"])
+                    self.assertEqual(config["enabled_tools"], ["search_code", "read_selected", "follow_import", "get_call_hierarchy", "read_source"])
                     self.assertEqual(config["disabled_tools"], [])
                     self.assertEqual(args[:index] + args[index + 2:], forwarded)
 
@@ -107,7 +107,7 @@ def probe(launcher, checkout, runtime, previous):
         inventory = ask(3, "mcpServerStatus/list", dict(threadId=thread, serverName="astrograph"))
         server, = [entry for entry in inventory["data"] if entry["name"] == "astrograph"]
         names = set(server["tools"])
-        expected = OLD_TOOLS if previous else OLD_TOOLS | {"follow_import", "get_call_hierarchy"}
+        expected = OLD_TOOLS if previous else OLD_TOOLS | {"follow_import", "get_call_hierarchy", "read_source"}
         if names != expected:
             raise AssertionError((names, expected))
         print("Codex discovered", sorted(names), flush=True)
@@ -139,6 +139,13 @@ def probe(launcher, checkout, runtime, previous):
         result = json.loads(reply["content"][0]["text"])
         assert result["callers"] == [] and result["direct_caller_count"] == 0, result
         print("PASS installed Codex caller lookup cited exact bytes and dropped a redirected call in the same server")
+        reply = ask(7, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
+                    tool="read_source", arguments=dict(path="ui.ts", start_line=2, end_line=3)))
+        result = json.loads(reply["content"][0]["text"])
+        assert result["status"] == "current", result
+        check_endpoint(result, checkout, "ui.ts",
+                       IMPORT + b"\r\nfunction caller() { return 7; }\r\n")
+        print("PASS installed Codex range read cited the edited source bytes")
     finally:
         signal.alarm(0)
         signal.signal(signal.SIGALRM, previous_handler)

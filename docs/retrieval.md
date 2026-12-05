@@ -24,6 +24,15 @@ serialized result limits apply. Coverage is partial if a file cannot be read;
 `occurrences_omitted` reports sites omitted by the row or excerpt limit. Budget truncation is reported
 separately. This is literal evidence, not import or binding resolution.
 
+When you know the file and lines, call
+`read_source({"path":"src/search.rs","start_line":20,"end_line":28})` in a current
+source build. This returns exact current bytes, one-based inclusive line numbers
+and half-open byte offsets. It respects checkout ignore rules and the existing
+source and response size limits (512 KiB per file, 4096 bytes per excerpt).
+It accepts the default source formats used by search; unsupported extensions,
+symlinks and paths outside the checkout are unavailable. If the requested slice cannot be returned
+whole, the response gives a reason without partial source.
+
 Use `search_code({"query":"selectPear","mode":"declarations"})` for a case-sensitive
 TS/TSX declaration lookup. Results include duplicate names in source order within
 each file, with paths sorted across files. Functions, methods, classes, types,

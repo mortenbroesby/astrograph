@@ -258,7 +258,7 @@ pub(super) fn discovery_error(error: &io::Error, max_bytes: Option<u32>) -> Valu
     }
 }
 
-pub(super) fn import_result(value: Value, budget: Option<u32>) -> Value {
+pub(super) fn evidence_result(value: Value, budget: Option<u32>) -> Value {
     let render = |value: &Value| json!({"content":[{"type":"text","text":value.to_string()}]});
     let mut value = value;
     if budget.is_some() && value.get("returned_object").is_some() {
@@ -271,14 +271,14 @@ pub(super) fn import_result(value: Value, budget: Option<u32>) -> Value {
             .expect("import result is an object")
             .remove("returned_object");
     }
-    bounded_import(value, budget, |value| render(&value))
+    bound_evidence(value, budget, |value| render(&value))
 }
 
-pub(super) fn direct_import_result(value: Value, budget: Option<u32>) -> Value {
-    bounded_import(value, budget, std::convert::identity)
+pub(super) fn direct_evidence_result(value: Value, budget: Option<u32>) -> Value {
+    bound_evidence(value, budget, std::convert::identity)
 }
 
-fn bounded_import(value: Value, budget: Option<u32>, render: impl Fn(Value) -> Value) -> Value {
+fn bound_evidence(value: Value, budget: Option<u32>, render: impl Fn(Value) -> Value) -> Value {
     let result = render(value);
     if fits(&result, budget) {
         return result;
@@ -387,16 +387,16 @@ mod tests {
         let exact = resolved.to_string().len() as u32;
         assert!(exact > MIN_RESULT_BYTES);
         assert_eq!(
-            direct_import_result(resolved.clone(), Some(exact)),
+            direct_evidence_result(resolved.clone(), Some(exact)),
             resolved
         );
         let omitted = json!({"status":"unresolved","reason":"result exceeds byte budget","budget_truncated":true});
         assert_eq!(
-            direct_import_result(resolved.clone(), Some(exact - 1)),
+            direct_evidence_result(resolved.clone(), Some(exact - 1)),
             omitted
         );
         // MCP includes the content envelope and its escaping in the same budget.
-        let wrapped = import_result(resolved, Some(exact));
+        let wrapped = evidence_result(resolved, Some(exact));
         assert_eq!(wrapped["content"][0]["text"], omitted.to_string());
     }
 
