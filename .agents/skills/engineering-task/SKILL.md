@@ -12,6 +12,8 @@ description: Execute or independently verify one approved Astrograph contract.
 
 Before claiming, match the observed developer problem to the roadmap, backlog and ledger. Reuse an existing contract or OpenSpec. Record the kind, benefit, priority, dependencies, scope and observable acceptance. For supporting work, identify the blocked journey or baseline. At review, show which action works, what remains, and what would reverse the conclusion. If the product criterion fails, record it and revise or defer.
 
+For an experiment, write an acceptance criterion that the verifier can pass for either outcome. Require evidence that the measured thresholds justify adopting or deferring the candidate. Keep outcome-specific diagnostics in the evidence for that decision. The controller requires every frozen acceptance row to pass.
+
 ## Read-only evidence
 
 - For Rust or retrieval use the skills linked from [AGENTS.md](../../../AGENTS.md). Read verifier guidance from the pinned base.
