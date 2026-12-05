@@ -20,9 +20,9 @@ Astrograph can now follow a TypeScript handler from its use site to a directly i
 
 ## Grounded traversal and answers epic
 
-Finish verified direct JS/TS callers. Next, establish why the Restart answer drops material connections that the client received. Then improve excerpts from the files search already finds and qualify the next navigation feature against a developer task. Re-run the journey after an edit and compare delivered features with jCodeMunch on the same developer tasks.
+Verified direct JS/TS callers are integrated. Next, pair each Restart control with its own handler and receiver. Then improve excerpts in files search already finds and qualify the next navigation feature against a developer task. Recheck each journey after an edit.
 
-The [epic plan](implementation/grounded-traversal-epic.md) owns milestone order, dependencies, evidence and completion criteria. Direct callers are the active implementation. The [competitive intake and capability assessment](../engineering/backlog/458.md) records the current evidence and the conditions for advancing each experiment. Independent excerpt labelling can proceed alongside the caller and Restart work. Copilot portability follows the ordinary Codex post-edit trace; further languages need their own labelled cases.
+The [epic plan](implementation/grounded-traversal-epic.md) owns milestone order. Its [developer stories and tasks](../openspec/changes/execute-competitive-code-intelligence/tasks.md) link completed work to evidence and name the next acceptance checks. The [capability assessment](../engineering/backlog/458.md) records supported scope, gaps and promotion conditions. Copilot portability follows the ordinary Codex post-edit trace. Further languages need independently labelled cases.
 
 Use the [acceptance scenarios](implementation/acceptance.md) to design a trial and the [benchmark protocol](implementation/benchmarks.md) to score it. The [engineering backlog](../engineering/BACKLOG.md) tracks outstanding decisions and delivery evidence. The [task queue](../engineering/tasks.json) defines individual execution contracts.
 
