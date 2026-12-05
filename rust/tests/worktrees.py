@@ -14,6 +14,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "benchmarks"))
 from mcp_client import batch_replies, batch_requests, initialize
+from selected_stdio import Stdio
 
 
 def git(checkout, *args):
@@ -64,6 +65,127 @@ class WorktreeSearchTests(unittest.TestCase):
         git(self.left, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
             "commit", "--allow-empty", "-qm", "fixture")
         git(self.left, "worktree", "add", "--detach", str(self.right), "HEAD")
+
+    def test_python_handler_excerpt_agrees_across_adapters_and_worktrees(self):
+        handler = ("def validation_handler(\r\n"
+                   "    request,\r\n"
+                   "):\r\n"
+                   "    error = exception = 'løst'\r\n"
+                   "    return {'error': error, 'exception': exception}\r\n").encode()
+        source = (b'"""Module fixture.\r\nA docstring precedes the handler.\r\n"""\r\n'
+                  + b"\r\n" * 6 + handler + b"\r\n" +
+                  b"def adjacent():\r\n"
+                  b"    return 'example error exception from a distinct implementation'\r\n" +
+                  b"# surrounding source\r\n" * 8 +
+                  b"def registry_view(exception_handlers, key):\r\n" +
+                  b"    value = 0\r\n" * 13 +
+                  b"    exception_handlers[key] = value\r\n"
+                  b"    return value\r\n")
+        budget = 10000
+        env = dict(os.environ, ASTROGRAPH_CACHE_DIR=str(self.left.parent / "cache"))
+        env.pop("ASTROGRAPH_NO_CACHE", None)
+
+        def check(root, server, data, first):
+            for query, matching in (("error exception", handler),
+                                    ("example error exception", b"example error exception"),
+                                    ("exception_handlers[key]", b"exception_handlers[key] = value")):
+                with self.subTest(root=root.name, query=query, first=first):
+                    output = subprocess.check_output(
+                        [self.binary, "search", query, "--root", root, "--limit", "3",
+                         "--max-result-bytes", str(budget)], env=env, timeout=15)
+                    self.assertLessEqual(len(output.rstrip(b"\n")), budget)
+                    cli = json.loads(output)
+                    mcp = server.result("search_code", dict(
+                        query=query, limit=3, format="json", max_result_bytes=budget))
+                    self.assertLessEqual(len(json.dumps(mcp, ensure_ascii=False,
+                                                       separators=(",", ":")).encode()), budget)
+                    wire = mcp["structuredContent"]
+                    self.assertEqual(cli["source_coverage"], "complete")
+                    self.assertEqual(cli["source_coverage"], wire["source_coverage"])
+                    self.assertEqual([hit["path"] for hit in cli["hits"]], ["handlers.py"])
+                    self.assertEqual([hit["path"] for hit in cli["hits"]],
+                                     [hit["path"] for hit in wire["hits"]])
+                    hit, = cli["hits"]
+                    peer, = wire["hits"]
+                    for field in ("start_byte", "end_byte", "start_line", "end_line", "excerpt"):
+                        self.assertEqual(hit[field], peer[field])
+                    excerpt = data[hit["start_byte"]:hit["end_byte"]]
+                    self.assertEqual(excerpt, hit["excerpt"].encode())
+                    self.assertEqual(hit["start_line"], 1 + data[:hit["start_byte"]].count(b"\n"))
+                    self.assertEqual(hit["end_line"], 1 + data[:hit["end_byte"] - 1].count(b"\n"))
+                    self.assertIn(matching, excerpt)
+                    if query == "error exception":
+                        self.assertEqual(excerpt, handler)
+                        self.assertEqual((hit["start_byte"], hit["end_byte"]),
+                                         (data.index(handler), data.index(handler) + len(handler)))
+                        self.assertEqual((hit["start_line"], hit["end_line"]), (first, first + 4))
+                        self.assertNotIn(b"def adjacent", excerpt)
+                        original = b"".join(data.splitlines(keepends=True)[12:24])
+                        self.assertLessEqual(len(excerpt), len(original))
+                        self.assertLessEqual(len(excerpt.splitlines()), len(original.splitlines()))
+                        self.assertLessEqual(len(excerpt), 4096)
+                    elif query == "example error exception":
+                        self.assertEqual(excerpt, b"".join(data.splitlines(keepends=True)[12:24]))
+                    else:
+                        self.assertNotIn(b"def registry_view", excerpt)
+
+        for root in (self.left, self.right):
+            (root / "handlers.py").write_bytes(source)
+        with Stdio(self.binary, self.left, env) as left, Stdio(self.binary, self.right, env) as right:
+            check(self.left, left, source, 10)
+            check(self.right, right, source, 10)
+            edited = "# inserted løst\r\n".encode() + source
+            (self.left / "handlers.py").write_bytes(edited)
+            check(self.left, left, edited, 11)
+            check(self.right, right, source, 10)
+            self.assertEqual((self.right / "handlers.py").read_bytes(), source)
+
+    def test_python_excerpt_retains_ranked_terms_and_uncertain_template(self):
+        # Original fixtures replay the two exact-head review failure shapes.
+        cases = {
+            "terms": (b"# padding\n" * 9 +
+                      b"def setup():\n    value = 0\n    value = 1\n    return 'error'\n\n"
+                      b"def dispatch():\n    return 'error exception'\n" +
+                      b"# surrounding source\n" * 12),
+            "template": (b"QUOTE = '\"\"\"'\nTEMPLATE = \"\"\"\n" + b"\n" * 7 +
+                         b"def handler():\n    value = 0\n    value = 1\n"
+                         b"    return 'error exception'\nother\n\"\"\"\n" +
+                         b"# surrounding source\n" * 12),
+            "invalid": (b"# padding\n" * 9 +
+                        b"def handler():\n    value = 0\n    value = 1\n"
+                        b"    return 'error exception'\n    unfinished = (\n" +
+                        b"# surrounding source\n" * 12),
+            "oversized": (b"# padding\n" * 9 +
+                          b"def handler():\n    value = 0\n    value = 1\n"
+                          b"    message = 'error exception'\n" +
+                          b"    value += 1\n" * 20 + b"    return message\n"),
+        }
+        budget = 10000
+        for name, source in cases.items():
+            with self.subTest(case=name):
+                path = self.left / "sample.py"
+                path.write_bytes(source)
+                expected = b"".join(source.splitlines(keepends=True)[12:24])
+                output = subprocess.check_output(
+                    [self.binary, "search", "error exception", "--root", self.left,
+                     "--limit", "3", "--max-result-bytes", str(budget)], timeout=15)
+                self.assertLessEqual(len(output.rstrip(b"\n")), budget)
+                cli = json.loads(output)
+                mcp, = search_results(self.binary, self.left, "error exception", [3],
+                                      format="json", max_result_bytes=budget)
+                self.assertLessEqual(len(json.dumps(mcp, ensure_ascii=False,
+                                                   separators=(",", ":")).encode()), budget)
+                for result in (cli, mcp["structuredContent"]):
+                    self.assertEqual(result["source_coverage"], "complete")
+                    hit, = result["hits"]
+                    self.assertEqual(hit["path"], "sample.py")
+                    self.assertEqual((hit["start_line"], hit["end_line"]), (13, 24))
+                    start = sum(map(len, source.splitlines(keepends=True)[:12]))
+                    self.assertEqual((hit["start_byte"], hit["end_byte"]),
+                                     (start, start + len(expected)))
+                    self.assertEqual(hit["excerpt"].encode(), expected)
+                    self.assertEqual(source[hit["start_byte"]:hit["end_byte"]], expected)
+                    self.assertIn(b"error exception", expected)
 
     def test_scoped_occurrences_in_divergent_worktrees(self):
         source = ('// café\r\nneedle first\r\n' + 'padding\r\n' * 20 + 'needle second\r\n').encode()

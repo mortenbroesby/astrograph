@@ -17,6 +17,12 @@ name = "cli"
 path = "rust/tests/cli.rs"
 
 [dependencies]
+# Python excerpt boundaries only: runtime and grammar are MIT licensed.
+# Runtime: regex, streaming-iterator, tree-sitter-language (default std feature).
+# Both compile bundled C with cc (C11 compiler + archiver); no Python runtime,
+# parser generator, libclang/bindgen or Wasm runtime is required. Runtime MSRV 1.90.
+tree-sitter = "=0.27.2"
+tree-sitter-python = "=0.25.0"
 serde_json = "1"
 globset = "0.4"
 ignore = "0.4"
