@@ -44,6 +44,11 @@ As a developer investigating an unfamiliar handler, I can see its implementation
 
 As a developer who knows a declaration name and its file, I can retrieve its exact current source through CLI or MCP and see ambiguity explicitly.
 
-- [ ] 6.1 Reuse the current declaration parser and source retrieval in both adapters. Accept a literal checkout-relative path and exact name in the supported declaration formats.
-- [ ] 6.2 Verify a file named `[id].ts` selects that literal path when `i.ts` exports the same name. The current declaration include glob `[id].ts` selects `i.ts`, while CLI lexical search also finds text-only mentions. Include missing names and multiple declarations in the same file.
-- [ ] 6.3 Verify exact coordinates and current bytes after moving or renaming the declaration, linked-checkout isolation, and bounded failure. Record the supported scope after independent verification and merge.
+- [x] 6.1 Find a declaration by literal checkout-relative path and exact case-sensitive name through CLI and MCP. The existing TypeScript declaration extractor defines supported forms. [Implementation and independent review](https://github.com/mortenbroesby/astrograph/pull/489) · [Hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/47582856008)
+- [x] 6.2 Verify the literal `[id].ts` path selects its own declaration when `i.ts` contains the same name. The wrong-file product mutation failed the source oracle. Both adapters distinguished missing, unresolved and ambiguous results. [Implementation and independent review](https://github.com/mortenbroesby/astrograph/pull/489) · [Hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/47582856008)
+- [x] 6.3 Verify exact UTF-8 bytes and coordinates after a move and rename, isolation in linked worktrees, and bounded output for long or numerous results. [Implementation and independent review](https://github.com/mortenbroesby/astrograph/pull/489) · [Hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/47582856008)
+
+## 7. Follow what a selected function calls
+
+- [ ] 7.1 Verify the selected function’s direct callees and call sites, including a supported named import and explicit unsupported relationships. [Outgoing story](../verify-direct-callees/tasks.md)
+- [ ] 7.2 Repeat after changing the import in one linked checkout and through the installed Astrograph Codex launcher.
