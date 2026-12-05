@@ -61,6 +61,30 @@ impl Session {
                     Err(e) => response::discovery_error(&e, budget),
                 }
             }
+            "find_declaration" => {
+                let path = args["path"]
+                    .as_str()
+                    .filter(|s| valid_source_argument(s))
+                    .ok_or_else(|| invalid("expected source path"))?;
+                let name = args["name"]
+                    .as_str()
+                    .filter(|s| valid_source_argument(s) && !s.trim().is_empty())
+                    .ok_or_else(|| invalid("expected declared name"))?;
+                let budget = args
+                    .get("max_result_bytes")
+                    .map(|v| {
+                        v.as_u64()
+                            .and_then(|n| u32::try_from(n).ok())
+                            .filter(|&n| n >= response::MIN_RESULT_BYTES)
+                            .ok_or_else(|| invalid("invalid max_result_bytes"))
+                    })
+                    .transpose()?;
+                response::declaration_result(
+                    declarations::lookup(root, Path::new(path), name),
+                    budget,
+                    true,
+                )
+            }
             "read_source" => {
                 let path = args["path"]
                     .as_str()

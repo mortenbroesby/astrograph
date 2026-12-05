@@ -72,6 +72,157 @@ class WorktreeSearchTests(unittest.TestCase):
             "commit", "--allow-empty", "-qm", "fixture")
         git(self.left, "worktree", "add", "--detach", str(self.right), "HEAD")
 
+    def test_exact_declaration_navigation(self):
+        declaration = b"function load() {\r\n  return 'route';\r\n}"
+        original = "// café 梨 🍐\r\n".encode() + b"export " + declaration + b"\r\n"
+        for root in (self.left, self.right):
+            (root / "[id].ts").write_bytes(original)
+            (root / "i.ts").write_text("function load() { return 'wrong file'; }\n")
+            (root / "mention.ts").write_text("// load is only mentioned\n")
+            (root / "unrelated.ts").write_text("function (")
+
+        def cli(root, path, name, budget=None):
+            args = [self.binary, "find-declaration", path, name, "--root", root]
+            if budget is not None:
+                args += ["--max-result-bytes", str(budget)]
+            raw = subprocess.check_output(args, timeout=15)
+            if budget is not None:
+                self.assertLessEqual(len(raw.rstrip(b"\n")), budget)
+            return json.loads(raw)
+
+        def check(root, server, name, data, text):
+            actual = cli(root, "[id].ts", name)
+            self.assertEqual(actual, server.call("find_declaration", dict(path="[id].ts", name=name)))
+            start = data.index(text)
+            expected = dict(path="[id].ts", start_byte=start, end_byte=start + len(text),
+                            start_line=data[:start].count(b"\n") + 1,
+                            end_line=data[:start + len(text)].count(b"\n") + 1,
+                            excerpt=text.decode())
+            self.assertEqual(actual["status"], "resolved")
+            self.assertEqual(actual["source_coverage"], "complete")
+            self.assertEqual(actual["match_count"], 1)
+            self.assertEqual(actual["hits"], [expected])
+            hit = actual["hits"][0]
+            self.assertEqual((root / hit["path"]).read_bytes()[hit["start_byte"]:hit["end_byte"]], text)
+            return actual
+
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            before = check(self.left, left, "load", original, declaration)
+            check(self.right, right, "load", original, declaration)
+            moved = b"// inserted\r\n" + original
+            (self.left / "[id].ts").write_bytes(moved)
+            shifted = check(self.left, left, "load", moved, declaration)
+            self.assertNotEqual(before["hits"], shifted["hits"])
+            renamed = moved.replace(b"load", b"fetchRoute")
+            (self.left / "[id].ts").write_bytes(renamed)
+            check(self.left, left, "fetchRoute", renamed, declaration.replace(b"load", b"fetchRoute"))
+            check(self.right, right, "load", original, declaration)
+            right_missing = right.call("find_declaration", dict(path="[id].ts", name="fetchRoute"))
+            self.assertEqual(right_missing, cli(self.right, "[id].ts", "fetchRoute"))
+            self.assertEqual(right_missing["status"], "missing")
+            for path, name in (("[id].ts", "load"), ("mention.ts", "load"), ("i.ts", "Load")):
+                missing = left.call("find_declaration", dict(path=path, name=name))
+                self.assertEqual(missing, cli(self.left, path, name))
+                self.assertEqual(missing, dict(status="missing", source_coverage="complete", match_count=0, hits=[]))
+            ambiguous_source = b"function load() {}\nfunction nested() { function load() {} }\n"
+            (self.left / "many.ts").write_bytes(ambiguous_source)
+            multiple = left.call("find_declaration", dict(path="many.ts", name="load"))
+            self.assertEqual(multiple, cli(self.left, "many.ts", "load"))
+            self.assertEqual(multiple["status"], "ambiguous")
+            self.assertEqual(multiple["match_count"], 2)
+            self.assertEqual([h["start_byte"] for h in multiple["hits"]], [0, 39])
+            for hit in multiple["hits"]:
+                self.assertEqual(ambiguous_source[hit["start_byte"]:hit["end_byte"]], hit["excerpt"].encode())
+            tight = left.call("find_declaration", dict(path="many.ts", name="load", max_result_bytes=320))
+            self.assertEqual(tight["status"], "ambiguous")
+            self.assertEqual(tight["match_count"], 2)
+            self.assertTrue(tight["budget_truncated"])
+            (self.left / "broken.ts").write_text("function (")
+            (self.left / "invalid.ts").write_bytes(b"\xff")
+            (self.left / "other.py").write_text("load = 1\n")
+            (self.left / "ignored.ts").write_bytes(original)
+            (self.left / ".ignore").write_text("ignored.ts\n")
+            (self.left / "link.ts").symlink_to(self.right / "[id].ts")
+            for path in ("broken.ts", "invalid.ts", "other.py", "ignored.ts", "link.ts", "absent.ts",
+                         "../right/[id].ts", str(self.right / "[id].ts")):
+                value = left.call("find_declaration", dict(path=path, name="load"))
+                self.assertEqual(value, cli(self.left, path, "load"))
+                self.assertEqual(value["status"], "unresolved", path)
+                self.assertEqual(value["source_coverage"], "partial")
+                self.assertNotIn("match_count", value)
+                self.assertEqual(value["hits"], [])
+                self.assertNotIn("excerpt", json.dumps(value))
+            # A parse error must remain unresolved even when the name is absent.
+            self.assertEqual(left.call("find_declaration", dict(path="broken.ts", name="absent"))["status"], "unresolved")
+            (self.left / "large.ts").write_text('function load() { return "' + '🍐\\"' * 100 + '"; }')
+            full = cli(self.left, "large.ts", "load")
+            self.assertEqual(full["status"], "resolved")
+            exact = len(json.dumps(full, ensure_ascii=False, separators=(",", ":")).encode())
+            self.assertEqual(cli(self.left, "large.ts", "load", exact), full)
+            for budget in (320, exact - 1):
+                bounded = cli(self.left, "large.ts", "load", budget)
+                self.assertTrue(bounded["budget_truncated"])
+                wire = left.result("find_declaration", dict(path="large.ts", name="load", max_result_bytes=budget))
+                self.assertLessEqual(len(json.dumps(wire, ensure_ascii=False, separators=(",", ":")).encode()), budget)
+                self.assertTrue(json.loads(wire["content"][0]["text"])["budget_truncated"])
+            full_wire = left.result("find_declaration", dict(path="large.ts", name="load"))
+            exact_wire = len(json.dumps(full_wire, ensure_ascii=False, separators=(",", ":")).encode())
+            self.assertEqual(left.result("find_declaration", dict(
+                path="large.ts", name="load", max_result_bytes=exact_wire)), full_wire)
+            shorter = left.result("find_declaration", dict(
+                path="large.ts", name="load", max_result_bytes=exact_wire - 1))
+            self.assertTrue(json.loads(shorter["content"][0]["text"])["budget_truncated"])
+            self.assertLessEqual(len(json.dumps(shorter, ensure_ascii=False, separators=(",", ":")).encode()),
+                                 exact_wire - 1)
+
+    def test_declaration_limits_and_read_denial(self):
+        def both(server, path):
+            mcp = server.call("find_declaration", dict(path=path, name="load"))
+            raw = subprocess.check_output([self.binary, "find-declaration", path, "load",
+                                           "--root", self.left], timeout=15)
+            self.assertEqual(json.loads(raw), mcp)
+            return mcp
+
+        with Stdio(self.binary, self.left) as server:
+            # Exact excerpt boundary, then one byte over it, with no shortened source.
+            for size in (4096, 4097):
+                data = b"function load() {" + b" " * (size - 18) + b"}"
+                self.assertEqual(len(data), size)
+                (self.left / "excerpt.ts").write_bytes(data)
+                result = both(server, "excerpt.ts")
+                self.assertEqual(result["match_count"], 1)
+                self.assertEqual(result["source_coverage"], "complete" if size == 4096 else "partial")
+                if size == 4096:
+                    self.assertEqual(result["hits"][0]["excerpt"].encode(), data)
+                else:
+                    self.assertEqual(result["hits"], [])
+                    self.assertTrue(result["hits_omitted"])
+            for size in (512 * 1024, 512 * 1024 + 1):
+                (self.left / "file.ts").write_bytes(b"//" + b" " * (size - 2))
+                self.assertEqual(both(server, "file.ts")["status"],
+                                 "missing" if size == 512 * 1024 else "unresolved")
+            (self.left / "many.ts").write_text("".join(
+                f"function scope{i}() {{ function load() {{}} }}\n" for i in range(12)))
+            result = both(server, "many.ts")
+            self.assertEqual(result["status"], "ambiguous")
+            self.assertEqual(result["match_count"], 12)
+            self.assertEqual(len(result["hits"]), 10)
+            self.assertTrue(result["hits_omitted"])
+            self.assertEqual([hit["start_line"] for hit in result["hits"]], list(range(1, 11)))
+            blocked = self.left / "blocked.ts"
+            blocked.write_text("function load() {}")
+            try:
+                blocked.chmod(0)
+                try:
+                    blocked.read_bytes()
+                except PermissionError:
+                    self.assertEqual(both(server, "blocked.ts")["status"], "unresolved")
+                else:
+                    self.fail("Declaration read-denial fixture requires nonprivileged credentials")
+            finally:
+                blocked.chmod(0o600)
+            self.assertEqual(both(server, "blocked.ts")["status"], "resolved")
+
     def test_python_handler_excerpt_agrees_across_adapters_and_worktrees(self):
         handler = ("def validation_handler(\r\n"
                    "    request,\r\n"

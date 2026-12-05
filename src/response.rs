@@ -258,6 +258,34 @@ pub(super) fn discovery_error(error: &io::Error, max_bytes: Option<u32>) -> Valu
     }
 }
 
+/// Preserve match count and ambiguity while bounding the full adapter envelope.
+pub(super) fn declaration_result(
+    lookup: crate::declarations::Lookup,
+    budget: Option<u32>,
+    mcp: bool,
+) -> Value {
+    let mut value = serde_json::to_value(lookup).expect("declaration evidence is serializable");
+    loop {
+        let result = if mcp {
+            json!({"content":[{"type":"text","text":value.to_string()}]})
+        } else {
+            value.clone()
+        };
+        if fits(&result, budget) {
+            return result;
+        }
+        let rows = value["hits"]
+            .as_array_mut()
+            .expect("lookup hits are an array");
+        if rows.pop().is_none() {
+            // Fixed metadata is smaller than the minimum accepted budget.
+            return result;
+        }
+        value["budget_truncated"] = json!(true);
+        value["hits_omitted"] = json!(true);
+    }
+}
+
 pub(super) fn evidence_result(value: Value, budget: Option<u32>) -> Value {
     let render = |value: &Value| json!({"content":[{"type":"text","text":value.to_string()}]});
     let mut value = value;

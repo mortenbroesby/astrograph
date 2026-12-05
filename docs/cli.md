@@ -7,6 +7,7 @@ Run `astrograph --version` to print the installed version. `search`, `occurrence
 | `astrograph search QUERY` | Search the checkout for keywords or identifiers. Quote a query containing spaces. |
 | `astrograph occurrences PATH SYMBOL` | Find case-sensitive literal matches for `SYMBOL` in the file at `PATH`, relative to the checkout root. |
 | `astrograph follow-import PATH NAME` | Resolve a local TypeScript import in `PATH`. Use the name bound in that file, including its alias if it has one. A resolved result includes the import and destination. An unresolved result includes a reason. |
+| `astrograph find-declaration PATH NAME` | Find a case-sensitive declared source name in one literal TS/TSX path. Available in a [current source build](development.md). |
 | `astrograph read-source PATH FIRST LAST` | Read exact source at one-based inclusive lines `FIRST` to `LAST` in a checkout-relative file. Available in a [current source build](development.md). |
 | `astrograph serve --root ABS` | Start the MCP server over standard input and output for the checkout at absolute path `ABS`. See [client setup](installation.md). |
 
@@ -31,4 +32,6 @@ When tracing a handler, distinguish the module import from the identifier used b
 
 `read-source` returns the exact current bytes, including line endings, with their line and byte ranges. If the file is ignored or unavailable, the range is invalid or the result exceeds the budget, it returns an `unresolved` reason without source. Ask for a smaller range when needed.
 
-An empty search, unresolved import or unresolved source read exits successfully. Invalid arguments and retrieval failures exit with status 2 and print a diagnostic to standard error.
+`find-declaration` returns `resolved`, `ambiguous`, `missing` or `unresolved`. It reports the total `match_count` for readable, parsable supported source and up to ten exact declaration `hits` in source order. A missing result applies only to the existing extractor’s supported declaration forms. An unresolved result includes a reason and no source. `source_coverage` is partial when source is unavailable or matching excerpts exceed the limit. `hits_omitted` and `budget_truncated` disclose omitted evidence; ambiguity and the count survive truncation. `--limit` applies only to search and occurrences.
+
+An empty search, unresolved declaration, unresolved import or unresolved source read exits successfully. Invalid arguments and retrieval failures exit with status 2 and print a diagnostic to standard error.
