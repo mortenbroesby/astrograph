@@ -56,6 +56,7 @@ impl Store {
             return Ok(Read::Stale);
         }
         Ok(Read::Current(search::Hit {
+            matched: Vec::new(),
             path: selected.path.clone(),
             bytes: selected.bytes.clone(),
             first: selected.first,

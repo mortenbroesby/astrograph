@@ -220,6 +220,9 @@ struct Block {
 }
 
 pub(crate) struct Hit {
+    // Exact query occurrences, separate from the surrounding excerpt window.
+    // Kept internal so optional actions cannot change default source rows.
+    pub matched: Vec<std::ops::Range<usize>>,
     pub snapshot: Option<std::sync::Arc<str>>,
     pub path: PathBuf,
     pub first: usize,
@@ -294,6 +297,10 @@ pub(crate) fn occurrences(
             continue;
         }
         hits.push(Hit {
+            matched: source[bounds[0]..bounds[1]]
+                .match_indices(query)
+                .map(|(offset, text)| bounds[0] + offset..bounds[0] + offset + text.len())
+                .collect(),
             snapshot: None,
             path: path.to_owned(),
             first: first + 1,
@@ -584,6 +591,7 @@ pub(crate) fn search(
         }
         seen.insert(b.path.clone());
         hits.push(Hit {
+            matched: Vec::new(),
             snapshot: None,
             path: b.path,
             first: b.first,

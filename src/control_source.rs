@@ -3,7 +3,7 @@ use crate::{local_import, search};
 use oxc_allocator::Allocator;
 use oxc_ast::{
     AstKind,
-    ast::{BindingPattern, Expression},
+    ast::{BindingPattern, Expression, IdentifierReference, JSXAttributeValue, JSXExpression},
 };
 use oxc_span::GetSpan;
 use serde_json::{Value, json};
@@ -15,6 +15,90 @@ pub(crate) fn enabled() -> bool {
 
 fn call(name: &str, arguments: Value) -> Value {
     json!({"name":name,"arguments":arguments})
+}
+
+// Named imports can appear inside a state-update callback. Hook receiver
+// evidence belongs only to calls in the selected handler itself.
+fn handler_target<'a>(
+    handler: &'a JSXExpression<'a>,
+    semantic: &oxc_semantic::Semantic<'a>,
+) -> Option<&'a IdentifierReference<'a>> {
+    let nodes = semantic.nodes();
+    let scoping = semantic.scoping();
+    let symbol_of =
+        |id: &IdentifierReference| scoping.get_reference(id.reference_id.get()?).symbol_id();
+    let imported = |id: &IdentifierReference| {
+        symbol_of(id).is_some_and(|symbol| {
+            matches!(
+                nodes.kind(scoping.symbol_declaration(symbol)),
+                AstKind::ImportSpecifier(_)
+            )
+        })
+    };
+    match handler {
+        JSXExpression::Identifier(id) => return imported(id).then_some(id),
+        JSXExpression::ArrowFunctionExpression(_) => {}
+        _ => return None,
+    }
+
+    let span = handler.span();
+    let mut receivers = Vec::new();
+    let mut imports = Vec::new();
+    for node in nodes.iter() {
+        let AstKind::CallExpression(call) = node.kind() else {
+            continue;
+        };
+        if !span.contains_inclusive(call.span) {
+            continue;
+        }
+        let mut nested_functions = nodes
+            .ancestors(node.id())
+            .take_while(|parent| parent.kind().span() != span)
+            .filter(|parent| {
+                matches!(
+                    parent.kind(),
+                    AstKind::ArrowFunctionExpression(_) | AstKind::Function(_)
+                )
+            });
+        if let Expression::Identifier(id) = &call.callee {
+            // A named import inside a supplied state-updater callback is a
+            // verified source use. An unused local function is not a handler.
+            if imported(id)
+                && nested_functions.all(|function| {
+                    matches!(nodes.parent_kind(function.id()), AstKind::CallExpression(parent)
+                    if parent.arguments.iter().any(|arg| arg.span() == function.kind().span()))
+                })
+            {
+                imports.push(id.as_ref());
+            }
+            continue;
+        }
+        // A callback's own member calls do not identify the enclosing handler's receiver.
+        if call.callee.get_member_expr().is_none() || nested_functions.next().is_some() {
+            continue;
+        }
+        let mut object = &call.callee;
+        while let Expression::StaticMemberExpression(member) = object {
+            object = &member.object;
+        }
+        // Computed methods, 'this', and calls producing another receiver
+        // cannot establish one source binding for this handler.
+        let Expression::Identifier(id) = object else {
+            return None;
+        };
+        receivers.push(id.as_ref());
+    }
+    let candidates = if receivers.is_empty() {
+        imports
+    } else {
+        receivers
+    };
+    let first = *candidates.first()?;
+    let symbol = symbol_of(first)?;
+    candidates
+        .iter()
+        .all(|id| symbol_of(id) == Some(symbol))
+        .then_some(first)
 }
 
 // Search rows remain unchanged. Actions are limited to six and are discarded
@@ -58,12 +142,31 @@ pub(crate) fn actions(root: &Path, hit: &search::Hit, occurrences: bool) -> Vec<
     let mut actions = Vec::new();
     let mut lookups = 0;
     for node in nodes.iter() {
-        let AstKind::IdentifierReference(id) = node.kind() else {
+        let AstKind::JSXAttribute(attribute) = node.kind() else {
             continue;
         };
-        if !hit.bytes.contains(&(id.span.start as usize)) {
+        let name_span = attribute.name.span();
+        if name_span.source_text(&source) != "onClick"
+            || !hit
+                .matched
+                .contains(&(name_span.start as usize..name_span.end as usize))
+        {
             continue;
         }
+        let Some(JSXAttributeValue::ExpressionContainer(container)) = &attribute.value else {
+            continue;
+        };
+        let handler = &container.expression;
+        if handler.span().size() as usize > search::MAX_EXCERPT {
+            continue;
+        }
+        if lookups == 6 {
+            break;
+        }
+        lookups += 1;
+        let Some(id) = handler_target(handler, &semantic) else {
+            continue;
+        };
         let Some(reference) = id.reference_id.get() else {
             continue;
         };
@@ -74,7 +177,7 @@ pub(crate) fn actions(root: &Path, hit: &search::Hit, occurrences: bool) -> Vec<
         let mut binding = None;
         let target = match declaration.kind() {
             AstKind::ImportSpecifier(_) => id,
-            AstKind::VariableDeclarator(d) => {
+            AstKind::VariableDeclarator(d) if d.kind.is_const() => {
                 // Only an immutable simple local binding initialized by a direct
                 // call. Parameters, destructuring, assignments and properties
                 // do not establish this connection.
@@ -107,40 +210,8 @@ pub(crate) fn actions(root: &Path, hit: &search::Hit, occurrences: bool) -> Vec<
             continue;
         }
         let args = json!({"path":hit.path,"name":name,"use_line":line});
-        let previous = actions
-            .iter()
-            .position(|a: &Value| a["call"]["arguments"] == args);
-        if let Some(i) = previous {
-            let action = &mut actions[i];
-            if action.get("returned_object").is_some()
-                && binding
-                    .as_ref()
-                    .is_some_and(|b| action.get("local_binding") == Some(b))
-            {
-                // Overlapping handler excerpts can use one hook instance in
-                // several controls. Keep the distinct use sites with one call.
-                let extra = action
-                    .as_object_mut()
-                    .expect("action is an object")
-                    .entry("additional_source_uses")
-                    .or_insert_with(|| json!([]))
-                    .as_array_mut()
-                    .expect("source uses are an array");
-                if extra.len() < 5 {
-                    extra.push(local_import::endpoint(&hit.path, &source, id.span));
-                }
-                continue;
-            }
-            if binding.is_none() || action.get("local_binding").is_some() {
-                continue;
-            }
-        }
         // Reuse the resolver, including its semantic use-site, ambiguity,
         // configuration and current-byte checks. Navigation alone is not proof.
-        if lookups == 6 {
-            break;
-        }
-        lookups += 1;
         let Ok(resolved) =
             local_import::resolve(root, &hit.path, name, Some(line), binding.is_some())
         else {
@@ -152,6 +223,8 @@ pub(crate) fn actions(root: &Path, hit: &search::Hit, occurrences: bool) -> Vec<
             continue;
         }
         let mut action = json!({"reason":"Verified source binding; follow for import and declaration evidence",
+            "matched_attribute":local_import::endpoint(&hit.path,&source,name_span),
+            "handler":local_import::endpoint(&hit.path,&source,handler.span()),
             "source_use":local_import::endpoint(&hit.path,&source,id.span),
             "call":call("follow_import",args)});
         if let Some(binding) = binding {
@@ -160,11 +233,7 @@ pub(crate) fn actions(root: &Path, hit: &search::Hit, occurrences: bool) -> Vec<
                 action["returned_object"] = evidence.clone();
             }
         }
-        if let Some(i) = previous {
-            actions[i] = action;
-        } else {
-            actions.push(action);
-        }
+        actions.push(action);
         if actions.len() == 6 {
             break;
         }
