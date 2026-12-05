@@ -203,16 +203,27 @@ fn analyze(
     }) {
         return Ok(None);
     }
-    // Declarator initializers assign to their bindings without producing Oxc
-    // write references. Include destructuring declarations as well.
+    // Declarator initializers and for-in/of loop heads assign bindings without
+    // producing Oxc write references. Include destructuring declarations.
     budget.visit(nodes.len())?;
-    let mut initialized_vars = HashSet::new();
+    let mut assigned_vars = HashSet::new();
     for node in nodes.iter() {
-        if let AstKind::VariableDeclarator(declaration) = node.kind()
-            && declaration.kind == VariableDeclarationKind::Var
-            && declaration.init.is_some()
-        {
-            initialized_vars.extend(
+        let AstKind::VariableDeclaration(var) = node.kind() else {
+            continue;
+        };
+        if var.kind != VariableDeclarationKind::Var {
+            continue;
+        }
+        let iteration_assignment = match nodes.parent_kind(node.id()) {
+            AstKind::ForInStatement(iteration) => iteration.left.span() == var.span,
+            AstKind::ForOfStatement(iteration) => iteration.left.span() == var.span,
+            _ => false,
+        };
+        for declaration in &var.declarations {
+            if !iteration_assignment && declaration.init.is_none() {
+                continue;
+            }
+            assigned_vars.extend(
                 declaration
                     .id
                     .get_binding_identifiers()
@@ -233,7 +244,7 @@ fn analyze(
                         budget.visit(scoping.get_resolved_reference_ids(symbol).len())?;
                     }
                     let immutable = id.symbol_id.get().is_some_and(|symbol| {
-                        !initialized_vars.contains(&symbol)
+                        !assigned_vars.contains(&symbol)
                             && !scoping
                                 .get_resolved_references(symbol)
                                 .any(|r| r.is_write())

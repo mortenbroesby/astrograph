@@ -122,6 +122,51 @@ class CallerTests(unittest.TestCase):
         self.assertEqual([c['name'] for c in recovered['callers']], ['caller'])
         exact(recovered['callers'][0]['call_sites'][0], self.root)
 
+    def test_iteration_assigned_var_is_not_a_verified_target(self):
+        source = ('function outer() {\n'
+                  '  function chosen() {}\n'
+                  '  LOOP\n'
+                  '  function caller() { chosen(); }\n'
+                  '}\n')
+        ordinary = ('var chosen;',
+                    'for (const item of []) var chosen;',
+                    'for (const item in {}) var chosen;',
+                    'for (var chosen; false;) {}',
+                    'for (let chosen of []) {}')
+        assigned = ('for (var chosen of [() => 1]) {}',
+                    'for (var chosen in { key: true }) {}',
+                    'for (var [chosen] of [[() => 1]]) {}',
+                    'for (var [chosen] in { key: true }) {}',
+                    'for (var {length: chosen} in { key: true }) {}',
+                    'for (var {value: chosen} of [{value: () => 1}]) {}',
+                    'for (var {value: [chosen]} of [{value: [() => 1]}]) {}',
+                    'for (var [...chosen] of [[]]) {}',
+                    'for (var {...chosen} of [{}]) {}',
+                    'for (const item of []) var chosen = () => 1;')
+        path = self.root / 'redecl-loop.ts'
+        selected = f'{path.name}::chosen#function'
+        # Repeated edits exercise binding invalidation and recovery in one server.
+        for loop in ordinary + assigned + ordinary:
+            with self.subTest(loop=loop):
+                path.write_text(source.replace('LOOP', loop))
+                result = consume(self.request(selected))
+                self.assertEqual(result['coverage'], 'supported_subset')
+                self.assertEqual(result['skipped_files'], [])
+                if loop in assigned:
+                    self.assertEqual(result['callers'], [])
+                    continue
+                self.assertEqual([c['name'] for c in result['callers']], ['caller'])
+                caller = result['callers'][0]
+                self.assertEqual(caller['file'], path.name)
+                self.assertEqual(len(caller['call_sites']), 1)
+                site = caller['call_sites'][0]
+                data = path.read_bytes()
+                start = data.index(b'chosen();')
+                self.assertEqual((site['path'], site['start_byte'], site['end_byte'],
+                                  site['start_line'], site['end_line'], site['excerpt']),
+                                 (path.name, start, start + len(b'chosen()'), 4, 4, 'chosen()'))
+                exact(site, self.root)
+
     def test_wrapped_eval_skips_importer(self):
         (self.root / 'chosen.ts').write_text('export function chosen() {}\n')
         importer = self.root / 'eval-wrapper.ts'
