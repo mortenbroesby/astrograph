@@ -1,0 +1,234 @@
+[
+  {
+    "command": [
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "seconds": 0.7033252716064453,
+    "log": "check-01.log",
+    "cwd": "/Users/macbook/personal/astrograph.worktrees/cache-lifecycle-decision",
+    "base": "4b3ec3998686e20ba68d58fa34f5ba2658a601b5",
+    "overlay": "src/search.rs timing diagnostics; see observations.json source hashes",
+    "environment": {
+      "CARGO_TARGET_DIR": "/private/tmp/cache-lifecycle-target",
+      "ASTROGRAPH_NO_CACHE": "1"
+    }
+  },
+  {
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline",
+      "--test",
+      "cache"
+    ],
+    "exit_code": 0,
+    "seconds": 174.23856806755066,
+    "log": "check-02.log",
+    "cwd": "/Users/macbook/personal/astrograph.worktrees/cache-lifecycle-decision",
+    "base": "4b3ec3998686e20ba68d58fa34f5ba2658a601b5",
+    "overlay": "src/search.rs timing diagnostics; see observations.json source hashes",
+    "environment": {
+      "CARGO_TARGET_DIR": "/private/tmp/cache-lifecycle-target",
+      "ASTROGRAPH_NO_CACHE": "1"
+    }
+  },
+  {
+    "command": [
+      "cargo",
+      "clippy",
+      "--locked",
+      "--offline",
+      "--all-targets",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "exit_code": 0,
+    "seconds": 64.47966003417969,
+    "log": "check-03.log",
+    "cwd": "/Users/macbook/personal/astrograph.worktrees/cache-lifecycle-decision",
+    "base": "4b3ec3998686e20ba68d58fa34f5ba2658a601b5",
+    "overlay": "src/search.rs timing diagnostics; see observations.json source hashes",
+    "environment": {
+      "CARGO_TARGET_DIR": "/private/tmp/cache-lifecycle-target",
+      "ASTROGRAPH_NO_CACHE": "1"
+    }
+  },
+  {
+    "command": [
+      "cargo",
+      "build",
+      "--locked",
+      "--offline"
+    ],
+    "exit_code": 0,
+    "seconds": 26.79915499687195,
+    "log": "check-04.log",
+    "cwd": "/Users/macbook/personal/astrograph.worktrees/cache-lifecycle-decision",
+    "base": "4b3ec3998686e20ba68d58fa34f5ba2658a601b5",
+    "overlay": "src/search.rs timing diagnostics; see observations.json source hashes",
+    "environment": {
+      "CARGO_TARGET_DIR": "/private/tmp/cache-lifecycle-target",
+      "ASTROGRAPH_NO_CACHE": "1"
+    }
+  },
+  {
+    "command": [
+      "cargo",
+      "test",
+      "--locked",
+      "--offline"
+    ],
+    "exit_code": 0,
+    "seconds": 7.4776999950408936,
+    "log": "check-05.log",
+    "cwd": "/Users/macbook/personal/astrograph.worktrees/cache-lifecycle-decision",
+    "base": "4b3ec3998686e20ba68d58fa34f5ba2658a601b5",
+    "overlay": "src/search.rs timing diagnostics; see observations.json source hashes",
+    "environment": {
+      "CARGO_TARGET_DIR": "/private/tmp/cache-lifecycle-target",
+      "ASTROGRAPH_NO_CACHE": "1"
+    }
+  },
+  {
+    "command": [
+      "python3",
+      "-X",
+      "utf8",
+      "rust/tests/worktrees.py",
+      "/private/tmp/cache-lifecycle-target/debug/astrograph",
+      "-v"
+    ],
+    "exit_code": 0,
+    "seconds": 4.884580850601196,
+    "log": "check-06.log",
+    "cwd": "/Users/macbook/personal/astrograph.worktrees/cache-lifecycle-decision",
+    "base": "4b3ec3998686e20ba68d58fa34f5ba2658a601b5",
+    "overlay": "src/search.rs timing diagnostics; see observations.json source hashes",
+    "environment": {
+      "CARGO_TARGET_DIR": "/private/tmp/cache-lifecycle-target",
+      "ASTROGRAPH_NO_CACHE": "1"
+    }
+  },
+  {
+    "command": [
+      "python3",
+      "-B",
+      "benchmarks/selected_stdio.py",
+      "/private/tmp/cache-lifecycle-target/release/astrograph"
+    ],
+    "exit_code": 0,
+    "seconds": 0.5675220489501953,
+    "log": "check-07.log",
+    "cwd": "/Users/macbook/personal/astrograph.worktrees/cache-lifecycle-decision",
+    "base": "4b3ec3998686e20ba68d58fa34f5ba2658a601b5",
+    "overlay": "src/search.rs timing diagnostics; see observations.json source hashes",
+    "environment": {
+      "CARGO_TARGET_DIR": "/private/tmp/cache-lifecycle-target",
+      "ASTROGRAPH_NO_CACHE": "1"
+    }
+  },
+  {
+    "command": [
+      "python3",
+      "-B",
+      "rust/tests/native_stdio.py",
+      "/private/tmp/cache-lifecycle-target/release/astrograph"
+    ],
+    "exit_code": 0,
+    "seconds": 0.285599946975708,
+    "log": "check-08.log",
+    "cwd": "/Users/macbook/personal/astrograph.worktrees/cache-lifecycle-decision",
+    "base": "4b3ec3998686e20ba68d58fa34f5ba2658a601b5",
+    "overlay": "src/search.rs timing diagnostics; see observations.json source hashes",
+    "environment": {
+      "CARGO_TARGET_DIR": "/private/tmp/cache-lifecycle-target",
+      "ASTROGRAPH_NO_CACHE": "1"
+    }
+  },
+  {
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "benchmarks/local-index/lifecycle",
+      "-p",
+      "test_study.py",
+      "-v"
+    ],
+    "exit_code": 0,
+    "seconds": 0.23862719535827637,
+    "log": "check-09.log",
+    "cwd": "/Users/macbook/personal/astrograph.worktrees/cache-lifecycle-decision",
+    "base": "4b3ec3998686e20ba68d58fa34f5ba2658a601b5",
+    "overlay": "src/search.rs timing diagnostics; see observations.json source hashes",
+    "environment": {
+      "CARGO_TARGET_DIR": "/private/tmp/cache-lifecycle-target",
+      "ASTROGRAPH_NO_CACHE": "1"
+    }
+  },
+  {
+    "command": [
+      "python3",
+      "-B",
+      "benchmarks/local-index/lifecycle/study.py",
+      "replay",
+      "benchmarks/local-index/lifecycle/observations.json"
+    ],
+    "exit_code": 0,
+    "seconds": 0.19213080406188965,
+    "log": "check-10.log",
+    "cwd": "/Users/macbook/personal/astrograph.worktrees/cache-lifecycle-decision",
+    "base": "4b3ec3998686e20ba68d58fa34f5ba2658a601b5",
+    "overlay": "src/search.rs timing diagnostics; see observations.json source hashes",
+    "environment": {
+      "CARGO_TARGET_DIR": "/private/tmp/cache-lifecycle-target",
+      "ASTROGRAPH_NO_CACHE": "1"
+    }
+  },
+  {
+    "command": [
+      "python3",
+      "-B",
+      "benchmarks/local-index/lifecycle/study.py",
+      "replay",
+      "benchmarks/local-index/lifecycle/pilot.json"
+    ],
+    "exit_code": 0,
+    "seconds": 0.17940998077392578,
+    "log": "check-11.log",
+    "cwd": "/Users/macbook/personal/astrograph.worktrees/cache-lifecycle-decision",
+    "base": "4b3ec3998686e20ba68d58fa34f5ba2658a601b5",
+    "overlay": "src/search.rs timing diagnostics; see observations.json source hashes",
+    "environment": {
+      "CARGO_TARGET_DIR": "/private/tmp/cache-lifecycle-target",
+      "ASTROGRAPH_NO_CACHE": "1"
+    }
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "seconds": 0.1307380199432373,
+    "log": "check-12.log",
+    "cwd": "/Users/macbook/personal/astrograph.worktrees/cache-lifecycle-decision",
+    "base": "4b3ec3998686e20ba68d58fa34f5ba2658a601b5",
+    "overlay": "src/search.rs timing diagnostics; see observations.json source hashes",
+    "environment": {
+      "CARGO_TARGET_DIR": "/private/tmp/cache-lifecycle-target",
+      "ASTROGRAPH_NO_CACHE": "1"
+    }
+  }
+]

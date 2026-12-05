@@ -1,0 +1,7 @@
+test_exact_unicode_crlf_bytes_then_timestamp_preserving_stale_replay (test_study.SourceControls.test_exact_unicode_crlf_bytes_then_timestamp_preserving_stale_replay) ... ok
+test_replay_rejects_missing_failed_or_ungraded_rows (test_study.SourceControls.test_replay_rejects_missing_failed_or_ungraded_rows) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.005s
+
+OK

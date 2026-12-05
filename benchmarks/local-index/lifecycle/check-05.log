@@ -1,0 +1,51 @@
+   Compiling astrograph v2.1.0 (/Users/macbook/personal/astrograph.worktrees/cache-lifecycle-decision)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.57s
+     Running unittests src/main.rs (/private/tmp/cache-lifecycle-target/debug/deps/astrograph-25794d9c12602031)
+
+running 20 tests
+test declarations::tests::signatures_decorators_and_loop_bindings_keep_their_source_bounds ... ok
+test declarations::tests::decorator_declarations_precede_the_decorated_method ... ok
+test local_import::destination::tests::selects_only_the_direct_export_with_exact_source_bytes ... ok
+test local_import::tests::parses_implicit_ambient_exports_in_declaration_files ... ok
+test response::tests::auto_threshold_includes_exactly_fifteen_percent ... ok
+test response::tests::compact_rejects_empty_and_unusual_line_separators ... ok
+test response::tests::direct_import_budget_counts_raw_utf8_and_json_escapes ... ok
+test response::tests::direct_search_budget_preserves_partial_coverage_and_omissions ... ok
+test response::tests::discovery_error_shortens_oversized_diagnostics ... ok
+test response::tests::empty_filtered_search_suggests_retry_within_budget ... ok
+test response::tests::search_structured_result_retains_the_same_evidence_as_text ... ok
+test local_import::tests::follows_asset_declarations_only_for_import_navigation ... ok
+test search::tests::exact_definition_returns_its_bounded_implementation ... ok
+test search::tests::exact_code_expression_breaks_a_lexical_tie ... ok
+test search::tests::implementation_lookup_keeps_test_evidence_available ... ok
+test search::tests::same_indent_signatures_keep_the_body_and_stop_at_the_next_item ... ok
+test walker::tests::applies_per_directory_ignore_rules ... ok
+test local_import::tests::follows_handler_at_use_after_retarget ... ok
+test search::tests::reported_lines_reproduce_the_ranked_excerpt ... ok
+test declarations::tests::generated_bindings_recover_the_exact_live_bytes ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running rust/tests/cache.rs (/private/tmp/cache-lifecycle-target/debug/deps/cache-2a9d96e681e06bd2)
+
+running 4 tests
+test declaration_cache_respects_module_and_definition_modes ... ok
+test undelivered_response_does_not_create_index ... ok
+test fresh_server_reuses_current_declarations ... ok
+test lexical_statistics_follow_live_membership_across_restarts ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+
+     Running rust/tests/cli.rs (/private/tmp/cache-lifecycle-target/debug/deps/cli-f111a7e9a7a259a6)
+
+running 8 tests
+test distinguishes_input_failure_from_clean_eof ... ok
+test follows_named_import_through_stdio ... ok
+test prints_package_version ... ok
+test ignored_module_prevents_confirmation_of_its_same_name_sibling ... ok
+test rejects_missing_unknown_and_extra_arguments ... ok
+test searches_live_files_through_stdio ... ok
+test direct_commands_return_live_bounded_evidence ... ok
+test declines_ambiguous_paths_and_configured_suffixes ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s

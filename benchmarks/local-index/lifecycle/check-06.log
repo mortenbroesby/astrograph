@@ -1,0 +1,25 @@
+test_budget_validation_and_bounded_discovery_error (__main__.WorktreeSearchTests.test_budget_validation_and_bounded_discovery_error) ... ok
+test_byte_offsets_select_the_exact_excerpt (__main__.WorktreeSearchTests.test_byte_offsets_select_the_exact_excerpt) ... ok
+test_checkout_isolation_and_tied_hit_limits (__main__.WorktreeSearchTests.test_checkout_isolation_and_tied_hit_limits) ... ok
+test_default_cache_and_scan_only (__main__.WorktreeSearchTests.test_default_cache_and_scan_only) ... ok
+test_discovery_is_independent_of_project_layout_and_language (__main__.WorktreeSearchTests.test_discovery_is_independent_of_project_layout_and_language) ... ok
+test_excerpt_size_boundary_counts_utf8_bytes (__main__.WorktreeSearchTests.test_excerpt_size_boundary_counts_utf8_bytes) ... ok
+test_incremental_declarations_in_concurrent_worktrees (__main__.WorktreeSearchTests.test_incremental_declarations_in_concurrent_worktrees) ... ok
+test_index_writer_interruption_and_disposable_rebuild (__main__.WorktreeSearchTests.test_index_writer_interruption_and_disposable_rebuild) ... ok
+test_killed_server_recovers_after_undelivered_cache_writes (__main__.WorktreeSearchTests.test_killed_server_recovers_after_undelivered_cache_writes) ... ok
+test_long_native_paths_preserve_source_identity (__main__.WorktreeSearchTests.test_long_native_paths_preserve_source_identity) ... case volume=left distinct=false
+case volume=right distinct=false
+long-path root=left sha256=e9dcd0f39f36d767c99d07d03ed2bff2129d8fc40dbde9403d4069e06d7016d9 offsets=0:23 coverage=complete bytes=850 budget=1200
+long-path root=right sha256=cd56565c2e3e7156b83eb5e208d341902eefc52a4150387e085dbbeb67a94510 offsets=0:20 coverage=complete bytes=838 budget=1200
+ok
+test_non_utf8_path_reports_partial (__main__.WorktreeSearchTests.test_non_utf8_path_reports_partial) ... skipped 'requires a filesystem with byte filenames'
+test_partial_coverage_preserves_hits_and_recovers (__main__.WorktreeSearchTests.test_partial_coverage_preserves_hits_and_recovers) ... ok
+test_permission_denied_preserves_hits_and_reports_partial (__main__.WorktreeSearchTests.test_permission_denied_preserves_hits_and_reports_partial) ... ok
+test_pipelined_undelivered_declarations_do_not_warm_the_cache (__main__.WorktreeSearchTests.test_pipelined_undelivered_declarations_do_not_warm_the_cache) ... ok
+test_scoped_occurrences_in_divergent_worktrees (__main__.WorktreeSearchTests.test_scoped_occurrences_in_divergent_worktrees) ... ok
+test_serialized_result_budget (__main__.WorktreeSearchTests.test_serialized_result_budget) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 4.565s
+
+OK (skipped=1)

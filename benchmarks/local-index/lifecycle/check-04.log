@@ -1,0 +1,9 @@
+   Compiling getrandom v0.4.3
+   Compiling regex-syntax v0.8.12
+   Compiling uuid v1.29.3
+   Compiling rmcp v3.12.0
+   Compiling regex-automata v0.4.19
+   Compiling globset v0.4.22
+   Compiling ignore v0.4.35
+   Compiling astrograph v2.1.0 (/Users/macbook/personal/astrograph.worktrees/cache-lifecycle-decision)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 26.72s
