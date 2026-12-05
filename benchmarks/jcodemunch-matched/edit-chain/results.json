@@ -1,0 +1,104 @@
+{
+  "path": "checkout.js",
+  "entry": "dispatch",
+  "source_sha256": {
+    "before": "e922008c8d6441c016853c92fac0614e26570d7c64bf058bb7f832c0cc286b6e",
+    "after": "1906fb7f5f4eccf3e53cf216810ec1f5fd685b388cb16c1a74bea0c7c1cd2600",
+    "shifted": "da60ed669390f16e95b2e0806f41423941268ec6afa43948d0172399189be7ce"
+  },
+  "edit": [
+    {
+      "kind": "redirected",
+      "before": {
+        "call_bytes": [
+          159,
+          165
+        ],
+        "call_line": 9,
+        "caller": "checkout",
+        "caller_bytes": [
+          111,
+          119
+        ],
+        "caller_line": 6,
+        "role": "return",
+        "target": "charge",
+        "target_bytes": [
+          47,
+          53
+        ],
+        "target_line": 3
+      },
+      "after": {
+        "call_bytes": [
+          160,
+          167
+        ],
+        "call_line": 9,
+        "caller": "checkout",
+        "caller_bytes": [
+          111,
+          119
+        ],
+        "caller_line": 6,
+        "role": "return",
+        "target": "reserve",
+        "target_bytes": [
+          68,
+          75
+        ],
+        "target_line": 4
+      }
+    },
+    {
+      "kind": "removed",
+      "before": {
+        "call_bytes": [
+          128,
+          133
+        ],
+        "call_line": 7,
+        "caller": "checkout",
+        "caller_bytes": [
+          111,
+          119
+        ],
+        "caller_line": 6,
+        "role": "statement",
+        "target": "audit",
+        "target_bytes": [
+          27,
+          32
+        ],
+        "target_line": 2
+      },
+      "after": null
+    },
+    {
+      "kind": "added",
+      "before": null,
+      "after": {
+        "call_bytes": [
+          128,
+          134
+        ],
+        "call_line": 7,
+        "caller": "checkout",
+        "caller_bytes": [
+          111,
+          119
+        ],
+        "caller_line": 6,
+        "role": "statement",
+        "target": "notify",
+        "target_bytes": [
+          90,
+          96
+        ],
+        "target_line": 5
+      }
+    }
+  ],
+  "header_shift": [],
+  "verified_snapshots": 3
+}
