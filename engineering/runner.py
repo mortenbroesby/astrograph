@@ -959,11 +959,45 @@ def archive_abandoned(folder, state, comment):
             and approval.get("issue_url") == "https://api.github.com/repos/mortenbroesby/astrograph/issues/167"
             and approval["body"].strip() == f"Abandon Astrograph claim {claim}",
             "Issue 167 needs the owner's explicit instruction naming this claim.")
-    closed = dict(state, phase="abandoned", authorization=approval["html_url"])
-    save(folder / (claim + ".json"), closed)
+    return archive_claim(folder, state, approval["html_url"])
+
+
+def archive_claim(folder, state, authorization):
+    claim = state["claim"]
+    closed = dict(state, phase="abandoned", authorization=authorization)
+    path = folder / (claim + ".json")
+    if path.exists():
+        checked(read_state(path) == closed, "Conflicting prior archive.")
+    else:
+        save(path, closed)
     abandoned = dict(state.get("abandoned", {}))
-    abandoned[state["id"]] = {"claim": claim, "approval": approval["html_url"]}
+    abandoned[state["id"]] = {"claim": claim, "approval": authorization}
     return {"phase": "idle", "integrated": state["integrated"], "abandoned": abandoned}
+
+
+def supersede_claim(folder, state, successor):
+    owner = os.environ.get("CODEX_THREAD_ID")
+    checked(owner and owner == state.get("owner"), "Use the owning chat thread.")
+    checked(state["phase"] == "awaiting-review" and state.get("candidate") == git("rev-parse", "HEAD")
+            and not git("status", "--porcelain"), "Require a clean submitted candidate.")
+    check_no_live_attempt(state)
+    default = github_api()["default_branch"]
+    tip = github_api("git/ref/heads/" + quote(default, safe="/"))["object"]["sha"]
+    checked(re.fullmatch(r"[0-9a-f]{40}", tip), "Invalid default branch tip.")
+    tasks = json.loads(git("show", tip + ":engineering/tasks.json"))
+    matches = [t for t in tasks if t["id"] == successor and t["status"] == "approved"]
+    checked(len(matches) == 1 and successor != state["id"], "Missing approved successor.")
+    receipt = matches[0].get("supersedes", {})
+    number = receipt.get("pr")
+    checked(type(number) is int and number > 0 and receipt == {
+        "task": state["id"], "claim": state["claim"], "candidate": state["candidate"], "pr": number},
+        "Successor does not authorize this exact claim and candidate.")
+    pr = github_api(f"pulls/{number}")
+    checked(pr["state"] == "open" and pr["head"]["sha"] == state["candidate"]
+            and pr["head"]["ref"] == state["branch"] and pr["base"]["ref"] == default
+            and pr["head"]["repo"]["full_name"] == "mortenbroesby/astrograph",
+            "The original PR must preserve the exact submitted branch and candidate.")
+    return archive_claim(folder, state, dict(receipt, successor=successor, reviewed_tip=tip))
 
 
 def check_no_live_attempt(state):
@@ -1265,6 +1299,7 @@ def parse_args():
     sub.add_parser("revise").add_argument("--feedback", required=True)
     for action in ("ready", "merge"):
         sub.add_parser(action).add_argument("pr", type=int)
+    sub.add_parser("supersede").add_argument("successor")
     abandon = sub.add_parser("abandon")
     abandon.add_argument("comment", type=int)
     abandon.add_argument("--claim", help="recover this authorized claim even if its worktree is gone")
@@ -1384,6 +1419,8 @@ def run_claim_action(args, root, folder, registry, local, path, state, lock, con
     elif args.action == "recover-review":
         integrated, _, active = snapshot(folder, registry)
         state = recover_review(local, state, args.approval, active, integrated, root)
+    elif args.action == "supersede":
+        state = supersede_claim(local, state, args.successor)
     elif args.action == "abandon":
         state = archive_abandoned(local, state, args.comment)
     elif args.action == "start":
@@ -1457,7 +1494,7 @@ def run_registry_action(args, root, folder, git_dir, common):
     # Selection and publication of a new claim share a short registry lease.
     # Active workers and network calls use only the owning workspace lease.
     with contextlib.ExitStack() as locks:
-        if args.action in ("start", "next", "migrate", "reissue-review", "recover-review"):
+        if args.action in ("start", "next", "migrate", "reissue-review", "recover-review", "supersede"):
             locks.enter_context(locked(folder / "claims.lock", blocking=True))
         registry = read_state(legacy)
         if args.action in ("migrate", "start") and registry["phase"] != REGISTRY_PHASE:

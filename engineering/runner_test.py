@@ -24,6 +24,35 @@ SOURCE = Path(__file__).resolve().parents[1]
 
 
 class RunnerTest(unittest.TestCase):
+    def test_reviewed_successor_requires_preserved_candidate(self):
+        head = "b" * 40
+        tip = "a" * 40
+        state = dict(id="old", claim="claim", phase="awaiting-review", owner="session",
+                     candidate=head, branch="feature", integrated={}, attempts=[])
+        receipt = dict(task="old", claim="claim", candidate=head, pr=7)
+        contract = dict(id="new", status="approved", supersedes=receipt)
+        pr = dict(state="open", base=dict(ref="main"), head=dict(sha=head, ref="feature",
+                  repo=dict(full_name="mortenbroesby/astrograph")))
+        responses = {"": dict(default_branch="main"), "git/ref/heads/main": dict(object=dict(sha=tip)),
+                     "pulls/7": pr}
+        folder = Path(self.temp.name)
+        with patch.dict(os.environ, CODEX_THREAD_ID="session"), patch.object(
+                runner, "github_api", side_effect=lambda endpoint="": responses[endpoint]), patch.object(
+                runner, "git", side_effect=lambda *args: {"rev-parse": head, "status": "",
+                    "show": json.dumps([contract])}[args[0]]):
+            for record, key, wrong in [(receipt, "claim", "stale"), (pr["head"], "sha", tip),
+                                       (state, "owner", "sibling"), (contract, "status", "planned")]:
+                with self.subTest(key=key), patch.dict(record, {key: wrong}), self.assertRaises(ValueError):
+                    runner.supersede_claim(folder, state, "new")
+                self.assertFalse((folder / "claim.json").exists())
+            idle = runner.supersede_claim(folder, state, "new")
+            self.assertEqual(idle, runner.supersede_claim(folder, state, "new"))
+            self.assertEqual(idle["integrated"], {})
+            self.assertEqual(idle["phase"], "idle")
+            archived = runner.read_state(folder / "claim.json")
+            self.assertEqual(archived["candidate"], head)
+            self.assertEqual(archived["authorization"]["reviewed_tip"], tip)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
