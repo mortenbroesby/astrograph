@@ -4,6 +4,11 @@
 
 Astrograph SHALL qualify each competitive feature through a developer workflow, supported scope and independent current-source oracle. It SHALL retain the existing inventory with delivered/qualified, delivered/unqualified, experimental, missing or intentionally deferred status and links to the operation, evidence, limits and promotion decision.
 
+#### Scenario: A feature is ready to implement
+
+- **WHEN** a scoped product implementation has a source oracle, explicit supported scope and regression controls
+- **THEN** implement and independently verify the feature first, then run new comparator measurements to qualify parity or superiority
+
 #### Scenario: An agent compares two implementations of a navigation feature
 
 - **WHEN** a caller, reference, source-range, outline, dependency, impact or change-aware feature is proposed for qualification

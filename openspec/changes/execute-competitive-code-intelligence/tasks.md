@@ -20,7 +20,7 @@
 
 ## 5. Maintain permanent comparative evidence
 
-- [ ] 5.1 Extend the existing four-arm agent qualification and component benchmarks; pin provenance, settings, repetitions, order, held-out source, original/edited state and skill/context costs.
+- [ ] 5.1 After scoped implementation, extend the existing four-arm agent qualification and component benchmarks; pin provenance, settings, repetitions, order, held-out source, original/edited state and skill/context costs.
 - [ ] 5.2 Publish retrieval, resource, grounded-answer and coding outcomes; retain failures, unknowns and honest all-attempt cost denominators. Compare per-task quality and cost at matched quality before claiming superiority.
 - [ ] 5.3 Measure first-pass delivery and worker costs prospectively across all approved claims. Record and test remedies through the existing friction workflow.
 - [ ] 5.4 After each integrated slice reconcile current main and active owners, report remaining competitive gaps and immediately execute the next eligible contract while authorization remains. Keep open items visible through handoffs.
