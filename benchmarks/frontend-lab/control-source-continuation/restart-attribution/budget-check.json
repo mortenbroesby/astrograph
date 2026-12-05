@@ -1,0 +1,7 @@
+{
+  "check": "test_serialized_result_budget",
+  "exit_code": 0,
+  "tests": 1,
+  "binary_sha256": "ab6dee4b9aedef094e7d8372268ebb5b280fcfdf256ef6173e8f53e6c6310e3f",
+  "source_revision": "e138c69e73c9dd2290b2dacfc3bd081b4b3faef8"
+}
