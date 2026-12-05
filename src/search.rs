@@ -366,6 +366,66 @@ fn definition_window(source: &str) -> usize {
     end
 }
 
+// Parse the fresh file only after ranking selects a Python passage. The
+// original passage remains the fallback for incomplete or oversized evidence.
+fn enclosing_python_function(
+    source: &str,
+    start: usize,
+    line_limit: usize,
+    byte_limit: usize,
+    terms: &[&String],
+) -> Option<(usize, std::ops::Range<usize>)> {
+    let line = source[start..].split('\n').next()?;
+    let content = line.trim_start();
+    let anchor = start + line.len() - content.len();
+    let width = content.chars().next()?.len_utf8();
+
+    let mut parser = tree_sitter::Parser::new();
+    parser
+        .set_language(&tree_sitter_python::LANGUAGE.into())
+        .ok()?;
+    let syntax = parser.parse(source, None)?;
+    let root = syntax.root_node();
+    if root.has_error() {
+        return None;
+    }
+    let mut node = root.named_descendant_for_byte_range(anchor, anchor + width)?;
+    while node.kind() != "function_definition" {
+        node = node.parent()?;
+    }
+    let first = node.start_byte() - node.start_position().column;
+    if first >= start {
+        return None;
+    }
+    let node_end = node.end_byte();
+    let end = node_end
+        + source[node_end..]
+            .split_inclusive('\n')
+            .next()
+            .map_or(0, str::len);
+    let excerpt = &source[first..end];
+    if excerpt.len() > byte_limit
+        || excerpt.lines().count() > line_limit
+        || !words(excerpt)
+            .iter()
+            .any(|term| terms.binary_search(&term).is_ok())
+    {
+        return None;
+    }
+    Some((
+        source[first..start].bytes().filter(|&b| b == b'\n').count(),
+        first..end,
+    ))
+}
+
+fn preserves_matched_terms(original: &str, replacement: &str, terms: &[&String]) -> bool {
+    let original = words(original);
+    let replacement = words(replacement);
+    terms
+        .iter()
+        .all(|term| !original.contains(term) || replacement.contains(term))
+}
+
 pub(crate) fn search(
     root: &Path,
     query: &str,
@@ -588,6 +648,24 @@ pub(crate) fn search(
             bytes.start += offset;
             bytes.end = bytes.start + definition_window(&fresh[bytes.start..]);
             b.text = fresh[bytes.clone()].to_owned();
+        } else if prefer_implementation
+            && !prefer_exact_expression
+            && !b.supporting
+            && b.path
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("py"))
+            && let Some((back, range)) = enclosing_python_function(
+                &fresh,
+                start,
+                b.text.lines().count(),
+                b.text.len(),
+                &terms,
+            )
+            && preserves_matched_terms(&b.text, &fresh[range.clone()], &terms)
+        {
+            b.first -= back;
+            bytes = range;
+            b.text = fresh[bytes.clone()].to_owned();
         }
         seen.insert(b.path.clone());
         hits.push(Hit {
@@ -700,6 +778,129 @@ mod tests {
             let source = format!("{definition}fn another() {{}}\n");
             assert_eq!(super::definition_window(&source), definition.len());
         }
+    }
+
+    #[test]
+    fn dedented_python_comments_do_not_end_the_implementation() {
+        let source = "def handler():\n    error = 1\n# still inside the function\n    return error\n\ndef adjacent():\n    return 2\n";
+        let term = "error".to_owned();
+        let selected = super::enclosing_python_function(
+            source,
+            source.find("    error").unwrap(),
+            3,
+            100,
+            &[&term],
+        );
+        // The complete four-line function exceeds the original three lines.
+        assert!(
+            selected.is_none(),
+            "a comment cannot certify a complete body"
+        );
+    }
+
+    #[test]
+    fn dedented_python_continuation_does_not_end_the_implementation() {
+        let source = "def handler():\n    error = (\n'exception)'\n    )\n    return error\n";
+        let term = "error".to_owned();
+        assert!(
+            super::enclosing_python_function(
+                source,
+                source.find("    error").unwrap(),
+                4,
+                200,
+                &[&term],
+            )
+            .is_none()
+        );
+    }
+
+    #[test]
+    fn incomplete_python_boundaries_keep_the_original_passage() {
+        let term = "error".to_owned();
+        let terms = [&term];
+        let definition = "def handler():\n    error = 1\n    return error\n";
+        let start = definition.find("    error").unwrap();
+        let quoted = format!("\"\"\"\n{definition}\"\"\"\n");
+        assert!(
+            super::enclosing_python_function(
+                &quoted,
+                quoted.find("    error").unwrap(),
+                6,
+                200,
+                &terms,
+            )
+            .is_none()
+        );
+        assert!(super::enclosing_python_function(definition, start, 2, 200, &terms).is_none());
+        assert!(super::enclosing_python_function(definition, start, 6, 14, &terms).is_none());
+        let long = format!(
+            "def handler():\n{}    return error\n",
+            "    error = 1\n".repeat(300)
+        );
+        assert!(
+            super::enclosing_python_function(&long, start, 8, super::MAX_EXCERPT, &terms,)
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn python_replacement_keeps_all_original_query_terms() {
+        let terms = ["error".to_owned(), "exception".to_owned()];
+        let query_terms: Vec<_> = terms.iter().collect();
+        let original = "    return 'error'\n\ndef dispatch():\n    return 'error exception'\n";
+        let replacement = "def setup():\n    return 'error'\n";
+        assert!(!super::preserves_matched_terms(
+            original,
+            replacement,
+            &query_terms
+        ));
+        assert!(super::preserves_matched_terms(
+            original,
+            "def dispatch():\n    return 'error exception'\n",
+            &query_terms,
+        ));
+    }
+
+    #[test]
+    fn python_parser_selects_a_real_handler_after_a_docstring() {
+        let source = concat!(
+            "\"\"\"Supported source. 🍐\"\"\"\r\n",
+            "\r\n",
+            "def handler():\r\n",
+            "    return f'error {1 + 1}'\r\n",
+        );
+        let term = "error".to_owned();
+        let start = source.find("    return").unwrap();
+        let (back, range) =
+            super::enclosing_python_function(source, start, 3, 200, &[&term]).unwrap();
+        assert_eq!(back, 1);
+        assert_eq!(
+            &source[range],
+            "def handler():\r\n    return f'error {1 + 1}'\r\n"
+        );
+    }
+
+    #[test]
+    fn quote_count_cannot_make_template_text_a_function() {
+        let source = concat!(
+            "QUOTE = '\"\"\"'\n",
+            "TEMPLATE = \"\"\"\n",
+            "def handler():\n",
+            "    return 'error'\n",
+            "other\n",
+            "\"\"\"\n",
+        );
+        let term = "error".to_owned();
+        assert!(
+            super::enclosing_python_function(
+                source,
+                source.find("    return").unwrap(),
+                6,
+                200,
+                &[&term],
+            )
+            .is_none()
+        );
     }
 
     #[test]
