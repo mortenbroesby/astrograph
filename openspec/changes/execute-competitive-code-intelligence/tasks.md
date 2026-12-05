@@ -18,7 +18,7 @@ As a developer changing a JS or TS function, I can select its declaration and in
 As a developer investigating Restart, I can follow the button to its handler, receiver and active hook return and cite each material step.
 
 - [x] 3.1 Locate the observable gap between evidence delivery and the answer. In both edited Restart sessions the combined tools supplied the missing connections, but each answer cited only three of six facts. Ordinary Codex cited all five original Bass facts. [Per-fact diagnosis](https://github.com/mortenbroesby/astrograph/pull/462)
-- [ ] 3.2 Ship `pair-control-use-with-handler`. Give two adjacent buttons overlapping excerpts and verify through stdio that each hit identifies its own receiver. Switch the hook import in the running server and verify the new endpoint. Abstain when the receiver is ambiguous and keep existing source rows within budget.
+- [x] 3.2 Pair adjacent controls with their own receivers, verify the new endpoint after an import edit in the same server, and withhold ambiguous relationships. [Implementation and replay](https://github.com/mortenbroesby/astrograph/pull/478)
 - [ ] 3.3 Verify the actual ordinary-agent answer against all six Restart facts on original and edited source and retain Bass as a control. Record missing citations separately from missing tool evidence. Freeze fresh held-out questions before promoting the change. [Agent acceptance](../trace-frontend-behavior/tasks.md#33-complete-the-developer-journey-in-ordinary-codex)
 
 ## 4. Read the implementation in a bounded excerpt
@@ -29,8 +29,8 @@ As a developer investigating an unfamiliar handler, I can see its implementation
 - [x] 4.2 In [#482](https://github.com/mortenbroesby/astrograph/pull/482), the pinned FastAPI replay recovered the handler at lines 20–26 and preserved the assignment at line 1031. Both adapters agreed at the original 4,500-byte budget with unchanged file order. [Hosted Rust replay](https://github.com/mortenbroesby/astrograph/actions/runs/47574555864/job/145844786939)
 - [x] 4.3 Verified exact UTF-8/CRLF bytes through both adapters before and after a line insertion, preserving the original in the second linked worktree. [Public worktree regressions](https://github.com/mortenbroesby/astrograph/pull/482)
 - [x] 4.4 Replaced manual Python boundary checks with Tree-sitter. The predecessor missed the handler after a docstring and the new implementation recovered it while preserving the template and cross-function counterexamples. [Verified implementation](https://github.com/mortenbroesby/astrograph/pull/482)
-- [ ] 4.5 Use clap for the documented CLI commands and typed arguments in the range-reader delivery.
-- [ ] 4.6 After the Python excerpt story, advance the next core navigation workflow from the [capability assessment](../../../engineering/backlog/458.md#capability-assessment). Start with [reading a known path and range directly](../read-bounded-source-range/tasks.md) in the active checkout. Pin the supported range and source oracle, and test exact current bytes, bounded output and the same request after an edit. Record the capability and supported scope before choosing the following story. Verify discovery and exact edited bytes from the installed Codex launcher.
+- [x] 4.5 Use clap for the documented CLI commands and typed arguments. [Implementation and independent review](https://github.com/mortenbroesby/astrograph/pull/486) · [Hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/47581046480)
+- [x] 4.6 [Read a known path and range directly](../archive/2026-12-06-read-bounded-source-range/tasks.md) through CLI and MCP. Verified Rust and Python source bytes across linked worktrees and edits, bounded failures, and the edited source through installed Codex. A shifted byte offset failed the regression. [Implementation and independent review](https://github.com/mortenbroesby/astrograph/pull/486) · [Hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/47581046480)
 - [ ] 4.7 Check held-out expression, declaration and bounded-body questions before broadening the excerpt policy.
 
 ## 5. Maintain permanent comparative evidence
@@ -39,3 +39,11 @@ As a developer investigating an unfamiliar handler, I can see its implementation
 - [ ] 5.2 Publish retrieval, resource, grounded-answer and coding outcomes; retain failures, unknowns and honest all-attempt cost denominators. Compare per-task quality and cost at matched quality before claiming superiority.
 - [ ] 5.3 Measure first-pass delivery and worker costs prospectively across all approved claims. Record and test remedies through the existing friction workflow.
 - [ ] 5.4 After each integrated slice reconcile current main and active owners, report remaining competitive gaps and immediately execute the next eligible contract while authorization remains. Keep open items visible through handoffs.
+
+## 6. Look up a declaration in a known file
+
+As a developer who knows a declaration name and its file, I can retrieve its exact current source through CLI or MCP and see ambiguity explicitly.
+
+- [ ] 6.1 Reuse the current declaration parser and source retrieval in both adapters. Accept a literal checkout-relative path and exact name in the supported declaration formats.
+- [ ] 6.2 Verify a file named `[id].ts` selects that literal path when `i.ts` exports the same name. The current declaration include glob `[id].ts` selects `i.ts`, while CLI lexical search also finds text-only mentions. Include missing names and multiple declarations in the same file.
+- [ ] 6.3 Verify exact coordinates and current bytes after moving or renaming the declaration, linked-checkout isolation, and bounded failure. Record the supported scope after independent verification and merge.

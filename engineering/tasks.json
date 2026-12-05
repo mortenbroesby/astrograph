@@ -2674,7 +2674,7 @@
       "Use clap for the documented retrieval commands and typed numeric limits. Verify valid commands, error exit status and diagnostics, including root paths beginning with a dash and literal positional values. Keep the common version, help and stdio launcher entry points available."
     ],
     "specs": [
-      "openspec/changes/read-bounded-source-range/specs/source-range/spec.md"
+      "openspec/changes/archive/2026-12-06-read-bounded-source-range/specs/source-range/spec.md"
     ],
     "write_roots": [
       "src/main.rs",
