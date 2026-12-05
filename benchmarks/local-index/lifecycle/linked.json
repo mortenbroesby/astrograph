@@ -1,0 +1,713 @@
+{
+  "binary_sha256": "c3d6638918d3d1ae1ab5d77930dfb2ca9e7ae3dedab8b740e143fd5da4b2d9bf",
+  "zustand_revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+  "linked": [
+    {
+      "storage": "private",
+      "phase": "original",
+      "paths": {
+        "lexical": [
+          "src/probe.ts"
+        ],
+        "declarations": [
+          "src/probe.ts"
+        ]
+      }
+    },
+    {
+      "storage": "private",
+      "phase": "other-original",
+      "paths": {
+        "lexical": [
+          "src/probe.ts"
+        ],
+        "declarations": [
+          "src/probe.ts"
+        ]
+      }
+    },
+    {
+      "storage": "private",
+      "phase": "other-isolation",
+      "paths": {
+        "lexical": [],
+        "declarations": []
+      }
+    },
+    {
+      "storage": "private",
+      "phase": "same-size-mtime",
+      "paths": {
+        "lexical": [
+          "src/probe.ts"
+        ],
+        "declarations": [
+          "src/probe.ts"
+        ]
+      }
+    },
+    {
+      "storage": "private",
+      "phase": "old-gone",
+      "paths": {
+        "lexical": [],
+        "declarations": []
+      }
+    },
+    {
+      "storage": "private",
+      "phase": "renamed",
+      "paths": {
+        "lexical": [
+          "src/moved.ts"
+        ],
+        "declarations": [
+          "src/moved.ts"
+        ]
+      }
+    },
+    {
+      "storage": "private",
+      "phase": "deleted",
+      "paths": {
+        "lexical": [],
+        "declarations": []
+      }
+    },
+    {
+      "storage": "private",
+      "phase": "replacement",
+      "paths": {
+        "lexical": [
+          "src/moved.ts"
+        ],
+        "declarations": [
+          "src/moved.ts"
+        ]
+      }
+    },
+    {
+      "storage": "private",
+      "phase": "replaced-old",
+      "paths": {
+        "lexical": [],
+        "declarations": []
+      }
+    },
+    {
+      "storage": "private",
+      "phase": "other-still-current",
+      "paths": {
+        "lexical": [
+          "src/probe.ts"
+        ],
+        "declarations": [
+          "src/probe.ts"
+        ]
+      }
+    },
+    {
+      "storage": "private",
+      "phase": "other-no-leak",
+      "paths": {
+        "lexical": [],
+        "declarations": []
+      }
+    },
+    {
+      "storage": "unavailable",
+      "phase": "original",
+      "paths": {
+        "lexical": [
+          "src/probe.ts"
+        ],
+        "declarations": [
+          "src/probe.ts"
+        ]
+      }
+    },
+    {
+      "storage": "unavailable",
+      "phase": "other-original",
+      "paths": {
+        "lexical": [
+          "src/probe.ts"
+        ],
+        "declarations": [
+          "src/probe.ts"
+        ]
+      }
+    },
+    {
+      "storage": "unavailable",
+      "phase": "other-isolation",
+      "paths": {
+        "lexical": [],
+        "declarations": []
+      }
+    },
+    {
+      "storage": "unavailable",
+      "phase": "same-size-mtime",
+      "paths": {
+        "lexical": [
+          "src/probe.ts"
+        ],
+        "declarations": [
+          "src/probe.ts"
+        ]
+      }
+    },
+    {
+      "storage": "unavailable",
+      "phase": "old-gone",
+      "paths": {
+        "lexical": [],
+        "declarations": []
+      }
+    },
+    {
+      "storage": "unavailable",
+      "phase": "renamed",
+      "paths": {
+        "lexical": [
+          "src/moved.ts"
+        ],
+        "declarations": [
+          "src/moved.ts"
+        ]
+      }
+    },
+    {
+      "storage": "unavailable",
+      "phase": "deleted",
+      "paths": {
+        "lexical": [],
+        "declarations": []
+      }
+    },
+    {
+      "storage": "unavailable",
+      "phase": "replacement",
+      "paths": {
+        "lexical": [
+          "src/moved.ts"
+        ],
+        "declarations": [
+          "src/moved.ts"
+        ]
+      }
+    },
+    {
+      "storage": "unavailable",
+      "phase": "replaced-old",
+      "paths": {
+        "lexical": [],
+        "declarations": []
+      }
+    },
+    {
+      "storage": "unavailable",
+      "phase": "other-still-current",
+      "paths": {
+        "lexical": [
+          "src/probe.ts"
+        ],
+        "declarations": [
+          "src/probe.ts"
+        ]
+      }
+    },
+    {
+      "storage": "unavailable",
+      "phase": "other-no-leak",
+      "paths": {
+        "lexical": [],
+        "declarations": []
+      }
+    }
+  ],
+  "churn": [
+    {
+      "version": 0,
+      "database": {
+        "lexical": {
+          "rows": 1,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 1,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 1,
+      "database": {
+        "lexical": {
+          "rows": 2,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 2,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 2,
+      "database": {
+        "lexical": {
+          "rows": 3,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 3,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 3,
+      "database": {
+        "lexical": {
+          "rows": 4,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 4,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 4,
+      "database": {
+        "lexical": {
+          "rows": 5,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 5,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 5,
+      "database": {
+        "lexical": {
+          "rows": 6,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 6,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 6,
+      "database": {
+        "lexical": {
+          "rows": 7,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 7,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 7,
+      "database": {
+        "lexical": {
+          "rows": 8,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 8,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 8,
+      "database": {
+        "lexical": {
+          "rows": 9,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 9,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 9,
+      "database": {
+        "lexical": {
+          "rows": 10,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 10,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 10,
+      "database": {
+        "lexical": {
+          "rows": 11,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 11,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 11,
+      "database": {
+        "lexical": {
+          "rows": 12,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 12,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 12,
+      "database": {
+        "lexical": {
+          "rows": 13,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 13,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 13,
+      "database": {
+        "lexical": {
+          "rows": 14,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 14,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 14,
+      "database": {
+        "lexical": {
+          "rows": 15,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 15,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 15,
+      "database": {
+        "lexical": {
+          "rows": 16,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 16,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 16,
+      "database": {
+        "lexical": {
+          "rows": 17,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 17,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 17,
+      "database": {
+        "lexical": {
+          "rows": 18,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 18,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 18,
+      "database": {
+        "lexical": {
+          "rows": 19,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 19,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 19,
+      "database": {
+        "lexical": {
+          "rows": 20,
+          "bytes": 8192
+        },
+        "declarations": {
+          "rows": 20,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 20,
+      "database": {
+        "lexical": {
+          "rows": 21,
+          "bytes": 16384
+        },
+        "declarations": {
+          "rows": 21,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 21,
+      "database": {
+        "lexical": {
+          "rows": 22,
+          "bytes": 16384
+        },
+        "declarations": {
+          "rows": 22,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 22,
+      "database": {
+        "lexical": {
+          "rows": 23,
+          "bytes": 16384
+        },
+        "declarations": {
+          "rows": 23,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 23,
+      "database": {
+        "lexical": {
+          "rows": 24,
+          "bytes": 16384
+        },
+        "declarations": {
+          "rows": 24,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 24,
+      "database": {
+        "lexical": {
+          "rows": 25,
+          "bytes": 16384
+        },
+        "declarations": {
+          "rows": 25,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 25,
+      "database": {
+        "lexical": {
+          "rows": 26,
+          "bytes": 16384
+        },
+        "declarations": {
+          "rows": 26,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 26,
+      "database": {
+        "lexical": {
+          "rows": 27,
+          "bytes": 16384
+        },
+        "declarations": {
+          "rows": 27,
+          "bytes": 8192
+        }
+      }
+    },
+    {
+      "version": 27,
+      "database": {
+        "lexical": {
+          "rows": 28,
+          "bytes": 16384
+        },
+        "declarations": {
+          "rows": 28,
+          "bytes": 16384
+        }
+      }
+    },
+    {
+      "version": 28,
+      "database": {
+        "lexical": {
+          "rows": 29,
+          "bytes": 16384
+        },
+        "declarations": {
+          "rows": 29,
+          "bytes": 16384
+        }
+      }
+    },
+    {
+      "version": 29,
+      "database": {
+        "lexical": {
+          "rows": 30,
+          "bytes": 16384
+        },
+        "declarations": {
+          "rows": 30,
+          "bytes": 16384
+        }
+      }
+    },
+    {
+      "version": 30,
+      "database": {
+        "lexical": {
+          "rows": 31,
+          "bytes": 16384
+        },
+        "declarations": {
+          "rows": 31,
+          "bytes": 16384
+        }
+      }
+    },
+    {
+      "version": 31,
+      "database": {
+        "lexical": {
+          "rows": 32,
+          "bytes": 16384
+        },
+        "declarations": {
+          "rows": 32,
+          "bytes": 16384
+        }
+      }
+    },
+    {
+      "version": 32,
+      "database": {
+        "lexical": {
+          "rows": 33,
+          "bytes": 16384
+        },
+        "declarations": {
+          "rows": 33,
+          "bytes": 16384
+        }
+      }
+    },
+    {
+      "version": null,
+      "database": {
+        "lexical": {
+          "rows": 33,
+          "bytes": 16384
+        },
+        "declarations": {
+          "rows": 33,
+          "bytes": 16384
+        }
+      }
+    },
+    {
+      "version": 0,
+      "database": {
+        "lexical": {
+          "rows": 33,
+          "bytes": 16384
+        },
+        "declarations": {
+          "rows": 33,
+          "bytes": 16384
+        }
+      }
+    },
+    {
+      "version": 1,
+      "database": {
+        "lexical": {
+          "rows": 33,
+          "bytes": 16384
+        },
+        "declarations": {
+          "rows": 33,
+          "bytes": 16384
+        }
+      }
+    },
+    {
+      "version": 0,
+      "database": {
+        "lexical": {
+          "rows": 33,
+          "bytes": 16384
+        },
+        "declarations": {
+          "rows": 33,
+          "bytes": 16384
+        }
+      }
+    }
+  ]
+}

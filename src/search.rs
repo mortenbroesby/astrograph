@@ -366,6 +366,13 @@ pub(crate) fn search(
     include: Option<&GlobMatcher>,
     warmup: &mut Warmup,
 ) -> io::Result<SearchResult> {
+    let diagnostics =
+        std::env::var_os("ASTROGRAPH_INDEX_STATS").as_deref() == Some(std::ffi::OsStr::new("1"));
+    let started = diagnostics.then(std::time::Instant::now);
+    let mut read_time = std::time::Duration::ZERO;
+    let mut hash_time = std::time::Duration::ZERO;
+    let mut lookup_time = std::time::Duration::ZERO;
+    let mut source_bytes = 0usize;
     let enabled = crate::index::enabled();
     let index = enabled
         .then(|| crate::index::Index::lexical(root, false))
@@ -391,7 +398,10 @@ pub(crate) fn search(
     let mut df = vec![0; terms.len()];
     let mut documents = 0_usize;
     let mut total_len = 0_usize;
-    for name in walker::discover(root)? {
+    let walk_started = diagnostics.then(std::time::Instant::now);
+    let paths = walker::discover(root)?;
+    let walk_time = walk_started.map(|t| t.elapsed()).unwrap_or_default();
+    for name in paths {
         let path = name.as_path();
         if path.to_str().is_none() {
             partial = true;
@@ -411,18 +421,28 @@ pub(crate) fn search(
         if !eligible {
             continue;
         }
-        let Some(source) = read_source(root, path) else {
+        let read_started = diagnostics.then(std::time::Instant::now);
+        let source = read_source(root, path);
+        read_time += read_started.map(|t| t.elapsed()).unwrap_or_default();
+        let Some(source) = source else {
             partial = true;
             continue;
         };
+        source_bytes += source.len();
         let path_words = words(&path.to_string_lossy());
         let supporting = prefer_implementation
             && path_words
                 .iter()
                 .any(|word| role_words.contains(&word.as_str()));
-        let cached: Option<FilePostings> = index
-            .as_ref()
-            .and_then(|db| db.read(&db.key(None, &source)));
+        let cached: Option<FilePostings> = index.as_ref().and_then(|db| {
+            let hash_started = diagnostics.then(std::time::Instant::now);
+            let key = db.key(None, &source);
+            hash_time += hash_started.map(|t| t.elapsed()).unwrap_or_default();
+            let lookup_started = diagnostics.then(std::time::Instant::now);
+            let records = db.read(&key);
+            lookup_time += lookup_started.map(|t| t.elapsed()).unwrap_or_default();
+            records
+        });
         let mut path_counts = vec![0; terms.len()];
         for token in &path_words {
             if let Ok(j) = terms.binary_search(&token) {
@@ -483,8 +503,16 @@ pub(crate) fn search(
             warmup.retain(source.len(), || PendingSource::Lexical(source));
         }
     }
-    if std::env::var_os("ASTROGRAPH_INDEX_STATS").as_deref() == Some(std::ffi::OsStr::new("1")) {
+    if let Some(started) = started {
         eprintln!("astrograph lexical scanned={scanned} reused={reused}");
+        eprintln!(
+            "astrograph lexical_foreground bytes={source_bytes} walk_us={} read_us={} hash_us={} lookup_decode_us={} pre_rank_us={}",
+            walk_time.as_micros(),
+            read_time.as_micros(),
+            hash_time.as_micros(),
+            lookup_time.as_micros(),
+            started.elapsed().as_micros()
+        );
     }
     let avg = total_len as f64 / documents.max(1) as f64;
     let prefer_exact_expression = query.contains(['.', '(', '[']);

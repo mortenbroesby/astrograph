@@ -1,0 +1,245 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "benchmarks/local-index/paired_resources.py",
+    "--replay",
+    "benchmarks/local-index/resource-trials/stale-response.json"
+  ],
+  "exit_code": 1,
+  "output": {
+    "paired_deltas_candidate_minus_baseline_seconds": {
+      "cold": {
+        "pair_ids": [],
+        "excluded_pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "samples": [],
+        "median": null,
+        "range": null
+      },
+      "different": {
+        "pair_ids": [],
+        "excluded_pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "samples": [],
+        "median": null,
+        "range": null
+      },
+      "restart": {
+        "pair_ids": [],
+        "excluded_pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "samples": [],
+        "median": null,
+        "range": null
+      },
+      "edit": {
+        "pair_ids": [],
+        "excluded_pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "samples": [],
+        "median": null,
+        "range": null
+      },
+      "cold_spawn": {
+        "pair_ids": [],
+        "excluded_pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "samples": [],
+        "median": null,
+        "range": null
+      },
+      "restart_spawn": {
+        "pair_ids": [],
+        "excluded_pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "samples": [],
+        "median": null,
+        "range": null
+      },
+      "cold_shutdown": {
+        "pair_ids": [],
+        "excluded_pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "samples": [],
+        "median": null,
+        "range": null
+      },
+      "restart_shutdown": {
+        "pair_ids": [],
+        "excluded_pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "samples": [],
+        "median": null,
+        "range": null
+      }
+    },
+    "paired_graded_deltas_seconds": {
+      "cold": {
+        "pair_ids": [],
+        "excluded_pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "samples": [],
+        "median": null,
+        "range": null
+      },
+      "different": {
+        "pair_ids": [],
+        "excluded_pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "samples": [],
+        "median": null,
+        "range": null
+      },
+      "restart": {
+        "pair_ids": [],
+        "excluded_pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "samples": [],
+        "median": null,
+        "range": null
+      },
+      "edit": {
+        "pair_ids": [],
+        "excluded_pair_ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "samples": [],
+        "median": null,
+        "range": null
+      }
+    },
+    "paired_resource_deltas": {
+      "cold": {
+        "user_seconds": {
+          "pair_ids": [],
+          "excluded_pair_ids": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "samples": [],
+          "median": null,
+          "range": null
+        },
+        "system_seconds": {
+          "pair_ids": [],
+          "excluded_pair_ids": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "samples": [],
+          "median": null,
+          "range": null
+        },
+        "peak_rss_bytes": {
+          "pair_ids": [],
+          "excluded_pair_ids": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "samples": [],
+          "median": null,
+          "range": null
+        }
+      },
+      "restart": {
+        "user_seconds": {
+          "pair_ids": [],
+          "excluded_pair_ids": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "samples": [],
+          "median": null,
+          "range": null
+        },
+        "system_seconds": {
+          "pair_ids": [],
+          "excluded_pair_ids": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "samples": [],
+          "median": null,
+          "range": null
+        },
+        "peak_rss_bytes": {
+          "pair_ids": [],
+          "excluded_pair_ids": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "samples": [],
+          "median": null,
+          "range": null
+        }
+      }
+    },
+    "failed_pairs": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "stderr": ""
+}
