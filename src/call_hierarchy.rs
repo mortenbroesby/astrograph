@@ -17,7 +17,7 @@ const LIMITS: &[&str] = &[
     "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
     "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
     "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
-    "Partial coverage when analysis reaches its scan budget: 4 million AST visits, 16 importer directories requiring config validation, 16,384 candidate edges, 1 MiB of retained caller labels, or 1,024 bytes per caller label",
+    "Partial coverage when analysis reaches its scan budget: 4 million AST visits, 16 importer directories requiring config validation, 32,768 directory entries for import uniqueness, 16,384 candidate edges, 1 MiB of retained caller labels, or 1,024 bytes per caller label",
     "Files are read live and rechecked before publication; concurrent edits can require a retry",
 ];
 
@@ -56,10 +56,28 @@ struct ScanBudget {
     max_label: usize,
     config_by_directory: BTreeMap<PathBuf, bool>,
     config_directories_left: usize,
+    // Owned relative paths, bounded by eligible source paths; reset each query.
+    uniqueness_by_path: BTreeMap<PathBuf, bool>,
+    directory_entries_left: usize,
     stopped: Option<&'static str>,
 }
 
 impl ScanBudget {
+    fn unique_import(&mut self, root: &Path, path: &Path) -> Result<bool, &'static str> {
+        if let Some(&unique) = self.uniqueness_by_path.get(path) {
+            return Ok(unique);
+        }
+        let unique = local_import::check_unique_filename(&root.join(path), || {
+            self.directory_entries_left = self
+                .directory_entries_left
+                .checked_sub(1)
+                .ok_or("caller analysis exceeds import directory entry budget")?;
+            Ok(())
+        })?;
+        self.uniqueness_by_path.insert(path.to_owned(), unique);
+        Ok(unique)
+    }
+
     fn config_allows(&mut self, root: &Path, importer: &Path) -> Result<bool, &'static str> {
         let Some(directory) = importer.parent() else {
             return Ok(false);
@@ -122,7 +140,12 @@ fn retain_json_paths(paths: &mut Vec<PathBuf>) -> usize {
     count - paths.len()
 }
 
-fn import_path(root: &Path, path: &Path, specifier: &str, paths: &[PathBuf]) -> Option<PathBuf> {
+fn import_path(
+    root: &Path,
+    path: &Path,
+    specifier: &str,
+    paths: &[PathBuf],
+) -> Option<(PathBuf, bool)> {
     let base = local_import::target_path(path, specifier)?;
     if source_extension(&base) {
         // TypeScript can substitute a typed source for a written JS suffix.
@@ -141,7 +164,7 @@ fn import_path(root: &Path, path: &Path, specifier: &str, paths: &[PathBuf]) -> 
         {
             return None;
         }
-        return paths.contains(&base).then_some(base);
+        return paths.contains(&base).then_some((base, false));
     }
     let append_suffix = |ext: &str| {
         let mut name = base.as_os_str().to_owned();
@@ -163,8 +186,7 @@ fn import_path(root: &Path, path: &Path, specifier: &str, paths: &[PathBuf]) -> 
     let [candidate] = candidates.as_slice() else {
         return None;
     };
-    (paths.contains(candidate) && local_import::has_unique_filename(&root.join(candidate)))
-        .then(|| candidate.clone())
+    paths.contains(candidate).then(|| (candidate.clone(), true))
 }
 
 fn analyze(
@@ -290,7 +312,12 @@ fn analyze(
                 }
                 // Resolution scans the eligible paths; charge it to the same query.
                 budget.visit(paths.len())?;
-                if let Some(destination) = import_path(root, path, specifier, paths) {
+                if let Some((destination, needs_unique_filename)) =
+                    import_path(root, path, specifier, paths)
+                {
+                    if needs_unique_filename && !budget.unique_import(root, &destination)? {
+                        continue;
+                    }
                     let destination: Rc<Path> = Rc::from(destination);
                     for specifier in import.specifiers.iter().flatten() {
                         if let ImportDeclarationSpecifier::ImportSpecifier(binding) = specifier
@@ -496,6 +523,8 @@ pub(crate) fn lookup(root: &Path, args: &Value) -> Result<Value, String> {
         max_label: 1024,
         config_by_directory: BTreeMap::new(),
         config_directories_left: 16,
+        uniqueness_by_path: BTreeMap::new(),
+        directory_entries_left: 32_768,
         stopped: None,
     };
     lookup_with_budget(root, args, budget)
@@ -671,6 +700,8 @@ mod tests {
             max_label: 1024,
             config_by_directory: BTreeMap::new(),
             config_directories_left: 16,
+            uniqueness_by_path: BTreeMap::new(),
+            directory_entries_left: 32_768,
             stopped: None,
         };
         let source = format!(
@@ -706,6 +737,8 @@ mod tests {
             max_label: 3,
             config_by_directory: BTreeMap::new(),
             config_directories_left: 16,
+            uniqueness_by_path: BTreeMap::new(),
+            directory_entries_left: 32_768,
             stopped: None,
         };
         let file = analyze(
@@ -760,6 +793,8 @@ mod tests {
             max_label: 3,
             config_by_directory: BTreeMap::new(),
             config_directories_left: 16,
+            uniqueness_by_path: BTreeMap::new(),
+            directory_entries_left: 32_768,
             stopped: None,
         };
         let complete = lookup_with_budget(&root, &args, budget())?;
@@ -855,6 +890,8 @@ mod tests {
                 max_label: 16,
                 config_by_directory: BTreeMap::new(),
                 config_directories_left: 1,
+                uniqueness_by_path: BTreeMap::new(),
+                directory_entries_left: 32_768,
                 stopped: None,
             },
         )?;
@@ -878,4 +915,71 @@ mod tests {
         assert_eq!(retain_json_paths(&mut paths), 1);
         assert_eq!(paths, [valid]);
     }
+}
+#[test]
+fn extensionless_checks_share_a_directory_budget() -> Result<(), Box<dyn std::error::Error>> {
+    let root = std::env::temp_dir().join(format!(
+        "astrograph-caller-uniqueness-{}",
+        std::process::id()
+    ));
+    std::fs::create_dir(&root)?;
+    let root = root.canonicalize()?;
+    let result = (|| {
+        std::fs::create_dir(root.join("a"))?;
+        std::fs::write(root.join("a/hit.ts"), "export function hit() {}")?;
+        std::fs::write(root.join("a/other.ts"), "export function other() {}")?;
+        std::fs::write(root.join("a/notes.txt"), "not a source file")?;
+        for name in ["first", "second"] {
+            std::fs::write(
+                root.join(format!("{name}.ts")),
+                format!("import {{ hit }} from './a/hit'; function {name}() {{ hit(); }}"),
+            )?;
+        }
+        std::fs::write(
+            root.join("third.ts"),
+            "import { other } from './a/other'; function third() { other(); }",
+        )?;
+        let args = json!({"repo": root, "symbol_id":"a/hit.ts::hit#function"});
+        let budget = |directory_entries_left| ScanBudget {
+            visits: 1000,
+            edges: 10,
+            label_bytes: 64,
+            max_label: 16,
+            config_by_directory: BTreeMap::new(),
+            config_directories_left: 16,
+            uniqueness_by_path: BTreeMap::new(),
+            directory_entries_left,
+            stopped: None,
+        };
+        // Charge every entry once for this destination, including the ignored
+        // non-source entry, and retain only completed uniqueness decisions.
+        let mut accounting = budget(3);
+        assert!(accounting.unique_import(&root, Path::new("a/hit.ts"))?);
+        assert_eq!(accounting.directory_entries_left, 0);
+        assert_eq!(accounting.uniqueness_by_path.len(), 1);
+        assert!(accounting.unique_import(&root, Path::new("a/hit.ts"))?);
+        assert_eq!(accounting.directory_entries_left, 0);
+        assert_eq!(
+            accounting.unique_import(&root, Path::new("a/other.ts")),
+            Err("caller analysis exceeds import directory entry budget")
+        );
+        assert_eq!(accounting.uniqueness_by_path.len(), 1);
+        let partial = lookup_with_budget(&root, &args, budget(3))?;
+        assert_eq!(partial["coverage"], "partial");
+        assert_eq!(
+            partial["coverage_reason"],
+            "caller analysis exceeds import directory entry budget"
+        );
+        assert_eq!(partial["caller_count"], 2);
+        let complete = lookup_with_budget(&root, &args, budget(6))?;
+        assert_eq!(complete["coverage"], "supported_subset");
+        assert_eq!(complete["caller_count"], 2);
+        std::fs::write(root.join("a/hit.json"), "{}")?;
+        let refreshed = lookup_with_budget(&root, &args, budget(20))?;
+        assert_eq!(refreshed["coverage"], "supported_subset");
+        assert_eq!(refreshed["caller_count"], 0);
+        Ok(())
+    })();
+    std::fs::remove_dir_all(&root)?;
+    result
 }

@@ -400,6 +400,53 @@ class CallerTests(unittest.TestCase):
         self.assertEqual(ordinary['coverage'], 'supported_subset')
         self.assertEqual(ordinary['caller_count'], 1)
 
+    def test_extensionless_directory_work_is_bounded_cached_and_refreshed(self):
+        folder = self.root / 'modules'
+        folder.mkdir()
+        # 183 distinct destinations in a 183-entry directory exceed 32,768
+        # visits cumulatively; each individual uniqueness check is small.
+        for i in range(183):
+            (folder / f'm{i:03}.ts').write_text('export function hit() {}\n')
+        selected = 'modules/m000.ts::hit#function'
+        (self.root / 'a-explicit.ts').write_text(
+            "import { hit } from './modules/m000.ts';\nfunction kept() { hit(); }\n")
+        importer = self.root / 'b-many.ts'
+        def imports(destination):
+            return ''.join(f"import {{ hit as h{i} }} from './modules/m{destination(i):03}';\n"
+                           for i in range(183)) + 'function many() { h0(); }\n'
+        importer.write_text(imports(lambda i: i))
+        # If analysis stops early, this unreadable later file is never examined.
+        later = self.root / 'z-unreadable.ts'
+        later.write_bytes(b'\xff')
+        partial = consume(self.request(selected))
+        self.assertEqual(partial['coverage'], 'partial')
+        self.assertEqual(partial['coverage_reason'],
+                         'caller analysis exceeds import directory entry budget')
+        self.assertEqual([c['name'] for c in partial['callers']], ['kept'])
+        self.assertNotIn(later.name, partial['skipped_files'])
+        exact(partial['callers'][0]['call_sites'][0], self.root)
+        later.unlink()
+        # The same number of imports to one destination consumes one scan.
+        importer.write_text(imports(lambda i: 0))
+        cached = consume(self.request(selected))
+        self.assertEqual(cached['coverage'], 'supported_subset')
+        self.assertEqual([c['name'] for c in cached['callers']], ['kept', 'many'])
+        for caller in cached['callers']:
+            for site in caller['call_sites']:
+                exact(site, self.root)
+        # An ignored non-source sibling must invalidate only the extensionless
+        # relationship on the next query in this same server.
+        competitor = folder / 'm000.json'
+        competitor.write_text('{}')
+        refreshed = consume(self.request(selected))
+        self.assertEqual(refreshed['coverage'], 'supported_subset')
+        self.assertEqual([c['name'] for c in refreshed['callers']], ['kept'])
+        exact(refreshed['callers'][0]['call_sites'][0], self.root)
+        competitor.unlink()
+        recovered = consume(self.request(selected))
+        self.assertEqual(recovered['coverage'], 'supported_subset')
+        self.assertEqual([c['name'] for c in recovered['callers']], ['kept', 'many'])
+
     def test_import_config_is_local_and_refreshed_each_query(self):
         (self.root / 'entry.ts').write_text('export function entry() {}\n')
         for directory in ('east', 'west'):

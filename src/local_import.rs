@@ -58,23 +58,35 @@ pub(crate) fn target_path(importer: &Path, specifier: &str) -> Option<PathBuf> {
 // caller asks about an actual use, decline an extensionless link if there is
 // another same-stem file or directory, even one ignored by source discovery.
 pub(crate) fn has_unique_filename(path: &Path) -> bool {
+    check_unique_filename(path, || Ok(())).unwrap_or(false)
+}
+
+pub(crate) fn check_unique_filename(
+    path: &Path,
+    mut visit_entry: impl FnMut() -> Result<(), &'static str>,
+) -> Result<bool, &'static str> {
     let (Some(parent), Some(stem)) = (path.parent(), path.file_stem()) else {
-        return false;
+        return Ok(false);
     };
-    let Ok(mut entries) = std::fs::read_dir(parent) else {
-        return false;
+    let Ok(entries) = std::fs::read_dir(parent) else {
+        return Ok(false);
     };
-    entries.all(|entry| {
-        let Ok(entry) = entry else { return false };
+    for entry in entries {
+        visit_entry()?;
+        let Ok(entry) = entry else { return Ok(false) };
         let other = entry.path();
-        other == path
-            || !(other
+        if other != path
+            && (other
                 .file_name()
                 .is_some_and(|n| n.eq_ignore_ascii_case(stem))
                 || other
                     .file_stem()
                     .is_some_and(|n| n.eq_ignore_ascii_case(stem)))
-    })
+        {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 // Only plain, local JSON configurations with settings compatible with this
