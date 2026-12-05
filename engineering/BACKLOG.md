@@ -11,7 +11,8 @@ GitHub Issues is the inbox. Use the [issue template](../.github/ISSUE_TEMPLATE/i
 P0 is the highest priority. Read top to bottom within each tier. Issue titles retain their historical priorities. This table owns the current order.
 
 - **P0 — current outcome.** Implement jCodeMunch's [feature sets](backlog/174.md#feature-set-parity) in Astrograph and qualify each delivered capability on the same developer task, source and budget. Begin with direct callers of a selected declaration. The [grounded traversal and answers epic](../specs/implementation/grounded-traversal-epic.md) connects this work to source discovery, response quality and the final agent comparison.
-- **P1 — next product work and prerequisites.** Carry verified relationships into a complete, cited answer in ordinary Codex. The Restart and Bass cases remain the first downstream checks.
+- **P0 also includes the next agent outcome.** Diagnose the missing Restart connections alongside caller delivery; preserve Bass as a successful control.
+- **P1 — next product work and prerequisites.** Improve evidence selection inside relevant files, qualify the next core navigation workflow and maintain a permanent matched comparison.
 - **P2 — supporting work.** Advance when the higher-priority journey needs the result.
 - **P3 — conditional engineering work.** Review when a concrete integration or dependency decision needs evidence.
 - **P4 — parked work.** Reconsider when a measured product limitation or changed owner priority justifies the experiment.
@@ -25,8 +26,10 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 
 | Priority | Backlog record | Decision or deliverable | Queue contract | Specification or change |
 | --- | --- | --- | --- | --- |
-| P0 | [#174](backlog/174.md#direct-caller-traversal) | Qualify direct caller parity and source-verified edges | `qualify-direct-caller-parity` | [Traversal trial](backlog/174.md#direct-caller-traversal) |
-| P1 | [#225](backlog/225.md) | Turn the recovered Restart evidence into a complete, cited explanation | Scope the next experiment from the [handler recovery results](../benchmarks/frontend-lab/control-source-continuation/limit-recovery.md) | [Developer journey](../openspec/changes/trace-frontend-behavior/tasks.md#33-complete-the-developer-journey-in-ordinary-codex) |
+| P0 | [#174](backlog/174.md#direct-caller-traversal) | Qualify direct caller parity and source-verified edges | `qualify-direct-caller-parity`, then `integrate-verified-direct-callers` upon archival | [Traversal trial](backlog/174.md#direct-caller-traversal) |
+| P0 | [#225](backlog/225.md) | Attribute the missing Restart facts before changing evidence presentation | `diagnose-restart-evidence-loss` (independent diagnosis) | [Developer journey](../openspec/changes/trace-frontend-behavior/tasks.md#33-complete-the-developer-journey-in-ordinary-codex) |
+| P1 | [#458](backlog/458.md) | Improve complete excerpts at fixed budgets, then qualify the next eligible navigation workflow | Freeze independent labels before candidate evaluation; select the next navigation contract from the capability assessment | [Competitive execution](../openspec/changes/execute-competitive-code-intelligence/proposal.md) |
+| P1 | [#225](backlog/225.md) | Compare shell, MCP, CLI and jCodeMunch on matched developer journeys | Extend the existing benchmark after source labels and per-arm preflight | [Qualification protocol](../specs/implementation/benchmarks.md#permanent-competitive-qualification) |
 | P1 | [#230](backlog/230.md) | Verify portable source identity and private cache behavior | `portable-source-cache` | [Design](../specs/architecture/README.md) |
 | P2 | [#231](backlog/231.md) | Compare binding infrastructure before expanding supported syntax | `binding-infrastructure-trial` | [Design](../openspec/changes/verify-local-import-step/design.md) |
 | P2 | [#245](backlog/245.md) | Distribute the same binary through Homebrew after npm | `macos-homebrew-retrieval` | [Design](../specs/implementation/native-distribution.md) |

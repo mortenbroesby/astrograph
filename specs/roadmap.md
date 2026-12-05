@@ -10,6 +10,8 @@ A daily-use example is “What happens when I press Down on the last row?” Sta
 
 See the [technical vision](architecture/README.md#technical-vision) for the retrieval operations and ownership behind this journey.
 
+Implement the scoped feature first. Verify exact source, regressions, negative controls and CI on the candidate. Schedule new competitive measurements after implementation; retain existing evidence while delivery proceeds.
+
 ## Where we are
 
 The Rust server can [search source](../src/search.rs), [find declarations](../src/declarations.rs), and [verify a selected declaration after an edit](../src/selection.rs). A [local index](../src/index.rs) reuses work across sessions.
@@ -18,9 +20,9 @@ Astrograph can now follow a TypeScript handler from its use site to a directly i
 
 ## Grounded traversal and answers epic
 
-Start with direct JS/TS callers and better excerpts from files search already finds. Build from verified connections to multi-hop traces, then test whether ordinary Codex turns those traces into a complete, cited explanation. Re-run the journey after an edit and compare delivered features with jCodeMunch on the same developer tasks.
+Finish verified direct JS/TS callers. Next, establish why the Restart answer drops material connections that the client received. Then improve excerpts from the files search already finds and qualify the next navigation feature against a developer task. Re-run the journey after an edit and compare delivered features with jCodeMunch on the same developer tasks.
 
-The [epic plan](implementation/grounded-traversal-epic.md) owns milestone order, dependencies, evidence and completion criteria. Direct callers are the active implementation. The next parallel experiment is selecting the right declaration or expression within a fixed response budget. Copilot portability follows the ordinary Codex post-edit trace; further languages need their own labelled cases.
+The [epic plan](implementation/grounded-traversal-epic.md) owns milestone order, dependencies, evidence and completion criteria. Direct callers are the active implementation. The [competitive intake and capability assessment](../engineering/backlog/458.md) records the current evidence and the conditions for advancing each experiment. Independent excerpt labelling can proceed alongside the caller and Restart work. Copilot portability follows the ordinary Codex post-edit trace; further languages need their own labelled cases.
 
 Use the [acceptance scenarios](implementation/acceptance.md) to design a trial and the [benchmark protocol](implementation/benchmarks.md) to score it. The [engineering backlog](../engineering/BACKLOG.md) tracks outstanding decisions and delivery evidence. The [task queue](../engineering/tasks.json) defines individual execution contracts.
 
