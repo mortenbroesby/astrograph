@@ -18,7 +18,7 @@ def main():
     # Set explicit absolute paths even if Codex has a different server working directory.
     config = "mcp_servers.astrograph={command=" + json.dumps(str(binary), ensure_ascii=False)
     config += ",args=[" + ",".join(json.dumps(s, ensure_ascii=False)
-                                  for s in ("serve", "--root", str(root))) + '],enabled_tools=["search_code","read_selected","follow_import"],disabled_tools=[]}'
+                                  for s in ("serve", "--root", str(root))) + '],enabled_tools=["search_code","read_selected","follow_import","get_call_hierarchy"],disabled_tools=[]}'
     args = sys.argv[2:]
     # exec accepts its own config overrides, including when ignoring user config.
     if args[:1] == ["exec"]:

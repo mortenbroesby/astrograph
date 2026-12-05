@@ -1,4 +1,5 @@
 """Exercise a release binary through native argv and pipes from a Unicode checkout."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,18 @@ from stdio_contract import check_contract
 SOURCE = 'const greeting = "café";\r\nexport const priceCalculator = "🍐";\r\n'.encode()
 RELATIVE_SOURCE = Path("src") / "café.tsx"
 RESULT_BUDGET = 1024
+# SHA-256 of canonical JSON at approved base a1865f9c (unchanged from 963c9093).
+PRIOR_ORACLE_SHA256 = "d73bccaafa191f14d5a92fa702c4dde6246afc1b861dd221de131c81c90f3c0d"
+ORACLE_PATH = Path(__file__).resolve().parents[2] / "benchmarks/rmcp-trial/native-contract.json"
+
+
+def assert_additive_caller_schema(candidate):
+    schemas = dict(candidate["schemas"])
+    caller = schemas.pop("get_call_hierarchy", {})
+    assert caller.get("name") == "get_call_hierarchy", "caller schema missing"
+    previous = dict(candidate, schemas=schemas)
+    encoded = json.dumps(previous, sort_keys=True, separators=(",", ":")).encode()
+    assert hashlib.sha256(encoded).hexdigest() == PRIOR_ORACLE_SHA256, "historical stdio oracle changed"
 
 
 def compact_size(value):
@@ -80,5 +93,12 @@ if __name__ == "__main__":
         raise SystemExit(f"usage: {sys.argv[0]} RELEASE_BINARY")
     binary = Path(sys.argv[1])
     main(binary)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
+    import unittest
+    import test_call_hierarchy
+    test_call_hierarchy.BINARY = binary.resolve(strict=True)
+    callers = unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromModule(test_call_hierarchy))
+    if not callers.wasSuccessful():
+        raise SystemExit(1)
     check_contract(binary)
-    print("Native release stdio scenario passed")
+    print("Native release stdio and caller scenarios passed")
