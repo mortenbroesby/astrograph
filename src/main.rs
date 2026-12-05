@@ -1,3 +1,4 @@
+mod call_hierarchy;
 mod control_source;
 mod declarations;
 mod direct_cli;

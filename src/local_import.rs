@@ -32,7 +32,7 @@ pub(crate) fn endpoint(path: &Path, source: &str, span: Span) -> Value {
         "start_byte":span.start,"end_byte":span.end,"excerpt":excerpt})
 }
 
-fn target_path(importer: &Path, specifier: &str) -> Option<PathBuf> {
+pub(crate) fn target_path(importer: &Path, specifier: &str) -> Option<PathBuf> {
     if !specifier.starts_with("./") && !specifier.starts_with("../") {
         return None;
     }
@@ -57,30 +57,42 @@ fn target_path(importer: &Path, specifier: &str) -> Option<PathBuf> {
 // TypeScript and runtime loaders can prefer different suffixes. When the
 // caller asks about an actual use, decline an extensionless link if there is
 // another same-stem file or directory, even one ignored by source discovery.
-fn has_unique_filename(path: &Path) -> bool {
+pub(crate) fn has_unique_filename(path: &Path) -> bool {
+    check_unique_filename(path, || Ok(())).unwrap_or(false)
+}
+
+pub(crate) fn check_unique_filename(
+    path: &Path,
+    mut visit_entry: impl FnMut() -> Result<(), &'static str>,
+) -> Result<bool, &'static str> {
     let (Some(parent), Some(stem)) = (path.parent(), path.file_stem()) else {
-        return false;
+        return Ok(false);
     };
-    let Ok(mut entries) = std::fs::read_dir(parent) else {
-        return false;
+    let Ok(entries) = std::fs::read_dir(parent) else {
+        return Ok(false);
     };
-    entries.all(|entry| {
-        let Ok(entry) = entry else { return false };
+    for entry in entries {
+        visit_entry()?;
+        let Ok(entry) = entry else { return Ok(false) };
         let other = entry.path();
-        other == path
-            || !(other
+        if other != path
+            && (other
                 .file_name()
                 .is_some_and(|n| n.eq_ignore_ascii_case(stem))
                 || other
                     .file_stem()
                     .is_some_and(|n| n.eq_ignore_ascii_case(stem)))
-    })
+        {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 // Only plain, local JSON configurations with settings compatible with this
 // direct-file lookup can establish a binding. Never follow a config outside
 // the checkout or through a symlink; read_source also bounds each read.
-fn config_allows_lookup(root: &Path, importer: &Path) -> bool {
+pub(crate) fn config_allows_lookup(root: &Path, importer: &Path) -> bool {
     let mut directory = importer.parent();
     let mut config = None;
     while let Some(dir) = directory {
