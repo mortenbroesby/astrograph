@@ -5,20 +5,30 @@
 
 [Reconciled intake and capability evidence](../../../engineering/backlog/458.md) · [Queue and roadmap review](https://github.com/mortenbroesby/astrograph/pull/460)
 
-## 2. Integrate verified callers
+## 2. Find the real callers before changing a function
 
-- [ ] 2.1 Preserve the existing caller implementation and owner. Qualify direct callers, aliases, imports, unresolved and adversarial cases, source evidence and edited states against the independently labelled task and pinned jCodeMunch.
-- [ ] 2.2 Resolve scoped gate friction, independently verify exact candidate, pass CI and external reviews, integrate, rerun post-integration smoke and update feature status, limitations and next priority.
+As a developer changing a JS or TS function, I can select its declaration and inspect the call sites I might break.
 
-## 3. Complete grounded investigations
+- [x] 2.1 Find the two labelled Express calls through the public operation. Verify both excerpts against the source bytes and exclude same-name properties. Check direct calls and supported immutable and imported aliases on the independent original and edited JS/TS fixtures. [Implementation and matched results](https://github.com/mortenbroesby/astrograph/pull/468) · [Mapped parameter regression](https://github.com/mortenbroesby/astrograph/pull/476)
+- [x] 2.2 Verify the bounded scan reports partial coverage, preserves exact identities for retained calls and recovers on the next ordinary request. Check cross-file budget use with small fixtures. [Caller implementation and boundary tests](../../../src/call_hierarchy.rs)
+- [x] 2.3 After independent review, CI and merge, install or launch the locally built merged binary through the Codex launcher. Invoke the caller operation, verify its source coordinates, redirect the call, and observe the old edge disappear in the same server. [Merged-revision smoke](https://github.com/mortenbroesby/astrograph/pull/476#issuecomment-7444970355)
 
-- [x] 3.1 Reproduce and attribute the ordinary/directed Restart gaps by stage. Keep the successful Bass controls, permitted abstentions and original/edited trees. [Integrated evidence](https://github.com/mortenbroesby/astrograph/pull/462)
-- [ ] 3.2 Trial the smallest presentation or evidence-selection change, verify agent-visible citations and run held-out questions before promoting, revising or retiring it.
+## 3. Explain what pressing Restart does
 
-## 4. Improve excerpt selection and remaining navigation
+As a developer investigating Restart, I can follow the button to its handler, receiver and active hook return and cite each material step.
 
-- [ ] 4.1 Independently freeze held-out intent and spans. Compare expression, declaration, bounded body and overlapping excerpts under the shipped scorer. Test UTF-8/CRLF, source freshness and divergent worktrees. Report per-task wins and regressions at equal budgets.
-- [ ] 4.2 Rank the next eligible navigation feature using developer friction, dependency and evidence. Pin scope, oracle, comparative baseline and acceptance before implementing. Record a disposition for every experiment and update each parity feature separately.
+- [x] 3.1 Locate the observable gap between evidence delivery and the answer. In both edited Restart sessions the combined tools supplied the missing connections, but each answer cited only three of six facts. Ordinary Codex cited all five original Bass facts. [Per-fact diagnosis](https://github.com/mortenbroesby/astrograph/pull/462)
+- [ ] 3.2 Ship `pair-control-use-with-handler`. Give two adjacent buttons overlapping excerpts and verify through stdio that each hit identifies its own receiver. Switch the hook import in the running server and verify the new endpoint. Abstain when the receiver is ambiguous and keep existing source rows within budget.
+- [ ] 3.3 Verify the actual ordinary-agent answer against all six Restart facts on original and edited source and retain Bass as a control. Record missing citations separately from missing tool evidence. Freeze fresh held-out questions before promoting the change. [Agent acceptance](../trace-frontend-behavior/tasks.md#33-complete-the-developer-journey-in-ordinary-codex)
+
+## 4. Read the implementation in a bounded excerpt
+
+As a developer investigating an unfamiliar handler, I can see its implementation and return in the relevant file’s excerpt.
+
+- [x] 4.1 Document the missing FastAPI handler and the explicit assignment lost by the earlier declaration-based experiment. The implementation contract has independent source labels for both. [Approved scope](https://github.com/mortenbroesby/astrograph/pull/466)
+- [ ] 4.2 After handler pairing, ship `select-enclosing-handler-excerpt` through CLI and MCP. Recover `request_validation_exception_handler` and its return at pinned lines 20–26 while retaining the explicit `exception_handlers[key]` assignment at pinned line 1031. Keep ordered files and byte budgets fixed and exclude adjacent implementations.
+- [ ] 4.3 Insert a line in one worktree. Check that CLI and MCP cite the edited bytes there and the original bytes in the second worktree. Preserve exact UTF-8/CRLF coordinates. Check held-out expression, declaration and bounded-body questions before broadening the policy.
+- [ ] 4.4 Select the next navigation story from the [capability assessment](../../../engineering/backlog/458.md#capability-assessment). A candidate is reading a known path and range directly. Confirm a developer need, pin the supported range and source oracle, and test the same range before and after an edit against native shell and jCodeMunch before recording a parity decision.
 
 ## 5. Maintain permanent comparative evidence
 
