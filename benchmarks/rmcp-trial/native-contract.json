@@ -5,6 +5,54 @@
   "2025-11-25": "2025-11-25",
   "2099-01-01": "2025-11-25",
   "schemas": {
+    "get_call_hierarchy": {
+      "name": "get_call_hierarchy",
+      "description": "Verified depth-one JS/TS callers of a named function in the active checkout. Resolves direct identifiers, immutable local aliases and direct relative named imports. Excludes member and dynamic dispatch; reports subset limits and skipped files. Symbol ID: relative/path::name#function.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "depth": {
+            "default": 1,
+            "enum": [
+              1
+            ],
+            "type": "integer"
+          },
+          "direction": {
+            "default": "callers",
+            "enum": [
+              "callers"
+            ],
+            "type": "string"
+          },
+          "format": {
+            "default": "json",
+            "enum": [
+              "json"
+            ],
+            "type": "string"
+          },
+          "repo": {
+            "description": "Absolute active checkout path; owner/repo also accepted when it matches the local Git origin.",
+            "type": "string"
+          },
+          "symbol_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo",
+          "symbol_id"
+        ],
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
     "search_code": {
       "annotations": {
         "destructiveHint": false,

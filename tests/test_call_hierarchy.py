@@ -1,0 +1,201 @@
+"""Public MCP caller regressions; original fixtures are separate from Express."""
+import json
+import copy
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'benchmarks'))
+from mcp_client import initialize
+
+BINARY = Path(os.environ.get('ASTROGRAPH_BINARY', 'target/debug/astrograph')).resolve()
+FIXTURES = Path(__file__).resolve().parents[1] / 'benchmarks/jcodemunch-matched/direct-callers/fixtures'
+
+
+class Client:
+    def __init__(self, command, root, env=None):
+        self.process = subprocess.Popen(command, cwd=root, env=env, text=True,
+                                        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                        stderr=subprocess.DEVNULL)
+        self.process.text_mode = True
+        initialize(self.process)
+
+    def call(self, name='get_call_hierarchy', **arguments):
+        p = self.process
+        p.stdin.write(json.dumps({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call',
+                                 'params': {'name': name, 'arguments': arguments}}) + '\n')
+        p.stdin.flush()
+        return json.loads(p.stdout.readline())
+
+    def close(self):
+        self.process.stdin.close()
+        self.process.wait(timeout=30)
+        self.process.stdout.close()
+
+
+def consume(reply):
+    """The same field access is used for both services; no response translation."""
+    result = json.loads(reply['result']['content'][0]['text'])
+    symbol = result['symbol']
+    callers = result['callers']
+    assert isinstance(symbol['name'], str)
+    assert result['direct_caller_count'] == len(callers)
+    for caller in callers:
+        assert isinstance(caller['name'], str)
+        assert isinstance(caller['file'], str)
+        assert isinstance(caller['call_lines'], list)
+    return result
+
+
+def exact(site, root):
+    data = (root / site['path']).read_bytes()
+    start, end = site['start_byte'], site['end_byte']
+    assert data[start:end] == site['excerpt'].encode()
+    assert site['start_line'] == data[:start].count(b'\n') + 1
+    assert site['end_line'] == data[:end-1].count(b'\n') + 1
+
+
+class CallerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='callers é ')
+        self.root = Path(self.temp.name).resolve()
+        (self.root / '.git').mkdir()
+        for path in FIXTURES.iterdir():
+            (self.root / path.name).write_bytes(path.read_bytes())
+        self.client = Client([str(BINARY), 'serve', '--root', str(self.root)], self.root)
+
+    def tearDown(self):
+        self.client.close()
+        self.temp.cleanup()
+
+    def request(self, symbol='target.ts::encode#function', **overrides):
+        return self.client.call(**dict(repo=str(self.root), symbol_id=symbol,
+                                       direction='callers', depth=1, format='json') | overrides)
+
+    def test_self_import_respects_export_visibility(self):
+        path = self.root / "self.ts"
+        source = ("import { hidden as imported } from './self.ts';\n"
+                  "function hidden() {}\n"
+                  "function probe() { return imported(); }\n"
+                  "function genuine() { return hidden(); }\n")
+        path.write_text(source)
+        def callers():
+            result = consume(self.request("self.ts::hidden#function"))
+            return {caller["name"] for caller in result["callers"]}
+        self.assertEqual(callers(), {"genuine"})
+        path.write_text(source.replace("function hidden", "export function hidden"))
+        self.assertEqual(callers(), {"probe", "genuine"})
+
+    def test_direct_alias_import_and_live_redirect(self):
+        result = consume(self.request())
+        self.assertEqual({c['name'] for c in result['callers']}, {'direct', 'aliased', 'imported'})
+        for caller in result['callers']:
+            for site in caller['call_sites']:
+                exact(site, self.root)
+                self.assertIn(site['start_line'], caller['call_lines'])
+        path = self.root / 'target.ts'
+        path.write_text(path.read_text().replace('return encode(value)', 'return JSON.stringify(value)'))
+        result = consume(self.request())
+        self.assertEqual({c['name'] for c in result['callers']}, {'aliased', 'imported'})
+
+    def test_javascript(self):
+        result = consume(self.request('target.js::pack#function'))
+        self.assertEqual({c['name'] for c in result['callers']}, {'jsDirect', 'jsAlias', 'jsImported'})
+        for caller in result['callers']:
+            for site in caller['call_sites']:
+                exact(site, self.root)
+
+    def test_invalid_requests_and_recovery(self):
+        for args in ({'repo': '/not/this/checkout'}, {'symbol_id': '../target.ts::encode#function'},
+                     {'symbol_id': 'target.ts::absent#function'}, {'depth': 2}, {'depth': True},
+                     {'direction': 'callees'}, {'format': 'auto'}, {'unexpected': 1}):
+            with self.subTest(args=args):
+                reply = self.request(**args)
+                self.assertTrue('error' in reply or reply.get('result', {}).get('isError'), reply)
+        self.assertEqual(consume(self.request())['direct_caller_count'], 3)
+
+    def test_partial_sources_and_truthful_limits(self):
+        (self.root / 'broken.js').write_bytes(b'function (')
+        (self.root / 'undecodable.ts').write_bytes(b'\xff')
+        value = consume(self.request())
+        self.assertEqual(value['coverage'], 'supported_subset')
+        self.assertEqual(set(value['skipped_files']), {'broken.js', 'undecodable.ts'})
+        self.assertTrue(value['limits'])
+        self.assertEqual(value['direct_caller_count'], 3)
+
+    def test_ambiguous_import_and_private_export_are_excluded(self):
+        path = self.root / 'importer.ts'
+        path.write_text(path.read_text().replace("'./target.ts'", "'./target'"))
+        self.assertEqual(consume(self.request())['direct_caller_count'], 2)
+        path.write_bytes((FIXTURES / path.name).read_bytes())
+        target = self.root / 'target.ts'
+        target.write_text(target.read_text().replace('export function encode', 'function encode'))
+        self.assertEqual(consume(self.request())['direct_caller_count'], 2)
+
+    def test_ambiguous_function_and_ignored_selection(self):
+        path = self.root / 'target.ts'
+        original = path.read_bytes()
+        path.write_bytes(original + b'\nfunction outer() { function encode() {} }\n')
+        self.assertIn('error', self.request())
+        path.write_bytes(original)
+        (self.root / '.ignore').write_text('target.ts\n')
+        self.assertIn('error', self.request())
+
+    def test_multibyte_crlf_sites_and_oracle_negative(self):
+        path = self.root / 'target.ts'
+        path.write_bytes(path.read_bytes().replace(b'\n', b'\r\n'))
+        value = consume(self.request())
+        for caller in value['callers']:
+            for site in caller['call_sites']:
+                exact(site, self.root)
+                with self.assertRaises(AssertionError):
+                    exact(dict(site, start_byte=site['start_byte']+1), self.root)
+
+    def test_mutated_target_binding_is_unconfirmed(self):
+        path = self.root / 'target.js'
+        path.write_bytes(path.read_bytes() + b'\npack = String;\n')
+        # Cross-module calls also decline a target that has been reassigned.
+        value = consume(self.request('target.js::pack#function'))
+        self.assertEqual(value['direct_caller_count'], 0)
+
+    def test_eval_prevents_confirmed_binding_claim(self):
+        path = self.root / 'target.js'
+        path.write_bytes(path.read_bytes() + b'\neval("pack = String");\n')
+        self.assertIn('error', self.request('target.js::pack#function'))
+
+    def test_excessive_call_sites_error_without_truncating_count(self):
+        path = self.root / 'target.ts'
+        path.write_bytes(path.read_bytes() + b'\nfunction many() { ' + b'encode(1);' * 1001 + b' }')
+        self.assertIn('error', self.request())
+
+
+class IntegrationOracleTests(unittest.TestCase):
+    def test_only_one_additive_schema_is_permitted(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'rust/tests'))
+        from native_stdio import ORACLE_PATH, assert_additive_caller_schema
+        candidate = json.loads(ORACLE_PATH.read_text(encoding="utf-8"))
+        assert_additive_caller_schema(candidate)
+        for mutation in ('existing-schema', 'observation', 'extra-schema',
+                         'extra-observation', 'removed-schema', 'missing-caller'):
+            wrong = copy.deepcopy(candidate)
+            if mutation == 'existing-schema':
+                wrong['schemas']['search_code']['description'] += ' changed'
+            elif mutation == 'observation':
+                wrong['ping'] = {'result': {'changed': True}}
+            elif mutation == 'extra-schema':
+                wrong['schemas']['extra'] = {'name': 'extra'}
+            elif mutation == 'extra-observation':
+                wrong['extra'] = {}
+            elif mutation == 'removed-schema':
+                del wrong['schemas']['search_code']
+            else:
+                del wrong['schemas']['get_call_hierarchy']
+            with self.subTest(mutation=mutation), self.assertRaises(AssertionError):
+                assert_additive_caller_schema(wrong)
+
+
+if __name__ == '__main__':
+    unittest.main()

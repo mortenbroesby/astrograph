@@ -32,7 +32,7 @@ pub(crate) fn endpoint(path: &Path, source: &str, span: Span) -> Value {
         "start_byte":span.start,"end_byte":span.end,"excerpt":excerpt})
 }
 
-fn target_path(importer: &Path, specifier: &str) -> Option<PathBuf> {
+pub(crate) fn target_path(importer: &Path, specifier: &str) -> Option<PathBuf> {
     if !specifier.starts_with("./") && !specifier.starts_with("../") {
         return None;
     }
@@ -57,7 +57,7 @@ fn target_path(importer: &Path, specifier: &str) -> Option<PathBuf> {
 // TypeScript and runtime loaders can prefer different suffixes. When the
 // caller asks about an actual use, decline an extensionless link if there is
 // another same-stem file or directory, even one ignored by source discovery.
-fn has_unique_filename(path: &Path) -> bool {
+pub(crate) fn has_unique_filename(path: &Path) -> bool {
     let (Some(parent), Some(stem)) = (path.parent(), path.file_stem()) else {
         return false;
     };
@@ -80,7 +80,7 @@ fn has_unique_filename(path: &Path) -> bool {
 // Only plain, local JSON configurations with settings compatible with this
 // direct-file lookup can establish a binding. Never follow a config outside
 // the checkout or through a symlink; read_source also bounds each read.
-fn config_allows_lookup(root: &Path, importer: &Path) -> bool {
+pub(crate) fn config_allows_lookup(root: &Path, importer: &Path) -> bool {
     let mut directory = importer.parent();
     let mut config = None;
     while let Some(dir) = directory {
