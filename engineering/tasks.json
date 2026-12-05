@@ -2703,5 +2703,43 @@
       "candidate": "bfce94abfba0b5ae328a21de43008dd3e801596b",
       "pr": 484
     }
+  },
+  {
+    "id": "exact-declaration-navigation",
+    "status": "approved",
+    "depends_on": [
+      "read-bounded-source-range"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Find an exact declaration in a known file",
+      "observed_gap": "MCP interprets the known path as a glob and CLI search can return text mentions.",
+      "developer_benefit": "Start a code investigation or change with the exact current declaration from either adapter.",
+      "priority": "First slice of exact symbol navigation after direct range reads."
+    },
+    "goal": "Find a case-sensitive declared name in a literal checkout-relative file using the existing extractor and live source boundaries.",
+    "acceptance": [
+      "Both public adapters return the same exact path, source and coordinates for a uniquely labelled declaration in a known file. Use a fixture containing [id].ts and i.ts with an identical declared name and a text-only mention elsewhere. Verify source bytes independently.",
+      "Report multiple real matches explicitly. Distinguish a missing name from unsupported, unreadable or unparsable source. Honor checkout containment, ignore rules and serialized limits without making unsupported claims.",
+      "Repeat the operation after moving or renaming the declaration in one of two linked checkouts. Verify current coordinates and matches independently in both checkouts. Prove wrong-file or stale evidence fails a regression and run existing gates."
+    ],
+    "specs": [
+      "openspec/changes/exact-declaration-navigation/specs/exact-declaration/spec.md"
+    ],
+    "write_roots": [
+      "src/declarations.rs",
+      "src/main.rs",
+      "src/direct_cli.rs",
+      "src/mcp.rs",
+      "src/tools.json",
+      "src/response.rs",
+      "rust/tests/native_cli.py",
+      "rust/tests/worktrees.py",
+      "rust/tests/stdio_contract.py",
+      "docs/cli.md",
+      "docs/retrieval.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
