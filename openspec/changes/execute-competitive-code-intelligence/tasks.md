@@ -12,7 +12,7 @@
 
 ## 3. Complete grounded investigations
 
-- [ ] 3.1 Reproduce and attribute the ordinary/directed Restart gaps by stage. Keep the successful Bass controls, permitted abstentions and original/edited trees.
+- [x] 3.1 Reproduce and attribute the ordinary/directed Restart gaps by stage. Keep the successful Bass controls, permitted abstentions and original/edited trees. [Integrated evidence](https://github.com/mortenbroesby/astrograph/pull/462)
 - [ ] 3.2 Trial the smallest presentation or evidence-selection change, verify agent-visible citations and run held-out questions before promoting, revising or retiring it.
 
 ## 4. Improve excerpt selection and remaining navigation
