@@ -1,6 +1,6 @@
-## 1. Compatible workflow
+## 1. Direct caller feature
 
-- [ ] 1.1 Replay the same depth-one caller request through public MCP on the pinned Express checkout. Check client-consumed response fields and exact live call sites.
+- [ ] 1.1 Find direct callers of the same selected function on pinned Express through each product’s public interface. Verify identities, exact live call sites and missing or incorrect callers.
 - [ ] 1.2 Return a supported result or a clear scope/error indication for invalid symbol, repository, direction and depth.
 
 ## 2. Source verification
