@@ -28,7 +28,7 @@ Throughout, require exact source bytes, worktree isolation and truthful reportin
 
 Use the [acceptance scenarios](implementation/acceptance.md) to design a trial and the [benchmark protocol](implementation/benchmarks.md) to score it. The [engineering backlog](../engineering/BACKLOG.md) tracks outstanding decisions and delivery evidence. The [task queue](../engineering/tasks.json) defines individual execution contracts.
 
-The [performance measurement roadmap](../engineering/backlog/238.md#performance-measurement-roadmap) takes repeated use from a current-release baseline to a calibrated PR comparison and a held-out agent study.
+The [performance measurement roadmap](../engineering/backlog/238.md#performance-measurement-roadmap) takes repeated use from a current-release baseline to a calibrated PR comparison and a held-out agent study. The [index and cache lifecycle epic](../engineering/backlog/238.md#index-and-cache-lifecycle-epic) tracks warm lookup cost, freshness after edits, and the cache default for each retrieval mode.
 
 ## Current delivery priority
 
