@@ -1,0 +1,29 @@
+--- a/src/search.rs
++++ b/src/search.rs
+@@ -378 +378,4 @@
+-    let experimental = arm == "bm25" || arm == "fielded";
++    let plain_ranking = arm == "bm25" || arm == "fielded";
++    let experimental = plain_ranking || arm.ends_with("-priors");
++    let field_scoring = arm == "fielded" || arm == "fielded-priors";
++    let dump_scores = std::env::var_os("ASTRO_BENCH_SCORE_DUMP").is_some();
+@@ -435 +438,2 @@
+-        let path_words = if arm == "bm25" {Vec::new()} else {words(&path.to_string_lossy())};
++        let actual_path_words = words(&path.to_string_lossy());
++        let path_words = if experimental && !field_scoring {Vec::new()} else {actual_path_words.clone()};
+@@ -437 +441 @@
+-            && path_words
++            && actual_path_words
+@@ -539 +543 @@
+-                if arm == "fielded" {
++                if field_scoring {
+@@ -547 +551 @@
+-            if !experimental && b.supporting {
++            if !plain_ranking && b.supporting {
+@@ -550,2 +554,2 @@
+-            let exact = !experimental && prefer_exact_expression && b.text.contains(query);
+-            let definition_line = if !experimental && identifier_query && !b.supporting {
++            let exact = !plain_ranking && prefer_exact_expression && b.text.contains(query);
++            let definition_line = if !plain_ranking && identifier_query && !b.supporting {
+@@ -556 +560 @@
+-            if std::env::var_os("ASTRO_BENCH_SCORE_DUMP").is_some() {
++            if dump_scores {

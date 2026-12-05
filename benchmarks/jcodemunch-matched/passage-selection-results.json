@@ -1,0 +1,629 @@
+{
+  "rows": [
+    {
+      "repo": "express",
+      "query": "router route handler",
+      "original": "exact",
+      "header": "exact",
+      "original_spans": [
+        [
+          "lib/router/route.js",
+          169,
+          180
+        ],
+        [
+          "lib/express.js",
+          61,
+          72
+        ],
+        [
+          "lib/application.js",
+          493,
+          504
+        ]
+      ],
+      "header_spans": [
+        [
+          "lib/router/route.js",
+          169,
+          180
+        ],
+        [
+          "lib/express.js",
+          61,
+          72
+        ],
+        [
+          "lib/application.js",
+          493,
+          504
+        ]
+      ]
+    },
+    {
+      "repo": "express",
+      "query": "middleware",
+      "original": "labelled_file_only",
+      "header": "labelled_file_only",
+      "original_spans": [
+        [
+          "lib/application.js",
+          13,
+          24
+        ],
+        [
+          "lib/middleware/init.js",
+          13,
+          24
+        ],
+        [
+          "lib/express.js",
+          73,
+          84
+        ]
+      ],
+      "header_spans": [
+        [
+          "lib/application.js",
+          13,
+          24
+        ],
+        [
+          "lib/middleware/init.js",
+          13,
+          24
+        ],
+        [
+          "lib/express.js",
+          73,
+          84
+        ]
+      ]
+    },
+    {
+      "repo": "express",
+      "query": "error exception",
+      "original": "exact",
+      "header": "exact",
+      "original_spans": [
+        [
+          "lib/router/layer.js",
+          61,
+          72
+        ],
+        [
+          "lib/application.js",
+          637,
+          648
+        ],
+        [
+          "lib/router/index.js",
+          325,
+          336
+        ]
+      ],
+      "header_spans": [
+        [
+          "lib/router/layer.js",
+          61,
+          72
+        ],
+        [
+          "lib/application.js",
+          637,
+          648
+        ],
+        [
+          "lib/router/index.js",
+          325,
+          336
+        ]
+      ]
+    },
+    {
+      "repo": "express",
+      "query": "request response",
+      "original": "exact",
+      "header": "exact",
+      "original_spans": [
+        [
+          "lib/response.js",
+          37,
+          48
+        ],
+        [
+          "lib/router/layer.js",
+          73,
+          84
+        ],
+        [
+          "lib/express.js",
+          61,
+          72
+        ]
+      ],
+      "header_spans": [
+        [
+          "lib/response.js",
+          37,
+          48
+        ],
+        [
+          "lib/router/layer.js",
+          73,
+          84
+        ],
+        [
+          "lib/express.js",
+          61,
+          72
+        ]
+      ]
+    },
+    {
+      "repo": "express",
+      "query": "param bind",
+      "original": "labelled_file_only",
+      "header": "labelled_file_only",
+      "original_spans": [
+        [
+          "lib/application.js",
+          169,
+          180
+        ],
+        [
+          "lib/router/index.js",
+          505,
+          516
+        ],
+        [
+          "lib/router/layer.js",
+          49,
+          60
+        ]
+      ],
+      "header_spans": [
+        [
+          "lib/application.js",
+          169,
+          180
+        ],
+        [
+          "lib/router/index.js",
+          505,
+          516
+        ],
+        [
+          "lib/router/layer.js",
+          49,
+          60
+        ]
+      ]
+    },
+    {
+      "repo": "fastapi",
+      "query": "router route handler",
+      "original": "labelled_file_only",
+      "header": "labelled_file_only",
+      "original_spans": [
+        [
+          "fastapi/routing.py",
+          1261,
+          1272
+        ],
+        [
+          "tests/test_router_include_context.py",
+          385,
+          396
+        ],
+        [
+          "docs_src/custom_request_and_route/tutorial001_an_py310.py",
+          25,
+          36
+        ]
+      ],
+      "header_spans": [
+        [
+          "fastapi/routing.py",
+          1247,
+          1251
+        ],
+        [
+          "tests/test_router_include_context.py",
+          385,
+          396
+        ],
+        [
+          "docs_src/custom_request_and_route/tutorial001_an_py310.py",
+          23,
+          25
+        ]
+      ]
+    },
+    {
+      "repo": "fastapi",
+      "query": "middleware",
+      "original": "exact",
+      "header": "exact",
+      "original_spans": [
+        [
+          "fastapi/applications.py",
+          4677,
+          4721
+        ],
+        [
+          "fastapi/middleware/__init__.py",
+          1,
+          1
+        ],
+        [
+          "fastapi/middleware/gzip.py",
+          1,
+          1
+        ]
+      ],
+      "header_spans": [
+        [
+          "fastapi/applications.py",
+          4677,
+          4721
+        ],
+        [
+          "fastapi/middleware/__init__.py",
+          1,
+          1
+        ],
+        [
+          "fastapi/middleware/gzip.py",
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "repo": "fastapi",
+      "query": "error exception",
+      "original": "labelled_file_only",
+      "header": "exact",
+      "original_spans": [
+        [
+          "fastapi/applications.py",
+          1021,
+          1032
+        ],
+        [
+          "fastapi/exception_handlers.py",
+          25,
+          34
+        ],
+        [
+          "fastapi/encoders.py",
+          337,
+          348
+        ]
+      ],
+      "header_spans": [
+        [
+          "fastapi/applications.py",
+          1020,
+          1030
+        ],
+        [
+          "fastapi/exception_handlers.py",
+          20,
+          26
+        ],
+        [
+          "fastapi/encoders.py",
+          129,
+          140
+        ]
+      ]
+    },
+    {
+      "repo": "fastapi",
+      "query": "request response",
+      "original": "no_labelled_file",
+      "header": "no_labelled_file",
+      "original_spans": [
+        [
+          "fastapi/applications.py",
+          4705,
+          4716
+        ],
+        [
+          "fastapi/routing.py",
+          109,
+          120
+        ],
+        [
+          "fastapi/dependencies/utils.py",
+          613,
+          624
+        ]
+      ],
+      "header_spans": [
+        [
+          "fastapi/applications.py",
+          4677,
+          4688
+        ],
+        [
+          "fastapi/routing.py",
+          109,
+          120
+        ],
+        [
+          "fastapi/dependencies/utils.py",
+          598,
+          607
+        ]
+      ]
+    },
+    {
+      "repo": "fastapi",
+      "query": "param bind",
+      "original": "labelled_file_only",
+      "header": "labelled_file_only",
+      "original_spans": [
+        [
+          "fastapi/openapi/utils.py",
+          301,
+          312
+        ],
+        [
+          "fastapi/dependencies/utils.py",
+          301,
+          312
+        ],
+        [
+          "fastapi/__init__.py",
+          13,
+          24
+        ]
+      ],
+      "header_spans": [
+        [
+          "fastapi/openapi/utils.py",
+          260,
+          271
+        ],
+        [
+          "fastapi/dependencies/utils.py",
+          286,
+          297
+        ],
+        [
+          "fastapi/__init__.py",
+          13,
+          24
+        ]
+      ]
+    },
+    {
+      "repo": "gin",
+      "query": "router route handler",
+      "original": "labelled_file_only",
+      "header": "labelled_file_only",
+      "original_spans": [
+        [
+          "context.go",
+          157,
+          168
+        ],
+        [
+          "gin.go",
+          61,
+          72
+        ],
+        [
+          "routergroup.go",
+          145,
+          156
+        ]
+      ],
+      "header_spans": [
+        [
+          "context.go",
+          157,
+          168
+        ],
+        [
+          "gin.go",
+          61,
+          72
+        ],
+        [
+          "routergroup.go",
+          145,
+          156
+        ]
+      ]
+    },
+    {
+      "repo": "gin",
+      "query": "middleware",
+      "original": "labelled_file_only",
+      "header": "labelled_file_only",
+      "original_spans": [
+        [
+          "gin.go",
+          301,
+          312
+        ],
+        [
+          "routergroup.go",
+          61,
+          72
+        ],
+        [
+          "utils.go",
+          37,
+          48
+        ]
+      ],
+      "header_spans": [
+        [
+          "gin.go",
+          301,
+          312
+        ],
+        [
+          "routergroup.go",
+          61,
+          72
+        ],
+        [
+          "utils.go",
+          37,
+          48
+        ]
+      ]
+    },
+    {
+      "repo": "gin",
+      "query": "error exception",
+      "original": "exact",
+      "header": "exact",
+      "original_spans": [
+        [
+          "errors.go",
+          25,
+          36
+        ],
+        [
+          "context.go",
+          241,
+          252
+        ],
+        [
+          "logger.go",
+          169,
+          180
+        ]
+      ],
+      "header_spans": [
+        [
+          "errors.go",
+          25,
+          36
+        ],
+        [
+          "context.go",
+          241,
+          252
+        ],
+        [
+          "logger.go",
+          169,
+          180
+        ]
+      ]
+    },
+    {
+      "repo": "gin",
+      "query": "request response",
+      "original": "exact",
+      "header": "exact",
+      "original_spans": [
+        [
+          "context.go",
+          49,
+          60
+        ],
+        [
+          "response_writer.go",
+          25,
+          36
+        ],
+        [
+          "render/redirect.go",
+          13,
+          24
+        ]
+      ],
+      "header_spans": [
+        [
+          "context.go",
+          49,
+          60
+        ],
+        [
+          "response_writer.go",
+          25,
+          36
+        ],
+        [
+          "render/redirect.go",
+          13,
+          24
+        ]
+      ]
+    },
+    {
+      "repo": "gin",
+      "query": "param bind",
+      "original": "labelled_file_only",
+      "header": "labelled_file_only",
+      "original_spans": [
+        [
+          "binding/form_mapping.go",
+          169,
+          180
+        ],
+        [
+          "logger.go",
+          145,
+          156
+        ],
+        [
+          "context.go",
+          397,
+          408
+        ]
+      ],
+      "header_spans": [
+        [
+          "binding/form_mapping.go",
+          169,
+          180
+        ],
+        [
+          "logger.go",
+          145,
+          156
+        ],
+        [
+          "context.go",
+          397,
+          408
+        ]
+      ]
+    }
+  ],
+  "expression_control": {
+    "query": "exception_handlers[key]",
+    "original": [
+      "fastapi/applications.py",
+      1021,
+      1032
+    ],
+    "header": [
+      "fastapi/applications.py",
+      1020,
+      1030
+    ],
+    "original_contains_query": true,
+    "header_contains_query": false
+  },
+  "original": {
+    "exact": 6,
+    "labelled_file_only": 8,
+    "no_labelled_file": 1
+  },
+  "header": {
+    "exact": 7,
+    "labelled_file_only": 7,
+    "no_labelled_file": 1
+  }
+}

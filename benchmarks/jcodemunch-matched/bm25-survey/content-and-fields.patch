@@ -1,0 +1,43 @@
+--- a/src/search.rs
++++ b/src/search.rs
+@@ -218,0 +219 @@
++    field_tf: Vec<usize>,
+@@ -375,0 +377,2 @@
++    let arm = std::env::var("ASTRO_BENCH_RANK").unwrap_or_default();
++    let experimental = arm == "bm25" || arm == "fielded";
+@@ -432 +435 @@
+-        let path_words = words(&path.to_string_lossy());
++        let path_words = if arm == "bm25" {Vec::new()} else {words(&path.to_string_lossy())};
+@@ -463,0 +467 @@
++                        field_tf: path_counts.clone(),
+@@ -483 +487 @@
+-            let len = token_count + path_words.len();
++            let len = token_count + if experimental {0} else {path_words.len()};
+@@ -495,0 +500 @@
++                        field_tf: path_counts.clone(),
+@@ -526 +531 @@
+-            for (n, freq) in b.counts.iter().zip(&df) {
++            for (i, (n, freq)) in b.counts.iter().zip(&df).enumerate() {
+@@ -533,3 +538,10 @@
+-                score += idf * tf * 2.2 / (tf + 1.2 * (0.25 + 0.75 * b.len as f64 / avg));
+-            }
+-            if b.supporting {
++                let length_norm = 0.25 + 0.75 * b.len as f64 / avg;
++                if arm == "fielded" {
++                    let path_tf = b.field_tf[i] as f64;
++                    let normalized_tf = (tf - path_tf) / length_norm + 2.0 * path_tf;
++                    score += idf * 2.2 * normalized_tf / (1.2 + normalized_tf);
++                } else {
++                    score += idf * tf * 2.2 / (tf + 1.2 * length_norm);
++                }
++            }
++            if !experimental && b.supporting {
+@@ -538,2 +550,2 @@
+-            let exact = prefer_exact_expression && b.text.contains(query);
+-            let definition_line = if identifier_query && !b.supporting {
++            let exact = !experimental && prefer_exact_expression && b.text.contains(query);
++            let definition_line = if !experimental && identifier_query && !b.supporting {
+@@ -543,0 +556,3 @@
++            if std::env::var_os("ASTRO_BENCH_SCORE_DUMP").is_some() {
++                eprintln!("benchmark_score {} {} {:.15}", b.path.display(), b.first, score);
++            }

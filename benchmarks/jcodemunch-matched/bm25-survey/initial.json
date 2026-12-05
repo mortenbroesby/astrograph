@@ -1,0 +1,2047 @@
+{
+  "phase": "initial",
+  "machine": "x86_64",
+  "binaries": {
+    "shipped": "c3d6638918d3d1ae1ab5d77930dfb2ca9e7ae3dedab8b740e143fd5da4b2d9bf",
+    "bm25": "a155ee36ad5ba2f34d6ebb9fb17fe45c4919d976a141ba6a4e30135f74a8fad6",
+    "fielded": "a155ee36ad5ba2f34d6ebb9fb17fe45c4919d976a141ba6a4e30135f74a8fad6"
+  },
+  "repos": {
+    "express": {
+      "revision": "1faf228935aa0a13111f92c28ee795be64ce3f0f",
+      "rows": [
+        {
+          "arm": "shipped",
+          "query": "router route handler",
+          "rank": 3,
+          "tokens": 495,
+          "bytes": 3530,
+          "hits": [
+            [
+              "lib/router/route.js",
+              169,
+              180
+            ],
+            [
+              "lib/express.js",
+              61,
+              72
+            ],
+            [
+              "lib/application.js",
+              493,
+              504
+            ],
+            [
+              "lib/router/index.js",
+              493,
+              504
+            ],
+            [
+              "lib/router/layer.js",
+              85,
+              96
+            ]
+          ],
+          "ms": [
+            38.721,
+            35.33,
+            33.752
+          ]
+        },
+        {
+          "arm": "bm25",
+          "query": "router route handler",
+          "rank": null,
+          "tokens": 575,
+          "bytes": 4080,
+          "hits": [
+            [
+              "test/Router.js",
+              97,
+              108
+            ],
+            [
+              "test/acceptance/multi-router.js",
+              1,
+              12
+            ],
+            [
+              "lib/router/route.js",
+              169,
+              180
+            ],
+            [
+              "examples/mvc/lib/boot.js",
+              61,
+              72
+            ],
+            [
+              "lib/express.js",
+              61,
+              72
+            ]
+          ],
+          "ms": [
+            35.515,
+            33.749,
+            33.741
+          ]
+        },
+        {
+          "arm": "fielded",
+          "query": "router route handler",
+          "rank": null,
+          "tokens": 624,
+          "bytes": 4342,
+          "hits": [
+            [
+              "lib/router/route.js",
+              169,
+              180
+            ],
+            [
+              "test/acceptance/multi-router.js",
+              1,
+              12
+            ],
+            [
+              "test/Router.js",
+              97,
+              108
+            ],
+            [
+              "test/app.router.js",
+              1045,
+              1056
+            ],
+            [
+              "test/Route.js",
+              253,
+              264
+            ]
+          ],
+          "ms": [
+            35.882,
+            33.97,
+            36.662
+          ]
+        },
+        {
+          "arm": "bm25",
+          "query": "middleware",
+          "rank": null,
+          "tokens": 600,
+          "bytes": 4619,
+          "hits": [
+            [
+              "test/app.use.js",
+              253,
+              264
+            ],
+            [
+              "test/Router.js",
+              457,
+              468
+            ],
+            [
+              "examples/error-pages/index.js",
+              73,
+              84
+            ],
+            [
+              "lib/application.js",
+              13,
+              24
+            ],
+            [
+              "test/exports.js",
+              85,
+              87
+            ]
+          ],
+          "ms": [
+            31.335,
+            32.367,
+            31.53
+          ]
+        },
+        {
+          "arm": "fielded",
+          "query": "middleware",
+          "rank": null,
+          "tokens": 606,
+          "bytes": 4566,
+          "hits": [
+            [
+              "benchmarks/middleware.js",
+              1,
+              12
+            ],
+            [
+              "test/app.use.js",
+              253,
+              264
+            ],
+            [
+              "test/Router.js",
+              457,
+              468
+            ],
+            [
+              "examples/route-middleware/index.js",
+              49,
+              60
+            ],
+            [
+              "test/middleware.basic.js",
+              1,
+              12
+            ]
+          ],
+          "ms": [
+            33.029,
+            32.703,
+            32.896
+          ]
+        },
+        {
+          "arm": "shipped",
+          "query": "middleware",
+          "rank": null,
+          "tokens": 543,
+          "bytes": 4188,
+          "hits": [
+            [
+              "lib/application.js",
+              13,
+              24
+            ],
+            [
+              "lib/middleware/init.js",
+              13,
+              24
+            ],
+            [
+              "lib/express.js",
+              73,
+              84
+            ],
+            [
+              "lib/router/index.js",
+              469,
+              480
+            ],
+            [
+              "lib/middleware/query.js",
+              13,
+              24
+            ]
+          ],
+          "ms": [
+            32.463,
+            32.803,
+            31.428
+          ]
+        },
+        {
+          "arm": "fielded",
+          "query": "error exception",
+          "rank": 1,
+          "tokens": 645,
+          "bytes": 4902,
+          "hits": [
+            [
+              "lib/router/layer.js",
+              61,
+              72
+            ],
+            [
+              "examples/error-pages/index.js",
+              85,
+              96
+            ],
+            [
+              "test/app.routes.error.js",
+              25,
+              36
+            ],
+            [
+              "examples/error/index.js",
+              13,
+              24
+            ],
+            [
+              "lib/application.js",
+              637,
+              648
+            ]
+          ],
+          "ms": [
+            34.561,
+            33.591,
+            31.946
+          ]
+        },
+        {
+          "arm": "shipped",
+          "query": "error exception",
+          "rank": 1,
+          "tokens": 547,
+          "bytes": 3852,
+          "hits": [
+            [
+              "lib/router/layer.js",
+              61,
+              72
+            ],
+            [
+              "lib/application.js",
+              637,
+              648
+            ],
+            [
+              "lib/router/index.js",
+              325,
+              336
+            ],
+            [
+              "lib/request.js",
+              61,
+              72
+            ],
+            [
+              "lib/response.js",
+              421,
+              432
+            ]
+          ],
+          "ms": [
+            33.29,
+            32.997,
+            32.821
+          ]
+        },
+        {
+          "arm": "bm25",
+          "query": "error exception",
+          "rank": 1,
+          "tokens": 521,
+          "bytes": 3666,
+          "hits": [
+            [
+              "lib/router/layer.js",
+              61,
+              72
+            ],
+            [
+              "lib/application.js",
+              637,
+              648
+            ],
+            [
+              "test/res.render.js",
+              349,
+              360
+            ],
+            [
+              "test/res.sendFile.js",
+              313,
+              324
+            ],
+            [
+              "lib/router/index.js",
+              325,
+              336
+            ]
+          ],
+          "ms": [
+            33.842,
+            33.588,
+            35.718
+          ]
+        },
+        {
+          "arm": "shipped",
+          "query": "request response",
+          "rank": 1,
+          "tokens": 489,
+          "bytes": 3714,
+          "hits": [
+            [
+              "lib/response.js",
+              37,
+              48
+            ],
+            [
+              "lib/router/layer.js",
+              73,
+              84
+            ],
+            [
+              "lib/express.js",
+              61,
+              72
+            ],
+            [
+              "lib/router/index.js",
+              649,
+              660
+            ],
+            [
+              "lib/application.js",
+              97,
+              108
+            ]
+          ],
+          "ms": [
+            34.578,
+            39.068,
+            36.829
+          ]
+        },
+        {
+          "arm": "bm25",
+          "query": "request response",
+          "rank": 2,
+          "tokens": 487,
+          "bytes": 3530,
+          "hits": [
+            [
+              "test/app.response.js",
+              1,
+              12
+            ],
+            [
+              "lib/response.js",
+              37,
+              48
+            ],
+            [
+              "test/exports.js",
+              61,
+              72
+            ],
+            [
+              "lib/router/layer.js",
+              73,
+              84
+            ],
+            [
+              "lib/express.js",
+              61,
+              72
+            ]
+          ],
+          "ms": [
+            34.798,
+            34.329,
+            37.101
+          ]
+        },
+        {
+          "arm": "fielded",
+          "query": "request response",
+          "rank": 2,
+          "tokens": 487,
+          "bytes": 3530,
+          "hits": [
+            [
+              "test/app.response.js",
+              1,
+              12
+            ],
+            [
+              "lib/response.js",
+              37,
+              48
+            ],
+            [
+              "lib/router/layer.js",
+              73,
+              84
+            ],
+            [
+              "test/exports.js",
+              61,
+              72
+            ],
+            [
+              "lib/express.js",
+              61,
+              72
+            ]
+          ],
+          "ms": [
+            35.717,
+            34.633,
+            34.926
+          ]
+        },
+        {
+          "arm": "bm25",
+          "query": "param bind",
+          "rank": null,
+          "tokens": 566,
+          "bytes": 4056,
+          "hits": [
+            [
+              "test/app.param.js",
+              37,
+              48
+            ],
+            [
+              "test/express.urlencoded.js",
+              397,
+              408
+            ],
+            [
+              "lib/router/index.js",
+              385,
+              396
+            ],
+            [
+              "lib/application.js",
+              169,
+              180
+            ],
+            [
+              "lib/router/layer.js",
+              49,
+              60
+            ]
+          ],
+          "ms": [
+            34.24,
+            36.074,
+            33.028
+          ]
+        },
+        {
+          "arm": "fielded",
+          "query": "param bind",
+          "rank": null,
+          "tokens": 592,
+          "bytes": 4288,
+          "hits": [
+            [
+              "test/app.param.js",
+              37,
+              48
+            ],
+            [
+              "test/express.urlencoded.js",
+              397,
+              408
+            ],
+            [
+              "lib/application.js",
+              169,
+              180
+            ],
+            [
+              "lib/router/index.js",
+              505,
+              516
+            ],
+            [
+              "test/app.router.js",
+              49,
+              60
+            ]
+          ],
+          "ms": [
+            35.9,
+            35.968,
+            35.83
+          ]
+        },
+        {
+          "arm": "shipped",
+          "query": "param bind",
+          "rank": null,
+          "tokens": 531,
+          "bytes": 3746,
+          "hits": [
+            [
+              "lib/application.js",
+              169,
+              180
+            ],
+            [
+              "lib/router/index.js",
+              505,
+              516
+            ],
+            [
+              "lib/router/layer.js",
+              49,
+              60
+            ],
+            [
+              "test/app.param.js",
+              37,
+              48
+            ],
+            [
+              "lib/response.js",
+              1141,
+              1152
+            ]
+          ],
+          "ms": [
+            34.28,
+            31.158,
+            33.011
+          ]
+        }
+      ]
+    },
+    "fastapi": {
+      "revision": "a64dfbbd21a445288ff583d58e1f646fe6baf3af",
+      "rows": [
+        {
+          "arm": "shipped",
+          "query": "router route handler",
+          "rank": null,
+          "tokens": 594,
+          "bytes": 5394,
+          "hits": [
+            [
+              "fastapi/routing.py",
+              1261,
+              1272
+            ],
+            [
+              "tests/test_router_include_context.py",
+              385,
+              396
+            ],
+            [
+              "docs_src/custom_request_and_route/tutorial001_an_py310.py",
+              25,
+              36
+            ],
+            [
+              "fastapi/applications.py",
+              1021,
+              1032
+            ],
+            [
+              "docs_src/custom_request_and_route/tutorial001_py310.py",
+              13,
+              24
+            ]
+          ],
+          "ms": [
+            212.24,
+            198.231,
+            227.502
+          ]
+        },
+        {
+          "arm": "bm25",
+          "query": "router route handler",
+          "rank": null,
+          "tokens": 581,
+          "bytes": 5220,
+          "hits": [
+            [
+              "tests/test_router_include_context.py",
+              397,
+              408
+            ],
+            [
+              "docs_src/custom_request_and_route/tutorial001_an_py310.py",
+              25,
+              36
+            ],
+            [
+              "docs_src/custom_request_and_route/tutorial002_py310.py",
+              13,
+              24
+            ],
+            [
+              "docs_src/custom_request_and_route/tutorial001_py310.py",
+              13,
+              24
+            ],
+            [
+              "fastapi/routing.py",
+              1261,
+              1272
+            ]
+          ],
+          "ms": [
+            201.968,
+            199.483,
+            197.102
+          ]
+        },
+        {
+          "arm": "fielded",
+          "query": "router route handler",
+          "rank": null,
+          "tokens": 590,
+          "bytes": 5398,
+          "hits": [
+            [
+              "tests/test_router_include_context.py",
+              385,
+              396
+            ],
+            [
+              "docs_src/custom_request_and_route/tutorial001_an_py310.py",
+              25,
+              36
+            ],
+            [
+              "docs_src/custom_request_and_route/tutorial001_py310.py",
+              13,
+              24
+            ],
+            [
+              "docs_src/custom_request_and_route/tutorial003_py310.py",
+              1,
+              12
+            ],
+            [
+              "docs_src/custom_request_and_route/tutorial002_py310.py",
+              13,
+              24
+            ]
+          ],
+          "ms": [
+            204.779,
+            200.073,
+            237.734
+          ]
+        },
+        {
+          "arm": "bm25",
+          "query": "middleware",
+          "rank": null,
+          "tokens": 343,
+          "bytes": 3004,
+          "hits": [
+            [
+              "fastapi/middleware/__init__.py",
+              1,
+              1
+            ],
+            [
+              "fastapi/middleware/gzip.py",
+              1,
+              1
+            ],
+            [
+              "fastapi/middleware/httpsredirect.py",
+              1,
+              3
+            ],
+            [
+              "fastapi/middleware/trustedhost.py",
+              1,
+              3
+            ],
+            [
+              "fastapi/applications.py",
+              469,
+              480
+            ]
+          ],
+          "ms": [
+            202.302,
+            195.317,
+            200.67
+          ]
+        },
+        {
+          "arm": "fielded",
+          "query": "middleware",
+          "rank": null,
+          "tokens": 315,
+          "bytes": 2619,
+          "hits": [
+            [
+              "fastapi/middleware/__init__.py",
+              1,
+              1
+            ],
+            [
+              "fastapi/middleware/gzip.py",
+              1,
+              1
+            ],
+            [
+              "fastapi/middleware/httpsredirect.py",
+              1,
+              3
+            ],
+            [
+              "fastapi/middleware/trustedhost.py",
+              1,
+              3
+            ],
+            [
+              "docs_src/advanced_middleware/tutorial001_py310.py",
+              1,
+              11
+            ]
+          ],
+          "ms": [
+            203.341,
+            197.28,
+            206.166
+          ]
+        },
+        {
+          "arm": "shipped",
+          "query": "middleware",
+          "rank": 1,
+          "tokens": 551,
+          "bytes": 4863,
+          "hits": [
+            [
+              "fastapi/applications.py",
+              4677,
+              4721
+            ],
+            [
+              "fastapi/middleware/__init__.py",
+              1,
+              1
+            ],
+            [
+              "fastapi/middleware/gzip.py",
+              1,
+              1
+            ],
+            [
+              "fastapi/middleware/httpsredirect.py",
+              1,
+              3
+            ],
+            [
+              "fastapi/middleware/trustedhost.py",
+              1,
+              3
+            ]
+          ],
+          "ms": [
+            203.99,
+            194.532,
+            200.932
+          ]
+        },
+        {
+          "arm": "fielded",
+          "query": "error exception",
+          "rank": null,
+          "tokens": 577,
+          "bytes": 5202,
+          "hits": [
+            [
+              "tests/test_exception_handlers.py",
+              13,
+              24
+            ],
+            [
+              "tests/test_validation_error_context.py",
+              97,
+              108
+            ],
+            [
+              "tests/test_dependency_contextmanager.py",
+              25,
+              36
+            ],
+            [
+              "fastapi/applications.py",
+              1021,
+              1032
+            ],
+            [
+              "docs_src/handling_errors/tutorial006_py310.py",
+              13,
+              24
+            ]
+          ],
+          "ms": [
+            207.406,
+            220.655,
+            213.42
+          ]
+        },
+        {
+          "arm": "shipped",
+          "query": "error exception",
+          "rank": null,
+          "tokens": 654,
+          "bytes": 5644,
+          "hits": [
+            [
+              "fastapi/applications.py",
+              1021,
+              1032
+            ],
+            [
+              "fastapi/exception_handlers.py",
+              25,
+              34
+            ],
+            [
+              "fastapi/encoders.py",
+              337,
+              348
+            ],
+            [
+              "fastapi/routing.py",
+              457,
+              468
+            ],
+            [
+              "fastapi/exceptions.py",
+              205,
+              216
+            ]
+          ],
+          "ms": [
+            202.655,
+            197.797,
+            199.891
+          ]
+        },
+        {
+          "arm": "bm25",
+          "query": "error exception",
+          "rank": null,
+          "tokens": 577,
+          "bytes": 5202,
+          "hits": [
+            [
+              "tests/test_exception_handlers.py",
+              13,
+              24
+            ],
+            [
+              "tests/test_validation_error_context.py",
+              97,
+              108
+            ],
+            [
+              "tests/test_dependency_contextmanager.py",
+              25,
+              36
+            ],
+            [
+              "fastapi/applications.py",
+              1021,
+              1032
+            ],
+            [
+              "docs_src/handling_errors/tutorial006_py310.py",
+              13,
+              24
+            ]
+          ],
+          "ms": [
+            200.109,
+            196.245,
+            196.559
+          ]
+        },
+        {
+          "arm": "shipped",
+          "query": "request response",
+          "rank": null,
+          "tokens": 745,
+          "bytes": 6526,
+          "hits": [
+            [
+              "fastapi/applications.py",
+              4705,
+              4716
+            ],
+            [
+              "fastapi/routing.py",
+              109,
+              120
+            ],
+            [
+              "fastapi/dependencies/utils.py",
+              613,
+              624
+            ],
+            [
+              "fastapi/exception_handlers.py",
+              1,
+              12
+            ],
+            [
+              "fastapi/param_functions.py",
+              2329,
+              2340
+            ]
+          ],
+          "ms": [
+            204.371,
+            244.619,
+            204.86
+          ]
+        },
+        {
+          "arm": "bm25",
+          "query": "request response",
+          "rank": null,
+          "tokens": 595,
+          "bytes": 5004,
+          "hits": [
+            [
+              "tests/test_dependency_contextvars.py",
+              25,
+              36
+            ],
+            [
+              "docs_src/templates/tutorial001_py310.py",
+              13,
+              18
+            ],
+            [
+              "fastapi/applications.py",
+              4705,
+              4716
+            ],
+            [
+              "fastapi/routing.py",
+              109,
+              120
+            ],
+            [
+              "tests/test_tutorial/test_request_files/test_tutorial001.py",
+              13,
+              24
+            ]
+          ],
+          "ms": [
+            214.612,
+            249.772,
+            217.119
+          ]
+        },
+        {
+          "arm": "fielded",
+          "query": "request response",
+          "rank": null,
+          "tokens": 660,
+          "bytes": 5714,
+          "hits": [
+            [
+              "tests/test_dependency_contextvars.py",
+              25,
+              36
+            ],
+            [
+              "tests/test_tutorial/test_custom_request_and_route/test_tutorial001.py",
+              37,
+              46
+            ],
+            [
+              "tests/test_tutorial/test_request_files/test_tutorial001.py",
+              13,
+              24
+            ],
+            [
+              "docs_src/custom_request_and_route/tutorial003_py310.py",
+              13,
+              24
+            ],
+            [
+              "tests/test_response_dependency.py",
+              121,
+              132
+            ]
+          ],
+          "ms": [
+            221.523,
+            258.059,
+            220.406
+          ]
+        },
+        {
+          "arm": "bm25",
+          "query": "param bind",
+          "rank": null,
+          "tokens": 664,
+          "bytes": 6006,
+          "hits": [
+            [
+              "tests/test_params_repr.py",
+              13,
+              24
+            ],
+            [
+              "tests/test_operations_signatures.py",
+              13,
+              22
+            ],
+            [
+              "fastapi/openapi/utils.py",
+              301,
+              312
+            ],
+            [
+              "tests/test_starlette_urlconvertors.py",
+              13,
+              24
+            ],
+            [
+              "fastapi/dependencies/utils.py",
+              301,
+              312
+            ]
+          ],
+          "ms": [
+            194.207,
+            230.064,
+            200.576
+          ]
+        },
+        {
+          "arm": "fielded",
+          "query": "param bind",
+          "rank": null,
+          "tokens": 664,
+          "bytes": 6006,
+          "hits": [
+            [
+              "tests/test_params_repr.py",
+              13,
+              24
+            ],
+            [
+              "tests/test_operations_signatures.py",
+              13,
+              22
+            ],
+            [
+              "fastapi/openapi/utils.py",
+              301,
+              312
+            ],
+            [
+              "tests/test_starlette_urlconvertors.py",
+              13,
+              24
+            ],
+            [
+              "fastapi/dependencies/utils.py",
+              301,
+              312
+            ]
+          ],
+          "ms": [
+            201.905,
+            246.039,
+            198.758
+          ]
+        },
+        {
+          "arm": "shipped",
+          "query": "param bind",
+          "rank": null,
+          "tokens": 721,
+          "bytes": 6487,
+          "hits": [
+            [
+              "fastapi/openapi/utils.py",
+              301,
+              312
+            ],
+            [
+              "fastapi/dependencies/utils.py",
+              301,
+              312
+            ],
+            [
+              "fastapi/__init__.py",
+              13,
+              24
+            ],
+            [
+              "fastapi/security/utils.py",
+              1,
+              7
+            ],
+            [
+              "fastapi/dependencies/models.py",
+              37,
+              48
+            ]
+          ],
+          "ms": [
+            198.847,
+            248.356,
+            202.928
+          ]
+        }
+      ]
+    },
+    "gin": {
+      "revision": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+      "rows": [
+        {
+          "arm": "shipped",
+          "query": "router route handler",
+          "rank": null,
+          "tokens": 679,
+          "bytes": 5239,
+          "hits": [
+            [
+              "context.go",
+              157,
+              168
+            ],
+            [
+              "gin.go",
+              61,
+              72
+            ],
+            [
+              "routergroup.go",
+              145,
+              156
+            ],
+            [
+              "ginS/gins.go",
+              37,
+              48
+            ],
+            [
+              "debug.go",
+              25,
+              36
+            ]
+          ],
+          "ms": [
+            26.021,
+            27.038,
+            27.585
+          ]
+        },
+        {
+          "arm": "bm25",
+          "query": "router route handler",
+          "rank": null,
+          "tokens": 697,
+          "bytes": 5276,
+          "hits": [
+            [
+              "gin_test.go",
+              385,
+              396
+            ],
+            [
+              "context.go",
+              157,
+              168
+            ],
+            [
+              "gin.go",
+              61,
+              72
+            ],
+            [
+              "tree_test.go",
+              49,
+              60
+            ],
+            [
+              "routergroup.go",
+              145,
+              156
+            ]
+          ],
+          "ms": [
+            30.123,
+            24.68,
+            25.028
+          ]
+        },
+        {
+          "arm": "fielded",
+          "query": "router route handler",
+          "rank": null,
+          "tokens": 697,
+          "bytes": 5276,
+          "hits": [
+            [
+              "gin_test.go",
+              385,
+              396
+            ],
+            [
+              "context.go",
+              157,
+              168
+            ],
+            [
+              "gin.go",
+              61,
+              72
+            ],
+            [
+              "tree_test.go",
+              49,
+              60
+            ],
+            [
+              "routergroup.go",
+              145,
+              156
+            ]
+          ],
+          "ms": [
+            29.07,
+            25.05,
+            25.485
+          ]
+        },
+        {
+          "arm": "bm25",
+          "query": "middleware",
+          "rank": null,
+          "tokens": 762,
+          "bytes": 5883,
+          "hits": [
+            [
+              "routes_test.go",
+              661,
+              672
+            ],
+            [
+              "gin.go",
+              301,
+              312
+            ],
+            [
+              "routergroup.go",
+              61,
+              72
+            ],
+            [
+              "gin_test.go",
+              541,
+              552
+            ],
+            [
+              "middleware_test.go",
+              205,
+              216
+            ]
+          ],
+          "ms": [
+            26.685,
+            24.777,
+            28.71
+          ]
+        },
+        {
+          "arm": "fielded",
+          "query": "middleware",
+          "rank": null,
+          "tokens": 762,
+          "bytes": 5883,
+          "hits": [
+            [
+              "routes_test.go",
+              661,
+              672
+            ],
+            [
+              "middleware_test.go",
+              205,
+              216
+            ],
+            [
+              "gin.go",
+              301,
+              312
+            ],
+            [
+              "routergroup.go",
+              61,
+              72
+            ],
+            [
+              "gin_test.go",
+              541,
+              552
+            ]
+          ],
+          "ms": [
+            23.563,
+            25.825,
+            26.448
+          ]
+        },
+        {
+          "arm": "shipped",
+          "query": "middleware",
+          "rank": null,
+          "tokens": 747,
+          "bytes": 6147,
+          "hits": [
+            [
+              "gin.go",
+              301,
+              312
+            ],
+            [
+              "routergroup.go",
+              61,
+              72
+            ],
+            [
+              "utils.go",
+              37,
+              48
+            ],
+            [
+              "logger.go",
+              193,
+              204
+            ],
+            [
+              "ginS/gins.go",
+              121,
+              132
+            ]
+          ],
+          "ms": [
+            26.71,
+            23.357,
+            27.714
+          ]
+        },
+        {
+          "arm": "fielded",
+          "query": "error exception",
+          "rank": 1,
+          "tokens": 649,
+          "bytes": 4872,
+          "hits": [
+            [
+              "errors.go",
+              25,
+              36
+            ],
+            [
+              "errors_test.go",
+              13,
+              24
+            ],
+            [
+              "context.go",
+              241,
+              252
+            ],
+            [
+              "binding/default_validator_test.go",
+              13,
+              24
+            ],
+            [
+              "binding/default_validator.go",
+              13,
+              24
+            ]
+          ],
+          "ms": [
+            24.503,
+            24.441,
+            24.579
+          ]
+        },
+        {
+          "arm": "shipped",
+          "query": "error exception",
+          "rank": 1,
+          "tokens": 526,
+          "bytes": 3954,
+          "hits": [
+            [
+              "errors.go",
+              25,
+              36
+            ],
+            [
+              "context.go",
+              241,
+              252
+            ],
+            [
+              "logger.go",
+              169,
+              180
+            ],
+            [
+              "binding/default_validator.go",
+              13,
+              24
+            ],
+            [
+              "debug.go",
+              109,
+              111
+            ]
+          ],
+          "ms": [
+            24.179,
+            27.687,
+            26.419
+          ]
+        },
+        {
+          "arm": "bm25",
+          "query": "error exception",
+          "rank": 1,
+          "tokens": 649,
+          "bytes": 4872,
+          "hits": [
+            [
+              "errors.go",
+              25,
+              36
+            ],
+            [
+              "errors_test.go",
+              13,
+              24
+            ],
+            [
+              "context.go",
+              241,
+              252
+            ],
+            [
+              "binding/default_validator_test.go",
+              13,
+              24
+            ],
+            [
+              "binding/default_validator.go",
+              13,
+              24
+            ]
+          ],
+          "ms": [
+            24.537,
+            24.522,
+            24.49
+          ]
+        },
+        {
+          "arm": "shipped",
+          "query": "request response",
+          "rank": 1,
+          "tokens": 649,
+          "bytes": 5388,
+          "hits": [
+            [
+              "context.go",
+              49,
+              60
+            ],
+            [
+              "response_writer.go",
+              25,
+              36
+            ],
+            [
+              "render/redirect.go",
+              13,
+              24
+            ],
+            [
+              "logger.go",
+              61,
+              72
+            ],
+            [
+              "gin.go",
+              577,
+              588
+            ]
+          ],
+          "ms": [
+            24.361,
+            27.279,
+            27.113
+          ]
+        },
+        {
+          "arm": "bm25",
+          "query": "request response",
+          "rank": 1,
+          "tokens": 649,
+          "bytes": 5449,
+          "hits": [
+            [
+              "context.go",
+              49,
+              60
+            ],
+            [
+              "response_writer.go",
+              25,
+              36
+            ],
+            [
+              "response_writer_test.go",
+              121,
+              132
+            ],
+            [
+              "render/redirect.go",
+              13,
+              24
+            ],
+            [
+              "logger.go",
+              61,
+              72
+            ]
+          ],
+          "ms": [
+            24.834,
+            24.498,
+            24.993
+          ]
+        },
+        {
+          "arm": "fielded",
+          "query": "request response",
+          "rank": 3,
+          "tokens": 649,
+          "bytes": 5449,
+          "hits": [
+            [
+              "response_writer.go",
+              25,
+              36
+            ],
+            [
+              "response_writer_test.go",
+              121,
+              132
+            ],
+            [
+              "context.go",
+              49,
+              60
+            ],
+            [
+              "render/redirect.go",
+              13,
+              24
+            ],
+            [
+              "logger.go",
+              61,
+              72
+            ]
+          ],
+          "ms": [
+            24.515,
+            25.106,
+            25.423
+          ]
+        },
+        {
+          "arm": "bm25",
+          "query": "param bind",
+          "rank": null,
+          "tokens": 1147,
+          "bytes": 7271,
+          "hits": [
+            [
+              "binding/form_mapping.go",
+              169,
+              180
+            ],
+            [
+              "tree_test.go",
+              277,
+              288
+            ],
+            [
+              "logger_test.go",
+              193,
+              204
+            ],
+            [
+              "logger.go",
+              145,
+              156
+            ],
+            [
+              "binding/form_mapping_test.go",
+              361,
+              372
+            ]
+          ],
+          "ms": [
+            27.373,
+            24.442,
+            27.392
+          ]
+        },
+        {
+          "arm": "fielded",
+          "query": "param bind",
+          "rank": null,
+          "tokens": 1147,
+          "bytes": 7271,
+          "hits": [
+            [
+              "binding/form_mapping.go",
+              169,
+              180
+            ],
+            [
+              "tree_test.go",
+              277,
+              288
+            ],
+            [
+              "logger_test.go",
+              193,
+              204
+            ],
+            [
+              "logger.go",
+              145,
+              156
+            ],
+            [
+              "binding/form_mapping_test.go",
+              361,
+              372
+            ]
+          ],
+          "ms": [
+            27.221,
+            24.255,
+            27.489
+          ]
+        },
+        {
+          "arm": "shipped",
+          "query": "param bind",
+          "rank": null,
+          "tokens": 765,
+          "bytes": 5116,
+          "hits": [
+            [
+              "binding/form_mapping.go",
+              169,
+              180
+            ],
+            [
+              "logger.go",
+              145,
+              156
+            ],
+            [
+              "context.go",
+              397,
+              408
+            ],
+            [
+              "tree.go",
+              829,
+              840
+            ],
+            [
+              "utils.go",
+              25,
+              36
+            ]
+          ],
+          "ms": [
+            24.254,
+            23.908,
+            26.838
+          ]
+        }
+      ]
+    },
+    "zustand": {
+      "revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+      "rows": [
+        {
+          "arm": "shipped",
+          "query": "How does unsubscribing remove a listener from a vanilla store?",
+          "rank": null,
+          "tokens": 447,
+          "bytes": 3382,
+          "hits": [
+            [
+              "src/middleware/redux.ts",
+              1,
+              12
+            ],
+            [
+              "src/middleware/devtools.ts",
+              241,
+              252
+            ],
+            [
+              "src/vanilla.ts",
+              61,
+              72
+            ]
+          ],
+          "ms": [
+            47.497,
+            16.563,
+            17.445
+          ]
+        },
+        {
+          "arm": "bm25",
+          "query": "How does unsubscribing remove a listener from a vanilla store?",
+          "rank": null,
+          "tokens": 394,
+          "bytes": 2760,
+          "hits": [
+            [
+              "src/middleware/redux.ts",
+              1,
+              12
+            ],
+            [
+              "tests/middlewareTypes.test.tsx",
+              13,
+              24
+            ],
+            [
+              "tests/vanilla/basic.test.ts",
+              1,
+              12
+            ]
+          ],
+          "ms": [
+            21.862,
+            18.686,
+            17.485
+          ]
+        },
+        {
+          "arm": "fielded",
+          "query": "How does unsubscribing remove a listener from a vanilla store?",
+          "rank": null,
+          "tokens": 447,
+          "bytes": 3382,
+          "hits": [
+            [
+              "src/vanilla.ts",
+              61,
+              72
+            ],
+            [
+              "src/middleware/redux.ts",
+              1,
+              12
+            ],
+            [
+              "src/middleware/devtools.ts",
+              241,
+              252
+            ]
+          ],
+          "ms": [
+            23.373,
+            19.115,
+            17.491
+          ]
+        },
+        {
+          "arm": "bm25",
+          "query": "Where does subscribeWithSelector decide which values a listener receives when fireImmediately is enabled?",
+          "rank": 2,
+          "tokens": 385,
+          "bytes": 3016,
+          "hits": [
+            [
+              "tests/vanilla/subscribe.test.tsx",
+              121,
+              132
+            ],
+            [
+              "src/middleware/subscribeWithSelector.ts",
+              61,
+              72
+            ],
+            [
+              "tests/middlewareTypes.test.tsx",
+              697,
+              708
+            ]
+          ],
+          "ms": [
+            17.158,
+            19.241,
+            17.341
+          ]
+        },
+        {
+          "arm": "fielded",
+          "query": "Where does subscribeWithSelector decide which values a listener receives when fireImmediately is enabled?",
+          "rank": 2,
+          "tokens": 385,
+          "bytes": 3016,
+          "hits": [
+            [
+              "tests/vanilla/subscribe.test.tsx",
+              121,
+              132
+            ],
+            [
+              "src/middleware/subscribeWithSelector.ts",
+              61,
+              72
+            ],
+            [
+              "tests/middlewareTypes.test.tsx",
+              697,
+              708
+            ]
+          ],
+          "ms": [
+            19.142,
+            17.635,
+            20.501
+          ]
+        },
+        {
+          "arm": "shipped",
+          "query": "Where does subscribeWithSelector decide which values a listener receives when fireImmediately is enabled?",
+          "rank": 1,
+          "tokens": 381,
+          "bytes": 3040,
+          "hits": [
+            [
+              "src/middleware/subscribeWithSelector.ts",
+              61,
+              72
+            ],
+            [
+              "tests/vanilla/subscribe.test.tsx",
+              121,
+              132
+            ],
+            [
+              "src/middleware.ts",
+              1,
+              12
+            ]
+          ],
+          "ms": [
+            17.292,
+            20.156,
+            17.852
+          ]
+        },
+        {
+          "arm": "fielded",
+          "query": "Which test checks the listener arguments after subscribing with fireImmediately?",
+          "rank": 1,
+          "tokens": 431,
+          "bytes": 3390,
+          "hits": [
+            [
+              "tests/vanilla/subscribe.test.tsx",
+              121,
+              132
+            ],
+            [
+              "src/middleware/subscribeWithSelector.ts",
+              61,
+              72
+            ],
+            [
+              "tests/persistSync.test.tsx",
+              241,
+              252
+            ]
+          ],
+          "ms": [
+            19.175,
+            17.973,
+            17.85
+          ]
+        },
+        {
+          "arm": "shipped",
+          "query": "Which test checks the listener arguments after subscribing with fireImmediately?",
+          "rank": 1,
+          "tokens": 431,
+          "bytes": 3390,
+          "hits": [
+            [
+              "tests/vanilla/subscribe.test.tsx",
+              121,
+              132
+            ],
+            [
+              "src/middleware/subscribeWithSelector.ts",
+              61,
+              72
+            ],
+            [
+              "tests/persistSync.test.tsx",
+              241,
+              252
+            ]
+          ],
+          "ms": [
+            17.086,
+            17.826,
+            17.709
+          ]
+        },
+        {
+          "arm": "bm25",
+          "query": "Which test checks the listener arguments after subscribing with fireImmediately?",
+          "rank": 1,
+          "tokens": 431,
+          "bytes": 3390,
+          "hits": [
+            [
+              "tests/vanilla/subscribe.test.tsx",
+              121,
+              132
+            ],
+            [
+              "src/middleware/subscribeWithSelector.ts",
+              61,
+              72
+            ],
+            [
+              "tests/persistSync.test.tsx",
+              241,
+              252
+            ]
+          ],
+          "ms": [
+            18.679,
+            17.512,
+            17.807
+          ]
+        }
+      ]
+    }
+  }
+}
