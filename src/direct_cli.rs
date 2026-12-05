@@ -43,7 +43,32 @@ struct Options {
     positional: Vec<OsString>,
 }
 
+// Preserve the previously accepted flag spellings while clap parses their values.
+fn check_flag_spelling(args: &[OsString]) -> Result<(), String> {
+    let mut args = args.iter();
+    while let Some(arg) = args.next() {
+        match arg.to_str() {
+            Some("--" | "--help" | "-h") => break,
+            Some("--root" | "--limit" | "--max-result-bytes") => {
+                // Values may look like flags, especially checkout paths. Leave
+                // missing values, numeric bounds and repeated options to clap.
+                let _ = args.next();
+            }
+            Some(flag)
+                if flag == "-"
+                    || flag.starts_with("-h")
+                    || (flag.starts_with("--") && flag.contains('=')) =>
+            {
+                return Err(format!("unknown option {flag}"));
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
+    check_flag_spelling(args)?;
     let Options {
         root,
         limit,

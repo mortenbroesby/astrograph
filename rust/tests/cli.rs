@@ -390,6 +390,9 @@ fn direct_commands_return_live_bounded_evidence() -> Result<(), Box<dyn std::err
         vec!["occurrences", "../outside", "x"],
         vec!["search", "x", "--limit", "0"],
         vec!["search", "x", "--limit"],
+        vec!["search", "-", "--limit", "1"],
+        vec!["search", "-hh"],
+        vec!["search", "x", "--limit=1"],
         vec!["search", "x", "--max-result-bytes", "4294967296"],
         vec!["follow-import", "view.ts"],
         vec!["search", "x", "--max-result-bytes", "319"],
@@ -419,5 +422,24 @@ fn direct_commands_return_live_bounded_evidence() -> Result<(), Box<dyn std::err
         assert_eq!(result["hits"][0]["path"], "known.rs");
     }
     fs::remove_dir_all(root)?;
+    Ok(())
+}
+
+// The existing hosted cargo test path also runs this compatibility check.
+#[test]
+fn hosted_cli_matches_frozen_predecessor_argv() -> Result<(), Box<dyn std::error::Error>> {
+    if !std::env::var("GITHUB_ACTIONS").is_ok_and(|enabled| enabled == "true") {
+        return Ok(());
+    }
+    let output = Command::new("python3")
+        .args([
+            "-B",
+            "rust/tests/native_cli.py",
+            env!("CARGO_BIN_EXE_astrograph"),
+        ])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()?;
+    assert!(output.status.success(), "{output:?}");
+    std::io::Write::write_all(&mut std::io::stdout().lock(), &output.stdout)?;
     Ok(())
 }

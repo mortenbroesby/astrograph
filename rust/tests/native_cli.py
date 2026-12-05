@@ -1,10 +1,24 @@
 """Exercise the native CLI; optionally compare a second, predecessor executable."""
+import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+
+
+# Frozen with the pre-clap native CLI at b5db3adf3627cfeda8cdd5c51c5d1026b22c1aee.
+# Replay this script against that executable to verify the transcript. Version is tested
+# independently because it changes with release preparation. stderr is a
+# presence bit so diagnostic wording may follow the parser.
+PREDECESSOR_ARGV_SHA256 = "6406f2d604be1844f32e297c9e3d486ae4045fe09f2a5ae09182f906dea356a5"
+
+
+def argv_digest(results):
+    rows = [(result.returncode, result.stdout.decode("utf-8"), bool(result.stderr))
+            for result in results]
+    return hashlib.sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
 
 
 def main(executable, predecessor=None):
@@ -100,8 +114,8 @@ def main(executable, predecessor=None):
         assert serve.returncode == 0 and not serve.stdout and not serve.stderr, serve
 
         # All tokens after the separator are literal, including option names.
-        (root / "-literal.ts").write_text("// --help --limit --root\n")
-        for literal in ["--help", "--limit", "--root"]:
+        (root / "-literal.ts").write_text("// --help --limit --root --limit=1 -hh\n")
+        for literal in ["--help", "--limit", "--root", "--limit=1", "-hh"]:
             args = ["occurrences", "--", "-literal.ts", literal]
             literal_result = run(*args)
             assert len(literal_result["hits"]) == 1, literal_result
@@ -110,6 +124,9 @@ def main(executable, predecessor=None):
         invalid = [
             ["search"], ["search", "total", "extra"], ["search", ""],
             ["search", "total", "--unknown"], ["occurrences", "view.ts"],
+            ["search", "total", "--limit=1"], ["search", "-hh"], ["search", "-"],
+            ["search", "total", "--root=."],
+            ["search", "total", "--max-result-bytes=320"], ["search", "-hhelp"],
             ["follow-import", "view.ts"],
             ["follow-import", "view.ts", "total", "--limit", "1"],
         ]
@@ -128,6 +145,20 @@ def main(executable, predecessor=None):
         requests.extend([["search", "total"], ["occurrences", "view.ts", "total"],
                          ["follow-import", "view.ts", "total"],
                          ["follow-import", "view.ts", "missing"]])
+
+        for name in ("--", "--help", "--limit=1"):
+            literal_root = root / name
+            literal_root.mkdir()
+            (literal_root / "known.rs").write_text("fn unique_needle() {}\n")
+            equivalent(["search", "unique_needle", "--root", name],
+                       invoke(executable, ["search", "unique_needle", "--root", literal_root]).stdout)
+
+        frozen_requests = [args for args in requests if args != ["--version"]]
+        digest = argv_digest(invoke(executable, args) for args in frozen_requests)
+        assert digest == PREDECESSOR_ARGV_SHA256, (
+            "prior CLI transcript differs", len(frozen_requests), digest
+        )
+        print(f"Frozen predecessor CLI transcript matched: {len(frozen_requests)} invocations, sha256 {digest}.")
 
         if os.name == "posix":
             odd_root = os.fsencode(root) + b"/checkout-\xff"
