@@ -2577,10 +2577,72 @@
     "attempt_seconds": 1800
   },
   {
-    "id": "read-bounded-source-range",
+    "id": "parse-python-excerpt-boundaries",
     "status": "approved",
     "depends_on": [
       "select-enclosing-handler-excerpt"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Return sufficient evidence from a correctly ranked file",
+      "observed_gap": "Handwritten Python quote and indentation heuristics reject ordinary docstrings and previously mistook template text for a function.",
+      "developer_benefit": "Read exact Python handler evidence after a module docstring and maintain less Python syntax code.",
+      "priority": "Finish the approved Python story before the next navigation scope."
+    },
+    "goal": "Replace handwritten Python boundary checks with Tree-sitter and its Python grammar. Keep selection policy and query handling in Astrograph.",
+    "acceptance": [
+      "Replace custom Python quote, delimiter and indentation checks with an error-free parser function span in the already ranked file. Preserve original query terms, file order, limits and existing fallback for an invalid or oversized function. Keep explicit expression and test/example behavior.",
+      "Replay the pinned FastAPI handler and exact assignment and public CLI/MCP edited worktree fixture. Verify exact UTF-8 bytes and line and byte ranges. Prove a real handler after a docstring is selected and definition-looking text inside a real string is not treated as a handler.",
+      "Verify locked compilation on the repository Rust version and the existing CI targets. Record the grammar license, runtime dependencies and native build requirements. Keep this parser limited to Python excerpt boundaries."
+    ],
+    "specs": [
+      "openspec/changes/execute-competitive-code-intelligence/specs/grounded-journey-comparison/spec.md"
+    ],
+    "write_roots": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "src/search.rs",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "reuse-clap-for-retrieval-cli",
+    "status": "approved",
+    "depends_on": [
+      "parse-python-excerpt-boundaries"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Keep native retrieval interfaces simple as navigation capabilities grow",
+      "observed_gap": "The direct CLI manually parses flags and positionals, including shared limits and the literal separator.",
+      "developer_benefit": "Future commands reuse tested standard CLI argument handling with consistent diagnostics.",
+      "priority": "Remove CLI boilerplate before adding direct source-range retrieval."
+    },
+    "goal": "Use clap for native retrieval option and positional parsing, preserving existing commands and outputs.",
+    "acceptance": [
+      "Remove the handwritten flag loop and numeric parsing. Use the already resolved clap version with only the required runtime features. Preserve existing help, serve launcher and version entry points.",
+      "Run the existing native CLI checks. Compare exit codes, stdout JSON, default and explicit bounds, repeated flags, options before and after positional values, non-UTF-8 roots where supported, literal arguments after --, and invalid or missing values against the predecessor. Diagnostics remain on stderr for invalid requests."
+    ],
+    "specs": [
+      "openspec/specs/direct-cli-retrieval/spec.md"
+    ],
+    "write_roots": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "src/direct_cli.rs",
+      "rust/tests/cli.rs",
+      "rust/tests/native_cli.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "read-bounded-source-range",
+    "status": "approved",
+    "depends_on": [
+      "reuse-clap-for-retrieval-cli"
     ],
     "alignment": {
       "kind": "product",

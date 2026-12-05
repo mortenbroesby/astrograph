@@ -20,7 +20,7 @@ Astrograph can now follow a TypeScript handler from its use site to a directly i
 
 ## Grounded traversal and answers epic
 
-Verified direct JS/TS callers and TSX handler pairing are integrated. The current Python search story aims to return the implementation from the file search already finds. Next, let developers read a known path and range directly in the active checkout. Recheck each journey after an edit.
+Verified direct JS/TS callers and TSX handler pairing are integrated. The current Python search story aims to return the implementation from the file search already finds. Use Tree-sitter to cover Python function boundaries. Simplify the existing CLI with clap, then add direct reads of a known path and range in the active checkout. Recheck each journey after an edit.
 
 The [epic plan](implementation/grounded-traversal-epic.md) owns milestone order. Its [developer stories and tasks](../openspec/changes/execute-competitive-code-intelligence/tasks.md) link completed work to evidence and name the next acceptance checks. The [capability assessment](../engineering/backlog/458.md) records supported scope, gaps and promotion conditions. Copilot portability follows the ordinary Codex post-edit trace. Qualify each capability by language with independently labelled source and an edit case.
 
