@@ -2303,10 +2303,60 @@
     "attempt_seconds": 1800
   },
   {
+    "id": "ship-verified-direct-callers",
+    "status": "approved",
+    "supersedes": {
+      "task": "integrate-verified-direct-callers",
+      "claim": "7908bbe2b7214fa9bb2f3503a66bce86",
+      "candidate": "79b6b80e477ded7e24dbfc92d1e13a0f74dce422",
+      "pr": 465
+    },
+    "depends_on": [],
+    "goal": "Reuse the submitted caller implementation and its qualification evidence. Resolve the four external findings on PR #465 and integrate the verified operation through the installed launcher.",
+    "acceptance": [
+      "Through each product’s public interface, select the same declaration and find its direct callers. Verify caller identity, source path, call sites and coverage against independent labels. Exercise invalid selections and truthful limits.",
+      "Verify call-site bytes and lines for the two real Express stringify callers, exclude the JSON property calls and shadowed names, and cover direct identifier, immutable local alias and named imported alias calls on separate original JS/TS fixtures. A redirected edit must remove the obsolete call in the same live server.",
+      "Verify the integrated candidate against independent original and edited source labels and preserve the existing matched evidence for Express and unseen JS/TS. Record measured limits and reversal criteria from that evidence. Schedule new comparator runs after implementation; preserve all source, regression and normal review gates.",
+      "Compare the candidate wire oracle with the approved integration base. Its sole permitted difference is exactly one new schema for the caller operation in schemas. Preserve all earlier schema entries and every non-schema observation exactly. Independently reject a changed existing schema, changed observation or extra addition. Exercise real stdio discovery and preserve the original semantic and source-evidence assertions.",
+      "Verify that a call in an instance field initializer of a class returned by a factory is never attributed to the factory. Preserve verified direct calls in the surrounding function body.",
+      "With an explicit .js import from TypeScript and same-stem .ts and .js siblings, verify the supported TypeScript resolution or report the relationship as unresolved. Never attribute a call to the wrong sibling. Preserve unambiguous supported imports.",
+      "Verify a namespace member exported inside a TypeScript namespace is never treated as a named module export when resolving an import from another file. Preserve valid module-level named exports.",
+      "Expose the caller operation through the installed astrograph-codex launcher allowlist. Its launcher argument and public server discovery tests must agree on tool availability and preserve existing tools."
+    ],
+    "specs": [
+      "openspec/changes/qualify-direct-caller-parity/specs/direct-caller-traversal/spec.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/",
+      "src/main.rs",
+      "src/mcp.rs",
+      "src/tools.json",
+      "src/local_import.rs",
+      "src/response.rs",
+      "tests/test_call_hierarchy.py",
+      "benchmarks/jcodemunch-matched/direct-callers/",
+      "rust/tests/native_stdio.py",
+      "openspec/changes/qualify-direct-caller-parity/tasks.md",
+      "benchmarks/rmcp-trial/native-contract.json",
+      "bin/astrograph-codex",
+      "tests/test_codex_launcher.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800,
+    "alignment": {
+      "kind": "product",
+      "milestone": "Verified direct callers",
+      "observed_gap": "Review of PR #465 identified three unsupported edges reported as verified and a launcher allowlist that hides the new tool.",
+      "developer_benefit": "Find verified direct callers on current JS/TS source with the released retrieval behavior preserved.",
+      "priority": "Replace the submitted claim through its reviewed supersession record. Preserve its candidate and qualification work."
+    }
+  },
+  {
     "id": "pair-control-use-with-handler",
     "status": "approved",
     "depends_on": [
-      "integrate-verified-direct-callers",
+      "ship-verified-direct-callers",
       "diagnose-restart-evidence-loss"
     ],
     "alignment": {
