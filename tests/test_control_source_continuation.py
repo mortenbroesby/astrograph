@@ -159,12 +159,158 @@ class Continuation(unittest.TestCase):
                     'query': 'onClick', 'mode': 'occurrences', 'path': 'panel.tsx'
                 })
             actions = result['structuredContent']['continuations']
-            wanted = source.index("ui.act('restart')")
-            self.assertTrue(any(
-                use['start_byte'] == wanted and use['excerpt'] == 'ui'
-                for action in actions if action.get('returned_object', {}).get('return', {}).get('path') == 'actions.ts'
-                for use in [action['source_use'], *action.get('additional_source_uses', [])]
-            ))
+            raw = source.encode()
+            self.assertEqual(len(result['structuredContent']['hits']), 2)
+            self.assertEqual(result['structuredContent']['hits'][0]['excerpt'],
+                             result['structuredContent']['hits'][1]['excerpt'])
+            def assert_pair(action, index, label):
+                self.assertEqual(action['hit_index'], index)
+                handler = f"() => ui.act('{label}')".encode()
+                start = raw.index(handler)
+                self.assertEqual(action['handler']['start_byte'], start)
+                self.assertEqual(action['handler']['end_byte'], start + len(handler))
+                self.assertEqual(action['source_use']['start_byte'], raw.index(b'ui.act', start))
+                self.assertEqual(action['source_use']['excerpt'], 'ui')
+                self.assertEqual(action['returned_object']['return']['path'], 'actions.ts')
+                self.assertNotIn('additional_source_uses', action)
+
+            for index, label in enumerate(('pause', 'restart')):
+                own = [a for a in actions if a.get('hit_index') == index]
+                self.assertEqual(len(own), 1)
+                action, = own
+                assert_pair(action, index, label)
+                # Both receivers remain present: swapping them must still fail.
+                swapped = dict(action, source_use=actions[1-index]['source_use'])
+                with self.assertRaises(AssertionError):
+                    assert_pair(swapped, index, label)
+
+    def test_multiline_pairing_refresh_and_unsupported_handlers(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            active = b'export function controls() { return { act }; }\n'
+            moved = "// ø 🎛\r\nexport function controls() { return { changed }; }\r\n".encode()
+            (root/'active.ts').write_bytes(active)
+            (root/'moved.ts').write_bytes(moved)
+            panel = ("import { controls } from './active';\n"
+                     "// ø 🎛\nexport function Panel() {\n const ui = controls();\n return <>\n"
+                     " <button onClick={() => ui.act('pause')}>Pause</button>\n"
+                     " <button onClick={() => {\n  ui.act('restart');\n  ui.canvas.current?.focus();\n }}>Restart</button>\n"
+                     " </>;\n}\n")
+            args = {'query':'onClick', 'mode':'occurrences', 'path':'panel.tsx'}
+
+            def endpoint(observed, path, text, start=None):
+                raw = (root/path).read_bytes()
+                expected = text.encode()
+                start = raw.index(expected) if start is None else start
+                self.assertEqual(observed, dict(path=path, start_byte=start,
+                    end_byte=start+len(expected), excerpt=text,
+                    start_line=1+raw[:start].count(b'\n'),
+                    end_line=1+raw[:start+len(expected)].count(b'\n')))
+
+            with Stdio(BINARY, folder, dict(os.environ, ASTROGRAPH_CONTROL_SOURCE='1')) as server:
+                for version in (0, 1):
+                    source = panel if version == 0 else panel.replace('./active', './moved').replace('\n', '\r\n')
+                    (root/'panel.tsx').write_bytes(source.encode())
+                    for fmt in ('json', 'compact', 'auto'):
+                        query = dict(args, format=fmt)
+                        ordinary = server.result('search_code', query)
+                        actions = ordinary['structuredContent']['continuations']
+                        self.assertEqual(len(actions), 2)
+                        for index, handler in enumerate(("() => ui.act('pause')", "() => {\n  ui.act('restart');\n  ui.canvas.current?.focus();\n }")):
+                            if version:
+                                handler = handler.replace('\n', '\r\n')
+                            action, = [a for a in actions if a['hit_index'] == index]
+                            endpoint(action['handler'], 'panel.tsx', handler)
+                            endpoint(action['matched_attribute'], 'panel.tsx', 'onClick',
+                                     source.encode().index(b'onClick', source.encode().index(handler.encode())-10))
+                            endpoint(action['source_use'], 'panel.tsx', 'ui', source.encode().index(b'ui.act', source.encode().index(handler.encode())))
+                            endpoint(action['local_binding'], 'panel.tsx', 'ui = controls()')
+                            evidence = action['returned_object']
+                            endpoint(evidence['import'], 'panel.tsx', source.splitlines()[0])
+                            endpoint(evidence['return'], 'moved.ts' if version else 'active.ts',
+                                     'return { changed };' if version else 'return { act };')
+                            resolved = server.call(action['call']['name'], action['call']['arguments'])
+                            endpoint(resolved['use_site'], 'panel.tsx', 'controls', source.encode().index(b'controls();'))
+                            self.assertEqual(resolved['destination']['path'], 'moved.ts' if version else 'active.ts')
+                        # Compare source rows at the same ordinary and tight budgets.
+                        with Stdio(BINARY, folder, dict(os.environ, ASTROGRAPH_CONTROL_SOURCE='0')) as stock:
+                            baseline = stock.result('search_code', query)
+                            exact = len(json.dumps(baseline, ensure_ascii=False, separators=(',', ':')).encode())
+                            for budget in (320, 512, 1024, exact, 4096, 16384):
+                                bounded_args = dict(query, max_result_bytes=budget)
+                                original = stock.result('search_code', bounded_args)
+                                bounded = server.result('search_code', bounded_args)
+                                self.assertLessEqual(len(json.dumps(bounded, ensure_ascii=False, separators=(',', ':')).encode()), budget)
+                                self.assertEqual(bounded['content'], original['content'])
+                                for key, value in original['structuredContent'].items():
+                                    self.assertEqual(bounded['structuredContent'][key], value)
+                                for action in bounded['structuredContent'].get('continuations', []):
+                                    self.assertIn(action, actions)
+                for handler in ("() => flag ? ui.act() : other.act()",
+                                "() => { ui.act(); other.act(); }",
+                                "() => ui[key]()", "() => { ui.act(); other[key](); }",
+                                "() => { ui.act(); make().act(); }", "() => { ui.act(); this.act(); }",
+                                "() => () => ui.act()", "ui.act",
+                                "() => external(ui)"):
+                    (root/'panel.tsx').write_text(panel.replace("() => ui.act('pause')", handler))
+                    result = server.result('search_code', args)['structuredContent']
+                    self.assertFalse(any(a['hit_index'] == 0 for a in result.get('continuations', [])), handler)
+                    self.assertTrue(any(a['hit_index'] == 1 for a in result.get('continuations', [])), handler)
+
+                (root/'panel.tsx').write_text(panel.replace('const ui', 'let ui'))
+                self.assertFalse(server.result('search_code', args)['structuredContent'].get('continuations'))
+                # Preserve the source rows when an optional handler spans more
+                # than the maximum source excerpt.
+                oversized = "() => {\n" + "// padding\n" * 410 + "ui.act();\n}"
+                (root/'panel.tsx').write_text(panel.replace("() => ui.act('pause')", oversized))
+                bounded = server.result('search_code', args)['structuredContent']
+                self.assertEqual(len(bounded['hits']), 2)
+                self.assertFalse(any(a['hit_index'] == 0 for a in bounded.get('continuations', [])))
+
+    def test_same_line_controls_and_nested_imported_helper(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/'state.ts').write_text('export function change(value: unknown) { return value; }\nexport function controls() { return { act }; }')
+            source = ("import { change } from './state';\n"
+                      "export function Panel({ update }) { return <>"
+                      "\n<button onClick={change}>First</button>\n"
+                      "<button onClick={() => update(s => change(s))}>Second</button></>; }")
+            (root/'panel.tsx').write_text(source)
+            with Stdio(BINARY, folder, dict(os.environ, ASTROGRAPH_CONTROL_SOURCE='1')) as server:
+                result = server.result('search_code', {'query':'onClick', 'mode':'occurrences', 'path':'panel.tsx'})['structuredContent']
+                self.assertEqual(len(result['hits']), 2)
+                actions = result['continuations']
+                self.assertEqual(len(actions), 2)
+                raw = source.encode()
+                for index, (action, handler) in enumerate(zip(actions, ('change', '() => update(s => change(s))'))):
+                    start = raw.index(handler.encode(), raw.index(b'onClick'))
+                    self.assertEqual(action['hit_index'], index)
+                    self.assertEqual(action['handler']['start_byte'], start)
+                    self.assertEqual(action['handler']['excerpt'], handler)
+                    self.assertEqual(action['source_use']['start_byte'], raw.index(b'change', start))
+                    self.assertEqual(action['call']['arguments']['name'], 'change')
+                (root/'panel.tsx').write_text(source.replace('update(s => change(s))', '() => change(0)'))
+                unused = server.result('search_code', {'query':'onClick', 'mode':'occurrences', 'path':'panel.tsx'})['structuredContent']
+                self.assertEqual([a['hit_index'] for a in unused['continuations']], [0])
+                # A word in a comment must not adopt a neighboring handler.
+                (root/'panel.tsx').write_text(source + '\n// onClick\n')
+                result = server.result('search_code', {'query':'onClick', 'mode':'occurrences', 'path':'panel.tsx'})['structuredContent']
+                self.assertFalse(any(a['hit_index'] == 2 for a in result['continuations']))
+                # follow_import's line-based use site cannot distinguish these imports.
+                (root/'panel.tsx').write_text(source.replace('\n<button', '<button'))
+                result = server.result('search_code', {'query':'onClick', 'mode':'occurrences', 'path':'panel.tsx'})['structuredContent']
+                self.assertNotIn('continuations', result)
+                # Several matched attributes on one line share a row, not a receiver.
+                source = ("import { controls } from './state';\n"
+                          "export function Panel() { const ui = controls();\n return <>"
+                          "<button onClick={() => ui.act('pause')}>Pause</button>"
+                          "<button onClick={() => ui.act('restart')}>Restart</button></>; }")
+                (root/'panel.tsx').write_text(source)
+                result = server.result('search_code', {'query':'onClick', 'mode':'occurrences', 'path':'panel.tsx'})['structuredContent']
+                self.assertEqual(len(result['hits']), 1)
+                self.assertEqual([a['hit_index'] for a in result['continuations']], [0, 0])
+                self.assertEqual([a['source_use']['start_byte'] for a in result['continuations']],
+                                 [source.encode().index(f"ui.act('{label}')".encode()) for label in ('pause', 'restart')])
 
     def test_direct_use_site_lookup_preserves_stock_evidence_at_tight_budget(self):
         with tempfile.TemporaryDirectory() as folder:
