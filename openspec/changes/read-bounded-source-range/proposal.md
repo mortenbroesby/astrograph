@@ -20,4 +20,4 @@ An agent that already has a path and line range needs a direct way to verify a c
 
 ## Impact
 
-Adds one read-only operation to each adapter. Uses the shared Rust source reading and response budget behavior. Applies to eligible UTF-8 files across languages.
+Adds one read-only operation to each adapter. Uses the shared Rust source reading and response budget behavior. Applies to eligible UTF-8 files across languages and honors the checkout's existing ignore rules.

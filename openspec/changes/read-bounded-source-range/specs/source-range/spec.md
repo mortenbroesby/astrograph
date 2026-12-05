@@ -18,11 +18,11 @@ The CLI and MCP SHALL resolve a checkout-relative file path and one-based inclus
 
 ### Requirement: Bound file access and responses
 
-The operation SHALL enforce the shared source reader's path and file limits and the existing per-excerpt and serialized output limits. An unavailable file, invalid or out-of-file range, or oversized result SHALL report a defined failure without source content.
+The operation SHALL enforce the shared source reader's path and file limits, the checkout's existing ignore rules, and the existing per-excerpt and serialized output limits. An unavailable file, invalid or out-of-file range, or oversized result SHALL report a defined failure without source content.
 
 #### Scenario: Reject invalid or unavailable source
 
-- **WHEN** the path escapes the checkout, crosses a symlink or cannot be read as eligible source, or the requested range is zero, reversed or outside the file
+- **WHEN** the path escapes the checkout, crosses a symlink, is ignored or cannot be read as eligible source, or the requested range is zero, reversed or outside the file
 - **THEN** the response reports the corresponding failure and exposes no source bytes
 
 #### Scenario: Reject an excerpt that exceeds its budget
