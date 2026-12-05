@@ -289,11 +289,11 @@ class RunnerTest(unittest.TestCase):
         path.write_text(json.dumps(exhausted))
         self.assertEqual(self.diagnose()["reason"], "pr-required")
 
-    def preflight_fixture(self):
+    def preflight_fixture(self, verifier=None):
         tasks = json.loads((self.work / "engineering/tasks.json").read_text())
         contract = dict(tasks[0], prerequisites={
             "implementer": {"executables": ["prepared-tool"]},
-            "verifier": {"readable_files": ["target/prepared-input"]}})
+            "verifier": verifier or {"readable_files": ["target/prepared-input"]}})
         (self.work / "engineering/tasks.json").write_text(json.dumps([contract]))
         (self.work / ".gitignore").write_text("target/\n")
         self.call("git", "add", ".")
@@ -317,6 +317,35 @@ if "--output-schema" in sys.argv:
     Path(sys.argv[sys.argv.index("--output-last-message") + 1]).write_text(json.dumps(report))
 ''')
         self.native.chmod(0o700)
+
+    def test_candidate_replay_refuses_stale_receipt_or_binary_before_launch(self):
+        self.preflight_fixture({"candidate_replay": ["target/replay.json", "target/product"]})
+        tool = self.native.parent / "prepared-tool"
+        tool.write_text("fixture")
+        tool.chmod(0o700)
+        self.runner("attempt")
+        (self.work / "benchmarks").mkdir()
+        (self.work / "benchmarks/result").write_text("candidate")
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "submit")
+        self.runner("submit")
+        state = json.loads(self.runner("status"))
+        folder = self.work / "target"
+        folder.mkdir()
+        (folder / "product").write_bytes(b"fixture binary")
+        digest = hashlib.sha256(b"fixture binary").hexdigest()
+        receipt = folder / "replay.json"
+        for candidate, recorded, index in [(self.base, digest, 0), (state["candidate"], "0" * 64, 1)]:
+            receipt.write_text(json.dumps({"candidate": candidate, "binary_sha256": recorded}))
+            self.runner("attempt", "--role", "verifier", ok=False)
+            failed = json.loads(self.runner("status"))
+            self.assertEqual(failed["preflight_failures"][-1]["failed"], [["candidate_replay", index]])
+            self.assertEqual(failed["attempts"], state["attempts"])
+            self.assertEqual(self.launches.read_text().splitlines(), ["launch"])
+        receipt.write_text(json.dumps({"candidate": state["candidate"], "binary_sha256": digest}))
+        self.runner("attempt", "--role", "verifier")
+        self.assertEqual(self.launches.read_text().splitlines(), ["launch", "launch"])
+        self.assertEqual(json.loads(self.runner("status"))["attempts"][-1]["outcome"], "exited")
 
     def test_preflight_setup_resume_and_review_budget(self):
         self.preflight_fixture()
@@ -446,6 +475,8 @@ if "--output-schema" in sys.argv:
 
     def test_preflight_rejects_unsafe_frozen_declarations(self):
         for value in (None, [], {"reviewer": {}}, {"verifier": {"command": "touch x"}},
+                      {"implementer": {"candidate_replay": ["receipt", "binary"]}},
+                      {"verifier": {"candidate_replay": ["receipt"]}},
                       {"verifier": {"readable_files": ["../secret"]}},
                       {"verifier": {"executables": ["tool;echo secret"]}},
                       {"verifier": {"executables": ["/bin/tool"]}},
