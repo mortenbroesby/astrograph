@@ -16,15 +16,11 @@ The Rust server can [search source](../src/search.rs), [find declarations](../sr
 
 Astrograph can now follow a TypeScript handler from its use site to a directly imported declaration. It checks which binding is active, including when a component parameter shadows the import. The remaining cross-file problem is getting from a developer’s question to a complete, cited answer in ordinary Codex. [Use-site navigation](https://github.com/mortenbroesby/astrograph/pull/425) · [Oxc binding results](../benchmarks/declaration-trial/oxc-bindings.md)
 
-## Plan
+## Grounded traversal and answers epic
 
-| Milestone | Evidence needed to advance |
-| --- | --- |
-| Find the implementation from a description | On held-out questions, recover the relevant source within budget. Compare lexical and semantic search against the same labels. |
-| Trace behavior across files | Starting without a filename, follow a selection from its handler to the state update. Cite each step, distinguish same-name declarations, and repeat after editing the update. |
-| Make repeated use practical | Verify fresh evidence after edits and across worktrees. Measure cold starts, warm queries and memory use on larger checkouts. |
+Start with direct JS/TS callers and better excerpts from files search already finds. Build from verified connections to multi-hop traces, then test whether ordinary Codex turns those traces into a complete, cited explanation. Re-run the journey after an edit and compare delivered features with jCodeMunch on the same developer tasks.
 
-Throughout, require exact source bytes, worktree isolation and truthful reporting of incomplete coverage. Compare total tokens only among answers that pass correctness and citation checks, then compare elapsed time. Revisit Copilot portability after Codex passes the post-edit trace. Each additional language needs its own labeled corpus and acceptance results.
+The [epic plan](implementation/grounded-traversal-epic.md) owns milestone order, dependencies, evidence and completion criteria. Direct callers are the active implementation. The next parallel experiment is selecting the right declaration or expression within a fixed response budget. Copilot portability follows the ordinary Codex post-edit trace; further languages need their own labelled cases.
 
 Use the [acceptance scenarios](implementation/acceptance.md) to design a trial and the [benchmark protocol](implementation/benchmarks.md) to score it. The [engineering backlog](../engineering/BACKLOG.md) tracks outstanding decisions and delivery evidence. The [task queue](../engineering/tasks.json) defines individual execution contracts.
 

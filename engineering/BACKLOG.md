@@ -10,7 +10,7 @@ GitHub Issues is the inbox. Use the [issue template](../.github/ISSUE_TEMPLATE/i
 
 P0 is the highest priority. Read top to bottom within each tier. Issue titles retain their historical priorities. This table owns the current order.
 
-- **P0 — current outcome.** Implement jCodeMunch's [feature sets](backlog/174.md#feature-set-parity) in Astrograph and qualify each delivered capability on the same developer task, source and budget. Begin with direct callers of a selected declaration.
+- **P0 — current outcome.** Implement jCodeMunch's [feature sets](backlog/174.md#feature-set-parity) in Astrograph and qualify each delivered capability on the same developer task, source and budget. Begin with direct callers of a selected declaration. The [grounded traversal and answers epic](../specs/implementation/grounded-traversal-epic.md) connects this work to source discovery, response quality and the final agent comparison.
 - **P1 — next product work and prerequisites.** Carry verified relationships into a complete, cited answer in ordinary Codex. The Restart and Bass cases remain the first downstream checks.
 - **P2 — supporting work.** Advance when the higher-priority journey needs the result.
 - **P3 — conditional engineering work.** Review when a concrete integration or dependency decision needs evidence.
