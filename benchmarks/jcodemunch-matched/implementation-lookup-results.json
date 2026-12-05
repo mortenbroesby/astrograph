@@ -1,0 +1,1751 @@
+{
+  "base_revision": "0671b55a7e6517dc1cb0b2cf405003a046c40665",
+  "candidate_revision": "675dd989beb0712942f453b4d0a20e5320475638",
+  "candidate_search_sha256": "8d9b70d52cc6fc8741713e3af5ec12a050478602f7aafe18cc109c47ed99e0b8",
+  "baseline_source_check": "All tracked src files, Cargo.toml and Cargo.lock match 5025faa1. The rebuilt contract-base binary reproduced the measured baseline.",
+  "baseline": {
+    "astrograph_binary_sha256": "abb665a3b8ef5082c5adb80f57c249b8051b839ea9450ae668e3d0ec70fbe093",
+    "tiktoken": "0.14.0",
+    "tokenizer": "cl100k_base",
+    "rows": [
+      {
+        "repo": "expressjs/express",
+        "commit": "1faf228935aa0a13111f92c28ee795be64ce3f0f",
+        "query": "router route handler",
+        "published_grep": 9890,
+        "published_jcodemunch": 506,
+        "astrograph_json": 615,
+        "astrograph_auto": 615,
+        "astrograph_json_top3": 378,
+        "astrograph_paths": [
+          "lib/router/route.js",
+          "test/Router.js",
+          "test/acceptance/multi-router.js",
+          "test/Route.js",
+          "examples/mvc/lib/boot.js"
+        ],
+        "astrograph_anchor_matches": []
+      },
+      {
+        "repo": "expressjs/express",
+        "commit": "1faf228935aa0a13111f92c28ee795be64ce3f0f",
+        "query": "middleware",
+        "published_grep": 11777,
+        "published_jcodemunch": 633,
+        "astrograph_json": 647,
+        "astrograph_auto": 647,
+        "astrograph_json_top3": 391,
+        "astrograph_paths": [
+          "test/app.use.js",
+          "test/Router.js",
+          "benchmarks/middleware.js",
+          "examples/error-pages/index.js",
+          "lib/application.js"
+        ],
+        "astrograph_anchor_matches": []
+      },
+      {
+        "repo": "expressjs/express",
+        "commit": "1faf228935aa0a13111f92c28ee795be64ce3f0f",
+        "query": "error exception",
+        "published_grep": 18961,
+        "published_jcodemunch": 645,
+        "astrograph_json": 603,
+        "astrograph_auto": 603,
+        "astrograph_json_top3": 345,
+        "astrograph_paths": [
+          "lib/router/layer.js",
+          "lib/application.js",
+          "examples/error-pages/index.js",
+          "test/app.routes.error.js",
+          "examples/error/index.js"
+        ],
+        "astrograph_anchor_matches": [
+          {
+            "rank": 1,
+            "path": "lib/router/layer.js",
+            "lines": [
+              71,
+              71
+            ]
+          },
+          {
+            "rank": 2,
+            "path": "lib/application.js",
+            "lines": [
+              647,
+              647
+            ]
+          }
+        ]
+      },
+      {
+        "repo": "expressjs/express",
+        "commit": "1faf228935aa0a13111f92c28ee795be64ce3f0f",
+        "query": "request response",
+        "published_grep": 21620,
+        "published_jcodemunch": 990,
+        "astrograph_json": 487,
+        "astrograph_auto": 487,
+        "astrograph_json_top3": 316,
+        "astrograph_paths": [
+          "test/app.response.js",
+          "lib/response.js",
+          "test/exports.js",
+          "lib/router/layer.js",
+          "lib/express.js"
+        ],
+        "astrograph_anchor_matches": [
+          {
+            "rank": 2,
+            "path": "lib/response.js",
+            "lines": [
+              43,
+              43
+            ]
+          }
+        ]
+      },
+      {
+        "repo": "expressjs/express",
+        "commit": "1faf228935aa0a13111f92c28ee795be64ce3f0f",
+        "query": "param bind",
+        "published_grep": 12954,
+        "published_jcodemunch": 942,
+        "astrograph_json": 592,
+        "astrograph_auto": 592,
+        "astrograph_json_top3": 368,
+        "astrograph_paths": [
+          "test/app.param.js",
+          "test/express.urlencoded.js",
+          "lib/application.js",
+          "lib/router/index.js",
+          "test/app.router.js"
+        ],
+        "astrograph_anchor_matches": []
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "commit": "a64dfbbd21a445288ff583d58e1f646fe6baf3af",
+        "query": "router route handler",
+        "published_grep": 97495,
+        "published_jcodemunch": 1782,
+        "astrograph_json": 590,
+        "astrograph_auto": 590,
+        "astrograph_json_top3": 349,
+        "astrograph_paths": [
+          "tests/test_router_include_context.py",
+          "docs_src/custom_request_and_route/tutorial001_an_py310.py",
+          "docs_src/custom_request_and_route/tutorial001_py310.py",
+          "docs_src/custom_request_and_route/tutorial003_py310.py",
+          "docs_src/custom_request_and_route/tutorial002_py310.py"
+        ],
+        "astrograph_anchor_matches": []
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "commit": "a64dfbbd21a445288ff583d58e1f646fe6baf3af",
+        "query": "middleware",
+        "published_grep": 36575,
+        "published_jcodemunch": 1304,
+        "astrograph_json": 343,
+        "astrograph_auto": 297,
+        "astrograph_json_top3": 155,
+        "astrograph_paths": [
+          "fastapi/middleware/__init__.py",
+          "fastapi/middleware/gzip.py",
+          "fastapi/middleware/httpsredirect.py",
+          "fastapi/middleware/trustedhost.py",
+          "fastapi/applications.py"
+        ],
+        "astrograph_anchor_matches": []
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "commit": "a64dfbbd21a445288ff583d58e1f646fe6baf3af",
+        "query": "error exception",
+        "published_grep": 100987,
+        "published_jcodemunch": 762,
+        "astrograph_json": 577,
+        "astrograph_auto": 577,
+        "astrograph_json_top3": 304,
+        "astrograph_paths": [
+          "tests/test_exception_handlers.py",
+          "tests/test_validation_error_context.py",
+          "tests/test_dependency_contextmanager.py",
+          "fastapi/applications.py",
+          "docs_src/handling_errors/tutorial006_py310.py"
+        ],
+        "astrograph_anchor_matches": []
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "commit": "a64dfbbd21a445288ff583d58e1f646fe6baf3af",
+        "query": "request response",
+        "published_grep": 130461,
+        "published_jcodemunch": 4199,
+        "astrograph_json": 595,
+        "astrograph_auto": 595,
+        "astrograph_json_top3": 376,
+        "astrograph_paths": [
+          "tests/test_dependency_contextvars.py",
+          "fastapi/applications.py",
+          "fastapi/routing.py",
+          "docs_src/templates/tutorial001_py310.py",
+          "tests/test_tutorial/test_request_files/test_tutorial001.py"
+        ],
+        "astrograph_anchor_matches": []
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "commit": "a64dfbbd21a445288ff583d58e1f646fe6baf3af",
+        "query": "param bind",
+        "published_grep": 68049,
+        "published_jcodemunch": 554,
+        "astrograph_json": 664,
+        "astrograph_auto": 664,
+        "astrograph_json_top3": 382,
+        "astrograph_paths": [
+          "tests/test_params_repr.py",
+          "tests/test_operations_signatures.py",
+          "fastapi/openapi/utils.py",
+          "tests/test_starlette_urlconvertors.py",
+          "fastapi/dependencies/utils.py"
+        ],
+        "astrograph_anchor_matches": []
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "commit": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+        "query": "router route handler",
+        "published_grep": 18789,
+        "published_jcodemunch": 958,
+        "astrograph_json": 697,
+        "astrograph_auto": 697,
+        "astrograph_json_top3": 354,
+        "astrograph_paths": [
+          "gin_test.go",
+          "context.go",
+          "gin.go",
+          "routergroup.go",
+          "tree_test.go"
+        ],
+        "astrograph_anchor_matches": []
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "commit": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+        "query": "middleware",
+        "published_grep": 13190,
+        "published_jcodemunch": 1168,
+        "astrograph_json": 648,
+        "astrograph_auto": 648,
+        "astrograph_json_top3": 335,
+        "astrograph_paths": [
+          "routes_test.go",
+          "middleware_test.go",
+          "gin.go",
+          "routergroup.go",
+          "gin_test.go"
+        ],
+        "astrograph_anchor_matches": []
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "commit": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+        "query": "error exception",
+        "published_grep": 44021,
+        "published_jcodemunch": 557,
+        "astrograph_json": 658,
+        "astrograph_auto": 658,
+        "astrograph_json_top3": 364,
+        "astrograph_paths": [
+          "errors.go",
+          "errors_test.go",
+          "context.go",
+          "binding/default_validator_test.go",
+          "logger.go"
+        ],
+        "astrograph_anchor_matches": [
+          {
+            "rank": 3,
+            "path": "context.go",
+            "lines": [
+              250,
+              250
+            ]
+          },
+          {
+            "rank": 1,
+            "path": "errors.go",
+            "lines": [
+              34,
+              34
+            ]
+          }
+        ]
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "commit": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+        "query": "request response",
+        "published_grep": 39929,
+        "published_jcodemunch": 1074,
+        "astrograph_json": 649,
+        "astrograph_auto": 649,
+        "astrograph_json_top3": 363,
+        "astrograph_paths": [
+          "context.go",
+          "response_writer.go",
+          "response_writer_test.go",
+          "render/redirect.go",
+          "logger.go"
+        ],
+        "astrograph_anchor_matches": [
+          {
+            "rank": 1,
+            "path": "context.go",
+            "lines": [
+              57,
+              58
+            ]
+          }
+        ]
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "commit": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+        "query": "param bind",
+        "published_grep": 45334,
+        "published_jcodemunch": 642,
+        "astrograph_json": 1472,
+        "astrograph_auto": 1472,
+        "astrograph_json_top3": 845,
+        "astrograph_paths": [
+          "binding/form_mapping.go",
+          "tree_test.go",
+          "logger_test.go",
+          "logger.go",
+          "gin_integration_test.go"
+        ],
+        "astrograph_anchor_matches": []
+      }
+    ]
+  },
+  "candidate": {
+    "astrograph_binary_sha256": "78fc3caee3eb970da118177f8ff64475e879a087cbd95c945cb0f0785e0bf079",
+    "tiktoken": "0.14.0",
+    "tokenizer": "cl100k_base",
+    "rows": [
+      {
+        "repo": "expressjs/express",
+        "commit": "1faf228935aa0a13111f92c28ee795be64ce3f0f",
+        "query": "router route handler",
+        "published_grep": 9890,
+        "published_jcodemunch": 506,
+        "astrograph_json": 495,
+        "astrograph_auto": 495,
+        "astrograph_json_top3": 289,
+        "astrograph_paths": [
+          "lib/router/route.js",
+          "lib/express.js",
+          "lib/application.js",
+          "lib/router/index.js",
+          "lib/router/layer.js"
+        ],
+        "astrograph_anchor_matches": [
+          {
+            "rank": 3,
+            "path": "lib/application.js",
+            "lines": [
+              498,
+              499
+            ]
+          }
+        ]
+      },
+      {
+        "repo": "expressjs/express",
+        "commit": "1faf228935aa0a13111f92c28ee795be64ce3f0f",
+        "query": "middleware",
+        "published_grep": 11777,
+        "published_jcodemunch": 633,
+        "astrograph_json": 543,
+        "astrograph_auto": 543,
+        "astrograph_json_top3": 329,
+        "astrograph_paths": [
+          "lib/application.js",
+          "lib/middleware/init.js",
+          "lib/express.js",
+          "lib/router/index.js",
+          "lib/middleware/query.js"
+        ],
+        "astrograph_anchor_matches": []
+      },
+      {
+        "repo": "expressjs/express",
+        "commit": "1faf228935aa0a13111f92c28ee795be64ce3f0f",
+        "query": "error exception",
+        "published_grep": 18961,
+        "published_jcodemunch": 645,
+        "astrograph_json": 547,
+        "astrograph_auto": 547,
+        "astrograph_json_top3": 318,
+        "astrograph_paths": [
+          "lib/router/layer.js",
+          "lib/application.js",
+          "lib/router/index.js",
+          "lib/request.js",
+          "lib/response.js"
+        ],
+        "astrograph_anchor_matches": [
+          {
+            "rank": 3,
+            "path": "lib/router/index.js",
+            "lines": [
+              326,
+              326
+            ]
+          },
+          {
+            "rank": 1,
+            "path": "lib/router/layer.js",
+            "lines": [
+              71,
+              71
+            ]
+          },
+          {
+            "rank": 2,
+            "path": "lib/application.js",
+            "lines": [
+              647,
+              647
+            ]
+          }
+        ]
+      },
+      {
+        "repo": "expressjs/express",
+        "commit": "1faf228935aa0a13111f92c28ee795be64ce3f0f",
+        "query": "request response",
+        "published_grep": 21620,
+        "published_jcodemunch": 990,
+        "astrograph_json": 489,
+        "astrograph_auto": 489,
+        "astrograph_json_top3": 249,
+        "astrograph_paths": [
+          "lib/response.js",
+          "lib/router/layer.js",
+          "lib/express.js",
+          "lib/router/index.js",
+          "lib/application.js"
+        ],
+        "astrograph_anchor_matches": [
+          {
+            "rank": 1,
+            "path": "lib/response.js",
+            "lines": [
+              43,
+              43
+            ]
+          }
+        ]
+      },
+      {
+        "repo": "expressjs/express",
+        "commit": "1faf228935aa0a13111f92c28ee795be64ce3f0f",
+        "query": "param bind",
+        "published_grep": 12954,
+        "published_jcodemunch": 942,
+        "astrograph_json": 531,
+        "astrograph_auto": 531,
+        "astrograph_json_top3": 310,
+        "astrograph_paths": [
+          "lib/application.js",
+          "lib/router/index.js",
+          "lib/router/layer.js",
+          "test/app.param.js",
+          "lib/response.js"
+        ],
+        "astrograph_anchor_matches": []
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "commit": "a64dfbbd21a445288ff583d58e1f646fe6baf3af",
+        "query": "router route handler",
+        "published_grep": 97495,
+        "published_jcodemunch": 1782,
+        "astrograph_json": 594,
+        "astrograph_auto": 594,
+        "astrograph_json_top3": 332,
+        "astrograph_paths": [
+          "fastapi/routing.py",
+          "tests/test_router_include_context.py",
+          "docs_src/custom_request_and_route/tutorial001_an_py310.py",
+          "fastapi/applications.py",
+          "docs_src/custom_request_and_route/tutorial001_py310.py"
+        ],
+        "astrograph_anchor_matches": []
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "commit": "a64dfbbd21a445288ff583d58e1f646fe6baf3af",
+        "query": "middleware",
+        "published_grep": 36575,
+        "published_jcodemunch": 1304,
+        "astrograph_json": 551,
+        "astrograph_auto": 551,
+        "astrograph_json_top3": 433,
+        "astrograph_paths": [
+          "fastapi/applications.py",
+          "fastapi/middleware/__init__.py",
+          "fastapi/middleware/gzip.py",
+          "fastapi/middleware/httpsredirect.py",
+          "fastapi/middleware/trustedhost.py"
+        ],
+        "astrograph_anchor_matches": [
+          {
+            "rank": 1,
+            "path": "fastapi/applications.py",
+            "lines": [
+              4718,
+              4718
+            ]
+          }
+        ]
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "commit": "a64dfbbd21a445288ff583d58e1f646fe6baf3af",
+        "query": "error exception",
+        "published_grep": 100987,
+        "published_jcodemunch": 762,
+        "astrograph_json": 654,
+        "astrograph_auto": 654,
+        "astrograph_json_top3": 390,
+        "astrograph_paths": [
+          "fastapi/applications.py",
+          "fastapi/exception_handlers.py",
+          "fastapi/encoders.py",
+          "fastapi/routing.py",
+          "fastapi/exceptions.py"
+        ],
+        "astrograph_anchor_matches": []
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "commit": "a64dfbbd21a445288ff583d58e1f646fe6baf3af",
+        "query": "request response",
+        "published_grep": 130461,
+        "published_jcodemunch": 4199,
+        "astrograph_json": 745,
+        "astrograph_auto": 745,
+        "astrograph_json_top3": 420,
+        "astrograph_paths": [
+          "fastapi/applications.py",
+          "fastapi/routing.py",
+          "fastapi/dependencies/utils.py",
+          "fastapi/exception_handlers.py",
+          "fastapi/param_functions.py"
+        ],
+        "astrograph_anchor_matches": []
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "commit": "a64dfbbd21a445288ff583d58e1f646fe6baf3af",
+        "query": "param bind",
+        "published_grep": 68049,
+        "published_jcodemunch": 554,
+        "astrograph_json": 721,
+        "astrograph_auto": 721,
+        "astrograph_json_top3": 440,
+        "astrograph_paths": [
+          "fastapi/openapi/utils.py",
+          "fastapi/dependencies/utils.py",
+          "fastapi/__init__.py",
+          "fastapi/security/utils.py",
+          "fastapi/dependencies/models.py"
+        ],
+        "astrograph_anchor_matches": []
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "commit": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+        "query": "router route handler",
+        "published_grep": 18789,
+        "published_jcodemunch": 958,
+        "astrograph_json": 679,
+        "astrograph_auto": 679,
+        "astrograph_json_top3": 375,
+        "astrograph_paths": [
+          "context.go",
+          "gin.go",
+          "routergroup.go",
+          "ginS/gins.go",
+          "debug.go"
+        ],
+        "astrograph_anchor_matches": []
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "commit": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+        "query": "middleware",
+        "published_grep": 13190,
+        "published_jcodemunch": 1168,
+        "astrograph_json": 747,
+        "astrograph_auto": 747,
+        "astrograph_json_top3": 460,
+        "astrograph_paths": [
+          "gin.go",
+          "routergroup.go",
+          "utils.go",
+          "logger.go",
+          "ginS/gins.go"
+        ],
+        "astrograph_anchor_matches": []
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "commit": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+        "query": "error exception",
+        "published_grep": 44021,
+        "published_jcodemunch": 557,
+        "astrograph_json": 526,
+        "astrograph_auto": 526,
+        "astrograph_json_top3": 357,
+        "astrograph_paths": [
+          "errors.go",
+          "context.go",
+          "logger.go",
+          "binding/default_validator.go",
+          "debug.go"
+        ],
+        "astrograph_anchor_matches": [
+          {
+            "rank": 2,
+            "path": "context.go",
+            "lines": [
+              250,
+              250
+            ]
+          },
+          {
+            "rank": 1,
+            "path": "errors.go",
+            "lines": [
+              34,
+              34
+            ]
+          }
+        ]
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "commit": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+        "query": "request response",
+        "published_grep": 39929,
+        "published_jcodemunch": 1074,
+        "astrograph_json": 649,
+        "astrograph_auto": 649,
+        "astrograph_json_top3": 404,
+        "astrograph_paths": [
+          "context.go",
+          "response_writer.go",
+          "render/redirect.go",
+          "logger.go",
+          "gin.go"
+        ],
+        "astrograph_anchor_matches": [
+          {
+            "rank": 1,
+            "path": "context.go",
+            "lines": [
+              57,
+              58
+            ]
+          }
+        ]
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "commit": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+        "query": "param bind",
+        "published_grep": 45334,
+        "published_jcodemunch": 642,
+        "astrograph_json": 765,
+        "astrograph_auto": 765,
+        "astrograph_json_top3": 513,
+        "astrograph_paths": [
+          "binding/form_mapping.go",
+          "logger.go",
+          "context.go",
+          "tree.go",
+          "utils.go"
+        ],
+        "astrograph_anchor_matches": []
+      }
+    ]
+  },
+  "explicit_intent": {
+    "identical": true,
+    "binary_sha256": [
+      "abb665a3b8ef5082c5adb80f57c249b8051b839ea9450ae668e3d0ec70fbe093",
+      "78fc3caee3eb970da118177f8ff64475e879a087cbd95c945cb0f0785e0bf079"
+    ],
+    "rows": [
+      {
+        "repo": "expressjs/express",
+        "query": "tests router route handler",
+        "tokens": 615,
+        "response_sha256": "7e800e126420e7aa202ebcac27daedd59293140f43fa9388e5a11ad233d3ca5f"
+      },
+      {
+        "repo": "expressjs/express",
+        "query": "examples router route handler",
+        "tokens": 615,
+        "response_sha256": "2d84206ffabc46523068f8f0847e34ed17f5f6f87efe68debee66db297394874"
+      },
+      {
+        "repo": "expressjs/express",
+        "query": "tests middleware",
+        "tokens": 677,
+        "response_sha256": "748556cd42a64fa11ae13bb4bfa5f8681482b52b68f6070532601a1f0d7ee926"
+      },
+      {
+        "repo": "expressjs/express",
+        "query": "examples middleware",
+        "tokens": 597,
+        "response_sha256": "db8b5df62f31bdeab7c6cad9a0e97816d297dde9069492d3de9fd681fe8d7ff4"
+      },
+      {
+        "repo": "expressjs/express",
+        "query": "tests error exception",
+        "tokens": 639,
+        "response_sha256": "ba03b8a41c49af5626cec8a5d7c76b6ab4238c9898f97599929664210c03ded7"
+      },
+      {
+        "repo": "expressjs/express",
+        "query": "examples error exception",
+        "tokens": 569,
+        "response_sha256": "73b1be17d994f1612ea0b8ea91e501afb82efb3fd78ebc87b71ac5c56d573542"
+      },
+      {
+        "repo": "expressjs/express",
+        "query": "tests request response",
+        "tokens": 569,
+        "response_sha256": "989f3ef5448ab2d99fdb9a71376cf60a3f9e54170e2c1d492e794d2c7a14d417"
+      },
+      {
+        "repo": "expressjs/express",
+        "query": "examples request response",
+        "tokens": 576,
+        "response_sha256": "6e0daaf4364b8f2d9408f6239aa78f9b90e17875e46d6e4414b04aa7da10d3f6"
+      },
+      {
+        "repo": "expressjs/express",
+        "query": "tests param bind",
+        "tokens": 592,
+        "response_sha256": "87eb48e2456a38b8cb571cc942761f84dda8625a18cb5ea1bf4edfcd77c8a1d4"
+      },
+      {
+        "repo": "expressjs/express",
+        "query": "examples param bind",
+        "tokens": 563,
+        "response_sha256": "50932568b00e75d207bc8d770ebeaa0a10fa6dfbcc933bc07ae729e928833ebe"
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "query": "tests router route handler",
+        "tokens": 590,
+        "response_sha256": "6e92e30b2398e32601bba480f5b91eb4afb92a39480590450bd396c274462376"
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "query": "examples router route handler",
+        "tokens": 590,
+        "response_sha256": "6e92e30b2398e32601bba480f5b91eb4afb92a39480590450bd396c274462376"
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "query": "tests middleware",
+        "tokens": 343,
+        "response_sha256": "b124faff36de760999ffb9eda590e056b6fb160ae61df74942f45521cfe851ae"
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "query": "examples middleware",
+        "tokens": 343,
+        "response_sha256": "b124faff36de760999ffb9eda590e056b6fb160ae61df74942f45521cfe851ae"
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "query": "tests error exception",
+        "tokens": 577,
+        "response_sha256": "6800a4067f068888cd7773590e31bfe66c45fb52343bbd49edbd7a317af6109b"
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "query": "examples error exception",
+        "tokens": 539,
+        "response_sha256": "b52c03f0fdb73ec8143909f14f0d26aa450059a74a4436870c2b2a2d533e09c4"
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "query": "tests request response",
+        "tokens": 647,
+        "response_sha256": "aac105dcc1d3579b4a44bc8293c6c81421b9db1ffa5a7ffe21788cde7908be34"
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "query": "examples request response",
+        "tokens": 657,
+        "response_sha256": "5fa7e479f78ebc27928aeb1ecb27c3e799a10e62a805bc8d266b0aac1f7a3158"
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "query": "tests param bind",
+        "tokens": 599,
+        "response_sha256": "a4c7b403c19886d09364447a75f47158f209857a35001caa24d8a93b4e3bc85e"
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "query": "examples param bind",
+        "tokens": 617,
+        "response_sha256": "09067db792b5316ba0819ef6c1082d9b1f1f7f4eaa5d1301c7ed2371da89a499"
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "query": "tests router route handler",
+        "tokens": 647,
+        "response_sha256": "5c6215bf562a605e9a3b1244732264f9d5994c7512be921769644c0caa24d85c"
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "query": "examples router route handler",
+        "tokens": 697,
+        "response_sha256": "d0797e1b411baaddf69d72630226c41557e960109e9a0eba440e063d310d0686"
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "query": "tests middleware",
+        "tokens": 619,
+        "response_sha256": "154cd098962eb07522965ff2332935e0bc65f6053ace766baad530002fe5a902"
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "query": "examples middleware",
+        "tokens": 648,
+        "response_sha256": "0896bef55ea8e4eb06089e55961136a483b0616951c9af24de238ccf5c8f5f62"
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "query": "tests error exception",
+        "tokens": 725,
+        "response_sha256": "32baebd5c23981f0993b4fcde30096e6186213ca3e4c4056c3716f85db76abd8"
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "query": "examples error exception",
+        "tokens": 658,
+        "response_sha256": "25ec984a2e94c0b5dd3fa89448e3f86fb3e3afb31e4fc3283ec347b891073c63"
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "query": "tests request response",
+        "tokens": 688,
+        "response_sha256": "8df4c9bf383519ba8d96265a6d593bc68f689ad07518f23fc34ae6fe7b9dea39"
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "query": "examples request response",
+        "tokens": 649,
+        "response_sha256": "6bf7b1136b69350d4aa1efee79ff0a0137d68d9ef891e8c2d19169d37e3ec365"
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "query": "tests param bind",
+        "tokens": 1472,
+        "response_sha256": "0d3f75a5875b24c5aace62c242a72a2bf3be1fc1e3e4578264a2b83e7f932102"
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "query": "examples param bind",
+        "tokens": 1472,
+        "response_sha256": "0d3f75a5875b24c5aace62c242a72a2bf3be1fc1e3e4578264a2b83e7f932102"
+      }
+    ]
+  },
+  "heldout_candidate": {
+    "binary_sha256": "78fc3caee3eb970da118177f8ff64475e879a087cbd95c945cb0f0785e0bf079",
+    "rows": [
+      {
+        "id": "listener-removal",
+        "matches": [],
+        "bytes": 3382,
+        "tokens": 447,
+        "paths": [
+          "src/middleware/redux.ts",
+          "src/middleware/devtools.ts",
+          "src/vanilla.ts"
+        ]
+      },
+      {
+        "id": "eager-listener-values",
+        "matches": [
+          {
+            "rank": 1,
+            "path": "src/middleware/subscribeWithSelector.ts",
+            "lines": [
+              63,
+              64
+            ]
+          }
+        ],
+        "bytes": 3040,
+        "tokens": 381,
+        "paths": [
+          "src/middleware/subscribeWithSelector.ts",
+          "tests/vanilla/subscribe.test.tsx",
+          "src/middleware.ts"
+        ]
+      },
+      {
+        "id": "eager-listener-test",
+        "matches": [
+          {
+            "rank": 1,
+            "path": "tests/vanilla/subscribe.test.tsx",
+            "lines": [
+              129,
+              132
+            ]
+          }
+        ],
+        "bytes": 3390,
+        "tokens": 431,
+        "paths": [
+          "tests/vanilla/subscribe.test.tsx",
+          "src/middleware/subscribeWithSelector.ts",
+          "tests/persistSync.test.tsx"
+        ]
+      }
+    ]
+  },
+  "hono_candidate": {
+    "binary_sha256": "78fc3caee3eb970da118177f8ff64475e879a087cbd95c945cb0f0785e0bf079",
+    "rows": [
+      {
+        "task": "middleware",
+        "covered": [
+          76
+        ],
+        "expected": [
+          76
+        ],
+        "ms": 481.242784,
+        "complete": true,
+        "bytes": 4968
+      },
+      {
+        "task": "routing",
+        "covered": [
+          403
+        ],
+        "expected": [
+          403
+        ],
+        "ms": 468.986527,
+        "complete": true,
+        "bytes": 4754
+      },
+      {
+        "task": "scoped uses",
+        "covered": [
+          7,
+          221,
+          413,
+          434
+        ],
+        "expected": [
+          7,
+          221,
+          413,
+          434
+        ],
+        "ms": 7.555551,
+        "complete": true,
+        "bytes": 7207
+      }
+    ]
+  },
+  "acceptance": {
+    "all_existing_top3_anchors_preserved": true,
+    "fastapi_new_top3": true
+  },
+  "comparator": {
+    "version": "1.108.473",
+    "rows": [
+      {
+        "repo": "expressjs/express",
+        "commit": "1faf228935aa0a13111f92c28ee795be64ce3f0f",
+        "query": "router route handler",
+        "jcodemunch_live": 506,
+        "jcodemunch_search": 212,
+        "jcodemunch_sources": [
+          95,
+          108,
+          91
+        ],
+        "jcodemunch_paths": [
+          "lib/express.js",
+          "lib/router/route.js",
+          "lib/express.js"
+        ],
+        "jcodemunch_source_status": [
+          "exact",
+          "exact",
+          "exact"
+        ],
+        "jcodemunch_anchor_matches": [],
+        "expanded_to_five": {
+          "live": 808,
+          "source_status": [
+            "exact",
+            "exact",
+            "exact",
+            "exact",
+            "exact"
+          ],
+          "anchor_matches": []
+        }
+      },
+      {
+        "repo": "expressjs/express",
+        "commit": "1faf228935aa0a13111f92c28ee795be64ce3f0f",
+        "query": "middleware",
+        "jcodemunch_live": 633,
+        "jcodemunch_search": 213,
+        "jcodemunch_sources": [
+          90,
+          240,
+          90
+        ],
+        "jcodemunch_paths": [
+          "lib/application.js",
+          "lib/middleware/init.js",
+          "lib/application.js"
+        ],
+        "jcodemunch_source_status": [
+          "exact",
+          "exact",
+          "exact"
+        ],
+        "jcodemunch_anchor_matches": [],
+        "expanded_to_five": {
+          "live": 1378,
+          "source_status": [
+            "exact",
+            "exact",
+            "exact",
+            "exact",
+            "exact"
+          ],
+          "anchor_matches": [
+            {
+              "rank": 4,
+              "path": "lib/application.js",
+              "lines": [
+                227,
+                227
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "repo": "expressjs/express",
+        "commit": "1faf228935aa0a13111f92c28ee795be64ce3f0f",
+        "query": "error exception",
+        "jcodemunch_live": 645,
+        "jcodemunch_search": 209,
+        "jcodemunch_sources": [
+          95,
+          115,
+          226
+        ],
+        "jcodemunch_paths": [
+          "lib/response.js",
+          "lib/response.js",
+          "lib/router/layer.js"
+        ],
+        "jcodemunch_source_status": [
+          "exact",
+          "exact",
+          "exact"
+        ],
+        "jcodemunch_anchor_matches": [
+          {
+            "rank": 3,
+            "path": "lib/router/layer.js",
+            "lines": [
+              71,
+              71
+            ]
+          }
+        ],
+        "expanded_to_five": {
+          "live": 1570,
+          "source_status": [
+            "exact",
+            "exact",
+            "exact",
+            "exact",
+            "exact"
+          ],
+          "anchor_matches": [
+            {
+              "rank": 3,
+              "path": "lib/router/layer.js",
+              "lines": [
+                71,
+                71
+              ]
+            },
+            {
+              "rank": 4,
+              "path": "lib/application.js",
+              "lines": [
+                647,
+                647
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "repo": "expressjs/express",
+        "commit": "1faf228935aa0a13111f92c28ee795be64ce3f0f",
+        "query": "request response",
+        "jcodemunch_live": 990,
+        "jcodemunch_search": 243,
+        "jcodemunch_sources": [
+          212,
+          429,
+          106
+        ],
+        "jcodemunch_paths": [
+          "lib/router/layer.js",
+          "lib/router/route.js",
+          "lib/router/index.js"
+        ],
+        "jcodemunch_source_status": [
+          "exact",
+          "exact",
+          "exact"
+        ],
+        "jcodemunch_anchor_matches": [],
+        "expanded_to_five": {
+          "live": 2562,
+          "source_status": [
+            "exact",
+            "exact",
+            "exact",
+            "exact",
+            "exact"
+          ],
+          "anchor_matches": []
+        }
+      },
+      {
+        "repo": "expressjs/express",
+        "commit": "1faf228935aa0a13111f92c28ee795be64ce3f0f",
+        "query": "param bind",
+        "jcodemunch_live": 942,
+        "jcodemunch_search": 201,
+        "jcodemunch_sources": [
+          317,
+          210,
+          214
+        ],
+        "jcodemunch_paths": [
+          "lib/router/index.js",
+          "lib/router/index.js",
+          "lib/router/layer.js"
+        ],
+        "jcodemunch_source_status": [
+          "exact",
+          "exact",
+          "exact"
+        ],
+        "jcodemunch_anchor_matches": [],
+        "expanded_to_five": {
+          "live": 1527,
+          "source_status": [
+            "exact",
+            "exact",
+            "exact",
+            "exact",
+            "exact"
+          ],
+          "anchor_matches": []
+        }
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "commit": "a64dfbbd21a445288ff583d58e1f646fe6baf3af",
+        "query": "router route handler",
+        "jcodemunch_live": 1782,
+        "jcodemunch_search": 275,
+        "jcodemunch_sources": [
+          403,
+          484,
+          620
+        ],
+        "jcodemunch_paths": [
+          "fastapi/routing.py",
+          "fastapi/routing.py",
+          "fastapi/routing.py"
+        ],
+        "jcodemunch_source_status": [
+          "exact",
+          "source_does_not_match_full_span",
+          "exact"
+        ],
+        "jcodemunch_anchor_matches": [],
+        "expanded_to_five": {
+          "live": 2139,
+          "source_status": [
+            "exact",
+            "source_does_not_match_full_span",
+            "exact",
+            "exact",
+            "exact"
+          ],
+          "anchor_matches": []
+        }
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "commit": "a64dfbbd21a445288ff583d58e1f646fe6baf3af",
+        "query": "middleware",
+        "jcodemunch_live": 1304,
+        "jcodemunch_search": 327,
+        "jcodemunch_sources": [
+          634,
+          136,
+          207
+        ],
+        "jcodemunch_paths": [
+          "fastapi/applications.py",
+          "tests/test_dependency_contextmanager.py",
+          "fastapi/middleware/asyncexitstack.py"
+        ],
+        "jcodemunch_source_status": [
+          "exact",
+          "exact",
+          "source_does_not_match_full_span"
+        ],
+        "jcodemunch_anchor_matches": [
+          {
+            "rank": 1,
+            "path": "fastapi/applications.py",
+            "lines": [
+              4718,
+              4718
+            ]
+          }
+        ],
+        "expanded_to_five": {
+          "live": 2124,
+          "source_status": [
+            "exact",
+            "exact",
+            "source_does_not_match_full_span",
+            "exact",
+            "exact"
+          ],
+          "anchor_matches": [
+            {
+              "rank": 1,
+              "path": "fastapi/applications.py",
+              "lines": [
+                4718,
+                4718
+              ]
+            },
+            {
+              "rank": 4,
+              "path": "fastapi/applications.py",
+              "lines": [
+                1067,
+                1067
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "commit": "a64dfbbd21a445288ff583d58e1f646fe6baf3af",
+        "query": "error exception",
+        "jcodemunch_live": 762,
+        "jcodemunch_search": 241,
+        "jcodemunch_sources": [
+          168,
+          173,
+          180
+        ],
+        "jcodemunch_paths": [
+          "fastapi/exception_handlers.py",
+          "fastapi/exception_handlers.py",
+          "fastapi/exceptions.py"
+        ],
+        "jcodemunch_source_status": [
+          "exact",
+          "exact",
+          "exact"
+        ],
+        "jcodemunch_anchor_matches": [
+          {
+            "rank": 1,
+            "path": "fastapi/exception_handlers.py",
+            "lines": [
+              23,
+              23
+            ]
+          }
+        ],
+        "expanded_to_five": {
+          "live": 1119,
+          "source_status": [
+            "exact",
+            "exact",
+            "exact",
+            "exact",
+            "exact"
+          ],
+          "anchor_matches": [
+            {
+              "rank": 1,
+              "path": "fastapi/exception_handlers.py",
+              "lines": [
+                23,
+                23
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "commit": "a64dfbbd21a445288ff583d58e1f646fe6baf3af",
+        "query": "request response",
+        "jcodemunch_live": 4199,
+        "jcodemunch_search": 304,
+        "jcodemunch_sources": [
+          566,
+          3140,
+          189
+        ],
+        "jcodemunch_paths": [
+          "fastapi/routing.py",
+          "fastapi/routing.py",
+          "fastapi/exception_handlers.py"
+        ],
+        "jcodemunch_source_status": [
+          "exact",
+          "exact",
+          "exact"
+        ],
+        "jcodemunch_anchor_matches": [],
+        "expanded_to_five": {
+          "live": 8310,
+          "source_status": [
+            "exact",
+            "exact",
+            "exact",
+            "exact",
+            "exact"
+          ],
+          "anchor_matches": []
+        }
+      },
+      {
+        "repo": "fastapi/fastapi",
+        "commit": "a64dfbbd21a445288ff583d58e1f646fe6baf3af",
+        "query": "param bind",
+        "jcodemunch_live": 554,
+        "jcodemunch_search": 205,
+        "jcodemunch_sources": [
+          110,
+          119,
+          120
+        ],
+        "jcodemunch_paths": [
+          "fastapi/openapi/models.py",
+          "fastapi/dependencies/utils.py",
+          "fastapi/params.py"
+        ],
+        "jcodemunch_source_status": [
+          "exact",
+          "exact",
+          "exact"
+        ],
+        "jcodemunch_anchor_matches": [],
+        "expanded_to_five": {
+          "live": 911,
+          "source_status": [
+            "exact",
+            "exact",
+            "exact",
+            "exact",
+            "exact"
+          ],
+          "anchor_matches": []
+        }
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "commit": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+        "query": "router route handler",
+        "jcodemunch_live": 958,
+        "jcodemunch_search": 279,
+        "jcodemunch_sources": [
+          202,
+          323,
+          154
+        ],
+        "jcodemunch_paths": [
+          "routergroup.go",
+          "routergroup.go",
+          "routergroup.go"
+        ],
+        "jcodemunch_source_status": [
+          "exact",
+          "exact",
+          "exact"
+        ],
+        "jcodemunch_anchor_matches": [],
+        "expanded_to_five": {
+          "live": 1268,
+          "source_status": [
+            "exact",
+            "exact",
+            "exact",
+            "exact",
+            "exact"
+          ],
+          "anchor_matches": []
+        }
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "commit": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+        "query": "middleware",
+        "jcodemunch_live": 1168,
+        "jcodemunch_search": 207,
+        "jcodemunch_sources": [
+          289,
+          389,
+          283
+        ],
+        "jcodemunch_paths": [
+          "middleware_test.go",
+          "middleware_test.go",
+          "utils_test.go"
+        ],
+        "jcodemunch_source_status": [
+          "exact",
+          "exact",
+          "exact"
+        ],
+        "jcodemunch_anchor_matches": [],
+        "expanded_to_five": {
+          "live": 1640,
+          "source_status": [
+            "exact",
+            "exact",
+            "exact",
+            "exact",
+            "exact"
+          ],
+          "anchor_matches": []
+        }
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "commit": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+        "query": "error exception",
+        "jcodemunch_live": 557,
+        "jcodemunch_search": 241,
+        "jcodemunch_sources": [
+          118,
+          99,
+          99
+        ],
+        "jcodemunch_paths": [
+          "errors.go",
+          "errors.go",
+          "errors.go"
+        ],
+        "jcodemunch_source_status": [
+          "exact",
+          "exact",
+          "exact"
+        ],
+        "jcodemunch_anchor_matches": [
+          {
+            "rank": 1,
+            "path": "errors.go",
+            "lines": [
+              34,
+              34
+            ]
+          }
+        ],
+        "expanded_to_five": {
+          "live": 759,
+          "source_status": [
+            "exact",
+            "exact",
+            "exact",
+            "exact",
+            "exact"
+          ],
+          "anchor_matches": [
+            {
+              "rank": 1,
+              "path": "errors.go",
+              "lines": [
+                34,
+                34
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "commit": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+        "query": "request response",
+        "jcodemunch_live": 1074,
+        "jcodemunch_search": 289,
+        "jcodemunch_sources": [
+          191,
+          167,
+          427
+        ],
+        "jcodemunch_paths": [
+          "render/redirect.go",
+          "gin.go",
+          "response_writer.go"
+        ],
+        "jcodemunch_source_status": [
+          "exact",
+          "exact",
+          "exact"
+        ],
+        "jcodemunch_anchor_matches": [
+          {
+            "rank": 3,
+            "path": "response_writer.go",
+            "lines": [
+              20,
+              20
+            ]
+          }
+        ],
+        "expanded_to_five": {
+          "live": 1265,
+          "source_status": [
+            "exact",
+            "exact",
+            "exact",
+            "exact",
+            "exact"
+          ],
+          "anchor_matches": [
+            {
+              "rank": 3,
+              "path": "response_writer.go",
+              "lines": [
+                20,
+                20
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "repo": "gin-gonic/gin",
+        "commit": "75ccf94d605a05fe24817fc2f166f6f2959d5cea",
+        "query": "param bind",
+        "jcodemunch_live": 642,
+        "jcodemunch_search": 251,
+        "jcodemunch_sources": [
+          73,
+          176,
+          142
+        ],
+        "jcodemunch_paths": [
+          "tree.go",
+          "binding/form_mapping.go",
+          "tree.go"
+        ],
+        "jcodemunch_source_status": [
+          "exact",
+          "exact",
+          "exact"
+        ],
+        "jcodemunch_anchor_matches": [],
+        "expanded_to_five": {
+          "live": 878,
+          "source_status": [
+            "exact",
+            "exact",
+            "exact",
+            "exact",
+            "exact"
+          ],
+          "anchor_matches": []
+        }
+      }
+    ]
+  },
+  "summary": {
+    "baseline": {
+      "top3_matches": 4,
+      "top5_matches": 4,
+      "top3_tokens": 5625,
+      "top5_json_tokens": 9837,
+      "top5_auto_tokens": 9791
+    },
+    "candidate": {
+      "top3_matches": 6,
+      "top5_matches": 6,
+      "top3_tokens": 5619,
+      "top5_json_tokens": 9236,
+      "top5_auto_tokens": 9236
+    },
+    "comparator": {
+      "top3_matches": 5,
+      "tokens": 16716,
+      "noncontiguous_source_bodies": 2
+    },
+    "comparator_five_source_check": {
+      "matches": 6,
+      "tokens": 28258,
+      "noncontiguous_source_bodies": 2
+    }
+  },
+  "heldout_baseline": {
+    "binary_sha256": "abb665a3b8ef5082c5adb80f57c249b8051b839ea9450ae668e3d0ec70fbe093",
+    "rows": [
+      {
+        "id": "listener-removal",
+        "matches": [],
+        "bytes": 3382,
+        "tokens": 447,
+        "paths": [
+          "src/middleware/redux.ts",
+          "src/middleware/devtools.ts",
+          "src/vanilla.ts"
+        ]
+      },
+      {
+        "id": "eager-listener-values",
+        "matches": [
+          {
+            "rank": 2,
+            "path": "src/middleware/subscribeWithSelector.ts",
+            "lines": [
+              63,
+              64
+            ]
+          }
+        ],
+        "bytes": 3390,
+        "tokens": 431,
+        "paths": [
+          "tests/vanilla/subscribe.test.tsx",
+          "src/middleware/subscribeWithSelector.ts",
+          "tests/persistSync.test.tsx"
+        ]
+      },
+      {
+        "id": "eager-listener-test",
+        "matches": [
+          {
+            "rank": 1,
+            "path": "tests/vanilla/subscribe.test.tsx",
+            "lines": [
+              129,
+              132
+            ]
+          }
+        ],
+        "bytes": 3390,
+        "tokens": 431,
+        "paths": [
+          "tests/vanilla/subscribe.test.tsx",
+          "src/middleware/subscribeWithSelector.ts",
+          "tests/persistSync.test.tsx"
+        ]
+      }
+    ]
+  },
+  "verification": {
+    "cwd": "/Users/macbook/.codex-workspaces/worktrees/ios-0a77bea0-e585-4240-8b57-a187bff11dd0/astrograph",
+    "source_revision": "675dd989beb0712942f453b4d0a20e5320475638",
+    "commands": [
+      {
+        "command": "cargo fmt --all -- --check",
+        "exit_code": 0
+      },
+      {
+        "command": "cargo clippy --locked --all-targets -- -D warnings",
+        "exit_code": 0
+      },
+      {
+        "command": "cargo build --locked --release",
+        "exit_code": 0
+      },
+      {
+        "command": "cargo test --locked",
+        "exit_code": 0,
+        "result": "19 unit + 4 cache + 8 end-to-end tests passed"
+      },
+      {
+        "command": "python3 -X utf8 rust/tests/worktrees.py target/release/astrograph -v",
+        "exit_code": 0,
+        "result": "16 cases, 1 non-UTF-8 filename skip"
+      },
+      {
+        "command": "python3 -X utf8 rust/tests/worktrees.py target/debug/astrograph -v",
+        "exit_code": 0,
+        "result": "16 cases, 1 non-UTF-8 filename skip; rerun after final cargo build replaced the executable",
+        "binary_sha256": "6c95452ec019b4d90e5cba5d0cc8183dd7ec45a08c6e98d9bdb13957fca2a914"
+      },
+      {
+        "command": "python3 -B benchmarks/selected_stdio.py target/release/astrograph",
+        "exit_code": 0,
+        "result": "scan and persistent modes passed"
+      },
+      {
+        "command": "python3 -B rust/tests/native_stdio.py target/release/astrograph",
+        "exit_code": 0,
+        "result": "31 frozen stdio observations matched"
+      },
+      {
+        "command": "git diff --check",
+        "exit_code": 0
+      },
+      {
+        "command": "cargo build --locked",
+        "exit_code": 0
+      }
+    ],
+    "selected_invariant": "Checkout isolation, path containment and repeatable ordering: test_checkout_isolation_and_tied_hit_limits"
+  }
+}

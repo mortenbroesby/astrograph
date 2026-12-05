@@ -1,8 +1,8 @@
 """Count actual JCodeMunch MCP content and validate retrieved source on pinned inputs."""
+import argparse
 import json
 import os
 from pathlib import Path
-import sys
 import subprocess
 
 from jcodemunch_mcp.encoding.decoder import decode
@@ -47,11 +47,18 @@ def grade(root, fetched, anchors):
 
 
 def main():
-    work = Path(sys.argv[1]).resolve()
-    binary = Path(sys.argv[2]).resolve()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("work", type=Path)
+    parser.add_argument("binary", type=Path)
+    parser.add_argument("astrograph_results", type=Path)
+    parser.add_argument("--source-limit", type=int, choices=(3, 5), default=3,
+                        help="Expand three sources for the published protocol, or five for a depth check.")
+    args = parser.parse_args()
+    work = args.work.resolve()
+    binary = args.binary.resolve()
     manifest = json.loads((work / "tasks.json").read_text())
     reference = json.loads((work / "jcm_reference.json").read_text())
-    records = json.loads(Path(sys.argv[3]).read_text())
+    records = json.loads(args.astrograph_results.read_text())
     anchors = json.loads(Path(__file__).with_name("anchors.json").read_text())
     rows = {(row["repo"],row["query"]): row for row in records["rows"]}
     assert subprocess.check_output([binary,"--version"],text=True).split()[-1] == reference["jcodemunch_version"]
@@ -80,7 +87,7 @@ def main():
 
                 search = call("search_symbols", query=query, max_results=5)
                 results = payload(search)["results"]
-                sources = [call("get_symbol_source", symbol_id=hit["id"]) for hit in results[:3]]
+                sources = [call("get_symbol_source", symbol_id=hit["id"]) for hit in results[:args.source_limit]]
                 fetched = list(map(payload, sources))
                 evidence, statuses = grade(root, fetched, expected)
                 rows[(repo["id"],query)].update(
@@ -90,6 +97,8 @@ def main():
                     jcodemunch_source_status=statuses, jcodemunch_anchor_matches=evidence,
                 )
     records["jcodemunch_version"] = reference["jcodemunch_version"]
+    if args.source_limit != 3:
+        records["jcodemunch_source_limit"] = args.source_limit
     print(json.dumps(records,indent=2))
 
 
