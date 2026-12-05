@@ -2387,5 +2387,37 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "select-enclosing-handler-excerpt",
+    "status": "approved",
+    "depends_on": [
+      "pair-control-use-with-handler"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Return sufficient evidence from a correctly ranked file",
+      "observed_gap": "For the FastAPI error exception query, the selected handler file starts at line 25. Its implementing function begins at line 20 and the labelled return at line 23 is absent.",
+      "developer_benefit": "Read the handler and the response it returns together in the first lookup.",
+      "priority": "First within-file evidence change after control-to-handler pairing."
+    },
+    "goal": "In shared lexical retrieval, let a Python free-text hit beginning inside a short named function include the enclosing header and implementation in the selected file.",
+    "acceptance": [
+      "For the documented FastAPI case, use independently labelled current source: the excerpt from fastapi/exception_handlers.py must include the complete request_validation_exception_handler at lines 20–26 of the pinned tree. Exercise this same boundary through a small original fixture with a multiline signature, non-ASCII text and CRLF. Assert path, one-based lines, half-open byte offsets and exact bytes from disk.",
+      "Choose the excerpt after file ranking. Keep the same ordered file paths, result count, request byte limit and coverage reporting for the regression queries. The replacement must fit the original excerpt’s line and byte lengths and the existing per-excerpt cap. If the enclosing header, implementation and matched evidence within that function cannot fit or the boundary is uncertain, retain the original excerpt.",
+      "Protect the exact-expression lookup exception_handlers[key] whose assignment at pinned line 1031 the earlier probe dropped. Exercise a long function where the header would displace a matched expression, a second adjacent function and an explicit test/example query. Assert the requested evidence survives and no adjacent implementation is attributed to the selected function.",
+      "Use the shared lexical path for CLI and MCP. Verify the fixture through both public adapters at identical limits, preserve freshness after inserting a line, and confirm the other worktree still returns its own original bytes. Run focused regression and existing gates. Wider held-out quality and agent-session measures follow implementation."
+    ],
+    "specs": [
+      "openspec/changes/execute-competitive-code-intelligence/specs/grounded-journey-comparison/spec.md",
+      "benchmarks/jcodemunch-matched/algorithm-investigation.md"
+    ],
+    "write_roots": [
+      "src/search.rs",
+      "rust/tests/worktrees.py",
+      "rust/tests/native_cli.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
