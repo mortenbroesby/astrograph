@@ -25,7 +25,7 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 
 | Priority | Backlog record | Decision or deliverable | Queue contract | Specification or change |
 | --- | --- | --- | --- | --- |
-| P0 | [#174](backlog/174.md#direct-caller-traversal) | Qualify direct caller parity and source-verified edges | Scope the direct-caller contract from the Express pilot | [Traversal trial](backlog/174.md#direct-caller-traversal) |
+| P0 | [#174](backlog/174.md#direct-caller-traversal) | Qualify direct caller parity and source-verified edges | `qualify-direct-caller-parity` | [Traversal trial](backlog/174.md#direct-caller-traversal) |
 | P1 | [#225](backlog/225.md) | Turn the recovered Restart evidence into a complete, cited explanation | Scope the next experiment from the [handler recovery results](../benchmarks/frontend-lab/control-source-continuation/limit-recovery.md) | [Developer journey](../openspec/changes/trace-frontend-behavior/tasks.md#33-complete-the-developer-journey-in-ordinary-codex) |
 | P1 | [#230](backlog/230.md) | Verify portable source identity and private cache behavior | `portable-source-cache` | [Design](../specs/architecture/README.md) |
 | P2 | [#231](backlog/231.md) | Compare binding infrastructure before expanding supported syntax | `binding-infrastructure-trial` | [Design](../openspec/changes/verify-local-import-step/design.md) |
