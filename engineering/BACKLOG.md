@@ -10,8 +10,8 @@ GitHub Issues is the inbox. Use the [issue template](../.github/ISSUE_TEMPLATE/i
 
 P0 is the highest priority. Read top to bottom within each tier. Issue titles retain their historical priorities. This table owns the current order.
 
-- **P0 — current outcome.** Demonstrate naturally selected, complete and grounded Codex evidence at lower all-attempt cost. The matched baseline informs the next bounded experiment.
-- **P1 — next product work and prerequisites.** Help ordinary Codex cite the verified Restart connection after receiving it. Qualify the known cases before advancing to fresh questions or a matched comparison. A public composed operation requires a separate decision.
+- **P0 — current outcome.** Match jCodeMunch's code-traversal workflows and demonstrate any improvement against the same source, query and budget. Begin with direct callers of a selected declaration.
+- **P1 — next product work and prerequisites.** Carry verified relationships into a complete, cited answer in ordinary Codex. The Restart and Bass cases remain the first downstream checks.
 - **P2 — supporting work.** Advance when the higher-priority journey needs the result.
 - **P3 — conditional engineering work.** Review when a concrete integration or dependency decision needs evidence.
 - **P4 — parked work.** Reconsider when a measured product limitation or changed owner priority justifies the experiment.
@@ -25,8 +25,8 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 
 | Priority | Backlog record | Decision or deliverable | Queue contract | Specification or change |
 | --- | --- | --- | --- | --- |
+| P0 | [#174](backlog/174.md#direct-caller-traversal) | Qualify direct caller parity and source-verified edges | Scope the direct-caller contract from the Express pilot | [Traversal trial](backlog/174.md#direct-caller-traversal) |
 | P1 | [#225](backlog/225.md) | Turn the recovered Restart evidence into a complete, cited explanation | Scope the next experiment from the [handler recovery results](../benchmarks/frontend-lab/control-source-continuation/limit-recovery.md) | [Developer journey](../openspec/changes/trace-frontend-behavior/tasks.md#33-complete-the-developer-journey-in-ordinary-codex) |
-| P1 | [#174](backlog/174.md) | Establish comparable Stage 0 baselines | `native-baselines` | [Design](../openspec/changes/replay-comparator-evidence/design.md) |
 | P1 | [#230](backlog/230.md) | Verify portable source identity and private cache behavior | `portable-source-cache` | [Design](../specs/architecture/README.md) |
 | P2 | [#231](backlog/231.md) | Compare binding infrastructure before expanding supported syntax | `binding-infrastructure-trial` | [Design](../openspec/changes/verify-local-import-step/design.md) |
 | P2 | [#245](backlog/245.md) | Distribute the same binary through Homebrew after npm | `macos-homebrew-retrieval` | [Design](../specs/implementation/native-distribution.md) |
