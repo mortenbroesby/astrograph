@@ -14,6 +14,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "benchmarks"))
 from mcp_client import batch_replies, batch_requests, initialize
+from native_cli import main as verify_native_cli
 from selected_stdio import Stdio
 
 
@@ -51,6 +52,11 @@ def search_results(binary, checkout, query, limits, *, cache=None, **arguments):
 def searches(binary, checkout, query, limits):
     return [json.loads(result["content"][0]["text"])
             for result in search_results(binary, checkout, query, limits)]
+
+
+class DirectCliTests(unittest.TestCase):
+    def test_public_retrieval_arguments(self):
+        verify_native_cli(Path(sys.argv[1]).resolve())
 
 
 class WorktreeSearchTests(unittest.TestCase):
