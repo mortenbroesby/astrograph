@@ -132,12 +132,17 @@ def prerequisites(contract):
     value = contract.get("prerequisites", {})
     checked(isinstance(value, dict) and set(value) <= {"implementer", "verifier"},
             "Invalid prerequisite roles.")
-    for fields in value.values():
-        checked(isinstance(fields, dict) and set(fields) <= {"executables", "readable_files"},
+    for role, fields in value.items():
+        allowed = {"executables", "readable_files"}
+        if role == "verifier":
+            allowed.add("candidate_replay")
+        checked(isinstance(fields, dict) and set(fields) <= allowed,
                 "Invalid prerequisite fields.")
         for kind, names in fields.items():
             checked(isinstance(names, list) and len(names) <= 16,
                     "Invalid prerequisite list.")
+            if kind == "candidate_replay":
+                checked(len(names) == 2, "Expected a replay receipt and binary path.")
             for name in names:
                 checked(isinstance(name, str) and 0 < len(name) <= 256,
                         "Invalid prerequisite name.")
@@ -169,12 +174,48 @@ def probe_environment_options(environment):
 
 
 # This program comes only from the installed trusted controller. Open inputs
-# without reading bytes; O_NONBLOCK prevents a declared FIFO from hanging.
-PREREQUISITE_PROBE = '''import json, os, shutil, stat, sys
+# without running them; O_NONBLOCK prevents a declared FIFO from hanging.
+PREREQUISITE_PROBE = '''import hashlib, json, os, shutil, stat, sys
 fields, environment = json.loads(sys.argv[1])
 os.environ.clear()
 os.environ.update(environment)
 failed = []
+if "candidate_replay" in fields:
+    receipt, binary = fields.pop("candidate_replay")
+    def regular_file(path, limit):
+        stream = os.fdopen(os.open(path, os.O_RDONLY | os.O_NONBLOCK), "rb")
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= limit:
+            stream.close()
+            raise ValueError("invalid input")
+        return stream
+    try:
+        with regular_file(receipt, 1048576) as stream:
+            raw = stream.read(1048577)
+        if len(raw) > 1048576:
+            raise ValueError("oversized receipt")
+        data = json.loads(raw)
+        if not isinstance(data, dict) or data.get("candidate") != sys.argv[2]:
+            raise ValueError("stale receipt")
+    except (OSError, ValueError, RecursionError):
+        failed.append(["candidate_replay", 0])
+    else:
+        try:
+            with regular_file(binary, 256 * 1024 * 1024) as stream:
+                remaining = min(os.fstat(stream.fileno()).st_size, 256 * 1024 * 1024)
+                digest = hashlib.sha256()
+                while remaining:
+                    chunk = stream.read(min(remaining, 1048576))
+                    if not chunk:
+                        raise ValueError("binary changed")
+                    digest.update(chunk)
+                    remaining -= len(chunk)
+                if stream.read(1):
+                    raise ValueError("binary changed")
+            if digest.hexdigest() != data.get("binary_sha256"):
+                raise ValueError("binary mismatch")
+        except (OSError, ValueError):
+            failed.append(["candidate_replay", 1])
 for kind, names in fields.items():
     for index, name in enumerate(names):
         good = False
@@ -196,14 +237,14 @@ print(json.dumps({"failed": failed}, separators=(",", ":")))
 PROBE_SECONDS = 10
 
 
-def probe_prerequisites(fields, role, lock_fd):
+def probe_prerequisites(fields, role, lock_fd, candidate=""):
     """Run a bounded fixed probe through the same built-in native role profile."""
     environment = probe_environment()
     command = ["codex", "sandbox", "-P", role_profile(role), "--include-managed-config",
                "-c", "sandbox_workspace_write.network_access=false",
                *probe_environment_options(environment), "--cd", str(Path.cwd()), "--",
                sys.executable, "-I", "-S", "-B", "-c", PREREQUISITE_PROBE,
-               json.dumps([fields, environment])]
+               json.dumps([fields, environment]), candidate]
     deadline = time.monotonic() + PROBE_SECONDS
     launch = [sys.executable, "-I", "-B", __file__, "_guarded_exec", str(deadline), str(lock_fd), *command]
     try:
@@ -242,7 +283,7 @@ def preflight(path, state, role, lock_fd):
     fields = prerequisites(state["contract"]).get(role)
     if not fields or not any(fields.values()):
         return False
-    reason, failed = probe_prerequisites(fields, role, lock_fd)
+    reason, failed = probe_prerequisites(fields, role, lock_fd, state.get("candidate", ""))
     if reason:
         # Only controller-owned codes and declaration indices, never raw output,
         # paths, environment or input bytes. Keep failures outside attempt history.
