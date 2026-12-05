@@ -192,6 +192,13 @@ def check_contract(binary):
         "required": ["path", "name"],
         "additionalProperties": False,
     }
+    # Freeze all incoming observations while checking the additive outgoing schema.
+    hierarchy = actual["schemas"]["get_call_hierarchy"]
+    prior = expected["schemas"]["get_call_hierarchy"]
+    assert hierarchy["inputSchema"]["properties"]["direction"]["enum"] == ["callers", "callees"]
+    assert "exact source and destination evidence" in hierarchy["description"]
+    hierarchy["inputSchema"]["properties"]["direction"]["enum"] = ["callers"]
+    hierarchy["description"] = prior["description"]
     differences = sorted(key for key in actual.keys() | expected.keys()
                          if key not in actual or key not in expected or actual[key] != expected[key])
     assert not differences, f"stdio contract differs at {differences}"

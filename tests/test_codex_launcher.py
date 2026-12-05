@@ -44,7 +44,7 @@ class LauncherTest(unittest.TestCase):
                     config = tomllib.loads(args[index + 1])["mcp_servers"]["astrograph"]
                     self.assertEqual(config["command"], str(binary.resolve()))
                     self.assertEqual(config["args"], ["serve", "--root", str(checkout.resolve())])
-                    self.assertEqual(config["enabled_tools"], ["search_code", "read_selected", "follow_import", "get_call_hierarchy", "read_source"])
+                    self.assertEqual(config["enabled_tools"], ["search_code", "read_selected", "follow_import", "get_call_hierarchy", "read_source", "find_declaration"])
                     self.assertEqual(config["disabled_tools"], [])
                     self.assertEqual(args[:index] + args[index + 2:], forwarded)
 
@@ -107,7 +107,7 @@ def probe(launcher, checkout, runtime, previous):
         inventory = ask(3, "mcpServerStatus/list", dict(threadId=thread, serverName="astrograph"))
         server, = [entry for entry in inventory["data"] if entry["name"] == "astrograph"]
         names = set(server["tools"])
-        expected = OLD_TOOLS if previous else OLD_TOOLS | {"follow_import", "get_call_hierarchy", "read_source"}
+        expected = OLD_TOOLS if previous else OLD_TOOLS | {"follow_import", "get_call_hierarchy", "read_source", "find_declaration"}
         if names != expected:
             raise AssertionError((names, expected))
         print("Codex discovered", sorted(names), flush=True)
@@ -121,6 +121,29 @@ def probe(launcher, checkout, runtime, previous):
         check_endpoint(result["import"], checkout, "ui.ts", IMPORT)
         check_endpoint(result["destination"], checkout, "game.ts", DECLARATION)
         print("PASS installed Codex follow_import resolved both exact source endpoints")
+        def outgoing(number, path, text):
+            reply = ask(number, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
+                        tool="find_declaration", arguments=dict(path="ui.ts", name="caller")))
+            result = json.loads(reply["content"][0]["text"])
+            hit, = result["hits"]
+            check_endpoint(hit, checkout, "ui.ts", text)
+            reply = ask(number + 1, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
+                        tool="get_call_hierarchy", arguments=dict(repo=str(checkout),
+                        symbol_id="ui.ts::caller#function", direction="callees")))
+            result = json.loads(reply["content"][0]["text"])
+            check_endpoint(result["source"], checkout, "ui.ts", text)
+            row, = result["callees"]
+            assert row["status"] == "resolved", row
+            check_endpoint(row["call_site"], checkout, "ui.ts", b"local()")
+            check_endpoint(row["destination"], checkout, path, DECLARATION)
+
+        outgoing(20, "game.ts", b"function caller() { return local(); }")
+        print("PASS installed Codex find_declaration and outgoing exact endpoints")
+        source = checkout / "ui.ts"
+        source.write_bytes(source.read_bytes().replace(b"'./game'", b"'./next'"))
+        outgoing(22, "next.ts", b"function caller() { return local(); }")
+        print("PASS installed Codex declaration and outgoing follow current edited source")
+        source.write_bytes(source.read_bytes().replace(b"'./next'", b"'./game'"))
         reply = ask(5, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
                     tool="get_call_hierarchy", arguments=dict(repo=str(checkout),
                     symbol_id="game.ts::target#function", direction="callers", depth=1, format="json")))
@@ -176,6 +199,7 @@ def live(binary, codex):
         prefix = "// café\r\n".encode()
         (checkout / "ui.ts").write_bytes(prefix + IMPORT + b"\r\nfunction caller() { return local(); }\r\n")
         (checkout / "game.ts").write_bytes(prefix + b"export " + DECLARATION + b"\r\n")
+        (checkout / "next.ts").write_bytes(prefix + b"// redirected destination\r\nexport " + DECLARATION + b"\r\n")
         probe(launcher, checkout, root / "previous", previous=True)
         probe(launcher, checkout, root / "current", previous=False)
 

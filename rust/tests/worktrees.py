@@ -60,6 +60,114 @@ class DirectCliTests(unittest.TestCase):
 
 
 class WorktreeSearchTests(unittest.TestCase):
+    def test_direct_callees_shadows_ambiguity_and_limits(self):
+        (self.left / "ambiguous.ts").write_text("export function target() {}")
+        (self.left / "ambiguous.js").write_text("export function target() {}")
+        path = self.left / "ui.ts"
+        source = ("import { target } from './ambiguous';\n"
+                  "function local() { return 'outer'; }\n"
+                  "function selected() {\n"
+                  "  local(); target();\n"
+                  "  { const local = unknown; local(); }\n"
+                  "  { function local() { return 'shadow'; } local(); }\n"
+                  "  function nested() { local(); }\n"
+                  "}\n")
+        path.write_text(source)
+        with Stdio(self.binary, self.left) as server:
+            args = dict(repo=str(self.left), symbol_id="ui.ts::selected#function", direction="callees")
+            result = server.call("get_call_hierarchy", args)
+            rows = result["callees"]
+            self.assertEqual([row["status"] for row in rows],
+                             ["resolved", "unresolved", "unresolved", "resolved"])
+            self.assertEqual(rows[0]["destination"]["excerpt"], "function local() { return 'outer'; }")
+            self.assertEqual(rows[3]["destination"]["excerpt"], "function local() { return 'shadow'; }")
+            self.assertNotEqual(rows[0]["destination"]["start_byte"], rows[3]["destination"]["start_byte"])
+            self.assertTrue(rows[1]["reason"])
+            self.assertTrue(rows[2]["reason"])
+            for invalid in [dict(direction="sideways"), dict(depth=2), dict(depth=True), dict(extra=1)]:
+                with self.assertRaises(ValueError):
+                    server.call("get_call_hierarchy", args | invalid)
+            path.write_text("function selected() {" + "missing();" * 1001 + "}")
+            with self.assertRaisesRegex(ValueError, "1000 call sites"):
+                server.call("get_call_hierarchy", args)
+            path.write_text("function selected() {}")
+            self.assertEqual(server.call("get_call_hierarchy", args)["callees"], [])
+            # Raw source and inner JSON fit, but the escaped MCP envelope does not.
+            path.write_text('function large() { return "' + '\\\\' * 160_000 +
+                            '"; } function selected() { large(); }')
+            with self.assertRaisesRegex(ValueError, "JSON result exceeds 1 MiB"):
+                server.call("get_call_hierarchy", args)
+            path.write_text("function selected() {}")
+            self.assertEqual(server.call("get_call_hierarchy", args)["callees"], [])
+
+    def test_direct_callees_exact_source_and_checkout_isolation(self):
+        # Labels come from fixture bytes, independently of parser coordinates.
+        from copy import deepcopy
+        prefix = "// café 梨 🍐\r\n".encode()
+        selected = (b"function selected() { local(); alias(); imported(); obj.local(); missing(); "
+                    b"function nested() { local(); } }")
+        local = b"function local() { return 1; }"
+        original = b"function remote() { return 'original'; }"
+        redirected = b"function remote() { return 'redirected'; }"
+        source = (prefix + b"import { remote as imported } from './old';\r\n" + local +
+                  b"\r\nconst alias = local;\r\n" + selected +
+                  b"\r\nfunction other() { function local() {} local(); }\r\n")
+        for root in (self.left, self.right):
+            (root / "ui.ts").write_bytes(source)
+            (root / "old.ts").write_bytes(prefix + b"export " + original)
+            (root / "new.ts").write_bytes(prefix + b"export " + redirected)
+
+        def endpoint(row, root, path, text):
+            data = (root / path).read_bytes()
+            start = data.index(text)
+            self.assertEqual(row, dict(path=path, start_byte=start, end_byte=start + len(text),
+                start_line=1 + data[:start].count(b"\n"),
+                end_line=1 + data[:start + len(text) - 1].count(b"\n"), excerpt=text.decode()))
+
+        def check(server, root, destination, declaration):
+            result = server.call("get_call_hierarchy", dict(repo=str(root),
+                symbol_id="ui.ts::selected#function", direction="callees", depth=1))
+            self.assertEqual(result["coverage"], "supported_subset")
+            endpoint(result["source"], root, "ui.ts", selected)
+            rows = result["callees"]
+            self.assertEqual(len(rows), 5)
+            for row, call, path, text in zip(rows[:3], [b"local()", b"alias()", b"imported()"],
+                    ["ui.ts", "ui.ts", destination], [local, local, declaration], strict=True):
+                self.assertEqual(row["status"], "resolved")
+                # local() appears first in its declaration, so label the call in the selected span.
+                data = (root / "ui.ts").read_bytes()
+                start = data.index(call, data.index(selected))
+                site = row["call_site"]
+                self.assertEqual(site["start_byte"], start)
+                self.assertEqual(site["end_byte"], start + len(call))
+                self.assertEqual(site["excerpt"], call.decode())
+                self.assertEqual(site["path"], "ui.ts")
+                self.assertEqual(site["start_line"], 1 + data[:start].count(b"\n"))
+                self.assertEqual(site["end_line"], site["start_line"])
+                endpoint(row["destination"], root, path, text)
+            for row in rows[3:]:
+                self.assertEqual(row["status"], "unresolved")
+                self.assertTrue(row["reason"])
+                self.assertNotIn("destination", row)
+            return rows
+
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            rows = check(left, self.left, "old.ts", original)
+            wrong = deepcopy(rows[2]["destination"])
+            wrong["path"] = "new.ts"
+            with self.assertRaises(AssertionError):
+                endpoint(wrong, self.left, "old.ts", original)
+            print("PASS exact-source oracle rejects disposable wrong destination")
+            (self.left / "ui.ts").write_bytes(source.replace(b"'./old'", b"'./new'"))
+            check(left, self.left, "new.ts", redirected)
+            check(right, self.right, "old.ts", original)
+            # Outgoing analysis reads the selected source and its destinations only.
+            # Unrelated source may exceed the incoming scan budget.
+            unrelated = b"//" + b" " * (512 * 1024 - 2)
+            for i in range(34):
+                (self.left / f"unrelated-{i:02}.ts").write_bytes(unrelated)
+            check(left, self.left, "new.ts", redirected)
+
     def setUp(self):
         self.binary = Path(sys.argv[1]).resolve()
         tmp = tempfile.TemporaryDirectory()
