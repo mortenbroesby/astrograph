@@ -45,6 +45,20 @@ class RunnerTest(unittest.TestCase):
                 with self.subTest(key=key), patch.dict(record, {key: wrong}), self.assertRaises(ValueError):
                     runner.supersede_claim(folder, state, "new")
                 self.assertFalse((folder / "claim.json").exists())
+            exhausted = dict(state, workspace="workspace", contract={"max_attempts": 1},
+                             attempts=[{"role": "verifier", "outcome": "review-rejected"}])
+            args = Mock(pr=7, role="verifier")
+            with patch.object(runner, "verified_review", side_effect=ValueError("rejected")):
+                def diagnose():
+                    return runner.diagnose_claim(exhausted, "workspace", args, {})
+                result = diagnose()
+                self.assertEqual(result["reason"], "reviewed-successor")
+                self.assertIn("supersede new", result["next_action"])
+                with patch.dict(receipt, claim="other"):
+                    self.assertIn("owner decision", diagnose()["next_action"])
+                with patch.dict(pr["head"], sha=tip):
+                    self.assertEqual(diagnose()["reason"], "successor-unconfirmed")
+                self.assertFalse((folder / "claim.json").exists())
             idle = runner.supersede_claim(folder, state, "new")
             responses["git/ref/heads/main"]["object"]["sha"] = "c" * 40
             self.assertEqual(idle, runner.supersede_claim(folder, state, "new"))
@@ -275,7 +289,7 @@ class RunnerTest(unittest.TestCase):
         recovered = dict(state, reissued_from="a" * 32, attempts=[failed])
         path.write_text(json.dumps(recovered))
         self.assertEqual(self.diagnose()["reason"], "recovered-review-exhausted")
-        self.assertIn("approval in chat", self.diagnose()["next_action"])
+        self.assertIn("diagnose --pr", self.diagnose()["next_action"])
         recovered["attempts"] = [dict(failed, outcome="timeout")]
         path.write_text(json.dumps(recovered))
         self.assertIn("archival", self.diagnose()["next_action"])
