@@ -324,6 +324,10 @@ fn direct_commands_return_live_bounded_evidence() -> Result<(), Box<dyn std::err
     let search = run(&["search", "total", "--limit", "1"])?;
     assert_eq!(search["source_coverage"], "complete");
     assert_eq!(search["hits"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        run(&["search", "--limit", "2", "total", "--limit", "1"])?,
+        search
+    );
     let occurrences = run(&["occurrences", "view.ts", "total"])?["hits"].clone();
     for hit in occurrences.as_array().unwrap() {
         let start = hit["start_byte"].as_u64().unwrap() as usize;
@@ -385,6 +389,11 @@ fn direct_commands_return_live_bounded_evidence() -> Result<(), Box<dyn std::err
         vec!["search", ""],
         vec!["occurrences", "../outside", "x"],
         vec!["search", "x", "--limit", "0"],
+        vec!["search", "x", "--limit"],
+        vec!["search", "-", "--limit", "1"],
+        vec!["search", "-hh"],
+        vec!["search", "x", "--limit=1"],
+        vec!["search", "x", "--max-result-bytes", "4294967296"],
         vec!["follow-import", "view.ts"],
         vec!["search", "x", "--max-result-bytes", "319"],
     ] {
@@ -396,6 +405,41 @@ fn direct_commands_return_live_bounded_evidence() -> Result<(), Box<dyn std::err
         assert!(output.stdout.is_empty());
         assert!(!output.stderr.is_empty());
     }
+    #[cfg(target_os = "linux")]
+    {
+        use std::{ffi::OsStr, os::unix::ffi::OsStrExt};
+
+        let checkout = root.join(OsStr::from_bytes(b"checkout-\xff"));
+        fs::create_dir(&checkout)?;
+        fs::write(checkout.join("known.rs"), "fn unique_needle() {}\n")?;
+        let output = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+            .current_dir(&root)
+            .args(["search", "unique_needle", "--root"])
+            .arg(&checkout)
+            .output()?;
+        assert!(output.status.success(), "{output:?}");
+        let result: Value = serde_json::from_slice(&output.stdout)?;
+        assert_eq!(result["hits"][0]["path"], "known.rs");
+    }
     fs::remove_dir_all(root)?;
+    Ok(())
+}
+
+// The existing hosted cargo test path also runs this compatibility check.
+#[test]
+fn hosted_cli_matches_frozen_predecessor_argv() -> Result<(), Box<dyn std::error::Error>> {
+    if !std::env::var("GITHUB_ACTIONS").is_ok_and(|enabled| enabled == "true") {
+        return Ok(());
+    }
+    let output = Command::new("python3")
+        .args([
+            "-B",
+            "rust/tests/native_cli.py",
+            env!("CARGO_BIN_EXE_astrograph"),
+        ])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()?;
+    assert!(output.status.success(), "{output:?}");
+    std::io::Write::write_all(&mut std::io::stdout().lock(), &output.stdout)?;
     Ok(())
 }
