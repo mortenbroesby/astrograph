@@ -1,6 +1,7 @@
 """Public MCP caller regressions; original fixtures are separate from Express."""
 import json
 import copy
+import errno
 import os
 from pathlib import Path
 import subprocess
@@ -151,6 +152,55 @@ class CallerTests(unittest.TestCase):
         # A declaration-file substitution also prevents confirming the JS binding.
         (self.root / 'sibling.d.ts').write_text('export declare function chosen(): void;\n')
         self.assertEqual(consume(self.request('sibling.js::chosen#function'))['callers'], [])
+
+    def test_dotted_basename_and_declaration_competitor(self):
+        module = self.root / 'helpers.server.ts'
+        module.write_text('export function chosen() {}\n')
+        (self.root / 'use.ts').write_text(
+            "import { chosen } from './helpers.server';\n"
+            'function imported() { return chosen(); }\n')
+        selected = 'helpers.server.ts::chosen#function'
+        callers = consume(self.request(selected))['callers']
+        self.assertEqual([c['name'] for c in callers], ['imported'])
+        exact(callers[0]['call_sites'][0], self.root)
+        (self.root / 'helpers.server.d.ts').write_text('export declare function chosen(): void;\n')
+        self.assertEqual(consume(self.request(selected))['callers'], [])
+
+    def test_extensionless_js_target_with_declaration(self):
+        (self.root / 'sibling.js').write_text('export function chosen() {}\n')
+        (self.root / 'use.ts').write_text(
+            "import { chosen } from './sibling';\nfunction imported() { chosen(); }\n")
+        declaration = self.root / 'sibling.d.ts'
+        declaration.write_text('export declare function chosen(): void;\n')
+        selected = 'sibling.js::chosen#function'
+        self.assertEqual(consume(self.request(selected))['callers'], [])
+        declaration.unlink()
+        self.assertEqual([c['name'] for c in consume(self.request(selected))['callers']],
+                         ['imported'])
+
+    @unittest.skipUnless(os.name == 'posix', 'requires byte-oriented Unix paths')
+    def test_non_utf8_paths_do_not_hide_representable_callers(self):
+        # A valid basename under an invalid directory can reach the parser.
+        # An invalid basename is also eligible by suffix and must be counted.
+        directory = os.path.join(os.fsencode(self.root), b'invalid-\xff')
+        try:
+            os.mkdir(directory)
+        except OSError as error:
+            if error.errno == errno.EILSEQ or (sys.platform == 'darwin' and error.errno == errno.EPERM):
+                self.skipTest('filesystem or macOS sandbox rejects non-UTF-8 names')
+            raise
+        for name, source in [(b'caller.ts', b"import { encode } from '../target.ts';\n"
+                                           b'function hidden() { encode(1); }\n'),
+                             (b'broken.ts', b'function ('),
+                             (b'bad-\xfe.ts', b'function (')]:
+            with open(os.path.join(directory, name), 'wb') as stream:
+                stream.write(source)
+        value = consume(self.request())
+        self.assertEqual(value['skipped_non_utf8_paths'], 3)
+        self.assertEqual(value['coverage'], 'supported_subset')
+        self.assertEqual(value['direct_caller_count'], 3)
+        self.assertEqual(value['skipped_files'], [])
+        self.assertEqual(consume(self.request())['direct_caller_count'], 3)
 
     def test_namespace_member_is_not_a_module_export(self):
         path = self.root / 'namespace.ts'

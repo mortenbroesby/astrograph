@@ -12,7 +12,7 @@ use std::{
 const LIMITS: &[&str] = &[
     "Unwritten JS/TS named function bindings; named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
     "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
-    "Deferred instance-field values have no supported named caller; namespace members are not module exports; explicit JS imports from TypeScript with competing typed source or declaration files are unresolved",
+    "Deferred instance-field values have no supported named caller; namespace members are not module exports; explicit JS imports from TypeScript with competing typed sources and extensionless imports with competing declaration files are unresolved",
     "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
     "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
     "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
@@ -37,15 +37,22 @@ struct Edge {
     via_import: bool,
 }
 
+fn source_extension(path: &Path) -> bool {
+    matches!(
+        path.extension().and_then(|ext| ext.to_str()),
+        Some("js" | "jsx" | "mjs" | "cjs" | "ts" | "tsx" | "mts" | "cts")
+    )
+}
+
 fn syntax(path: &Path) -> Option<SourceType> {
-    let extension = path.extension()?.to_str()?;
-    if !matches!(
-        extension,
-        "js" | "jsx" | "mjs" | "cjs" | "ts" | "tsx" | "mts" | "cts"
-    ) {
-        return None;
-    }
     SourceType::from_path(path).ok()
+}
+
+// JSON source paths must identify the original bytes without lossy replacement.
+fn retain_json_paths(paths: &mut Vec<PathBuf>) -> usize {
+    let count = paths.len();
+    paths.retain(|path| path.to_str().is_some());
+    count - paths.len()
 }
 
 fn import_path(root: &Path, path: &Path, specifier: &str, paths: &[PathBuf]) -> Option<PathBuf> {
@@ -53,7 +60,7 @@ fn import_path(root: &Path, path: &Path, specifier: &str, paths: &[PathBuf]) -> 
         return None;
     }
     let base = local_import::target_path(path, specifier)?;
-    if base.extension().is_some() {
+    if source_extension(&base) {
         // TypeScript can substitute a typed source for a written JS suffix.
         let substitutes: &[&str] = match base.extension().and_then(|ext| ext.to_str()) {
             Some("js" | "jsx") => &["ts", "tsx", "d.ts"],
@@ -72,9 +79,21 @@ fn import_path(root: &Path, path: &Path, specifier: &str, paths: &[PathBuf]) -> 
         }
         return paths.contains(&base).then_some(base);
     }
+    let append_suffix = |ext: &str| {
+        let mut name = base.as_os_str().to_owned();
+        name.push(".");
+        name.push(ext);
+        PathBuf::from(name)
+    };
+    if ["d.ts", "d.mts", "d.cts"]
+        .iter()
+        .any(|ext| root.join(append_suffix(ext)).symlink_metadata().is_ok())
+    {
+        return None;
+    }
     let candidates: Vec<_> = ["js", "jsx", "mjs", "cjs", "ts", "tsx", "mts", "cts"]
         .iter()
-        .map(|ext| base.with_extension(ext))
+        .map(|ext| append_suffix(ext))
         .filter(|p| root.join(p).symlink_metadata().is_ok())
         .collect();
     let [candidate] = candidates.as_slice() else {
@@ -359,13 +378,14 @@ pub(crate) fn lookup(root: &Path, args: &Value) -> Result<Value, String> {
         return fail("invalid caller selection");
     }
     let mut paths = walker::discover(root).map_err(|e| format!("discover caller sources: {e}"))?;
-    paths.retain(|p| syntax(p).is_some());
+    paths.retain(|p| source_extension(p));
     paths.sort();
     if paths.len() > 2000 {
         return fail("caller scope exceeds 2000 eligible files");
     }
     let mut files = BTreeMap::new();
     let mut skipped = Vec::new();
+    let unrepresentable_paths = retain_json_paths(&mut paths);
     let mut total = 0;
     for path in &paths {
         let Some(source) = search::read_source(root, path) else {
@@ -434,13 +454,32 @@ pub(crate) fn lookup(root: &Path, args: &Value) -> Result<Value, String> {
         }
     }
     let callers: Vec<_> = callers.into_values().collect();
-    let value = json!({"symbol":{"id":symbol_id,"name":name,"file":target_path,
+    let mut value = json!({"symbol":{"id":symbol_id,"name":name,"file":target_path,
         "line":local_import::endpoint(target_path, &target_file.source, target.span)["start_line"]},
         "repo":repo,"direction":"callers","depth":1,"depth_reached":1,"caller_count":callers.len(),"direct_caller_count":callers.len(),"callers":callers,
         "call_lines_basis":"resolved_binding","coverage":"supported_subset","limits":LIMITS,
         "skipped_files":skipped});
+    if unrepresentable_paths > 0 {
+        value["skipped_non_utf8_paths"] = json!(unrepresentable_paths);
+    }
     if value.to_string().len() > 1024 * 1024 {
         return fail("caller JSON result exceeds 1 MiB");
     }
     Ok(value)
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+    use std::{ffi::OsString, os::unix::ffi::OsStringExt};
+
+    #[test]
+    fn count_unrepresentable_source_paths_before_analysis() {
+        let invalid = PathBuf::from(OsString::from_vec(b"bad-\xff.ts".to_vec()));
+        assert!(source_extension(&invalid));
+        let valid = PathBuf::from("valid.ts");
+        let mut paths = vec![invalid, valid.clone()];
+        assert_eq!(retain_json_paths(&mut paths), 1);
+        assert_eq!(paths, [valid]);
+    }
 }
