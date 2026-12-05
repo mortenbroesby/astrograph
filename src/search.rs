@@ -438,14 +438,15 @@ fn enclosing_python_function(
         }
         let function = &source[first..end];
         let depth = indent(line);
-        // A definition-looking line in a multiline literal is not a header.
-        // When quote context is uncertain, keep the original lexical excerpt.
-        let open_multiline_literal = ["\"\"\"", "'''"]
+        // A raw quote count cannot distinguish literal delimiters from quotes
+        // inside comments or strings. Keep the original passage if a preceding
+        // triple quote makes the context uncertain.
+        let uncertain_context = ["\"\"\"", "'''"]
             .iter()
-            .any(|quote| source[..first].match_indices(quote).count() % 2 != 0);
+            .any(|quote| source[..first].contains(quote));
         if end - first > byte_limit
             || function.lines().count() > line_limit
-            || open_multiline_literal
+            || uncertain_context
             || function.contains(['\t', '\\'])
             || function.contains("\"\"\"")
             || function.contains("'''")
@@ -471,6 +472,14 @@ fn enclosing_python_function(
         return Some((back + 1, first..end));
     }
     None
+}
+
+fn preserves_matched_terms(original: &str, replacement: &str, terms: &[&String]) -> bool {
+    let original = words(original);
+    let replacement = words(replacement);
+    terms
+        .iter()
+        .all(|term| !original.contains(term) || replacement.contains(term))
 }
 
 pub(crate) fn search(
@@ -708,6 +717,7 @@ pub(crate) fn search(
                 b.text.len(),
                 &terms,
             )
+            && preserves_matched_terms(&b.text, &fresh[range.clone()], &terms)
         {
             b.first -= back;
             bytes = range;
@@ -886,6 +896,47 @@ mod tests {
         assert!(
             super::enclosing_python_function(&long, start, 8, super::MAX_EXCERPT, &terms,)
                 .is_none()
+        );
+    }
+
+    #[test]
+    fn python_replacement_keeps_all_original_query_terms() {
+        let terms = ["error".to_owned(), "exception".to_owned()];
+        let query_terms: Vec<_> = terms.iter().collect();
+        let original = "    return 'error'\n\ndef dispatch():\n    return 'error exception'\n";
+        let replacement = "def setup():\n    return 'error'\n";
+        assert!(!super::preserves_matched_terms(
+            original,
+            replacement,
+            &query_terms
+        ));
+        assert!(super::preserves_matched_terms(
+            original,
+            "def dispatch():\n    return 'error exception'\n",
+            &query_terms,
+        ));
+    }
+
+    #[test]
+    fn quote_count_cannot_make_template_text_a_function() {
+        let source = concat!(
+            "QUOTE = '\"\"\"'\n",
+            "TEMPLATE = \"\"\"\n",
+            "def handler():\n",
+            "    return 'error'\n",
+            "other\n",
+            "\"\"\"\n",
+        );
+        let term = "error".to_owned();
+        assert!(
+            super::enclosing_python_function(
+                source,
+                source.find("    return").unwrap(),
+                6,
+                200,
+                &[&term],
+            )
+            .is_none()
         );
     }
 

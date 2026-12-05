@@ -139,6 +139,45 @@ class WorktreeSearchTests(unittest.TestCase):
             check(self.right, right, source, 10)
             self.assertEqual((self.right / "handlers.py").read_bytes(), source)
 
+    def test_python_excerpt_retains_ranked_terms_and_uncertain_template(self):
+        # Original fixtures replay the two exact-head review failure shapes.
+        cases = {
+            "terms": (b"# padding\n" * 9 +
+                      b"def setup():\n    value = 0\n    value = 1\n    return 'error'\n\n"
+                      b"def dispatch():\n    return 'error exception'\n" +
+                      b"# surrounding source\n" * 12),
+            "template": (b"QUOTE = '\"\"\"'\nTEMPLATE = \"\"\"\n" + b"\n" * 7 +
+                         b"def handler():\n    value = 0\n    value = 1\n"
+                         b"    return 'error exception'\nother\n\"\"\"\n" +
+                         b"# surrounding source\n" * 12),
+        }
+        budget = 10000
+        for name, source in cases.items():
+            with self.subTest(case=name):
+                path = self.left / "sample.py"
+                path.write_bytes(source)
+                expected = b"".join(source.splitlines(keepends=True)[12:24])
+                output = subprocess.check_output(
+                    [self.binary, "search", "error exception", "--root", self.left,
+                     "--limit", "3", "--max-result-bytes", str(budget)], timeout=15)
+                self.assertLessEqual(len(output.rstrip(b"\n")), budget)
+                cli = json.loads(output)
+                mcp, = search_results(self.binary, self.left, "error exception", [3],
+                                      format="json", max_result_bytes=budget)
+                self.assertLessEqual(len(json.dumps(mcp, ensure_ascii=False,
+                                                   separators=(",", ":")).encode()), budget)
+                for result in (cli, mcp["structuredContent"]):
+                    self.assertEqual(result["source_coverage"], "complete")
+                    hit, = result["hits"]
+                    self.assertEqual(hit["path"], "sample.py")
+                    self.assertEqual((hit["start_line"], hit["end_line"]), (13, 24))
+                    start = sum(map(len, source.splitlines(keepends=True)[:12]))
+                    self.assertEqual((hit["start_byte"], hit["end_byte"]),
+                                     (start, start + len(expected)))
+                    self.assertEqual(hit["excerpt"].encode(), expected)
+                    self.assertEqual(source[hit["start_byte"]:hit["end_byte"]], expected)
+                    self.assertIn(b"error exception", expected)
+
     def test_scoped_occurrences_in_divergent_worktrees(self):
         source = ('// café\r\nneedle first\r\n' + 'padding\r\n' * 20 + 'needle second\r\n').encode()
         (self.left / 'sample.ts').write_bytes(source)
