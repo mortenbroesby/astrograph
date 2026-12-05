@@ -2669,7 +2669,8 @@
     "acceptance": [
       "Both public adapters return the same checkout-relative path, inclusive lines, half-open byte offsets and exact current UTF-8 bytes for LF, CRLF and an unterminated final line. Assert exact bytes from disk using independently set expected boundaries on fixtures from at least two source formats.",
       "Reject outside-root paths, symlinks, ignored paths, missing or unsupported files and zero, reversed or out-of-file ranges without returning source. Apply the existing excerpt and serialized byte limits, including JSON escaping, and return a bounded failure without partial source if either cap is exceeded.",
-      "Repeat the same request after inserting a line in one of two linked worktrees and assert each adapter returns the exact current range from its own worktree. Prove a wrong coordinate or stale source fails the check. Run the existing gates."
+      "Repeat the same request after inserting a line in one of two linked worktrees and assert each adapter returns the exact current range from its own worktree. Prove a wrong coordinate or stale source fails the check. Run the existing gates.",
+      "Expose the range reader through the installed Astrograph Codex launcher. Preserve earlier tools and verify a range read through the installed client before or after a source edit."
     ],
     "specs": [
       "openspec/changes/read-bounded-source-range/specs/source-range/spec.md"
@@ -2679,6 +2680,8 @@
       "src/source_range.rs",
       "src/walker.rs",
       "rust/tests/stdio_contract.py",
+      "bin/astrograph-codex",
+      "tests/test_codex_launcher.py",
       "src/tools.json",
       "src/mcp.rs",
       "src/direct_cli.rs",

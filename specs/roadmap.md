@@ -4,7 +4,7 @@
 
 An agent should be able to explain an unfamiliar behavior, trace it across files, and cite the current source for each step. The next milestone is to establish whether agents using Astrograph reach grounded answers more efficiently than agents using their ordinary tools. Astrograph supplies evidence from one local checkout within the caller’s response budget.
 
-Astrograph serves developers working across languages and mixed-language repositories. Frontend TypeScript and React in Codex CLI were the first release workflow. The next excerpt improvement uses Python and FastAPI through both CLI and MCP.
+Astrograph serves developers working across languages and mixed-language repositories. Frontend TypeScript and React in Codex CLI were the first release workflow. The verified Python excerpt workflow uses FastAPI through both CLI and MCP.
 
 A daily-use example is “What happens when I press Down on the last row?” Starting with that question alone, the agent should locate the handler, follow the adapter to the state update, and let the developer inspect the source expression behind each step. If a target is selected at runtime, show where the trace stops. After the developer edits the import, repeating the question should follow the active worktree. [Proposed features and scope](../openspec/changes/trace-frontend-behavior/proposal.md)
 
@@ -20,7 +20,7 @@ Astrograph can now follow a TypeScript handler from its use site to a directly i
 
 ## Grounded traversal and answers epic
 
-Verified direct JS/TS callers and TSX handler pairing are integrated. The current Python search story aims to return the implementation from the file search already finds. Use Tree-sitter to cover Python function boundaries. Simplify the existing CLI with clap, then add direct reads of a known path and range in the active checkout. Recheck each journey after an edit.
+Verified direct JS/TS callers and TSX handler pairing are integrated. [Python handler excerpts](https://github.com/mortenbroesby/astrograph/pull/482) use Tree-sitter and passed the pinned FastAPI and edited worktree checks. Simplify the existing CLI with clap, then add direct reads of a known path and range in the active checkout. Recheck each journey after an edit.
 
 The [epic plan](implementation/grounded-traversal-epic.md) owns milestone order. Its [developer stories and tasks](../openspec/changes/execute-competitive-code-intelligence/tasks.md) link completed work to evidence and name the next acceptance checks. The [capability assessment](../engineering/backlog/458.md) records supported scope, gaps and promotion conditions. Copilot portability follows the ordinary Codex post-edit trace. Qualify each capability by language with independently labelled source and an edit case.
 
