@@ -2656,7 +2656,7 @@
     "id": "read-bounded-source-range",
     "status": "approved",
     "depends_on": [
-      "reuse-clap-for-retrieval-cli"
+      "parse-python-excerpt-boundaries"
     ],
     "alignment": {
       "kind": "product",
@@ -2665,12 +2665,13 @@
       "developer_benefit": "Verify a citation or inspect an edited section in one bounded request across languages.",
       "priority": "Next navigation story after Python handler excerpt selection."
     },
-    "goal": "Add a shared bounded read of inclusive one-based lines in a known file to MCP and the native CLI.",
+    "goal": "Read exact current source by checkout, path and inclusive line range. Use clap for direct CLI argument parsing and validation.",
     "acceptance": [
       "Both public adapters return the same checkout-relative path, inclusive lines, half-open byte offsets and exact current UTF-8 bytes for LF, CRLF and an unterminated final line. Assert exact bytes from disk using independently set expected boundaries on fixtures from at least two source formats.",
       "Reject outside-root paths, symlinks, ignored paths, missing or unsupported files and zero, reversed or out-of-file ranges without returning source. Apply the existing excerpt and serialized byte limits, including JSON escaping, and return a bounded failure without partial source if either cap is exceeded.",
       "Repeat the same request after inserting a line in one of two linked worktrees and assert each adapter returns the exact current range from its own worktree. Prove a wrong coordinate or stale source fails the check. Run the existing gates.",
-      "Expose the range reader through the installed Astrograph Codex launcher. Preserve earlier tools and verify a range read through the installed client before or after a source edit."
+      "Expose the range reader through the installed Astrograph Codex launcher. Preserve earlier tools and verify a range read through the installed client before or after a source edit.",
+      "Use clap for the documented retrieval commands and typed numeric limits. Verify valid commands, error exit status and diagnostics, including root paths beginning with a dash and literal positional values. Keep the common version, help and stdio launcher entry points available."
     ],
     "specs": [
       "openspec/changes/read-bounded-source-range/specs/source-range/spec.md"
@@ -2689,9 +2690,18 @@
       "rust/tests/native_cli.py",
       "rust/tests/worktrees.py",
       "docs/cli.md",
-      "docs/retrieval.md"
+      "docs/retrieval.md",
+      "Cargo.toml",
+      "Cargo.lock",
+      "rust/tests/cli.rs"
     ],
     "max_attempts": 3,
-    "attempt_seconds": 1800
+    "attempt_seconds": 1800,
+    "supersedes": {
+      "task": "reuse-clap-for-retrieval-cli",
+      "claim": "c0be9f2aba2245ffa33c1013e0ec3e3b",
+      "candidate": "bfce94abfba0b5ae328a21de43008dd3e801596b",
+      "pr": 484
+    }
   }
 ]
