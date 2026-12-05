@@ -2404,6 +2404,59 @@
     }
   },
   {
+    "id": "bound-caller-import-directory-work",
+    "status": "approved",
+    "supersedes": {
+      "task": "bound-verified-direct-callers",
+      "claim": "bce9bcc37a5a455b877241a9da1be0a3",
+      "candidate": "456547e1d4a51deb2fc8abd34333ef844c52255c",
+      "pr": 468
+    },
+    "depends_on": [],
+    "goal": "Ship verified direct callers on current main with bounded extensionless import directory work.",
+    "acceptance": [
+      "Through each product’s public interface, select the same declaration and find its direct callers. Verify caller identity, source path, call sites and coverage against independent labels. Exercise invalid selections and truthful limits.",
+      "Verify call-site bytes and lines for the two real Express stringify callers, exclude the JSON property calls and shadowed names, and cover direct identifier, immutable local alias and named imported alias calls on separate original JS/TS fixtures. A redirected edit must remove the obsolete call in the same live server.",
+      "Verify the integrated candidate against independent original and edited source labels and preserve the existing matched evidence for Express and unseen JS/TS. Record measured limits and reversal criteria from that evidence. Schedule new comparator runs after implementation; preserve all source, regression and normal review gates.",
+      "Compare the candidate wire oracle with the approved integration base. Its sole permitted difference is exactly one new schema for the caller operation in schemas. Preserve all earlier schema entries and every non-schema observation exactly. Independently reject a changed existing schema, changed observation or extra addition. Exercise real stdio discovery and preserve the original semantic and source-evidence assertions.",
+      "Verify that a call in an instance field initializer of a class returned by a factory is never attributed to the factory. Preserve verified direct calls in the surrounding function body.",
+      "With an explicit .js import from TypeScript and same-stem .ts and .js siblings, verify the supported TypeScript resolution or report the relationship as unresolved. Never attribute a call to the wrong sibling. Preserve unambiguous supported imports.",
+      "Verify a namespace member exported inside a TypeScript namespace is never treated as a named module export when resolving an import from another file. Preserve valid module-level named exports.",
+      "Expose the caller operation through the installed astrograph-codex launcher allowlist. Its launcher argument and public server discovery tests must agree on tool availability and preserve existing tools.",
+      "Bound caller labels before allocating or retaining copies. Enforce a shared per-query work and retained-edge budget during analysis across files, before collecting unbounded metadata. When any limit prevents complete analysis, publish truthful partial coverage without presenting a truncated label as verified identity. Preserve complete results within bounds and exact coordinates for every returned edge.",
+      "Use small deterministic positive and boundary fixtures, including an over-limit label and cumulative cross-file work. Assert bounded retained metadata, early stopping and explicit partial coverage with the normal caller interface. Verify a later ordinary query still succeeds. Use existing Rust, stdio, CI and independent review gates.",
+      "Keep the same-stem ambiguity guard for extensionless imports. Cache repeated uniqueness checks within one query and charge every visited directory entry to a shared hard limit before retaining related caller evidence. Verify budget exhaustion reports partial coverage, later source edits trigger a fresh decision, and explicit imports, existing ambiguity checks, and exact caller spans still work. Use small deterministic controls."
+    ],
+    "specs": [
+      "openspec/changes/qualify-direct-caller-parity/specs/direct-caller-traversal/spec.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/",
+      "src/main.rs",
+      "src/mcp.rs",
+      "src/tools.json",
+      "src/local_import.rs",
+      "src/response.rs",
+      "tests/test_call_hierarchy.py",
+      "benchmarks/jcodemunch-matched/direct-callers/",
+      "rust/tests/native_stdio.py",
+      "openspec/changes/qualify-direct-caller-parity/tasks.md",
+      "benchmarks/rmcp-trial/native-contract.json",
+      "bin/astrograph-codex",
+      "tests/test_codex_launcher.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800,
+    "alignment": {
+      "kind": "product",
+      "milestone": "Verified direct callers",
+      "observed_gap": "PR #468 security review found repeated extensionless uniqueness checks could perform directory work outside the admitted caller budget.",
+      "developer_benefit": "Find verified direct callers on current JS/TS source with the released retrieval behavior preserved.",
+      "priority": "Finish the current caller delivery before Restart handler pairing."
+    }
+  },
+  {
     "id": "bound-verified-direct-callers",
     "status": "approved",
     "supersedes": {
@@ -2459,7 +2512,7 @@
     "id": "pair-control-use-with-handler",
     "status": "approved",
     "depends_on": [
-      "bound-verified-direct-callers",
+      "bound-caller-import-directory-work",
       "diagnose-restart-evidence-loss"
     ],
     "alignment": {
