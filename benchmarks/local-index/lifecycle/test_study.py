@@ -34,15 +34,10 @@ class SourceControls(unittest.TestCase):
                 study.grade(reply, root)
 
     def test_replay_rejects_missing_failed_or_ungraded_rows(self):
-        rows = [dict(phase=p, passed=True, source_bytes_checked=True, fingerprint='f'*64,
-                     request_ms=1, receipt_ms=1) for p in study.PHASES]
-        trials = [dict(workload='test', pair=0, condition=c, diagnostics=d,
-                       rows=copy.deepcopy(rows)) for d in (False, True) for c in ('scan', 'retained')]
-        report = dict(base=study.BASE, repeat=1, workloads=['test'], trials=trials,
-                      protocol_sha256=study.sha(Path(study.__file__).read_bytes()),
-                      oracles={'test': {r['phase']: r for r in rows}})
+        report = json.loads((study.HERE / 'pilot.json').read_text())
         study.validate(report)
-        for mutation in ('missing', 'duplicate', 'failed', 'ungraded', 'wrong-source', 'nan'):
+        for mutation in ('missing', 'duplicate', 'failed', 'ungraded', 'wrong-source', 'nan',
+                         'missing-workload', 'wrong-corpus', 'stale-control', 'wrong-hit'):
             broken = copy.deepcopy(report)
             row = broken['trials'][0]['rows'][0]
             if mutation == 'missing':
@@ -55,6 +50,16 @@ class SourceControls(unittest.TestCase):
                 row['source_bytes_checked'] = False
             elif mutation == 'wrong-source':
                 row['fingerprint'] = 'e'*64
+            elif mutation == 'missing-workload':
+                omitted = broken['workloads'].pop()
+                broken['oracles'].pop(omitted)
+                broken['trials'] = [t for t in broken['trials'] if t['workload'] != omitted]
+            elif mutation == 'wrong-corpus':
+                broken['corpora']['fastapi']['sha256'] = '0' * 64
+            elif mutation == 'stale-control':
+                next(r for r in broken['trials'][0]['rows'] if r['phase'] == 'edit')['stale_control_rejected'] = False
+            elif mutation == 'wrong-hit':
+                row['hits'] = []
             else:
                 row['receipt_ms'] = float('nan')
             with self.subTest(mutation=mutation), self.assertRaises(AssertionError):

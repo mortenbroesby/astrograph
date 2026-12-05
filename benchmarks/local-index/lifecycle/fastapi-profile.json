@@ -1,0 +1,327 @@
+[
+  {
+    "build": "astrograph",
+    "kind": "cold",
+    "ms": 1944.06,
+    "scanned": 1131,
+    "reused": 0,
+    "phases_ms": {}
+  },
+  {
+    "build": "astrograph",
+    "kind": "prime",
+    "ms": 1195.41,
+    "scanned": 0,
+    "reused": 1131,
+    "phases_ms": {}
+  },
+  {
+    "build": "astrograph",
+    "kind": "prime",
+    "ms": 330.52,
+    "scanned": 0,
+    "reused": 1131,
+    "phases_ms": {}
+  },
+  {
+    "build": "astrograph",
+    "kind": "scan",
+    "ms": 230.67,
+    "scanned": 1131,
+    "reused": 0,
+    "phases_ms": {}
+  },
+  {
+    "build": "astrograph",
+    "kind": "warm",
+    "ms": 270.75,
+    "scanned": 0,
+    "reused": 1131,
+    "phases_ms": {}
+  },
+  {
+    "build": "astrograph",
+    "kind": "warm",
+    "ms": 273.96,
+    "scanned": 0,
+    "reused": 1131,
+    "phases_ms": {}
+  },
+  {
+    "build": "astrograph",
+    "kind": "scan",
+    "ms": 226.02,
+    "scanned": 1131,
+    "reused": 0,
+    "phases_ms": {}
+  },
+  {
+    "build": "astrograph",
+    "kind": "scan",
+    "ms": 231.79,
+    "scanned": 1131,
+    "reused": 0,
+    "phases_ms": {}
+  },
+  {
+    "build": "astrograph",
+    "kind": "warm",
+    "ms": 267.09,
+    "scanned": 0,
+    "reused": 1131,
+    "phases_ms": {}
+  },
+  {
+    "build": "astrograph",
+    "kind": "warm",
+    "ms": 283.29,
+    "scanned": 0,
+    "reused": 1131,
+    "phases_ms": {}
+  },
+  {
+    "build": "astrograph",
+    "kind": "scan",
+    "ms": 237.32,
+    "scanned": 1131,
+    "reused": 0,
+    "phases_ms": {}
+  },
+  {
+    "build": "astrograph",
+    "kind": "scan",
+    "ms": 222.93,
+    "scanned": 1131,
+    "reused": 0,
+    "phases_ms": {}
+  },
+  {
+    "build": "astrograph",
+    "kind": "warm",
+    "ms": 265.84,
+    "scanned": 0,
+    "reused": 1131,
+    "phases_ms": {}
+  },
+  {
+    "build": "profile-binary",
+    "kind": "cold",
+    "ms": 222.34,
+    "scanned": 1131,
+    "reused": 0,
+    "phases_ms": {
+      "total": 221.602746,
+      "walk": 16.082133,
+      "read": 136.660644,
+      "key": 0.0,
+      "sql": 0.0,
+      "checksum": 0.0,
+      "decode": 0.0,
+      "rank": 0.691661
+    }
+  },
+  {
+    "build": "profile-binary",
+    "kind": "prime",
+    "ms": 288.81,
+    "scanned": 0,
+    "reused": 1131,
+    "phases_ms": {
+      "total": 288.046344,
+      "walk": 20.224954,
+      "read": 158.023346,
+      "key": 3.130801,
+      "sql": 55.406778,
+      "checksum": 2.133513,
+      "decode": 36.492531,
+      "rank": 0.624993
+    }
+  },
+  {
+    "build": "profile-binary",
+    "kind": "prime",
+    "ms": 262.38,
+    "scanned": 0,
+    "reused": 1131,
+    "phases_ms": {
+      "total": 261.346559,
+      "walk": 13.760512,
+      "read": 141.919512,
+      "key": 3.195008,
+      "sql": 52.217114,
+      "checksum": 1.941461,
+      "decode": 35.81556,
+      "rank": 0.962223
+    }
+  },
+  {
+    "build": "profile-binary",
+    "kind": "scan",
+    "ms": 225.61,
+    "scanned": 1131,
+    "reused": 0,
+    "phases_ms": {
+      "total": 224.933388,
+      "walk": 14.214853,
+      "read": 139.21235,
+      "key": 0.0,
+      "sql": 0.0,
+      "checksum": 0.0,
+      "decode": 0.0,
+      "rank": 0.674812
+    }
+  },
+  {
+    "build": "profile-binary",
+    "kind": "warm",
+    "ms": 274.26,
+    "scanned": 0,
+    "reused": 1131,
+    "phases_ms": {
+      "total": 273.188113,
+      "walk": 14.292887,
+      "read": 150.048998,
+      "key": 3.098455,
+      "sql": 54.96447,
+      "checksum": 1.988452,
+      "decode": 35.902074,
+      "rank": 0.873182
+    }
+  },
+  {
+    "build": "profile-binary",
+    "kind": "warm",
+    "ms": 278.49,
+    "scanned": 0,
+    "reused": 1131,
+    "phases_ms": {
+      "total": 277.645538,
+      "walk": 18.132253,
+      "read": 150.049604,
+      "key": 3.141003,
+      "sql": 54.541892,
+      "checksum": 1.958024,
+      "decode": 37.155289,
+      "rank": 0.88962
+    }
+  },
+  {
+    "build": "profile-binary",
+    "kind": "scan",
+    "ms": 226.29,
+    "scanned": 1131,
+    "reused": 0,
+    "phases_ms": {
+      "total": 225.479177,
+      "walk": 17.370825,
+      "read": 140.197389,
+      "key": 0.0,
+      "sql": 0.0,
+      "checksum": 0.0,
+      "decode": 0.0,
+      "rank": 0.998301
+    }
+  },
+  {
+    "build": "profile-binary",
+    "kind": "scan",
+    "ms": 222.64,
+    "scanned": 1131,
+    "reused": 0,
+    "phases_ms": {
+      "total": 221.849383,
+      "walk": 14.676533,
+      "read": 137.336673,
+      "key": 0.0,
+      "sql": 0.0,
+      "checksum": 0.0,
+      "decode": 0.0,
+      "rank": 0.676545
+    }
+  },
+  {
+    "build": "profile-binary",
+    "kind": "warm",
+    "ms": 272.0,
+    "scanned": 0,
+    "reused": 1131,
+    "phases_ms": {
+      "total": 270.975591,
+      "walk": 17.408402,
+      "read": 145.645005,
+      "key": 3.155345,
+      "sql": 53.900051,
+      "checksum": 1.982944,
+      "decode": 36.221804,
+      "rank": 0.700439
+    }
+  },
+  {
+    "build": "profile-binary",
+    "kind": "warm",
+    "ms": 268.35,
+    "scanned": 0,
+    "reused": 1131,
+    "phases_ms": {
+      "total": 267.317763,
+      "walk": 15.291181,
+      "read": 145.605466,
+      "key": 3.045204,
+      "sql": 53.829938,
+      "checksum": 1.909783,
+      "decode": 34.852742,
+      "rank": 1.023411
+    }
+  },
+  {
+    "build": "profile-binary",
+    "kind": "scan",
+    "ms": 233.18,
+    "scanned": 1131,
+    "reused": 0,
+    "phases_ms": {
+      "total": 232.388386,
+      "walk": 15.156296,
+      "read": 144.294106,
+      "key": 0.0,
+      "sql": 0.0,
+      "checksum": 0.0,
+      "decode": 0.0,
+      "rank": 0.997727
+    }
+  },
+  {
+    "build": "profile-binary",
+    "kind": "scan",
+    "ms": 307.08,
+    "scanned": 1131,
+    "reused": 0,
+    "phases_ms": {
+      "total": 306.282658,
+      "walk": 18.083764,
+      "read": 193.781276,
+      "key": 0.0,
+      "sql": 0.0,
+      "checksum": 0.0,
+      "decode": 0.0,
+      "rank": 0.743191
+    }
+  },
+  {
+    "build": "profile-binary",
+    "kind": "warm",
+    "ms": 394.18,
+    "scanned": 0,
+    "reused": 1131,
+    "phases_ms": {
+      "total": 393.102084,
+      "walk": 17.63475,
+      "read": 205.226242,
+      "key": 4.046712,
+      "sql": 87.106817,
+      "checksum": 2.426004,
+      "decode": 60.019923,
+      "rank": 1.097053
+    }
+  }
+]

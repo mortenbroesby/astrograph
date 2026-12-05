@@ -187,6 +187,14 @@ ends at 254.5 ms, leaving 1.5 ms beyond pre-ranking for ranking, hit reconstruct
 serialization and response transport combined. It does not separate the
 database, checksum and decoder costs.
 
+A separate instrumented build of the base split lookup and decoding. In five
+restarted FastAPI queries using the same top-three middleware hits, median
+foreground time was 54.5 ms fetching SQLite rows, 2.0 ms verifying checksums,
+36.2 ms decoding JSON and 0.9 ms ranking and extracting hits. Every returned
+range matched live bytes. These diagnostic samples used a different result
+limit from the paired decision study. The [raw profile](fastapi-profile.json)
+includes baseline, instrumented, scan and warm observations.
+
 Zustand's instrumented lexical restart reads **262,428 bytes** across 49 files,
 reuses 47 and scans two. Its pre-ranking 19.1 ms comprises 3.9 discovery, 6.0
 reads, 0.2 hashing, 7.5 lookup/decoding, and 1.6 ms residual. Its scan partner's
@@ -251,35 +259,29 @@ rows. Every measured arm starts in a private empty cache, making that upgrade
 effect outside these timings. This patch changes observability, with no cache
 policy change and no new dependencies.
 
-The existing claim remains with the controller. Repository commits, remote
-state reconciliation, independent review and merge were left to that owner.
-Local command results and complete logs are in [checks.json](checks.json).
-The full live worktree suite supplements exported-corpus trials with actual
-linked Git worktrees and concurrent sessions.
+## Linked Git worktrees and retained versions
 
-## Verification results
+Run the following command with the study binary and a local Zustand repository
+containing the pinned commit. It creates a temporary bare repository, attaches
+two real worktrees and runs each lookup mode in its own process.
 
-All 12 commands in `checks.json` exit zero. The initial negative replay's exit
-one is expected and retained separately. The following commands ran from this
-worktree at the pinned base plus the recorded timing overlay, with
-`CARGO_TARGET_DIR=/private/tmp/cache-lifecycle-target` and
-`ASTROGRAPH_NO_CACHE=1` (fixtures explicitly enable their own private caches):
+```sh
+python3 -B benchmarks/local-index/lifecycle/linked.py "$binary" "$zustand_repo"
+```
 
-- `cargo fmt --all -- --check`: pass.
-- `cargo test --locked --offline --test cache`: 4 passed; selected index-refresh boundary gate.
-- `cargo clippy --locked --offline --all-targets -- -D warnings`: pass.
-- `cargo build --locked --offline`: pass.
-- `cargo test --locked --offline`: 32 passed across unit, cache and CLI tests.
-- `python3 -X utf8 rust/tests/worktrees.py /private/tmp/cache-lifecycle-target/debug/astrograph -v`: 15 passed, one skipped. Includes concurrent linked worktrees, timestamp-preserving edits, containment, ordering, source bytes, partial coverage and response budget. The byte-filename fixture is unsupported on this filesystem; observed case sensitivity is `distinct=false` in both checkouts.
-- `python3 -B benchmarks/selected_stdio.py /private/tmp/cache-lifecycle-target/release/astrograph`: scan and persistent selected-source freshness passed.
-- `python3 -B rust/tests/native_stdio.py /private/tmp/cache-lifecycle-target/release/astrograph`: 31 frozen stdio observations matched; native scenario passed.
-- `python3 -B -m unittest discover -s benchmarks/local-index/lifecycle -p test_study.py -v`: 2 tests passed, including Unicode/CRLF byte-shift and stale controls, and rejection of missing, duplicate, failed, ungraded, wrong-source and NaN evidence rows.
-- `python3 -B benchmarks/local-index/lifecycle/study.py replay benchmarks/local-index/lifecycle/observations.json`: pass; complete roster and recomputed paired summaries.
-- The same replay command with `pilot.json`: pass.
-- `git diff --check`: pass.
+All 44 mode-specific checks passed across divergent worktrees, including
+timestamp-preserving edits, rename, delete and replacement. The matrix exercised
+both a shared private cache and an unavailable cache path. The separate
+single-file churn test wrote 33 versions. Each database grew from 1 row and
+8,192 bytes to 33 rows and 16,384 bytes. Deletion removed the search hit but
+retained all rows. Reintroducing old versions added no rows. [Recorded results](linked.json).
 
-The release binary and current source overlay were also checked against the
-report's SHA-256 values, and all changed/untracked paths were checked against
-the contract's write roots. Existing tests and frozen acceptance were preserved.
-The controller's clean-revision gate and independent review remain with the
-controller because this delivery intentionally creates no commit.
+A preliminary churn run sent both modes to one process and found no declaration
+database after shutdown. The single-mode processes above establish growth
+after each mode has populated its cache. They do not measure scheduling when
+modes share one worker.
+
+The replay checks the workload roster, corpus digests, source-checked hit
+identities and stale-response controls. The original collector digest identifies
+the published observations; later verifier changes do not rewrite their provenance.
+Local command outcomes are in [checks.json](checks.json).

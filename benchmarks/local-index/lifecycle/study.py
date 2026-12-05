@@ -31,6 +31,13 @@ CASES = {
                     query='useShallow', path='src/react/shallow.ts', old='useShallow', new='useShalloZ',
                     upstream='https://github.com/pmndrs/zustand', license='MIT'),
 }
+WORKLOADS = ['fastapi/lexical', 'zustand/lexical', 'zustand/declarations']
+# SHA of the original collector used for the published pilot and full run.
+ORIGINAL_PROTOCOL = 'c58f1e3ab3ef887d30bea0016cf51bab07e6ece1eb3fb0eddff0449a3218bcb3'
+CORPUS_HASHES = {
+    'fastapi': '80afe26c2786c7a2d1bdcd7bfc8c25b4b79467e7b050081e9f560830b32480b2',
+    'zustand': '6c9c8c95058e5344a2bc5c9e50c89dc19f3a768fe15717915d1e416a08c1295f',
+}
 PHASES = ['cold', 'immediate', 'restart', 'edit', 'revert', 'rename', 'delete',
           'replacement', 'shared', 'unavailable']
 
@@ -226,7 +233,10 @@ def summarize(report):
 
 def validate(report):
     assert report['base'] == BASE and report['repeat'] >= 1
-    assert report['protocol_sha256'] == sha(Path(__file__).read_bytes())
+    assert report['protocol_sha256'] in {ORIGINAL_PROTOCOL, sha(Path(__file__).read_bytes())}
+    assert report['cases'] == CASES and report['workloads'] == WORKLOADS
+    assert set(report['oracles']) == set(WORKLOADS)
+    assert {k: v['sha256'] for k, v in report['corpora'].items()} == CORPUS_HASHES
     assert len(report['trials']) == len(report['workloads'])*(report['repeat']*2+2)
     for workload in report['workloads']:
         assert set(report['oracles'][workload]) == set(PHASES)
@@ -240,7 +250,14 @@ def validate(report):
                 assert row['passed'] and row['source_bytes_checked']
                 assert all(isinstance(row[k], (int, float)) and math.isfinite(row[k]) and row[k] >= 0
                            for k in ('request_ms', 'receipt_ms'))
-                assert row['fingerprint'] == report['oracles'][workload][row['phase']]['fingerprint']
+                oracle = report['oracles'][workload][row['phase']]
+                assert oracle['passed'] and oracle['source_bytes_checked']
+                assert row['coverage'] == oracle['coverage'] == 'complete'
+                assert row['hits'] == oracle['hits'] and row['fingerprint'] == oracle['fingerprint']
+                if row['phase'] == 'edit':
+                    assert row['stale_control_rejected'] and oracle['stale_control_rejected']
+                if row['phase'] == 'cold':
+                    assert row['hits'] and row['hits'][0]['path'] == CASES[workload.split('/')[0]]['path']
     return summarize(report)
 
 
@@ -285,7 +302,7 @@ def main():
                                      [HERE.parents[2]/'src/search.rs', HERE.parents[2]/'Cargo.lock']}),
                   host=dict(system=platform.platform(), machine=platform.machine(), cpus=os.cpu_count(),
                             load=os.getloadavg(), activity='shared developer laptop; uncontrolled load and OS page cache'),
-                  workloads=['fastapi/lexical', 'zustand/lexical', 'zustand/declarations'],
+                  workloads=WORKLOADS,
                   unsupported=['FastAPI native Python declarations (TS/JS declaration extractor)',
                                'Windows, Linux and macOS arm64 not exercised on this host'],
                   oracles={}, trials=[])
