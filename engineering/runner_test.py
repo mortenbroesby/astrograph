@@ -46,6 +46,7 @@ class RunnerTest(unittest.TestCase):
                     runner.supersede_claim(folder, state, "new")
                 self.assertFalse((folder / "claim.json").exists())
             idle = runner.supersede_claim(folder, state, "new")
+            responses["git/ref/heads/main"]["object"]["sha"] = "c" * 40
             self.assertEqual(idle, runner.supersede_claim(folder, state, "new"))
             self.assertEqual(idle["integrated"], {})
             self.assertEqual(idle["phase"], "idle")

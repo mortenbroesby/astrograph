@@ -979,7 +979,7 @@ def supersede_claim(folder, state, successor):
     owner = os.environ.get("CODEX_THREAD_ID")
     checked(owner and owner == state.get("owner"), "Use the owning chat thread.")
     checked(state["phase"] == "awaiting-review" and state.get("candidate") == git("rev-parse", "HEAD")
-            and not git("status", "--porcelain"), "Require a clean submitted candidate.")
+            and clean(), "Require a clean submitted candidate.")
     check_no_live_attempt(state)
     default = github_api()["default_branch"]
     tip = github_api("git/ref/heads/" + quote(default, safe="/"))["object"]["sha"]
@@ -997,7 +997,14 @@ def supersede_claim(folder, state, successor):
             and pr["head"]["ref"] == state["branch"] and pr["base"]["ref"] == default
             and pr["head"]["repo"]["full_name"] == "mortenbroesby/astrograph",
             "The original PR must preserve the exact submitted branch and candidate.")
-    return archive_claim(folder, state, dict(receipt, successor=successor, reviewed_tip=tip))
+    authorization = dict(receipt, successor=successor, reviewed_tip=tip)
+    archive = folder / (state["claim"] + ".json")
+    if archive.exists():
+        previous = read_state(archive).get("authorization")
+        checked(isinstance(previous, dict) and previous | {"reviewed_tip": tip} == authorization,
+                "The archived handoff differs from the current successor.")
+        authorization = previous
+    return archive_claim(folder, state, authorization)
 
 
 def check_no_live_attempt(state):
