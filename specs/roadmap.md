@@ -51,7 +51,7 @@ Implement the feature sets developers use jCodeMunch for, starting with code tra
 | --- | --- | --- |
 | A · Feature-set parity | Which jCodeMunch features can a developer actually use in Astrograph? | Track implemented, partial and unverified capabilities. Ship missing functionality and verify each feature through the product. |
 | B · Caller accuracy | Which functions actually call this declaration, including through a simple alias? | Start here. Resolve the callee binding, verify each call site against current source and count missed and spurious callers. [Implementation contract](../openspec/changes/qualify-direct-caller-parity/tasks.md) |
-| C · Traversal after an edit | Which connections in this call chain appeared, disappeared or changed destination? | The [independent pilot](https://github.com/mortenbroesby/astrograph/pull/454) distinguishes added, removed and redirected connections and a line-only shift. Public product delivery remains open. [Experiment scope](../engineering/backlog/174.md#call-chain-changes-after-an-edit) |
+| C · Algorithm research | Which algorithms improve code search and traversal on the same developer tasks? | The separate research session compares BM25 variants, excerpt selection and graph-based approaches. Its [first results](../benchmarks/jcodemunch-matched/algorithm-investigation.md) favor testing better excerpt selection. The [edit-chain pilot](https://github.com/mortenbroesby/astrograph/pull/454) supplies a traversal example. |
 
 ## Next retrieval decision
 
