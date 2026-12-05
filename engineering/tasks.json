@@ -2295,5 +2295,41 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "pair-control-use-with-handler",
+    "status": "approved",
+    "depends_on": [
+      "integrate-verified-direct-callers",
+      "diagnose-restart-evidence-loss"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Complete a grounded Restart investigation",
+      "observed_gap": "Overlapping onClick excerpts list the Pause receiver first even for the Restart hit. The existing test accepts a matching receiver anywhere in the flattened actions.",
+      "developer_benefit": "Following a matched control shows which current receiver its handler uses and the active hook return behind it.",
+      "priority": "Implement after caller integration and retained-evidence attribution. Retire this proposal if the verified attribution contradicts its premise."
+    },
+    "goal": "Pair each supported matched JSX handler with its own verified receiver and active returned object in the existing opt-in continuation response.",
+    "acceptance": [
+      "Through real stdio, use two adjacent buttons sharing a hook binding. For each onClick hit identify its own handler and receiver by exact UTF-8 source coordinates, including when both excerpt windows are identical. Reject swapped receivers even if both appear somewhere in the response. Pin expectations from source independently of candidate output.",
+      "Exercise a multiline handler and edit the active hook import without restarting. Verify every published binding, receiver and returned-object endpoint against the current tree. Preserve the existing Bass and adjacent-control cases. If a unique receiver cannot be verified, abstain from that association. Never present an adjacent use as verified evidence for the selected control.",
+      "Keep existing default and opt-in source rows within their original byte budgets. Check tight and ordinary budgets, multibyte source, unsupported handlers and overlapping excerpts. The change must not displace a source row to add an optional action. Run the existing public control-source regression suite and required gates.",
+      "Use local source assertions for this implementation decision. Record the supported scope and remaining agent-citation question. New agent sessions and competitive measurements follow implementation."
+    ],
+    "specs": [
+      "openspec/changes/execute-competitive-code-intelligence/specs/grounded-journey-comparison/spec.md"
+    ],
+    "write_roots": [
+      "src/control_source.rs",
+      "src/search.rs",
+      "src/mcp.rs",
+      "src/response.rs",
+      "src/selection.rs",
+      "src/declarations.rs",
+      "tests/test_control_source_continuation.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
