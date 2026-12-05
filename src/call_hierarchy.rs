@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 use std::{
     collections::BTreeMap,
     path::{Path, PathBuf},
+    rc::Rc,
 };
 
 const LIMITS: &[&str] = &[
@@ -16,11 +17,13 @@ const LIMITS: &[&str] = &[
     "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
     "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
     "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+    "Partial coverage when analysis reaches its scan budget: 4 million AST visits, 16 importer directories requiring config validation, 16,384 candidate edges, 1 MiB of retained caller labels, or 1,024 bytes per caller label",
     "Files are read live and rechecked before publication; concurrent edits can require a retry",
 ];
 
 struct Function {
-    name: String,
+    // Keep the declaration label in the retained source, without copying it.
+    name: Span,
     span: Span,
     exported: bool,
 }
@@ -30,11 +33,73 @@ struct File {
     edges: Vec<Edge>,
 }
 struct Edge {
-    caller: Function,
+    caller: Caller,
     call: Span,
-    target_path: PathBuf,
-    target_name: String,
+    target: Rc<Target>,
+}
+struct Caller {
+    name: String,
+    span: Span,
+}
+struct Target {
+    path: Rc<Path>,
+    name: String,
     via_import: bool,
+}
+
+struct ScanBudget {
+    visits: usize,
+    edges: usize,
+    label_bytes: usize,
+    max_label: usize,
+    config_by_directory: BTreeMap<PathBuf, bool>,
+    config_directories_left: usize,
+    stopped: Option<&'static str>,
+}
+
+impl ScanBudget {
+    fn config_allows(&mut self, root: &Path, importer: &Path) -> Result<bool, &'static str> {
+        let Some(directory) = importer.parent() else {
+            return Ok(false);
+        };
+        if let Some(&allowed) = self.config_by_directory.get(directory) {
+            return Ok(allowed);
+        }
+        // Each underlying validation follows at most 16 bounded config files.
+        self.config_directories_left = self
+            .config_directories_left
+            .checked_sub(1)
+            .ok_or("caller analysis exceeds importer configuration budget")?;
+        let allowed = local_import::config_allows_lookup(root, importer);
+        self.config_by_directory
+            .insert(directory.to_owned(), allowed);
+        Ok(allowed)
+    }
+
+    fn visit(&mut self, count: usize) -> Result<(), &'static str> {
+        self.visits = self
+            .visits
+            .checked_sub(count)
+            .ok_or("caller analysis exceeds AST visit budget")?;
+        Ok(())
+    }
+
+    fn retain_edge(&mut self, name: &str) -> Result<(), &'static str> {
+        if name.len() > self.max_label {
+            return Err("caller label exceeds analysis length limit");
+        }
+        let edges = self
+            .edges
+            .checked_sub(1)
+            .ok_or("caller analysis exceeds candidate edge budget")?;
+        let label_bytes = self
+            .label_bytes
+            .checked_sub(name.len())
+            .ok_or("caller analysis exceeds retained label budget")?;
+        self.edges = edges;
+        self.label_bytes = label_bytes;
+        Ok(())
+    }
 }
 
 fn source_extension(path: &Path) -> bool {
@@ -56,9 +121,6 @@ fn retain_json_paths(paths: &mut Vec<PathBuf>) -> usize {
 }
 
 fn import_path(root: &Path, path: &Path, specifier: &str, paths: &[PathBuf]) -> Option<PathBuf> {
-    if !local_import::config_allows_lookup(root, path) {
-        return None;
-    }
     let base = local_import::target_path(path, specifier)?;
     if source_extension(&base) {
         // TypeScript can substitute a typed source for a written JS suffix.
@@ -103,23 +165,33 @@ fn import_path(root: &Path, path: &Path, specifier: &str, paths: &[PathBuf]) -> 
         .then(|| candidate.clone())
 }
 
-fn analyze(root: &Path, path: &Path, paths: &[PathBuf], source: String) -> Option<File> {
+fn analyze(
+    root: &Path,
+    path: &Path,
+    paths: &[PathBuf],
+    source: String,
+    budget: &mut ScanBudget,
+) -> Result<Option<File>, &'static str> {
     let arena = Allocator::default();
-    let parsed = oxc_parser::Parser::new(&arena, &source, syntax(path)?).parse();
+    let Some(syntax) = syntax(path) else {
+        return Ok(None);
+    };
+    let parsed = oxc_parser::Parser::new(&arena, &source, syntax).parse();
     if parsed.panicked || !parsed.errors.is_empty() {
-        return None;
+        return Ok(None);
     }
     let analysis = oxc_semantic::SemanticBuilder::new()
         .with_check_syntax_error(true)
         .build(&parsed.program);
     if !analysis.errors.is_empty() {
-        return None;
+        return Ok(None);
     }
     let semantic = analysis.semantic;
     let nodes = semantic.nodes();
     let scoping = semantic.scoping();
     // Dynamic scope and direct eval can invalidate lexical binding identity.
     // Decline the entire file rather than publish a potentially wrong edge.
+    budget.visit(nodes.len())?;
     if nodes.iter().any(|node| match node.kind() {
         AstKind::WithStatement(_) => true,
         AstKind::CallExpression(call) => {
@@ -127,21 +199,26 @@ fn analyze(root: &Path, path: &Path, paths: &[PathBuf], source: String) -> Optio
         }
         _ => false,
     }) {
-        return None;
+        return Ok(None);
     }
+    let file_path: Rc<Path> = Rc::from(path);
     let mut bindings = std::collections::HashMap::new();
     let mut functions = Vec::new();
+    budget.visit(nodes.len())?;
     for node in nodes.iter() {
         match node.kind() {
             AstKind::Function(function) if function.body.is_some() => {
                 if let Some(id) = &function.id {
+                    if let Some(symbol) = id.symbol_id.get() {
+                        budget.visit(scoping.get_resolved_reference_ids(symbol).len())?;
+                    }
                     let immutable = id.symbol_id.get().is_some_and(|symbol| {
                         !scoping
                             .get_resolved_references(symbol)
                             .any(|r| r.is_write())
                     });
                     let record = Function {
-                        name: id.name.to_string(),
+                        name: id.span,
                         span: function.span,
                         exported: matches!(
                             nodes.parent_kind(node.id()),
@@ -152,31 +229,55 @@ fn analyze(root: &Path, path: &Path, paths: &[PathBuf], source: String) -> Optio
                         ) && immutable,
                     };
                     if let Some(symbol) = id.symbol_id.get()
-                        && !scoping
-                            .get_resolved_references(symbol)
-                            .any(|r| r.is_write())
+                        && immutable
+                        // Longer targets cannot fit the public selection ID.
+                        && id.name.len() <= 1024
                     {
-                        bindings.insert(symbol, (path.to_path_buf(), record.name.clone(), false));
+                        bindings.insert(
+                            symbol,
+                            Rc::new(Target {
+                                path: Rc::clone(&file_path),
+                                name: id.name.to_string(),
+                                via_import: false,
+                            }),
+                        );
                     }
                     functions.push(record);
                 }
             }
             AstKind::ImportDeclaration(import) if !import.import_kind.is_type() => {
-                if let Some(destination) =
-                    import_path(root, path, import.source.value.as_str(), paths)
-                {
+                let specifier = import.source.value.as_str();
+                if !(specifier.starts_with("./") || specifier.starts_with("../"))
+                    || !import.specifiers.iter().flatten().any(|binding|
+                        matches!(binding, ImportDeclarationSpecifier::ImportSpecifier(named) if !named.import_kind.is_type()))
+                    || !budget.config_allows(root, path)? {
+                    continue;
+                }
+                // Resolution scans the eligible paths; charge it to the same query.
+                budget.visit(paths.len())?;
+                if let Some(destination) = import_path(root, path, specifier, paths) {
+                    let destination: Rc<Path> = Rc::from(destination);
                     for specifier in import.specifiers.iter().flatten() {
                         if let ImportDeclarationSpecifier::ImportSpecifier(binding) = specifier
                             && !binding.import_kind.is_type()
                             && let ModuleExportName::IdentifierName(original) = &binding.imported
+                            && original.name.len() <= 1024
                             && let Some(symbol) = binding.local.symbol_id.get()
-                            && !scoping
+                        {
+                            budget.visit(scoping.get_resolved_reference_ids(symbol).len())?;
+                            if scoping
                                 .get_resolved_references(symbol)
                                 .any(|r| r.is_write())
-                        {
+                            {
+                                continue;
+                            }
                             bindings.insert(
                                 symbol,
-                                (destination.clone(), original.name.to_string(), true),
+                                Rc::new(Target {
+                                    path: Rc::clone(&destination),
+                                    name: original.name.to_string(),
+                                    via_import: true,
+                                }),
                             );
                         }
                     }
@@ -188,6 +289,10 @@ fn analyze(root: &Path, path: &Path, paths: &[PathBuf], source: String) -> Optio
     // Propagate simple immutable aliases to a fixed point, independent of AST order.
     for _ in 0..32 {
         let before = bindings.len();
+        if let Err(reason) = budget.visit(nodes.len()) {
+            budget.stopped = Some(reason);
+            break;
+        }
         for node in nodes.iter() {
             let AstKind::VariableDeclarator(decl) = node.kind() else {
                 continue;
@@ -204,6 +309,10 @@ fn analyze(root: &Path, path: &Path, paths: &[PathBuf], source: String) -> Optio
             let Some(symbol) = local.symbol_id.get() else {
                 continue;
             };
+            if let Err(reason) = budget.visit(scoping.get_resolved_reference_ids(symbol).len()) {
+                budget.stopped = Some(reason);
+                break;
+            }
             if scoping
                 .get_resolved_references(symbol)
                 .any(|r| r.is_write())
@@ -226,14 +335,20 @@ fn analyze(root: &Path, path: &Path, paths: &[PathBuf], source: String) -> Optio
         }
     }
     let mut edges = Vec::new();
-    for node in nodes.iter() {
+    if budget.stopped.is_none() {
+        budget.stopped = budget.visit(nodes.len()).err();
+    }
+    'calls: for node in nodes.iter() {
+        if budget.stopped.is_some() {
+            break;
+        }
         let AstKind::CallExpression(call) = node.kind() else {
             continue;
         };
         let Expression::Identifier(reference) = &call.callee else {
             continue;
         };
-        let Some((target_path, target_name, via_import)) = reference
+        let Some(target) = reference
             .reference_id
             .get()
             .and_then(|r| scoping.get_reference(r).symbol_id())
@@ -243,6 +358,10 @@ fn analyze(root: &Path, path: &Path, paths: &[PathBuf], source: String) -> Optio
         };
         let mut caller = None;
         for id in nodes.ancestor_ids(node.id()) {
+            if let Err(reason) = budget.visit(1) {
+                budget.stopped = Some(reason);
+                break 'calls;
+            }
             match nodes.kind(id) {
                 // Only instance values are deferred; static values and computed keys run immediately.
                 AstKind::PropertyDefinition(field)
@@ -265,53 +384,50 @@ fn analyze(root: &Path, path: &Path, paths: &[PathBuf], source: String) -> Optio
                 }
                 AstKind::Function(function) => {
                     let name = if let Some(id) = &function.id {
-                        Some(id.name.to_string())
+                        Some(id.name.as_str())
                     } else {
                         match nodes.parent_kind(id) {
                             AstKind::AssignmentExpression(assignment) => {
-                                Some(assignment.left.span().source_text(&source).to_string())
+                                Some(assignment.left.span().source_text(&source))
                             }
                             AstKind::VariableDeclarator(decl) => {
-                                Some(decl.id.span().source_text(&source).to_string())
+                                Some(decl.id.span().source_text(&source))
                             }
                             _ => None,
                         }
                     };
-                    caller = name.map(|name| Function {
-                        name,
-                        span: function.span,
-                        exported: false,
-                    });
+                    caller = name.map(|name| (name, function.span));
                     break;
                 }
                 AstKind::ArrowFunctionExpression(arrow) => {
                     if let AstKind::VariableDeclarator(decl) = nodes.parent_kind(id) {
-                        caller = Some(Function {
-                            name: decl.id.span().source_text(&source).to_string(),
-                            span: arrow.span,
-                            exported: false,
-                        });
+                        caller = Some((decl.id.span().source_text(&source), arrow.span));
                     }
                     break;
                 }
                 _ => {}
             }
         }
-        if let Some(caller) = caller {
+        if let Some((name, span)) = caller {
+            if let Err(reason) = budget.retain_edge(name) {
+                budget.stopped = Some(reason);
+                break;
+            }
             edges.push(Edge {
-                caller,
+                caller: Caller {
+                    name: name.to_owned(),
+                    span,
+                },
                 call: call.span,
-                target_path: target_path.clone(),
-                target_name: target_name.clone(),
-                via_import: *via_import,
+                target: Rc::clone(target),
             });
         }
     }
-    Some(File {
+    Ok(Some(File {
         source,
         functions,
         edges,
-    })
+    }))
 }
 
 fn repository_matches(root: &Path, repo: &str) -> bool {
@@ -338,6 +454,19 @@ fn repository_matches(root: &Path, repo: &str) -> bool {
 }
 
 pub(crate) fn lookup(root: &Path, args: &Value) -> Result<Value, String> {
+    let budget = ScanBudget {
+        visits: 4_000_000,
+        edges: 16_384,
+        label_bytes: 1024 * 1024,
+        max_label: 1024,
+        config_by_directory: BTreeMap::new(),
+        config_directories_left: 16,
+        stopped: None,
+    };
+    lookup_with_budget(root, args, budget)
+}
+
+fn lookup_with_budget(root: &Path, args: &Value, mut budget: ScanBudget) -> Result<Value, String> {
     let fail = |message: &str| Err(message.to_owned());
     let Some(object) = args.as_object() else {
         return fail("expected arguments object");
@@ -386,8 +515,13 @@ pub(crate) fn lookup(root: &Path, args: &Value) -> Result<Value, String> {
     let mut files = BTreeMap::new();
     let mut skipped = Vec::new();
     let unrepresentable_paths = retain_json_paths(&mut paths);
+    // Resolve the selection before a later file can consume the shared budget.
+    let scan_order = paths
+        .iter()
+        .filter(|p| *p == target_path)
+        .chain(paths.iter().filter(|p| *p != target_path));
     let mut total = 0;
-    for path in &paths {
+    for path in scan_order {
         let Some(source) = search::read_source(root, path) else {
             skipped.push(path.clone());
             continue;
@@ -396,19 +530,28 @@ pub(crate) fn lookup(root: &Path, args: &Value) -> Result<Value, String> {
         if total > 16 * 1024 * 1024 {
             return fail("caller scope exceeds 16 MiB of source");
         }
-        if let Some(file) = analyze(root, path, &paths, source) {
-            files.insert(path.clone(), file);
-        } else {
-            skipped.push(path.clone());
+        match analyze(root, path, &paths, source, &mut budget) {
+            Ok(Some(file)) => {
+                files.insert(path.clone(), file);
+            }
+            Ok(None) => skipped.push(path.clone()),
+            Err(reason) => budget.stopped = Some(reason),
+        }
+        if budget.stopped.is_some() {
+            break;
         }
     }
     let Some(target_file) = files.get(target_path) else {
-        return fail("selected source is ineligible, unreadable or invalid JS/TS");
+        return fail(
+            budget
+                .stopped
+                .unwrap_or("selected source is ineligible, unreadable or invalid JS/TS"),
+        );
     };
     let selected: Vec<_> = target_file
         .functions
         .iter()
-        .filter(|f| f.name == name)
+        .filter(|f| f.name.source_text(&target_file.source) == name)
         .collect();
     let [target] = selected.as_slice() else {
         return fail("selected function is absent or ambiguous");
@@ -418,9 +561,9 @@ pub(crate) fn lookup(root: &Path, args: &Value) -> Result<Value, String> {
     let mut site_bytes = 0;
     for (path, file) in &files {
         for edge in &file.edges {
-            if edge.target_path != target_path
-                || edge.target_name != name
-                || (edge.via_import && !target.exported)
+            if edge.target.path.as_ref() != target_path
+                || edge.target.name != name
+                || (edge.target.via_import && !target.exported)
             {
                 continue;
             }
@@ -434,7 +577,7 @@ pub(crate) fn lookup(root: &Path, args: &Value) -> Result<Value, String> {
             let site = local_import::endpoint(path, &file.source, edge.call);
             let caller = callers.entry((path.clone(), edge.caller.span.start)).or_insert_with(|| {
                 json!({"id":format!("{}::{}#function",path.display(),edge.caller.name),
-                    "name":edge.caller.name,"file":path,"line":local_import::endpoint(path, &file.source, edge.caller.span)["start_line"],
+                    "name":edge.caller.name,"file":path,"line":file.source[..edge.caller.span.start as usize].bytes().filter(|b| *b == b'\n').count() + 1,
                     "call_lines":[],"call_sites":[],"target":symbol_id})
             });
             let line = site["start_line"].clone();
@@ -459,6 +602,10 @@ pub(crate) fn lookup(root: &Path, args: &Value) -> Result<Value, String> {
         "repo":repo,"direction":"callers","depth":1,"depth_reached":1,"caller_count":callers.len(),"direct_caller_count":callers.len(),"callers":callers,
         "call_lines_basis":"resolved_binding","coverage":"supported_subset","limits":LIMITS,
         "skipped_files":skipped});
+    if let Some(reason) = budget.stopped {
+        value["coverage"] = json!("partial");
+        value["coverage_reason"] = json!(reason);
+    }
     if unrepresentable_paths > 0 {
         value["skipped_non_utf8_paths"] = json!(unrepresentable_paths);
     }
@@ -472,6 +619,178 @@ pub(crate) fn lookup(root: &Path, args: &Value) -> Result<Value, String> {
 mod tests {
     use super::*;
     use std::{ffi::OsString, os::unix::ffi::OsStringExt};
+
+    #[test]
+    fn retain_only_budgeted_edges_and_share_binding_identity() -> Result<(), &'static str> {
+        let mut budget = ScanBudget {
+            visits: 1000,
+            edges: 2,
+            label_bytes: 6,
+            max_label: 3,
+            config_by_directory: BTreeMap::new(),
+            config_directories_left: 16,
+            stopped: None,
+        };
+        let file = analyze(
+            Path::new("/unused"),
+            Path::new("a.ts"),
+            &[],
+            "function hit() {} function one() { hit(); hit(); hit(); }".to_owned(),
+            &mut budget,
+        )?
+        .ok_or("fixture must parse")?;
+        assert_eq!(file.edges.len(), 2);
+        assert_eq!(budget.edges, 0);
+        assert_eq!(budget.label_bytes, 0);
+        assert!(Rc::ptr_eq(&file.edges[0].target, &file.edges[1].target));
+        assert_eq!(
+            budget.stopped,
+            Some("caller analysis exceeds candidate edge budget")
+        );
+        assert_eq!(
+            file.edges
+                .iter()
+                .map(|edge| edge.caller.name.len())
+                .sum::<usize>(),
+            6
+        );
+        // A rejected edge reserves nothing and never causes an oversized copy.
+        budget.edges = 1;
+        assert!(budget.retain_edge("four").is_err());
+        assert_eq!(budget.edges, 1);
+        assert!(budget.retain_edge("one").is_err());
+        assert_eq!(budget.edges, 1);
+        Ok(())
+    }
+
+    #[test]
+    fn small_scan_budgets_are_shared_across_files() -> Result<(), Box<dyn std::error::Error>> {
+        let root =
+            std::env::temp_dir().join(format!("astrograph-caller-budget-{}", std::process::id()));
+        std::fs::create_dir(&root)?;
+        let root = root.canonicalize()?;
+        let source = "export function hit() {}\nfunction one() { hit(); }\n";
+        std::fs::write(root.join("z.ts"), source)?;
+        std::fs::write(
+            root.join("a.ts"),
+            "import { hit } from './z.ts';\nfunction two() { hit(); }\n",
+        )?;
+        let args = json!({"repo": root, "symbol_id":"z.ts::hit#function"});
+        let budget = || ScanBudget {
+            visits: 1000,
+            edges: 10,
+            label_bytes: 20,
+            max_label: 3,
+            config_by_directory: BTreeMap::new(),
+            config_directories_left: 16,
+            stopped: None,
+        };
+        let complete = lookup_with_budget(&root, &args, budget())?;
+        assert_eq!(complete["coverage"], "supported_subset");
+        assert_eq!(complete["caller_count"], 2);
+        // Measure the exact cost of the selected file using the same tiny tree.
+        let mut measured = budget();
+        let file = analyze(
+            &root,
+            Path::new("z.ts"),
+            &[],
+            source.to_owned(),
+            &mut measured,
+        )?;
+        assert!(file.is_some());
+        for (limit, expected, count) in [
+            (
+                ScanBudget {
+                    edges: 1,
+                    ..budget()
+                },
+                "caller analysis exceeds candidate edge budget",
+                1,
+            ),
+            (
+                ScanBudget {
+                    label_bytes: 3,
+                    ..budget()
+                },
+                "caller analysis exceeds retained label budget",
+                1,
+            ),
+            (
+                ScanBudget {
+                    max_label: 2,
+                    ..budget()
+                },
+                "caller label exceeds analysis length limit",
+                0,
+            ),
+            (
+                ScanBudget {
+                    visits: 1000 - measured.visits,
+                    ..budget()
+                },
+                "caller analysis exceeds AST visit budget",
+                1,
+            ),
+        ] {
+            let partial = lookup_with_budget(&root, &args, limit)?;
+            assert_eq!(partial["coverage"], "partial");
+            assert_eq!(partial["coverage_reason"], expected);
+            assert_eq!(partial["caller_count"], count);
+            if count == 1 {
+                assert_eq!(partial["callers"][0]["name"], "one");
+                assert_eq!(partial["callers"][0]["call_sites"][0]["excerpt"], "hit()");
+            }
+        }
+        assert_eq!(lookup(&root, &args)?["caller_count"], 2);
+        std::fs::remove_dir_all(root)?;
+        Ok(())
+    }
+
+    #[test]
+    fn config_budget_charges_each_importer_directory_once() -> Result<(), Box<dyn std::error::Error>>
+    {
+        let root =
+            std::env::temp_dir().join(format!("astrograph-caller-config-{}", std::process::id()));
+        std::fs::create_dir(&root)?;
+        let root = root.canonicalize()?;
+        std::fs::create_dir(root.join("child"))?;
+        std::fs::write(root.join("z.ts"), "export function hit() {}\n")?;
+        std::fs::write(
+            root.join("a.ts"),
+            "import { hit } from './z.ts';\nfunction one() { hit(); }\n",
+        )?;
+        std::fs::write(
+            root.join("b.ts"),
+            "import { hit } from './z.ts';\nfunction two() { hit(); }\n",
+        )?;
+        std::fs::write(
+            root.join("child/c.ts"),
+            "import { hit } from '../z.ts';\nfunction three() { hit(); }\n",
+        )?;
+        let args = json!({"repo": root, "symbol_id":"z.ts::hit#function"});
+        let partial = lookup_with_budget(
+            &root,
+            &args,
+            ScanBudget {
+                visits: 1000,
+                edges: 10,
+                label_bytes: 32,
+                max_label: 16,
+                config_by_directory: BTreeMap::new(),
+                config_directories_left: 1,
+                stopped: None,
+            },
+        )?;
+        assert_eq!(partial["coverage"], "partial");
+        assert_eq!(
+            partial["coverage_reason"],
+            "caller analysis exceeds importer configuration budget"
+        );
+        assert_eq!(partial["caller_count"], 2);
+        assert_eq!(lookup(&root, &args)?["caller_count"], 3);
+        std::fs::remove_dir_all(root)?;
+        Ok(())
+    }
 
     #[test]
     fn count_unrepresentable_source_paths_before_analysis() {

@@ -242,6 +242,66 @@ class CallerTests(unittest.TestCase):
                 self.assertTrue('error' in reply or reply.get('result', {}).get('isError'), reply)
         self.assertEqual(consume(self.request())['direct_caller_count'], 3)
 
+    def test_label_boundary_reports_partial_evidence_and_recovers(self):
+        path = self.root / 'bounded.ts'
+        prefix = 'handlers.'
+        label = prefix + 'a' * (1024 - len(prefix))
+        def write(name):
+            path.write_text('export function hit() {}\n'
+                            + name + ' = function () { hit(); };\n')
+        selected = 'bounded.ts::hit#function'
+        write(label)
+        complete = consume(self.request(selected))
+        self.assertEqual(complete['coverage'], 'supported_subset')
+        self.assertEqual(complete['callers'][0]['name'], label)
+        exact(complete['callers'][0]['call_sites'][0], self.root)
+        write(label + 'b')
+        partial = consume(self.request(selected))
+        self.assertEqual(partial['coverage'], 'partial')
+        self.assertEqual(partial['coverage_reason'], 'caller label exceeds analysis length limit')
+        self.assertEqual(partial['callers'], [])
+        write('handlers.short')
+        self.assertEqual(consume(self.request(selected))['callers'][0]['name'], 'handlers.short')
+
+    def test_candidate_edges_share_a_cross_file_budget_and_recover(self):
+        # These edges do not match the query. A response-only limit cannot bound them.
+        (self.root / 'z.ts').write_text('export function hit() {}\n'
+                                       'export function noise() {}\n'
+                                       'function kept() { hit(); }\n')
+        for name in ('a.ts', 'b.ts'):
+            (self.root / name).write_text("import { noise } from './z.ts';\n"
+                                         'function many() { ' + 'noise();' * 9000 + ' }\n')
+        (self.root / 'c.ts').write_bytes(b'\xff')
+        result = consume(self.request('z.ts::hit#function'))
+        self.assertEqual(result['coverage'], 'partial')
+        self.assertEqual(result['coverage_reason'], 'caller analysis exceeds candidate edge budget')
+        self.assertEqual([c['name'] for c in result['callers']], ['kept'])
+        self.assertNotIn('c.ts', result['skipped_files'])  # stopped before reading this file
+        exact(result['callers'][0]['call_sites'][0], self.root)
+        for name in ('a.ts', 'b.ts', 'c.ts'):
+            (self.root / name).unlink()
+        ordinary = consume(self.request('z.ts::hit#function'))
+        self.assertEqual(ordinary['coverage'], 'supported_subset')
+        self.assertEqual(ordinary['caller_count'], 1)
+
+    def test_import_config_is_local_and_refreshed_each_query(self):
+        (self.root / 'entry.ts').write_text('export function entry() {}\n')
+        for directory in ('east', 'west'):
+            folder = self.root / directory
+            folder.mkdir()
+            (folder / 'caller.ts').write_text(
+                "import { entry } from '../entry.ts';\n"
+                f'function {directory}() {{ entry(); }}\n')
+        config = self.root / 'east/tsconfig.json'
+        def callers():
+            result = consume(self.request('entry.ts::entry#function'))
+            return [caller['name'] for caller in result['callers']]
+        self.assertEqual(callers(), ['east', 'west'])
+        config.write_text('{"compilerOptions":{"moduleSuffixes":[".native", ""]}}')
+        self.assertEqual(callers(), ['west'])
+        config.write_text('{}')
+        self.assertEqual(callers(), ['east', 'west'])
+
     def test_partial_sources_and_truthful_limits(self):
         (self.root / 'broken.js').write_bytes(b'function (')
         (self.root / 'undecodable.ts').write_bytes(b'\xff')
