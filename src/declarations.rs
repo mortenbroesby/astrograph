@@ -271,6 +271,7 @@ pub(crate) fn search(
                 };
                 let first = record.first_line;
                 result.hits.push(Hit {
+                    matched: Vec::new(),
                     snapshot: None,
                     path: path.clone(),
                     first,

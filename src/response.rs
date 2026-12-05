@@ -154,8 +154,14 @@ pub(super) fn continued_search_result(
             let mut actions: Vec<_> = continuations
                 .iter()
                 .take(rows.len())
-                .flatten()
-                .cloned()
+                .enumerate()
+                .flat_map(|(index, actions)| {
+                    actions.iter().map(move |action| {
+                        let mut action = action.clone();
+                        action["hit_index"] = json!(index);
+                        action
+                    })
+                })
                 .collect();
             if let Some(retry) = retry {
                 actions.push(retry.clone());
@@ -308,6 +314,7 @@ mod tests {
             let text = "🍐".repeat(100);
             SearchResult {
                 hits: vec![crate::search::Hit {
+                    matched: Vec::new(),
                     snapshot: None,
                     path: "fruit.ts".into(),
                     first: 1,
@@ -336,6 +343,7 @@ mod tests {
             let text = "🍐, \"quoted\"\r\nnext\n".repeat(12);
             SearchResult {
                 hits: vec![crate::search::Hit {
+                    matched: Vec::new(),
                     snapshot: None,
                     path: "fruit.ts".into(),
                     first: 1,
