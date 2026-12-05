@@ -110,6 +110,14 @@ For a submitted claim with a rejected review or exhausted verification budget, a
 
 When the owner is in a coordinating chat, include authorization to relay the decision to the owning session in the same question. After an affirmative reply, send the owning supervisor the exact recovery values and a reference to the source chat and decision. The supervisor reads the original human reply from the trusted chat history and checks the scope against the live claim and evidence. A proposed option, an agent summary, or a request to merge is insufficient. If the reply is unavailable, the values have changed, or the owner declined, leave the claim on hold. When the original decision matches, the owning supervisor writes the ordinary receipt and runs recovery in its own session. Record the source decision reference in the private handoff.
 
+If direct delivery reports that another Codex session is using the task, send the same authorized handoff through the native session queue. Read the destination thread ID from the active claim's `owner`. Include the source thread and human reply ID, claim, previous and proposed revisions, and evidence digest in the message.
+
+```sh
+codex queue --thread "$owning_thread" --message "$recovery_handoff"
+```
+
+Record the returned queue message ID in the private handoff. A queue ID confirms enqueueing. Check the owning chat or controller status for consumption and recovery before retrying. The owning supervisor still verifies the original human reply and runs the existing recovery command.
+
 If a recovered verifier rejects its submitted candidate, the owner can approve one further verification in chat. Bind the new receipt to the active recovery claim and its submitted revision. Each archived claim retains its attempts, authorization and link to its predecessor.
 
 When a verifier accepted the submitted head and Codex subsequently found a defect,
