@@ -3922,44 +3922,5 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
-  },
-  {
-    "id": "retain-store-fix-calibration",
-    "status": "approved",
-    "depends_on": [
-      "matched-macos-codex-zustand"
-    ],
-    "alignment": {
-      "kind": "evaluation",
-      "milestone": "Measure correct code changes in ordinary agents",
-      "observed_gap": "The existing matched Zustand sessions grade retrieved evidence and answers. They do not execute or grade an agent's patch.",
-      "developer_benefit": "Know whether optional code intelligence helps a developer finish a tested fix, including its cost and failures.",
-      "priority": "First controlled modification pilot under the agent-effectiveness roadmap."
-    },
-    "goal": "Integrate the reviewed safe offline grader and recorded observations from #553 as an unqualified calibration. Use the existing evidence only.",
-    "acceptance": [
-      "Retain both separately frozen six-slot cohorts and the eligibility receipt from 63103f62f8665afbc2fff18281408585be861a81. Preserve the observed costs, non-adoption and patch outcomes. Do not launch providers.",
-      "Preserve the audited grader that rejects unknown source before evaluation. Independently replay the pinned controls and observed patches. Use exact-head CI for temporary-workspace checks and direct read-only controls when applicable.",
-      "Label the comparison unqualified because historical effective skill inventories are unavailable. Keep the original matched-settings criterion unverified, distinguish reconstruction from observations, and make no superiority or measured-savings claim."
-    ],
-    "specs": [
-      "openspec/changes/execute-competitive-code-intelligence/tasks.md",
-      "specs/implementation/benchmarks.md"
-    ],
-    "write_roots": [
-      "benchmarks/store-fix/",
-      "tests/test_store_fix_comparison.py"
-    ],
-    "max_attempts": 3,
-    "attempt_seconds": 1800,
-    "supersedes": {
-      "task": "compare-agent-store-fix",
-      "claim": "8e0cdfd5b7324f0e94c8a79fba6db550",
-      "candidate": "63103f62f8665afbc2fff18281408585be861a81",
-      "pr": 553
-    },
-    "allowed_outcomes": [
-      "stopped"
-    ]
   }
 ]
