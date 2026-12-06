@@ -2918,7 +2918,7 @@
       "Reuse a single source interpretation with bounded work and no default feature flag. When a byte budget fits the original range alone, drop the optional connection as a unit and preserve the original response. Verify with a deterministic exact-head replay and hosted CI. Record measured reply sizes and leave ordinary answer qualification separate."
     ],
     "specs": [
-      "openspec/changes/read-source-restart-connection/specs/source-range/spec.md"
+      "openspec/changes/archive/2026-12-06-read-source-restart-connection/specs/source-range/spec.md"
     ],
     "write_roots": [
       "src/control_source.rs",
@@ -2929,6 +2929,40 @@
       "src/tools.json",
       "tests/test_control_source_continuation.py",
       "benchmarks/frontend-lab/control-source-continuation/read_source_connection_replay.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "check-restart-citations-after-range-connection",
+    "status": "approved",
+    "depends_on": [
+      "read-source-restart-connection",
+      "verify-ordinary-restart-citations"
+    ],
+    "allowed_outcomes": [
+      "stopped",
+      "qualified"
+    ],
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Complete a grounded Restart investigation",
+      "observed_gap": "The merged range connection has exact source evidence but no ordinary final-answer verification after delivery.",
+      "developer_benefit": "Check whether ordinary Codex completes the cited Restart chain on original and retargeted source, and retain the Bass control.",
+      "priority": "P0 targeted acceptance after the shipped range connection."
+    },
+    "goal": "Check that the ordinary installed Codex workflow cites the complete original and edited Restart behavior and preserves the Bass control after the merged range connection.",
+    "acceptance": [
+      "Reuse the merged product with ordinary settings, the existing capture and source labels, and one attempt per original Restart, edited Restart, and original Bass plain question. Bind the exact runtime, available tools and source versions before dispatch and preserve all attempts.",
+      "Blindly grade exact citations against the existing source rubric and reject the byte-identical inactive hook citation. Separate final answer quality from route. Join model-visible output evidence for the range connection and other tools after grading.",
+      "Qualify only with all six required citations in each Restart answer and all five in Bass. Otherwise record stopped, identify missing evidence or omitted citations, and justify the next product action. Retain all-attempt usage and avoid comparative savings claims."
+    ],
+    "specs": [
+      "openspec/specs/ordinary-restart-acceptance/spec.md"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/control-source-continuation/range-connection-restart-acceptance.md",
+      "benchmarks/frontend-lab/control-source-continuation/range-connection-restart-acceptance.json"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800

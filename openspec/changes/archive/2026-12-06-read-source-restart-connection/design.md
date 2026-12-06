@@ -1,6 +1,6 @@
 ## Context
 
-The original and edited Restart sessions both read the button on their fourth call. The original source range was 108–174 and the edited range was 110–185. Each exact range contains one click handler. Replaying all five searches those sessions selected with the opt-in prototype exposed no active hook return. An explicit occurrence search returned the verified connection on both versions. [Ordinary run and source labels](../../../benchmarks/frontend-lab/control-source-continuation/ordinary-restart-acceptance.md)
+The original and edited Restart sessions both read the button on their fourth call. The original source range was 108–174 and the edited range was 110–185. Each exact range contains one click handler. Replaying all five searches those sessions selected with the opt-in prototype exposed no active hook return. An explicit occurrence search returned the verified connection on both versions. [Ordinary run and source labels](../../../../benchmarks/frontend-lab/control-source-continuation/ordinary-restart-acceptance.md)
 
 ## Decisions
 
