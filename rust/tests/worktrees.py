@@ -659,6 +659,60 @@ class WorktreeSearchTests(unittest.TestCase):
             verify(self.left, left, edited, 4)
             verify(self.right, right, original, 3)
 
+    def test_serialized_source_retry_in_edited_worktrees(self):
+        path = 'quoted.ts'
+        original = ('// ' + '\"\\é' * 14 + '\r\n').encode() * 6
+        edited = ('// ' + '\"\\λ' * 10 + '\r\n').encode() * 6
+        for root in (self.left, self.right):
+            (root / path).write_bytes(original)
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE='1')
+
+        def verify(root, server, raw, budget):
+            # Label every candidate from fixture bytes using an independent encoder.
+            lines = raw.splitlines(keepends=True)
+            first = 2
+            start = len(lines[0])
+            for adapter in ('cli', 'mcp'):
+                def read(last):
+                    if adapter == 'cli':
+                        wire = subprocess.check_output([
+                            self.binary, 'read-source', path, str(first), str(last),
+                            '--root', root, '--max-result-bytes', str(budget)], env=env, timeout=15)
+                        self.assertLessEqual(len(wire.rstrip(b'\n')), budget)
+                        return json.loads(wire)
+                    wire = server.result('read_source', dict(path=path, start_line=first,
+                                         end_line=last, max_result_bytes=budget))
+                    self.assertLessEqual(len(json.dumps(wire, ensure_ascii=False,
+                                         separators=(',', ':')).encode()), budget)
+                    return json.loads(wire['content'][0]['text'])
+
+                candidates = []
+                for last in range(first, 7):
+                    end = sum(map(len, lines[:last]))
+                    value = dict(status='current', path=path, start_line=first, end_line=last,
+                                 start_byte=start, end_byte=end, excerpt=raw[start:end].decode())
+                    encoded = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+                    if adapter == 'mcp':
+                        encoded = json.dumps(dict(content=[dict(type='text', text=encoded)]),
+                                             ensure_ascii=False, separators=(',', ':'))
+                    if len(encoded.encode()) <= budget:
+                        candidates.append(value)
+                expected = candidates[-1]
+                last = expected['end_line']
+                self.assertLess(last, 6)
+                rejected = dict(status='unresolved', reason='result exceeds byte budget',
+                                budget_truncated=True, retry_range=dict(start_line=first, end_line=last))
+                self.assertEqual(read(6), rejected)
+                self.assertEqual(read(last), expected)
+                self.assertEqual(read(last + 1), rejected)
+
+        with Stdio(self.binary, self.left, env) as left, Stdio(self.binary, self.right, env) as right:
+            verify(self.left, left, original, 430)
+            verify(self.right, right, original, 500)
+            (self.left / path).write_bytes(edited)
+            verify(self.left, left, edited, 430)
+            verify(self.right, right, original, 500)
+
     def test_range_read_keeps_source_boundaries_and_result_budget(self):
         env = dict(os.environ, ASTROGRAPH_NO_CACHE="1")
         (self.left / "sample.py").write_bytes(b"first line\n" + b'\\' * 180 + b"\n" + b"a" * 4300)

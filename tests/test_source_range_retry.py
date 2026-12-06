@@ -1,4 +1,5 @@
 """Original fixtures for explicit source-range recovery through CLI and MCP."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -47,6 +48,91 @@ class SourceRangeRetry(unittest.TestCase):
             'status', 'path', 'start_line', 'end_line', 'start_byte', 'end_byte', 'excerpt')},
             dict(status='current', path=path, start_line=first, end_line=last,
                  start_byte=start, end_byte=end, excerpt=raw[start:end].decode()))
+
+    def adapter_read(self, adapter, root, server, request):
+        if adapter == 'cli':
+            reply = subprocess.run([
+                BINARY, 'read-source', request['path'], str(request['start_line']),
+                str(request['end_line']), '--root', str(root), '--max-result-bytes',
+                str(request['max_result_bytes'])], capture_output=True, check=True, timeout=15)
+            self.assertEqual(reply.stderr, b'')
+            size = len(reply.stdout.rstrip(b'\n'))
+            value = json.loads(reply.stdout)
+        else:
+            reply = server.result('read_source', request)
+            size = len(json.dumps(reply, ensure_ascii=False, separators=(',', ':')).encode())
+            value = json.loads(reply['content'][0]['text'])
+        self.assertLessEqual(size, request['max_result_bytes'])
+        return value, size
+
+    def serialized_case(self, root, server, path, raw, first, last, budget, endpoints):
+        for adapter, (end, expected_size) in endpoints.items():
+            with self.subTest(adapter=adapter, path=path, first=first):
+                request = dict(path=path, start_line=first, end_line=last,
+                               max_result_bytes=budget)
+                rejected, _ = self.adapter_read(adapter, root, server, request)
+                hint = dict(start_line=first, end_line=end)
+                self.assertEqual(rejected, dict(
+                    status='unresolved', reason='result exceeds byte budget',
+                    budget_truncated=True, retry_range=hint))
+                retry, size = self.adapter_read(adapter, root, server, dict(request, **hint))
+                self.exact(retry, raw, path, first, end)
+                if expected_size is not None:
+                    self.assertEqual(size, expected_size)
+                beyond, _ = self.adapter_read(adapter, root, server,
+                                              dict(request, end_line=end + 1))
+                self.assertEqual(beyond, rejected)
+
+    def test_serialized_quoted_prefixes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            raw = ('// ' + '\"\\é' * 14 + '\r\n').encode() * 6
+            (root / 'quoted.ts').write_bytes(raw)
+            with Stdio(BINARY, root) as server:
+                self.serialized_case(root, server, 'quoted.ts', raw, 1, 6, 430,
+                                     dict(cli=(3, 383), mcp=(1, 317)))
+                self.serialized_case(root, server, 'quoted.ts', raw, 2, 6, 430,
+                                     dict(cli=(4, None), mcp=(2, None)))
+                # The CLI endpoint is an explicit wrong-endpoint control for MCP.
+                wrong, _ = self.adapter_read('mcp', root, server, dict(
+                    path='quoted.ts', start_line=1, end_line=3, max_result_bytes=430))
+                self.assertEqual(wrong['status'], 'unresolved')
+                (root / 'quoted.ts').write_bytes(
+                    ('// ' + '\"\\é' * 120 + '\r\n// tiny\r\n').encode())
+                for adapter in ('cli', 'mcp'):
+                    for last in (1, 2):
+                        result, _ = self.adapter_read(adapter, root, server, dict(
+                            path='quoted.ts', start_line=1, end_line=last, max_result_bytes=320))
+                        self.assertEqual(result, dict(status='unresolved',
+                            reason='result exceeds byte budget', budget_truncated=True))
+
+    def check_serialized_frozen_restart(self):
+        root = Path(os.environ['SOURCE_RANGE_RESTART_ROOT'])
+        path = 'demos/lunar-lander/index.tsx'
+        raw = (root / path).read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         '65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7')
+        with Stdio(BINARY, root) as server:
+            self.serialized_case(root, server, path, raw, 1, 120, 4000,
+                                 dict(cli=(116, 3986), mcp=(109, 3990)))
+            # A larger budget preserves the verified handler connection.
+            for adapter in ('cli', 'mcp'):
+                full, _ = self.adapter_read(adapter, root, server, dict(
+                    path=path, start_line=1, end_line=120, max_result_bytes=16000))
+                self.exact(full, raw, path, 1, 120)
+                self.assertTrue(full['verified_handlers'])
+                continuation, _ = self.adapter_read(adapter, root, server, dict(
+                    path=path, start_line=110, end_line=120, max_result_bytes=4000))
+                self.exact(continuation, raw, path, 110, 120)
+                active = 'demos/lunar-lander/use-paused-restart-flight.ts'
+                returned = [row['return'] for row in continuation['verified_handlers']]
+                self.assertTrue(any(row['path'] == active and
+                                    row['start_line'] == row['end_line'] == 116
+                                    for row in returned))
+                for row in returned:
+                    disk = (root / row['path']).read_bytes()
+                    self.assertEqual(row['excerpt'].encode(),
+                                     disk[row['start_byte']:row['end_byte']])
 
     def test_longest_prefix_and_exact_retry(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -128,6 +214,13 @@ class SourceRangeRetry(unittest.TestCase):
                 self.assertEqual(self.read(root, server,
                                            dict(request, **rejected['retry_range'])),
                                  successful)
+
+
+def load_tests(_loader, tests, _pattern):
+    # The frozen external checkout is available for explicit local replays.
+    if __name__ == '__main__' and os.environ.get('SOURCE_RANGE_RESTART_ROOT'):
+        tests.addTest(SourceRangeRetry('check_serialized_frozen_restart'))
+    return tests
 
 
 if __name__ == '__main__':
