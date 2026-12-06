@@ -18,7 +18,7 @@ Adding a language currently requires parser-specific extraction work in the navi
 
 ### Modified Capabilities
 
-Existing [exact declaration](../../specs/exact-declaration/spec.md) and [file outline](../../specs/file-outline/spec.md) requirements govern the migration.
+Existing [exact declaration](../../../specs/exact-declaration/spec.md) and [file outline](../../../specs/file-outline/spec.md) requirements govern the migration.
 
 ## Impact
 

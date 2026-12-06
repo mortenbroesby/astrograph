@@ -21,6 +21,7 @@ def stage_package(root, *, name="astrograph", dependencies=None, bin_path="bin/a
         manifest = {"name": name, "version": version, "optionalDependencies": dependencies or {},
                     "bin": {"astrograph": bin_path}, "os": ["darwin"], "cpu": ["arm64", "x64"]}
         files = {"package/package.json": json.dumps(manifest).encode()}
+        files["package/LICENSE"] = (Path(__file__).resolve().parents[1] / "LICENSE").read_bytes()
         files["package/bin/astrograph"] = b"deterministic executable fixture"
         for path, data in files.items():
             entry = tarfile.TarInfo(path)

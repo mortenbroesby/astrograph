@@ -94,6 +94,16 @@ pub(super) fn valid(root: Node<'_>, source: &str, syntax: SourceType) -> bool {
                     && contextual_using_allowed(node, root, source, syntax)
             }
             "augmented_assignment_expression" => valid_assignment_target(node),
+            "update_expression" => node
+                .child_by_field_name("argument")
+                .and_then(simple_target)
+                .is_some_and(|target| match target.kind() {
+                    "identifier" | "undefined" => true,
+                    "member_expression" | "subscript_expression" => {
+                        !assignment_chain_is_optional(target)
+                    }
+                    _ => false,
+                }),
             "await_expression" => {
                 recovered_await_using_allowed(node, root, source, syntax)
                     && (!has_same_line_word_operand(node, source, "await")
@@ -394,43 +404,39 @@ fn label_allowed(node: Node<'_>, name: &str, labels_need_script: &mut bool) -> b
 }
 
 fn valid_assignment_target(assignment: Node<'_>) -> bool {
-    let Some(mut target) = assignment.child_by_field_name("left") else {
+    let Some(target) = assignment.child_by_field_name("left") else {
         return true;
     };
     match target.kind() {
-        "member_expression" | "subscript_expression" => {
-            return !assignment_chain_is_optional(target);
+        "member_expression" | "subscript_expression" => !assignment_chain_is_optional(target),
+        "parenthesized_expression" => {
+            simple_target(target).is_some_and(|inner| match inner.kind() {
+                "identifier" => true,
+                "member_expression" | "subscript_expression" => {
+                    !assignment_chain_is_optional(inner)
+                }
+                _ => false,
+            })
         }
-        "parenthesized_expression" => {}
-        _ => return true,
+        _ => true,
     }
+}
+
+fn simple_target(mut target: Node<'_>) -> Option<Node<'_>> {
     loop {
         target = match target.kind() {
             "parenthesized_expression"
             | "as_expression"
             | "satisfies_expression"
-            | "non_null_expression" => {
-                let Some(inner) = first_nontrivia(target) else {
-                    return false;
-                };
-                inner
-            }
+            | "non_null_expression" => first_nontrivia(target)?,
             "type_assertion" => {
                 let mut cursor = target.walk();
-                let Some(inner) = target
+                target
                     .named_children(&mut cursor)
                     .filter(|child| !child.is_extra())
-                    .last()
-                else {
-                    return false;
-                };
-                inner
+                    .last()?
             }
-            "identifier" => return true,
-            "member_expression" | "subscript_expression" => {
-                return !assignment_chain_is_optional(target);
-            }
-            _ => return false,
+            _ => return Some(target),
         };
     }
 }
@@ -443,6 +449,7 @@ fn assignment_chain_is_optional(mut node: Node<'_>) -> bool {
         let receiver = match node.kind() {
             "member_expression" | "subscript_expression" => node.child_by_field_name("object"),
             "call_expression" => node.child_by_field_name("function"),
+            "non_null_expression" => first_nontrivia(node),
             _ => return false,
         };
         let Some(receiver) = receiver else {

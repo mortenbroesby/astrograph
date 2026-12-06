@@ -3744,10 +3744,10 @@
       "Pin compatible grammar dependencies and verify locked builds on the supported Rust CI targets. Supply exact-candidate evidence that public navigation uses Tree-sitter and that the existing relationship and wire checks pass."
     ],
     "specs": [
-      "openspec/changes/migrate-tree-sitter-declarations/proposal.md",
-      "openspec/changes/migrate-tree-sitter-declarations/design.md",
-      "openspec/changes/migrate-tree-sitter-declarations/tasks.md",
-      "openspec/changes/migrate-tree-sitter-declarations/specs/declaration-language-support/spec.md"
+      "openspec/changes/archive/2026-12-06-migrate-tree-sitter-declarations/proposal.md",
+      "openspec/changes/archive/2026-12-06-migrate-tree-sitter-declarations/design.md",
+      "openspec/changes/archive/2026-12-06-migrate-tree-sitter-declarations/tasks.md",
+      "openspec/changes/archive/2026-12-06-migrate-tree-sitter-declarations/specs/declaration-language-support/spec.md"
     ],
     "write_roots": [
       "Cargo.toml",
@@ -3789,11 +3789,11 @@
       "Freeze original positive and negative attributed re-export fixtures and the relevant observed block, label and ASI discrepancies. Verify exact CLI and MCP coverage, scopes and source ranges against the shared extractor. Replay the pinned upstream corpus. Retain the broader replay inputs and exact outcomes, and resolve or explicitly disposition any user-visible difference with its minimal source and evidence before cutover."
     ],
     "specs": [
-      "openspec/changes/migrate-tree-sitter-declarations/proposal.md",
-      "openspec/changes/migrate-tree-sitter-declarations/design.md",
-      "openspec/changes/migrate-tree-sitter-declarations/tasks.md",
-      "openspec/changes/migrate-tree-sitter-declarations/specs/declaration-language-support/spec.md",
-      "openspec/changes/migrate-tree-sitter-declarations/pinned-grammars.md"
+      "openspec/changes/archive/2026-12-06-migrate-tree-sitter-declarations/proposal.md",
+      "openspec/changes/archive/2026-12-06-migrate-tree-sitter-declarations/design.md",
+      "openspec/changes/archive/2026-12-06-migrate-tree-sitter-declarations/tasks.md",
+      "openspec/changes/archive/2026-12-06-migrate-tree-sitter-declarations/specs/declaration-language-support/spec.md",
+      "openspec/changes/archive/2026-12-06-migrate-tree-sitter-declarations/pinned-grammars.md"
     ],
     "write_roots": [
       "Cargo.toml",
