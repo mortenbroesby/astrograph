@@ -3105,7 +3105,7 @@
       "Reuse direct call analysis and source snapshots under shared query bounds. Report an incomplete search on depth, analysis or response limits and never claim an incomplete sequence is a verified path. Preserve direct callees and references, frozen stdio discovery and exact-head public regression and CI. Comparative measurements stay in the existing qualification queue."
     ],
     "specs": [
-      "openspec/changes/trace-verified-call-path/specs/verified-call-path/spec.md"
+      "openspec/changes/archive/2026-12-06-trace-verified-call-path/specs/verified-call-path/spec.md"
     ],
     "write_roots": [
       "src/main.rs",
@@ -3120,6 +3120,47 @@
       "rust/tests/stdio_contract.py",
       "rust/tests/worktrees.py",
       "tests/test_verified_call_path.py",
+      "tests/test_codex_launcher.py",
+      "README.md",
+      "docs/cli.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "find-bounded-call-impact",
+    "status": "approved",
+    "depends_on": [
+      "trace-verified-call-path"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Find callers affected by a change",
+      "observed_gap": "Direct caller lookup stops after one hop and the path query needs both endpoints. A developer often knows only the function they will change.",
+      "developer_benefit": "Discover the upstream functions within two calls of the changed declaration and verify the paths before editing.",
+      "priority": "P1 product implementation for the next missing core navigation workflow."
+    },
+    "goal": "Ship bounded upstream JS/TS call impact for one exact selected function through shared CLI and MCP logic.",
+    "acceptance": [
+      "Report all independently labelled direct and second-hop callers in the pinned edit-chain pilot, before and after the edit, through both adapters. Compare exact current call sites and declarations for each hop. A depth-one request returns direct callers only.",
+      "Independently verify linked-checkout identity, live import retargeting to a byte-identical peer, a cycle, and deterministic shortest routes. Reject the wrong peer and a product build with shifted call-site coordinates.",
+      "Reuse a single bounded hierarchy scan and exact source snapshots. Report incomplete coverage and keep returned routes whole at analysis and response limits. Preserve direct callers, callees, references and call paths. Verify frozen discovery and installed Codex evidence follow-up on the exact candidate."
+    ],
+    "specs": [
+      "openspec/changes/find-bounded-call-impact/specs/verified-call-impact/spec.md"
+    ],
+    "write_roots": [
+      "src/main.rs",
+      "src/call_impact.rs",
+      "src/call_hierarchy.rs",
+      "src/verified_call_path.rs",
+      "src/mcp.rs",
+      "src/direct_cli.rs",
+      "src/tools.json",
+      "bin/astrograph-codex",
+      "rust/tests/stdio_contract.py",
+      "rust/tests/worktrees.py",
+      "tests/test_verified_call_impact.py",
       "tests/test_codex_launcher.py",
       "README.md",
       "docs/cli.md"
