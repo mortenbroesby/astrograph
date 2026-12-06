@@ -197,7 +197,8 @@ class FileOutlineTests(unittest.TestCase):
         prefix = '// café 梨 🎛\r\n'.encode()
         anchor = b'function known() {}'
         common = {
-            'name': True, 'undefined': True, 'object.property': True, 'object[key]': True,
+            'name': True, 'undefined': True, 'yield': True,
+            'object.property': True, 'object[key]': True,
             '((object.property))': True, '(object?.property).nested': True,
             'object[key?.nested]': True, 'call().property': True,
             '42': False, 'call()': False, '(call())': False, '[name]': False,
@@ -206,10 +207,14 @@ class FileOutlineTests(unittest.TestCase):
             'object?.property.nested': False, 'object.method?.().property': False,
         }
         typed = {
-            'name!': True, '(name as number)': True, '(name satisfies number)': True,
+            'name!': True, 'name!!': True, '(name as number)': True, '(name satisfies number)': True,
             '(object?.property as Value).nested': True,
+            'call()!.property': True, 'call()!.property!': True,
+            '(object?.property)!.nested': True,
+            'call()!().property': True, 'name!.property().nested': True,
             '(call() as number)': False, '(object?.property!)': False,
             'object?.property!.nested': False, 'object.method?.()!.property': False,
+            'name!?.property': False, 'name!.property()': False,
         }
         with Stdio(self.binary, self.left) as server:
             for suffix in ('js', 'jsx', 'ts', 'tsx'):
