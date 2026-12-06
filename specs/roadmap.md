@@ -61,7 +61,7 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Serialized range recovery.** CLI and MCP now suggest exact retry ranges for serialized output-budget rejections. Installed Codex restored the requested Restart range from two reads and verified the active hook return. [Serialized range retry tasks](../openspec/changes/archive/2026-12-06-guide-serialized-source-range-retry/tasks.md)
 
-**Returned member navigation.** The next grounded-trace increment takes a verified handler from the active hook return to the exact implementation it calls. It reuses the shipped range reader and call hierarchy for the downstream release edge. [Returned member story](../openspec/changes/resolve-handler-returned-member/tasks.md)
+**Returned member navigation.** The merged range reader opens the exact implementation called through the active hook and the existing hierarchy verifies the downstream release edge. An independently replayed same-name case exposes a hierarchy selection gap after an exact range is already known. [Delivered member navigation](../openspec/changes/archive/2026-12-06-resolve-handler-returned-member/tasks.md) · [Exact hierarchy selection](../openspec/changes/select-exact-callee-declaration/tasks.md)
 
 **File outlines.** The merged CLI and MCP can outline a known JS/TS or Python file and open a selected symbol by exact range. [Verified delivery](../openspec/changes/archive/2026-12-06-outline-known-source-file/tasks.md)
 

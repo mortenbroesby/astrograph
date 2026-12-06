@@ -3353,8 +3353,8 @@
       "Preserve exact successful source, verified relationships and tight response budgets. Drop optional member evidence before a previously fitting handler connection. Pass independent review and exact-head CI before integration."
     ],
     "specs": [
-      "openspec/changes/resolve-handler-returned-member/specs/source-range/spec.md",
-      "openspec/changes/resolve-handler-returned-member/cases.json"
+      "openspec/changes/archive/2026-12-06-resolve-handler-returned-member/specs/source-range/spec.md",
+      "openspec/changes/archive/2026-12-06-resolve-handler-returned-member/cases.json"
     ],
     "write_roots": [
       "src/control_source.rs",
@@ -3362,6 +3362,41 @@
       "src/local_import/returned_object.rs",
       "src/response.rs",
       "src/tools.json",
+      "tests/test_control_source_continuation.py",
+      "rust/tests/worktrees.py",
+      "docs/cli.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "select-exact-callee-declaration",
+    "status": "approved",
+    "depends_on": [
+      "resolve-handler-returned-member"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Follow outgoing calls from exact current declaration evidence",
+      "observed_gap": "A verified returned member opens its nested execute function by exact range. A distinct execute in the same file makes the existing name-only outgoing hierarchy reject the selection.",
+      "developer_benefit": "Continue from the function the agent already opened and cite its actual downstream calls without guessing which declaration owns them.",
+      "priority": "P0 grounded navigation. Full ordinary Restart citation acceptance remains separate."
+    },
+    "goal": "Let the existing outgoing hierarchy select the exact live function identified by a verified returned member, even with same-name peers in that file.",
+    "acceptance": [
+      "Replay the labelled same-file case through the public MCP range and hierarchy tools. Select the nested execute identified in the member evidence and return its exact release call and destination. The same ambiguous name without exact evidence must still be rejected. Prove an exact selection of the outer peer follows its own call.",
+      "Verify exact half-open declaration bytes and current source identity before selecting. Reject invalid or shifted coordinates and stale evidence after a same-length edit. Reopen fresh evidence and verify correct outgoing calls in the edited linked checkout, leaving the original checkout correct.",
+      "Keep existing name-only callers and callees, source bounds and response bounds. Preserve the old successful handler connection when the optional selection evidence cannot fit. Replay both pinned Restart variants and pass independent review and exact-head CI."
+    ],
+    "specs": [
+      "openspec/changes/select-exact-callee-declaration/specs/direct-callees/spec.md",
+      "openspec/changes/select-exact-callee-declaration/design.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy.rs",
+      "src/local_import.rs",
+      "src/tools.json",
+      "tests/test_call_hierarchy.py",
       "tests/test_control_source_continuation.py",
       "rust/tests/worktrees.py",
       "docs/cli.md"

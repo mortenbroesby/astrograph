@@ -28,3 +28,7 @@ Compare the readiness transition on unchanged and changed PR heads. Preserve req
 ## Resolution
 
 The latest run passed and the claim integrated. Trigger behavior remains open for the harness owner.
+
+## Recurrence on #524
+
+The ready transition repeated all three engineering jobs on `7373cad5a6a857c017f6779588cc32e912f9ad9a`. External review had completed with no findings while the second verify and Rust jobs were still running. The controller refused merge readiness until the second run passed. The second verify job took 2 minutes and 15 seconds and the Rust job 2 minutes and 27 seconds. The first independent review was sufficient after the new run passed. [Draft CI](https://github.com/mortenbroesby/astrograph/actions/runs/47622086948) · [Ready CI](https://github.com/mortenbroesby/astrograph/actions/runs/47622676264) · [Merged PR](https://github.com/mortenbroesby/astrograph/pull/524)
