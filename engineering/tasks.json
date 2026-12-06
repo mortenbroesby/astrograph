@@ -3764,5 +3764,38 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "host-declaration-migration-evidence",
+    "status": "approved",
+    "depends_on": [
+      "share-symbol-declaration-extraction"
+    ],
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Use Tree-sitter for production declaration navigation",
+      "observed_gap": "Pull-request Rust CI runs on Linux, and the declaration migration needs exact-head hosted macOS and predecessor cache evidence before integration.",
+      "developer_benefit": "Review native build and source replay evidence on the same pull request before merging declaration changes.",
+      "priority": "Unblock the declaration migration in #543 while retaining its current product scope and acceptance pins."
+    },
+    "goal": "Provide trusted premerge macOS builds and hosted cache and coordinate replay evidence for declaration changes.",
+    "acceptance": [
+      "Extend the engineering pull-request workflow with change-gated native x86_64-apple-darwin and aarch64-apple-darwin jobs. Exercise both jobs on the CI support PR, preserve the existing verify and rust job names and controller, and make no release, publication or deployment changes.",
+      "On both hosts verify the exact PR head and Rust 1.90 compiler host, build using the committed Cargo lockfile, verify executable architecture and log the SHA-256. Execute the frozen stdio and exact declaration replays with the respective native executable. Verify the source oracle accepts the real output and rejects a disposable binary built with a deliberately shifted outline coordinate.",
+      "On one hosted job build the exact Oxc predecessor d90dedd00b69a232d893202047d596081bf38283 from its committed lockfile, generate the predecessor row from the original CRLF and Unicode fixture, and assert its key, payload and checksum. On the support PR prove reuse of that row. Provide an executable upgrade check for the migration candidate that requires first parse, warm reuse, matching cache-disabled bytes and coordinates, and preservation of the old row.",
+      "Supply exact-head engineering run metadata and raw hosted job logs compatible with the existing controller inventory of at most four job IDs. Record actual hosted replay outcomes before merging the support PR. Keep #543 available for the migration owner to refresh and qualify on its own exact head."
+    ],
+    "specs": [
+      "openspec/changes/host-declaration-migration-evidence/proposal.md",
+      "openspec/changes/host-declaration-migration-evidence/design.md",
+      "openspec/changes/host-declaration-migration-evidence/tasks.md",
+      "openspec/changes/host-declaration-migration-evidence/specs/declaration-migration-verification/spec.md"
+    ],
+    "write_roots": [
+      ".github/workflows/engineering.yml",
+      "rust/tests/declaration_migration_evidence.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
