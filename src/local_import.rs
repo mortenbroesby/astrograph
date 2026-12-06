@@ -2,6 +2,7 @@
 use crate::{search, walker};
 use serde_json::{Value, json};
 use std::{
+    borrow::Cow,
     io,
     path::{Path, PathBuf},
 };
@@ -186,6 +187,74 @@ pub(crate) fn config_allows_lookup(root: &Path, importer: &Path) -> bool {
     true
 }
 
+struct NamedImport<'source> {
+    site: Span,
+    original: &'source str,
+    specifier: Option<Cow<'source, str>>,
+}
+
+fn browse_import<'source>(
+    path: &Path,
+    source: &'source str,
+    name: &str,
+) -> io::Result<Option<NamedImport<'source>>> {
+    use crate::declarations;
+
+    let invalid = || io::Error::other("unsupported or invalid import source");
+    if !matches!(
+        path.extension().and_then(|ext| ext.to_str()),
+        Some("ts" | "tsx")
+    ) {
+        return Err(invalid());
+    }
+    let syntax = declarations::source_type(path).ok_or_else(invalid)?;
+    let tree = declarations::parse_javascript(source, syntax).ok_or_else(invalid)?;
+    let root = tree.root_node();
+    let mut matched = None;
+    for statement in root
+        .named_children(&mut root.walk())
+        .filter(|node| node.kind() == "import_statement")
+    {
+        let Some(token) = statement.child_by_field_name("source") else {
+            continue;
+        };
+        let Some(named) = statement
+            .named_children(&mut statement.walk())
+            .find(|node| node.kind() == "import_clause")
+            .and_then(|clause| {
+                clause
+                    .named_children(&mut clause.walk())
+                    .find(|node| node.kind() == "named_imports")
+            })
+        else {
+            continue;
+        };
+        for binding in named
+            .named_children(&mut named.walk())
+            .filter(|node| node.kind() == "import_specifier")
+        {
+            let Some(original) = binding.child_by_field_name("name") else {
+                continue;
+            };
+            let local = binding.child_by_field_name("alias").unwrap_or(original);
+            if source.get(local.byte_range()) != Some(name) {
+                continue;
+            }
+            let start = u32::try_from(statement.start_byte()).map_err(io::Error::other)?;
+            let end = u32::try_from(statement.end_byte()).map_err(io::Error::other)?;
+            let selected = NamedImport {
+                site: Span::new(start, end),
+                original: &source[original.byte_range()],
+                specifier: declarations::module_specifier(&source[token.byte_range()]),
+            };
+            if matched.replace(selected).is_some() {
+                return Ok(None);
+            }
+        }
+    }
+    Ok(matched)
+}
+
 fn unique_use<'a>(
     program: &'a Program<'a>,
     binding: &ImportSpecifier<'a>,
@@ -276,44 +345,64 @@ pub(crate) fn resolve_member(
     }
     let source = search::read_source(root, path)
         .ok_or_else(|| io::Error::other("cannot read import source"))?;
-    let arena = Allocator::default();
-    let program = parse(&arena, path, &source)
-        .ok_or_else(|| io::Error::other("unsupported or invalid import source"))?;
-    let mut found = None;
-    for statement in &program.body {
-        let Statement::ImportDeclaration(import) = statement else {
-            continue;
+    let missing = || json!({"status":"unresolved","reason":"import not uniquely found"});
+    let browse = use_line.is_none() && !include_return;
+    let (selected, use_site) = if browse {
+        let Some(selected) = browse_import(path, &source, name)? else {
+            return Ok(missing());
         };
-        for specifier in import.specifiers.iter().flatten() {
-            if let ImportDeclarationSpecifier::ImportSpecifier(binding) = specifier
-                && binding.local.span.source_text(&source) == name
-                && found.replace((import, binding)).is_some()
-            {
-                return Ok(json!({"status":"unresolved","reason":"import not uniquely found"}));
+        (selected, None)
+    } else {
+        let arena = Allocator::default();
+        let program = parse(&arena, path, &source)
+            .ok_or_else(|| io::Error::other("unsupported or invalid import source"))?;
+        let mut found = None;
+        for statement in &program.body {
+            let Statement::ImportDeclaration(import) = statement else {
+                continue;
+            };
+            for specifier in import.specifiers.iter().flatten() {
+                if let ImportDeclarationSpecifier::ImportSpecifier(binding) = specifier
+                    && binding.local.span.source_text(&source) == name
+                    && found.replace((import, binding)).is_some()
+                {
+                    return Ok(missing());
+                }
             }
         }
-    }
-    let Some((site, binding)) = found else {
-        return Ok(json!({"status":"unresolved","reason":"import not uniquely found"}));
-    };
-    let original = binding.imported.span().source_text(&source);
-    let use_site = if let Some(line) = use_line {
-        let type_only = site.import_kind.is_type() || binding.import_kind.is_type();
-        let Some(span) = (!type_only)
-            .then(|| unique_use(&program, binding, &source, line))
-            .flatten()
-        else {
-            return Ok(
-                json!({"status":"unresolved","reason":"use site does not uniquely confirm this import"}),
-            );
+        let Some((site, binding)) = found else {
+            return Ok(missing());
         };
-        Some(endpoint(path, &source, span))
-    } else {
-        None
+        let use_site = if let Some(line) = use_line {
+            let type_only = site.import_kind.is_type() || binding.import_kind.is_type();
+            let Some(span) = (!type_only)
+                .then(|| unique_use(&program, binding, &source, line))
+                .flatten()
+            else {
+                return Ok(
+                    json!({"status":"unresolved","reason":"use site does not uniquely confirm this import"}),
+                );
+            };
+            Some(endpoint(path, &source, span))
+        } else {
+            None
+        };
+        let span = binding.imported.span();
+        let selected = NamedImport {
+            site: site.span,
+            original: &source[span.start as usize..span.end as usize],
+            specifier: Some(Cow::Owned(site.source.value.to_string())),
+        };
+        (selected, use_site)
     };
-    let import = endpoint(path, &source, site.span);
+    let original = selected.original;
+    let import = endpoint(path, &source, selected.site);
     let unresolved = || json!({"status":"unresolved","kind":"import","import":import,"reason":"destination not uniquely confirmed"});
-    let Some(base) = target_path(path, site.source.value.as_str()) else {
+    let Some(base) = selected
+        .specifier
+        .as_deref()
+        .and_then(|specifier| target_path(path, specifier))
+    else {
         return Ok(unresolved());
     };
     if !config_allows_lookup(root, path) {
@@ -346,17 +435,25 @@ pub(crate) fn resolve_member(
     if use_site.is_some() && extensionless && !has_unique_filename(&root.join(destination)) {
         return Ok(unresolved());
     }
-    let target_arena = Allocator::default();
-    let Some(target_program) = parse(&target_arena, destination, &target) else {
-        return Ok(unresolved());
+    let (span, returned) = if browse {
+        let Some(span) = destination::find_browse(destination, &target, original) else {
+            return Ok(unresolved());
+        };
+        (span, None)
+    } else {
+        let target_arena = Allocator::default();
+        let Some(target_program) = parse(&target_arena, destination, &target) else {
+            return Ok(unresolved());
+        };
+        let Some(span) = destination::find(&target_program, &target, original, use_site.is_some())
+        else {
+            return Ok(unresolved());
+        };
+        let returned = include_return
+            .then(|| returned_object::find(&target_program, span, member))
+            .flatten();
+        (span, returned)
     };
-    let Some(span) = destination::find(&target_program, &target, original, use_site.is_some())
-    else {
-        return Ok(unresolved());
-    };
-    let returned = include_return
-        .then(|| returned_object::find(&target_program, span, member))
-        .flatten();
     if search::read_source(root, path).as_deref() != Some(&source)
         || search::read_source(root, destination).as_deref() != Some(&target)
     {

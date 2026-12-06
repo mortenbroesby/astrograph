@@ -176,6 +176,19 @@ fn parse_checked(
     Some(tree)
 }
 
+pub(super) fn module_specifier(token: &str) -> Option<std::borrow::Cow<'_, str>> {
+    let literal = token.get(1..token.len().checked_sub(1)?)?;
+    if !literal.contains('\\') {
+        return Some(std::borrow::Cow::Borrowed(literal));
+    }
+    let units = javascript::import_key(literal, true)?;
+    String::from_utf16(&units).ok().map(std::borrow::Cow::Owned)
+}
+
+pub(super) fn parse_javascript(source: &str, syntax: Dialect) -> Option<Tree> {
+    parse_checked(registration(Some(syntax))?, source, Some(syntax), None)
+}
+
 pub(super) fn comment_spans(source: &str, syntax: Dialect) -> Option<Vec<Range<usize>>> {
     let registration = registration(Some(syntax))?;
     let mut comments = Vec::new();

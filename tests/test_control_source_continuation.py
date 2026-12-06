@@ -797,6 +797,69 @@ class Continuation(unittest.TestCase):
                 (root/'state.tsx').write_text('export function make() { return { command }; }')
                 self.assertEqual(server.call('follow_import', args)['status'], 'unresolved')
 
+    def test_direct_named_imports_match_frozen_source_and_linked_edits(self):
+        changes = Path(__file__).resolve().parents[1] / 'openspec' / 'changes'
+        fixture = changes / 'remove-oxc' / 'named-import-cases.json'
+        if not fixture.is_file():
+            fixture, = (changes / 'archive').glob('*-remove-oxc/named-import-cases.json')
+        manifest = json.loads(fixture.read_bytes())
+        importer = manifest['importer_path']
+        destination = manifest['destination_path']
+        name = manifest['local_name']
+        raw_target = manifest['destination'].encode()
+
+        def compare(server, root, expected):
+            cli = json.loads(subprocess.check_output(
+                [BINARY, 'follow-import', importer, name, '--root', root], timeout=15))
+            mcp = server.call('follow_import', dict(path=importer, name=name))
+            self.assertEqual(cli, expected)
+            self.assertEqual(mcp, expected)
+            for key in ('import', 'destination'):
+                if key not in cli:
+                    continue
+                hit = cli[key]
+                raw = (root / hit['path']).read_bytes()
+                start, end = hit['start_byte'], hit['end_byte']
+                self.assertEqual(hit['excerpt'].encode(), raw[start:end])
+                self.assertEqual(hit['start_line'], 1 + raw[:start].count(b'\n'))
+                self.assertEqual(hit['end_line'], 1 + raw[:end].count(b'\n'))
+
+        with tempfile.TemporaryDirectory() as folder:
+            original = Path(folder) / 'original'
+            edited = Path(folder) / 'edited'
+            original.mkdir()
+            env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
+            def git(*args):
+                subprocess.run(['git', '-c', f'core.hooksPath={os.devnull}', '-C', original, *args],
+                               env=env, check=True, capture_output=True)
+            git('init', '--template=', '-q')
+            (original / destination).write_bytes(raw_target)
+            with Stdio(BINARY, original) as server:
+                for case in manifest['cases']:
+                    with self.subTest(case=case['name']):
+                        (original / importer).write_bytes(
+                            (manifest['source_prefix'] + case['statement'] + '\r\n').encode())
+                        compare(server, original, case['expected'])
+
+                direct = next(case for case in manifest['cases'] if case['name'] == 'aliased')
+                (original / importer).write_bytes(
+                    (manifest['source_prefix'] + direct['statement'] + '\r\n').encode())
+                git('add', '.')
+                git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+                    'commit', '-qm', 'Frozen named import')
+                git('worktree', 'add', '--detach', '-q', str(edited), 'HEAD')
+                with Stdio(BINARY, edited) as changed_server:
+                    original_result = direct['expected']
+                    compare(changed_server, edited, original_result)
+                    changed = raw_target.replace('pære'.encode(), 'røre'.encode())
+                    self.assertEqual(len(changed), len(raw_target))
+                    (edited / destination).write_bytes(changed)
+                    changed_destination = original_result['destination'] | {
+                        'excerpt': original_result['destination']['excerpt'].replace('pære', 'røre'),
+                    }
+                    compare(changed_server, edited, original_result | {'destination': changed_destination})
+                    compare(server, original, original_result)
+
     def test_default_and_ambiguous_destinations(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder)

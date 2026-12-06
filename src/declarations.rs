@@ -28,6 +28,14 @@ pub(crate) fn include_cache_inputs(hash: &mut blake3::Hasher) {
     registered::include_cache_inputs(hash);
 }
 
+pub(crate) fn module_specifier(token: &str) -> Option<std::borrow::Cow<'_, str>> {
+    registered::module_specifier(token)
+}
+
+pub(crate) fn parse_javascript(source: &str, syntax: Dialect) -> Option<tree_sitter::Tree> {
+    registered::parse_javascript(source, syntax)
+}
+
 pub(crate) fn javascript_comment_spans(
     source: &str,
     syntax: Dialect,
