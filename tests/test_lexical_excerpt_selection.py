@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'benchmarks'))
 from selected_stdio import Stdio
 
-MANIFEST = ROOT / 'openspec/changes/select-complete-search-evidence/cases.json'
+MANIFEST = ROOT / 'openspec/changes/archive/2026-12-06-select-complete-search-evidence/cases.json'
 
 
 def exact_hit(raw, hit):
