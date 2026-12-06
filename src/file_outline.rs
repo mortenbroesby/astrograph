@@ -1,9 +1,6 @@
 //! Fresh file and bounded directory navigation. Parser spans and display lines share one snapshot.
 use crate::{response, search, walker};
-use oxc_allocator::Allocator;
-use oxc_ast::ast::*;
-use oxc_parser::Parser;
-use oxc_span::{SourceType, Span};
+use oxc_span::SourceType;
 use serde_json::Value;
 use std::path::{Component, Path};
 
@@ -44,7 +41,6 @@ struct Entry<'a> {
 
 struct Rows<'s> {
     path: &'s Path,
-    source: &'s str,
     line_starts: Vec<usize>,
     entries: Vec<Value>,
     limit: usize,
@@ -92,166 +88,6 @@ impl Rows<'_> {
             self.entries.push(row);
         }
     }
-
-    fn js_function(&mut self, function: &Function<'_>) {
-        if let Some(id) = &function.id {
-            self.js_push(id.name.as_str(), "function", None, function.span);
-        }
-    }
-
-    fn js_push(&mut self, name: &str, kind: &'static str, parent: Option<&str>, span: Span) {
-        self.push(name, kind, parent, span.start as usize, span.end as usize);
-    }
-
-    fn js_class(&mut self, class: &Class<'_>) {
-        let Some(id) = &class.id else { return };
-        let owner = id.name.as_str();
-        self.js_push(owner, "class", None, class.span);
-        for element in &class.body.body {
-            if let ClassElement::MethodDefinition(method) = element {
-                // Dynamic keys cannot establish a literal method name.
-                if method.computed {
-                    continue;
-                }
-                let name = match &method.key {
-                    PropertyKey::StaticIdentifier(id) => id.name.as_str(),
-                    PropertyKey::PrivateIdentifier(id) => id.span.source_text(self.source),
-                    PropertyKey::StringLiteral(literal) => literal.value.as_str(),
-                    _ => continue,
-                };
-                self.js_push(name, "method", Some(owner), method.span);
-            }
-        }
-    }
-
-    fn js_declaration(&mut self, declaration: &Declaration<'_>) {
-        match declaration {
-            Declaration::FunctionDeclaration(function) => self.js_function(function),
-            Declaration::ClassDeclaration(class) => self.js_class(class),
-            Declaration::VariableDeclaration(variable) => self.js_variables(variable),
-            _ => (),
-        }
-    }
-
-    fn js_variables(&mut self, variable: &VariableDeclaration<'_>) {
-        for declaration in &variable.declarations {
-            if let BindingPattern::BindingIdentifier(id) = &declaration.id
-                && let Some(initializer) = &declaration.init
-                && matches!(
-                    initializer.get_inner_expression(),
-                    Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_)
-                )
-            {
-                self.js_push(id.name.as_str(), "function", None, declaration.span);
-            }
-        }
-    }
-
-    fn javascript(&mut self, syntax: SourceType) -> Option<()> {
-        let arena = Allocator::default();
-        let parsed = Parser::new(&arena, self.source, syntax).parse();
-        if parsed.panicked || !parsed.errors.is_empty() {
-            return None;
-        }
-        // Walk only the module's declarations, never bodies or nested scopes.
-        for statement in &parsed.program.body {
-            match statement {
-                Statement::FunctionDeclaration(function) => self.js_function(function),
-                Statement::ClassDeclaration(class) => self.js_class(class),
-                Statement::VariableDeclaration(variable) => self.js_variables(variable),
-                Statement::ExportNamedDeclaration(export) => {
-                    if let Some(declaration) = &export.declaration {
-                        self.js_declaration(declaration);
-                    }
-                }
-                Statement::ExportDefaultDeclaration(export) => match &export.declaration {
-                    ExportDefaultDeclarationKind::FunctionDeclaration(function) => {
-                        self.js_function(function)
-                    }
-                    ExportDefaultDeclarationKind::ClassDeclaration(class) => self.js_class(class),
-                    _ => (),
-                },
-                _ => (),
-            }
-        }
-        Some(())
-    }
-
-    fn python(&mut self) -> Option<()> {
-        let source = self.source;
-        python_definitions(source, |name, kind, parent, span| {
-            self.push(
-                &source[name],
-                kind,
-                parent.map(|range| &source[range]),
-                span.start,
-                span.end,
-            );
-        })
-    }
-}
-
-/// The Python outline subset, shared with exact-name discovery. All ranges
-/// borrow their identity from the same parsed UTF-8 snapshot; bodies are skipped.
-pub(crate) fn python_definitions(
-    source: &str,
-    mut emit: impl FnMut(
-        std::ops::Range<usize>,
-        &'static str,
-        Option<std::ops::Range<usize>>,
-        std::ops::Range<usize>,
-    ),
-) -> Option<()> {
-    fn definition(
-        mut node: tree_sitter::Node<'_>,
-        parent: Option<std::ops::Range<usize>>,
-        emit: &mut impl FnMut(
-            std::ops::Range<usize>,
-            &'static str,
-            Option<std::ops::Range<usize>>,
-            std::ops::Range<usize>,
-        ),
-    ) {
-        if node.kind() == "decorated_definition" {
-            let Some(inner) = node.child_by_field_name("definition") else {
-                return;
-            };
-            node = inner;
-        }
-        let kind = match (node.kind(), parent.is_some()) {
-            ("function_definition", false) => "function",
-            ("function_definition", true) => "method",
-            ("class_definition", false) => "class",
-            _ => return,
-        };
-        let Some(name) = node.child_by_field_name("name") else {
-            return;
-        };
-        emit(name.byte_range(), kind, parent, node.byte_range());
-        if kind == "class"
-            && let Some(body) = node.child_by_field_name("body")
-        {
-            for child in body.named_children(&mut body.walk()) {
-                definition(child, Some(name.byte_range()), emit);
-            }
-        }
-    }
-
-    let mut parser = tree_sitter::Parser::new();
-    parser
-        .set_language(&tree_sitter_python::LANGUAGE.into())
-        .ok()?;
-    let tree = parser.parse(source, None)?;
-    if tree.root_node().has_error() {
-        return None;
-    }
-    for node in tree
-        .root_node()
-        .named_children(&mut tree.root_node().walk())
-    {
-        definition(node, None, &mut emit);
-    }
-    Some(())
 }
 
 fn supported(path: &Path) -> bool {
@@ -391,7 +227,6 @@ fn outline_file(root: &Path, path: &Path, limit: usize, budget: Option<u32>, mcp
     };
     let mut rows = Rows {
         path,
-        source: &source,
         line_starts: std::iter::once(0)
             .chain(source.match_indices('\n').map(|(i, _)| i + 1))
             .collect(),
@@ -402,10 +237,9 @@ fn outline_file(root: &Path, path: &Path, limit: usize, budget: Option<u32>, mcp
         budget_truncated: false,
         mcp,
     };
-    let parsed = match syntax {
-        Some(syntax) => rows.javascript(syntax),
-        None => rows.python(),
-    };
+    let parsed = crate::declarations::outline(&source, syntax, &mut |name, kind, parent, span| {
+        rows.push(name, kind, parent, span.start, span.end);
+    });
     if parsed.is_none() {
         return failure("invalid", "unparsable outline source");
     }
