@@ -62,6 +62,51 @@ class FileOutlineTests(unittest.TestCase):
             self.assertLessEqual(len(raw.rstrip(b'\n')), args['max_result_bytes'])
         return json.loads(raw)
 
+    def test_frozen_shared_declaration_projections(self):
+        fixture = json.loads((Path(__file__).resolve().parents[1] /
+                              'openspec/changes/share-symbol-declaration-extraction/cases.json').read_text())
+        for path, source in fixture['sources'].items():
+            (self.left / path).write_bytes(source.encode())
+        with Stdio(self.binary, self.left) as server:
+            for path, expected in fixture['outlines'].items():
+                for value in (self.cli(path), server.call('outline_file', dict(path=path))):
+                    self.assertEqual(value['entries'], expected)
+                    self.assertEqual(value['entry_count'], len(expected))
+                    self.assertEqual(value['source_coverage'], 'complete')
+                    data = fixture['sources'][path].encode()
+                    for row in value['entries']:
+                        snippet = data[row['start_byte']:row['end_byte']]
+                        endpoint(row, data, path, row['name'], row['kind'], row['parent'], snippet)
+                        wrong = dict(row, start_byte=row['start_byte'] + 1)
+                        with self.assertRaises(AssertionError):
+                            endpoint(wrong, data, path, row['name'], row['kind'], row['parent'], snippet)
+            for name, expected in fixture['searches'].items():
+                path = expected['path']
+                known = json.loads(subprocess.check_output(
+                    [self.binary, 'find-declaration', path, name, '--root', self.left], timeout=15))
+                self.assertEqual(known, server.call('find_declaration', dict(path=path, name=name)))
+                self.assertEqual(known['hits'], expected['hits'])
+                self.assertEqual(known['match_count'], expected['match_count'])
+                # Separate cache per query: disabled, cold, then a confirmed warm lookup.
+                cache = self.left.parent / ('cache-' + name)
+                for pass_index in range(3):
+                    env = dict(os.environ, ASTROGRAPH_CACHE_DIR=str(cache),
+                               ASTROGRAPH_NO_CACHE='1' if pass_index == 0 else '0',
+                               ASTROGRAPH_INDEX_STATS='1')
+                    result = subprocess.run([self.binary, 'search', name, '--mode', 'declarations',
+                                             '--include', path, '--root', self.left],
+                                            env=env, capture_output=True, check=True, timeout=15)
+                    value = json.loads(result.stdout)
+                    self.assertEqual(value['hits'], expected['hits'])
+                    self.assertEqual(value['match_count'], expected['match_count'])
+                    self.assertEqual(value['source_coverage'], 'complete')
+                    if path.endswith('.ts') and pass_index == 2:
+                        self.assertIn(b'parsed=0 reused=1', result.stderr)
+                    with Stdio(self.binary, self.left, env=dict(env, ASTROGRAPH_INDEX_STATS='0')) as cached:
+                        wire = cached.result('search_code', dict(query=name, mode='declarations', include=path))
+                        self.assertEqual(wire['structuredContent'], value)
+        print('PASS frozen TS/Python CLI/MCP source, scope, and disabled/cold/warm lookup')
+
     def test_outline_then_exact_source_and_live_ownership(self):
         fixtures = {
             '[id].ts': ("// café 梨 🍐\r\n".encode(), b'function top() { function nested() {} }',

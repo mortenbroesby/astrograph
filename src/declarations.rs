@@ -1,4 +1,4 @@
-//! Exact source-spelling lookup of TypeScript and Python declarations.
+//! Shared declaration traversal with exact-lookup and outline projections.
 use crate::search::{Hit, MAX_EXCERPT, PendingSource, SearchResult, read_source};
 use crate::walker;
 use globset::GlobMatcher;
@@ -21,63 +21,44 @@ pub(crate) struct Declaration {
 // None records incomplete syntax coverage, including on a warm lookup.
 pub(crate) type Declarations = Option<Vec<Declaration>>;
 
-struct Collector<'s> {
+type EmitOutline<'s> = dyn FnMut(&str, &'static str, Option<&str>, std::ops::Range<usize>) + 's;
+
+// Only module statements and their export/variable wrappers expose outline rows.
+// Every other context still participates in recursive exact-name lookup.
+#[derive(Clone)]
+enum Context<'a> {
+    Module,
+    Export,
+    Variables,
+    Class(&'a str),
+    ClassBody(&'a str),
+    Other,
+}
+
+struct Collector<'s, 'a> {
     source: &'s str,
     comments: &'s [Comment],
     line_starts: Vec<u32>,
     loop_binding: Option<Span>,
     records: Vec<Declaration>,
+    contexts: Vec<Context<'a>>,
+    collect_spans: bool,
+    emit: &'s mut EmitOutline<'s>,
 }
 
-impl Collector<'_> {
-    // Skip trivia only at a known syntactic boundary, e.g. after `declare`.
-    fn next_token(&self, mut offset: u32) -> u32 {
-        loop {
-            let tail = &self.source[offset as usize..];
-            offset += (tail.len()
-                - tail
-                    .trim_start_matches(|c: char| c.is_whitespace() || c == '\u{feff}')
-                    .len()) as u32;
-            let Ok(index) = self
-                .comments
-                .binary_search_by_key(&offset, |c| c.span.start)
-            else {
-                return offset;
-            };
-            offset = self.comments[index].span.end;
-        }
+impl Collector<'_, '_> {
+    fn module_declaration(&self) -> bool {
+        matches!(
+            self.contexts.last(),
+            Some(Context::Module | Context::Export)
+        )
     }
 
-    fn declared_span(&self, mut span: Span, ambient: bool) -> Span {
-        if ambient && span.source_text(self.source).starts_with("declare") {
-            span.start = self.next_token(span.start + 7);
-        }
-        span
-    }
-}
-
-fn property_name(key: &PropertyKey<'_>) -> Option<Span> {
-    match key {
-        PropertyKey::StaticIdentifier(id) => Some(id.span),
-        PropertyKey::PrivateIdentifier(id) => Some(id.span),
-        _ => None,
-    }
-}
-
-impl<'a> Visit<'a> for Collector<'_> {
-    fn visit_for_statement_left(&mut self, left: &ForStatementLeft<'a>) {
-        // Loop iteration bindings are outside the declaration-search contract.
-        // Still visit the left side to find declarations nested in its expression.
-        let previous = self.loop_binding;
-        self.loop_binding = match left {
-            ForStatementLeft::VariableDeclaration(d) => d.declarations.first().map(|d| d.span),
-            _ => None,
-        };
-        oxc_ast_visit::walk::walk_for_statement_left(self, left);
-        self.loop_binding = previous;
+    fn outline_row(&mut self, name: &str, kind: &'static str, parent: Option<&str>, span: Span) {
+        (self.emit)(name, kind, parent, span.start as usize..span.end as usize);
     }
 
-    fn enter_node(&mut self, kind: AstKind<'a>) {
+    fn collect(&mut self, kind: AstKind<'_>) {
         let (name, span) = match kind {
             AstKind::Function(f)
                 if matches!(
@@ -86,10 +67,16 @@ impl<'a> Visit<'a> for Collector<'_> {
                 ) =>
             {
                 let Some(id) = &f.id else { return };
+                if self.module_declaration() {
+                    self.outline_row(id.name.as_str(), "function", None, f.span);
+                }
                 (id.span, self.declared_span(f.span, f.declare))
             }
             AstKind::Class(c) if c.r#type == ClassType::ClassDeclaration => {
                 let Some(id) = &c.id else { return };
+                if self.module_declaration() {
+                    self.outline_row(id.name.as_str(), "class", None, c.span);
+                }
                 (id.span, self.declared_span(c.span, c.declare))
             }
             AstKind::TSInterfaceDeclaration(d) => {
@@ -103,9 +90,38 @@ impl<'a> Visit<'a> for Collector<'_> {
                 let BindingPattern::BindingIdentifier(id) = &d.id else {
                     return;
                 };
+                if matches!(self.contexts.last(), Some(Context::Variables))
+                    && d.init.as_ref().is_some_and(|init| {
+                        matches!(
+                            init.get_inner_expression(),
+                            Expression::ArrowFunctionExpression(_)
+                                | Expression::FunctionExpression(_)
+                        )
+                    })
+                {
+                    self.outline_row(id.name.as_str(), "function", None, d.span);
+                }
                 (id.span, d.span)
             }
-            AstKind::MethodDefinition(m) if m.r#type == MethodDefinitionType::MethodDefinition => {
+            AstKind::MethodDefinition(m) => {
+                if !m.computed
+                    && let Some(Context::ClassBody(owner)) = self.contexts.last().cloned()
+                {
+                    let name = match &m.key {
+                        PropertyKey::StaticIdentifier(id) => Some(id.name.as_str()),
+                        PropertyKey::PrivateIdentifier(id) => {
+                            Some(id.span.source_text(self.source))
+                        }
+                        PropertyKey::StringLiteral(literal) => Some(literal.value.as_str()),
+                        _ => None,
+                    };
+                    if let Some(name) = name {
+                        self.outline_row(name, "method", Some(owner), m.span);
+                    }
+                }
+                if m.r#type != MethodDefinitionType::MethodDefinition {
+                    return;
+                }
                 let Some(id) = property_name(&m.key) else {
                     return;
                 };
@@ -144,6 +160,9 @@ impl<'a> Visit<'a> for Collector<'_> {
             }
             _ => return,
         };
+        if !self.collect_spans {
+            return;
+        }
         self.records.push(Declaration {
             parent: None,
             name: name.start as usize..name.end as usize,
@@ -155,6 +174,80 @@ impl<'a> Visit<'a> for Collector<'_> {
     }
 }
 
+impl Collector<'_, '_> {
+    // Skip trivia only at a known syntactic boundary, e.g. after `declare`.
+    fn next_token(&self, mut offset: u32) -> u32 {
+        loop {
+            let tail = &self.source[offset as usize..];
+            offset += (tail.len()
+                - tail
+                    .trim_start_matches(|c: char| c.is_whitespace() || c == '\u{feff}')
+                    .len()) as u32;
+            let Ok(index) = self
+                .comments
+                .binary_search_by_key(&offset, |c| c.span.start)
+            else {
+                return offset;
+            };
+            offset = self.comments[index].span.end;
+        }
+    }
+
+    fn declared_span(&self, mut span: Span, ambient: bool) -> Span {
+        if ambient && span.source_text(self.source).starts_with("declare") {
+            span.start = self.next_token(span.start + 7);
+        }
+        span
+    }
+}
+
+fn property_name(key: &PropertyKey<'_>) -> Option<Span> {
+    match key {
+        PropertyKey::StaticIdentifier(id) => Some(id.span),
+        PropertyKey::PrivateIdentifier(id) => Some(id.span),
+        _ => None,
+    }
+}
+
+impl<'a> Visit<'a> for Collector<'_, 'a> {
+    fn enter_node(&mut self, kind: AstKind<'a>) {
+        self.collect(kind);
+        let context = match kind {
+            AstKind::Program(_) => Context::Module,
+            AstKind::ExportNamedDeclaration(_) | AstKind::ExportDefaultDeclaration(_)
+                if matches!(self.contexts.last(), Some(Context::Module)) =>
+            {
+                Context::Export
+            }
+            AstKind::VariableDeclaration(_) if self.module_declaration() => Context::Variables,
+            AstKind::Class(class) if self.module_declaration() => class
+                .id
+                .as_ref()
+                .map_or(Context::Other, |id| Context::Class(id.name.as_str())),
+            AstKind::ClassBody(_) => match self.contexts.last() {
+                Some(Context::Class(owner)) => Context::ClassBody(*owner),
+                _ => Context::Other,
+            },
+            _ => Context::Other,
+        };
+        self.contexts.push(context);
+    }
+
+    fn leave_node(&mut self, _: AstKind<'a>) {
+        self.contexts.pop();
+    }
+
+    fn visit_for_statement_left(&mut self, left: &ForStatementLeft<'a>) {
+        let previous = self.loop_binding;
+        self.loop_binding = match left {
+            ForStatementLeft::VariableDeclaration(d) => d.declarations.first().map(|d| d.span),
+            _ => None,
+        };
+        oxc_ast_visit::walk::walk_for_statement_left(self, left);
+        self.loop_binding = previous;
+    }
+}
+
 pub(crate) fn source_type(path: &Path) -> Option<SourceType> {
     // Oxc infers definition and CommonJS modes from the complete filename.
     let filename = path.file_name()?.to_str()?.to_ascii_lowercase();
@@ -163,13 +256,44 @@ pub(crate) fn source_type(path: &Path) -> Option<SourceType> {
 }
 
 fn extract(source: &str, syntax: SourceType, collect_spans: bool) -> Declarations {
+    extract_projected(source, Some(syntax), collect_spans, &mut |_, _, _, _| {})
+}
+
+fn extract_projected<'s>(
+    source: &'s str,
+    syntax: Option<SourceType>,
+    collect_spans: bool,
+    emit: &'s mut EmitOutline<'s>,
+) -> Declarations {
+    let Some(syntax) = syntax else {
+        let line_starts = collect_spans.then(|| {
+            std::iter::once(0)
+                .chain(source.match_indices('\n').map(|(i, _)| i + 1))
+                .collect::<Vec<_>>()
+        });
+        let mut records = Vec::new();
+        python_definitions(source, |name, kind, parent, span| {
+            emit(
+                &source[name.clone()],
+                kind,
+                parent.clone().map(|p| &source[p]),
+                span.clone(),
+            );
+            if let Some(line_starts) = &line_starts {
+                records.push(Declaration {
+                    first_line: line_starts.partition_point(|&offset| offset <= span.start),
+                    name,
+                    span,
+                    parent,
+                });
+            }
+        })?;
+        return Some(records);
+    };
     let arena = Allocator::default();
     let parsed = Parser::new(&arena, source, syntax).parse();
     if parsed.panicked || !parsed.errors.is_empty() {
         return None;
-    }
-    if !collect_spans {
-        return Some(Vec::new());
     }
     let line_starts = std::iter::once(0)
         .chain(source.match_indices('\n').map(|(i, _)| (i + 1) as u32))
@@ -180,6 +304,9 @@ fn extract(source: &str, syntax: SourceType, collect_spans: bool) -> Declaration
         line_starts,
         loop_binding: None,
         records: Vec::new(),
+        contexts: Vec::new(),
+        collect_spans,
+        emit,
     };
     collector.visit_program(&parsed.program);
     collector.records.sort_by_key(|record| record.span.start);
@@ -192,27 +319,78 @@ fn is_python(path: &Path) -> bool {
 }
 
 fn extract_source(source: &str, syntax: Option<SourceType>, collect_spans: bool) -> Declarations {
-    if let Some(syntax) = syntax {
-        return extract(source, syntax, collect_spans);
-    }
-    let line_starts = collect_spans.then(|| {
-        std::iter::once(0)
-            .chain(source.match_indices('\n').map(|(i, _)| i + 1))
-            .collect::<Vec<_>>()
-    });
-    let mut records = Vec::new();
-    crate::file_outline::python_definitions(source, |name, _, parent, span| {
-        if let Some(line_starts) = &line_starts {
-            let first_line = line_starts.partition_point(|&offset| offset <= span.start);
-            records.push(Declaration {
-                name,
-                span,
-                first_line,
-                parent,
-            });
+    extract_projected(source, syntax, collect_spans, &mut |_, _, _, _| {})
+}
+
+pub(crate) fn outline<'s>(
+    source: &'s str,
+    syntax: Option<SourceType>,
+    emit: &'s mut EmitOutline<'s>,
+) -> Option<()> {
+    extract_projected(source, syntax, false, emit).map(|_| ())
+}
+
+/// The Python outline subset, shared with exact-name discovery. All ranges
+/// borrow their identity from the same parsed UTF-8 snapshot; bodies are skipped.
+fn python_definitions(
+    source: &str,
+    mut emit: impl FnMut(
+        std::ops::Range<usize>,
+        &'static str,
+        Option<std::ops::Range<usize>>,
+        std::ops::Range<usize>,
+    ),
+) -> Option<()> {
+    fn definition(
+        mut node: tree_sitter::Node<'_>,
+        parent: Option<std::ops::Range<usize>>,
+        emit: &mut impl FnMut(
+            std::ops::Range<usize>,
+            &'static str,
+            Option<std::ops::Range<usize>>,
+            std::ops::Range<usize>,
+        ),
+    ) {
+        if node.kind() == "decorated_definition" {
+            let Some(inner) = node.child_by_field_name("definition") else {
+                return;
+            };
+            node = inner;
         }
-    })?;
-    Some(records)
+        let kind = match (node.kind(), parent.is_some()) {
+            ("function_definition", false) => "function",
+            ("function_definition", true) => "method",
+            ("class_definition", false) => "class",
+            _ => return,
+        };
+        let Some(name) = node.child_by_field_name("name") else {
+            return;
+        };
+        emit(name.byte_range(), kind, parent, node.byte_range());
+        if kind == "class"
+            && let Some(body) = node.child_by_field_name("body")
+        {
+            for child in body.named_children(&mut body.walk()) {
+                definition(child, Some(name.byte_range()), emit);
+            }
+        }
+    }
+
+    let mut parser = tree_sitter::Parser::new();
+    parser
+        .set_language(&tree_sitter_python::LANGUAGE.into())
+        .ok()?;
+    let tree = parser.parse(source, None)?;
+    if tree.root_node().has_error() {
+        return None;
+    }
+    for node in tree
+        .root_node()
+        .named_children(&mut tree.root_node().walk())
+    {
+        definition(node, None, &mut emit);
+    }
+    Some(())
 }
 
 /// Live evidence from one literal file, within the existing extractor's scope.
@@ -461,6 +639,68 @@ mod tests {
     use proptest::prelude::*;
     use proptest::test_runner::{Config, TestRunner};
     use std::fs;
+
+    #[test]
+    fn shared_projection_keeps_module_scope_and_lookup_bounds() {
+        let source = "declare function ambient(): void;\nexport class C { @mark method() {} \"quoted\"() {} [key]() {} }\nfunction top() { function nested() {} }";
+        let mut rows = Vec::new();
+        let records = extract_projected(
+            source,
+            Some(SourceType::ts()),
+            true,
+            &mut |name, kind, parent, span| {
+                rows.push((
+                    name.to_owned(),
+                    kind,
+                    parent.map(str::to_owned),
+                    source[span].to_owned(),
+                ));
+            },
+        )
+        .expect("valid fixture");
+        assert_eq!(
+            rows,
+            vec![
+                (
+                    "ambient".into(),
+                    "function",
+                    None,
+                    "declare function ambient(): void;".into()
+                ),
+                (
+                    "C".into(),
+                    "class",
+                    None,
+                    "class C { @mark method() {} \"quoted\"() {} [key]() {} }".into()
+                ),
+                (
+                    "method".into(),
+                    "method",
+                    Some("C".into()),
+                    "@mark method() {}".into()
+                ),
+                (
+                    "quoted".into(),
+                    "method",
+                    Some("C".into()),
+                    "\"quoted\"() {}".into()
+                ),
+                (
+                    "top".into(),
+                    "function",
+                    None,
+                    "function top() { function nested() {} }".into()
+                ),
+            ]
+        );
+        let names: Vec<_> = records.iter().map(|r| &source[r.name.clone()]).collect();
+        assert_eq!(names, ["ambient", "C", "method", "top", "nested"]);
+        let method = records
+            .iter()
+            .find(|r| &source[r.name.clone()] == "method")
+            .unwrap();
+        assert_eq!(&source[method.span.clone()], "method() {}");
+    }
 
     #[test]
     fn decorator_declarations_precede_the_decorated_method() {
