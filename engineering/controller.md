@@ -26,7 +26,7 @@ Use [diagnostics](#diagnose-a-blocker) when the next step is unclear. For a chan
 
 Assign a read-only review pass to the implementer or a designated reviewer. Specify the exact candidate SHA, frozen contract and scoped diff in the review prompt. Ask for correctness, regression and security findings with source evidence. Record the reviewed SHA and disposition in the PR. Address actionable findings and repeat the review on a changed head.
 
-The independent verifier still checks every frozen criterion on the same head and supplies the receipt used by the controller. External PR code and security review bots are optional. Proceed through the existing GitHub mergeability and exact-head CI checks.
+The independent verifier still checks every frozen criterion on the same head and supplies the receipt used by the controller. Do not request or wait for external PR code or security reviews. Proceed through the existing GitHub mergeability and exact-head CI checks.
 
 ### Diagnose a blocker
 
