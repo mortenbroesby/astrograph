@@ -1357,6 +1357,32 @@ class WorktreeSearchTests(unittest.TestCase):
         if os.name == "posix":
             self.assertEqual(directory.stat().st_mode & 0o777, 0o700)
 
+    def test_registered_declarations_rebuild_the_previous_parser_cache(self):
+        cache = self.left.with_name("old-parser-cache")
+        cache.mkdir(mode=0o700)
+        db = cache / "declarations-v1.sqlite3"
+        source = '// café 🎛\r\nexport function price() { return "pære" }\r\n'.encode()
+        (self.left / "item.ts").write_bytes(source)
+        # Exact row emitted by the merged Oxc build at d90dedd00b69.
+        previous_key = bytes.fromhex("F22884A608E2430392934A76025664FAF09B792B1F651519F6CA3397304DD4BB")
+        previous_payload = b'[{"name":{"start":31,"end":36},"span":{"start":22,"end":57},"first_line":2}]'
+        previous_checksum = bytes.fromhex("7763BB16DF0A350214F6E059A70AC3F2D815D0C7FEDB871B4449A750BF499AC9")
+        with closing(sqlite3.connect(db)) as connection, connection:
+            connection.execute(
+                "CREATE TABLE declarations (key BLOB PRIMARY KEY, payload BLOB NOT NULL, "
+                "checksum BLOB NOT NULL) WITHOUT ROWID"
+            )
+            connection.execute("INSERT INTO declarations VALUES (?, ?, ?)",
+                               (previous_key, previous_payload, previous_checksum))
+
+        expected = {"item.ts": 'function price() { return "pære" }'.encode()}
+        self.assert_indexed_scan(self.left, cache, expected)
+        self.assert_indexed_scan(self.left, cache, expected)
+        with closing(sqlite3.connect(db)) as connection:
+            keys = {key for (key,) in connection.execute("SELECT key FROM declarations")}
+        self.assertIn(previous_key, keys)
+        self.assertEqual(len(keys), 2)
+
     def test_incremental_declarations_in_concurrent_worktrees(self):
         cache = self.left.with_name("cache")
         cache.mkdir()
