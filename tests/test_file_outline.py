@@ -105,6 +105,40 @@ class FileOutlineTests(unittest.TestCase):
             self.assertEqual((empty['status'], empty['source_coverage'], empty['entries']),
                              ('resolved', 'complete', []))
 
+    def test_attributed_reexports_preserve_navigation_coverage(self):
+        declaration = b'function known() {}'
+        cases = {
+            'named': (b'export { value } from "./data.json" with { type: "json" };', True),
+            'star': (b'export * from "./data.json" with { type: "json" };', True),
+            'namespace': (b'export * as data from "./data.json" with { type: "json" };', True),
+            'duplicate': (b'export { value } from "./data.json" with { type: "json", type: "json" };', False),
+            'numeric': (b'export { value } from "./data.json" with { type: 1 };', False),
+        }
+        with Stdio(self.binary, self.left) as server:
+            for suffix in ('js', 'jsx', 'ts', 'tsx'):
+                for case, (statement, valid) in cases.items():
+                    with self.subTest(suffix=suffix, case=case):
+                        path = f'{case}.{suffix}'
+                        source = '// café 🎛\r\n'.encode() + statement + b'\r\nexport ' + declaration + b'\r\n'
+                        (self.left / path).write_bytes(source)
+                        outline = self.cli(path)
+                        self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                        self.assertEqual(outline['source_coverage'], 'complete' if valid else 'partial')
+                        if valid:
+                            row, = outline['entries']
+                            endpoint(row, source, path, 'known', 'function', None, declaration)
+                        else:
+                            self.assertEqual(outline['entries'], [])
+                        if suffix in ('ts', 'tsx'):
+                            lookup = json.loads(subprocess.check_output(
+                                [self.binary, 'find-declaration', path, 'known', '--root', self.left], timeout=15))
+                            self.assertEqual(lookup, server.call('find_declaration', dict(path=path, name='known')))
+                            self.assertEqual(lookup['source_coverage'], 'complete' if valid else 'partial')
+                            self.assertEqual(len(lookup['hits']), 1 if valid else 0)
+                            if valid:
+                                hit, = lookup['hits']
+                                self.assertIn(declaration.decode(), hit['excerpt'])
+
     def test_multiline_comment_can_end_statement_before_block(self):
         declaration = b'function keep() {}'
         prefix = '// café 🎛\r\n'.encode() + declaration + b'\r\n'
@@ -133,6 +167,59 @@ class FileOutlineTests(unittest.TestCase):
                         else:
                             self.assertEqual((outline['status'], outline['source_coverage'], outline['entries']),
                                              ('invalid', 'partial', []))
+
+    def test_contextual_label_names_follow_scope(self):
+        cases = [
+            (b'{yield: value;}', True),
+            (b'async function outer() {yield: while(value) break yield;}', True),
+            (b'export {}; function outer() {await: value;}', True),
+            (b'await: value; export {};', False),
+            (br'async function outer() {\u0061wait: value;}', False),
+            (br'function* outer() {\u0079ield: value;}', False),
+            (b'function* outer() {({ yield: value });}', True),
+            (b'{yield: class C {}}', False),
+            (b'label: (async /* line\n break */function named(){})', False),
+            (b'if (ok) {label: async /* line\n break */function named(){}}', True),
+        ]
+        namespace = br'export {}; namespace N { \u0061wait: if (value) {} }'
+        prefix = '// café 🎛\r\nfunction anchor() {}\r\n'.encode()
+        with Stdio(self.binary, self.left) as server:
+            for suffix in ('js', 'jsx', 'ts', 'tsx'):
+                suffix_cases = [*cases, (namespace, True)] if suffix in ('ts', 'tsx') else cases
+                for fragment, valid in suffix_cases:
+                    with self.subTest(suffix=suffix, fragment=fragment):
+                        path = f'label.{suffix}'
+                        source = prefix + fragment + b'\r\n'
+                        (self.left / path).write_bytes(source)
+                        outline = self.cli(path)
+                        self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                        if valid:
+                            self.assertEqual((outline['status'], outline['source_coverage']),
+                                             ('resolved', 'complete'))
+                            anchor = next(row for row in outline['entries'] if row['name'] == 'anchor')
+                            endpoint(anchor, source, path, 'anchor', 'function', None, b'function anchor() {}')
+                        else:
+                            self.assertEqual((outline['status'], outline['source_coverage'], outline['entries']),
+                                             ('invalid', 'partial', []))
+
+    def test_split_type_operator_preserves_class_declaration(self):
+        class_source = b'class Named { run() {} }'
+        prefix = '// café 🎛\r\n'.encode()
+        with Stdio(self.binary, self.left) as server:
+            for suffix in ('ts', 'tsx'):
+                for export in (b'', b'export default '):
+                    with self.subTest(suffix=suffix, export=export):
+                        path = f'continued.{suffix}'
+                        source = prefix + export + class_source + b' as\r\nNext;\r\n'
+                        (self.left / path).write_bytes(source)
+                        outline = self.cli(path)
+                        self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                        cls, method = outline['entries']
+                        endpoint(cls, source, path, 'Named', 'class', None, class_source)
+                        endpoint(method, source, path, 'run', 'method', 'Named', b'run() {}')
+                        lookup = server.call('find_declaration', dict(path=path, name='Named'))
+                        hit, = lookup['hits']
+                        self.assertEqual(source[hit['start_byte']:hit['end_byte']], class_source)
 
     def test_plain_javascript_rejects_jsx_syntax(self):
         source = b'function Panel() { return <div/>; }\r\n'

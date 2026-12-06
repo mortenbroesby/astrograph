@@ -3,7 +3,7 @@ use std::ops::Range;
 
 use tree_sitter::Node;
 
-use super::{EmitOutline, Match};
+use super::{EmitOutline, Match, validity::type_operator_rhs_after_newline};
 
 fn module_declaration(node: Node<'_>) -> bool {
     let Some(parent) = node.parent() else {
@@ -298,6 +298,25 @@ pub(super) fn repair_typed_using(
                     }
                 }
                 "ERROR" => recovered_prefixes(node, &mut record),
+                "labeled_statement" => {
+                    // With contextual labels enabled a malformed typed resource
+                    // sequence can be recovered as one label with an ERROR before
+                    // its colon. Use only a leading await and an ERROR starting at
+                    // the using token. The reparse verifies initialized bindings.
+                    if let Some(await_token) = node
+                        .child_by_field_name("label")
+                        .filter(|label| source.get(label.byte_range()) == Some("await"))
+                        && let Some(error) =
+                            next_recovery_sibling(await_token).filter(|child| child.is_error())
+                        && error.child(0).is_some_and(|first| first.kind() == "using")
+                    {
+                        recovered_prefixes(error, |(using, prefix)| {
+                            let leading_await =
+                                (using.start_byte() == error.start_byte()).then_some(await_token);
+                            record((using, prefix.or(leading_await)));
+                        });
+                    }
+                }
                 _ => (),
             }
         }
@@ -350,7 +369,37 @@ pub(super) fn repair_typed_using(
     .then_some(tree)
 }
 
-fn method_owner(node: Node<'_>) -> Option<Node<'_>> {
+fn continued_declaration_statement<'tree>(
+    declaration: Node<'tree>,
+    source: &str,
+) -> Option<Node<'tree>> {
+    let expression = declaration.parent()?;
+    if first_nontrivia(expression) != Some(declaration)
+        || type_operator_rhs_after_newline(expression, source)?.kind() != "type_identifier"
+    {
+        return None;
+    }
+    let statement = expression.parent()?;
+    match statement.kind() {
+        "expression_statement"
+            if statement
+                .parent()
+                .is_none_or(|parent| parent.kind() != "labeled_statement") =>
+        {
+            Some(statement)
+        }
+        "export_statement"
+            if statement
+                .children(&mut statement.walk())
+                .any(|child| child.kind() == "default") =>
+        {
+            Some(statement)
+        }
+        _ => None,
+    }
+}
+
+fn method_owner<'tree>(node: Node<'tree>, source: &str) -> Option<Node<'tree>> {
     let body = node.parent()?;
     if body.kind() != "class_body" {
         return None;
@@ -360,6 +409,8 @@ fn method_owner(node: Node<'_>) -> Option<Node<'_>> {
         class.kind(),
         "class_declaration" | "abstract_class_declaration"
     ) && module_declaration(ambient(class))
+        || class.kind() == "class"
+            && continued_declaration_statement(class, source).is_some_and(module_declaration)
     {
         class.child_by_field_name("name")
     } else {
@@ -394,6 +445,16 @@ pub(super) fn outline(found: &Match<'_, '_>, source: &str, emit: &mut EmitOutlin
             ("function", None, ambient(node).byte_range())
         }
         "class" if module_declaration(ambient(node)) => ("class", None, ambient(node).byte_range()),
+        "continued_class" | "continued_function"
+            if continued_declaration_statement(node, source).is_some_and(module_declaration) =>
+        {
+            let kind = if found.kind == "continued_class" {
+                "class"
+            } else {
+                "function"
+            };
+            (kind, None, node.byte_range())
+        }
         "binding"
             if node
                 .parent()
@@ -409,7 +470,7 @@ pub(super) fn outline(found: &Match<'_, '_>, source: &str, emit: &mut EmitOutlin
             ("function", None, found.name.start_byte()..node.end_byte())
         }
         "method" | "method_signature" | "abstract_method" => {
-            let Some(owner) = method_owner(node) else {
+            let Some(owner) = method_owner(node, source) else {
                 return;
             };
             let end = if found.kind == "method" {
@@ -435,6 +496,11 @@ pub(super) fn exact(found: &Match<'_, '_>, source: &str) -> Option<Range<usize>>
     let node = found.node;
     match found.kind {
         "function" | "signature" | "class" | "type" | "binding" => Some(node.byte_range()),
+        "continued_class" | "continued_function"
+            if continued_declaration_statement(node, source).is_some() =>
+        {
+            Some(node.byte_range())
+        }
         "using" if using_statement(node, source).is_some() => {
             Some(found.name.start_byte()..node.end_byte())
         }

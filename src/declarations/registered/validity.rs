@@ -13,6 +13,7 @@ use super::javascript::{
 pub(super) fn valid(root: Node<'_>, source: &str, syntax: SourceType) -> bool {
     let mut cursor = root.walk();
     let mut needs_module = false;
+    let mut labels_need_script = false;
     let mut has_module_syntax = false;
     let mut exported_names = HashSet::new();
     let mut module_before_import = false;
@@ -37,9 +38,22 @@ pub(super) fn valid(root: Node<'_>, source: &str, syntax: SourceType) -> bool {
             | "property_identifier"
             | "private_property_identifier"
             | "shorthand_property_identifier"
-            | "shorthand_property_identifier_pattern"
-            | "statement_identifier" => identifier_token_valid(node, source, syntax.is_jsx()),
-            "expression_statement" => statement_head_allowed(node, source),
+            | "shorthand_property_identifier_pattern" => {
+                identifier_token_valid(node, source, syntax.is_jsx())
+            }
+            "statement_identifier" => module_name(node, source)
+                .is_some_and(|name| label_allowed(node, &name, &mut labels_need_script)),
+            "labeled_statement" => {
+                node.child_by_field_name("body")
+                    .is_none_or(|body| match body.kind() {
+                        "class_declaration" => false,
+                        "function_declaration" | "generator_function_declaration" => {
+                            labelled_function_allowed(body, source)
+                        }
+                        _ => true,
+                    })
+            }
+            "expression_statement" => statement_head_allowed(node, source, &mut labels_need_script),
             "binary_expression" => node.child_by_field_name("right").is_none_or(|right| {
                 !matches!(
                     right.kind(),
@@ -54,7 +68,13 @@ pub(super) fn valid(root: Node<'_>, source: &str, syntax: SourceType) -> bool {
             "object_type" | "interface_body" => !has_child(node, "{|") && !has_child(node, "|}"),
             "constraint" => !has_child(node, ":"),
             "ambient_declaration" => !has_child(node, "."),
-            "parenthesized_expression" => node.child_by_field_name("type").is_none(),
+            "parenthesized_expression" => {
+                node.child_by_field_name("type").is_none()
+                    && first_nontrivia(node).is_none_or(|value| {
+                        !matches!(value.kind(), "function_expression" | "generator_function")
+                            || split_async_function(value, source) != Some(true)
+                    })
+            }
             "literal_type" => first_nontrivia(node)
                 .is_none_or(|value| value.kind() != "unary_expression" || !has_child(value, "+")),
             "non_null_expression" => non_null_on_allowed_operand(node),
@@ -85,6 +105,16 @@ pub(super) fn valid(root: Node<'_>, source: &str, syntax: SourceType) -> bool {
             "import_statement" => !syntax.is_typescript() || !has_child(node, "typeof"),
             "export_statement" => {
                 (!syntax.is_typescript() || !has_child(node, "typeof"))
+                    && node.child_by_field_name("value").is_none_or(|value| {
+                        !matches!(value.kind(), "as_expression" | "satisfies_expression")
+                            || first_nontrivia(value).is_none_or(|head| {
+                                !matches!(
+                                    head.kind(),
+                                    "class" | "function_expression" | "generator_function"
+                                )
+                            })
+                            || type_operator_rhs_after_newline(value, source).is_some()
+                    })
                     && !is_direct_type_member(node)
                     && (syntax.is_typescript()
                         || node.parent() != Some(root)
@@ -132,7 +162,8 @@ pub(super) fn valid(root: Node<'_>, source: &str, syntax: SourceType) -> bool {
         }
         while !cursor.goto_next_sibling() {
             if !cursor.goto_parent() {
-                return !needs_module || has_module_syntax;
+                return (!needs_module || has_module_syntax)
+                    && (!labels_need_script || !(syntax.is_module() || has_module_syntax));
             }
         }
     }
@@ -191,9 +222,14 @@ fn await_context_allowed(node: Node<'_>, syntax: SourceType, needs_module: &mut 
     false
 }
 
-fn enclosing_keyword_context(mut child: Node<'_>, keyword: &str) -> Option<bool> {
+fn enclosing_keyword_context(child: Node<'_>, keyword: &str) -> Option<bool> {
+    keyword_context(child, keyword, false)
+}
+
+fn keyword_context(mut child: Node<'_>, keyword: &str, namespace_is_sync: bool) -> Option<bool> {
     while let Some(parent) = child.parent() {
         match parent.kind() {
+            "internal_module" | "module" if namespace_is_sync => return Some(false),
             "class_static_block" => return Some(keyword == "async"),
             "field_definition" | "public_field_definition"
                 if keyword == "*" && parent.child_by_field_name("value") == Some(child) =>
@@ -294,7 +330,11 @@ fn non_null_on_allowed_operand(node: Node<'_>) -> bool {
         .is_none_or(|(operator, argument)| operator.start_byte() < argument.start_byte())
 }
 
-fn statement_head_allowed(statement: Node<'_>, source: &str) -> bool {
+fn statement_head_allowed(
+    statement: Node<'_>,
+    source: &str,
+    labels_need_script: &mut bool,
+) -> bool {
     let Some(mut head) = first_nontrivia(statement) else {
         return true;
     };
@@ -302,7 +342,7 @@ fn statement_head_allowed(statement: Node<'_>, source: &str) -> bool {
     loop {
         match head.kind() {
             "object" => {
-                return block_compatible_object(head, source)
+                return block_compatible_object(head, source, labels_need_script)
                     && valid_after_statement_head(wrapper, source);
             }
             "object_pattern" => return wrapper.kind() != "assignment_expression",
@@ -310,7 +350,12 @@ fn statement_head_allowed(statement: Node<'_>, source: &str) -> bool {
                 return head.child_by_field_name("name").is_some()
                     && valid_after_statement_head(wrapper, source);
             }
-            "class" => return valid_after_statement_head(wrapper, source),
+            "class" => {
+                return statement
+                    .parent()
+                    .is_none_or(|parent| parent.kind() != "labeled_statement")
+                    && valid_after_statement_head(wrapper, source);
+            }
             _ => {}
         }
         let Some(child) =
@@ -325,6 +370,21 @@ fn statement_head_allowed(statement: Node<'_>, source: &str) -> bool {
     }
 }
 
+fn label_allowed(node: Node<'_>, name: &str, labels_need_script: &mut bool) -> bool {
+    match name {
+        // TypeScript namespaces start a fresh synchronous label context.
+        "await" => match keyword_context(node, "async", true) {
+            Some(async_context) => !async_context,
+            None => {
+                *labels_need_script = true;
+                true
+            }
+        },
+        "yield" => !enclosing_keyword_context(node, "*").unwrap_or(false),
+        _ => valid_identifier_name(name) && !reserved_word(name),
+    }
+}
+
 fn valid_after_statement_head(wrapper: Node<'_>, source: &str) -> bool {
     match wrapper.kind() {
         "member_expression"
@@ -336,27 +396,7 @@ fn valid_after_statement_head(wrapper: Node<'_>, source: &str) -> bool {
             .child_by_field_name("operator")
             .is_none_or(|operator| operator.kind() != "instanceof"),
         "as_expression" | "satisfies_expression" => {
-            // A line break after the contextual word lets it end an
-            // independent expression after the block or declaration.
-            let line_terminators = ['\n', '\r', '\u{2028}', '\u{2029}'];
-            let keyword = if wrapper.kind() == "as_expression" {
-                "as"
-            } else {
-                "satisfies"
-            };
-            wrapper
-                .children(&mut wrapper.walk())
-                .find(|token| token.kind() == keyword)
-                .and_then(|token| {
-                    let mut next = token.next_sibling()?;
-                    while next.is_extra() {
-                        next = next.next_sibling()?;
-                    }
-                    Some((token, next))
-                })
-                .is_some_and(|(token, next)| {
-                    source[token.end_byte()..next.start_byte()].contains(line_terminators)
-                })
+            type_operator_rhs_after_newline(wrapper, source).is_some()
         }
         "call_expression" => {
             !has_child(wrapper, "optional_chain")
@@ -371,7 +411,33 @@ fn valid_after_statement_head(wrapper: Node<'_>, source: &str) -> bool {
     }
 }
 
-fn block_compatible_object(mut object: Node<'_>, source: &str) -> bool {
+pub(super) fn type_operator_rhs_after_newline<'tree>(
+    expression: Node<'tree>,
+    source: &str,
+) -> Option<Node<'tree>> {
+    let keyword = match expression.kind() {
+        "as_expression" => "as",
+        "satisfies_expression" => "satisfies",
+        _ => return None,
+    };
+    let token = expression
+        .children(&mut expression.walk())
+        .find(|token| token.kind() == keyword)?;
+    let mut next = token.next_sibling()?;
+    while next.is_extra() {
+        next = next.next_sibling()?;
+    }
+    // A line break lets the contextual word end its own expression statement.
+    source[token.end_byte()..next.start_byte()]
+        .contains(['\n', '\r', '\u{2028}', '\u{2029}'])
+        .then_some(next)
+}
+
+fn block_compatible_object(
+    mut object: Node<'_>,
+    source: &str,
+    labels_need_script: &mut bool,
+) -> bool {
     loop {
         let mut last_body_token = object
             .child(object.child_count().saturating_sub(1))
@@ -400,9 +466,8 @@ fn block_compatible_object(mut object: Node<'_>, source: &str) -> bool {
             "pair" => {
                 let key_allowed = first.child_by_field_name("key").is_some_and(|key| {
                     key.kind() == "property_identifier"
-                        && module_name(key, source).is_some_and(|name| {
-                            !reserved_word(&name) || matches!(name.as_ref(), "await" | "yield")
-                        })
+                        && module_name(key, source)
+                            .is_some_and(|name| label_allowed(key, &name, labels_need_script))
                 });
                 if !key_allowed {
                     return false;
@@ -428,21 +493,28 @@ fn block_compatible_object(mut object: Node<'_>, source: &str) -> bool {
 }
 
 fn labelled_function_allowed(function: Node<'_>, source: &str) -> bool {
+    // Inside a block, a separated async identifier can end the labelled
+    // statement, followed by a standalone declaration.
+    split_async_function(function, source).unwrap_or(!matches!(
+        function.kind(),
+        "generator_function" | "generator_function_declaration"
+    ))
+}
+
+fn split_async_function(function: Node<'_>, source: &str) -> Option<bool> {
     let mut cursor = function.walk();
     let mut tokens = function
         .children(&mut cursor)
         .filter(|token| !token.is_extra());
-    let Some(prefix) = tokens.next().filter(|token| token.kind() == "async") else {
-        return function.kind() != "generator_function";
-    };
-    // A separated async identifier can end the labelled statement, followed
-    // by a standalone declaration inside the block.
-    tokens
-        .find(|token| token.kind() == "function")
-        .is_some_and(|keyword| {
-            source[prefix.end_byte()..keyword.start_byte()]
-                .contains(['\n', '\r', '\u{2028}', '\u{2029}'])
-        })
+    let prefix = tokens.next().filter(|token| token.kind() == "async")?;
+    Some(
+        tokens
+            .find(|token| token.kind() == "function")
+            .is_some_and(|keyword| {
+                source[prefix.end_byte()..keyword.start_byte()]
+                    .contains(['\n', '\r', '\u{2028}', '\u{2029}'])
+            }),
+    )
 }
 
 fn block_compatible_method(method: Node<'_>, source: &str) -> bool {

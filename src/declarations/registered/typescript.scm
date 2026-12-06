@@ -1,3 +1,5 @@
+(class name: (type_identifier) @name) @definition.continued_class
+[(function_expression name: (identifier) @name) (generator_function name: (identifier) @name)] @definition.continued_function
 (abstract_class_declaration name: (type_identifier) @name) @definition.class
 (function_signature name: (identifier) @name) @definition.signature
 (interface_declaration name: (type_identifier) @name) @definition.type

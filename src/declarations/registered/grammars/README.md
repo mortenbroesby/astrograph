@@ -15,4 +15,4 @@ Use Tree-sitter CLI 0.25.10 at `da6fe9beb4f7f67beb75914ca8e0d48ae48d6406`. Run e
 (cd typescript/tsx && tree-sitter generate --abi 14 --output src src/grammar.json)
 ```
 
-Check the generated files for uncommitted changes after regeneration. Preserve the upstream MIT notices in each package and the root notice shipped in native distributions.
+Run `shasum -a 256 -c SHA256SUMS` from this directory after generation. The manifest covers the generator inputs and outputs, scanners and upstream notices. Update it only with reviewed source changes. Preserve the upstream MIT notices in each package and the root notice shipped in native distributions.
