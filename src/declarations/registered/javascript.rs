@@ -69,7 +69,8 @@ fn using_statement<'tree>(node: Node<'tree>, source: &str) -> Option<Node<'tree>
     } else {
         (expression, parent)
     };
-    if statement.kind() != "expression_statement" {
+    if statement.kind() != "expression_statement" || !statement.parent().is_some_and(statement_list)
+    {
         return None;
     }
     let assignment = if first.kind() == "await_expression" {
@@ -88,27 +89,24 @@ fn using_statement<'tree>(node: Node<'tree>, source: &str) -> Option<Node<'tree>
         .then_some(statement)
 }
 
-fn statement_list(node: Node<'_>) -> bool {
-    matches!(
-        node.kind(),
-        "program" | "statement_block" | "switch_case" | "switch_default"
-    )
+pub(super) fn statement_list(node: Node<'_>) -> bool {
+    matches!(node.kind(), "program" | "statement_block")
 }
 
-fn using_assignment(statement: Node<'_>) -> Option<(Node<'_>, Option<Node<'_>>)> {
-    fn first(node: Node<'_>) -> Option<Node<'_>> {
-        node.named_children(&mut node.walk())
-            .find(|child| !child.is_extra())
-    }
-    let mut expression = first(statement)?;
+fn first_nontrivia(node: Node<'_>) -> Option<Node<'_>> {
+    node.named_children(&mut node.walk())
+        .find(|child| !child.is_extra())
+}
+
+fn using_prefix(mut expression: Node<'_>) -> Option<(Node<'_>, Option<Node<'_>>)> {
     if expression.kind() == "sequence_expression" {
-        expression = first(expression)?;
+        expression = first_nontrivia(expression)?;
     }
     let await_token = if expression.kind() == "await_expression" {
         let token = expression
             .child(0)
             .filter(|token| token.kind() == "await")?;
-        expression = first(expression)?;
+        expression = first_nontrivia(expression)?;
         Some(token)
     } else {
         None
@@ -122,99 +120,169 @@ fn using_assignment(statement: Node<'_>) -> Option<(Node<'_>, Option<Node<'_>>)>
     Some((token, await_token))
 }
 
-fn using_recovery(error: Node<'_>) -> Option<(Node<'_>, Option<Node<'_>>)> {
-    let first = error.child(0)?;
-    if first.kind() == "using" {
-        return Some((first, None));
+fn recovered_prefixes<'tree>(
+    error: Node<'tree>,
+    mut record: impl FnMut((Node<'tree>, Option<Node<'tree>>)),
+) {
+    let mut statement_start = true;
+    for child in error
+        .children(&mut error.walk())
+        .filter(|child| child.is_error() || !child.is_extra())
+    {
+        if statement_start {
+            let prefix = match child.kind() {
+                "using" => Some((child, None)),
+                "await" => next_significant_sibling(child)
+                    .filter(|next| next.kind() == "using")
+                    .map(|using| (using, Some(child))),
+                _ => using_prefix(child),
+            };
+            if let Some(prefix) = prefix {
+                record(prefix);
+            }
+        }
+        // Recovery can swallow the next declaration in the same ERROR node.
+        // Trust an explicit semicolon at this level, never infer an ASI boundary.
+        statement_start = child.kind() == ";"
+            || (child.is_error()
+                && child
+                    .children(&mut child.walk())
+                    .filter(|token| !token.is_extra())
+                    .last()
+                    .is_some_and(|token| token.kind() == ";"));
     }
-    if first.kind() != "await" {
-        return None;
+}
+
+fn next_recovery_sibling(node: Node<'_>) -> Option<Node<'_>> {
+    let mut node = node.next_sibling()?;
+    while node.is_extra() && !node.is_error() {
+        node = node.next_sibling()?;
     }
-    Some((
-        next_significant_sibling(first).filter(|token| token.kind() == "using")?,
-        Some(first),
-    ))
+    Some(node)
+}
+
+fn initialized_using(tree: &tree_sitter::Tree, span: &Range<usize>) -> bool {
+    let Some(token) = tree
+        .root_node()
+        .descendant_for_byte_range(span.start, span.end)
+    else {
+        return false;
+    };
+    let Some(declaration) = token.parent() else {
+        return false;
+    };
+    declaration.kind() == "lexical_declaration"
+        && declaration.start_byte() == span.start
+        && declaration.parent().is_some_and(statement_list)
+        && declaration
+            .named_children(&mut declaration.walk())
+            .filter(|child| !child.is_extra())
+            .all(|child| {
+                child.kind() == "variable_declarator"
+                    && child
+                        .child_by_field_name("name")
+                        .is_some_and(|name| name.kind() == "identifier")
+                    && child.child_by_field_name("value").is_some()
+            })
+}
+
+fn recovered_identifier(node: Node<'_>) -> bool {
+    next_recovery_sibling(node)
+        .and_then(|next| {
+            if next.is_error() && next.child_count() == 1 {
+                next.child(0)
+            } else {
+                Some(next)
+            }
+        })
+        .is_some_and(|next| matches!(next.kind(), ":" | ")" | "="))
+}
+
+fn adapted_identifier(tree: &tree_sitter::Tree, span: &Range<usize>) -> bool {
+    tree.root_node()
+        .descendant_for_byte_range(span.start, span.end)
+        .is_some_and(|node| node.kind() == "identifier" && node.byte_range() == *span)
 }
 
 /// TypeScript's pinned grammar treats typed using declarations as recovered
-/// assignments. Parse equal-width const declarations only at proved statement
-/// positions. The resulting tree's byte offsets still address the input source.
+/// assignments and treats some ordinary identifiers as keywords. Substitute
+/// equal-width tokens in the proved statement and identifier positions. The
+/// resulting tree's byte offsets still address the input source.
 pub(super) fn repair_typed_using(
     root: Node<'_>,
     source: &str,
     reparse: impl FnOnce(&str) -> Option<tree_sitter::Tree>,
 ) -> Option<tree_sitter::Tree> {
     let mut replacements = Vec::new();
+    let mut identifiers = Vec::new();
+    let mut record = |(using, await_token): (Node<'_>, Option<Node<'_>>)| {
+        if source.get(using.byte_range()) == Some("using")
+            && await_token.is_none_or(|token| source.get(token.byte_range()) == Some("await"))
+            && let Some(next) = next_recovery_sibling(using)
+            && !source[using.end_byte()..next.start_byte()]
+                .contains(['\n', '\r', '\u{2028}', '\u{2029}'])
+        {
+            replacements.push((
+                using.byte_range(),
+                await_token.map(|token| token.byte_range()),
+            ));
+        }
+    };
     let mut cursor = root.walk();
-    loop {
+    'nodes: loop {
         let node = cursor.node();
         if node.has_error() && node.parent().is_some_and(statement_list) {
-            let prefix = match node.kind() {
-                "expression_statement" => using_assignment(node),
-                "ERROR" => using_recovery(node),
-                _ => None,
-            };
-            if let Some((using, await_token)) = prefix
-                && source.get(using.byte_range()) == Some("using")
-                && let Some(next) = next_significant_sibling(using)
-                && !source[using.end_byte()..next.start_byte()]
-                    .contains(['\n', '\r', '\u{2028}', '\u{2029}'])
-            {
-                replacements.push((
-                    using.byte_range(),
-                    await_token.map(|token| token.byte_range()),
-                ));
+            match node.kind() {
+                "expression_statement" => {
+                    if let Some(prefix) = first_nontrivia(node).and_then(using_prefix) {
+                        record(prefix);
+                    }
+                }
+                "ERROR" => recovered_prefixes(node, &mut record),
+                _ => (),
             }
+        }
+        if node.is_error() {
+            identifiers.extend(
+                node.children(&mut node.walk())
+                    .filter(|child| {
+                        child.kind() == "using"
+                            && source.get(child.byte_range()) == Some("using")
+                            && recovered_identifier(*child)
+                    })
+                    .map(|child| child.byte_range()),
+            );
         }
         if node.has_error() && cursor.goto_first_child() {
             continue;
         }
         while !cursor.goto_next_sibling() {
             if !cursor.goto_parent() {
-                if replacements.is_empty() {
-                    return None;
-                }
-                let mut adapted = source.to_owned();
-                for (using, await_token) in &replacements {
-                    adapted.replace_range(using.clone(), "const");
-                    if let Some(await_token) = await_token {
-                        adapted.replace_range(await_token.clone(), "     ");
-                    }
-                }
-                let tree = reparse(&adapted)?;
-                return replacements
-                    .iter()
-                    .all(|(using, _)| {
-                        let Some(token) = tree
-                            .root_node()
-                            .descendant_for_byte_range(using.start, using.end)
-                        else {
-                            return false;
-                        };
-                        let Some(declaration) = token.parent() else {
-                            return false;
-                        };
-                        if declaration.kind() != "lexical_declaration"
-                            || declaration.start_byte() != using.start
-                            || !declaration.parent().is_some_and(statement_list)
-                        {
-                            return false;
-                        }
-                        declaration
-                            .named_children(&mut declaration.walk())
-                            .filter(|child| !child.is_extra())
-                            .all(|child| {
-                                child.kind() == "variable_declarator"
-                                    && child
-                                        .child_by_field_name("name")
-                                        .is_some_and(|name| name.kind() == "identifier")
-                                    && child.child_by_field_name("value").is_some()
-                            })
-                    })
-                    .then_some(tree);
+                break 'nodes;
             }
         }
     }
+    if replacements.is_empty() && identifiers.is_empty() {
+        return None;
+    }
+    let mut adapted = source.to_owned();
+    for (using, await_token) in &replacements {
+        adapted.replace_range(using.clone(), "const");
+        if let Some(await_token) = await_token {
+            adapted.replace_range(await_token.clone(), "     ");
+        }
+    }
+    for identifier in &identifiers {
+        adapted.replace_range(identifier.clone(), "us_ng");
+    }
+    let tree = reparse(&adapted)?;
+    (replacements
+        .iter()
+        .all(|(using, _)| initialized_using(&tree, using))
+        && identifiers
+            .iter()
+            .all(|span| adapted_identifier(&tree, span)))
+    .then_some(tree)
 }
 
 fn method_owner(node: Node<'_>) -> Option<Node<'_>> {
