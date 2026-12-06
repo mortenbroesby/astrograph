@@ -207,6 +207,57 @@ class Continuation(unittest.TestCase):
                     other_name = selection.replace('::execute#function', '::controls#function')
                     server.call('get_call_hierarchy', dict(args, symbol_id=other_name))
 
+    def test_verified_citations_preserve_prior_bytes_and_fallback(self):
+        # Independent labels, quoted UTF-8 paths, original CRLF bytes and a clipped peer.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = 'panel "é".tsx'
+            hook = ("// ø 🎛\r\nexport function controls() {\r\n"
+                    " function actual() { return 1; }\r\n"
+                    " return { act: actual };\r\n}\r\n")
+            panel = ("import { controls } from './active';\r\n"
+                     "function Panel() { const ui = controls();\r\n"
+                     " return <>\r\n"
+                     " <button onClick={() => ui.act()}>First</button>\r\n"
+                     " <button onClick={() => other.act()}>Unknown</button>\r\n"
+                     " <button onClick={() => ui.act()}>Second</button>\r\n"
+                     " <button onClick={() =>\r\n"
+                     " ui.act()}>Clipped</button></>; }\r\n")
+            (root / path).write_bytes(panel.encode())
+            for name in ('active.ts', 'inactive.ts'):
+                (root / name).write_bytes(hook.encode())
+            args = dict(path=path, start_line=3, end_line=7, max_result_bytes=4000)
+            env = dict(os.environ, ASTROGRAPH_NO_CACHE='1')
+            def encoded(value):
+                return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
+            with Stdio(BINARY, folder, env) as server:
+                result = server.call('read_source', args)
+                self.assertEqual(len(result['verified_handlers']), 2)
+                for row, line in zip(result['verified_handlers'], (4, 6), strict=True):
+                    self.assertEqual(row['citations'], {
+                        'handler': f'{path}:{line}', 'local_binding': f'{path}:2',
+                        'import': f'{path}:1', 'return': 'active.ts:4',
+                        'member_target': 'active.ts:3'})
+                prior = json.loads(json.dumps(result))
+                for row in prior['verified_handlers']:
+                    row.pop('citations')
+                returns = json.loads(json.dumps(prior))
+                for row in returns['verified_handlers']:
+                    row['citations'] = {'return': 'active.ts:4'}
+                for adapter in ('cli', 'mcp'):
+                    def wire(value):
+                        return encoded(value) if adapter == 'cli' else encoded(dict(
+                            content=[dict(type='text', text=encoded(value).decode())]))
+                    for expected in (result, returns, prior):
+                        cap = len(wire(expected))
+                        if adapter == 'mcp':
+                            observed = encoded(server.result('read_source', dict(args, max_result_bytes=cap)))
+                        else:
+                            observed = subprocess.check_output([BINARY, 'read-source', '--root', folder,
+                                '--max-result-bytes', str(cap), path, '3', '7'], env=env).rstrip(b'\n')
+                        self.assertEqual(observed, wire(expected))
+                self.assertEqual(result['excerpt'].encode(), b''.join(panel.encode().splitlines(keepends=True)[2:7]))
+
     def test_range_resolves_called_returned_member(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -239,6 +290,7 @@ class Continuation(unittest.TestCase):
                 # Preserve the complete prior connection at its exact adapter budget.
                 prior = json.loads(json.dumps(value))
                 prior['verified_handlers'][0].pop('member_target')
+                prior['verified_handlers'][0].pop('citations')
                 for adapter in ('cli', 'mcp'):
                     wire = prior if adapter == 'cli' else dict(content=[dict(type='text',
                         text=json.dumps(prior, ensure_ascii=False, separators=(',', ':')))])
@@ -297,6 +349,9 @@ class Continuation(unittest.TestCase):
             with Stdio(BINARY, str(root), env) as server, Stdio(BINARY, str(alternate), env) as other:
                 result = server.call('read_source', dict(args, max_result_bytes=4000))
                 link, = result['verified_handlers']
+                self.assertEqual(link['citations'], {
+                    'handler': 'panel.tsx:6-7', 'local_binding': 'panel.tsx:4',
+                    'import': 'panel.tsx:1', 'return': 'active.ts:1'})
                 self.assertEqual(link['return']['path'], 'active.ts')
                 self.assertEqual(link['return']['excerpt'], 'return { act };')
                 self.assertEqual(link['local_binding']['excerpt'], 'ui = controls()')
@@ -320,6 +375,8 @@ class Continuation(unittest.TestCase):
                 file.write_bytes(panel.replace("'./active'", "'./edited'").encode())
                 next_link, = server.call('read_source', args)['verified_handlers']
                 alternate_link, = other.call('read_source', args)['verified_handlers']
+                self.assertEqual(next_link['citations']['return'], 'edited.ts:1')
+                self.assertEqual(alternate_link['citations']['return'], 'active.ts:1')
                 self.assertEqual(next_link['return']['path'], 'edited.ts')
                 self.assertEqual(alternate_link['return']['path'], 'active.ts')
                 self.assertEqual(next_link['return']['excerpt'], alternate_link['return']['excerpt'])
@@ -376,7 +433,10 @@ class Continuation(unittest.TestCase):
                 self.assertEqual([x['local_binding']['excerpt'] for x in rows], ['a = first()', 'b = second()'])
                 self.assertEqual(result['excerpt'], " return <>\n" + left + unsupported + right + clipped)
                 plain = {key: value for key, value in result.items() if key != 'verified_handlers'}
-                prefix = dict(plain, verified_handlers=rows[:1])
+                prior_rows = json.loads(json.dumps(rows))
+                for row in prior_rows:
+                    row.pop('citations')
+                prefix = dict(plain, verified_handlers=prior_rows[:1])
                 def wire_size(value):
                     text = json.dumps(value, ensure_ascii=False, separators=(',', ':'))
                     return len(json.dumps(dict(content=[dict(type='text', text=text)]),
