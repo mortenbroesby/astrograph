@@ -2157,6 +2157,10 @@
                     {
                       "type": "STRING",
                       "value": "yield"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "interface"
                     }
                   ]
                 },
@@ -2204,6 +2208,10 @@
                     {
                       "type": "STRING",
                       "value": "yield"
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "interface"
                     }
                   ]
                 },
@@ -2310,6 +2318,10 @@
                   {
                     "type": "STRING",
                     "value": "yield"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "interface"
                   }
                 ]
               },

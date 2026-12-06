@@ -44,14 +44,19 @@ pub(super) fn valid(root: Node<'_>, source: &str, syntax: SourceType) -> bool {
             "statement_identifier" => module_name(node, source)
                 .is_some_and(|name| label_allowed(node, &name, &mut labels_need_script)),
             "labeled_statement" => {
-                node.child_by_field_name("body")
-                    .is_none_or(|body| match body.kind() {
-                        "class_declaration" => false,
-                        "function_declaration" | "generator_function_declaration" => {
-                            labelled_function_allowed(body, source)
-                        }
-                        _ => true,
-                    })
+                let allowed_name = node
+                    .child_by_field_name("label")
+                    .is_none_or(|label| source.get(label.byte_range()) != Some("let"));
+                allowed_name
+                    && node
+                        .child_by_field_name("body")
+                        .is_none_or(|body| match body.kind() {
+                            "class_declaration" => false,
+                            "function_declaration" | "generator_function_declaration" => {
+                                labelled_function_allowed(body, source)
+                            }
+                            _ => true,
+                        })
             }
             "expression_statement" => statement_head_allowed(node, source, &mut labels_need_script),
             "binary_expression" => node.child_by_field_name("right").is_none_or(|right| {
@@ -466,6 +471,7 @@ fn block_compatible_object(
             "pair" => {
                 let key_allowed = first.child_by_field_name("key").is_some_and(|key| {
                     key.kind() == "property_identifier"
+                        && source.get(key.byte_range()) != Some("let")
                         && module_name(key, source)
                             .is_some_and(|name| label_allowed(key, &name, labels_need_script))
                 });

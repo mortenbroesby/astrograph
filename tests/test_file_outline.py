@@ -178,6 +178,11 @@ class FileOutlineTests(unittest.TestCase):
             (br'function* outer() {\u0079ield: value;}', False),
             (b'function* outer() {({ yield: value });}', True),
             (b'{yield: class C {}}', False),
+            (b'let: ;', False),
+            (br'l\u0065t: ;', True),
+            (b'ordinary: for (;;) break let;', True),
+            (b'interface: if (condition) {}', True),
+            (b'const example = { let: 1, interface: 2 };', True),
             (b'label: (async /* line\n break */function named(){})', False),
             (b'if (ok) {label: async /* line\n break */function named(){}}', True),
         ]
