@@ -71,6 +71,7 @@ dependencies = [
  "tree-sitter-javascript",
  "tree-sitter-python",
  "tree-sitter-typescript",
+ "unicode-id-start",
 ]
 
 [[package]]
@@ -1764,9 +1765,8 @@ dependencies = [
 [[package]]
 name = "tree-sitter-javascript"
 version = "0.25.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "68204f2abc0627a90bdf06e605f5c470aa26fdcb2081ea553a04bdad756693f5"
 dependencies = [
+ "blake3",
  "cc",
  "tree-sitter-language",
 ]
@@ -1790,9 +1790,8 @@ dependencies = [
 [[package]]
 name = "tree-sitter-typescript"
 version = "0.23.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6c5f76ed8d947a75cc446d5fccd8b602ebf0cde64ccf2ffa434d873d7a575eff"
 dependencies = [
+ "blake3",
  "cc",
  "tree-sitter-language",
 ]

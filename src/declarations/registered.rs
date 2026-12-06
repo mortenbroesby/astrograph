@@ -23,6 +23,8 @@ pub(super) fn include_cache_inputs(hash: &mut blake3::Hasher) {
         JS_RULES,
         TS_RULES,
         PYTHON_RULES,
+        tree_sitter_javascript::GRAMMAR_INPUT_DIGEST,
+        tree_sitter_typescript::GRAMMAR_INPUT_DIGEST,
     ] {
         hash.update(&(input.len() as u64).to_le_bytes());
         hash.update(input.as_bytes());

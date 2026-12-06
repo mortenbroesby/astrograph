@@ -94,7 +94,7 @@ pub(super) fn statement_list(node: Node<'_>) -> bool {
     matches!(node.kind(), "program" | "statement_block")
 }
 
-fn first_nontrivia(node: Node<'_>) -> Option<Node<'_>> {
+pub(super) fn first_nontrivia(node: Node<'_>) -> Option<Node<'_>> {
     node.named_children(&mut node.walk())
         .find(|child| !child.is_extra())
 }
@@ -472,7 +472,7 @@ fn decode(raw: &str, string: bool) -> Cow<'_, str> {
         return Cow::Borrowed(raw);
     }
     let mut output = String::new();
-    if decoded_code_points(raw, string, |value| {
+    if decoded_code_points(raw, string, false, |value| {
         output.push(char::from_u32(value).unwrap_or(char::REPLACEMENT_CHARACTER));
     }) {
         Cow::Owned(output)
@@ -484,7 +484,7 @@ fn decode(raw: &str, string: bool) -> Cow<'_, str> {
 pub(super) fn import_key(raw: &str, string: bool) -> Option<Vec<u16>> {
     let mut units = Vec::new();
     let mut valid = true;
-    let decoded = decoded_code_points(raw, string, |value| {
+    let decoded = decoded_code_points(raw, string, false, |value| {
         if let Ok(unit) = u16::try_from(value) {
             // ECMAScript strings retain lone UTF-16 surrogates.
             units.push(unit);
@@ -497,7 +497,71 @@ pub(super) fn import_key(raw: &str, string: bool) -> Option<Vec<u16>> {
     (decoded && valid).then_some(units)
 }
 
-fn decoded_code_points(raw: &str, string: bool, mut emit: impl FnMut(u32)) -> bool {
+pub(super) fn valid_identifier_name(raw: &str) -> bool {
+    valid_identifier_segment(raw, true)
+}
+
+pub(super) fn valid_jsx_hyphenated_name(raw: &str) -> bool {
+    let mut parts = raw.split('-');
+    parts.next().is_some_and(valid_identifier_name)
+        && parts.all(|part| valid_identifier_segment(part, part.starts_with('\\')))
+}
+
+fn valid_identifier_segment(raw: &str, require_start: bool) -> bool {
+    if !raw.contains('\\') {
+        let mut chars = raw.chars();
+        return (!require_start || chars.next().is_some_and(identifier_start))
+            && chars.all(identifier_continue);
+    }
+
+    let mut at_start = require_start;
+    let mut valid = true;
+    decoded_code_points(raw, false, true, |value| {
+        valid &= char::from_u32(value).is_some_and(|c| {
+            if at_start {
+                identifier_start(c)
+            } else {
+                identifier_continue(c)
+            }
+        });
+        at_start = false;
+    }) && valid
+        && !at_start
+}
+
+fn identifier_start(c: char) -> bool {
+    matches!(c, '$' | '_') || unicode_id_start::is_id_start(c)
+}
+
+fn identifier_continue(c: char) -> bool {
+    matches!(c, '$' | '_' | '\u{200c}' | '\u{200d}') || unicode_id_start::is_id_continue(c)
+}
+
+pub(super) fn module_export_name(raw: &str, string: bool) -> Option<Cow<'_, str>> {
+    if !string && !valid_identifier_name(raw) {
+        return None;
+    }
+    if !raw.contains('\\') {
+        return Some(Cow::Borrowed(raw));
+    }
+    let mut name = String::new();
+    let mut valid = true;
+    let decoded = decoded_code_points(raw, string, true, |value| {
+        if let Some(ch) = char::from_u32(value) {
+            name.push(ch);
+        } else {
+            valid = false;
+        }
+    });
+    (decoded && valid).then_some(Cow::Owned(name))
+}
+
+fn decoded_code_points(
+    raw: &str,
+    string: bool,
+    require_fixed_surrogate_pair: bool,
+    mut emit: impl FnMut(u32),
+) -> bool {
     fn hex(input: &mut std::str::Chars<'_>, width: usize) -> Option<u32> {
         (0..width).try_fold(0, |value, _| Some(value * 16 + input.next()?.to_digit(16)?))
     }
@@ -510,8 +574,9 @@ fn decoded_code_points(raw: &str, string: bool, mut emit: impl FnMut(u32)) -> bo
         let Some(escape) = input.next() else {
             return false;
         };
+        let braced_unicode = escape == 'u' && input.as_str().starts_with('{');
         let value = match escape {
-            'u' if input.as_str().starts_with('{') => {
+            'u' if braced_unicode => {
                 let Some((digits, rest)) = input.as_str()[1..].split_once('}') else {
                     return false;
                 };
@@ -551,7 +616,10 @@ fn decoded_code_points(raw: &str, string: bool, mut emit: impl FnMut(u32)) -> bo
         let Some(value) = value else {
             return false;
         };
-        if (0xd800..=0xdbff).contains(&value) && input.as_str().starts_with("\\u") {
+        if (0xd800..=0xdbff).contains(&value)
+            && input.as_str().starts_with("\\u")
+            && (!require_fixed_surrogate_pair || (string && !braced_unicode))
+        {
             let mut tail = input.as_str()[2..].chars();
             if let Some(low @ 0xdc00..=0xdfff) = hex(&mut tail, 4) {
                 let combined = 0x10000 + ((value - 0xd800) << 10) + low - 0xdc00;

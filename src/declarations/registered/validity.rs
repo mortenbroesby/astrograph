@@ -1,26 +1,117 @@
-use std::collections::HashSet;
+use std::{borrow::Cow, collections::HashSet};
 
 use oxc_span::SourceType;
 use tree_sitter::Node;
 
-use super::javascript::import_key;
+use super::javascript::{
+    first_nontrivia, import_key, module_export_name, valid_identifier_name,
+    valid_jsx_hyphenated_name,
+};
 
 /// Tree-sitter accepts these forms without recovery nodes. Reject them where
 /// the previous Oxc declaration parser reported syntax errors.
 pub(super) fn valid(root: Node<'_>, source: &str, syntax: SourceType) -> bool {
     let mut cursor = root.walk();
+    let mut needs_module = false;
+    let mut has_module_syntax = false;
+    let mut exported_names = HashSet::new();
+    let mut module_before_import = false;
     loop {
         let node = cursor.node();
+        if node.kind() == "import_statement" {
+            module_before_import = syntax.is_module() || has_module_syntax;
+        }
+        if syntax.is_unambiguous() && !has_module_syntax {
+            has_module_syntax = match node.kind() {
+                "import_statement" => {
+                    node.parent() == Some(root) && !has_child(node, "import_require_clause")
+                }
+                "export_statement" => node.parent() == Some(root),
+                "meta_property" => has_child(node, "import"),
+                _ => false,
+            };
+        }
         let accepted = match node.kind() {
+            "identifier"
+            | "type_identifier"
+            | "property_identifier"
+            | "private_property_identifier"
+            | "shorthand_property_identifier"
+            | "shorthand_property_identifier_pattern"
+            | "statement_identifier" => identifier_token_valid(node, source, syntax.is_jsx()),
+            "expression_statement" => statement_head_allowed(node, source),
+            "binary_expression" => node.child_by_field_name("right").is_none_or(|right| {
+                !matches!(
+                    right.kind(),
+                    "assignment_expression" | "augmented_assignment_expression"
+                )
+            }),
+            "arrow_function" if syntax.is_typescript() => {
+                valid_typescript_arrow(node, source, syntax.is_jsx())
+            }
+            "flow_maybe_type" => !source[node.byte_range()].starts_with("??"),
+            "existential_type" => false,
+            "object_type" | "interface_body" => !has_child(node, "{|") && !has_child(node, "|}"),
+            "constraint" => !has_child(node, ":"),
+            "ambient_declaration" => !has_child(node, "."),
+            "parenthesized_expression" => node.child_by_field_name("type").is_none(),
+            "literal_type" => first_nontrivia(node)
+                .is_none_or(|value| value.kind() != "unary_expression" || !has_child(value, "+")),
+            "non_null_expression" => non_null_on_allowed_operand(node),
             "return_statement" => return_allowed(node, syntax.is_commonjs()),
             "throw_statement" => throw_on_same_line(node, source),
             "formal_parameters" => rest_parameter_is_last(node),
             "variable_declarator" => const_has_initializer(node, syntax),
-            "import_attribute" => unique_import_attributes(node, source),
+            "import_attribute" | "export_attribute" => unique_import_attributes(node, source),
             "using_declaration" => using_statement_allowed(node, source),
             "assignment_expression" => contextual_using_allowed(node, root, source, syntax),
-            "await_expression" => recovered_await_using_allowed(node, root, source, syntax),
+            "await_expression" => {
+                recovered_await_using_allowed(node, root, source, syntax)
+                    && (!has_same_line_word_operand(node, source, "await")
+                        || await_context_allowed(node, syntax, &mut needs_module))
+            }
+            "for_in_statement" | "for_statement" => {
+                !has_child(node, "await") || await_context_allowed(node, syntax, &mut needs_module)
+            }
+            "yield_expression" => {
+                has_child(node, "*")
+                    || !has_same_line_word_operand(node, source, "yield")
+                    || enclosing_keyword_context(node, "*").unwrap_or(false)
+            }
             "method_definition" => accessor_valid(node, syntax),
+            "extends_clause" => !has_child(node, ","),
+            "method_signature" => method_signature_allowed(node),
+            "property_signature" => type_member_modifiers_allowed(node),
+            "import_statement" => !syntax.is_typescript() || !has_child(node, "typeof"),
+            "export_statement" => {
+                (!syntax.is_typescript() || !has_child(node, "typeof"))
+                    && !is_direct_type_member(node)
+                    && (syntax.is_typescript()
+                        || node.parent() != Some(root)
+                        || names_in_export_are_unique(node, source, &mut exported_names))
+            }
+            "export_specifier" => {
+                (!syntax.is_typescript() || valid_typescript_specifier(node, source))
+                    && valid_module_name_literals(node, source)
+                    && valid_local_export_binding(node, source)
+            }
+            "namespace_export" => valid_module_name_literals(node, source),
+            "import_specifier" => {
+                (!syntax.is_typescript() || valid_typescript_specifier(node, source))
+                    && valid_module_name_literals(node, source)
+                    && node
+                        .child_by_field_name("alias")
+                        .or_else(|| node.child_by_field_name("name"))
+                        .is_some_and(|binding| {
+                            binding.kind() != "string"
+                                && module_name(binding, source)
+                                    .is_some_and(|name| !reserved_word(&name))
+                        })
+            }
+            "import_clause" | "namespace_import" => {
+                valid_default_or_namespace_import(node, source, module_before_import)
+            }
+            "jsx_attribute" => nonempty_jsx_attribute(node),
             "regex_flags" => valid_flags(&source[node.byte_range()]),
             "jsx_element" => syntax.is_jsx() && matching_jsx_tags(node, source),
             "jsx_self_closing_element" => syntax.is_jsx(),
@@ -41,10 +132,541 @@ pub(super) fn valid(root: Node<'_>, source: &str, syntax: SourceType) -> bool {
         }
         while !cursor.goto_next_sibling() {
             if !cursor.goto_parent() {
-                return true;
+                return !needs_module || has_module_syntax;
             }
         }
     }
+}
+
+// Call, subscript, division, and arithmetic can use await or yield as a
+// script identifier. Restrict this check to same-line word and literal starts.
+fn has_same_line_word_operand(node: Node<'_>, source: &str, keyword: &str) -> bool {
+    let Some(operand) = node
+        .named_children(&mut node.walk())
+        .find(|child| !child.is_extra())
+    else {
+        return false;
+    };
+    // The pinned parser treats this shape as a resource declaration.
+    // contextual_using_allowed checks its using-specific boundaries.
+    if keyword == "await"
+        && operand.kind() == "assignment_expression"
+        && operand
+            .child(0)
+            .is_some_and(|token| token.kind() == "using")
+    {
+        return false;
+    }
+    if source[node.start_byte() + keyword.len()..operand.start_byte()]
+        .contains(['\n', '\r', '\u{2028}', '\u{2029}'])
+    {
+        return false;
+    }
+    let mut first = operand;
+    while let Some(child) = first
+        .children(&mut first.walk())
+        .find(|child| !child.is_extra())
+    {
+        first = child;
+    }
+    let token = &source[first.byte_range()];
+    if matches!(token, "of" | "in" | "instanceof" | "as" | "satisfies") {
+        return false;
+    }
+    token.chars().next().is_some_and(|ch| {
+        ch.is_alphabetic() || ch.is_ascii_digit() || matches!(ch, '_' | '$' | '\'' | '"')
+    })
+}
+
+fn await_context_allowed(node: Node<'_>, syntax: SourceType, needs_module: &mut bool) -> bool {
+    if enclosing_keyword_context(node, "async").unwrap_or(syntax.is_module()) {
+        return true;
+    }
+    if syntax.is_unambiguous() {
+        // The predecessor defers these errors until it knows whether the file
+        // has module syntax, even if the expression is inside a sync function.
+        *needs_module = true;
+        return true;
+    }
+    false
+}
+
+fn enclosing_keyword_context(mut child: Node<'_>, keyword: &str) -> Option<bool> {
+    while let Some(parent) = child.parent() {
+        match parent.kind() {
+            "class_static_block" => return Some(keyword == "async"),
+            "field_definition" | "public_field_definition"
+                if keyword == "*" && parent.child_by_field_name("value") == Some(child) =>
+            {
+                return Some(false);
+            }
+            "method_definition" if parent.child_by_field_name("name") == Some(child) => {}
+            "arrow_function" if parent.child_by_field_name("parameters") == Some(child) => {
+                if keyword == "async" && has_child(parent, "async") {
+                    return Some(true);
+                }
+            }
+            "function_declaration"
+            | "function_expression"
+            | "generator_function"
+            | "generator_function_declaration"
+            | "arrow_function"
+            | "method_definition" => return Some(has_child(parent, keyword)),
+            _ => {}
+        }
+        child = parent;
+    }
+    None
+}
+
+fn has_child(node: Node<'_>, kind: &str) -> bool {
+    node.children(&mut node.walk())
+        .any(|child| child.kind() == kind)
+}
+
+fn is_direct_type_member(node: Node<'_>) -> bool {
+    node.parent()
+        .is_some_and(|parent| matches!(parent.kind(), "interface_body" | "object_type"))
+}
+
+fn method_signature_allowed(node: Node<'_>) -> bool {
+    if has_child(node, "readonly") || !type_member_modifiers_allowed(node) {
+        return false;
+    }
+    if node
+        .parent()
+        .is_some_and(|parent| parent.kind() == "class_body")
+    {
+        let mut next = node.next_sibling();
+        while next.is_some_and(|sibling| sibling.is_extra()) {
+            next = next.and_then(|sibling| sibling.next_sibling());
+        }
+        // Commas can separate type members. The old parser rejects them after
+        // class method signatures but accepts some comma-separated class fields.
+        return next.is_none_or(|sibling| sibling.kind() != ",");
+    }
+    true
+}
+
+fn type_member_modifiers_allowed(node: Node<'_>) -> bool {
+    !is_direct_type_member(node)
+        || !node.children(&mut node.walk()).any(|child| {
+            matches!(
+                child.kind(),
+                "accessibility_modifier" | "static" | "override_modifier"
+            )
+        })
+}
+
+fn valid_typescript_arrow(arrow: Node<'_>, source: &str, jsx: bool) -> bool {
+    let Some(parameters) = arrow.child_by_field_name("type_parameters") else {
+        return true;
+    };
+    if arrow
+        .children(&mut arrow.walk())
+        .find(|token| token.kind() == "async")
+        .is_some_and(|token| {
+            source[token.end_byte()..parameters.start_byte()]
+                .contains(['\n', '\r', '\u{2028}', '\u{2029}'])
+        })
+    {
+        return false;
+    }
+    if !jsx || has_child(parameters, ",") {
+        return true;
+    }
+    // A single unconstrained generic parameter with no comma or default
+    // remains ambiguous with a JSX opening tag in the predecessor parser.
+    first_nontrivia(parameters).is_some_and(|parameter| {
+        parameter.child_by_field_name("constraint").is_some()
+            || parameter.child_by_field_name("value").is_some()
+    })
+}
+
+fn non_null_on_allowed_operand(node: Node<'_>) -> bool {
+    first_nontrivia(node)
+        .filter(|value| value.kind() == "update_expression")
+        .and_then(|update| {
+            update
+                .child_by_field_name("operator")
+                .zip(update.child_by_field_name("argument"))
+        })
+        .is_none_or(|(operator, argument)| operator.start_byte() < argument.start_byte())
+}
+
+fn statement_head_allowed(statement: Node<'_>, source: &str) -> bool {
+    let Some(mut head) = first_nontrivia(statement) else {
+        return true;
+    };
+    let mut wrapper = statement;
+    loop {
+        match head.kind() {
+            "object" => {
+                return block_compatible_object(head, source)
+                    && valid_after_statement_head(wrapper, source);
+            }
+            "object_pattern" => return wrapper.kind() != "assignment_expression",
+            "function_expression" | "generator_function" => {
+                return head.child_by_field_name("name").is_some()
+                    && valid_after_statement_head(wrapper, source);
+            }
+            "class" => return valid_after_statement_head(wrapper, source),
+            _ => {}
+        }
+        let Some(child) =
+            first_nontrivia(head).filter(|child| child.start_byte() == head.start_byte())
+        else {
+            return true;
+        };
+        // The leftmost expression alone can conflict with statement syntax.
+        // A parenthesis or unary prefix changes its starting byte.
+        wrapper = head;
+        head = child;
+    }
+}
+
+fn valid_after_statement_head(wrapper: Node<'_>, source: &str) -> bool {
+    match wrapper.kind() {
+        "member_expression"
+        | "assignment_expression"
+        | "augmented_assignment_expression"
+        | "sequence_expression"
+        | "ternary_expression" => false,
+        "binary_expression" => wrapper
+            .child_by_field_name("operator")
+            .is_none_or(|operator| operator.kind() != "instanceof"),
+        "as_expression" | "satisfies_expression" => {
+            // A line break after the contextual word lets it end an
+            // independent expression after the block or declaration.
+            let line_terminators = ['\n', '\r', '\u{2028}', '\u{2029}'];
+            let keyword = if wrapper.kind() == "as_expression" {
+                "as"
+            } else {
+                "satisfies"
+            };
+            wrapper
+                .children(&mut wrapper.walk())
+                .find(|token| token.kind() == keyword)
+                .and_then(|token| {
+                    let mut next = token.next_sibling()?;
+                    while next.is_extra() {
+                        next = next.next_sibling()?;
+                    }
+                    Some((token, next))
+                })
+                .is_some_and(|(token, next)| {
+                    source[token.end_byte()..next.start_byte()].contains(line_terminators)
+                })
+        }
+        "call_expression" => {
+            !has_child(wrapper, "optional_chain")
+                && !has_child(wrapper, "?.")
+                && wrapper
+                    .child_by_field_name("arguments")
+                    .is_none_or(|arguments| {
+                        arguments.kind() != "arguments" || first_nontrivia(arguments).is_some()
+                    })
+        }
+        _ => true,
+    }
+}
+
+fn block_compatible_object(mut object: Node<'_>, source: &str) -> bool {
+    loop {
+        let mut last_body_token = object
+            .child(object.child_count().saturating_sub(1))
+            .and_then(|closing| closing.prev_sibling());
+        while last_body_token.is_some_and(|child| child.is_extra()) {
+            last_body_token = last_body_token.and_then(|child| child.prev_sibling());
+        }
+        if last_body_token.is_some_and(|child| child.kind() == ",") {
+            return false;
+        }
+        let mut cursor = object.walk();
+        let mut members = object
+            .named_children(&mut cursor)
+            .filter(|child| !child.is_extra())
+            .peekable();
+        let Some(first) = members.next() else {
+            return true;
+        };
+        let has_tail = members.peek().is_some();
+        if !members.all(|member| member.kind() == "shorthand_property_identifier") {
+            return false;
+        }
+        match first.kind() {
+            "shorthand_property_identifier" => return true,
+            "method_definition" => return !has_tail && block_compatible_method(first, source),
+            "pair" => {
+                let key_allowed = first.child_by_field_name("key").is_some_and(|key| {
+                    key.kind() == "property_identifier"
+                        && module_name(key, source).is_some_and(|name| {
+                            !reserved_word(&name) || matches!(name.as_ref(), "await" | "yield")
+                        })
+                });
+                if !key_allowed {
+                    return false;
+                }
+                let Some(value) = first.child_by_field_name("value") else {
+                    return false;
+                };
+                match value.kind() {
+                    "object" if !has_tail => object = value,
+                    "object" => return false,
+                    "function_expression" | "generator_function" => {
+                        return !has_tail
+                            && value.child_by_field_name("name").is_some()
+                            && labelled_function_allowed(value, source);
+                    }
+                    "class" => return false,
+                    _ => return true,
+                }
+            }
+            _ => return false,
+        }
+    }
+}
+
+fn labelled_function_allowed(function: Node<'_>, source: &str) -> bool {
+    let mut cursor = function.walk();
+    let mut tokens = function
+        .children(&mut cursor)
+        .filter(|token| !token.is_extra());
+    let Some(prefix) = tokens.next().filter(|token| token.kind() == "async") else {
+        return function.kind() != "generator_function";
+    };
+    // A separated async identifier can end the labelled statement, followed
+    // by a standalone declaration inside the block.
+    tokens
+        .find(|token| token.kind() == "function")
+        .is_some_and(|keyword| {
+            source[prefix.end_byte()..keyword.start_byte()]
+                .contains(['\n', '\r', '\u{2028}', '\u{2029}'])
+        })
+}
+
+fn block_compatible_method(method: Node<'_>, source: &str) -> bool {
+    let Some(name) = method.child_by_field_name("name") else {
+        return false;
+    };
+    if name.start_byte() == method.start_byte()
+        && matches!(
+            &source[name.byte_range()],
+            "if" | "for" | "while" | "switch" | "with"
+        )
+    {
+        return true;
+    }
+    let line_terminators = ['\n', '\r', '\u{2028}', '\u{2029}'];
+    let unprefixed_or_separated = name.start_byte() == method.start_byte()
+        || (method
+            .child(0)
+            .is_some_and(|token| matches!(token.kind(), "async" | "get" | "set"))
+            && source[method.start_byte()..name.start_byte()].contains(line_terminators));
+    unprefixed_or_separated
+        && method
+            .child_by_field_name("parameters")
+            .zip(method.child_by_field_name("body"))
+            .is_some_and(|(params, body)| {
+                source[params.end_byte()..body.start_byte()].contains(line_terminators)
+            })
+}
+
+fn identifier_token_valid(node: Node<'_>, source: &str, jsx: bool) -> bool {
+    let raw = &source[node.byte_range()];
+    let name = raw.strip_prefix('#').unwrap_or(raw);
+    if jsx && name.contains('-') && is_jsx_name(node) {
+        return valid_jsx_hyphenated_name(name);
+    }
+    valid_identifier_name(name)
+}
+
+fn is_jsx_name(mut node: Node<'_>) -> bool {
+    while let Some(parent) = node.parent() {
+        match parent.kind() {
+            "jsx_opening_element" | "jsx_closing_element" | "jsx_self_closing_element" => {
+                return parent.child_by_field_name("name") == Some(node);
+            }
+            "jsx_attribute" => return parent.named_child(0) == Some(node),
+            "jsx_namespace_name" | "member_expression" => node = parent,
+            _ => return false,
+        }
+    }
+    false
+}
+
+fn module_name<'s>(node: Node<'_>, source: &'s str) -> Option<Cow<'s, str>> {
+    let raw = &source[node.byte_range()];
+    if node.kind() == "string" {
+        module_export_name(&raw[1..raw.len() - 1], true)
+    } else {
+        module_export_name(raw, false)
+    }
+}
+
+fn valid_module_name_literals(node: Node<'_>, source: &str) -> bool {
+    node.named_children(&mut node.walk())
+        .filter(|child| child.kind() == "string")
+        .all(|child| module_name(child, source).is_some())
+}
+
+fn valid_default_or_namespace_import(node: Node<'_>, source: &str, in_module: bool) -> bool {
+    node.named_children(&mut node.walk())
+        .find(|child| child.kind() == "identifier")
+        .is_none_or(|binding| {
+            module_name(binding, source).is_some_and(|name| match name.as_ref() {
+                "await" => !enclosing_keyword_context(node, "async").unwrap_or(in_module),
+                "yield" => !enclosing_keyword_context(node, "*").unwrap_or(false),
+                _ => !reserved_word(&name),
+            })
+        })
+}
+
+fn valid_typescript_specifier(node: Node<'_>, source: &str) -> bool {
+    let Some(name) = node.child_by_field_name("name") else {
+        return false;
+    };
+    let inline_type = has_child(node, "type");
+    if node
+        .children(&mut node.walk())
+        .any(|child| child.kind() == "as" && source[child.byte_range()].contains('\\'))
+        && !(source.get(name.byte_range()) == Some("type")
+            || (inline_type && module_name(name, source).is_some_and(|name| name == "as")))
+    {
+        // Only the contextual type/as disambiguation consumes an escaped
+        // separator as a name token. An ordinary alias uses the as keyword.
+        return false;
+    }
+    if inline_type {
+        let clause = node.parent().and_then(|list| list.parent());
+        let statement = if node.kind() == "import_specifier" {
+            clause.and_then(|clause| clause.parent())
+        } else {
+            clause
+        };
+        return statement.is_none_or(|parent| !has_child(parent, "type"));
+    }
+    // Oxc treats an escaped leading contextual type token as a syntax error.
+    // In a quoted name or a non-leading alias, the same decoded text is legal.
+    !node.child_by_field_name("name").is_some_and(|name| {
+        name.kind() == "identifier"
+            && name.start_byte() == node.start_byte()
+            && source[name.byte_range()].contains('\\')
+            && module_name(name, source).is_some_and(|name| name == "type")
+    })
+}
+
+fn valid_local_export_binding(specifier: Node<'_>, source: &str) -> bool {
+    let Some(export) = specifier.parent().and_then(|clause| clause.parent()) else {
+        return true;
+    };
+    if export.kind() != "export_statement" || export.child_by_field_name("source").is_some() {
+        return true;
+    }
+    specifier
+        .child_by_field_name("name")
+        .is_some_and(|binding| {
+            binding.kind() != "string"
+                && module_name(binding, source).is_some_and(|name| !reserved_export_binding(&name))
+        })
+}
+
+// Only the local side is checked for reserved words. TypeScript skips
+// duplicate export checks but rejects these local names too.
+fn reserved_export_binding(name: &str) -> bool {
+    reserved_word(name)
+        || matches!(
+            name,
+            "implements" | "interface" | "package" | "private" | "protected" | "public" | "static"
+        )
+}
+
+#[rustfmt::skip]
+fn reserved_word(name: &str) -> bool {
+    matches!(
+        name,
+        "await" | "break" | "case" | "catch" | "class" | "const" | "continue"
+        | "debugger" | "default" | "delete" | "do" | "else" | "enum" | "export"
+        | "extends" | "false" | "finally" | "for" | "function" | "if" | "import"
+        | "in" | "instanceof" | "new" | "null" | "return" | "super" | "switch"
+        | "this" | "throw" | "true" | "try" | "typeof" | "var" | "void" | "while"
+        | "with" | "yield"
+    )
+}
+
+fn names_in_export_are_unique<'s>(
+    export: Node<'_>,
+    source: &'s str,
+    names: &mut HashSet<Cow<'s, str>>,
+) -> bool {
+    let mut insert = |node| module_name(node, source).is_some_and(|name| names.insert(name));
+    for child in export.children(&mut export.walk()) {
+        match child.kind() {
+            "default" => return insert(child),
+            "export_clause" => {
+                return child
+                    .named_children(&mut child.walk())
+                    .filter(|specifier| specifier.kind() == "export_specifier")
+                    .all(|specifier| {
+                        specifier
+                            .child_by_field_name("alias")
+                            .or_else(|| specifier.child_by_field_name("name"))
+                            .is_some_and(&mut insert)
+                    });
+            }
+            "namespace_export" => {
+                return child
+                    .children(&mut child.walk())
+                    .find(|token| matches!(token.kind(), "identifier" | "default" | "string"))
+                    .is_some_and(&mut insert);
+            }
+            _ => {}
+        }
+    }
+    let Some(declaration) = export.child_by_field_name("declaration") else {
+        // Bare export * has no explicit public name.
+        return true;
+    };
+    if let Some(name) = declaration.child_by_field_name("name") {
+        return insert(name);
+    }
+    let mut bindings: Vec<_> = declaration
+        .named_children(&mut declaration.walk())
+        .filter(|child| child.kind() == "variable_declarator")
+        .filter_map(|child| child.child_by_field_name("name"))
+        .collect();
+    while let Some(pattern) = bindings.pop() {
+        match pattern.kind() {
+            "identifier" | "shorthand_property_identifier_pattern" => {
+                if !insert(pattern) {
+                    return false;
+                }
+            }
+            "array_pattern" | "object_pattern" | "rest_pattern" => {
+                bindings.extend(
+                    pattern
+                        .named_children(&mut pattern.walk())
+                        .filter(|child| !child.is_extra()),
+                );
+            }
+            "pair_pattern" => bindings.extend(pattern.child_by_field_name("value")),
+            "assignment_pattern" | "object_assignment_pattern" => {
+                bindings.extend(pattern.child_by_field_name("left"));
+            }
+            _ => {}
+        }
+    }
+    true
+}
+
+fn nonempty_jsx_attribute(node: Node<'_>) -> bool {
+    node.named_children(&mut node.walk())
+        .find(|child| child.kind() == "jsx_expression")
+        .is_none_or(|value| {
+            value
+                .named_children(&mut value.walk())
+                .any(|child| !child.is_extra())
+        })
 }
 
 fn unique_import_attributes(node: Node<'_>, source: &str) -> bool {
