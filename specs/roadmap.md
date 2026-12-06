@@ -57,9 +57,11 @@ The bounded composition diagnostic recovered the same two bindings on both proje
 
 The CLI, MCP and shell preflight stopped before the cost comparison. The later held-out control trial narrowed the gap further. All four available Codex sessions searched Astrograph first and then used shell. None cited the complete chain from control to state. [Interface preflight](../benchmarks/native-cli-trial/README.md) · [Held-out controls](../benchmarks/frontend-lab/trace-held-out-controls/results.md)
 
-**Downstream answer-quality check.** After multi-handler links shipped, original and retargeted Restart cited 2/6 and 3/6 facts. Bass passed 5/5. All missed Restart facts reached the agents. The edited agent received the active hook return and left it uncited. Next, give callers an exact retry range for the observed EOF and excerpt-limit failures. Keep citation completeness open as a separate outcome. [Accepted stopped result](https://github.com/mortenbroesby/astrograph/pull/514) · [Range recovery tasks](../openspec/changes/guide-source-range-retry/tasks.md)
+**Downstream answer-quality check.** After multi-handler links shipped, original and retargeted Restart cited 2/6 and 3/6 facts. Bass passed 5/5. All missed Restart facts reached the agents. The edited agent received the active hook return and left it uncited. Both adapters now suggest exact retry ranges for the observed EOF and excerpt-limit failures. The merged replay verified all seven. Ordinary Restart citation completeness remains open. [Accepted stopped result](https://github.com/mortenbroesby/astrograph/pull/514) · [Range recovery tasks](../openspec/changes/archive/2026-12-06-guide-source-range-retry/tasks.md)
 
 **File outlines.** The merged CLI and MCP can outline a known JS/TS or Python file and open a selected symbol by exact range. [Verified delivery](../openspec/changes/archive/2026-12-06-outline-known-source-file/tasks.md)
+
+**Directory outlines.** The next navigation story is to find declarations when only a directory is known. Start with the existing JS/TS and Python outline coverage and open any selected row by exact source range. [Directory outline story](../openspec/changes/outline-source-directory/tasks.md)
 
 **Verified references.** CLI and MCP can open callback and value uses of selected JS/TS functions, including supported direct imports. The Express and retargeted checkout replays passed on merged main. [Verified delivery](../openspec/changes/archive/2026-12-06-find-verified-symbol-references/tasks.md)
 
