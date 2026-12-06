@@ -23,6 +23,9 @@ As a developer investigating Restart, I can follow the button to its handler, re
 
 - [x] 3.4 Preserve the verified binding and exact return citation at a 4,000-byte budget. Original and edited Restart replies were 826 and 871 bytes in the real public MCP replay. Replaying a shifted return failed. [Implementation and independent review](https://github.com/mortenbroesby/astrograph/pull/495) · [Hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/47587974587)
 
+- [x] 3.5 Independently grade the three ordinary acceptance runs. Both Restart answers cited two of six facts. Bass cited four of five. Exact tool outputs supplied eight of the nine uncited facts. [Merged report](https://github.com/mortenbroesby/astrograph/pull/497)
+- [ ] 3.6 Return one verified handler-to-return connection in the range read used by both Restart sessions. Verify original and retargeted imports before repeating the ordinary citation check. [Product tasks](../read-source-restart-connection/tasks.md)
+
 ## 4. Read the implementation in a bounded excerpt
 
 As a developer investigating an unfamiliar handler, I can see its implementation and return in the relevant file’s excerpt.
