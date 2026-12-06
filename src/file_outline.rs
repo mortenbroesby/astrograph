@@ -1,6 +1,6 @@
 //! Fresh file and bounded directory navigation. Parser spans and display lines share one snapshot.
+use crate::declarations::Dialect;
 use crate::{response, search, walker};
-use oxc_span::SourceType;
 use serde_json::Value;
 use std::path::{Component, Path};
 
@@ -204,23 +204,17 @@ fn outline_file(root: &Path, path: &Path, limit: usize, budget: Option<u32>, mcp
     if path.to_str().is_none() {
         return failure("unavailable", "source path is not UTF-8");
     }
-    let filename = path
-        .file_name()
-        .and_then(|name| name.to_str())
-        .unwrap_or_default()
-        .to_ascii_lowercase();
-    let extension = Path::new(&filename)
+    let syntax = if path
         .extension()
-        .and_then(|ext| ext.to_str());
-    let syntax = match extension.unwrap_or_default() {
-        "py" => None,
-        "js" | "jsx" | "mjs" | "cjs" | "ts" | "tsx" | "mts" | "cts" => {
-            let Ok(syntax) = SourceType::from_path(filename) else {
-                return failure("unsupported", "unsupported outline source");
-            };
-            Some(syntax)
-        }
-        _ => return failure("unsupported", "unsupported outline source"),
+        .and_then(|ext| ext.to_str())
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("py"))
+    {
+        None
+    } else {
+        let Some(syntax) = Dialect::from_path(path) else {
+            return failure("unsupported", "unsupported outline source");
+        };
+        Some(syntax)
     };
     let Some(source) = search::read_source(root, path) else {
         return failure("unavailable", "source unavailable");

@@ -2,7 +2,6 @@
 use crate::search::{Hit, MAX_EXCERPT, PendingSource, SearchResult, read_source};
 use crate::walker;
 use globset::GlobMatcher;
-use oxc_span::SourceType;
 use std::{io, path::Path};
 
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -19,26 +18,27 @@ pub(crate) type Declarations = Option<Vec<Declaration>>;
 
 type EmitOutline<'s> = dyn FnMut(&str, &'static str, Option<&str>, std::ops::Range<usize>) + 's;
 
+mod dialect;
 mod registered;
 
+pub(crate) use dialect::Dialect;
+
 pub(crate) fn include_cache_inputs(hash: &mut blake3::Hasher) {
+    hash.update(include_bytes!("declarations/dialect.rs"));
     registered::include_cache_inputs(hash);
 }
 
-pub(crate) fn source_type(path: &Path) -> Option<SourceType> {
-    // Oxc infers definition and CommonJS modes from the complete filename.
-    let filename = path.file_name()?.to_str()?.to_ascii_lowercase();
-    let syntax = SourceType::from_path(filename).ok()?;
-    syntax.is_typescript().then_some(syntax)
+pub(crate) fn source_type(path: &Path) -> Option<Dialect> {
+    Dialect::from_path(path).filter(|syntax| syntax.is_typescript())
 }
 
-fn extract(source: &str, syntax: SourceType, collect_spans: bool) -> Declarations {
+fn extract(source: &str, syntax: Dialect, collect_spans: bool) -> Declarations {
     extract_projected(source, Some(syntax), collect_spans, None)
 }
 
 fn extract_projected<'e>(
     source: &str,
-    syntax: Option<SourceType>,
+    syntax: Option<Dialect>,
     collect_spans: bool,
     emit: Option<&'e mut EmitOutline<'e>>,
 ) -> Declarations {
@@ -50,13 +50,13 @@ fn is_python(path: &Path) -> bool {
         .is_some_and(|ext| ext.eq_ignore_ascii_case("py"))
 }
 
-fn extract_source(source: &str, syntax: Option<SourceType>, collect_spans: bool) -> Declarations {
+fn extract_source(source: &str, syntax: Option<Dialect>, collect_spans: bool) -> Declarations {
     extract_projected(source, syntax, collect_spans, None)
 }
 
 pub(crate) fn outline<'s>(
     source: &'s str,
-    syntax: Option<SourceType>,
+    syntax: Option<Dialect>,
     emit: &'s mut EmitOutline<'s>,
 ) -> Option<()> {
     extract_projected(source, syntax, false, Some(emit)).map(|_| ())
@@ -158,7 +158,7 @@ pub(crate) fn lookup(root: &Path, path: &Path, name: &str) -> Lookup {
     result
 }
 
-pub(crate) fn populate(index: &crate::index::Index, source: &str, syntax: SourceType) {
+pub(crate) fn populate(index: &crate::index::Index, source: &str, syntax: Dialect) {
     index.write(
         &index.key(Some(syntax), source),
         &extract(source, syntax, true),
@@ -315,7 +315,7 @@ mod tests {
         let mut rows = Vec::new();
         let records = extract_projected(
             source,
-            Some(SourceType::ts()),
+            Some(Dialect::ts()),
             true,
             Some(&mut |name, kind, parent, span| {
                 rows.push((
@@ -374,7 +374,7 @@ mod tests {
     #[test]
     fn decorator_declarations_precede_the_decorated_method() {
         let source = "class C { @dec({ target() {} }) target() {} }";
-        let records = extract(source, SourceType::ts(), true).expect("valid decorated class");
+        let records = extract(source, Dialect::ts(), true).expect("valid decorated class");
         let starts: Vec<_> = records
             .iter()
             .filter(|r| &source[r.name.clone()] == "target")
@@ -398,7 +398,7 @@ mod tests {
             "class C { @mark #refresh() {} }\r\n",
             "for (const value of items) { const result = () => value; }",
         );
-        let records = extract(source, SourceType::ts(), true).expect("fixture should parse");
+        let records = extract(source, Dialect::ts(), true).expect("fixture should parse");
         let actual: Vec<_> = records
             .iter()
             .map(|d| {

@@ -131,11 +131,11 @@ pub(crate) enum PendingSource {
     Lexical(String),
     Declaration {
         source: String,
-        syntax: SourceType,
+        syntax: crate::declarations::Dialect,
     },
     Extracted {
         source: String,
-        syntax: SourceType,
+        syntax: crate::declarations::Dialect,
         records: crate::declarations::Declarations,
     },
 }

@@ -1,10 +1,9 @@
 use std::ops::Range;
 use std::sync::OnceLock;
 
-use oxc_span::SourceType;
 use tree_sitter::{Language, Node, Parser, Query, QueryCursor, StreamingIterator, Tree};
 
-use super::{Declaration, Declarations, EmitOutline};
+use super::{Declaration, Declarations, Dialect, EmitOutline};
 
 mod javascript;
 #[cfg(test)]
@@ -92,7 +91,7 @@ impl Registration {
     }
 }
 
-fn registration(syntax: Option<SourceType>) -> Option<&'static Registration> {
+fn registration(syntax: Option<Dialect>) -> Option<&'static Registration> {
     static JAVASCRIPT: OnceLock<Option<Registration>> = OnceLock::new();
     static TYPESCRIPT: OnceLock<Option<Registration>> = OnceLock::new();
     static TSX: OnceLock<Option<Registration>> = OnceLock::new();
@@ -131,7 +130,7 @@ fn has_word_joiner_between_tokens(root: Node<'_>, source: &str) -> bool {
 
 pub(super) fn extract(
     source: &str,
-    syntax: Option<SourceType>,
+    syntax: Option<Dialect>,
     collect_spans: bool,
     mut emit: Option<&mut EmitOutline<'_>>,
 ) -> Declarations {
