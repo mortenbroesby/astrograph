@@ -64,8 +64,18 @@ As a developer who knows a declaration name and its file, I can retrieve its exa
 
 As a developer who knows which file matters, I can see its functions, classes and direct methods and read the chosen declaration's current source.
 
-- [ ] 8.1 Outline a known JS/TS or Python file with current names, class ownership and coordinates in bounded source order.
-- [ ] 8.2 Open the correct declaration from the pinned Frontend Lab and FastAPI outlines. Verify an edited checkout and reject a swapped same-name method owner.
-- [ ] 8.3 Verify explicit partial and unavailable results and installed Codex discovery. Record the merged result in the [capability inventory](../../../engineering/backlog/458.md#capability-assessment).
+- [x] 8.1 Outline a known JS/TS or Python file with current names, class ownership and coordinates in bounded source order.
+- [x] 8.2 Open the correct declaration from the pinned Frontend Lab and FastAPI outlines. Verify an edited checkout and reject a swapped same-name method owner.
+- [x] 8.3 Verify explicit partial and unavailable results and installed Codex discovery. Record the merged result in the [capability inventory](../../../engineering/backlog/458.md#capability-assessment).
 
-[File outline tasks](../outline-known-source-file/tasks.md)
+[Merged outline evidence](../archive/2026-12-06-outline-known-source-file/tasks.md)
+
+## 9. Find verified references before changing a function
+
+As a developer who has selected a function, I can see the supported callback, value and call sites tied to that declaration and open their exact source.
+
+- [ ] 9.1 Find the independently labelled Express callback use even though the direct caller result is empty.
+- [ ] 9.2 Verify a renamed relative import before and after a retarget, while an unchanged linked checkout still reports its own target.
+- [ ] 9.3 Check bounded output, unsupported inputs, frozen stdio discovery and installed Codex follow-up. Record verified coverage in the capability inventory.
+
+[Verified reference tasks](../find-verified-symbol-references/tasks.md)

@@ -1,6 +1,6 @@
 ## Context
 
-The public declaration lookup starts with a known case-sensitive name. The range reader starts with known lines. The [capability inventory](../../../engineering/backlog/458.md#capability-assessment) shows a gap between knowing the file and having either of those inputs. The [pinned jCodeMunch guide](https://github.com/jgravelle/jcodemunch-mcp/blob/dbaf2df562c866248f80ba4bd03377e89130f78f/USER_GUIDE.md) describes file-outline-assisted navigation.
+The public declaration lookup starts with a known case-sensitive name. The range reader starts with known lines. The [capability inventory](../../../../engineering/backlog/458.md#capability-assessment) shows a gap between knowing the file and having either of those inputs. The [pinned jCodeMunch guide](https://github.com/jgravelle/jcodemunch-mcp/blob/dbaf2df562c866248f80ba4bd03377e89130f78f/USER_GUIDE.md) describes file-outline-assisted navigation.
 
 ## Decisions
 
