@@ -144,6 +144,143 @@ class Continuation(unittest.TestCase):
                 result=server.result('search_code',{'query':'onClick','mode':'occurrences','path':'panel.tsx'})
                 self.assertFalse(any('local_binding' in a for a in result['structuredContent'].get('continuations',[])))
 
+    def test_range_includes_verified_handler_connection(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / 'checkout'
+            root.mkdir()
+            alternate = Path(folder) / 'alternate'
+            subprocess.run(['git', 'init', '-q', root], check=True)
+            hook = b"export function controls() { return { act }; }\r\n"
+            for name in ('active.ts', 'edited.ts'):
+                (root / name).write_bytes(hook)
+            panel = ("import { controls } from './active';\r\n"
+                     "// ø 🎛\r\n"
+                     "export function Panel() {\r\n"
+                     " const ui = controls();\r\n"
+                     " return <>\r\n"
+                     " <button onClick={() =>\r\n"
+                     "   ui.act('restart')}>Restart</button>\r\n"
+                     " <button onClick={() => ui.act('pause')}>Pause</button>\r\n"
+                     " </>;\r\n}\r\n")
+            file = root / 'panel.tsx'
+            file.write_bytes(panel.encode())
+            subprocess.run(['git', '-C', root, 'add', '.'], check=True)
+            subprocess.run(['git', '-C', root, '-c', 'user.name=Astrograph test',
+                            '-c', 'user.email=test@example.invalid',
+                            'commit', '-qm', 'Fixture'], check=True)
+            subprocess.run(['git', '-C', root, 'worktree', 'add', '-q', '--detach', alternate], check=True)
+            args = dict(path='panel.tsx', start_line=6, end_line=7)
+            env = dict(os.environ, ASTROGRAPH_NO_CACHE='1')
+            env.pop('ASTROGRAPH_CONTROL_SOURCE', None)
+            with Stdio(BINARY, str(root), env) as server, Stdio(BINARY, str(alternate), env) as other:
+                result = server.call('read_source', dict(args, max_result_bytes=4000))
+                link = result['verified_handler']
+                self.assertEqual(link['return']['path'], 'active.ts')
+                self.assertEqual(link['return']['excerpt'], 'return { act };')
+                self.assertEqual(link['local_binding']['excerpt'], 'ui = controls()')
+                self.assertEqual(link['handler']['start_line'], 6)
+                self.assertEqual(link['handler']['end_line'], 7)
+                for anchor, path in ((link['local_binding'], file), (link['return'], root / 'active.ts'),
+                                     (link['import'], file)):
+                    raw = path.read_bytes()
+                    self.assertEqual(raw[anchor['start_byte']:anchor['end_byte']], anchor['excerpt'].encode())
+                    self.assertEqual(anchor['start_line'], 1 + raw[:anchor['start_byte']].count(b'\n'))
+                for first, last in ((6, 6), (7, 7), (6, 8)):
+                    with self.subTest(first=first, last=last):
+                        ordinary = server.call('read_source', dict(args, start_line=first, end_line=last))
+                        self.assertEqual(ordinary['status'], 'current')
+                        self.assertNotIn('verified_handler', ordinary)
+                range_only = {key: value for key, value in result.items() if key != 'verified_handler'}
+                unlinked = dict(content=[dict(type='text', text=json.dumps(
+                    range_only, ensure_ascii=False, separators=(',', ':')))])
+                tight = max(320, len(json.dumps(unlinked, ensure_ascii=False, separators=(',', ':')).encode()))
+                self.assertEqual(server.call('read_source', dict(args, max_result_bytes=tight)), range_only)
+                file.write_bytes(panel.replace("'./active'", "'./edited'").encode())
+                next_link = server.call('read_source', args)['verified_handler']
+                alternate_link = other.call('read_source', args)['verified_handler']
+                self.assertEqual(next_link['return']['path'], 'edited.ts')
+                self.assertEqual(alternate_link['return']['path'], 'active.ts')
+                self.assertEqual(next_link['return']['excerpt'], alternate_link['return']['excerpt'])
+                rejected = (
+                    panel.replace("ui.act('restart')", "other.act('restart')"),
+                    panel.replace("ui.act('restart')", "ui.unrelated('restart')"),
+                    panel.replace("ui.act('restart')", "ui['act']('restart')"),
+                    panel.replace("ui.act('restart')", "ui.act('restart'); other.act()"),
+                    panel.replace('const ui', 'let ui'),
+                    panel.replace('Panel()', 'Panel({ controls })'),
+                    panel.replace("'./active'", "'./missing'"),
+                )
+                for changed in rejected:
+                    with self.subTest(source=changed):
+                        file.write_bytes(changed.encode())
+                        self.assertNotIn('verified_handler', server.call('read_source', args))
+                file.write_bytes(panel.encode())
+                for body in ('if (flag) return { act }; return { act };',
+                             'return { ...other, act };',
+                             'return { get act() { return other; } };',
+                             'return { act, act: other };',
+                             'return { unrelated };'):
+                    with self.subTest(return_body=body):
+                        (root / 'active.ts').write_text(f'export function controls() {{ {body} }}')
+                        self.assertNotIn('verified_handler', server.call('read_source', args))
+                (root / 'active.ts').write_bytes(hook)
+                (root / 'active.tsx').write_bytes(hook)
+                self.assertNotIn('verified_handler', server.call('read_source', args))
+
+    def test_range_withholds_written_receiver_members(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'active.ts').write_text('export function controls() { return { act }; }\n')
+            panel = ("import { controls } from './active';\n"
+                     "export function Panel() {\n"
+                     " const ui = controls(); MUTATION\n"
+                     " return <button onClick={() => ui.act()}>Restart</button>;\n}\n")
+            args = dict(path='panel.tsx', start_line=4, end_line=4, max_result_bytes=4000)
+            env = dict(os.environ, ASTROGRAPH_NO_CACHE='1')
+            env.pop('ASTROGRAPH_CONTROL_SOURCE', None)
+            mutations = (
+                'ui.act = replacement;', "ui['act'] = replacement;",
+                'ui[key] = replacement;', '(ui).act = replacement;',
+                'ui.act ||= replacement;', 'ui.act++;', '--ui[key];',
+                'delete ui.act;', 'delete ui[key];',
+                '({ value: ui.act } = replacement);',
+                '[ui[key]] = replacement;',
+                'for (ui.act of replacements) {}',
+                'for (ui[key] in replacements) {}',
+                'const later = () => { ui.act = replacement; };',
+                # Any direct member write invalidates this conservative source proof.
+                'ui.other = replacement;',
+            )
+            controls = ('', 'consume(ui.act);',
+                        'const other = {}; other.act = replacement;',
+                        'function shadow(ui) { ui.act = replacement; }')
+            with Stdio(BINARY, folder, env) as server, Stdio(
+                    BINARY, folder, dict(env, ASTROGRAPH_CONTROL_SOURCE='1')) as search_server:
+                for mutation in mutations + controls:
+                    with self.subTest(mutation=mutation):
+                        source = panel.replace('MUTATION', mutation)
+                        (root / 'panel.tsx').write_text(source)
+                        wire = server.result('read_source', args)
+                        result = json.loads(wire['content'][0]['text'])
+                        cli = subprocess.run(
+                            [BINARY, 'read-source', '--root', folder,
+                             '--max-result-bytes', '4000', 'panel.tsx', '4', '4'],
+                            env=env, capture_output=True, check=True)
+                        self.assertEqual(json.loads(cli.stdout), result)
+                        self.assertEqual(result['status'], 'current')
+                        raw = source.encode()
+                        self.assertEqual(raw[result['start_byte']:result['end_byte']],
+                                         result['excerpt'].encode())
+                        self.assertEqual(result['excerpt'], source.splitlines(keepends=True)[3])
+                        self.assertEqual('verified_handler' in result, mutation in controls)
+                        self.assertLessEqual(len(json.dumps(wire, ensure_ascii=False,
+                                                           separators=(',', ':')).encode()), 4000)
+                        # Search's opt-in evidence retains its existing source-use semantics.
+                        search = search_server.result('search_code', dict(
+                            query='onClick', mode='occurrences', path='panel.tsx'))
+                        self.assertTrue(any('local_binding' in action for action in
+                                            search['structuredContent'].get('continuations', [])))
+
     def test_neighboring_controls_retain_each_receiver(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
