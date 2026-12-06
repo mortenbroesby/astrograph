@@ -367,6 +367,186 @@ class WorktreeSearchTests(unittest.TestCase):
             "commit", "--allow-empty", "-qm", "fixture")
         git(self.left, "worktree", "add", "--detach", str(self.right), "HEAD")
 
+    def test_python_symbol_search(self):
+        from copy import deepcopy
+
+        changes = Path(__file__).resolve().parents[2] / 'openspec' / 'changes'
+        fixture = changes / 'python-symbol-search' / 'cases.json'
+        if not fixture.is_file():
+            fixture, = (changes / 'archive').glob('*-python-symbol-search/cases.json')
+        labels = json.loads(fixture.read_text(encoding='utf-8'))
+        raw = labels['fixture'].encode()
+        path = labels['path']
+        for root in (self.left, self.right):
+            (root / path).write_bytes(raw)
+            (root / 'calls.py').write_text('settle_order()\n')
+            (root / 'ignored.py').write_bytes(raw)
+            (root / '.ignore').write_text('ignored.py\n')
+
+        def cli(root, name='settle_order', known=False, **args):
+            command = ([self.binary, 'find-declaration', path, name] if known else
+                       [self.binary, 'search', name, '--mode', 'declarations'])
+            command += ['--root', str(root)]
+            for key, value in args.items():
+                command += ['--' + key.replace('_', '-'), str(value)]
+            result = subprocess.run(command, capture_output=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            if 'max_result_bytes' in args:
+                self.assertLessEqual(len(result.stdout.rstrip(b'\n')), args['max_result_bytes'])
+            return json.loads(result.stdout)
+
+        def oracle(rows, data, expected):
+            self.assertEqual(len(rows), len(expected))
+            for row, (owner, start, end, first, last) in zip(rows, expected, strict=True):
+                self.assertEqual((row['path'], row.get('parent'), row['start_byte'], row['end_byte'],
+                                  row['start_line'], row['end_line']),
+                                 (path, owner, start, end, first, last))
+                self.assertEqual(row['excerpt'].encode(), data[start:end])
+
+        expected = [(owner, item['start_byte'], item['end_byte'], item['start_line'], item['end_line'])
+                    for owner, item in labels['labelled_methods'].items()]
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            def check(server, root, data=raw, rows=expected, name='settle_order', known=False, **args):
+                direct = cli(root, name, known=known, **args)
+                wire = server.result('find_declaration' if known else 'search_code',
+                                     (dict(path=path, name=name) if known else
+                                      dict(query=name, mode='declarations')) | args)
+                value = json.loads(wire['content'][0]['text']) if known else wire['structuredContent']
+                self.assertEqual(direct, value)
+                self.assertEqual(value['source_coverage'], 'complete')
+                self.assertEqual(value['match_count'], len(rows))
+                oracle(value['hits'], data, rows)
+                for row in value['hits']:
+                    opened = server.call('read_source', dict(path=path, start_line=row['start_line'],
+                                                             end_line=row['end_line']))
+                    self.assertIn(row['excerpt'], opened['excerpt'])
+                    direct_opened = json.loads(subprocess.check_output([self.binary, 'read-source', path,
+                        str(row['start_line']), str(row['end_line']), '--root', str(root)]))
+                    self.assertEqual(opened, direct_opened)
+                return value
+
+            for known in (False, True):
+                full = check(left, self.left, known=known)
+                check(right, self.right, known=known)
+                check(left, self.left, rows=[], name='Settle_order', known=known)
+                for key in ('parent', 'start_byte'):
+                    wrong = deepcopy(full['hits'])
+                    wrong[1][key] = 'Alpha' if key == 'parent' else wrong[1][key] + 1
+                    with self.assertRaises(AssertionError):
+                        oracle(wrong, raw, expected)
+                for adapter in ('cli', 'mcp'):
+                    for budget in (320,):
+                        if adapter == 'cli':
+                            bounded = cli(self.left, known=known, max_result_bytes=budget)
+                        else:
+                            wire = left.result('find_declaration' if known else 'search_code',
+                                (dict(path=path, name='settle_order') if known else
+                                 dict(query='settle_order', mode='declarations')) | dict(max_result_bytes=budget))
+                            self.assertLessEqual(len(json.dumps(wire, ensure_ascii=False,
+                                                               separators=(',', ':')).encode()), budget)
+                            bounded = json.loads(wire['content'][0]['text']) if known else wire['structuredContent']
+                        self.assertEqual(bounded['match_count'], 2)
+                        self.assertTrue(bounded['hits_omitted'])
+                        self.assertTrue(bounded['budget_truncated'])
+                moved = b'# moved\r\n' + raw
+                (self.left / path).write_bytes(moved)
+                shifted = [(owner, start + 9, end + 9, first + 1, last + 1)
+                           for owner, start, end, first, last in expected]
+                check(left, self.left, moved, shifted, known=known)
+                renamed = moved.replace(b'def settle_order(self)', b'def finish_order(self)')
+                (self.left / path).write_bytes(renamed)
+                check(left, self.left, renamed, shifted[:1], known=known)
+                beta = shifted[1]
+                check(left, self.left, renamed, [(beta[0], beta[1], beta[2], beta[3], beta[4])],
+                      name='finish_order', known=known)
+                check(right, self.right, known=known)
+                (self.left / path).write_bytes(raw)
+            print('PASS Python owner/coordinate oracle rejects wrong-owner and shifted-coordinate replay')
+            limited = cli(self.left, limit=1)
+            self.assertEqual(limited['match_count'], 2)
+            self.assertTrue(limited['hits_omitted'])
+            self.assertEqual(limited, left.result('search_code', dict(query='settle_order',
+                             mode='declarations', limit=1))['structuredContent'])
+            # Scope includes decorated/async top-level definitions and direct methods.
+            subset = ("# café 梨\r\n@decorate\r\nasync def café():\r\n    pass\r\n"
+                      "@decorate\r\nclass Scope:\r\n    @classmethod\r\n"
+                      "    async def direct(cls):\r\n        def nested(): pass\r\n"
+                      "        return 1\r\n    class Inner:\r\n        def hidden(self): pass\r\n"
+                      "if True:\r\n    def conditional(): pass\r\n").encode()
+            (self.left / 'scope.PY').write_bytes(subset)
+            snippets = {'café': 'async def café():\r\n    pass'.encode(),
+                        'Scope': subset[subset.index(b'class Scope:'):subset.index(b'\r\nif True:')],
+                        'direct': b'async def direct(cls):\r\n        def nested(): pass\r\n        return 1'}
+            for name in ('café', 'Scope', 'direct', 'nested', 'Inner', 'hidden', 'conditional'):
+                for known in (False, True):
+                    arguments = (dict(path='scope.PY', name=name) if known else
+                                 dict(query=name, mode='declarations', include='scope.PY'))
+                    wire = left.result('find_declaration' if known else 'search_code', arguments)
+                    value = json.loads(wire['content'][0]['text']) if known else wire['structuredContent']
+                    command = ([self.binary, 'find-declaration', 'scope.PY', name] if known else
+                               [self.binary, 'search', name, '--mode', 'declarations', '--include', 'scope.PY'])
+                    direct = json.loads(subprocess.check_output(command + ['--root', str(self.left)]))
+                    self.assertEqual(value, direct)
+                    self.assertEqual(value['match_count'], int(name in snippets))
+                    if name in snippets:
+                        row, = value['hits']
+                        snippet = snippets[name]
+                        start = subset.index(snippet)
+                        self.assertEqual((row['start_byte'], row['end_byte']), (start, start + len(snippet)))
+                        self.assertEqual(row['excerpt'].encode(), snippet)
+                        self.assertEqual(row.get('parent'), 'Scope' if name == 'direct' else None)
+            for format in ('compact', 'auto'):
+                wire = left.result('search_code', dict(query='settle_order', mode='declarations', format=format))
+                oracle(wire['structuredContent']['hits'], raw, expected)
+                self.assertEqual(json.loads(wire['content'][0]['text']), wire['structuredContent']['hits'])
+            selected = left.result('search_code', dict(query='settle_order', mode='selections'))
+            chosen = selected['structuredContent']['hits'][1]
+            self.assertEqual(chosen['parent'], 'Beta')
+            opened = left.call('read_selected', dict(handle=chosen['handle']))
+            self.assertEqual(opened['excerpt'].encode(), raw[111:157])
+            (self.left / path).write_bytes(b'# shifted\n' + raw)
+            self.assertEqual(left.call('read_selected', dict(handle=chosen['handle']))['status'], 'stale')
+            (self.left / path).write_bytes(raw)
+            # A literal filename must not be interpreted as a glob.
+            (self.left / '[id].py').write_bytes(raw)
+            literal = left.call('find_declaration', dict(path='[id].py', name='settle_order'))
+            self.assertEqual(literal['match_count'], 2)
+            self.assertEqual({r['path'] for r in literal['hits']}, {'[id].py'})
+            literal_cli = json.loads(subprocess.check_output([self.binary, 'find-declaration',
+                                     '[id].py', 'settle_order', '--root', self.left]))
+            self.assertEqual(literal, literal_cli)
+            (self.left / '[id].py').unlink()
+            for source in (b'def broken(:\n', b'\xff'):
+                (self.left / 'broken.py').write_bytes(source)
+                for value in (cli(self.left), left.result('search_code', dict(query='settle_order',
+                                mode='declarations'))['structuredContent']):
+                    self.assertEqual(value['source_coverage'], 'partial')
+                    self.assertNotIn('match_count', value)
+                    oracle(value['hits'], raw, expected)
+                for value in (json.loads(subprocess.check_output([self.binary, 'find-declaration',
+                                   'broken.py', 'absent', '--root', self.left])),
+                              left.call('find_declaration', dict(path='broken.py', name='absent'))):
+                    self.assertEqual(value['status'], 'unresolved')
+                    self.assertEqual(value['source_coverage'], 'partial')
+                (self.left / 'broken.py').unlink()
+            many = b''.join(f'class C{i}:\n    def settle_order(self): pass\n'.encode() for i in range(12))
+            (self.left / path).write_bytes(many)
+            for value in (cli(self.left, known=True),
+                          left.call('find_declaration', dict(path=path, name='settle_order'))):
+                self.assertEqual(value['match_count'], 12)
+                self.assertEqual(len(value['hits']), 10)
+                self.assertTrue(value['hits_omitted'])
+            (self.left / path).write_bytes(b'def settle_order():\n    pass\n' + b'    # large\n' * 500)
+            for value in (cli(self.left), left.result('search_code', dict(query='settle_order',
+                             mode='declarations'))['structuredContent']):
+                self.assertEqual(value['source_coverage'], 'partial')
+                self.assertTrue(value['hits_omitted'])
+            (self.left / path).write_bytes(raw)
+            # Lexical search continues to include calls and nested source.
+            lexical = json.loads(subprocess.check_output([self.binary, 'search', 'settle_order',
+                                                          '--root', self.left, '--limit', '10']))
+            self.assertIn('calls.py', [r['path'] for r in lexical['hits']])
+
     def test_checkout_symbol_search(self):
         from copy import deepcopy
 
@@ -566,10 +746,15 @@ class WorktreeSearchTests(unittest.TestCase):
             (self.left / "broken.ts").write_text("function (")
             (self.left / "invalid.ts").write_bytes(b"\xff")
             (self.left / "other.py").write_text("load = 1\n")
+            # Python is now supported; assignment-only files prove a subset miss.
+            missing_python = left.call("find_declaration", dict(path="other.py", name="load"))
+            self.assertEqual(missing_python, cli(self.left, "other.py", "load"))
+            self.assertEqual(missing_python, dict(status="missing", source_coverage="complete", match_count=0, hits=[]))
+            (self.left / "other.rs").write_text("fn load() {}\n")
             (self.left / "ignored.ts").write_bytes(original)
             (self.left / ".ignore").write_text("ignored.ts\n")
             (self.left / "link.ts").symlink_to(self.right / "[id].ts")
-            for path in ("broken.ts", "invalid.ts", "other.py", "ignored.ts", "link.ts", "absent.ts",
+            for path in ("broken.ts", "invalid.ts", "other.rs", "ignored.ts", "link.ts", "absent.ts",
                          "../right/[id].ts", str(self.right / "[id].ts")):
                 value = left.call("find_declaration", dict(path=path, name="load"))
                 self.assertEqual(value, cli(self.left, path, "load"))

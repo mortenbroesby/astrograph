@@ -1,4 +1,4 @@
-//! Exact source-spelling lookup of named TS and TSX declarations.
+//! Exact source-spelling lookup of TypeScript and Python declarations.
 use crate::search::{Hit, MAX_EXCERPT, PendingSource, SearchResult, read_source};
 use crate::walker;
 use globset::GlobMatcher;
@@ -14,6 +14,8 @@ pub(crate) struct Declaration {
     name: std::ops::Range<usize>,
     span: std::ops::Range<usize>,
     first_line: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    parent: Option<std::ops::Range<usize>>,
 }
 
 // None records incomplete syntax coverage, including on a warm lookup.
@@ -143,6 +145,7 @@ impl<'a> Visit<'a> for Collector<'_> {
             _ => return,
         };
         self.records.push(Declaration {
+            parent: None,
             name: name.start as usize..name.end as usize,
             span: span.start as usize..span.end as usize,
             first_line: self
@@ -183,6 +186,35 @@ fn extract(source: &str, syntax: SourceType, collect_spans: bool) -> Declaration
     Some(collector.records)
 }
 
+fn is_python(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("py"))
+}
+
+fn extract_source(source: &str, syntax: Option<SourceType>, collect_spans: bool) -> Declarations {
+    if let Some(syntax) = syntax {
+        return extract(source, syntax, collect_spans);
+    }
+    let line_starts = collect_spans.then(|| {
+        std::iter::once(0)
+            .chain(source.match_indices('\n').map(|(i, _)| i + 1))
+            .collect::<Vec<_>>()
+    });
+    let mut records = Vec::new();
+    crate::file_outline::python_definitions(source, |name, _, parent, span| {
+        if let Some(line_starts) = &line_starts {
+            let first_line = line_starts.partition_point(|&offset| offset <= span.start);
+            records.push(Declaration {
+                name,
+                span,
+                first_line,
+                parent,
+            });
+        }
+    })?;
+    Some(records)
+}
+
 /// Live evidence from one literal file, within the existing extractor's scope.
 #[derive(serde::Serialize)]
 pub(crate) struct Lookup {
@@ -205,6 +237,8 @@ struct Evidence {
     start_byte: usize,
     end_byte: usize,
     excerpt: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    parent: Option<String>,
 }
 
 pub(crate) fn lookup(root: &Path, path: &Path, name: &str) -> Lookup {
@@ -216,9 +250,10 @@ pub(crate) fn lookup(root: &Path, path: &Path, name: &str) -> Lookup {
         hits: Vec::new(),
         hits_omitted: false,
     };
-    let Some(syntax) = source_type(path) else {
+    let syntax = source_type(path);
+    if syntax.is_none() && !is_python(path) {
         return unresolved("unsupported declaration source");
-    };
+    }
     if !walker::eligible_path(root, path) {
         return unresolved("source unavailable");
     }
@@ -226,7 +261,7 @@ pub(crate) fn lookup(root: &Path, path: &Path, name: &str) -> Lookup {
         return unresolved("source unavailable");
     };
     // Always parse, even for an absent name: invalid syntax cannot prove a miss.
-    let Some(records) = extract(&source, syntax, true) else {
+    let Some(records) = extract_source(&source, syntax, true) else {
         return unresolved("unparsable declaration source");
     };
     let mut result = Lookup {
@@ -254,6 +289,7 @@ pub(crate) fn lookup(root: &Path, path: &Path, name: &str) -> Lookup {
         }
         let text = &source[record.span.clone()];
         result.hits.push(Evidence {
+            parent: record.parent.map(|range| source[range].to_owned()),
             path: path.to_owned(),
             start_line: record.first_line,
             end_line: record.first_line + text.lines().count() - 1,
@@ -298,6 +334,7 @@ pub(crate) fn search(
     paths.sort_unstable();
     let mut match_count = 0;
     let mut result = SearchResult {
+        declaration_parents: Default::default(),
         hits: Vec::new(),
         partial: false,
         declaration_matches: None,
@@ -311,25 +348,28 @@ pub(crate) fn search(
         if include.is_some_and(|pattern| !pattern.is_match(&path)) {
             continue;
         }
-        let Some(syntax) = source_type(&path) else {
+        let syntax = source_type(&path);
+        if syntax.is_none() && !is_python(&path) {
             continue;
-        };
+        }
         let Some(source) = read_source(root, &path) else {
             result.partial = true;
             continue;
         };
-        let entry = index.as_ref().map(|db| (db, db.key(Some(syntax), &source)));
+        // Python uses fresh outline parsing, without extending the TS cache format.
+        let entry =
+            syntax.and_then(|syntax| index.as_ref().map(|db| (db, db.key(Some(syntax), &source))));
         let cached = entry.as_ref().and_then(|(db, key)| db.read(key));
-        let populate = enabled && cached.is_none();
+        let populate = enabled && syntax.is_some() && cached.is_none();
         let records = if let Some(records) = cached {
             reused += 1;
             records
         } else {
             parsed += 1;
             let contains_name = source.contains(name);
-            let records = extract(&source, syntax, contains_name);
+            let records = extract_source(&source, syntax, contains_name);
             if !contains_name && records.is_some() {
-                if populate {
+                if let Some(syntax) = syntax.filter(|_| populate) {
                     warmup.retain(source.len(), || PendingSource::Declaration {
                         source,
                         syntax,
@@ -341,7 +381,7 @@ pub(crate) fn search(
         };
         let Some(matches) = &records else {
             result.partial = true;
-            if populate {
+            if let Some(syntax) = syntax.filter(|_| populate) {
                 warmup.retain(source.len(), || PendingSource::Extracted {
                     source,
                     syntax,
@@ -366,6 +406,13 @@ pub(crate) fn search(
                     continue;
                 };
                 let first = record.first_line;
+                if let Some(parent) = &record.parent {
+                    result
+                        .declaration_parents
+                        .entry(path.clone())
+                        .or_default()
+                        .insert(bytes.start, source[parent.clone()].to_owned());
+                }
                 result.hits.push(Hit {
                     matched: Vec::new(),
                     snapshot: None,
@@ -391,7 +438,7 @@ pub(crate) fn search(
                 }
             }
         }
-        if populate {
+        if let Some(syntax) = syntax.filter(|_| populate) {
             let size = source.len() + matches.capacity() * std::mem::size_of::<Declaration>();
             warmup.retain(size, || PendingSource::Extracted {
                 source,

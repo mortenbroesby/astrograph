@@ -56,13 +56,20 @@ symlinks and paths outside the checkout are unavailable. If the requested slice 
 whole, the response gives a reason without partial source.
 
 Use `search_code({"query":"selectPear","mode":"declarations"})` for a case-sensitive
-TS/TSX checkout-wide declaration lookup without a path. CLI uses
+TS/TSX or Python checkout-wide declaration lookup without a path. CLI uses
 `astrograph search selectPear --mode declarations`. Both accept an optional
 checkout-relative include glob (`--include` in CLI). Ignore rules still apply.
 Results include duplicate names in source order within
 each file, with paths sorted across files. Functions, methods, classes, types,
 interfaces, enums and simple variable bindings (including arrow callbacks) are
-supported. A declaration span starts at the captured syntax node. For a variable,
+supported for TS/TSX. Python reuses the outline subset: module-level functions
+and classes and direct named class methods, including decorators and async
+definitions. Python methods report `parent` class names. Nested Python definitions
+are excluded. Python parses current bytes on every request without a cache.
+Choose a method by path and `parent`, then open its inclusive lines with
+`read_source`. For example, choose `settle_order` owned by `Beta`. MCP compact and auto
+formats fall back to JSON for owned methods so the owner survives.
+A declaration span starts at the captured syntax node. For a variable,
 that starts at its name. An import alias or call site needs a lexical search.
 Files with syntax errors and matching declarations over 4096 bytes
 yield partial coverage. A complete scan reports `match_count` before row and byte
@@ -77,7 +84,7 @@ When you know the file and declared name, use
 `find_declaration({"path":"routes/[id].ts","name":"load"})` in a current source
 build, or `astrograph find-declaration 'routes/[id].ts' load`. The path is literal,
 so brackets do not select a different file. This reads and parses current source
-using the same TS/TSX extractor described above, without an index lookup or
+using the same TypeScript or Python traversal described above, without an index lookup or
 searching unrelated file contents. Names match source spelling exactly and are
 case-sensitive. It returns `resolved` for one match, `ambiguous` for multiple
 matches, `missing` for none in supported parsable source, or `unresolved` with a
