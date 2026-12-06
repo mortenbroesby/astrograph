@@ -3573,11 +3573,11 @@
       "Advertise the Python scope in both relevant MCP descriptions. Keep the existing stdio fixture and verify exact intended schema changes and every other frozen observation. Verify the installed Codex journey without provider inference, run the product gates, and record separate post-merge evidence."
     ],
     "specs": [
-      "openspec/changes/python-symbol-search/proposal.md",
-      "openspec/changes/python-symbol-search/design.md",
-      "openspec/changes/python-symbol-search/tasks.md",
-      "openspec/changes/python-symbol-search/specs/exact-declaration/spec.md",
-      "openspec/changes/python-symbol-search/cases.json"
+      "openspec/changes/archive/2026-12-06-python-symbol-search/proposal.md",
+      "openspec/changes/archive/2026-12-06-python-symbol-search/design.md",
+      "openspec/changes/archive/2026-12-06-python-symbol-search/tasks.md",
+      "openspec/changes/archive/2026-12-06-python-symbol-search/specs/exact-declaration/spec.md",
+      "openspec/changes/archive/2026-12-06-python-symbol-search/cases.json"
     ],
     "write_roots": [
       "src/declarations.rs",
@@ -3617,11 +3617,11 @@
       "On the submitted candidate, verify both MCP descriptions advertise the supported Python scope. Confirm the original stdio fixture and every observation except the exact intended description changes. Verify the installed Codex journey without provider inference and verify the exact-head product gates before integration."
     ],
     "specs": [
-      "openspec/changes/python-symbol-search/proposal.md",
-      "openspec/changes/python-symbol-search/design.md",
-      "openspec/changes/python-symbol-search/tasks.md",
-      "openspec/changes/python-symbol-search/specs/exact-declaration/spec.md",
-      "openspec/changes/python-symbol-search/cases.json"
+      "openspec/changes/archive/2026-12-06-python-symbol-search/proposal.md",
+      "openspec/changes/archive/2026-12-06-python-symbol-search/design.md",
+      "openspec/changes/archive/2026-12-06-python-symbol-search/tasks.md",
+      "openspec/changes/archive/2026-12-06-python-symbol-search/specs/exact-declaration/spec.md",
+      "openspec/changes/archive/2026-12-06-python-symbol-search/cases.json"
     ],
     "write_roots": [
       "src/declarations.rs",
@@ -3645,5 +3645,43 @@
       "candidate": "d6490f0b1ce17c67e16bc3992bd049972f7b9f2c",
       "pr": 537
     }
+  },
+  {
+    "id": "select-test-assertion-evidence",
+    "status": "approved",
+    "depends_on": [
+      "deliver-python-symbol-search",
+      "select-complete-search-evidence"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Read the assertions for an explicitly matched test",
+      "observed_gap": "Both adapters find the correct async migration test file and title but omit the assertion group lower in that test.",
+      "developer_benefit": "Read exact source proving what the matched test checks without a separate file read.",
+      "priority": "P1, extend the existing within-file evidence scope after the Python navigation slice."
+    },
+    "goal": "Select bounded exact assertion evidence inside the statically matched test callback.",
+    "acceptance": [
+      "For the pinned Zustand missing-migration question, both adapters return the independently labelled assertions at lines 342\u2013346 from the matched test and preserve the original file order and 4,000-byte response limit. Use the existing parser and shared excerpt selection.",
+      "On the original two-test fixture, recover the matched test assertions and reject the neighboring assertion as evidence. Verify exact UTF-8 bytes and coordinates after a linked-checkout edit, explicit test scope, and fallback when a qualifying owned assertion span is unavailable.",
+      "On the submitted candidate, retain the six existing positive source labels and literal-search controls under their original limits. Run the existing public CLI and MCP fixtures and frozen protocol checks before integration."
+    ],
+    "specs": [
+      "openspec/changes/select-test-assertion-evidence/proposal.md",
+      "openspec/changes/select-test-assertion-evidence/design.md",
+      "openspec/changes/select-test-assertion-evidence/tasks.md",
+      "openspec/changes/select-test-assertion-evidence/specs/search-source-coverage/spec.md",
+      "openspec/changes/select-test-assertion-evidence/cases.json",
+      "openspec/changes/archive/2026-12-06-select-complete-search-evidence/cases.json"
+    ],
+    "write_roots": [
+      "src/search.rs",
+      "rust/tests/worktrees.py",
+      "tests/test_lexical_excerpt_selection.py",
+      "docs/cli.md",
+      "docs/retrieval.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]

@@ -1,0 +1,11 @@
+## 1. Find and open an exact Python symbol
+
+- [x] 1.1 Label two same-named methods and verify the existing Python outline and range reader. Reproduce the exact-name search and known-file lookup gap.
+- [x] 1.2 Reuse the Python traversal for exact symbol discovery through CLI and MCP without changing applicable TypeScript coverage.
+- [x] 1.3 Verify bounded duplicate results, exact current bytes, source ownership, incomplete syntax and isolation across linked-checkout edits.
+- [x] 1.4 Replay installed Codex discovery and symbol retrieval on the submitted candidate. Complete independent review and exact-head CI before integration.
+- [x] 1.5 After merge, replay the product on the exact merged tree and link the result in the roadmap and capability inventory.
+
+The merged tree `b8c98636afedfa9222e7e744e18b04748212110b` matched the independently reviewed candidate. Public CLI and MCP replays found the two labelled Python methods in the same file and identified their respective Alpha and Beta owners. Exact file lookup reported ambiguity and the one-row case disclosed an omitted match. Cached and uncached replays both passed, including a linked-checkout rename and incomplete syntax. The wrong-owner and shifted-coordinate controls failed as expected. Installed Codex reopened Beta after the rename, with no provider inference. The replay matched all 31 frozen stdio observations. [Merged implementation](https://github.com/mortenbroesby/astrograph/pull/539) · [Final hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/47637862843)
+
+An independent reviewer confirmed the original candidate's source and freshness checks and held its third criterion because the contract put the merged-tree replay before integration. The successor preserved the product files and applied a fresh independent review after separating the stages. Across both claims, worker attempts totaled 1111.687 seconds. This records the implementation and verification attempts and excludes CI, external review, controller work and waiting. Worker tokens and monetary cost were unavailable. [Preserved submission](https://github.com/mortenbroesby/astrograph/pull/537) · [Reviewed successor scope](https://github.com/mortenbroesby/astrograph/pull/538)

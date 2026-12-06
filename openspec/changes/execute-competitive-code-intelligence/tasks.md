@@ -54,6 +54,8 @@ As a developer investigating an unfamiliar handler, I can see its implementation
 - [x] 4.8 Freeze seven source-labelled cases. Reproduce the four correct-file misses and confirm that the labelled FastAPI condition fits the original response budget. [Baseline cases](../archive/2026-12-06-select-complete-search-evidence/cases.json)
 - [x] 4.9 Recover the FastAPI condition and additional held-out evidence under the same limits and file order. Verify existing literal, test and source-freshness controls. [Excerpt selection story](../archive/2026-12-06-select-complete-search-evidence/tasks.md)
 
+- [ ] 4.10 Recover the assertions for the held-out async migration test and verify the neighboring-test control. [Assertion evidence tasks](../select-test-assertion-evidence/tasks.md)
+
 ## 5. Maintain permanent comparative evidence
 
 - [ ] 5.1 After scoped implementation, extend the existing four-arm agent qualification and component benchmarks; pin provenance, settings, repetitions, order, held-out source, original/edited state and skill/context costs.
@@ -130,4 +132,4 @@ As a developer who knows an exact symbol name, I can choose between definitions 
 
 - [x] 13.1 Verify the TypeScript MCP baseline and reproduce silent omission when a second match exceeds the requested limit.
 - [x] 13.2 Make exact TypeScript symbol search available through CLI and MCP and expose omitted matches. The merged replay checked exact source, byte limits, linked edits and installed Codex. [Merged proof](../archive/2026-12-06-checkout-symbol-search/tasks.md)
-- [ ] 13.3 Extend exact symbol discovery and retrieval to the existing Python outline scope and verify a linked-checkout edit and same-name methods. [Python acceptance](../python-symbol-search/tasks.md)
+- [x] 13.3 Extend exact symbol discovery and retrieval to the existing Python outline scope. The merged replay checked both owners, bounded ambiguity, cache modes, linked edits and installed Codex. [Merged Python proof](../archive/2026-12-06-python-symbol-search/tasks.md)
