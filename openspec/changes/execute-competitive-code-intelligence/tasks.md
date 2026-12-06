@@ -27,7 +27,8 @@ As a developer investigating Restart, I can follow the button to its handler, re
 - [x] 3.6 Return one verified handler-to-return connection in the range read used by both Restart sessions. Original and retargeted imports passed independent and exact merged-tree replay through both adapters and installed Codex. [Product implementation](https://github.com/mortenbroesby/astrograph/pull/499) · [Archived tasks](../archive/2026-12-06-read-source-restart-connection/tasks.md)
 - [x] 3.7 Run the existing three-case ordinary acceptance after the merged range change. Both Restart sessions selected broad ranges with multiple handlers and received zero connections. The exact citation check credited 2/6, 0/6 and 4/5 across the three attempts. [Merged outcome](https://github.com/mortenbroesby/astrograph/pull/501)
 - [x] 3.8 The broader reads preserve their own verified connections in 3,812 and 2,990 MCP bytes on original and edited source. The merged-tree CLI and installed Codex replays passed. [Product implementation](https://github.com/mortenbroesby/astrograph/pull/503) · [Archived tasks](../archive/2026-12-06-preserve-multiple-handler-connections/tasks.md)
-- [ ] 3.9 Reuse the three ordinary acceptance slots against the shipped multi-handler response. Independently grade the six facts per Restart checkout and five Bass facts. Join model-visible delivery only after grading and retain incomplete outcomes.
+- [x] 3.9 Grade the ordinary multi-handler follow-up. Both Restart answers missed exact citations despite source delivery. Bass achieved 5/5. The edited Restart tool result carried the verified active hook return. [Merged result](https://github.com/mortenbroesby/astrograph/pull/514)
+- [ ] 3.10 Return actionable retry coordinates for the rejected range reads and verify each suggested request against exact current source. [Range recovery tasks](../guide-source-range-retry/tasks.md)
 
 ## 4. Read the implementation in a bounded excerpt
 
