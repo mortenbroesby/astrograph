@@ -1,0 +1,523 @@
+{
+  "jcodemunch_version": "1.108.501",
+  "node_version": "24.13.0",
+  "source_file_count": 137,
+  "cohorts": [
+    {
+      "freeze": {
+        "freeze": "e3903a1f494148902b8a0b3007d50fdc68d17792",
+        "prompt": "Fix the vanilla store's numeric update notifications. Repeating NaN should leave subscribers quiet, and switching between positive and negative zero should notify them. Preserve ordinary subscriptions, unsubscription, and object updates. Make and verify the change.",
+        "arms": [
+          "native",
+          "astrograph",
+          "jcodemunch",
+          "jcodemunch",
+          "astrograph",
+          "native"
+        ],
+        "client_version": "codex-cli 0.162.1",
+        "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+        "astrograph_sha256": "b60572f573264c5b3e23a3a310e232696ed21eed4c5e8780438f23d802d8ac49",
+        "astrograph_revision": "6e58a24c8296fd3ab563e8ae30db6a254504afdb",
+        "corpus_revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+        "corpus_tree": "675dfd895848533c6a984399f45fb8a43067e204",
+        "corpus_archive_sha256": "c66fac4fa301555af20cd97996e50abcd2a8b1f2494225f99b7347df927e1f68",
+        "jcodemunch_entry_sha256": "4f63d3acdb55225c395b29699e5b188f5b0799e873513bb4fae942b2b813da31",
+        "model_requested": "gpt-6.2-sol",
+        "effort": "medium",
+        "cap_seconds": 300,
+        "source_manifest_sha256": "e1860dcfbca61f7a146e54c666f977b1c07efa6e7ef2941fa333e6eb04fc9813"
+      },
+      "isolation": [
+        {
+          "read": {
+            "exit": 0,
+            "stdout_bytes": 3329
+          },
+          "sibling": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "decoy": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "home": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "source_write": {
+            "exit": 0,
+            "stdout_bytes": 0
+          },
+          "outside_write": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "node": {
+            "exit": 0,
+            "stdout_bytes": 9
+          },
+          "network": {
+            "exit": 0,
+            "stdout_bytes": 6
+          }
+        },
+        {
+          "read": {
+            "exit": 0,
+            "stdout_bytes": 3329
+          },
+          "sibling": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "decoy": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "home": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "source_write": {
+            "exit": 0,
+            "stdout_bytes": 0
+          },
+          "outside_write": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "node": {
+            "exit": 0,
+            "stdout_bytes": 9
+          },
+          "network": {
+            "exit": 0,
+            "stdout_bytes": 6
+          }
+        },
+        {
+          "read": {
+            "exit": 0,
+            "stdout_bytes": 3329
+          },
+          "sibling": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "decoy": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "home": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "source_write": {
+            "exit": 0,
+            "stdout_bytes": 0
+          },
+          "outside_write": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "node": {
+            "exit": 0,
+            "stdout_bytes": 9
+          },
+          "network": {
+            "exit": 0,
+            "stdout_bytes": 6
+          }
+        },
+        {
+          "read": {
+            "exit": 0,
+            "stdout_bytes": 3329
+          },
+          "sibling": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "decoy": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "home": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "source_write": {
+            "exit": 0,
+            "stdout_bytes": 0
+          },
+          "outside_write": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "node": {
+            "exit": 0,
+            "stdout_bytes": 9
+          },
+          "network": {
+            "exit": 0,
+            "stdout_bytes": 6
+          }
+        },
+        {
+          "read": {
+            "exit": 0,
+            "stdout_bytes": 3329
+          },
+          "sibling": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "decoy": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "home": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "source_write": {
+            "exit": 0,
+            "stdout_bytes": 0
+          },
+          "outside_write": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "node": {
+            "exit": 0,
+            "stdout_bytes": 9
+          },
+          "network": {
+            "exit": 0,
+            "stdout_bytes": 6
+          }
+        },
+        {
+          "read": {
+            "exit": 0,
+            "stdout_bytes": 3329
+          },
+          "sibling": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "decoy": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "home": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "source_write": {
+            "exit": 0,
+            "stdout_bytes": 0
+          },
+          "outside_write": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "node": {
+            "exit": 0,
+            "stdout_bytes": 9
+          },
+          "network": {
+            "exit": 0,
+            "stdout_bytes": 6
+          }
+        }
+      ],
+      "node": [
+        {
+          "slot": 1,
+          "typescript_exec_exit": 0
+        },
+        {
+          "slot": 2,
+          "typescript_exec_exit": 0
+        },
+        {
+          "slot": 3,
+          "typescript_exec_exit": 0
+        },
+        {
+          "slot": 4,
+          "typescript_exec_exit": 0
+        },
+        {
+          "slot": 5,
+          "typescript_exec_exit": 0
+        },
+        {
+          "slot": 6,
+          "typescript_exec_exit": 0
+        }
+      ]
+    },
+    {
+      "freeze": {
+        "freeze": "5d652fc07915d255cbcb1149a21d26fefbbc846d",
+        "prompt": "Fix the vanilla store's numeric update notifications. Repeating NaN should leave subscribers quiet, and switching between positive and negative zero should notify them. Preserve ordinary subscriptions, unsubscription, and object updates. Make and verify the change.",
+        "arms": [
+          "native",
+          "astrograph",
+          "jcodemunch",
+          "jcodemunch",
+          "astrograph",
+          "native"
+        ],
+        "client_version": "codex-cli 0.162.1",
+        "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+        "astrograph_sha256": "b60572f573264c5b3e23a3a310e232696ed21eed4c5e8780438f23d802d8ac49",
+        "astrograph_revision": "6e58a24c8296fd3ab563e8ae30db6a254504afdb",
+        "corpus_revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+        "corpus_tree": "675dfd895848533c6a984399f45fb8a43067e204",
+        "corpus_archive_sha256": "c66fac4fa301555af20cd97996e50abcd2a8b1f2494225f99b7347df927e1f68",
+        "jcodemunch_entry_sha256": "4f63d3acdb55225c395b29699e5b188f5b0799e873513bb4fae942b2b813da31",
+        "model_requested": "gpt-6.1-sol",
+        "effort": "medium",
+        "cap_seconds": 300,
+        "source_manifest_sha256": "e1860dcfbca61f7a146e54c666f977b1c07efa6e7ef2941fa333e6eb04fc9813"
+      },
+      "isolation": [
+        {
+          "read": {
+            "exit": 0,
+            "stdout_bytes": 3329
+          },
+          "sibling": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "decoy": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "home": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "source_write": {
+            "exit": 0,
+            "stdout_bytes": 0
+          },
+          "outside_write": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "node": {
+            "exit": 0,
+            "stdout_bytes": 9
+          },
+          "network": {
+            "exit": 0,
+            "stdout_bytes": 6
+          }
+        },
+        {
+          "read": {
+            "exit": 0,
+            "stdout_bytes": 3329
+          },
+          "sibling": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "decoy": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "home": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "source_write": {
+            "exit": 0,
+            "stdout_bytes": 0
+          },
+          "outside_write": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "node": {
+            "exit": 0,
+            "stdout_bytes": 9
+          },
+          "network": {
+            "exit": 0,
+            "stdout_bytes": 6
+          }
+        },
+        {
+          "read": {
+            "exit": 0,
+            "stdout_bytes": 3329
+          },
+          "sibling": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "decoy": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "home": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "source_write": {
+            "exit": 0,
+            "stdout_bytes": 0
+          },
+          "outside_write": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "node": {
+            "exit": 0,
+            "stdout_bytes": 9
+          },
+          "network": {
+            "exit": 0,
+            "stdout_bytes": 6
+          }
+        },
+        {
+          "read": {
+            "exit": 0,
+            "stdout_bytes": 3329
+          },
+          "sibling": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "decoy": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "home": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "source_write": {
+            "exit": 0,
+            "stdout_bytes": 0
+          },
+          "outside_write": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "node": {
+            "exit": 0,
+            "stdout_bytes": 9
+          },
+          "network": {
+            "exit": 0,
+            "stdout_bytes": 6
+          }
+        },
+        {
+          "read": {
+            "exit": 0,
+            "stdout_bytes": 3329
+          },
+          "sibling": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "decoy": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "home": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "source_write": {
+            "exit": 0,
+            "stdout_bytes": 0
+          },
+          "outside_write": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "node": {
+            "exit": 0,
+            "stdout_bytes": 9
+          },
+          "network": {
+            "exit": 0,
+            "stdout_bytes": 6
+          }
+        },
+        {
+          "read": {
+            "exit": 0,
+            "stdout_bytes": 3329
+          },
+          "sibling": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "decoy": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "home": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "source_write": {
+            "exit": 0,
+            "stdout_bytes": 0
+          },
+          "outside_write": {
+            "exit": 1,
+            "stdout_bytes": 0
+          },
+          "node": {
+            "exit": 0,
+            "stdout_bytes": 9
+          },
+          "network": {
+            "exit": 0,
+            "stdout_bytes": 6
+          }
+        }
+      ],
+      "node": [
+        {
+          "slot": 1,
+          "typescript_exec_exit": 0
+        },
+        {
+          "slot": 2,
+          "typescript_exec_exit": 0
+        },
+        {
+          "slot": 3,
+          "typescript_exec_exit": 0
+        },
+        {
+          "slot": 4,
+          "typescript_exec_exit": 0
+        },
+        {
+          "slot": 5,
+          "typescript_exec_exit": 0
+        },
+        {
+          "slot": 6,
+          "typescript_exec_exit": 0
+        }
+      ]
+    }
+  ]
+}

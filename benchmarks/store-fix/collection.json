@@ -1,0 +1,163 @@
+{
+  "revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+  "freeze": "e3903a1f494148902b8a0b3007d50fdc68d17792",
+  "model": "gpt-6.2-sol",
+  "slots": [
+    {
+      "slot": 1,
+      "arm": "native",
+      "wall_seconds": 5.393648024997674,
+      "setup_seconds": 1.0870862752199173e-06,
+      "usage": null,
+      "usage_observations": [],
+      "events": [
+        {
+          "type": "error",
+          "message": "{\"type\":\"error\",\"status\":400,\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The 'gpt-6.2-sol' model is not supported when using Codex with a ChatGPT account.\",\"code\":\"model_not_found\",\"subreason\":\"model_not_in_accessible_catalog\"}}"
+        },
+        {
+          "type": "turn.failed",
+          "error": {
+            "message": "{\"type\":\"error\",\"status\":400,\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The 'gpt-6.2-sol' model is not supported when using Codex with a ChatGPT account.\",\"code\":\"model_not_found\",\"subreason\":\"model_not_in_accessible_catalog\"}}"
+          }
+        }
+      ],
+      "patch": "",
+      "success": false,
+      "changed": [],
+      "launch_attempted": true,
+      "process_status": 1,
+      "timeout": false
+    },
+    {
+      "slot": 2,
+      "arm": "astrograph",
+      "wall_seconds": 4.449376732925884,
+      "setup_seconds": 1.8125880610896274,
+      "usage": null,
+      "usage_observations": [],
+      "events": [
+        {
+          "type": "error",
+          "message": "{\"type\":\"error\",\"status\":400,\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The 'gpt-6.2-sol' model is not supported when using Codex with a ChatGPT account.\",\"code\":\"model_not_found\",\"subreason\":\"model_not_in_accessible_catalog\"}}"
+        },
+        {
+          "type": "turn.failed",
+          "error": {
+            "message": "{\"type\":\"error\",\"status\":400,\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The 'gpt-6.2-sol' model is not supported when using Codex with a ChatGPT account.\",\"code\":\"model_not_found\",\"subreason\":\"model_not_in_accessible_catalog\"}}"
+          }
+        }
+      ],
+      "patch": "",
+      "success": false,
+      "changed": [],
+      "launch_attempted": true,
+      "process_status": 1,
+      "timeout": false
+    },
+    {
+      "slot": 3,
+      "arm": "jcodemunch",
+      "wall_seconds": 6.376149695017375,
+      "setup_seconds": 15.40712743694894,
+      "usage": null,
+      "usage_observations": [],
+      "events": [
+        {
+          "type": "error",
+          "message": "{\"type\":\"error\",\"status\":400,\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The 'gpt-6.2-sol' model is not supported when using Codex with a ChatGPT account.\",\"code\":\"model_not_found\",\"subreason\":\"model_not_in_accessible_catalog\"}}"
+        },
+        {
+          "type": "turn.failed",
+          "error": {
+            "message": "{\"type\":\"error\",\"status\":400,\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The 'gpt-6.2-sol' model is not supported when using Codex with a ChatGPT account.\",\"code\":\"model_not_found\",\"subreason\":\"model_not_in_accessible_catalog\"}}"
+          }
+        }
+      ],
+      "patch": "",
+      "success": false,
+      "changed": [],
+      "launch_attempted": true,
+      "process_status": 1,
+      "timeout": false
+    },
+    {
+      "slot": 4,
+      "arm": "jcodemunch",
+      "wall_seconds": 4.832089108997025,
+      "setup_seconds": 8.785955306957476,
+      "usage": null,
+      "usage_observations": [],
+      "events": [
+        {
+          "type": "error",
+          "message": "{\"type\":\"error\",\"status\":400,\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The 'gpt-6.2-sol' model is not supported when using Codex with a ChatGPT account.\",\"code\":\"model_not_found\",\"subreason\":\"model_not_in_accessible_catalog\"}}"
+        },
+        {
+          "type": "turn.failed",
+          "error": {
+            "message": "{\"type\":\"error\",\"status\":400,\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The 'gpt-6.2-sol' model is not supported when using Codex with a ChatGPT account.\",\"code\":\"model_not_found\",\"subreason\":\"model_not_in_accessible_catalog\"}}"
+          }
+        }
+      ],
+      "patch": "",
+      "success": false,
+      "changed": [],
+      "launch_attempted": true,
+      "process_status": 1,
+      "timeout": false
+    },
+    {
+      "slot": 5,
+      "arm": "astrograph",
+      "wall_seconds": 3.758442778023891,
+      "setup_seconds": 0.03720832895487547,
+      "usage": null,
+      "usage_observations": [],
+      "events": [
+        {
+          "type": "error",
+          "message": "{\"type\":\"error\",\"status\":400,\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The 'gpt-6.2-sol' model is not supported when using Codex with a ChatGPT account.\",\"code\":\"model_not_found\",\"subreason\":\"model_not_in_accessible_catalog\"}}"
+        },
+        {
+          "type": "turn.failed",
+          "error": {
+            "message": "{\"type\":\"error\",\"status\":400,\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The 'gpt-6.2-sol' model is not supported when using Codex with a ChatGPT account.\",\"code\":\"model_not_found\",\"subreason\":\"model_not_in_accessible_catalog\"}}"
+          }
+        }
+      ],
+      "patch": "",
+      "success": false,
+      "changed": [],
+      "launch_attempted": true,
+      "process_status": 1,
+      "timeout": false
+    },
+    {
+      "slot": 6,
+      "arm": "native",
+      "wall_seconds": 4.060120812966488,
+      "setup_seconds": 7.33998604118824e-07,
+      "usage": null,
+      "usage_observations": [],
+      "events": [
+        {
+          "type": "error",
+          "message": "{\"type\":\"error\",\"status\":400,\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The 'gpt-6.2-sol' model is not supported when using Codex with a ChatGPT account.\",\"code\":\"model_not_found\",\"subreason\":\"model_not_in_accessible_catalog\"}}"
+        },
+        {
+          "type": "turn.failed",
+          "error": {
+            "message": "{\"type\":\"error\",\"status\":400,\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The 'gpt-6.2-sol' model is not supported when using Codex with a ChatGPT account.\",\"code\":\"model_not_found\",\"subreason\":\"model_not_in_accessible_catalog\"}}"
+          }
+        }
+      ],
+      "patch": "",
+      "success": false,
+      "changed": [],
+      "launch_attempted": true,
+      "process_status": 1,
+      "timeout": false
+    }
+  ]
+}

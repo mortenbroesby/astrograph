@@ -1,0 +1,22 @@
+{
+  "model_requested": "gpt-6.1-sol",
+  "effort": "medium",
+  "wall_seconds": 5.338653452927247,
+  "process_status": 0,
+  "timeout": false,
+  "tool_calls": 0,
+  "usage": [
+    {
+      "input_tokens": 11647,
+      "cached_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 7,
+      "reasoning_output_tokens": 0
+    }
+  ],
+  "accepted": true,
+  "non_tool_events": [
+    "error",
+    "agent_message"
+  ]
+}
