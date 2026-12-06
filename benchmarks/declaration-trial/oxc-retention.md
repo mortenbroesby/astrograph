@@ -53,6 +53,16 @@ function notify() {
 }
 ```
 
+The next prototype added lexical checks for duplicate attribute keys, unbraced resource declarations and word joiners skipped between tokens. It matched 51 of 52 expanded CLI and MCP cases, including all five original failures. Distinct lone surrogates remained distinct keys. The remaining duplicate-key case uses different spellings of the same lone UTF-16 surrogate.
+
+```js
+import value from "local" with { "\uD800": "x", "\ud800": "y" };
+```
+
+Append that suffix to the same fixture. Oxc returns lines 1–12, bytes `0..338`. The guarded Tree-sitter prototype still returns lines 16–19, bytes `344..464`.
+
+On two pinned Zustand queries with equal MCP results, the guarded prototype measured paired median latency increases of 2.58 ms for migration implementation and 2.46 ms for hydration behavior. Both arms were locked Intel macOS release builds. The comparison used persistent MCP, disk cache disabled, four warmup pairs and 24 alternating measured pairs. This measures those two queries on one host.
+
 ## Imports and verified relationships
 
 | Oxc use | Replacement evidence and required behavior |
