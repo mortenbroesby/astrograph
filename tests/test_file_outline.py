@@ -62,6 +62,49 @@ class FileOutlineTests(unittest.TestCase):
             self.assertLessEqual(len(raw.rstrip(b'\n')), args['max_result_bytes'])
         return json.loads(raw)
 
+    def test_invalid_typescript_does_not_report_complete_coverage(self):
+        # A recovered Tree-sitter tree can lack ERROR nodes for invalid JS/TS.
+        # Preserve the public parser's distinction between these files and a
+        # valid empty result, even when a clean declaration precedes the error.
+        cases = {
+            'return.ts': b'export function known() {}\r\nreturn 1;\r\n',
+            'getter.ts': b'export function known() {}\r\nclass C { get value(x) { return x } }\r\n',
+            'broken.ts': b'export function known() {}\r\nconst broken = ;\r\n',
+            'missing.ts': b'export function known() {}\r\nconst broken = [4, 5;\r\n',
+            'ambient.d.ts': b'export declare function known() {}\r\n',
+        }
+        with Stdio(self.binary, self.left) as server:
+            for path, source in cases.items():
+                with self.subTest(path=path):
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    self.assertEqual((outline['status'], outline['source_coverage'], outline['entries']),
+                                     ('invalid', 'partial', []))
+                    lookup = json.loads(subprocess.check_output(
+                        [self.binary, 'find-declaration', path, 'known', '--root', self.left], timeout=15))
+                    self.assertEqual(lookup, server.call('find_declaration', dict(path=path, name='known')))
+                    self.assertEqual((lookup['status'], lookup['source_coverage'], lookup['hits']),
+                                     ('unresolved', 'partial', []))
+
+            (self.left / 'empty.ts').write_bytes(b'// no declarations\r\n')
+            empty = self.cli('empty.ts')
+            self.assertEqual(empty, server.call('outline_file', dict(path='empty.ts')))
+            self.assertEqual((empty['status'], empty['source_coverage'], empty['entries']),
+                             ('resolved', 'complete', []))
+
+    def test_plain_javascript_rejects_jsx_syntax(self):
+        source = b'function Panel() { return <div/>; }\r\n'
+        with Stdio(self.binary, self.left) as server:
+            for path, coverage in [('panel.mjs', 'partial'), ('panel.jsx', 'complete')]:
+                with self.subTest(path=path):
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    self.assertEqual(outline['source_coverage'], coverage)
+                    self.assertEqual([row['name'] for row in outline['entries']],
+                                     ['Panel'] if coverage == 'complete' else [])
+
     def test_frozen_shared_declaration_projections(self):
         fixture = json.loads((Path(__file__).resolve().parents[1] /
                               'openspec/changes/share-symbol-declaration-extraction/cases.json').read_text())
