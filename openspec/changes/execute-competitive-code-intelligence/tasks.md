@@ -21,6 +21,8 @@ As a developer investigating Restart, I can follow the button to its handler, re
 - [x] 3.2 Pair adjacent controls with their own receivers, verify the new endpoint after an import edit in the same server, and withhold ambiguous relationships. [Implementation and replay](https://github.com/mortenbroesby/astrograph/pull/478)
 - [ ] 3.3 Verify the actual ordinary-agent answer against all six Restart facts on original and edited source and retain Bass as a control. Record missing citations separately from missing tool evidence. Freeze fresh held-out questions before promoting the change. [Agent acceptance](../trace-frontend-behavior/tasks.md#33-complete-the-developer-journey-in-ordinary-codex)
 
+- [ ] 3.4 Preserve the verified binding and return citation in a bounded direct use-site request. [Bounded import evidence](../preserve-bounded-import-return/tasks.md)
+
 ## 4. Read the implementation in a bounded excerpt
 
 As a developer investigating an unfamiliar handler, I can see its implementation and return in the relevant file’s excerpt.
