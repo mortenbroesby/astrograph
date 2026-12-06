@@ -3762,6 +3762,42 @@
     "attempt_seconds": 1800
   },
   {
+    "id": "use-tree-sitter-named-import-browsing",
+    "status": "approved",
+    "depends_on": [
+      "use-tree-sitter-lexical-comment-spans"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Browse direct named TypeScript imports through registered Tree-sitter parsing",
+      "observed_gap": "Ordinary import browsing still needs Oxc to parse the source import and exported destination.",
+      "developer_benefit": "Follow a supported named import to exact current source through the shared grammar pipeline.",
+      "priority": "P1, next in the approved Oxc removal after lexical evidence."
+    },
+    "goal": "Move both endpoints of ordinary named-import browsing to registered Tree-sitter parsing with exact current-source verification.",
+    "acceptance": [
+      "Remove both Oxc parser calls from the ordinary named-import browse path. Use the existing registered grammar, preserve current path eligibility and exact lexical names, and replay frozen CLI and MCP results for alias, escaped specifier, type-only, invalid and unsupported destinations.",
+      "Verify direct exports, duplicate and ambient declarations, decorated declarations, asset definitions and same-length edits in linked checkouts. Return exact current source bytes and offsets. Preserve use-site verification, returned members, and explicit abstention on ambiguity.",
+      "Pass existing named import, control source, lexical evidence and frozen stdio checks. Replay the existing 501-export control to inspect the known parse cost on supported source and record any significant tradeoff under equivalent results."
+    ],
+    "specs": [
+      "openspec/changes/remove-oxc/design.md",
+      "openspec/changes/remove-oxc/tasks.md",
+      "openspec/changes/remove-oxc/named-import-cases.json",
+      "benchmarks/declaration-trial/oxc-retention.md"
+    ],
+    "write_roots": [
+      "src/declarations.rs",
+      "src/declarations/registered.rs",
+      "src/local_import.rs",
+      "src/local_import/destination.rs",
+      "tests/test_control_source_continuation.py",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
     "id": "select-test-assertion-evidence",
     "status": "approved",
     "depends_on": [

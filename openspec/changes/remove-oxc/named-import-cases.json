@@ -1,0 +1,214 @@
+{
+  "oracle": "Original synthetic import inputs and source labels. Verified on the saved lexical predecessor and both-endpoint prototype.",
+  "source_prefix": "// café 🎛\r\n",
+  "destination_path": "active.ts",
+  "destination": "// café 🎛\r\nexport function price() { return \"pære\" }\r\n",
+  "importer_path": "view.tsx",
+  "local_name": "amount",
+  "cases": [
+    {
+      "name": "aliased",
+      "statement": "import { price as amount } from './active.ts';",
+      "expected": {
+        "destination": {
+          "end_byte": 57,
+          "end_line": 2,
+          "excerpt": "function price() { return \"pære\" }",
+          "path": "active.ts",
+          "start_byte": 22,
+          "start_line": 2
+        },
+        "import": {
+          "end_byte": 61,
+          "end_line": 2,
+          "excerpt": "import { price as amount } from './active.ts';",
+          "path": "view.tsx",
+          "start_byte": 15,
+          "start_line": 2
+        },
+        "kind": "import",
+        "status": "resolved"
+      }
+    },
+    {
+      "name": "escaped-module",
+      "statement": "import { price as amount } from './act\\u0069ve.ts';",
+      "expected": {
+        "destination": {
+          "end_byte": 57,
+          "end_line": 2,
+          "excerpt": "function price() { return \"pære\" }",
+          "path": "active.ts",
+          "start_byte": 22,
+          "start_line": 2
+        },
+        "import": {
+          "end_byte": 66,
+          "end_line": 2,
+          "excerpt": "import { price as amount } from './act\\u0069ve.ts';",
+          "path": "view.tsx",
+          "start_byte": 15,
+          "start_line": 2
+        },
+        "kind": "import",
+        "status": "resolved"
+      }
+    },
+    {
+      "name": "named-type",
+      "statement": "import { type price as amount } from './active.ts';",
+      "expected": {
+        "destination": {
+          "end_byte": 57,
+          "end_line": 2,
+          "excerpt": "function price() { return \"pære\" }",
+          "path": "active.ts",
+          "start_byte": 22,
+          "start_line": 2
+        },
+        "import": {
+          "end_byte": 66,
+          "end_line": 2,
+          "excerpt": "import { type price as amount } from './active.ts';",
+          "path": "view.tsx",
+          "start_byte": 15,
+          "start_line": 2
+        },
+        "kind": "import",
+        "status": "resolved"
+      }
+    },
+    {
+      "name": "type-statement",
+      "statement": "import type { price as amount } from './active.ts';",
+      "expected": {
+        "destination": {
+          "end_byte": 57,
+          "end_line": 2,
+          "excerpt": "function price() { return \"pære\" }",
+          "path": "active.ts",
+          "start_byte": 22,
+          "start_line": 2
+        },
+        "import": {
+          "end_byte": 66,
+          "end_line": 2,
+          "excerpt": "import type { price as amount } from './active.ts';",
+          "path": "view.tsx",
+          "start_byte": 15,
+          "start_line": 2
+        },
+        "kind": "import",
+        "status": "resolved"
+      }
+    },
+    {
+      "name": "escaped-export-spelling",
+      "statement": "import { p\\u0072ice as amount } from './active.ts';",
+      "expected": {
+        "import": {
+          "end_byte": 66,
+          "end_line": 2,
+          "excerpt": "import { p\\u0072ice as amount } from './active.ts';",
+          "path": "view.tsx",
+          "start_byte": 15,
+          "start_line": 2
+        },
+        "kind": "import",
+        "reason": "destination not uniquely confirmed",
+        "status": "unresolved"
+      }
+    },
+    {
+      "name": "quoted-export-spelling",
+      "statement": "import { 'price' as amount } from './active.ts';",
+      "expected": {
+        "import": {
+          "end_byte": 63,
+          "end_line": 2,
+          "excerpt": "import { 'price' as amount } from './active.ts';",
+          "path": "view.tsx",
+          "start_byte": 15,
+          "start_line": 2
+        },
+        "kind": "import",
+        "reason": "destination not uniquely confirmed",
+        "status": "unresolved"
+      }
+    },
+    {
+      "name": "attribute",
+      "statement": "import { price as amount } from './active.ts' with { type: 'json' };",
+      "expected": {
+        "destination": {
+          "end_byte": 57,
+          "end_line": 2,
+          "excerpt": "function price() { return \"pære\" }",
+          "path": "active.ts",
+          "start_byte": 22,
+          "start_line": 2
+        },
+        "import": {
+          "end_byte": 83,
+          "end_line": 2,
+          "excerpt": "import { price as amount } from './active.ts' with { type: 'json' };",
+          "path": "view.tsx",
+          "start_byte": 15,
+          "start_line": 2
+        },
+        "kind": "import",
+        "status": "resolved"
+      }
+    },
+    {
+      "name": "default-is-not-named",
+      "statement": "import amount from './active.ts';",
+      "expected": {
+        "reason": "import not uniquely found",
+        "status": "unresolved"
+      }
+    },
+    {
+      "name": "namespace-is-not-named",
+      "statement": "import * as amount from './active.ts';",
+      "expected": {
+        "reason": "import not uniquely found",
+        "status": "unresolved"
+      }
+    },
+    {
+      "name": "package-not-local",
+      "statement": "import { price as amount } from 'package';",
+      "expected": {
+        "import": {
+          "end_byte": 57,
+          "end_line": 2,
+          "excerpt": "import { price as amount } from 'package';",
+          "path": "view.tsx",
+          "start_byte": 15,
+          "start_line": 2
+        },
+        "kind": "import",
+        "reason": "destination not uniquely confirmed",
+        "status": "unresolved"
+      }
+    },
+    {
+      "name": "malformed-relative-target",
+      "statement": "import { price as amount } from '././active.ts';",
+      "expected": {
+        "import": {
+          "end_byte": 63,
+          "end_line": 2,
+          "excerpt": "import { price as amount } from '././active.ts';",
+          "path": "view.tsx",
+          "start_byte": 15,
+          "start_line": 2
+        },
+        "kind": "import",
+        "reason": "destination not uniquely confirmed",
+        "status": "unresolved"
+      }
+    }
+  ]
+}
