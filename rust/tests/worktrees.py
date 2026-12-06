@@ -152,6 +152,10 @@ class WorktreeSearchTests(unittest.TestCase):
                 value = server.call('read_source', args)
                 self.assertEqual([x['handler']['start_line'] for x in value['verified_handlers']], [4, 6])
                 for link in value['verified_handlers']:
+                    self.assertEqual(link['citations'], {
+                        'handler': f"panel.tsx:{link['handler']['start_line']}",
+                        'local_binding': 'panel.tsx:2', 'import': 'panel.tsx:1',
+                        'return': f'{path}:6', 'member_target': f'{path}:5'})
                     target = link['member_target']
                     self.assertEqual((target['member'], target['name'], target['path']),
                                      ('act', 'execute', path))
@@ -167,6 +171,7 @@ class WorktreeSearchTests(unittest.TestCase):
                 prior = json.loads(json.dumps(value))
                 for row in prior['verified_handlers']:
                     row.pop('member_target')
+                    row.pop('citations')
                 text = json.dumps(prior, ensure_ascii=False, separators=(',', ':'))
                 cap = len(json.dumps(dict(content=[dict(type='text', text=text)]),
                                      ensure_ascii=False, separators=(',', ':')).encode())
