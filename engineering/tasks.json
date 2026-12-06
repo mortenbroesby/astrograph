@@ -2886,11 +2886,49 @@
       "Grade each answer independently of route and tool history. After grading, join delivery evidence and record six of six required facts for each Restart source and five of five for Bass. Qualify only when all three outcomes fully ground their factual answer. Otherwise record stopped with exact failures, unknowns and the justified next product action. Report no generalized productivity or competitive savings from these tasks."
     ],
     "specs": [
-      "openspec/changes/verify-ordinary-restart-citations/specs/ordinary-restart-acceptance/spec.md"
+      "openspec/changes/archive/2026-12-06-verify-ordinary-restart-citations/specs/ordinary-restart-acceptance/spec.md"
     ],
     "write_roots": [
       "benchmarks/frontend-lab/control-source-continuation/ordinary-restart-acceptance.md",
       "benchmarks/frontend-lab/control-source-continuation/ordinary-restart-acceptance.json"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "read-source-restart-connection",
+    "status": "approved",
+    "depends_on": [
+      "verify-ordinary-restart-citations",
+      "read-bounded-source-range",
+      "preserve-bounded-import-return",
+      "pair-control-use-with-handler"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Complete a grounded Restart investigation",
+      "observed_gap": "Both ordinary Restart sessions found the handler on their fourth call through read_source and cited only two required facts. Replaying all five selected searches with the opt-in prototype exposed no active hook return.",
+      "developer_benefit": "Cite the active hook return from the same exact range response that contains its handler.",
+      "priority": "P0 product implementation for the observed Restart evidence path."
+    },
+    "goal": "Return one verified handler, binding, import and return connection for the captured current source ranges with the ordinary tool configuration.",
+    "acceptance": [
+      "At the public MCP and CLI entry points use the original 108–174 and edited 110–185 Restart ranges with independent labels. Show that the previous implementation lacks the connection. Preserve the exact requested source and provide the verified handler, binding, import and active return together within 4,000 serialized bytes. Verify the installed Codex response path sees the same evidence.",
+      "Verify the active destination after a retarget in the same server and isolate two divergent linked worktrees. Reject an inactive byte-identical return, partial or multiple handlers, unrelated properties, unsupported or ambiguous bindings and stale source. Keep Bass and existing range and import behavior covered by their regressions.",
+      "Reuse a single source interpretation with bounded work and no default feature flag. When a byte budget fits the original range alone, drop the optional connection as a unit and preserve the original response. Verify with a deterministic exact-head replay and hosted CI. Record measured reply sizes and leave ordinary answer qualification separate."
+    ],
+    "specs": [
+      "openspec/changes/read-source-restart-connection/specs/source-range/spec.md"
+    ],
+    "write_roots": [
+      "src/control_source.rs",
+      "src/source_range.rs",
+      "src/response.rs",
+      "src/mcp.rs",
+      "src/direct_cli.rs",
+      "src/tools.json",
+      "tests/test_control_source_continuation.py",
+      "benchmarks/frontend-lab/control-source-continuation/read_source_connection_replay.py"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800

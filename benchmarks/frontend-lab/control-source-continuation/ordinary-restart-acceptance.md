@@ -24,7 +24,7 @@ A separate reviewer graded shuffled verbatim answers using the existing source r
 
 All six pinned Astrograph tools appeared in each first provider request. Codex's provider adapter removed five kinds of schema metadata, including numeric bounds and defaults, while preserving names, descriptions, argument names, types and required fields. The wire offer was identical across all three runs. Tool attribution requires a provider-issued call, its paired native terminal receipt, and an identical output in a subsequent provider request.
 
-The [machine-readable record](ordinary-restart-acceptance.json) contains the checkout-relative fact labels, authenticated citations, selected tools, capture hashes, and all-attempt usage. The raw prompts, answers, grades and provider captures remain private. The [approved OpenSpec](../../../openspec/changes/verify-ordinary-restart-citations/tasks.md) covers this three-attempt acceptance check.
+The [machine-readable record](ordinary-restart-acceptance.json) contains the checkout-relative fact labels, authenticated citations, selected tools, capture hashes, and all-attempt usage. The raw prompts, answers, grades and provider captures remain private. The [approved OpenSpec](../../../openspec/changes/archive/2026-12-06-verify-ordinary-restart-citations/tasks.md) covers this three-attempt acceptance check.
 
 ## Scoped acceptance replay
 
