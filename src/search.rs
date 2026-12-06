@@ -1,6 +1,5 @@
 use crate::walker;
 use globset::GlobMatcher;
-use oxc_span::SourceType;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io;
@@ -515,17 +514,13 @@ fn evidence_window(
             );
         }
     } else {
-        let syntax = SourceType::from_path(path).ok()?;
-        let arena = oxc_allocator::Allocator::default();
-        let parsed = oxc_parser::Parser::new(&arena, source, syntax).parse();
-        if parsed.panicked || !parsed.errors.is_empty() {
-            return None;
-        }
+        let syntax = crate::declarations::Dialect::from_lexical_path(path)?;
+        let comments = crate::declarations::javascript_comment_spans(source, syntax)?;
         // Comment spans come from the parser, so delimiters in strings and
         // templates cannot hide code. Keep the original bytes for the result.
         let mut code = source.as_bytes().to_vec();
-        for comment in &parsed.program.comments {
-            for byte in &mut code[comment.span.start as usize..comment.span.end as usize] {
+        for comment in comments {
+            for byte in &mut code[comment] {
                 if *byte != b'\n' {
                     *byte = b' ';
                 }
