@@ -2988,7 +2988,7 @@
       "Reuse shared interpretation and bound candidate work. Keep one stable source-ordered collection of complete links within the byte budget. At a budget that fits only the original range preserve that original result. Retain existing search and single-handler regressions, record actual reply sizes, and leave ordinary citation qualification separate."
     ],
     "specs": [
-      "openspec/changes/preserve-multiple-handler-connections/specs/source-range/spec.md"
+      "openspec/changes/archive/2026-12-06-preserve-multiple-handler-connections/specs/source-range/spec.md"
     ],
     "write_roots": [
       "src/control_source.rs",
@@ -2997,6 +2997,46 @@
       "src/tools.json",
       "tests/test_control_source_continuation.py",
       "benchmarks/frontend-lab/control-source-continuation/read_source_connection_replay.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "outline-known-source-file",
+    "status": "approved",
+    "depends_on": [
+      "read-bounded-source-range"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Orient within a known source file",
+      "observed_gap": "A known file and unknown symbol cannot be navigated structurally through the public declaration or range commands.",
+      "developer_benefit": "Choose a current declaration by name and class ownership from a compact outline, then open its exact source.",
+      "priority": "P1 product implementation for the next missing core navigation feature."
+    },
+    "goal": "Ship bounded exact file outlines through the shared CLI and MCP for supported JS/TS and Python source.",
+    "acceptance": [
+      "A literal known-file path returns source-ordered supported functions, classes and direct named class methods through both public adapters. Verify the independently labelled Frontend Lab and FastAPI rows and use their coordinates to open exact current source. Confirm installed Codex discovery and follow-up.",
+      "Recheck same-name method ownership after a rename or line shift on one of two linked checkouts. Reject swapped ownership against independent labels and check the isolated checkout retains its original source coordinates.",
+      "Use existing source access, Oxc and Python Tree-sitter. Differentiate empty, unavailable, unsupported and invalid source. Preserve whole source-ordered rows and explicitly report partial coverage at result and byte bounds. Pass exact-candidate public regression and CI. Comparative measurements stay in the existing qualification queue."
+    ],
+    "specs": [
+      "openspec/changes/outline-known-source-file/specs/file-outline/spec.md"
+    ],
+    "write_roots": [
+      "src/main.rs",
+      "src/file_outline.rs",
+      "src/declarations.rs",
+      "src/search.rs",
+      "src/response.rs",
+      "src/mcp.rs",
+      "src/direct_cli.rs",
+      "src/tools.json",
+      "bin/astrograph-codex",
+      "rust/tests/worktrees.py",
+      "tests/test_file_outline.py",
+      "tests/test_codex_launcher.py",
+      "README.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800

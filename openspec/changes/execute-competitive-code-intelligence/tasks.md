@@ -26,7 +26,7 @@ As a developer investigating Restart, I can follow the button to its handler, re
 - [x] 3.5 Independently grade the three ordinary acceptance runs. Both Restart answers cited two of six facts. Bass cited four of five. Exact tool outputs supplied eight of the nine uncited facts. [Merged report](https://github.com/mortenbroesby/astrograph/pull/497)
 - [x] 3.6 Return one verified handler-to-return connection in the range read used by both Restart sessions. Original and retargeted imports passed independent and exact merged-tree replay through both adapters and installed Codex. [Product implementation](https://github.com/mortenbroesby/astrograph/pull/499) · [Archived tasks](../archive/2026-12-06-read-source-restart-connection/tasks.md)
 - [x] 3.7 Run the existing three-case ordinary acceptance after the merged range change. Both Restart sessions selected broad ranges with multiple handlers and received zero connections. The exact citation check credited 2/6, 0/6 and 4/5 across the three attempts. [Merged outcome](https://github.com/mortenbroesby/astrograph/pull/501)
-- [ ] 3.8 Return independently verified connections in the broader ranges used in the observed sessions. Prove handler ownership, retargeting and bounded response behavior before repeating the ordinary citation check. [Product tasks](../preserve-multiple-handler-connections/tasks.md)
+- [x] 3.8 The broader reads preserve their own verified connections in 3,812 and 2,990 MCP bytes on original and edited source. The merged-tree CLI and installed Codex replays passed. [Product implementation](https://github.com/mortenbroesby/astrograph/pull/503) · [Archived tasks](../archive/2026-12-06-preserve-multiple-handler-connections/tasks.md)
 
 ## 4. Read the implementation in a bounded excerpt
 
@@ -59,3 +59,13 @@ As a developer who knows a declaration name and its file, I can retrieve its exa
 
 - [x] 7.1 Verify a selected function’s direct callees and exact call sites for supported local calls, aliases and relative named imports. Report unsupported and ambiguous calls without a guessed destination. [Implementation and independent review](https://github.com/mortenbroesby/astrograph/pull/493) · [Hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/47585719828)
 - [x] 7.2 Verify a changed import in linked checkouts and reject a wrong destination. The installed Astrograph Codex launcher discovers exact declaration lookup and replays outgoing evidence from current source. [Implementation and independent review](https://github.com/mortenbroesby/astrograph/pull/493) · [Hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/47585719828)
+
+## 8. Orient within a known source file
+
+As a developer who knows which file matters, I can see its functions, classes and direct methods and read the chosen declaration's current source.
+
+- [ ] 8.1 Outline a known JS/TS or Python file with current names, class ownership and coordinates in bounded source order.
+- [ ] 8.2 Open the correct declaration from the pinned Frontend Lab and FastAPI outlines. Verify an edited checkout and reject a swapped same-name method owner.
+- [ ] 8.3 Verify explicit partial and unavailable results and installed Codex discovery. Record the merged result in the [capability inventory](../../../engineering/backlog/458.md#capability-assessment).
+
+[File outline tasks](../outline-known-source-file/tasks.md)
