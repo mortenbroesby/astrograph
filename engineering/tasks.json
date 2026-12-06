@@ -3219,8 +3219,47 @@
       "Verify a same-server edit and a separate original linked checkout with different line bounds and exact UTF-8/CRLF source. Omit a hint for an unavailable path, invalid range, start past EOF, or an overlarge first line, and keep the serialized rejection within the requested budget.",
       "Preserve exact successful source ranges, existing verified handler links, and the frozen tool inventory. Document that a hint guides the next request and keep final-answer citation completeness open. Verify the product regression with recorded tool requests and exact source evidence."
     ],
-    "specs": ["openspec/changes/guide-source-range-retry/specs/source-range/spec.md"],
+    "specs": ["openspec/changes/archive/2026-12-06-guide-source-range-retry/specs/source-range/spec.md"],
     "write_roots": ["src/source_range.rs", "src/tools.json", "rust/tests/worktrees.py", "rust/tests/stdio_contract.py", "tests/test_source_range_retry.py", "tests/test_codex_launcher.py", "docs/cli.md"],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "outline-source-directory",
+    "status": "approved",
+    "depends_on": [
+      "outline-known-source-file",
+      "guide-source-range-retry"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Find a declaration when only its directory is known",
+      "observed_gap": "Merged Astrograph can outline two known JS/TS and Python files and open their rows, but CLI and MCP reject the literal directory. The caller must supply a file or search for a known name.",
+      "developer_benefit": "Browse the current directory and choose the correct definition among similarly named declarations before reading exact source.",
+      "priority": "P1 core navigation parity after scoped Restart source recovery. Complete ordinary Restart citations and held-out excerpt selection remain open."
+    },
+    "goal": "Expose a bounded current-source directory outline through shared CLI and MCP retrieval by reusing the existing file-outline extractors.",
+    "acceptance": [
+      "Through CLI and MCP, list independently labelled JS/TS and Python declarations in a known directory and support root selection. Distinguish same-name declarations by path and applicable owner. Open each expected row with read_source and verify its current source coordinates and bytes.",
+      "Order whole rows deterministically. Bound traversal to 4096 entries, source parsing to 32 eligible files, and rows and output to the documented limits. Report partial coverage for omitted or uninspectable supported source. Reject literal directory escape and withhold source excluded by existing ignore rules.",
+      "Verify an edited linked worktree without changing the original, a wrong-file or escaping-source control, existing file outlines, and installed Codex discovery and navigation. Pass independent verification and exact-head CI before integration."
+    ],
+    "specs": [
+      "openspec/changes/outline-source-directory/specs/file-outline/spec.md"
+    ],
+    "write_roots": [
+      "src/file_outline.rs",
+      "src/walker.rs",
+      "src/mcp.rs",
+      "src/direct_cli.rs",
+      "src/tools.json",
+      "bin/astrograph-codex",
+      "rust/tests/stdio_contract.py",
+      "rust/tests/worktrees.py",
+      "tests/test_directory_outline.py",
+      "tests/test_codex_launcher.py",
+      "docs/cli.md"
+    ],
     "max_attempts": 3,
     "attempt_seconds": 1800
   }

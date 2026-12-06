@@ -28,7 +28,7 @@ As a developer investigating Restart, I can follow the button to its handler, re
 - [x] 3.7 Run the existing three-case ordinary acceptance after the merged range change. Both Restart sessions selected broad ranges with multiple handlers and received zero connections. The exact citation check credited 2/6, 0/6 and 4/5 across the three attempts. [Merged outcome](https://github.com/mortenbroesby/astrograph/pull/501)
 - [x] 3.8 The broader reads preserve their own verified connections in 3,812 and 2,990 MCP bytes on original and edited source. The merged-tree CLI and installed Codex replays passed. [Product implementation](https://github.com/mortenbroesby/astrograph/pull/503) · [Archived tasks](../archive/2026-12-06-preserve-multiple-handler-connections/tasks.md)
 - [x] 3.9 Grade the ordinary multi-handler follow-up. Both Restart answers missed exact citations despite source delivery. Bass achieved 5/5. The edited Restart tool result carried the verified active hook return. [Merged result](https://github.com/mortenbroesby/astrograph/pull/514)
-- [ ] 3.10 Return actionable retry coordinates for the rejected range reads and verify each suggested request against exact current source. [Range recovery tasks](../guide-source-range-retry/tasks.md)
+- [x] 3.10 Return actionable retry coordinates for the rejected range reads and verify each suggested request against exact current source. [Range recovery tasks](../archive/2026-12-06-guide-source-range-retry/tasks.md)
 
 ## 4. Read the implementation in a bounded excerpt
 
@@ -101,3 +101,13 @@ As a developer who knows which function I will change, I can discover its upstre
 - [x] 11.3 Verify the edited checkout, name collisions, cycles, installed Codex, and merged product replay.
 
 [Call-impact tasks](../archive/2026-12-06-find-bounded-call-impact/tasks.md)
+
+## 12. Find a declaration before I know the filename
+
+As a developer investigating a subsystem, I can browse its current declarations, distinguish same-name definitions, and open the one I need.
+
+- [x] 12.1 Reproduce the current directory gap while both underlying JS/TS and Python file outlines succeed.
+- [ ] 12.2 Browse a literal directory or the checkout root and open its selected declaration through CLI and MCP.
+- [ ] 12.3 Verify exact coordinates, partial coverage, linked checkout isolation and installed Codex navigation.
+
+[Directory outline tasks](../outline-source-directory/tasks.md)
