@@ -37,7 +37,7 @@ As a developer investigating Restart, I can follow the button to its handler, re
 - [x] 3.14 Return the verified member declaration and follow the release edge using exact current source. The merged replay preserved existing range evidence at its previous budget. [Returned member proof](../archive/2026-12-06-resolve-handler-returned-member/tasks.md)
 - [x] 3.15 Continue from the exact selected declaration when a same-name function shares the file. Reject stale or inexact declaration evidence and preserve existing name-only calls. [Exact hierarchy selection proof](../archive/2026-12-06-select-exact-callee-declaration/tasks.md)
 - [x] 3.16 Show exact citations for the verified Restart relationship without losing earlier evidence at its budget. [Merged proof](../archive/2026-12-06-render-verified-handler-citations/tasks.md)
-- [ ] 3.17 Check the three ordinary acceptance slots against the merged citation labels. Grade exact citations before attributing tool routes and visible labels. [Existing acceptance spec](../../specs/ordinary-restart-acceptance/spec.md)
+- [x] 3.17 Check the three ordinary acceptance slots against the merged citation labels. Original Restart verified 3/6 and Bass 4/5. Edited Restart exact coverage remains unresolved. All required source reached the agents. The journey in 3.3 stays open. [Merged acceptance #533](https://github.com/mortenbroesby/astrograph/pull/533)
 
 ## 4. Read the implementation in a bounded excerpt
 
@@ -123,3 +123,11 @@ As a developer investigating a subsystem, I can browse its current declarations,
 - [x] 12.3 Verify exact coordinates, partial coverage, linked checkout isolation and installed Codex navigation.
 
 [Directory outline tasks](../archive/2026-12-06-outline-source-directory/tasks.md)
+
+## 13. Find a symbol by name before I know the filename
+
+As a developer who knows an exact symbol name, I can choose between definitions across the checkout and open the correct current source.
+
+- [x] 13.1 Verify the TypeScript MCP baseline and reproduce silent omission when a second match exceeds the requested limit.
+- [ ] 13.2 Make exact TypeScript symbol search available through CLI and MCP and expose omitted matches. [Acceptance](../checkout-symbol-search/tasks.md)
+- [ ] 13.3 Extend exact symbol discovery to the existing Python outline scope and verify a linked-checkout edit and same-name methods.
