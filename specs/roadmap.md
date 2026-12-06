@@ -63,6 +63,8 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Returned member navigation.** The merged range reader opens the exact implementation called through the active hook and the existing hierarchy verifies the downstream release edge. The verified member now carries an exact ID for outgoing calls, including when another function shares its name. The merged replay rejected stale evidence after a same-length edit. [Delivered member navigation](../openspec/changes/archive/2026-12-06-resolve-handler-returned-member/tasks.md) · [Exact hierarchy selection proof](../openspec/changes/archive/2026-12-06-select-exact-callee-declaration/tasks.md)
 
+**Exact handler citations.** CLI and MCP now give copyable paths and lines for verified handler connections. The merged original broad replay kept both verified connections and their return citations at 3,955 bytes. The next acceptance step checks the unchanged ordinary Restart and Bass tasks with those labels available. [Merged citation proof](../openspec/changes/archive/2026-12-06-render-verified-handler-citations/tasks.md) · [Ordinary acceptance](../openspec/specs/ordinary-restart-acceptance/spec.md)
+
 **File outlines.** The merged CLI and MCP can outline a known JS/TS or Python file and open a selected symbol by exact range. [Verified delivery](../openspec/changes/archive/2026-12-06-outline-known-source-file/tasks.md)
 
 **Directory outlines.** CLI and MCP now browse JS/TS and Python declarations by directory or checkout root. Open a row by exact source range. The merged replay checked same-named declarations and edits in linked worktrees. [Directory outline proof](../openspec/changes/archive/2026-12-06-outline-source-directory/tasks.md)

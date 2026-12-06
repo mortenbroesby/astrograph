@@ -8,3 +8,5 @@ The independent review of the submitted citation rendering confirmed the exact l
 - Impact One 154-second independent attempt ended without actionable product changes. The contract, candidate, and review need a successor handoff.
 
 Keep checks the independent reviewer can prove on the submitted candidate in the acceptance criteria. Put the mandatory merged-tree replay in its own OpenSpec task. Validate the successor through the same independent review and exact-head CI before integration, then link the merged replay. Use the existing successor path and retain the original review.
+
+The successor passed exact-head independent review and CI before merge. The merged product replay then passed on both pinned checkouts. [Accepted successor](https://github.com/mortenbroesby/astrograph/pull/531)
