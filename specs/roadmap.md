@@ -73,6 +73,8 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Next navigation implementation.** Share declaration extraction behind exact symbol lookup and outlines. Preserve existing source ranges, tool scopes and verified relationships. [Refactor tasks](../openspec/changes/share-symbol-declaration-extraction/tasks.md)
 
+**Tree-sitter language support.** After the shared extraction lands, move JS/TS and Python symbol navigation onto registered Tree-sitter language rules. A developer should be able to search for a symbol, browse to it by directory, and open the same current source after an edit. Evaluate the remaining Oxc uses separately, including comment-aware search and verified JS/TS bindings, before retiring the dependency. [Migration tasks](../openspec/changes/migrate-tree-sitter-declarations/tasks.md)
+
 **Within-file search evidence.** The merged selector recovers six of seven frozen source labels, up from three, with the same file order and byte limits. The async migration test excerpt still misses its assertions. A queued slice selects assertions inside the statically matched test. [Excerpt selection proof](../openspec/changes/archive/2026-12-06-select-complete-search-evidence/tasks.md) · [Assertion evidence tasks](../openspec/changes/select-test-assertion-evidence/tasks.md)
 
 **Verified references.** CLI and MCP can open callback and value uses of selected JS/TS functions, including supported direct imports. The Express and retargeted checkout replays passed on merged main. [Verified delivery](../openspec/changes/archive/2026-12-06-find-verified-symbol-references/tasks.md)

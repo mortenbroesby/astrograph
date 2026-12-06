@@ -3721,5 +3721,48 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "migrate-tree-sitter-declarations",
+    "status": "approved",
+    "depends_on": [
+      "share-symbol-declaration-extraction"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Use Tree-sitter for production declaration navigation",
+      "observed_gap": "JavaScript and TypeScript declaration extraction depends on Oxc while Python uses Tree-sitter.",
+      "developer_benefit": "Use a common parser boundary for browsing declarations and locating exact source across the supported languages.",
+      "priority": "After shared declaration extraction, before evaluating migration of other parser consumers."
+    },
+    "goal": "Serve file and directory outlines, exact declaration lookup, and symbol search through Tree-sitter for their existing JavaScript, TypeScript, and Python scopes.",
+    "acceptance": [
+      "Route production declaration extraction through a per-language Tree-sitter registry for JavaScript, JSX, TypeScript, TSX, and Python. Preserve existing file modes and supported extensions, and return declaration names, ownership, kinds, and byte ranges backed by the original source. Maintain separate public projections where outline and exact lookup have different scopes.",
+      "Demonstrate independent language registration using a test-only additional grammar with its own rules. Verify expected names, kinds, ownership and source spans through the shared engine and reject a query incompatible with its grammar.",
+      "Define and verify how the declaration layer handles Tree-sitter ERROR and MISSING nodes. Cover a malformed declaration and a clean declaration near malformed syntax, and preserve each public adapter's invalid-source and coverage behavior. Keep the existing Oxc implementations for semantic binding and the existing search excerpt behavior.",
+      "Replay the predecessor's frozen cases and the existing CLI and MCP navigation suites against the candidate. Verify exact UTF-8 bytes and line ranges on CRLF input, ownership, inclusion and exclusion, directory ordering, bounds and coverage, warm, cold and scan-only behavior, migration from existing persisted data if affected, and independently edited linked worktrees. Show that verification rejects a shifted coordinate or incorrect owner.",
+      "Pin compatible grammar dependencies and verify locked builds on the supported Rust CI targets. Supply exact-candidate evidence that public navigation uses Tree-sitter and that the existing relationship and wire checks pass."
+    ],
+    "specs": [
+      "openspec/changes/migrate-tree-sitter-declarations/proposal.md",
+      "openspec/changes/migrate-tree-sitter-declarations/design.md",
+      "openspec/changes/migrate-tree-sitter-declarations/tasks.md",
+      "openspec/changes/migrate-tree-sitter-declarations/specs/declaration-language-support/spec.md"
+    ],
+    "write_roots": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "src/main.rs",
+      "src/declarations.rs",
+      "src/declarations/",
+      "src/file_outline.rs",
+      "src/index.rs",
+      "src/search.rs",
+      "rust/tests/worktrees.py",
+      "tests/test_file_outline.py",
+      "tests/test_codex_launcher.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
