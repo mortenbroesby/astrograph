@@ -26,7 +26,15 @@ pub(crate) struct Dialect {
 impl Dialect {
     pub(crate) fn from_path(path: &Path) -> Option<Self> {
         let basename = path.file_name()?.to_str()?.to_ascii_lowercase();
-        let path = Path::new(&basename);
+        Self::from_basename(&basename)
+    }
+
+    pub(crate) fn from_lexical_path(path: &Path) -> Option<Self> {
+        Self::from_basename(path.file_name()?.to_str()?)
+    }
+
+    fn from_basename(basename: &str) -> Option<Self> {
+        let path = Path::new(basename);
         let suffix = path.extension()?.to_str()?;
         let stem = path.file_stem()?.to_str()?;
         let (grammar, mode, definition) = match suffix {

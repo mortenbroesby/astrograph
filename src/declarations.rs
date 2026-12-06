@@ -28,6 +28,13 @@ pub(crate) fn include_cache_inputs(hash: &mut blake3::Hasher) {
     registered::include_cache_inputs(hash);
 }
 
+pub(crate) fn javascript_comment_spans(
+    source: &str,
+    syntax: Dialect,
+) -> Option<Vec<std::ops::Range<usize>>> {
+    registered::comment_spans(source, syntax)
+}
+
 pub(crate) fn source_type(path: &Path) -> Option<Dialect> {
     Dialect::from_path(path).filter(|syntax| syntax.is_typescript())
 }

@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +34,50 @@ def covered(raw, hit, case):
     return (hit['path'] == case['path'] and
             hit['start_byte'] <= case['first_byte'] < case['last_byte_exclusive'] <= hit['end_byte'] and
             hit['start_line'] <= case['first'] <= case['last'] <= hit['end_line'])
+
+
+
+class RegisteredLexicalCases(unittest.TestCase):
+    def test_exact_excerpts_and_syntax_fallback(self):
+        manifest_path = ROOT / 'openspec/changes/remove-oxc/lexical-cases.json'
+        if not manifest_path.is_file():
+            manifest_path, = manifest_path.parents[1].joinpath('archive').glob('*-remove-oxc/lexical-cases.json')
+        manifest = json.loads(manifest_path.read_bytes())
+        binary = Path(os.environ.get('LEXICAL_BINARY', ROOT / 'target/debug/astrograph')).resolve()
+        if not binary.is_file():
+            subprocess.run(['cargo', 'build', '--locked'], cwd=ROOT, check=True)
+        args = {key: manifest[key] for key in ('query', 'limit', 'max_result_bytes')}
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE='1')
+        with tempfile.TemporaryDirectory() as temporary, Stdio(binary, temporary, env) as server:
+            root = Path(temporary)
+            (root / '.git').mkdir()
+            for case in manifest['cases']:
+                with self.subTest(case=case['name']):
+                    extension = case['extension']
+                    path = f'notify.{extension}'
+                    source = (manifest['sources'][extension] + manifest['suffix_prefix']
+                              + case['suffix'] + manifest['suffix_end']).encode()
+                    fixture = root / path
+                    fixture.write_bytes(source)
+                    try:
+                        output = subprocess.check_output(
+                            [binary, 'search', args['query'], '--root', root,
+                             '--limit', str(args['limit']), '--max-result-bytes',
+                             str(args['max_result_bytes'])], env=env, timeout=15)
+                        wire = server.result('search_code', args)
+                        self.assertLessEqual(len(output.rstrip(b'\n')), args['max_result_bytes'])
+                        self.assertLessEqual(len(json.dumps(wire, ensure_ascii=False,
+                                                           separators=(',', ':')).encode()),
+                                             args['max_result_bytes'])
+                        for result in (json.loads(output), wire['structuredContent']):
+                            self.assertEqual(result['source_coverage'], 'complete')
+                            hit, = result['hits']
+                            self.assertEqual(hit['path'], path)
+                            self.assertEqual([hit['start_byte'], hit['end_byte']], case['bytes'])
+                            self.assertEqual([hit['start_line'], hit['end_line']], case['lines'])
+                            exact_hit(source, hit)
+                    finally:
+                        fixture.unlink()
 
 
 def replay_frozen_labels():
