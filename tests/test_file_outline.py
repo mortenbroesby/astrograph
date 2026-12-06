@@ -3,6 +3,7 @@
 Pinned external source evidence is kept outside these original fixture tests.
 """
 from copy import deepcopy
+from itertools import product
 import json
 import os
 from pathlib import Path
@@ -61,6 +62,405 @@ class FileOutlineTests(unittest.TestCase):
         if 'max_result_bytes' in args:
             self.assertLessEqual(len(raw.rstrip(b'\n')), args['max_result_bytes'])
         return json.loads(raw)
+
+    def test_invalid_typescript_does_not_report_complete_coverage(self):
+        # A recovered Tree-sitter tree can lack ERROR nodes for invalid JS/TS.
+        # Preserve the public parser's distinction between these files and a
+        # valid empty result, even when a clean declaration precedes the error.
+        cases = {
+            'return.ts': b'export function known() {}\r\nreturn 1;\r\n',
+            'getter.ts': b'export function known() {}\r\nclass C { get value(x) { return x } }\r\n',
+            'broken.ts': b'export function known() {}\r\nconst broken = ;\r\n',
+            'missing.ts': b'export function known() {}\r\nconst broken = [4, 5;\r\n',
+            'ambient.d.ts': b'export declare function known() {}\r\n',
+            'flags-uv.ts': b'export function known() {}\r\nconst broken = /a/uv;\r\n',
+            'flags-vu.ts': b'export function known() {}\r\nconst broken = /a/vu;\r\n',
+            'rest.ts': b'export function known(...rest: unknown[], b: number) {}\r\n',
+            'rest-comma.ts': b'export function known(...rest: unknown[],) {}\r\n',
+            'throw.ts': b'export function known() {}\r\nthrow\r\nnew Error();\r\n',
+            'throw-comment.ts': b'export function known() {}\r\nthrow /*\r\n*/ new Error();\r\n',
+            'throw-unicode.ts': 'export function known() {}\r\nthrow\u2028new Error();\r\n'.encode(),
+            'await-using-asi.ts': b'function known() {}\r\nawait using\r\nresource = getResource();\r\n',
+            'using-conditional.ts': b'function known() {}\r\nif (ready) using resource = getResource();\r\n',
+            'using-parentheses.ts': b'function known() {}\r\nconst x = (using resource = getResource());\r\n',
+            'split-typed-await.ts': b'await\r\nusing a: Resource = getResource();\r\nexport function known() {}\r\n',
+            'split-await-label.ts': b'await using\r\na: Resource = getResource();\r\nfunction known() {}\r\n',
+        }
+        with Stdio(self.binary, self.left) as server:
+            for path, source in cases.items():
+                with self.subTest(path=path):
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    self.assertEqual((outline['status'], outline['source_coverage'], outline['entries']),
+                                     ('invalid', 'partial', []))
+                    lookup = json.loads(subprocess.check_output(
+                        [self.binary, 'find-declaration', path, 'known', '--root', self.left], timeout=15))
+                    self.assertEqual(lookup, server.call('find_declaration', dict(path=path, name='known')))
+                    self.assertEqual((lookup['status'], lookup['source_coverage'], lookup['hits']),
+                                     ('unresolved', 'partial', []))
+
+            (self.left / 'empty.ts').write_bytes(b'// no declarations\r\n')
+            empty = self.cli('empty.ts')
+            self.assertEqual(empty, server.call('outline_file', dict(path='empty.ts')))
+            self.assertEqual((empty['status'], empty['source_coverage'], empty['entries']),
+                             ('resolved', 'complete', []))
+
+    def test_attributed_reexports_preserve_navigation_coverage(self):
+        declaration = b'function known() {}'
+        cases = {
+            'named': (b'export { value } from "./data.json" with { type: "json" };', True),
+            'star': (b'export * from "./data.json" with { type: "json" };', True),
+            'namespace': (b'export * as data from "./data.json" with { type: "json" };', True),
+            'duplicate': (b'export { value } from "./data.json" with { type: "json", type: "json" };', False),
+            'numeric': (b'export { value } from "./data.json" with { type: 1 };', False),
+        }
+        with Stdio(self.binary, self.left) as server:
+            for suffix in ('js', 'jsx', 'ts', 'tsx'):
+                for case, (statement, valid) in cases.items():
+                    with self.subTest(suffix=suffix, case=case):
+                        path = f'{case}.{suffix}'
+                        source = '// café 🎛\r\n'.encode() + statement + b'\r\nexport ' + declaration + b'\r\n'
+                        (self.left / path).write_bytes(source)
+                        outline = self.cli(path)
+                        self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                        self.assertEqual(outline['source_coverage'], 'complete' if valid else 'partial')
+                        if valid:
+                            row, = outline['entries']
+                            endpoint(row, source, path, 'known', 'function', None, declaration)
+                        else:
+                            self.assertEqual(outline['entries'], [])
+                        if suffix in ('ts', 'tsx'):
+                            lookup = json.loads(subprocess.check_output(
+                                [self.binary, 'find-declaration', path, 'known', '--root', self.left], timeout=15))
+                            self.assertEqual(lookup, server.call('find_declaration', dict(path=path, name='known')))
+                            self.assertEqual(lookup['source_coverage'], 'complete' if valid else 'partial')
+                            self.assertEqual(len(lookup['hits']), 1 if valid else 0)
+                            if valid:
+                                hit, = lookup['hits']
+                                self.assertIn(declaration.decode(), hit['excerpt'])
+
+    def test_multiline_comment_can_end_statement_before_block(self):
+        declaration = b'function keep() {}'
+        prefix = '// café 🎛\r\n'.encode() + declaration + b'\r\n'
+        cases = [
+            (b'{[a, b](argument) /* line\r\n break */ {}}', True),
+            ('{[a, b](argument) /* line\u2028 break */ {}}'.encode(), True),
+            (b'{[a, b](argument) /* same line */ {}}', False),
+            (b'{[a, b](argument) /* line\n break */ (next)}', True),
+            ('(class Local {})/* line\n break */as\u2029Type;'.encode(), True),
+            (b'{throw /* line\n break */ (value)}', False),
+        ]
+        with Stdio(self.binary, self.left) as server:
+            for suffix in ('js', 'jsx', 'ts', 'tsx'):
+                for fragment, valid in cases:
+                    with self.subTest(suffix=suffix, fragment=fragment):
+                        path = f'comment.{suffix}'
+                        source = prefix + fragment + b'\r\n'
+                        (self.left / path).write_bytes(source)
+                        outline = self.cli(path)
+                        self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                        if valid:
+                            self.assertEqual((outline['status'], outline['source_coverage']),
+                                             ('resolved', 'complete'))
+                            row, = outline['entries']
+                            endpoint(row, source, path, 'keep', 'function', None, declaration)
+                        else:
+                            self.assertEqual((outline['status'], outline['source_coverage'], outline['entries']),
+                                             ('invalid', 'partial', []))
+
+    def test_contextual_label_names_follow_scope(self):
+        cases = [
+            (b'{yield: value;}', True),
+            (b'async function outer() {yield: while(value) break yield;}', True),
+            (b'export {}; function outer() {await: value;}', True),
+            (b'await: value; export {};', False),
+            (br'async function outer() {\u0061wait: value;}', False),
+            (br'function* outer() {\u0079ield: value;}', False),
+            (b'function* outer() {({ yield: value });}', True),
+            (b'{yield: class C {}}', False),
+            (b'let: ;', False),
+            (br'l\u0065t: ;', True),
+            (b'ordinary: for (;;) break let;', True),
+            (b'interface: if (condition) {}', True),
+            (b'const example = { let: 1, interface: 2 };', True),
+            (b'label: (async /* line\n break */function named(){})', False),
+            (b'if (ok) {label: async /* line\n break */function named(){}}', True),
+        ]
+        namespace = br'export {}; namespace N { \u0061wait: if (value) {} }'
+        prefix = '// café 🎛\r\nfunction anchor() {}\r\n'.encode()
+        with Stdio(self.binary, self.left) as server:
+            for suffix in ('js', 'jsx', 'ts', 'tsx'):
+                suffix_cases = [*cases, (namespace, True)] if suffix in ('ts', 'tsx') else cases
+                for fragment, valid in suffix_cases:
+                    with self.subTest(suffix=suffix, fragment=fragment):
+                        path = f'label.{suffix}'
+                        source = prefix + fragment + b'\r\n'
+                        (self.left / path).write_bytes(source)
+                        outline = self.cli(path)
+                        self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                        if valid:
+                            self.assertEqual((outline['status'], outline['source_coverage']),
+                                             ('resolved', 'complete'))
+                            anchor = next(row for row in outline['entries'] if row['name'] == 'anchor')
+                            endpoint(anchor, source, path, 'anchor', 'function', None, b'function anchor() {}')
+                        else:
+                            self.assertEqual((outline['status'], outline['source_coverage'], outline['entries']),
+                                             ('invalid', 'partial', []))
+
+    def test_split_type_operator_preserves_class_declaration(self):
+        class_source = b'class Named { run() {} }'
+        prefix = '// café 🎛\r\n'.encode()
+        with Stdio(self.binary, self.left) as server:
+            for suffix in ('ts', 'tsx'):
+                for export in (b'', b'export default '):
+                    for operator, rhs in product((b'as', b'satisfies'),
+                                                 (b'Next', b'(Next)', b'[Next]', b'new Next')):
+                        with self.subTest(suffix=suffix, export=export, operator=operator, rhs=rhs):
+                            path = f'continued.{suffix}'
+                            source = prefix + export + class_source + b' ' + operator + b'\r\n' + rhs + b';\r\n'
+                            (self.left / path).write_bytes(source)
+                            outline = self.cli(path)
+                            self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                            cls, method = outline['entries']
+                            endpoint(cls, source, path, 'Named', 'class', None, class_source)
+                            endpoint(method, source, path, 'run', 'method', 'Named', b'run() {}')
+                            lookup = server.call('find_declaration', dict(path=path, name='Named'))
+                            hit, = lookup['hits']
+                            self.assertEqual(source[hit['start_byte']:hit['end_byte']], class_source)
+                malformed = [
+                    b'if (ok) ' + class_source + b' as\r\nNext;',
+                    b'if (ok) {} else ' + class_source + b' as\r\nNext;',
+                    b'while (ok) ' + class_source + b' as\r\nNext;',
+                    b'export default ' + class_source + b' as\r\nreadonly Next[];',
+                ]
+                for fragment in malformed:
+                    with self.subTest(suffix=suffix, fragment=fragment):
+                        path = f'invalid.{suffix}'
+                        (self.left / path).write_bytes(prefix + fragment + b'\r\n')
+                        outline = self.cli(path)
+                        self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                        self.assertEqual((outline['status'], outline['source_coverage'], outline['entries']),
+                                         ('invalid', 'partial', []))
+                        lookup = server.call('find_declaration', dict(path=path, name='Named'))
+                        self.assertEqual((lookup['status'], lookup['source_coverage'], lookup['hits']),
+                                         ('unresolved', 'partial', []))
+
+    def test_parenthesized_assignment_and_bare_carriage_return_coverage(self):
+        declaration = b'function keep() {}'
+        cases = [
+            ('invalid.ts', b'\r\n(1) = 2;', False),
+            ('invalid.js', b'\r\n(factory()) = 2;', False),
+            ('compound.ts', b'\r\n(1) += 2;', False),
+            ('valid.ts', b'\r\n(((value))) = 2;', True),
+            ('cast.ts', b'\r\n(value as number) = 2;', True),
+            ('grouped.js', b'\r\n((value?.item).property) = 2;', True),
+            ('bare-cr.js', b'\rconst first = 1\rconst second = 2;', True),
+        ]
+        with Stdio(self.binary, self.left) as server:
+            for path, tail, valid in cases:
+                with self.subTest(path=path):
+                    source = declaration + tail
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    if valid:
+                        self.assertEqual((outline['status'], outline['source_coverage']),
+                                         ('resolved', 'complete'))
+                        row, = outline['entries']
+                        endpoint(row, source, path, 'keep', 'function', None, declaration)
+                    else:
+                        self.assertEqual((outline['status'], outline['source_coverage'], outline['entries']),
+                                         ('invalid', 'partial', []))
+
+    def test_optional_assignment_and_using_initializer_coverage(self):
+        declaration = b'function keep() {}'
+        cases = [
+            (b'object?.property = 1;', False),
+            (b'object?.[key] += 1;', False),
+            (b'object?.property.next = 1;', False),
+            (b'(object?.property).next = 1;', True),
+            (b'using resource;', False),
+            (b'using first = create(), second;', False),
+            (b'using first = create(), second = create();', True),
+            (b'using\r\nresource;', True),
+        ]
+        prefix = '// café 🎛\r\n'.encode() + declaration + b'\r\n'
+        with Stdio(self.binary, self.left) as server:
+            for suffix in ('js', 'jsx', 'ts', 'tsx'):
+                for fragment, valid in cases:
+                    with self.subTest(suffix=suffix, fragment=fragment):
+                        path = f'coverage.{suffix}'
+                        source = prefix + fragment + b'\r\n'
+                        (self.left / path).write_bytes(source)
+                        outline = self.cli(path)
+                        self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                        if valid:
+                            self.assertEqual((outline['status'], outline['source_coverage']),
+                                             ('resolved', 'complete'))
+                            row, = outline['entries']
+                            endpoint(row, source, path, 'keep', 'function', None, declaration)
+                        else:
+                            self.assertEqual((outline['status'], outline['source_coverage'], outline['entries']),
+                                             ('invalid', 'partial', []))
+
+    def test_plain_javascript_rejects_jsx_syntax(self):
+        source = b'function Panel() { return <div/>; }\r\n'
+        with Stdio(self.binary, self.left) as server:
+            for path, coverage in [('panel.mjs', 'partial'), ('panel.jsx', 'complete')]:
+                with self.subTest(path=path):
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    self.assertEqual(outline['source_coverage'], coverage)
+                    self.assertEqual([row['name'] for row in outline['entries']],
+                                     ['Panel'] if coverage == 'complete' else [])
+
+    def test_commonjs_modes_keep_existing_module_syntax_coverage(self):
+        source = b'import thing from "./other";\r\nexport function known() { return thing; }\r\n'
+        with Stdio(self.binary, self.left) as server:
+            for path in ('module.cjs', 'module.cts'):
+                with self.subTest(path=path):
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    self.assertEqual(outline['source_coverage'], 'complete')
+                    row, = outline['entries']
+                    endpoint(row, source, path, 'known', 'function', None, b'function known() { return thing; }')
+
+    def test_javascript_outline_keeps_invalid_and_valid_trivia_distinct(self):
+        invalid = {
+            'duplicate-attributes': 'import value from "local" with { type: "json", type: "text" };',
+            'escaped-attributes': r'import value from "local" with { type: "json", "ty\u0070e": "text" };',
+            'duplicate-surrogate': r'import value from "local" with { "\uD800": "x", "\ud800": "y" };',
+            'numeric-import-attribute': 'import value from "local" with { "type": 1 };',
+            'computed-import-attribute': 'import value from "local" with { ["type"]: "json" };',
+            'unbraced-using': 'if (ready) using value = open();',
+            'case-using': 'switch (mode) { case 1: using value = open(); break; }',
+            'label-using': 'label: using value = open();',
+            'loop-using': 'while (ready) using value = open();',
+            'with-using': 'with (object) using value = open();',
+            'word-joiner-before': '\u2060const value = 1;',
+            'word-joiner-between': 'const\u2060value = 1;',
+        }
+        valid = {
+            'distinct-attributes': 'import value from "local" with { type: "json", mode: "text" };',
+            'distinct-surrogates': r'import value from "local" with { "\uD800": "x", "\uD801": "y" };',
+            'block-using': 'if (ready) { using value = open(); }',
+            'for-of-using': 'for (using value of values) {}',
+            'using-identifier': 'if (ready) using\r\nvalue = open();',
+            'word-joiner-inside-token': '/* \u2060 */ const value = "\u2060";',
+            'next-line-trivia': '\u0085const value = 1;',
+        }
+        snippet = b'function known() {}'
+        start = '// café 梨 🎛\r\nexport '.encode() + snippet + b'\r\n'
+        with Stdio(self.binary, self.left) as server:
+            for case, tail in (invalid | valid).items():
+                with self.subTest(case=case):
+                    folder = self.left / case
+                    folder.mkdir()
+                    path = f'{case}/item.js'
+                    source = start + tail.encode() + b'\r\n'
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    directory = json.loads(subprocess.check_output(
+                        [self.binary, 'outline-directory', case, '--root', self.left], timeout=15))
+                    self.assertEqual(directory, server.call('outline_directory', dict(path=case)))
+                    self.assertEqual(directory['source_coverage'], outline['source_coverage'])
+                    self.assertEqual(directory['entries'], outline['entries'])
+                    if case in invalid:
+                        self.assertEqual((outline['status'], outline['source_coverage'], outline['entries']),
+                                         ('invalid', 'partial', []))
+                    else:
+                        self.assertEqual((outline['status'], outline['source_coverage']), ('resolved', 'complete'))
+                        row, = outline['entries']
+                        endpoint(row, source, path, 'known', 'function', None, snippet)
+
+    def test_instantiated_callable_bindings_keep_outline_spans(self):
+        callable_bindings = (
+            ('identity', b'identity = (function<T>(value: T) { return value; })<number>'),
+            ('arrow', b'arrow = (<T,>(input: T) => input)<string>'),
+        )
+        source = ('// café 梨 🎛\r\n'.encode() + b'export const ' + callable_bindings[0][1] +
+                  b';\r\nexport const existing = factory<number>;\r\nexport const ' +
+                  callable_bindings[1][1] + b';\r\n')
+        with Stdio(self.binary, self.left) as server:
+            for mode in ('ts', 'tsx'):
+                with self.subTest(mode=mode):
+                    path = f'{mode}/callables.{mode}'
+                    (self.left / mode).mkdir()
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    self.assertEqual(outline['source_coverage'], 'complete')
+                    self.assertEqual(outline['entry_count'], len(callable_bindings))
+                    for row, (name, snippet) in zip(outline['entries'], callable_bindings, strict=True):
+                        endpoint(row, source, path, name, 'function', None, snippet)
+                    directory = json.loads(subprocess.check_output(
+                        [self.binary, 'outline-directory', mode, '--root', self.left], timeout=15))
+                    self.assertEqual(directory, server.call('outline_directory', dict(path=mode)))
+                    self.assertEqual(directory['source_coverage'], 'complete')
+                    self.assertEqual(directory['entries'], outline['entries'])
+
+    def test_typescript_using_bindings_keep_exact_spans(self):
+        cases = {
+            'ordinary-using.ts': (
+                'const using = 1;\r\n'
+                'function f(using: number) { if (using) using = 3; return (using); }\r\n'
+                'export function good() {}\r\n',
+                [('using', 2, b'using = 1')]),
+            'resources.ts': (
+                'using resource = makeResource();\r\nawait using next = makeNext();\r\n',
+                [('resource', 2, b'resource = makeResource()'), ('next', 3, b'next = makeNext()')]),
+            'typed-resources.ts': (
+                'using resource: Resource = makeResource();\r\n'
+                'await /* safe */ using next: Readable<string> = makeNext();\r\n',
+                [('resource', 2, b'resource: Resource = makeResource()'),
+                 ('next', 3, b'next: Readable<string> = makeNext()')]),
+            'combined-resources.ts': (
+                'await /* prefix */ using resource: Readable<string> = open();\r\n'
+                'using /* bind */ second: { ready: boolean } = open(), third: Readable<string> = open();\r\n',
+                [('resource', 2, b'resource: Readable<string> = open()'),
+                 ('second', 3, b'second: { ready: boolean } = open()'),
+                 ('third', 3, b'third: Readable<string> = open()')]),
+        }
+        with Stdio(self.binary, self.left) as server:
+            for path, (code, expected) in cases.items():
+                source = ('// café 🎛\r\n' + code).encode()
+                (self.left / path).write_bytes(source)
+                for name, line, excerpt in expected:
+                    with self.subTest(path=path, name=name):
+                        lookup = json.loads(subprocess.check_output(
+                            [self.binary, 'find-declaration', path, name, '--root', self.left], timeout=15))
+                        self.assertEqual(lookup, server.call('find_declaration', dict(path=path, name=name)))
+                        hit, = lookup['hits']
+                        first = source.index(excerpt)
+                        self.assertEqual(hit, dict(path=path, excerpt=excerpt.decode(),
+                                                   start_line=line, end_line=line,
+                                                   start_byte=first, end_byte=first + len(excerpt)))
+                outline = self.cli(path)
+                self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                self.assertEqual(outline['source_coverage'], 'complete')
+                self.assertEqual([row['name'] for row in outline['entries']],
+                                 ['f', 'good'] if path == 'ordinary-using.ts' else [])
+
+    def test_using_before_a_line_terminator_can_remain_an_identifier(self):
+        with Stdio(self.binary, self.left) as server:
+            for path, prefix in [('split.ts', b'using'), ('split-await.ts', b'await using')]:
+                with self.subTest(path=path):
+                    source = prefix + b'\r\na: Resource = getResource();\r\nexport function good() {}\r\n'
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    self.assertEqual(outline['source_coverage'], 'complete')
+                    row, = outline['entries']
+                    endpoint(row, source, path, 'good', 'function', None, b'function good() {}')
+                    lookup = json.loads(subprocess.check_output(
+                        [self.binary, 'find-declaration', path, 'a', '--root', self.left], timeout=15))
+                    self.assertEqual(lookup, server.call('find_declaration', dict(path=path, name='a')))
+                    self.assertEqual((lookup['status'], lookup['source_coverage'], lookup['hits']),
+                                     ('missing', 'complete', []))
 
     def test_frozen_shared_declaration_projections(self):
         fixture = json.loads((Path(__file__).resolve().parents[1] /

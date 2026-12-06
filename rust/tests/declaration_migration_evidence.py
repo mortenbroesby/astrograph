@@ -108,6 +108,37 @@ def replay_cache(producer, candidate, scratch, rebuild):
           flush=True)
 
 
+def replay_grammar_cache(repo, revision, candidate, scratch, target, host):
+    relative = Path("src/declarations/registered/grammars/typescript/typescript/src/tree_sitter/parser.h")
+    if not (repo / relative).is_file():
+        return
+    mutant = scratch / "astrograph-grammar-mutant"
+    with checkout(repo, scratch / "grammar-source", revision) as changed:
+        header = changed / relative
+        original = digest(header)
+        with header.open("ab") as stream:
+            stream.write(b"\n/* grammar cache identity probe */\n")
+        assert original != digest(header)
+        assert output("git", "diff", "--name-only", cwd=changed) == relative.as_posix()
+        build(changed, target, host, mutant, "grammar cache mutant")
+    assert digest(mutant) != digest(candidate)
+
+    root = scratch / "source"
+    cache = scratch / "grammar-cache"
+    expected = search(candidate, root, cache, "parsed=1 reused=0")
+    assert search(candidate, root, cache, "parsed=0 reused=1") == expected
+    old = cache_rows(cache)
+    assert len(old) == 1
+    assert search(mutant, root, cache, "parsed=1 reused=0") == expected
+    after = cache_rows(cache)
+    assert old < after and len(after) == 2
+    assert search(mutant, root, cache, "parsed=0 reused=1") == expected
+    assert search(mutant, root, cache, "parsed=1 reused=0", disabled=True) == expected
+    assert cache_rows(cache) == after
+    assert search(candidate, root, cache, "parsed=0 reused=1") == expected
+    print("cache: grammar-only header change reparsed once and preserved the original row", flush=True)
+
+
 def outline(binary, root, fixture):
     return json.loads(output(str(binary), "outline-file", fixture, "--root", str(root), cwd=root))
 
@@ -177,6 +208,7 @@ def main():
                 assert not (producer_checkout / "src/declarations/registered.rs").exists()
                 build(producer_checkout, target, args.rust_host, producer, "Oxc predecessor")
             replay_cache(producer, candidate, scratch, rebuild)
+            replay_grammar_cache(repo, args.revision, candidate, scratch, target, args.rust_host)
         else:
             (scratch / "source").mkdir()
         replay_shift(repo, args.revision, candidate, scratch, target, args.rust_host)
