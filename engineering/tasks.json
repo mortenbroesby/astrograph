@@ -2966,5 +2966,39 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "preserve-multiple-handler-connections",
+    "status": "approved",
+    "depends_on": [
+      "check-restart-citations-after-range-connection",
+      "read-source-restart-connection"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Complete a grounded Restart investigation",
+      "observed_gap": "Ordinary Codex read the exact component ranges but received no verified handler connections because both ranges contained multiple handlers.",
+      "developer_benefit": "See each verified handler connection in the same source range, with separate citable destinations.",
+      "priority": "P0 product implementation for the observed range delivery gap."
+    },
+    "goal": "Return individually verified, bounded handler connections in the actual broader Restart ranges, using one source-ordered response shape through both public adapters.",
+    "acceptance": [
+      "Reproduce the previous product returning exact source with no connections on original lines 96–150 and edited lines 105–155. Through public CLI, MCP and installed Codex verify the original two links and edited one within 4,000 serialized bytes, preserving identical requested source.",
+      "Verify exact handler ownership and active return identity with independent source labels. Reject a swapped adjacent-handler link, a byte-identical inactive target, an unsupported or clipped handler and a directly mutated receiver. Recheck same-server retargeting and isolation across two divergent linked worktrees.",
+      "Reuse shared interpretation and bound candidate work. Keep one stable source-ordered collection of complete links within the byte budget. At a budget that fits only the original range preserve that original result. Retain existing search and single-handler regressions, record actual reply sizes, and leave ordinary citation qualification separate."
+    ],
+    "specs": [
+      "openspec/changes/preserve-multiple-handler-connections/specs/source-range/spec.md"
+    ],
+    "write_roots": [
+      "src/control_source.rs",
+      "src/source_range.rs",
+      "src/response.rs",
+      "src/tools.json",
+      "tests/test_control_source_continuation.py",
+      "benchmarks/frontend-lab/control-source-continuation/read_source_connection_replay.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
