@@ -30,6 +30,7 @@ fn callable(mut node: Node<'_>) -> bool {
         let take_last = match node.kind() {
             "arrow_function" | "function_expression" | "generator_function" => return true,
             "parenthesized_expression"
+            | "instantiation_expression"
             | "as_expression"
             | "satisfies_expression"
             | "non_null_expression" => false,

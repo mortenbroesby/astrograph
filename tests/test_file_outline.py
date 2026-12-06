@@ -129,6 +129,32 @@ class FileOutlineTests(unittest.TestCase):
                     row, = outline['entries']
                     endpoint(row, source, path, 'known', 'function', None, b'function known() { return thing; }')
 
+    def test_instantiated_callable_bindings_keep_outline_spans(self):
+        callable_bindings = (
+            ('identity', b'identity = (function<T>(value: T) { return value; })<number>'),
+            ('arrow', b'arrow = (<T,>(input: T) => input)<string>'),
+        )
+        source = ('// café 梨 🎛\r\n'.encode() + b'export const ' + callable_bindings[0][1] +
+                  b';\r\nexport const existing = factory<number>;\r\nexport const ' +
+                  callable_bindings[1][1] + b';\r\n')
+        with Stdio(self.binary, self.left) as server:
+            for mode in ('ts', 'tsx'):
+                with self.subTest(mode=mode):
+                    path = f'{mode}/callables.{mode}'
+                    (self.left / mode).mkdir()
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    self.assertEqual(outline['source_coverage'], 'complete')
+                    self.assertEqual(outline['entry_count'], len(callable_bindings))
+                    for row, (name, snippet) in zip(outline['entries'], callable_bindings, strict=True):
+                        endpoint(row, source, path, name, 'function', None, snippet)
+                    directory = json.loads(subprocess.check_output(
+                        [self.binary, 'outline-directory', mode, '--root', self.left], timeout=15))
+                    self.assertEqual(directory, server.call('outline_directory', dict(path=mode)))
+                    self.assertEqual(directory['source_coverage'], 'complete')
+                    self.assertEqual(directory['entries'], outline['entries'])
+
     def test_typescript_using_bindings_keep_exact_spans(self):
         cases = {
             'ordinary-using.ts': (
