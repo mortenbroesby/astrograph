@@ -548,6 +548,42 @@ class WorktreeSearchTests(unittest.TestCase):
             read(self.left, left, 13, 30)
             read(self.right, right, 9, 19)
 
+    def test_range_retry_uses_live_linked_checkout(self):
+        path = 'sample.rs'
+        original = '// α\r\n// β\r\n// τέλος'.encode()
+        edited = original + '\r\n// νέα γραμμή'.encode()
+        for root in (self.left, self.right):
+            (root / path).write_bytes(original)
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE='1')
+
+        def verify(root, server, raw, last):
+            args = dict(path=path, start_line=2, end_line=20, max_result_bytes=320)
+            direct = [self.binary, 'read-source', path, '2', '20', '--root', root,
+                      '--max-result-bytes', '320']
+            cli = subprocess.check_output(direct, env=env, timeout=15).rstrip(b'\n')
+            wire = server.result('read_source', args)
+            self.assertLessEqual(len(cli), 320)
+            self.assertLessEqual(len(json.dumps(wire, ensure_ascii=False,
+                                               separators=(',', ':')).encode()), 320)
+            hint = dict(start_line=2, end_line=last)
+            expected = dict(status='unresolved', reason='line range exceeds source', retry_range=hint)
+            self.assertEqual(json.loads(cli), expected)
+            self.assertEqual(json.loads(wire['content'][0]['text']), expected)
+            selected = raw[7:]
+            expected = dict(status='current', path=path, **hint, start_byte=7,
+                            end_byte=len(raw), excerpt=selected.decode())
+            retry = [self.binary, 'read-source', path, '2', str(last), '--root', root,
+                     '--max-result-bytes', '320']
+            self.assertEqual(json.loads(subprocess.check_output(retry, env=env, timeout=15)), expected)
+            self.assertEqual(server.call('read_source', dict(args, **hint)), expected)
+
+        with Stdio(self.binary, self.left, env) as left, Stdio(self.binary, self.right, env) as right:
+            verify(self.left, left, original, 3)
+            verify(self.right, right, original, 3)
+            (self.left / path).write_bytes(edited)
+            verify(self.left, left, edited, 4)
+            verify(self.right, right, original, 3)
+
     def test_range_read_keeps_source_boundaries_and_result_budget(self):
         env = dict(os.environ, ASTROGRAPH_NO_CACHE="1")
         (self.left / "sample.py").write_bytes(b"first line\n" + b'\\' * 180 + b"\n" + b"a" * 4300)

@@ -188,7 +188,7 @@
       "openWorldHint": false,
       "idempotentHint": true
     },
-    "description": "Read exact current source by checkout-relative path and inclusive line range. Includes independently verified, source-ordered handler connections for eligible TSX click handlers contained in the range, subject to the response budget.",
+    "description": "Read exact current source by checkout-relative path and inclusive line range. Includes independently verified, source-ordered handler connections for eligible TSX click handlers contained in the range, subject to the response budget. EOF and excerpt-limit rejections include retry_range when a nonempty whole-line prefix fits. Keep the path and use those start_line and end_line coordinates in the next request. Rejections return metadata only.",
     "inputSchema": {
       "type": "object",
       "properties": {
