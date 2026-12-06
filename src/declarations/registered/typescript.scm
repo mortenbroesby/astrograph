@@ -5,3 +5,9 @@
 (enum_declaration name: (identifier) @name) @definition.type
 (method_signature name: [(property_identifier) (private_property_identifier) (string)] @name) @definition.method_signature
 (abstract_method_signature name: [(property_identifier) (private_property_identifier) (string)] @name) @definition.abstract_method
+
+; The TypeScript grammar exposes a using statement as an assignment or sequence.
+(assignment_expression "using" left: (identifier) @name "=") @definition.using
+(sequence_expression
+  . [(assignment_expression "using") (await_expression (assignment_expression "using"))]
+  (assignment_expression left: (identifier) @name "=") @definition.using)

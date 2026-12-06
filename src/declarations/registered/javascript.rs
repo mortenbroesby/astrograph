@@ -51,6 +51,172 @@ fn callable(mut node: Node<'_>) -> bool {
     }
 }
 
+fn using_statement<'tree>(node: Node<'tree>, source: &str) -> Option<Node<'tree>> {
+    let parent = node.parent()?;
+    let expression = if parent.kind() == "await_expression" {
+        parent
+    } else {
+        node
+    };
+    let parent = expression.parent()?;
+    let (first, statement) = if parent.kind() == "sequence_expression" {
+        (
+            parent
+                .named_children(&mut parent.walk())
+                .find(|child| !child.is_extra())?,
+            parent.parent()?,
+        )
+    } else {
+        (expression, parent)
+    };
+    if statement.kind() != "expression_statement" {
+        return None;
+    }
+    let assignment = if first.kind() == "await_expression" {
+        first
+            .named_children(&mut first.walk())
+            .find(|child| !child.is_extra())?
+    } else {
+        first
+    };
+    let token = assignment.child(0)?;
+    let binding = assignment.child_by_field_name("left")?;
+    // A line terminator separates the contextual keyword from the next
+    // expression. Comments containing a line terminator have the same effect.
+    let gap = &source[token.end_byte()..binding.start_byte()];
+    (token.kind() == "using" && !gap.contains(['\n', '\r', '\u{2028}', '\u{2029}']))
+        .then_some(statement)
+}
+
+fn statement_list(node: Node<'_>) -> bool {
+    matches!(
+        node.kind(),
+        "program" | "statement_block" | "switch_case" | "switch_default"
+    )
+}
+
+fn using_assignment(statement: Node<'_>) -> Option<(Node<'_>, Option<Node<'_>>)> {
+    fn first(node: Node<'_>) -> Option<Node<'_>> {
+        node.named_children(&mut node.walk())
+            .find(|child| !child.is_extra())
+    }
+    let mut expression = first(statement)?;
+    if expression.kind() == "sequence_expression" {
+        expression = first(expression)?;
+    }
+    let await_token = if expression.kind() == "await_expression" {
+        let token = expression
+            .child(0)
+            .filter(|token| token.kind() == "await")?;
+        expression = first(expression)?;
+        Some(token)
+    } else {
+        None
+    };
+    if expression.kind() != "assignment_expression" {
+        return None;
+    }
+    let token = expression
+        .child(0)
+        .filter(|token| token.kind() == "using")?;
+    Some((token, await_token))
+}
+
+fn using_recovery(error: Node<'_>) -> Option<(Node<'_>, Option<Node<'_>>)> {
+    let first = error.child(0)?;
+    if first.kind() == "using" {
+        return Some((first, None));
+    }
+    if first.kind() != "await" {
+        return None;
+    }
+    Some((
+        next_significant_sibling(first).filter(|token| token.kind() == "using")?,
+        Some(first),
+    ))
+}
+
+/// TypeScript's pinned grammar treats typed using declarations as recovered
+/// assignments. Parse equal-width const declarations only at proved statement
+/// positions. The resulting tree's byte offsets still address the input source.
+pub(super) fn repair_typed_using(
+    root: Node<'_>,
+    source: &str,
+    reparse: impl FnOnce(&str) -> Option<tree_sitter::Tree>,
+) -> Option<tree_sitter::Tree> {
+    let mut replacements = Vec::new();
+    let mut cursor = root.walk();
+    loop {
+        let node = cursor.node();
+        if node.has_error() && node.parent().is_some_and(statement_list) {
+            let prefix = match node.kind() {
+                "expression_statement" => using_assignment(node),
+                "ERROR" => using_recovery(node),
+                _ => None,
+            };
+            if let Some((using, await_token)) = prefix
+                && source.get(using.byte_range()) == Some("using")
+                && let Some(next) = next_significant_sibling(using)
+                && !source[using.end_byte()..next.start_byte()]
+                    .contains(['\n', '\r', '\u{2028}', '\u{2029}'])
+            {
+                replacements.push((
+                    using.byte_range(),
+                    await_token.map(|token| token.byte_range()),
+                ));
+            }
+        }
+        if node.has_error() && cursor.goto_first_child() {
+            continue;
+        }
+        while !cursor.goto_next_sibling() {
+            if !cursor.goto_parent() {
+                if replacements.is_empty() {
+                    return None;
+                }
+                let mut adapted = source.to_owned();
+                for (using, await_token) in &replacements {
+                    adapted.replace_range(using.clone(), "const");
+                    if let Some(await_token) = await_token {
+                        adapted.replace_range(await_token.clone(), "     ");
+                    }
+                }
+                let tree = reparse(&adapted)?;
+                return replacements
+                    .iter()
+                    .all(|(using, _)| {
+                        let Some(token) = tree
+                            .root_node()
+                            .descendant_for_byte_range(using.start, using.end)
+                        else {
+                            return false;
+                        };
+                        let Some(declaration) = token.parent() else {
+                            return false;
+                        };
+                        if declaration.kind() != "lexical_declaration"
+                            || declaration.start_byte() != using.start
+                            || !declaration.parent().is_some_and(statement_list)
+                        {
+                            return false;
+                        }
+                        declaration
+                            .named_children(&mut declaration.walk())
+                            .filter(|child| !child.is_extra())
+                            .all(|child| {
+                                child.kind() == "variable_declarator"
+                                    && child
+                                        .child_by_field_name("name")
+                                        .is_some_and(|name| name.kind() == "identifier")
+                                    && child.child_by_field_name("value").is_some()
+                            })
+                    })
+                    .then_some(tree);
+            }
+        }
+    }
+}
+
 fn method_owner(node: Node<'_>) -> Option<Node<'_>> {
     let body = node.parent()?;
     if body.kind() != "class_body" {
@@ -103,6 +269,12 @@ pub(super) fn outline(found: &Match<'_, '_>, source: &str, emit: &mut EmitOutlin
         {
             ("function", None, node.byte_range())
         }
+        "using"
+            if using_statement(node, source).is_some_and(module_declaration)
+                && node.child_by_field_name("right").is_some_and(callable) =>
+        {
+            ("function", None, found.name.start_byte()..node.end_byte())
+        }
         "method" | "method_signature" | "abstract_method" => {
             let Some(owner) = method_owner(node) else {
                 return;
@@ -126,10 +298,13 @@ pub(super) fn outline(found: &Match<'_, '_>, source: &str, emit: &mut EmitOutlin
     emit(&name, kind, owner.as_deref(), span);
 }
 
-pub(super) fn exact(found: &Match<'_, '_>) -> Option<Range<usize>> {
+pub(super) fn exact(found: &Match<'_, '_>, source: &str) -> Option<Range<usize>> {
     let node = found.node;
     match found.kind {
         "function" | "signature" | "class" | "type" | "binding" => Some(node.byte_range()),
+        "using" if using_statement(node, source).is_some() => {
+            Some(found.name.start_byte()..node.end_byte())
+        }
         "method" | "method_signature" if found.name.kind() != "string" => {
             let mut cursor = node.walk();
             let last_decorator = node.children_by_field_name("decorator", &mut cursor).last();

@@ -9,6 +9,9 @@ pub(super) fn valid(root: Node<'_>, source: &str, syntax: SourceType) -> bool {
         let node = cursor.node();
         let accepted = match node.kind() {
             "return_statement" => return_allowed(node, syntax.is_commonjs()),
+            "throw_statement" => throw_on_same_line(node, source),
+            "formal_parameters" => rest_parameter_is_last(node),
+            "variable_declarator" => const_has_initializer(node, syntax),
             "method_definition" => accessor_valid(node, syntax),
             "regex_flags" => valid_flags(&source[node.byte_range()]),
             "jsx_element" => syntax.is_jsx() && matching_jsx_tags(node, source),
@@ -36,6 +39,54 @@ pub(super) fn valid(root: Node<'_>, source: &str, syntax: SourceType) -> bool {
     }
 }
 
+fn throw_on_same_line(node: Node<'_>, source: &str) -> bool {
+    let mut cursor = node.walk();
+    let argument = node
+        .named_children(&mut cursor)
+        .find(|child| !child.is_extra());
+    argument.is_some_and(|argument| {
+        let trivia = &source[node.start_byte() + "throw".len()..argument.start_byte()];
+        !trivia.contains(['\n', '\r', '\u{2028}', '\u{2029}'])
+    })
+}
+
+fn parameter_pattern(parameter: Node<'_>) -> Node<'_> {
+    parameter
+        .child_by_field_name("pattern")
+        .unwrap_or(parameter)
+}
+
+fn rest_parameter_is_last(node: Node<'_>) -> bool {
+    let mut cursor = node.walk();
+    let mut parameters = node
+        .named_children(&mut cursor)
+        .filter(|child| !child.is_extra());
+    !parameters.any(|parameter| parameter_pattern(parameter).kind() == "rest_pattern")
+        || parameters.next().is_none()
+}
+
+fn const_has_initializer(node: Node<'_>, syntax: SourceType) -> bool {
+    if syntax.is_typescript_definition()
+        || node.child_by_field_name("value").is_some()
+        || node
+            .parent()
+            .and_then(|declaration| declaration.child_by_field_name("kind"))
+            .is_none_or(|kind| kind.kind() != "const")
+    {
+        return true;
+    }
+
+    // for-in and for-of use a header binding rather than a variable_declarator.
+    let mut parent = node.parent();
+    while let Some(ancestor) = parent {
+        if ancestor.kind() == "ambient_declaration" {
+            return true;
+        }
+        parent = ancestor.parent();
+    }
+    false
+}
+
 fn matching_jsx_tags(node: Node<'_>, source: &str) -> bool {
     let name = |field| {
         node.child_by_field_name(field)
@@ -57,7 +108,7 @@ fn valid_flags(flags: &str) -> bool {
         }
         seen |= bit;
     }
-    true
+    !(flags.contains('u') && flags.contains('v'))
 }
 
 fn return_allowed(node: Node<'_>, common_js: bool) -> bool {
@@ -100,9 +151,7 @@ fn accessor_valid(node: Node<'_>, source_type: SourceType) -> bool {
         .filter(|child| !child.is_extra())
         .enumerate()
     {
-        let pattern = parameter
-            .child_by_field_name("pattern")
-            .unwrap_or(parameter);
+        let pattern = parameter_pattern(parameter);
         if source_type.is_typescript() && index == 0 && pattern.kind() == "this" {
             continue;
         }
@@ -129,6 +178,128 @@ mod tests {
     fn guarded_forms_match_the_existing_syntax_gate() {
         let cases = [
             ("fixture.js", "const value = /a/z;", false),
+            ("fixture.ts", "export const candidate: number;", false),
+            ("fixture.d.ts", "export const candidate: number;", true),
+            (
+                "fixture.ts",
+                "export declare const candidate: number;",
+                true,
+            ),
+            (
+                "fixture.ts",
+                "declare namespace N { const candidate: number; }",
+                true,
+            ),
+            (
+                "fixture.ts",
+                "namespace N { const candidate: number; }",
+                false,
+            ),
+            (
+                "fixture.ts",
+                "declare module \"named\" { export const candidate: number; }",
+                true,
+            ),
+            (
+                "fixture.ts",
+                "declare global { const candidate: number; }",
+                true,
+            ),
+            (
+                "fixture.d.ts",
+                "function f() { const candidate: number; }",
+                true,
+            ),
+            (
+                "fixture.d.ts",
+                "class C { f() { const candidate: number; } }",
+                true,
+            ),
+            ("fixture.ts", "export let candidate: number;", true),
+            ("fixture.ts", "export var candidate: number;", true),
+            ("fixture.ts", "for (const candidate in object) {}", true),
+            ("fixture.ts", "for (const candidate of data) {}", true),
+            (
+                "fixture.ts",
+                "async function f() { for await (const candidate of data) {} }",
+                true,
+            ),
+            ("fixture.ts", "for (const candidate: number; ; ) {}", false),
+            ("fixture.ts", "for (const { candidate } of data) {}", true),
+            ("fixture.ts", "const yes = 1, no: number;", false),
+            (
+                "fixture.ts",
+                "function a(...rest: unknown[], b: number) {}",
+                false,
+            ),
+            ("fixture.js", "function a(...rest, b) {}", false),
+            (
+                "fixture.ts",
+                "type Fn = (...rest: unknown[], b: number) => void;",
+                false,
+            ),
+            (
+                "fixture.ts",
+                "interface Callable { f(...rest: unknown[], b: number): void }",
+                false,
+            ),
+            (
+                "fixture.ts",
+                "const run = (...rest: unknown[], b: number) => undefined;",
+                false,
+            ),
+            (
+                "fixture.ts",
+                "function a(b: number, /* arg */ ...rest: unknown[] /* tail */) {}",
+                true,
+            ),
+            ("fixture.js", "function a(...rest /* tail */) {}", true),
+            ("fixture.ts", "function a() { throw\n new Error(); }", false),
+            (
+                "fixture.ts",
+                "function a() { throw\r\n new Error(); }",
+                false,
+            ),
+            (
+                "fixture.ts",
+                "function a() { throw /* before\r after */ new Error(); }",
+                false,
+            ),
+            (
+                "fixture.ts",
+                "function a() { throw /* before\u{2028} after */ new Error(); }",
+                false,
+            ),
+            (
+                "fixture.ts",
+                "function a() { throw /* before\u{2029} after */ new Error(); }",
+                false,
+            ),
+            (
+                "fixture.ts",
+                "function a() { throw\u{2028}new Error(); }",
+                false,
+            ),
+            (
+                "fixture.ts",
+                "function a() { throw\u{2029}new Error(); }",
+                false,
+            ),
+            (
+                "fixture.ts",
+                "function a() { throw // before\u{2028}new Error(); }",
+                false,
+            ),
+            (
+                "fixture.ts",
+                "function a() { throw /* before */ new Error(); }",
+                true,
+            ),
+            (
+                "fixture.ts",
+                "function a() { throw (\n new Error()); }",
+                true,
+            ),
             ("fixture.js", "const value = /a/gg;", false),
             ("fixture.js", "const value = /a/gi;", true),
             ("fixture.tsx", "const value = <Box></Other>;", false),
@@ -187,6 +358,13 @@ mod tests {
         ];
         for (path, source, expected) in cases {
             let syntax = SourceType::from_path(path).unwrap();
+            let arena = oxc_allocator::Allocator::default();
+            let baseline = oxc_parser::Parser::new(&arena, source, syntax).parse();
+            assert_eq!(
+                !baseline.panicked && baseline.errors.is_empty(),
+                expected,
+                "Oxc baseline: {path}: {source}"
+            );
             let language = match path {
                 "fixture.ts" | "fixture.d.ts" => tree_sitter_typescript::LANGUAGE_TYPESCRIPT,
                 "fixture.tsx" => tree_sitter_typescript::LANGUAGE_TSX,
