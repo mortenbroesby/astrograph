@@ -33,8 +33,9 @@ As a developer investigating Restart, I can follow the button to its handler, re
 - [x] 3.11 Reproduce the response-encoding gap under the same byte budget. The maximum prefix for the retargeted Restart read ends at line 109 in MCP and 116 in CLI. [Pinned cases](../archive/2026-12-06-guide-serialized-source-range-retry/cases.json)
 - [x] 3.12 Return the correct adapter's retry prefix and prove the suggested read returns exact current source. [Serialized range retry tasks](../archive/2026-12-06-guide-serialized-source-range-retry/tasks.md)
 
-- [x] 3.13 Reproduce the missing link from the returned member to `command` on both Restart checkouts. The existing hierarchy verifies `release` after lookup of the active command. [Pinned cases](../resolve-handler-returned-member/cases.json)
-- [ ] 3.14 Return the verified member declaration and follow the release edge using exact current source. Preserve existing range evidence at its budget. [Returned member story](../resolve-handler-returned-member/tasks.md)
+- [x] 3.13 Reproduce the missing link from the returned member to `command` on both Restart checkouts. The existing hierarchy verifies `release` after lookup of the active command. [Pinned cases](../archive/2026-12-06-resolve-handler-returned-member/cases.json)
+- [x] 3.14 Return the verified member declaration and follow the release edge using exact current source. The merged replay preserved existing range evidence at its previous budget. [Returned member proof](../archive/2026-12-06-resolve-handler-returned-member/tasks.md)
+- [ ] 3.15 Continue from the exact selected declaration when a same-name function shares the file. Reject stale or inexact declaration evidence and preserve existing name-only calls. [Exact hierarchy selection](../select-exact-callee-declaration/tasks.md)
 
 ## 4. Read the implementation in a bounded excerpt
 
