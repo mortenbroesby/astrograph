@@ -2762,7 +2762,7 @@
       "Verify ordinary installed Astrograph Codex launcher exposes existing tools and find_declaration. Replay exact declaration lookup and outgoing relationships against a supported candidate fixture and current edited source through that client."
     ],
     "specs": [
-      "openspec/changes/verify-direct-callees/specs/direct-callees/spec.md"
+      "openspec/changes/archive/2026-12-06-verify-direct-callees/specs/direct-callees/spec.md"
     ],
     "write_roots": [
       "src/call_hierarchy.rs",
@@ -2799,7 +2799,7 @@
       "Verify ordinary installed Astrograph Codex launcher exposes existing tools and find_declaration. Replay exact declaration lookup and outgoing relationships against a supported candidate fixture and current edited source through that client."
     ],
     "specs": [
-      "openspec/changes/verify-direct-callees/specs/direct-callees/spec.md"
+      "openspec/changes/archive/2026-12-06-verify-direct-callees/specs/direct-callees/spec.md"
     ],
     "write_roots": [
       "src/call_hierarchy.rs",
@@ -2822,5 +2822,42 @@
       "candidate": "11611b1984b239770f64447b7393831bf095beb0",
       "pr": 491
     }
+  },
+  {
+    "id": "preserve-bounded-import-return",
+    "status": "approved",
+    "depends_on": [
+      "ship-verified-direct-callees",
+      "pair-control-use-with-handler"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Cite the active Restart hook through a bounded direct import",
+      "observed_gap": "The verified use-site result falls back to unresolved at 4,000 bytes for both retained Restart hooks, losing the return citation.",
+      "developer_benefit": "Cite the active hook return through an existing direct request even when its implementation exceeds the serialized budget.",
+      "priority": "P0 Restart follow-up after exact declaration and direct callees."
+    },
+    "goal": "Keep a proved static return citation and binding available through ordinary bounded MCP use-site import lookup.",
+    "acceptance": [
+      "Use the public MCP operation without the control-source feature flag and an explicit use line. Verify exact use, import, destination and returned statement against independent bytes for supported TS fixtures. Reject unsupported and ambiguous source without inventing returned-object evidence. Preserve the opt-in search continuation behavior.",
+      "Replay the retained original and edited Restart use-site at 4,000 serialized bytes. Through public fixtures verify a full response when it fits, compact resolved evidence with explicit body omission, a bounded fallback when the compact form cannot fit and recovery in the same server. Account for JSON escaping in the response envelope.",
+      "Retarget the hook import in one linked checkout and verify the actual returned-object path and coordinates in both. Show the oracle rejects a disposable wrong endpoint or coordinate shift. Preserve the existing adjacent-handler and Bass checks and run existing gates."
+    ],
+    "specs": [
+      "openspec/changes/preserve-bounded-import-return/specs/bounded-import-return/spec.md"
+    ],
+    "write_roots": [
+      "src/local_import.rs",
+      "src/local_import/returned_object.rs",
+      "src/response.rs",
+      "src/mcp.rs",
+      "src/tools.json",
+      "tests/test_control_source_continuation.py",
+      "rust/tests/worktrees.py",
+      "rust/tests/stdio_contract.py",
+      "docs/retrieval.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]

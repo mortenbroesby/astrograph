@@ -21,6 +21,8 @@ As a developer investigating Restart, I can follow the button to its handler, re
 - [x] 3.2 Pair adjacent controls with their own receivers, verify the new endpoint after an import edit in the same server, and withhold ambiguous relationships. [Implementation and replay](https://github.com/mortenbroesby/astrograph/pull/478)
 - [ ] 3.3 Verify the actual ordinary-agent answer against all six Restart facts on original and edited source and retain Bass as a control. Record missing citations separately from missing tool evidence. Freeze fresh held-out questions before promoting the change. [Agent acceptance](../trace-frontend-behavior/tasks.md#33-complete-the-developer-journey-in-ordinary-codex)
 
+- [ ] 3.4 Preserve the verified binding and return citation in a bounded direct use-site request. [Bounded import evidence](../preserve-bounded-import-return/tasks.md)
+
 ## 4. Read the implementation in a bounded excerpt
 
 As a developer investigating an unfamiliar handler, I can see its implementation and return in the relevant file’s excerpt.
@@ -50,5 +52,5 @@ As a developer who knows a declaration name and its file, I can retrieve its exa
 
 ## 7. Follow what a selected function calls
 
-- [ ] 7.1 Verify the selected function’s direct callees and call sites, including a supported named import and explicit unsupported relationships. [Outgoing story](../verify-direct-callees/tasks.md)
-- [ ] 7.2 Repeat after changing the import in one linked checkout and through the installed Astrograph Codex launcher.
+- [x] 7.1 Verify a selected function’s direct callees and exact call sites for supported local calls, aliases and relative named imports. Report unsupported and ambiguous calls without a guessed destination. [Implementation and independent review](https://github.com/mortenbroesby/astrograph/pull/493) · [Hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/47585719828)
+- [x] 7.2 Verify a changed import in linked checkouts and reject a wrong destination. The installed Astrograph Codex launcher discovers exact declaration lookup and replays outgoing evidence from current source. [Implementation and independent review](https://github.com/mortenbroesby/astrograph/pull/493) · [Hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/47585719828)
