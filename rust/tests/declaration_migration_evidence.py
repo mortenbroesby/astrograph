@@ -79,7 +79,7 @@ def cache_rows(cache):
         return set(db.execute("SELECT key, payload, checksum FROM declarations"))
 
 
-def replay_cache(producer, candidate, scratch, migrating):
+def replay_cache(producer, candidate, scratch, rebuild):
     root, cache = scratch / "source", scratch / "cache"
     root.mkdir()
     source = root / "item.ts"
@@ -97,14 +97,14 @@ def replay_cache(producer, candidate, scratch, migrating):
     print(f"cache: key={expected[0].hex()} payload={expected[1].decode()} checksum={expected[2].hex()}",
           flush=True)
     print(f"cache: predecessor database sha256={digest(cache / 'declarations-v1.sqlite3')}", flush=True)
-    candidate_stats = "parsed=1 reused=0" if migrating else "parsed=0 reused=1"
+    candidate_stats = "parsed=1 reused=0" if rebuild else "parsed=0 reused=1"
     assert search(candidate, root, cache, candidate_stats) == baseline
     after = cache_rows(cache)
-    assert old <= after and len(after) == len(old) + int(migrating)
+    assert old <= after and len(after) == len(old) + int(rebuild)
     assert search(candidate, root, cache, "parsed=0 reused=1") == baseline
     assert search(candidate, root, cache, "parsed=1 reused=0", disabled=True) == baseline
     assert cache_rows(cache) == after
-    print(f"cache: {'preserved predecessor row and added one candidate row' if migrating else 'reused predecessor row'}",
+    print(f"cache: {'preserved predecessor row and added one candidate row' if rebuild else 'reused predecessor row'}",
           flush=True)
 
 
@@ -159,7 +159,13 @@ def main():
     print(f"candidate: sha={args.revision} sha256={digest(candidate)}", flush=True)
     subprocess.run(["git", "merge-base", "--is-ancestor", PRODUCER, args.revision],
                    cwd=repo, check=True, timeout=30)
-    migrating = (repo / "src/declarations/registered.rs").is_file()
+    # The predecessor namespace hashes the exact Cargo lock and declaration engine.
+    # Either may change independently of the Tree-sitter cutover.
+    rebuild = any(
+        output("git", "rev-parse", f"{args.revision}:{name}", cwd=repo)
+        != output("git", "rev-parse", f"{PRODUCER}:{name}", cwd=repo)
+        for name in ("Cargo.lock", "src/declarations.rs")
+    )
     with tempfile.TemporaryDirectory(prefix="astrograph-declaration-evidence-") as directory:
         scratch = Path(directory).resolve()
         target, producer = scratch / "target", scratch / "astrograph-producer"
@@ -170,7 +176,7 @@ def main():
             with checkout(repo, scratch / "producer-source", PRODUCER) as producer_checkout:
                 assert not (producer_checkout / "src/declarations/registered.rs").exists()
                 build(producer_checkout, target, args.rust_host, producer, "Oxc predecessor")
-            replay_cache(producer, candidate, scratch, migrating)
+            replay_cache(producer, candidate, scratch, rebuild)
         else:
             (scratch / "source").mkdir()
         replay_shift(repo, args.revision, candidate, scratch, target, args.rust_host)
