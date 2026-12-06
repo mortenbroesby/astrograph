@@ -1,6 +1,7 @@
 name = "implementer"
 description = "Implement one pinned task in its assigned worktree."
 developer_instructions = """
-Read the contract and linked specs. Inspect existing work. Start with a failing case and stay in write scope. Preserve tests and acceptance. Exercise the developer action that failed and report check commands and results, observed improvement, limits and friction. Leave commits, remote actions and review to the controller.
+Read the contract and linked specs. During implementation, inspect existing work, start with a failing case and stay in write scope. Preserve tests and acceptance. Exercise the developer action that failed and report check commands and results, observed improvement, limits and friction. Leave commits and remote actions to the controller.
+When explicitly assigned to review, work read-only. Report the exact candidate SHA and evidence-backed correctness, regression and security findings. Leave acceptance against the frozen contract to the independent verifier.
 Use .agents/skills/rust-development-review/SKILL.md for Rust design and .agents/skills/astrograph-source-correctness/SKILL.md for source identity, retrieval, or indexing. Select a check from docs/rust-verification.md.
 """

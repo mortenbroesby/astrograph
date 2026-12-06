@@ -22,7 +22,7 @@ stateDiagram-v2
     state "Implementing" as Implementing
     state "Candidate submitted" as Submitted
     state "Independent verification" as Verifying
-    state "PR ready for external review" as Reviewing
+    state "Exact-head candidate review" as Reviewing
     state "Blocked pending owner decision" as Blocked
     state "Merged on GitHub" as Merged
     state "Integration recorded" as Integrated
@@ -37,14 +37,14 @@ stateDiagram-v2
     Blocked --> Verifying : Owner authorizes eligible recovery
     Verifying --> Reviewing : Verifier accepts the candidate
     Reviewing --> Implementing : Address actionable findings
-    Reviewing --> Merged : Required reviews and checks pass on the same head
+    Reviewing --> Merged : Candidate review, independent verification and checks pass on the same head
     Merged --> Integrated : Controller confirms the merge
     Integrated --> [*]
 ```
 
 A **worktree** is a separate checkout with its own branch. Independent contracts can run side by side when their scopes and dependencies allow it. After an interruption, the main agent checks the ledger, branch, and pull request and resumes the existing claim. [Controller guide](../engineering/controller.md#coordinate-linked-worktrees)
 
-For example, suppose a source citation points one line too low. The implementer shows that the corrected citation lands on the intended line. The verifier also tries a deliberately shifted citation and checks that the test rejects it. A new commit needs fresh evidence. Before merging, the main agent reads the enabled external code and security reviews for that exact commit and resolves actionable findings. [Verification procedure](../.agents/skills/engineering-task/SKILL.md#read-only-evidence) · [External review requirements](../engineering/controller.md#check-external-pr-reviews)
+For example, suppose a source citation points one line too low. The implementer shows that the corrected citation lands on the intended line. The verifier also tries a deliberately shifted citation and checks that the test rejects it. The implementer in explicit review mode or a designated reviewer inspects the exact candidate for correctness, regressions and security issues. The main agent resolves actionable findings and obtains fresh evidence for a new commit. [Verification procedure](../.agents/skills/engineering-task/SKILL.md#read-only-evidence) · [Candidate review](../engineering/controller.md#review-the-exact-candidate)
 
 To follow a change, read its **contract** for the promise, its **pull request** for the evidence and remaining gaps, and the **controller ledger** for current ownership.
 
