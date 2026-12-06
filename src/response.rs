@@ -324,11 +324,27 @@ fn bound_evidence(
     if fits(&result, budget) {
         return result;
     }
-    if let Some(object) = value.as_object_mut()
-        && object.remove("verified_handler").is_some()
+    while let Some(handlers) = value
+        .get_mut("verified_handlers")
+        .and_then(Value::as_array_mut)
     {
+        handlers.pop();
+        let retained = !handlers.is_empty();
+        if !retained {
+            value
+                .as_object_mut()
+                .expect("range evidence is an object")
+                .remove("verified_handlers");
+        }
         let range = render(&value);
         if fits(&range, budget) {
+            if retained {
+                value["verified_handlers_omitted"] = json!(true);
+                let marked = render(&value);
+                if fits(&marked, budget) {
+                    return marked;
+                }
+            }
             return range;
         }
     }

@@ -48,8 +48,9 @@ pub(crate) fn read(root: &Path, path: &Path, first: usize, last: usize) -> Value
         "end_byte": end,
         "excerpt": &source[start..end],
     });
-    if let Some(connection) = control_source::range_connection(root, path, &source, start..end) {
-        value["verified_handler"] = connection;
+    let connections = control_source::range_connections(root, path, &source, start..end);
+    if !connections.is_empty() {
+        value["verified_handlers"] = json!(connections);
     }
     value
 }

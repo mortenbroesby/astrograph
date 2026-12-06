@@ -16,7 +16,8 @@ sys.path.insert(0, str(HERE.parents[1]))
 from selected_stdio import Stdio
 
 PATH = 'demos/lunar-lander/index.tsx'
-RANGES = {'original': (108, 174), 'edited': (110, 185)}
+NARROW_RANGES = {'original': (108, 174), 'edited': (110, 185)}
+BROAD_RANGES = {'original': (96, 150), 'edited': (105, 155)}
 BUDGET = 4000
 
 
@@ -35,8 +36,7 @@ def exact(root, endpoint, path):
     return raw[start:end]
 
 
-def expect_connection(root, result, facts):
-    link = result['verified_handler']
+def expect_restart_connection(root, result, facts, link):
     handler, binding = link['handler'], link['local_binding']
     hook_import, returned = link['import'], link['return']
     select = facts['hook-exposes-command']
@@ -55,19 +55,51 @@ def expect_connection(root, result, facts):
     assert exact(root, returned, select['path']) == statement
 
 
-def negative_connections(root, result, facts, inactive):
-    invalid = deepcopy(result)
-    returned = invalid['verified_handler']['return']
-    shifted = returned['start_byte'] + 1
-    for changes in ({'path': inactive}, {'start_byte': shifted}):
-        returned.update(result['verified_handler']['return'] | changes)
-        if 'path' in changes:
-            assert exact(root, returned, inactive) == result['verified_handler']['return']['excerpt'].encode()
+def expect_connections(root, result, facts, expect_neighbor):
+    links = result['verified_handlers']
+    if expect_neighbor:
+        neighbor, restart = links
+        handler, binding = neighbor['handler'], neighbor['local_binding']
+        hook_import, returned = neighbor['import'], neighbor['return']
+        assert handler['start_line'] == handler['end_line'] == 101
+        assert exact(root, handler, PATH) == b'() => void screen.toggle()'
+        assert binding['start_line'] == binding['end_line'] == 50
+        assert exact(root, binding, PATH) == b'screen = useGameScreen()'
+        assert hook_import['path'] == PATH and hook_import['start_line'] == 4
+        assert b'useGameScreen' in exact(root, hook_import, PATH)
+        assert returned['path'] == 'demos/lunar-lander/use-game-screen.ts'
+        assert returned['start_line'] == 50 and b'toggle' in exact(root, returned, returned['path'])
+    else:
+        restart, = links
+    assert (restart['handler']['start_line'], restart['handler']['end_line']) == (111, 114)
+    expect_restart_connection(root, result, facts, restart)
+
+
+def negative_connections(root, result, facts, inactive, expect_neighbor):
+    baseline = result['verified_handlers'][-1]['return']
+    changes = [{'start_byte': baseline['start_byte'] + 1}]
+    if inactive:
+        changes.append({'path': inactive})
+    for change in changes:
+        invalid = deepcopy(result)
+        returned = invalid['verified_handlers'][-1]['return']
+        returned.update(change)
+        if inactive and change.get('path') == inactive:
+            assert exact(root, returned, inactive) == baseline['excerpt'].encode()
         try:
-            expect_connection(root, invalid, facts)
+            expect_connections(root, invalid, facts, expect_neighbor)
         except AssertionError:
             continue
-        raise AssertionError(f'accepted incorrect return evidence: {changes}')
+        raise AssertionError(f'accepted incorrect return evidence: {change}')
+    if expect_neighbor:
+        swapped = deepcopy(result)
+        first, second = swapped['verified_handlers']
+        first['return'], second['return'] = second['return'], first['return']
+        try:
+            expect_connections(root, swapped, facts, expect_neighbor)
+        except AssertionError:
+            return
+        raise AssertionError('accepted two return destinations swapped between handlers')
 
 
 def cli_read(binary, root, first, last, budget, env):
@@ -134,9 +166,10 @@ def installed_result(binary, codex, root, args):
             child.stdout.close()
 
 
-def replay(binary, root, variant, facts, env, baseline, inactive, codex):
-    first, last = RANGES[variant]
+def replay(binary, root, variant, facts, env, baseline, inactive, codex, broad):
+    first, last = (BROAD_RANGES if broad else NARROW_RANGES)[variant]
     args = dict(path=PATH, start_line=first, end_line=last, max_result_bytes=BUDGET)
+    expect_neighbor = broad and variant == 'original'
     with Stdio(str(binary), str(root), env) as server:
         wire = server.result('read_source', args)
         result = json.loads(wire['content'][0]['text'])
@@ -148,21 +181,21 @@ def replay(binary, root, variant, facts, env, baseline, inactive, codex):
         mcp_bytes = len(serialized(wire))
         assert cli_bytes <= BUDGET and mcp_bytes <= BUDGET
         if baseline:
-            assert 'verified_handler' not in result, 'baseline already includes the connection'
+            assert not ({'verified_handler', 'verified_handlers'} & result.keys())
         else:
-            expect_connection(root, result, facts)
-            if inactive:
-                negative_connections(root, result, facts, inactive)
-            original_range = {key: value for key, value in result.items() if key != 'verified_handler'}
+            expect_connections(root, result, facts, expect_neighbor)
+            negative_connections(root, result, facts, inactive, expect_neighbor)
+            original_range = {key: value for key, value in result.items() if key != 'verified_handlers'}
             unlinked = {'content': [{'type': 'text', 'text': serialized(original_range).decode()}]}
             budget = len(serialized(unlinked))
             assert server.result('read_source', args | {'max_result_bytes': budget}) == unlinked
             assert cli_read(binary, root, first, last, len(serialized(original_range)), env)[0] == original_range
         if codex:
             assert installed_result(binary, codex, root, args) == wire
-    return dict(variant=variant, cli_bytes=cli_bytes, mcp_bytes=mcp_bytes, connection=not baseline,
-                installed_codex_matches=bool(codex),
-                rejected_inactive_and_shifted_return=bool(inactive) and not baseline)
+    return dict(variant=variant, line_range=[first,last], cli_bytes=cli_bytes, mcp_bytes=mcp_bytes,
+                connections=len(result.get('verified_handlers',[])), installed_codex_matches=bool(codex),
+                rejected_inactive_return=bool(inactive) and not baseline,
+                rejected_shifted_return=not baseline, rejected_swapped_handler=expect_neighbor and not baseline)
 
 
 def main():
@@ -191,8 +224,9 @@ def main():
             current = subprocess.check_output(['git', 'hash-object', '--no-filters', root / name], text=True)
             assert current.strip() == blob, f'Unexpected labelled bytes in {name}'
         inactive = original if variant == "edited" else None
-        rows.append(replay(args.binary.resolve(), root.resolve(), variant, facts, env,
-                           args.baseline, inactive, args.codex))
+        for broad in ((True,) if args.baseline else (True, False)):
+            rows.append(replay(args.binary.resolve(), root.resolve(), variant, facts, env,
+                               args.baseline, inactive, args.codex, broad))
     print(json.dumps(dict(candidate=args.revision, binary_sha256=sha256(args.binary.read_bytes()).hexdigest(),
                           provider_runs=0, rows=rows), indent=2))
 

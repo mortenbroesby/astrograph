@@ -174,7 +174,7 @@ class Continuation(unittest.TestCase):
             env.pop('ASTROGRAPH_CONTROL_SOURCE', None)
             with Stdio(BINARY, str(root), env) as server, Stdio(BINARY, str(alternate), env) as other:
                 result = server.call('read_source', dict(args, max_result_bytes=4000))
-                link = result['verified_handler']
+                link, = result['verified_handlers']
                 self.assertEqual(link['return']['path'], 'active.ts')
                 self.assertEqual(link['return']['excerpt'], 'return { act };')
                 self.assertEqual(link['local_binding']['excerpt'], 'ui = controls()')
@@ -185,19 +185,19 @@ class Continuation(unittest.TestCase):
                     raw = path.read_bytes()
                     self.assertEqual(raw[anchor['start_byte']:anchor['end_byte']], anchor['excerpt'].encode())
                     self.assertEqual(anchor['start_line'], 1 + raw[:anchor['start_byte']].count(b'\n'))
-                for first, last in ((6, 6), (7, 7), (6, 8)):
+                for first, last in ((6, 6), (7, 7)):
                     with self.subTest(first=first, last=last):
                         ordinary = server.call('read_source', dict(args, start_line=first, end_line=last))
                         self.assertEqual(ordinary['status'], 'current')
-                        self.assertNotIn('verified_handler', ordinary)
-                range_only = {key: value for key, value in result.items() if key != 'verified_handler'}
+                        self.assertNotIn('verified_handlers', ordinary)
+                range_only = {key: value for key, value in result.items() if key != 'verified_handlers'}
                 unlinked = dict(content=[dict(type='text', text=json.dumps(
                     range_only, ensure_ascii=False, separators=(',', ':')))])
                 tight = max(320, len(json.dumps(unlinked, ensure_ascii=False, separators=(',', ':')).encode()))
                 self.assertEqual(server.call('read_source', dict(args, max_result_bytes=tight)), range_only)
                 file.write_bytes(panel.replace("'./active'", "'./edited'").encode())
-                next_link = server.call('read_source', args)['verified_handler']
-                alternate_link = other.call('read_source', args)['verified_handler']
+                next_link, = server.call('read_source', args)['verified_handlers']
+                alternate_link, = other.call('read_source', args)['verified_handlers']
                 self.assertEqual(next_link['return']['path'], 'edited.ts')
                 self.assertEqual(alternate_link['return']['path'], 'active.ts')
                 self.assertEqual(next_link['return']['excerpt'], alternate_link['return']['excerpt'])
@@ -213,7 +213,7 @@ class Continuation(unittest.TestCase):
                 for changed in rejected:
                     with self.subTest(source=changed):
                         file.write_bytes(changed.encode())
-                        self.assertNotIn('verified_handler', server.call('read_source', args))
+                        self.assertNotIn('verified_handlers', server.call('read_source', args))
                 file.write_bytes(panel.encode())
                 for body in ('if (flag) return { act }; return { act };',
                              'return { ...other, act };',
@@ -222,10 +222,74 @@ class Continuation(unittest.TestCase):
                              'return { unrelated };'):
                     with self.subTest(return_body=body):
                         (root / 'active.ts').write_text(f'export function controls() {{ {body} }}')
-                        self.assertNotIn('verified_handler', server.call('read_source', args))
+                        self.assertNotIn('verified_handlers', server.call('read_source', args))
                 (root / 'active.ts').write_bytes(hook)
                 (root / 'active.tsx').write_bytes(hook)
-                self.assertNotIn('verified_handler', server.call('read_source', args))
+                self.assertNotIn('verified_handlers', server.call('read_source', args))
+
+    def test_range_links_independent_handlers_in_source_order(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'first.ts').write_text('export function first() { return { act }; }')
+            (root / 'second.ts').write_text('export function second() { return { play }; }')
+            header = ("import { first } from './first';\n"
+                      "import { second } from './second';\n"
+                      "function Panel() { const a = first(); const b = second();\n"
+                      " return <>\n")
+            left = " <button onClick={() => a.act()}>First</button>\n"
+            unsupported = " <button onClick={() => unknown()}>Other</button>\n"
+            right = " <button onClick={() => b.play()}>Second</button>\n"
+            clipped = " <button onClick={() =>\n"
+            footer = " </>; }\n"
+            panel = root / 'panel.tsx'
+            panel.write_text(header + left + unsupported + right + clipped + " a.act()}>Clipped</button>\n" + footer)
+            env = dict(os.environ, ASTROGRAPH_NO_CACHE='1')
+            env.pop('ASTROGRAPH_CONTROL_SOURCE', None)
+            args = dict(path='panel.tsx', start_line=4, end_line=8)
+            with Stdio(BINARY, folder, env) as server:
+                result = server.call('read_source', args)
+                rows = result['verified_handlers']
+                self.assertEqual([(x['handler']['start_line'], x['return']['path']) for x in rows],
+                                 [(5, 'first.ts'), (7, 'second.ts')])
+                self.assertEqual([x['local_binding']['excerpt'] for x in rows], ['a = first()', 'b = second()'])
+                self.assertEqual(result['excerpt'], " return <>\n" + left + unsupported + right + clipped)
+                plain = {key: value for key, value in result.items() if key != 'verified_handlers'}
+                prefix = dict(plain, verified_handlers=rows[:1])
+                def wire_size(value):
+                    text = json.dumps(value, ensure_ascii=False, separators=(',', ':'))
+                    return len(json.dumps(dict(content=[dict(type='text', text=text)]),
+                                          ensure_ascii=False, separators=(',', ':')).encode())
+                # One complete entry fits. The omission marker is optional at this boundary.
+                self.assertEqual(server.call('read_source', dict(args, max_result_bytes=wire_size(prefix))), prefix)
+                marked = dict(prefix, verified_handlers_omitted=True)
+                self.assertEqual(server.call('read_source', dict(args, max_result_bytes=wire_size(marked))), marked)
+                self.assertEqual(server.call('read_source', dict(args, max_result_bytes=wire_size(plain))), plain)
+                # The CLI charges its direct JSON rather than the MCP envelope.
+                for expected in (prefix, marked, plain):
+                    budget = max(320, len(json.dumps(expected, ensure_ascii=False, separators=(',', ':')).encode()))
+                    reply = subprocess.run(
+                        [BINARY, 'read-source', '--root', folder, '--max-result-bytes', str(budget),
+                         'panel.tsx', '4', '8'], env=env, capture_output=True, check=True)
+                    self.assertEqual(json.loads(reply.stdout), expected)
+                    self.assertLessEqual(len(reply.stdout.rstrip(b'\n')), budget)
+
+                # Reject only the mutated receiver; its independent neighbor survives.
+                panel.write_text((header + left + unsupported + right + footer).replace(
+                    'const a = first();', 'const a = first(); a.act = replacement;'))
+                surviving = server.call('read_source', args)
+                self.assertEqual([(x['handler']['start_line'], x['return']['path'])
+                                  for x in surviving['verified_handlers']], [(7, 'second.ts')])
+
+                # Seven valid attributes still yield only the first six connections.
+                panel.write_text(header + left * 7 + footer)
+                repeated = server.call('read_source', dict(path='panel.tsx', start_line=4, end_line=12))
+                self.assertEqual([x['handler']['start_line'] for x in repeated['verified_handlers']],
+                                 list(range(5, 11)))
+                # Unsupported candidates count toward the analysis bound as well.
+                panel.write_text(header + unsupported * 6 + right + footer)
+                bounded = server.call('read_source', dict(path='panel.tsx', start_line=4, end_line=12))
+                self.assertNotIn('verified_handlers', bounded)
+                self.assertEqual(bounded['excerpt'], ' return <>\n' + unsupported * 6 + right + footer)
 
     def test_range_withholds_written_receiver_members(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -272,7 +336,7 @@ class Continuation(unittest.TestCase):
                         self.assertEqual(raw[result['start_byte']:result['end_byte']],
                                          result['excerpt'].encode())
                         self.assertEqual(result['excerpt'], source.splitlines(keepends=True)[3])
-                        self.assertEqual('verified_handler' in result, mutation in controls)
+                        self.assertEqual('verified_handlers' in result, mutation in controls)
                         self.assertLessEqual(len(json.dumps(wire, ensure_ascii=False,
                                                            separators=(',', ':')).encode()), 4000)
                         # Search's opt-in evidence retains its existing source-use semantics.

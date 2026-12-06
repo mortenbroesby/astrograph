@@ -268,6 +268,8 @@ fn returned_properties_cover_handler(
     found
 }
 
+const MAX_HANDLER_CANDIDATES: usize = 6;
+
 enum HandlerSelection<'a> {
     Occurrences(&'a [Range<usize>]),
     Range(Range<usize>),
@@ -311,26 +313,17 @@ fn selected_actions(
                 matched.contains(&(name.start as usize..name.end as usize))
                     && expression(attribute).is_some()
             })
-            .take(6)
+            .take(MAX_HANDLER_CANDIDATES)
             .filter_map(verify)
             .collect(),
-        HandlerSelection::Range(range) => {
-            let mut overlapping = attributes.filter(|attribute| {
+        HandlerSelection::Range(range) => attributes
+            .filter(|attribute| {
                 let span = attribute.span();
-                (span.start as usize) < range.end && range.start < span.end as usize
-            });
-            let Some(attribute) = overlapping.next() else {
-                return Vec::new();
-            };
-            let span = attribute.span();
-            if overlapping.next().is_some()
-                || (span.start as usize) < range.start
-                || span.end as usize > range.end
-            {
-                return Vec::new();
-            }
-            verify(attribute).into_iter().collect()
-        }
+                range.start <= span.start as usize && span.end as usize <= range.end
+            })
+            .take(MAX_HANDLER_CANDIDATES)
+            .filter_map(verify)
+            .collect(),
     };
     if !actions.is_empty() && search::read_source(root, path).as_deref() != Some(source) {
         return Vec::new();
@@ -363,16 +356,26 @@ pub(crate) fn actions(root: &Path, hit: &search::Hit, occurrences: bool) -> Vec<
     )
 }
 
-pub(crate) fn range_connection(
+pub(crate) fn range_connections(
     root: &Path,
     path: &Path,
     source: &str,
     range: Range<usize>,
-) -> Option<Value> {
-    if !is_handler_source(path) || !source.get(range.clone())?.contains("onClick") {
-        return None;
+) -> Vec<Value> {
+    if !is_handler_source(path)
+        || !source
+            .get(range.clone())
+            .is_some_and(|excerpt| excerpt.contains("onClick"))
+    {
+        return Vec::new();
     }
-    let mut action = selected_actions(root, path, source, HandlerSelection::Range(range)).pop()?;
+    selected_actions(root, path, source, HandlerSelection::Range(range))
+        .into_iter()
+        .filter_map(range_connection)
+        .collect()
+}
+
+fn range_connection(mut action: Value) -> Option<Value> {
     let returned = action.get_mut("returned_object")?.take();
     let mut handler = action.get_mut("handler")?.take();
     let mut binding = action.get_mut("local_binding")?.take();
@@ -419,13 +422,19 @@ mod tests {
             "export function controls() { return { act }; }",
         )?;
         std::fs::write(root.join(path), source)?;
-        assert!(range_connection(&root, path, source, 0..source.len()).is_some());
+        assert_eq!(
+            range_connections(&root, path, source, 0..source.len()).len(),
+            1
+        );
         // A same-length current edit must invalidate even an otherwise valid
         // snapshot with unchanged handler and binding coordinates.
         let edited = source.replace("function Panel", "function Other");
         std::fs::write(root.join(path), &edited)?;
-        assert!(range_connection(&root, path, source, 0..source.len()).is_none());
-        assert!(range_connection(&root, path, &edited, 0..edited.len()).is_some());
+        assert!(range_connections(&root, path, source, 0..source.len()).is_empty());
+        assert_eq!(
+            range_connections(&root, path, &edited, 0..edited.len()).len(),
+            1
+        );
         std::fs::remove_dir_all(root)?;
         Ok(())
     }
