@@ -25,7 +25,8 @@ As a developer investigating Restart, I can follow the button to its handler, re
 
 - [x] 3.5 Independently grade the three ordinary acceptance runs. Both Restart answers cited two of six facts. Bass cited four of five. Exact tool outputs supplied eight of the nine uncited facts. [Merged report](https://github.com/mortenbroesby/astrograph/pull/497)
 - [x] 3.6 Return one verified handler-to-return connection in the range read used by both Restart sessions. Original and retargeted imports passed independent and exact merged-tree replay through both adapters and installed Codex. [Product implementation](https://github.com/mortenbroesby/astrograph/pull/499) · [Archived tasks](../archive/2026-12-06-read-source-restart-connection/tasks.md)
-- [ ] 3.7 Run the existing three-case ordinary acceptance after the merged range change. Record full citations, the route to the new evidence, and any material facts still missing from the response or answer. [Standing acceptance](../../specs/ordinary-restart-acceptance/spec.md)
+- [x] 3.7 Run the existing three-case ordinary acceptance after the merged range change. Both Restart sessions selected broad ranges with multiple handlers and received zero connections. The exact citation check credited 2/6, 0/6 and 4/5 across the three attempts. [Merged outcome](https://github.com/mortenbroesby/astrograph/pull/501)
+- [ ] 3.8 Return independently verified connections in the broader ranges used in the observed sessions. Prove handler ownership, retargeting and bounded response behavior before repeating the ordinary citation check. [Product tasks](../preserve-multiple-handler-connections/tasks.md)
 
 ## 4. Read the implementation in a bounded excerpt
 
