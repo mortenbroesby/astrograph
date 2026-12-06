@@ -3201,5 +3201,27 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "guide-source-range-retry",
+    "status": "approved",
+    "depends_on": ["check-restart-citations-with-multiple-handler-links"],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Recover from a rejected source read in one informed retry",
+      "observed_gap": "The retained ordinary sessions saw four EOF rejections and three excerpt-cap rejections. An original Restart request tried three end lines before reading the 117-line hook.",
+      "developer_benefit": "Retry a valid range immediately and recover exact source without guessing another end line.",
+      "priority": "P0 grounded-investigation friction observed in three pinned ordinary cases."
+    },
+    "goal": "Return a bounded current-source retry range from the shared CLI and MCP source reader when a nonempty whole-line prefix exists.",
+    "acceptance": [
+      "Replay all seven captured EOF and excerpt-size rejections through CLI and MCP. Preserve each unresolved reason, withhold excerpts and handler links, and return the independently labelled longest valid whole-line prefix. Read each recommended range under its captured response budget and verify the exact bytes and coordinates.",
+      "Verify a same-server edit and a separate original linked checkout with different line bounds and exact UTF-8/CRLF source. Omit a hint for an unavailable path, invalid range, start past EOF, or an overlarge first line, and keep the serialized rejection within the requested budget.",
+      "Preserve exact successful source ranges, existing verified handler links, and the frozen tool inventory. Document that a hint guides the next request and keep final-answer citation completeness open. Verify the product regression with recorded tool requests and exact source evidence."
+    ],
+    "specs": ["openspec/changes/guide-source-range-retry/specs/source-range/spec.md"],
+    "write_roots": ["src/source_range.rs", "src/tools.json", "rust/tests/worktrees.py", "rust/tests/stdio_contract.py", "tests/test_source_range_retry.py", "tests/test_codex_launcher.py", "docs/cli.md"],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
