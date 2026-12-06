@@ -30,6 +30,9 @@ As a developer investigating Restart, I can follow the button to its handler, re
 - [x] 3.9 Grade the ordinary multi-handler follow-up. Both Restart answers missed exact citations despite source delivery. Bass achieved 5/5. The edited Restart tool result carried the verified active hook return. [Merged result](https://github.com/mortenbroesby/astrograph/pull/514)
 - [x] 3.10 Return actionable retry coordinates for the rejected range reads and verify each suggested request against exact current source. [Range recovery tasks](../archive/2026-12-06-guide-source-range-retry/tasks.md)
 
+- [x] 3.11 Reproduce the response-encoding gap under the same byte budget. The maximum prefix for the retargeted Restart read ends at line 109 in MCP and 116 in CLI. [Pinned cases](../guide-serialized-source-range-retry/cases.json)
+- [ ] 3.12 Return the correct adapter's retry prefix and prove the suggested read returns exact current source. [Serialized range retry tasks](../guide-serialized-source-range-retry/tasks.md)
+
 ## 4. Read the implementation in a bounded excerpt
 
 As a developer investigating an unfamiliar handler, I can see its implementation and return in the relevant file’s excerpt.
@@ -42,8 +45,8 @@ As a developer investigating an unfamiliar handler, I can see its implementation
 - [x] 4.6 [Read a known path and range directly](../archive/2026-12-06-read-bounded-source-range/tasks.md) through CLI and MCP. Verified Rust and Python source bytes across linked worktrees and edits, bounded failures, and the edited source through installed Codex. A shifted byte offset failed the regression. [Implementation and independent review](https://github.com/mortenbroesby/astrograph/pull/486) · [Hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/47581046480)
 - [ ] 4.7 Check held-out expression, declaration and bounded-body questions before broadening the excerpt policy.
 
-- [x] 4.8 Freeze seven source-labelled cases. Reproduce the four correct-file misses and confirm that the labelled FastAPI condition fits the original response budget. [Baseline cases](../select-complete-search-evidence/cases.json)
-- [ ] 4.9 Recover the FastAPI condition and additional held-out evidence under the same limits and file order. Verify existing literal, test and source-freshness controls. [Excerpt selection story](../select-complete-search-evidence/tasks.md)
+- [x] 4.8 Freeze seven source-labelled cases. Reproduce the four correct-file misses and confirm that the labelled FastAPI condition fits the original response budget. [Baseline cases](../archive/2026-12-06-select-complete-search-evidence/cases.json)
+- [x] 4.9 Recover the FastAPI condition and additional held-out evidence under the same limits and file order. Verify existing literal, test and source-freshness controls. [Excerpt selection story](../archive/2026-12-06-select-complete-search-evidence/tasks.md)
 
 ## 5. Maintain permanent comparative evidence
 

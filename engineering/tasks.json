@@ -3285,13 +3285,49 @@
       "Verify the original miss and an incorrect-source control against the same oracle. Pass independent review and exact-head CI. Record measured source coverage without claiming agent effectiveness or comparative cost."
     ],
     "specs": [
-      "openspec/changes/select-complete-search-evidence/specs/search-source-coverage/spec.md",
-      "openspec/changes/select-complete-search-evidence/cases.json"
+      "openspec/changes/archive/2026-12-06-select-complete-search-evidence/specs/search-source-coverage/spec.md",
+      "openspec/changes/archive/2026-12-06-select-complete-search-evidence/cases.json"
     ],
     "write_roots": [
       "src/search.rs",
       "rust/tests/worktrees.py",
       "tests/test_lexical_excerpt_selection.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "guide-serialized-source-range-retry",
+    "status": "approved",
+    "depends_on": [
+      "guide-source-range-retry"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Recover an exact source prefix after a serialized response rejection",
+      "observed_gap": "The edited Restart component at a 4000-byte limit rejects lines 1\u2013120 in both adapters without retry coordinates. MCP fits 1\u2013109 and CLI fits 1\u2013116. Quoted UTF-8 CRLF produces a second adapter-specific split.",
+      "developer_benefit": "Make one informed next request for exact current source under the same adapter's budget.",
+      "priority": "P0 bounded source reliability for grounded investigations. Final Restart citation completeness remains open."
+    },
+    "goal": "Give exact whole-line retry coordinates when an otherwise valid source result exceeds the same adapter's serialized response budget.",
+    "acceptance": [
+      "Through actual CLI and MCP requests, reproduce the frozen Restart and quoted-source rejections and return each independently labelled maximum prefix under the original byte limit. Keep the requested start and reason and withhold source and optional handler evidence from the rejection. Reissue each hint and verify exact UTF-8 bytes and coordinates. Reject one line past each hint.",
+      "Omit retry coordinates when the first complete line cannot fit. Verify an edited linked worktree uses current source and its own byte limits. Preserve successful source reads, verified handler evidence and the existing EOF and source-cap cases.",
+      "Keep the exact current snapshot and adapter encoder authoritative. Pass independent verification, an adapter-specific wrong-endpoint control and exact-head CI before integration."
+    ],
+    "specs": [
+      "openspec/changes/guide-serialized-source-range-retry/specs/source-range/spec.md",
+      "openspec/changes/guide-serialized-source-range-retry/cases.json"
+    ],
+    "write_roots": [
+      "src/response.rs",
+      "src/source_range.rs",
+      "src/direct_cli.rs",
+      "src/mcp.rs",
+      "src/tools.json",
+      "tests/test_source_range_retry.py",
+      "rust/tests/worktrees.py",
+      "docs/cli.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
