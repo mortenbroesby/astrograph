@@ -1,7 +1,8 @@
 use std::{borrow::Cow, collections::HashSet};
 
-use oxc_span::SourceType;
 use tree_sitter::Node;
+
+use crate::declarations::Dialect;
 
 use super::javascript::{
     class_statement_parent, first_nontrivia, import_key, module_export_name, valid_identifier_name,
@@ -10,7 +11,7 @@ use super::javascript::{
 
 /// Tree-sitter accepts these forms without recovery nodes. Reject them where
 /// the previous Oxc declaration parser reported syntax errors.
-pub(super) fn valid(root: Node<'_>, source: &str, syntax: SourceType) -> bool {
+pub(super) fn valid(root: Node<'_>, source: &str, syntax: Dialect) -> bool {
     let mut cursor = root.walk();
     let mut needs_module = false;
     let mut labels_need_script = false;
@@ -220,7 +221,7 @@ fn has_same_line_word_operand(node: Node<'_>, source: &str, keyword: &str) -> bo
     })
 }
 
-fn await_context_allowed(node: Node<'_>, syntax: SourceType, needs_module: &mut bool) -> bool {
+fn await_context_allowed(node: Node<'_>, syntax: Dialect, needs_module: &mut bool) -> bool {
     if enclosing_keyword_context(node, "async").unwrap_or(syntax.is_module()) {
         return true;
     }
@@ -956,7 +957,7 @@ fn rest_parameter_is_last(node: Node<'_>) -> bool {
     next.is_some_and(|sibling| sibling.kind() == ")")
 }
 
-fn const_has_initializer(node: Node<'_>, syntax: SourceType) -> bool {
+fn const_has_initializer(node: Node<'_>, syntax: Dialect) -> bool {
     if syntax.is_typescript_definition()
         || node.child_by_field_name("value").is_some()
         || node
@@ -978,12 +979,7 @@ fn const_has_initializer(node: Node<'_>, syntax: SourceType) -> bool {
     false
 }
 
-fn contextual_using_allowed(
-    node: Node<'_>,
-    root: Node<'_>,
-    source: &str,
-    syntax: SourceType,
-) -> bool {
+fn contextual_using_allowed(node: Node<'_>, root: Node<'_>, source: &str, syntax: Dialect) -> bool {
     let Some(token) = node.child(0).filter(|token| token.kind() == "using") else {
         return true;
     };
@@ -1039,7 +1035,7 @@ fn recovered_await_using_allowed(
     node: Node<'_>,
     root: Node<'_>,
     source: &str,
-    syntax: SourceType,
+    syntax: Dialect,
 ) -> bool {
     let Some(identifier) = node
         .named_children(&mut node.walk())
@@ -1073,7 +1069,7 @@ fn recovered_await_using_allowed(
                 .any(|child| matches!(child.kind(), "import_statement" | "export_statement")))
 }
 
-fn await_expression_allowed(statement: Node<'_>, root: Node<'_>, syntax: SourceType) -> bool {
+fn await_expression_allowed(statement: Node<'_>, root: Node<'_>, syntax: Dialect) -> bool {
     let mut parent = statement.parent();
     while let Some(ancestor) = parent {
         match ancestor.kind() {
@@ -1143,7 +1139,7 @@ fn return_allowed(node: Node<'_>, common_js: bool) -> bool {
     common_js
 }
 
-fn accessor_valid(node: Node<'_>, source_type: SourceType) -> bool {
+fn accessor_valid(node: Node<'_>, source_type: Dialect) -> bool {
     let mut cursor = node.walk();
     let accessor = node.children(&mut cursor).find_map(|child| {
         (!child.is_named() && matches!(child.kind(), "get" | "set")).then_some(child.kind())
@@ -1441,9 +1437,10 @@ mod tests {
             ("fixture.tsx", "class C { get(input: number) {} }", true),
         ];
         for (path, source, expected) in cases {
-            let syntax = SourceType::from_path(path).unwrap();
+            let syntax = Dialect::from_path(std::path::Path::new(path)).unwrap();
             let arena = oxc_allocator::Allocator::default();
-            let baseline = oxc_parser::Parser::new(&arena, source, syntax).parse();
+            let baseline_syntax = oxc_span::SourceType::from_path(path).unwrap();
+            let baseline = oxc_parser::Parser::new(&arena, source, baseline_syntax).parse();
             assert_eq!(
                 !baseline.panicked && baseline.errors.is_empty(),
                 expected,
