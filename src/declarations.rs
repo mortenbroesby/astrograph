@@ -35,7 +35,7 @@ enum Context<'a> {
     Other,
 }
 
-struct Collector<'s, 'a> {
+struct Collector<'s, 'a, 'e> {
     source: &'s str,
     comments: &'s [Comment],
     line_starts: Vec<u32>,
@@ -43,10 +43,10 @@ struct Collector<'s, 'a> {
     records: Vec<Declaration>,
     contexts: Vec<Context<'a>>,
     collect_spans: bool,
-    emit: &'s mut EmitOutline<'s>,
+    emit: Option<&'e mut EmitOutline<'e>>,
 }
 
-impl Collector<'_, '_> {
+impl Collector<'_, '_, '_> {
     fn module_declaration(&self) -> bool {
         matches!(
             self.contexts.last(),
@@ -55,7 +55,9 @@ impl Collector<'_, '_> {
     }
 
     fn outline_row(&mut self, name: &str, kind: &'static str, parent: Option<&str>, span: Span) {
-        (self.emit)(name, kind, parent, span.start as usize..span.end as usize);
+        if let Some(emit) = &mut self.emit {
+            emit(name, kind, parent, span.start as usize..span.end as usize);
+        }
     }
 
     fn collect(&mut self, kind: AstKind<'_>) {
@@ -174,7 +176,7 @@ impl Collector<'_, '_> {
     }
 }
 
-impl Collector<'_, '_> {
+impl Collector<'_, '_, '_> {
     // Skip trivia only at a known syntactic boundary, e.g. after `declare`.
     fn next_token(&self, mut offset: u32) -> u32 {
         loop {
@@ -209,9 +211,45 @@ fn property_name(key: &PropertyKey<'_>) -> Option<Span> {
     }
 }
 
-impl<'a> Visit<'a> for Collector<'_, 'a> {
+impl<'a> Visit<'a> for Collector<'_, 'a, '_> {
+    fn visit_statement(&mut self, statement: &Statement<'a>) {
+        if self.collect_spans
+            || matches!(
+                statement,
+                Statement::FunctionDeclaration(_)
+                    | Statement::ClassDeclaration(_)
+                    | Statement::VariableDeclaration(_)
+                    | Statement::ExportNamedDeclaration(_)
+                    | Statement::ExportDefaultDeclaration(_)
+            )
+        {
+            oxc_ast_visit::walk::walk_statement(self, statement);
+        }
+    }
+
+    fn visit_function_body(&mut self, body: &FunctionBody<'a>) {
+        if self.collect_spans {
+            oxc_ast_visit::walk::walk_function_body(self, body);
+        }
+    }
+
+    fn visit_expression(&mut self, expression: &Expression<'a>) {
+        if self.collect_spans {
+            oxc_ast_visit::walk::walk_expression(self, expression);
+        }
+    }
+
+    fn visit_class_element(&mut self, element: &ClassElement<'a>) {
+        if self.collect_spans || matches!(element, ClassElement::MethodDefinition(_)) {
+            oxc_ast_visit::walk::walk_class_element(self, element);
+        }
+    }
+
     fn enter_node(&mut self, kind: AstKind<'a>) {
         self.collect(kind);
+        if self.emit.is_none() {
+            return;
+        }
         let context = match kind {
             AstKind::Program(_) => Context::Module,
             AstKind::ExportNamedDeclaration(_) | AstKind::ExportDefaultDeclaration(_)
@@ -256,14 +294,14 @@ pub(crate) fn source_type(path: &Path) -> Option<SourceType> {
 }
 
 fn extract(source: &str, syntax: SourceType, collect_spans: bool) -> Declarations {
-    extract_projected(source, Some(syntax), collect_spans, &mut |_, _, _, _| {})
+    extract_projected(source, Some(syntax), collect_spans, None)
 }
 
-fn extract_projected<'s>(
-    source: &'s str,
+fn extract_projected<'e>(
+    source: &str,
     syntax: Option<SourceType>,
     collect_spans: bool,
-    emit: &'s mut EmitOutline<'s>,
+    mut emit: Option<&'e mut EmitOutline<'e>>,
 ) -> Declarations {
     let Some(syntax) = syntax else {
         let line_starts = collect_spans.then(|| {
@@ -273,12 +311,14 @@ fn extract_projected<'s>(
         });
         let mut records = Vec::new();
         python_definitions(source, |name, kind, parent, span| {
-            emit(
-                &source[name.clone()],
-                kind,
-                parent.clone().map(|p| &source[p]),
-                span.clone(),
-            );
+            if let Some(emit) = &mut emit {
+                emit(
+                    &source[name.clone()],
+                    kind,
+                    parent.clone().map(|p| &source[p]),
+                    span.clone(),
+                );
+            }
             if let Some(line_starts) = &line_starts {
                 records.push(Declaration {
                     first_line: line_starts.partition_point(|&offset| offset <= span.start),
@@ -295,9 +335,16 @@ fn extract_projected<'s>(
     if parsed.panicked || !parsed.errors.is_empty() {
         return None;
     }
-    let line_starts = std::iter::once(0)
-        .chain(source.match_indices('\n').map(|(i, _)| (i + 1) as u32))
-        .collect();
+    if !collect_spans && emit.is_none() {
+        return Some(Vec::new());
+    }
+    let line_starts = if collect_spans {
+        std::iter::once(0)
+            .chain(source.match_indices('\n').map(|(i, _)| (i + 1) as u32))
+            .collect()
+    } else {
+        Vec::new()
+    };
     let mut collector = Collector {
         source,
         comments: &parsed.program.comments,
@@ -319,7 +366,7 @@ fn is_python(path: &Path) -> bool {
 }
 
 fn extract_source(source: &str, syntax: Option<SourceType>, collect_spans: bool) -> Declarations {
-    extract_projected(source, syntax, collect_spans, &mut |_, _, _, _| {})
+    extract_projected(source, syntax, collect_spans, None)
 }
 
 pub(crate) fn outline<'s>(
@@ -327,7 +374,7 @@ pub(crate) fn outline<'s>(
     syntax: Option<SourceType>,
     emit: &'s mut EmitOutline<'s>,
 ) -> Option<()> {
-    extract_projected(source, syntax, false, emit).map(|_| ())
+    extract_projected(source, syntax, false, Some(emit)).map(|_| ())
 }
 
 /// The Python outline subset, shared with exact-name discovery. All ranges
@@ -648,14 +695,14 @@ mod tests {
             source,
             Some(SourceType::ts()),
             true,
-            &mut |name, kind, parent, span| {
+            Some(&mut |name, kind, parent, span| {
                 rows.push((
                     name.to_owned(),
                     kind,
                     parent.map(str::to_owned),
                     source[span].to_owned(),
                 ));
-            },
+            }),
         )
         .expect("valid fixture");
         assert_eq!(
