@@ -3798,6 +3798,38 @@
     "attempt_seconds": 1800
   },
   {
+    "id": "verify-tree-sitter-named-import-use-sites",
+    "status": "approved",
+    "depends_on": [
+      "use-tree-sitter-named-import-browsing"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Follow a named TypeScript import from its verified use",
+      "observed_gap": "Ordinary browsing uses Tree-sitter, while the verified use-line path invokes Oxc to prove the source binding.",
+      "developer_benefit": "Follow an exact TS/TSX call or handler to its current local import and destination when the selected name refers to the import.",
+      "priority": "P1, next in the approved Oxc removal after ordinary named-import browsing."
+    },
+    "goal": "Use the registered Tree-sitter grammar to prove the source binding for a verified direct named-import use. Reuse the current destination and returned-member verification.",
+    "acceptance": [
+      "For a supported use_line request, remove the Oxc parser and semantic analysis of the importer. Reuse the registered checked parse and named import facts. On the existing public binding replay, preserve the four original and retargeted demo links, the aliased JSX handler, the imported use beside a shadowing sibling, and the unrelated-property case, with exact source path, bytes and coordinates.",
+      "On labelled call and JSX fixtures, distinguish a use bound to the import from a same-named parameter, destructured binding, hoisted var, block local or catch binding. Decline ambiguous same-line sites, type-only imports and other unproven bindings. Preserve a correct imported use next to same-named sibling scopes, and reject an unrelated property as the imported use.",
+      "Retain the existing malformed-source diagnostic and local destination eligibility. Replay a same-length retarget while a server is running and verify the untouched linked checkout independently. Pass ordinary browsing, named-import and returned-member regressions, and the frozen public CLI and MCP checks."
+    ],
+    "specs": [
+      "openspec/changes/remove-oxc/design.md",
+      "benchmarks/declaration-trial/oxc-bindings.md"
+    ],
+    "write_roots": [
+      "src/local_import.rs",
+      "src/local_import/use_site.rs",
+      "tests/test_control_source_continuation.py",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
     "id": "select-test-assertion-evidence",
     "status": "approved",
     "depends_on": [
