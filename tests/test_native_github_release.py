@@ -9,7 +9,7 @@ from release.github_release import VERSION, check_assets, make_assets
 
 
 class GitHubReleaseTest(unittest.TestCase):
-    def test_assets_are_reproducible_and_preserve_each_staged_binary(self):
+    def test_assets_are_reproducible_and_preserve_the_staged_binary_and_license(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             package, _ = stage_package(root)
@@ -21,9 +21,14 @@ class GitHubReleaseTest(unittest.TestCase):
                 outputs.append({p.name: p.read_bytes() for p in output.iterdir()})
             self.assertEqual(outputs[0], outputs[1])
             self.assertEqual(len(outputs[0]), 3)
+            make_assets(root, output)
+            self.assertEqual({p.name: p.read_bytes() for p in output.iterdir()}, outputs[1])
             with tarfile.open(output / f"astrograph-{VERSION}-macos-universal.tar.gz") as standalone, tarfile.open(package) as npm:
+                self.assertEqual(standalone.getnames(), ["astrograph", "LICENSE"])
                 self.assertEqual(standalone.getmember("astrograph").mode, 0o755)
                 self.assertEqual(standalone.extractfile("astrograph").read(), npm.extractfile("package/bin/astrograph").read())
+                self.assertEqual(standalone.getmember("LICENSE").mode, 0o644)
+                self.assertEqual(standalone.extractfile("LICENSE").read(), npm.extractfile("package/LICENSE").read())
             for line in (output / "SHA256SUMS").read_text().splitlines():
                 sha, filename = line.split("  ")
                 self.assertEqual(hashlib.sha256(outputs[0][filename]).hexdigest(), sha)

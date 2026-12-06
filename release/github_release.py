@@ -17,18 +17,23 @@ TAG = "v" + VERSION
 
 def make_assets(directory, output):
     package = read_bundle(directory)
-    shutil.copyfile(package, output / f"astrograph-{VERSION}.tgz")
     with tarfile.open(package, "r:gz") as archive:
         binary = archive.extractfile("package/bin/astrograph").read()
-    path = output / f"astrograph-{VERSION}-macos-universal.tar.gz"
-    with path.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as compressed:
+        notice = archive.getmember("package/LICENSE")
+        require(notice.isfile() and notice.size > 0, "Expected a non-empty package/LICENSE")
+        license_bytes = archive.extractfile(notice).read()
+    npm_asset = output / f"astrograph-{VERSION}.tgz"
+    standalone = output / f"astrograph-{VERSION}-macos-universal.tar.gz"
+    shutil.copyfile(package, npm_asset)
+    with standalone.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as compressed:
         with tarfile.open(fileobj=compressed, mode="w") as archive:
-            entry = tarfile.TarInfo("astrograph")
-            entry.size = len(binary)
-            entry.mode = 0o755
-            archive.addfile(entry, io.BytesIO(binary))
+            for name, mode, data in (("astrograph", 0o755, binary), ("LICENSE", 0o644, license_bytes)):
+                entry = tarfile.TarInfo(name)
+                entry.size = len(data)
+                entry.mode = mode
+                archive.addfile(entry, io.BytesIO(data))
     sums = []
-    for path in sorted(output.iterdir()):
+    for path in sorted((npm_asset, standalone)):
         sums.append(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
     (output / "SHA256SUMS").write_text("".join(sums), encoding="utf-8")
 

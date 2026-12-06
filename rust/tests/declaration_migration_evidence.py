@@ -1,20 +1,53 @@
-"""Generate predecessor-cache and shifted-coordinate evidence on a native runner."""
+"""Generate declaration compatibility, cache and coordinate evidence on a native runner."""
 import argparse
-from contextlib import contextmanager
+from collections import Counter
+from contextlib import ExitStack, contextmanager
+import gzip
 import hashlib
+from itertools import product
 import json
 import os
 from pathlib import Path
+import platform
 import re
 import shutil
 import sqlite3
 import subprocess
 import sys
+import tarfile
 import tempfile
 
 PRODUCER = "d90dedd00b69a232d893202047d596081bf38283"
 FROZEN = "openspec/changes/share-symbol-declaration-extraction/cases.json"
 METHOD = "test_frozen_shared_declaration_projections"
+CORPUS_HEADER = re.compile(rb"(?m)^(={3,})\n([^\n]+)\n((?::[^\n]+\n)*)\1\n")
+CORPUS_DIVIDER = re.compile(rb"(?m)^-{3,}\n")
+
+GRAMMAR_SOURCES = {
+    "javascript": (
+        "0.25.0", "44c892e0be055ac465d5eeddae6d3e194424e7de",
+        "a13fa28148e41bb939b2c2b8cd73c4b4295273b70cbac55a7a589020f52b9611",
+        "68204f2abc0627a90bdf06e605f5c470aa26fdcb2081ea553a04bdad756693f5",
+    ),
+    "typescript": (
+        "0.23.2", "f975a621f4e7f532fe322e13c4f79495e0a7b2e7",
+        "4de2e82e557810eecb93cb3b31fbb3bd28ba4c91ba9a6c6164bcaa074125b7b5",
+        "6c5f76ed8d947a75cc446d5fccd8b602ebf0cde64ccf2ffa434d873d7a575eff",
+    ),
+}
+GRAMMAR_INPUTS = {
+    "javascript/src/grammar.json": "7d9364b824be9250ba023065784550475d277b9dc9a7d20f9bebe9e471c908c3",
+    "javascript/src/scanner.c": "b3d3f64284d97bf80749c026862427782cf7ecc0b7dc094e6698ab311c9a42c7",
+    "typescript/typescript/src/grammar.json": "99dc4b95424dff47c89acb50d5d3f25b081b07eaff43994b7881dccd4186b214",
+    "typescript/tsx/src/grammar.json": "f98a7830b67be266c9e9effb673a5fc154ad6aa26f87f7c6d4a9191e09d8b357",
+    "typescript/common/scanner.h": "da66ef2bd14a3f7ea743e25ba068c6c9aae2c3509db200ff80c4a0e6116e564c",
+}
+GRAMMAR_PATCH = "98cf3f3ce2c708c0d162b1f2841b1e1d32cbcc258743b85e3b1fa3e5be3718b6"
+GENERATOR_BUILD = "tree-sitter 0.25.10 (da6fe9beb4f7f67beb75914ca8e0d48ae48d6406)"
+GENERATOR_ASSETS = {
+    "arm64": ("arm64", "a6295d469669f6e901b6029ae6c129bd094df582d278c237fada413505cb9c42"),
+    "x86_64": ("x64", "c7a962bdc850dccb184afdb73853754767304d725b545362352d1838c9a18d7e"),
+}
 
 
 def output(*args, cwd):
@@ -143,6 +176,206 @@ def outline(binary, root, fixture):
     return json.loads(output(str(binary), "outline-file", fixture, "--root", str(root), cwd=root))
 
 
+def grammar_download(url, path, expected):
+    subprocess.run(["/usr/bin/curl", "--fail", "--silent", "--show-error", "--location",
+                    "--retry", "2", "--output", path, url], check=True, timeout=60)
+    assert digest(path) == expected, url
+    print(f"grammar download: {url} sha256={expected}", flush=True)
+    return path
+
+
+def grammar_release(tool_dir):
+    architecture, archive_sha = GENERATOR_ASSETS[platform.machine()]
+    asset = f"tree-sitter-macos-{architecture}.gz"
+    url = f"https://github.com/tree-sitter/tree-sitter/releases/download/v0.25.10/{asset}"
+    archive = grammar_download(url, tool_dir / asset, archive_sha)
+    generator = (tool_dir / "tree-sitter").resolve()
+    generator.write_bytes(gzip.decompress(archive.read_bytes()))
+    generator.chmod(0o700)
+    version = output(str(generator), "--version", cwd=tool_dir)
+    assert version == GENERATOR_BUILD, version
+    print(f"grammar generator: {generator} sha256={digest(generator)} {version}", flush=True)
+    return generator
+
+
+def grammar_member(archive, name):
+    member = archive.getmember(name)
+    assert member.isfile(), name
+    with archive.extractfile(member) as stream:
+        return stream.read()
+
+
+def grammar_upstream(grammar, scratch):
+    archives = {}
+    for language, (version, revision, corpus_sha, crate_sha) in GRAMMAR_SOURCES.items():
+        name = f"tree-sitter-{language}"
+        corpus_url = f"https://codeload.github.com/tree-sitter/{name}/tar.gz/{revision}"
+        archive = grammar_download(corpus_url, scratch / f"{language}.tar.gz", corpus_sha)
+        archives[language] = archive
+        with tarfile.open(archive, "r:gz") as primary:
+            license_bytes = grammar_member(primary, f"{name}-{revision}/LICENSE")
+        assert license_bytes == (grammar / language / "LICENSE").read_bytes()
+        print(f"grammar license: {language} revision={revision} sha256="
+              f"{hashlib.sha256(license_bytes).hexdigest()}", flush=True)
+        crate_url = f"https://static.crates.io/crates/{name}/{name}-{version}.crate"
+        crate = grammar_download(crate_url, scratch / f"{language}.crate", crate_sha)
+        with tarfile.open(crate, "r:gz") as upstream:
+            prefix = f"{name}-{version}/"
+            vcs = json.loads(grammar_member(upstream, prefix + ".cargo_vcs_info.json"))
+            assert vcs["git"]["sha1"] == revision, vcs
+            if language == "javascript":
+                metadata = grammar_member(upstream, prefix + "tree-sitter.json")
+                assert metadata == (grammar / language / "tree-sitter.json").read_bytes()
+                (scratch / language).mkdir()
+                (scratch / language / "tree-sitter.json").write_bytes(metadata)
+            for path, expected in GRAMMAR_INPUTS.items():
+                package, member = path.split("/", 1)
+                if package != language:
+                    continue
+                target = scratch / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(grammar_member(upstream, prefix + member))
+                assert digest(target) == expected, path
+                print(f"grammar pristine: {path} sha256={expected}", flush=True)
+    return archives
+
+
+def grammar_patch(grammar, scratch, manifest):
+    changes = []
+    for path in GRAMMAR_INPUTS:
+        change = subprocess.run(
+            ["/usr/bin/diff", "-u", "-L", f"a/{path}", "-L", f"b/{path}",
+             scratch / path, grammar / path],
+            capture_output=True, timeout=30,
+        )
+        assert change.returncode == 1, (path, change.stderr)
+        changes.append(change.stdout)
+    patch = scratch / "grammar-source.patch"
+    patch.write_bytes(b"".join(changes))
+    assert digest(patch) == GRAMMAR_PATCH
+    print(f"grammar patch: sha256={GRAMMAR_PATCH} fuzz=0", flush=True)
+    subprocess.run(["/usr/bin/patch", "-p1", "--fuzz=0", "-i", patch],
+                   cwd=scratch, check=True, timeout=30)
+    for path in GRAMMAR_INPUTS:
+        pinned = manifest[path]
+        assert digest(scratch / path) == pinned, path
+        print(f"grammar patched: {path} sha256={pinned}", flush=True)
+
+
+def qualify_grammar(repo, scratch):
+    grammar = repo / "src/declarations/registered/grammars"
+    tree = output("git", "rev-parse", "HEAD:src/declarations/registered/grammars", cwd=repo)
+    print(f"grammar tree: {tree}", flush=True)
+    scratch = (scratch / "grammar-provenance").resolve()
+    scratch.mkdir()
+    manifest = {}
+    for line in (grammar / "SHA256SUMS").read_text().splitlines():
+        expected, path = line.split()
+        assert path not in manifest and digest(grammar / path) == expected, path
+        manifest[path] = expected
+    assert len(manifest) == 25
+    archives = grammar_upstream(grammar, scratch)
+    grammar_patch(grammar, scratch, manifest)
+    generator = grammar_release(scratch)
+    for parser, abi in (("javascript", 15), ("typescript/typescript", 14), ("typescript/tsx", 14)):
+        subprocess.run(
+            [generator, "generate", "--abi", str(abi), "--output", "src", "src/grammar.json"],
+            cwd=scratch / parser, check=True, timeout=60,
+        )
+        for name in ("parser.c", "node-types.json", "tree_sitter/parser.h",
+                     "tree_sitter/alloc.h", "tree_sitter/array.h"):
+            path = f"{parser}/src/{name}"
+            expected = manifest[path]
+            generated = (scratch / path).read_bytes()
+            assert generated == (grammar / path).read_bytes(), path
+            print(f"grammar regenerated: {path} abi={abi} sha256={expected}", flush=True)
+    return archives
+
+
+def upstream_outline_cases(archives):
+    dialects = {"javascript": ("js", "jsx"), "typescript": ("ts", "tsx")}
+    tags = {b"typescript": "ts", b"tsx": "tsx"}
+    for language, suffixes in dialects.items():
+        with tarfile.open(archives[language], "r:gz") as archive:
+            files = sorted(member.name for member in archive
+                           if member.isfile() and re.fullmatch(r"[^/]+/test/corpus/[^/]+\.txt", member.name))
+            assert files, language
+            for name in files:
+                data = archive.extractfile(name).read()
+                headers = list(CORPUS_HEADER.finditer(data))
+                assert headers and len(re.findall(rb"(?m)^={3,}$", data)) == 2 * len(headers), name
+                boundaries = [header.start() for header in headers[1:]] + [len(data)]
+                for header, end in zip(headers, boundaries, strict=True):
+                    source_and_tree = data[header.end():end]
+                    divider, = CORPUS_DIVIDER.finditer(source_and_tree)
+                    source = source_and_tree[:divider.start()].removeprefix(b"\n")
+                    mode = re.search(rb":language\(([^)]+)\)", header[3])
+                    for suffix in (tags[mode[1]],) if mode else suffixes:
+                        yield suffix, f"{Path(name).name}: {header[2].decode()}", source
+
+
+def continuation_outline_cases():
+    gaps = (" ", "\n", "\r\n", "/* a\n */", "/* a\u2028 */", "\u2029")
+    declarations = ("function named(){}", "function* named(){}", "function named(x: number) {}")
+    statements = set()
+    for declaration, separator, gap in product(declarations, gaps, (" ", "\n", "/* b\n */")):
+        body = f"label:{gap}async{separator}{declaration}"
+        statements.update((body, "{" + body + "}", "if (ok) {" + body + "}",
+                           f"label:{gap}(async{separator}{declaration})"))
+
+    operands = ("{label: 1}", "({label: 1})", "function named(){}", "(function named(){})",
+                "class Named {}", "(class Named {})", "outer: {label: 1}")
+    for left, operator, before, after in product(operands, ("as", "satisfies"), gaps, gaps):
+        statements.add(f"{left}{before}{operator}{after}T;")
+    for suffix, statement in product(("js", "jsx", "ts", "tsx"), sorted(statements)):
+        yield suffix, "continuation", f"function keep() {{}}\n{statement}\n".encode()
+
+
+def replay_outline_cases(label, cases, root, binaries, stdio):
+    root.mkdir()
+    (root / ".git").mkdir()
+    counts = Counter()
+    env = dict(os.environ, ASTROGRAPH_NO_CACHE="1")
+    with ExitStack() as stack:
+        baseline, candidate = [stack.enter_context(stdio(binary, root, env)) for binary in binaries]
+        for index, (suffix, name, source) in enumerate(cases):
+            path = f"{index:04}.{suffix}"
+            fixture = root / path
+            fixture.write_bytes(source)
+            args = {"path": path}
+            before, after = [server.call("outline_file", args) for server in (baseline, candidate)]
+            assert before == after, (label, name, path, source, before, after)
+            for row in after.get("entries", []):
+                start, end = row["start_byte"], row["end_byte"]
+                assert 0 <= start < end <= len(source), (label, path, row)
+                assert (row["start_line"], row["end_line"]) == (
+                    source.count(b"\n", 0, start) + 1, source.count(b"\n", 0, end - 1) + 1
+                ), (label, path, row)
+            print(json.dumps({"suite": label, "case": name, "source_sha256": digest(fixture),
+                              "request": args, "matched_oxc": True, "response": after},
+                             separators=(",", ":")), flush=True)
+            fixture.unlink()
+            counts[suffix] += 1
+    print(f"{label}: exact predecessor equality by suffix {dict(counts)}", flush=True)
+    return counts
+
+
+def replay_compatibility(repo, producer, candidate, scratch):
+    from test_file_outline import Stdio, replay_registered_declaration_modes
+
+    archives = qualify_grammar(repo, scratch)
+    replay_registered_declaration_modes(producer, candidate, scratch / "file-modes")
+    binaries = (producer, candidate)
+    assert replay_outline_cases("pinned upstream corpus", upstream_outline_cases(archives),
+                                scratch / "corpus", binaries, Stdio) == {
+        "js": 116, "jsx": 116, "ts": 111, "tsx": 111,
+    }
+    assert replay_outline_cases("statement continuations", continuation_outline_cases(),
+                                scratch / "continuations", binaries, Stdio) == {
+        "js": 720, "jsx": 720, "ts": 720, "tsx": 720,
+    }
+
+
 def replay_shift(repo, revision, candidate, scratch, target, host):
     fixture_path = repo / FROZEN
     fixture = json.loads(fixture_path.read_bytes())
@@ -209,6 +442,8 @@ def main():
                 build(producer_checkout, target, args.rust_host, producer, "Oxc predecessor")
             replay_cache(producer, candidate, scratch, rebuild)
             replay_grammar_cache(repo, args.revision, candidate, scratch, target, args.rust_host)
+            sys.path.insert(0, str(repo / "tests"))
+            replay_compatibility(repo, producer, candidate, scratch)
         else:
             (scratch / "source").mkdir()
         replay_shift(repo, args.revision, candidate, scratch, target, args.rust_host)

@@ -3,6 +3,8 @@
 Pinned external source evidence is kept outside these original fixture tests.
 """
 from copy import deepcopy
+from contextlib import ExitStack
+from hashlib import sha256
 from itertools import product
 import json
 import os
@@ -28,6 +30,134 @@ def endpoint(row, data, path, name, kind, parent, snippet):
                     end_line=1 + data[:start + len(snippet) - 1].count(b'\n'))
     if row != expected:
         raise AssertionError((row, expected))
+
+
+def replay_registered_declaration_modes(producer, candidate, root):
+    """Compare native predecessor and candidate through the public adapters."""
+    root = root.resolve()
+    root.mkdir()
+    (root / '.git').mkdir()
+    anchor = b'function known() {}'
+    prefix = '// café 梨 🎛\r\n'.encode()
+    extensions = (
+        '.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx', '.mts', '.cts',
+        '.d.ts', '.d.mts', '.d.cts', '.d.css.ts', '.TS', '.TsX', '.D.CSS.TS',
+        '.JS', '.JSX', '.MJS', '.CJS', '.MTS', '.CTS',
+        '.txt', '.json', '.pyi', '',
+    )
+    cases = [('baseline', stem, prefix + anchor + b'\r\n') for stem in extensions]
+    cases.extend(('python', stem, '# café 梨 🎛\r\ndef known(): pass\r\n'.encode())
+                 for stem in ('.py', '.PY'))
+    cases.extend(('jsx', stem, prefix + b'function known() { return <div/>; }\r\n')
+                 for stem in ('.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx', '.mts', '.cts'))
+    cases.extend(('type-assertion', stem, prefix + b'function known() { return <number>1; }\r\n')
+                 for stem in ('.js', '.ts', '.tsx'))
+    cases.extend(('commonjs-return', stem, prefix + anchor + b'\r\nreturn 1;\r\n')
+                 for stem in ('.mjs', '.cjs', '.mts', '.cts'))
+    cases.extend(('commonjs-import', stem,
+                  prefix + b'import thing from "./other";\r\nexport ' + anchor + b'\r\n')
+                 for stem in ('.cjs', '.cts'))
+    cases.extend(('await-label', stem, prefix + anchor + b'\r\nawait: ;\r\n')
+                 for stem in ('.ts', '.mts'))
+    cases.extend(('ambient', stem, prefix + b'export declare function known(): void;\r\n')
+                 for stem in ('.d.ts', '.d.mts', '.d.cts', '.d.css.ts', '.D.CSS.TS'))
+    negatives = {
+        'error': b'const broken = ;',
+        'missing': b'const broken = [4, 5;',
+        'contextual': b'throw /*\r\n*/ new Error();',
+    }
+    for mode, malformed in negatives.items():
+        for stem in ('.js', '.jsx', '.ts', '.tsx'):
+            cases.append((mode + '-after', stem, prefix + anchor + b'\r\n' + malformed + b'\r\n'))
+            cases.append((mode + '-before', stem, prefix + malformed + b'\r\n' + anchor + b'\r\n'))
+    cases.extend([
+        ('python-error', '.py', b'def known(): pass\r\ndef broken(:\r\n'),
+        ('empty', '.ts', prefix),
+        ('using-repair', '.ts', prefix + b'using known: Resource = open();\r\n'),
+        ('scope', '.ts', prefix + b'function outer() { ' + anchor + b' }\r\n'
+         b'class Container { known() { return 7; } }\r\n'),
+        ('scope', '.py', '# café 梨 🎛\r\ndef outer():\r\n    def known(): pass\r\n'
+         'class Container:\r\n    def known(self): pass\r\n'.encode()),
+    ])
+    env = dict(os.environ, ASTROGRAPH_NO_CACHE='1', ASTROGRAPH_INDEX_STATS='0')
+    binaries = (producer.resolve(strict=True), candidate.resolve(strict=True))
+    with ExitStack() as stack:
+        servers = [stack.enter_context(Stdio(binary, root, env)) for binary in binaries]
+        for index, (mode, stem, source) in enumerate(cases):
+            folder = f'{index:02d}-{mode}'
+            path = f'{folder}/source{stem}'
+            (root / folder).mkdir()
+            (root / path).write_bytes(source)
+            if mode.split('-')[0] in negatives or mode == 'python-error':
+                neighbor = ('def neighbor(): pass' if stem == '.py' else 'function neighbor() {}')
+                (root / folder / f'neighbor{stem}').write_bytes(neighbor.encode() + b'\r\n')
+            routes = (
+                ('outline_file', dict(path=path), ['outline-file', path]),
+                ('outline_directory', dict(path=folder), ['outline-directory', folder]),
+                ('find_declaration', dict(path=path, name='known'), ['find-declaration', path, 'known']),
+                ('search_code', dict(query='known', mode='declarations', include=path),
+                 ['search', 'known', '--mode', 'declarations', '--include', path]),
+            )
+            outcomes = {}
+            for tool, arguments, command in routes:
+                results = []
+                for binary, server in zip(binaries, servers, strict=True):
+                    cli = json.loads(subprocess.check_output(
+                        [binary, *command, '--root', root], cwd=root, env=env, timeout=15))
+                    mcp = (server.result(tool, arguments)['structuredContent'] if tool == 'search_code'
+                           else server.call(tool, arguments))
+                    assert cli == mcp, (path, tool, binary, cli, mcp)
+                    results.append(cli)
+                assert results[0] == results[1], (path, tool, *results)
+                value = results[1]
+                for row in value.get('hits', []):
+                    start, end = row['start_byte'], row['end_byte']
+                    assert row['path'] == path and source[start:end] == row['excerpt'].encode(), row
+                    assert row['start_line'] == source[:start].count(b'\n') + 1, row
+                    assert row['end_line'] == source[:end - 1].count(b'\n') + 1, row
+                outcomes[tool] = value
+            outline = outcomes['outline_file']
+            if stem.lower() in ('.js', '.jsx', '.mjs', '.cjs', '.txt', '.json', '.pyi', ''):
+                assert not outcomes['find_declaration']['hits'], path
+                assert not outcomes['search_code']['hits'], path
+            if mode.split('-')[0] in negatives or mode == 'python-error':
+                assert (outline['status'], outline['source_coverage'], outline['entries']) == (
+                    'invalid', 'partial', []), (path, outline)
+                assert not outcomes['find_declaration']['hits'], path
+                directory = outcomes['outline_directory']
+                assert directory['source_coverage'] == 'partial', (path, directory)
+                row, = directory['entries']
+                endpoint(row, neighbor.encode() + b'\r\n', f'{folder}/neighbor{stem}',
+                         'neighbor', 'function', None, neighbor.encode())
+                assert not outcomes['search_code']['hits'], path
+            elif mode == 'scope':
+                snippet = b'known() { return 7; }' if stem == '.ts' else b'def known(self): pass'
+                methods = [row for row in outline['entries'] if row['name'] == 'known']
+                assert len(methods) == 1, (path, outline)
+                endpoint(methods[0], source, path, 'known', 'method', 'Container', snippet)
+                expected_excerpts = [anchor, snippet] if stem == '.ts' else [snippet]
+                for tool in ('find_declaration', 'search_code'):
+                    assert [row['excerpt'].encode() for row in outcomes[tool]['hits']] == (
+                        expected_excerpts), (path, tool, outcomes[tool])
+            elif mode == 'empty':
+                assert (outline['status'], outline['source_coverage'], outline['entries']) == (
+                    'resolved', 'complete', []), (path, outline)
+            elif anchor in source and outline['entries']:
+                row, = outline['entries']
+                endpoint(row, source, path, 'known', 'function', None, anchor)
+            elif mode in ('jsx', 'type-assertion', 'python') and outline['entries']:
+                row, = outline['entries']
+                endpoint(row, source, path, 'known', 'function', None, source.splitlines()[1])
+            if mode == 'using-repair':
+                hit, = outcomes['find_declaration']['hits']
+                assert hit['excerpt'] == 'known: Resource = open()', (path, hit)
+            evidence = {tool: {
+                'coverage': value.get('source_coverage'),
+                'status': value.get('status'),
+                'sha256': sha256(json.dumps(value, sort_keys=True).encode()).hexdigest(),
+            } for tool, value in outcomes.items()}
+            print('file-mode ' + json.dumps(dict(
+                path=path, source_sha256=sha256(source).hexdigest(), routes=evidence)), flush=True)
 
 
 class FileOutlineTests(unittest.TestCase):
@@ -62,6 +192,63 @@ class FileOutlineTests(unittest.TestCase):
         if 'max_result_bytes' in args:
             self.assertLessEqual(len(raw.rstrip(b'\n')), args['max_result_bytes'])
         return json.loads(raw)
+
+    def test_update_targets_preserve_outline_coverage(self):
+        prefix = '// café 梨 🎛\r\n'.encode()
+        anchor = b'function known() {}'
+        common = {
+            'name': True, 'undefined': True,
+            'object.property': True, 'object[key]': True,
+            '((object.property))': True, '(object?.property).nested': True,
+            'object[key?.nested]': True, 'call().property': True,
+            '42': False, 'call()': False, '(call())': False, '[name]': False,
+            '({name})': False, '(left, right)': False, '(name = 1)': False,
+            'object?.property': False, '(object?.property)': False,
+            'object?.property.nested': False, 'object.method?.().property': False,
+        }
+        typed = {
+            'name!': True, 'name!!': True, '(name as number)': True, '(name satisfies number)': True,
+            '(object?.property as Value).nested': True,
+            'call()!.property': True, 'call()!.property!': True,
+            '(object?.property)!.nested': True,
+            'call()!().property': True, 'name!.property().nested': True,
+            '(call() as number)': False, '(object?.property!)': False,
+            'object?.property!.nested': False, 'object.method?.()!.property': False,
+            'name!?.property': False, 'name!.property()': False,
+        }
+        with Stdio(self.binary, self.left) as server:
+            for suffix in ('js', 'jsx', 'ts', 'tsx'):
+                targets = common | (typed if suffix in ('ts', 'tsx') else {})
+                if suffix == 'ts':
+                    targets |= {'<number>name': True, '(<number>name)': True,
+                                '(<number>call())': False}
+                path = f'update.{suffix}'
+                for (target, valid), operator, prefix_operator in product(
+                        targets.items(), ('++', '--'), (True, False)):
+                    update = operator + target if prefix_operator else target + operator
+                    with self.subTest(path=path, update=update):
+                        source = prefix + anchor + b'\r\n' + f'{update};\r\n'.encode()
+                        (self.left / path).write_bytes(source)
+                        outline = self.cli(path)
+                        self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                        self.assertEqual((outline['status'], outline['source_coverage']),
+                                         ('resolved', 'complete') if valid else ('invalid', 'partial'))
+                        if valid:
+                            row, = outline['entries']
+                            endpoint(row, source, path, 'known', 'function', None, anchor)
+                        else:
+                            self.assertEqual(outline['entries'], [])
+                for generator, valid in (('', True), ('*', False)):
+                    snippet = f'function{generator} known() {{ ++yield; }}'.encode()
+                    source = prefix + snippet + b'\r\n'
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    self.assertEqual((outline['status'], outline['source_coverage']),
+                                     ('resolved', 'complete') if valid else ('invalid', 'partial'))
+                    if valid:
+                        row, = outline['entries']
+                        endpoint(row, source, path, 'known', 'function', None, snippet)
 
     def test_invalid_typescript_does_not_report_complete_coverage(self):
         # A recovered Tree-sitter tree can lack ERROR nodes for invalid JS/TS.
