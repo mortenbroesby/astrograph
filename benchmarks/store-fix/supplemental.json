@@ -1,0 +1,716 @@
+{
+  "revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+  "freeze": "5d652fc07915d255cbcb1149a21d26fefbbc846d",
+  "model": "gpt-6.1-sol",
+  "slots": [
+    {
+      "slot": 1,
+      "arm": "native",
+      "launch_attempted": true,
+      "process_status": 0,
+      "timeout": false,
+      "changed": [
+        "src/vanilla.ts",
+        "tests/vanilla/basic.test.ts"
+      ],
+      "wall_seconds": 84.37906129297335,
+      "setup_seconds": 1.059030182659626e-06,
+      "usage": {
+        "input_tokens": 132219,
+        "cached_input_tokens": 120064,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2620,
+        "reasoning_output_tokens": 167
+      },
+      "usage_observations": [
+        {
+          "input_tokens": 132219,
+          "cached_input_tokens": 120064,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2620,
+          "reasoning_output_tokens": 167
+        }
+      ],
+      "events": [
+        {
+          "type": "item.completed",
+          "kind": "agent_message",
+          "id": "item_1"
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_2",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 709
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_3",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 17793
+        },
+        {
+          "type": "item.completed",
+          "kind": "file_change",
+          "id": "item_4",
+          "status": "completed"
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_5",
+          "status": "failed",
+          "exit_code": 1,
+          "output_utf8_bytes": 638
+        },
+        {
+          "type": "item.completed",
+          "kind": "file_change",
+          "id": "item_6",
+          "status": "completed"
+        },
+        {
+          "type": "item.completed",
+          "kind": "agent_message",
+          "id": "item_7"
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_8",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 392
+        },
+        {
+          "type": "item.completed",
+          "kind": "agent_message",
+          "id": "item_9"
+        },
+        {
+          "type": "turn.completed",
+          "usage": {
+            "input_tokens": 132219,
+            "cached_input_tokens": 120064,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 2620,
+            "reasoning_output_tokens": 167
+          }
+        }
+      ],
+      "patch": "--- a/src/vanilla.ts\n+++ b/src/vanilla.ts\n@@ -70,7 +70,7 @@\n       typeof partial === 'function'\n         ? (partial as (state: TState) => TState)(state)\n         : partial\n-    if (nextState !== state) {\n+    if (!Object.is(nextState, state)) {\n       const previousState = state\n       state =\n         (replace ?? (typeof nextState !== 'object' || nextState === null))\n--- a/tests/vanilla/basic.test.ts\n+++ b/tests/vanilla/basic.test.ts\n@@ -102,8 +102,44 @@\n \n   store.subscribe(fn)\n   store.setState(NaN)\n+  store.setState(() => NaN)\n \n   expect(fn).not.toBeCalled()\n+  expect(store.getState()).toBeNaN()\n+})\n+\n+it.each([0, -0])('notifies when the sign of zero changes from %s', (initial) => {\n+  const store = createStore<number>(() => initial)\n+  const listener = vi.fn()\n+  store.subscribe(listener)\n+\n+  store.setState(-initial)\n+  expect(store.getState()).toBe(-initial)\n+  expect(listener).toHaveBeenNthCalledWith(1, -initial, initial)\n+\n+  store.setState((state) => -state)\n+  expect(store.getState()).toBe(initial)\n+  expect(listener).toHaveBeenNthCalledWith(2, initial, -initial)\n+\n+  store.setState(initial)\n+  expect(listener).toHaveBeenCalledTimes(2)\n+})\n+\n+it('notifies numeric subscribers until they unsubscribe', () => {\n+  const store = createStore<number>(() => 1)\n+  const listener = vi.fn()\n+  const unsubscribe = store.subscribe(listener)\n+\n+  store.setState(1)\n+  expect(listener).not.toHaveBeenCalled()\n+\n+  store.setState(2)\n+  expect(listener).toHaveBeenCalledExactlyOnceWith(2, 1)\n+\n+  unsubscribe()\n+  store.setState((state) => state + 1)\n+  expect(store.getState()).toBe(3)\n+  expect(listener).toHaveBeenCalledTimes(1)\n })\n \n it('can set the store without merging', () => {\n",
+      "success": true,
+      "path_proofs": {
+        "src/vanilla.ts": "396aea7a580862e283f533afc74b26e0f2a9899a1e666c8b1d494aeebe20e7bc",
+        "tests/vanilla/basic.test.ts": "efb2e17414f0a19b54961637a10730907eb6a3aa75a7ae728e980f159bc06f4e"
+      }
+    },
+    {
+      "slot": 2,
+      "arm": "astrograph",
+      "launch_attempted": true,
+      "process_status": 0,
+      "timeout": false,
+      "changed": [
+        "src/vanilla.ts",
+        "tests/vanilla/basic.test.ts"
+      ],
+      "wall_seconds": 75.14948855200782,
+      "setup_seconds": 0.0325912480475381,
+      "usage": {
+        "input_tokens": 203315,
+        "cached_input_tokens": 189184,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2703,
+        "reasoning_output_tokens": 364
+      },
+      "usage_observations": [
+        {
+          "input_tokens": 203315,
+          "cached_input_tokens": 189184,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2703,
+          "reasoning_output_tokens": 364
+        }
+      ],
+      "events": [
+        {
+          "type": "item.completed",
+          "kind": "agent_message",
+          "id": "item_1"
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_2",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 597
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_3",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 21386
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_4",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 1197
+        },
+        {
+          "type": "item.completed",
+          "kind": "agent_message",
+          "id": "item_5"
+        },
+        {
+          "type": "item.completed",
+          "kind": "file_change",
+          "id": "item_6",
+          "status": "completed"
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_7",
+          "status": "failed",
+          "exit_code": 1,
+          "output_utf8_bytes": 638
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_8",
+          "status": "failed",
+          "exit_code": 1,
+          "output_utf8_bytes": 390
+        },
+        {
+          "type": "item.completed",
+          "kind": "file_change",
+          "id": "item_9",
+          "status": "completed"
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_10",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 305
+        },
+        {
+          "type": "item.completed",
+          "kind": "agent_message",
+          "id": "item_11"
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_12",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 2132
+        },
+        {
+          "type": "item.completed",
+          "kind": "agent_message",
+          "id": "item_13"
+        },
+        {
+          "type": "turn.completed",
+          "usage": {
+            "input_tokens": 203315,
+            "cached_input_tokens": 189184,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 2703,
+            "reasoning_output_tokens": 364
+          }
+        }
+      ],
+      "patch": "--- a/src/vanilla.ts\n+++ b/src/vanilla.ts\n@@ -70,7 +70,7 @@\n       typeof partial === 'function'\n         ? (partial as (state: TState) => TState)(state)\n         : partial\n-    if (nextState !== state) {\n+    if (!Object.is(nextState, state)) {\n       const previousState = state\n       state =\n         (replace ?? (typeof nextState !== 'object' || nextState === null))\n--- a/tests/vanilla/basic.test.ts\n+++ b/tests/vanilla/basic.test.ts\n@@ -102,8 +102,47 @@\n \n   store.subscribe(fn)\n   store.setState(NaN)\n+  store.setState(() => NaN)\n \n   expect(fn).not.toBeCalled()\n+  expect(store.getState()).toBeNaN()\n+})\n+\n+it.each([\n+  [0, -0],\n+  [-0, 0],\n+])('notifies when switching from %s to %s', (initial, next) => {\n+  const store = createStore(() => initial)\n+  const fn = vi.fn()\n+\n+  store.subscribe(fn)\n+  store.setState(next)\n+\n+  expect(store.getState()).toBe(next)\n+  expect(fn).toHaveBeenCalledExactlyOnceWith(next, initial)\n+\n+  store.setState(() => initial)\n+\n+  expect(store.getState()).toBe(initial)\n+  expect(fn).toHaveBeenCalledTimes(2)\n+  expect(fn).toHaveBeenLastCalledWith(initial, next)\n+})\n+\n+it('notifies on numeric changes until unsubscribed', () => {\n+  const store = createStore(() => 1)\n+  const fn = vi.fn()\n+  const unsubscribe = store.subscribe(fn)\n+\n+  store.setState(1)\n+  expect(fn).not.toHaveBeenCalled()\n+\n+  store.setState(2)\n+  expect(fn).toHaveBeenCalledExactlyOnceWith(2, 1)\n+\n+  unsubscribe()\n+  store.setState(3)\n+  expect(store.getState()).toBe(3)\n+  expect(fn).toHaveBeenCalledTimes(1)\n })\n \n it('can set the store without merging', () => {\n",
+      "success": true,
+      "path_proofs": {
+        "src/vanilla.ts": "396aea7a580862e283f533afc74b26e0f2a9899a1e666c8b1d494aeebe20e7bc",
+        "tests/vanilla/basic.test.ts": "3cdd1d1a58bf86e3accac318f43c6861536d6e6e192ebca120ec3472bb8e1996"
+      }
+    },
+    {
+      "slot": 3,
+      "arm": "jcodemunch",
+      "launch_attempted": true,
+      "process_status": 0,
+      "timeout": false,
+      "changed": [
+        "src/vanilla.ts",
+        "tests/vanilla/basic.test.ts"
+      ],
+      "wall_seconds": 83.36150040605571,
+      "setup_seconds": 5.726261103991419,
+      "usage": {
+        "input_tokens": 154109,
+        "cached_input_tokens": 129024,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3205,
+        "reasoning_output_tokens": 186
+      },
+      "usage_observations": [
+        {
+          "input_tokens": 154109,
+          "cached_input_tokens": 129024,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3205,
+          "reasoning_output_tokens": 186
+        }
+      ],
+      "events": [
+        {
+          "type": "item.completed",
+          "kind": "agent_message",
+          "id": "item_1"
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_2",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 709
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_3",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 7743
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_4",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 9233
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_5",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 1049
+        },
+        {
+          "type": "item.completed",
+          "kind": "file_change",
+          "id": "item_6",
+          "status": "completed"
+        },
+        {
+          "type": "item.completed",
+          "kind": "file_change",
+          "id": "item_7",
+          "status": "completed"
+        },
+        {
+          "type": "item.completed",
+          "kind": "agent_message",
+          "id": "item_8"
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_9",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 359
+        },
+        {
+          "type": "item.completed",
+          "kind": "agent_message",
+          "id": "item_10"
+        },
+        {
+          "type": "turn.completed",
+          "usage": {
+            "input_tokens": 154109,
+            "cached_input_tokens": 129024,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 3205,
+            "reasoning_output_tokens": 186
+          }
+        }
+      ],
+      "patch": "--- a/src/vanilla.ts\n+++ b/src/vanilla.ts\n@@ -70,7 +70,7 @@\n       typeof partial === 'function'\n         ? (partial as (state: TState) => TState)(state)\n         : partial\n-    if (nextState !== state) {\n+    if (!Object.is(nextState, state)) {\n       const previousState = state\n       state =\n         (replace ?? (typeof nextState !== 'object' || nextState === null))\n--- a/tests/vanilla/basic.test.ts\n+++ b/tests/vanilla/basic.test.ts\n@@ -102,8 +102,31 @@\n \n   store.subscribe(fn)\n   store.setState(NaN)\n+  store.setState(() => NaN)\n \n   expect(fn).not.toBeCalled()\n+})\n+\n+it('notifies when switching between positive and negative zero', () => {\n+  const store = createStore<number>(() => 0)\n+  const fn = vi.fn()\n+  const unsubscribe = store.subscribe(fn)\n+\n+  store.setState(-0)\n+  expect(store.getState()).toBe(-0)\n+  expect(fn).toHaveBeenNthCalledWith(1, -0, 0)\n+\n+  store.setState(() => 0)\n+  expect(store.getState()).toBe(0)\n+  expect(fn).toHaveBeenNthCalledWith(2, 0, -0)\n+\n+  store.setState(0)\n+  expect(fn).toHaveBeenCalledTimes(2)\n+\n+  unsubscribe()\n+  store.setState(-0)\n+  expect(store.getState()).toBe(-0)\n+  expect(fn).toHaveBeenCalledTimes(2)\n })\n \n it('can set the store without merging', () => {\n",
+      "success": true,
+      "path_proofs": {
+        "src/vanilla.ts": "396aea7a580862e283f533afc74b26e0f2a9899a1e666c8b1d494aeebe20e7bc",
+        "tests/vanilla/basic.test.ts": "fa99eb47d4a1a8cec0dd0343603173f93a747f6200b653dbe48667c3cee78e8b"
+      }
+    },
+    {
+      "slot": 4,
+      "arm": "jcodemunch",
+      "launch_attempted": true,
+      "process_status": 0,
+      "timeout": false,
+      "changed": [
+        "src/vanilla.ts",
+        "tests/vanilla/basic.test.ts"
+      ],
+      "wall_seconds": 91.7092625220539,
+      "setup_seconds": 6.254144493024796,
+      "usage": {
+        "input_tokens": 151837,
+        "cached_input_tokens": 139776,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3302,
+        "reasoning_output_tokens": 354
+      },
+      "usage_observations": [
+        {
+          "input_tokens": 151837,
+          "cached_input_tokens": 139776,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3302,
+          "reasoning_output_tokens": 354
+        }
+      ],
+      "events": [
+        {
+          "type": "item.completed",
+          "kind": "agent_message",
+          "id": "item_1"
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_2",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 709
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_3",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 14466
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_4",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 3836
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_5",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 1677
+        },
+        {
+          "type": "item.completed",
+          "kind": "agent_message",
+          "id": "item_6"
+        },
+        {
+          "type": "item.completed",
+          "kind": "file_change",
+          "id": "item_7",
+          "status": "completed"
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_8",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 431
+        },
+        {
+          "type": "item.completed",
+          "kind": "agent_message",
+          "id": "item_9"
+        },
+        {
+          "type": "turn.completed",
+          "usage": {
+            "input_tokens": 151837,
+            "cached_input_tokens": 139776,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 3302,
+            "reasoning_output_tokens": 354
+          }
+        }
+      ],
+      "patch": "--- a/src/vanilla.ts\n+++ b/src/vanilla.ts\n@@ -70,7 +70,7 @@\n       typeof partial === 'function'\n         ? (partial as (state: TState) => TState)(state)\n         : partial\n-    if (nextState !== state) {\n+    if (!Object.is(nextState, state)) {\n       const previousState = state\n       state =\n         (replace ?? (typeof nextState !== 'object' || nextState === null))\n--- a/tests/vanilla/basic.test.ts\n+++ b/tests/vanilla/basic.test.ts\n@@ -102,8 +102,47 @@\n \n   store.subscribe(fn)\n   store.setState(NaN)\n+  store.setState(() => NaN)\n \n   expect(fn).not.toBeCalled()\n+})\n+\n+it.each([0, -0])('notifies when switching the sign of zero from %s', (initial) => {\n+  const store = createStore<number>(() => initial)\n+  const fn = vi.fn()\n+  const next = -initial\n+\n+  store.subscribe(fn)\n+  store.setState(next)\n+  expect(store.getState()).toBe(next)\n+  expect(fn).toHaveBeenCalledTimes(1)\n+  expect(fn).toHaveBeenLastCalledWith(next, initial)\n+\n+  store.setState(next)\n+  store.setState((state) => state)\n+  expect(fn).toHaveBeenCalledTimes(1)\n+\n+  store.setState((state) => -state)\n+  expect(store.getState()).toBe(initial)\n+  expect(fn).toHaveBeenCalledTimes(2)\n+  expect(fn).toHaveBeenLastCalledWith(initial, next)\n+})\n+\n+it('unsubscribes from ordinary numeric updates', () => {\n+  const store = createStore(() => 1)\n+  const fn = vi.fn()\n+  const unsubscribe = store.subscribe(fn)\n+\n+  store.setState(1)\n+  expect(fn).not.toHaveBeenCalled()\n+  store.setState(2)\n+  expect(fn).toHaveBeenCalledTimes(1)\n+  expect(fn).toHaveBeenCalledWith(2, 1)\n+\n+  unsubscribe()\n+  store.setState(3)\n+  expect(store.getState()).toBe(3)\n+  expect(fn).toHaveBeenCalledTimes(1)\n })\n \n it('can set the store without merging', () => {\n",
+      "success": true,
+      "path_proofs": {
+        "src/vanilla.ts": "396aea7a580862e283f533afc74b26e0f2a9899a1e666c8b1d494aeebe20e7bc",
+        "tests/vanilla/basic.test.ts": "cebf44a1342373298c8301a0e41331aaae0d73ee095768325ec62bd6f0358013"
+      }
+    },
+    {
+      "slot": 5,
+      "arm": "astrograph",
+      "launch_attempted": true,
+      "process_status": 0,
+      "timeout": false,
+      "changed": [
+        "src/vanilla.ts",
+        "tests/vanilla/basic.test.ts"
+      ],
+      "wall_seconds": 79.73762027802877,
+      "setup_seconds": 0.03086039295885712,
+      "usage": {
+        "input_tokens": 153107,
+        "cached_input_tokens": 123776,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2774,
+        "reasoning_output_tokens": 195
+      },
+      "usage_observations": [
+        {
+          "input_tokens": 153107,
+          "cached_input_tokens": 123776,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 2774,
+          "reasoning_output_tokens": 195
+        }
+      ],
+      "events": [
+        {
+          "type": "item.completed",
+          "kind": "agent_message",
+          "id": "item_1"
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_2",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 709
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_3",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 8545
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_4",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 9248
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_5",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 335
+        },
+        {
+          "type": "item.completed",
+          "kind": "file_change",
+          "id": "item_6",
+          "status": "completed"
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_7",
+          "status": "failed",
+          "exit_code": 1,
+          "output_utf8_bytes": 867
+        },
+        {
+          "type": "item.completed",
+          "kind": "agent_message",
+          "id": "item_8"
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_9",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 246
+        },
+        {
+          "type": "item.completed",
+          "kind": "file_change",
+          "id": "item_10",
+          "status": "completed"
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_11",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 1742
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_12",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 236
+        },
+        {
+          "type": "item.completed",
+          "kind": "agent_message",
+          "id": "item_13"
+        },
+        {
+          "type": "turn.completed",
+          "usage": {
+            "input_tokens": 153107,
+            "cached_input_tokens": 123776,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 2774,
+            "reasoning_output_tokens": 195
+          }
+        }
+      ],
+      "patch": "--- a/src/vanilla.ts\n+++ b/src/vanilla.ts\n@@ -70,7 +70,7 @@\n       typeof partial === 'function'\n         ? (partial as (state: TState) => TState)(state)\n         : partial\n-    if (nextState !== state) {\n+    if (!Object.is(nextState, state)) {\n       const previousState = state\n       state =\n         (replace ?? (typeof nextState !== 'object' || nextState === null))\n--- a/tests/vanilla/basic.test.ts\n+++ b/tests/vanilla/basic.test.ts\n@@ -102,8 +102,26 @@\n \n   store.subscribe(fn)\n   store.setState(NaN)\n+  store.setState(() => NaN)\n \n   expect(fn).not.toBeCalled()\n+})\n+\n+it('notifies when switching between positive and negative zero', () => {\n+  const store = createStore<number>(() => 0)\n+  const fn = vi.fn()\n+\n+  store.subscribe(fn)\n+  store.setState(-0)\n+\n+  expect(store.getState()).toBe(-0)\n+  expect(fn).toHaveBeenNthCalledWith(1, -0, 0)\n+\n+  store.setState(() => 0)\n+\n+  expect(store.getState()).toBe(0)\n+  expect(fn).toHaveBeenNthCalledWith(2, 0, -0)\n+  expect(fn).toHaveBeenCalledTimes(2)\n })\n \n it('can set the store without merging', () => {\n",
+      "success": true,
+      "path_proofs": {
+        "src/vanilla.ts": "396aea7a580862e283f533afc74b26e0f2a9899a1e666c8b1d494aeebe20e7bc",
+        "tests/vanilla/basic.test.ts": "144eb09a1cb100418ba8a15a0a47e320a356b71db02b8d245213d259905c9968"
+      }
+    },
+    {
+      "slot": 6,
+      "arm": "native",
+      "launch_attempted": true,
+      "process_status": 0,
+      "timeout": false,
+      "changed": [
+        "src/vanilla.ts",
+        "tests/vanilla/basic.test.ts"
+      ],
+      "wall_seconds": 100.32238475803751,
+      "setup_seconds": 6.760237738490105e-07,
+      "usage": {
+        "input_tokens": 174174,
+        "cached_input_tokens": 139008,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4005,
+        "reasoning_output_tokens": 555
+      },
+      "usage_observations": [
+        {
+          "input_tokens": 174174,
+          "cached_input_tokens": 139008,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 4005,
+          "reasoning_output_tokens": 555
+        }
+      ],
+      "events": [
+        {
+          "type": "item.completed",
+          "kind": "agent_message",
+          "id": "item_1"
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_2",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 761
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_3",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 16961
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_4",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 1197
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_5",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 391
+        },
+        {
+          "type": "item.completed",
+          "kind": "agent_message",
+          "id": "item_6"
+        },
+        {
+          "type": "item.completed",
+          "kind": "file_change",
+          "id": "item_7",
+          "status": "completed"
+        },
+        {
+          "type": "item.completed",
+          "kind": "command_execution",
+          "id": "item_8",
+          "status": "completed",
+          "exit_code": 0,
+          "output_utf8_bytes": 401
+        },
+        {
+          "type": "item.completed",
+          "kind": "agent_message",
+          "id": "item_9"
+        },
+        {
+          "type": "turn.completed",
+          "usage": {
+            "input_tokens": 174174,
+            "cached_input_tokens": 139008,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 4005,
+            "reasoning_output_tokens": 555
+          }
+        }
+      ],
+      "patch": "--- a/src/vanilla.ts\n+++ b/src/vanilla.ts\n@@ -70,7 +70,7 @@\n       typeof partial === 'function'\n         ? (partial as (state: TState) => TState)(state)\n         : partial\n-    if (nextState !== state) {\n+    if (!Object.is(nextState, state)) {\n       const previousState = state\n       state =\n         (replace ?? (typeof nextState !== 'object' || nextState === null))\n--- a/tests/vanilla/basic.test.ts\n+++ b/tests/vanilla/basic.test.ts\n@@ -102,8 +102,34 @@\n \n   store.subscribe(fn)\n   store.setState(NaN)\n+  store.setState(() => NaN)\n \n   expect(fn).not.toBeCalled()\n+  expect(store.getState()).toBeNaN()\n+})\n+\n+it.each([0, -0])('notifies when switching the sign of zero from %s', (initial) => {\n+  const store = createStore<number>(() => initial)\n+  const fn = vi.fn()\n+  const unsubscribe = store.subscribe(fn)\n+\n+  store.setState(-initial)\n+\n+  expect(store.getState()).toBe(-initial)\n+  expect(fn).toHaveBeenNthCalledWith(1, -initial, initial)\n+\n+  store.setState((state) => -state)\n+\n+  expect(store.getState()).toBe(initial)\n+  expect(fn).toHaveBeenNthCalledWith(2, initial, -initial)\n+\n+  store.setState(initial)\n+  expect(fn).toHaveBeenCalledTimes(2)\n+\n+  unsubscribe()\n+  store.setState(-initial)\n+  expect(store.getState()).toBe(-initial)\n+  expect(fn).toHaveBeenCalledTimes(2)\n })\n \n it('can set the store without merging', () => {\n",
+      "success": true,
+      "path_proofs": {
+        "src/vanilla.ts": "396aea7a580862e283f533afc74b26e0f2a9899a1e666c8b1d494aeebe20e7bc",
+        "tests/vanilla/basic.test.ts": "72349dd023600452a1cd1640385b5712a0e16259e4d1756ef43ab9f987e7bc46"
+      }
+    }
+  ]
+}
