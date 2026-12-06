@@ -8,7 +8,8 @@ import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 SOURCE_SHA256 = '396aea7a580862e283f533afc74b26e0f2a9899a1e666c8b1d494aeebe20e7bc'
-GRADER_SHA256 = 'd3ae6c6079906c154150362f0a39896692fd83f2966a5f5423bbdd588679e21c'
+# Original independent grader: d3ae6c6079906c154150362f0a39896692fd83f2966a5f5423bbdd588679e21c
+GRADER_SHA256 = 'f326299f9d6b7333179c813513486961de8a891b8f033cb045d666d3499a644e'
 GUARD = 'if (!Object.is(nextState, state))'
 SEED = 'if (nextState !== state)'
 PARTIAL = 'if (nextState !== state && !(Number.isNaN(nextState) && Number.isNaN(state)))'
@@ -30,6 +31,8 @@ def checked(path, digest):
 
 
 def grade_checks(result):
+    if result.returncode == 2 and result.stderr.startswith('REFUSED unrecognized store source'):
+        raise ValueError(result.stderr.strip())
     passed = [line.removeprefix('PASS ') for line in result.stdout.splitlines()
               if line.startswith('PASS ')]
     failed = [line.removeprefix('FAIL ') for line in result.stderr.splitlines()
@@ -43,7 +46,7 @@ def grade_checks(result):
 def grade_source(root):
     env = {key: value for key, value in os.environ.items() if not key.startswith('NODE_')}
     result = subprocess.run(
-        ['node', '--experimental-strip-types', str(HERE / 'grade-store.mjs'), str(root)],
+        ['node', str(HERE / 'grade-store.mjs'), str(root)],
         cwd=root, env=env, text=True, capture_output=True, timeout=30, check=False)
     return result, grade_checks(result)
 

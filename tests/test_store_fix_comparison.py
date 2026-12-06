@@ -4,7 +4,8 @@ from hashlib import sha256
 import importlib.util
 import json
 import pathlib
-from subprocess import CompletedProcess
+from subprocess import CompletedProcess, run
+from tempfile import TemporaryDirectory
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -31,6 +32,26 @@ class StoreFixControls(unittest.TestCase):
         for result in (loader_failure, missing_check):
             with self.assertRaisesRegex(ValueError, 'did not execute all five'):
                 controls.grade_checks(result)
+
+    def test_unrecognized_source_is_refused_before_any_grading(self):
+        source = (controls.HERE / 'vanilla.ts').read_bytes() + b'\nconsole.log("loaded unrecognized source")\n'
+        with TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / 'src').mkdir()
+            (root / 'src/vanilla.ts').write_bytes(source)
+            result = run(['node', controls.HERE / 'grade-store.mjs', root],
+                         text=True, capture_output=True, timeout=30, check=False)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(result.stdout, '')
+            self.assertEqual(result.stderr, f'REFUSED unrecognized store source (SHA-256 {sha256(source).hexdigest()})\n')
+            with self.assertRaisesRegex(ValueError, 'REFUSED unrecognized'):
+                controls.grade_checks(result)
+
+    def test_original_assertions_and_driver_are_byte_identical(self):
+        source = (controls.HERE / 'grade-store.mjs').read_bytes()
+        assertions = source[source.index(b'const checks = ['):]
+        self.assertEqual(sha256(assertions).hexdigest(),
+                         '4f2cb9403e35f68f2c227a67a97c8158d35815f619f1407a60da160fc41030fe')
 
 
 class StoreFixReplay(unittest.TestCase):
