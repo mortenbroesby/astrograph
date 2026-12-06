@@ -223,13 +223,7 @@ pub(crate) fn follow_at(
     name: &str,
     use_line: Option<usize>,
 ) -> io::Result<Value> {
-    resolve(
-        root,
-        path,
-        name,
-        use_line,
-        use_line.is_some() && crate::control_source::enabled(),
-    )
+    resolve(root, path, name, use_line, use_line.is_some())
 }
 
 pub(crate) fn resolve(

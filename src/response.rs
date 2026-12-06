@@ -288,16 +288,25 @@ pub(super) fn declaration_result(
 
 pub(super) fn evidence_result(value: Value, budget: Option<u32>) -> Value {
     let render = |value: &Value| json!({"content":[{"type":"text","text":value.to_string()}]});
+    let full = render(&value);
+    if fits(&full, budget) {
+        return full;
+    }
     let mut value = value;
-    if budget.is_some() && value.get("returned_object").is_some() {
-        let enriched = render(&value);
-        if fits(&enriched, budget) {
-            return enriched;
+    if value["status"] == "resolved"
+        && value.get("use_site").is_some()
+        && value.get("returned_object").is_some()
+    {
+        // Keep the verified endpoints and exact return together. The destination
+        // still identifies the whole declaration, but no longer quotes its body.
+        if let Some(destination) = value["destination"].as_object_mut() {
+            destination.remove("excerpt");
+            destination.insert("excerpt_omitted".into(), json!(true));
         }
-        value
-            .as_object_mut()
-            .expect("import result is an object")
-            .remove("returned_object");
+        if let Some(returned) = value["returned_object"].as_object_mut() {
+            returned.remove("import");
+        }
+        value["budget_truncated"] = json!(true);
     }
     bound_evidence(value, budget, |value| render(&value))
 }
