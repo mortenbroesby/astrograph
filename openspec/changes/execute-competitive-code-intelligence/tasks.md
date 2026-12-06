@@ -30,8 +30,11 @@ As a developer investigating Restart, I can follow the button to its handler, re
 - [x] 3.9 Grade the ordinary multi-handler follow-up. Both Restart answers missed exact citations despite source delivery. Bass achieved 5/5. The edited Restart tool result carried the verified active hook return. [Merged result](https://github.com/mortenbroesby/astrograph/pull/514)
 - [x] 3.10 Return actionable retry coordinates for the rejected range reads and verify each suggested request against exact current source. [Range recovery tasks](../archive/2026-12-06-guide-source-range-retry/tasks.md)
 
-- [x] 3.11 Reproduce the response-encoding gap under the same byte budget. The maximum prefix for the retargeted Restart read ends at line 109 in MCP and 116 in CLI. [Pinned cases](../guide-serialized-source-range-retry/cases.json)
-- [ ] 3.12 Return the correct adapter's retry prefix and prove the suggested read returns exact current source. [Serialized range retry tasks](../guide-serialized-source-range-retry/tasks.md)
+- [x] 3.11 Reproduce the response-encoding gap under the same byte budget. The maximum prefix for the retargeted Restart read ends at line 109 in MCP and 116 in CLI. [Pinned cases](../archive/2026-12-06-guide-serialized-source-range-retry/cases.json)
+- [x] 3.12 Return the correct adapter's retry prefix and prove the suggested read returns exact current source. [Serialized range retry tasks](../archive/2026-12-06-guide-serialized-source-range-retry/tasks.md)
+
+- [x] 3.13 Reproduce the missing link from the returned member to `command` on both Restart checkouts. The existing hierarchy verifies `release` after lookup of the active command. [Pinned cases](../resolve-handler-returned-member/cases.json)
+- [ ] 3.14 Return the verified member declaration and follow the release edge using exact current source. Preserve existing range evidence at its budget. [Returned member story](../resolve-handler-returned-member/tasks.md)
 
 ## 4. Read the implementation in a bounded excerpt
 
