@@ -4,10 +4,10 @@ Run `astrograph --version` to print the installed version. `search`, `occurrence
 
 | Command | Arguments and result |
 | --- | --- |
-| `astrograph search QUERY` | Search the checkout for keywords or identifiers. Quote a query containing spaces. Use `--mode declarations` for an exact TS/TSX declared name without a path (current source build). |
+| `astrograph search QUERY` | Search the checkout for keywords or identifiers. Quote a query containing spaces. Use `--mode declarations` for an exact TS/TSX or Python declared name without a path (current source build). |
 | `astrograph occurrences PATH SYMBOL` | Find case-sensitive literal matches for `SYMBOL` in the file at `PATH`, relative to the checkout root. |
 | `astrograph follow-import PATH NAME` | Resolve a local TypeScript import in `PATH`. Use the name bound in that file, including its alias if it has one. A resolved result includes the import and destination. An unresolved result includes a reason. |
-| `astrograph find-declaration PATH NAME` | Find a case-sensitive declared source name in one literal TS/TSX path. Available in a [current source build](development.md). |
+| `astrograph find-declaration PATH NAME` | Find a case-sensitive declared source name in one literal TS/TSX or Python path. Available in a [current source build](development.md). |
 | `astrograph find-call-impact TARGET` | Discover upstream callers within two verified JS/TS calls of one current function symbol ID. Available in a [current source build](development.md). |
 | `astrograph trace-call-path SOURCE TARGET` | Trace a shortest verified JS/TS call path between function symbol IDs. Available in a [current source build](development.md). |
 | `astrograph find-references PATH NAME` | Find verified identifier uses of a current named JS/TS function and directly resolved relative named imports. Available in a [current source build](development.md). |
@@ -37,7 +37,10 @@ Each retrieval command prints one JSON object. Search and occurrences return `hi
 
 `astrograph search settleOrder --mode declarations` and MCP
 `search_code({"query":"settleOrder","mode":"declarations"})` share the checkout-wide
-TS/TSX extractor. Matches sort by relative path, then declaration byte offset,
+TS/TSX extractor and Python outline traversal. Python supports module-level functions
+and classes and direct named methods, including decorated and async definitions.
+Python methods include a `parent` class name; nested definitions are excluded.
+Matches sort by relative path, then declaration byte offset,
 before limiting. Call sites, differently cased names and ignored files are excluded.
 Use `--include '[[]id].ts'` to scope to the literal bracketed filename `[id].ts`.
 A complete scan reports `match_count`, including matches hidden by the row limit
@@ -48,7 +51,9 @@ reported. One retained row does not establish uniqueness under partial coverage.
 A complete missing-name search returns zero hits and `match_count: 0`, exiting 0.
 Open a chosen hit with `read-source PATH FIRST LAST`. MCP also offers selections
 and `read_selected` to reject stale source after edits. Known-file
-`find-declaration PATH NAME` keeps its existing behavior.
+`find-declaration PATH NAME` uses the same supported subsets in one literal file.
+For example, search `settle_order` in declaration mode, choose the row with
+`parent: "Beta"`, then open its path and inclusive lines with `read-source`.
 
 When tracing a handler, distinguish the module import from the identifier used by the component. For example, a file can import `flip` and also declare a component parameter named `flip`. The CLI command `astrograph follow-import Control.tsx flip` looks up the module import. To check which binding a particular line uses, call the MCP tool on a [current source build](development.md) with the checkout-relative path, name and line, for example `follow_import({"path":"Control.tsx","name":"flip","use_line":3})`. If that line invokes the component parameter, the tool returns `unresolved`. Cite the destination as the handler implementation only when the use-site lookup confirms it.
 

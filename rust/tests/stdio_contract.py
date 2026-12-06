@@ -182,6 +182,7 @@ def check_contract(binary):
         "additionalProperties": False,
     }
     declaration_tool = actual["schemas"].pop("find_declaration")
+    assert declaration_tool["description"] == 'Find a case-sensitive declared source name in one literal checkout-relative TS/TSX or Python file. Python supports top-level functions/classes and direct named class methods with parent class names; nested Python definitions are excluded. Returns current exact source, missing, ambiguous or unresolved within the existing declaration extractor scope. Counts survive bounded evidence omissions.'
     assert declaration_tool["annotations"] == range_tool["annotations"]
     assert declaration_tool["inputSchema"] == {
         "type": "object",
@@ -270,6 +271,12 @@ def check_contract(binary):
         + "Under a byte budget, the destination excerpt may be explicitly omitted "
         + "while its location and return remain. Returns verified evidence or an unresolved reason."
     )
+    # Only these exact Python-scope description changes are permitted. Every
+    # other search schema field and frozen observation is compared below.
+    search = expected["schemas"]["search_code"]
+    search["description"] = 'Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets. Declaration mode finds exact TS/TSX names or Python top-level functions/classes and direct named class methods with parent class names; nested Python definitions are excluded. If a result locates the component but misses the control, use occurrences in that path to find its label or handler.'
+    search["inputSchema"]["properties"]["mode"]["description"] = 'Use declarations with an exact source name to find TS/TSX definitions (including named arrow bindings) or Python top-level functions/classes and direct named class methods. Python methods include parent class names; nested Python definitions are excluded. Selections returns compact handles for later read_selected verification. Lexical searches by keywords; occurrences finds case-sensitive literal sites in one path.'
+    search["inputSchema"]["properties"]["include"]["description"] = 'Optional checkout-relative glob, such as **/*.py or **/Dockerfile. Selects eligible text sources for lexical search or narrows supported TypeScript and Python declaration sources. Ignore rules still apply.'
     differences = sorted(key for key in actual.keys() | expected.keys()
                          if key not in actual or key not in expected or actual[key] != expected[key])
     assert not differences, f"stdio contract differs at {differences}"

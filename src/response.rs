@@ -20,6 +20,11 @@ pub(super) enum Format {
 // also treats several Unicode characters as line breaks. Fail open for those
 // shapes rather than changing source bytes.
 fn compact(rows: &[Value]) -> Option<String> {
+    // The frozen compact table has no owner column. Preserve Python owners
+    // by falling back to JSON rather than silently dropping disambiguation.
+    if rows.iter().any(|row| row.get("parent").is_some()) {
+        return None;
+    }
     let selection = rows.first().is_some_and(|row| row.get("handle").is_some());
     let value_key = if selection { "handle" } else { "excerpt" };
     let mut output = format!(
@@ -95,6 +100,13 @@ fn bounded_hits(
                 "start_byte": hit.bytes.start,
                 "end_byte": hit.bytes.end,
             });
+            if let Some(parent) = search
+                .declaration_parents
+                .get(&hit.path)
+                .and_then(|parents| parents.get(&hit.bytes.start))
+            {
+                row["parent"] = json!(parent);
+            }
             if let (Some(store), Some(snapshot)) = (store.as_deref_mut(), hit.snapshot.take()) {
                 row["handle"] = json!(store.remember(&hit, snapshot));
             } else {
@@ -584,6 +596,7 @@ mod tests {
         let search = || {
             let text = "🍐".repeat(100);
             SearchResult {
+                declaration_parents: Default::default(),
                 hits: vec![crate::search::Hit {
                     matched: Vec::new(),
                     snapshot: None,
@@ -614,6 +627,7 @@ mod tests {
         let search = || {
             let text = "🍐, \"quoted\"\r\nnext\n".repeat(12);
             SearchResult {
+                declaration_parents: Default::default(),
                 hits: vec![crate::search::Hit {
                     matched: Vec::new(),
                     snapshot: None,
@@ -676,6 +690,7 @@ mod tests {
     #[test]
     fn empty_filtered_search_suggests_retry_within_budget() {
         let empty = || SearchResult {
+            declaration_parents: Default::default(),
             hits: Vec::new(),
             partial: false,
             declaration_matches: None,
