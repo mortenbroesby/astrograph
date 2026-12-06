@@ -59,7 +59,9 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Downstream answer-quality check.** After multi-handler links shipped, original and retargeted Restart cited 2/6 and 3/6 facts. Bass passed 5/5. All missed Restart facts reached the agents. The edited agent received the active hook return and left it uncited. Both adapters now suggest exact retry ranges for the observed EOF and excerpt-limit failures. The merged replay verified all seven. Ordinary Restart citation completeness remains open. [Accepted stopped result](https://github.com/mortenbroesby/astrograph/pull/514) · [Range recovery tasks](../openspec/changes/archive/2026-12-06-guide-source-range-retry/tasks.md)
 
-**Serialized range recovery.** The next source-reading increment gives the caller an exact retry when encoding exceeds the requested budget. The pinned Restart range has different fitting prefixes in CLI and MCP. [Serialized range retry tasks](../openspec/changes/guide-serialized-source-range-retry/tasks.md)
+**Serialized range recovery.** CLI and MCP now suggest exact retry ranges for serialized output-budget rejections. Installed Codex restored the requested Restart range from two reads and verified the active hook return. [Serialized range retry tasks](../openspec/changes/archive/2026-12-06-guide-serialized-source-range-retry/tasks.md)
+
+**Returned member navigation.** The next grounded-trace increment takes a verified handler from the active hook return to the exact implementation it calls. It reuses the shipped range reader and call hierarchy for the downstream release edge. [Returned member story](../openspec/changes/resolve-handler-returned-member/tasks.md)
 
 **File outlines.** The merged CLI and MCP can outline a known JS/TS or Python file and open a selected symbol by exact range. [Verified delivery](../openspec/changes/archive/2026-12-06-outline-known-source-file/tasks.md)
 

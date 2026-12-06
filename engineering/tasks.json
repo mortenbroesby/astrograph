@@ -3316,8 +3316,8 @@
       "Keep the exact current snapshot and adapter encoder authoritative. Pass independent verification, an adapter-specific wrong-endpoint control and exact-head CI before integration."
     ],
     "specs": [
-      "openspec/changes/guide-serialized-source-range-retry/specs/source-range/spec.md",
-      "openspec/changes/guide-serialized-source-range-retry/cases.json"
+      "openspec/changes/archive/2026-12-06-guide-serialized-source-range-retry/specs/source-range/spec.md",
+      "openspec/changes/archive/2026-12-06-guide-serialized-source-range-retry/cases.json"
     ],
     "write_roots": [
       "src/response.rs",
@@ -3326,6 +3326,43 @@
       "src/mcp.rs",
       "src/tools.json",
       "tests/test_source_range_retry.py",
+      "rust/tests/worktrees.py",
+      "docs/cli.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "resolve-handler-returned-member",
+    "status": "approved",
+    "depends_on": [
+      "preserve-multiple-handler-connections",
+      "guide-serialized-source-range-retry"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Open the implementation called through a verified returned member",
+      "observed_gap": "Restart range results verify both active hook returns but stop at command. Supplying the active function identity separately lets the existing hierarchy confirm release at lines 28\u201331 from the call at line 34.",
+      "developer_benefit": "Continue a verified UI behavior investigation into the actual function body and the next supported edge without guessing a same-named implementation.",
+      "priority": "P0 grounded Restart trace. Ordinary final-answer citation acceptance remains separate."
+    },
+    "goal": "Expose an exact optional local declaration target for a directly called static returned member of a verified handler receiver.",
+    "acceptance": [
+      "Through public CLI and MCP range reads at the frozen budget, verify the Restart command in both active hooks and reopen the labelled function bytes and coordinates. Follow its supported release call in the current hierarchy without selecting the inactive peer. Repeat after retargeting one linked checkout and keep the original correct.",
+      "Verify the returned property's identifier binding using existing Oxc semantics. Withhold the optional target for an ambiguous or reassigned value, an unrelated nearby handler, a computed receiver access or a member read without a direct call. Cover a plain explicit property whose value is a distinct local function identifier.",
+      "Preserve exact successful source, verified relationships and tight response budgets. Drop optional member evidence before a previously fitting handler connection. Pass independent review and exact-head CI before integration."
+    ],
+    "specs": [
+      "openspec/changes/resolve-handler-returned-member/specs/source-range/spec.md",
+      "openspec/changes/resolve-handler-returned-member/cases.json"
+    ],
+    "write_roots": [
+      "src/control_source.rs",
+      "src/local_import.rs",
+      "src/local_import/returned_object.rs",
+      "src/response.rs",
+      "src/tools.json",
+      "tests/test_control_source_continuation.py",
       "rust/tests/worktrees.py",
       "docs/cli.md"
     ],

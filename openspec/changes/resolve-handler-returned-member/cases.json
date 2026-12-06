@@ -1,0 +1,224 @@
+{
+  "product_baseline_candidate": "5ee17678237436dfd7649361503877d25857cc19",
+  "fixture_provenance": "Retained original and retargeted Restart checkouts from #514",
+  "cases": [
+    {
+      "source_variant": "original",
+      "component": "demos/lunar-lander/index.tsx",
+      "component_sha256": "70d2c57053479c595cefee759cbb306e036aec482d709d91e099ee905581bb82",
+      "range_at_4000": [
+        108,
+        120
+      ],
+      "handler": [
+        111,
+        114
+      ],
+      "active_hook": "demos/lunar-lander/use-flight.ts",
+      "inactive_peer": "demos/lunar-lander/use-paused-restart-flight.ts",
+      "active_hook_sha256": "fca8a61b78f3d836715f14b7d6b7d83e914a5363fbc3fb25afb5d2697b7f71d6",
+      "member": "command",
+      "labelled_source": {
+        "return": {
+          "lines": [
+            116,
+            116
+          ],
+          "bytes": [
+            3811,
+            3862
+          ],
+          "sha256": "8d50cc69f7e9b9c250bc6c494ad90f58d0151e0be3112df88b39ece857dcf9b9"
+        },
+        "member_implementation": {
+          "lines": [
+            32,
+            39
+          ],
+          "bytes": [
+            901,
+            1301
+          ],
+          "sha256": "c208c855c7ffe0f27ce4e6ebfaa44b9148f5a445add411bb1365b088fcf1df8f"
+        },
+        "release_call": {
+          "lines": [
+            34,
+            34
+          ],
+          "bytes": [
+            994,
+            1009
+          ],
+          "sha256": "c4397436700e8dd90239a6c9a0fabfe24e7da5373fe9de9088e505f44668014b"
+        },
+        "release_implementation": {
+          "lines": [
+            28,
+            31
+          ],
+          "bytes": [
+            819,
+            901
+          ],
+          "sha256": "75142e4c2e8bb7844a2a6e8b9fce2736d0b85db6b32c1bc88eddc903a349df7c"
+        }
+      },
+      "existing_connection_fields": [
+        "handler",
+        "import",
+        "local_binding",
+        "return"
+      ],
+      "existing_hierarchy": {
+        "variant": "original",
+        "selected_symbol": {
+          "file": "demos/lunar-lander/use-flight.ts",
+          "id": "demos/lunar-lander/use-flight.ts::command#function",
+          "name": "command"
+        },
+        "non_verified_calls": 4,
+        "verified_release": {
+          "call_site": {
+            "path": "demos/lunar-lander/use-flight.ts",
+            "start_line": 34,
+            "end_line": 34,
+            "sha256": "ca66fa8af6bc13ab069e7e52f812601b39c11a046f55c2d3d02b6a7668091d3c"
+          },
+          "destination": {
+            "path": "demos/lunar-lander/use-flight.ts",
+            "start_line": 28,
+            "end_line": 31,
+            "sha256": "073ab1f13b6b8a9cc64c352fb47be0c152c4ca63b688e6e5b4b815935763fa1e"
+          }
+        }
+      },
+      "member_declaration": {
+        "lines": [
+          32,
+          39
+        ],
+        "bytes": [
+          903,
+          1300
+        ],
+        "sha256": "7170deb1eb00f4e905d06723323611969962285667e7fd3a9bbc4e89bfa1b608"
+      },
+      "prior_broad_range": [
+        96,
+        150
+      ],
+      "baseline_range_bytes": {
+        "cli": 1090,
+        "mcp": 1232
+      }
+    },
+    {
+      "source_variant": "retargeted",
+      "component": "demos/lunar-lander/index.tsx",
+      "component_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+      "range_at_4000": [
+        108,
+        120
+      ],
+      "handler": [
+        111,
+        114
+      ],
+      "active_hook": "demos/lunar-lander/use-paused-restart-flight.ts",
+      "inactive_peer": "demos/lunar-lander/use-flight.ts",
+      "active_hook_sha256": "cd66476b1bf6db1044f1398ec2dacd460db3bfecb84d04e75a2ea044a24ee89a",
+      "member": "command",
+      "labelled_source": {
+        "return": {
+          "lines": [
+            116,
+            116
+          ],
+          "bytes": [
+            3811,
+            3862
+          ],
+          "sha256": "8d50cc69f7e9b9c250bc6c494ad90f58d0151e0be3112df88b39ece857dcf9b9"
+        },
+        "member_implementation": {
+          "lines": [
+            32,
+            39
+          ],
+          "bytes": [
+            901,
+            1301
+          ],
+          "sha256": "7b2cb28b7e127b55bcdb6dbb2dccf66ed05952076e29e29362d9c63ba1b731f0"
+        },
+        "release_call": {
+          "lines": [
+            34,
+            34
+          ],
+          "bytes": [
+            994,
+            1009
+          ],
+          "sha256": "c4397436700e8dd90239a6c9a0fabfe24e7da5373fe9de9088e505f44668014b"
+        },
+        "release_implementation": {
+          "lines": [
+            28,
+            31
+          ],
+          "bytes": [
+            819,
+            901
+          ],
+          "sha256": "75142e4c2e8bb7844a2a6e8b9fce2736d0b85db6b32c1bc88eddc903a349df7c"
+        }
+      },
+      "existing_connection_fields": [
+        "handler",
+        "import",
+        "local_binding",
+        "return"
+      ],
+      "existing_hierarchy": {
+        "variant": "edited",
+        "selected_symbol": {
+          "file": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "id": "demos/lunar-lander/use-paused-restart-flight.ts::command#function",
+          "name": "command"
+        },
+        "non_verified_calls": 4,
+        "verified_release": {
+          "call_site": {
+            "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+            "start_line": 34,
+            "end_line": 34,
+            "sha256": "ca66fa8af6bc13ab069e7e52f812601b39c11a046f55c2d3d02b6a7668091d3c"
+          },
+          "destination": {
+            "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+            "start_line": 28,
+            "end_line": 31,
+            "sha256": "073ab1f13b6b8a9cc64c352fb47be0c152c4ca63b688e6e5b4b815935763fa1e"
+          }
+        }
+      },
+      "member_declaration": {
+        "lines": [
+          32,
+          39
+        ],
+        "bytes": [
+          903,
+          1300
+        ],
+        "sha256": "0d14f9d897903133b6e216b0548baec903af81989b2c9c0c0fdf4acac2978b13"
+      },
+      "baseline_range_bytes": {
+        "cli": 1120,
+        "mcp": 1262
+      }
+    }
+  ]
+}
