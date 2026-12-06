@@ -235,6 +235,9 @@ pub(crate) struct SearchResult {
     pub hits: Vec<Hit>,
     pub partial: bool,
     pub occurrences_omitted: bool,
+    // Observed exact declarations, including rows omitted by source or result limits.
+    // Only an exhaustive scan may publish this as an exact match_count.
+    pub declaration_matches: Option<usize>,
 }
 
 pub(crate) fn occurrences(
@@ -270,6 +273,7 @@ pub(crate) fn occurrences(
         return Ok(SearchResult {
             hits: Vec::new(),
             partial: true,
+            declaration_matches: None,
             occurrences_omitted: false,
         });
     };
@@ -312,6 +316,7 @@ pub(crate) fn occurrences(
     Ok(SearchResult {
         hits,
         partial: false,
+        declaration_matches: None,
         occurrences_omitted,
     })
 }
@@ -853,6 +858,7 @@ pub(crate) fn search(
     Ok(SearchResult {
         hits,
         partial,
+        declaration_matches: None,
         occurrences_omitted: false,
     })
 }

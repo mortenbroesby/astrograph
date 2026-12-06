@@ -22,6 +22,8 @@ Usage: astrograph COMMAND [OPTIONS]
 
 Direct retrieval options:
   --root DIR                    Checkout to read (default: current directory)
+  --mode lexical|declarations   Search mode (default lexical); declarations matches exact TS/TSX names
+  --include GLOB                Checkout-relative search scope; ignore rules still apply
   --limit N                     Hits (1–10, default 5); outline entries (1–1000, default 100)
   --max-depth N                 Path hops (1–8, default 4); impact hops (1–2, default 2)
   --max-result-bytes N          Cap JSON bytes before the final newline (minimum 320)
@@ -56,6 +58,10 @@ struct Options {
 enum Retrieval {
     Search {
         query: OsString,
+        #[arg(long, default_value = "lexical", value_parser = ["lexical", "declarations"])]
+        mode: String,
+        #[arg(long)]
+        include: Option<OsString>,
     },
     Occurrences {
         path: PathBuf,
@@ -131,14 +137,40 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
     }
     let mut warmup = search::Warmup::default();
     let value = match command {
-        Retrieval::Search { query } => {
-            let hits = search::search(
-                &root,
-                text(&query, "query")?,
-                limit.unwrap_or(5),
-                None,
-                &mut warmup,
-            )
+        Retrieval::Search {
+            query,
+            mode,
+            include,
+        } => {
+            let include = include
+                .as_deref()
+                .map(|pattern| {
+                    globset::GlobBuilder::new(text(pattern, "include")?)
+                        .literal_separator(true)
+                        .build()
+                        .map(|glob| glob.compile_matcher())
+                        .map_err(|error| format!("invalid include glob: {error}"))
+                })
+                .transpose()?;
+            let query = text(&query, "query")?;
+            let hits = if mode == "declarations" {
+                declarations::search(
+                    &root,
+                    query,
+                    limit.unwrap_or(5),
+                    include.as_ref(),
+                    false,
+                    &mut warmup,
+                )
+            } else {
+                search::search(
+                    &root,
+                    query,
+                    limit.unwrap_or(5),
+                    include.as_ref(),
+                    &mut warmup,
+                )
+            }
             .map_err(|e| format!("search failed: {e}"))?;
             response::direct_search_result(hits, budget)
         }

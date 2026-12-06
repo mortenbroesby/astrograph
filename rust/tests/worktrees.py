@@ -367,6 +367,137 @@ class WorktreeSearchTests(unittest.TestCase):
             "commit", "--allow-empty", "-qm", "fixture")
         git(self.left, "worktree", "add", "--detach", str(self.right), "HEAD")
 
+    def test_checkout_symbol_search(self):
+        from copy import deepcopy
+
+        # Independent labels: source bytes and offsets, not parser-derived expectations.
+        first = b'function settleOrder() { return "first"; }'
+        second = b'function settleOrder() {\r\n  return "second";\r\n}'
+        sources = {'[id].ts': ('// café 梨 🍐\r\n'.encode() + b'export ' + first + b'\r\n', first),
+                   'z.tsx': (b'// second\r\nexport ' + second + b'\r\n', second)}
+        for root in (self.left, self.right):
+            for path, (raw, _) in reversed(list(sources.items())):
+                (root / path).write_bytes(raw)
+            (root / 'call.ts').write_text('settleOrder();\n')
+            (root / 'case.ts').write_text('function SettleOrder() {}\n')
+            (root / 'ignored.ts').write_text('function settleOrder() {}\n')
+            (root / '.ignore').write_text('ignored.ts\n')
+
+        def cli(root, name='settleOrder', **args):
+            command = [self.binary, 'search', name, '--mode', 'declarations', '--root', root]
+            for key, value in args.items():
+                command += ['--' + key.replace('_', '-'), str(value)]
+            result = subprocess.run(command, capture_output=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            if 'max_result_bytes' in args:
+                self.assertLessEqual(len(result.stdout.rstrip(b'\n')), args['max_result_bytes'])
+            return json.loads(result.stdout)
+
+        def oracle(rows, labels):
+            self.assertEqual([r['path'] for r in rows], sorted(labels))
+            for row in rows:
+                raw, snippet = labels[row['path']]
+                start = raw.index(snippet)
+                self.assertEqual((row['start_byte'], row['end_byte']), (start, start + len(snippet)))
+                self.assertEqual((row['start_line'], row['end_line']),
+                                 (1 + raw[:start].count(b'\n'), 1 + raw[:start + len(snippet) - 1].count(b'\n')))
+                self.assertEqual(row['excerpt'].encode(), snippet)
+                self.assertEqual(raw[row['start_byte']:row['end_byte']], snippet)
+
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            def check(server, root, labels, name='settleOrder', **args):
+                direct = cli(root, name, **args)
+                wire = server.result('search_code', dict(query=name, mode='declarations', **args))
+                self.assertEqual(direct, wire['structuredContent'])
+                self.assertEqual(direct['source_coverage'], 'complete')
+                self.assertEqual(direct['match_count'], len(labels))
+                oracle(direct['hits'], labels)
+                for row in direct['hits']:
+                    opened = server.call('read_source', dict(path=row['path'],
+                                         start_line=row['start_line'], end_line=row['end_line']))
+                    self.assertIn(row['excerpt'], opened['excerpt'])
+                return direct
+
+            full = check(left, self.left, sources)
+            check(right, self.right, sources)
+            check(left, self.left, {'[id].ts': sources['[id].ts']}, include='[[]id].ts')
+            check(left, self.left, {}, name='missingName')
+            for mutation in ('path', 'start_byte'):
+                wrong = deepcopy(full['hits'])
+                wrong[0][mutation] = 'z.tsx' if mutation == 'path' else wrong[0][mutation] + 1
+                with self.assertRaises(AssertionError):
+                    oracle(wrong, sources)
+            print('PASS symbol oracle rejects wrong-file and shifted-coordinate replay')
+            for adapter in ('cli', 'mcp'):
+                def lookup(**args):
+                    if adapter == 'cli':
+                        return cli(self.left, **args), None
+                    wire = left.result('search_code', dict(query='settleOrder', mode='declarations', **args))
+                    return wire['structuredContent'], wire
+                limited, _ = lookup(limit=1)
+                self.assertEqual(limited['match_count'], 2)
+                self.assertTrue(limited['hits_omitted'])
+                oracle(limited['hits'], {'[id].ts': sources['[id].ts']})
+                value, wire = lookup()
+                exact = len(json.dumps(wire or value, ensure_ascii=False, separators=(',', ':')).encode())
+                self.assertEqual(lookup(max_result_bytes=exact)[0], value)
+                for budget in (320, exact - 1):
+                    bounded, wire = lookup(max_result_bytes=budget)
+                    self.assertTrue(bounded['hits_omitted'])
+                    self.assertTrue(bounded['budget_truncated'])
+                    self.assertEqual(bounded['match_count'], 2)
+                    self.assertEqual(bounded['source_coverage'], 'complete')
+                    self.assertLessEqual(len(json.dumps(wire or bounded, ensure_ascii=False,
+                                                       separators=(',', ':')).encode()), budget)
+                (self.left / 'broken.ts').write_bytes(b'\xff')
+                partial, wire = lookup(limit=1, max_result_bytes=320)
+                self.assertEqual(partial['source_coverage'], 'partial')
+                self.assertNotIn('match_count', partial)
+                self.assertTrue(partial['hits_omitted'])
+                self.assertLessEqual(len(json.dumps(wire or partial, ensure_ascii=False,
+                                                   separators=(',', ':')).encode()), 320)
+                (self.left / 'broken.ts').unlink()
+            renamed = sources['z.tsx'][0].replace(b'settleOrder', b'finishOrder')
+            (self.left / 'z.tsx').write_bytes(renamed)
+            check(left, self.left, {'[id].ts': sources['[id].ts']})
+            check(left, self.left, {'z.tsx': (renamed, second.replace(b'settleOrder', b'finishOrder'))},
+                  name='finishOrder')
+            check(right, self.right, sources)
+            # Distinct same-name declarations in one file must survive in byte order.
+            (self.left / 'same.ts').write_bytes(b'class A { settleOrder() {} }\n'
+                                                b'class B { settleOrder() {} }\n')
+            same = cli(self.left, include='same.ts')
+            wire = left.result('search_code', dict(query='settleOrder', mode='declarations',
+                                                   include='same.ts'))
+            self.assertEqual(same, wire['structuredContent'])
+            self.assertEqual(same['match_count'], 2)
+            self.assertEqual([row['start_byte'] for row in same['hits']], [10, 39])
+            self.assertEqual([row['excerpt'] for row in same['hits']], ['settleOrder() {}'] * 2)
+            # A known but unquotable declaration discloses a source omission.
+            (self.left / 'large.ts').write_bytes(b'function settleOrder() { /*' + b'x' * 4096 + b'*/ }')
+            for result in (cli(self.left, include='large.ts'),
+                           left.result('search_code', dict(query='settleOrder', mode='declarations',
+                                                           include='large.ts'))['structuredContent']):
+                self.assertEqual(result['hits'], [])
+                self.assertTrue(result['hits_omitted'])
+                self.assertEqual(result['source_coverage'], 'partial')
+                self.assertNotIn('match_count', result)
+            (self.left / 'large.ts').unlink()
+            # Selection mode retains its frozen payload and current-source handles.
+            selected = left.result('search_code', dict(query='settleOrder', mode='selections', limit=1))
+            self.assertNotIn('match_count', selected['structuredContent'])
+            self.assertNotIn('hits_omitted', selected['structuredContent'])
+            row, = selected['structuredContent']['hits']
+            opened = left.call('read_selected', dict(handle=row['handle']))
+            self.assertEqual(opened['status'], 'current')
+            self.assertEqual(opened['excerpt'].encode(), first)
+            # The lexical caller still sees a call site; known-file lookup is unchanged.
+            lexical = json.loads(subprocess.check_output([self.binary, 'search', 'settleOrder',
+                                                          '--root', self.left, '--limit', '10']))
+            self.assertIn('call.ts', [row['path'] for row in lexical['hits']])
+            self.assertEqual(left.call('find_declaration', dict(path='[id].ts', name='settleOrder'))['status'],
+                             'resolved')
+
     def test_exact_declaration_navigation(self):
         declaration = b"function load() {\r\n  return 'route';\r\n}"
         original = "// café 梨 🍐\r\n".encode() + b"export " + declaration + b"\r\n"

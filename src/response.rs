@@ -108,7 +108,16 @@ fn bounded_hits(
     if search.occurrences_omitted {
         metadata["occurrences_omitted"] = json!(true);
     }
+    if let Some(count) = search.declaration_matches.filter(|_| !search.partial) {
+        metadata["match_count"] = json!(count);
+    }
     loop {
+        if search
+            .declaration_matches
+            .is_some_and(|count| count > rows.len())
+        {
+            metadata["hits_omitted"] = json!(true);
+        }
         let result = render(&rows, &metadata);
         if fits(&result, max_bytes) || rows.is_empty() {
             return result;
@@ -585,6 +594,7 @@ mod tests {
                     text,
                 }],
                 partial: true,
+                declaration_matches: None,
                 occurrences_omitted: true,
             }
         };
@@ -614,6 +624,7 @@ mod tests {
                     text,
                 }],
                 partial: true,
+                declaration_matches: None,
                 occurrences_omitted: true,
             }
         };
@@ -667,6 +678,7 @@ mod tests {
         let empty = || SearchResult {
             hits: Vec::new(),
             partial: false,
+            declaration_matches: None,
             occurrences_omitted: false,
         };
         let mut store = crate::selection::Store::default();
