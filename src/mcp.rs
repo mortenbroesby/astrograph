@@ -31,7 +31,12 @@ impl Session {
             "get_call_hierarchy" => {
                 let value = crate::call_hierarchy::lookup(root, args)
                     .map_err(|message| ErrorData::invalid_params(message, None))?;
-                json!({"content":[{"type":"text","text":value.to_string()}]})
+                let result = json!({"content":[{"type":"text","text":value.to_string()}]});
+                // Include escaping and the content envelope in the hierarchy limit.
+                if result.to_string().len() > 1024 * 1024 {
+                    return Err(invalid("hierarchy JSON result exceeds 1 MiB"));
+                }
+                result
             }
             "follow_import" => {
                 let Some(path) = args["path"].as_str().filter(|s| valid_source_argument(s)) else {

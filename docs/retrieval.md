@@ -64,6 +64,28 @@ including escaped content; `budget_truncated` identifies budget omissions.
 Counts and ambiguity survive evidence truncation. Repeat the lookup after edits
 to obtain current matches; this operation does not retain a selection handle.
 
+The Astrograph Codex launcher exposes `find_declaration` alongside search,
+selected reads, import following, call hierarchy and source range reads.
+For a supported named JS/TS function, request
+`get_call_hierarchy({"repo":"/absolute/checkout","symbol_id":"ui.ts::selected#function","direction":"callees","depth":1})`.
+The default direction remains `callers`. Outgoing results contain the selected
+function's exact `source` and a `callees` row per direct call, in source order.
+Each row has an exact `call_site`; resolved rows also have an exact `destination`.
+Unresolved rows carry a reason and no destination. Local declaration identity,
+immutable aliases and direct relative named imports are supported. Calls owned
+by nested functions are excluded. Member dispatch, mutable bindings, ambiguous
+imports and unavailable destinations remain unresolved; this is static evidence,
+not proof that a call executes. Selection by name must identify one function.
+
+Hierarchy queries read current source and recheck analysed files before returning.
+Outgoing queries analyze the selected file and its candidate destinations.
+Retargeting an import changes only that checkout's result. The existing bounds
+remain: depth one, 512 KiB per file, 2000 eligible files, 16 MiB total source,
+1000 call sites, 256 KiB combined call expressions and 1 MiB JSON result.
+Analysis budget exhaustion gives partial coverage and a reason; the response's
+`limits` and `skipped_files` describe the supported subset. Repeat declaration
+lookup and hierarchy requests after edits to obtain current evidence.
+
 To verify a declaration across edits, use `mode: "selections"` and pass its
 opaque `handle` to `read_selected` in the same server session. Selection rows
 contain paths and coordinates without excerpts. A current read returns the exact

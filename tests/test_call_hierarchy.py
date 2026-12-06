@@ -396,7 +396,7 @@ class CallerTests(unittest.TestCase):
     def test_invalid_requests_and_recovery(self):
         for args in ({'repo': '/not/this/checkout'}, {'symbol_id': '../target.ts::encode#function'},
                      {'symbol_id': 'target.ts::absent#function'}, {'depth': 2}, {'depth': True},
-                     {'direction': 'callees'}, {'format': 'auto'}, {'unexpected': 1}):
+                     {'direction': 'sideways'}, {'format': 'auto'}, {'unexpected': 1}):
             with self.subTest(args=args):
                 reply = self.request(**args)
                 self.assertTrue('error' in reply or reply.get('result', {}).get('isError'), reply)

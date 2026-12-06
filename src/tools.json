@@ -139,7 +139,7 @@
       "openWorldHint": false,
       "idempotentHint": false
     },
-    "description": "Verified depth-one JS/TS callers of a named function in the active checkout. Resolves direct identifiers, immutable local aliases and direct relative named imports. Excludes member and dynamic dispatch; reports subset limits and skipped files. Symbol ID: relative/path::name#function.",
+    "description": "Verified depth-one JS/TS callers or callees of a named function in the active checkout. Resolves direct identifiers, immutable local aliases and direct relative named imports. Outgoing calls include exact source and destination evidence, or explicit unresolved reasons for unsupported or ambiguous destinations. Reports subset limits and skipped files. Symbol ID: relative/path::name#function.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -153,7 +153,8 @@
         "direction": {
           "type": "string",
           "enum": [
-            "callers"
+            "callers",
+            "callees"
           ],
           "default": "callers"
         },
