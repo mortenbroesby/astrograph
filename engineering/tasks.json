@@ -3509,5 +3509,47 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "ship-checkout-symbol-search",
+    "status": "approved",
+    "depends_on": [
+      "exact-declaration-navigation",
+      "outline-source-directory",
+      "check-restart-citations-after-source-labels"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Find a symbol from its exact name before choosing a file",
+      "observed_gap": "CLI requires a path and MCP exact declarations silently omits a second match at limit one.",
+      "developer_benefit": "Open the right definition through either adapter and distinguish ambiguity before tracing or editing it.",
+      "priority": "P1 navigation parity, after the Restart acceptance record."
+    },
+    "goal": "Share bounded checkout-wide exact TypeScript symbol search between CLI and MCP.",
+    "acceptance": [
+      "Both CLI and MCP find the two independently labelled exact-name TypeScript definitions without a path. Exclude a call-only file, a differently cased definition, and an ignored file. Confirm literal scope and missing-name behavior and preserve default lexical search and known-file lookup.",
+      "Both adapters preserve distinct deterministic matches and exact current source. Under row and serialized byte limits disclose omitted matches and distinguish incomplete coverage from uniqueness. Verify a rename in one linked checkout and reject a wrong-file or shifted-coordinate replay.",
+      "Verify installed Codex can discover both definitions by exact name and open the intended current source. Validate the existing product and OpenSpec checks and preserve any limitations. Record post-merge replay separately."
+    ],
+    "specs": [
+      "openspec/changes/checkout-symbol-search/proposal.md",
+      "openspec/changes/checkout-symbol-search/design.md",
+      "openspec/changes/checkout-symbol-search/tasks.md",
+      "openspec/changes/checkout-symbol-search/specs/exact-declaration/spec.md"
+    ],
+    "write_roots": [
+      "src/declarations.rs",
+      "src/direct_cli.rs",
+      "src/mcp.rs",
+      "src/response.rs",
+      "src/search.rs",
+      "src/tools.json",
+      "docs/cli.md",
+      "docs/retrieval.md",
+      "rust/tests/worktrees.py",
+      "tests/test_file_outline.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
