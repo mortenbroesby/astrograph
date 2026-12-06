@@ -69,7 +69,7 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Directory outlines.** CLI and MCP now browse JS/TS and Python declarations by directory or checkout root. Open a row by exact source range. The merged replay checked same-named declarations and edits in linked worktrees. [Directory outline proof](../openspec/changes/archive/2026-12-06-outline-source-directory/tasks.md)
 
-**Symbol search.** Exact TypeScript names already work across the checkout in MCP. The next navigation story brings the same workflow to CLI and surfaces hidden duplicates under limits. Python exact symbol discovery follows using the existing parser. [Symbol search tasks](../openspec/changes/checkout-symbol-search/tasks.md)
+**Symbol search.** CLI and MCP now find exact TypeScript names across the checkout and report omitted matches under result limits. The merged replay checked exact current source, isolation after a linked-checkout rename and installed Codex. Python exact symbol discovery follows using the existing parser. [TypeScript proof](../openspec/changes/archive/2026-12-06-checkout-symbol-search/tasks.md) · [Python tasks](../openspec/changes/python-symbol-search/tasks.md)
 
 **Within-file search evidence.** The merged selector recovers six of seven frozen source labels, up from three, with the same file order and byte limits. The async migration test excerpt still misses the required assertions. [Excerpt selection proof](../openspec/changes/archive/2026-12-06-select-complete-search-evidence/tasks.md)
 

@@ -1,0 +1,26 @@
+{
+  "path": "billing.py",
+  "fixture": "# naïve\r\nclass Alpha:\r\n    @staticmethod\r\n    def settle_order():\r\n        return \"alpha\"\r\n\r\nclass Beta:\r\n    def settle_order(self):\r\n        return \"beta\"\r\n\r\ndef wrapper():\r\n    def settle_order():\r\n        return \"nested\"\r\n",
+  "labelled_methods": {
+    "Alpha": {
+      "start_byte": 47,
+      "end_byte": 90,
+      "start_line": 4,
+      "end_line": 5
+    },
+    "Beta": {
+      "start_byte": 111,
+      "end_byte": 157,
+      "start_line": 8,
+      "end_line": 9
+    }
+  },
+  "known_file_lookup_status": "unresolved",
+  "checkout_exact_results": {
+    "hits": [],
+    "match_count": 0,
+    "source_coverage": "complete"
+  },
+  "source_read_verified": true,
+  "baseline_revision": "699fa7e154ec51f5eed09f67dd3bfeb00a640083"
+}
