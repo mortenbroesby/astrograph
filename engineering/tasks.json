@@ -3403,5 +3403,38 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "render-verified-handler-citations",
+    "status": "approved",
+    "depends_on": [
+      "select-exact-callee-declaration"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Give exact citations for delivered Restart relationships",
+      "observed_gap": "The edited ordinary answer received the verified active hook return and omitted its citation. Main exposes exact coordinates but no copyable citation. A baseline projection fits all labels on narrow reads and return-only labels on the original broad MCP read.",
+      "developer_benefit": "Cite the exact active handler evidence without assembling paths and lines across separate fields.",
+      "priority": "P0 grounded Restart trace. Ordinary citation completeness remains independently verified."
+    },
+    "goal": "Render ready-to-cite exact locations from existing verified source-range connections while preserving the previous serialized response and byte limits.",
+    "acceptance": [
+      "Through CLI and MCP, verify exact citation strings for both pinned Restart checkouts at the 4,000-byte narrow ranges. Use independently labelled handler, local binding, import, active return and optional member coordinates. Reject citations for the inactive hook and clipped or unverified neighboring handlers.",
+      "At the original broad MCP range 96\u2013150 and 4,000-byte cap, retain both existing connections and show only verified return citations. At each adapter\u2019s prior exact byte caps retain previous response bytes, including member selection when retained. Preserve the prior rejection and retry for edited lines 1\u2013120 and existing Bass behavior.",
+      "Verify the existing source bytes with UTF-8 and CRLF, and re-read after retargeting one linked checkout while the original stays correct. Pass independent review and exact-head CI. Record merged product evidence and keep ordinary Restart acceptance separate."
+    ],
+    "specs": [
+      "openspec/changes/render-verified-handler-citations/specs/source-range/spec.md",
+      "openspec/changes/render-verified-handler-citations/design.md"
+    ],
+    "write_roots": [
+      "src/response.rs",
+      "src/tools.json",
+      "tests/test_control_source_continuation.py",
+      "rust/tests/worktrees.py",
+      "docs/cli.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
