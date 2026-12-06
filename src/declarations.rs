@@ -296,9 +296,11 @@ pub(crate) fn search(
     let mut reused = 0usize;
     let mut paths = walker::discover(root)?;
     paths.sort_unstable();
+    let mut match_count = 0;
     let mut result = SearchResult {
         hits: Vec::new(),
         partial: false,
+        declaration_matches: Some(0),
         occurrences_omitted: false,
     };
     for path in paths {
@@ -349,10 +351,12 @@ pub(crate) fn search(
             continue;
         };
         let previous = result.hits.len();
+        let mut found = 0;
         for record in matches {
             if source.get(record.name.clone()) != Some(name) {
                 continue;
             }
+            found += 1;
             let bytes = record.span.clone();
             if bytes.len() > MAX_EXCERPT {
                 result.partial = true;
@@ -373,14 +377,17 @@ pub(crate) fn search(
                 });
             }
         }
-        if result.hits.len() > previous {
+        if found > 0 {
             if read_source(root, &path).as_deref() != Some(&source) {
                 result.hits.truncate(previous);
                 result.partial = true;
-            } else if select {
-                let snapshot: std::sync::Arc<str> = source.as_str().into();
-                for hit in &mut result.hits[previous..] {
-                    hit.snapshot = Some(snapshot.clone());
+            } else {
+                match_count += found;
+                if select && result.hits.len() > previous {
+                    let snapshot: std::sync::Arc<str> = source.as_str().into();
+                    for hit in &mut result.hits[previous..] {
+                        hit.snapshot = Some(snapshot.clone());
+                    }
                 }
             }
         }
@@ -396,6 +403,7 @@ pub(crate) fn search(
     if std::env::var_os("ASTROGRAPH_INDEX_STATS").as_deref() == Some(std::ffi::OsStr::new("1")) {
         eprintln!("astrograph declarations parsed={parsed} reused={reused}");
     }
+    result.declaration_matches = Some(match_count);
     Ok(result)
 }
 

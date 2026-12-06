@@ -4,7 +4,7 @@ Run `astrograph --version` to print the installed version. `search`, `occurrence
 
 | Command | Arguments and result |
 | --- | --- |
-| `astrograph search QUERY` | Search the checkout for keywords or identifiers. Quote a query containing spaces. |
+| `astrograph search QUERY` | Search the checkout for keywords or identifiers. Quote a query containing spaces. Use `--mode declarations` for an exact TS/TSX declared name without a path (current source build). |
 | `astrograph occurrences PATH SYMBOL` | Find case-sensitive literal matches for `SYMBOL` in the file at `PATH`, relative to the checkout root. |
 | `astrograph follow-import PATH NAME` | Resolve a local TypeScript import in `PATH`. Use the name bound in that file, including its alias if it has one. A resolved result includes the import and destination. An unresolved result includes a reason. |
 | `astrograph find-declaration PATH NAME` | Find a case-sensitive declared source name in one literal TS/TSX path. Available in a [current source build](development.md). |
@@ -21,6 +21,8 @@ Run `astrograph --version` to print the installed version. `search`, `occurrence
 | Option | Meaning |
 | --- | --- |
 | `--root DIR` | Select the checkout to read. Defaults to the current directory. |
+| `--mode lexical\|declarations` | Search mode. The default is lexical. Declaration mode matches case-sensitive source names. |
+| `--include GLOB` | Optional checkout-relative search glob, for example `src/**/*.ts`. Ignore rules still apply. Quote shell metacharacters. |
 | `--limit N` | Return up to N hits for search or occurrences. Accepts 1–10 and defaults to 5. Outlines accept 1–1000 entries and default to 100. |
 | `--max-result-bytes N` | Cap the JSON response size before its final newline. The minimum is 320 bytes. |
 | `--` | Treat remaining arguments as literal values, including values starting with a dash. |
@@ -32,6 +34,21 @@ For a root beginning with a dash, use `--root -checkout` or `--root=-checkout`. 
 ## Reading results
 
 Each retrieval command prints one JSON object. Search and occurrences return `hits` and `source_coverage`. Each hit includes a path, an excerpt, inclusive line numbers and a half-open UTF-8 byte range. Check `budget_truncated` to see whether the byte budget omitted evidence.
+
+`astrograph search settleOrder --mode declarations` and MCP
+`search_code({"query":"settleOrder","mode":"declarations"})` share the checkout-wide
+TS/TSX extractor. Matches sort by relative path, then declaration byte offset,
+before limiting. Call sites, differently cased names and ignored files are excluded.
+Use `--include '[[]id].ts'` to scope to the literal bracketed filename `[id].ts`.
+A complete scan reports `match_count`, including matches hidden by the row limit
+or serialized byte budget. `hits_omitted` discloses dropped matches, and
+`budget_truncated` identifies byte omissions. `source_coverage: "partial"` means
+some supported source could not be inspected or quoted, so no exact count is
+reported. One retained row does not establish uniqueness under partial coverage.
+A complete missing-name search returns zero hits and `match_count: 0`, exiting 0.
+Open a chosen hit with `read-source PATH FIRST LAST`. MCP also offers selections
+and `read_selected` to reject stale source after edits. Known-file
+`find-declaration PATH NAME` keeps its existing behavior.
 
 When tracing a handler, distinguish the module import from the identifier used by the component. For example, a file can import `flip` and also declare a component parameter named `flip`. The CLI command `astrograph follow-import Control.tsx flip` looks up the module import. To check which binding a particular line uses, call the MCP tool on a [current source build](development.md) with the checkout-relative path, name and line, for example `follow_import({"path":"Control.tsx","name":"flip","use_line":3})`. If that line invokes the component parameter, the tool returns `unresolved`. Cite the destination as the handler implementation only when the use-site lookup confirms it.
 

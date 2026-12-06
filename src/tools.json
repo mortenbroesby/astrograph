@@ -37,7 +37,7 @@
             "occurrences"
           ],
           "default": "lexical",
-          "description": "Use declarations with an exact source name to find TS/TSX definitions, including named arrow bindings. Selections returns compact handles for later read_selected verification. Lexical searches by keywords; occurrences finds case-sensitive literal sites in one path."
+          "description": "Use declarations with a case-sensitive exact source name to find TS/TSX definitions across the checkout without a path, including named arrow bindings. match_count is exact only with complete source_coverage; hits_omitted discloses row, source or byte omissions. One returned hit under partial coverage does not establish uniqueness. Selections returns compact handles for later read_selected verification. Lexical searches by keywords; occurrences finds case-sensitive literal sites in one path."
         },
         "format": {
           "type": "string",

@@ -56,13 +56,20 @@ symlinks and paths outside the checkout are unavailable. If the requested slice 
 whole, the response gives a reason without partial source.
 
 Use `search_code({"query":"selectPear","mode":"declarations"})` for a case-sensitive
-TS/TSX declaration lookup. Results include duplicate names in source order within
+TS/TSX checkout-wide declaration lookup without a path. CLI uses
+`astrograph search selectPear --mode declarations`. Both accept an optional
+checkout-relative include glob (`--include` in CLI). Ignore rules still apply.
+Results include duplicate names in source order within
 each file, with paths sorted across files. Functions, methods, classes, types,
 interfaces, enums and simple variable bindings (including arrow callbacks) are
 supported. A declaration span starts at the captured syntax node. For a variable,
 that starts at its name. An import alias or call site needs a lexical search.
 Files with syntax errors and matching declarations over 4096 bytes
-yield partial coverage. The same result budget applies in either mode.
+yield partial coverage. A complete scan reports `match_count` before row and byte
+limits. `hits_omitted` discloses dropped matches and `budget_truncated` identifies
+serialized byte omissions. Partial scans omit the exact count. One retained hit under partial coverage leaves uniqueness unverified. A complete missing-name search reports zero.
+Exact excerpts and coordinates always stay together when whole rows are dropped.
+The same result budget applies in either mode.
 
 When you know the file and declared name, use
 `find_declaration({"path":"routes/[id].ts","name":"load"})` in a current source
