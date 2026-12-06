@@ -263,7 +263,7 @@ impl<'a> Visit<'a> for Collector<'_, 'a, '_> {
                 .as_ref()
                 .map_or(Context::Other, |id| Context::Class(id.name.as_str())),
             AstKind::ClassBody(_) => match self.contexts.last() {
-                Some(Context::Class(owner)) => Context::ClassBody(*owner),
+                Some(Context::Class(owner)) => Context::ClassBody(owner),
                 _ => Context::Other,
             },
             _ => Context::Other,
