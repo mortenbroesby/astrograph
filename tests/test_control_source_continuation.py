@@ -144,6 +144,65 @@ class Continuation(unittest.TestCase):
                 result=server.result('search_code',{'query':'onClick','mode':'occurrences','path':'panel.tsx'})
                 self.assertFalse(any('local_binding' in a for a in result['structuredContent'].get('continuations',[])))
 
+    def test_range_resolves_called_returned_member(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            hook = ("// ø 🎛\r\nexport function controls() {\r\n"
+                    " function release() { return 1; }\r\n"
+                    " function actual() { return release(); }\r\n"
+                    " return { act: actual };\r\n}\r\n")
+            panel = ("import { controls } from './active';\r\n"
+                     "function Panel() { const ui = controls();\r\n"
+                     " return <button onClick={() => ui.act()}>Restart</button>;\r\n}\r\n")
+            (root / 'active.ts').write_bytes(hook.encode())
+            (root / 'panel.tsx').write_bytes(panel.encode())
+            env = dict(os.environ, ASTROGRAPH_NO_CACHE='1')
+            args = dict(path='panel.tsx', start_line=3, end_line=3, max_result_bytes=4000)
+            with Stdio(BINARY, folder, env) as server:
+                value = server.call('read_source', args)
+                target = value['verified_handlers'][0]['member_target']
+                declaration = b'function actual() { return release(); }'
+                raw = hook.encode()
+                self.assertEqual(target, dict(member='act', name='actual', path='active.ts',
+                    start_line=4, end_line=4, start_byte=raw.index(declaration),
+                    end_byte=raw.index(declaration) + len(declaration)))
+                reopened = server.call('read_source', dict(path=target['path'],
+                    start_line=target['start_line'], end_line=target['end_line']))
+                self.assertEqual(reopened['excerpt'].encode(), b' ' + declaration + b'\r\n')
+                cli = subprocess.run([BINARY, 'read-source', '--root', folder,
+                    '--max-result-bytes', '4000', 'panel.tsx', '3', '3'],
+                    capture_output=True, check=True, env=env)
+                self.assertEqual(json.loads(cli.stdout), value)
+                # Preserve the complete prior connection at its exact adapter budget.
+                prior = json.loads(json.dumps(value))
+                prior['verified_handlers'][0].pop('member_target')
+                for adapter in ('cli', 'mcp'):
+                    wire = prior if adapter == 'cli' else dict(content=[dict(type='text',
+                        text=json.dumps(prior, ensure_ascii=False, separators=(',', ':')))])
+                    budget = len(json.dumps(wire, ensure_ascii=False, separators=(',', ':')).encode())
+                    if adapter == 'mcp':
+                        self.assertEqual(server.call('read_source', dict(args, max_result_bytes=budget)), prior)
+                    else:
+                        reply = subprocess.run([BINARY, 'read-source', '--root', folder,
+                            '--max-result-bytes', str(budget), 'panel.tsx', '3', '3'],
+                            capture_output=True, check=True, env=env)
+                        self.assertEqual(json.loads(reply.stdout), prior)
+                for body in ('function actual() {} actual = other; return { act: actual };',
+                             'function actual() {} return { act: actual, act: actual };',
+                             'const actual = () => {}; return { act: actual };',
+                             '''function actual() {} function actual() { return 2; } return { act: actual };''',
+                             'declare function actual(): void; return { act: actual };',
+                             'return { act: missing };'):
+                    (root / 'active.ts').write_text('export function controls() { ' + body + ' }')
+                    result = server.call('read_source', args)
+                    self.assertFalse(any('member_target' in x for x in result.get('verified_handlers', [])), body)
+                (root / 'active.ts').write_bytes(hook.encode())
+                for use in ('ui.act', "ui['act']()", 'ui.act.call(null)',
+                            '(() => ui.act())', 'ui.act?.()'):
+                    (root / 'panel.tsx').write_bytes(panel.replace('ui.act()', use).encode())
+                    result = server.call('read_source', args)
+                    self.assertFalse(any('member_target' in x for x in result.get('verified_handlers', [])), use)
+
     def test_range_includes_verified_handler_connection(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder) / 'checkout'

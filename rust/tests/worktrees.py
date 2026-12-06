@@ -129,6 +129,59 @@ class WorktreeSearchTests(unittest.TestCase):
             check(left, self.left, 'new.ts')
             check(right, self.right, 'old.ts')
 
+    def test_returned_member_targets_stay_in_the_active_worktree(self):
+        panel = ("import { controls } from './active';\n"
+                 "function Panel() { const ui = controls();\n"
+                 " return <>\n"
+                 " <button onClick={() => ui.act()}>Restart</button>\n"
+                 " <button onClick={() => other.act()}>Other</button>\n"
+                 " <button onClick={() => ui.act()}>Again</button>\n"
+                 " </>; }\n")
+        hook = ("// ø 🎛\r\nfunction execute() { return 'outer'; }\r\n"
+                "export function controls() {\r\n"
+                " function release() { return 'active'; }\r\n"
+                " function execute() { return release(); }\r\n"
+                " return { act: execute };\r\n}\r\n")
+        for root in (self.left, self.right):
+            (root / 'panel.tsx').write_bytes(panel.encode())
+            (root / 'active.ts').write_bytes(hook.encode())
+            (root / 'edited.ts').write_bytes(hook.replace("'active'", "'edited'").encode())
+        args = dict(path='panel.tsx', start_line=3, end_line=7, max_result_bytes=4000)
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            def check(server, root, path):
+                value = server.call('read_source', args)
+                self.assertEqual([x['handler']['start_line'] for x in value['verified_handlers']], [4, 6])
+                for link in value['verified_handlers']:
+                    target = link['member_target']
+                    self.assertEqual((target['member'], target['name'], target['path']),
+                                     ('act', 'execute', path))
+                    declaration = b'function execute() { return release(); }'
+                    raw = (root / path).read_bytes()
+                    start = raw.index(declaration)
+                    self.assertEqual((target['start_byte'], target['end_byte']),
+                                     (start, start + len(declaration)))
+                    self.assertEqual((target['start_line'], target['end_line']), (5, 5))
+                    reopened = server.call('read_source', dict(path=path, start_line=5, end_line=5))
+                    self.assertEqual(reopened['excerpt'].encode(), b' ' + declaration + b'\r\n')
+                # Drop every optional target before either previously fitting connection.
+                prior = json.loads(json.dumps(value))
+                for row in prior['verified_handlers']:
+                    row.pop('member_target')
+                text = json.dumps(prior, ensure_ascii=False, separators=(',', ':'))
+                cap = len(json.dumps(dict(content=[dict(type='text', text=text)]),
+                                     ensure_ascii=False, separators=(',', ':')).encode())
+                self.assertEqual(server.call('read_source', dict(args, max_result_bytes=cap)), prior)
+                reply = subprocess.run([self.binary, 'read-source', '--root', root,
+                    '--max-result-bytes', '4000', 'panel.tsx', '3', '7'],
+                    capture_output=True, check=True)
+                self.assertEqual(json.loads(reply.stdout), value)
+                return value
+            original = check(left, self.left, 'active.ts')
+            check(right, self.right, 'active.ts')
+            (self.right / 'panel.tsx').write_bytes(panel.replace('./active', './edited').encode())
+            check(right, self.right, 'edited.ts')
+            self.assertEqual(check(left, self.left, 'active.ts'), original)
+
     def test_direct_callees_shadows_ambiguity_and_limits(self):
         (self.left / "ambiguous.ts").write_text("export function target() {}")
         (self.left / "ambiguous.js").write_text("export function target() {}")

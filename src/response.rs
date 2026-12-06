@@ -379,6 +379,22 @@ fn bound_evidence(
     if fits(&result, budget) {
         return result;
     }
+    // Optional member navigation must never displace a previously fitting connection.
+    if let Some(handlers) = value
+        .get_mut("verified_handlers")
+        .and_then(Value::as_array_mut)
+    {
+        let mut removed = false;
+        for fields in handlers.iter_mut().filter_map(Value::as_object_mut) {
+            removed |= fields.remove("member_target").is_some();
+        }
+        if removed {
+            let result = render(&value);
+            if fits(&result, budget) {
+                return result;
+            }
+        }
+    }
     while let Some(handlers) = value
         .get_mut("verified_handlers")
         .and_then(Value::as_array_mut)
