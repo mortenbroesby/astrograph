@@ -105,6 +105,35 @@ class FileOutlineTests(unittest.TestCase):
             self.assertEqual((empty['status'], empty['source_coverage'], empty['entries']),
                              ('resolved', 'complete', []))
 
+    def test_multiline_comment_can_end_statement_before_block(self):
+        declaration = b'function keep() {}'
+        prefix = '// café 🎛\r\n'.encode() + declaration + b'\r\n'
+        cases = [
+            (b'{[a, b](argument) /* line\r\n break */ {}}', True),
+            ('{[a, b](argument) /* line\u2028 break */ {}}'.encode(), True),
+            (b'{[a, b](argument) /* same line */ {}}', False),
+            (b'{[a, b](argument) /* line\n break */ (next)}', True),
+            ('(class Local {})/* line\n break */as\u2029Type;'.encode(), True),
+            (b'{throw /* line\n break */ (value)}', False),
+        ]
+        with Stdio(self.binary, self.left) as server:
+            for suffix in ('js', 'jsx', 'ts', 'tsx'):
+                for fragment, valid in cases:
+                    with self.subTest(suffix=suffix, fragment=fragment):
+                        path = f'comment.{suffix}'
+                        source = prefix + fragment + b'\r\n'
+                        (self.left / path).write_bytes(source)
+                        outline = self.cli(path)
+                        self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                        if valid:
+                            self.assertEqual((outline['status'], outline['source_coverage']),
+                                             ('resolved', 'complete'))
+                            row, = outline['entries']
+                            endpoint(row, source, path, 'keep', 'function', None, declaration)
+                        else:
+                            self.assertEqual((outline['status'], outline['source_coverage'], outline['entries']),
+                                             ('invalid', 'partial', []))
+
     def test_plain_javascript_rejects_jsx_syntax(self):
         source = b'function Panel() { return <div/>; }\r\n'
         with Stdio(self.binary, self.left) as server:

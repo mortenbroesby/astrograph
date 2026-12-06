@@ -59,8 +59,7 @@ typedef enum {
  * @param consume If false, only consume enough to check if comment indicates semicolon-legality
  */
 static WhitespaceResult scan_whitespace_and_comments(TSLexer *lexer, bool *scanned_comment, bool consume,
-                                                    bool reexport) {
-    bool saw_block_newline = false;
+                                                    bool reexport, bool *saw_block_newline) {
 
     for (;;) {
         while (iswspace(lexer->lookahead)) {
@@ -79,26 +78,32 @@ static WhitespaceResult scan_whitespace_and_comments(TSLexer *lexer, bool *scann
                 *scanned_comment = true;
             } else if (lexer->lookahead == '*') {
                 skip(lexer);
+                bool closed = false;
+                bool multiline = false;
                 while (lexer->lookahead != 0) {
                     if (lexer->lookahead == '*') {
                         skip(lexer);
                         if (lexer->lookahead == '/') {
                             skip(lexer);
                             *scanned_comment = true;
+                            *saw_block_newline |= multiline;
+                            closed = true;
 
                             if (lexer->lookahead != '/' && !consume) {
-                                return saw_block_newline ? ACCEPT : NO_NEWLINE;
+                                return *saw_block_newline ? ACCEPT : NO_NEWLINE;
                             }
 
                             break;
                         }
-                    } else if (lexer->lookahead == '\n' || lexer->lookahead == 0x2028 || lexer->lookahead == 0x2029) {
-                        saw_block_newline = true;
+                    } else if (lexer->lookahead == '\n' || lexer->lookahead == '\r' ||
+                               lexer->lookahead == 0x2028 || lexer->lookahead == 0x2029) {
+                        multiline = true;
                         skip(lexer);
                     } else {
                         skip(lexer);
                     }
                 }
+                if (!closed) return REJECT;
             } else {
                 return REJECT;
             }
@@ -152,6 +157,7 @@ static bool follows_with_attributes(TSLexer *lexer) {
 static bool scan_automatic_semicolon(TSLexer *lexer, bool comment_condition, bool *scanned_comment, bool reexport) {
     lexer->result_symbol = reexport ? REEXPORT_AUTOMATIC_SEMICOLON : AUTOMATIC_SEMICOLON;
     lexer->mark_end(lexer);
+    bool saw_block_newline = false;
 
     for (;;) {
         if (lexer->lookahead == 0) {
@@ -159,13 +165,16 @@ static bool scan_automatic_semicolon(TSLexer *lexer, bool comment_condition, boo
         }
 
         if (lexer->lookahead == '/') {
-            WhitespaceResult result = scan_whitespace_and_comments(lexer, scanned_comment, false, reexport);
+            WhitespaceResult result = scan_whitespace_and_comments(lexer, scanned_comment, false, reexport, &saw_block_newline);
             if (result == REJECT) {
                 return false;
             }
 
             if (result == ACCEPT && comment_condition && lexer->lookahead != ',' && lexer->lookahead != '=') {
                 return !(reexport && follows_with_attributes(lexer));
+            }
+            if (saw_block_newline) {
+                break;
             }
         }
 
@@ -178,6 +187,7 @@ static bool scan_automatic_semicolon(TSLexer *lexer, bool comment_condition, boo
         }
 
         if (lexer->lookahead == '\n' || lexer->lookahead == 0x2028 || lexer->lookahead == 0x2029) {
+            skip(lexer);
             break;
         }
 
@@ -188,9 +198,7 @@ static bool scan_automatic_semicolon(TSLexer *lexer, bool comment_condition, boo
         skip(lexer);
     }
 
-    skip(lexer);
-
-    if (scan_whitespace_and_comments(lexer, scanned_comment, true, reexport) == REJECT) {
+    if (scan_whitespace_and_comments(lexer, scanned_comment, true, reexport, &saw_block_newline) == REJECT) {
         return false;
     }
 
