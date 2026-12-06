@@ -1,0 +1,25 @@
+# Design
+
+## Context
+
+Exact search and lookup currently support the established TypeScript and Python subsets. File and directory outlines also support JavaScript. The [shared extraction change](https://github.com/mortenbroesby/astrograph/blob/811174575c027a18b09ba3223ed16f8921fad75e/openspec/changes/share-symbol-declaration-extraction/proposal.md) establishes the production boundary for this migration and supplies a [frozen parity fixture](https://github.com/mortenbroesby/astrograph/blob/811174575c027a18b09ba3223ed16f8921fad75e/openspec/changes/share-symbol-declaration-extraction/cases.json).
+
+jCodeMunch documents language-specific file routing, extracted symbol kinds and language exceptions. Astrograph uses that public support model as the reference for independently authored grammar rules. [Pinned jCodeMunch language guide](https://github.com/jgravelle/jcodemunch-mcp/blob/dbaf2df562c866248f80ba4bd03377e89130f78f/LANGUAGE_SUPPORT.md)
+
+## Decisions
+
+- Keep a registry in the Rust declaration engine. Each registration binds file dialect routing, a pinned grammar and declaration queries. Use Tree-sitter's definition and name capture convention to associate a symbol kind with its name, and capture the enclosing syntax needed for ownership and exact ranges. Use a language-specific callback only when a required case cannot be expressed cleanly in queries. A compiled registry fits the existing local distribution and dependency review. [Grammar configuration](https://tree-sitter.github.io/tree-sitter/cli/init.html#the-grammars-field) · [Code navigation tagging](https://tree-sitter.github.io/tree-sitter/4-code-navigation.html#tagging-and-captures) · [Static node types](https://tree-sitter.github.io/tree-sitter/using-parsers/6-static-node-types)
+- Match declarations against the exact source buffer obtained by the existing checkout and path checks. Keep internal source spans in half-open UTF-8 bytes and derive inclusive lines from that same buffer. Keep candidate ordering deterministic and retain distinct same-name declarations. Each consumer applies its previous eligibility, extraction scope, span projection, ownership, omission reporting and response limits. In particular, keep the JavaScript outline routes and the existing TypeScript and Python lookup and search routes. [Tree-sitter source positions](https://tree-sitter.github.io/tree-sitter/using-parsers/2-basic-parsing.html)
+- Pin grammar crates and prove that every registration loads against Astrograph's Tree-sitter version and all its queries compile. Route TS and TSX independently and enumerate each existing suffix and filename mode in the fixture. Use unpublished test-only registration to prove an additional grammar can use the engine through its normal registration and extraction boundary. This milestone adds neither a user-configurable registry nor a new public language route. [Parser compatibility](https://docs.rs/tree-sitter/latest/tree_sitter/struct.Parser.html#method.set_language)
+- Keep semantic navigation on its existing production path during this migration. Syntax captures represent declarations. Verified import, reference, caller, callee and handler claims continue to require their own binding and resolution evidence.
+
+## Risks and verification
+
+- Compare shipped behavior against the frozen baseline plus independently labelled original fixtures. Include JS/JSX outlines, TS/TSX, declaration files, decorators, export wrappers, assignment and nested scope differences, quoted members, Python class ownership, same-name declarations, and malformed input. Invalid or unavailable input must preserve its existing unresolved or partial coverage, including cases Tree-sitter recovers from with error or missing nodes. A supported, valid empty result remains distinguishable. [Tree-sitter query error and missing nodes](https://tree-sitter.github.io/tree-sitter/using-parsers/queries/1-syntax.html)
+- Check exact ranges with a source oracle, including UTF-8, CRLF and same-size edits in a linked worktree. Confirm retained results and coverage at row and byte limits through CLI and MCP. Preserve existing source eligibility and transport budgets. Reject deliberately wrong coordinates or ownership in the verification.
+- If the local index can reuse declaration metadata or parse eligibility across the change, version the affected records so the new engine rebuilds them. Verify warm, cold and scan-only behavior against the same source, including a restart with old persisted data.
+- Verify that production declaration entry points use the registered extractor without an Oxc fallback. Run the existing semantic navigation regressions and release target builds to cover retained Oxc behavior and native grammar compilation. Revert the cutover if these gates fail.
+
+## Subsequent milestone
+
+Track full Oxc retirement separately. Inventory each remaining parser and semantic consumer, define its replacement and qualify its public journey before removing the dependency. Declaration parity provides the starting point for that work.
