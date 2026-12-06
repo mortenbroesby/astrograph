@@ -345,7 +345,7 @@ pub(super) fn evidence_result(value: Value, budget: Option<u32>) -> Value {
     let render = |value: &Value| json!({"content":[{"type":"text","text":value.to_string()}]});
     let full = render(&value);
     if fits(&full, budget) {
-        return full;
+        return cited_evidence(value, full, budget, &render);
     }
     let mut value = value;
     if value["status"] == "resolved"
@@ -370,6 +370,76 @@ pub(super) fn direct_evidence_result(value: Value, budget: Option<u32>) -> Value
     bound_evidence(value, budget, Value::clone)
 }
 
+// Enrich the already bounded response, with the original rendering as a fallback.
+fn cited_evidence(
+    mut value: Value,
+    baseline: Value,
+    budget: Option<u32>,
+    render: &impl Fn(&Value) -> Value,
+) -> Value {
+    let parent_path = value["path"].as_str().map(str::to_owned);
+    let Some(rows) = value
+        .get_mut("verified_handlers")
+        .and_then(Value::as_array_mut)
+    else {
+        return baseline;
+    };
+    if rows.is_empty() {
+        return baseline;
+    }
+    for row in rows {
+        let mut labels = serde_json::Map::new();
+        for key in [
+            "handler",
+            "local_binding",
+            "import",
+            "return",
+            "member_target",
+        ] {
+            let Some(endpoint) = row.get(key) else {
+                continue;
+            };
+            let path = if matches!(key, "handler" | "local_binding") {
+                parent_path.as_deref()
+            } else {
+                endpoint["path"].as_str()
+            };
+            if let (Some(path), Some(first), Some(last)) = (
+                path,
+                endpoint["start_line"].as_u64(),
+                endpoint["end_line"].as_u64(),
+            ) {
+                let label = if first == last {
+                    format!("{path}:{first}")
+                } else {
+                    format!("{path}:{first}-{last}")
+                };
+                labels.insert(key.to_owned(), json!(label));
+            }
+        }
+        row["citations"] = Value::Object(labels);
+    }
+    let full = render(&value);
+    if fits(&full, budget) {
+        return full;
+    }
+    for row in value["verified_handlers"]
+        .as_array_mut()
+        .expect("verified handlers are an array")
+    {
+        row["citations"]
+            .as_object_mut()
+            .expect("citations are an object")
+            .retain(|key, _| key == "return");
+    }
+    let returns = render(&value);
+    if fits(&returns, budget) {
+        returns
+    } else {
+        baseline
+    }
+}
+
 fn bound_evidence(
     mut value: Value,
     budget: Option<u32>,
@@ -377,7 +447,7 @@ fn bound_evidence(
 ) -> Value {
     let result = render(&value);
     if fits(&result, budget) {
-        return result;
+        return cited_evidence(value, result, budget, &render);
     }
     // Optional member navigation must never displace a previously fitting connection.
     if let Some(handlers) = value
@@ -391,7 +461,7 @@ fn bound_evidence(
         if removed {
             let result = render(&value);
             if fits(&result, budget) {
-                return result;
+                return cited_evidence(value, result, budget, &render);
             }
         }
     }
@@ -413,10 +483,14 @@ fn bound_evidence(
                 value["verified_handlers_omitted"] = json!(true);
                 let marked = render(&value);
                 if fits(&marked, budget) {
-                    return marked;
+                    return cited_evidence(value, marked, budget, &render);
                 }
             }
-            return range;
+            value
+                .as_object_mut()
+                .expect("range evidence is an object")
+                .remove("verified_handlers_omitted");
+            return cited_evidence(value, range, budget, &render);
         }
     }
     let mut rejected = json!({"status":"unresolved","reason":"result exceeds byte budget","budget_truncated":true});
