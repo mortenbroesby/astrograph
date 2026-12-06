@@ -36,7 +36,8 @@ As a developer investigating Restart, I can follow the button to its handler, re
 - [x] 3.13 Reproduce the missing link from the returned member to `command` on both Restart checkouts. The existing hierarchy verifies `release` after lookup of the active command. [Pinned cases](../archive/2026-12-06-resolve-handler-returned-member/cases.json)
 - [x] 3.14 Return the verified member declaration and follow the release edge using exact current source. The merged replay preserved existing range evidence at its previous budget. [Returned member proof](../archive/2026-12-06-resolve-handler-returned-member/tasks.md)
 - [x] 3.15 Continue from the exact selected declaration when a same-name function shares the file. Reject stale or inexact declaration evidence and preserve existing name-only calls. [Exact hierarchy selection proof](../archive/2026-12-06-select-exact-callee-declaration/tasks.md)
-- [ ] 3.16 Show exact citations for the verified Restart relationship without losing earlier evidence at its budget. [Citation story](../render-verified-handler-citations/tasks.md)
+- [x] 3.16 Show exact citations for the verified Restart relationship without losing earlier evidence at its budget. [Merged proof](../archive/2026-12-06-render-verified-handler-citations/tasks.md)
+- [ ] 3.17 Check the three ordinary acceptance slots against the merged citation labels. Grade exact citations before attributing tool routes and visible labels. [Existing acceptance spec](../../specs/ordinary-restart-acceptance/spec.md)
 
 ## 4. Read the implementation in a bounded excerpt
 

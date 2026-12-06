@@ -3424,8 +3424,8 @@
       "Verify the existing source bytes with UTF-8 and CRLF, and re-read after retargeting one linked checkout while the original stays correct. Pass independent review and exact-head CI. Record merged product evidence and keep ordinary Restart acceptance separate."
     ],
     "specs": [
-      "openspec/changes/render-verified-handler-citations/specs/source-range/spec.md",
-      "openspec/changes/render-verified-handler-citations/design.md"
+      "openspec/changes/archive/2026-12-06-render-verified-handler-citations/specs/source-range/spec.md",
+      "openspec/changes/archive/2026-12-06-render-verified-handler-citations/design.md"
     ],
     "write_roots": [
       "src/response.rs",
@@ -3457,8 +3457,8 @@
       "On the submitted candidate, verify UTF-8 and CRLF source bytes and the linked-checkout retarget regression. Confirm that rereading one edited checkout cites its active hook and the other checkout keeps its original location. Verify the exact-head CI evidence. This criterion applies to the submitted candidate before integration."
     ],
     "specs": [
-      "openspec/changes/render-verified-handler-citations/specs/source-range/spec.md",
-      "openspec/changes/render-verified-handler-citations/design.md"
+      "openspec/changes/archive/2026-12-06-render-verified-handler-citations/specs/source-range/spec.md",
+      "openspec/changes/archive/2026-12-06-render-verified-handler-citations/design.md"
     ],
     "write_roots": [
       "src/response.rs",
@@ -3475,5 +3475,39 @@
       "candidate": "8391c3a72a43c8d03e36d6b8e7202b8d49a42ddb",
       "pr": 529
     }
+  },
+  {
+    "id": "check-restart-citations-after-source-labels",
+    "status": "approved",
+    "depends_on": [
+      "ship-verified-handler-citations",
+      "check-restart-citations-with-multiple-handler-links"
+    ],
+    "allowed_outcomes": [
+      "stopped",
+      "qualified"
+    ],
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Complete a cited Restart investigation",
+      "observed_gap": "Prior ordinary Restart answers missed seven citations after exact source was delivered. The product now presents explicit active citation locations and exact call follow-up, and ordinary final-answer completeness remains unverified.",
+      "developer_benefit": "Distinguish whether an ordinary explanation can cite each required fact and whether missing citations correspond to unseen evidence or answer construction.",
+      "priority": "P0 acceptance for the open Restart developer story, limited to the three existing slots."
+    },
+    "goal": "Check the three existing ordinary Restart and Bass developer tasks against the merged product with source citation labels.",
+    "acceptance": [
+      "Reuse the existing ordinary questions, source manifests, model-visible runtime capture and physical source rubric. Independently freeze the merged product, installed client, exact model configuration, tool offer and source before dispatch. Preserve one attempt per original Restart, retargeted Restart and original Bass, including failed attempts. Keep the existing ordinary routing.",
+      "Blindly grade exact citation destinations first, then join the delivery and routing evidence. Record which copyable labels actually reached each agent and which facts the final answer cited. Independently validate label paths and lines against their retained endpoints and reject the byte-identical inactive hook control. Keep raw source, answers and provider captures private.",
+      "Qualify only with all six required facts cited on each Restart checkout and all five on Bass. Otherwise record stopped and the observed failure boundary. Preserve all-attempt usage and unknowns. Keep comparative effectiveness and causal claims outside this acceptance check."
+    ],
+    "specs": [
+      "openspec/specs/ordinary-restart-acceptance/spec.md"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/control-source-continuation/source-label-restart-acceptance.md",
+      "benchmarks/frontend-lab/control-source-continuation/source-label-restart-acceptance.json"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
