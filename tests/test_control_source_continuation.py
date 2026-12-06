@@ -320,7 +320,7 @@ class Continuation(unittest.TestCase):
             args = {'path': 'panel.tsx', 'name': 'factory', 'use_line': 2}
             with Stdio(BINARY, folder, dict(os.environ, ASTROGRAPH_CONTROL_SOURCE='0')) as stock:
                 original = stock.result('follow_import', args)
-            self.assertNotIn('returned_object', json.loads(original['content'][0]['text']))
+            self.assertEqual(json.loads(original['content'][0]['text'])['returned_object']['return']['excerpt'], 'return { command };')
             budget = len(json.dumps(original, ensure_ascii=False, separators=(',', ':')).encode())
             with Stdio(BINARY, folder, dict(os.environ, ASTROGRAPH_CONTROL_SOURCE='1')) as server:
                 result = server.call('follow_import', args)
@@ -369,6 +369,50 @@ class Continuation(unittest.TestCase):
                 self.assertEqual(refreshed['returned_object']['return']['excerpt'], 'return { changed };')
                 (root/'state.ts').write_text('export function make() { return { broken')
                 self.assertNotIn('continuations', server.result('search_code', query)['structuredContent'])
+
+    def test_ordinary_import_return_abstains_on_unsupported_or_ambiguous_source(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = "import { make } from './state';\nconst game = make();\n"
+            (root/'panel.tsx').write_text(source)
+            args = dict(path='panel.tsx', name='make', use_line=2)
+            env = dict(os.environ, ASTROGRAPH_NO_CACHE='1')
+            env.pop('ASTROGRAPH_CONTROL_SOURCE', None)
+            with Stdio(BINARY, folder, env) as server:
+                for declaration in (
+                    'function make() { if (flag) return { command }; return { command }; }',
+                    'function make() { if (flag) { return { command }; } }',
+                    'function make() { return flag ? { command } : { command }; }',
+                    'function make() { return { ...other, command }; }',
+                    'function make() { return { [key]: command }; }',
+                    'function make() { return { get command() { return other; } }; }',
+                    'function make() { return { command() {} }; }',
+                    'function make() { return { command }; return { command }; }',
+                    'async function make() { return { command }; }',
+                    'function* make() { return { command }; }',
+                    'const make = () => ({ command });',
+                    'function make() { return { command }; } make = other;',
+                    'function make() { return { broken',
+                    'function make(): void; function make() { return { command }; }',
+                ):
+                    with self.subTest(declaration=declaration):
+                        (root/'state.ts').write_text('export ' + declaration)
+                        result = server.call('follow_import', args)
+                        self.assertNotIn('returned_object', result)
+                (root/'state.ts').write_text('export function make() { function nested() { return 1; } return { command }; }')
+                self.assertEqual(server.call('follow_import', args)['returned_object']['return']['excerpt'], 'return { command };')
+                for ambiguous in (
+                    "import { make } from './state';\nfunction f(make: any) { make(); }",
+                    source.replace('make();', 'make(); make();'),
+                    source.replace('import {', 'import type {'),
+                ):
+                    (root/'panel.tsx').write_text(ambiguous)
+                    result = server.call('follow_import', args)
+                    self.assertEqual(result['status'], 'unresolved')
+                    self.assertNotIn('returned_object', result)
+                (root/'panel.tsx').write_text(source)
+                (root/'state.tsx').write_text('export function make() { return { command }; }')
+                self.assertEqual(server.call('follow_import', args)['status'], 'unresolved')
 
     def test_default_and_ambiguous_destinations(self):
         with tempfile.TemporaryDirectory() as folder:

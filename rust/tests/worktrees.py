@@ -60,6 +60,75 @@ class DirectCliTests(unittest.TestCase):
 
 
 class WorktreeSearchTests(unittest.TestCase):
+    def test_bounded_import_return(self):
+        from copy import deepcopy
+
+        prefix = '// café 梨 🎛\r\n'.encode()
+        source = prefix + b"import { make as hook } from './old';\r\nconst ui = hook();\r\n"
+        # Escapes expand again inside MCP's JSON text envelope.
+        returned = b'return { command: "\\\\\\\"", label: "pear" };'
+        declaration = b'function make() {\r\n' + b'// "\\ padding\r\n' * 300 + returned + b'\r\n}'
+        for root in (self.left, self.right):
+            (root / 'panel.tsx').write_bytes(source)
+            (root / 'old.ts').write_bytes(prefix + b'export ' + declaration)
+            (root / 'new.ts').write_bytes(prefix * 2 + b'export ' + declaration)
+
+        def encoded(value):
+            return len(json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode())
+
+        def endpoint(row, root, path, text, omitted=False):
+            data = (root / path).read_bytes()
+            start = data.index(text, data.index(b'const ui') if text == b'hook' else 0)
+            expected = dict(path=path, start_byte=start, end_byte=start + len(text),
+                start_line=1 + data[:start].count(b'\n'),
+                end_line=1 + data[:start + len(text) - 1].count(b'\n'))
+            expected.update(excerpt_omitted=True) if omitted else expected.update(excerpt=text.decode())
+            self.assertEqual(row, expected)
+
+        args = dict(path='panel.tsx', name='hook', use_line=3)
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE='1')
+        env.pop('ASTROGRAPH_CONTROL_SOURCE', None)
+        with Stdio(self.binary, self.left, env) as left, Stdio(self.binary, self.right, env) as right:
+            def check(server, root, path):
+                full = server.result('follow_import', args)
+                full_value = json.loads(full['content'][0]['text'])
+                self.assertEqual(full_value['status'], 'resolved')
+                endpoint(full_value['destination'], root, path, declaration)
+                endpoint(full_value['returned_object']['return'], root, path, returned)
+                self.assertEqual(server.result('follow_import', dict(args, max_result_bytes=encoded(full))), full)
+                compact = server.result('follow_import', dict(args, max_result_bytes=4000))
+                value = json.loads(compact['content'][0]['text'])
+                self.assertEqual(value['status'], 'resolved')
+                endpoint(value['use_site'], root, 'panel.tsx', b'hook')
+                endpoint(value['import'], root, 'panel.tsx', (root/'panel.tsx').read_bytes().split(b'\r\n')[1])
+                endpoint(value['destination'], root, path, declaration, omitted=True)
+                endpoint(value['returned_object']['return'], root, path, returned)
+                self.assertNotIn('import', value['returned_object'])
+                size = encoded(compact)
+                self.assertLessEqual(size, 4000)
+                self.assertGreater(size, encoded(value))
+                self.assertEqual(server.result('follow_import', dict(args, max_result_bytes=size)), compact)
+                for budget in (320, size - 1):
+                    bounded = server.result('follow_import', dict(args, max_result_bytes=budget))
+                    self.assertLessEqual(encoded(bounded), budget)
+                    fallback = json.loads(bounded['content'][0]['text'])
+                    self.assertEqual(fallback['status'], 'unresolved')
+                    self.assertTrue(fallback['budget_truncated'])
+                    self.assertNotIn('returned_object', fallback)
+                self.assertEqual(server.result('follow_import', dict(args, max_result_bytes=4000)), compact)
+                return value
+
+            value = check(left, self.left, 'old.ts')
+            for field, replacement in (('path', 'new.ts'), ('start_byte', value['returned_object']['return']['start_byte'] + 1)):
+                wrong = deepcopy(value['returned_object']['return'])
+                wrong[field] = replacement
+                with self.assertRaises(AssertionError):
+                    endpoint(wrong, self.left, 'old.ts', returned)
+            print('PASS return oracle rejects wrong path and shifted byte coordinate')
+            (self.left / 'panel.tsx').write_bytes(source.replace(b"'./old'", b"'./new'"))
+            check(left, self.left, 'new.ts')
+            check(right, self.right, 'old.ts')
+
     def test_direct_callees_shadows_ambiguity_and_limits(self):
         (self.left / "ambiguous.ts").write_text("export function target() {}")
         (self.left / "ambiguous.js").write_text("export function target() {}")

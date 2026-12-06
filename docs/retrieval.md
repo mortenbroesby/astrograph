@@ -24,6 +24,28 @@ serialized result limits apply. Coverage is partial if a file cannot be read;
 `occurrences_omitted` reports sites omitted by the row or excerpt limit. Budget truncation is reported
 separately. This is literal evidence, not import or binding resolution.
 
+For a named relative TS/TSX import, use
+`follow_import({"path":"panel.tsx","name":"usePanel","use_line":12,"max_result_bytes":4000})`.
+The explicit one-based use line verifies the local binding together with the
+import and destination in the active checkout. Eligible synchronous direct
+functions with one final static object return also provide its exact statement
+under `returned_object.return`. Conditional or multiple returns, async functions,
+generators, reassigned functions, spreads, computed keys and accessors do not
+provide returned-object evidence. Unsupported or ambiguous bindings remain
+unresolved. No use line means ordinary import navigation without return evidence.
+
+The full response includes the destination excerpt. If it exceeds the serialized
+MCP result budget, a compact resolved response retains the import, use site,
+destination coordinates and exact return, sets `destination.excerpt_omitted`
+and `budget_truncated` to `true`, and omits the repeated import inside
+`returned_object`. The destination coordinates still cover the whole declaration;
+the return coordinates cover only the quoted statement. If the compact response
+also exceeds the budget, the response is unresolved with `budget_truncated: true`.
+The budget includes JSON escaping and the content envelope. Retry with a larger
+budget on the same connection to recover the evidence. Automatic search
+continuations remain behind the `ASTROGRAPH_CONTROL_SOURCE=1` experiment flag;
+explicit import lookup requires no flag.
+
 When you know the file and lines, call
 `read_source({"path":"src/search.rs","start_line":20,"end_line":28})` in a current
 source build. This returns exact current bytes, one-based inclusive line numbers

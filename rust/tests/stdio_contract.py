@@ -199,6 +199,16 @@ def check_contract(binary):
     assert "exact source and destination evidence" in hierarchy["description"]
     hierarchy["inputSchema"]["properties"]["direction"]["enum"] = ["callers"]
     hierarchy["description"] = prior["description"]
+    # The direct import operation documents its return and omitted-body result.
+    follow = expected["schemas"]["follow_import"]
+    old_suffix = " together. Returns exact source or an unresolved reason."
+    assert follow["description"].endswith(old_suffix)
+    follow["description"] = (
+        follow["description"].removesuffix(old_suffix)
+        + " together, including an exact static object return when supported. "
+        + "Under a byte budget, the destination excerpt may be explicitly omitted "
+        + "while its location and return remain. Returns verified evidence or an unresolved reason."
+    )
     differences = sorted(key for key in actual.keys() | expected.keys()
                          if key not in actual or key not in expected or actual[key] != expected[key])
     assert not differences, f"stdio contract differs at {differences}"

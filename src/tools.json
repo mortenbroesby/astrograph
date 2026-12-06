@@ -75,7 +75,7 @@
       "openWorldHint": false,
       "idempotentHint": false
     },
-    "description": "After finding an import in a TS/TSX file, follow its local name (the alias when present) to a directly exported declaration in a relative module. For a call or JSX handler found in a search result, supply its use_line to verify the use, binding and definition together. Returns exact source or an unresolved reason.",
+    "description": "After finding an import in a TS/TSX file, follow its local name (the alias when present) to a directly exported declaration in a relative module. For a call or JSX handler found in a search result, supply its use_line to verify the use, binding and definition together, including an exact static object return when supported. Under a byte budget, the destination excerpt may be explicitly omitted while its location and return remain. Returns verified evidence or an unresolved reason.",
     "inputSchema": {
       "type": "object",
       "properties": {
