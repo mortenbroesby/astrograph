@@ -27,6 +27,7 @@ As a developer investigating Restart, I can follow the button to its handler, re
 - [x] 3.6 Return one verified handler-to-return connection in the range read used by both Restart sessions. Original and retargeted imports passed independent and exact merged-tree replay through both adapters and installed Codex. [Product implementation](https://github.com/mortenbroesby/astrograph/pull/499) · [Archived tasks](../archive/2026-12-06-read-source-restart-connection/tasks.md)
 - [x] 3.7 Run the existing three-case ordinary acceptance after the merged range change. Both Restart sessions selected broad ranges with multiple handlers and received zero connections. The exact citation check credited 2/6, 0/6 and 4/5 across the three attempts. [Merged outcome](https://github.com/mortenbroesby/astrograph/pull/501)
 - [x] 3.8 The broader reads preserve their own verified connections in 3,812 and 2,990 MCP bytes on original and edited source. The merged-tree CLI and installed Codex replays passed. [Product implementation](https://github.com/mortenbroesby/astrograph/pull/503) · [Archived tasks](../archive/2026-12-06-preserve-multiple-handler-connections/tasks.md)
+- [ ] 3.9 Reuse the three ordinary acceptance slots against the shipped multi-handler response. Independently grade the six facts per Restart checkout and five Bass facts. Join model-visible delivery only after grading and retain incomplete outcomes.
 
 ## 4. Read the implementation in a bounded excerpt
 
@@ -94,8 +95,8 @@ As a developer who knows two function identities, I can request the call path an
 
 As a developer who knows which function I will change, I can discover its upstream callers and inspect the exact route behind each result.
 
-- [ ] 11.1 Reuse the pinned edit-chain and independently label the direct and second-hop callers.
-- [ ] 11.2 Deliver equivalent CLI and MCP results, exact current call evidence, and explicit coverage under the request bounds.
-- [ ] 11.3 Verify the edited checkout, name collisions, cycles, installed Codex, and merged product replay.
+- [x] 11.1 Reuse the pinned edit-chain and independently label the direct and second-hop callers.
+- [x] 11.2 Deliver equivalent CLI and MCP results, exact current call evidence, and explicit coverage under the request bounds.
+- [x] 11.3 Verify the edited checkout, name collisions, cycles, installed Codex, and merged product replay.
 
-[Call-impact tasks](../find-bounded-call-impact/tasks.md)
+[Call-impact tasks](../archive/2026-12-06-find-bounded-call-impact/tasks.md)

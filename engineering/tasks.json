@@ -3147,7 +3147,7 @@
       "Reuse a single bounded hierarchy scan and exact source snapshots. Report incomplete coverage and keep returned routes whole at analysis and response limits. Preserve direct callers, callees, references and call paths. Verify frozen discovery and installed Codex evidence follow-up on the exact candidate."
     ],
     "specs": [
-      "openspec/changes/find-bounded-call-impact/specs/verified-call-impact/spec.md"
+      "openspec/changes/archive/2026-12-06-find-bounded-call-impact/specs/verified-call-impact/spec.md"
     ],
     "write_roots": [
       "src/main.rs",
@@ -3164,6 +3164,40 @@
       "tests/test_codex_launcher.py",
       "README.md",
       "docs/cli.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "check-restart-citations-with-multiple-handler-links",
+    "status": "approved",
+    "depends_on": [
+      "preserve-multiple-handler-connections",
+      "check-restart-citations-after-range-connection"
+    ],
+    "allowed_outcomes": [
+      "stopped",
+      "qualified"
+    ],
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Complete a grounded Restart investigation",
+      "observed_gap": "The earlier ordinary attempts selected broad ranges with zero verified handler connections. The shipped reader now returns two and one connections in those exact ranges, but ordinary final answers remain unverified.",
+      "developer_benefit": "Determine whether the remaining Restart failure is missing evidence, delivery, or how the answer cites it.",
+      "priority": "P0 bounded acceptance for the highest-priority open developer story."
+    },
+    "goal": "Check the existing ordinary original Restart, edited Restart, and original Bass questions against the current merged multi-handler product behavior.",
+    "acceptance": [
+      "Reuse the existing ordinary questions, source labels, capture and grading workflow. Before dispatch, independently bind the merged binary, installed client, model configuration, available tools and source versions. Preserve exactly one attempt per original Restart, retargeted Restart, and original Bass, including failed attempts. Do not extend the trial matrix.",
+      "Blindly grade exact checkout-relative citations with the existing rubric and reject the byte-identical inactive hook control. Join tool routing and model-visible delivery after grading. Record which shipped handler connections actually reached each agent and which delivered facts it omitted.",
+      "Qualify only with all six required facts cited on each Restart checkout and all five on Bass. Otherwise record stopped and the concrete next product action justified by the observed failure. Record all-attempt usage and unknowns with no comparative savings claim."
+    ],
+    "specs": [
+      "openspec/specs/ordinary-restart-acceptance/spec.md"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/control-source-continuation/multi-handler-restart-acceptance.md",
+      "benchmarks/frontend-lab/control-source-continuation/multi-handler-restart-acceptance.json"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
