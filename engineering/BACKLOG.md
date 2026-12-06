@@ -8,26 +8,50 @@ GitHub Issues is the inbox. Use the [issue template](../.github/ISSUE_TEMPLATE/i
 
 ## Priority index
 
-P0 is the highest priority. Read top to bottom within each tier. Issue titles retain their historical priorities. This table owns the current order.
+P0 is the highest priority. Read top to bottom within a tier. Issue titles retain their historical priorities. The current order follows the [agent effectiveness roadmap](../specs/roadmap.md#priorities-for-agent-effectiveness).
 
-- **P0 — current outcome.** Implement jCodeMunch's [feature sets](backlog/174.md#feature-set-parity) in Astrograph and qualify each delivered capability on the same developer task, source and budget. Begin with direct callers of a selected declaration. The [grounded traversal and answers epic](../specs/implementation/grounded-traversal-epic.md) connects this work to source discovery, response quality and the final agent comparison.
-- **P0 also includes the next agent outcome.** Diagnose the missing Restart connections alongside caller delivery; preserve Bass as a successful control.
-- **P1 — next product work and prerequisites.** Improve evidence selection inside relevant files, qualify the next core navigation workflow and maintain a permanent matched comparison.
-- **P2 — supporting work.** Advance when the higher-priority journey needs the result.
-- **P3 — conditional engineering work.** Review when a concrete integration or dependency decision needs evidence.
-- **P4 — parked work.** Reconsider when a measured product limitation or changed owner priority justifies the experiment.
+- **P0.** Qualify complete agent outcomes on current source. Keep Restart open and Bass as a successful control.
+- **P1.** Improve evidence selection and the connections between retrieval operations. Verify each product change before attributing agent gains to it.
+- **P2.** Advance supporting work when a higher-priority journey needs it.
+- **P3.** Revisit engineering decisions when a concrete integration needs evidence.
+- **P4.** Reconsider parked work when a measured limitation or owner decision justifies it.
 
 ### How agents select work
 
-1. Read the [roadmap](../specs/roadmap.md) for the outcome and this index for the ordered issues. Finish existing claims first. An owner hold pauses new claims across every tier.
-2. Follow the row to its standing spec or OpenSpec change. Standing specs describe durable behavior. OpenSpec records a proposed delta, its design, acceptance scenarios and implementation checklist.
-3. Locate the named contract in [tasks.json](tasks.json). Check its status, dependencies and controller ledger. Use the trusted controller’s `next --base SHA --task ID` to test the chosen contract. The default selector uses queue order. An approved historical contract may already be integrated.
-4. If a higher row is blocked, record why and what unlocks it. Seek review to promote a planned contract. Start an eligible contract only when new claims are authorized. On integration, update the backlog record and OpenSpec checklist, then reassess the order.
+1. Read the [roadmap](../specs/roadmap.md) and this index. Finish active claims first. An owner hold pauses new claims across every tier.
+2. Follow the row to its standing spec or OpenSpec change and the named contract in [tasks.json](tasks.json). Check approval, dependencies and the [controller ledger](controller.md#coordinate-linked-worktrees).
+3. Use the trusted controller’s `next --base SHA --task ID` to check the chosen contract. Queue order alone does not establish priority or eligibility. A recorded merge can still need claim reconciliation.
+4. Record what unlocks a blocked row. Seek review to admit a planned contract. After integration, update the backlog record and OpenSpec checklist, then reassess the order.
 
-| Priority | Backlog record | Decision or deliverable | Queue contract | Specification or change |
+| Priority | Backlog record | Decision or deliverable | Queue contract or gate | Specification or change |
+| --- | --- | --- | --- | --- |
+| P0 | [#225](backlog/225.md) · [#458](backlog/458.md) | Run a controlled bug-fix comparison on pinned Zustand and measure correct patches, tests and grounded source justification | `compare-agent-store-fix` · First execution candidate after reviewed admission and controller eligibility | [Coding comparison protocol](../specs/implementation/benchmarks.md#permanent-competitive-qualification) |
+| P0 | [#225](backlog/225.md) · [#458](backlog/458.md) | Verify exact ordinary Restart citations on original and retargeted checkouts; retain Bass as the control | Define the next falsifiable experiment from [#533](https://github.com/mortenbroesby/astrograph/pull/533); all required source reached the agents | [Ordinary acceptance](../openspec/specs/ordinary-restart-acceptance/spec.md) |
+| P1 | [#458](backlog/458.md) | Return the assertions in the matched test | `select-test-assertion-evidence` · Blocked on controller reconciliation of the merged migration claim | [Assertion evidence tasks](../openspec/changes/select-test-assertion-evidence/tasks.md) |
+| P1 | [#174](backlog/174.md#feature-set-parity) · [#458](backlog/458.md) | Trace observed gaps across symbol lookup, source reads, references and impact on the active checkout | Choose a bounded contract from a reproduced missing relationship | [Navigation contract](../specs/api-design/README.md#navigating-from-a-question-to-source) · [Capability assessment](backlog/458.md#capability-assessment) |
+| P1 | [#225](backlog/225.md) | Compare shell, MCP, CLI and jCodeMunch on matched developer journeys and held-out tasks | Extend the existing benchmark after per-arm preflight and independent grading | [Qualification protocol](../specs/implementation/benchmarks.md#permanent-competitive-qualification) |
+| P1 | [#230](backlog/230.md) | Verify portable source identity and private cache behavior | `portable-source-cache` | [Design](../specs/architecture/README.md) |
+| P2 | [#231](backlog/231.md) | Compare binding infrastructure before expanding supported syntax | `binding-infrastructure-trial` | [Design](../openspec/changes/verify-local-import-step/design.md) |
+| P2 | [#245](backlog/245.md) | Verify checksummed Homebrew binary retrieval and rollback on both Mac architectures | Public tap and release decisions remain with the owner | [Design](../specs/implementation/native-distribution.md) |
+| P2 | [#239](backlog/239.md) | Use the grounded comparison and reporting gates on a measured Astrograph change | Record the resulting keep or revert decision | [Design](../openspec/changes/report-grounded-agent-studies/design.md) |
+| P2 | [#238](backlog/238.md) | Separate cold, warm and edited-checkout work at matched source quality | Select the next measurement from the verified repeat-query baseline | [Performance roadmap](backlog/238.md#performance-measurement-roadmap) |
+| P2 | [#414](backlog/414.md) · [#458](backlog/458.md) | Measure first-pass delivery, retries, interventions and worker costs across subsequent approved claims | Extend the existing prospective evaluation beyond its first cohort | [Delivery evaluation](../docs/agent-workflow.md#set-up-delivery-evaluation) |
+| P3 | [#233](backlog/233.md) | Review dependency selection before adopting new crates | `rust-dependency-gates` | [Design](../openspec/changes/evaluate-retrieval-crates/design.md) |
+| P4 | [#237](backlog/237.md) | Use the catalogue for a concrete Astrograph measurement after the current claim resolves | `extend-offline-benchmark-catalogue` · Existing owner | [Design](../openspec/changes/extend-offline-benchmark-catalogue/design.md) |
+| P4 | [#234](backlog/234.md) | Compare lexical engines after freezing the workload | `lexical-engine-comparison` | [Design](../openspec/changes/evaluate-retrieval-crates/design.md) |
+
+### Controlled coding tasks
+
+Start with the Zustand bug fix after admission. For replication, consider a Frontend Lab control refactor that must preserve each receiver after a retarget, and a held-out Python change with executable regression and neighboring-test controls. The existing Frontend Lab and FastAPI replays qualify those evidence shapes. Each coding task needs a frozen requested change, permission to use the source, positive and negative checks, matched treatments, and a retained result for every scheduled attempt. [Benchmark protocol](../specs/implementation/benchmarks.md#permanent-competitive-qualification)
+
+### Delivered slices and stopped results
+
+These rows preserve the evidence that informs the active priority view. A stopped trial records its result and leaves the product outcome open.
+
+| Prior priority | Backlog record | Delivered change or recorded result | Contract and evidence | Specification or change |
 | --- | --- | --- | --- | --- |
 | P0 | [#174](backlog/174.md#direct-caller-traversal) | Find verified direct callers in supported JS/TS source | `bound-caller-import-directory-work` integrated in [#476](https://github.com/mortenbroesby/astrograph/pull/476) | [Caller story and proof](../openspec/changes/execute-competitive-code-intelligence/tasks.md#2-find-the-real-callers-before-changing-a-function) |
-| P0 | [#225](backlog/225.md) | Pair the selected Restart control with its own receiver, then check what the agent cites | `pair-control-use-with-handler` | [Restart story](../openspec/changes/execute-competitive-code-intelligence/tasks.md#3-explain-what-pressing-restart-does) |
+| P0 | [#225](backlog/225.md) | Verified per-control receiver selection; ordinary answer qualification remains open | `pair-control-use-with-handler` · [#478](https://github.com/mortenbroesby/astrograph/pull/478) | [Restart story](../openspec/changes/execute-competitive-code-intelligence/tasks.md#3-explain-what-pressing-restart-does) |
 | P0 | [#458](backlog/458.md) | Preserve the active Restart hook citation in a bounded direct import response | `preserve-bounded-import-return` integrated in [#495](https://github.com/mortenbroesby/astrograph/pull/495) | [Bounded import evidence](../openspec/changes/archive/2026-12-06-preserve-bounded-import-return/tasks.md) |
 | P0 | [#458](backlog/458.md) | Record ordinary Restart citation gaps | `verify-ordinary-restart-citations` stopped in [#497](https://github.com/mortenbroesby/astrograph/pull/497) | [Ordinary Restart acceptance](../openspec/changes/archive/2026-12-06-verify-ordinary-restart-citations/tasks.md) |
 | P0 | [#458](backlog/458.md) | Surface the active hook return in the range read that finds Restart | `read-source-restart-connection` integrated in [#499](https://github.com/mortenbroesby/astrograph/pull/499) | [Verified source-range connection](../openspec/changes/archive/2026-12-06-read-source-restart-connection/tasks.md) |
@@ -40,7 +64,7 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 | P0 | [#458](backlog/458.md) | Follow outgoing calls from an exact declaration when its name is ambiguous | `select-exact-callee-declaration` integrated in [#526](https://github.com/mortenbroesby/astrograph/pull/526) | [Exact hierarchy selection proof](../openspec/changes/archive/2026-12-06-select-exact-callee-declaration/tasks.md) |
 | P0 | [#458](backlog/458.md) | Show exact citations for verified handler connections | `ship-verified-handler-citations` integrated in [#531](https://github.com/mortenbroesby/astrograph/pull/531) | [Citation proof](../openspec/changes/archive/2026-12-06-render-verified-handler-citations/tasks.md) |
 | P0 | [#458](backlog/458.md) | Verify ordinary Restart answers after exact citation labels shipped | `check-restart-citations-after-source-labels` stopped in [Merged acceptance #533](https://github.com/mortenbroesby/astrograph/pull/533) | [Ordinary acceptance](../openspec/specs/ordinary-restart-acceptance/spec.md) |
-| P1 | [#458](backlog/458.md) | Verify parser changes on both macOS targets and replay predecessor data in CI | `host-declaration-migration-evidence`, supports [#543](https://github.com/mortenbroesby/astrograph/pull/543) | [Hosted evidence](../openspec/changes/host-declaration-migration-evidence/proposal.md) |
+| P1 | [#458](backlog/458.md) | Hosted native migration verification supported the parser cutover | `host-declaration-migration-evidence` integrated in [#545](https://github.com/mortenbroesby/astrograph/pull/545), supports [#543](https://github.com/mortenbroesby/astrograph/pull/543) | [Hosted evidence](../openspec/changes/host-declaration-migration-evidence/proposal.md) |
 | P1 | [#458](backlog/458.md) | Open exact current declarations through shared Tree-sitter language rules | `integrate-pinned-tree-sitter-declarations` merged in [#543](https://github.com/mortenbroesby/astrograph/pull/543) | [Migration tasks](../openspec/changes/archive/2026-12-06-migrate-tree-sitter-declarations/tasks.md) |
 | P1 | [#458](backlog/458.md) | Find an exact TypeScript symbol across the checkout and detect hidden duplicates | `ship-checkout-symbol-search` integrated in [#535](https://github.com/mortenbroesby/astrograph/pull/535) | [Symbol search proof](../openspec/changes/archive/2026-12-06-checkout-symbol-search/tasks.md) |
 | P1 | [#458](backlog/458.md) | Find and open exact Python symbols, including same-named class methods | `deliver-python-symbol-search` integrated in [#539](https://github.com/mortenbroesby/astrograph/pull/539) | [Python symbol search proof](../openspec/changes/archive/2026-12-06-python-symbol-search/tasks.md) |
@@ -50,21 +74,15 @@ P0 is the highest priority. Read top to bottom within each tier. Issue titles re
 | P1 | [#458](backlog/458.md) | Discover callers affected by a change within two verified call hops | `find-bounded-call-impact` integrated in [#512](https://github.com/mortenbroesby/astrograph/pull/512) | [Call-impact tasks](../openspec/changes/archive/2026-12-06-find-bounded-call-impact/tasks.md) |
 | P1 | [#458](backlog/458.md) | Browse exact declarations when only a directory is known | `outline-source-directory` integrated in [#518](https://github.com/mortenbroesby/astrograph/pull/518) | [Directory outline proof](../openspec/changes/archive/2026-12-06-outline-source-directory/tasks.md) |
 | P1 | [#458](backlog/458.md) | Return the relevant condition or implementation in a ranked file | `select-complete-search-evidence` integrated in [#520](https://github.com/mortenbroesby/astrograph/pull/520) | [Excerpt selection proof](../openspec/changes/archive/2026-12-06-select-complete-search-evidence/tasks.md) |
-| P1 | [#458](backlog/458.md) | Share declaration extraction for symbol lookup and outlines | `share-symbol-declaration-extraction` | [Refactor tasks](../openspec/changes/share-symbol-declaration-extraction/tasks.md) |
-| P1 | [#458](backlog/458.md) | Return the assertions in the matched test | `select-test-assertion-evidence` | [Assertion evidence tasks](../openspec/changes/select-test-assertion-evidence/tasks.md) |
+| P1 | [#458](backlog/458.md) | Shared declaration extraction for symbol lookup and outlines | `share-symbol-declaration-extraction` · [#542](https://github.com/mortenbroesby/astrograph/pull/542) | [Refactor tasks](../openspec/changes/share-symbol-declaration-extraction/tasks.md) |
 | P1 | [#458](backlog/458.md) | Preserved Python excerpt candidate and review evidence in [#480](https://github.com/mortenbroesby/astrograph/pull/480) | `select-enclosing-handler-excerpt` | [Excerpt story](../openspec/changes/execute-competitive-code-intelligence/tasks.md#4-read-the-implementation-in-a-bounded-excerpt) |
-| P1 | [#458](backlog/458.md) | Deliver the Python excerpt with Tree-sitter and verify pinned FastAPI in exact-head CI | `parse-python-excerpt-boundaries` | [Excerpt story](../openspec/changes/execute-competitive-code-intelligence/tasks.md#4-read-the-implementation-in-a-bounded-excerpt) |
+| P1 | [#458](backlog/458.md) | Delivered Tree-sitter Python excerpts and pinned FastAPI evidence | `parse-python-excerpt-boundaries` · [#482](https://github.com/mortenbroesby/astrograph/pull/482) | [Excerpt story](../openspec/changes/execute-competitive-code-intelligence/tasks.md#4-read-the-implementation-in-a-bounded-excerpt) |
 | P1 | [#458](backlog/458.md) | Preserved CLI parser candidate in [#484](https://github.com/mortenbroesby/astrograph/pull/484) | `reuse-clap-for-retrieval-cli` | [Direct CLI retrieval](../openspec/specs/direct-cli-retrieval/spec.md) |
 | P1 | [#458](backlog/458.md) | Read exact source from a known path and line range with clap arguments | `read-bounded-source-range` integrated in [#486](https://github.com/mortenbroesby/astrograph/pull/486) | [Range read](../openspec/changes/archive/2026-12-06-read-bounded-source-range/tasks.md) |
-| P1 | [#225](backlog/225.md) | Compare shell, MCP, CLI and jCodeMunch on matched developer journeys | Extend the existing benchmark after source labels and per-arm preflight | [Qualification protocol](../specs/implementation/benchmarks.md#permanent-competitive-qualification) |
-| P1 | [#230](backlog/230.md) | Verify portable source identity and private cache behavior | `portable-source-cache` | [Design](../specs/architecture/README.md) |
-| P2 | [#231](backlog/231.md) | Compare binding infrastructure before expanding supported syntax | `binding-infrastructure-trial` | [Design](../openspec/changes/verify-local-import-step/design.md) |
-| P2 | [#245](backlog/245.md) | Distribute the same binary through Homebrew after npm | `macos-homebrew-retrieval` | [Design](../specs/implementation/native-distribution.md) |
-| P2 | [#238](backlog/238.md) | Measure repeat queries and scaling before optimization | `measure-repeated-query-work` | [Design](../openspec/changes/measure-repeated-query-work/design.md) |
-| P2 | [#239](backlog/239.md) | Gate comparisons on grounded results and report failed trials | `offline-grounded-study-report` | [Design](../openspec/changes/report-grounded-agent-studies/design.md) |
-| P3 | [#233](backlog/233.md) | Review dependency selection before adopting new crates | `rust-dependency-gates` | [Design](../openspec/changes/evaluate-retrieval-crates/design.md) |
-| P4 | [#237](backlog/237.md) | Resume the deferred catalogue only for a concrete Astrograph measurement | `extend-offline-benchmark-catalogue` | [Design](../openspec/changes/extend-offline-benchmark-catalogue/design.md) |
-| P4 | [#234](backlog/234.md) | Compare lexical engines after freezing the workload | `lexical-engine-comparison` | [Design](../openspec/changes/evaluate-retrieval-crates/design.md) |
+| P1 | [#225](backlog/225.md) | Verify the completed historical frontend study on the integrated tree | `historical-frontend-freeze-verification` integrated in [#403](https://github.com/mortenbroesby/astrograph/pull/403) | [Historical verification](backlog/225.md#verified-result-and-remaining-decisions) |
+| P2 | [#245](backlog/245.md) | Verify retrieval from a Homebrew source installation | `macos-homebrew-retrieval` integrated in [#251](https://github.com/mortenbroesby/astrograph/pull/251) | [Design](../specs/implementation/native-distribution.md) |
+| P2 | [#239](backlog/239.md) | Report grounded study results with separate denominators and safeguards | `offline-grounded-study-report` integrated in [#288](https://github.com/mortenbroesby/astrograph/pull/288) | [Design](../openspec/changes/report-grounded-agent-studies/design.md) |
+| P2 | [#238](backlog/238.md) | Measured repeated versus changed query history; broader performance work remains open | `measure-repeated-query-work` · [#309](https://github.com/mortenbroesby/astrograph/pull/309) | [Design](../openspec/changes/measure-repeated-query-work/design.md) |
 
 ### Deferred follow-ups from integrated slices
 
