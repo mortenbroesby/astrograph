@@ -3248,6 +3248,7 @@
       "openspec/changes/outline-source-directory/specs/file-outline/spec.md"
     ],
     "write_roots": [
+      "src/main.rs",
       "src/file_outline.rs",
       "src/walker.rs",
       "src/mcp.rs",
