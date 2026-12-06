@@ -1,0 +1,219 @@
+"""Public outline acceptance. Fixtures below are original, not copied upstream.
+
+Pinned external source evidence is kept outside these original fixture tests.
+"""
+from copy import deepcopy
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'benchmarks'))
+from selected_stdio import Stdio
+
+
+def encoded(value):
+    return len(json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode())
+
+
+def endpoint(row, data, path, name, kind, parent, snippet):
+    start = data.index(snippet)
+    expected = dict(path=path, name=name, kind=kind, parent=parent,
+                    start_byte=start, end_byte=start + len(snippet),
+                    start_line=1 + data[:start].count(b'\n'),
+                    end_line=1 + data[:start + len(snippet) - 1].count(b'\n'))
+    if row != expected:
+        raise AssertionError((row, expected))
+
+
+class FileOutlineTests(unittest.TestCase):
+    binary = Path(__file__).resolve().parents[1] / 'target/debug/astrograph'
+
+    @classmethod
+    def setUpClass(cls):
+        if not cls.binary.is_file():
+            subprocess.run(['cargo', 'build', '--locked'],
+                           cwd=Path(__file__).resolve().parents[1], check=True)
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(prefix='outline ')
+        self.addCleanup(tmp.cleanup)
+        self.left = Path(tmp.name).resolve() / 'left'
+        self.right = self.left.with_name('right')
+        self.left.mkdir()
+        env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
+        def git(*args):
+            subprocess.run(['git', '-c', 'core.hooksPath=' + os.devnull, '-C', self.left, *args],
+                           check=True, capture_output=True, env=env)
+        git('init', '--template=', '-q')
+        git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+            'commit', '--allow-empty', '-qm', 'fixture')
+        git('worktree', 'add', '--detach', str(self.right), 'HEAD')
+
+    def cli(self, path, root=None, **args):
+        cmd = [self.binary, 'outline-file', path, '--root', root or self.left]
+        for key, value in args.items():
+            cmd += ['--' + key.replace('_', '-'), str(value)]
+        raw = subprocess.check_output(cmd, timeout=15)
+        if 'max_result_bytes' in args:
+            self.assertLessEqual(len(raw.rstrip(b'\n')), args['max_result_bytes'])
+        return json.loads(raw)
+
+    def test_outline_then_exact_source_and_live_ownership(self):
+        fixtures = {
+            '[id].ts': ("// café 梨 🍐\r\n".encode(), b'function top() { function nested() {} }',
+                        b'class Alpha { same() { return 1; } }', b'same() { return 1; }',
+                        b'class Beta { same() { return 2; } }', b'same() { return 2; }'),
+            'two.py': ("# café 梨 🍐\r\n".encode(), b'def top():\r\n    def nested(): pass',
+                       b'class Alpha:\r\n    def same(self): return 1', b'def same(self): return 1',
+                       b'class Beta:\r\n    def same(self): return 2', b'def same(self): return 2'),
+        }
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            for path, (prefix, top, alpha, first, beta, second) in fixtures.items():
+                original = prefix + b'\r\n'.join((top, alpha, beta)) + b'\r\n'
+                for root in (self.left, self.right):
+                    (root / path).write_bytes(original)
+                def check(server, root, data, method='same'):
+                    value = server.call('outline_file', dict(path=path))
+                    self.assertEqual(value, self.cli(path, root))
+                    self.assertEqual((value['status'], value['source_coverage'], value['entry_count']),
+                                     ('resolved', 'complete', 5))
+                    labels = [('top', 'function', None, top), ('Alpha', 'class', None, alpha),
+                              (method, 'method', 'Alpha', first.replace(b'same', method.encode())),
+                              ('Beta', 'class', None, beta), ('same', 'method', 'Beta', second)]
+                    for row, (name, kind, parent, text) in zip(value['entries'], labels, strict=True):
+                        if name == 'Alpha':
+                            text = text.replace(b'same', method.encode())
+                        endpoint(row, data, path, name, kind, parent, text)
+                        opened = server.call('read_source', dict(path=path, start_line=row['start_line'],
+                                                                  end_line=row['end_line']))
+                        lines = data.splitlines(keepends=True)
+                        expected = b''.join(lines[row['start_line'] - 1:row['end_line']])
+                        self.assertEqual(opened['status'], 'current')
+                        self.assertEqual(opened['excerpt'].encode(), expected)
+                        self.assertEqual(opened['start_byte'], sum(map(len, lines[:row['start_line'] - 1])))
+                        self.assertEqual(opened['end_byte'], opened['start_byte'] + len(expected))
+                    return value
+                before = check(left, self.left, original)
+                check(right, self.right, original)
+                wrong = deepcopy(before['entries'][2])
+                wrong['parent'] = 'Beta'
+                with self.assertRaises(AssertionError):
+                    endpoint(wrong, original, path, 'same', 'method', 'Alpha', first)
+                moved = (b'// shift\r\n' if path.endswith('ts') else b'# shift\r\n') + original.replace(first, first.replace(b'same', b'renamed'))
+                (self.left / path).write_bytes(moved)
+                after = check(left, self.left, moved, 'renamed')
+                self.assertNotEqual(before['entries'], after['entries'])
+                self.assertEqual(check(right, self.right, original), before)
+
+    def test_parser_subset_and_exact_spans(self):
+        function = b'async function* top() { yield 1; }'
+        arrow = b'arrow = () => 1'
+        assigned = b'assigned = function inner() {}'
+        method = b'static same() { function nested() {} }'
+        private = b'#same() {}'
+        quoted = b'"quoted"() {}'
+        getter = b'get value() { return 1; }'
+        constructor = b'constructor() {}'
+        cls = b'class Alpha { ' + b' '.join((method, private, quoted, getter, constructor)) + b' field = () => 1; [key]() {} }'
+        javascript = (b'// multibyte ' + '梨'.encode() + b'\r\nexport ' + function +
+                      b'\r\nexport const ' + arrow + b', ' + assigned + b';\r\nexport default ' + cls +
+                      b'\r\nif (true) { function conditional() {} }\r\n')
+        labels = [('top', 'function', None, function), ('arrow', 'function', None, arrow),
+                  ('assigned', 'function', None, assigned), ('Alpha', 'class', None, cls),
+                  ('same', 'method', 'Alpha', method), ('#same', 'method', 'Alpha', private),
+                  ('quoted', 'method', 'Alpha', quoted), ('value', 'method', 'Alpha', getter),
+                  ('constructor', 'method', 'Alpha', constructor)]
+        with Stdio(self.binary, self.left) as server:
+            for ext in ('js', 'jsx', 'mjs', 'cjs', 'ts', 'tsx', 'mts', 'cts'):
+                path = 'syntax.' + ext
+                # CommonJS cannot contain module exports.
+                data = javascript.replace(b'export default ', b'').replace(b'export ', b'') if ext == 'cjs' else javascript
+                (self.left / path).write_bytes(data)
+                value = self.cli(path)
+                self.assertEqual(value, server.call('outline_file', dict(path=path)))
+                self.assertEqual(value['entry_count'], len(labels), value)
+                for row, label in zip(value['entries'], labels, strict=True):
+                    endpoint(row, data, path, *label)
+            path = 'decorated.py'
+            top = b'async def top():\r\n    def nested(): pass'
+            method = b'async def same(self):\r\n        return 1'
+            cls = b'class Alpha:\r\n    @decorator\r\n    ' + method + b'\r\n    class Nested:\r\n        def excluded(self): pass'
+            data = '# 梨\r\n'.encode() + b'@decorator\r\n' + top + b'\r\n@decorator\r\n' + cls + b'\r\n'
+            (self.left / path).write_bytes(data)
+            value = self.cli(path)
+            self.assertEqual(value, server.call('outline_file', dict(path=path)))
+            labels = [('top', 'function', None, top), ('Alpha', 'class', None, cls),
+                      ('same', 'method', 'Alpha', method)]
+            for row, label in zip(value['entries'], labels, strict=True):
+                endpoint(row, data, path, *label)
+            # Full source limit is inclusive and enforced by existing source access.
+            (self.left / 'boundary.py').write_bytes(b' ' * (512 * 1024))
+            self.assertEqual(self.cli('boundary.py')['status'], 'resolved')
+            # Defaults also bound a long outline; quoted names expand twice in MCP.
+            names = [f'method{i}' + 'x' * 180 for i in range(110)]
+            data = ('class Many { ' + ' '.join('"' + n + '\\n"() {}' for n in names) + ' }').encode()
+            (self.left / 'long.ts').write_bytes(data)
+            for mcp in (False, True):
+                wire = server.result('outline_file', dict(path='long.ts')) if mcp else self.cli('long.ts')
+                self.assertLessEqual(encoded(wire), 16384)
+                result = json.loads(wire['content'][0]['text']) if mcp else wire
+                self.assertEqual(result['entry_count'], 111)
+                self.assertEqual(result['source_coverage'], 'partial')
+                self.assertTrue(result['budget_truncated'])
+                self.assertEqual([r['name'] for r in result['entries'][1:]],
+                                 [n + '\n' for n in names[:len(result['entries']) - 1]])
+
+    def test_statuses_bounds_and_recovery(self):
+        fixtures = {'empty.ts': b'// empty\n', 'empty.py': b'# empty\n', 'broken.ts': b'function (',
+                    'broken.py': b'def x(:', 'other.rs': b'fn x() {}', 'invalid.ts': b'\xff',
+                    'nul.ts': b'\0', 'large.ts': b' ' * (512 * 1024 + 1), 'ignored.ts': b'function x() {}'}
+        for path, data in fixtures.items():
+            (self.left / path).write_bytes(data)
+        (self.left / '.ignore').write_text('ignored.ts\n')
+        (self.left / 'link.ts').symlink_to(self.right / 'empty.ts')
+        with Stdio(self.binary, self.left) as server:
+            for path, status in [('empty.ts', 'resolved'), ('empty.py', 'resolved'),
+                                 ('broken.ts', 'invalid'), ('broken.py', 'invalid'), ('other.rs', 'unsupported'),
+                                 *[(p, 'unavailable') for p in ('invalid.ts', 'nul.ts', 'large.ts', 'ignored.ts',
+                                   'missing.ts', 'link.ts', '../right/empty.ts', str(self.right / 'empty.ts'))]]:
+                value = server.call('outline_file', dict(path=path))
+                self.assertEqual(value, self.cli(path))
+                self.assertEqual(value['status'], status, path)
+                self.assertEqual(value['entries'], [])
+                self.assertEqual(value['source_coverage'], 'complete' if status == 'resolved' else 'partial')
+            data = ''.join(f'function pear{i}() {{}}\n' for i in range(12)).encode()
+            bounded_path = 'many "梨".ts'
+            (self.left / bounded_path).write_bytes(data)
+            full = self.cli(bounded_path, limit=10)
+            self.assertEqual(full['entry_count'], 12)
+            self.assertEqual(len(full['entries']), 10)
+            self.assertEqual(full['source_coverage'], 'partial')
+            for limit in (1, 5, 10):
+                value = self.cli(bounded_path, limit=limit)
+                self.assertEqual(value, server.call('outline_file', dict(path=bounded_path, limit=limit)))
+                self.assertEqual(value['entries'], full['entries'][:limit])
+                self.assertTrue(value['entries_omitted'])
+            for mcp in (False, True):
+                call = (lambda **args: server.result('outline_file', dict(path=bounded_path, **args))) if mcp else (lambda **args: self.cli(bounded_path, **args))
+                wire = call()
+                exact = encoded(wire)
+                self.assertEqual(call(max_result_bytes=exact), wire)
+                for budget in (320, exact - 1):
+                    bounded = call(max_result_bytes=budget)
+                    self.assertLessEqual(encoded(bounded), budget)
+                    value = json.loads(bounded['content'][0]['text']) if mcp else bounded
+                    self.assertEqual(value['source_coverage'], 'partial')
+                    self.assertTrue(value['budget_truncated'])
+                    self.assertEqual(value['entries'], self.cli(bounded_path)['entries'][:len(value['entries'])])
+            for args in (dict(limit=0), dict(limit=1001), dict(limit=True), dict(max_result_bytes=319), dict(path='')):
+                with self.assertRaises(ValueError):
+                    server.call('outline_file', dict(path=bounded_path) | args)
+            self.assertEqual(server.call('outline_file', dict(path='empty.ts'))['status'], 'resolved')
+
+
+if __name__ == '__main__':
+    unittest.main()

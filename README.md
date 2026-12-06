@@ -46,10 +46,34 @@ and try this with a function name from your checkout:
 Run these commands from your repository:
 
 ```sh
+astrograph outline-file src/view.ts
+astrograph read-source src/view.ts 4 12
 astrograph search calculate
 astrograph occurrences src/view.ts calculate
 astrograph follow-import src/view.ts calculate
 ```
+
+`outline-file PATH` (MCP: `outline_file`) accepts a literal checkout-relative JS/TS
+or Python path. Rows contain `name`, `kind`, `parent` (owning class for methods),
+`path`, one-based inclusive `start_line`/`end_line` and half-open UTF-8
+`start_byte`/`end_byte`. Use a row's lines with `read-source` (`read_source`) to open
+current source. Outlines read fresh source on each call.
+
+The supported subset is top-level named functions and classes, function-valued
+JS/TS variable bindings, and direct named class methods (including constructors,
+accessors and Python decorated methods). Nested declarations, class fields and
+dynamic method keys are excluded. Export prefixes and Python decorators are
+outside declaration byte spans. A range read returns complete lines and is
+subject to the existing 4096-byte excerpt limit.
+
+`--limit` defaults to 100 outline rows (1–1000); `--max-result-bytes` defaults to
+16384 (minimum 320). MCP uses `limit` and `max_result_bytes`. Budgets include the
+serialized MCP envelope and retain only whole rows in source order.
+`entry_count` reports the supported declarations before limiting;
+`entries_omitted`, `budget_truncated` and `source_coverage: "partial"` identify
+omissions. `resolved` with zero entries is a supported empty outline;
+`unavailable`, `unsupported` and `invalid` distinguish source access, language and
+syntax failures. Complete coverage refers to the supported subset.
 
 [CLI command reference](docs/cli.md)
 

@@ -253,5 +253,41 @@
       ],
       "additionalProperties": false
     }
+  },
+  {
+    "name": "outline_file",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": true
+    },
+    "description": "Outline a literal known JS/TS or Python file before choosing a name. Returns source-ordered top-level functions/classes and direct named class methods with owning class and exact byte/line coordinates. Open rows with read_source. Coverage refers to this supported subset; nested declarations and dynamic methods are excluded. Whole rows are bounded to 100 entries and 16384 serialized bytes by default, with explicit partial coverage when omitted. Unavailable, unsupported and invalid source differ from an empty supported outline.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 100
+        },
+        "max_result_bytes": {
+          "type": "integer",
+          "minimum": 320,
+          "maximum": 4294967295,
+          "default": 16384
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    }
   }
 ]

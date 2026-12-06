@@ -1,4 +1,4 @@
-use crate::{declarations, local_import, response, search, source_range};
+use crate::{declarations, file_outline, local_import, response, search, source_range};
 use clap::{Parser, Subcommand, error::ErrorKind, value_parser};
 use std::ffi::{OsStr, OsString};
 use std::io::{self, Write};
@@ -11,13 +11,14 @@ Usage: astrograph COMMAND [OPTIONS]
   occurrences PATH SYMBOL       List case-sensitive literal matches in one file
   follow-import PATH NAME       Resolve a local TypeScript import by its bound name
   find-declaration PATH NAME    Find an exact declared name in a literal TS/TSX path
+  outline-file PATH             Outline JS/TS or Python declarations and class methods
   read-source PATH FIRST LAST   Read exact source lines by inclusive range
   serve --root ABS              Start the MCP stdio server
   --version                     Print the version
 
 Direct retrieval options:
   --root DIR                    Checkout to read (default: current directory)
-  --limit N                     Maximum hits for search or occurrences (1–10, default 5)
+  --limit N                     Hits (1–10, default 5); outline entries (1–1000, default 100)
   --max-result-bytes N          Cap JSON bytes before the final newline (minimum 320)
   --                            Treat remaining arguments as literal values
   --help, -h                    Show this help
@@ -38,7 +39,7 @@ fn text<'a>(raw: &'a OsStr, label: &str) -> Result<&'a str, String> {
 struct Options {
     #[arg(long, global = true, default_value = ".", allow_hyphen_values = true)]
     root: PathBuf,
-    #[arg(long, global = true, value_parser = value_parser!(u32).range(1..=10))]
+    #[arg(long, global = true, value_parser = value_parser!(u32).range(1..=1000))]
     limit: Option<u32>,
     #[arg(long, global = true, value_parser = value_parser!(u32).range(i64::from(response::MIN_RESULT_BYTES)..))]
     max_result_bytes: Option<u32>,
@@ -62,6 +63,9 @@ enum Retrieval {
     FindDeclaration {
         path: PathBuf,
         name: OsString,
+    },
+    OutlineFile {
+        path: PathBuf,
     },
     ReadSource {
         path: PathBuf,
@@ -88,6 +92,9 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
         }
         Err(error) => return Err(error.to_string()),
     };
+    if !matches!(command, Retrieval::OutlineFile { .. }) && limit.is_some_and(|n| n > 10) {
+        return Err("invalid value for --limit: must be 1–10 for search or occurrences".into());
+    }
     let limit = limit.map(|value| value as usize);
     let root = root
         .canonicalize()
@@ -128,6 +135,14 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
             text(path.as_os_str(), "source path")?;
             let result = declarations::lookup(&root, &path, text(&name, "name")?);
             response::declaration_result(result, budget, false)
+        }
+        Retrieval::OutlineFile { path } => {
+            text(path.as_os_str(), "source path")?;
+            response::outline_result(
+                file_outline::outline(&root, &path, limit.unwrap_or(file_outline::DEFAULT_LIMIT)),
+                budget,
+                false,
+            )
         }
         Retrieval::ReadSource { path, first, last } => {
             if limit.is_some() {
