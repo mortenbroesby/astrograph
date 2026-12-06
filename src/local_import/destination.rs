@@ -147,6 +147,28 @@ mod tests {
     use oxc_span::SourceType;
 
     #[test]
+    fn browse_matches_existing_direct_export_spans() {
+        for src in [
+            "export function flip() {}",
+            "export const a = 1, flip: number = 2;",
+            "export declare function flip(): void;",
+            "export function flip(): void; export function flip() {}",
+            "export @sealed class flip {}",
+            "export default function flip() {}",
+            "export { flip } from './other';",
+        ] {
+            let arena = Allocator::default();
+            let parsed = Parser::new(&arena, src, SourceType::ts()).parse();
+            assert!(parsed.errors.is_empty(), "{src}");
+            assert_eq!(
+                find_browse(Path::new("target.ts"), src, "flip"),
+                find(&parsed.program, src, "flip", false),
+                "{src}"
+            );
+        }
+    }
+
+    #[test]
     fn selects_only_the_direct_export_with_exact_source_bytes() {
         for (src, from_use, expected) in [
             (
