@@ -8,4 +8,4 @@ Add a bounded outline for a literal checkout-relative directory, with `.` for th
 
 ## Impact
 
-CLI and MCP expose the same workflow. The existing known-file outline and source-range contracts still apply. The selected row can be opened through the current range reader. [Known-file outline proof](../archive/2026-12-06-outline-known-source-file/tasks.md)
+CLI and MCP expose the same workflow. The existing known-file outline and source-range contracts still apply. The selected row can be opened through the current range reader. [Known-file outline proof](../2026-12-06-outline-known-source-file/tasks.md)

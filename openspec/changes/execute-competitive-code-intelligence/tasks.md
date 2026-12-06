@@ -42,6 +42,9 @@ As a developer investigating an unfamiliar handler, I can see its implementation
 - [x] 4.6 [Read a known path and range directly](../archive/2026-12-06-read-bounded-source-range/tasks.md) through CLI and MCP. Verified Rust and Python source bytes across linked worktrees and edits, bounded failures, and the edited source through installed Codex. A shifted byte offset failed the regression. [Implementation and independent review](https://github.com/mortenbroesby/astrograph/pull/486) · [Hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/47581046480)
 - [ ] 4.7 Check held-out expression, declaration and bounded-body questions before broadening the excerpt policy.
 
+- [x] 4.8 Freeze seven source-labelled cases. Reproduce the four correct-file misses and confirm that the labelled FastAPI condition fits the original response budget. [Baseline cases](../select-complete-search-evidence/cases.json)
+- [ ] 4.9 Recover the FastAPI condition and additional held-out evidence under the same limits and file order. Verify existing literal, test and source-freshness controls. [Excerpt selection story](../select-complete-search-evidence/tasks.md)
+
 ## 5. Maintain permanent comparative evidence
 
 - [ ] 5.1 After scoped implementation, extend the existing four-arm agent qualification and component benchmarks; pin provenance, settings, repetitions, order, held-out source, original/edited state and skill/context costs.
@@ -107,7 +110,7 @@ As a developer who knows which function I will change, I can discover its upstre
 As a developer investigating a subsystem, I can browse its current declarations, distinguish same-name definitions, and open the one I need.
 
 - [x] 12.1 Reproduce the current directory gap while both underlying JS/TS and Python file outlines succeed.
-- [ ] 12.2 Browse a literal directory or the checkout root and open its selected declaration through CLI and MCP.
-- [ ] 12.3 Verify exact coordinates, partial coverage, linked checkout isolation and installed Codex navigation.
+- [x] 12.2 Browse a literal directory or the checkout root and open its selected declaration through CLI and MCP.
+- [x] 12.3 Verify exact coordinates, partial coverage, linked checkout isolation and installed Codex navigation.
 
-[Directory outline tasks](../outline-source-directory/tasks.md)
+[Directory outline tasks](../archive/2026-12-06-outline-source-directory/tasks.md)
