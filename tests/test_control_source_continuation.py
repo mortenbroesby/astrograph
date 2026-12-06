@@ -227,6 +227,60 @@ class Continuation(unittest.TestCase):
                 (root / 'active.tsx').write_bytes(hook)
                 self.assertNotIn('verified_handler', server.call('read_source', args))
 
+    def test_range_withholds_written_receiver_members(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'active.ts').write_text('export function controls() { return { act }; }\n')
+            panel = ("import { controls } from './active';\n"
+                     "export function Panel() {\n"
+                     " const ui = controls(); MUTATION\n"
+                     " return <button onClick={() => ui.act()}>Restart</button>;\n}\n")
+            args = dict(path='panel.tsx', start_line=4, end_line=4, max_result_bytes=4000)
+            env = dict(os.environ, ASTROGRAPH_NO_CACHE='1')
+            env.pop('ASTROGRAPH_CONTROL_SOURCE', None)
+            mutations = (
+                'ui.act = replacement;', "ui['act'] = replacement;",
+                'ui[key] = replacement;', '(ui).act = replacement;',
+                'ui.act ||= replacement;', 'ui.act++;', '--ui[key];',
+                'delete ui.act;', 'delete ui[key];',
+                '({ value: ui.act } = replacement);',
+                '[ui[key]] = replacement;',
+                'for (ui.act of replacements) {}',
+                'for (ui[key] in replacements) {}',
+                'const later = () => { ui.act = replacement; };',
+                # Any direct member write invalidates this conservative source proof.
+                'ui.other = replacement;',
+            )
+            controls = ('', 'consume(ui.act);',
+                        'const other = {}; other.act = replacement;',
+                        'function shadow(ui) { ui.act = replacement; }')
+            with Stdio(BINARY, folder, env) as server, Stdio(
+                    BINARY, folder, dict(env, ASTROGRAPH_CONTROL_SOURCE='1')) as search_server:
+                for mutation in mutations + controls:
+                    with self.subTest(mutation=mutation):
+                        source = panel.replace('MUTATION', mutation)
+                        (root / 'panel.tsx').write_text(source)
+                        wire = server.result('read_source', args)
+                        result = json.loads(wire['content'][0]['text'])
+                        cli = subprocess.run(
+                            [BINARY, 'read-source', '--root', folder,
+                             '--max-result-bytes', '4000', 'panel.tsx', '4', '4'],
+                            env=env, capture_output=True, check=True)
+                        self.assertEqual(json.loads(cli.stdout), result)
+                        self.assertEqual(result['status'], 'current')
+                        raw = source.encode()
+                        self.assertEqual(raw[result['start_byte']:result['end_byte']],
+                                         result['excerpt'].encode())
+                        self.assertEqual(result['excerpt'], source.splitlines(keepends=True)[3])
+                        self.assertEqual('verified_handler' in result, mutation in controls)
+                        self.assertLessEqual(len(json.dumps(wire, ensure_ascii=False,
+                                                           separators=(',', ':')).encode()), 4000)
+                        # Search's opt-in evidence retains its existing source-use semantics.
+                        search = search_server.result('search_code', dict(
+                            query='onClick', mode='occurrences', path='panel.tsx'))
+                        self.assertTrue(any('local_binding' in action for action in
+                                            search['structuredContent'].get('continuations', [])))
+
     def test_neighboring_controls_retain_each_receiver(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

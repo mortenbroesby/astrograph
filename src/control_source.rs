@@ -219,16 +219,36 @@ fn returned_properties_cover_handler(
     let symbol = symbol_of(receiver);
     let mut found = false;
     for node in semantic.nodes().iter() {
-        let AstKind::StaticMemberExpression(member) = node.kind() else {
-            continue;
+        let (object_expression, span) = match node.kind() {
+            AstKind::StaticMemberExpression(member) => (&member.object, member.span),
+            AstKind::ComputedMemberExpression(member) => (&member.object, member.span),
+            _ => continue,
         };
-        if !handler.span().contains_inclusive(member.span) {
-            continue;
-        }
-        let Expression::Identifier(id) = &member.object else {
+        let Expression::Identifier(id) = object_expression.get_inner_expression() else {
             continue;
         };
         if symbol_of(id) != symbol {
+            continue;
+        }
+        // A const binding does not freeze its members. A direct mutation can
+        // change what the handler calls even if the import and return resolve.
+        if semantic.nodes().ancestor_kinds(node.id()).any(|parent| {
+            let target = match parent {
+                AstKind::AssignmentExpression(expr) => expr.left.span(),
+                AstKind::UpdateExpression(expr) => expr.argument.span(),
+                AstKind::UnaryExpression(expr) if expr.operator.is_delete() => expr.argument.span(),
+                AstKind::ForInStatement(stmt) => stmt.left.span(),
+                AstKind::ForOfStatement(stmt) => stmt.left.span(),
+                _ => return false,
+            };
+            target.contains_inclusive(span)
+        }) {
+            return false;
+        }
+        let AstKind::StaticMemberExpression(member) = node.kind() else {
+            continue;
+        };
+        if !handler.span().contains_inclusive(span) {
             continue;
         }
         found = true;
