@@ -426,6 +426,165 @@ fn preserves_matched_terms(original: &str, replacement: &str, terms: &[&String])
         .all(|term| !original.contains(term) || replacement.contains(term))
 }
 
+// Evidence selection is deliberately separate from file scoring. A replacement
+// must fit the ranked passage's byte cap and improve distinct query coverage,
+// or complete an overlapping Python condition without losing matched terms.
+// Other ties retain the passage; alternate ties prefer fewer lines, then source order.
+fn evidence_window(
+    source: &str,
+    path: &Path,
+    original: std::ops::Range<usize>,
+    terms: &[&String],
+) -> Option<std::ops::Range<usize>> {
+    let offsets: Vec<_> = std::iter::once(0)
+        .chain(source.match_indices('\n').map(|(i, _)| i + 1))
+        .chain(std::iter::once(source.len()))
+        .collect();
+    let coverage = |text: &str| -> BTreeSet<usize> {
+        words(text)
+            .iter()
+            .filter_map(|word| terms.binary_search(&word).ok())
+            .collect()
+    };
+    let mut best = None;
+    let mut best_score = coverage(&source[original.clone()]).len();
+    let baseline_score = best_score;
+    let mut best_lines = usize::MAX;
+    let mut consider = |range: std::ops::Range<usize>, score: usize| {
+        let lines = source[range.clone()].lines().count();
+        if range.len() <= original.len()
+            && lines <= BLOCK
+            && (score > baseline_score
+                || (score == baseline_score
+                    && range.start < original.end
+                    && original.start < range.end
+                    && original.end < range.end))
+            && (score > best_score || (score == best_score && lines < best_lines))
+        {
+            best_lines = lines;
+            best_score = score;
+            best = Some(range);
+        }
+    };
+    if path
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("py"))
+    {
+        let mut parser = tree_sitter::Parser::new();
+        parser
+            .set_language(&tree_sitter_python::LANGUAGE.into())
+            .ok()?;
+        let syntax = parser.parse(source, None)?;
+        if syntax.root_node().has_error() {
+            return None;
+        }
+        let mut pending = vec![syntax.root_node()];
+        while let Some(node) = pending.pop() {
+            if matches!(node.kind(), "if_statement" | "while_statement")
+                && let Some(condition) = node.child_by_field_name("condition")
+            {
+                // Keep the iteration binding when this is the loop's first
+                // statement: the condition alone can leave its operands unclear.
+                let owner = node
+                    .parent()
+                    .filter(|body| body.kind() == "block" && body.named_child(0) == Some(node))
+                    .and_then(|body| body.parent())
+                    .filter(|parent| matches!(parent.kind(), "for_statement" | "while_statement"));
+                let first = offsets[owner.unwrap_or(node).start_position().row];
+                let end = offsets[condition.end_position().row + 1];
+                let range = first..end;
+                if preserves_matched_terms(&source[original.clone()], &source[range.clone()], terms)
+                {
+                    consider(range.clone(), coverage(&source[range]).len());
+                }
+            }
+            // Reverse pushes retain source-order tie breaking.
+            pending.extend(
+                (0..node.named_child_count())
+                    .rev()
+                    .filter_map(|i| node.named_child(i as u32)),
+            );
+        }
+    } else {
+        let syntax = SourceType::from_path(path).ok()?;
+        let arena = oxc_allocator::Allocator::default();
+        let parsed = oxc_parser::Parser::new(&arena, source, syntax).parse();
+        if parsed.panicked || !parsed.errors.is_empty() {
+            return None;
+        }
+        // Comment spans come from the parser, so delimiters in strings and
+        // templates cannot hide code. Keep the original bytes for the result.
+        let mut code = source.as_bytes().to_vec();
+        for comment in &parsed.program.comments {
+            for byte in &mut code[comment.span.start as usize..comment.span.end as usize] {
+                if *byte != b'\n' {
+                    *byte = b' ';
+                }
+            }
+        }
+        let code = std::str::from_utf8(&code).ok()?;
+        let line_terms: Vec<_> = offsets
+            .windows(2)
+            .map(|pair| coverage(&code[pair[0]..pair[1]]))
+            .collect();
+        let baseline = coverage(&code[original.clone()]).len();
+        // Recreate the comparison with code-only baseline coverage.
+        best_score = baseline;
+        let mut selected_lines = usize::MAX;
+        for first in 0..line_terms.len() {
+            if line_terms[first].is_empty() {
+                continue;
+            }
+            let mut found = BTreeSet::new();
+            for last in first..(first + BLOCK).min(line_terms.len()) {
+                found.extend(line_terms[last].iter().copied());
+                if line_terms[last].is_empty() {
+                    continue;
+                }
+                let range = offsets[first]..offsets[last + 1];
+                let lines = last + 1 - first;
+                if range.len() <= original.len()
+                    && found.len() > baseline
+                    && (found.len() > best_score
+                        || (found.len() == best_score && lines < selected_lines))
+                {
+                    best_score = found.len();
+                    selected_lines = lines;
+                    best = Some(range);
+                }
+            }
+        }
+        if let Some(range) = &mut best {
+            // Include adjacent implementation context rather than isolating a
+            // term-dense call from the state updates that precede it. Comments,
+            // blank lines and closing blocks delimit this bounded context.
+            let mut first = offsets.partition_point(|&offset| offset < range.start);
+            let mut last = offsets.partition_point(|&offset| offset < range.end);
+            let context = |line: usize| {
+                let text = code[offsets[line]..offsets[line + 1]].trim();
+                !text.is_empty() && !text.starts_with('}')
+            };
+            while first > 0
+                && last - first < BLOCK
+                && context(first - 1)
+                && range.end - offsets[first - 1] <= original.len()
+            {
+                first -= 1;
+                range.start = offsets[first];
+            }
+            while last + 1 < offsets.len()
+                && last - first < BLOCK
+                && context(last)
+                && offsets[last + 1] - range.start <= original.len()
+            {
+                last += 1;
+                range.end = offsets[last];
+            }
+        }
+    }
+    best
+}
+
 pub(crate) fn search(
     root: &Path,
     query: &str,
@@ -666,6 +825,16 @@ pub(crate) fn search(
             b.first -= back;
             bytes = range;
             b.text = fresh[bytes.clone()].to_owned();
+        }
+        if definition_line.is_none()
+            && prefer_implementation
+            && !prefer_exact_expression
+            && !b.supporting
+            && let Some(range) = evidence_window(&fresh, &b.path, bytes.clone(), &terms)
+        {
+            b.first = 1 + fresh[..range.start].bytes().filter(|&b| b == b'\n').count();
+            b.text = fresh[range.clone()].to_owned();
+            bytes = range;
         }
         seen.insert(b.path.clone());
         hits.push(Hit {
