@@ -3647,6 +3647,44 @@
     }
   },
   {
+    "id": "share-symbol-declaration-extraction",
+    "status": "approved",
+    "depends_on": [
+      "deliver-python-symbol-search"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Share extraction behind exact symbol lookup and outlines",
+      "observed_gap": "Separate Oxc traversals classify overlapping declarations for exact lookup and outlines.",
+      "developer_benefit": "Reuse the extraction rules behind both navigation paths while preserving the exact source each path returns.",
+      "priority": "P1, next implementation in the symbol navigation story."
+    },
+    "goal": "Share declaration extraction for exact symbol navigation and file and directory outlines, preserving current behavior.",
+    "acceptance": [
+      "Both navigation paths consume one Oxc classification and traversal for overlapping JavaScript and TypeScript declarations and reuse existing Python Tree-sitter extraction through the shared boundary. Keep Oxc semantic binding, the public interfaces and parser dependencies unchanged.",
+      "Both adapters reproduce frozen exact TypeScript and Python source evidence, offsets, and tool-specific inclusions and exclusions. Verify cached and uncached lookup, existing JavaScript and directory outline coverage, source and ownership after a linked-checkout edit, and rejection of an incorrect coordinate or owner.",
+      "On the submitted candidate, verify existing output bounds and partial-coverage behavior. Pass existing outline, lookup, relationship, and frozen stdio checks and supply exact-head results for independent verification."
+    ],
+    "specs": [
+      "openspec/changes/share-symbol-declaration-extraction/proposal.md",
+      "openspec/changes/share-symbol-declaration-extraction/design.md",
+      "openspec/changes/share-symbol-declaration-extraction/tasks.md",
+      "openspec/changes/share-symbol-declaration-extraction/cases.json"
+    ],
+    "write_roots": [
+      "src/declarations.rs",
+      "src/file_outline.rs",
+      "src/search.rs",
+      "src/index.rs",
+      "src/response.rs",
+      "rust/tests/worktrees.py",
+      "tests/test_file_outline.py",
+      "tests/test_codex_launcher.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
     "id": "select-test-assertion-evidence",
     "status": "approved",
     "depends_on": [

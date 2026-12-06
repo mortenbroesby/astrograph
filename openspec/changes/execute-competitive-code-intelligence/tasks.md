@@ -133,3 +133,4 @@ As a developer who knows an exact symbol name, I can choose between definitions 
 - [x] 13.1 Verify the TypeScript MCP baseline and reproduce silent omission when a second match exceeds the requested limit.
 - [x] 13.2 Make exact TypeScript symbol search available through CLI and MCP and expose omitted matches. The merged replay checked exact source, byte limits, linked edits and installed Codex. [Merged proof](../archive/2026-12-06-checkout-symbol-search/tasks.md)
 - [x] 13.3 Extend exact symbol discovery and retrieval to the existing Python outline scope. The merged replay checked both owners, bounded ambiguity, cache modes, linked edits and installed Codex. [Merged Python proof](../archive/2026-12-06-python-symbol-search/tasks.md)
+- [ ] 13.4 Share the declaration extraction used by symbol lookup and outlines. Verify identical source and current checkout results. [Refactor tasks](../share-symbol-declaration-extraction/tasks.md)
