@@ -48,11 +48,22 @@ Run these commands from your repository:
 ```sh
 astrograph outline-file src/view.ts
 astrograph find-references src/view.ts render
+astrograph trace-call-path 'src/entry.ts::dispatch#function' 'src/pay.ts::charge#function'
 astrograph read-source src/view.ts 4 12
 astrograph search calculate
 astrograph occurrences src/view.ts calculate
 astrograph follow-import src/view.ts calculate
 ```
+
+`trace-call-path SOURCE TARGET` (MCP: `trace_call_path`) follows a shortest
+verified route between two current JS/TS function symbol IDs. Every hop includes
+exact current call-site and declaration evidence to open with `read-source`.
+The default maximum depth is four, configurable from one to eight. Cycles
+terminate and equal-length routes are repeatable. Depth, analysis and response
+limits return explicit incomplete evidence with no partial path. This covers
+supported static direct calls, aliases and relative named imports; runtime and
+dynamic dispatch remain outside scope. See [arguments and limits](docs/cli.md).
+Available in a current source build.
 
 `find-references PATH NAME` (MCP: `find_references` with `repo` and
 `symbol_id: "relative/path::name#function"`) finds exact identifier uses of a

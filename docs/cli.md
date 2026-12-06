@@ -8,6 +8,7 @@ Run `astrograph --version` to print the installed version. `search`, `occurrence
 | `astrograph occurrences PATH SYMBOL` | Find case-sensitive literal matches for `SYMBOL` in the file at `PATH`, relative to the checkout root. |
 | `astrograph follow-import PATH NAME` | Resolve a local TypeScript import in `PATH`. Use the name bound in that file, including its alias if it has one. A resolved result includes the import and destination. An unresolved result includes a reason. |
 | `astrograph find-declaration PATH NAME` | Find a case-sensitive declared source name in one literal TS/TSX path. Available in a [current source build](development.md). |
+| `astrograph trace-call-path SOURCE TARGET` | Trace a shortest verified JS/TS call path between function symbol IDs. Available in a [current source build](development.md). |
 | `astrograph find-references PATH NAME` | Find verified identifier uses of a current named JS/TS function and directly resolved relative named imports. Available in a [current source build](development.md). |
 | `astrograph read-source PATH FIRST LAST` | Read exact source at one-based inclusive lines `FIRST` to `LAST` in a checkout-relative file. Available in a [current source build](development.md). |
 | `astrograph serve --root ABS` | Start the MCP server over standard input and output for the checkout at absolute path `ABS`. See [client setup](installation.md). |
@@ -59,3 +60,46 @@ fit, the response omits it and asks for a larger budget. `--limit` is unsupporte
 for references. Direct caller lookup remains a separate operation.
 
 An empty search, unresolved declaration, unresolved import or unresolved source read exits successfully. Invalid arguments and retrieval failures exit with status 2 and print a diagnostic to standard error.
+
+`trace-call-path SOURCE TARGET` accepts symbol IDs such as
+`src/entry.ts::dispatch#function` and `src/pay.ts::charge#function`. The MCP tool
+`trace_call_path` takes `repo` (the active checkout), `source_symbol_id`,
+`target_symbol_id`, optional `max_depth` and optional `max_result_bytes`.
+CLI options are `--max-depth` and `--max-result-bytes`; `--limit` is unsupported.
+Both endpoints must select an unambiguous supported current named function.
+
+A `verified` result contains an ordered `path`, `hop_count`, and the selected
+`source` and `destination`. Each hop includes `source_id`, `destination_id`,
+and exact `source`, `call_site` and `destination` endpoints: checkout-relative
+path, inclusive lines, half-open UTF-8 byte offsets and excerpt. Open any endpoint
+with `read-source` / `read_source`. Selecting the same function at both ends
+returns a verified zero-hop path. Declaration IDs survive a header-only shift;
+coordinates always refer to current bytes. Peer files with identical bytes
+remain distinct destinations.
+
+Breadth-first search chooses the shortest verified route within the supported
+static subset; equal-length routes order outgoing edges by destination path and
+call byte offset. Visited declaration spans terminate cycles. This is the
+hierarchy's direct-call subset: immutable named function bindings, direct
+identifier calls, immutable aliases and direct relative named imports of directly
+exported functions. Reexports, default/namespace imports, packages, CommonJS,
+member/dynamic/callback dispatch and runtime execution proof are excluded.
+
+`not_found` means the reachable supported search was exhausted. `incomplete`
+includes a reason and an empty `path`: endpoints could not be resolved, a
+reachable destination was unsupported/unavailable, source changed, or a depth,
+analysis or response limit stopped the query. A verified route proves its own
+edges within this subset, not the absence of unsupported runtime routes.
+The maximum depth is 1–8 (default 4). Each request discovers sources once,
+shares hierarchy analysis budgets, reuses parsed file snapshots across hops,
+and rechecks their bytes before publication. Source limits are 512 KiB per
+file, 2000 eligible files and 16 MiB total. Analysis shares four million AST
+visits, 16,384 candidate edges, 1 MiB retained labels (1024 bytes each), 16
+importer configuration directories and 32,768 import directory entries.
+Combined returned path source evidence is limited to 256 KiB.
+
+The default response budget is 16,384 serialized UTF-8 bytes with a 1 MiB hard
+ceiling. MCP includes content escaping and its result envelope. If complete
+path evidence cannot fit, `budget_truncated` is true and the result is
+`incomplete` with no path; retry with a larger budget. Valid queries with
+`verified`, `not_found` or `incomplete` results exit 0. Invalid arguments exit 2.

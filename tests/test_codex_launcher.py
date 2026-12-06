@@ -44,7 +44,7 @@ class LauncherTest(unittest.TestCase):
                     config = tomllib.loads(args[index + 1])["mcp_servers"]["astrograph"]
                     self.assertEqual(config["command"], str(binary.resolve()))
                     self.assertEqual(config["args"], ["serve", "--root", str(checkout.resolve())])
-                    self.assertEqual(config["enabled_tools"], ["search_code", "read_selected", "follow_import", "get_call_hierarchy", "read_source", "find_declaration", "outline_file", "find_references"])
+                    self.assertEqual(config["enabled_tools"], ["search_code", "read_selected", "follow_import", "get_call_hierarchy", "read_source", "find_declaration", "outline_file", "find_references", "trace_call_path"])
                     self.assertEqual(config["disabled_tools"], [])
                     self.assertEqual(args[:index] + args[index + 2:], forwarded)
 
@@ -52,7 +52,7 @@ class LauncherTest(unittest.TestCase):
 IMPORT = b"import { target as local } from './game';"
 DECLARATION = b"function target() { return 7; }"
 BASE_TOOLS = {"search_code", "read_selected", "follow_import", "get_call_hierarchy", "read_source",
-              "find_declaration", "outline_file"}
+              "find_declaration", "outline_file", "find_references"}
 
 
 def check_endpoint(row, checkout, path, snippet):
@@ -108,12 +108,12 @@ def probe(launcher, checkout, runtime, previous):
         inventory = ask(3, "mcpServerStatus/list", dict(threadId=thread, serverName="astrograph"))
         server, = [entry for entry in inventory["data"] if entry["name"] == "astrograph"]
         names = set(server["tools"])
-        expected = BASE_TOOLS if previous else BASE_TOOLS | {"find_references"}
+        expected = BASE_TOOLS if previous else BASE_TOOLS | {"trace_call_path"}
         if names != expected:
             raise AssertionError((names, expected))
         print("Codex discovered", sorted(names), flush=True)
         if previous:
-            print("EXPECTED FAILURE: contract base launcher cannot discover find_references")
+            print("EXPECTED FAILURE: contract base launcher cannot discover trace_call_path")
             return
         reply = ask(30, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
                     tool="outline_file", arguments=dict(path="ui.ts")))
@@ -130,7 +130,7 @@ def probe(launcher, checkout, runtime, previous):
                     tool="read_source", arguments=dict(path=row["path"],
                         start_line=row["start_line"], end_line=row["end_line"])))
         opened = json.loads(reply["content"][0]["text"])
-        check_endpoint(opened, checkout, "ui.ts", declaration + b"\r\n")
+        check_endpoint(opened, checkout, "ui.ts", b"export " + declaration + b"\r\n")
         print("PASS installed Codex outline_file discovered caller and opened its exact source")
         reply = ask(32, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
                     tool="find_references", arguments=dict(repo=str(checkout),
@@ -147,7 +147,7 @@ def probe(launcher, checkout, runtime, previous):
         reply = ask(33, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
                     tool="read_source", arguments=dict(path=row["site"]["path"],
                         start_line=row["site"]["start_line"], end_line=row["site"]["end_line"])))
-        check_endpoint(json.loads(reply["content"][0]["text"]), checkout, "ui.ts", declaration + b"\r\n")
+        check_endpoint(json.loads(reply["content"][0]["text"]), checkout, "ui.ts", b"export " + declaration + b"\r\n")
         print("PASS installed Codex find_references discovered an imported use and opened its exact current source")
         reply = ask(4, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
                     tool="follow_import", arguments=dict(path="ui.ts", name="local")))
@@ -173,6 +173,29 @@ def probe(launcher, checkout, runtime, previous):
             check_endpoint(row["call_site"], checkout, "ui.ts", b"local()")
             check_endpoint(row["destination"], checkout, path, DECLARATION)
 
+        # Exercise the installed client's new path and open every exact endpoint.
+        for number, peer in ((40, "game"), (50, "next")):
+            source = checkout / "ui.ts"
+            source.write_bytes(source.read_bytes().replace(b"'./game'", f"'./{peer}'".encode()))
+            reply = ask(number, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
+                        tool="trace_call_path", arguments=dict(repo=str(checkout),
+                        source_symbol_id="entry.ts::entry#function", target_symbol_id=f"{peer}.ts::target#function")))
+            value = json.loads(reply["content"][0]["text"])
+            assert (value["status"], value["hop_count"]) == ("verified", 2), value
+            first, row = value["path"]
+            check_endpoint(first["source"], checkout, "entry.ts", b"function entry() { return caller(); }")
+            check_endpoint(first["call_site"], checkout, "entry.ts", b"caller()")
+            check_endpoint(row["call_site"], checkout, "ui.ts", b"local()")
+            check_endpoint(row["destination"], checkout, f"{peer}.ts", DECLARATION)
+            for offset, endpoint in enumerate([e for hop in value["path"] for e in (hop["source"], hop["call_site"], hop["destination"])], 1):
+                opened = ask(number + offset, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
+                    tool="read_source", arguments=dict(path=endpoint["path"],
+                        start_line=endpoint["start_line"], end_line=endpoint["end_line"])))
+                data = (checkout / endpoint["path"]).read_bytes()
+                expected = b"".join(data.splitlines(keepends=True)[endpoint["start_line"] - 1:endpoint["end_line"]])
+                assert json.loads(opened["content"][0]["text"])["excerpt"].encode() == expected
+        source.write_bytes(source.read_bytes().replace(b"'./next'", b"'./game'"))
+        print("PASS installed Codex trace_call_path discovered and opened current path evidence before and after retarget")
         outgoing(20, "game.ts", b"function caller() { return local(); }")
         print("PASS installed Codex find_declaration and outgoing exact endpoints")
         source = checkout / "ui.ts"
@@ -207,7 +230,7 @@ def probe(launcher, checkout, runtime, previous):
         result = json.loads(reply["content"][0]["text"])
         assert result["status"] == "current", result
         check_endpoint(result, checkout, "ui.ts",
-                       IMPORT + b"\r\nfunction caller() { return 7; }\r\n")
+                       IMPORT + b"\r\nexport function caller() { return 7; }\r\n")
         print("PASS installed Codex range read cited the edited source bytes")
     finally:
         signal.alarm(0)
@@ -237,9 +260,10 @@ def live(binary, codex):
         checkout = root / "checkout"
         subprocess.run(["git", "init", "-q", str(checkout)], check=True)
         prefix = "// café\r\n".encode()
-        (checkout / "ui.ts").write_bytes(prefix + IMPORT + b"\r\nfunction caller() { return local(); }\r\n")
+        (checkout / "ui.ts").write_bytes(prefix + IMPORT + b"\r\nexport function caller() { return local(); }\r\n")
         (checkout / "game.ts").write_bytes(prefix + b"export " + DECLARATION + b"\r\n")
         (checkout / "next.ts").write_bytes(prefix + b"// redirected destination\r\nexport " + DECLARATION + b"\r\n")
+        (checkout / "entry.ts").write_bytes(b"import { caller } from './ui';\nexport function entry() { return caller(); }\n")
         probe(launcher, checkout, root / "previous", previous=True)
         probe(launcher, checkout, root / "current", previous=False)
 

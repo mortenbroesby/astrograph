@@ -10,6 +10,9 @@ use std::{
     rc::Rc,
 };
 
+#[path = "verified_call_path.rs"]
+pub(crate) mod verified_call_path;
+
 const LIMITS: &[&str] = &[
     "Unwritten JS/TS named function bindings (excluding shared parameters with mapped arguments); named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
     "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
@@ -635,18 +638,24 @@ pub(crate) fn reference_lookup(root: &Path, args: &Value) -> Result<Value, Strin
 }
 
 fn lookup_mode(root: &Path, args: &Value, references: bool) -> Result<Value, String> {
-    let budget = ScanBudget {
-        visits: 4_000_000,
-        edges: 16_384,
-        label_bytes: 1024 * 1024,
-        max_label: 1024,
-        config_by_directory: BTreeMap::new(),
-        config_directories_left: 16,
-        uniqueness_by_path: BTreeMap::new(),
-        directory_entries_left: 32_768,
-        stopped: None,
-    };
+    let budget = ScanBudget::new();
     lookup_mode_with_budget(root, args, budget, references)
+}
+
+impl ScanBudget {
+    fn new() -> Self {
+        Self {
+            visits: 4_000_000,
+            edges: 16_384,
+            label_bytes: 1024 * 1024,
+            max_label: 1024,
+            config_by_directory: BTreeMap::new(),
+            config_directories_left: 16,
+            uniqueness_by_path: BTreeMap::new(),
+            directory_entries_left: 32_768,
+            stopped: None,
+        }
+    }
 }
 
 #[cfg(test)]

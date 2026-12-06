@@ -28,7 +28,8 @@ fn main() -> ExitCode {
         (
             Some(
                 cmd @ ("search" | "occurrences" | "follow-import" | "read-source"
-                | "find-declaration" | "outline-file" | "find-references"),
+                | "find-declaration" | "outline-file" | "find-references"
+                | "trace-call-path"),
             ),
             rest,
         ) => match direct_cli::run(cmd, rest) {
