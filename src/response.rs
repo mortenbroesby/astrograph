@@ -403,14 +403,66 @@ fn bound_evidence(
             return range;
         }
     }
-    render(
-        &json!({"status":"unresolved","reason":"result exceeds byte budget","budget_truncated":true}),
-    )
+    let mut rejected = json!({"status":"unresolved","reason":"result exceeds byte budget","budget_truncated":true});
+    if let Some(retry) = source_retry_range(&value, budget, &render) {
+        rejected["retry_range"] = retry;
+    }
+    render(&rejected)
+}
+
+fn source_retry_range(
+    value: &Value,
+    budget: Option<u32>,
+    render: &impl Fn(&Value) -> Value,
+) -> Option<Value> {
+    if value["status"] != "current" {
+        return None;
+    }
+    let excerpt = value["excerpt"].as_str()?;
+    let first = value["start_line"].as_u64()?;
+    let start = value["start_byte"].as_u64()?;
+    let mut prefix = value.clone();
+    // The full range already failed without optional handler evidence. Test
+    // whole-line prefixes from that same snapshot with this adapter's encoder;
+    // no disk reread or raw-byte estimate can determine the encoded boundary.
+    let line_ends: Vec<_> = excerpt
+        .split_inclusive('\n')
+        .scan(0, |end, line| {
+            *end += line.len();
+            Some(*end)
+        })
+        .enumerate()
+        .collect();
+    // Appending source and advancing the numeric end coordinates cannot
+    // shrink the response, so only logarithmically many probes need encoding.
+    let fitting = line_ends.partition_point(|&(index, end)| {
+        prefix["excerpt"] = json!(&excerpt[..end]);
+        prefix["end_byte"] = json!(start + end as u64);
+        prefix["end_line"] = json!(first + index as u64);
+        fits(&render(&prefix), budget)
+    });
+    (fitting != 0).then(|| json!({"start_line":first,"end_line":first + fitting as u64 - 1}))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn source_retry_uses_bounded_serialization_probes() {
+        let value = json!({
+            "status":"current", "path":"dense.ts", "start_line":1, "end_line":4096,
+            "start_byte":0, "end_byte":4096, "excerpt":"\n".repeat(4096)
+        });
+        let calls = std::cell::Cell::new(0);
+        let retry = source_retry_range(&value, Some(4096), &|prefix| {
+            calls.set(calls.get() + 1);
+            prefix.clone()
+        })
+        .expect("at least one line fits");
+        assert!(retry["end_line"].as_u64().unwrap() < 4096);
+        assert!(calls.get() <= 13, "serialized {} prefixes", calls.get());
+    }
 
     #[test]
     fn auto_threshold_includes_exactly_fifteen_percent() {
