@@ -663,6 +663,15 @@ fn lookup_with_budget(root: &Path, args: &Value, budget: ScanBudget) -> Result<V
     lookup_mode_with_budget(root, args, budget, false)
 }
 
+fn exact_selection(suffix: &str) -> Option<(Span, &str)> {
+    let (start, tail) = suffix.strip_prefix('@')?.split_once(':')?;
+    let (end, source_id) = tail.split_once(':')?;
+    let start = start.parse::<u32>().ok()?;
+    let end = end.parse::<u32>().ok()?;
+    (start < end && source_id.len() == 64 && source_id.bytes().all(|byte| byte.is_ascii_hexdigit()))
+        .then(|| (Span::new(start, end), source_id))
+}
+
 fn lookup_mode_with_budget(
     root: &Path,
     args: &Value,
@@ -697,11 +706,22 @@ fn lookup_mode_with_budget(
     let Some(symbol_id) = args["symbol_id"].as_str().filter(|s| s.len() <= 1024) else {
         return fail("expected symbol_id");
     };
-    let Some((relative, name)) = symbol_id
-        .strip_suffix("#function")
-        .and_then(|s| s.split_once("::"))
-    else {
+    let Some((relative, identifier)) = symbol_id.split_once("::") else {
         return fail("supported symbol_id: relative/path::name#function");
+    };
+    let Some((name, suffix)) = identifier.rsplit_once("#function") else {
+        return fail("supported symbol_id: relative/path::name#function");
+    };
+    let selection = if suffix.is_empty() {
+        None
+    } else {
+        if !outgoing || references {
+            return fail("exact declaration selection is supported only for direction=callees");
+        }
+        let Some(selection) = exact_selection(suffix) else {
+            return fail("invalid declaration selection");
+        };
+        Some(selection)
     };
     let target_path = Path::new(relative);
     if !target_path
@@ -736,6 +756,12 @@ fn lookup_mode_with_budget(
             skipped.push(path.clone());
             continue;
         };
+        if path == target_path
+            && let Some((_, identity)) = selection
+            && identity != local_import::source_identity(root, target_path, &source)
+        {
+            return fail("stale declaration selection; reopen current source evidence");
+        }
         total += source.len();
         if total > 16 * 1024 * 1024 {
             return fail("caller scope exceeds 16 MiB of source");
@@ -758,10 +784,10 @@ fn lookup_mode_with_budget(
                         .and_then(|function| function.decoded_name.clone());
                 }
                 if outgoing && path == target_path {
-                    let mut matches = file
-                        .functions
-                        .iter()
-                        .filter(|function| function.has_name(&file.source, name));
+                    let mut matches = file.functions.iter().filter(|function| {
+                        function.has_name(&file.source, name)
+                            && selection.is_none_or(|(span, _)| function.span == span)
+                    });
                     if let (Some(selected), None) = (matches.next(), matches.next()) {
                         outgoing_paths.extend(
                             file.edges
@@ -792,7 +818,10 @@ fn lookup_mode_with_budget(
     let selected: Vec<_> = target_file
         .functions
         .iter()
-        .filter(|function| function.has_name(&target_file.source, name))
+        .filter(|function| {
+            function.has_name(&target_file.source, name)
+                && selection.is_none_or(|(span, _)| function.span == span)
+        })
         .collect();
     let [target] = selected.as_slice() else {
         return fail("selected function is absent or ambiguous");

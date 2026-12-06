@@ -182,6 +182,66 @@ class WorktreeSearchTests(unittest.TestCase):
             check(right, self.right, 'edited.ts')
             self.assertEqual(check(left, self.left, 'active.ts'), original)
 
+    def test_exact_callee_selection_freshness_in_linked_worktrees(self):
+        panel = ("import { controls } from './active';\n"
+                 "function Panel() { const ui = controls();\n"
+                 "return <button onClick={() => ui.act()}>Restart</button>; }\n")
+        source = ("// ø 🎛\r\nfunction execute() { return 'outer'; }\r\n"
+                  "export function controls() {\r\n"
+                  " function release() { return 'actual'; }\r\n"
+                  " function revised() { return 'edited'; }\r\n"
+                  " function execute() { return release(); }\r\n"
+                  " return { act: execute };\r\n}\r\n")
+        for root in (self.left, self.right):
+            (root / 'active.ts').write_bytes(source.encode())
+            (root / 'panel.tsx').write_bytes(panel.encode())
+
+        def evidence(server):
+            target = server.call('read_source', dict(path='panel.tsx', start_line=3,
+                end_line=3, max_result_bytes=4000))['verified_handlers'][0]['member_target']
+            reopened = server.call('read_source', dict(path=target['path'],
+                start_line=target['start_line'], end_line=target['end_line']))
+            self.assertIn('function execute()', reopened['excerpt'])
+            return target
+
+        def outgoing(server, root, selection, call, declaration):
+            result = server.call('get_call_hierarchy', dict(repo=str(root),
+                symbol_id=selection['symbol_id'], direction='callees'))
+            self.assertEqual(result['call_count'], 1)
+            row = result['callees'][0]
+            self.assertEqual(row['status'], 'resolved')
+            self.assertEqual(row['call_site']['excerpt'], call)
+            self.assertEqual(row['destination']['excerpt'], declaration)
+            raw = (root / 'active.ts').read_bytes()
+            for site in (result['source'], row['call_site'], row['destination']):
+                self.assertEqual(raw[site['start_byte']:site['end_byte']], site['excerpt'].encode())
+            return result
+
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            original = evidence(left)
+            old = evidence(right)
+            self.assertNotEqual(original['symbol_id'], old['symbol_id'])
+            args = dict(repo=str(self.right), direction='callees')
+            with self.assertRaisesRegex(ValueError, 'stale declaration selection'):
+                right.call('get_call_hierarchy', dict(args, symbol_id=original['symbol_id']))
+            baseline = outgoing(left, self.left, original, 'release()', "function release() { return 'actual'; }")
+            outgoing(right, self.right, old, 'release()', "function release() { return 'actual'; }")
+            edited = source.replace('return release();', 'return revised();')
+            self.assertEqual(len(source.encode()), len(edited.encode()))
+            (self.right / 'active.ts').write_bytes(edited.encode())
+            with self.assertRaisesRegex(ValueError, 'stale declaration selection'):
+                right.call('get_call_hierarchy', dict(args, symbol_id=old['symbol_id']))
+            fresh = evidence(right)
+            self.assertEqual((fresh['start_byte'], fresh['end_byte']), (old['start_byte'], old['end_byte']))
+            self.assertNotEqual(fresh['symbol_id'], old['symbol_id'])
+            outgoing(right, self.right, fresh, 'revised()', "function revised() { return 'edited'; }")
+            self.assertEqual(outgoing(left, self.left, original, 'release()',
+                "function release() { return 'actual'; }"), baseline)
+            # Full source identity also rejects an edit outside the selected span.
+            (self.right / 'active.ts').write_bytes(edited.replace("'edited'", "'change'").encode())
+            with self.assertRaisesRegex(ValueError, 'stale declaration selection'):
+                right.call('get_call_hierarchy', dict(args, symbol_id=fresh['symbol_id']))
+
     def test_direct_callees_shadows_ambiguity_and_limits(self):
         (self.left / "ambiguous.ts").write_text("export function target() {}")
         (self.left / "ambiguous.js").write_text("export function target() {}")
