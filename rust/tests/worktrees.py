@@ -1376,12 +1376,27 @@ class WorktreeSearchTests(unittest.TestCase):
                                (previous_key, previous_payload, previous_checksum))
 
         expected = {"item.ts": 'function price() { return "pære" }'.encode()}
-        self.assert_indexed_scan(self.left, cache, expected)
+        request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+            "name": "search_code", "arguments": {"mode": "declarations", "query": "price"}}}
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE="0", ASTROGRAPH_CACHE_DIR=str(cache),
+                   ASTROGRAPH_INDEX_STATS="1")
+
+        def run():
+            return subprocess.run([self.binary, "serve", "--root", self.left],
+                                  input=batch_requests([request]), capture_output=True,
+                                  text=True, env=env, check=True, timeout=15)
+
+        upgraded = run()
+        self.assertIn("parsed=1 reused=0", upgraded.stderr)
+        warm = run()
+        self.assertIn("parsed=0 reused=1", warm.stderr)
+        self.assertEqual(upgraded.stdout, warm.stdout)
         self.assert_indexed_scan(self.left, cache, expected)
         with closing(sqlite3.connect(db)) as connection:
-            keys = {key for (key,) in connection.execute("SELECT key FROM declarations")}
-        self.assertIn(previous_key, keys)
-        self.assertEqual(len(keys), 2)
+            rows = {key: (payload, checksum) for key, payload, checksum in
+                    connection.execute("SELECT key, payload, checksum FROM declarations")}
+        self.assertEqual(rows[previous_key], (previous_payload, previous_checksum))
+        self.assertEqual(len(rows), 2)
 
     def test_incremental_declarations_in_concurrent_worktrees(self):
         cache = self.left.with_name("cache")
