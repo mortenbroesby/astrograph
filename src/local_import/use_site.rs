@@ -41,9 +41,10 @@ pub(super) fn unique_use(
         }
     }
     let selected = found?;
-    if std::iter::successors(selected.parent(), Node::parent)
-        .any(|node| matches!(node.kind(), "with_statement" | "enum_body"))
-        || nodes(root).any(|node| shadows(node, selected, import, source, name))
+    if std::iter::successors(selected.parent(), Node::parent).any(|node| {
+        matches!(node.kind(), "with_statement" | "enum_body")
+            || (is_namespace(node) && namespace_can_merge(root, node, source))
+    }) || nodes(root).any(|node| shadows(node, selected, import, source, name))
     {
         return None;
     }
@@ -121,15 +122,52 @@ fn enclosing_scope(node: Node<'_>, hoisted: bool) -> Option<Node<'_>> {
     }
 }
 
+fn is_namespace(node: Node<'_>) -> bool {
+    matches!(node.kind(), "internal_module" | "module")
+}
+
+fn namespace_name<'source>(node: Node<'_>, source: &'source str) -> Option<&'source str> {
+    let mut name = node.child_by_field_name("name")?;
+    while matches!(name.kind(), "nested_identifier" | "member_expression") {
+        name = name.child_by_field_name("object")?;
+    }
+    (name.kind() == "identifier").then(|| &source[name.byte_range()])
+}
+
+fn namespace_can_merge(root: Node<'_>, namespace: Node<'_>, source: &str) -> bool {
+    let Some(name) = namespace_name(namespace, source) else {
+        return true;
+    };
+    // Equal namespace roots in this scope can share exported value bindings.
+    let owner = enclosing_scope(namespace, false);
+    nodes(root).any(|node| {
+        node != namespace
+            && is_namespace(node)
+            && enclosing_scope(node, false) == owner
+            && namespace_name(node, source)
+                .is_some_and(|other| other == name || other.contains('\\') || name.contains('\\'))
+    })
+}
+
 fn contains_use(scope: Node<'_>, selected: Node<'_>) -> bool {
     let byte = selected.start_byte();
     if scope.kind() == "method_definition" {
-        // A computed method name is evaluated outside its parameter scope.
-        ["parameters", "body"].into_iter().any(|field| {
-            scope
-                .child_by_field_name(field)
-                .is_some_and(|node| node.byte_range().contains(&byte))
-        })
+        // Method keys and parameter decorators are evaluated outside the parameter scope.
+        let parameter_decorator = std::iter::successors(selected.parent(), Node::parent)
+            .take_while(|node| *node != scope)
+            .any(|node| {
+                node.kind() == "decorator"
+                    && node.parent().is_some_and(|param| {
+                        matches!(param.kind(), "required_parameter" | "optional_parameter")
+                            && param.parent().and_then(|list| list.parent()) == Some(scope)
+                    })
+            });
+        !parameter_decorator
+            && ["parameters", "body"].into_iter().any(|field| {
+                scope
+                    .child_by_field_name(field)
+                    .is_some_and(|node| node.byte_range().contains(&byte))
+            })
     } else {
         scope.byte_range().contains(&byte)
     }
