@@ -400,6 +400,81 @@ class WorktreeSearchTests(unittest.TestCase):
                 blocked.chmod(0o600)
             self.assertEqual(both(server, "blocked.ts")["status"], "resolved")
 
+    def test_condition_selection_keeps_live_bytes_in_linked_worktrees(self):
+        # Original fixtures: an edit splits a complete condition across blocks;
+        # repeated documentation terms displace a notification implementation.
+        condition = ("        if (\r\n"
+                     "            (\r\n"
+                     "                not private_safe\r\n"
+                     "                or not isinstance(field, str)\r\n"
+                     "                or not field.startswith('_private')\r\n"
+                     "            )\r\n"
+                     "            and (item is not None or not omit_none)\r\n"
+                     "            and field in allowed_keys\r\n"
+                     "        ):\r\n").encode()
+        source = ("# café 梨 🎛\r\n".encode() +
+                  b"def encode(values, private_safe, omit_none, allowed_keys):\r\n" +
+                  b"    unused = 0\r\n" * 12 +
+                  b"    for field, item in values.items():\r\n" + condition +
+                  b"            result = forward(\r\n" +
+                  b"                private_safe=private_safe, omit_none=omit_none,\r\n" * 8 +
+                  b"            )\r\n    return values\r\n")
+        query = "private safe omit none keys"
+        budget = 4000
+
+        def check(root, server, data, env, path, query, matching):
+            output = subprocess.check_output(
+                [self.binary, "search", query, "--root", root, "--limit", "3",
+                 "--max-result-bytes", str(budget)], env=env, timeout=15)
+            wire = server.result("search_code", dict(query=query, limit=3,
+                                 max_result_bytes=budget, format="json"))
+            self.assertLessEqual(len(output.rstrip(b"\n")), budget)
+            self.assertLessEqual(len(json.dumps(wire, ensure_ascii=False,
+                                               separators=(",", ":")).encode()), budget)
+            for result in (json.loads(output), wire["structuredContent"]):
+                self.assertEqual(result["source_coverage"], "complete")
+                hit, = result["hits"]
+                self.assertEqual(hit["path"], path)
+                excerpt = data[hit["start_byte"]:hit["end_byte"]]
+                self.assertEqual(hit["excerpt"].encode(), excerpt)
+                self.assertIn(matching, excerpt)
+                self.assertLessEqual(len(excerpt), 4096)
+                self.assertLessEqual(len(excerpt.splitlines()), 12)
+                self.assertEqual(hit["start_line"], 1 + data[:hit["start_byte"]].count(b"\n"))
+                self.assertEqual(hit["end_line"], 1 + data[:hit["end_byte"] - 1].count(b"\n"))
+
+        notification = (b"    state = current()\r\n"
+                        b"    hydrated = true\r\n"
+                        b"    finishHydrationListeners.forEach(cb => cb(state))\r\n")
+        typed_source = ("// café 梨 🎛\r\n".encode() + b"type Options = {\r\n/**\r\n" +
+                        b" * state hydration finish listeners options\r\n" * 6 +
+                        b" */\r\n  enabled: boolean\r\n}\r\n" + b"\r\n" * 3 +
+                        b"function notify() {\r\n" + notification + b"}\r\n")
+        fixtures = (("encoder.py", source, query, condition),
+                    ("notify.ts", typed_source, "state hydration finish listeners", notification))
+        for path, data, query, matching in fixtures:
+            with self.subTest(path=path):
+                for root in (self.left, self.right):
+                    for old in ("encoder.py", "notify.ts"):
+                        (root / old).unlink(missing_ok=True)
+                for cache in (None, self.left.parent / "cache"):
+                    env = dict(os.environ, ASTROGRAPH_NO_CACHE="1" if cache is None else "0")
+                    if cache is not None:
+                        env["ASTROGRAPH_CACHE_DIR"] = str(cache)
+                    for root in (self.left, self.right):
+                        (root / path).write_bytes(data)
+                    with Stdio(self.binary, self.left, env) as left, Stdio(self.binary, self.right, env) as right:
+                        check(self.left, left, data, env, path, query, matching)
+                        check(self.right, right, data, env, path, query, matching)
+                        edited = "# inserted løst\r\n".encode() + data if path.endswith("py") else (
+                            "// inserted løst\r\n".encode() + data)
+                        (self.left / path).write_bytes(edited)
+                        check(self.left, left, edited, env, path, query, matching)
+                        check(self.right, right, data, env, path, query, matching)
+                    # Reopen the persistent index after the edit, as well as a cold run.
+                    with Stdio(self.binary, self.left, env) as reopened:
+                        check(self.left, reopened, edited, env, path, query, matching)
+
     def test_python_handler_excerpt_agrees_across_adapters_and_worktrees(self):
         handler = ("def validation_handler(\r\n"
                    "    request,\r\n"
