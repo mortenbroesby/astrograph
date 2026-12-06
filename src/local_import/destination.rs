@@ -1,6 +1,91 @@
 use oxc_ast::ast::{BindingPattern, Declaration, Program, Statement};
 use oxc_span::{GetSpan, Span};
 
+use std::path::Path;
+use tree_sitter::Node;
+
+fn identifier(node: Node<'_>) -> Option<Node<'_>> {
+    let mut name = node.child_by_field_name("name")?;
+    while name.kind() == "nested_identifier" {
+        name = name.child_by_field_name("object")?;
+    }
+    matches!(name.kind(), "identifier" | "type_identifier").then_some(name)
+}
+
+/// Select only a unique named export with an attached declaration.
+pub(super) fn find_browse(path: &Path, source: &str, original: &str) -> Option<Span> {
+    if !matches!(path.extension()?.to_str()?, "ts" | "tsx") {
+        return None;
+    }
+    let syntax = crate::declarations::source_type(path)?;
+    let tree = crate::declarations::parse_javascript(source, syntax)?;
+    let root = tree.root_node();
+    let mut found = None;
+    for export in root.named_children(&mut root.walk()) {
+        if export.kind() != "export_statement" {
+            continue;
+        }
+        let mut cursor = export.walk();
+        let mut tokens = export.children(&mut cursor);
+        let keyword = tokens.find(|child| child.kind() == "export")?;
+        if tokens.any(|child| child.kind() == "default") {
+            continue;
+        }
+        let Some(outer) = export.child_by_field_name("declaration") else {
+            continue;
+        };
+        let declared = if outer.kind() == "ambient_declaration" {
+            let Some(inner) = outer
+                .named_children(&mut outer.walk())
+                .find(|child| !child.is_extra())
+            else {
+                continue;
+            };
+            inner
+        } else {
+            outer
+        };
+        let mut record = |node: Node<'_>, start: usize, end: usize| {
+            if identifier(node).and_then(|name| source.get(name.byte_range())) == Some(original) {
+                let span = Span::new(u32::try_from(start).ok()?, u32::try_from(end).ok()?);
+                if found.replace(span).is_some() {
+                    return None;
+                }
+            }
+            Some(())
+        };
+        match declared.kind() {
+            "lexical_declaration" | "variable_declaration" => {
+                for variable in declared.named_children(&mut declared.walk()) {
+                    if variable.kind() == "variable_declarator" {
+                        record(variable, variable.start_byte(), variable.end_byte())?;
+                    }
+                }
+            }
+            "function_declaration"
+            | "generator_function_declaration"
+            | "function_signature"
+            | "class_declaration"
+            | "abstract_class_declaration"
+            | "interface_declaration"
+            | "type_alias_declaration"
+            | "enum_declaration"
+            | "internal_module"
+            | "module" => {
+                let start = export
+                    .children_by_field_name("decorator", &mut export.walk())
+                    .find(|node| node.start_byte() >= keyword.end_byte())
+                    .map_or(outer.start_byte(), |node| {
+                        node.start_byte().min(outer.start_byte())
+                    });
+                record(declared, start, outer.end_byte())?;
+            }
+            _ => {}
+        }
+    }
+    found
+}
+
 /// Return the unique directly exported declaration, excluding the export keyword.
 /// Variable declarations return just the requested declarator within the list.
 pub(super) fn find(

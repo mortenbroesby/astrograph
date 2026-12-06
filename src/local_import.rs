@@ -346,17 +346,25 @@ pub(crate) fn resolve_member(
     if use_site.is_some() && extensionless && !has_unique_filename(&root.join(destination)) {
         return Ok(unresolved());
     }
-    let target_arena = Allocator::default();
-    let Some(target_program) = parse(&target_arena, destination, &target) else {
-        return Ok(unresolved());
+    let (span, returned) = if use_site.is_none() && !include_return {
+        let Some(span) = destination::find_browse(destination, &target, original) else {
+            return Ok(unresolved());
+        };
+        (span, None)
+    } else {
+        let target_arena = Allocator::default();
+        let Some(target_program) = parse(&target_arena, destination, &target) else {
+            return Ok(unresolved());
+        };
+        let Some(span) = destination::find(&target_program, &target, original, use_site.is_some())
+        else {
+            return Ok(unresolved());
+        };
+        let returned = include_return
+            .then(|| returned_object::find(&target_program, span, member))
+            .flatten();
+        (span, returned)
     };
-    let Some(span) = destination::find(&target_program, &target, original, use_site.is_some())
-    else {
-        return Ok(unresolved());
-    };
-    let returned = include_return
-        .then(|| returned_object::find(&target_program, span, member))
-        .flatten();
     if search::read_source(root, path).as_deref() != Some(&source)
         || search::read_source(root, destination).as_deref() != Some(&target)
     {

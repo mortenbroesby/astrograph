@@ -176,6 +176,10 @@ fn parse_checked(
     Some(tree)
 }
 
+pub(super) fn parse_javascript(source: &str, syntax: Dialect) -> Option<Tree> {
+    parse_checked(registration(Some(syntax))?, source, Some(syntax), None)
+}
+
 pub(super) fn comment_spans(source: &str, syntax: Dialect) -> Option<Vec<Range<usize>>> {
     let registration = registration(Some(syntax))?;
     let mut comments = Vec::new();
