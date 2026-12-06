@@ -59,6 +59,8 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Downstream answer-quality check.** The earlier ordinary sessions cited two and zero of six Restart facts and received zero connections in their broad reads. Bass cited four of five. The merged reader now returns two and one independently verified connections in the same original and edited ranges. Keep ordinary answer citation completeness open. [Earlier accepted result](https://github.com/mortenbroesby/astrograph/pull/501) · [Merged range implementation](https://github.com/mortenbroesby/astrograph/pull/503)
 
-**Next navigation capability.** Outline a known JS/TS or Python file, then open a labelled function or method by exact range. Reuse the current parsers and source reader. [File outline tasks](../openspec/changes/outline-known-source-file/tasks.md)
+**File outlines.** The merged CLI and MCP can outline a known JS/TS or Python file and open a selected symbol by exact range. [Verified delivery](../openspec/changes/archive/2026-12-06-outline-known-source-file/tasks.md)
+
+**Next navigation capability.** Find verified references to a selected function so a developer can inspect callback and value uses alongside calls. Start with the pinned Express callback and a separately labelled import-retargeting fixture. [Reference tasks](../openspec/changes/find-verified-symbol-references/tasks.md)
 
 The strategic intakes [#314](https://github.com/mortenbroesby/astrograph/issues/314) and [#354](https://github.com/mortenbroesby/astrograph/issues/354) share this outcome. Broader resolution follows a demonstrated gap in the supported syntax. [Binding infrastructure](../engineering/backlog/231.md)
