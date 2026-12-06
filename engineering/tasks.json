@@ -2762,7 +2762,7 @@
       "Verify ordinary installed Astrograph Codex launcher exposes existing tools and find_declaration. Replay exact declaration lookup and outgoing relationships against a supported candidate fixture and current edited source through that client."
     ],
     "specs": [
-      "openspec/changes/verify-direct-callees/specs/direct-callees/spec.md"
+      "openspec/changes/archive/2026-12-06-verify-direct-callees/specs/direct-callees/spec.md"
     ],
     "write_roots": [
       "src/call_hierarchy.rs",
@@ -2799,7 +2799,7 @@
       "Verify ordinary installed Astrograph Codex launcher exposes existing tools and find_declaration. Replay exact declaration lookup and outgoing relationships against a supported candidate fixture and current edited source through that client."
     ],
     "specs": [
-      "openspec/changes/verify-direct-callees/specs/direct-callees/spec.md"
+      "openspec/changes/archive/2026-12-06-verify-direct-callees/specs/direct-callees/spec.md"
     ],
     "write_roots": [
       "src/call_hierarchy.rs",

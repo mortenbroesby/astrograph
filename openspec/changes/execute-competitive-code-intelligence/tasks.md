@@ -50,5 +50,5 @@ As a developer who knows a declaration name and its file, I can retrieve its exa
 
 ## 7. Follow what a selected function calls
 
-- [ ] 7.1 Verify the selected function’s direct callees and call sites, including a supported named import and explicit unsupported relationships. [Outgoing story](../verify-direct-callees/tasks.md)
-- [ ] 7.2 Repeat after changing the import in one linked checkout and through the installed Astrograph Codex launcher.
+- [x] 7.1 Verify a selected function’s direct callees and exact call sites for supported local calls, aliases and relative named imports. Report unsupported and ambiguous calls without a guessed destination. [Implementation and independent review](https://github.com/mortenbroesby/astrograph/pull/493) · [Hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/47585719828)
+- [x] 7.2 Verify a changed import in linked checkouts and reject a wrong destination. The installed Astrograph Codex launcher discovers exact declaration lookup and replays outgoing evidence from current source. [Implementation and independent review](https://github.com/mortenbroesby/astrograph/pull/493) · [Hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/47585719828)
