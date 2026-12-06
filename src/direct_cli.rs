@@ -11,6 +11,7 @@ Usage: astrograph COMMAND [OPTIONS]
   occurrences PATH SYMBOL       List case-sensitive literal matches in one file
   follow-import PATH NAME       Resolve a local TypeScript import by its bound name
   find-declaration PATH NAME    Find an exact declared name in a literal TS/TSX path
+  find-references PATH NAME     Find verified JS/TS uses of a named function
   outline-file PATH             Outline JS/TS or Python declarations and class methods
   read-source PATH FIRST LAST   Read exact source lines by inclusive range
   serve --root ABS              Start the MCP stdio server
@@ -61,6 +62,10 @@ enum Retrieval {
         name: OsString,
     },
     FindDeclaration {
+        path: PathBuf,
+        name: OsString,
+    },
+    FindReferences {
         path: PathBuf,
         name: OsString,
     },
@@ -135,6 +140,18 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
             text(path.as_os_str(), "source path")?;
             let result = declarations::lookup(&root, &path, text(&name, "name")?);
             response::declaration_result(result, budget, false)
+        }
+        Retrieval::FindReferences { path, name } => {
+            if limit.is_some() {
+                return Err("--limit does not apply to references".into());
+            }
+            let path = path.to_str().ok_or("source path must be UTF-8")?;
+            let name = text(&name, "name")?;
+            let mut args = serde_json::json!({"repo": root.to_str(), "symbol_id": format!("{path}::{name}#function")});
+            if let Some(budget) = budget {
+                args["max_result_bytes"] = budget.into();
+            }
+            crate::semantic_references::lookup(&root, &args, false)?
         }
         Retrieval::OutlineFile { path } => {
             text(path.as_os_str(), "source path")?;

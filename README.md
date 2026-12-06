@@ -47,11 +47,23 @@ Run these commands from your repository:
 
 ```sh
 astrograph outline-file src/view.ts
+astrograph find-references src/view.ts render
 astrograph read-source src/view.ts 4 12
 astrograph search calculate
 astrograph occurrences src/view.ts calculate
 astrograph follow-import src/view.ts calculate
 ```
+
+`find-references PATH NAME` (MCP: `find_references` with `repo` and
+`symbol_id: "relative/path::name#function"`) finds exact identifier uses of a
+current named JS/TS function, including callbacks, values and direct relative
+named imports. Each row includes a `site` and labels a `local` or `imported` use;
+imported rows include the import statement that connects the binding. Open a
+site with `read-source` or `read_source`. Lexical shadows, declaration names,
+properties and uses of separate alias bindings are excluded. Results cover a
+supported subset; skipped files, unresolved relative imports and truncation
+make coverage partial. Reexports, package resolution and dynamic dispatch
+remain unsupported. Available in a current source build.
 
 `outline-file PATH` (MCP: `outline_file`) accepts a literal checkout-relative JS/TS
 or Python path. Rows contain `name`, `kind`, `parent` (owning class for methods),

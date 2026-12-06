@@ -28,6 +28,7 @@ struct Function {
     decoded_name: Option<String>,
     span: Span,
     exported: bool,
+    supported: bool,
 }
 impl Function {
     fn has_name(&self, source: &str, name: &str) -> bool {
@@ -38,6 +39,12 @@ struct File {
     source: String,
     functions: Vec<Function>,
     edges: Vec<Edge>,
+    references: Vec<Reference>,
+    unresolved_imports: usize,
+}
+struct Reference {
+    site: Span,
+    target: Rc<Target>,
 }
 struct Edge {
     caller: Caller,
@@ -53,6 +60,7 @@ struct Target {
     name: String,
     via_import: bool,
     declaration: Option<Span>,
+    import: Option<Span>,
 }
 
 struct ScanBudget {
@@ -203,7 +211,7 @@ fn analyze(
     source: String,
     budget: &mut ScanBudget,
 ) -> Result<Option<File>, &'static str> {
-    analyze_mode(root, path, paths, source, budget, false)
+    analyze_mode(root, path, paths, source, budget, false, None)
 }
 
 fn analyze_mode(
@@ -213,6 +221,7 @@ fn analyze_mode(
     source: String,
     budget: &mut ScanBudget,
     outgoing: bool,
+    reference_selection: Option<(&Path, &str)>,
 ) -> Result<Option<File>, &'static str> {
     let arena = Allocator::default();
     let Some(syntax) = syntax(path) else {
@@ -288,9 +297,11 @@ fn analyze_mode(
             );
         }
     }
+    let references = reference_selection.is_some();
     let file_path: Rc<Path> = Rc::from(path);
     let mut bindings = std::collections::HashMap::new();
     let mut functions = Vec::new();
+    let mut unresolved_imports = 0;
     budget.visit(nodes.len())?;
     for node in nodes.iter() {
         match node.kind() {
@@ -305,7 +316,11 @@ fn analyze_mode(
                                 .get_resolved_references(symbol)
                                 .any(|r| r.is_write())
                     });
+                    // Reassignment changes a callable value, but the
+                    // identifier still denotes the same lexical binding.
+                    let supported = id.symbol_id.get().is_some() && (references || immutable);
                     let record = Function {
+                        supported,
                         spelling: id.span,
                         decoded_name: (id.name.len() <= 1024
                             && id.name.as_str() != id.span.source_text(&source))
@@ -317,10 +332,10 @@ fn analyze_mode(
                         ) && matches!(
                             nodes.ancestors(node.id()).nth(1).map(|n| n.kind()),
                             Some(AstKind::Program(_))
-                        ) && immutable,
+                        ) && supported,
                     };
                     if let Some(symbol) = id.symbol_id.get()
-                        && immutable
+                        && supported
                         // Longer targets cannot fit the public selection ID.
                         && id.name.len() <= 1024
                     {
@@ -331,6 +346,7 @@ fn analyze_mode(
                                 name: id.name.to_string(),
                                 via_import: false,
                                 declaration: Some(function.span),
+                                import: None,
                             }),
                         );
                     }
@@ -339,10 +355,13 @@ fn analyze_mode(
             }
             AstKind::ImportDeclaration(import) if !import.import_kind.is_type() => {
                 let specifier = import.source.value.as_str();
-                if !(specifier.starts_with("./") || specifier.starts_with("../"))
-                    || !import.specifiers.iter().flatten().any(|binding|
-                        matches!(binding, ImportDeclarationSpecifier::ImportSpecifier(named) if !named.import_kind.is_type()))
+                if !(specifier.starts_with("./") || specifier.starts_with("../")) {
+                    continue;
+                }
+                if !import.specifiers.iter().flatten().any(|binding|
+                    matches!(binding, ImportDeclarationSpecifier::ImportSpecifier(named) if !named.import_kind.is_type()))
                     || !budget.config_allows(root, path)? {
+                    unresolved_imports += 1;
                     continue;
                 }
                 // Resolution scans the eligible paths; charge it to the same query.
@@ -351,6 +370,7 @@ fn analyze_mode(
                     import_path(root, path, specifier, paths)
                 {
                     if needs_unique_filename && !budget.unique_import(root, &destination)? {
+                        unresolved_imports += 1;
                         continue;
                     }
                     let destination: Rc<Path> = Rc::from(destination);
@@ -375,14 +395,67 @@ fn analyze_mode(
                                     name: original.name.to_string(),
                                     via_import: true,
                                     declaration: None,
+                                    import: Some(import.span),
                                 }),
                             );
                         }
                     }
+                } else {
+                    unresolved_imports += 1;
                 }
             }
             _ => {}
         }
+    }
+    // Enumerate the original binding before aliases are propagated for calls.
+    // Oxc resolves lexical shadowing; declaration names and property names are
+    // not IdentifierReference nodes. Retain only bounded spans and shared targets.
+    let mut uses = Vec::new();
+    if let Some((selected_path, selection_name)) = reference_selection {
+        // The target file is scanned first. Resolve an escaped spelling
+        // locally before charging the reference budget for retained sites.
+        let selected_name = if path == selected_path {
+            functions
+                .iter()
+                .find(|function| function.has_name(&source, selection_name))
+                .and_then(|function| function.decoded_name.as_deref())
+                .unwrap_or(selection_name)
+        } else {
+            selection_name
+        };
+        budget.visit(nodes.len())?;
+        for node in nodes.iter() {
+            let AstKind::IdentifierReference(reference) = node.kind() else {
+                continue;
+            };
+            let Some(target) = reference
+                .reference_id
+                .get()
+                .and_then(|r| scoping.get_reference(r).symbol_id())
+                .and_then(|symbol| bindings.get(&symbol))
+            else {
+                continue;
+            };
+            if target.path.as_ref() != selected_path || target.name != selected_name {
+                continue;
+            }
+            if let Err(reason) = budget.retain_edge("") {
+                budget.stopped = Some(reason);
+                break;
+            }
+            uses.push(Reference {
+                site: reference.span,
+                target: Rc::clone(target),
+            });
+        }
+        uses.sort_by_key(|reference| reference.site.start);
+        return Ok(Some(File {
+            source,
+            functions,
+            edges: Vec::new(),
+            references: uses,
+            unresolved_imports,
+        }));
     }
     // Propagate simple immutable aliases to a fixed point, independent of AST order.
     for _ in 0..32 {
@@ -525,6 +598,8 @@ fn analyze_mode(
         source,
         functions,
         edges,
+        references: uses,
+        unresolved_imports,
     }))
 }
 
@@ -552,6 +627,14 @@ fn repository_matches(root: &Path, repo: &str) -> bool {
 }
 
 pub(crate) fn lookup(root: &Path, args: &Value) -> Result<Value, String> {
+    lookup_mode(root, args, false)
+}
+
+pub(crate) fn reference_lookup(root: &Path, args: &Value) -> Result<Value, String> {
+    lookup_mode(root, args, true)
+}
+
+fn lookup_mode(root: &Path, args: &Value, references: bool) -> Result<Value, String> {
     let budget = ScanBudget {
         visits: 4_000_000,
         edges: 16_384,
@@ -563,10 +646,20 @@ pub(crate) fn lookup(root: &Path, args: &Value) -> Result<Value, String> {
         directory_entries_left: 32_768,
         stopped: None,
     };
-    lookup_with_budget(root, args, budget)
+    lookup_mode_with_budget(root, args, budget, references)
 }
 
-fn lookup_with_budget(root: &Path, args: &Value, mut budget: ScanBudget) -> Result<Value, String> {
+#[cfg(test)]
+fn lookup_with_budget(root: &Path, args: &Value, budget: ScanBudget) -> Result<Value, String> {
+    lookup_mode_with_budget(root, args, budget, false)
+}
+
+fn lookup_mode_with_budget(
+    root: &Path,
+    args: &Value,
+    mut budget: ScanBudget,
+    references: bool,
+) -> Result<Value, String> {
     let fail = |message: &str| Err(message.to_owned());
     let Some(object) = args.as_object() else {
         return fail("expected arguments object");
@@ -625,6 +718,7 @@ fn lookup_with_budget(root: &Path, args: &Value, mut budget: ScanBudget) -> Resu
         .chain(paths.iter().filter(|p| *p != target_path));
     let mut total = 0;
     let mut outgoing_paths = HashSet::new();
+    let mut reference_name: Option<String> = None;
     for path in scan_order {
         if outgoing && path != target_path && !outgoing_paths.contains(path.as_path()) {
             continue;
@@ -644,8 +738,16 @@ fn lookup_with_budget(root: &Path, args: &Value, mut budget: ScanBudget) -> Resu
             source,
             &mut budget,
             outgoing && path == target_path,
+            references.then_some((target_path, reference_name.as_deref().unwrap_or(name))),
         ) {
             Ok(Some(file)) => {
+                if references && path == target_path {
+                    reference_name = file
+                        .functions
+                        .iter()
+                        .find(|function| function.has_name(&file.source, name))
+                        .and_then(|function| function.decoded_name.clone());
+                }
                 if outgoing && path == target_path {
                     let mut matches = file
                         .functions
@@ -690,6 +792,67 @@ fn lookup_with_budget(root: &Path, args: &Value, mut budget: ScanBudget) -> Resu
         .decoded_name
         .as_deref()
         .unwrap_or_else(|| target.spelling.source_text(&target_file.source));
+    if references && !target.supported {
+        return fail("selected function binding is unresolved");
+    }
+    if references {
+        let unresolved_import_files: Vec<_> = files
+            .iter()
+            .filter(|(_, file)| file.unresolved_imports > 0)
+            .map(|(path, _)| path)
+            .collect();
+        let mut rows = Vec::new();
+        let mut bytes = 0;
+        let mut truncated = false;
+        'files: for (path, file) in &files {
+            for reference in &file.references {
+                let destination = &reference.target;
+                if destination.path.as_ref() != target_path
+                    || destination.name != target_name
+                    || (destination.via_import && !target.exported)
+                    || destination
+                        .declaration
+                        .is_some_and(|span| span != target.span)
+                {
+                    continue;
+                }
+                let mut row = json!({
+                    "site": local_import::endpoint(path, &file.source, reference.site),
+                    "kind": if destination.via_import { "imported" } else { "local" },
+                });
+                // Bound copying of import statements before constructing a row.
+                if let Some(span) = destination.import {
+                    if span.size() as usize > 256 * 1024 {
+                        truncated = true;
+                        break 'files;
+                    }
+                    row["import"] = local_import::endpoint(path, &file.source, span);
+                }
+                bytes += crate::response::outline_row_bytes(&row, true) + 1;
+                if rows.len() >= 1000 || bytes > 512 * 1024 {
+                    truncated = true;
+                    break 'files;
+                }
+                rows.push(row);
+            }
+        }
+        for (path, file) in &files {
+            if search::read_source(root, path).as_deref() != Some(&file.source) {
+                return fail("source changed during reference lookup; retry");
+            }
+        }
+        return Ok(json!({
+            "status": "resolved", "symbol": {"id": symbol_id, "name": name, "file": target_path},
+            "source": local_import::endpoint(target_path, &target_file.source, target.span),
+            "reference_count": rows.len(), "references": rows,
+            "coverage": if truncated || budget.stopped.is_some() || !skipped.is_empty() || unrepresentable_paths > 0 || !unresolved_import_files.is_empty() { "partial" } else { "supported_subset" },
+            "coverage_reason": budget.stopped,
+            "references_omitted": truncated,
+            "unresolved_import_files": unresolved_import_files,
+            "skipped_files": skipped, "skipped_non_utf8_paths": unrepresentable_paths,
+            "limits": crate::semantic_references::LIMITS,
+        }));
+    }
     if outgoing {
         let mut callees = Vec::new();
         let mut site_bytes = 0;
