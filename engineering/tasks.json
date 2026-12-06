@@ -3685,6 +3685,45 @@
     "attempt_seconds": 1800
   },
   {
+    "id": "isolate-tree-sitter-declaration-dialect",
+    "status": "approved",
+    "depends_on": [
+      "share-symbol-declaration-extraction"
+    ],
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Remove Oxc from declaration grammar selection and cache identity",
+      "observed_gap": "Registered Tree-sitter declaration extraction still consumes an Oxc dialect and declaration cache discriminator.",
+      "developer_benefit": "Use the same exact current source through CLI and MCP with language routing owned by the grammar pipeline.",
+      "priority": "P1, first remaining contract in the approved Oxc removal."
+    },
+    "goal": "Route and validate registered declaration grammars using Astrograph-owned filename and module modes.",
+    "acceptance": [
+      "Declaration navigation and caching use no Oxc production types. Verify mixed-case JS/TS file extensions, JSX/TSX, CommonJS, ESM, asset definitions and unsupported paths against the current registered baseline.",
+      "Replay exact UTF-8 CRLF CLI and MCP ranges, grammar error controls and all frozen stdio observations. Verify scan-only, cold and warm cache results and freshness after an edit in one linked checkout.",
+      "Preserve the currently shipped search and local import behavior and pass existing installed-client and exact-head product checks. The removed declarations dependency is observable in source imports and types."
+    ],
+    "specs": [
+      "openspec/changes/remove-oxc/design.md",
+      "openspec/changes/remove-oxc/tasks.md",
+      "benchmarks/declaration-trial/oxc-retention.md"
+    ],
+    "write_roots": [
+      "src/declarations.rs",
+      "src/declarations/dialect.rs",
+      "src/declarations/registered.rs",
+      "src/declarations/registered/tests.rs",
+      "src/declarations/registered/validity.rs",
+      "src/file_outline.rs",
+      "src/index.rs",
+      "src/local_import.rs",
+      "src/search.rs",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
     "id": "select-test-assertion-evidence",
     "status": "approved",
     "depends_on": [

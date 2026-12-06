@@ -25,6 +25,7 @@ P0 is the highest priority. Read top to bottom within a tier. Issue titles retai
 
 | Priority | Backlog record | Decision or deliverable | Queue contract or gate | Specification or change |
 | --- | --- | --- | --- | --- |
+| P1 | [#458](backlog/458.md) | Remove Oxc by migrating each remaining parser and relationship path to registered Tree-sitter grammars | `isolate-tree-sitter-declaration-dialect` first | [Migration tasks](../openspec/changes/remove-oxc/tasks.md) |
 | P0 | [#225](backlog/225.md) · [#458](backlog/458.md) | Run a controlled bug-fix comparison on pinned Zustand and measure correct patches, tests and grounded source justification | `compare-agent-store-fix` · First execution candidate after reviewed admission and controller eligibility | [Coding comparison protocol](../specs/implementation/benchmarks.md#permanent-competitive-qualification) |
 | P0 | [#225](backlog/225.md) · [#458](backlog/458.md) | Verify exact ordinary Restart citations on original and retargeted checkouts; retain Bass as the control | Define the next falsifiable experiment from [#533](https://github.com/mortenbroesby/astrograph/pull/533); all required source reached the agents | [Ordinary acceptance](../openspec/specs/ordinary-restart-acceptance/spec.md) |
 | P1 | [#458](backlog/458.md) | Return the assertions in the matched test | `select-test-assertion-evidence` · Blocked on controller reconciliation of the merged migration claim | [Assertion evidence tasks](../openspec/changes/select-test-assertion-evidence/tasks.md) |
