@@ -28,6 +28,10 @@ impl Session {
     fn call(&mut self, root: &Path, name: &str, args: &Value) -> Result<Value, ErrorData> {
         let Session { store, warmup, .. } = self;
         Ok(match name {
+            "trace_call_path" => {
+                crate::call_hierarchy::verified_call_path::lookup(root, args, true)
+                    .map_err(|message| ErrorData::invalid_params(message, None))?
+            }
             "find_references" => crate::semantic_references::lookup(root, args, true)
                 .map_err(|message| ErrorData::invalid_params(message, None))?,
             "get_call_hierarchy" => {

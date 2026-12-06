@@ -225,6 +225,21 @@ def check_contract(binary):
         "required": ["repo", "symbol_id"],
         "additionalProperties": False,
     }
+    path_tool = actual["schemas"].pop("trace_call_path")
+    assert path_tool["annotations"] == range_tool["annotations"]
+    assert path_tool["inputSchema"] == {
+        "type": "object",
+        "properties": {
+            "repo": {"type": "string", "minLength": 1, "maxLength": 4096},
+            "source_symbol_id": {"type": "string", "minLength": 1, "maxLength": 1024},
+            "target_symbol_id": {"type": "string", "minLength": 1, "maxLength": 1024},
+            "max_depth": {"type": "integer", "minimum": 1, "maximum": 8, "default": 4},
+            "max_result_bytes": {"type": "integer", "minimum": 320,
+                                 "maximum": 4294967295, "default": 16384},
+        },
+        "required": ["repo", "source_symbol_id", "target_symbol_id"],
+        "additionalProperties": False,
+    }
     # Freeze all incoming observations while checking the additive outgoing schema.
     hierarchy = actual["schemas"]["get_call_hierarchy"]
     prior = expected["schemas"]["get_call_hierarchy"]
