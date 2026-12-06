@@ -2,13 +2,10 @@ use super::*;
 
 #[test]
 fn validate_registered_grammars_and_reject_an_invalid_query() {
-    for syntax in [
-        None,
-        Some(SourceType::mjs()),
-        Some(SourceType::jsx()),
-        Some(SourceType::ts()),
-        Some(SourceType::tsx()),
-    ] {
+    let filenames = ["fixture.mjs", "fixture.jsx", "fixture.ts", "fixture.tsx"];
+    let dialects =
+        filenames.map(|path| Some(Dialect::from_path(std::path::Path::new(path)).unwrap()));
+    for syntax in std::iter::once(None).chain(dialects) {
         assert!(registration(syntax).is_some());
         assert_eq!(extract("", syntax, false, None).unwrap().len(), 0);
     }

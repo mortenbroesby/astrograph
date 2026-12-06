@@ -13,13 +13,14 @@ use oxc_ast::{
     AstKind,
     ast::{ImportDeclarationSpecifier, ImportSpecifier, Program, Statement},
 };
-use oxc_span::{GetSpan, Span};
+use oxc_span::{GetSpan, SourceType, Span};
 
 pub(crate) fn parse<'a>(arena: &'a Allocator, path: &Path, source: &'a str) -> Option<Program<'a>> {
     if !matches!(path.extension()?.to_str()?, "ts" | "tsx") {
         return None;
     }
-    let syntax = crate::declarations::source_type(path)?;
+    let filename = path.file_name()?.to_str()?.to_ascii_lowercase();
+    let syntax = SourceType::from_path(filename).ok()?;
     let parsed = oxc_parser::Parser::new(arena, source, syntax).parse();
     (parsed.errors.is_empty() && !parsed.panicked).then_some(parsed.program)
 }
