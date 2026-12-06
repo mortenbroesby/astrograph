@@ -177,50 +177,81 @@ impl Rows<'_> {
         Some(())
     }
 
-    fn python_definition(&mut self, mut node: tree_sitter::Node<'_>, parent: Option<&str>) {
+    fn python(&mut self) -> Option<()> {
+        let source = self.source;
+        python_definitions(source, |name, kind, parent, span| {
+            self.push(
+                &source[name],
+                kind,
+                parent.map(|range| &source[range]),
+                span.start,
+                span.end,
+            );
+        })
+    }
+}
+
+/// The Python outline subset, shared with exact-name discovery. All ranges
+/// borrow their identity from the same parsed UTF-8 snapshot; bodies are skipped.
+pub(crate) fn python_definitions(
+    source: &str,
+    mut emit: impl FnMut(
+        std::ops::Range<usize>,
+        &'static str,
+        Option<std::ops::Range<usize>>,
+        std::ops::Range<usize>,
+    ),
+) -> Option<()> {
+    fn definition(
+        mut node: tree_sitter::Node<'_>,
+        parent: Option<std::ops::Range<usize>>,
+        emit: &mut impl FnMut(
+            std::ops::Range<usize>,
+            &'static str,
+            Option<std::ops::Range<usize>>,
+            std::ops::Range<usize>,
+        ),
+    ) {
         if node.kind() == "decorated_definition" {
-            let Some(definition) = node.child_by_field_name("definition") else {
+            let Some(inner) = node.child_by_field_name("definition") else {
                 return;
             };
-            node = definition;
+            node = inner;
         }
-        let kind = match (node.kind(), parent) {
-            ("function_definition", None) => "function",
-            ("function_definition", Some(_)) => "method",
-            ("class_definition", None) => "class",
+        let kind = match (node.kind(), parent.is_some()) {
+            ("function_definition", false) => "function",
+            ("function_definition", true) => "method",
+            ("class_definition", false) => "class",
             _ => return,
         };
         let Some(name) = node.child_by_field_name("name") else {
             return;
         };
-        let name = &self.source[name.byte_range()];
-        self.push(name, kind, parent, node.start_byte(), node.end_byte());
+        emit(name.byte_range(), kind, parent, node.byte_range());
         if kind == "class"
             && let Some(body) = node.child_by_field_name("body")
         {
             for child in body.named_children(&mut body.walk()) {
-                self.python_definition(child, Some(name));
+                definition(child, Some(name.byte_range()), emit);
             }
         }
     }
 
-    fn python(&mut self) -> Option<()> {
-        let mut parser = tree_sitter::Parser::new();
-        parser
-            .set_language(&tree_sitter_python::LANGUAGE.into())
-            .ok()?;
-        let tree = parser.parse(self.source, None)?;
-        if tree.root_node().has_error() {
-            return None;
-        }
-        for node in tree
-            .root_node()
-            .named_children(&mut tree.root_node().walk())
-        {
-            self.python_definition(node, None);
-        }
-        Some(())
+    let mut parser = tree_sitter::Parser::new();
+    parser
+        .set_language(&tree_sitter_python::LANGUAGE.into())
+        .ok()?;
+    let tree = parser.parse(source, None)?;
+    if tree.root_node().has_error() {
+        return None;
     }
+    for node in tree
+        .root_node()
+        .named_children(&mut tree.root_node().walk())
+    {
+        definition(node, None, &mut emit);
+    }
+    Some(())
 }
 
 fn supported(path: &Path) -> bool {

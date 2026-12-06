@@ -162,6 +162,33 @@ def probe(launcher, checkout, runtime, previous):
                     expected = b"".join(data.splitlines(keepends=True)[row["start_line"]-1:row["end_line"]])
                     assert opened["excerpt"].encode() == expected, opened
             print("PASS installed Codex outlined mixed-language directory and root, then opened both same-name methods")
+        # Exercise installed-client discovery and retrieval through app-server,
+        # without sending a provider inference request.
+        labels = json.loads((LAUNCHER.parents[1] /
+                             "openspec/changes/python-symbol-search/cases.json").read_text())
+        data = labels["fixture"].encode()
+        (checkout / "billing.py").write_bytes(data)
+        for number, tool, arguments in (
+                (400, "search_code", dict(query="settle_order", mode="declarations")),
+                (410, "find_declaration", dict(path="billing.py", name="settle_order"))):
+            reply = ask(number, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
+                        tool=tool, arguments=arguments))
+            value = reply.get("structuredContent") if tool == "search_code" else None
+            value = value or json.loads(reply["content"][0]["text"])
+            assert value["match_count"] == 2 and value["source_coverage"] == "complete", value
+            assert [row["parent"] for row in value["hits"]] == ["Alpha", "Beta"], value
+            for row, owner in zip(value["hits"], ("Alpha", "Beta"), strict=True):
+                label = labels["labelled_methods"][owner]
+                assert row["path"] == "billing.py", row
+                assert all(row[key] == expected for key, expected in label.items()), row
+                assert row["excerpt"].encode() == data[label["start_byte"]:label["end_byte"]], row
+            beta = value["hits"][1]
+            reply = ask(number + 1, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
+                        tool="read_source", arguments=dict(path=beta["path"],
+                            start_line=beta["start_line"], end_line=beta["end_line"])))
+            opened = json.loads(reply["content"][0]["text"])
+            check_endpoint(opened, checkout, "billing.py", b'    def settle_order(self):\r\n        return "beta"\r\n')
+        print("PASS installed Codex found both Python owners by exact name and literal file, then reopened Beta")
         reply = ask(32, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
                     tool="find_references", arguments=dict(repo=str(checkout),
                         symbol_id="game.ts::target#function")))

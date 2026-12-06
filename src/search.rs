@@ -232,6 +232,8 @@ pub(crate) struct Hit {
 }
 
 pub(crate) struct SearchResult {
+    // Owners for retained Python method hits, keyed by source identity and start byte.
+    pub declaration_parents: BTreeMap<PathBuf, BTreeMap<usize, String>>,
     pub hits: Vec<Hit>,
     pub partial: bool,
     pub occurrences_omitted: bool,
@@ -271,6 +273,7 @@ pub(crate) fn occurrences(
     }
     let Some(source) = read_source(root, path) else {
         return Ok(SearchResult {
+            declaration_parents: Default::default(),
             hits: Vec::new(),
             partial: true,
             declaration_matches: None,
@@ -314,6 +317,7 @@ pub(crate) fn occurrences(
         });
     }
     Ok(SearchResult {
+        declaration_parents: Default::default(),
         hits,
         partial: false,
         declaration_matches: None,
@@ -856,6 +860,7 @@ pub(crate) fn search(
         }
     }
     Ok(SearchResult {
+        declaration_parents: Default::default(),
         hits,
         partial,
         declaration_matches: None,

@@ -10,7 +10,7 @@ Usage: astrograph COMMAND [OPTIONS]
   search QUERY                  Search source for keywords or identifiers
   occurrences PATH SYMBOL       List case-sensitive literal matches in one file
   follow-import PATH NAME       Resolve a local TypeScript import by its bound name
-  find-declaration PATH NAME    Find an exact declared name in a literal TS/TSX path
+  find-declaration PATH NAME    Find an exact declared name in a literal TS/TSX or Python path
   find-call-impact TARGET       Find upstream callers within two verified call hops
   trace-call-path SOURCE TARGET Trace a verified JS/TS path between symbol IDs
   find-references PATH NAME     Find verified JS/TS uses of a named function
@@ -22,7 +22,7 @@ Usage: astrograph COMMAND [OPTIONS]
 
 Direct retrieval options:
   --root DIR                    Checkout to read (default: current directory)
-  --mode lexical|declarations   Search mode (default lexical); declarations matches exact TS/TSX names
+  --mode lexical|declarations   Search mode (default lexical); declarations matches exact TS/TSX or Python names
   --include GLOB                Checkout-relative search scope; ignore rules still apply
   --limit N                     Hits (1–10, default 5); outline entries (1–1000, default 100)
   --max-depth N                 Path hops (1–8, default 4); impact hops (1–2, default 2)
