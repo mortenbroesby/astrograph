@@ -187,7 +187,8 @@ jobs:
         run: |
           args=()
           if [[ "$ARCH" != arm64 ]]; then args+=(--shift-only); fi
-          python3 -B rust/tests/declaration_migration_evidence.py "$BINARY" "$CANDIDATE" "$RUST_HOST" "${args[@]}"
+          python3 -B rust/tests/declaration_migration_evidence.py "$BINARY" "$CANDIDATE" "$RUST_HOST" \
+            --build-cache target "${args[@]}"
   openspec:
     runs-on: ubuntu-latest
     timeout-minutes: 5

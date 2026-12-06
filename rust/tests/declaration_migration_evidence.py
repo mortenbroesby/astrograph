@@ -148,6 +148,7 @@ def replay_shift(repo, revision, candidate, scratch, target, host):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--shift-only", action="store_true")
+    parser.add_argument("--build-cache", type=Path)
     parser.add_argument("candidate", type=Path)
     parser.add_argument("revision")
     parser.add_argument("rust_host", choices=["aarch64-apple-darwin", "x86_64-apple-darwin"])
@@ -162,6 +163,9 @@ def main():
     with tempfile.TemporaryDirectory(prefix="astrograph-declaration-evidence-") as directory:
         scratch = Path(directory).resolve()
         target, producer = scratch / "target", scratch / "astrograph-producer"
+        if args.build_cache is not None:
+            # Reuse the locked dependency build without touching the positive binary.
+            shutil.copytree(args.build_cache.resolve(strict=True), target, symlinks=True)
         if not args.shift_only:
             with checkout(repo, scratch / "producer-source", PRODUCER) as producer_checkout:
                 assert not (producer_checkout / "src/declarations/registered.rs").exists()
