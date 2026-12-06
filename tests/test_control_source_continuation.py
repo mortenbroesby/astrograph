@@ -144,6 +144,69 @@ class Continuation(unittest.TestCase):
                 result=server.result('search_code',{'query':'onClick','mode':'occurrences','path':'panel.tsx'})
                 self.assertFalse(any('local_binding' in a for a in result['structuredContent'].get('continuations',[])))
 
+    def test_exact_callee_selection_from_returned_member(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = ("// ø 🎛\r\nfunction outerRelease() { return 'outer'; }\r\n"
+                      "function execute() { return outerRelease(); }\r\n"
+                      "export function controls() {\r\n"
+                      " function release() { return 'actual'; }\r\n"
+                      " function execute() { return release(); }\r\n"
+                      " return { act: execute };\r\n}\r\n")
+            (root / 'active.ts').write_bytes(source.encode())
+            (root / 'panel.tsx').write_text("import { controls } from './active';\n"
+                "function Panel() { const ui = controls();\n"
+                "return <button onClick={() => ui.act()}>Restart</button>; }\n")
+            with Stdio(BINARY, folder) as server:
+                args = dict(repo=folder, symbol_id='active.ts::execute#function', direction='callees')
+                with self.assertRaisesRegex(ValueError, 'absent or ambiguous'):
+                    server.call('get_call_hierarchy', args)
+                target = server.call('read_source', dict(path='panel.tsx', start_line=3,
+                    end_line=3, max_result_bytes=4000))['verified_handlers'][0]['member_target']
+                exact_id = target['symbol_id']
+                base, _, suffix = exact_id.partition('@')
+                start, end, source_id = suffix.split(':')
+                self.assertEqual((int(start), int(end)),
+                                 (target['start_byte'], target['end_byte']))
+                # Identical bytes under a different relative path are another source.
+                (root / 'peer.ts').write_bytes(source.encode())
+                with self.assertRaisesRegex(ValueError, 'stale declaration selection'):
+                    peer_id = exact_id.replace('active.ts::', 'peer.ts::', 1)
+                    server.call('get_call_hierarchy', dict(args, symbol_id=peer_id))
+                result = server.call('get_call_hierarchy', dict(args, symbol_id=target['symbol_id']))
+                self.assertEqual(result['source']['excerpt'], 'function execute() { return release(); }')
+                self.assertEqual(result['call_count'], 1)
+                row = result['callees'][0]
+                self.assertEqual(row['status'], 'resolved')
+                self.assertEqual(row['call_site']['excerpt'], 'release()')
+                self.assertEqual(row['destination']['excerpt'], "function release() { return 'actual'; }")
+                raw = source.encode()
+                for endpoint in (result['source'], row['call_site'], row['destination']):
+                    self.assertEqual(raw[endpoint['start_byte']:endpoint['end_byte']], endpoint['excerpt'].encode())
+                    self.assertEqual(endpoint['start_line'], 1 + raw[:endpoint['start_byte']].count(b'\n'))
+                outer = b'function execute() { return outerRelease(); }'
+                first = raw.index(outer)
+                last = first + len(outer)
+                selection = f'{base}@{first}:{last}:{source_id}'
+                peer = server.call('get_call_hierarchy', dict(args, symbol_id=selection))
+                self.assertEqual(peer['source']['excerpt'].encode(), outer)
+                self.assertEqual(peer['callees'][0]['call_site']['excerpt'], 'outerRelease()')
+                self.assertEqual(peer['callees'][0]['destination']['excerpt'], "function outerRelease() { return 'outer'; }")
+                for bad in (f'{base}@{first+1}:{last}:{source_id}',
+                            f'{base}@{first}:{last-1}:{source_id}',
+                            f'{base}@-1:{last}:{source_id}',
+                            f'{base}@{first}:{2**40}:{source_id}',
+                            f'{base}@true:{last}:{source_id}',
+                            f'{base}@{first}:{last}:wrong',
+                            selection + ':extra', base + '@', None):
+                    with self.subTest(bad=bad), self.assertRaises(ValueError):
+                        server.call('get_call_hierarchy', dict(args, symbol_id=bad))
+                with self.assertRaisesRegex(ValueError, 'only.*callees'):
+                    server.call('get_call_hierarchy', dict(args, direction='callers', symbol_id=selection))
+                with self.assertRaises(ValueError):
+                    other_name = selection.replace('::execute#function', '::controls#function')
+                    server.call('get_call_hierarchy', dict(args, symbol_id=other_name))
+
     def test_range_resolves_called_returned_member(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -163,7 +226,7 @@ class Continuation(unittest.TestCase):
                 target = value['verified_handlers'][0]['member_target']
                 declaration = b'function actual() { return release(); }'
                 raw = hook.encode()
-                self.assertEqual(target, dict(member='act', name='actual', path='active.ts',
+                self.assertEqual({k: v for k, v in target.items() if k != 'symbol_id'}, dict(member='act', name='actual', path='active.ts',
                     start_line=4, end_line=4, start_byte=raw.index(declaration),
                     end_byte=raw.index(declaration) + len(declaration)))
                 reopened = server.call('read_source', dict(path=target['path'],

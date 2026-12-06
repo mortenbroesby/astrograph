@@ -30,6 +30,22 @@ pub(crate) fn endpoint(path: &Path, source: &str, span: Span) -> Value {
     result
 }
 
+// The identity covers the full file snapshot and its active checkout, so even
+// same-length edits outside the declaration invalidate earlier evidence.
+pub(crate) fn source_identity(root: &Path, path: &Path, source: &str) -> String {
+    let mut hash = blake3::Hasher::new();
+    hash.update(b"astrograph-declaration-selection-v1");
+    for bytes in [
+        root.as_os_str().as_encoded_bytes(),
+        path.as_os_str().as_encoded_bytes(),
+        source.as_bytes(),
+    ] {
+        hash.update(&(bytes.len() as u64).to_le_bytes());
+        hash.update(bytes);
+    }
+    hash.finalize().to_hex().to_string()
+}
+
 fn coordinates(path: &Path, source: &str, span: Span) -> Value {
     let newlines = |s: &str| s.bytes().filter(|&b| b == b'\n').count();
     let first = 1 + newlines(&source[..span.start as usize]);
@@ -352,7 +368,17 @@ pub(crate) fn resolve_member(
     if let Some(returned) = returned {
         result["returned_object"] = json!({"import": result["import"], "return": endpoint(destination, &target, returned.span)});
         if let (Some(member), Some((name, span))) = (member, returned.member) {
+            let symbol_id = format!(
+                "{}::{name}#function@{}:{}:{}",
+                destination.display(),
+                span.start,
+                span.end,
+                source_identity(root, destination, &target)
+            );
             let mut target = coordinates(destination, &target, span);
+            if symbol_id.len() <= 1024 {
+                target["symbol_id"] = json!(symbol_id);
+            }
             target["member"] = json!(member);
             target["name"] = json!(name);
             result["returned_object"]["member_target"] = target;
