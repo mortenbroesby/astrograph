@@ -84,8 +84,18 @@ As a developer who has selected a function, I can see the supported callback, va
 
 As a developer who knows two function identities, I can request the call path and inspect the exact current evidence for each hop.
 
-- [ ] 10.1 Open the existing two-hop pilot route in one bounded path request.
-- [ ] 10.2 Verify a cycle, shifted source and a retargeted import that points to a byte-identical peer.
-- [ ] 10.3 Confirm incomplete results on depth and byte bounds, preserve existing tool behavior, and record installed client and merged-tree evidence.
+- [x] 10.1 Open the existing two-hop pilot route in one bounded path request.
+- [x] 10.2 Verify a cycle, shifted source and a retargeted import that points to a byte-identical peer.
+- [x] 10.3 Confirm incomplete results on depth and byte bounds, preserve existing tool behavior, and record installed client and merged-tree evidence.
 
-[Call-path tasks](../trace-verified-call-path/tasks.md)
+[Call-path tasks](../archive/2026-12-06-trace-verified-call-path/tasks.md)
+
+## 11. Find callers affected by a change
+
+As a developer who knows which function I will change, I can discover its upstream callers and inspect the exact route behind each result.
+
+- [ ] 11.1 Reuse the pinned edit-chain and independently label the direct and second-hop callers.
+- [ ] 11.2 Deliver equivalent CLI and MCP results, exact current call evidence, and explicit coverage under the request bounds.
+- [ ] 11.3 Verify the edited checkout, name collisions, cycles, installed Codex, and merged product replay.
+
+[Call-impact tasks](../find-bounded-call-impact/tasks.md)

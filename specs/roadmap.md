@@ -63,6 +63,8 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Verified references.** CLI and MCP can open callback and value uses of selected JS/TS functions, including supported direct imports. The Express and retargeted checkout replays passed on merged main. [Verified delivery](../openspec/changes/archive/2026-12-06-find-verified-symbol-references/tasks.md)
 
-**Next navigation capability.** Follow a verified call path between two selected functions in one bounded request. Start with the edit-chain pilot and a separately labelled multi-file retargeting fixture. [Call-path tasks](../openspec/changes/trace-verified-call-path/tasks.md)
+**Verified call paths.** Follow two selected functions through exact current call sites. The merged replay covered the edit-chain pilot and a retargeted import with byte-identical peers. [Call-path evidence](../openspec/changes/archive/2026-12-06-trace-verified-call-path/tasks.md)
+
+**Next navigation capability.** Start from the function you plan to change and discover the direct and second-hop callers that can reach it. [Call-impact tasks](../openspec/changes/find-bounded-call-impact/tasks.md)
 
 The strategic intakes [#314](https://github.com/mortenbroesby/astrograph/issues/314) and [#354](https://github.com/mortenbroesby/astrograph/issues/354) share this outcome. Broader resolution follows a demonstrated gap in the supported syntax. [Binding infrastructure](../engineering/backlog/231.md)
