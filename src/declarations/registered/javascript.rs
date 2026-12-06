@@ -326,7 +326,15 @@ pub(super) fn repair_typed_using(
                     .filter(|child| {
                         child.kind() == "using"
                             && source.get(child.byte_range()) == Some("using")
-                            && recovered_identifier(*child)
+                            && (recovered_identifier(*child)
+                                || (node.parent().is_some_and(statement_list)
+                                    && node.child(0) == Some(*child)
+                                    && next_recovery_sibling(*child).is_some_and(|next| {
+                                        next.kind() == "identifier"
+                                            && has_line_terminator(
+                                                &source[child.end_byte()..next.start_byte()],
+                                            )
+                                    })))
                     })
                     .map(|child| child.byte_range()),
             );

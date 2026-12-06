@@ -273,6 +273,37 @@ class FileOutlineTests(unittest.TestCase):
                         self.assertEqual((outline['status'], outline['source_coverage'], outline['entries']),
                                          ('invalid', 'partial', []))
 
+    def test_optional_assignment_and_using_initializer_coverage(self):
+        declaration = b'function keep() {}'
+        cases = [
+            (b'object?.property = 1;', False),
+            (b'object?.[key] += 1;', False),
+            (b'object?.property.next = 1;', False),
+            (b'(object?.property).next = 1;', True),
+            (b'using resource;', False),
+            (b'using first = create(), second;', False),
+            (b'using first = create(), second = create();', True),
+            (b'using\r\nresource;', True),
+        ]
+        prefix = '// café 🎛\r\n'.encode() + declaration + b'\r\n'
+        with Stdio(self.binary, self.left) as server:
+            for suffix in ('js', 'jsx', 'ts', 'tsx'):
+                for fragment, valid in cases:
+                    with self.subTest(suffix=suffix, fragment=fragment):
+                        path = f'coverage.{suffix}'
+                        source = prefix + fragment + b'\r\n'
+                        (self.left / path).write_bytes(source)
+                        outline = self.cli(path)
+                        self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                        if valid:
+                            self.assertEqual((outline['status'], outline['source_coverage']),
+                                             ('resolved', 'complete'))
+                            row, = outline['entries']
+                            endpoint(row, source, path, 'keep', 'function', None, declaration)
+                        else:
+                            self.assertEqual((outline['status'], outline['source_coverage'], outline['entries']),
+                                             ('invalid', 'partial', []))
+
     def test_plain_javascript_rejects_jsx_syntax(self):
         source = b'function Panel() { return <div/>; }\r\n'
         with Stdio(self.binary, self.left) as server:

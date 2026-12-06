@@ -90,10 +90,10 @@ pub(super) fn valid(root: Node<'_>, source: &str, syntax: SourceType) -> bool {
             "import_attribute" | "export_attribute" => unique_import_attributes(node, source),
             "using_declaration" => using_statement_allowed(node, source),
             "assignment_expression" => {
-                valid_parenthesized_assignment(node)
+                valid_assignment_target(node)
                     && contextual_using_allowed(node, root, source, syntax)
             }
-            "augmented_assignment_expression" => valid_parenthesized_assignment(node),
+            "augmented_assignment_expression" => valid_assignment_target(node),
             "await_expression" => {
                 recovered_await_using_allowed(node, root, source, syntax)
                     && (!has_same_line_word_operand(node, source, "await")
@@ -393,13 +393,17 @@ fn label_allowed(node: Node<'_>, name: &str, labels_need_script: &mut bool) -> b
     }
 }
 
-fn valid_parenthesized_assignment(assignment: Node<'_>) -> bool {
-    let Some(mut target) = assignment
-        .child_by_field_name("left")
-        .filter(|target| target.kind() == "parenthesized_expression")
-    else {
+fn valid_assignment_target(assignment: Node<'_>) -> bool {
+    let Some(mut target) = assignment.child_by_field_name("left") else {
         return true;
     };
+    match target.kind() {
+        "member_expression" | "subscript_expression" => {
+            return !assignment_chain_is_optional(target);
+        }
+        "parenthesized_expression" => {}
+        _ => return true,
+    }
     loop {
         target = match target.kind() {
             "parenthesized_expression"
@@ -856,22 +860,25 @@ fn using_statement_allowed(node: Node<'_>, source: &str) -> bool {
                 | "with_statement"
         )
     });
-    if !unbraced {
-        return true;
-    }
-    let mut cursor = node.walk();
+    let mut tokens = node.walk();
     let using = node
-        .children_by_field_name("kind", &mut cursor)
+        .children_by_field_name("kind", &mut tokens)
         .find(|token| token.kind() == "using");
     let mut cursor = node.walk();
-    let binding = node
+    let mut bindings = node
         .named_children(&mut cursor)
-        .find(|child| child.kind() == "variable_declarator");
-    using.zip(binding).is_some_and(|(using, binding)| {
-        // With a line terminator, the contextual keyword can instead be an identifier.
-        source[using.end_byte()..binding.start_byte()]
-            .contains(['\n', '\r', '\u{2028}', '\u{2029}'])
-    })
+        .filter(|child| child.kind() == "variable_declarator");
+    let Some((using, first)) = using.zip(bindings.next()) else {
+        return false;
+    };
+    // A line terminator permits the contextual word to stand on its own.
+    if source[using.end_byte()..first.start_byte()].contains(['\n', '\r', '\u{2028}', '\u{2029}']) {
+        return true;
+    }
+    !unbraced
+        && std::iter::once(first)
+            .chain(bindings)
+            .all(|binding| binding.child_by_field_name("value").is_some())
 }
 
 fn throw_on_same_line(node: Node<'_>, source: &str) -> bool {
@@ -948,16 +955,22 @@ fn contextual_using_allowed(
     if let Some(await_expression) = awaiting {
         expression = await_expression;
     }
+    let mut remaining_initialized = true;
     if let Some(sequence) = expression
         .parent()
         .filter(|parent| parent.kind() == "sequence_expression")
     {
-        let first = sequence
-            .named_children(&mut sequence.walk())
-            .find(|child| !child.is_extra());
-        if first != Some(expression) {
+        let mut cursor = sequence.walk();
+        let mut declarators = sequence
+            .named_children(&mut cursor)
+            .filter(|child| !child.is_extra());
+        if declarators.next() != Some(expression) {
             return false;
         }
+        remaining_initialized = declarators.all(|declarator| {
+            declarator.kind() == "assignment_expression"
+                && declarator.child_by_field_name("right").is_some()
+        });
         expression = sequence;
     }
     let Some(statement) = expression
@@ -974,9 +987,10 @@ fn contextual_using_allowed(
         // checks the remaining await expression against its original context.
         return awaiting.is_none() || await_expression_allowed(statement, root, syntax);
     }
-    statement
-        .parent()
-        .is_some_and(|parent| matches!(parent.kind(), "program" | "statement_block"))
+    remaining_initialized
+        && statement
+            .parent()
+            .is_some_and(|parent| matches!(parent.kind(), "program" | "statement_block"))
 }
 
 fn recovered_await_using_allowed(
