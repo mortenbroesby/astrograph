@@ -8,7 +8,7 @@ Retrieve the exact current definition of a named declaration from a known litera
 
 ### Requirement: Resolve an exact declaration in a known file
 
-The CLI and MCP SHALL resolve a case-sensitive declared name in a literal checkout-relative path against current supported source. Successful results SHALL identify the declaration with the checkout-relative path, inclusive lines, half-open UTF-8 byte offsets and exact current source. Existing source access, coverage and response bounds SHALL apply.
+The CLI and MCP SHALL resolve a case-sensitive declared name in a literal checkout-relative path against current supported TypeScript and Python source. Successful results SHALL identify the declaration with the checkout-relative path, inclusive lines, half-open UTF-8 byte offsets and exact current source. Existing source access, coverage and response bounds SHALL apply.
 
 #### Scenario: Retrieve a declaration from a literal route filename
 
@@ -36,7 +36,7 @@ The CLI and MCP SHALL resolve a case-sensitive declared name in a literal checko
 
 ### Requirement: Search for an exact symbol name across the checkout
 
-CLI and MCP SHALL provide case-sensitive exact-name search over the supported TypeScript declaration subset. They SHALL return distinct declarations with deterministic checkout-relative source locations and apply the requested scope and existing source eligibility. The response SHALL disclose omissions due to row, byte or source limits. A bounded response SHALL distinguish incomplete coverage from a verified unique match.
+CLI and MCP SHALL provide case-sensitive exact-name search over the existing supported TypeScript and Python declaration subsets. They SHALL return distinct declarations with deterministic checkout-relative source locations and apply the requested scope and existing source eligibility. The response SHALL disclose omissions due to row, byte or source limits. A bounded response SHALL distinguish incomplete coverage from a verified unique match.
 
 #### Scenario: Choose between same-named definitions
 
@@ -55,3 +55,9 @@ CLI and MCP SHALL provide case-sensitive exact-name search over the supported Ty
 - **GIVEN** linked checkouts with two matching declarations
 - **WHEN** one declaration is renamed in one checkout
 - **THEN** the new search excludes that match in the edited checkout and still finds it in the unchanged checkout
+
+#### Scenario: Choose a Python method by its class
+
+- **GIVEN** two eligible Python classes have same-named direct methods and a nested function uses the same name
+- **WHEN** a caller searches by exact name across the checkout or looks it up in the literal file
+- **THEN** both adapters identify the two direct methods by their respective classes and exact current source coordinates and withhold the nested function

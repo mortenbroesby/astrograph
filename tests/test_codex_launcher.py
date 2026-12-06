@@ -165,7 +165,7 @@ def probe(launcher, checkout, runtime, previous):
         # Exercise installed-client discovery and retrieval through app-server,
         # without sending a provider inference request.
         labels = json.loads((LAUNCHER.parents[1] /
-                             "openspec/changes/python-symbol-search/cases.json").read_text())
+                             "openspec/changes/archive/2026-12-06-python-symbol-search/cases.json").read_text())
         data = labels["fixture"].encode()
         (checkout / "billing.py").write_bytes(data)
         for number, tool, arguments in (

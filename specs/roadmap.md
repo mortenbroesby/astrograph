@@ -69,9 +69,11 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Directory outlines.** CLI and MCP now browse JS/TS and Python declarations by directory or checkout root. Open a row by exact source range. The merged replay checked same-named declarations and edits in linked worktrees. [Directory outline proof](../openspec/changes/archive/2026-12-06-outline-source-directory/tasks.md)
 
-**Symbol search.** CLI and MCP now find exact TypeScript names across the checkout and report omitted matches under result limits. The merged replay checked exact current source, isolation after a linked-checkout rename and installed Codex. Python exact symbol discovery follows using the existing parser. [TypeScript proof](../openspec/changes/archive/2026-12-06-checkout-symbol-search/tasks.md) · [Python tasks](../openspec/changes/python-symbol-search/tasks.md)
+**Symbol search.** CLI and MCP find exact TypeScript and supported Python names and report omitted matches under result limits. Python methods include the owning class. The merged replays checked exact source, linked-checkout renames and installed Codex. [TypeScript proof](../openspec/changes/archive/2026-12-06-checkout-symbol-search/tasks.md) · [Python proof](../openspec/changes/archive/2026-12-06-python-symbol-search/tasks.md)
 
-**Within-file search evidence.** The merged selector recovers six of seven frozen source labels, up from three, with the same file order and byte limits. The async migration test excerpt still misses the required assertions. [Excerpt selection proof](../openspec/changes/archive/2026-12-06-select-complete-search-evidence/tasks.md)
+**Next navigation implementation.** Share declaration extraction behind exact symbol lookup and outlines. Preserve existing source ranges, tool scopes and verified relationships. [Refactor tasks](../openspec/changes/share-symbol-declaration-extraction/tasks.md)
+
+**Within-file search evidence.** The merged selector recovers six of seven frozen source labels, up from three, with the same file order and byte limits. The async migration test excerpt still misses its assertions. A queued slice selects assertions inside the statically matched test. [Excerpt selection proof](../openspec/changes/archive/2026-12-06-select-complete-search-evidence/tasks.md) · [Assertion evidence tasks](../openspec/changes/select-test-assertion-evidence/tasks.md)
 
 **Verified references.** CLI and MCP can open callback and value uses of selected JS/TS functions, including supported direct imports. The Express and retargeted checkout replays passed on merged main. [Verified delivery](../openspec/changes/archive/2026-12-06-find-verified-symbol-references/tasks.md)
 

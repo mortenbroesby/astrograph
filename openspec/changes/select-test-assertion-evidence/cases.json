@@ -1,0 +1,38 @@
+{
+  "pinned": {
+    "manifest": "openspec/changes/archive/2026-12-06-select-complete-search-evidence/cases.json",
+    "id": "migration-test-intent",
+    "query": "tests async missing migrate function",
+    "source_revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+    "path": "tests/persistAsync.test.tsx",
+    "first_byte": 8389,
+    "last_byte_exclusive": 8538,
+    "first_line": 342,
+    "last_line": 346,
+    "source_sha256": "27e5da9e85a8179c4422d33eb093c55fe77ecaf5f0f4934c3e97742385946541",
+    "response_budget": 4000,
+    "result_limit": 3,
+    "baseline_lines": [
+      [
+        301,
+        312
+      ]
+    ]
+  },
+  "original_neighbor_control": {
+    "path": "tests/invoiceExport.test.ts",
+    "query": "tests async missing invoice converter error",
+    "source": "import { expect, test } from 'vitest'\n\ntest('reports an error when the invoice converter is missing', async () => {\n    const clock = makeClock('2026-02-01')\n    const store = createInvoiceStore()\n    const send = spy()\n    const warn = spy()\n    const input = {\n        customer: 'Café',\n        subtotal: 100,\n        currency: 'NOK',\n    }\n    await store.put(input)\n    const exporter = makeExporter({\n        clock,\n        store,\n        send,\n        warn,\n    })\n    await exporter.run()\n    expect(warn).toHaveBeenCalledWith('No converter installed')\n    expect(send).not.toHaveBeenCalled()\n})\n\ntest('reports an error when the currency is invalid', async () => {\n    const send = spy()\n    await runInvoiceExport({ currency: 'INVALID', send })\n    expect(send).toHaveBeenCalledWith('currency error')\n})\n",
+    "source_sha256": "29db547c1e01bd0d1059b0824095a71f28b61b83c2f9256b6a2fa5999c5c21aa",
+    "first_byte": 497,
+    "last_byte_exclusive": 601,
+    "first_line": 21,
+    "last_line": 22,
+    "neighbor_first_byte": 754,
+    "neighbor_last_byte_exclusive": 810,
+    "baseline_lines": [
+      1,
+      12
+    ]
+  }
+}
