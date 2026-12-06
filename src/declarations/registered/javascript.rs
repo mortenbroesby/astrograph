@@ -471,23 +471,49 @@ fn decode(raw: &str, string: bool) -> Cow<'_, str> {
     if !raw.contains('\\') {
         return Cow::Borrowed(raw);
     }
+    let mut output = String::new();
+    if decoded_code_points(raw, string, |value| {
+        output.push(char::from_u32(value).unwrap_or(char::REPLACEMENT_CHARACTER));
+    }) {
+        Cow::Owned(output)
+    } else {
+        Cow::Borrowed(raw)
+    }
+}
+
+pub(super) fn import_key(raw: &str, string: bool) -> Option<Vec<u16>> {
+    let mut units = Vec::new();
+    let mut valid = true;
+    let decoded = decoded_code_points(raw, string, |value| {
+        if let Ok(unit) = u16::try_from(value) {
+            // ECMAScript strings retain lone UTF-16 surrogates.
+            units.push(unit);
+        } else if let Some(ch) = char::from_u32(value) {
+            units.extend_from_slice(ch.encode_utf16(&mut [0; 2]));
+        } else {
+            valid = false;
+        }
+    });
+    (decoded && valid).then_some(units)
+}
+
+fn decoded_code_points(raw: &str, string: bool, mut emit: impl FnMut(u32)) -> bool {
     fn hex(input: &mut std::str::Chars<'_>, width: usize) -> Option<u32> {
         (0..width).try_fold(0, |value, _| Some(value * 16 + input.next()?.to_digit(16)?))
     }
-    let mut output = String::new();
     let mut input = raw.chars();
     while let Some(ch) = input.next() {
         if ch != '\\' {
-            output.push(ch);
+            emit(u32::from(ch));
             continue;
         }
         let Some(escape) = input.next() else {
-            return Cow::Borrowed(raw);
+            return false;
         };
         let value = match escape {
             'u' if input.as_str().starts_with('{') => {
                 let Some((digits, rest)) = input.as_str()[1..].split_once('}') else {
-                    return Cow::Borrowed(raw);
+                    return false;
                 };
                 input = rest.chars();
                 u32::from_str_radix(digits, 16).ok()
@@ -520,21 +546,21 @@ fn decode(raw: &str, string: bool) -> Cow<'_, str> {
                 Some(value)
             }
             other if string => Some(other as u32),
-            _ => return Cow::Borrowed(raw),
+            _ => return false,
         };
         let Some(value) = value else {
-            return Cow::Borrowed(raw);
+            return false;
         };
         if (0xd800..=0xdbff).contains(&value) && input.as_str().starts_with("\\u") {
             let mut tail = input.as_str()[2..].chars();
             if let Some(low @ 0xdc00..=0xdfff) = hex(&mut tail, 4) {
                 let combined = 0x10000 + ((value - 0xd800) << 10) + low - 0xdc00;
-                output.push(char::from_u32(combined).unwrap_or(char::REPLACEMENT_CHARACTER));
+                emit(combined);
                 input = tail;
                 continue;
             }
         }
-        output.push(char::from_u32(value).unwrap_or(char::REPLACEMENT_CHARACTER));
+        emit(value);
     }
-    Cow::Owned(output)
+    true
 }

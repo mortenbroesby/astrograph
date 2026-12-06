@@ -129,6 +129,55 @@ class FileOutlineTests(unittest.TestCase):
                     row, = outline['entries']
                     endpoint(row, source, path, 'known', 'function', None, b'function known() { return thing; }')
 
+    def test_javascript_outline_keeps_invalid_and_valid_trivia_distinct(self):
+        invalid = {
+            'duplicate-attributes': 'import value from "local" with { type: "json", type: "text" };',
+            'escaped-attributes': r'import value from "local" with { type: "json", "ty\u0070e": "text" };',
+            'duplicate-surrogate': r'import value from "local" with { "\uD800": "x", "\ud800": "y" };',
+            'numeric-import-attribute': 'import value from "local" with { "type": 1 };',
+            'computed-import-attribute': 'import value from "local" with { ["type"]: "json" };',
+            'unbraced-using': 'if (ready) using value = open();',
+            'case-using': 'switch (mode) { case 1: using value = open(); break; }',
+            'label-using': 'label: using value = open();',
+            'loop-using': 'while (ready) using value = open();',
+            'with-using': 'with (object) using value = open();',
+            'word-joiner-before': '\u2060const value = 1;',
+            'word-joiner-between': 'const\u2060value = 1;',
+        }
+        valid = {
+            'distinct-attributes': 'import value from "local" with { type: "json", mode: "text" };',
+            'distinct-surrogates': r'import value from "local" with { "\uD800": "x", "\uD801": "y" };',
+            'block-using': 'if (ready) { using value = open(); }',
+            'for-of-using': 'for (using value of values) {}',
+            'using-identifier': 'if (ready) using\r\nvalue = open();',
+            'word-joiner-inside-token': '/* \u2060 */ const value = "\u2060";',
+            'next-line-trivia': '\u0085const value = 1;',
+        }
+        snippet = b'function known() {}'
+        start = '// café 梨 🎛\r\nexport '.encode() + snippet + b'\r\n'
+        with Stdio(self.binary, self.left) as server:
+            for case, tail in (invalid | valid).items():
+                with self.subTest(case=case):
+                    folder = self.left / case
+                    folder.mkdir()
+                    path = f'{case}/item.js'
+                    source = start + tail.encode() + b'\r\n'
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    directory = json.loads(subprocess.check_output(
+                        [self.binary, 'outline-directory', case, '--root', self.left], timeout=15))
+                    self.assertEqual(directory, server.call('outline_directory', dict(path=case)))
+                    self.assertEqual(directory['source_coverage'], outline['source_coverage'])
+                    self.assertEqual(directory['entries'], outline['entries'])
+                    if case in invalid:
+                        self.assertEqual((outline['status'], outline['source_coverage'], outline['entries']),
+                                         ('invalid', 'partial', []))
+                    else:
+                        self.assertEqual((outline['status'], outline['source_coverage']), ('resolved', 'complete'))
+                        row, = outline['entries']
+                        endpoint(row, source, path, 'known', 'function', None, snippet)
+
     def test_instantiated_callable_bindings_keep_outline_spans(self):
         callable_bindings = (
             ('identity', b'identity = (function<T>(value: T) { return value; })<number>'),

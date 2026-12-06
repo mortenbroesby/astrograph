@@ -1,5 +1,9 @@
+use std::collections::HashSet;
+
 use oxc_span::SourceType;
 use tree_sitter::Node;
+
+use super::javascript::import_key;
 
 /// Tree-sitter accepts these forms without recovery nodes. Reject them where
 /// the previous Oxc declaration parser reported syntax errors.
@@ -12,6 +16,8 @@ pub(super) fn valid(root: Node<'_>, source: &str, syntax: SourceType) -> bool {
             "throw_statement" => throw_on_same_line(node, source),
             "formal_parameters" => rest_parameter_is_last(node),
             "variable_declarator" => const_has_initializer(node, syntax),
+            "import_attribute" => unique_import_attributes(node, source),
+            "using_declaration" => using_statement_allowed(node, source),
             "assignment_expression" => contextual_using_allowed(node, root, source, syntax),
             "await_expression" => recovered_await_using_allowed(node, root, source, syntax),
             "method_definition" => accessor_valid(node, syntax),
@@ -39,6 +45,74 @@ pub(super) fn valid(root: Node<'_>, source: &str, syntax: SourceType) -> bool {
             }
         }
     }
+}
+
+fn unique_import_attributes(node: Node<'_>, source: &str) -> bool {
+    let mut cursor = node.walk();
+    let Some(object) = node
+        .named_children(&mut cursor)
+        .find(|child| child.kind() == "object")
+    else {
+        return true;
+    };
+    let mut keys = HashSet::new();
+    let mut cursor = object.walk();
+    object
+        .named_children(&mut cursor)
+        .filter(|child| !child.is_extra())
+        .all(|pair| {
+            if pair.kind() != "pair"
+                || pair
+                    .child_by_field_name("value")
+                    .is_none_or(|node| node.kind() != "string")
+            {
+                return false;
+            }
+            let Some(key) = pair.child_by_field_name("key") else {
+                return false;
+            };
+            let raw = &source[key.byte_range()];
+            let decoded = match key.kind() {
+                "property_identifier" => import_key(raw, false),
+                "string" => import_key(&raw[1..raw.len() - 1], true),
+                _ => None,
+            };
+            decoded.is_some_and(|key| keys.insert(key))
+        })
+}
+
+fn using_statement_allowed(node: Node<'_>, source: &str) -> bool {
+    let unbraced = node.parent().is_some_and(|parent| {
+        matches!(
+            parent.kind(),
+            "if_statement"
+                | "else_clause"
+                | "switch_case"
+                | "switch_default"
+                | "labeled_statement"
+                | "while_statement"
+                | "do_statement"
+                | "for_statement"
+                | "for_in_statement"
+                | "with_statement"
+        )
+    });
+    if !unbraced {
+        return true;
+    }
+    let mut cursor = node.walk();
+    let using = node
+        .children_by_field_name("kind", &mut cursor)
+        .find(|token| token.kind() == "using");
+    let mut cursor = node.walk();
+    let binding = node
+        .named_children(&mut cursor)
+        .find(|child| child.kind() == "variable_declarator");
+    using.zip(binding).is_some_and(|(using, binding)| {
+        // With a line terminator, the contextual keyword can instead be an identifier.
+        source[using.end_byte()..binding.start_byte()]
+            .contains(['\n', '\r', '\u{2028}', '\u{2029}'])
+    })
 }
 
 fn throw_on_same_line(node: Node<'_>, source: &str) -> bool {

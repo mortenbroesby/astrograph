@@ -118,6 +118,15 @@ fn registration(syntax: Option<SourceType>) -> Option<&'static Registration> {
     }
 }
 
+fn has_word_joiner_between_tokens(root: Node<'_>, source: &str) -> bool {
+    // The grammars skip U+2060 as trivia. The previous parser only accepts
+    // it inside a token, such as a string, comment, or regular expression.
+    source.match_indices('\u{2060}').any(|(start, joiner)| {
+        root.descendant_for_byte_range(start, start + joiner.len())
+            .is_none_or(|token| token.child_count() != 0)
+    })
+}
+
 pub(super) fn extract(
     source: &str,
     syntax: Option<SourceType>,
@@ -125,14 +134,19 @@ pub(super) fn extract(
     mut emit: Option<&mut EmitOutline<'_>>,
 ) -> Declarations {
     let registration = registration(syntax)?;
-    let tree = registration.parse(source)?;
+    // Oxc accepts U+0085 as whitespace. Keep parser byte offsets aligned by
+    // replacing its two UTF-8 bytes with ASCII spaces. Project original bytes.
+    let normalized =
+        (syntax.is_some() && source.contains('\u{85}')).then(|| source.replace('\u{85}', "  "));
+    let parser_source = normalized.as_deref().unwrap_or(source);
+    let tree = registration.parse(parser_source)?;
     let tree = if tree.root_node().has_error() {
         if !syntax.is_some_and(|syntax| syntax.is_typescript()) {
             return None;
         }
         // The TS grammar recovers some typed resource declarations as errors.
         // The repair preserves byte offsets, and excerpts still use the original source.
-        javascript::repair_typed_using(tree.root_node(), source, |adapted| {
+        javascript::repair_typed_using(tree.root_node(), parser_source, |adapted| {
             registration
                 .parse(adapted)
                 .filter(|tree| !tree.root_node().has_error())
@@ -141,7 +155,9 @@ pub(super) fn extract(
         tree
     };
     let root = tree.root_node();
-    if syntax.is_some_and(|syntax| !validity::valid(root, source, syntax)) {
+    if syntax.is_some_and(|syntax| {
+        !validity::valid(root, source, syntax) || has_word_joiner_between_tokens(root, source)
+    }) {
         return None;
     }
     let mut records = Vec::new();
