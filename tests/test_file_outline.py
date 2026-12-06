@@ -128,16 +128,30 @@ class FileOutlineTests(unittest.TestCase):
                   ('quoted', 'method', 'Alpha', quoted), ('value', 'method', 'Alpha', getter),
                   ('constructor', 'method', 'Alpha', constructor)]
         with Stdio(self.binary, self.left) as server:
-            for ext in ('js', 'jsx', 'mjs', 'cjs', 'ts', 'tsx', 'mts', 'cts'):
-                path = 'syntax.' + ext
+            extensions = ('js', 'jsx', 'mjs', 'cjs', 'ts', 'tsx', 'mts', 'cts', 'TsX', 'CTS')
+            for index, ext in enumerate(extensions):
+                path = f'écran{index}.{ext}'
                 # CommonJS cannot contain module exports.
-                data = javascript.replace(b'export default ', b'').replace(b'export ', b'') if ext == 'cjs' else javascript
+                data = javascript.replace(b'export default ', b'').replace(b'export ', b'') if ext.lower() == 'cjs' else javascript
                 (self.left / path).write_bytes(data)
                 value = self.cli(path)
                 self.assertEqual(value, server.call('outline_file', dict(path=path)))
+                self.assertEqual(value['status'], 'resolved', (path, value))
                 self.assertEqual(value['entry_count'], len(labels), value)
                 for row, label in zip(value['entries'], labels, strict=True):
                     endpoint(row, data, path, *label)
+            path = 'wrapped.ts'
+            expressions = (
+                ("satisfies", b'satisfies = (() => 1) satisfies () => number'),
+                ("asserted", b'asserted = (function inner() {}) as () => void'),
+                ("parenthesized", b'parenthesized = ((() => "pear"))'),
+            )
+            data = b'const ' + b', '.join(snippet for _, snippet in expressions) + b';\n'
+            (self.left / path).write_bytes(data)
+            value = self.cli(path)
+            self.assertEqual(value, server.call('outline_file', dict(path=path)))
+            for row, (name, snippet) in zip(value['entries'], expressions, strict=True):
+                endpoint(row, data, path, name, 'function', None, snippet)
             path = 'decorated.py'
             top = b'async def top():\r\n    def nested(): pass'
             method = b'async def same(self):\r\n        return 1'
@@ -166,6 +180,29 @@ class FileOutlineTests(unittest.TestCase):
                 self.assertTrue(result['budget_truncated'])
                 self.assertEqual([r['name'] for r in result['entries'][1:]],
                                  [n + '\n' for n in names[:len(result['entries']) - 1]])
+
+    def test_long_owners_respect_early_output_bound(self):
+        path = 'owners.py'
+        owner = 'Fruit' * 600
+        data = f'class {owner}:\n' + ''.join(f'    def method{i}(self): pass\n' for i in range(60))
+        (self.left / path).write_text(data)
+        with Stdio(self.binary, self.left) as server:
+            for budget in (320, 100000):
+                cli = self.cli(path, max_result_bytes=budget, limit=1000)
+                wire = server.result('outline_file', dict(path=path, max_result_bytes=budget, limit=1000))
+                mcp = json.loads(wire['content'][0]['text'])
+                for value, size in ((cli, encoded(cli)), (mcp, encoded(wire))):
+                    self.assertLessEqual(size, min(budget, 65536))
+                    self.assertEqual(value['entry_count'], 61)
+                    self.assertTrue(value['budget_truncated'])
+                    self.assertEqual(value['source_coverage'], 'partial')
+                    if budget == 320:
+                        self.assertEqual(value['entries'], [])
+                    else:
+                        self.assertEqual(value['entries'][0]['name'], owner)
+                        self.assertEqual([row['name'] for row in value['entries'][1:]],
+                                         [f'method{i}' for i in range(len(value['entries']) - 1)])
+                        self.assertTrue(all(row['parent'] == owner for row in value['entries'][1:]))
 
     def test_statuses_bounds_and_recovery(self):
         fixtures = {'empty.ts': b'// empty\n', 'empty.py': b'# empty\n', 'broken.ts': b'function (',

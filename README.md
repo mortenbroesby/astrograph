@@ -67,8 +67,9 @@ outside declaration byte spans. A range read returns complete lines and is
 subject to the existing 4096-byte excerpt limit.
 
 `--limit` defaults to 100 outline rows (1–1000); `--max-result-bytes` defaults to
-16384 (minimum 320). MCP uses `limit` and `max_result_bytes`. Budgets include the
-serialized MCP envelope and retain only whole rows in source order.
+16384 (minimum 320, with a hard cap of 65536). MCP uses `limit` and
+`max_result_bytes`. Budgets include the serialized MCP envelope and retain only
+whole rows in source order.
 `entry_count` reports the supported declarations before limiting;
 `entries_omitted`, `budget_truncated` and `source_coverage: "partial"` identify
 omissions. `resolved` with zero entries is a supported empty outline;

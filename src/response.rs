@@ -258,6 +258,19 @@ pub(super) fn discovery_error(error: &io::Error, max_bytes: Option<u32>) -> Valu
     }
 }
 
+pub(super) fn outline_row_bytes(row: &Value, mcp: bool) -> usize {
+    let json = row.to_string();
+    if mcp {
+        // Count row text inside the MCP string without its enclosing quotes.
+        serde_json::to_string(&json)
+            .expect("row text is serializable")
+            .len()
+            - 2
+    } else {
+        json.len()
+    }
+}
+
 /// Bound whole rows, including the escaped MCP envelope. Never skip a large row
 /// to return a later declaration: the retained outline is always a source prefix.
 pub(super) fn outline_result(
@@ -265,7 +278,7 @@ pub(super) fn outline_result(
     budget: Option<u32>,
     mcp: bool,
 ) -> Value {
-    let budget = budget.unwrap_or(crate::file_outline::DEFAULT_BYTES) as usize;
+    let budget = crate::file_outline::byte_budget(budget);
     let render = |value: &Value| {
         if mcp {
             json!({"content":[{"type":"text","text":value.to_string()}]})
@@ -290,18 +303,7 @@ pub(super) fn outline_result(
     let mut used = render(&value).to_string().len();
     let mut prefix = Vec::new();
     for row in rows {
-        let row_json = row.to_string();
-        let row_bytes = if mcp {
-            // Escaping is additive within the MCP text field. Remove the
-            // string delimiters to charge only this row's contribution.
-            serde_json::to_string(&row_json)
-                .expect("outline row text is serializable")
-                .len()
-                - 2
-        } else {
-            row_json.len()
-        };
-        used += row_bytes + usize::from(!prefix.is_empty());
+        used += outline_row_bytes(&row, mcp) + usize::from(!prefix.is_empty());
         if used > budget {
             break;
         }

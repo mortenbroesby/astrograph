@@ -262,7 +262,7 @@
       "openWorldHint": false,
       "idempotentHint": true
     },
-    "description": "Outline a literal known JS/TS or Python file before choosing a name. Returns source-ordered top-level functions/classes and direct named class methods with owning class and exact byte/line coordinates. Open rows with read_source. Coverage refers to this supported subset; nested declarations and dynamic methods are excluded. Whole rows are bounded to 100 entries and 16384 serialized bytes by default, with explicit partial coverage when omitted. Unavailable, unsupported and invalid source differ from an empty supported outline.",
+    "description": "Outline a literal known JS/TS or Python file before choosing a name. Returns source-ordered top-level functions/classes and direct named class methods with owning class and exact byte/line coordinates. Open rows with read_source. Coverage refers to this supported subset; nested declarations and dynamic methods are excluded. Whole rows are bounded to 100 entries and 16384 serialized bytes by default. The hard byte limit is 65536, with explicit partial coverage when entries are omitted. Unavailable, unsupported and invalid source differ from an empty supported outline.",
     "inputSchema": {
       "type": "object",
       "properties": {

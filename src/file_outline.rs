@@ -1,14 +1,20 @@
 //! Fresh, file-scoped navigation. Parser spans and display lines share one snapshot.
-use crate::{search, walker};
+use crate::{response, search, walker};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::*;
 use oxc_parser::Parser;
 use oxc_span::{SourceType, Span};
-use std::path::{Path, PathBuf};
+use serde_json::Value;
+use std::path::Path;
 
 pub(crate) const DEFAULT_LIMIT: usize = 100;
 pub(crate) const MAX_LIMIT: usize = 1000;
 pub(crate) const DEFAULT_BYTES: u32 = 16 * 1024;
+const MAX_BYTES: u32 = 64 * 1024;
+
+pub(crate) fn byte_budget(requested: Option<u32>) -> usize {
+    requested.unwrap_or(DEFAULT_BYTES).min(MAX_BYTES) as usize
+}
 
 #[derive(serde::Serialize)]
 pub(crate) struct Outline {
@@ -18,16 +24,18 @@ pub(crate) struct Outline {
     pub reason: Option<&'static str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entry_count: Option<usize>,
-    pub entries: Vec<Entry>,
+    pub entries: Vec<Value>,
     pub entries_omitted: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub budget_truncated: Option<bool>,
 }
 
 #[derive(serde::Serialize)]
-pub(crate) struct Entry {
-    path: PathBuf,
-    name: String,
+struct Entry<'a> {
+    path: &'a Path,
+    name: &'a str,
     kind: &'static str,
-    parent: Option<String>,
+    parent: Option<&'a str>,
     start_line: usize,
     end_line: usize,
     start_byte: usize,
@@ -38,9 +46,12 @@ struct Rows<'s> {
     path: &'s Path,
     source: &'s str,
     line_starts: Vec<usize>,
-    entries: Vec<Entry>,
+    entries: Vec<Value>,
     limit: usize,
     count: usize,
+    bytes_left: usize,
+    budget_truncated: bool,
+    mcp: bool,
 }
 
 impl Rows<'_> {
@@ -53,25 +64,33 @@ impl Rows<'_> {
         end: usize,
     ) {
         self.count += 1;
-        if self.entries.len() == self.limit {
+        if self.entries.len() == self.limit || self.budget_truncated {
             return;
         }
-        // Both parsers visit file declarations and direct methods in source order.
-        debug_assert!(
-            self.entries
-                .last()
-                .is_none_or(|row| row.start_byte <= start)
-        );
-        self.entries.push(Entry {
-            path: self.path.to_owned(),
-            name: name.to_owned(),
+        // Reject oversized borrowed names before copying into the JSON result.
+        if name.len() + parent.map_or(0, str::len) > self.bytes_left {
+            self.budget_truncated = true;
+            return;
+        }
+        let row = serde_json::to_value(Entry {
+            path: self.path,
+            name,
             kind,
-            parent: parent.map(str::to_owned),
+            parent,
             start_line: self.line_starts.partition_point(|&offset| offset <= start),
             end_line: self.line_starts.partition_point(|&offset| offset < end),
             start_byte: start,
             end_byte: end,
-        });
+        })
+        .expect("outline row is serializable");
+        let row_bytes =
+            response::outline_row_bytes(&row, self.mcp) + usize::from(!self.entries.is_empty());
+        if row_bytes > self.bytes_left {
+            self.budget_truncated = true;
+        } else {
+            self.bytes_left -= row_bytes;
+            self.entries.push(row);
+        }
     }
 
     fn js_function(&mut self, function: &Function<'_>) {
@@ -117,11 +136,10 @@ impl Rows<'_> {
     fn js_variables(&mut self, variable: &VariableDeclaration<'_>) {
         for declaration in &variable.declarations {
             if let BindingPattern::BindingIdentifier(id) = &declaration.id
+                && let Some(initializer) = &declaration.init
                 && matches!(
-                    declaration.init,
-                    Some(
-                        Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_)
-                    )
+                    initializer.get_inner_expression(),
+                    Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_)
                 )
             {
                 self.js_push(id.name.as_str(), "function", None, declaration.span);
@@ -205,7 +223,13 @@ impl Rows<'_> {
     }
 }
 
-pub(crate) fn outline(root: &Path, path: &Path, limit: usize) -> Outline {
+pub(crate) fn outline(
+    root: &Path,
+    path: &Path,
+    limit: usize,
+    budget: Option<u32>,
+    mcp: bool,
+) -> Outline {
     let failure = |status, reason| Outline {
         status,
         source_coverage: "partial",
@@ -213,16 +237,20 @@ pub(crate) fn outline(root: &Path, path: &Path, limit: usize) -> Outline {
         entry_count: None,
         entries: Vec::new(),
         entries_omitted: false,
+        budget_truncated: None,
     };
-    let extension = path
-        .extension()
-        .and_then(|ext| ext.to_str())
+    let filename = path
+        .file_name()
+        .and_then(|name| name.to_str())
         .unwrap_or_default()
         .to_ascii_lowercase();
-    let syntax = match extension.as_str() {
+    let extension = Path::new(&filename)
+        .extension()
+        .and_then(|ext| ext.to_str());
+    let syntax = match extension.unwrap_or_default() {
         "py" => None,
         "js" | "jsx" | "mjs" | "cjs" | "ts" | "tsx" | "mts" | "cts" => {
-            let Ok(syntax) = SourceType::from_path(path) else {
+            let Ok(syntax) = SourceType::from_path(filename) else {
                 return failure("unsupported", "unsupported outline source");
             };
             Some(syntax)
@@ -244,6 +272,9 @@ pub(crate) fn outline(root: &Path, path: &Path, limit: usize) -> Outline {
         entries: Vec::new(),
         limit,
         count: 0,
+        bytes_left: byte_budget(budget),
+        budget_truncated: false,
+        mcp,
     };
     let parsed = match syntax {
         Some(syntax) => rows.javascript(syntax),
@@ -252,13 +283,14 @@ pub(crate) fn outline(root: &Path, path: &Path, limit: usize) -> Outline {
     if parsed.is_none() {
         return failure("invalid", "unparsable outline source");
     }
-    let count = rows.count;
+    let omitted = rows.count > rows.entries.len();
     Outline {
         status: "resolved",
-        source_coverage: if count > limit { "partial" } else { "complete" },
+        source_coverage: if omitted { "partial" } else { "complete" },
         reason: None,
-        entry_count: Some(count),
+        entry_count: Some(rows.count),
         entries: rows.entries,
-        entries_omitted: count > limit,
+        entries_omitted: omitted,
+        budget_truncated: rows.budget_truncated.then_some(true),
     }
 }

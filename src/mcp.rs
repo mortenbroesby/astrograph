@@ -91,7 +91,7 @@ impl Session {
                     })
                     .transpose()?;
                 response::outline_result(
-                    file_outline::outline(root, Path::new(path), limit),
+                    file_outline::outline(root, Path::new(path), limit, budget, true),
                     budget,
                     true,
                 )

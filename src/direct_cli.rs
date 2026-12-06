@@ -139,7 +139,13 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
         Retrieval::OutlineFile { path } => {
             text(path.as_os_str(), "source path")?;
             response::outline_result(
-                file_outline::outline(&root, &path, limit.unwrap_or(file_outline::DEFAULT_LIMIT)),
+                file_outline::outline(
+                    &root,
+                    &path,
+                    limit.unwrap_or(file_outline::DEFAULT_LIMIT),
+                    budget,
+                    false,
+                ),
                 budget,
                 false,
             )
