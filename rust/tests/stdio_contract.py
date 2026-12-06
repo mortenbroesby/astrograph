@@ -165,7 +165,6 @@ def check_contract(binary):
     checkout = Path(__file__).resolve().parents[2]
     oracle = checkout / "benchmarks/rmcp-trial/native-contract.json"
     expected = json.loads(oracle.read_text(encoding="utf-8"))
-    registered_tools = json.loads((checkout / "src/tools.json").read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory() as directory:
         actual = exercise(binary.resolve(strict=True), Path(directory).resolve())
     # Check the new tool independently and keep the prior protocol observations frozen.
@@ -194,10 +193,9 @@ def check_contract(binary):
         "required": ["path", "name"],
         "additionalProperties": False,
     }
-    # The outline is additive. Once registered, require its exact input
-    # schema while retaining the frozen observations for the other tools.
-    if any(tool["name"] == "outline_file" for tool in registered_tools):
-        outline_tool = actual["schemas"].pop("outline_file")
+    # Both outline tools share the same exact input contract.
+    for name in ("outline_file", "outline_directory"):
+        outline_tool = actual["schemas"].pop(name)
         assert outline_tool["annotations"] == range_tool["annotations"]
         assert outline_tool["inputSchema"] == {
             "type": "object",

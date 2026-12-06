@@ -76,7 +76,7 @@ impl Session {
                     Err(e) => response::discovery_error(&e, budget),
                 }
             }
-            "outline_file" => {
+            "outline_file" | "outline_directory" => {
                 let path = args["path"]
                     .as_str()
                     .filter(|s| valid_source_argument(s) && !s.trim().is_empty())
@@ -100,8 +100,13 @@ impl Session {
                             .ok_or_else(|| invalid("invalid max_result_bytes"))
                     })
                     .transpose()?;
+                let outline = if name == "outline_directory" {
+                    file_outline::outline_directory
+                } else {
+                    file_outline::outline
+                };
                 response::outline_result(
-                    file_outline::outline(root, Path::new(path), limit, budget, true),
+                    outline(root, Path::new(path), limit, budget, true),
                     budget,
                     true,
                 )

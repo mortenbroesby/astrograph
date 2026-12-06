@@ -1169,12 +1169,14 @@ sys.stdin.readline()
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
 from test_file_outline import FileOutlineTests
+from test_directory_outline import DirectoryOutlineTests
 from test_semantic_references import SemanticReferencesTests
 from test_verified_call_path import VerifiedCallPathTests
 from test_verified_call_impact import VerifiedCallImpactTests
 
 if __name__ == "__main__":
     FileOutlineTests.binary = Path(sys.argv[1]).resolve()
+    DirectoryOutlineTests.binary = FileOutlineTests.binary
     SemanticReferencesTests.binary = FileOutlineTests.binary
     VerifiedCallPathTests.binary = Path(sys.argv[1]).resolve()
     VerifiedCallImpactTests.binary = FileOutlineTests.binary

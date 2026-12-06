@@ -1,11 +1,11 @@
-//! Fresh, file-scoped navigation. Parser spans and display lines share one snapshot.
+//! Fresh file and bounded directory navigation. Parser spans and display lines share one snapshot.
 use crate::{response, search, walker};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::*;
 use oxc_parser::Parser;
 use oxc_span::{SourceType, Span};
 use serde_json::Value;
-use std::path::Path;
+use std::path::{Component, Path};
 
 pub(crate) const DEFAULT_LIMIT: usize = 100;
 pub(crate) const MAX_LIMIT: usize = 1000;
@@ -223,14 +223,19 @@ impl Rows<'_> {
     }
 }
 
-pub(crate) fn outline(
-    root: &Path,
-    path: &Path,
-    limit: usize,
-    budget: Option<u32>,
-    mcp: bool,
-) -> Outline {
-    let failure = |status, reason| Outline {
+fn supported(path: &Path) -> bool {
+    path.extension()
+        .and_then(|ext| ext.to_str())
+        .is_some_and(|ext| {
+            matches!(
+                ext.to_ascii_lowercase().as_str(),
+                "py" | "js" | "jsx" | "mjs" | "cjs" | "ts" | "tsx" | "mts" | "cts"
+            )
+        })
+}
+
+fn failure(status: &'static str, reason: &'static str) -> Outline {
+    Outline {
         status,
         source_coverage: "partial",
         reason: Some(reason),
@@ -238,7 +243,100 @@ pub(crate) fn outline(
         entries: Vec::new(),
         entries_omitted: false,
         budget_truncated: None,
+    }
+}
+
+pub(crate) fn outline(
+    root: &Path,
+    path: &Path,
+    limit: usize,
+    budget: Option<u32>,
+    mcp: bool,
+) -> Outline {
+    if supported(path) && !walker::eligible_path(root, path) {
+        return failure("unavailable", "source unavailable");
+    }
+    outline_file(root, path, limit, budget, mcp)
+}
+
+pub(crate) fn outline_directory(
+    root: &Path,
+    path: &Path,
+    limit: usize,
+    budget: Option<u32>,
+    mcp: bool,
+) -> Outline {
+    // A literal dot selects the root. All other components retain the same
+    // containment and hidden-source restrictions as read_source.
+    let path = if path == Path::new(".") {
+        Path::new("")
+    } else {
+        path
     };
+    if !path.components().all(|component| {
+        matches!(component, Component::Normal(name) if !name.to_string_lossy().starts_with('.'))
+    }) {
+        return failure("unavailable", "source unavailable");
+    }
+    let target = root.join(path);
+    if !target.is_dir() || target.canonicalize().ok().as_deref() != Some(target.as_path()) {
+        return failure("unavailable", "source unavailable");
+    }
+    let Some((paths, mut partial)) = walker::outline_paths(root, path) else {
+        return failure("unavailable", "source unavailable");
+    };
+    let mut entries = Vec::new();
+    let mut count = 0;
+    let mut bytes_left = byte_budget(budget);
+    let mut truncated = false;
+    let mut rows_omitted = false;
+    for (parsed_files, path) in paths.into_iter().filter(|path| supported(path)).enumerate() {
+        if parsed_files == 32 {
+            partial = true;
+            break;
+        }
+        // Discovery already applied ignore rules. read_source independently
+        // enforces containment, file type and the bounded current snapshot.
+        let result = outline_file(root, &path, limit, budget, mcp);
+        if result.status != "resolved" {
+            partial = true;
+            continue;
+        }
+        count += result.entry_count.unwrap_or(0);
+        rows_omitted |= result.entries_omitted;
+        for row in result.entries {
+            let size = response::outline_row_bytes(&row, mcp) + usize::from(!entries.is_empty());
+            if entries.len() == limit || truncated || size > bytes_left {
+                rows_omitted = true;
+                if size > bytes_left {
+                    truncated = true;
+                }
+                continue;
+            }
+            bytes_left -= size;
+            entries.push(row);
+        }
+        truncated |= result.budget_truncated.unwrap_or(false);
+    }
+    Outline {
+        status: "resolved",
+        source_coverage: if partial || rows_omitted {
+            "partial"
+        } else {
+            "complete"
+        },
+        reason: partial.then_some("directory coverage incomplete"),
+        entry_count: (!partial).then_some(count),
+        entries,
+        entries_omitted: partial || rows_omitted,
+        budget_truncated: truncated.then_some(true),
+    }
+}
+
+fn outline_file(root: &Path, path: &Path, limit: usize, budget: Option<u32>, mcp: bool) -> Outline {
+    if path.to_str().is_none() {
+        return failure("unavailable", "source path is not UTF-8");
+    }
     let filename = path
         .file_name()
         .and_then(|name| name.to_str())
@@ -257,9 +355,6 @@ pub(crate) fn outline(
         }
         _ => return failure("unsupported", "unsupported outline source"),
     };
-    if !walker::eligible_path(root, path) {
-        return failure("unavailable", "source unavailable");
-    }
     let Some(source) = search::read_source(root, path) else {
         return failure("unavailable", "source unavailable");
     };
