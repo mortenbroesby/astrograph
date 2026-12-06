@@ -188,7 +188,7 @@
       "openWorldHint": false,
       "idempotentHint": true
     },
-    "description": "Read exact current source by checkout-relative path and inclusive line range.",
+    "description": "Read exact current source by checkout-relative path and inclusive line range. Includes a verified handler connection when an eligible TSX range contains one unambiguous click handler and the connection fits the response budget.",
     "inputSchema": {
       "type": "object",
       "properties": {

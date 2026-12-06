@@ -308,20 +308,32 @@ pub(super) fn evidence_result(value: Value, budget: Option<u32>) -> Value {
         }
         value["budget_truncated"] = json!(true);
     }
-    bound_evidence(value, budget, |value| render(&value))
+    bound_evidence(value, budget, render)
 }
 
 pub(super) fn direct_evidence_result(value: Value, budget: Option<u32>) -> Value {
-    bound_evidence(value, budget, std::convert::identity)
+    bound_evidence(value, budget, Value::clone)
 }
 
-fn bound_evidence(value: Value, budget: Option<u32>, render: impl Fn(Value) -> Value) -> Value {
-    let result = render(value);
+fn bound_evidence(
+    mut value: Value,
+    budget: Option<u32>,
+    render: impl Fn(&Value) -> Value,
+) -> Value {
+    let result = render(&value);
     if fits(&result, budget) {
         return result;
     }
+    if let Some(object) = value.as_object_mut()
+        && object.remove("verified_handler").is_some()
+    {
+        let range = render(&value);
+        if fits(&range, budget) {
+            return range;
+        }
+    }
     render(
-        json!({"status":"unresolved","reason":"result exceeds byte budget","budget_truncated":true}),
+        &json!({"status":"unresolved","reason":"result exceeds byte budget","budget_truncated":true}),
     )
 }
 

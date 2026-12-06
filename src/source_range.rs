@@ -1,4 +1,4 @@
-use crate::{search, walker};
+use crate::{control_source, search, walker};
 use serde_json::{Value, json};
 use std::path::Path;
 
@@ -39,7 +39,7 @@ pub(crate) fn read(root: &Path, path: &Path, first: usize, last: usize) -> Value
             return unresolved("range exceeds source excerpt limit");
         }
     }
-    json!({
+    let mut value = json!({
         "status": "current",
         "path": path,
         "start_line": first,
@@ -47,5 +47,9 @@ pub(crate) fn read(root: &Path, path: &Path, first: usize, last: usize) -> Value
         "start_byte": start,
         "end_byte": end,
         "excerpt": &source[start..end],
-    })
+    });
+    if let Some(connection) = control_source::range_connection(root, path, &source, start..end) {
+        value["verified_handler"] = connection;
+    }
+    value
 }

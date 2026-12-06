@@ -1,13 +1,16 @@
-//! Opt-in source-derived calls; no retained state or inferred runtime effects.
+//! Source-derived handler evidence with no retained state or inferred runtime effects.
 use crate::{local_import, search};
 use oxc_allocator::Allocator;
 use oxc_ast::{
     AstKind,
-    ast::{BindingPattern, Expression, IdentifierReference, JSXAttributeValue, JSXExpression},
+    ast::{
+        BindingPattern, Expression, IdentifierReference, JSXAttribute, JSXAttributeValue,
+        JSXExpression, ObjectPropertyKind,
+    },
 };
 use oxc_span::GetSpan;
 use serde_json::{Value, json};
-use std::path::Path;
+use std::{ops::Range, path::Path};
 
 pub(crate) fn enabled() -> bool {
     std::env::var_os("ASTROGRAPH_CONTROL_SOURCE").is_some_and(|v| v == "1")
@@ -101,17 +104,223 @@ fn handler_target<'a>(
         .then_some(first)
 }
 
-// Search rows remain unchanged. Actions are limited to six and are discarded
-// with their originating row by the response budgeter.
-pub(crate) fn actions(root: &Path, hit: &search::Hit, occurrences: bool) -> Vec<Value> {
-    if hit.path.extension().and_then(|v| v.to_str()) != Some("tsx") {
+fn is_handler_source(path: &Path) -> bool {
+    path.extension().and_then(|extension| extension.to_str()) == Some("tsx")
+        && path.to_str().is_some_and(crate::mcp::valid_source_argument)
+}
+
+fn expression<'a>(attribute: &'a JSXAttribute<'a>) -> Option<&'a JSXExpression<'a>> {
+    let Some(JSXAttributeValue::ExpressionContainer(container)) = &attribute.value else {
+        return None;
+    };
+    (container.expression.span().size() as usize <= search::MAX_EXCERPT)
+        .then_some(&container.expression)
+}
+
+fn verified_action(
+    root: &Path,
+    path: &Path,
+    source: &str,
+    attribute: &JSXAttribute<'_>,
+    semantic: &oxc_semantic::Semantic<'_>,
+    require_properties: bool,
+) -> Option<Value> {
+    let handler = expression(attribute)?;
+    let id = handler_target(handler, semantic)?;
+    let scoping = semantic.scoping();
+    let symbol = scoping.get_reference(id.reference_id.get()?).symbol_id()?;
+    let declaration = semantic.nodes().kind(scoping.symbol_declaration(symbol));
+    let mut binding = None;
+    let target = match declaration {
+        AstKind::ImportSpecifier(_) => id,
+        AstKind::VariableDeclarator(d) if d.kind.is_const() => {
+            // Require an immutable simple local binding initialized by a direct call.
+            let BindingPattern::BindingIdentifier(_) = &d.id else {
+                return None;
+            };
+            if scoping
+                .get_resolved_references(symbol)
+                .any(|r| r.is_write())
+            {
+                return None;
+            }
+            let Some(Expression::CallExpression(c)) = &d.init else {
+                return None;
+            };
+            let Expression::Identifier(callee) = &c.callee else {
+                return None;
+            };
+            binding = Some(local_import::endpoint(path, source, d.span));
+            callee
+        }
+        _ => return None,
+    };
+    let line = 1 + source[..target.span.start as usize]
+        .bytes()
+        .filter(|&b| b == b'\n')
+        .count();
+    let name = target.span.source_text(source);
+    if !crate::mcp::valid_source_argument(name) {
+        return None;
+    }
+    let args = json!({"path":path,"name":name,"use_line":line});
+    let resolved = local_import::resolve(root, path, name, Some(line), binding.is_some()).ok()?;
+    if resolved["status"] != "resolved"
+        || resolved["use_site"] != local_import::endpoint(path, source, target.span())
+    {
+        return None;
+    }
+    let mut action = json!({"reason":"Verified source binding; follow for import and declaration evidence",
+        "matched_attribute":local_import::endpoint(path, source, attribute.name.span()),
+        "handler":local_import::endpoint(path, source, handler.span()),
+        "source_use":local_import::endpoint(path, source, id.span),
+        "call":call("follow_import",args)});
+    if let Some(binding) = binding {
+        action["local_binding"] = binding;
+        if let Some(evidence) = resolved.get("returned_object") {
+            if require_properties
+                && !returned_properties_cover_handler(handler, id, semantic, evidence)
+            {
+                return None;
+            }
+            action["returned_object"] = evidence.clone();
+        }
+    }
+    Some(action)
+}
+
+// The resolver has already verified the active return and bounded its excerpt.
+// Interpret just that object with the same parser, rather than guessing keys
+// from text or rereading and reinterpreting the destination file.
+fn returned_properties_cover_handler(
+    handler: &JSXExpression<'_>,
+    receiver: &IdentifierReference<'_>,
+    semantic: &oxc_semantic::Semantic<'_>,
+    evidence: &Value,
+) -> bool {
+    let Some(text) = evidence["return"]["excerpt"].as_str() else {
+        return false;
+    };
+    let Some(expression) = text.strip_prefix("return") else {
+        return false;
+    };
+    let arena = Allocator::default();
+    let Ok(Expression::ObjectExpression(object)) = oxc_parser::Parser::new(
+        &arena,
+        expression.trim().trim_end_matches(';'),
+        oxc_span::SourceType::ts(),
+    )
+    .parse_expression() else {
+        return false;
+    };
+    let scoping = semantic.scoping();
+    let symbol_of =
+        |id: &IdentifierReference| scoping.get_reference(id.reference_id.get()?).symbol_id();
+    let symbol = symbol_of(receiver);
+    let mut found = false;
+    for node in semantic.nodes().iter() {
+        let AstKind::StaticMemberExpression(member) = node.kind() else {
+            continue;
+        };
+        if !handler.span().contains_inclusive(member.span) {
+            continue;
+        }
+        let Expression::Identifier(id) = &member.object else {
+            continue;
+        };
+        if symbol_of(id) != symbol {
+            continue;
+        }
+        found = true;
+        if object
+            .properties
+            .iter()
+            .filter(|property| {
+                matches!(property, ObjectPropertyKind::ObjectProperty(p)
+                if p.key.static_name().as_deref() == Some(member.property.name.as_str()))
+            })
+            .count()
+            != 1
+        {
+            return false;
+        }
+    }
+    found
+}
+
+enum HandlerSelection<'a> {
+    Occurrences(&'a [Range<usize>]),
+    Range(Range<usize>),
+}
+
+fn selected_actions(
+    root: &Path,
+    path: &Path,
+    source: &str,
+    selection: HandlerSelection<'_>,
+) -> Vec<Value> {
+    let arena = Allocator::default();
+    let Some(program) = local_import::parse(&arena, path, source) else {
+        return Vec::new();
+    };
+    let analyzed = oxc_semantic::SemanticBuilder::new()
+        .with_check_syntax_error(true)
+        .build(&program);
+    if !analyzed.errors.is_empty() {
         return Vec::new();
     }
-    if !hit
-        .path
-        .to_str()
-        .is_some_and(crate::mcp::valid_source_argument)
-    {
+    let semantic = analyzed.semantic;
+    let attributes = semantic
+        .nodes()
+        .iter()
+        .filter_map(|node| match node.kind() {
+            AstKind::JSXAttribute(attribute)
+                if attribute.name.span().source_text(source) == "onClick" =>
+            {
+                Some(attribute)
+            }
+            _ => None,
+        });
+    let require_properties = matches!(&selection, HandlerSelection::Range(_));
+    let verify =
+        |attribute| verified_action(root, path, source, attribute, &semantic, require_properties);
+    let actions: Vec<_> = match selection {
+        HandlerSelection::Occurrences(matched) => attributes
+            .filter(|attribute| {
+                let name = attribute.name.span();
+                matched.contains(&(name.start as usize..name.end as usize))
+                    && expression(attribute).is_some()
+            })
+            .take(6)
+            .filter_map(verify)
+            .collect(),
+        HandlerSelection::Range(range) => {
+            let mut overlapping = attributes.filter(|attribute| {
+                let span = attribute.span();
+                (span.start as usize) < range.end && range.start < span.end as usize
+            });
+            let Some(attribute) = overlapping.next() else {
+                return Vec::new();
+            };
+            let span = attribute.span();
+            if overlapping.next().is_some()
+                || (span.start as usize) < range.start
+                || span.end as usize > range.end
+            {
+                return Vec::new();
+            }
+            verify(attribute).into_iter().collect()
+        }
+    };
+    if !actions.is_empty() && search::read_source(root, path).as_deref() != Some(source) {
+        return Vec::new();
+    }
+    actions
+}
+
+// Existing search actions are attached to their originating result row.
+pub(crate) fn actions(root: &Path, hit: &search::Hit, occurrences: bool) -> Vec<Value> {
+    if !is_handler_source(&hit.path) {
         return Vec::new();
     }
     let Some(source) = search::read_source(root, &hit.path) else {
@@ -126,122 +335,38 @@ pub(crate) fn actions(root: &Path, hit: &search::Hit, occurrences: bool) -> Vec<
             json!({"query":"onClick","mode":"occurrences","path":hit.path,"limit":10}))}),
         ];
     }
-    let arena = Allocator::default();
-    let Some(program) = local_import::parse(&arena, &hit.path, &source) else {
-        return Vec::new();
-    };
-    let analyzed = oxc_semantic::SemanticBuilder::new()
-        .with_check_syntax_error(true)
-        .build(&program);
-    if !analyzed.errors.is_empty() {
-        return Vec::new();
+    selected_actions(
+        root,
+        &hit.path,
+        &source,
+        HandlerSelection::Occurrences(&hit.matched),
+    )
+}
+
+pub(crate) fn range_connection(
+    root: &Path,
+    path: &Path,
+    source: &str,
+    range: Range<usize>,
+) -> Option<Value> {
+    if !is_handler_source(path) || !source.get(range.clone())?.contains("onClick") {
+        return None;
     }
-    let semantic = analyzed.semantic;
-    let nodes = semantic.nodes();
-    let scoping = semantic.scoping();
-    let mut actions = Vec::new();
-    let mut lookups = 0;
-    for node in nodes.iter() {
-        let AstKind::JSXAttribute(attribute) = node.kind() else {
-            continue;
-        };
-        let name_span = attribute.name.span();
-        if name_span.source_text(&source) != "onClick"
-            || !hit
-                .matched
-                .contains(&(name_span.start as usize..name_span.end as usize))
-        {
-            continue;
-        }
-        let Some(JSXAttributeValue::ExpressionContainer(container)) = &attribute.value else {
-            continue;
-        };
-        let handler = &container.expression;
-        if handler.span().size() as usize > search::MAX_EXCERPT {
-            continue;
-        }
-        if lookups == 6 {
-            break;
-        }
-        lookups += 1;
-        let Some(id) = handler_target(handler, &semantic) else {
-            continue;
-        };
-        let Some(reference) = id.reference_id.get() else {
-            continue;
-        };
-        let Some(symbol) = scoping.get_reference(reference).symbol_id() else {
-            continue;
-        };
-        let declaration = nodes.get_node(scoping.symbol_declaration(symbol));
-        let mut binding = None;
-        let target = match declaration.kind() {
-            AstKind::ImportSpecifier(_) => id,
-            AstKind::VariableDeclarator(d) if d.kind.is_const() => {
-                // Only an immutable simple local binding initialized by a direct
-                // call. Parameters, destructuring, assignments and properties
-                // do not establish this connection.
-                let BindingPattern::BindingIdentifier(_) = &d.id else {
-                    continue;
-                };
-                if scoping
-                    .get_resolved_references(symbol)
-                    .any(|r| r.is_write())
-                {
-                    continue;
-                }
-                let Some(Expression::CallExpression(c)) = &d.init else {
-                    continue;
-                };
-                let Expression::Identifier(callee) = &c.callee else {
-                    continue;
-                };
-                binding = Some(local_import::endpoint(&hit.path, &source, d.span));
-                callee
-            }
-            _ => continue,
-        };
-        let line = 1 + source[..target.span.start as usize]
-            .bytes()
-            .filter(|&b| b == b'\n')
-            .count();
-        let name = target.span.source_text(&source);
-        if !crate::mcp::valid_source_argument(name) {
-            continue;
-        }
-        let args = json!({"path":hit.path,"name":name,"use_line":line});
-        // Reuse the resolver, including its semantic use-site, ambiguity,
-        // configuration and current-byte checks. Navigation alone is not proof.
-        let Ok(resolved) =
-            local_import::resolve(root, &hit.path, name, Some(line), binding.is_some())
-        else {
-            continue;
-        };
-        if resolved["status"] != "resolved"
-            || resolved["use_site"] != local_import::endpoint(&hit.path, &source, target.span())
-        {
-            continue;
-        }
-        let mut action = json!({"reason":"Verified source binding; follow for import and declaration evidence",
-            "matched_attribute":local_import::endpoint(&hit.path,&source,name_span),
-            "handler":local_import::endpoint(&hit.path,&source,handler.span()),
-            "source_use":local_import::endpoint(&hit.path,&source,id.span),
-            "call":call("follow_import",args)});
-        if let Some(binding) = binding {
-            action["local_binding"] = binding;
-            if let Some(evidence) = resolved.get("returned_object") {
-                action["returned_object"] = evidence.clone();
-            }
-        }
-        actions.push(action);
-        if actions.len() == 6 {
-            break;
-        }
-    }
-    if search::read_source(root, &hit.path).as_deref() != Some(&source) {
-        return Vec::new();
-    }
-    actions
+    let mut action = selected_actions(root, path, source, HandlerSelection::Range(range)).pop()?;
+    let returned = action.get_mut("returned_object")?.take();
+    let mut handler = action.get_mut("handler")?.take();
+    let mut binding = action.get_mut("local_binding")?.take();
+    // Handler text and the two local endpoint paths are already in the range response.
+    let fields = handler.as_object_mut()?;
+    fields.remove("path");
+    fields.remove("excerpt");
+    binding.as_object_mut()?.remove("path");
+    Some(json!({
+        "handler": handler,
+        "local_binding": binding,
+        "import": returned.get("import")?,
+        "return": returned.get("return")?,
+    }))
 }
 
 pub(crate) fn retry(args: &Value) -> Value {
@@ -250,4 +375,38 @@ pub(crate) fn retry(args: &Value) -> Value {
         .expect("MCP arguments are an object")
         .remove("include");
     json!({"reason":"No matches within the strict include glob; retry without that filter", "call":call("search_code",args)})
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn range_connection_rejects_stale_snapshot() -> std::io::Result<()> {
+        let root = std::env::temp_dir().join(format!(
+            "astrograph-stale-handler-range-{}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&root)?;
+        let root = root.canonicalize()?;
+        std::fs::create_dir(root.join(".git"))?;
+        let path = Path::new("panel.tsx");
+        let source = "import { controls } from './active';\n\
+                      function Panel() { const ui = controls();\n\
+                      return <button onClick={() => ui.act()}/>; }\n";
+        std::fs::write(
+            root.join("active.ts"),
+            "export function controls() { return { act }; }",
+        )?;
+        std::fs::write(root.join(path), source)?;
+        assert!(range_connection(&root, path, source, 0..source.len()).is_some());
+        // A same-length current edit must invalidate even an otherwise valid
+        // snapshot with unchanged handler and binding coordinates.
+        let edited = source.replace("function Panel", "function Other");
+        std::fs::write(root.join(path), &edited)?;
+        assert!(range_connection(&root, path, source, 0..source.len()).is_none());
+        assert!(range_connection(&root, path, &edited, 0..edited.len()).is_some());
+        std::fs::remove_dir_all(root)?;
+        Ok(())
+    }
 }
