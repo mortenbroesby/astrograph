@@ -3389,8 +3389,8 @@
       "Keep existing name-only callers and callees, source bounds and response bounds. Preserve the old successful handler connection when the optional selection evidence cannot fit. Replay both pinned Restart variants and pass independent review and exact-head CI."
     ],
     "specs": [
-      "openspec/changes/select-exact-callee-declaration/specs/direct-callees/spec.md",
-      "openspec/changes/select-exact-callee-declaration/design.md"
+      "openspec/changes/archive/2026-12-06-select-exact-callee-declaration/specs/direct-callees/spec.md",
+      "openspec/changes/archive/2026-12-06-select-exact-callee-declaration/design.md"
     ],
     "write_roots": [
       "src/call_hierarchy.rs",
