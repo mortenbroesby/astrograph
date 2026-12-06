@@ -164,7 +164,12 @@ fn verified_action(
         return None;
     }
     let args = json!({"path":path,"name":name,"use_line":line});
-    let resolved = local_import::resolve(root, path, name, Some(line), binding.is_some()).ok()?;
+    let member = require_properties
+        .then(|| directly_called_member(handler, id, semantic))
+        .flatten();
+    let resolved =
+        local_import::resolve_member(root, path, name, Some(line), binding.is_some(), member)
+            .ok()?;
     if resolved["status"] != "resolved"
         || resolved["use_site"] != local_import::endpoint(path, source, target.span())
     {
@@ -187,6 +192,55 @@ fn verified_action(
         }
     }
     Some(action)
+}
+
+// A target describes one directly called static property of this exact receiver.
+// Calls in nested callbacks and deeper member chains do not qualify.
+fn directly_called_member<'a>(
+    handler: &JSXExpression<'a>,
+    receiver: &IdentifierReference<'a>,
+    semantic: &oxc_semantic::Semantic<'a>,
+) -> Option<&'a str> {
+    let scoping = semantic.scoping();
+    let symbol = scoping
+        .get_reference(receiver.reference_id.get()?)
+        .symbol_id()?;
+    let mut selected = None;
+    for node in semantic.nodes().iter() {
+        let AstKind::CallExpression(call) = node.kind() else {
+            continue;
+        };
+        if call.optional || !handler.span().contains_inclusive(call.span) {
+            continue;
+        }
+        let Expression::StaticMemberExpression(member) = &call.callee else {
+            continue;
+        };
+        if member.optional {
+            continue;
+        }
+        let Expression::Identifier(id) = &member.object else {
+            continue;
+        };
+        if scoping.get_reference(id.reference_id.get()?).symbol_id() != Some(symbol) {
+            continue;
+        }
+        let owner = semantic.nodes().ancestor_kinds(node.id()).find(|kind| {
+            matches!(
+                kind,
+                AstKind::Function(_) | AstKind::ArrowFunctionExpression(_)
+            )
+        })?;
+        if owner.span() != handler.span() {
+            continue;
+        }
+        let name = member.property.name.as_str();
+        if selected.is_some_and(|previous| previous != name) {
+            return None;
+        }
+        selected = Some(name);
+    }
+    selected
 }
 
 // The resolver has already verified the active return and bounded its excerpt.
@@ -384,12 +438,16 @@ fn range_connection(mut action: Value) -> Option<Value> {
     fields.remove("path");
     fields.remove("excerpt");
     binding.as_object_mut()?.remove("path");
-    Some(json!({
+    let mut connection = json!({
         "handler": handler,
         "local_binding": binding,
         "import": returned.get("import")?,
         "return": returned.get("return")?,
-    }))
+    });
+    if let Some(target) = returned.get("member_target") {
+        connection["member_target"] = target.clone();
+    }
+    Some(connection)
 }
 
 pub(crate) fn retry(args: &Value) -> Value {

@@ -1,11 +1,22 @@
 //! Compact evidence for a deliberately bounded synchronous object factory.
 use oxc_ast::{
     AstKind,
-    ast::{Expression, ObjectPropertyKind, Program, PropertyKind, Statement},
+    ast::{Expression, ObjectExpression, ObjectPropertyKind, Program, PropertyKind, Statement},
 };
+use oxc_semantic::Semantic;
 use oxc_span::{GetSpan, Span};
+
+pub(super) struct ReturnedObject {
+    pub span: Span,
+    pub member: Option<(String, Span)>,
+}
+
 /// Use the same parsed destination as the import resolver.
-pub(super) fn find(program: &Program<'_>, destination: Span) -> Option<Span> {
+pub(super) fn find(
+    program: &Program<'_>,
+    destination: Span,
+    member: Option<&str>,
+) -> Option<ReturnedObject> {
     let analyzed = oxc_semantic::SemanticBuilder::new()
         .with_check_syntax_error(true)
         .build(program);
@@ -62,5 +73,52 @@ pub(super) fn find(program: &Program<'_>, destination: Span) -> Option<Span> {
             return None;
         }
     }
-    Some(returned.span)
+    Some(ReturnedObject {
+        span: returned.span,
+        member: member.and_then(|name| member_target(&analyzed.semantic, object, name)),
+    })
+}
+
+/// Resolve the value in the already verified return using its original lexical scope.
+/// No name-based fallback: only an unwritten local function declaration qualifies.
+fn member_target(
+    semantic: &Semantic<'_>,
+    object: &ObjectExpression<'_>,
+    member: &str,
+) -> Option<(String, Span)> {
+    let mut properties = object
+        .properties
+        .iter()
+        .filter_map(|property| match property {
+            ObjectPropertyKind::ObjectProperty(p)
+                if p.key.static_name().as_deref() == Some(member) =>
+            {
+                Some(p)
+            }
+            _ => None,
+        });
+    let property = properties.next()?;
+    if properties.next().is_some() {
+        return None;
+    }
+    let Expression::Identifier(id) = &property.value else {
+        return None;
+    };
+    let scoping = semantic.scoping();
+    let symbol = scoping.get_reference(id.reference_id.get()?).symbol_id()?;
+    if !scoping.symbol_redeclarations(symbol).is_empty()
+        || scoping
+            .get_resolved_references(symbol)
+            .any(|r| r.is_write())
+    {
+        return None;
+    }
+    let AstKind::Function(function) = semantic.nodes().kind(scoping.symbol_declaration(symbol))
+    else {
+        return None;
+    };
+    if !function.is_function_declaration() || function.body.is_none() {
+        return None;
+    }
+    Some((function.id.as_ref()?.name.to_string(), function.span))
 }

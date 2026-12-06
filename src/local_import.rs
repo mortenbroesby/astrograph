@@ -25,11 +25,17 @@ pub(crate) fn parse<'a>(arena: &'a Allocator, path: &Path, source: &'a str) -> O
 }
 
 pub(crate) fn endpoint(path: &Path, source: &str, span: Span) -> Value {
+    let mut result = coordinates(path, source, span);
+    result["excerpt"] = json!(span.source_text(source));
+    result
+}
+
+fn coordinates(path: &Path, source: &str, span: Span) -> Value {
     let newlines = |s: &str| s.bytes().filter(|&b| b == b'\n').count();
     let first = 1 + newlines(&source[..span.start as usize]);
-    let excerpt = span.source_text(source);
-    json!({"path":path,"start_line":first,"end_line":first+newlines(excerpt),
-        "start_byte":span.start,"end_byte":span.end,"excerpt":excerpt})
+    let last = first + newlines(span.source_text(source));
+    json!({"path":path,"start_line":first,"end_line":last,
+        "start_byte":span.start,"end_byte":span.end})
 }
 
 pub(crate) fn target_path(importer: &Path, specifier: &str) -> Option<PathBuf> {
@@ -233,6 +239,17 @@ pub(crate) fn resolve(
     use_line: Option<usize>,
     include_return: bool,
 ) -> io::Result<Value> {
+    resolve_member(root, path, name, use_line, include_return, None)
+}
+
+pub(crate) fn resolve_member(
+    root: &Path,
+    path: &Path,
+    name: &str,
+    use_line: Option<usize>,
+    include_return: bool,
+    member: Option<&str>,
+) -> io::Result<Value> {
     let paths = walker::discover(root)?;
     if !paths.iter().any(|p| p == path) {
         return Err(io::Error::new(
@@ -321,7 +338,7 @@ pub(crate) fn resolve(
         return Ok(unresolved());
     };
     let returned = include_return
-        .then(|| returned_object::find(&target_program, span))
+        .then(|| returned_object::find(&target_program, span, member))
         .flatten();
     if search::read_source(root, path).as_deref() != Some(&source)
         || search::read_source(root, destination).as_deref() != Some(&target)
@@ -333,8 +350,13 @@ pub(crate) fn resolve(
         result["use_site"] = use_site;
     }
     if let Some(returned) = returned {
-        result["returned_object"] =
-            json!({"import": result["import"], "return": endpoint(destination, &target, returned)});
+        result["returned_object"] = json!({"import": result["import"], "return": endpoint(destination, &target, returned.span)});
+        if let (Some(member), Some((name, span))) = (member, returned.member) {
+            let mut target = coordinates(destination, &target, span);
+            target["member"] = json!(member);
+            target["name"] = json!(name);
+            result["returned_object"]["member_target"] = target;
+        }
     }
     Ok(result)
 }
