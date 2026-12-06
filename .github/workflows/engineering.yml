@@ -93,6 +93,101 @@ jobs:
             npm install --prefix "$client" --ignore-scripts --no-audit --no-fund --no-save @openai/codex@0.162.1
             python3 -B tests/test_codex_launcher.py --live target/debug/astrograph "$client/node_modules/.bin/codex"
           fi
+  native_evidence_scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run_native: ${{ steps.paths.outputs.run_native }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Identify native parser and evidence changes
+        id: paths
+        env:
+          CANDIDATE: ${{ github.event.pull_request.head.sha }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          base="$(git merge-base "$BASE" "$CANDIDATE")"
+          changed="$(git diff --name-only "$base" "$CANDIDATE" -- \
+            Cargo.toml Cargo.lock rust-toolchain.toml .cargo \
+            .github/workflows/engineering.yml src/declarations.rs src/declarations \
+            src/file_outline.rs src/index.rs src/search.rs src/source_range.rs src/walker.rs \
+            src/direct_cli.rs src/mcp.rs src/main.rs \
+            rust/tests/worktrees.py rust/tests/stdio_contract.py rust/tests/declaration_migration_evidence.py \
+            tests/test_file_outline.py benchmarks/mcp_client.py \
+            benchmarks/selected_stdio.py benchmarks/selected_source.py \
+            openspec/changes/share-symbol-declaration-extraction/cases.json)"
+          printf '%s\n' "$changed"
+          if [[ -n "$changed" ]]; then
+            echo "run_native=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_native=false" >> "$GITHUB_OUTPUT"
+          fi
+  native_declaration_evidence:
+    name: Native declaration evidence (${{ matrix.arch }})
+    needs: native_evidence_scope
+    if: needs.native_evidence_scope.outputs.run_native == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      CANDIDATE: ${{ github.event.pull_request.head.sha }}
+      EXPECTED_ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build exact candidate natively
+        id: build
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          test "$(uname -m)" = "$EXPECTED_ARCH"
+          rustc --version --verbose
+          test "$(rustc --version --verbose | sed -n 's/^release: //p')" = 1.90.0
+          RUST_HOST="$(rustc --version --verbose | sed -n 's/^host: //p')"
+          rust_arch="$EXPECTED_ARCH"
+          if [[ "$rust_arch" = arm64 ]]; then rust_arch=aarch64; fi
+          test "$RUST_HOST" = "$rust_arch-apple-darwin"
+          printf 'candidate=%s command="cargo build --locked --release --target %s"\n' "$CANDIDATE" "$RUST_HOST"
+          cargo build --locked --release --target "$RUST_HOST"
+          binary="target/$RUST_HOST/release/astrograph"
+          file "$binary"
+          otool -hv "$binary" | tee "$RUNNER_TEMP/native-header.log"
+          grep -Eq '[[:space:]]EXECUTE[[:space:]]' "$RUNNER_TEMP/native-header.log"
+          test "$(lipo -archs "$binary")" = "$EXPECTED_ARCH"
+          shasum -a 256 "$binary"
+          printf 'binary=%s\nhost=%s\n' "$binary" "$RUST_HOST" >> "$GITHUB_OUTPUT"
+      - name: Replay frozen native contract and declaration projections
+        shell: bash
+        env:
+          BINARY: ${{ steps.build.outputs.binary }}
+        run: |
+          python3 -B rust/tests/stdio_contract.py "$BINARY" | tee "$RUNNER_TEMP/native-stdio.log"
+          grep -Fx 'Matched 31 frozen stdio observations' "$RUNNER_TEMP/native-stdio.log"
+          python3 -B rust/tests/worktrees.py "$BINARY" FileOutlineTests.test_frozen_shared_declaration_projections -v
+      - name: Replay predecessor cache and shifted proof
+        env:
+          BINARY: ${{ steps.build.outputs.binary }}
+          RUST_HOST: ${{ steps.build.outputs.host }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          args=()
+          if [[ "$ARCH" != arm64 ]]; then args+=(--shift-only); fi
+          python3 -B rust/tests/declaration_migration_evidence.py "$BINARY" "$CANDIDATE" "$RUST_HOST" "${args[@]}"
   openspec:
     runs-on: ubuntu-latest
     timeout-minutes: 5
