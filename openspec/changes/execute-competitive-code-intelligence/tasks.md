@@ -129,5 +129,5 @@ As a developer investigating a subsystem, I can browse its current declarations,
 As a developer who knows an exact symbol name, I can choose between definitions across the checkout and open the correct current source.
 
 - [x] 13.1 Verify the TypeScript MCP baseline and reproduce silent omission when a second match exceeds the requested limit.
-- [ ] 13.2 Make exact TypeScript symbol search available through CLI and MCP and expose omitted matches. [Acceptance](../checkout-symbol-search/tasks.md)
-- [ ] 13.3 Extend exact symbol discovery to the existing Python outline scope and verify a linked-checkout edit and same-name methods.
+- [x] 13.2 Make exact TypeScript symbol search available through CLI and MCP and expose omitted matches. The merged replay checked exact source, byte limits, linked edits and installed Codex. [Merged proof](../archive/2026-12-06-checkout-symbol-search/tasks.md)
+- [ ] 13.3 Extend exact symbol discovery and retrieval to the existing Python outline scope and verify a linked-checkout edit and same-name methods. [Python acceptance](../python-symbol-search/tasks.md)

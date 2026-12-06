@@ -1,0 +1,10 @@
+## 1. Find a symbol by exact name across the checkout
+
+- [x] 1.1 Reproduce the CLI gap and hidden duplicate in MCP on current main.
+- [x] 1.2 Reuse the TypeScript declaration search in CLI and MCP and expose explicit omitted-match and incomplete-scan evidence.
+- [x] 1.3 Verify exact intervals, lexical preservation, linked checkout freshness and a wrong-file or shifted-coordinate negative control.
+- [x] 1.4 Verify installed Codex discovery, obtain independent review and replay the merged result. Update the competitive capability inventory.
+
+The merged tree `699fa7e154ec51f5eed09f67dd3bfeb00a640083` matched the independently reviewed candidate. Public CLI and MCP replays found both exact definitions, disclosed omitted matches under result limits and stayed within 320 serialized bytes. Exact source rereads passed after a linked-checkout rename and the shifted-coordinate control failed as expected. Installed Codex found both declarations, disclosed the limit-one omission and reopened the renamed source. No provider inference was dispatched. Persistent and uncached scans agreed at every step. The edited checkout parsed one changed file and reused one unchanged record. The original checkout reused both. All 31 frozen stdio observations matched. [Merged implementation](https://github.com/mortenbroesby/astrograph/pull/535) · [Final hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/47634163090)
+
+The delivery required two implementation attempts and one independent verifier. The initial candidate passed Rust and worktree tests before hosted CI caught drift in the tool description and selection response. The correction restricted match counts and omission metadata to declaration mode and preserved the original schema. The three recorded worker attempts took 18 minutes 34 seconds combined. This excludes CI, external review, supervisor work and waiting. Worker tokens and monetary cost were unavailable. Ordinary agent tool selection remains unverified. [Initial CI result](https://github.com/mortenbroesby/astrograph/actions/runs/47632704875)

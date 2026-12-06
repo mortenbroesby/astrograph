@@ -3532,10 +3532,10 @@
       "Verify installed Codex can discover both definitions by exact name and open the intended current source. Validate the existing product and OpenSpec checks and preserve any limitations. Record post-merge replay separately."
     ],
     "specs": [
-      "openspec/changes/checkout-symbol-search/proposal.md",
-      "openspec/changes/checkout-symbol-search/design.md",
-      "openspec/changes/checkout-symbol-search/tasks.md",
-      "openspec/changes/checkout-symbol-search/specs/exact-declaration/spec.md"
+      "openspec/changes/archive/2026-12-06-checkout-symbol-search/proposal.md",
+      "openspec/changes/archive/2026-12-06-checkout-symbol-search/design.md",
+      "openspec/changes/archive/2026-12-06-checkout-symbol-search/tasks.md",
+      "openspec/changes/archive/2026-12-06-checkout-symbol-search/specs/exact-declaration/spec.md"
     ],
     "write_roots": [
       "src/declarations.rs",
@@ -3548,6 +3548,50 @@
       "docs/retrieval.md",
       "rust/tests/worktrees.py",
       "tests/test_file_outline.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "ship-python-symbol-search",
+    "status": "approved",
+    "depends_on": [
+      "ship-checkout-symbol-search",
+      "outline-known-source-file"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Find and reopen Python symbols from an exact name",
+      "observed_gap": "Python outlines identify class owners and exact source bytes, while exact-name checkout search returns no Python hits and named-file lookup is unresolved.",
+      "developer_benefit": "Find an exact Python function, class or direct method through CLI or MCP and open the correct definition before editing.",
+      "priority": "P1, next language slice in the existing symbol discovery and retrieval story."
+    },
+    "goal": "Extend exact symbol search and retrieval to the existing Python outline scope.",
+    "acceptance": [
+      "Reuse the existing Python parser and outline traversal for module-level functions, classes and direct named methods. Both adapters discover independently labelled same-name methods across the checkout and in the literal file, identify the owners and omit a nested same-name function. Preserve current TypeScript results and exact lexical lookup semantics.",
+      "Return exact source paths, half-open UTF-8 bytes and inclusive lines, including a CRLF and Unicode case. Explicitly disclose omitted matches and incomplete syntax. Verify both checkouts after moving or renaming a definition in one, reopen the chosen source, and reject a wrong-owner or shifted-coordinate result.",
+      "Advertise the Python scope in both relevant MCP descriptions. Keep the existing stdio fixture and verify exact intended schema changes and every other frozen observation. Verify the installed Codex journey without provider inference, run the product gates, and record separate post-merge evidence."
+    ],
+    "specs": [
+      "openspec/changes/python-symbol-search/proposal.md",
+      "openspec/changes/python-symbol-search/design.md",
+      "openspec/changes/python-symbol-search/tasks.md",
+      "openspec/changes/python-symbol-search/specs/exact-declaration/spec.md",
+      "openspec/changes/python-symbol-search/cases.json"
+    ],
+    "write_roots": [
+      "src/declarations.rs",
+      "src/file_outline.rs",
+      "src/direct_cli.rs",
+      "src/mcp.rs",
+      "src/response.rs",
+      "src/search.rs",
+      "src/tools.json",
+      "docs/cli.md",
+      "docs/retrieval.md",
+      "rust/tests/stdio_contract.py",
+      "rust/tests/worktrees.py",
+      "tests/test_codex_launcher.py"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
