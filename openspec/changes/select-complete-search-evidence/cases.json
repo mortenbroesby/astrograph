@@ -1,0 +1,234 @@
+{
+  "source_revisions": {
+    "fastapi": "a64dfbbd21a445288ff583d58e1f646fe6baf3af",
+    "astrograph": "fbef8876c7d42c14b6b0eba0856f5f4566e5f048",
+    "zustand": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b"
+  },
+  "frozen_input_sha256": {
+    "selected": "72592f5551f14248f66fb597d6ef6e7b8c9a6e1c58476a57f29254402f306405",
+    "transfer": "10fb2c465c78ce69985d2ff85307e21157df31735ce6725d664ce5ea116bdcd6"
+  },
+  "result_limit": 3,
+  "response_bytes": 4000,
+  "baseline_binary_sha256": "38ceacb6b52596ce14b693b730f5d4a9b8ba424178dfda82f7a0c4f4ba9b0473",
+  "cases": [
+    {
+      "id": "dataclass-implementation",
+      "repo": "fastapi",
+      "query": "dataclass conversion jsonable encoder",
+      "path": "fastapi/encoders.py",
+      "first": 259,
+      "last": 264,
+      "first_byte": 7836,
+      "last_byte_exclusive": 8042,
+      "source_sha256": "9b63869eaf64f7802571de9440cf2bee2c27f9c8ef25da4e291549b9047af13f",
+      "excerpt_sha256": "11beccf76ecd6d575e70600ec58cd4516ac2e4ba1eaad134e2e76c4c3ba8f7e5",
+      "baseline": {
+        "id": "dataclass-implementation",
+        "located_file": true,
+        "returned_spans": [
+          [
+            253,
+            264
+          ]
+        ],
+        "exact_label_covered": true,
+        "response_bytes": 3203,
+        "paths": [
+          "fastapi/encoders.py",
+          "fastapi/exception_handlers.py",
+          "fastapi/openapi/utils.py"
+        ]
+      }
+    },
+    {
+      "id": "dictionary-filter-behavior",
+      "repo": "fastapi",
+      "query": "sqlalchemy safe exclude none dictionary keys",
+      "path": "fastapi/encoders.py",
+      "first": 288,
+      "last": 297,
+      "first_byte": 8822,
+      "last_byte_exclusive": 9170,
+      "source_sha256": "9b63869eaf64f7802571de9440cf2bee2c27f9c8ef25da4e291549b9047af13f",
+      "excerpt_sha256": "2bc3ba383909f4aca75c4a053ca0be77843f95d5d23c8ace01c38e80b9e36e6f",
+      "baseline": {
+        "id": "dictionary-filter-behavior",
+        "located_file": true,
+        "returned_spans": [
+          [
+            301,
+            312
+          ]
+        ],
+        "exact_label_covered": false,
+        "response_bytes": 3542,
+        "paths": [
+          "fastapi/encoders.py",
+          "fastapi/applications.py",
+          "scripts/sponsors.py"
+        ]
+      }
+    },
+    {
+      "id": "path-literal-expression",
+      "repo": "fastapi",
+      "query": "isinstance(obj, PurePath)",
+      "path": "fastapi/encoders.py",
+      "first": 275,
+      "last": 276,
+      "first_byte": 8382,
+      "last_byte_exclusive": 8440,
+      "source_sha256": "9b63869eaf64f7802571de9440cf2bee2c27f9c8ef25da4e291549b9047af13f",
+      "excerpt_sha256": "e1984af4e8a82dcfa3d75c1537b7a75d3def1df607899890f9d9c8e18db66d09",
+      "baseline": {
+        "id": "path-literal-expression",
+        "located_file": true,
+        "returned_spans": [
+          [
+            265,
+            276
+          ]
+        ],
+        "exact_label_covered": true,
+        "response_bytes": 3196,
+        "paths": [
+          "fastapi/encoders.py",
+          "tests/test_jsonable_encoder.py",
+          "fastapi/_compat/shared.py"
+        ]
+      }
+    },
+    {
+      "id": "range-tests-intent",
+      "repo": "astrograph",
+      "query": "tests source range retry UTF-8 bytes excerpt limit",
+      "path": "tests/test_source_range_retry.py",
+      "first": 61,
+      "last": 67,
+      "first_byte": 2815,
+      "last_byte_exclusive": 3296,
+      "source_sha256": "07a94990d90e7736fef80568df2f27edaa4a352d39db70ef6d51ee88f91b98af",
+      "excerpt_sha256": "fc6fc31d5fc44ec58ab34b4a5042be4735fd7753a87696aa0d9c4dd2d3385127",
+      "baseline": {
+        "id": "range-tests-intent",
+        "located_file": true,
+        "returned_spans": [
+          [
+            61,
+            72
+          ]
+        ],
+        "exact_label_covered": true,
+        "response_bytes": 3205,
+        "paths": [
+          "tests/test_source_range_retry.py",
+          "src/source_range.rs"
+        ]
+      }
+    },
+    {
+      "id": "migration-implementation",
+      "repo": "zustand",
+      "query": "persisted state storage version mismatch migration",
+      "path": "src/middleware/persist.ts",
+      "first": 267,
+      "last": 276,
+      "first_byte": 7776,
+      "last_byte_exclusive": 8176,
+      "source_sha256": "c568a31cf3bdb8cb1df26ff5b6e319a9f25ee4b020378ea0535ba2b1a398357a",
+      "excerpt_sha256": "ac184de95ab9317415e20409e9ad66bc752cb3a00a9465d1fcc5fcb69efd42f5",
+      "baseline": {
+        "id": "migration-implementation",
+        "paths": [
+          "src/middleware/persist.ts",
+          "tests/persistAsync.test.tsx",
+          "tests/persistSync.test.tsx"
+        ],
+        "returned_spans": [
+          [
+            97,
+            108
+          ]
+        ],
+        "exact_label_covered": false,
+        "response_bytes": 3116
+      }
+    },
+    {
+      "id": "hydration-behavior",
+      "repo": "zustand",
+      "query": "how does hydration finish notify listeners after updating state",
+      "path": "src/middleware/persist.ts",
+      "first": 316,
+      "last": 318,
+      "first_byte": 9861,
+      "last_byte_exclusive": 9997,
+      "source_sha256": "c568a31cf3bdb8cb1df26ff5b6e319a9f25ee4b020378ea0535ba2b1a398357a",
+      "excerpt_sha256": "e389944d7a67da1454ca2a7906a774ba70e0c167adab59a3db7d652d7ea31f20",
+      "baseline": {
+        "id": "hydration-behavior",
+        "paths": [
+          "src/middleware/persist.ts",
+          "src/vanilla.ts",
+          "tests/persistSync.test.tsx"
+        ],
+        "returned_spans": [
+          [
+            349,
+            360
+          ]
+        ],
+        "exact_label_covered": false,
+        "response_bytes": 3054
+      }
+    },
+    {
+      "id": "migration-test-intent",
+      "repo": "zustand",
+      "query": "tests async missing migrate function",
+      "path": "tests/persistAsync.test.tsx",
+      "first": 342,
+      "last": 346,
+      "first_byte": 8389,
+      "last_byte_exclusive": 8538,
+      "source_sha256": "27e5da9e85a8179c4422d33eb093c55fe77ecaf5f0f4934c3e97742385946541",
+      "excerpt_sha256": "ceb02b0af3bada939e05bf4227acf9caa3801084f13adf280f919e9f4c7f30a5",
+      "baseline": {
+        "id": "migration-test-intent",
+        "paths": [
+          "tests/persistAsync.test.tsx",
+          "tests/persistSync.test.tsx",
+          "src/middleware/persist.ts"
+        ],
+        "returned_spans": [
+          [
+            301,
+            312
+          ]
+        ],
+        "exact_label_covered": false,
+        "response_bytes": 3138
+      }
+    }
+  ],
+  "manual_counterexample": {
+    "case": "dictionary-filter-behavior",
+    "paths": [
+      "fastapi/encoders.py",
+      "fastapi/applications.py",
+      "scripts/sponsors.py"
+    ],
+    "original_span": [
+      301,
+      312
+    ],
+    "labelled_span": [
+      288,
+      297
+    ],
+    "before_bytes": 3542,
+    "manual_replacement_bytes": 3358,
+    "budget": 4000
+  }
+}

@@ -3245,7 +3245,7 @@
       "Verify an edited linked worktree without changing the original, a wrong-file or escaping-source control, existing file outlines, and installed Codex discovery and navigation. Pass independent verification and exact-head CI before integration."
     ],
     "specs": [
-      "openspec/changes/outline-source-directory/specs/file-outline/spec.md"
+      "openspec/changes/archive/2026-12-06-outline-source-directory/specs/file-outline/spec.md"
     ],
     "write_roots": [
       "src/main.rs",
@@ -3260,6 +3260,38 @@
       "tests/test_directory_outline.py",
       "tests/test_codex_launcher.py",
       "docs/cli.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "select-complete-search-evidence",
+    "status": "approved",
+    "depends_on": [
+      "parse-python-excerpt-boundaries",
+      "outline-source-directory"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Return the relevant condition or implementation in a file search already found",
+      "observed_gap": "FastAPI and Zustand source labels reproduced four correct-file and wrong-excerpt cases. A manual exact replacement recovered the FastAPI condition under the original 4000-byte budget, preserving all three file paths.",
+      "developer_benefit": "Get the current source needed to explain a behavior without guessing another file or range.",
+      "priority": "P1 within-file evidence selection before adjusting lexical ranking. Ordinary Restart citations remain open."
+    },
+    "goal": "Improve exact evidence selection inside the ranked file using the existing shared search path.",
+    "acceptance": [
+      "At the frozen three-hit and 4000-byte limits, recover the full independently labelled FastAPI filter condition and at least one of the held-out Zustand source spans. Preserve successful dataclass, literal expression, and explicit test-intent controls. Keep the same ranked file paths for these cases and record every miss.",
+      "Return one bounded whole excerpt from exact current source. Verify path, UTF-8 bytes, inclusive lines and half-open byte offsets in both adapters. Preserve literal queries and source coverage, including two linked worktrees and edited persistent or cold source.",
+      "Verify the original miss and an incorrect-source control against the same oracle. Pass independent review and exact-head CI. Record measured source coverage without claiming agent effectiveness or comparative cost."
+    ],
+    "specs": [
+      "openspec/changes/select-complete-search-evidence/specs/search-source-coverage/spec.md",
+      "openspec/changes/select-complete-search-evidence/cases.json"
+    ],
+    "write_roots": [
+      "src/search.rs",
+      "rust/tests/worktrees.py",
+      "tests/test_lexical_excerpt_selection.py"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800

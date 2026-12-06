@@ -61,7 +61,9 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **File outlines.** The merged CLI and MCP can outline a known JS/TS or Python file and open a selected symbol by exact range. [Verified delivery](../openspec/changes/archive/2026-12-06-outline-known-source-file/tasks.md)
 
-**Directory outlines.** The next navigation story is to find declarations when only a directory is known. Start with the existing JS/TS and Python outline coverage and open any selected row by exact source range. [Directory outline story](../openspec/changes/outline-source-directory/tasks.md)
+**Directory outlines.** CLI and MCP now browse JS/TS and Python declarations by directory or checkout root. Open a row by exact source range. The merged replay checked same-named declarations and edits in linked worktrees. [Directory outline proof](../openspec/changes/archive/2026-12-06-outline-source-directory/tasks.md)
+
+**Within-file search evidence.** The next product increment addresses correct-file searches with incomplete excerpts. Start with the pinned FastAPI filtering condition and held-out Zustand evidence. Keep ranked paths and response bounds fixed. [Excerpt selection story](../openspec/changes/select-complete-search-evidence/tasks.md)
 
 **Verified references.** CLI and MCP can open callback and value uses of selected JS/TS functions, including supported direct imports. The Express and retargeted checkout replays passed on merged main. [Verified delivery](../openspec/changes/archive/2026-12-06-find-verified-symbol-references/tasks.md)
 
