@@ -57,7 +57,7 @@ The bounded composition diagnostic recovered the same two bindings on both proje
 
 The CLI, MCP and shell preflight stopped before the cost comparison. The later held-out control trial narrowed the gap further. All four available Codex sessions searched Astrograph first and then used shell. None cited the complete chain from control to state. [Interface preflight](../benchmarks/native-cli-trial/README.md) · [Held-out controls](../benchmarks/frontend-lab/trace-held-out-controls/results.md)
 
-**Downstream answer-quality check.** The earlier ordinary sessions cited two and zero of six Restart facts and received zero connections in their broad reads. Bass cited four of five. The merged reader now returns two and one independently verified connections in the same original and edited ranges. Keep ordinary answer citation completeness open. [Earlier accepted result](https://github.com/mortenbroesby/astrograph/pull/501) · [Merged range implementation](https://github.com/mortenbroesby/astrograph/pull/503)
+**Downstream answer-quality check.** The earlier ordinary sessions cited two and zero of six Restart facts and received zero connections in their broad reads. Bass cited four of five. The merged reader now returns two and one independently verified connections in the same original and edited ranges. The next check reuses the ordinary original Restart, edited Restart, and original Bass scenarios to score final citations and actual tool delivery. [Earlier accepted result](https://github.com/mortenbroesby/astrograph/pull/501) · [Merged range implementation](https://github.com/mortenbroesby/astrograph/pull/503)
 
 **File outlines.** The merged CLI and MCP can outline a known JS/TS or Python file and open a selected symbol by exact range. [Verified delivery](../openspec/changes/archive/2026-12-06-outline-known-source-file/tasks.md)
 
@@ -65,6 +65,6 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Verified call paths.** Follow two selected functions through exact current call sites. The merged replay covered the edit-chain pilot and a retargeted import with byte-identical peers. [Call-path evidence](../openspec/changes/archive/2026-12-06-trace-verified-call-path/tasks.md)
 
-**Next navigation capability.** Start from the function you plan to change and discover the direct and second-hop callers that can reach it. [Call-impact tasks](../openspec/changes/find-bounded-call-impact/tasks.md)
+**Bounded call impact.** From a selected JS/TS function, find direct and second-hop callers and inspect exact current evidence. The merged replay covered a live import retarget and distinct declarations with identical symbol IDs. [Call-impact evidence](../openspec/changes/archive/2026-12-06-find-bounded-call-impact/tasks.md)
 
 The strategic intakes [#314](https://github.com/mortenbroesby/astrograph/issues/314) and [#354](https://github.com/mortenbroesby/astrograph/issues/354) share this outcome. Broader resolution follows a demonstrated gap in the supported syntax. [Binding infrastructure](../engineering/backlog/231.md)
