@@ -483,10 +483,10 @@ class WorktreeSearchTests(unittest.TestCase):
                 self.assertEqual(result['source_coverage'], 'partial')
                 self.assertNotIn('match_count', result)
             (self.left / 'large.ts').unlink()
-            # Selection mode shares omission metadata and retains current-source handles.
+            # Selection mode retains its frozen payload and current-source handles.
             selected = left.result('search_code', dict(query='settleOrder', mode='selections', limit=1))
-            self.assertEqual(selected['structuredContent']['match_count'], 3)
-            self.assertTrue(selected['structuredContent']['hits_omitted'])
+            self.assertNotIn('match_count', selected['structuredContent'])
+            self.assertNotIn('hits_omitted', selected['structuredContent'])
             row, = selected['structuredContent']['hits']
             opened = left.call('read_selected', dict(handle=row['handle']))
             self.assertEqual(opened['status'], 'current')

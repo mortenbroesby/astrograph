@@ -300,7 +300,7 @@ pub(crate) fn search(
     let mut result = SearchResult {
         hits: Vec::new(),
         partial: false,
-        declaration_matches: Some(0),
+        declaration_matches: None,
         occurrences_omitted: false,
     };
     for path in paths {
@@ -377,7 +377,7 @@ pub(crate) fn search(
                 });
             }
         }
-        if found > 0 {
+        if result.hits.len() > previous || (!select && found > 0) {
             if read_source(root, &path).as_deref() != Some(&source) {
                 result.hits.truncate(previous);
                 result.partial = true;
@@ -403,7 +403,8 @@ pub(crate) fn search(
     if std::env::var_os("ASTROGRAPH_INDEX_STATS").as_deref() == Some(std::ffi::OsStr::new("1")) {
         eprintln!("astrograph declarations parsed={parsed} reused={reused}");
     }
-    result.declaration_matches = Some(match_count);
+    // Selection handles retain their frozen payload; only declarations publish counts.
+    result.declaration_matches = (!select).then_some(match_count);
     Ok(result)
 }
 

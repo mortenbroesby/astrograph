@@ -67,9 +67,11 @@ that starts at its name. An import alias or call site needs a lexical search.
 Files with syntax errors and matching declarations over 4096 bytes
 yield partial coverage. A complete scan reports `match_count` before row and byte
 limits. `hits_omitted` discloses dropped matches and `budget_truncated` identifies
-serialized byte omissions. Partial scans omit the exact count. One retained hit under partial coverage leaves uniqueness unverified. A complete missing-name search reports zero.
-Exact excerpts and coordinates always stay together when whole rows are dropped.
-The same result budget applies in either mode.
+serialized byte omissions. Partial scans omit the exact count. One retained hit
+under partial coverage leaves uniqueness unverified. A complete missing-name
+search reports zero. Exact excerpts and coordinates stay together when whole rows
+are dropped. Use declaration mode to assess ambiguity. MCP publishes match
+counts and omissions in `structuredContent` alongside the hit rows.
 
 When you know the file and declared name, use
 `find_declaration({"path":"routes/[id].ts","name":"load"})` in a current source
