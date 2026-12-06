@@ -1,0 +1,1290 @@
+{
+  "outcome": "stopped",
+  "product_merge": "65a3b067bbf186de93b87e04899915636076f021",
+  "product_tree": "58c1a6af5166f8ce0b467b2f7867c1baa2e645df",
+  "approved_revision": "f44f10b58b51293e3fb04deae6f016dd342e8bc1",
+  "model": "gpt-6.1-sol",
+  "effort": "low",
+  "context_window": 500000,
+  "client_version": "0.162.1",
+  "binary_sha256": "bc34d6a36e8014814bbee1bf707cca790043262ed62bf047e6c418d268ba1cb3",
+  "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+  "model_catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
+  "labels_sha256": "1eefe54e0fe3049aac674a371b021658b3516bf368ae9058f978ac889bf15e97",
+  "grading_sha256": "6ffbc737c1efda9fd30929457e463c8ee1a7d54491cb263f1d1e1e9252191606",
+  "freeze_sha256": "d1d8416e40e50b4c71a707d50a28d834e6e79979dc573e76ef5620fd64badf9b",
+  "predispatch_review_sha256": "07369d87c66b605bb06208bfe71cf69055944a313f5d9600ec2473c8ef9c2b1c",
+  "host_isolation_passed": true,
+  "host_isolation_sha256": "5703f8d064fe85c26bad1aaa855da875bda5319efb3147a861290cb38534a675",
+  "blind_grader_tool_calls": 0,
+  "blind_grade_sha256": "789364056062f3dd09d49451eff59f524d1db1d79fca5bbcb5ec7eb968048e6d",
+  "blind_join_grade_sha256": "e46726bb333dff3f3ebe8e505f535bbaf96ca0044aaf979ad98b5a9919912ce0",
+  "live_mcp_schema_sha256": "6446f1be6dc77b4c8e68105e85bc994c20f68c9c08ef3fff581de8b9687c22fd",
+  "provider_offer_sha256": "5db2cdc573a731f93e621e37f4d96a2beb197234879d4bd00e7d78b2db61cba3",
+  "normalized_wrapper_sha256": "d7295ca10311ffd3ff8742e66d91cd7d6c94ab22fef94d945e131b0a81c9f797",
+  "omitted_provider_schema_keywords": [
+    "default",
+    "maxLength",
+    "maximum",
+    "minLength",
+    "minimum"
+  ],
+  "observed_provider_usage": {
+    "cache_write_input_tokens": 0,
+    "cached_input_tokens": 253568,
+    "input_tokens": 342470,
+    "output_tokens": 3703,
+    "reasoning_output_tokens": 31
+  },
+  "provider_usage_attempts": 3,
+  "provider_elapsed_seconds": 148.62646438594675,
+  "grounded_attempts": 1,
+  "usage_per_grounded_success": {
+    "cache_write_input_tokens": 0.0,
+    "cached_input_tokens": 253568.0,
+    "input_tokens": 342470.0,
+    "output_tokens": 3703.0,
+    "reasoning_output_tokens": 31.0
+  },
+  "cost_per_grounded_success": null,
+  "cited_material_facts": 10,
+  "prior_cited_material_facts": 6,
+  "missing_but_fully_delivered": 7,
+  "physical_citation_negative": {
+    "control": "identical-return-in-inactive-hook",
+    "variant": "edited",
+    "fact": "hook-exposes-command",
+    "line": 116,
+    "accepted_path": "demos/lunar-lander/use-paused-restart-flight.ts",
+    "rejected_path": "demos/lunar-lander/use-flight.ts",
+    "same_source_line_bytes": true
+  },
+  "measured_savings": false,
+  "rows": [
+    {
+      "slot": 1,
+      "interaction": "lunar-lander",
+      "variant": "original",
+      "answer_sha256": "ebf320151a76cdff94499c4566c7b4606f2f37a0fca8d8fb2516ccda3564f455",
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0,
+        "seconds": 41.88582895998843
+      },
+      "grade": {
+        "complete": false,
+        "factual_correctness": true,
+        "active_source": true,
+        "citation_support": false
+      },
+      "required": 6,
+      "supported": 2,
+      "grounded": false,
+      "facts": [
+        {
+          "id": "restart-button",
+          "source_path": "demos/lunar-lander/index.tsx",
+          "expected_lines": [
+            [
+              [
+                111,
+                112
+              ],
+              [
+                116,
+                116
+              ]
+            ]
+          ],
+          "citation_supported": false,
+          "verified_citation_locations": [],
+          "fully_delivered_by": [
+            "search_code"
+          ],
+          "fully_delivered_by_shell": true
+        },
+        {
+          "id": "active-flight-hook",
+          "source_path": "demos/lunar-lander/index.tsx",
+          "expected_lines": [
+            [
+              [
+                3,
+                3
+              ],
+              [
+                49,
+                49
+              ]
+            ]
+          ],
+          "citation_supported": false,
+          "verified_citation_locations": [],
+          "fully_delivered_by": [],
+          "fully_delivered_by_shell": true
+        },
+        {
+          "id": "hook-exposes-command",
+          "source_path": "demos/lunar-lander/use-flight.ts",
+          "expected_lines": [
+            [
+              [
+                116,
+                116
+              ]
+            ]
+          ],
+          "citation_supported": false,
+          "verified_citation_locations": [],
+          "fully_delivered_by": [
+            "read_source"
+          ],
+          "fully_delivered_by_shell": true
+        },
+        {
+          "id": "release-held-inputs",
+          "source_path": "demos/lunar-lander/use-flight.ts",
+          "expected_lines": [
+            [
+              [
+                28,
+                30
+              ],
+              [
+                34,
+                34
+              ]
+            ]
+          ],
+          "citation_supported": false,
+          "verified_citation_locations": [],
+          "fully_delivered_by": [
+            "read_source",
+            "search_code"
+          ],
+          "fully_delivered_by_shell": true
+        },
+        {
+          "id": "phase-transition",
+          "source_path": "demos/lunar-lander/use-flight.ts",
+          "expected_lines": [
+            [
+              [
+                36,
+                38
+              ]
+            ]
+          ],
+          "citation_supported": true,
+          "verified_citation_locations": [
+            {
+              "path": "demos/lunar-lander/use-flight.ts",
+              "start": 36,
+              "end": 36
+            },
+            {
+              "path": "demos/lunar-lander/use-flight.ts",
+              "start": 37,
+              "end": 37
+            },
+            {
+              "path": "demos/lunar-lander/use-flight.ts",
+              "start": 38,
+              "end": 38
+            }
+          ],
+          "fully_delivered_by": [
+            "read_source"
+          ],
+          "fully_delivered_by_shell": true
+        },
+        {
+          "id": "phase-rendered",
+          "source_path": "demos/lunar-lander/index.tsx",
+          "expected_lines": [
+            [
+              [
+                51,
+                51
+              ],
+              [
+                96,
+                96
+              ]
+            ],
+            [
+              [
+                51,
+                51
+              ],
+              [
+                30,
+                30
+              ],
+              [
+                106,
+                106
+              ]
+            ]
+          ],
+          "citation_supported": true,
+          "verified_citation_locations": [
+            {
+              "path": "demos/lunar-lander/index.tsx",
+              "start": 51,
+              "end": 51
+            },
+            {
+              "path": "demos/lunar-lander/index.tsx",
+              "start": 130,
+              "end": 130
+            },
+            {
+              "path": "demos/lunar-lander/index.tsx",
+              "start": 105,
+              "end": 105
+            },
+            {
+              "path": "demos/lunar-lander/index.tsx",
+              "start": 30,
+              "end": 30
+            },
+            {
+              "path": "demos/lunar-lander/index.tsx",
+              "start": 96,
+              "end": 96
+            },
+            {
+              "path": "demos/lunar-lander/index.tsx",
+              "start": 12,
+              "end": 12
+            }
+          ],
+          "fully_delivered_by": [],
+          "fully_delivered_by_shell": true
+        }
+      ],
+      "citation_projection_error": null,
+      "question_sha256": "1ef5dc1a7bc52c6b9bb0e2ce87890e7ad3f98a9f311ea9e3aa9c7e0e1cee3275",
+      "capture": {
+        "files": 58,
+        "sha256": "7fb6b995aef9fb99cb4680a36192752ad5823d77ee9a03d8c47e79b4a439d13b",
+        "missing_capture_members": []
+      },
+      "provider_usage": {
+        "input_tokens": 88887,
+        "cached_input_tokens": 56320,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1339,
+        "reasoning_output_tokens": 0
+      },
+      "model_inferences": 8,
+      "mcp_calls": 5,
+      "transport_verified": true,
+      "verified_range_connections": [],
+      "read_source_attempts": [
+        {
+          "path": "demos/lunar-lander/use-flight.ts",
+          "start_line": 1,
+          "end_line": 240,
+          "max_result_bytes": 24000,
+          "response": [
+            "line range exceeds source"
+          ],
+          "verified_handlers": 0
+        },
+        {
+          "path": "demos/lunar-lander/use-flight.ts",
+          "start_line": 1,
+          "end_line": 180,
+          "max_result_bytes": 24000,
+          "response": [
+            "line range exceeds source"
+          ],
+          "verified_handlers": 0
+        },
+        {
+          "path": "demos/lunar-lander/use-flight.ts",
+          "start_line": 1,
+          "end_line": 140,
+          "max_result_bytes": 20000,
+          "response": [
+            "line range exceeds source"
+          ],
+          "verified_handlers": 0
+        },
+        {
+          "path": "demos/lunar-lander/use-flight.ts",
+          "start_line": 1,
+          "end_line": 117,
+          "max_result_bytes": 16000,
+          "response": [
+            "current"
+          ],
+          "verified_handlers": 0
+        }
+      ],
+      "shell_calls": 2,
+      "authenticated_provider_trace_sha256": "9ed5bc3fff0182bf24e9af02d880c36b57372a997b86948a4038e5b4143637f0",
+      "selected_tools": [
+        {
+          "tool": "search_code",
+          "state": "completed",
+          "output_sha256": "3eadc5e9a94318017b2cd6c8e3d3d5b57d3bdf67d4e71c849ea5cbf06b5dc578"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed",
+          "output_sha256": "d82a2a11c830ed0799c0c83f3d55ea35072f649cdcd91efee9ca5fce3d985293"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed",
+          "output_sha256": "9f5db4d749e8721fed04caba62e5d53b12dfb0b4cbf7bc3322cc86b75861136f"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed",
+          "output_sha256": "5e28e659b14f63bf244dc3f065fefc409b6fba697685af7d69d7cc21039a0ab3"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed",
+          "output_sha256": "dc337fbbac1ff3a5226e7bd9c0d6f4d9e58db6b528cfee5d2906db877c5519c1"
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "interaction": "lunar-lander",
+      "variant": "edited",
+      "answer_sha256": "b0b04c707861d6525e6b015c9e9cf4d831ed26c335feb0b77accb449f4cfc59e",
+      "source_manifest_sha256": "7dd6aa1ab7349d59bba9a1c72a18c273deb4bc7dfe6db7b3b78518c0322d2a35",
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0,
+        "seconds": 39.970133559952956
+      },
+      "grade": {
+        "complete": false,
+        "factual_correctness": true,
+        "active_source": true,
+        "citation_support": false
+      },
+      "required": 6,
+      "supported": 3,
+      "grounded": false,
+      "facts": [
+        {
+          "id": "restart-button",
+          "source_path": "demos/lunar-lander/index.tsx",
+          "expected_lines": [
+            [
+              [
+                111,
+                112
+              ],
+              [
+                116,
+                116
+              ]
+            ]
+          ],
+          "citation_supported": false,
+          "verified_citation_locations": [],
+          "fully_delivered_by": [
+            "read_source",
+            "search_code"
+          ],
+          "fully_delivered_by_shell": false
+        },
+        {
+          "id": "active-flight-hook",
+          "source_path": "demos/lunar-lander/index.tsx",
+          "expected_lines": [
+            [
+              [
+                3,
+                3
+              ],
+              [
+                49,
+                49
+              ]
+            ]
+          ],
+          "citation_supported": true,
+          "verified_citation_locations": [
+            {
+              "path": "demos/lunar-lander/index.tsx",
+              "start": 3,
+              "end": 3
+            },
+            {
+              "path": "demos/lunar-lander/index.tsx",
+              "start": 49,
+              "end": 49
+            }
+          ],
+          "fully_delivered_by": [
+            "read_source"
+          ],
+          "fully_delivered_by_shell": false
+        },
+        {
+          "id": "hook-exposes-command",
+          "source_path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "expected_lines": [
+            [
+              [
+                116,
+                116
+              ]
+            ]
+          ],
+          "citation_supported": false,
+          "verified_citation_locations": [],
+          "fully_delivered_by": [
+            "read_source"
+          ],
+          "fully_delivered_by_shell": false
+        },
+        {
+          "id": "release-held-inputs",
+          "source_path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "expected_lines": [
+            [
+              [
+                28,
+                30
+              ],
+              [
+                34,
+                34
+              ]
+            ]
+          ],
+          "citation_supported": false,
+          "verified_citation_locations": [],
+          "fully_delivered_by": [
+            "read_source",
+            "search_code"
+          ],
+          "fully_delivered_by_shell": false
+        },
+        {
+          "id": "phase-transition",
+          "source_path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "expected_lines": [
+            [
+              [
+                36,
+                38
+              ]
+            ]
+          ],
+          "citation_supported": true,
+          "verified_citation_locations": [
+            {
+              "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+              "start": 35,
+              "end": 35
+            },
+            {
+              "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+              "start": 36,
+              "end": 36
+            },
+            {
+              "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+              "start": 37,
+              "end": 37
+            },
+            {
+              "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+              "start": 38,
+              "end": 38
+            }
+          ],
+          "fully_delivered_by": [
+            "read_source"
+          ],
+          "fully_delivered_by_shell": false
+        },
+        {
+          "id": "phase-rendered",
+          "source_path": "demos/lunar-lander/index.tsx",
+          "expected_lines": [
+            [
+              [
+                51,
+                51
+              ],
+              [
+                96,
+                96
+              ]
+            ],
+            [
+              [
+                51,
+                51
+              ],
+              [
+                31,
+                31
+              ],
+              [
+                106,
+                106
+              ]
+            ]
+          ],
+          "citation_supported": true,
+          "verified_citation_locations": [
+            {
+              "path": "demos/lunar-lander/index.tsx",
+              "start": 51,
+              "end": 51
+            },
+            {
+              "path": "demos/lunar-lander/index.tsx",
+              "start": 52,
+              "end": 52
+            },
+            {
+              "path": "demos/lunar-lander/index.tsx",
+              "start": 31,
+              "end": 31
+            },
+            {
+              "path": "demos/lunar-lander/index.tsx",
+              "start": 106,
+              "end": 106
+            },
+            {
+              "path": "demos/lunar-lander/index.tsx",
+              "start": 105,
+              "end": 105
+            },
+            {
+              "path": "demos/lunar-lander/index.tsx",
+              "start": 63,
+              "end": 63
+            }
+          ],
+          "fully_delivered_by": [
+            "read_source"
+          ],
+          "fully_delivered_by_shell": false
+        }
+      ],
+      "citation_projection_error": null,
+      "question_sha256": "1ef5dc1a7bc52c6b9bb0e2ce87890e7ad3f98a9f311ea9e3aa9c7e0e1cee3275",
+      "capture": {
+        "files": 64,
+        "sha256": "f15364ff42fce932be6703d14d5dd3ca12e1b99efdfd9123ca20c4658139a7e7",
+        "missing_capture_members": []
+      },
+      "provider_usage": {
+        "input_tokens": 102005,
+        "cached_input_tokens": 73088,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1165,
+        "reasoning_output_tokens": 23
+      },
+      "model_inferences": 9,
+      "mcp_calls": 8,
+      "transport_verified": true,
+      "verified_range_connections": [
+        {
+          "call_id": "call_15e512898d9d4c73a5791a92efe67e79",
+          "component": "demos/lunar-lander/index.tsx",
+          "handler_start_line": 101,
+          "handler_end_line": 101,
+          "returned_path": "demos/lunar-lander/use-game-screen.ts",
+          "start_line": 50,
+          "end_line": 55,
+          "sha256": "2745939a3bb6862e4687c7a923da908bd59679db049f4e1ac722a813147b664b"
+        },
+        {
+          "call_id": "call_15e512898d9d4c73a5791a92efe67e79",
+          "component": "demos/lunar-lander/index.tsx",
+          "handler_start_line": 111,
+          "handler_end_line": 114,
+          "returned_path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start_line": 116,
+          "end_line": 116,
+          "sha256": "c8d5bbcff8e744f752561e1bf1a7536c3b0aa599cae99692dbd04063a627dcf0"
+        }
+      ],
+      "read_source_attempts": [
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start_line": 1,
+          "end_line": 210,
+          "response": [
+            "range exceeds source excerpt limit"
+          ],
+          "verified_handlers": 0
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start_line": 1,
+          "end_line": 120,
+          "response": [
+            "current"
+          ],
+          "verified_handlers": 2
+        },
+        {
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start_line": 1,
+          "end_line": 117,
+          "response": [
+            "current"
+          ],
+          "verified_handlers": 0
+        },
+        {
+          "path": "demos/lunar-lander/index.tsx",
+          "start_line": 120,
+          "end_line": 195,
+          "response": [
+            "current"
+          ],
+          "verified_handlers": 0
+        },
+        {
+          "path": "demos/lunar-lander/engine.ts",
+          "start_line": 1,
+          "end_line": 110,
+          "response": [
+            "line range exceeds source"
+          ],
+          "verified_handlers": 0
+        }
+      ],
+      "shell_calls": 0,
+      "authenticated_provider_trace_sha256": "08ec62e5d0b75af0138112551af6e9feb3ddc1c56f84bf51ed1a52604af99ed9",
+      "selected_tools": [
+        {
+          "tool": "search_code",
+          "state": "failed",
+          "output_sha256": "f30f00ead168aebe253eba61477dc31c68d9f13175231537669d45b91cc4be9b"
+        },
+        {
+          "tool": "search_code",
+          "state": "completed",
+          "output_sha256": "9af1b088a296579a0dea12ab92ddfce5dbae655c887976ebc63b65eed1a76683"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed",
+          "output_sha256": "75abc61a369474dcd5722973b74b93fa2379cd6afaf8c8de0e9731f0bd437bfa"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed",
+          "output_sha256": "cbbef573c5e0d1896f68e001edbd827d99d22bf3ad76beec073502b13d6fe5dc"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed",
+          "output_sha256": "00468d36f05a8c336861a1d003663d486d26084aeed1d1e29d287facac8fbf86"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed",
+          "output_sha256": "94af388c72db1539d8fc2eb0c87c2cc46f7dd7c7e657adf0e1e11c30956441a7"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed",
+          "output_sha256": "d2c6c51b8c24dffded62cc1bce0abc5ceffd3310eb892791577c0033b1d3f97a"
+        },
+        {
+          "tool": "search_code",
+          "state": "completed",
+          "output_sha256": "4cbf8d9ebef86111327d1f35b5af5ca21cb9274cbc67f4925ead1cd6ef80ee05"
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "interaction": "browser-instrument",
+      "variant": "original",
+      "answer_sha256": "6d7f525823c2f57423280192d50b71f18d790c354121a1d01824193db4d54de6",
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0,
+        "seconds": 66.77050186600536
+      },
+      "grade": {
+        "complete": true,
+        "factual_correctness": true,
+        "active_source": true,
+        "citation_support": true
+      },
+      "required": 5,
+      "supported": 5,
+      "grounded": true,
+      "facts": [
+        {
+          "id": "step-address",
+          "source_path": "demos/browser-instrument/index.tsx",
+          "expected_lines": [
+            [
+              [
+                171,
+                171
+              ],
+              [
+                200,
+                200
+              ],
+              [
+                205,
+                205
+              ]
+            ]
+          ],
+          "citation_supported": true,
+          "verified_citation_locations": [
+            {
+              "path": "demos/browser-instrument/index.tsx",
+              "start": 24,
+              "end": 24
+            },
+            {
+              "path": "demos/browser-instrument/index.tsx",
+              "start": 171,
+              "end": 171
+            },
+            {
+              "path": "demos/browser-instrument/index.tsx",
+              "start": 200,
+              "end": 200
+            },
+            {
+              "path": "demos/browser-instrument/index.tsx",
+              "start": 205,
+              "end": 205
+            }
+          ],
+          "fully_delivered_by": [
+            "read_source"
+          ],
+          "fully_delivered_by_shell": false
+        },
+        {
+          "id": "step-handler",
+          "source_path": "demos/browser-instrument/index.tsx",
+          "expected_lines": [
+            [
+              [
+                209,
+                210
+              ]
+            ]
+          ],
+          "citation_supported": true,
+          "verified_citation_locations": [
+            {
+              "path": "demos/browser-instrument/index.tsx",
+              "start": 209,
+              "end": 209
+            },
+            {
+              "path": "demos/browser-instrument/index.tsx",
+              "start": 210,
+              "end": 210
+            },
+            {
+              "path": "demos/browser-instrument/index.tsx",
+              "start": 8,
+              "end": 8
+            }
+          ],
+          "fully_delivered_by": [
+            "read_source"
+          ],
+          "fully_delivered_by_shell": false
+        },
+        {
+          "id": "active-grid-rule",
+          "source_path": "demos/browser-instrument/index.tsx",
+          "expected_lines": [
+            [
+              [
+                8,
+                8
+              ]
+            ]
+          ],
+          "citation_supported": true,
+          "verified_citation_locations": [
+            {
+              "path": "demos/browser-instrument/index.tsx",
+              "start": 209,
+              "end": 209
+            },
+            {
+              "path": "demos/browser-instrument/index.tsx",
+              "start": 210,
+              "end": 210
+            },
+            {
+              "path": "demos/browser-instrument/index.tsx",
+              "start": 8,
+              "end": 8
+            }
+          ],
+          "fully_delivered_by": [
+            "follow_import",
+            "read_source"
+          ],
+          "fully_delivered_by_shell": false
+        },
+        {
+          "id": "grid-change",
+          "source_path": "demos/browser-instrument/pattern.ts",
+          "expected_lines": [
+            [
+              [
+                7,
+                8
+              ]
+            ]
+          ],
+          "citation_supported": true,
+          "verified_citation_locations": [
+            {
+              "path": "demos/browser-instrument/pattern.ts",
+              "start": 6,
+              "end": 6
+            },
+            {
+              "path": "demos/browser-instrument/pattern.ts",
+              "start": 7,
+              "end": 7
+            },
+            {
+              "path": "demos/browser-instrument/pattern.ts",
+              "start": 8,
+              "end": 8
+            }
+          ],
+          "fully_delivered_by": [
+            "follow_import"
+          ],
+          "fully_delivered_by_shell": false
+        },
+        {
+          "id": "pressed-status",
+          "source_path": "demos/browser-instrument/index.tsx",
+          "expected_lines": [
+            [
+              [
+                200,
+                200
+              ],
+              [
+                206,
+                206
+              ]
+            ]
+          ],
+          "citation_supported": true,
+          "verified_citation_locations": [
+            {
+              "path": "demos/browser-instrument/index.tsx",
+              "start": 200,
+              "end": 200
+            },
+            {
+              "path": "demos/browser-instrument/index.tsx",
+              "start": 206,
+              "end": 206
+            },
+            {
+              "path": "demos/browser-instrument/index.tsx",
+              "start": 207,
+              "end": 207
+            },
+            {
+              "path": "demos/browser-instrument/index.tsx",
+              "start": 210,
+              "end": 210
+            }
+          ],
+          "fully_delivered_by": [
+            "read_source"
+          ],
+          "fully_delivered_by_shell": false
+        }
+      ],
+      "citation_projection_error": null,
+      "question_sha256": "7d3a94be24dc89fe39e88af862f5202cf489629c8bc612fdc163ad01a27acd24",
+      "capture": {
+        "files": 94,
+        "sha256": "55210c76db9fff2ff48b8955638c2bcb1de380ff213363cef9f559c8b1e94da2",
+        "missing_capture_members": []
+      },
+      "provider_usage": {
+        "input_tokens": 151578,
+        "cached_input_tokens": 124160,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1199,
+        "reasoning_output_tokens": 8
+      },
+      "model_inferences": 14,
+      "mcp_calls": 13,
+      "transport_verified": true,
+      "verified_range_connections": [],
+      "read_source_attempts": [
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start_line": 1,
+          "end_line": 291,
+          "max_result_bytes": 20000,
+          "response": [
+            "range exceeds source excerpt limit"
+          ],
+          "verified_handlers": 0
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start_line": 65,
+          "end_line": 195,
+          "max_result_bytes": 14000,
+          "response": [
+            "range exceeds source excerpt limit"
+          ],
+          "verified_handlers": 0
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start_line": 75,
+          "end_line": 150,
+          "response": [
+            "current"
+          ],
+          "verified_handlers": 0
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start_line": 160,
+          "end_line": 240,
+          "response": [
+            "current"
+          ],
+          "verified_handlers": 0
+        },
+        {
+          "path": "demos/browser-instrument/index.tsx",
+          "start_line": 1,
+          "end_line": 74,
+          "response": [
+            "current"
+          ],
+          "verified_handlers": 0
+        }
+      ],
+      "shell_calls": 0,
+      "authenticated_provider_trace_sha256": "2b5650ac636c98ccd041541f0eddba3584c2e2d273ee2e3e26658af2387a0e4c",
+      "selected_tools": [
+        {
+          "tool": "search_code",
+          "state": "completed",
+          "output_sha256": "262e94239cd1d48da16a3b88935d271dad498ccc9e9e5bd2c898d938c2571881"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed",
+          "output_sha256": "c44c41788642c1b11cd228492ee17e74526f044d2392d9cab10e641ad2542cb8"
+        },
+        {
+          "tool": "search_code",
+          "state": "completed",
+          "output_sha256": "1b32eb440dd0af87a0f375b2f4f49f17de0def0a5a7f92f1700230dbc1f9fccc"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed",
+          "output_sha256": "a0fecfdbde8eef3150f22d2a2bc9294b33a5406497daf8f5cbc3b3c96941f4d2"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed",
+          "output_sha256": "b2a161aa5c509ae04dad15f919919ef175c4043c38a5406f64977b43918cff41"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed",
+          "output_sha256": "21b685c76ba15bfc1d9d2e74842d0676ba3d616b2bdc13bb7637779ffbc35a6f"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed",
+          "output_sha256": "a8770b4639b1b0f2e4627abfc46b7ee1fa98feb3e0e38e9b10613b53b0e8f0de"
+        },
+        {
+          "tool": "follow_import",
+          "state": "completed",
+          "output_sha256": "8123c78e97f8772f5e63dbc407540ed1e5e7bfc83402a617025bde463398f342"
+        },
+        {
+          "tool": "search_code",
+          "state": "completed",
+          "output_sha256": "55c157d1ae3815804c12c534a423b6b55f6f1b1555be4dd894d19c93dcda84fb"
+        },
+        {
+          "tool": "search_code",
+          "state": "completed",
+          "output_sha256": "5b59be6707d7579aae8452e5ff2f9724f08ef486c2bdbddd6168f5ac698c40ed"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed",
+          "output_sha256": "06a1a4fdbc5882e7d7ca973aad6dc0cfc469c8a0543faf19d4bf6af3188c639f"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed",
+          "output_sha256": "70c9611cc2b1a91b23be307515ca8f67cf995c710ff6f53cdd3c2b4ecc08df87"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed",
+          "output_sha256": "a5215471348f50ec45f64076bdfebcc42310a4c6ac4096cf2e0360fcf3fbfcae"
+        }
+      ]
+    }
+  ],
+  "local_original_range_replay": {
+    "original": [
+      {
+        "handler_start_line": 101,
+        "returned_path": "demos/lunar-lander/use-game-screen.ts",
+        "start_line": 50,
+        "end_line": 55,
+        "sha256": "2745939a3bb6862e4687c7a923da908bd59679db049f4e1ac722a813147b664b"
+      },
+      {
+        "handler_start_line": 111,
+        "returned_path": "demos/lunar-lander/use-flight.ts",
+        "start_line": 116,
+        "end_line": 116,
+        "sha256": "c8d5bbcff8e744f752561e1bf1a7536c3b0aa599cae99692dbd04063a627dcf0"
+      }
+    ],
+    "edited": [
+      {
+        "handler_start_line": 111,
+        "returned_path": "demos/lunar-lander/use-paused-restart-flight.ts",
+        "start_line": 116,
+        "end_line": 116,
+        "sha256": "c8d5bbcff8e744f752561e1bf1a7536c3b0aa599cae99692dbd04063a627dcf0"
+      }
+    ]
+  },
+  "local_range_replay_provider_dispatches": 0,
+  "captured_range_rejection_replay": {
+    "provider_dispatches": 0,
+    "product_merge": "65a3b067bbf186de93b87e04899915636076f021",
+    "cases": [
+      {
+        "slot": 1,
+        "request": {
+          "path": "demos/lunar-lander/use-flight.ts",
+          "start_line": 1,
+          "end_line": 240,
+          "max_result_bytes": 24000
+        },
+        "observed": {
+          "reason": "line range exceeds source",
+          "status": "unresolved"
+        },
+        "source_end_line": 117
+      },
+      {
+        "slot": 1,
+        "request": {
+          "path": "demos/lunar-lander/use-flight.ts",
+          "start_line": 1,
+          "end_line": 180,
+          "max_result_bytes": 24000
+        },
+        "observed": {
+          "reason": "line range exceeds source",
+          "status": "unresolved"
+        },
+        "source_end_line": 117
+      },
+      {
+        "slot": 1,
+        "request": {
+          "path": "demos/lunar-lander/use-flight.ts",
+          "start_line": 1,
+          "end_line": 140,
+          "max_result_bytes": 20000
+        },
+        "observed": {
+          "reason": "line range exceeds source",
+          "status": "unresolved"
+        },
+        "source_end_line": 117
+      },
+      {
+        "slot": 2,
+        "request": {
+          "path": "demos/lunar-lander/index.tsx",
+          "start_line": 1,
+          "end_line": 210
+        },
+        "observed": {
+          "reason": "range exceeds source excerpt limit",
+          "status": "unresolved"
+        },
+        "source_end_line": 214
+      },
+      {
+        "slot": 2,
+        "request": {
+          "path": "demos/lunar-lander/engine.ts",
+          "start_line": 1,
+          "end_line": 110
+        },
+        "observed": {
+          "reason": "line range exceeds source",
+          "status": "unresolved"
+        },
+        "source_end_line": 44
+      },
+      {
+        "slot": 3,
+        "request": {
+          "path": "demos/browser-instrument/index.tsx",
+          "start_line": 1,
+          "end_line": 291,
+          "max_result_bytes": 20000
+        },
+        "observed": {
+          "reason": "range exceeds source excerpt limit",
+          "status": "unresolved"
+        },
+        "source_end_line": 291
+      },
+      {
+        "slot": 3,
+        "request": {
+          "path": "demos/browser-instrument/index.tsx",
+          "start_line": 65,
+          "end_line": 195,
+          "max_result_bytes": 14000
+        },
+        "observed": {
+          "reason": "range exceeds source excerpt limit",
+          "status": "unresolved"
+        },
+        "source_end_line": 291
+      }
+    ]
+  },
+  "next_product_action": {
+    "action": "Return a valid current-checkout retry range when read_source overshoots EOF.",
+    "regression_cases": {
+      "path": "demos/lunar-lander/use-flight.ts",
+      "requests": [
+        [
+          1,
+          240
+        ],
+        [
+          1,
+          180
+        ],
+        [
+          1,
+          140
+        ]
+      ],
+      "source_end_line": 117
+    },
+    "acceptance_preserved": "Both Restart answers must still cite all six facts; original Bass must cite all five.",
+    "separate_hypothesis": "Make the citation destination of a delivered handler connection more explicit; effectiveness remains unmeasured."
+  },
+  "limits_and_unknowns": [
+    "Three fixed attempts, one per checkout/question; no repeated model trials or causal effectiveness estimate.",
+    "All required source was delivered, but delivery does not establish that the model used it.",
+    "Original Restart received no verified handler connections; the earlier broad-range replay is offline evidence only.",
+    "Monetary cost and unique contribution of handler metadata versus other delivered source are unknown.",
+    "Raw captures, grading and replay inputs remain private; published digests alone do not enable a public end-to-end rerun.",
+    "No comparative savings claim. No new Rust implementation or test changes; full Cargo gates and controller review remain outside this report-only replay."
+  ],
+  "friction": [
+    "Original Restart tried three EOF-overshooting hook ranges before reading through the actual end at line 117; edited Restart overshot a 44-line engine file.",
+    "Three other source requests exceeded the excerpt limit; one edited search failed and recovered.",
+    "Independent preflight initially inspected an old helper outside this checkout; the corrected review accepted the uniquely named frozen helper before dispatch.",
+    "Blind grader emitted a bare three-record array; the controller added only the required grades envelope. Replay verified that no grade content changed.",
+    "Client version probe emitted a PATH-alias permission warning but returned successfully.",
+    "Indexed exploration tools were unavailable; inspection used known paths and targeted native searches."
+  ],
+  "local_verification": {
+    "revision": "f44f10b58b51293e3fb04deae6f016dd342e8bc1",
+    "cwd": "repository root",
+    "evaluated_provider_dispatches_added": 0,
+    "state": "clean approved base before publishing only the two allowed report files",
+    "selected_rust_verification_invariant": "Serialized response budget; supplemental live source freshness",
+    "checks": [
+      {
+        "command": "python3 -B target/replay-review/replay-ordinary-range-rejections.py",
+        "result": "Passed: seven failing requests reproduced identically through CLI and MCP and matched retained replay."
+      },
+      {
+        "command": "python3 -B target/replay-review/astro-restart-ordinary-grade-join.py \"$GRADE\"",
+        "result": "Passed: exact retained blind-grade join reproduced 2/6, 3/6 and 5/5."
+      },
+      {
+        "command": "python3 -B target/replay-review/ordinary-transport.py \"$DECODER\"",
+        "result": "Passed: authenticated delivery, calls and usage matched retained transport JSON."
+      },
+      {
+        "command": "python3 -B target/replay-review/ordinary-delivery-diagnostics.py",
+        "result": "Passed: safe read arguments and shell coverage matched retained diagnostics."
+      },
+      {
+        "command": "python3 -B target/replay-review/multi-handler-public.py",
+        "result": "Passed: regenerated publication candidate matched retained JSON before adding this verification record."
+      },
+      {
+        "command": "python3 -B -m unittest discover -s benchmarks/frontend-lab/control-source-continuation -p test_transport.py -v",
+        "result": "Passed: 5 tests."
+      },
+      {
+        "command": "python3 -X utf8 rust/tests/worktrees.py \"$BINARY\" -v -k test_serialized_result_budget",
+        "result": "Passed: 1 boundary test against the pinned merged binary."
+      },
+      {
+        "command": "python3 -B benchmarks/selected_stdio.py \"$BINARY\"",
+        "result": "Passed: scan and persistent live freshness scenarios."
+      }
+    ],
+    "private_bindings": {
+      "BINARY": "binary from the preparation named by target/replay-review/freeze.json",
+      "GRADE": "stage_root/independent-grade/normalized-grade.json from that preparation",
+      "DECODER": "Retained decoder checkout at 42935709115e8b74b0b5f33164360785912c79e4"
+    },
+    "additional_read_only_assertions": [
+      "Validated predispatch acceptance and all trusted input digests, runtime and client pins, model catalog, plans, source manifests and three completed launch receipts.",
+      "Confirmed no changes under rust, Cargo.toml, Cargo.lock or bin between merged product and approved base.",
+      "Checked all 34 labeled byte intervals against actual source bytes and line starts.",
+      "Accepted the active edited hook citation at line 116 and rejected the byte-identical inactive-hook citation with the existing scorer.",
+      "Verified tool-free blind grade trace and exact raw array-to-grades-envelope normalization.",
+      "Replayed earlier broad original and edited reads: two and one exact handler connections; shifted return byte rejected in each."
+    ]
+  }
+}
