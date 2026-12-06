@@ -1,0 +1,7 @@
+# Follow-up after model-access failure
+
+The original six slots requested gpt-6.2-sol. Preserve each launch, patch, wall time and usage availability in the original roster. A model-catalogue denial precedes all evidence delivery and coding. It cannot answer whether any tool improves a completed task.
+
+Freeze a separate six-slot comparison before dispatch. First verify availability with one tool-free, unscored gpt-6.1-sol medium request and retain its cost separately. Only a successful probe permits dispatch. Change the requested model to gpt-6.1-sol for every slot. Reuse the exact task prompt, independent grader, seeded upstream revision, client, binaries, isolation policy, tool availability, 300-second timeout, slot order and per-slot export checks in the original protocol at e3903a1f494148902b8a0b3007d50fdc68d17792. Run each fresh slot once and retain every failure. Record any environment difference or contamination. Count the two cohorts separately and report programme overhead alongside them.
+
+Score the resulting checkout against all five grader checks. Audit every additional edit for scope and regressions. Count natural tool adoption only from observed invocations. Token and elapsed-time comparisons require comparable successful task grades and include failed attempts. Unknown usage stays unknown. Per-arm samples of two on one public seeded task establish calibration only. Follow with an independently labelled task that exercises a verified relationship across a real package boundary.
