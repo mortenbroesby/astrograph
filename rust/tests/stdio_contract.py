@@ -162,8 +162,10 @@ def exercise(binary, root):
 
 
 def check_contract(binary):
-    oracle = Path(__file__).resolve().parents[2] / "benchmarks/rmcp-trial/native-contract.json"
+    checkout = Path(__file__).resolve().parents[2]
+    oracle = checkout / "benchmarks/rmcp-trial/native-contract.json"
     expected = json.loads(oracle.read_text(encoding="utf-8"))
+    registered_tools = json.loads((checkout / "src/tools.json").read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory() as directory:
         actual = exercise(binary.resolve(strict=True), Path(directory).resolve())
     # Check the new tool independently and keep the prior protocol observations frozen.
@@ -192,6 +194,23 @@ def check_contract(binary):
         "required": ["path", "name"],
         "additionalProperties": False,
     }
+    # The outline is additive. Once registered, require its exact input
+    # schema while retaining the frozen observations for the other tools.
+    if any(tool["name"] == "outline_file" for tool in registered_tools):
+        outline_tool = actual["schemas"].pop("outline_file")
+        assert outline_tool["annotations"] == range_tool["annotations"]
+        assert outline_tool["inputSchema"] == {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "minLength": 1, "maxLength": 512},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 100},
+                "max_result_bytes": {
+                    "type": "integer", "minimum": 320, "maximum": 4294967295, "default": 16384,
+                },
+            },
+            "required": ["path"],
+            "additionalProperties": False,
+        }
     # Freeze all incoming observations while checking the additive outgoing schema.
     hierarchy = actual["schemas"]["get_call_hierarchy"]
     prior = expected["schemas"]["get_call_hierarchy"]
