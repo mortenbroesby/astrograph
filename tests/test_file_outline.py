@@ -3,6 +3,7 @@
 Pinned external source evidence is kept outside these original fixture tests.
 """
 from copy import deepcopy
+from itertools import product
 import json
 import os
 from pathlib import Path
@@ -213,18 +214,64 @@ class FileOutlineTests(unittest.TestCase):
         with Stdio(self.binary, self.left) as server:
             for suffix in ('ts', 'tsx'):
                 for export in (b'', b'export default '):
-                    with self.subTest(suffix=suffix, export=export):
-                        path = f'continued.{suffix}'
-                        source = prefix + export + class_source + b' as\r\nNext;\r\n'
-                        (self.left / path).write_bytes(source)
+                    for operator, rhs in product((b'as', b'satisfies'),
+                                                 (b'Next', b'(Next)', b'[Next]', b'new Next')):
+                        with self.subTest(suffix=suffix, export=export, operator=operator, rhs=rhs):
+                            path = f'continued.{suffix}'
+                            source = prefix + export + class_source + b' ' + operator + b'\r\n' + rhs + b';\r\n'
+                            (self.left / path).write_bytes(source)
+                            outline = self.cli(path)
+                            self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                            cls, method = outline['entries']
+                            endpoint(cls, source, path, 'Named', 'class', None, class_source)
+                            endpoint(method, source, path, 'run', 'method', 'Named', b'run() {}')
+                            lookup = server.call('find_declaration', dict(path=path, name='Named'))
+                            hit, = lookup['hits']
+                            self.assertEqual(source[hit['start_byte']:hit['end_byte']], class_source)
+                malformed = [
+                    b'if (ok) ' + class_source + b' as\r\nNext;',
+                    b'if (ok) {} else ' + class_source + b' as\r\nNext;',
+                    b'while (ok) ' + class_source + b' as\r\nNext;',
+                    b'export default ' + class_source + b' as\r\nreadonly Next[];',
+                ]
+                for fragment in malformed:
+                    with self.subTest(suffix=suffix, fragment=fragment):
+                        path = f'invalid.{suffix}'
+                        (self.left / path).write_bytes(prefix + fragment + b'\r\n')
                         outline = self.cli(path)
                         self.assertEqual(outline, server.call('outline_file', dict(path=path)))
-                        cls, method = outline['entries']
-                        endpoint(cls, source, path, 'Named', 'class', None, class_source)
-                        endpoint(method, source, path, 'run', 'method', 'Named', b'run() {}')
+                        self.assertEqual((outline['status'], outline['source_coverage'], outline['entries']),
+                                         ('invalid', 'partial', []))
                         lookup = server.call('find_declaration', dict(path=path, name='Named'))
-                        hit, = lookup['hits']
-                        self.assertEqual(source[hit['start_byte']:hit['end_byte']], class_source)
+                        self.assertEqual((lookup['status'], lookup['source_coverage'], lookup['hits']),
+                                         ('unresolved', 'partial', []))
+
+    def test_parenthesized_assignment_and_bare_carriage_return_coverage(self):
+        declaration = b'function keep() {}'
+        cases = [
+            ('invalid.ts', b'\r\n(1) = 2;', False),
+            ('invalid.js', b'\r\n(factory()) = 2;', False),
+            ('compound.ts', b'\r\n(1) += 2;', False),
+            ('valid.ts', b'\r\n(((value))) = 2;', True),
+            ('cast.ts', b'\r\n(value as number) = 2;', True),
+            ('grouped.js', b'\r\n((value?.item).property) = 2;', True),
+            ('bare-cr.js', b'\rconst first = 1\rconst second = 2;', True),
+        ]
+        with Stdio(self.binary, self.left) as server:
+            for path, tail, valid in cases:
+                with self.subTest(path=path):
+                    source = declaration + tail
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    if valid:
+                        self.assertEqual((outline['status'], outline['source_coverage']),
+                                         ('resolved', 'complete'))
+                        row, = outline['entries']
+                        endpoint(row, source, path, 'keep', 'function', None, declaration)
+                    else:
+                        self.assertEqual((outline['status'], outline['source_coverage'], outline['entries']),
+                                         ('invalid', 'partial', []))
 
     def test_plain_javascript_rejects_jsx_syntax(self):
         source = b'function Panel() { return <div/>; }\r\n'

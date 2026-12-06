@@ -186,7 +186,8 @@ static bool scan_automatic_semicolon(TSLexer *lexer, bool comment_condition, boo
             return true;
         }
 
-        if (lexer->lookahead == '\n' || lexer->lookahead == 0x2028 || lexer->lookahead == 0x2029) {
+        if (lexer->lookahead == '\n' || lexer->lookahead == '\r' ||
+            lexer->lookahead == 0x2028 || lexer->lookahead == 0x2029) {
             skip(lexer);
             break;
         }

@@ -4,7 +4,7 @@ use oxc_span::SourceType;
 use tree_sitter::Node;
 
 use super::javascript::{
-    first_nontrivia, import_key, module_export_name, valid_identifier_name,
+    class_statement_parent, first_nontrivia, import_key, module_export_name, valid_identifier_name,
     valid_jsx_hyphenated_name,
 };
 
@@ -89,7 +89,11 @@ pub(super) fn valid(root: Node<'_>, source: &str, syntax: SourceType) -> bool {
             "variable_declarator" => const_has_initializer(node, syntax),
             "import_attribute" | "export_attribute" => unique_import_attributes(node, source),
             "using_declaration" => using_statement_allowed(node, source),
-            "assignment_expression" => contextual_using_allowed(node, root, source, syntax),
+            "assignment_expression" => {
+                valid_parenthesized_assignment(node)
+                    && contextual_using_allowed(node, root, source, syntax)
+            }
+            "augmented_assignment_expression" => valid_parenthesized_assignment(node),
             "await_expression" => {
                 recovered_await_using_allowed(node, root, source, syntax)
                     && (!has_same_line_word_operand(node, source, "await")
@@ -118,7 +122,8 @@ pub(super) fn valid(root: Node<'_>, source: &str, syntax: SourceType) -> bool {
                                     "class" | "function_expression" | "generator_function"
                                 )
                             })
-                            || type_operator_rhs_after_newline(value, source).is_some()
+                            || type_operator_rhs_after_newline(value, source)
+                                .is_some_and(|rhs| rhs.kind() != "readonly_type")
                     })
                     && !is_direct_type_member(node)
                     && (syntax.is_typescript()
@@ -356,9 +361,7 @@ fn statement_head_allowed(
                     && valid_after_statement_head(wrapper, source);
             }
             "class" => {
-                return statement
-                    .parent()
-                    .is_none_or(|parent| parent.kind() != "labeled_statement")
+                return statement.parent().is_some_and(class_statement_parent)
                     && valid_after_statement_head(wrapper, source);
             }
             _ => {}
@@ -390,6 +393,61 @@ fn label_allowed(node: Node<'_>, name: &str, labels_need_script: &mut bool) -> b
     }
 }
 
+fn valid_parenthesized_assignment(assignment: Node<'_>) -> bool {
+    let Some(mut target) = assignment
+        .child_by_field_name("left")
+        .filter(|target| target.kind() == "parenthesized_expression")
+    else {
+        return true;
+    };
+    loop {
+        target = match target.kind() {
+            "parenthesized_expression"
+            | "as_expression"
+            | "satisfies_expression"
+            | "non_null_expression" => {
+                let Some(inner) = first_nontrivia(target) else {
+                    return false;
+                };
+                inner
+            }
+            "type_assertion" => {
+                let mut cursor = target.walk();
+                let Some(inner) = target
+                    .named_children(&mut cursor)
+                    .filter(|child| !child.is_extra())
+                    .last()
+                else {
+                    return false;
+                };
+                inner
+            }
+            "identifier" => return true,
+            "member_expression" | "subscript_expression" => {
+                return !assignment_chain_is_optional(target);
+            }
+            _ => return false,
+        };
+    }
+}
+
+fn assignment_chain_is_optional(mut node: Node<'_>) -> bool {
+    loop {
+        if has_child(node, "?.") || has_child(node, "optional_chain") {
+            return true;
+        }
+        let receiver = match node.kind() {
+            "member_expression" | "subscript_expression" => node.child_by_field_name("object"),
+            "call_expression" => node.child_by_field_name("function"),
+            _ => return false,
+        };
+        let Some(receiver) = receiver else {
+            return false;
+        };
+        node = receiver;
+    }
+}
+
 fn valid_after_statement_head(wrapper: Node<'_>, source: &str) -> bool {
     match wrapper.kind() {
         "member_expression"
@@ -401,7 +459,8 @@ fn valid_after_statement_head(wrapper: Node<'_>, source: &str) -> bool {
             .child_by_field_name("operator")
             .is_none_or(|operator| operator.kind() != "instanceof"),
         "as_expression" | "satisfies_expression" => {
-            type_operator_rhs_after_newline(wrapper, source).is_some()
+            type_operator_rhs_after_newline(wrapper, source)
+                .is_some_and(|rhs| rhs.kind() != "readonly_type")
         }
         "call_expression" => {
             !has_child(wrapper, "optional_chain")

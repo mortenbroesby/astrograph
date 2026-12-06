@@ -141,7 +141,19 @@ pub(super) fn extract(
     let normalized =
         (syntax.is_some() && source.contains('\u{85}')).then(|| source.replace('\u{85}', "  "));
     let parser_source = normalized.as_deref().unwrap_or(source);
-    let tree = registration.parse(parser_source)?;
+    let mut tree = registration.parse(parser_source)?;
+    let repaired =
+        if tree.root_node().has_error() && syntax.is_some_and(|mode| mode.is_typescript()) {
+            javascript::repair_split_class_operator(tree.root_node(), parser_source)
+        } else {
+            None
+        };
+    let parser_source = if let Some(repaired) = repaired.as_deref() {
+        tree = registration.parse(repaired)?;
+        repaired
+    } else {
+        parser_source
+    };
     let tree = if tree.root_node().has_error() {
         if !syntax.is_some_and(|syntax| syntax.is_typescript()) {
             return None;

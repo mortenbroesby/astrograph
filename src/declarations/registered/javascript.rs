@@ -369,32 +369,111 @@ pub(super) fn repair_typed_using(
     .then_some(tree)
 }
 
+/// A line-separated new expression can be recovered as a type operator
+/// following a class. Treat only that misparsed keyword as an identifier before
+/// reparsing, and preserve the original source for projections.
+pub(super) fn repair_split_class_operator(root: Node<'_>, source: &str) -> Option<String> {
+    let mut repaired: Option<String> = None;
+    let mut cursor = root.walk();
+    loop {
+        let node = cursor.node();
+        if node.has_error()
+            && let Some(keyword) = split_class_new_keyword(node, source)
+        {
+            repaired
+                .get_or_insert_with(|| source.to_owned())
+                .replace_range(
+                    keyword.byte_range(),
+                    &"x".repeat(keyword.byte_range().len()),
+                );
+        }
+        if node.has_error() && cursor.goto_first_child() {
+            continue;
+        }
+        while !cursor.goto_next_sibling() {
+            if !cursor.goto_parent() {
+                return repaired;
+            }
+        }
+    }
+}
+
+fn split_class_new_keyword<'tree>(statement: Node<'tree>, source: &str) -> Option<Node<'tree>> {
+    if !statement.parent().is_some_and(class_statement_parent) {
+        return None;
+    }
+    let mut head = match statement.kind() {
+        "expression_statement" => first_nontrivia(statement)?,
+        "export_statement" if default_export(statement) => {
+            statement.child_by_field_name("value")?
+        }
+        _ => return None,
+    };
+    while head.kind() != "class" {
+        head = first_nontrivia(head).filter(|child| child.start_byte() == head.start_byte())?;
+    }
+    let container = match head.parent()?.kind() {
+        "as_expression" | "satisfies_expression" => head.parent()?,
+        "expression_statement" => next_recovery_sibling(head).filter(|node| node.is_error())?,
+        _ => return None,
+    };
+    let keyword = container
+        .children(&mut container.walk())
+        .find(|token| matches!(token.kind(), "as" | "satisfies"))?;
+    let mut following = next_recovery_sibling(keyword)?;
+    while following.is_error() {
+        following = following
+            .children(&mut following.walk())
+            .find(|child| child.is_error() || !child.is_extra())?;
+    }
+    (following.kind() == "new"
+        && has_line_terminator(&source[keyword.end_byte()..following.start_byte()]))
+    .then_some(keyword)
+}
+
+fn default_export(node: Node<'_>) -> bool {
+    node.kind() == "export_statement"
+        && node
+            .children(&mut node.walk())
+            .any(|child| child.kind() == "default")
+}
+
+pub(super) fn class_statement_parent(parent: Node<'_>) -> bool {
+    statement_list(parent) || matches!(parent.kind(), "switch_case" | "switch_default")
+}
+
+fn simple_expression_type(node: Node<'_>) -> bool {
+    match node.kind() {
+        "type_identifier" => true,
+        "parenthesized_type" | "tuple_type" => node
+            .named_children(&mut node.walk())
+            .filter(|child| !child.is_extra())
+            .all(|child| child.kind() == "type_identifier"),
+        _ => false,
+    }
+}
+
 fn continued_declaration_statement<'tree>(
     declaration: Node<'tree>,
     source: &str,
 ) -> Option<Node<'tree>> {
     let expression = declaration.parent()?;
     if first_nontrivia(expression) != Some(declaration)
-        || type_operator_rhs_after_newline(expression, source)?.kind() != "type_identifier"
+        || !simple_expression_type(type_operator_rhs_after_newline(expression, source)?)
     {
         return None;
     }
     let statement = expression.parent()?;
     match statement.kind() {
         "expression_statement"
-            if statement
-                .parent()
-                .is_none_or(|parent| parent.kind() != "labeled_statement") =>
+            if statement.parent().is_some_and(|parent| {
+                (declaration.kind() != "class" && parent.kind() != "labeled_statement")
+                    || class_statement_parent(parent)
+            }) =>
         {
             Some(statement)
         }
-        "export_statement"
-            if statement
-                .children(&mut statement.walk())
-                .any(|child| child.kind() == "default") =>
-        {
-            Some(statement)
-        }
+        "export_statement" if default_export(statement) => Some(statement),
         _ => None,
     }
 }
