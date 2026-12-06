@@ -78,6 +78,9 @@ class FileOutlineTests(unittest.TestCase):
             'throw.ts': b'export function known() {}\r\nthrow\r\nnew Error();\r\n',
             'throw-comment.ts': b'export function known() {}\r\nthrow /*\r\n*/ new Error();\r\n',
             'throw-unicode.ts': 'export function known() {}\r\nthrow\u2028new Error();\r\n'.encode(),
+            'await-using-asi.ts': b'function known() {}\r\nawait using\r\nresource = getResource();\r\n',
+            'using-conditional.ts': b'function known() {}\r\nif (ready) using resource = getResource();\r\n',
+            'using-parentheses.ts': b'function known() {}\r\nconst x = (using resource = getResource());\r\n',
         }
         with Stdio(self.binary, self.left) as server:
             for path, source in cases.items():
@@ -111,22 +114,44 @@ class FileOutlineTests(unittest.TestCase):
                     self.assertEqual([row['name'] for row in outline['entries']],
                                      ['Panel'] if coverage == 'complete' else [])
 
+    def test_commonjs_modes_keep_existing_module_syntax_coverage(self):
+        source = b'import thing from "./other";\r\nexport function known() { return thing; }\r\n'
+        with Stdio(self.binary, self.left) as server:
+            for path in ('module.cjs', 'module.cts'):
+                with self.subTest(path=path):
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    self.assertEqual(outline['source_coverage'], 'complete')
+                    row, = outline['entries']
+                    endpoint(row, source, path, 'known', 'function', None, b'function known() { return thing; }')
+
     def test_typescript_using_bindings_keep_exact_spans(self):
         cases = {
+            'ordinary-using.ts': (
+                'const using = 1;\r\n'
+                'function f(using: number) { if (using) using = 3; return (using); }\r\n',
+                [('using', 2, b'using = 1')]),
             'resources.ts': (
                 'using resource = makeResource();\r\nawait using next = makeNext();\r\n',
-                [('resource', b'resource = makeResource()'), ('next', b'next = makeNext()')]),
+                [('resource', 2, b'resource = makeResource()'), ('next', 3, b'next = makeNext()')]),
             'typed-resources.ts': (
                 'using resource: Resource = makeResource();\r\n'
                 'await /* safe */ using next: Readable<string> = makeNext();\r\n',
-                [('resource', b'resource: Resource = makeResource()'),
-                 ('next', b'next: Readable<string> = makeNext()')]),
+                [('resource', 2, b'resource: Resource = makeResource()'),
+                 ('next', 3, b'next: Readable<string> = makeNext()')]),
+            'combined-resources.ts': (
+                'await /* prefix */ using resource: Readable<string> = open();\r\n'
+                'using /* bind */ second: { ready: boolean } = open(), third: Readable<string> = open();\r\n',
+                [('resource', 2, b'resource: Readable<string> = open()'),
+                 ('second', 3, b'second: { ready: boolean } = open()'),
+                 ('third', 3, b'third: Readable<string> = open()')]),
         }
         with Stdio(self.binary, self.left) as server:
             for path, (code, expected) in cases.items():
                 source = ('// café 🎛\r\n' + code).encode()
                 (self.left / path).write_bytes(source)
-                for line, (name, excerpt) in enumerate(expected, 2):
+                for name, line, excerpt in expected:
                     with self.subTest(path=path, name=name):
                         lookup = json.loads(subprocess.check_output(
                             [self.binary, 'find-declaration', path, name, '--root', self.left], timeout=15))
@@ -138,7 +163,9 @@ class FileOutlineTests(unittest.TestCase):
                                                    start_byte=first, end_byte=first + len(excerpt)))
                 outline = self.cli(path)
                 self.assertEqual(outline, server.call('outline_file', dict(path=path)))
-                self.assertEqual((outline['source_coverage'], outline['entries']), ('complete', []))
+                self.assertEqual(outline['source_coverage'], 'complete')
+                self.assertEqual([row['name'] for row in outline['entries']],
+                                 ['f'] if path == 'ordinary-using.ts' else [])
 
     def test_frozen_shared_declaration_projections(self):
         fixture = json.loads((Path(__file__).resolve().parents[1] /

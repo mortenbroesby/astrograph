@@ -12,6 +12,7 @@ pub(super) fn valid(root: Node<'_>, source: &str, syntax: SourceType) -> bool {
             "throw_statement" => throw_on_same_line(node, source),
             "formal_parameters" => rest_parameter_is_last(node),
             "variable_declarator" => const_has_initializer(node, syntax),
+            "assignment_expression" => contextual_using_allowed(node, root, source, syntax),
             "method_definition" => accessor_valid(node, syntax),
             "regex_flags" => valid_flags(&source[node.byte_range()]),
             "jsx_element" => syntax.is_jsx() && matching_jsx_tags(node, source),
@@ -85,6 +86,82 @@ fn const_has_initializer(node: Node<'_>, syntax: SourceType) -> bool {
         parent = ancestor.parent();
     }
     false
+}
+
+fn contextual_using_allowed(
+    node: Node<'_>,
+    root: Node<'_>,
+    source: &str,
+    syntax: SourceType,
+) -> bool {
+    let Some(token) = node.child(0).filter(|token| token.kind() == "using") else {
+        return true;
+    };
+    let Some(binding) = node.child_by_field_name("left") else {
+        return false;
+    };
+    let mut expression = node;
+    let awaiting = node
+        .parent()
+        .filter(|parent| parent.kind() == "await_expression");
+    if let Some(await_expression) = awaiting {
+        expression = await_expression;
+    }
+    if let Some(sequence) = expression
+        .parent()
+        .filter(|parent| parent.kind() == "sequence_expression")
+    {
+        let first = sequence
+            .named_children(&mut sequence.walk())
+            .find(|child| !child.is_extra());
+        if first != Some(expression) {
+            return false;
+        }
+        expression = sequence;
+    }
+    let Some(statement) = expression
+        .parent()
+        .filter(|parent| parent.kind() == "expression_statement")
+    else {
+        return false;
+    };
+
+    let split_binding = source[token.end_byte()..binding.start_byte()]
+        .contains(['\n', '\r', '\u{2028}', '\u{2029}']);
+    if split_binding {
+        // The newline ends the using statement. In the await form, Oxc
+        // checks the remaining await expression against its original context.
+        return awaiting.is_none() || await_expression_allowed(statement, root, syntax);
+    }
+    statement
+        .parent()
+        .is_some_and(|parent| matches!(parent.kind(), "program" | "statement_block"))
+}
+
+fn await_expression_allowed(statement: Node<'_>, root: Node<'_>, syntax: SourceType) -> bool {
+    let mut parent = statement.parent();
+    while let Some(ancestor) = parent {
+        match ancestor.kind() {
+            "class_static_block" => return true,
+            "function_declaration"
+            | "function_expression"
+            | "generator_function"
+            | "generator_function_declaration"
+            | "arrow_function"
+            | "method_definition" => {
+                return ancestor
+                    .children(&mut ancestor.walk())
+                    .any(|child| child.kind() == "async");
+            }
+            _ => {}
+        }
+        parent = ancestor.parent();
+    }
+    syntax.is_module()
+        || (syntax.is_unambiguous()
+            && root
+                .named_children(&mut root.walk())
+                .any(|child| matches!(child.kind(), "import_statement" | "export_statement")))
 }
 
 fn matching_jsx_tags(node: Node<'_>, source: &str) -> bool {
@@ -178,6 +255,78 @@ mod tests {
     fn guarded_forms_match_the_existing_syntax_gate() {
         let cases = [
             ("fixture.js", "const value = /a/z;", false),
+            (
+                "fixture.cts",
+                "export {}; await using\nresource = getResource();",
+                false,
+            ),
+            (
+                "fixture.mts",
+                "await using\nresource = getResource();",
+                true,
+            ),
+            ("fixture.ts", "using\nresource = getResource();", true),
+            ("fixture.ts", "await\nusing resource = getResource();", true),
+            (
+                "fixture.ts",
+                "await using\nresource = getResource();",
+                false,
+            ),
+            (
+                "fixture.ts",
+                "using /* a\nb */ resource = getResource();",
+                true,
+            ),
+            (
+                "fixture.ts",
+                "if (condition) using resource = getResource();",
+                false,
+            ),
+            (
+                "fixture.ts",
+                "if (condition) using\nresource = getResource();",
+                true,
+            ),
+            (
+                "fixture.ts",
+                "if (condition) { using resource = getResource(); }",
+                true,
+            ),
+            (
+                "fixture.ts",
+                "const example = (using resource = getResource());",
+                false,
+            ),
+            (
+                "fixture.ts",
+                "const example = (using\nresource = getResource());",
+                false,
+            ),
+            (
+                "fixture.ts",
+                "switch (x) { case 1: using resource = getResource(); }",
+                false,
+            ),
+            (
+                "fixture.ts",
+                "async function f() { await using\nresource = getResource(); }",
+                true,
+            ),
+            (
+                "fixture.ts",
+                "export {}; await using\nresource = getResource();",
+                true,
+            ),
+            (
+                "fixture.ts",
+                "function f() { await using\nresource = getResource(); }",
+                false,
+            ),
+            (
+                "fixture.ts",
+                "const using = 1; const value = obj.using;",
+                true,
+            ),
             ("fixture.ts", "export const candidate: number;", false),
             ("fixture.d.ts", "export const candidate: number;", true),
             (
@@ -366,7 +515,9 @@ mod tests {
                 "Oxc baseline: {path}: {source}"
             );
             let language = match path {
-                "fixture.ts" | "fixture.d.ts" => tree_sitter_typescript::LANGUAGE_TYPESCRIPT,
+                "fixture.ts" | "fixture.d.ts" | "fixture.cts" | "fixture.mts" => {
+                    tree_sitter_typescript::LANGUAGE_TYPESCRIPT
+                }
                 "fixture.tsx" => tree_sitter_typescript::LANGUAGE_TSX,
                 _ => tree_sitter_javascript::LANGUAGE,
             };
