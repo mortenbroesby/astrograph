@@ -1,4 +1,4 @@
-//! Bounded, live-source direct callers. Binding identity comes from Oxc, not names.
+//! Bounded, live-source direct callers and callees. Binding identity comes from Oxc.
 use crate::{local_import, search, walker};
 use oxc_allocator::Allocator;
 use oxc_ast::{AstKind, ast::*};
@@ -29,6 +29,11 @@ struct Function {
     span: Span,
     exported: bool,
 }
+impl Function {
+    fn has_name(&self, source: &str, name: &str) -> bool {
+        self.decoded_name.as_deref() == Some(name) || self.spelling.source_text(source) == name
+    }
+}
 struct File {
     source: String,
     functions: Vec<Function>,
@@ -37,7 +42,7 @@ struct File {
 struct Edge {
     caller: Caller,
     call: Span,
-    target: Rc<Target>,
+    target: Option<Rc<Target>>,
 }
 struct Caller {
     name: String,
@@ -47,6 +52,7 @@ struct Target {
     path: Rc<Path>,
     name: String,
     via_import: bool,
+    declaration: Option<Span>,
 }
 
 struct ScanBudget {
@@ -189,12 +195,24 @@ fn import_path(
     paths.contains(candidate).then(|| (candidate.clone(), true))
 }
 
+#[cfg(test)]
 fn analyze(
     root: &Path,
     path: &Path,
     paths: &[PathBuf],
     source: String,
     budget: &mut ScanBudget,
+) -> Result<Option<File>, &'static str> {
+    analyze_mode(root, path, paths, source, budget, false)
+}
+
+fn analyze_mode(
+    root: &Path,
+    path: &Path,
+    paths: &[PathBuf],
+    source: String,
+    budget: &mut ScanBudget,
+    outgoing: bool,
 ) -> Result<Option<File>, &'static str> {
     let arena = Allocator::default();
     let Some(syntax) = syntax(path) else {
@@ -312,6 +330,7 @@ fn analyze(
                                 path: Rc::clone(&file_path),
                                 name: id.name.to_string(),
                                 via_import: false,
+                                declaration: Some(function.span),
                             }),
                         );
                     }
@@ -355,6 +374,7 @@ fn analyze(
                                     path: Rc::clone(&destination),
                                     name: original.name.to_string(),
                                     via_import: true,
+                                    declaration: None,
                                 }),
                             );
                         }
@@ -423,17 +443,17 @@ fn analyze(
         let AstKind::CallExpression(call) = node.kind() else {
             continue;
         };
-        let Expression::Identifier(reference) = &call.callee else {
-            continue;
+        let target = match &call.callee {
+            Expression::Identifier(reference) => reference
+                .reference_id
+                .get()
+                .and_then(|r| scoping.get_reference(r).symbol_id())
+                .and_then(|s| bindings.get(&s)),
+            _ => None,
         };
-        let Some(target) = reference
-            .reference_id
-            .get()
-            .and_then(|r| scoping.get_reference(r).symbol_id())
-            .and_then(|s| bindings.get(&s))
-        else {
+        if target.is_none() && !outgoing {
             continue;
-        };
+        }
         let mut caller = None;
         for id in nodes.ancestor_ids(node.id()) {
             if let Err(reason) = budget.visit(1) {
@@ -497,7 +517,7 @@ fn analyze(
                     span,
                 },
                 call: call.span,
-                target: Rc::clone(target),
+                target: target.map(Rc::clone),
             });
         }
     }
@@ -557,11 +577,14 @@ fn lookup_with_budget(root: &Path, args: &Value, mut budget: ScanBudget) -> Resu
     {
         return fail("unknown caller argument");
     }
-    if args.get("direction").is_some_and(|v| v != "callers")
+    let outgoing = args.get("direction").is_some_and(|v| v == "callees");
+    if args
+        .get("direction")
+        .is_some_and(|v| v != "callers" && v != "callees")
         || args.get("depth").is_some_and(|v| v.as_u64() != Some(1))
         || args.get("format").is_some_and(|v| v != "json")
     {
-        return fail("supported scope: direction=callers, depth=1, format=json");
+        return fail("supported scope: direction=callers or callees, depth=1, format=json");
     }
     let Some(repo) = args["repo"].as_str().filter(|s| s.len() <= 4096) else {
         return fail("expected repo");
@@ -601,7 +624,11 @@ fn lookup_with_budget(root: &Path, args: &Value, mut budget: ScanBudget) -> Resu
         .filter(|p| *p == target_path)
         .chain(paths.iter().filter(|p| *p != target_path));
     let mut total = 0;
+    let mut outgoing_paths = HashSet::new();
     for path in scan_order {
+        if outgoing && path != target_path && !outgoing_paths.contains(path.as_path()) {
+            continue;
+        }
         let Some(source) = search::read_source(root, path) else {
             skipped.push(path.clone());
             continue;
@@ -610,8 +637,31 @@ fn lookup_with_budget(root: &Path, args: &Value, mut budget: ScanBudget) -> Resu
         if total > 16 * 1024 * 1024 {
             return fail("caller scope exceeds 16 MiB of source");
         }
-        match analyze(root, path, &paths, source, &mut budget) {
+        match analyze_mode(
+            root,
+            path,
+            &paths,
+            source,
+            &mut budget,
+            outgoing && path == target_path,
+        ) {
             Ok(Some(file)) => {
+                if outgoing && path == target_path {
+                    let mut matches = file
+                        .functions
+                        .iter()
+                        .filter(|function| function.has_name(&file.source, name));
+                    if let (Some(selected), None) = (matches.next(), matches.next()) {
+                        outgoing_paths.extend(
+                            file.edges
+                                .iter()
+                                .filter(|edge| edge.caller.span == selected.span)
+                                .filter_map(|edge| {
+                                    edge.target.as_ref().map(|target| Rc::clone(&target.path))
+                                }),
+                        );
+                    }
+                }
                 files.insert(path.clone(), file);
             }
             Ok(None) => skipped.push(path.clone()),
@@ -631,10 +681,7 @@ fn lookup_with_budget(root: &Path, args: &Value, mut budget: ScanBudget) -> Resu
     let selected: Vec<_> = target_file
         .functions
         .iter()
-        .filter(|f| {
-            f.decoded_name.as_deref() == Some(name)
-                || f.spelling.source_text(&target_file.source) == name
-        })
+        .filter(|function| function.has_name(&target_file.source, name))
         .collect();
     let [target] = selected.as_slice() else {
         return fail("selected function is absent or ambiguous");
@@ -643,14 +690,89 @@ fn lookup_with_budget(root: &Path, args: &Value, mut budget: ScanBudget) -> Resu
         .decoded_name
         .as_deref()
         .unwrap_or_else(|| target.spelling.source_text(&target_file.source));
+    if outgoing {
+        let mut callees = Vec::new();
+        let mut site_bytes = 0;
+        for edge in &target_file.edges {
+            if edge.caller.span != target.span {
+                continue;
+            }
+            site_bytes += (edge.call.end - edge.call.start) as usize;
+            if callees.len() >= 1000 || site_bytes > 256 * 1024 {
+                return fail(
+                    "callee output exceeds 1000 call sites or 256 KiB call expression bytes",
+                );
+            }
+            let mut row = json!({
+                "call_site": local_import::endpoint(target_path, &target_file.source, edge.call),
+                "status": "unresolved",
+                "reason": "unsupported call or unresolved binding",
+            });
+            if let Some(destination) = &edge.target {
+                row["reason"] = json!("destination is unavailable, unsupported or ambiguous");
+                if let Some(file) = files.get(destination.path.as_ref()) {
+                    let matches: Vec<_> = file
+                        .functions
+                        .iter()
+                        .filter(|function| {
+                            if let Some(span) = destination.declaration {
+                                function.span == span
+                            } else {
+                                function.exported
+                                    && function.has_name(&file.source, &destination.name)
+                            }
+                        })
+                        .collect();
+                    if let [function] = matches.as_slice() {
+                        row["status"] = json!("resolved");
+                        row.as_object_mut()
+                            .expect("row is an object")
+                            .remove("reason");
+                        row["destination"] =
+                            local_import::endpoint(&destination.path, &file.source, function.span);
+                    }
+                }
+            }
+            callees.push(row);
+        }
+        for (path, file) in &files {
+            if search::read_source(root, path).as_deref() != Some(&file.source) {
+                return fail("source changed during callee lookup; retry");
+            }
+        }
+        let mut value = json!({
+            "symbol": {"id": symbol_id, "name": name, "file": target_path},
+            "source": local_import::endpoint(target_path, &target_file.source, target.span),
+            "repo": repo, "direction": "callees", "depth": 1, "depth_reached": 1,
+            "call_count": callees.len(), "callees": callees,
+            "coverage": "supported_subset", "limits": LIMITS, "skipped_files": skipped,
+        });
+        if let Some(reason) = budget.stopped {
+            value["coverage"] = json!("partial");
+            value["coverage_reason"] = json!(reason);
+        }
+        if unrepresentable_paths > 0 {
+            value["skipped_non_utf8_paths"] = json!(unrepresentable_paths);
+        }
+        if value.to_string().len() > 1024 * 1024 {
+            return fail("callee JSON result exceeds 1 MiB");
+        }
+        return Ok(value);
+    }
     let mut callers = BTreeMap::<(PathBuf, u32), Value>::new();
     let mut site_count = 0;
     let mut site_bytes = 0;
     for (path, file) in &files {
         for edge in &file.edges {
-            if edge.target.path.as_ref() != target_path
-                || edge.target.name != target_name
-                || (edge.target.via_import && !target.exported)
+            let Some(destination) = &edge.target else {
+                continue;
+            };
+            if destination.path.as_ref() != target_path
+                || destination.name != target_name
+                || (destination.via_import && !target.exported)
+                || destination
+                    .declaration
+                    .is_some_and(|span| span != target.span)
             {
                 continue;
             }
@@ -768,7 +890,10 @@ mod tests {
         assert_eq!(file.edges.len(), 2);
         assert_eq!(budget.edges, 0);
         assert_eq!(budget.label_bytes, 0);
-        assert!(Rc::ptr_eq(&file.edges[0].target, &file.edges[1].target));
+        assert!(Rc::ptr_eq(
+            file.edges[0].target.as_ref().unwrap(),
+            file.edges[1].target.as_ref().unwrap()
+        ));
         assert_eq!(
             budget.stopped,
             Some("caller analysis exceeds candidate edge budget")
@@ -816,6 +941,27 @@ mod tests {
         let complete = lookup_with_budget(&root, &args, budget())?;
         assert_eq!(complete["coverage"], "supported_subset");
         assert_eq!(complete["caller_count"], 2);
+        let outgoing_source = root.join("outgoing.ts");
+        std::fs::write(
+            &outgoing_source,
+            "function hit() {}\nfunction one() { hit(); hit(); }\n",
+        )?;
+        let outgoing = lookup_with_budget(
+            &root,
+            &json!({"repo": root, "symbol_id":"outgoing.ts::one#function", "direction":"callees"}),
+            ScanBudget {
+                edges: 1,
+                ..budget()
+            },
+        )?;
+        std::fs::remove_file(outgoing_source)?;
+        assert_eq!(outgoing["coverage"], "partial");
+        assert_eq!(outgoing["callees"][0]["status"], "resolved");
+        assert_eq!(outgoing["callees"][0]["call_site"]["excerpt"], "hit()");
+        assert_eq!(
+            outgoing["callees"][0]["destination"]["excerpt"],
+            "function hit() {}"
+        );
         // Measure the exact cost of the selected file using the same tiny tree.
         let mut measured = budget();
         let file = analyze(
