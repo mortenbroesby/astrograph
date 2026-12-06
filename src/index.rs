@@ -135,7 +135,7 @@ impl Index {
         namespace.update(if lexical {
             b"astrograph/lexical/v1"
         } else {
-            b"astrograph/declarations/v1"
+            b"astrograph/declarations/v2"
         });
         namespace.update(blake3::hash(include_bytes!("../Cargo.lock")).as_bytes());
         let extractor: &[u8] = if lexical {
@@ -144,6 +144,9 @@ impl Index {
             include_bytes!("declarations.rs")
         };
         namespace.update(blake3::hash(extractor).as_bytes());
+        if !lexical {
+            crate::declarations::include_cache_inputs(&mut namespace);
+        }
         Some(Self {
             db,
             namespace,

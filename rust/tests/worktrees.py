@@ -1357,6 +1357,47 @@ class WorktreeSearchTests(unittest.TestCase):
         if os.name == "posix":
             self.assertEqual(directory.stat().st_mode & 0o777, 0o700)
 
+    def test_registered_declarations_rebuild_the_previous_parser_cache(self):
+        cache = self.left.with_name("old-parser-cache")
+        cache.mkdir(mode=0o700)
+        db = cache / "declarations-v1.sqlite3"
+        source = '// café 🎛\r\nexport function price() { return "pære" }\r\n'.encode()
+        (self.left / "item.ts").write_bytes(source)
+        # Exact row emitted by the merged Oxc build at d90dedd00b69.
+        previous_key = bytes.fromhex("F22884A608E2430392934A76025664FAF09B792B1F651519F6CA3397304DD4BB")
+        previous_payload = b'[{"name":{"start":31,"end":36},"span":{"start":22,"end":57},"first_line":2}]'
+        previous_checksum = bytes.fromhex("7763BB16DF0A350214F6E059A70AC3F2D815D0C7FEDB871B4449A750BF499AC9")
+        with closing(sqlite3.connect(db)) as connection, connection:
+            connection.execute(
+                "CREATE TABLE declarations (key BLOB PRIMARY KEY, payload BLOB NOT NULL, "
+                "checksum BLOB NOT NULL) WITHOUT ROWID"
+            )
+            connection.execute("INSERT INTO declarations VALUES (?, ?, ?)",
+                               (previous_key, previous_payload, previous_checksum))
+
+        expected = {"item.ts": 'function price() { return "pære" }'.encode()}
+        request = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+            "name": "search_code", "arguments": {"mode": "declarations", "query": "price"}}}
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE="0", ASTROGRAPH_CACHE_DIR=str(cache),
+                   ASTROGRAPH_INDEX_STATS="1")
+
+        def run():
+            return subprocess.run([self.binary, "serve", "--root", self.left],
+                                  input=batch_requests([request]), capture_output=True,
+                                  text=True, env=env, check=True, timeout=15)
+
+        upgraded = run()
+        self.assertIn("parsed=1 reused=0", upgraded.stderr)
+        warm = run()
+        self.assertIn("parsed=0 reused=1", warm.stderr)
+        self.assertEqual(upgraded.stdout, warm.stdout)
+        self.assert_indexed_scan(self.left, cache, expected)
+        with closing(sqlite3.connect(db)) as connection:
+            rows = {key: (payload, checksum) for key, payload, checksum in
+                    connection.execute("SELECT key, payload, checksum FROM declarations")}
+        self.assertEqual(rows[previous_key], (previous_payload, previous_checksum))
+        self.assertEqual(len(rows), 2)
+
     def test_incremental_declarations_in_concurrent_worktrees(self):
         cache = self.left.with_name("cache")
         cache.mkdir()

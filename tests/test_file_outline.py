@@ -62,6 +62,132 @@ class FileOutlineTests(unittest.TestCase):
             self.assertLessEqual(len(raw.rstrip(b'\n')), args['max_result_bytes'])
         return json.loads(raw)
 
+    def test_invalid_typescript_does_not_report_complete_coverage(self):
+        # A recovered Tree-sitter tree can lack ERROR nodes for invalid JS/TS.
+        # Preserve the public parser's distinction between these files and a
+        # valid empty result, even when a clean declaration precedes the error.
+        cases = {
+            'return.ts': b'export function known() {}\r\nreturn 1;\r\n',
+            'getter.ts': b'export function known() {}\r\nclass C { get value(x) { return x } }\r\n',
+            'broken.ts': b'export function known() {}\r\nconst broken = ;\r\n',
+            'missing.ts': b'export function known() {}\r\nconst broken = [4, 5;\r\n',
+            'ambient.d.ts': b'export declare function known() {}\r\n',
+            'flags-uv.ts': b'export function known() {}\r\nconst broken = /a/uv;\r\n',
+            'flags-vu.ts': b'export function known() {}\r\nconst broken = /a/vu;\r\n',
+            'rest.ts': b'export function known(...rest: unknown[], b: number) {}\r\n',
+            'rest-comma.ts': b'export function known(...rest: unknown[],) {}\r\n',
+            'throw.ts': b'export function known() {}\r\nthrow\r\nnew Error();\r\n',
+            'throw-comment.ts': b'export function known() {}\r\nthrow /*\r\n*/ new Error();\r\n',
+            'throw-unicode.ts': 'export function known() {}\r\nthrow\u2028new Error();\r\n'.encode(),
+            'await-using-asi.ts': b'function known() {}\r\nawait using\r\nresource = getResource();\r\n',
+            'using-conditional.ts': b'function known() {}\r\nif (ready) using resource = getResource();\r\n',
+            'using-parentheses.ts': b'function known() {}\r\nconst x = (using resource = getResource());\r\n',
+            'split-typed-await.ts': b'await\r\nusing a: Resource = getResource();\r\nexport function known() {}\r\n',
+            'split-await-label.ts': b'await using\r\na: Resource = getResource();\r\nfunction known() {}\r\n',
+        }
+        with Stdio(self.binary, self.left) as server:
+            for path, source in cases.items():
+                with self.subTest(path=path):
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    self.assertEqual((outline['status'], outline['source_coverage'], outline['entries']),
+                                     ('invalid', 'partial', []))
+                    lookup = json.loads(subprocess.check_output(
+                        [self.binary, 'find-declaration', path, 'known', '--root', self.left], timeout=15))
+                    self.assertEqual(lookup, server.call('find_declaration', dict(path=path, name='known')))
+                    self.assertEqual((lookup['status'], lookup['source_coverage'], lookup['hits']),
+                                     ('unresolved', 'partial', []))
+
+            (self.left / 'empty.ts').write_bytes(b'// no declarations\r\n')
+            empty = self.cli('empty.ts')
+            self.assertEqual(empty, server.call('outline_file', dict(path='empty.ts')))
+            self.assertEqual((empty['status'], empty['source_coverage'], empty['entries']),
+                             ('resolved', 'complete', []))
+
+    def test_plain_javascript_rejects_jsx_syntax(self):
+        source = b'function Panel() { return <div/>; }\r\n'
+        with Stdio(self.binary, self.left) as server:
+            for path, coverage in [('panel.mjs', 'partial'), ('panel.jsx', 'complete')]:
+                with self.subTest(path=path):
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    self.assertEqual(outline['source_coverage'], coverage)
+                    self.assertEqual([row['name'] for row in outline['entries']],
+                                     ['Panel'] if coverage == 'complete' else [])
+
+    def test_commonjs_modes_keep_existing_module_syntax_coverage(self):
+        source = b'import thing from "./other";\r\nexport function known() { return thing; }\r\n'
+        with Stdio(self.binary, self.left) as server:
+            for path in ('module.cjs', 'module.cts'):
+                with self.subTest(path=path):
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    self.assertEqual(outline['source_coverage'], 'complete')
+                    row, = outline['entries']
+                    endpoint(row, source, path, 'known', 'function', None, b'function known() { return thing; }')
+
+    def test_typescript_using_bindings_keep_exact_spans(self):
+        cases = {
+            'ordinary-using.ts': (
+                'const using = 1;\r\n'
+                'function f(using: number) { if (using) using = 3; return (using); }\r\n'
+                'export function good() {}\r\n',
+                [('using', 2, b'using = 1')]),
+            'resources.ts': (
+                'using resource = makeResource();\r\nawait using next = makeNext();\r\n',
+                [('resource', 2, b'resource = makeResource()'), ('next', 3, b'next = makeNext()')]),
+            'typed-resources.ts': (
+                'using resource: Resource = makeResource();\r\n'
+                'await /* safe */ using next: Readable<string> = makeNext();\r\n',
+                [('resource', 2, b'resource: Resource = makeResource()'),
+                 ('next', 3, b'next: Readable<string> = makeNext()')]),
+            'combined-resources.ts': (
+                'await /* prefix */ using resource: Readable<string> = open();\r\n'
+                'using /* bind */ second: { ready: boolean } = open(), third: Readable<string> = open();\r\n',
+                [('resource', 2, b'resource: Readable<string> = open()'),
+                 ('second', 3, b'second: { ready: boolean } = open()'),
+                 ('third', 3, b'third: Readable<string> = open()')]),
+        }
+        with Stdio(self.binary, self.left) as server:
+            for path, (code, expected) in cases.items():
+                source = ('// café 🎛\r\n' + code).encode()
+                (self.left / path).write_bytes(source)
+                for name, line, excerpt in expected:
+                    with self.subTest(path=path, name=name):
+                        lookup = json.loads(subprocess.check_output(
+                            [self.binary, 'find-declaration', path, name, '--root', self.left], timeout=15))
+                        self.assertEqual(lookup, server.call('find_declaration', dict(path=path, name=name)))
+                        hit, = lookup['hits']
+                        first = source.index(excerpt)
+                        self.assertEqual(hit, dict(path=path, excerpt=excerpt.decode(),
+                                                   start_line=line, end_line=line,
+                                                   start_byte=first, end_byte=first + len(excerpt)))
+                outline = self.cli(path)
+                self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                self.assertEqual(outline['source_coverage'], 'complete')
+                self.assertEqual([row['name'] for row in outline['entries']],
+                                 ['f', 'good'] if path == 'ordinary-using.ts' else [])
+
+    def test_using_before_a_line_terminator_can_remain_an_identifier(self):
+        with Stdio(self.binary, self.left) as server:
+            for path, prefix in [('split.ts', b'using'), ('split-await.ts', b'await using')]:
+                with self.subTest(path=path):
+                    source = prefix + b'\r\na: Resource = getResource();\r\nexport function good() {}\r\n'
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    self.assertEqual(outline['source_coverage'], 'complete')
+                    row, = outline['entries']
+                    endpoint(row, source, path, 'good', 'function', None, b'function good() {}')
+                    lookup = json.loads(subprocess.check_output(
+                        [self.binary, 'find-declaration', path, 'a', '--root', self.left], timeout=15))
+                    self.assertEqual(lookup, server.call('find_declaration', dict(path=path, name='a')))
+                    self.assertEqual((lookup['status'], lookup['source_coverage'], lookup['hits']),
+                                     ('missing', 'complete', []))
+
     def test_frozen_shared_declaration_projections(self):
         fixture = json.loads((Path(__file__).resolve().parents[1] /
                               'openspec/changes/share-symbol-declaration-extraction/cases.json').read_text())
