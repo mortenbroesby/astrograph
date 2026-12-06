@@ -10,36 +10,19 @@
       "The same pinned inputs produce the same scores twice. A documented local command reproduces the positive and negative cases.",
       "Report this slice separately from empirical Codex and Copilot outcomes."
     ],
-    "specs": [
-      "specs/implementation/benchmarks.md",
-      "specs/roadmap.md"
-    ],
-    "write_roots": [
-      "benchmarks/",
-      "tests/"
-    ],
+    "specs": ["specs/implementation/benchmarks.md", "specs/roadmap.md"],
+    "write_roots": ["benchmarks/", "tests/"],
     "max_attempts": 2,
     "attempt_seconds": 600
   },
   {
     "id": "native-baselines",
     "status": "planned",
-    "depends_on": [
-      "citation-replay"
-    ],
+    "depends_on": ["citation-replay"],
     "goal": "Run independently labeled questions in fresh native Codex CLI sessions and capture comparable per-task costs and answers.",
-    "acceptance": [
-      "Record model, client, prompt, checkout and timing per attempt.",
-      "Record both failures and successes and independently verify each citation.",
-      "Unavailable native usage counters are recorded as unknown."
-    ],
-    "specs": [
-      "specs/implementation/benchmarks.md"
-    ],
-    "write_roots": [
-      "benchmarks/",
-      "tests/"
-    ],
+    "acceptance": ["Record model, client, prompt, checkout and timing per attempt.", "Record both failures and successes and independently verify each citation.", "Unavailable native usage counters are recorded as unknown."],
+    "specs": ["specs/implementation/benchmarks.md"],
+    "write_roots": ["benchmarks/", "tests/"],
     "max_attempts": 2,
     "attempt_seconds": 600
   },
@@ -53,13 +36,8 @@
       "Check the cited paths and line ranges against the pinned source. Explain any citation failure and compare with the original native smoke record.",
       "Keep raw transcripts local. Report unavailable counters and failed or interrupted trials explicitly. Claim no comparative retrieval benefit."
     ],
-    "specs": [
-      "benchmarks/frontend-lab/README.md",
-      "specs/implementation/benchmarks.md"
-    ],
-    "write_roots": [
-      "benchmarks/frontend-lab/"
-    ],
+    "specs": ["benchmarks/frontend-lab/README.md", "specs/implementation/benchmarks.md"],
+    "write_roots": ["benchmarks/frontend-lab/"],
     "max_attempts": 2,
     "attempt_seconds": 600
   },
@@ -73,18 +51,8 @@
       "Verify actual compact responses with the pinned JCodeMunch gen1 decoder, including selection handles and exact source coordinates. Exercise empty, partial, truncated, Unicode, multiline, quoted and invalid-format cases and lossless fallback.",
       "Record equivalent JSON and MUNCH wire bytes and model-visible token counts with a named tokenizer and reproducible fixture. Run the Rust development checks and document the format."
     ],
-    "specs": [
-      "openspec/changes/compact-search-results/design.md",
-      "openspec/changes/compact-search-results/tasks.md"
-    ],
-    "write_roots": [
-      "src/",
-      "tests/",
-      "rust/tests/",
-      "benchmarks/",
-      "README.md",
-      "openspec/changes/compact-search-results/tasks.md"
-    ],
+    "specs": ["openspec/changes/compact-search-results/design.md", "openspec/changes/compact-search-results/tasks.md"],
+    "write_roots": ["src/", "tests/", "rust/tests/", "benchmarks/", "README.md", "openspec/changes/compact-search-results/tasks.md"],
     "max_attempts": 3,
     "attempt_seconds": 1200
   },
@@ -3237,9 +3205,7 @@
   {
     "id": "guide-source-range-retry",
     "status": "approved",
-    "depends_on": [
-      "check-restart-citations-with-multiple-handler-links"
-    ],
+    "depends_on": ["check-restart-citations-with-multiple-handler-links"],
     "alignment": {
       "kind": "product",
       "milestone": "Recover from a rejected source read in one informed retry",
@@ -3253,18 +3219,8 @@
       "Verify a same-server edit and a separate original linked checkout with different line bounds and exact UTF-8/CRLF source. Omit a hint for an unavailable path, invalid range, start past EOF, or an overlarge first line, and keep the serialized rejection within the requested budget.",
       "Preserve exact successful source ranges, existing verified handler links, and the frozen tool inventory. Document that a hint guides the next request and keep final-answer citation completeness open. Verify the product regression with recorded tool requests and exact source evidence."
     ],
-    "specs": [
-      "openspec/changes/archive/2026-12-06-guide-source-range-retry/specs/source-range/spec.md"
-    ],
-    "write_roots": [
-      "src/source_range.rs",
-      "src/tools.json",
-      "rust/tests/worktrees.py",
-      "rust/tests/stdio_contract.py",
-      "tests/test_source_range_retry.py",
-      "tests/test_codex_launcher.py",
-      "docs/cli.md"
-    ],
+    "specs": ["openspec/changes/archive/2026-12-06-guide-source-range-retry/specs/source-range/spec.md"],
+    "write_roots": ["src/source_range.rs", "src/tools.json", "rust/tests/worktrees.py", "rust/tests/stdio_contract.py", "tests/test_source_range_retry.py", "tests/test_codex_launcher.py", "docs/cli.md"],
     "max_attempts": 3,
     "attempt_seconds": 1800
   },
@@ -3349,7 +3305,7 @@
     "alignment": {
       "kind": "product",
       "milestone": "Recover an exact source prefix after a serialized response rejection",
-      "observed_gap": "The edited Restart component at a 4000-byte limit rejects lines 1–120 in both adapters without retry coordinates. MCP fits 1–109 and CLI fits 1–116. Quoted UTF-8 CRLF produces a second adapter-specific split.",
+      "observed_gap": "The edited Restart component at a 4000-byte limit rejects lines 1\u2013120 in both adapters without retry coordinates. MCP fits 1\u2013109 and CLI fits 1\u2013116. Quoted UTF-8 CRLF produces a second adapter-specific split.",
       "developer_benefit": "Make one informed next request for exact current source under the same adapter's budget.",
       "priority": "P0 bounded source reliability for grounded investigations. Final Restart citation completeness remains open."
     },
@@ -3386,7 +3342,7 @@
     "alignment": {
       "kind": "product",
       "milestone": "Open the implementation called through a verified returned member",
-      "observed_gap": "Restart range results verify both active hook returns but stop at command. Supplying the active function identity separately lets the existing hierarchy confirm release at lines 28–31 from the call at line 34.",
+      "observed_gap": "Restart range results verify both active hook returns but stop at command. Supplying the active function identity separately lets the existing hierarchy confirm release at lines 28\u201331 from the call at line 34.",
       "developer_benefit": "Continue a verified UI behavior investigation into the actual function body and the next supported edge without guessing a same-named implementation.",
       "priority": "P0 grounded Restart trace. Ordinary final-answer citation acceptance remains separate."
     },
@@ -3464,7 +3420,7 @@
     "goal": "Render ready-to-cite exact locations from existing verified source-range connections while preserving the previous serialized response and byte limits.",
     "acceptance": [
       "Through CLI and MCP, verify exact citation strings for both pinned Restart checkouts at the 4,000-byte narrow ranges. Use independently labelled handler, local binding, import, active return and optional member coordinates. Reject citations for the inactive hook and clipped or unverified neighboring handlers.",
-      "At the original broad MCP range 96–150 and 4,000-byte cap, retain both existing connections and show only verified return citations. At each adapter’s prior exact byte caps retain previous response bytes, including member selection when retained. Preserve the prior rejection and retry for edited lines 1–120 and existing Bass behavior.",
+      "At the original broad MCP range 96\u2013150 and 4,000-byte cap, retain both existing connections and show only verified return citations. At each adapter\u2019s prior exact byte caps retain previous response bytes, including member selection when retained. Preserve the prior rejection and retry for edited lines 1\u2013120 and existing Bass behavior.",
       "Verify the existing source bytes with UTF-8 and CRLF, and re-read after retargeting one linked checkout while the original stays correct. Pass independent review and exact-head CI. Record merged product evidence and keep ordinary Restart acceptance separate."
     ],
     "specs": [
@@ -3497,7 +3453,7 @@
     "goal": "Render ready-to-cite exact locations from existing verified source-range connections while preserving the previous serialized response and byte limits.",
     "acceptance": [
       "Through CLI and MCP, verify exact citation strings for both pinned Restart checkouts at the 4,000-byte narrow ranges. Use independently labelled handler, local binding, import, active return and optional member coordinates. Reject citations for the inactive hook and clipped or unverified neighboring handlers.",
-      "At the original broad MCP range 96–150 and 4,000-byte cap, retain both existing connections and show only verified return citations. At each adapter’s prior exact byte caps retain previous response bytes, including member selection when retained. Preserve the prior rejection and retry for edited lines 1–120 and existing Bass behavior.",
+      "At the original broad MCP range 96\u2013150 and 4,000-byte cap, retain both existing connections and show only verified return citations. At each adapter\u2019s prior exact byte caps retain previous response bytes, including member selection when retained. Preserve the prior rejection and retry for edited lines 1\u2013120 and existing Bass behavior.",
       "On the submitted candidate, verify UTF-8 and CRLF source bytes and the linked-checkout retarget regression. Confirm that rereading one edited checkout cites its active hook and the other checkout keeps its original location. Verify the exact-head CI evidence. This criterion applies to the submitted candidate before integration."
     ],
     "specs": [
@@ -3783,7 +3739,7 @@
     },
     "goal": "Select bounded exact assertion evidence inside the statically matched test callback.",
     "acceptance": [
-      "For the pinned Zustand missing-migration question, both adapters return the independently labelled assertions at lines 342–346 from the matched test and preserve the original file order and 4,000-byte response limit. Use the existing parser and shared excerpt selection.",
+      "For the pinned Zustand missing-migration question, both adapters return the independently labelled assertions at lines 342\u2013346 from the matched test and preserve the original file order and 4,000-byte response limit. Use the existing parser and shared excerpt selection.",
       "On the original two-test fixture, recover the matched test assertions and reject the neighboring assertion as evidence. Verify exact UTF-8 bytes and coordinates after a linked-checkout edit, explicit test scope, and fallback when a qualifying owned assertion span is unavailable.",
       "On the submitted candidate, retain the six existing positive source labels and literal-search controls under their original limits. Run the existing public CLI and MCP fixtures and frozen protocol checks before integration."
     ],
