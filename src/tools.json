@@ -289,5 +289,42 @@
       ],
       "additionalProperties": false
     }
+  },
+  {
+    "name": "find_references",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": true
+    },
+    "description": "Find verified identifier uses of a selected current JS/TS named function, including callback and value sites and direct relative named imports. Returns exact source and import evidence; excludes lexical shadows and separate alias uses. Unsupported resolution and bounded partial coverage are explicit. Open a returned site with read_source.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "repo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "symbol_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "description": "relative/path::name#function"
+        },
+        "max_result_bytes": {
+          "type": "integer",
+          "minimum": 320,
+          "maximum": 4294967295,
+          "default": 16384
+        }
+      },
+      "required": [
+        "repo",
+        "symbol_id"
+      ],
+      "additionalProperties": false
+    }
   }
 ]

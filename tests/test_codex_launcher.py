@@ -44,14 +44,15 @@ class LauncherTest(unittest.TestCase):
                     config = tomllib.loads(args[index + 1])["mcp_servers"]["astrograph"]
                     self.assertEqual(config["command"], str(binary.resolve()))
                     self.assertEqual(config["args"], ["serve", "--root", str(checkout.resolve())])
-                    self.assertEqual(config["enabled_tools"], ["search_code", "read_selected", "follow_import", "get_call_hierarchy", "read_source", "find_declaration", "outline_file"])
+                    self.assertEqual(config["enabled_tools"], ["search_code", "read_selected", "follow_import", "get_call_hierarchy", "read_source", "find_declaration", "outline_file", "find_references"])
                     self.assertEqual(config["disabled_tools"], [])
                     self.assertEqual(args[:index] + args[index + 2:], forwarded)
 
 
 IMPORT = b"import { target as local } from './game';"
 DECLARATION = b"function target() { return 7; }"
-BASE_TOOLS = {"search_code", "read_selected", "follow_import", "get_call_hierarchy", "read_source"}
+BASE_TOOLS = {"search_code", "read_selected", "follow_import", "get_call_hierarchy", "read_source",
+              "find_declaration", "outline_file"}
 
 
 def check_endpoint(row, checkout, path, snippet):
@@ -107,12 +108,12 @@ def probe(launcher, checkout, runtime, previous):
         inventory = ask(3, "mcpServerStatus/list", dict(threadId=thread, serverName="astrograph"))
         server, = [entry for entry in inventory["data"] if entry["name"] == "astrograph"]
         names = set(server["tools"])
-        expected = BASE_TOOLS if previous else BASE_TOOLS | {"find_declaration", "outline_file"}
+        expected = BASE_TOOLS if previous else BASE_TOOLS | {"find_references"}
         if names != expected:
             raise AssertionError((names, expected))
         print("Codex discovered", sorted(names), flush=True)
         if previous:
-            print("EXPECTED FAILURE: contract base launcher cannot discover find_declaration")
+            print("EXPECTED FAILURE: contract base launcher cannot discover find_references")
             return
         reply = ask(30, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
                     tool="outline_file", arguments=dict(path="ui.ts")))
@@ -131,6 +132,23 @@ def probe(launcher, checkout, runtime, previous):
         opened = json.loads(reply["content"][0]["text"])
         check_endpoint(opened, checkout, "ui.ts", declaration + b"\r\n")
         print("PASS installed Codex outline_file discovered caller and opened its exact source")
+        reply = ask(32, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
+                    tool="find_references", arguments=dict(repo=str(checkout),
+                        symbol_id="game.ts::target#function")))
+        references = json.loads(reply["content"][0]["text"])
+        row, = references["references"]
+        assert row["kind"] == "imported", row
+        data = (checkout / "ui.ts").read_bytes()
+        start = data.index(b"local();")
+        assert row["site"] == dict(path="ui.ts", start_byte=start, end_byte=start + 5,
+                                   start_line=3, end_line=3, excerpt="local"), row
+        check_endpoint(row["import"], checkout, "ui.ts", IMPORT)
+        check_endpoint(references["source"], checkout, "game.ts", DECLARATION)
+        reply = ask(33, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
+                    tool="read_source", arguments=dict(path=row["site"]["path"],
+                        start_line=row["site"]["start_line"], end_line=row["site"]["end_line"])))
+        check_endpoint(json.loads(reply["content"][0]["text"]), checkout, "ui.ts", declaration + b"\r\n")
+        print("PASS installed Codex find_references discovered an imported use and opened its exact current source")
         reply = ask(4, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
                     tool="follow_import", arguments=dict(path="ui.ts", name="local")))
         result = json.loads(reply["content"][0]["text"])
@@ -179,6 +197,10 @@ def probe(launcher, checkout, runtime, previous):
                     symbol_id="game.ts::target#function")))
         result = json.loads(reply["content"][0]["text"])
         assert result["callers"] == [] and result["direct_caller_count"] == 0, result
+        reply = ask(34, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
+                    tool="find_references", arguments=dict(repo=str(checkout),
+                        symbol_id="game.ts::target#function")))
+        assert json.loads(reply["content"][0]["text"])["references"] == []
         print("PASS installed Codex caller lookup cited exact bytes and dropped a redirected call in the same server")
         reply = ask(7, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
                     tool="read_source", arguments=dict(path="ui.ts", start_line=2, end_line=3)))

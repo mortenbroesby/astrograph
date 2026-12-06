@@ -8,6 +8,7 @@ mod local_import;
 mod response;
 mod search;
 mod selection;
+mod semantic_references;
 mod source_range;
 mod walker;
 
@@ -27,7 +28,7 @@ fn main() -> ExitCode {
         (
             Some(
                 cmd @ ("search" | "occurrences" | "follow-import" | "read-source"
-                | "find-declaration" | "outline-file"),
+                | "find-declaration" | "outline-file" | "find-references"),
             ),
             rest,
         ) => match direct_cli::run(cmd, rest) {

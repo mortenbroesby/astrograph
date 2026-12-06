@@ -1,0 +1,90 @@
+//! Live identifier references, using the hierarchy's bounded binding analysis.
+use crate::{call_hierarchy, response};
+use serde_json::{Value, json};
+use std::path::Path;
+
+pub(crate) const LIMITS: &[&str] = &[
+    "JS/TS named function bindings; exact lexical reads and writes, excluding declarations, properties and uses of separate alias bindings",
+    "Direct relative named imports of directly exported functions; no reexports, default/namespace imports, CommonJS or package resolution",
+    "Unsupported, invalid and eval/with-containing files are skipped; no runtime execution proof",
+    "Ignore rules and live source checks; 512 KiB per file, 2000 eligible files, 16 MiB total source; shared hierarchy AST, import and candidate budgets",
+    "At most 1000 complete rows and 512 KiB retained serialized row bytes; byte limits return a deterministic path/source-ordered prefix with partial coverage",
+];
+
+pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, String> {
+    let object = args.as_object().ok_or("expected arguments object")?;
+    if object
+        .keys()
+        .any(|key| !["repo", "symbol_id", "max_result_bytes"].contains(&key.as_str()))
+    {
+        return Err("unknown reference argument".into());
+    }
+    let budget = args
+        .get("max_result_bytes")
+        .map(|value| {
+            value
+                .as_u64()
+                .and_then(|n| u32::try_from(n).ok())
+                .filter(|&n| n >= response::MIN_RESULT_BYTES)
+                .ok_or("invalid max_result_bytes")
+        })
+        .transpose()?
+        .unwrap_or(16384)
+        .min(1024 * 1024) as usize;
+    let selection = json!({"repo": args["repo"], "symbol_id": args["symbol_id"]});
+    let value = call_hierarchy::reference_lookup(root, &selection)?;
+    Ok(bound(value, budget, mcp))
+}
+
+// Count the complete serialized adapter result, including MCP escaping.
+fn bound(mut value: Value, budget: usize, mcp: bool) -> Value {
+    let render = |value: &Value| {
+        if mcp {
+            json!({"content":[{"type":"text","text":value.to_string()}]})
+        } else {
+            value.clone()
+        }
+    };
+    if render(&value).to_string().len() <= budget {
+        return render(&value);
+    }
+    let rows = std::mem::take(
+        value["references"]
+            .as_array_mut()
+            .expect("reference rows are an array"),
+    );
+    value["coverage"] = json!("partial");
+    value["references_omitted"] = json!(true);
+    value["budget_truncated"] = json!(true);
+    value["reference_count"] = json!(0);
+    // When the selected declaration or metadata cannot fit, keep the explicit
+    // partial result. Do not retain coordinates with a shortened excerpt.
+    if render(&value).to_string().len() > budget {
+        value = json!({"status":"resolved", "coverage":"partial", "references":[],
+            "reference_count":0, "references_omitted":true, "budget_truncated":true,
+            "reason":"reference evidence exceeds result budget; retry with a larger max_result_bytes"});
+    }
+    let mut prefix = Vec::new();
+    let base = render(&value).to_string().len();
+    let mut used = base;
+    for row in rows {
+        // Account for count digit growth as well as commas and escaped text.
+        let count = prefix.len() + 1;
+        let next = used
+            + response::outline_row_bytes(&row, mcp)
+            + usize::from(!prefix.is_empty())
+            + count.to_string().len()
+            - prefix.len().max(1).to_string().len();
+        if next > budget {
+            break;
+        }
+        prefix.push(row);
+        used = next;
+    }
+    // A compact response without selection identity must not return rows.
+    if value.get("source").is_some() {
+        value["reference_count"] = json!(prefix.len());
+        value["references"] = Value::Array(prefix);
+    }
+    render(&value)
+}
