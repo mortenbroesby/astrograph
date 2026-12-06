@@ -140,18 +140,6 @@ class FileOutlineTests(unittest.TestCase):
                 self.assertEqual(value['entry_count'], len(labels), value)
                 for row, label in zip(value['entries'], labels, strict=True):
                     endpoint(row, data, path, *label)
-            path = 'wrapped.ts'
-            expressions = (
-                ("satisfies", b'satisfies = (() => 1) satisfies () => number'),
-                ("asserted", b'asserted = (function inner() {}) as () => void'),
-                ("parenthesized", b'parenthesized = ((() => "pear"))'),
-            )
-            data = b'const ' + b', '.join(snippet for _, snippet in expressions) + b';\n'
-            (self.left / path).write_bytes(data)
-            value = self.cli(path)
-            self.assertEqual(value, server.call('outline_file', dict(path=path)))
-            for row, (name, snippet) in zip(value['entries'], expressions, strict=True):
-                endpoint(row, data, path, name, 'function', None, snippet)
             path = 'decorated.py'
             top = b'async def top():\r\n    def nested(): pass'
             method = b'async def same(self):\r\n        return 1'
@@ -180,6 +168,44 @@ class FileOutlineTests(unittest.TestCase):
                 self.assertTrue(result['budget_truncated'])
                 self.assertEqual([r['name'] for r in result['entries'][1:]],
                                  [n + '\n' for n in names[:len(result['entries']) - 1]])
+
+    def test_mixed_case_extensions_and_transparent_callable_bindings(self):
+        # Each wrapper preserves the callable binding's full declarator span.
+        expressions = (
+            ('parenthesized', b'parenthesized = ((() => 1))'),
+            ('asserted', b'asserted = (function inner() {}) as () => void'),
+            ('angle', b'angle = <() => number>(() => 1)'),
+            ('satisfied', b'satisfied = (() => 1) satisfies () => number'),
+            ('nonnull', b'nonnull = (() => 1)!'),
+            ('nested', b'nested = (((() => 1) satisfies () => number) as () => number)!'),
+        )
+        data = ('// 梨\r\n'.encode() + b'export const ' +
+                b', '.join(snippet for _, snippet in expressions) +
+                b', scalar = (1 as number)!, called = (() => 1)();\r\n')
+        with Stdio(self.binary, self.left) as server:
+            for index, ext in enumerate(('ts', 'TS', 'mTs', 'CtS')):
+                path = f'wrapped{index}.' + ext
+                (self.left / path).write_bytes(data)
+                value = self.cli(path)
+                self.assertEqual(value, server.call('outline_file', dict(path=path)))
+                self.assertEqual(value['status'], 'resolved', value)
+                self.assertEqual(value['entry_count'], len(expressions))
+                for row, (name, snippet) in zip(value['entries'], expressions, strict=True):
+                    endpoint(row, data, path, name, 'function', None, snippet)
+                    opened = server.call('read_source', dict(path=path,
+                        start_line=row['start_line'], end_line=row['end_line']))
+                    self.assertEqual(opened['status'], 'current')
+                    self.assertEqual(opened['excerpt'].encode(), data.splitlines(keepends=True)[1])
+            for ext, source, snippet in (
+                ('Js', b'const wrapped = ((() => 1));\n', b'wrapped = ((() => 1))'),
+                ('Py', b'def wrapped(): return 1\n', b'def wrapped(): return 1'),
+            ):
+                path = 'plain.' + ext
+                (self.left / path).write_bytes(source)
+                value = self.cli(path)
+                self.assertEqual(value, server.call('outline_file', dict(path=path)))
+                row, = value['entries']
+                endpoint(row, source, path, 'wrapped', 'function', None, snippet)
 
     def test_long_owners_respect_early_output_bound(self):
         path = 'owners.py'
