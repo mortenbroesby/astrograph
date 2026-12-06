@@ -24,8 +24,10 @@ The scope review followed the product wiring and installed launcher checks but m
 
 ## Improvement and validation
 
-When preparing the next MCP operation, trace discovery through the registry, launcher and frozen stdio verification before approval. The reference contract includes all three paths and requires exact schema verification. Check whether the implementation reaches first submission without a scope correction. [Reference tasks](../../openspec/changes/find-verified-symbol-references/tasks.md)
+When preparing the next MCP operation, trace discovery through the registry, launcher and frozen stdio verification before approval. The reference contract includes all three paths and requires exact schema verification. Check whether the implementation reaches first submission without a scope correction. [Reference tasks](../../openspec/changes/archive/2026-12-06-find-verified-symbol-references/tasks.md)
 
 ## Resolution
 
-The separate stdio change preserved all 31 frozen observations and required the exact new schema after registration. The original outline claim integrated on reviewed main. Whether the added scope check prevents recurrence remains open. [Merged outline](https://github.com/mortenbroesby/astrograph/pull/506)
+The separate stdio change preserved all 31 frozen observations and required the exact new schema after registration. The original outline claim integrated on reviewed main. The next reference claim included the frozen stdio file, updated the schema and reached first submission without a scope correction. All 31 frozen observations passed on that delivery. [Merged outline](https://github.com/mortenbroesby/astrograph/pull/506)
+
+Both the schema and the actual installed tool discovery were verified independently through merge. [Reference delivery](https://github.com/mortenbroesby/astrograph/pull/508)

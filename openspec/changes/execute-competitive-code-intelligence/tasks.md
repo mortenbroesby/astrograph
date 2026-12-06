@@ -74,8 +74,18 @@ As a developer who knows which file matters, I can see its functions, classes an
 
 As a developer who has selected a function, I can see the supported callback, value and call sites tied to that declaration and open their exact source.
 
-- [ ] 9.1 Find the independently labelled Express callback use even though the direct caller result is empty.
-- [ ] 9.2 Verify a renamed relative import before and after a retarget, while an unchanged linked checkout still reports its own target.
-- [ ] 9.3 Check bounded output, unsupported inputs, frozen stdio discovery and installed Codex follow-up. Record verified coverage in the capability inventory.
+- [x] 9.1 Find the independently labelled Express callback use even though the direct caller result is empty.
+- [x] 9.2 Verify a renamed relative import before and after a retarget, while an unchanged linked checkout still reports its own target.
+- [x] 9.3 Check bounded output, unsupported inputs, frozen stdio discovery and installed Codex follow-up. Record verified coverage in the capability inventory.
 
-[Verified reference tasks](../find-verified-symbol-references/tasks.md)
+[Merged reference evidence](../archive/2026-12-06-find-verified-symbol-references/tasks.md)
+
+## 10. Follow a verified path between two functions
+
+As a developer who knows two function identities, I can request the call path and inspect the exact current evidence for each hop.
+
+- [ ] 10.1 Open the existing two-hop pilot route in one bounded path request.
+- [ ] 10.2 Verify a cycle, shifted source and a retargeted import that points to a byte-identical peer.
+- [ ] 10.3 Confirm incomplete results on depth and byte bounds, preserve existing tool behavior, and record installed client and merged-tree evidence.
+
+[Call-path tasks](../trace-verified-call-path/tasks.md)

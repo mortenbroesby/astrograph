@@ -61,6 +61,8 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **File outlines.** The merged CLI and MCP can outline a known JS/TS or Python file and open a selected symbol by exact range. [Verified delivery](../openspec/changes/archive/2026-12-06-outline-known-source-file/tasks.md)
 
-**Next navigation capability.** Find verified references to a selected function so a developer can inspect callback and value uses alongside calls. Start with the pinned Express callback and a separately labelled import-retargeting fixture. [Reference tasks](../openspec/changes/find-verified-symbol-references/tasks.md)
+**Verified references.** CLI and MCP can open callback and value uses of selected JS/TS functions, including supported direct imports. The Express and retargeted checkout replays passed on merged main. [Verified delivery](../openspec/changes/archive/2026-12-06-find-verified-symbol-references/tasks.md)
+
+**Next navigation capability.** Follow a verified call path between two selected functions in one bounded request. Start with the edit-chain pilot and a separately labelled multi-file retargeting fixture. [Call-path tasks](../openspec/changes/trace-verified-call-path/tasks.md)
 
 The strategic intakes [#314](https://github.com/mortenbroesby/astrograph/issues/314) and [#354](https://github.com/mortenbroesby/astrograph/issues/354) share this outcome. Broader resolution follows a demonstrated gap in the supported syntax. [Binding infrastructure](../engineering/backlog/231.md)
