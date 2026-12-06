@@ -116,10 +116,10 @@ jobs:
             Cargo.toml Cargo.lock rust-toolchain.toml .cargo \
             .github/workflows/engineering.yml src/declarations.rs src/declarations \
             src/file_outline.rs src/index.rs src/search.rs src/source_range.rs src/walker.rs \
-            src/direct_cli.rs src/mcp.rs src/main.rs \
-            rust/tests/worktrees.py rust/tests/stdio_contract.py rust/tests/declaration_migration_evidence.py \
-            tests/test_file_outline.py benchmarks/mcp_client.py \
-            benchmarks/selected_stdio.py benchmarks/selected_source.py \
+            src/direct_cli.rs src/mcp.rs src/main.rs src/tools.json src/response.rs \
+            rust/tests/worktrees.py rust/tests/stdio_contract.py rust/tests/native_cli.py \
+            rust/tests/declaration_migration_evidence.py tests/test_file_outline.py benchmarks/mcp_client.py \
+            benchmarks/selected_stdio.py benchmarks/selected_source.py benchmarks/rmcp-trial/native-contract.json \
             openspec/changes/share-symbol-declaration-extraction/cases.json)"
           printf '%s\n' "$changed"
           if [[ -n "$changed" ]]; then
