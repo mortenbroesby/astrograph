@@ -2,6 +2,7 @@ mod call_hierarchy;
 mod control_source;
 mod declarations;
 mod direct_cli;
+mod file_outline;
 mod index;
 mod local_import;
 mod response;
@@ -26,7 +27,7 @@ fn main() -> ExitCode {
         (
             Some(
                 cmd @ ("search" | "occurrences" | "follow-import" | "read-source"
-                | "find-declaration"),
+                | "find-declaration" | "outline-file"),
             ),
             rest,
         ) => match direct_cli::run(cmd, rest) {

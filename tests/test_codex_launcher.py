@@ -44,7 +44,7 @@ class LauncherTest(unittest.TestCase):
                     config = tomllib.loads(args[index + 1])["mcp_servers"]["astrograph"]
                     self.assertEqual(config["command"], str(binary.resolve()))
                     self.assertEqual(config["args"], ["serve", "--root", str(checkout.resolve())])
-                    self.assertEqual(config["enabled_tools"], ["search_code", "read_selected", "follow_import", "get_call_hierarchy", "read_source", "find_declaration"])
+                    self.assertEqual(config["enabled_tools"], ["search_code", "read_selected", "follow_import", "get_call_hierarchy", "read_source", "find_declaration", "outline_file"])
                     self.assertEqual(config["disabled_tools"], [])
                     self.assertEqual(args[:index] + args[index + 2:], forwarded)
 
@@ -107,13 +107,30 @@ def probe(launcher, checkout, runtime, previous):
         inventory = ask(3, "mcpServerStatus/list", dict(threadId=thread, serverName="astrograph"))
         server, = [entry for entry in inventory["data"] if entry["name"] == "astrograph"]
         names = set(server["tools"])
-        expected = BASE_TOOLS if previous else BASE_TOOLS | {"find_declaration"}
+        expected = BASE_TOOLS if previous else BASE_TOOLS | {"find_declaration", "outline_file"}
         if names != expected:
             raise AssertionError((names, expected))
         print("Codex discovered", sorted(names), flush=True)
         if previous:
             print("EXPECTED FAILURE: contract base launcher cannot discover find_declaration")
             return
+        reply = ask(30, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
+                    tool="outline_file", arguments=dict(path="ui.ts")))
+        outline = json.loads(reply["content"][0]["text"])
+        row, = outline["entries"]
+        assert (outline["status"], row["name"], row["kind"], row["parent"]) == (
+            "resolved", "caller", "function", None), outline
+        data = (checkout / "ui.ts").read_bytes()
+        declaration = b"function caller() { return local(); }"
+        start = data.index(declaration)
+        assert (row["start_byte"], row["end_byte"], row["start_line"], row["end_line"]) == (
+            start, start + len(declaration), 3, 3), row
+        reply = ask(31, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
+                    tool="read_source", arguments=dict(path=row["path"],
+                        start_line=row["start_line"], end_line=row["end_line"])))
+        opened = json.loads(reply["content"][0]["text"])
+        check_endpoint(opened, checkout, "ui.ts", declaration + b"\r\n")
+        print("PASS installed Codex outline_file discovered caller and opened its exact source")
         reply = ask(4, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
                     tool="follow_import", arguments=dict(path="ui.ts", name="local")))
         result = json.loads(reply["content"][0]["text"])

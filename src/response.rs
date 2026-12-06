@@ -258,6 +258,61 @@ pub(super) fn discovery_error(error: &io::Error, max_bytes: Option<u32>) -> Valu
     }
 }
 
+pub(super) fn outline_row_bytes(row: &Value, mcp: bool) -> usize {
+    let json = row.to_string();
+    if mcp {
+        // Count row text inside the MCP string without its enclosing quotes.
+        serde_json::to_string(&json)
+            .expect("row text is serializable")
+            .len()
+            - 2
+    } else {
+        json.len()
+    }
+}
+
+/// Bound whole rows, including the escaped MCP envelope. Never skip a large row
+/// to return a later declaration: the retained outline is always a source prefix.
+pub(super) fn outline_result(
+    outline: crate::file_outline::Outline,
+    budget: Option<u32>,
+    mcp: bool,
+) -> Value {
+    let budget = crate::file_outline::byte_budget(budget);
+    let render = |value: &Value| {
+        if mcp {
+            json!({"content":[{"type":"text","text":value.to_string()}]})
+        } else {
+            value.clone()
+        }
+    };
+    let mut value = serde_json::to_value(outline).expect("outline is serializable");
+    let full = render(&value);
+    if full.to_string().len() <= budget {
+        return full;
+    }
+
+    let rows = std::mem::take(
+        value["entries"]
+            .as_array_mut()
+            .expect("outline entries are an array"),
+    );
+    value["source_coverage"] = json!("partial");
+    value["entries_omitted"] = json!(true);
+    value["budget_truncated"] = json!(true);
+    let mut used = render(&value).to_string().len();
+    let mut prefix = Vec::new();
+    for row in rows {
+        used += outline_row_bytes(&row, mcp) + usize::from(!prefix.is_empty());
+        if used > budget {
+            break;
+        }
+        prefix.push(row);
+    }
+    value["entries"] = Value::Array(prefix);
+    render(&value)
+}
+
 /// Preserve match count and ambiguity while bounding the full adapter envelope.
 pub(super) fn declaration_result(
     lookup: crate::declarations::Lookup,

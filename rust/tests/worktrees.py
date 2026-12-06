@@ -1131,5 +1131,9 @@ sys.stdin.readline()
                 self.assertEqual([hit["excerpt"].encode() for hit in hits], expected)
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
+from test_file_outline import FileOutlineTests
+
 if __name__ == "__main__":
+    FileOutlineTests.binary = Path(sys.argv[1]).resolve()
     unittest.main(argv=[sys.argv[0], *sys.argv[2:]])

@@ -1,4 +1,4 @@
-use crate::{declarations, local_import, response, search, selection, source_range};
+use crate::{declarations, file_outline, local_import, response, search, selection, source_range};
 use rmcp::{ErrorData, RoleServer, ServerHandler, ServiceExt, model::*, service::RequestContext};
 use serde_json::{Value, json};
 use std::{
@@ -65,6 +65,36 @@ impl Session {
                     Ok(value) => response::evidence_result(value, budget),
                     Err(e) => response::discovery_error(&e, budget),
                 }
+            }
+            "outline_file" => {
+                let path = args["path"]
+                    .as_str()
+                    .filter(|s| valid_source_argument(s) && !s.trim().is_empty())
+                    .ok_or_else(|| invalid("expected source path"))?;
+                let limit = args
+                    .get("limit")
+                    .map(|v| {
+                        v.as_u64()
+                            .and_then(|n| usize::try_from(n).ok())
+                            .filter(|&n| (1..=file_outline::MAX_LIMIT).contains(&n))
+                            .ok_or_else(|| invalid("invalid outline limit"))
+                    })
+                    .transpose()?
+                    .unwrap_or(file_outline::DEFAULT_LIMIT);
+                let budget = args
+                    .get("max_result_bytes")
+                    .map(|v| {
+                        v.as_u64()
+                            .and_then(|n| u32::try_from(n).ok())
+                            .filter(|&n| n >= response::MIN_RESULT_BYTES)
+                            .ok_or_else(|| invalid("invalid max_result_bytes"))
+                    })
+                    .transpose()?;
+                response::outline_result(
+                    file_outline::outline(root, Path::new(path), limit, budget, true),
+                    budget,
+                    true,
+                )
             }
             "find_declaration" => {
                 let path = args["path"]
