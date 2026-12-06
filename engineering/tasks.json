@@ -3852,5 +3852,36 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "compare-agent-store-fix",
+    "status": "approved",
+    "depends_on": [
+      "matched-macos-codex-zustand"
+    ],
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Measure correct code changes in ordinary agents",
+      "observed_gap": "The existing matched Zustand sessions grade retrieved evidence and answers. They do not execute or grade an agent's patch.",
+      "developer_benefit": "Know whether optional code intelligence helps a developer finish a tested fix, including its cost and failures.",
+      "priority": "First controlled modification pilot under the agent-effectiveness roadmap."
+    },
+    "goal": "Implement and run the frozen store-notification repair pilot and independently replay its patch and cost scoring.",
+    "acceptance": [
+      "Use fresh exports of Zustand 0ea8be27db13019819fc1c0492e5b672dd7b6f4b with the single frozen source mutation. Verify the unmodified upstream passes and the injected regression fails the independent Node test. Reject a plausible partial repair. An alternate correct patch must pass.",
+      "Run the six frozen slots with identical prompt, model, effort, client, checkout, network policy and timeout. Only optional MCP availability varies. Retain every scheduled slot and every attempted launch, recording preflight failures, interventions, tool errors and natural adoption. Keep hidden grading outside the editable export. Exclude contaminated runs from benefit claims while retaining their costs.",
+      "Publish sanitized patches and reproducible executable grades, plus wall time, real provider tokens, exploration and calls by arm. Separate environment failure, tool correctness, evidence delivery, agent interpretation and patch outcome. Preserve unknown counters. Report per-success costs including failures; no superiority claim from one task or incomplete comparisons. Link the next decision to the observed failure layer.",
+      "The supervising collector owns provider launches. Import its sanitized evidence and the independent grader from target/replay-review/store-fix-input/. Run offline replay without duplicate launches. Reuse existing benchmark and client components. Verify the offline replay rejects an omitted slot, incorrect source revision, failed patch labelled successful, and an invented usage counter. Independent verification checks an observed success or failure from each arm."
+    ],
+    "specs": [
+      "openspec/changes/execute-competitive-code-intelligence/tasks.md",
+      "specs/implementation/benchmarks.md"
+    ],
+    "write_roots": [
+      "benchmarks/store-fix/",
+      "tests/test_store_fix_comparison.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]

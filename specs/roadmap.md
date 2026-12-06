@@ -2,7 +2,7 @@
 
 ## Product goal
 
-An agent should be able to explain an unfamiliar behavior, trace it across files, and cite the current source for each step. The next milestone is to establish whether agents using Astrograph reach grounded answers more efficiently than agents using their ordinary tools. Astrograph supplies evidence from one local checkout within the caller’s response budget.
+An agent should be able to explain unfamiliar behavior, cite the current source, and use that evidence to make and verify a change. The goal is to make agents more effective than they are with their native tools under equal conditions. Astrograph supplies evidence from one local checkout within the caller’s response budget.
 
 Astrograph serves developers working across languages and mixed-language repositories. Frontend TypeScript and React in Codex CLI were the first release workflow. The verified Python excerpt workflow uses FastAPI through both CLI and MCP.
 
@@ -10,7 +10,19 @@ A daily-use example is “What happens when I press Down on the last row?” Sta
 
 See the [technical vision](architecture/README.md#technical-vision) for the retrieval operations and ownership behind this journey.
 
-Implement the scoped feature first. Verify exact source, regressions, negative controls and CI on the candidate. Schedule new competitive measurements after implementation; retain existing evidence while delivery proceeds.
+Use observed task failures to select changes. Verify exact source, regressions and negative controls in CI, then repeat the matched task to measure the effect. After consecutive changes miss their intended outcome, seek an independent reassessment before another iteration.
+
+## Priorities for agent effectiveness
+
+1. **Connect retrieval operations.** Carry the exact symbol discovered by search or outline into source reads, references, callers and impact. Recheck the selection after edits. [Navigation contract](api-design/README.md#navigating-from-a-question-to-source)
+2. **Deliver sufficient evidence within budget.** Return the smallest verified excerpt that supports the next decision. Test expansion, overlap removal, continuation and citation presentation at the same limits. [Excerpt selection proof](../openspec/changes/archive/2026-12-06-select-complete-search-evidence/tasks.md)
+3. **Observe ordinary agent use.** Measure unprompted adoption, failures, retries, tool overhead and omitted evidence. Keep directed use as a separate diagnostic and retain shell fallbacks in their original trial condition. [Benchmark protocol](implementation/benchmarks.md#permanent-competitive-qualification)
+4. **Test generalisation.** Use independently labelled tasks from diverse repositories, frameworks and monorepos, with edited and held-out cases. Retain original and edited Restart and original Bass as fixed controls. [Ordinary Restart acceptance](../openspec/specs/ordinary-restart-acceptance/spec.md)
+5. **Extend verified relationships from observed gaps.** Prioritise re-exports, aliases and workspace or member resolution when real tasks show a missed link. Check active bindings and correct abstentions. [Capability assessment](../engineering/backlog/458.md)
+6. **Measure performance across an investigation.** Record parsing, reconstruction, reuse, latency and memory across cold, warm and edited checkouts. Compare sessions at matched quality. [Performance roadmap](../engineering/backlog/238.md#performance-measurement-roadmap)
+7. **Measure completed coding work.** Run bug fixes, refactors and dependency edits under equal conditions with native tools, Astrograph and supported alternatives. Compare patch correctness, tests and regressions, tokens, elapsed time and developer interventions across all attempts. [Benchmark protocol](implementation/benchmarks.md#permanent-competitive-qualification)
+
+For each trial, identify where required evidence stopped contributing to the outcome. Check retrieval, adapter delivery, agent selection and use, the patch or answer, and the grader separately. Have an independent reviewer reassess the evidence and challenge the grader before using the result to advance a claim or change priorities. [Scoring and negative controls](implementation/benchmarks.md#challenge-the-grader)
 
 ## Where we are
 
@@ -41,14 +53,14 @@ natural tool selection and lower all-attempt cost. [Matched trial](../benchmarks
 
 ## Next traversal priority
 
-Implement the feature sets developers use jCodeMunch for, starting with code traversal. Count a feature as delivered when a released or merged Astrograph entry point performs it on a representative checkout and the result passes an independent source check. Compare the same task, target, source revision and budget using each product’s own interface. Record partial language coverage and unsupported cases per feature. [Feature inventory](../engineering/backlog/174.md#feature-set-parity) · [Ranked work](../engineering/BACKLOG.md#priority-index)
+Use jCodeMunch’s traversal capabilities as a competitive reference. Prioritise a coverage gap when it limits a measured developer journey. Count a feature as delivered when a released or merged Astrograph entry point performs it on a representative checkout and the result passes an independent source check. Compare the same task, target, source revision and budget using each product’s own interface. Record partial language coverage and unsupported cases per feature. [Feature inventory](../engineering/backlog/174.md#feature-set-parity) · [Ranked work](../engineering/BACKLOG.md#priority-index)
 
 ### Current traversal work
 
 | Track | Developer question | Current work |
 | --- | --- | --- |
-| A · Feature-set parity | Which jCodeMunch features can a developer actually use in Astrograph? | Track implemented, partial and unverified capabilities. Ship missing functionality and verify each feature through the product. |
-| B · Caller accuracy | Which functions actually call this declaration, including through a simple alias? | Start here. Resolve the callee binding, verify each call site against current source and count missed and spurious callers. [Implementation contract](../openspec/changes/qualify-direct-caller-parity/tasks.md) |
+| A · Feature-set parity | Which jCodeMunch features can a developer actually use in Astrograph? | Track implemented, partial and unverified capabilities. Verify missing functionality against observed task failures. |
+| B · Caller accuracy | Which functions actually call this declaration, including through a simple alias? | Resolve the callee binding, verify each call site against current source and count missed and spurious callers. [Implementation contract](../openspec/changes/qualify-direct-caller-parity/tasks.md) |
 | C · Algorithm research | Which algorithms improve code search and traversal on the same developer tasks? | The separate research session compares BM25 variants, excerpt selection and graph-based approaches. Its [first results](../benchmarks/jcodemunch-matched/algorithm-investigation.md) favor testing better excerpt selection. The [edit-chain pilot](https://github.com/mortenbroesby/astrograph/pull/454) supplies a traversal example. |
 
 ## Next retrieval decision
