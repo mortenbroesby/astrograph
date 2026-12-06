@@ -30,13 +30,22 @@ pub(crate) fn read(root: &Path, path: &Path, first: usize, last: usize) -> Value
     let mut lines = source.split_inclusive('\n');
     let start: usize = lines.by_ref().take(first - 1).map(str::len).sum();
     let mut end = start;
-    for _ in first..=last {
+    let rejected = |reason, next_line| {
+        let mut value = unresolved(reason);
+        // Only complete lines accepted from this snapshot form a retry. Keep
+        // source and handler evidence withheld until the caller requests it.
+        if next_line > first {
+            value["retry_range"] = json!({"start_line": first, "end_line": next_line - 1});
+        }
+        value
+    };
+    for next_line in first..=last {
         let Some(line) = lines.next() else {
-            return unresolved("line range exceeds source");
+            return rejected("line range exceeds source", next_line);
         };
         end += line.len();
         if end - start > search::MAX_EXCERPT {
-            return unresolved("range exceeds source excerpt limit");
+            return rejected("range exceeds source excerpt limit", next_line);
         }
     }
     let mut value = json!({

@@ -1,0 +1,134 @@
+"""Original fixtures for explicit source-range recovery through CLI and MCP."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'benchmarks'))
+from selected_stdio import Stdio
+
+BINARY = os.environ.get('SOURCE_RANGE_BINARY', str(Path('target/debug/astrograph').resolve()))
+
+
+class SourceRangeRetry(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if 'SOURCE_RANGE_BINARY' not in os.environ:
+            subprocess.run(['cargo', 'build', '--locked'], check=True)
+
+    def read(self, root, server, request):
+        command = [BINARY, 'read-source', request['path'], str(request['start_line']),
+                   str(request['end_line']), '--root', str(root)]
+        if 'max_result_bytes' in request:
+            command += ['--max-result-bytes', str(request['max_result_bytes'])]
+        cli = subprocess.run(command, capture_output=True, check=True, timeout=15)
+        self.assertEqual(cli.stderr, b'')
+        wire = server.result('read_source', request)
+        if 'max_result_bytes' in request:
+            self.assertLessEqual(len(cli.stdout.rstrip(b'\n')), request['max_result_bytes'])
+            self.assertLessEqual(len(json.dumps(wire, ensure_ascii=False,
+                                               separators=(',', ':')).encode()),
+                                 request['max_result_bytes'])
+        value = json.loads(wire['content'][0]['text'])
+        self.assertEqual(json.loads(cli.stdout), value)
+        return value
+
+    def exact(self, value, raw, path, first, last):
+        # Split only on LF; CR, Unicode and an unterminated final line are bytes.
+        parts = raw.split(b'\n')
+        lines = [part + b'\n' for part in parts[:-1]]
+        if parts[-1]:
+            lines.append(parts[-1])
+        start, end = sum(map(len, lines[:first - 1])), sum(map(len, lines[:last]))
+        self.assertEqual({key: value[key] for key in (
+            'status', 'path', 'start_line', 'end_line', 'start_byte', 'end_byte', 'excerpt')},
+            dict(status='current', path=path, start_line=first, end_line=last,
+                 start_byte=start, end_byte=end, excerpt=raw[start:end].decode()))
+
+    def test_longest_prefix_and_exact_retry(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            fixtures = [
+                # EOF, non-one start, CRLF and no trailing LF.
+                ('short.ts', '// α\r\n// β\r\n// τέλος'.encode(), 2, 20, 3,
+                 'line range exceeds source'),
+                # A line exactly at the cap is retained, including its LF.
+                ('exact.rs', b'a' * 4095 + b'\n' + b'b\n', 1, 2, 1,
+                 'range exceeds source excerpt limit'),
+                # UTF-8 bytes, not character count, determine the prefix.
+                ('unicode.ts', ('// prefix\r\n// ' + 'λ' * 1450 + '\r\n// ' +
+                                'λ' * 750 + '\r\n').encode(), 2, 3, 2,
+                 'range exceeds source excerpt limit'),
+                # Preserve excerpt-limit precedence when the end also exceeds EOF.
+                ('both.ts', b'ok\n' + b'x' * 4097, 1, 99, 1,
+                 'range exceeds source excerpt limit'),
+                ('terminated.rs', b'one\ntwo\n', 1, 3, 2, 'line range exceeds source'),
+            ]
+            for path, raw, *_ in fixtures:
+                (root / path).write_bytes(raw)
+            with Stdio(BINARY, root) as server:
+                for path, raw, first, last, expected_end, reason in fixtures:
+                    with self.subTest(path=path):
+                        request = dict(path=path, start_line=first, end_line=last,
+                                       max_result_bytes=320)
+                        rejected = self.read(root, server, request)
+                        hint = dict(start_line=first, end_line=expected_end)
+                        self.assertEqual(rejected, dict(status='unresolved', reason=reason,
+                                                        retry_range=hint))
+                        # The next request is explicit and retains the original path.
+                        retry = dict(request, **hint, max_result_bytes=24000)
+                        self.exact(self.read(root, server, retry), raw, path, first, expected_end)
+
+    def test_no_prefix_or_unavailable_source(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for path, raw in [('sample.rs', b'one\ntwo\n'), ('empty.rs', b''),
+                              ('large.rs', b'x' * 4097), ('invalid.rs', b'\xff'),
+                              ('notes.txt', b'one\n'), ('ignored.rs', b'one\n')]:
+                (root / path).write_bytes(raw)
+            (root / '.ignore').write_text('ignored.rs\n')
+            with Stdio(BINARY, root) as server:
+                for path, first, last, reason in [
+                    ('sample.rs', 0, 1, 'expected a positive, ordered line range'),
+                    ('sample.rs', 2, 1, 'expected a positive, ordered line range'),
+                    ('sample.rs', 3, 8, 'line range exceeds source'),
+                    ('empty.rs', 1, 2, 'line range exceeds source'),
+                    ('large.rs', 1, 2, 'range exceeds source excerpt limit'),
+                    *[(path, 1, 99, 'source unavailable') for path in
+                      ('missing.rs', 'invalid.rs', 'notes.txt', 'ignored.rs', '../sample.rs')],
+                ]:
+                    with self.subTest(path=path, first=first, last=last):
+                        result = self.read(root, server, dict(path=path, start_line=first,
+                                           end_line=last, max_result_bytes=320))
+                        self.assertEqual(result, dict(status='unresolved', reason=reason))
+
+    def test_handler_evidence_requires_the_explicit_retry(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            raw = (b"import { controls } from './active';\n"
+                   b"function Panel() { const ui = controls();\n"
+                   b"return <button onClick={() => ui.act()}/>; }\n")
+            (root / 'panel.tsx').write_bytes(raw)
+            (root / 'active.ts').write_bytes(
+                b"export function controls() { return { act }; }")
+            with Stdio(BINARY, root) as server:
+                request = dict(path='panel.tsx', start_line=1, end_line=3,
+                               max_result_bytes=16000)
+                successful = self.read(root, server, request)
+                self.exact(successful, raw, 'panel.tsx', 1, 3)
+                self.assertEqual(len(successful['verified_handlers']), 1)
+                rejected = self.read(root, server, dict(request, end_line=99,
+                                                       max_result_bytes=320))
+                self.assertEqual(rejected, dict(
+                    status='unresolved', reason='line range exceeds source',
+                    retry_range=dict(start_line=1, end_line=3)))
+                self.assertEqual(self.read(root, server,
+                                           dict(request, **rejected['retry_range'])),
+                                 successful)
+
+
+if __name__ == '__main__':
+    unittest.main()
