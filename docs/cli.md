@@ -11,6 +11,8 @@ Run `astrograph --version` to print the installed version. `search`, `occurrence
 | `astrograph find-call-impact TARGET` | Discover upstream callers within two verified JS/TS calls of one current function symbol ID. Available in a [current source build](development.md). |
 | `astrograph trace-call-path SOURCE TARGET` | Trace a shortest verified JS/TS call path between function symbol IDs. Available in a [current source build](development.md). |
 | `astrograph find-references PATH NAME` | Find verified identifier uses of a current named JS/TS function and directly resolved relative named imports. Available in a [current source build](development.md). |
+| `astrograph outline-file PATH` | Browse declarations in a known JS/TS or Python file. Available in a [current source build](development.md). |
+| `astrograph outline-directory PATH` | Browse declarations under a directory. Use `.` for the checkout root. Available in a [current source build](development.md). |
 | `astrograph read-source PATH FIRST LAST` | Read exact source at one-based inclusive lines `FIRST` to `LAST` in a checkout-relative file. Available in a [current source build](development.md). |
 | `astrograph serve --root ABS` | Start the MCP server over standard input and output for the checkout at absolute path `ABS`. See [client setup](installation.md). |
 
@@ -19,7 +21,7 @@ Run `astrograph --version` to print the installed version. `search`, `occurrence
 | Option | Meaning |
 | --- | --- |
 | `--root DIR` | Select the checkout to read. Defaults to the current directory. |
-| `--limit N` | Return up to N hits for search or occurrences. Accepts 1–10 and defaults to 5. |
+| `--limit N` | Return up to N hits for search or occurrences. Accepts 1–10 and defaults to 5. Outlines accept 1–1000 entries and default to 100. |
 | `--max-result-bytes N` | Cap the JSON response size before its final newline. The minimum is 320 bytes. |
 | `--` | Treat remaining arguments as literal values, including values starting with a dash. |
 
@@ -35,7 +37,7 @@ When tracing a handler, distinguish the module import from the identifier used b
 
 `read-source` returns exact current bytes, including line endings, with their line and byte ranges. Failed reads return `unresolved` with a reason and metadata. For an eligible read rejected at EOF or the 4,096-byte excerpt limit, `retry_range` gives the longest prefix of complete lines from the requested start. Use the same path and those inclusive line numbers in the next request. Retry coordinates reflect the current checkout and the source excerpt limit. The next request also applies its serialized response budget. MCP `read_source` shares this behavior.
 
-`find-declaration` returns `resolved`, `ambiguous`, `missing` or `unresolved`. It reports the total `match_count` for readable, parsable supported source and up to ten exact declaration `hits` in source order. A missing result applies only to the existing extractor’s supported declaration forms. An unresolved result includes a reason and no source. `source_coverage` is partial when source is unavailable or matching excerpts exceed the limit. `hits_omitted` and `budget_truncated` disclose omitted evidence; ambiguity and the count survive truncation. `--limit` applies only to search and occurrences.
+`find-declaration` returns `resolved`, `ambiguous`, `missing` or `unresolved`. It reports the total `match_count` for readable, parsable supported source and up to ten exact declaration `hits` in source order. A missing result applies only to the existing extractor’s supported declaration forms. An unresolved result includes a reason and no source. `source_coverage` is partial when source is unavailable or matching excerpts exceed the limit. `hits_omitted` and `budget_truncated` disclose omitted evidence; ambiguity and the count survive truncation. `--limit` is unsupported for `find-declaration`.
 
 `find-references` and MCP `find_references` share live binding analysis. For MCP,
 pass `repo` identifying the active checkout and `symbol_id` such as
@@ -124,3 +126,28 @@ Shared analysis bounds apply once per request. Source evidence is limited to
 snapshots. Response limits omit whole routes from the end and set
 `budget_truncated`. Concurrent source changes discard all routes and require a
 retry. Open evidence with `read-source` or MCP `read_source`.
+
+`outline-directory src/widgets` and MCP `outline_directory({"path":"src/widgets"})`
+recursively browse current supported declarations before you know a name.
+Use `.` to browse the checkout root. Each row gives its checkout-relative path,
+name, kind, owning class (`parent`, when applicable), inclusive display lines
+and half-open UTF-8 byte range. Open a row with `read-source` / `read_source`.
+The supported subset is top-level JS/TS and Python functions and classes and
+direct named class methods. Nested declarations and dynamic methods are excluded.
+File rows follow source order. Directory rows sort by relative path, then source
+position, before limiting. Existing ignore rules apply. Symlinks and literal
+absolute or parent paths cannot expose source outside the checkout.
+
+Directory traversal inspects at most 4096 walker entries (including directories
+and errors) and attempts at most 32 supported files. Each source read retains the
+existing 512 KiB limit. Whole rows are bounded to 100 by default (maximum 1000),
+and 16384 serialized UTF-8 bytes by default (hard maximum 65536). MCP includes
+its escaped result envelope. File, row and byte limits preserve a complete-row
+prefix. At the traversal limit the result reports partial coverage with no
+rows. Narrow the directory to continue.
+`source_coverage: "partial"` and `entries_omitted` disclose omitted rows,
+traversal/file limits and uninspectable supported source. `entry_count` counts
+all extracted declarations only when all supported files were inspected. `budget_truncated` identifies byte omissions.
+Unavailable, unsupported and invalid file inputs differ from an empty supported
+outline. Directory coverage describes this bounded parser subset, not every
+possible runtime declaration.

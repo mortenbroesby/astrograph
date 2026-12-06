@@ -15,6 +15,7 @@ Usage: astrograph COMMAND [OPTIONS]
   trace-call-path SOURCE TARGET Trace a verified JS/TS path between symbol IDs
   find-references PATH NAME     Find verified JS/TS uses of a named function
   outline-file PATH             Outline JS/TS or Python declarations and class methods
+  outline-directory PATH        Browse declarations under a directory (root: .)
   read-source PATH FIRST LAST   Read exact source lines by inclusive range
   serve --root ABS              Start the MCP stdio server
   --version                     Print the version
@@ -86,6 +87,9 @@ enum Retrieval {
     OutlineFile {
         path: PathBuf,
     },
+    OutlineDirectory {
+        path: PathBuf,
+    },
     ReadSource {
         path: PathBuf,
         first: usize,
@@ -111,7 +115,11 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
         }
         Err(error) => return Err(error.to_string()),
     };
-    if !matches!(command, Retrieval::OutlineFile { .. }) && limit.is_some_and(|n| n > 10) {
+    if !matches!(
+        command,
+        Retrieval::OutlineFile { .. } | Retrieval::OutlineDirectory { .. }
+    ) && limit.is_some_and(|n| n > 10)
+    {
         return Err("invalid value for --limit: must be 1–10 for search or occurrences".into());
     }
     let limit = limit.map(|value| value as usize);
@@ -191,12 +199,17 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
             }
             crate::semantic_references::lookup(&root, &args, false)?
         }
-        Retrieval::OutlineFile { path } => {
+        Retrieval::OutlineFile { ref path } | Retrieval::OutlineDirectory { ref path } => {
             text(path.as_os_str(), "source path")?;
+            let outline = if matches!(command, Retrieval::OutlineDirectory { .. }) {
+                file_outline::outline_directory
+            } else {
+                file_outline::outline
+            };
             response::outline_result(
-                file_outline::outline(
+                outline(
                     &root,
-                    &path,
+                    path,
                     limit.unwrap_or(file_outline::DEFAULT_LIMIT),
                     budget,
                     false,

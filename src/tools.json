@@ -291,6 +291,42 @@
     }
   },
   {
+    "name": "outline_directory",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": true
+    },
+    "description": "Browse top-level JS/TS and Python functions, classes and direct named methods in one literal checkout-relative directory. Use . for the checkout root. Rows contain exact current paths, owners and coordinates. Open a row with read_source. Applies checkout ignore rules. Reports partial coverage when source or response bounds prevent a complete outline. A scope at the traversal bound returns no rows. Try a narrower directory.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "default": 100
+        },
+        "max_result_bytes": {
+          "type": "integer",
+          "minimum": 320,
+          "maximum": 4294967295,
+          "default": 16384
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "find_references",
     "annotations": {
       "readOnlyHint": true,

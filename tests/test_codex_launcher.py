@@ -44,7 +44,7 @@ class LauncherTest(unittest.TestCase):
                     config = tomllib.loads(args[index + 1])["mcp_servers"]["astrograph"]
                     self.assertEqual(config["command"], str(binary.resolve()))
                     self.assertEqual(config["args"], ["serve", "--root", str(checkout.resolve())])
-                    self.assertEqual(config["enabled_tools"], ["search_code", "read_selected", "follow_import", "get_call_hierarchy", "read_source", "find_declaration", "outline_file", "find_references", "trace_call_path", "find_call_impact"])
+                    self.assertEqual(config["enabled_tools"], ["search_code", "read_selected", "follow_import", "get_call_hierarchy", "read_source", "find_declaration", "outline_file", "outline_directory", "find_references", "trace_call_path", "find_call_impact"])
                     self.assertEqual(config["disabled_tools"], [])
                     self.assertEqual(args[:index] + args[index + 2:], forwarded)
 
@@ -108,7 +108,7 @@ def probe(launcher, checkout, runtime, previous):
         inventory = ask(3, "mcpServerStatus/list", dict(threadId=thread, serverName="astrograph"))
         server, = [entry for entry in inventory["data"] if entry["name"] == "astrograph"]
         names = set(server["tools"])
-        expected = BASE_TOOLS if previous else BASE_TOOLS | {"find_call_impact"}
+        expected = BASE_TOOLS if previous else BASE_TOOLS | {"find_call_impact", "outline_directory"}
         if names != expected:
             raise AssertionError((names, expected))
         print("Codex discovered", sorted(names), flush=True)
@@ -132,6 +132,36 @@ def probe(launcher, checkout, runtime, previous):
         opened = json.loads(reply["content"][0]["text"])
         check_endpoint(opened, checkout, "ui.ts", b"export " + declaration + b"\r\n")
         print("PASS installed Codex outline_file discovered caller and opened its exact source")
+        if not previous:
+            directory = checkout / "browse"
+            directory.mkdir()
+            declarations = {
+                "browse/one.ts": ("// 梨\r\n".encode() + b'class Alpha { same() { return 1; } }\r\n',
+                                  b'same() { return 1; }', "Alpha"),
+                "browse/two.py": ("# café\r\n".encode() + b'class Beta:\r\n    def same(self): return 2\r\n',
+                                  b'def same(self): return 2', "Beta"),
+            }
+            for path, (data, _, _) in declarations.items():
+                (checkout / path).write_bytes(data)
+            for number, selection in ((300, "browse"), (310, ".")):
+                reply = ask(number, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
+                            tool="outline_directory", arguments=dict(path=selection)))
+                outline = json.loads(reply["content"][0]["text"])
+                assert outline["source_coverage"] == "complete", outline
+                methods = [row for row in outline["entries"] if row["name"] == "same"]
+                assert [row["path"] for row in methods] == list(declarations), outline
+                for offset, row in enumerate(methods, 1):
+                    data, text, parent = declarations[row["path"]]
+                    start = data.index(text)
+                    assert (row["kind"], row["parent"], row["start_byte"], row["end_byte"]) == (
+                        "method", parent, start, start + len(text)), row
+                    reply = ask(number + offset, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
+                                tool="read_source", arguments=dict(path=row["path"],
+                                    start_line=row["start_line"], end_line=row["end_line"])))
+                    opened = json.loads(reply["content"][0]["text"])
+                    expected = b"".join(data.splitlines(keepends=True)[row["start_line"]-1:row["end_line"]])
+                    assert opened["excerpt"].encode() == expected, opened
+            print("PASS installed Codex outlined mixed-language directory and root, then opened both same-name methods")
         reply = ask(32, "mcpServer/tool/call", dict(threadId=thread, server="astrograph",
                     tool="find_references", arguments=dict(repo=str(checkout),
                         symbol_id="game.ts::target#function")))
