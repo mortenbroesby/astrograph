@@ -19,3 +19,5 @@
 The shared extractor and registered grammar cutover merged in [#542](https://github.com/mortenbroesby/astrograph/pull/542) and [#543](https://github.com/mortenbroesby/astrograph/pull/543). The exact-head [Linux and native macOS checks](https://github.com/mortenbroesby/astrograph/actions/runs/47699684208) cover registration, incompatible queries, linked checkouts, frozen public projections, cache upgrades and shifted coordinates. On merged main `ced9b889`, the product sources matched the reviewed build and all 31 frozen stdio observations passed. [Invalid update targets](https://github.com/mortenbroesby/astrograph/issues/548) were found during final review.
 
 [Oxc replacement evidence](https://github.com/mortenbroesby/astrograph/blob/d352fea4/benchmarks/declaration-trial/oxc-retention.md) records the remaining lexical, import and semantic consumers and their qualification cases.
+
+The update-target comparison also identified a grammar recovery gap for standalone postfix updates of contextual `yield` in script mode. The eight reproductions and expected predecessor results are tracked in [#550](https://github.com/mortenbroesby/astrograph/issues/550).

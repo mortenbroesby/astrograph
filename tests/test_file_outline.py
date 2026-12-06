@@ -197,7 +197,7 @@ class FileOutlineTests(unittest.TestCase):
         prefix = '// café 梨 🎛\r\n'.encode()
         anchor = b'function known() {}'
         common = {
-            'name': True, 'undefined': True, 'yield': True,
+            'name': True, 'undefined': True,
             'object.property': True, 'object[key]': True,
             '((object.property))': True, '(object?.property).nested': True,
             'object[key?.nested]': True, 'call().property': True,
@@ -238,6 +238,17 @@ class FileOutlineTests(unittest.TestCase):
                             endpoint(row, source, path, 'known', 'function', None, anchor)
                         else:
                             self.assertEqual(outline['entries'], [])
+                for generator, valid in (('', True), ('*', False)):
+                    snippet = f'function{generator} known() {{ ++yield; }}'.encode()
+                    source = prefix + snippet + b'\r\n'
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    self.assertEqual((outline['status'], outline['source_coverage']),
+                                     ('resolved', 'complete') if valid else ('invalid', 'partial'))
+                    if valid:
+                        row, = outline['entries']
+                        endpoint(row, source, path, 'known', 'function', None, snippet)
 
     def test_invalid_typescript_does_not_report_complete_coverage(self):
         # A recovered Tree-sitter tree can lack ERROR nodes for invalid JS/TS.
