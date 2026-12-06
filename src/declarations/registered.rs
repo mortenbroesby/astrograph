@@ -50,8 +50,7 @@ impl Registration {
     fn parse(&self, source: &str) -> Option<Tree> {
         let mut parser = Parser::new();
         parser.set_language(&self.language).ok()?;
-        let tree = parser.parse(source, None)?;
-        (!tree.root_node().has_error()).then_some(tree)
+        parser.parse(source, None)
     }
 
     fn captures<'query, 'tree>(
@@ -127,6 +126,20 @@ pub(super) fn extract(
 ) -> Declarations {
     let registration = registration(syntax)?;
     let tree = registration.parse(source)?;
+    let tree = if tree.root_node().has_error() {
+        if !syntax.is_some_and(|syntax| syntax.is_typescript()) {
+            return None;
+        }
+        // The TS grammar recovers some typed resource declarations as errors.
+        // The repair preserves byte offsets, and excerpts still use the original source.
+        javascript::repair_typed_using(tree.root_node(), source, |adapted| {
+            registration
+                .parse(adapted)
+                .filter(|tree| !tree.root_node().has_error())
+        })?
+    } else {
+        tree
+    };
     let root = tree.root_node();
     if syntax.is_some_and(|syntax| !validity::valid(root, source, syntax)) {
         return None;
@@ -155,7 +168,7 @@ pub(super) fn extract(
             if let Some(emit) = &mut emit {
                 javascript::outline(&found, source, emit);
             }
-            if collect_spans && let Some(span) = javascript::exact(&found) {
+            if collect_spans && let Some(span) = javascript::exact(&found, source) {
                 record(found.name.byte_range(), span, None);
             }
         } else if let Some((kind, owner)) = python_projection(&found) {

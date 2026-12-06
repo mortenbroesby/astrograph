@@ -72,6 +72,12 @@ class FileOutlineTests(unittest.TestCase):
             'broken.ts': b'export function known() {}\r\nconst broken = ;\r\n',
             'missing.ts': b'export function known() {}\r\nconst broken = [4, 5;\r\n',
             'ambient.d.ts': b'export declare function known() {}\r\n',
+            'flags-uv.ts': b'export function known() {}\r\nconst broken = /a/uv;\r\n',
+            'flags-vu.ts': b'export function known() {}\r\nconst broken = /a/vu;\r\n',
+            'rest.ts': b'export function known(...rest: unknown[], b: number) {}\r\n',
+            'throw.ts': b'export function known() {}\r\nthrow\r\nnew Error();\r\n',
+            'throw-comment.ts': b'export function known() {}\r\nthrow /*\r\n*/ new Error();\r\n',
+            'throw-unicode.ts': 'export function known() {}\r\nthrow\u2028new Error();\r\n'.encode(),
         }
         with Stdio(self.binary, self.left) as server:
             for path, source in cases.items():
@@ -104,6 +110,35 @@ class FileOutlineTests(unittest.TestCase):
                     self.assertEqual(outline['source_coverage'], coverage)
                     self.assertEqual([row['name'] for row in outline['entries']],
                                      ['Panel'] if coverage == 'complete' else [])
+
+    def test_typescript_using_bindings_keep_exact_spans(self):
+        cases = {
+            'resources.ts': (
+                'using resource = makeResource();\r\nawait using next = makeNext();\r\n',
+                [('resource', b'resource = makeResource()'), ('next', b'next = makeNext()')]),
+            'typed-resources.ts': (
+                'using resource: Resource = makeResource();\r\n'
+                'await /* safe */ using next: Readable<string> = makeNext();\r\n',
+                [('resource', b'resource: Resource = makeResource()'),
+                 ('next', b'next: Readable<string> = makeNext()')]),
+        }
+        with Stdio(self.binary, self.left) as server:
+            for path, (code, expected) in cases.items():
+                source = ('// café 🎛\r\n' + code).encode()
+                (self.left / path).write_bytes(source)
+                for line, (name, excerpt) in enumerate(expected, 2):
+                    with self.subTest(path=path, name=name):
+                        lookup = json.loads(subprocess.check_output(
+                            [self.binary, 'find-declaration', path, name, '--root', self.left], timeout=15))
+                        self.assertEqual(lookup, server.call('find_declaration', dict(path=path, name=name)))
+                        hit, = lookup['hits']
+                        first = source.index(excerpt)
+                        self.assertEqual(hit, dict(path=path, excerpt=excerpt.decode(),
+                                                   start_line=line, end_line=line,
+                                                   start_byte=first, end_byte=first + len(excerpt)))
+                outline = self.cli(path)
+                self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                self.assertEqual((outline['source_coverage'], outline['entries']), ('complete', []))
 
     def test_frozen_shared_declaration_projections(self):
         fixture = json.loads((Path(__file__).resolve().parents[1] /
