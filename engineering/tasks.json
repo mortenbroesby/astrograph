@@ -2844,7 +2844,7 @@
       "Retarget the hook import in one linked checkout and verify the actual returned-object path and coordinates in both. Show the oracle rejects a disposable wrong endpoint or coordinate shift. Preserve the existing adjacent-handler and Bass checks and run existing gates."
     ],
     "specs": [
-      "openspec/changes/preserve-bounded-import-return/specs/bounded-import-return/spec.md"
+      "openspec/changes/archive/2026-12-06-preserve-bounded-import-return/specs/bounded-import-return/spec.md"
     ],
     "write_roots": [
       "src/local_import.rs",
@@ -2856,6 +2856,41 @@
       "rust/tests/worktrees.py",
       "rust/tests/stdio_contract.py",
       "docs/retrieval.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "verify-ordinary-restart-citations",
+    "status": "approved",
+    "depends_on": [
+      "preserve-bounded-import-return",
+      "frontend-restart-hook-evidence",
+      "diagnose-restart-evidence-loss"
+    ],
+    "allowed_outcomes": [
+      "stopped",
+      "qualified"
+    ],
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Complete a grounded Restart investigation",
+      "observed_gap": "Historical answers cited only three of six material Restart facts. The current bounded direct import evidence has no ordinary-agent acceptance result.",
+      "developer_benefit": "Verify a complete current-source explanation across an edit or identify the exact path that still drops material evidence.",
+      "priority": "P0 local user-journey acceptance after bounded direct import evidence."
+    },
+    "goal": "Check the complete cited ordinary Codex answer on original Restart, edited Restart and original Bass with the merged product available.",
+    "acceptance": [
+      "Reuse the existing pinned original and edited Restart sources, original Bass, plain questions and material grading labels. Freeze one attempt per source variant and control. Pin the exact merged binary and installed client, model configuration, available tools and source inventory. Independently review and bind the frozen roster before any dispatch.",
+      "Use the existing provider capture, blinding and grading paths. Retain all three terminal outcomes with model-visible output evidence, original source, exact citation destinations, attempts and fallbacks. Retain and independently replay a wrong or inactive source citation negative control. Keep raw captures private.",
+      "Grade each answer independently of route and tool history. After grading, join delivery evidence and record six of six required facts for each Restart source and five of five for Bass. Qualify only when all three outcomes fully ground their factual answer. Otherwise record stopped with exact failures, unknowns and the justified next product action. Report no generalized productivity or competitive savings from these tasks."
+    ],
+    "specs": [
+      "openspec/changes/verify-ordinary-restart-citations/specs/ordinary-restart-acceptance/spec.md"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/control-source-continuation/ordinary-restart-acceptance.md",
+      "benchmarks/frontend-lab/control-source-continuation/ordinary-restart-acceptance.json"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
