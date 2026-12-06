@@ -3062,7 +3062,7 @@
       "Reuse existing source and binding infrastructure. Report unresolved or partial coverage and preserve a bounded complete-row prefix. Reject shifted coordinates and wrong binding identity. Verify the frozen stdio contract, installed Codex discovery and follow-up, and exact-head public regression and CI. Comparative measurements stay in the existing qualification queue."
     ],
     "specs": [
-      "openspec/changes/find-verified-symbol-references/specs/semantic-references/spec.md"
+      "openspec/changes/archive/2026-12-06-find-verified-symbol-references/specs/semantic-references/spec.md"
     ],
     "write_roots": [
       "src/main.rs",
@@ -3078,6 +3078,48 @@
       "rust/tests/stdio_contract.py",
       "rust/tests/worktrees.py",
       "tests/test_semantic_references.py",
+      "tests/test_codex_launcher.py",
+      "README.md",
+      "docs/cli.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "trace-verified-call-path",
+    "status": "approved",
+    "depends_on": [
+      "ship-verified-direct-callees"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Follow a verified path between two functions",
+      "observed_gap": "The existing public hierarchy handles depth one. Joining the exact current two-hop route in the pinned pilot takes two requests.",
+      "developer_benefit": "Request a verified call path once and open each exact current site and declaration before changing a function.",
+      "priority": "P1 product implementation for the next missing core navigation feature."
+    },
+    "goal": "Ship bounded verified JS/TS call paths through one shared CLI and MCP path.",
+    "acceptance": [
+      "Resolve both endpoints and return the labelled two-hop pilot path in one public request in both original and edited source. Verify the header-only shift preserves declaration identities while coordinates move. Confirm both adapters and installed Codex discover and open path evidence.",
+      "Test a multi-file linked checkout with a cycle and a retarget to a byte-identical same-name declaration. Verify exact current call sites and declarations in both roots. Reject a shifted site and an incorrect target. Choose the shortest verified path and make equal-length results repeatable.",
+      "Reuse direct call analysis and source snapshots under shared query bounds. Report an incomplete search on depth, analysis or response limits and never claim an incomplete sequence is a verified path. Preserve direct callees and references, frozen stdio discovery and exact-head public regression and CI. Comparative measurements stay in the existing qualification queue."
+    ],
+    "specs": [
+      "openspec/changes/trace-verified-call-path/specs/verified-call-path/spec.md"
+    ],
+    "write_roots": [
+      "src/main.rs",
+      "src/verified_call_path.rs",
+      "src/call_hierarchy.rs",
+      "src/local_import.rs",
+      "src/response.rs",
+      "src/mcp.rs",
+      "src/direct_cli.rs",
+      "src/tools.json",
+      "bin/astrograph-codex",
+      "rust/tests/stdio_contract.py",
+      "rust/tests/worktrees.py",
+      "tests/test_verified_call_path.py",
       "tests/test_codex_launcher.py",
       "README.md",
       "docs/cli.md"
