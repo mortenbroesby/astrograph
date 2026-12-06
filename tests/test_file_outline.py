@@ -75,12 +75,15 @@ class FileOutlineTests(unittest.TestCase):
             'flags-uv.ts': b'export function known() {}\r\nconst broken = /a/uv;\r\n',
             'flags-vu.ts': b'export function known() {}\r\nconst broken = /a/vu;\r\n',
             'rest.ts': b'export function known(...rest: unknown[], b: number) {}\r\n',
+            'rest-comma.ts': b'export function known(...rest: unknown[],) {}\r\n',
             'throw.ts': b'export function known() {}\r\nthrow\r\nnew Error();\r\n',
             'throw-comment.ts': b'export function known() {}\r\nthrow /*\r\n*/ new Error();\r\n',
             'throw-unicode.ts': 'export function known() {}\r\nthrow\u2028new Error();\r\n'.encode(),
             'await-using-asi.ts': b'function known() {}\r\nawait using\r\nresource = getResource();\r\n',
             'using-conditional.ts': b'function known() {}\r\nif (ready) using resource = getResource();\r\n',
             'using-parentheses.ts': b'function known() {}\r\nconst x = (using resource = getResource());\r\n',
+            'split-typed-await.ts': b'await\r\nusing a: Resource = getResource();\r\nexport function known() {}\r\n',
+            'split-await-label.ts': b'await using\r\na: Resource = getResource();\r\nfunction known() {}\r\n',
         }
         with Stdio(self.binary, self.left) as server:
             for path, source in cases.items():
@@ -130,7 +133,8 @@ class FileOutlineTests(unittest.TestCase):
         cases = {
             'ordinary-using.ts': (
                 'const using = 1;\r\n'
-                'function f(using: number) { if (using) using = 3; return (using); }\r\n',
+                'function f(using: number) { if (using) using = 3; return (using); }\r\n'
+                'export function good() {}\r\n',
                 [('using', 2, b'using = 1')]),
             'resources.ts': (
                 'using resource = makeResource();\r\nawait using next = makeNext();\r\n',
@@ -165,7 +169,24 @@ class FileOutlineTests(unittest.TestCase):
                 self.assertEqual(outline, server.call('outline_file', dict(path=path)))
                 self.assertEqual(outline['source_coverage'], 'complete')
                 self.assertEqual([row['name'] for row in outline['entries']],
-                                 ['f'] if path == 'ordinary-using.ts' else [])
+                                 ['f', 'good'] if path == 'ordinary-using.ts' else [])
+
+    def test_using_before_a_line_terminator_can_remain_an_identifier(self):
+        with Stdio(self.binary, self.left) as server:
+            for path, prefix in [('split.ts', b'using'), ('split-await.ts', b'await using')]:
+                with self.subTest(path=path):
+                    source = prefix + b'\r\na: Resource = getResource();\r\nexport function good() {}\r\n'
+                    (self.left / path).write_bytes(source)
+                    outline = self.cli(path)
+                    self.assertEqual(outline, server.call('outline_file', dict(path=path)))
+                    self.assertEqual(outline['source_coverage'], 'complete')
+                    row, = outline['entries']
+                    endpoint(row, source, path, 'good', 'function', None, b'function good() {}')
+                    lookup = json.loads(subprocess.check_output(
+                        [self.binary, 'find-declaration', path, 'a', '--root', self.left], timeout=15))
+                    self.assertEqual(lookup, server.call('find_declaration', dict(path=path, name='a')))
+                    self.assertEqual((lookup['status'], lookup['source_coverage'], lookup['hits']),
+                                     ('missing', 'complete', []))
 
     def test_frozen_shared_declaration_projections(self):
         fixture = json.loads((Path(__file__).resolve().parents[1] /

@@ -187,15 +187,63 @@ fn initialized_using(tree: &tree_sitter::Tree, span: &Range<usize>) -> bool {
 }
 
 fn recovered_identifier(node: Node<'_>) -> bool {
-    next_recovery_sibling(node)
-        .and_then(|next| {
-            if next.is_error() && next.child_count() == 1 {
-                next.child(0)
-            } else {
-                Some(next)
-            }
-        })
-        .is_some_and(|next| matches!(next.kind(), ":" | ")" | "="))
+    let Some(next) = next_recovery_sibling(node) else {
+        return false;
+    };
+    if next.is_error() {
+        return next.child(0).is_some_and(|first| {
+            first.kind() == ")" || (next.child_count() == 1 && matches!(first.kind(), ":" | "="))
+        });
+    }
+    matches!(next.kind(), ":" | ")" | "=")
+}
+
+fn recovered_label(error: Node<'_>) -> Option<Range<usize>> {
+    if !error.is_error() {
+        return None;
+    }
+    let label = error
+        .child(0)
+        .filter(|child| child.kind() == "identifier")?;
+    let colon = next_recovery_sibling(label)?;
+    (colon.kind() == ":").then_some(label.byte_range())
+}
+
+fn adapted_label(
+    tree: &tree_sitter::Tree,
+    using: &Range<usize>,
+    label: &Range<usize>,
+    awaiting: bool,
+) -> bool {
+    let Some(identifier) = tree
+        .root_node()
+        .descendant_for_byte_range(using.start, using.end)
+        .filter(|node| node.kind() == "identifier" && node.byte_range() == *using)
+    else {
+        return false;
+    };
+    let Some(mut statement) = identifier.parent() else {
+        return false;
+    };
+    if awaiting {
+        if statement.kind() != "await_expression" {
+            return false;
+        }
+        let Some(parent) = statement.parent() else {
+            return false;
+        };
+        statement = parent;
+    }
+    statement.kind() == "expression_statement"
+        && statement.parent().is_some_and(statement_list)
+        && next_recovery_sibling(statement)
+            .filter(|node| node.kind() == "labeled_statement")
+            .and_then(|node| node.child_by_field_name("label"))
+            .is_some_and(|node| node.byte_range() == *label)
+}
+
+fn has_line_terminator(source: &str) -> bool {
+    source.contains(['\n', '\r', '\u{2028}', '\u{2029}'])
 }
 
 fn adapted_identifier(tree: &tree_sitter::Tree, span: &Range<usize>) -> bool {
@@ -215,12 +263,22 @@ pub(super) fn repair_typed_using(
 ) -> Option<tree_sitter::Tree> {
     let mut replacements = Vec::new();
     let mut identifiers = Vec::new();
+    let mut labels = Vec::new();
     let mut record = |(using, await_token): (Node<'_>, Option<Node<'_>>)| {
-        if source.get(using.byte_range()) == Some("using")
-            && await_token.is_none_or(|token| source.get(token.byte_range()) == Some("await"))
-            && let Some(next) = next_recovery_sibling(using)
-            && !source[using.end_byte()..next.start_byte()]
-                .contains(['\n', '\r', '\u{2028}', '\u{2029}'])
+        if source.get(using.byte_range()) != Some("using")
+            || await_token.is_some_and(|token| source.get(token.byte_range()) != Some("await"))
+        {
+            return;
+        }
+        let Some(next) = next_recovery_sibling(using) else {
+            return;
+        };
+        if has_line_terminator(&source[using.end_byte()..next.start_byte()]) {
+            if let Some(label) = recovered_label(next) {
+                labels.push((using.byte_range(), label, await_token.is_some()));
+            }
+        } else if await_token
+            .is_none_or(|token| !has_line_terminator(&source[token.end_byte()..using.start_byte()]))
         {
             replacements.push((
                 using.byte_range(),
@@ -262,7 +320,7 @@ pub(super) fn repair_typed_using(
             }
         }
     }
-    if replacements.is_empty() && identifiers.is_empty() {
+    if replacements.is_empty() && identifiers.is_empty() && labels.is_empty() {
         return None;
     }
     let mut adapted = source.to_owned();
@@ -275,13 +333,19 @@ pub(super) fn repair_typed_using(
     for identifier in &identifiers {
         adapted.replace_range(identifier.clone(), "us_ng");
     }
+    for (using, _, _) in &labels {
+        adapted.replace_range(using.clone(), "us_ng");
+    }
     let tree = reparse(&adapted)?;
     (replacements
         .iter()
         .all(|(using, _)| initialized_using(&tree, using))
         && identifiers
             .iter()
-            .all(|span| adapted_identifier(&tree, span)))
+            .all(|span| adapted_identifier(&tree, span))
+        && labels
+            .iter()
+            .all(|(using, label, awaiting)| adapted_label(&tree, using, label, *awaiting)))
     .then_some(tree)
 }
 

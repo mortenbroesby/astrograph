@@ -13,6 +13,7 @@ pub(super) fn valid(root: Node<'_>, source: &str, syntax: SourceType) -> bool {
             "formal_parameters" => rest_parameter_is_last(node),
             "variable_declarator" => const_has_initializer(node, syntax),
             "assignment_expression" => contextual_using_allowed(node, root, source, syntax),
+            "await_expression" => recovered_await_using_allowed(node, root, source, syntax),
             "method_definition" => accessor_valid(node, syntax),
             "regex_flags" => valid_flags(&source[node.byte_range()]),
             "jsx_element" => syntax.is_jsx() && matching_jsx_tags(node, source),
@@ -59,11 +60,18 @@ fn parameter_pattern(parameter: Node<'_>) -> Node<'_> {
 
 fn rest_parameter_is_last(node: Node<'_>) -> bool {
     let mut cursor = node.walk();
-    let mut parameters = node
+    let rest = node
         .named_children(&mut cursor)
-        .filter(|child| !child.is_extra());
-    !parameters.any(|parameter| parameter_pattern(parameter).kind() == "rest_pattern")
-        || parameters.next().is_none()
+        .filter(|child| !child.is_extra())
+        .find(|&parameter| parameter_pattern(parameter).kind() == "rest_pattern");
+    let Some(rest) = rest else {
+        return true;
+    };
+    let mut next = rest.next_sibling();
+    while next.is_some_and(|sibling| sibling.is_extra()) {
+        next = next.and_then(|sibling| sibling.next_sibling());
+    }
+    next.is_some_and(|sibling| sibling.kind() == ")")
 }
 
 fn const_has_initializer(node: Node<'_>, syntax: SourceType) -> bool {
@@ -136,6 +144,44 @@ fn contextual_using_allowed(
     statement
         .parent()
         .is_some_and(|parent| matches!(parent.kind(), "program" | "statement_block"))
+}
+
+fn recovered_await_using_allowed(
+    node: Node<'_>,
+    root: Node<'_>,
+    source: &str,
+    syntax: SourceType,
+) -> bool {
+    let Some(identifier) = node
+        .named_children(&mut node.walk())
+        .find(|child| !child.is_extra())
+        .filter(|child| child.kind() == "identifier" && &source[child.byte_range()] == "using")
+    else {
+        return true;
+    };
+    let Some(statement) = node
+        .parent()
+        .filter(|parent| parent.kind() == "expression_statement")
+    else {
+        return true;
+    };
+    let mut next = statement.next_named_sibling();
+    while next.is_some_and(|sibling| sibling.is_extra()) {
+        next = next.and_then(|sibling| sibling.next_named_sibling());
+    }
+    let Some(label) = next.filter(|sibling| sibling.kind() == "labeled_statement") else {
+        return true;
+    };
+    if !source[identifier.end_byte()..label.start_byte()]
+        .contains(['\n', '\r', '\u{2028}', '\u{2029}'])
+    {
+        return true;
+    }
+    await_expression_allowed(statement, root, syntax)
+        || (syntax.is_unambiguous()
+            && root
+                .named_children(&mut root.walk())
+                .any(|child| matches!(child.kind(), "import_statement" | "export_statement")))
 }
 
 fn await_expression_allowed(statement: Node<'_>, root: Node<'_>, syntax: SourceType) -> bool {
