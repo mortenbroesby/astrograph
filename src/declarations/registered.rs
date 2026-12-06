@@ -128,13 +128,12 @@ fn has_word_joiner_between_tokens(root: Node<'_>, source: &str) -> bool {
     })
 }
 
-pub(super) fn extract(
+fn parse_checked(
+    registration: &Registration,
     source: &str,
     syntax: Option<Dialect>,
-    collect_spans: bool,
-    mut emit: Option<&mut EmitOutline<'_>>,
-) -> Declarations {
-    let registration = registration(syntax)?;
+    comments: Option<&mut Vec<Range<usize>>>,
+) -> Option<Tree> {
     // Oxc accepts U+0085 as whitespace. Keep parser byte offsets aligned by
     // replacing its two UTF-8 bytes with ASCII spaces. Project original bytes.
     let normalized =
@@ -169,10 +168,30 @@ pub(super) fn extract(
     };
     let root = tree.root_node();
     if syntax.is_some_and(|syntax| {
-        !validity::valid(root, source, syntax) || has_word_joiner_between_tokens(root, source)
+        !validity::valid(root, source, syntax, comments)
+            || has_word_joiner_between_tokens(root, source)
     }) {
         return None;
     }
+    Some(tree)
+}
+
+pub(super) fn comment_spans(source: &str, syntax: Dialect) -> Option<Vec<Range<usize>>> {
+    let registration = registration(Some(syntax))?;
+    let mut comments = Vec::new();
+    parse_checked(registration, source, Some(syntax), Some(&mut comments))?;
+    Some(comments)
+}
+
+pub(super) fn extract(
+    source: &str,
+    syntax: Option<Dialect>,
+    collect_spans: bool,
+    mut emit: Option<&mut EmitOutline<'_>>,
+) -> Declarations {
+    let registration = registration(syntax)?;
+    let tree = parse_checked(registration, source, syntax, None)?;
+    let root = tree.root_node();
     let mut records = Vec::new();
     if !collect_spans && emit.is_none() {
         return Some(records);

@@ -1,4 +1,4 @@
-use std::{borrow::Cow, collections::HashSet};
+use std::{borrow::Cow, collections::HashSet, ops::Range};
 
 use tree_sitter::Node;
 
@@ -11,7 +11,12 @@ use super::javascript::{
 
 /// Tree-sitter accepts these forms without recovery nodes. Reject them where
 /// the previous Oxc declaration parser reported syntax errors.
-pub(super) fn valid(root: Node<'_>, source: &str, syntax: Dialect) -> bool {
+pub(super) fn valid(
+    root: Node<'_>,
+    source: &str,
+    syntax: Dialect,
+    mut comments: Option<&mut Vec<Range<usize>>>,
+) -> bool {
     let mut cursor = root.walk();
     let mut needs_module = false;
     let mut labels_need_script = false;
@@ -34,6 +39,12 @@ pub(super) fn valid(root: Node<'_>, source: &str, syntax: Dialect) -> bool {
             };
         }
         let accepted = match node.kind() {
+            "comment" => {
+                if let Some(spans) = &mut comments {
+                    spans.push(node.byte_range());
+                }
+                true
+            }
             "identifier"
             | "type_identifier"
             | "property_identifier"
@@ -1458,7 +1469,11 @@ mod tests {
             let tree = parser.parse(source, None).unwrap();
             let root = tree.root_node();
             assert!(!root.has_error(), "{path}: {source}");
-            assert_eq!(valid(root, source, syntax), expected, "{path}: {source}");
+            assert_eq!(
+                valid(root, source, syntax, None),
+                expected,
+                "{path}: {source}"
+            );
         }
     }
 }
