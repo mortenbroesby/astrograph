@@ -3724,6 +3724,44 @@
     "attempt_seconds": 1800
   },
   {
+    "id": "use-tree-sitter-lexical-comment-spans",
+    "status": "approved",
+    "depends_on": [
+      "isolate-tree-sitter-declaration-dialect"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Use registered Tree-sitter grammars for JS and TS excerpt evidence",
+      "observed_gap": "Lexical selection still starts a separate Oxc parser to distinguish comments from matching implementation.",
+      "developer_benefit": "Keep bounded exact implementation excerpts while moving JS and TS lexical and symbol extraction to one grammar pipeline.",
+      "priority": "P1, second remaining contract in the approved Oxc removal."
+    },
+    "goal": "Replace the Oxc parser in JS and TS lexical evidence selection with comment spans from the registered checked Tree-sitter parse.",
+    "acceptance": [
+      "Remove lexical selection's Oxc parser and use shared registered Tree-sitter parsing and original source bytes. Replay all 52 frozen CLI and MCP cases with exact byte and line ranges, including malformed syntax, JSX, resource declarations, word joiners and equivalent versus distinct escaped UTF-16 import keys.",
+      "Replay all seven pinned excerpt labels, existing uppercase suffix fallback, ranked file order and response budgets. Preserve cached and scan results and source freshness after a linked worktree edit. Keep lexical postings independent of grammar selection.",
+      "Pass existing outline, lookup, named import and frozen stdio checks on the submitted candidate. Preserve the existing Python selection and verified JS and TS relationship behavior."
+    ],
+    "specs": [
+      "openspec/changes/remove-oxc/design.md",
+      "openspec/changes/remove-oxc/tasks.md",
+      "openspec/changes/remove-oxc/lexical-cases.json",
+      "openspec/changes/archive/2026-12-06-select-complete-search-evidence/cases.json"
+    ],
+    "write_roots": [
+      "src/declarations.rs",
+      "src/declarations/dialect.rs",
+      "src/declarations/registered.rs",
+      "src/declarations/registered/tests.rs",
+      "src/declarations/registered/validity.rs",
+      "src/search.rs",
+      "tests/test_lexical_excerpt_selection.py",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
     "id": "select-test-assertion-evidence",
     "status": "approved",
     "depends_on": [
