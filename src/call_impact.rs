@@ -1,0 +1,285 @@
+//! Reverse BFS over a single request's bounded hierarchy scan and snapshots.
+use super::*;
+
+const IMPACT_LIMITS: &[&str] = &[
+    "Supported JS/TS named functions, direct identifier calls, immutable aliases and direct relative named imports; no runtime execution proof",
+    "One shortest route per caller, excluding the target; depth 1–2 (default 2); breadth-first order, ties by caller path, declaration span and call offset while walking upstream",
+    "Shared hierarchy bounds: 512 KiB per file, 2000 eligible files, 16 MiB source, 4 million AST visits, 16384 candidate edges, 1 MiB labels, 16 importer config directories, 32768 import directory entries",
+    "256 KiB combined route source evidence; default 16384 serialized bytes, hard maximum 1 MiB including MCP escaping; limits omit whole routes",
+    "Exact live snapshots reused per request and rechecked before publication; unsupported or unavailable relationships make coverage partial",
+];
+
+pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, String> {
+    let object = args.as_object().ok_or("expected arguments object")?;
+    if object
+        .keys()
+        .any(|k| !["repo", "symbol_id", "max_depth", "max_result_bytes"].contains(&k.as_str()))
+    {
+        return Err("unknown call impact argument".into());
+    }
+    let repo = args["repo"]
+        .as_str()
+        .filter(|s| s.len() <= 4096)
+        .ok_or("expected repo")?;
+    if !repository_matches(root, repo) {
+        return Err("repo must identify the active checkout".into());
+    }
+    let target = args["symbol_id"]
+        .as_str()
+        .filter(|s| !s.is_empty() && s.len() <= 1024)
+        .ok_or("expected symbol_id")?;
+    let depth = args
+        .get("max_depth")
+        .map(|v| {
+            v.as_u64()
+                .filter(|n| (1..=2).contains(n))
+                .ok_or("max_depth must be 1–2")
+        })
+        .transpose()?
+        .unwrap_or(2) as usize;
+    let bytes = args
+        .get("max_result_bytes")
+        .map(|v| {
+            v.as_u64()
+                .and_then(|n| u32::try_from(n).ok())
+                .filter(|n| *n >= crate::response::MIN_RESULT_BYTES)
+                .ok_or("invalid max_result_bytes")
+        })
+        .transpose()?
+        .unwrap_or(16384)
+        .min(1024 * 1024) as usize;
+    let mut paths = walker::discover(root).map_err(|e| format!("discover impact sources: {e}"))?;
+    paths.retain(|p| source_extension(p));
+    paths.sort();
+    let mut value = empty(depth);
+    if paths.len() > 2000 {
+        partial(&mut value, "impact analysis exceeds 2000 eligible files");
+        return Ok(bound_impact(value, bytes, mcp));
+    }
+    let unrepresentable = retain_json_paths(&mut paths);
+    let mut query = Query {
+        root,
+        paths,
+        files: BTreeMap::new(),
+        unavailable: BTreeSet::new(),
+        budget: ScanBudget::new(),
+        bytes: 0,
+    };
+    // Resolve the target before unrelated files can consume the shared budget.
+    let selected = query.selection(target)?;
+    if let Some(selected) = selected {
+        for path in query.paths.clone() {
+            query.load(&path);
+            if query.budget.stopped.is_some() {
+                break;
+            }
+        }
+        value = upstream(&query, selected, depth);
+    } else {
+        partial(
+            &mut value,
+            "target is absent, ambiguous, unsupported or unavailable",
+        );
+    }
+    if let Some(reason) = query.budget.stopped {
+        partial(&mut value, reason);
+    } else if !query.unavailable.is_empty() || unrepresentable > 0 {
+        partial(
+            &mut value,
+            "some source files are unavailable or unsupported",
+        );
+    }
+    if !query.current() {
+        // None of the previously verified routes can be published after a race.
+        value = empty(depth);
+        partial(&mut value, "source changed during impact lookup; retry");
+    }
+    value["skipped_non_utf8_paths"] = json!(unrepresentable);
+    Ok(bound_impact(value, bytes, mcp))
+}
+
+fn empty(depth: usize) -> Value {
+    json!({"status":"complete", "coverage":"supported_subset", "max_depth":depth,
+        "callers":[], "limits":IMPACT_LIMITS})
+}
+
+fn partial(value: &mut Value, reason: &str) {
+    value["status"] = json!("incomplete");
+    value["coverage"] = json!("partial");
+    value["reason"] = json!(reason);
+}
+
+// Traverse with declaration keys and edge indices. Materialize bounded excerpts
+// from retained snapshots as complete rows; no per-caller rescans.
+struct Incoming {
+    caller: Key,
+    edge: usize,
+}
+
+fn upstream(query: &Query<'_>, selected: Key, depth: usize) -> Value {
+    let mut value = empty(depth);
+    let mut incoming: BTreeMap<Key, Vec<Incoming>> = BTreeMap::new();
+    let mut unresolved = 0;
+    for (path, file) in &query.files {
+        unresolved += file.unresolved_imports;
+        for (index, edge) in file.edges.iter().enumerate() {
+            let Some(target) = &edge.target else {
+                unresolved += 1;
+                continue;
+            };
+            let Some(destination) = query.files.get(target.path.as_ref()) else {
+                unresolved += 1;
+                continue;
+            };
+            let mut matches = destination.functions.iter().filter(|f| {
+                f.supported
+                    && if let Some(span) = target.declaration {
+                        f.span == span
+                    } else {
+                        f.exported && f.has_name(&destination.source, &target.name)
+                    }
+            });
+            let (Some(function), None) = (matches.next(), matches.next()) else {
+                unresolved += 1;
+                continue;
+            };
+            if !file
+                .functions
+                .iter()
+                .any(|f| f.supported && f.span == edge.caller.span)
+            {
+                unresolved += 1;
+                continue;
+            }
+            let key = Key {
+                path: target.path.as_ref().to_owned(),
+                start: function.span.start,
+                end: function.span.end,
+            };
+            incoming.entry(key).or_default().push(Incoming {
+                caller: Key {
+                    path: path.clone(),
+                    start: edge.caller.span.start,
+                    end: edge.caller.span.end,
+                },
+                edge: index,
+            });
+        }
+    }
+    for edges in incoming.values_mut() {
+        edges.sort_by(|a, b| {
+            (
+                &a.caller,
+                query.files[&a.caller.path].edges[a.edge].call.start,
+            )
+                .cmp(&(
+                    &b.caller,
+                    query.files[&b.caller.path].edges[b.edge].call.start,
+                ))
+        });
+    }
+    if unresolved > 0 {
+        partial(&mut value, "unsupported or unavailable call relationships");
+    }
+    value["unresolved_relationships"] = json!(unresolved);
+    let mut source_bytes = (selected.end - selected.start) as usize;
+    if source_bytes > 256 * 1024 {
+        partial(&mut value, "impact source evidence exceeds 256 KiB");
+        return value;
+    }
+    value["target"] = query.endpoint(&selected);
+    let mut seen = BTreeSet::from([selected.clone()]);
+    // Parent points toward the selected declaration; edge belongs to this node.
+    let mut nodes = vec![Node {
+        key: selected,
+        depth: 0,
+        parent: None,
+    }];
+    let mut queue = VecDeque::from([0]);
+    let mut routes = Vec::new();
+    while let Some(index) = queue.pop_front() {
+        if nodes[index].depth == depth {
+            continue;
+        }
+        for edge in incoming.get(&nodes[index].key).into_iter().flatten() {
+            if !seen.insert(edge.caller.clone()) {
+                continue;
+            }
+            let next = nodes.len();
+            nodes.push(Node {
+                key: edge.caller.clone(),
+                depth: nodes[index].depth + 1,
+                parent: Some((index, edge.edge)),
+            });
+            queue.push_back(next);
+            let mut route = Vec::new();
+            let mut cursor = next;
+            let mut route_bytes = 0;
+            while let Some((parent, edge_index)) = nodes[cursor].parent {
+                let source = &nodes[cursor].key;
+                let destination = &nodes[parent].key;
+                let file = &query.files[&source.path];
+                let call = file.edges[edge_index].call;
+                route_bytes += (source.end - source.start) as usize
+                    + (destination.end - destination.start) as usize
+                    + call.size() as usize;
+                if source_bytes + route_bytes > 256 * 1024 {
+                    partial(&mut value, "impact source evidence exceeds 256 KiB");
+                    value["callers"] = json!(routes);
+                    return value;
+                }
+                route.push(json!({"source_id":query.id(source), "destination_id":query.id(destination),
+                    "source":query.endpoint(source), "call_site":local_import::endpoint(&source.path, &file.source, call),
+                    "destination":query.endpoint(destination)}));
+                cursor = parent;
+            }
+            source_bytes += route_bytes;
+            routes.push(
+                json!({"caller_id":query.id(&nodes[next].key), "status":"verified",
+                "hop_count":route.len(), "path":route}),
+            );
+        }
+    }
+    value["callers"] = json!(routes);
+    value
+}
+
+fn bound_impact(mut value: Value, budget: usize, mcp: bool) -> Value {
+    let render = |v: &Value| {
+        if mcp {
+            json!({"content":[{"type":"text","text":v.to_string()}]})
+        } else {
+            v.clone()
+        }
+    };
+    let full = render(&value);
+    if full.to_string().len() <= budget {
+        return full;
+    }
+
+    let rows = std::mem::take(
+        value["callers"]
+            .as_array_mut()
+            .expect("impact callers array"),
+    );
+    partial(&mut value, "complete impact routes exceed response budget");
+    value["budget_truncated"] = json!(true);
+    let mut used = render(&value).to_string().len();
+    if used > budget {
+        // Minimal bounded envelope still explicitly reports omitted routes.
+        return render(
+            &json!({"status":"incomplete", "coverage":"partial", "callers":[], "budget_truncated":true,
+            "reason":"complete impact routes exceed response budget"}),
+        );
+    }
+    let mut prefix = Vec::new();
+    for row in rows {
+        used += crate::response::outline_row_bytes(&row, mcp) + usize::from(!prefix.is_empty());
+        if used > budget {
+            break;
+        }
+        prefix.push(row);
+    }
+    value["callers"] = Value::Array(prefix);
+    render(&value)
+}

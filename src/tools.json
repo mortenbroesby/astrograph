@@ -374,5 +374,48 @@
       ],
       "additionalProperties": false
     }
+  },
+  {
+    "name": "find_call_impact",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": true
+    },
+    "description": "Discover upstream JS/TS callers within one or two calls of one exact current function symbol ID. Returns one deterministic shortest route per caller with exact current call-site and declaration evidence. Direct identifiers, immutable aliases and direct relative named imports only; no runtime execution proof. Unsupported relationships and analysis or response limits report partial coverage; returned routes remain whole. Open evidence with read_source.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "repo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "max_depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2,
+          "default": 2
+        },
+        "max_result_bytes": {
+          "type": "integer",
+          "minimum": 320,
+          "maximum": 4294967295,
+          "default": 16384
+        },
+        "symbol_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "description": "relative/path::name#function"
+        }
+      },
+      "required": [
+        "repo",
+        "symbol_id"
+      ],
+      "additionalProperties": false
+    }
   }
 ]

@@ -49,11 +49,19 @@ Run these commands from your repository:
 astrograph outline-file src/view.ts
 astrograph find-references src/view.ts render
 astrograph trace-call-path 'src/entry.ts::dispatch#function' 'src/pay.ts::charge#function'
+astrograph find-call-impact 'src/pay.ts::charge#function'
 astrograph read-source src/view.ts 4 12
 astrograph search calculate
 astrograph occurrences src/view.ts calculate
 astrograph follow-import src/view.ts calculate
 ```
+
+`find-call-impact TARGET` (MCP: `find_call_impact` with `repo` and `symbol_id`)
+finds callers within two supported direct calls of one current function. Use
+`--max-depth 1` for direct callers only. Each caller has one deterministic shortest
+route with exact call sites and declarations. Unsupported relationships and
+analysis or response limits report partial coverage. Returned routes stay whole.
+This JS/TS operation is available in a current source build.
 
 `trace-call-path SOURCE TARGET` (MCP: `trace_call_path`) follows a shortest
 verified route between two current JS/TS function symbol IDs. Every hop includes

@@ -11,6 +11,7 @@ Usage: astrograph COMMAND [OPTIONS]
   occurrences PATH SYMBOL       List case-sensitive literal matches in one file
   follow-import PATH NAME       Resolve a local TypeScript import by its bound name
   find-declaration PATH NAME    Find an exact declared name in a literal TS/TSX path
+  find-call-impact TARGET       Find upstream callers within two verified call hops
   trace-call-path SOURCE TARGET Trace a verified JS/TS path between symbol IDs
   find-references PATH NAME     Find verified JS/TS uses of a named function
   outline-file PATH             Outline JS/TS or Python declarations and class methods
@@ -21,7 +22,7 @@ Usage: astrograph COMMAND [OPTIONS]
 Direct retrieval options:
   --root DIR                    Checkout to read (default: current directory)
   --limit N                     Hits (1–10, default 5); outline entries (1–1000, default 100)
-  --max-depth N                 Call-path hops (1–8, default 4)
+  --max-depth N                 Path hops (1–8, default 4); impact hops (1–2, default 2)
   --max-result-bytes N          Cap JSON bytes before the final newline (minimum 320)
   --                            Treat remaining arguments as literal values
   --help, -h                    Show this help
@@ -66,6 +67,11 @@ enum Retrieval {
     FindDeclaration {
         path: PathBuf,
         name: OsString,
+    },
+    FindCallImpact {
+        target: String,
+        #[arg(long, default_value_t = 2, value_parser = value_parser!(u32).range(1..=2))]
+        max_depth: u32,
     },
     TraceCallPath {
         source: String,
@@ -148,6 +154,16 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
             text(path.as_os_str(), "source path")?;
             let result = declarations::lookup(&root, &path, text(&name, "name")?);
             response::declaration_result(result, budget, false)
+        }
+        Retrieval::FindCallImpact { target, max_depth } => {
+            if limit.is_some() {
+                return Err("--limit does not apply to call impact".into());
+            }
+            let mut args = serde_json::json!({"repo":root.to_str(), "symbol_id":target, "max_depth":max_depth});
+            if let Some(budget) = budget {
+                args["max_result_bytes"] = budget.into();
+            }
+            crate::call_hierarchy::verified_call_path::call_impact::lookup(&root, &args, false)?
         }
         Retrieval::TraceCallPath {
             source,

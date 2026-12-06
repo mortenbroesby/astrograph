@@ -3,6 +3,9 @@
 use super::*;
 use std::collections::{BTreeSet, VecDeque};
 
+#[path = "call_impact.rs"]
+pub(crate) mod call_impact;
+
 const MAX_DEPTH: usize = 8;
 const LIMITS: &[&str] = &[
     "Supported JS/TS named functions, direct identifier calls, immutable aliases and direct relative named imports; no runtime execution proof",

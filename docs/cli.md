@@ -8,6 +8,7 @@ Run `astrograph --version` to print the installed version. `search`, `occurrence
 | `astrograph occurrences PATH SYMBOL` | Find case-sensitive literal matches for `SYMBOL` in the file at `PATH`, relative to the checkout root. |
 | `astrograph follow-import PATH NAME` | Resolve a local TypeScript import in `PATH`. Use the name bound in that file, including its alias if it has one. A resolved result includes the import and destination. An unresolved result includes a reason. |
 | `astrograph find-declaration PATH NAME` | Find a case-sensitive declared source name in one literal TS/TSX path. Available in a [current source build](development.md). |
+| `astrograph find-call-impact TARGET` | Discover upstream callers within two verified JS/TS calls of one current function symbol ID. Available in a [current source build](development.md). |
 | `astrograph trace-call-path SOURCE TARGET` | Trace a shortest verified JS/TS call path between function symbol IDs. Available in a [current source build](development.md). |
 | `astrograph find-references PATH NAME` | Find verified identifier uses of a current named JS/TS function and directly resolved relative named imports. Available in a [current source build](development.md). |
 | `astrograph read-source PATH FIRST LAST` | Read exact source at one-based inclusive lines `FIRST` to `LAST` in a checkout-relative file. Available in a [current source build](development.md). |
@@ -103,3 +104,23 @@ ceiling. MCP includes content escaping and its result envelope. If complete
 path evidence cannot fit, `budget_truncated` is true and the result is
 `incomplete` with no path; retry with a larger budget. Valid queries with
 `verified`, `not_found` or `incomplete` results exit 0. Invalid arguments exit 2.
+
+`find-call-impact TARGET` accepts one symbol ID, for example
+`astrograph find-call-impact 'src/pay.ts::charge#function' --max-depth 2`.
+MCP `find_call_impact` takes `repo`, `symbol_id`, optional `max_depth` (1–2,
+default 2), and optional `max_result_bytes` (minimum 320, default 16384, hard
+maximum 1 MiB). Both adapters share the live hierarchy analyzer and snapshots.
+The target is excluded from its own impact, including cycles. Callers appear in
+breadth-first order. Ties follow caller path, declaration span and call offset
+while walking upstream. Each caller retains one shortest complete route.
+
+Every hop includes exact current caller declaration, call site and destination
+declaration. Scope is the same supported JS/TS named functions, direct identifier
+calls, immutable aliases and direct relative named imports as call paths.
+Unsupported or unavailable relationships make coverage `partial`. A complete
+bounded search reports `supported_subset`, including an empty caller list.
+Shared analysis bounds apply once per request. Source evidence is limited to
+256 KiB across routes. Analysis limits retain verified routes from the available
+snapshots. Response limits omit whole routes from the end and set
+`budget_truncated`. Concurrent source changes discard all routes and require a
+retry. Open evidence with `read-source` or MCP `read_source`.

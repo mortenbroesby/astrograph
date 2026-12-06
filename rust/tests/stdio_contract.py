@@ -240,6 +240,21 @@ def check_contract(binary):
         "required": ["repo", "source_symbol_id", "target_symbol_id"],
         "additionalProperties": False,
     }
+    impact_tool = actual["schemas"].pop("find_call_impact")
+    assert impact_tool["annotations"] == range_tool["annotations"]
+    assert impact_tool["inputSchema"] == {
+        "type": "object",
+        "properties": {
+            "repo": {"type": "string", "minLength": 1, "maxLength": 4096},
+            "symbol_id": {"type": "string", "minLength": 1, "maxLength": 1024,
+                          "description": "relative/path::name#function"},
+            "max_depth": {"type": "integer", "minimum": 1, "maximum": 2, "default": 2},
+            "max_result_bytes": {"type": "integer", "minimum": 320,
+                                 "maximum": 4294967295, "default": 16384},
+        },
+        "required": ["repo", "symbol_id"],
+        "additionalProperties": False,
+    }
     # Freeze all incoming observations while checking the additive outgoing schema.
     hierarchy = actual["schemas"]["get_call_hierarchy"]
     prior = expected["schemas"]["get_call_hierarchy"]
