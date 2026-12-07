@@ -54,7 +54,7 @@ As a developer investigating an unfamiliar handler, I can see its implementation
 - [x] 4.8 Freeze seven source-labelled cases. Reproduce the four correct-file misses and confirm that the labelled FastAPI condition fits the original response budget. [Baseline cases](../archive/2026-12-06-select-complete-search-evidence/cases.json)
 - [x] 4.9 Recover the FastAPI condition and additional held-out evidence under the same limits and file order. Verify existing literal, test and source-freshness controls. [Excerpt selection story](../archive/2026-12-06-select-complete-search-evidence/tasks.md)
 
-- [ ] 4.10 Recover the assertions for the held-out async migration test and verify the neighboring-test control. [Assertion evidence tasks](../select-test-assertion-evidence/tasks.md)
+- [x] 4.10 Recover the assertions for the held-out async migration test and verify the neighboring-test control. [Assertion evidence tasks](../archive/2026-12-07-select-test-assertion-evidence/tasks.md)
 
 ## 5. Maintain permanent comparative evidence
 
@@ -134,6 +134,15 @@ As a developer who knows an exact symbol name, I can choose between definitions 
 - [x] 13.2 Make exact TypeScript symbol search available through CLI and MCP and expose omitted matches. The merged replay checked exact source, byte limits, linked edits and installed Codex. [Merged proof](../archive/2026-12-06-checkout-symbol-search/tasks.md)
 - [x] 13.3 Extend exact symbol discovery and retrieval to the existing Python outline scope. The merged replay checked both owners, bounded ambiguity, cache modes, linked edits and installed Codex. [Merged Python proof](../archive/2026-12-06-python-symbol-search/tasks.md)
 - [x] 13.4 Share the declaration extraction used by symbol lookup and outlines. Verify identical source and current checkout results. [Merged extraction and verifier evidence](https://github.com/mortenbroesby/astrograph/pull/542)
+
+## 14. Find a symbol from a partial name
+
+As a developer who knows roughly what a function is called, I can find its declaration and open the correct current definition.
+
+- [x] Reproduce the gap. CLI and MCP find `createInvoiceExporter` and `create_invoice_exporter` by exact spelling and return no declarations for `invoice exporter` or `InvoiceExporter`.
+- [x] Define a bounded contract with source labels, same-name and near-match controls, stable tie ordering, and exact-name behavior as a control. [Ranked symbol tasks](../rank-symbol-names/tasks.md)
+- [ ] Rank names within the existing TypeScript and Python declaration coverage and return the selected source through CLI and MCP.
+- [ ] Verify owner identity, bounded responses and linked edits, then repeat the exact source check after integration.
 
 ## Controlled coding outcomes
 
