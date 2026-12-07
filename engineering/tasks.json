@@ -3869,6 +3869,52 @@
     }
   },
   {
+    "id": "verify-tree-sitter-import-return-members",
+    "status": "approved",
+    "depends_on": [
+      "integrate-tree-sitter-use-site-binding-proof"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Follow a named imported factory to its exact returned object and callable member",
+      "observed_gap": "Verified named imports still need Oxc destination parsing and binding analysis when a bounded factory return or member is requested.",
+      "developer_benefit": "Follow an imported handler factory into current source and check which member implements the behavior, including after an edit.",
+      "priority": "P1, next in the approved Oxc removal after verified named-import uses."
+    },
+    "goal": "Use the registered Tree-sitter grammar for the named-import destination, bounded returned object and eligible callable member. Reuse scoped declaration and write facts for exact or explicitly unresolved evidence.",
+    "acceptance": [
+      "Remove Oxc parsing and semantic analysis from the local named-import route, including both optional return modes. Reuse the registered checked parse and shared named export selection. Preserve exact runtime destination eligibility, ambient and declaration-file browse outcomes, ambiguity, returned object coordinates and response bounds across CLI and MCP.",
+      "Preserve the exact terminal return of a supported synchronous object factory. Decline multiple, conditional or nonterminal returns, dynamic keys, spreads, getters, reassigned factories and unsupported forms. Ignore nested-function returns for the factory, preserve exact fixed keys and retain explicit fallback where proof is unavailable.",
+      "Prove the member is the correct unwritten local function binding. Preserve a correct link beside a same-named sibling declaration and assignment. After a same-length live edit writing the selected binding, retain exact returned-object evidence and withhold the callable member while the untouched linked checkout stays correct. Pass existing range, control-source, named-import and frozen protocol controls. A direct dynamic evaluation that can mutate a visible binding must not produce a verified callable target. The negative control executes a strict-module factory where direct eval replaces the member function, while a separately proven member-only assignment still preserves exact return evidence."
+    ],
+    "specs": [
+      "openspec/changes/remove-oxc/design.md",
+      "benchmarks/declaration-trial/oxc-retention.md",
+      "openspec/changes/remove-oxc/return-member-proof.md"
+    ],
+    "write_roots": [
+      "src/local_import.rs",
+      "src/local_import/destination.rs",
+      "src/local_import/returned_object.rs",
+      "src/local_import/use_site.rs",
+      "tests/test_control_source_continuation.py",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800,
+    "prerequisites": {
+      "verifier": {
+        "readable_files": [
+          "target/replay-review/ci.json"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/replay-review/return-candidate-astrograph"
+        ]
+      }
+    }
+  },
+  {
     "id": "select-test-assertion-evidence",
     "status": "approved",
     "depends_on": [
