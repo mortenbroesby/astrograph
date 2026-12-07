@@ -4210,11 +4210,11 @@
       "Pass existing exact source, worktree, native stdio and predecessor cache checks on the submitted candidate. Run the focused pre-integration replay from a locked installation of that candidate."
     ],
     "specs": [
-      "openspec/changes/reuse-python-declaration-cache/proposal.md",
-      "openspec/changes/reuse-python-declaration-cache/design.md",
-      "openspec/changes/reuse-python-declaration-cache/tasks.md",
-      "openspec/changes/reuse-python-declaration-cache/specs/local-index/spec.md",
-      "openspec/changes/reuse-python-declaration-cache/baseline.json"
+      "openspec/changes/archive/2026-12-07-reuse-python-declaration-cache/proposal.md",
+      "openspec/changes/archive/2026-12-07-reuse-python-declaration-cache/design.md",
+      "openspec/changes/archive/2026-12-07-reuse-python-declaration-cache/tasks.md",
+      "openspec/changes/archive/2026-12-07-reuse-python-declaration-cache/specs/local-index/spec.md",
+      "openspec/changes/archive/2026-12-07-reuse-python-declaration-cache/baseline.json"
     ],
     "write_roots": [
       "src/declarations.rs",
@@ -4224,6 +4224,47 @@
       "rust/tests/cache.rs",
       "rust/tests/worktrees.py",
       "docs/local-index.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "outline-repository-layout",
+    "status": "approved",
+    "depends_on": [
+      "reuse-python-declaration-cache"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Orient in an unfamiliar checkout",
+      "observed_gap": "The root CLI and MCP declaration outlines list only the Python and TypeScript definitions in the mixed checkout. The root manifest, README and Rust subtree have no layout rows.",
+      "developer_benefit": "Find root manifests and pick a narrower source directory without already knowing project layout.",
+      "priority": "P1 repository-outline feature parity."
+    },
+    "goal": "Expose a bounded live checkout layout through the existing CLI and MCP directory outline.",
+    "acceptance": [
+      "Return the independently labelled current top-level files and directory rows with descendant file counts for the mixed checkout. Exercise root and literal nested paths. Apply existing ignore and containment policy and exclude symlink escapes. Preserve default declaration behavior.",
+      "Preserve exact paths and deterministic order under row and wire limits. Distinguish omitted rows from an incomplete directory walk. Verify a layout rename in one linked checkout and reject the stale path in that checkout while the original is unchanged.",
+      "Run the installed-candidate CLI and MCP replay and existing declaration controls on the submitted revision. Update the exact outline_directory input expectation for the new view and preserve all other frozen native protocol observations."
+    ],
+    "specs": [
+      "openspec/changes/outline-repository-layout/proposal.md",
+      "openspec/changes/outline-repository-layout/design.md",
+      "openspec/changes/outline-repository-layout/tasks.md",
+      "openspec/changes/outline-repository-layout/specs/file-outline/spec.md",
+      "openspec/changes/outline-repository-layout/baseline.json"
+    ],
+    "write_roots": [
+      "src/file_outline.rs",
+      "src/walker.rs",
+      "src/response.rs",
+      "src/mcp.rs",
+      "src/direct_cli.rs",
+      "src/tools.json",
+      "rust/tests/worktrees.py",
+      "rust/tests/stdio_contract.py",
+      "docs/cli.md",
+      "docs/retrieval.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800

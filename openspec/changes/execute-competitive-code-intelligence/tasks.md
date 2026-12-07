@@ -149,7 +149,14 @@ As a developer who knows roughly what a function is called, I can find its decla
 As a developer who restarts an agent or edits one checkout, I can reuse declaration work without giving up exact source.
 
 - [x] Reproduce the difference. A fresh second CLI process reuses the labelled TypeScript record and reparses the unchanged Python method. The cold and warm attempts returned identical source.
-- [ ] Reuse the current content-keyed declaration store for Python exact-name and ranked searches, with cold, warm, edited and scan-only checks. [Current story](../reuse-python-declaration-cache/tasks.md)
+- [x] Reuse Python declarations through the shared cache and verify exact and ranked search, restart and current bytes after edits. [Merged replay](../archive/2026-12-07-reuse-python-declaration-cache/tasks.md)
+
+## 16. Orient in an unfamiliar checkout
+
+As a developer who opens an unfamiliar checkout, I can see its root files and source directories before selecting a narrow outline.
+
+- [x] Reproduce the gap. The root CLI and MCP declaration outlines list only the Python and TypeScript definitions in the mixed checkout. The root manifest, README and Rust subtree have no layout rows. [Baseline](../outline-repository-layout/baseline.json)
+- [ ] Expose a bounded layout view in the existing directory outline so an agent can discover root files and source directories, then select a narrower scope. [Layout tasks](../outline-repository-layout/tasks.md)
 
 ## Controlled coding outcomes
 

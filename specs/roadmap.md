@@ -89,7 +89,9 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Ranked symbol search.** CLI and MCP can find TypeScript and Python definitions from partial or split names and return exact current source. [Merged replay](../openspec/changes/archive/2026-12-07-rank-symbol-names/tasks.md)
 
-**Next indexing work.** Reuse the current content-keyed declaration store for Python exact-name and ranked searches, with cold, warm, edited and scan-only checks. [Declaration cache story](../openspec/changes/execute-competitive-code-intelligence/tasks.md#15-reuse-unchanged-declarations-across-sessions)
+**Declaration cache reuse.** Fresh CLI and MCP processes reuse TypeScript and Python records and preserve current source after a linked-checkout edit. [Merged proof](../openspec/changes/archive/2026-12-07-reuse-python-declaration-cache/tasks.md)
+
+**Next navigation work.** Expose a bounded layout view in the existing directory outline so an agent can discover root files and source directories, then select a narrower scope. [Checkout layout story](../openspec/changes/execute-competitive-code-intelligence/tasks.md#16-orient-in-an-unfamiliar-checkout)
 
 **Within-file search evidence.** The merged selector recovers all seven pinned source labels at unchanged path order and byte limits. The async migration query now returns the matched test’s assertions through CLI and MCP. [Assertion evidence tasks](../openspec/changes/archive/2026-12-07-select-test-assertion-evidence/tasks.md)
 

@@ -1,0 +1,122 @@
+{
+  "candidate": "ebd9ac0097c3de1f92def80d5b54a0c91921cac3",
+  "sources": {
+    ".gitignore": "vendor/\n",
+    "README.md": "# Shipment service\n",
+    "Cargo.toml": "[workspace]\nmembers = [\"crates/worker\"]\n",
+    "crates/worker/src/lib.rs": "pub fn deliver() {}\n",
+    "web/api.ts": "export function deliver() {}\n",
+    "scripts/dispatch.py": "def deliver():\n    pass\n",
+    "vendor/stub.ts": "export function ignoreMe() {}\n"
+  },
+  "workspace_files": [
+    "Cargo.toml",
+    "README.md",
+    "crates/worker/src/lib.rs",
+    "scripts/dispatch.py",
+    "web/api.ts"
+  ],
+  "cli": {
+    "entries": [
+      {
+        "end_byte": 23,
+        "end_line": 2,
+        "kind": "function",
+        "name": "deliver",
+        "parent": null,
+        "path": "scripts/dispatch.py",
+        "start_byte": 0,
+        "start_line": 1
+      },
+      {
+        "end_byte": 28,
+        "end_line": 1,
+        "kind": "function",
+        "name": "deliver",
+        "parent": null,
+        "path": "web/api.ts",
+        "start_byte": 7,
+        "start_line": 1
+      }
+    ],
+    "entries_omitted": false,
+    "entry_count": 2,
+    "source_coverage": "complete",
+    "status": "resolved"
+  },
+  "mcp": {
+    "entries": [
+      {
+        "end_byte": 23,
+        "end_line": 2,
+        "kind": "function",
+        "name": "deliver",
+        "parent": null,
+        "path": "scripts/dispatch.py",
+        "start_byte": 0,
+        "start_line": 1
+      },
+      {
+        "end_byte": 28,
+        "end_line": 1,
+        "kind": "function",
+        "name": "deliver",
+        "parent": null,
+        "path": "web/api.ts",
+        "start_byte": 7,
+        "start_line": 1
+      }
+    ],
+    "entries_omitted": false,
+    "entry_count": 2,
+    "source_coverage": "complete",
+    "status": "resolved"
+  },
+  "expected_layout": {
+    ".": [
+      {
+        "path": "Cargo.toml",
+        "kind": "file",
+        "visible_files": 1
+      },
+      {
+        "path": "README.md",
+        "kind": "file",
+        "visible_files": 1
+      },
+      {
+        "path": "crates",
+        "kind": "directory",
+        "visible_files": 1
+      },
+      {
+        "path": "scripts",
+        "kind": "directory",
+        "visible_files": 1
+      },
+      {
+        "path": "web",
+        "kind": "directory",
+        "visible_files": 1
+      }
+    ],
+    "crates": [
+      {
+        "path": "crates/worker",
+        "kind": "directory",
+        "visible_files": 1
+      }
+    ]
+  },
+  "linked_edit": {
+    "rename": [
+      "crates",
+      "workers"
+    ],
+    "expected_root_directories": [
+      "scripts",
+      "web",
+      "workers"
+    ]
+  }
+}
