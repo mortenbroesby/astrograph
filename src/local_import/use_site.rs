@@ -1,5 +1,5 @@
 //! Prove that one direct call or JSX expression refers to the selected import.
-use oxc_span::Span;
+use crate::source_range::ByteSpan;
 use std::collections::HashMap;
 use tree_sitter::Node;
 
@@ -9,7 +9,7 @@ pub(super) fn unique_use(
     source: &str,
     name: &str,
     line: usize,
-) -> Option<Span> {
+) -> Option<ByteSpan> {
     // Modules are strict. The syntax tree can accept these names in binding positions.
     if matches!(
         name,
@@ -47,7 +47,7 @@ pub(super) fn unique_use(
     {
         return None;
     }
-    Some(Span::new(
+    Some(ByteSpan::new(
         selected.start_byte().try_into().ok()?,
         selected.end_byte().try_into().ok()?,
     ))

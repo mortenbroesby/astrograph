@@ -1,6 +1,5 @@
 //! Bounded, live-source direct callers and callees.
-use crate::{local_import, search, walker};
-use oxc_span::Span;
+use crate::{local_import, search, source_range::ByteSpan as Span, walker};
 use serde_json::{Value, json};
 use std::{
     collections::{BTreeMap, HashSet},

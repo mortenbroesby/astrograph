@@ -2,6 +2,30 @@ use crate::{control_source, search, walker};
 use serde_json::{Value, json};
 use std::path::Path;
 
+/// A half-open byte range into the source snapshot that produced it.
+///
+/// Keeping this type local avoids coupling source evidence to a parser crate;
+/// callers still derive both endpoints from the same UTF-8 bytes.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
+pub(crate) struct ByteSpan {
+    pub(crate) start: u32,
+    pub(crate) end: u32,
+}
+
+impl ByteSpan {
+    pub(crate) const fn new(start: u32, end: u32) -> Self {
+        Self { start, end }
+    }
+
+    pub(crate) fn source_text(self, source: &str) -> &str {
+        &source[self.start as usize..self.end as usize]
+    }
+
+    pub(crate) const fn size(self) -> u32 {
+        self.end - self.start
+    }
+}
+
 pub(crate) fn read(root: &Path, path: &Path, first: usize, last: usize) -> Value {
     let unresolved = |reason| json!({"status": "unresolved", "reason": reason});
     if first == 0 || last < first {

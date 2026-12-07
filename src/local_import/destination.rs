@@ -1,9 +1,9 @@
-use oxc_span::Span;
+use crate::source_range::ByteSpan;
 use tree_sitter::Node;
 
 pub(super) struct Destination<'tree> {
     pub declaration: Node<'tree>,
-    pub span: Span,
+    pub span: ByteSpan,
 }
 
 fn identifier(node: Node<'_>) -> Option<Node<'_>> {
@@ -61,7 +61,7 @@ pub(super) fn find<'tree>(
                 {
                     return None;
                 }
-                let span = Span::new(u32::try_from(start).ok()?, u32::try_from(end).ok()?);
+                let span = ByteSpan::new(u32::try_from(start).ok()?, u32::try_from(end).ok()?);
                 if found
                     .replace(Destination {
                         declaration: node,
