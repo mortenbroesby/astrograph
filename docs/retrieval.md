@@ -8,6 +8,9 @@ tool ranks small source excerpts and returns file paths, inclusive one-based lin
 The server recursively searches the supplied checkout at any directory depth. A
 monorepo package, a linked worktree and a plain source directory all use the
 same entry point. No application name, package manager or `src` layout is required.
+
+A lexical query that includes `test` or `tests` can return a bounded run of assertions from a matching JavaScript or TypeScript test. The ranked excerpt must contain a distinct literal `test` or `it` title. Astrograph uses the inline callback to select direct `expect` matchers and supported awaited `waitFor` matcher blocks. When the title or assertion span is ambiguous, unsupported, or too large, the normal excerpt remains.
+
 Lexical search recognizes common frontend, .NET, Rust, Python, Go, JVM and other source extensions by default. For other text formats or a narrower search, pass a
 checkout-relative glob such as `{"query":"audit","include":"**/*.rs"}` or
 `{"query":"FROM","include":"**/Dockerfile"}`. Ignore rules, symlink exclusions,

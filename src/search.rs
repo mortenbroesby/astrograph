@@ -434,6 +434,168 @@ fn preserves_matched_terms(original: &str, replacement: &str, terms: &[&String])
         .all(|term| !original.contains(term) || replacement.contains(term))
 }
 
+// A literal title in the ranked passage connects an explicit test query to the
+// inline body that supplies its assertions.
+fn matched_test_assertions(
+    source: &str,
+    path: &Path,
+    original: std::ops::Range<usize>,
+    terms: &[&String],
+) -> Option<std::ops::Range<usize>> {
+    if !terms
+        .iter()
+        .any(|term| matches!(term.as_str(), "test" | "tests"))
+    {
+        return None;
+    }
+    let syntax = crate::declarations::Dialect::from_lexical_path(path)?;
+    let tree = crate::declarations::parse_javascript(source, syntax)?;
+    if tree.root_node().has_error() {
+        return None;
+    }
+    let mut pending = vec![tree.root_node()];
+    let mut best_score = 0;
+    let mut best_body = None;
+    while let Some(node) = pending.pop() {
+        if node.start_byte() >= original.end || node.end_byte() <= original.start {
+            continue;
+        }
+        if node.kind() == "call_expression"
+            && let Some(function) = node.child_by_field_name("function")
+            && matches!(source.get(function.byte_range()), Some("it" | "test"))
+            && let Some(arguments) = node.child_by_field_name("arguments")
+            && let Some(title) = arguments.named_child(0)
+            && title.kind() == "string"
+            && original.start <= title.start_byte()
+            && title.end_byte() <= original.end
+            && let Some(body) = arguments.named_child(1).and_then(inline_test_body)
+        {
+            let title_terms: BTreeSet<_> = words(&source[title.byte_range()]).into_iter().collect();
+            let score = terms
+                .iter()
+                .filter(|term| {
+                    !matches!(term.as_str(), "test" | "tests")
+                        && title_terms.contains(term.as_str())
+                })
+                .count();
+            if score > best_score {
+                best_score = score;
+                best_body = Some(body);
+            } else if score == best_score {
+                best_body = None;
+            }
+        }
+        let mut cursor = node.walk();
+        pending.extend(node.named_children(&mut cursor));
+    }
+    let body = best_body?;
+    let mut cursor = body.walk();
+    let mut statements = body
+        .named_children(&mut cursor)
+        .filter(|node| node.kind() != "comment");
+    let first = statements.find(|&node| owned_assertion(node, source))?;
+    // An intervening executable statement could supply material from a different owner.
+    let last = statements
+        .take_while(|&node| owned_assertion(node, source))
+        .last()
+        .unwrap_or(first);
+    let line_start = source[..first.start_byte()]
+        .rfind('\n')
+        .map_or(0, |i| i + 1);
+    let mut start = first.start_byte();
+    if source[line_start..start].trim().is_empty() {
+        start = line_start;
+    }
+    let mut end = last.end_byte();
+    if let Some(newline) = source[end..].find('\n')
+        && source[end..end + newline].trim().is_empty()
+    {
+        end += newline + 1;
+    }
+    let range = start..end;
+    (range.len() <= original.len() && source[range.clone()].lines().count() <= BLOCK)
+        .then_some(range)
+}
+
+fn inline_test_body(callback: tree_sitter::Node<'_>) -> Option<tree_sitter::Node<'_>> {
+    if !matches!(callback.kind(), "arrow_function" | "function_expression") {
+        return None;
+    }
+    callback
+        .child_by_field_name("body")
+        .filter(|body| body.kind() == "statement_block")
+}
+
+fn expression_statement(statement: tree_sitter::Node<'_>) -> Option<tree_sitter::Node<'_>> {
+    (statement.kind() == "expression_statement")
+        .then(|| statement.named_child(0))
+        .flatten()
+}
+
+fn matcher_call(mut expression: tree_sitter::Node<'_>, source: &str) -> bool {
+    if expression.kind() == "await_expression" {
+        let Some(inner) = expression.named_child(0) else {
+            return false;
+        };
+        expression = inner;
+    }
+    let Some(mut callee) = expression.child_by_field_name("function") else {
+        return false;
+    };
+    if expression.kind() != "call_expression" || callee.kind() != "member_expression" {
+        return false;
+    }
+    while callee.kind() == "member_expression" {
+        let Some(object) = callee.child_by_field_name("object") else {
+            return false;
+        };
+        callee = object;
+    }
+    callee.kind() == "call_expression"
+        && callee
+            .child_by_field_name("function")
+            .is_some_and(|target| source.get(target.byte_range()) == Some("expect"))
+}
+
+fn owned_assertion(statement: tree_sitter::Node<'_>, source: &str) -> bool {
+    let Some(expression) = expression_statement(statement) else {
+        return false;
+    };
+    if matcher_call(expression, source) {
+        return true;
+    }
+    // An awaited waitFor contributes its own assertions when its inline body
+    // contains only matchers. A nested test or unrelated callback stays outside.
+    if expression.kind() != "await_expression" {
+        return false;
+    }
+    let Some(call) = expression.named_child(0) else {
+        return false;
+    };
+    let Some(function) = call.child_by_field_name("function") else {
+        return false;
+    };
+    if call.kind() != "call_expression" || source.get(function.byte_range()) != Some("waitFor") {
+        return false;
+    }
+    let Some(body) = call
+        .child_by_field_name("arguments")
+        .and_then(|arguments| arguments.named_child(0))
+        .and_then(inline_test_body)
+    else {
+        return false;
+    };
+    let mut cursor = body.walk();
+    let mut inner = body
+        .named_children(&mut cursor)
+        .filter(|node| node.kind() != "comment")
+        .peekable();
+    inner.peek().is_some()
+        && inner.all(|node| {
+            expression_statement(node).is_some_and(|expression| matcher_call(expression, source))
+        })
+}
+
 // Evidence selection is deliberately separate from file scoring. A replacement
 // must fit the ranked passage's byte cap and improve distinct query coverage,
 // or complete an overlapping Python condition without losing matched terms.
@@ -831,6 +993,12 @@ pub(crate) fn search(
             b.text = fresh[bytes.clone()].to_owned();
         }
         if definition_line.is_none()
+            && let Some(range) = matched_test_assertions(&fresh, &b.path, bytes.clone(), &terms)
+        {
+            b.first = 1 + fresh[..range.start].bytes().filter(|&b| b == b'\n').count();
+            b.text = fresh[range.clone()].to_owned();
+            bytes = range;
+        } else if definition_line.is_none()
             && prefer_implementation
             && !prefer_exact_expression
             && !b.supporting

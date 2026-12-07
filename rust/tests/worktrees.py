@@ -1004,6 +1004,85 @@ class WorktreeSearchTests(unittest.TestCase):
                     with Stdio(self.binary, self.left, env) as reopened:
                         check(self.left, reopened, edited, env, path, query, matching)
 
+    def test_test_intent_selects_owned_assertions_in_both_adapters(self):
+        path = "invoiceExport.test.ts"
+        source = (
+            "import { expect, it, test } from 'vitest'\n"
+            "\n"
+            "test('totals a billing export', () => {\n"
+            "    expect(total).toBe('unrelated title control')\n"
+            "})\n"
+            "\n"
+            "it('reports a missing invoice converter', async () => {\n"
+            "    const clock = makeClock('2026-02-01')\n"
+            "    const store = createInvoiceStore()\n"
+            "    const send = spy()\n"
+            "    const warn = spy()\n"
+            "    const input = { customer: 'Café', subtotal: 100 }\n"
+            "    await store.put(input)\n"
+            "    const exporter = makeExporter({ clock, store, send, warn })\n"
+            "    await exporter.run()\n"
+            "    // Keep setup longer than the ordinary lexical window.\n"
+            "    expect(warn).toHaveBeenCalledWith('No converter installed')\n"
+            "    await waitFor(() => {\n"
+            "        expect(send).not.toHaveBeenCalled()\n"
+            "    })\n"
+            "    test('registers a nested currency case', () => {\n"
+            "        expect(total).toBe('nested owner control')\n"
+            "    })\n"
+            "    expect(invoice).toBeDefined()\n"
+            "})\n"
+            "\n"
+            "test('reports an invalid currency', async () => {\n"
+            "    const send = spy()\n"
+            "    await runInvoiceExport({ currency: 'INVALID', send })\n"
+            "    expect(send).toHaveBeenCalledWith('currency error')\n"
+            "})\n"
+        ).encode()
+        query = "tests async missing invoice converter"
+        budget = 4000
+        expected = (b"    expect(warn).toHaveBeenCalledWith('No converter installed')\n"
+                    b"    await waitFor(() => {\n"
+                    b"        expect(send).not.toHaveBeenCalled()\n"
+                    b"    })\n")
+
+        def check(root, server, data):
+            raw_cli = subprocess.check_output(
+                [self.binary, "search", query, "--root", root, "--limit", "3",
+                 "--max-result-bytes", str(budget)], env=env, timeout=15)
+            wire = server.result("search_code", dict(query=query, limit=3,
+                                                     max_result_bytes=budget))
+            self.assertLessEqual(len(raw_cli.rstrip(b"\n")), budget)
+            self.assertLessEqual(len(json.dumps(wire, ensure_ascii=False,
+                                                separators=(",", ":")).encode()), budget)
+            cli = json.loads(raw_cli)
+            mcp = wire["structuredContent"]
+            self.assertEqual([hit["path"] for hit in cli["hits"]], [hit["path"] for hit in mcp["hits"]])
+            for result in (cli, mcp):
+                hit = next(hit for hit in result["hits"] if hit["path"] == path)
+                excerpt = data[hit["start_byte"]:hit["end_byte"]]
+                self.assertEqual(excerpt, hit["excerpt"].encode())
+                self.assertEqual(hit["start_byte"], data.index(expected))
+                self.assertEqual(hit["end_byte"], data.index(expected) + len(expected))
+                self.assertEqual(expected, excerpt)
+                self.assertNotIn(b"unrelated title control", excerpt)
+                self.assertNotIn(b"nested owner control", excerpt)
+                self.assertNotIn(b"currency error", excerpt)
+                first_line = 1 + data[:data.index(expected)].count(b"\n")
+                self.assertEqual(hit["start_line"], first_line)
+                self.assertEqual(hit["end_line"], first_line + expected.count(b"\n") - 1)
+
+        env = {**os.environ, "ASTROGRAPH_NO_CACHE": "1"}
+        for root in (self.left, self.right):
+            (root / path).write_bytes(source)
+        with Stdio(self.binary, self.left, env) as left, Stdio(self.binary, self.right, env) as right:
+            check(self.left, left, source)
+            check(self.right, right, source)
+            edited = "// inserted løst\r\n".encode() + source
+            (self.left / path).write_bytes(edited)
+            check(self.left, left, edited)
+            check(self.right, right, source)
+
     def test_python_handler_excerpt_agrees_across_adapters_and_worktrees(self):
         handler = ("def validation_handler(\r\n"
                    "    request,\r\n"

@@ -150,11 +150,7 @@ def replay_frozen_labels():
                     shifted['start_byte'] += 1
                     with self.assertRaises(AssertionError):
                         covered(raw, shifted, case)
-            for name in ('dictionary-filter-behavior', 'dataclass-implementation',
-                         'path-literal-expression', 'range-tests-intent'):
-                self.assertTrue(outcomes[name], name)
-            self.assertTrue(any(outcomes[name] for name in (
-                'migration-implementation', 'hydration-behavior', 'migration-test-intent')), outcomes)
+            self.assertTrue(all(outcomes.values()), outcomes)
 
     tests = unittest.defaultTestLoader.loadTestsFromTestCase(FrozenExcerptSelection)
     return unittest.TextTestRunner(verbosity=2).run(tests).wasSuccessful()
