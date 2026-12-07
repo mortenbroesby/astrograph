@@ -1127,6 +1127,12 @@ class WorktreeSearchTests(unittest.TestCase):
             for hit in hits(self.left, left, query):
                 self.assertIn("reports a missing invoice converter", hit["excerpt"])
                 self.assertNotIn("No converter installed", hit["excerpt"])
+            mixed_assert = original.replace(
+                original_assertions, original_assertions + b"    assert.equal(result.status, 'ready')\n")
+            (self.left / path).write_bytes(mixed_assert)
+            for hit in hits(self.left, left, frozen["query"]):
+                self.assertIn("reports an error when the invoice converter is missing", hit["excerpt"])
+                self.assertNotIn("No converter installed", hit["excerpt"])
 
     def test_python_handler_excerpt_agrees_across_adapters_and_worktrees(self):
         handler = ("def validation_handler(\r\n"

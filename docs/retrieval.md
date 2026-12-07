@@ -9,7 +9,7 @@ The server recursively searches the supplied checkout at any directory depth. A
 monorepo package, a linked worktree and a plain source directory all use the
 same entry point. No application name, package manager or `src` layout is required.
 
-A lexical query that includes `test` or `tests` can return a bounded run of assertions from a matching JavaScript or TypeScript test. The ranked excerpt must contain a distinct literal `test` or `it` title. Astrograph uses the inline callback to select consecutive direct `expect` matchers through the first supported awaited `waitFor` block, when present. Later polls can check a different outcome. Selection uses syntax and title words. It cannot verify runtime test bindings. When the title or assertion span is ambiguous, unsupported, or too large, the normal excerpt remains.
+A lexical query that includes `test` or `tests` can return a bounded run of assertions from a matching JavaScript or TypeScript test. The ranked excerpt must contain a distinct literal `test` or `it` title. Astrograph uses the inline callback to select consecutive direct `expect` matchers through the first supported awaited `waitFor` block, when present. Later polls can check a different outcome. The normal excerpt remains when an unrecognized statement follows the first assertion. Selection uses syntax and title words. It cannot verify runtime test bindings. When the title or assertion span is ambiguous, unsupported, or too large, the normal excerpt remains.
 
 Lexical search recognizes common frontend, .NET, Rust, Python, Go, JVM and other source extensions by default. For other text formats or a narrower search, pass a
 checkout-relative glob such as `{"query":"audit","include":"**/*.rs"}` or

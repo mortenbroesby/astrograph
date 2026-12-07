@@ -499,7 +499,9 @@ fn matched_test_assertions(
     let mut selected_last = first;
     let mut candidate_last = first;
     let mut selected = kind == AssertionKind::Poll;
-    for (node, kind) in assertions.map_while(|(node, kind)| kind.map(|kind| (node, kind))) {
+    for (node, kind) in assertions {
+        // Unrecognized code later in the callback may check another outcome.
+        let kind = kind?;
         candidate_last = node;
         if !selected {
             selected_last = node;
@@ -556,7 +558,11 @@ fn complete_assertion_span(
 }
 
 fn violates_assertion_scope(mut target: tree_sitter::Node<'_>, source: &str, inside: bool) -> bool {
-    let disallowed: &[&str] = if inside { &["test", "it"] } else { &["expect"] };
+    let disallowed: &[&str] = if inside {
+        &["test", "it"]
+    } else {
+        &["expect", "assert"]
+    };
     loop {
         let next = match target.kind() {
             "member_expression" | "subscript_expression" => {
