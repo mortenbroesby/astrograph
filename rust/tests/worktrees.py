@@ -327,6 +327,56 @@ class WorktreeSearchTests(unittest.TestCase):
             (self.right / path).write_text("# shift\n" + fixture["before"], encoding="utf-8")
             self.assertEqual(right.call("compare_changed_symbols", args)["changes"], [])
 
+    def test_named_reexport_keeps_versioned_call_evidence(self):
+        changes = Path(__file__).resolve().parents[2] / "openspec" / "changes"
+        fixture = changes / "follow-explicit-named-reexports" / "baseline.json"
+        if not fixture.is_file():
+            fixture, = (changes / "archive").glob("*-follow-explicit-named-reexports/baseline.json")
+        sources = json.loads(fixture.read_text(encoding="utf-8"))["sources"]
+        for root in (self.left, self.right):
+            for path, source in sources.items():
+                (root / path).write_bytes(source.encode())
+            (root / "direct-module.ts").write_text(
+                "import { computeTotal as finish } from './legacy.mts';\n"
+                "export function submit() { return finish(); }\n", encoding="utf-8")
+            (root / "legacy.mts").write_bytes(sources["core.ts"].encode())
+
+        def exact(row, root, path):
+            self.assertEqual(row["path"], path)
+            raw = (root / path).read_bytes()
+            self.assertEqual(raw[row["start_byte"]:row["end_byte"]], row["excerpt"].encode())
+
+        def check(server, root, expected):
+            imported = server.call("follow_import", {"path":"entry.ts", "name":"finish"})
+            from_cli = subprocess.check_output(
+                [self.binary, "follow-import", "entry.ts", "finish", "--root", root], timeout=15)
+            self.assertEqual(imported, json.loads(from_cli))
+            self.assertEqual(imported["status"], "resolved")
+            exact(imported["import"], root, "entry.ts")
+            exact(imported["reexport"], root, "billing.ts")
+            exact(imported["destination"], root, expected)
+            graph = server.call("get_call_hierarchy", {
+                "repo":str(root), "symbol_id":"entry.ts::submit#function", "direction":"callees",
+            })
+            hit, = graph["callees"]
+            self.assertEqual(hit["status"], "resolved")
+            exact(hit["call_site"], root, "entry.ts")
+            exact(hit["reexport"], root, "billing.ts")
+            exact(hit["destination"], root, expected)
+
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            check(left, self.left, "core.ts")
+            check(right, self.right, "core.ts")
+            (self.right / "billing.ts").write_bytes(sources["billing.ts"].replace("./core", "./replacement").encode())
+            check(right, self.right, "replacement.ts")
+            check(left, self.left, "core.ts")
+            direct = right.call("get_call_hierarchy", {
+                "repo":str(self.right), "symbol_id":"direct-module.ts::submit#function", "direction":"callees",
+            })
+            hit, = direct["callees"]
+            self.assertEqual(hit["status"], "resolved")
+            exact(hit["destination"], self.right, "legacy.mts")
+
     def test_exact_callee_selection_freshness_in_linked_worktrees(self):
         receiver_write = 'eval("ui.act = replacement");'
         padding = '/*' + ' ' * (len(receiver_write) - 4) + '*/'

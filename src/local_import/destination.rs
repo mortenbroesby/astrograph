@@ -1,6 +1,102 @@
 use crate::source_range::ByteSpan;
 use tree_sitter::Node;
 
+pub(super) struct Reexport {
+    pub specifier: String,
+    pub original: String,
+    pub span: ByteSpan,
+}
+
+fn has_token(node: Node<'_>, kind: &str) -> bool {
+    node.children(&mut node.walk())
+        .any(|child| child.kind() == kind)
+}
+
+pub(super) fn reexport(
+    root: Node<'_>,
+    source: &str,
+    exported: &str,
+) -> Result<Option<Reexport>, ()> {
+    let mut matched = false;
+    let mut found = None;
+    for statement in root.named_children(&mut root.walk()) {
+        if statement.kind() != "export_statement" {
+            continue;
+        }
+        let Some(clause) = statement
+            .named_children(&mut statement.walk())
+            .find(|child| child.kind() == "export_clause")
+        else {
+            continue;
+        };
+        for item in clause
+            .named_children(&mut clause.walk())
+            .filter(|child| child.kind() == "export_specifier")
+        {
+            if has_token(statement, "type") || has_token(item, "type") {
+                continue;
+            }
+            let name = item.child_by_field_name("name").ok_or(())?;
+            let alias = item.child_by_field_name("alias").unwrap_or(name);
+            if source.get(alias.byte_range()) != Some(exported) {
+                continue;
+            }
+            if matched {
+                return Err(());
+            }
+            matched = true;
+            let Some(token) = statement.child_by_field_name("source") else {
+                continue;
+            };
+            let specifier =
+                crate::declarations::module_specifier(source.get(token.byte_range()).ok_or(())?)
+                    .ok_or(())?;
+            let original = source.get(name.byte_range()).ok_or(())?;
+            if alias.kind() != "identifier"
+                || name.kind() != "identifier"
+                || original == "default"
+                || exported == "default"
+                || !(specifier.starts_with("./") || specifier.starts_with("../"))
+            {
+                return Err(());
+            }
+            found = Some(Reexport {
+                specifier: specifier.into_owned(),
+                original: original.to_owned(),
+                span: ByteSpan::new(
+                    statement.start_byte().try_into().map_err(|_| ())?,
+                    statement.end_byte().try_into().map_err(|_| ())?,
+                ),
+            });
+        }
+    }
+    if matched && direct_name_exists(root, source, exported) {
+        return Err(());
+    }
+    Ok(found)
+}
+
+fn direct_name_exists(root: Node<'_>, source: &str, exported: &str) -> bool {
+    root.named_children(&mut root.walk()).any(|statement| {
+        if statement.kind() != "export_statement" || has_token(statement, "default") {
+            return false;
+        }
+        let Some(node) = statement.child_by_field_name("declaration") else {
+            return false;
+        };
+        let matches = |node| {
+            identifier(node).and_then(|name| source.get(name.byte_range())) == Some(exported)
+        };
+        match node.kind() {
+            "lexical_declaration" | "variable_declaration" => {
+                node.named_children(&mut node.walk()).any(matches)
+            }
+            "ambient_declaration" => node.named_children(&mut node.walk()).any(matches),
+            _ => matches(node),
+        }
+    })
+}
+
 pub(super) struct Destination<'tree> {
     pub declaration: Node<'tree>,
     pub span: ByteSpan,
