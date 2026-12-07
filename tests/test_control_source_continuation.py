@@ -817,6 +817,8 @@ class Continuation(unittest.TestCase):
             ('enum-initializer', 'enum E {\n  amount = 1, Other = amount()\n}', 4, False),
             ('wrapped-call', '(amount)();', 3, False),
             ('for-binding', 'for (const { amount } of values) {\n  amount();\n}', 4, False),
+            ('static-block-var', 'class Panel { static { var amount; amount(); } }', 3, False),
+            ('sibling-static-block-var', 'class Panel { static { var amount; } static { amount(); } }', 3, True),
             ('default-parameter', 'function panel(x = amount()) { var amount; }', 3, True),
             ('computed-key', 'class Panel { [amount()](amount) {} }', 3, True),
             ('parameter-decorator', 'class Panel { constructor(@amount() amount: unknown) {} }', 3, True),
