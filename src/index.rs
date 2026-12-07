@@ -162,6 +162,9 @@ impl Index {
         let mut hash = self.namespace.clone();
         if let Some(syntax) = syntax {
             hash.update(&syntax.key_bytes());
+        } else if !self.lexical {
+            // Keep Python declarations separate from registered grammars.
+            hash.update(b"python");
         }
         hash.update(source.as_bytes());
         hash.finalize()

@@ -47,10 +47,6 @@ pub(crate) fn source_type(path: &Path) -> Option<Dialect> {
     Dialect::from_path(path).filter(|syntax| syntax.is_typescript())
 }
 
-fn extract(source: &str, syntax: Dialect, collect_spans: bool) -> Declarations {
-    extract_projected(source, Some(syntax), collect_spans, None)
-}
-
 fn extract_projected<'e>(
     source: &str,
     syntax: Option<Dialect>,
@@ -173,10 +169,10 @@ pub(crate) fn lookup(root: &Path, path: &Path, name: &str) -> Lookup {
     result
 }
 
-pub(crate) fn populate(index: &crate::index::Index, source: &str, syntax: Dialect) {
+pub(crate) fn populate(index: &crate::index::Index, source: &str, syntax: Option<Dialect>) {
     index.write(
-        &index.key(Some(syntax), source),
-        &extract(source, syntax, true),
+        &index.key(syntax, source),
+        &extract_source(source, syntax, true),
     );
 }
 
@@ -230,11 +226,9 @@ pub(crate) fn search(
             result.partial = true;
             continue;
         };
-        // Python uses fresh outline parsing, without extending the TS cache format.
-        let entry =
-            syntax.and_then(|syntax| index.as_ref().map(|db| (db, db.key(Some(syntax), &source))));
+        let entry = index.as_ref().map(|db| (db, db.key(syntax, &source)));
         let cached = entry.as_ref().and_then(|(db, key)| db.read(key));
-        let populate = enabled && syntax.is_some() && cached.is_none();
+        let populate = enabled && cached.is_none();
         let records = if let Some(records) = cached {
             reused += 1;
             records
@@ -243,7 +237,7 @@ pub(crate) fn search(
             let retain_spans = query_words.is_some() || source.contains(name);
             let records = extract_source(&source, syntax, retain_spans);
             if !retain_spans && records.is_some() {
-                if let Some(syntax) = syntax.filter(|_| populate) {
+                if populate {
                     warmup.retain(source.len(), || PendingSource::Declaration {
                         source,
                         syntax,
@@ -255,7 +249,7 @@ pub(crate) fn search(
         };
         let Some(matches) = &records else {
             result.partial = true;
-            if let Some(syntax) = syntax.filter(|_| populate) {
+            if populate {
                 warmup.retain(source.len(), || PendingSource::Extracted {
                     source,
                     syntax,
@@ -349,7 +343,7 @@ pub(crate) fn search(
                 }
             }
         }
-        if let Some(syntax) = syntax.filter(|_| populate) {
+        if populate {
             let size = source.len() + matches.capacity() * std::mem::size_of::<Declaration>();
             warmup.retain(size, || PendingSource::Extracted {
                 source,
@@ -545,7 +539,8 @@ mod tests {
     #[test]
     fn decorator_declarations_precede_the_decorated_method() {
         let source = "class C { @dec({ target() {} }) target() {} }";
-        let records = extract(source, Dialect::ts(), true).expect("valid decorated class");
+        let records =
+            extract_source(source, Some(Dialect::ts()), true).expect("valid decorated class");
         let starts: Vec<_> = records
             .iter()
             .filter(|r| &source[r.name.clone()] == "target")
@@ -569,7 +564,8 @@ mod tests {
             "class C { @mark #refresh() {} }\r\n",
             "for (const value of items) { const result = () => value; }",
         );
-        let records = extract(source, Dialect::ts(), true).expect("fixture should parse");
+        let records =
+            extract_source(source, Some(Dialect::ts()), true).expect("fixture should parse");
         let actual: Vec<_> = records
             .iter()
             .map(|d| {

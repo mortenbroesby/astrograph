@@ -130,11 +130,11 @@ pub(crate) enum PendingSource {
     Lexical(String),
     Declaration {
         source: String,
-        syntax: crate::declarations::Dialect,
+        syntax: Option<crate::declarations::Dialect>,
     },
     Extracted {
         source: String,
-        syntax: crate::declarations::Dialect,
+        syntax: Option<crate::declarations::Dialect>,
         records: crate::declarations::Declarations,
     },
 }
@@ -191,7 +191,7 @@ impl Warmup {
                             syntax,
                             records,
                         } => {
-                            index.write(&index.key(Some(syntax), &source), &records);
+                            index.write(&index.key(syntax, &source), &records);
                         }
                         PendingSource::Declaration { source, syntax } => {
                             crate::declarations::populate(&index, &source, syntax);
