@@ -1,16 +1,16 @@
 //! Compact evidence for a deliberately bounded synchronous object factory.
 use super::use_site::{binding_at, binding_is_unwritten, function_scope, nodes};
-use oxc_span::Span;
+use crate::source_range::ByteSpan;
 use std::borrow::Cow;
 use tree_sitter::Node;
 
 pub(super) struct ReturnedObject {
-    pub span: Span,
-    pub member: Option<(String, Span)>,
+    pub span: ByteSpan,
+    pub member: Option<(String, ByteSpan)>,
 }
 
-fn span(node: Node<'_>) -> Option<Span> {
-    Some(Span::new(
+fn span(node: Node<'_>) -> Option<ByteSpan> {
+    Some(ByteSpan::new(
         node.start_byte().try_into().ok()?,
         node.end_byte().try_into().ok()?,
     ))
@@ -127,7 +127,7 @@ fn member_target(
     object: Node<'_>,
     source: &str,
     member: &str,
-) -> Option<(String, Span)> {
+) -> Option<(String, ByteSpan)> {
     let value = unique_property(object, source, member)?;
     if !matches!(value.kind(), "identifier" | "shorthand_property_identifier") {
         return None;

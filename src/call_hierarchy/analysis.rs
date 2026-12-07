@@ -1,4 +1,5 @@
 use super::{Caller, Edge, File, Function, Reference, ScanBudget, Target, import_path};
+use crate::source_range::ByteSpan;
 use crate::{
     declarations::{self, Dialect},
     local_import::{
@@ -6,7 +7,6 @@ use crate::{
         use_site::{BindingIndex, assignment_target, nodes, pattern_leaves, wrapped_expression},
     },
 };
-use oxc_span::Span;
 use std::{
     collections::{HashMap, HashSet},
     path::{Path, PathBuf},
@@ -14,8 +14,8 @@ use std::{
 };
 use tree_sitter::Node;
 
-fn span(node: Node<'_>) -> Span {
-    Span::new(node.start_byte() as u32, node.end_byte() as u32)
+fn span(node: Node<'_>) -> ByteSpan {
+    ByteSpan::new(node.start_byte() as u32, node.end_byte() as u32)
 }
 
 fn token(node: Node<'_>, kind: &str) -> bool {

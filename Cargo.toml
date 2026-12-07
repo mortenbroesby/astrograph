@@ -33,11 +33,6 @@ ignore = "0.4"
 rusqlite = { version = "0.43.0", features = ["bundled"] }
 blake3 = "1.8.8"
 serde = { version = "1.0.229", features = ["derive"] }
-oxc_allocator = "=0.110.0"
-oxc_parser = "=0.110.0"
-oxc_semantic = "=0.110.0"
-oxc_span = "=0.110.0"
-oxc_ast = "=0.110.0"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

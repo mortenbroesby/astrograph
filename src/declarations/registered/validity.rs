@@ -1449,14 +1449,6 @@ mod tests {
         ];
         for (path, source, expected) in cases {
             let syntax = Dialect::from_path(std::path::Path::new(path)).unwrap();
-            let arena = oxc_allocator::Allocator::default();
-            let baseline_syntax = oxc_span::SourceType::from_path(path).unwrap();
-            let baseline = oxc_parser::Parser::new(&arena, source, baseline_syntax).parse();
-            assert_eq!(
-                !baseline.panicked && baseline.errors.is_empty(),
-                expected,
-                "Oxc baseline: {path}: {source}"
-            );
             let language = match path {
                 "fixture.ts" | "fixture.d.ts" | "fixture.cts" | "fixture.mts" => {
                     tree_sitter_typescript::LANGUAGE_TYPESCRIPT
@@ -1472,7 +1464,7 @@ mod tests {
             assert_eq!(
                 valid(root, source, syntax, None),
                 expected,
-                "{path}: {source}"
+                "registered grammar: {path}: {source}"
             );
         }
     }

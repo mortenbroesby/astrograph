@@ -1,5 +1,5 @@
 //! Verify one direct named TypeScript import against current checkout bytes.
-use crate::{search, walker};
+use crate::{search, source_range::ByteSpan, walker};
 use serde_json::{Value, json};
 use std::{
     borrow::Cow,
@@ -10,10 +10,9 @@ mod destination;
 mod returned_object;
 pub(crate) mod use_site;
 
-use oxc_span::Span;
 use tree_sitter::{Node, Tree};
 
-pub(crate) fn endpoint(path: &Path, source: &str, span: Span) -> Value {
+pub(crate) fn endpoint(path: &Path, source: &str, span: ByteSpan) -> Value {
     let mut result = coordinates(path, source, span);
     result["excerpt"] = json!(span.source_text(source));
     result
@@ -27,7 +26,7 @@ pub(crate) fn endpoint_range(
     Some(endpoint(
         path,
         source,
-        Span::new(range.start.try_into().ok()?, range.end.try_into().ok()?),
+        ByteSpan::new(range.start.try_into().ok()?, range.end.try_into().ok()?),
     ))
 }
 
@@ -47,7 +46,7 @@ pub(crate) fn source_identity(root: &Path, path: &Path, source: &str) -> String 
     hash.finalize().to_hex().to_string()
 }
 
-fn coordinates(path: &Path, source: &str, span: Span) -> Value {
+fn coordinates(path: &Path, source: &str, span: ByteSpan) -> Value {
     let newlines = |s: &str| s.bytes().filter(|&b| b == b'\n').count();
     let first = 1 + newlines(&source[..span.start as usize]);
     let last = first + newlines(span.source_text(source));
@@ -187,7 +186,7 @@ pub(crate) fn config_allows_lookup(root: &Path, importer: &Path) -> bool {
 }
 
 struct NamedImport<'source> {
-    site: Span,
+    site: ByteSpan,
     original: &'source str,
     specifier: Option<Cow<'source, str>>,
 }
@@ -250,7 +249,7 @@ fn named_import<'source, 'tree>(
             let start = u32::try_from(statement.start_byte()).map_err(io::Error::other)?;
             let end = u32::try_from(statement.end_byte()).map_err(io::Error::other)?;
             let selected = NamedImport {
-                site: Span::new(start, end),
+                site: ByteSpan::new(start, end),
                 original: &source[original.byte_range()],
                 specifier: declarations::module_specifier(&source[token.byte_range()]),
             };
