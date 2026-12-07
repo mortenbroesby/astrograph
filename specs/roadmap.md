@@ -97,7 +97,9 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Call-chain changes.** CLI and MCP show the added, removed and unambiguously redirected links in a supported same-file JS or TS call chain between committed HEAD and live source. [Merged replay](../openspec/changes/archive/2026-12-07-compare-verified-call-chain/tasks.md)
 
-**Next navigation work.** Find changed Python and TypeScript functions and supported methods after a local edit. [Changed symbol story](../openspec/changes/execute-competitive-code-intelligence/tasks.md#19-find-changed-named-implementations-after-a-local-edit)
+**Changed symbols.** CLI and MCP identify added, removed and modified named implementations in one tracked Python or TypeScript file, including direct Python methods, with exact before and after source. [Merged replay](../openspec/changes/archive/2026-12-07-compare-changed-symbols/tasks.md)
+
+**Next navigation work.** Follow a verified named function through one explicit relative re-export. [Named re-export story](../openspec/changes/execute-competitive-code-intelligence/tasks.md#20-follow-a-verified-function-through-an-explicit-re-export)
 
 **Within-file search evidence.** The merged selector recovers all seven pinned source labels at unchanged path order and byte limits. The async migration query now returns the matched test’s assertions through CLI and MCP. [Assertion evidence tasks](../openspec/changes/archive/2026-12-07-select-test-assertion-evidence/tasks.md)
 
