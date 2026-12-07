@@ -60,6 +60,64 @@ class DirectCliTests(unittest.TestCase):
 
 
 class WorktreeSearchTests(unittest.TestCase):
+    def test_installed_workspace_package_export_call(self):
+        changes = Path(__file__).resolve().parents[2] / "openspec/changes"
+        fixture = changes / "verify-local-workspace-package-export/baseline.json"
+        if not fixture.is_file():
+            fixture, = (changes / "archive").glob("*-verify-local-workspace-package-export/baseline.json")
+        baseline = json.loads(fixture.read_text(encoding="utf-8"))
+        package = "@astrograph-fixture/quote"
+        manifest = "packages/quote/package.json"
+        original, edited = (baseline["observations"][item]["expected_path"] for item in ("original", "edited"))
+        for root in (self.left, self.right):
+            for name, source in baseline["sources"].items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(source, encoding="utf-8")
+            link = root / "node_modules" / package
+            link.parent.mkdir(parents=True)
+            link.symlink_to(root / "packages/quote", target_is_directory=True)
+        changed = json.loads(baseline["retargeted_manifest"])
+        changed = {"metadata": {"./pricing": "./src/base.js"}, **changed}
+        (self.right / manifest).write_text(json.dumps(changed), encoding="utf-8")
+
+        def mcp(server, root):
+            return server.call("get_call_hierarchy", {
+                "repo": str(root), "symbol_id": "entry.js::submit#function", "direction": "callees",
+            })["callees"][0]
+
+        def cli(root, destination, *options):
+            raw = subprocess.check_output([
+                self.binary, "trace-call-path", "entry.js::submit#function",
+                f"{destination}::calculateQuote#function", "--root", root, *options,
+            ], timeout=15)
+            return json.loads(raw)
+
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            for server, root, target in ((left, self.left, original), (right, self.right, edited)):
+                hit = mcp(server, root)
+                trace = cli(root, target)
+                self.assertEqual(hit["status"], "resolved")
+                self.assertEqual(trace["status"], "verified")
+                for edge in (hit, trace["path"][0]):
+                    self.assertEqual(edge["destination"]["path"], target)
+                    proof = edge["package_export"]
+                    self.assertEqual(proof["path"], manifest)
+                    raw = (root / manifest).read_bytes()
+                    self.assertEqual(raw[proof["start_byte"]:proof["end_byte"]], proof["excerpt"].encode())
+                    self.assertEqual(json.loads(proof["excerpt"])["exports"]["./pricing"],
+                                     "./src/" + Path(target).name)
+            self.assertIn(cli(self.right, original)["status"], ("not_found", "incomplete"))
+            bounded = cli(self.right, edited, "--max-result-bytes", "800")
+            self.assertEqual(bounded["status"], "incomplete")
+            self.assertTrue(bounded["budget_truncated"])
+            self.assertEqual(bounded["path"], [])
+            changed["exports"]["./pricing"] = {"import": "./src/retargeted.js"}
+            (self.right / manifest).write_text(json.dumps(changed), encoding="utf-8")
+            self.assertEqual(mcp(right, self.right)["status"], "unresolved")
+            self.assertEqual(cli(self.right, edited)["status"], "incomplete")
+            self.assertEqual(mcp(left, self.left)["destination"]["path"], original)
+
     def test_bounded_import_return(self):
         from copy import deepcopy
 

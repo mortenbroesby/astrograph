@@ -185,6 +185,16 @@ checkouts use their own current module bytes. Ambiguous destinations, type-only
 bindings, wildcard exports and further re-export hops cannot establish this
 route.
 
+### Following a call through a local workspace export
+
+`trace-call-path`, MCP `trace_call_path` and MCP direct callees can follow a
+named import through an exact literal export subpath of an installed local
+workspace package to a directly exported ESM function. Results include
+`package_export` evidence with checkout-relative manifest coordinates. The
+active checkout supplies both the installed link and the current manifest.
+An unavailable link, external or ambiguous target, conditional or wildcard
+map, or unsupported destination remains unresolved.
+
 ### Comparing a verified call chain
 
 `compare-call-chain PATH ENTRY` (MCP `compare_call_chain`) compares a uniquely

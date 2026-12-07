@@ -194,7 +194,10 @@ fn add_import(
     else {
         return Ok(true);
     };
-    if !(specifier.starts_with("./") || specifier.starts_with("../")) {
+    if !(specifier.starts_with("./")
+        || specifier.starts_with("../")
+        || budget.follow_packages && local_import::supported_package_subpath(&specifier))
+    {
         return Ok(true);
     }
     let named: Vec<_> = nodes(node)
@@ -204,12 +207,22 @@ fn add_import(
         return Ok(false);
     }
     budget.visit(file.eligible.len())?;
-    let Some((destination, unique)) = import_path(file.root, file.path, &specifier, file.eligible)
+    if local_import::supported_package_subpath(&specifier) {
+        budget.package_imports += 1;
+        if budget.package_imports > 64 {
+            return Err("caller analysis exceeds 64 local package imports");
+        }
+    }
+    let Some((destination, unique, package)) =
+        import_path(file.root, file.path, &specifier, file.eligible)
     else {
         return Ok(false);
     };
     if unique && !budget.unique_import(file.root, &destination)? {
         return Ok(false);
+    }
+    if let Some(package) = &package {
+        budget.visit(package.manifest_source.len())?;
     }
     let destination: Rc<Path> = Rc::from(destination);
     for binding in named {
@@ -232,6 +245,7 @@ fn add_import(
                     top_level: false,
                     declaration: None,
                     import: Some(span(node)),
+                    package: package.clone(),
                 }),
             );
         }
@@ -487,6 +501,7 @@ pub(super) fn analyze_mode(
                         top_level: top_level_function(node),
                         declaration: Some(span(node)),
                         import: None,
+                        package: None,
                     }),
                 );
             }

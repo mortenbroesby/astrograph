@@ -13,7 +13,7 @@ pub(crate) mod verified_call_path;
 
 const LIMITS: &[&str] = &[
     "Unwritten JS/TS named function bindings (excluding shared parameters with mapped arguments); named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
-    "Direct relative named imports of directly exported functions; callees can follow one explicit relative TypeScript named re-export; no default/namespace imports or package resolution",
+    "Direct relative named imports of directly exported functions; callees can follow one explicit relative TypeScript named re-export or a verified literal local workspace export; no default or namespace imports",
     "Deferred instance-field values have no supported named caller; namespace members are not module exports; explicit JS imports from TypeScript with competing typed sources and extensionless imports with competing declaration files are unresolved",
     "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
     "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
@@ -65,6 +65,7 @@ struct Target {
     top_level: bool,
     declaration: Option<Span>,
     import: Option<Span>,
+    package: Option<Rc<local_import::PackageTarget>>,
 }
 
 struct ScanBudget {
@@ -78,6 +79,8 @@ struct ScanBudget {
     uniqueness_by_path: BTreeMap<PathBuf, bool>,
     directory_entries_left: usize,
     stopped: Option<&'static str>,
+    follow_packages: bool,
+    package_imports: usize,
 }
 
 impl ScanBudget {
@@ -159,8 +162,13 @@ fn import_path(
     path: &Path,
     specifier: &str,
     paths: &[PathBuf],
-) -> Option<(PathBuf, bool)> {
-    let base = local_import::target_path(path, specifier)?;
+) -> Option<(PathBuf, bool, Option<Rc<local_import::PackageTarget>>)> {
+    let Some(base) = local_import::target_path(path, specifier) else {
+        let package = local_import::package_target(root, path, specifier)?;
+        return paths
+            .contains(&package.path)
+            .then(|| (package.path.clone(), false, Some(Rc::new(package))));
+    };
     if source_extension(&base) {
         // TypeScript can substitute a typed source for a written JS suffix.
         let substitutes: &[&str] = match base.extension().and_then(|ext| ext.to_str()) {
@@ -178,7 +186,7 @@ fn import_path(
         {
             return None;
         }
-        return paths.contains(&base).then_some((base, false));
+        return paths.contains(&base).then_some((base, false, None));
     }
     let append_suffix = |ext: &str| {
         let mut name = base.as_os_str().to_owned();
@@ -200,7 +208,9 @@ fn import_path(
     let [candidate] = candidates.as_slice() else {
         return None;
     };
-    paths.contains(candidate).then(|| (candidate.clone(), true))
+    paths
+        .contains(candidate)
+        .then(|| (candidate.clone(), true, None))
 }
 
 #[cfg(test)]
@@ -265,6 +275,8 @@ impl ScanBudget {
             uniqueness_by_path: BTreeMap::new(),
             directory_entries_left: 32_768,
             stopped: None,
+            follow_packages: false,
+            package_imports: 0,
         }
     }
 }
@@ -300,6 +312,7 @@ fn lookup_mode_with_budget(
         return fail("unknown caller argument");
     }
     let outgoing = args.get("direction").is_some_and(|v| v == "callees");
+    budget.follow_packages = outgoing;
     if args
         .get("direction")
         .is_some_and(|v| v != "callers" && v != "callees")
@@ -575,6 +588,7 @@ fn lookup_mode_with_budget(
     }
     if outgoing {
         let mut callees = Vec::new();
+        let mut checked_package_bindings = HashSet::new();
         let mut terminal_trees = BTreeMap::new();
         let mut site_bytes = 0;
         for edge in &target_file.edges {
@@ -649,6 +663,24 @@ fn lookup_mode_with_budget(
                             .remove("reason");
                         row["destination"] =
                             local_import::endpoint(final_path, &file.source, function.span);
+                        if let Some(package) = &destination.package {
+                            if checked_package_bindings.insert(Rc::as_ptr(package))
+                                && !package.still_current(root)
+                            {
+                                return fail("package export changed during callee lookup; retry");
+                            }
+                            site_bytes += package.export_span.size() as usize;
+                            if site_bytes > 256 * 1024 {
+                                return fail(
+                                    "callee output exceeds 256 KiB call and package evidence",
+                                );
+                            }
+                            row["package_export"] = local_import::endpoint(
+                                &package.manifest,
+                                &package.manifest_source,
+                                package.export_span,
+                            );
+                        }
                         if let Some(intermediate) = intermediate {
                             row["reexport"] = intermediate;
                         }
@@ -763,6 +795,8 @@ mod tests {
             uniqueness_by_path: BTreeMap::new(),
             directory_entries_left: 32_768,
             stopped: None,
+            follow_packages: false,
+            package_imports: 0,
         };
         let source = format!(
             "function plain() {{}} function {}() {{}} function {}() {{}}",
@@ -800,6 +834,8 @@ mod tests {
             uniqueness_by_path: BTreeMap::new(),
             directory_entries_left: 32_768,
             stopped: None,
+            follow_packages: false,
+            package_imports: 0,
         };
         let file = analyze(
             Path::new("/unused"),
@@ -859,6 +895,8 @@ mod tests {
             uniqueness_by_path: BTreeMap::new(),
             directory_entries_left: 32_768,
             stopped: None,
+            follow_packages: false,
+            package_imports: 0,
         };
         let complete = lookup_with_budget(&root, &args, budget())?;
         assert_eq!(complete["coverage"], "supported_subset");
@@ -977,6 +1015,8 @@ mod tests {
                 uniqueness_by_path: BTreeMap::new(),
                 directory_entries_left: 32_768,
                 stopped: None,
+                follow_packages: false,
+                package_imports: 0,
             },
         )?;
         assert_eq!(partial["coverage"], "partial");
@@ -1034,6 +1074,8 @@ fn extensionless_checks_share_a_directory_budget() -> Result<(), Box<dyn std::er
             uniqueness_by_path: BTreeMap::new(),
             directory_entries_left,
             stopped: None,
+            follow_packages: false,
+            package_imports: 0,
         };
         // Charge every entry once for this destination, including the ignored
         // non-source entry, and retain only completed uniqueness decisions.
