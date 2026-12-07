@@ -20,6 +20,7 @@ Usage: astrograph COMMAND [OPTIONS]
   outline-file PATH             Outline JS/TS or Python declarations and class methods
   outline-directory PATH        Browse declarations or layout under a directory (root: .)
   read-source PATH FIRST LAST   Read exact source lines by inclusive range
+  prepare-index                 Prepare current TypeScript and Python declaration records
   serve --root ABS              Start the MCP stdio server
   --version                     Print the version
 
@@ -111,6 +112,7 @@ enum Retrieval {
         #[arg(long, default_value = "declarations", value_parser = ["declarations", "layout"])]
         view: String,
     },
+    PrepareIndex,
     ReadSource {
         path: PathBuf,
         first: usize,
@@ -152,6 +154,12 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
     }
     let mut warmup = search::Warmup::default();
     let value = match command {
+        Retrieval::PrepareIndex => {
+            if limit.is_some() || budget.is_some() {
+                return Err("--limit and --max-result-bytes do not apply to prepare-index".into());
+            }
+            crate::prepare_index::run(&root)?
+        }
         Retrieval::Search {
             query,
             mode,

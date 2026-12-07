@@ -45,6 +45,70 @@ fn search(
     Ok((serde_json::from_str(&line)?, String::from_utf8(out.stderr)?))
 }
 
+fn prepare(root: &Path, cache: &Path) -> Result<Value, Box<dyn std::error::Error>> {
+    let output = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+        .args(["prepare-index", "--root"])
+        .arg(root)
+        .env("ASTROGRAPH_NO_CACHE", "0")
+        .env("ASTROGRAPH_CACHE_DIR", cache)
+        .output()?;
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    Ok(serde_json::from_slice(&output.stdout)?)
+}
+
+#[test]
+fn explicit_preparation_warms_a_fresh_declaration_lookup() -> Result<(), Box<dyn std::error::Error>>
+{
+    let tmp = std::env::temp_dir().join(format!("astrograph-prepare-test-{}", std::process::id()));
+    let root = tmp.join("repo");
+    let cache = tmp.join("cache");
+    fs::create_dir_all(&root)?;
+    fs::create_dir(&cache)?;
+    fs::write(
+        root.join("handler.ts"),
+        "export function plan_invoice() { return 'typescript'; }\n",
+    )?;
+    fs::write(
+        root.join("invoice.py"),
+        "def plan_invoice():\n    return 'python'\n",
+    )?;
+
+    let result = prepare(&root, &cache)?;
+    assert_eq!(result["status"], "complete");
+    assert_eq!(result["source_coverage"], "complete");
+    assert_eq!(result["reused"], 0);
+    assert_eq!(result["written"], 2);
+    assert_eq!(result["unprepared"], 0);
+    let (_, stats) = search(&root, Some(&cache), "plan_invoice", "declarations")?;
+    assert!(stats.contains("parsed=0 reused=2"), "{stats}");
+
+    let cli = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+        .args(["search", "plan_invoice", "--mode", "declarations", "--root"])
+        .arg(&root)
+        .env("ASTROGRAPH_NO_CACHE", "0")
+        .env("ASTROGRAPH_CACHE_DIR", &cache)
+        .env("ASTROGRAPH_INDEX_STATS", "1")
+        .output()?;
+    assert!(cli.status.success());
+    assert!(String::from_utf8_lossy(&cli.stderr).contains("parsed=0 reused=2"));
+
+    fs::write(root.join("incomplete.py"), "def plan_invoice(\n")?;
+    let (_, stats) = search(&root, Some(&cache), "plan_invoice", "declarations")?;
+    assert!(stats.contains("parsed=1 reused=2"), "{stats}");
+    let result = prepare(&root, &cache)?;
+    assert_eq!(result["status"], "partial");
+    assert_eq!(result["reused"], 2);
+    assert_eq!(result["written"], 0);
+    assert_eq!(result["unprepared"], 1);
+
+    fs::remove_dir_all(tmp)?;
+    Ok(())
+}
+
 #[test]
 fn fresh_server_reuses_current_declarations() -> Result<(), Box<dyn std::error::Error>> {
     let tmp = std::env::temp_dir().join(format!("astrograph-cache-test-{}", std::process::id()));

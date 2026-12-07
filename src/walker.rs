@@ -94,6 +94,38 @@ pub(crate) fn discover(root: &Path) -> io::Result<Vec<PathBuf>> {
     result.into_inner().expect("walker worker panicked")
 }
 
+pub(crate) fn discover_bounded(
+    root: &Path,
+    max_entries: usize,
+) -> io::Result<(Vec<PathBuf>, bool)> {
+    let mut paths = Vec::new();
+    let mut partial = false;
+    for (visited, entry) in source_walk(root).build().take(max_entries).enumerate() {
+        if visited + 1 == max_entries {
+            partial = true;
+            break;
+        }
+        let entry = match entry {
+            Ok(entry) => entry,
+            Err(_) => {
+                partial = true;
+                continue;
+            }
+        };
+        if entry.file_type().is_some_and(|kind| kind.is_file()) {
+            paths.push(
+                entry
+                    .path()
+                    .strip_prefix(root)
+                    .map(Path::to_owned)
+                    .map_err(io::Error::other)?,
+            );
+        }
+    }
+    paths.sort_unstable();
+    Ok((paths, partial))
+}
+
 #[cfg(test)]
 mod tests {
     use super::discover;

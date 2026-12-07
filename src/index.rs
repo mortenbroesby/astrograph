@@ -182,21 +182,27 @@ impl Index {
     }
 
     pub(crate) fn write<T: Serialize>(&self, key: &blake3::Hash, records: &T) {
+        self.write_checked(key, records);
+    }
+
+    pub(crate) fn write_checked<T: Serialize>(&self, key: &blake3::Hash, records: &T) -> bool {
         let Ok(payload) = serde_json::to_vec(records) else {
-            return;
+            return false;
         };
         let checksum = blake3::keyed_hash(key.as_bytes(), &payload);
-        let _ = self.db.execute(
-            if self.lexical {
-                "INSERT OR REPLACE INTO passages(key,payload,checksum) VALUES(?,?,?)"
-            } else {
-                "INSERT OR REPLACE INTO declarations(key,payload,checksum) VALUES(?,?,?)"
-            },
-            params![
-                key.as_bytes().as_slice(),
-                payload,
-                checksum.as_bytes().as_slice()
-            ],
-        );
+        self.db
+            .execute(
+                if self.lexical {
+                    "INSERT OR REPLACE INTO passages(key,payload,checksum) VALUES(?,?,?)"
+                } else {
+                    "INSERT OR REPLACE INTO declarations(key,payload,checksum) VALUES(?,?,?)"
+                },
+                params![
+                    key.as_bytes().as_slice(),
+                    payload,
+                    checksum.as_bytes().as_slice()
+                ],
+            )
+            .is_ok_and(|rows| rows == 1)
     }
 }
