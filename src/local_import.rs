@@ -128,7 +128,7 @@ pub(crate) fn named_reexport(
     let base = target_path(module, &link.specifier).ok_or(())?;
     let extensionless = base.extension().is_none();
     let path = resolve_module_file(root, module, base, eligible).ok_or(())?;
-    if &path == module
+    if path == module
         || crate::declarations::source_type(&path)
             .is_none_or(|syntax| syntax.is_typescript_definition())
         || (extensionless && !unique(&path))
