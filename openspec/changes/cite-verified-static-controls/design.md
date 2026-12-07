@@ -11,3 +11,10 @@ A repeated literal label elsewhere is not evidence that it is associated with th
 ## Verification
 
 Use the original and retargeted synthetic fixture and a same-labelled unrelated control. Require exact existing and new labels, quote the current source bytes at the advertised lines, and confirm the callee still follows the retargeted hook. At the previous body budget, require exact preservation of the old source and relationship evidence. Full ordinary Restart citation acceptance remains a separate requirement.
+
+The first independent review passed both source and response-budget criteria
+on the preserved [candidate #595](https://github.com/mortenbroesby/astrograph/pull/595).
+Its final criterion required the post-merge replay before merge. The approved
+successor reuses the exact product patch from `6415ee21ad69185e4b21cd328ba0150c16e677d9`.
+Submitted-candidate verification and the required merged-tree installation
+have separate checklist tasks.
