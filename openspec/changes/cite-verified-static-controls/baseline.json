@@ -1,0 +1,49 @@
+{
+  "candidate": "11614872db92b88a1552b0be46b18dfdb170dd29",
+  "binary_sha256": "4ed0c54407660f1f87d7c65ffcd15605967265aa35c1ba25db82c44b883ea165",
+  "fixture_provenance": "Original synthetic multilingual-safe TSX fixture in two linked Git checkouts.",
+  "sources": {
+    "ui/panel.tsx": "import { controls } from './hooks/active';\nfunction Panel() {\n  const ui = controls();\n  return (\n    <button\n      onClick={() => ui.restart()}\n    >\n      Restart\n    </button>\n  );\n}\nconst Decoy = () => <button onClick={() => unknown.restart()}>Restart</button>;\n",
+    "ui/hooks/active.ts": "export function controls() {\n  function releaseHeldInputs() { return \"released\"; }\n  function restart() { return releaseHeldInputs(); }\n  return { restart };\n}\n",
+    "ui/hooks/edited.ts": "export function controls() {\n  function releaseHeldInputs() { return \"released after edit\"; }\n  function restart() { return releaseHeldInputs(); }\n  return { restart };\n}\n"
+  },
+  "retargeted_panel": "import { controls } from './hooks/edited';\nfunction Panel() {\n  const ui = controls();\n  return (\n    <button\n      onClick={() => ui.restart()}\n    >\n      Restart\n    </button>\n  );\n}\nconst Decoy = () => <button onClick={() => unknown.restart()}>Restart</button>;\n",
+  "observations": {
+    "original": {
+      "handler": "ui/panel.tsx:6",
+      "static_button": [
+        "ui/panel.tsx",
+        5,
+        9
+      ],
+      "member_target": "ui/hooks/active.ts:3",
+      "held_input_helper": {
+        "end_byte": 82,
+        "end_line": 2,
+        "excerpt": "function releaseHeldInputs() { return \"released\"; }",
+        "path": "ui/hooks/active.ts",
+        "start_byte": 31,
+        "start_line": 2
+      },
+      "unrelated_same_label": "ui/panel.tsx:12"
+    },
+    "retargeted": {
+      "handler": "ui/panel.tsx:6",
+      "static_button": [
+        "ui/panel.tsx",
+        5,
+        9
+      ],
+      "member_target": "ui/hooks/edited.ts:3",
+      "held_input_helper": {
+        "end_byte": 93,
+        "end_line": 2,
+        "excerpt": "function releaseHeldInputs() { return \"released after edit\"; }",
+        "path": "ui/hooks/edited.ts",
+        "start_byte": 31,
+        "start_line": 2
+      },
+      "unrelated_same_label": "ui/panel.tsx:12"
+    }
+  }
+}
