@@ -1,0 +1,558 @@
+use super::{Caller, Edge, File, Function, Reference, ScanBudget, Target, import_path};
+use crate::{
+    declarations::{self, Dialect},
+    local_import::{
+        self,
+        use_site::{BindingIndex, assignment_target, nodes, pattern_leaves, wrapped_expression},
+    },
+};
+use oxc_span::Span;
+use std::{
+    collections::{HashMap, HashSet},
+    path::{Path, PathBuf},
+    rc::Rc,
+};
+use tree_sitter::Node;
+
+fn span(node: Node<'_>) -> Span {
+    Span::new(node.start_byte() as u32, node.end_byte() as u32)
+}
+
+fn token(node: Node<'_>, kind: &str) -> bool {
+    node.children(&mut node.walk())
+        .any(|child| !child.is_named() && child.kind() == kind)
+}
+
+fn kind(node: Node<'_>, expected: &str) -> bool {
+    node.child_by_field_name("kind")
+        .is_some_and(|kind| kind.kind() == expected)
+}
+
+fn direct_eval(node: Node<'_>, index: &BindingIndex<'_, '_>) -> bool {
+    if node.kind() != "call_expression" {
+        return false;
+    }
+    let Some(mut callee) = node.child_by_field_name("function") else {
+        return false;
+    };
+    while let Some(inner) = wrapped_expression(callee) {
+        callee = inner;
+    }
+    callee.kind() == "identifier" && index.name(callee).as_deref() == Some("eval")
+}
+
+fn has_directive(scope: Node<'_>, source: &str) -> bool {
+    scope
+        .named_children(&mut scope.walk())
+        .filter(|child| !child.is_extra())
+        .map_while(|statement| {
+            (statement.kind() == "expression_statement")
+                .then(|| statement.named_child(0))
+                .flatten()
+                .filter(|expression| expression.kind() == "string")
+        })
+        .any(|directive| {
+            matches!(
+                source.get(directive.byte_range()),
+                Some("\"use strict\"" | "'use strict'")
+            )
+        })
+}
+
+// A sloppy function's simple parameters can share a mutable binding with a
+// hoisted declaration of the same name through the mapped arguments object.
+fn has_mapped_parameter(
+    node: Node<'_>,
+    root: Node<'_>,
+    module: bool,
+    name: &str,
+    source: &str,
+    index: &BindingIndex<'_, '_>,
+) -> bool {
+    if module || has_directive(root, source) {
+        return false;
+    }
+    let Some(body) = node
+        .parent()
+        .filter(|body| body.kind() == "statement_block")
+    else {
+        return false;
+    };
+    let Some(parent) = body.parent().filter(|parent| {
+        matches!(
+            parent.kind(),
+            "function_declaration"
+                | "function_expression"
+                | "generator_function_declaration"
+                | "generator_function"
+        ) && parent.child_by_field_name("body") == Some(body)
+    }) else {
+        return false;
+    };
+    let Some(params) = parent.child_by_field_name("parameters") else {
+        return false;
+    };
+    let mut matched = false;
+    for param in params
+        .named_children(&mut params.walk())
+        .filter(|param| !param.is_extra())
+    {
+        let binding = if param.kind() == "required_parameter"
+            && param.child_by_field_name("value").is_none()
+        {
+            param.child_by_field_name("pattern").unwrap_or(param)
+        } else {
+            param
+        };
+        if binding.kind() != "identifier" {
+            return false;
+        }
+        matched |= index.name(binding).as_deref() == Some(name);
+    }
+    matched
+        && !std::iter::successors(Some(body), Node::parent).any(|node| {
+            matches!(node.kind(), "class_body" | "method_definition")
+                || (node.kind() == "statement_block"
+                    && node
+                        .parent()
+                        .is_some_and(local_import::use_site::function_scope)
+                    && has_directive(node, source))
+        })
+}
+
+fn writes(
+    tree_nodes: &[Node<'_>],
+    index: &BindingIndex<'_, '_>,
+    budget: &mut ScanBudget,
+) -> Result<HashSet<usize>, &'static str> {
+    let mut written = HashSet::new();
+    for &node in tree_nodes {
+        let initialized_var = match node.kind() {
+            "variable_declarator"
+                if node
+                    .parent()
+                    .is_some_and(|p| p.kind() == "variable_declaration")
+                    && node.child_by_field_name("value").is_some() =>
+            {
+                node.child_by_field_name("name")
+            }
+            "for_in_statement" if kind(node, "var") => node.child_by_field_name("left"),
+            _ => None,
+        };
+        let Some(mut target) = initialized_var.or_else(|| assignment_target(node)) else {
+            continue;
+        };
+        while let Some(inner) = wrapped_expression(target) {
+            target = inner;
+        }
+        for id in pattern_leaves(target) {
+            let Some(name) = index.name(id) else { continue };
+            budget.visit(1)?;
+            let owner = if initialized_var.is_some() {
+                index.declared_as(node, &name)
+            } else {
+                index.at(id, &name, || budget.visit(1))?
+            };
+            if let Some(owner) = owner {
+                written.insert(owner.id());
+            }
+        }
+    }
+    Ok(written)
+}
+
+struct SourceFile<'a> {
+    root: &'a Path,
+    path: &'a Path,
+    eligible: &'a [PathBuf],
+    source: &'a str,
+}
+
+fn add_import(
+    node: Node<'_>,
+    file: &SourceFile<'_>,
+    index: &BindingIndex<'_, '_>,
+    written: &HashSet<usize>,
+    bindings: &mut HashMap<usize, Rc<Target>>,
+    budget: &mut ScanBudget,
+) -> Result<bool, &'static str> {
+    if token(node, "type") {
+        return Ok(true);
+    }
+    let Some(specifier) = node
+        .child_by_field_name("source")
+        .and_then(|token| file.source.get(token.byte_range()))
+        .and_then(declarations::module_specifier)
+    else {
+        return Ok(true);
+    };
+    if !(specifier.starts_with("./") || specifier.starts_with("../")) {
+        return Ok(true);
+    }
+    let named: Vec<_> = nodes(node)
+        .filter(|child| child.kind() == "import_specifier" && !token(*child, "type"))
+        .collect();
+    if named.is_empty() || !budget.config_allows(file.root, file.path)? {
+        return Ok(false);
+    }
+    budget.visit(file.eligible.len())?;
+    let Some((destination, unique)) = import_path(file.root, file.path, &specifier, file.eligible)
+    else {
+        return Ok(false);
+    };
+    if unique && !budget.unique_import(file.root, &destination)? {
+        return Ok(false);
+    }
+    let destination: Rc<Path> = Rc::from(destination);
+    for binding in named {
+        let Some(original) = binding
+            .child_by_field_name("name")
+            .filter(|name| name.kind() == "identifier")
+        else {
+            continue;
+        };
+        let Some(name) = index.name(original).filter(|name| name.len() <= 1024) else {
+            continue;
+        };
+        if !written.contains(&binding.id()) {
+            bindings.insert(
+                binding.id(),
+                Rc::new(Target {
+                    path: Rc::clone(&destination),
+                    name: name.into_owned(),
+                    via_import: true,
+                    declaration: None,
+                    import: Some(span(node)),
+                }),
+            );
+        }
+    }
+    Ok(true)
+}
+
+fn reference_token(node: Node<'_>, index: &BindingIndex<'_, '_>) -> bool {
+    matches!(
+        node.kind(),
+        "identifier" | "shorthand_property_identifier" | "shorthand_property_identifier_pattern"
+    ) && !index.is_declaration(node)
+        && node.parent().is_some_and(|parent| {
+            !matches!(
+                parent.kind(),
+                "import_specifier"
+                    | "import_clause"
+                    | "namespace_import"
+                    | "jsx_opening_element"
+                    | "jsx_closing_element"
+                    | "jsx_self_closing_element"
+            )
+        })
+}
+
+fn propagate_aliases(
+    tree_nodes: &[Node<'_>],
+    index: &BindingIndex<'_, '_>,
+    written: &HashSet<usize>,
+    bindings: &mut HashMap<usize, Rc<Target>>,
+    budget: &mut ScanBudget,
+) -> Result<(), &'static str> {
+    let mut aliases = Vec::new();
+    for &node in tree_nodes {
+        if node.kind() != "variable_declarator" || written.contains(&node.id()) {
+            continue;
+        }
+        if node
+            .parent()
+            .is_none_or(|parent| parent.kind() != "lexical_declaration" || !kind(parent, "const"))
+        {
+            continue;
+        }
+        let Some(local) = node
+            .child_by_field_name("name")
+            .filter(|name| name.kind() == "identifier")
+        else {
+            continue;
+        };
+        let Some(value) = node
+            .child_by_field_name("value")
+            .filter(|value| value.kind() == "identifier")
+        else {
+            continue;
+        };
+        let (Some(local_name), Some(value_name)) = (index.name(local), index.name(value)) else {
+            continue;
+        };
+        if index.declared_as(node, &local_name) != Some(node) {
+            continue;
+        }
+        if let Some(owner) = index.at(value, &value_name, || budget.visit(1))? {
+            aliases.push((node.id(), owner.id()));
+        }
+    }
+    for _ in 0..32 {
+        budget.visit(tree_nodes.len())?;
+        let before = bindings.len();
+        for &(alias, owner) in &aliases {
+            if let Some(target) = bindings.get(&owner).cloned() {
+                bindings.insert(alias, target);
+            }
+        }
+        if bindings.len() == before {
+            break;
+        }
+    }
+    Ok(())
+}
+
+fn caller(
+    call: Node<'_>,
+    source: &str,
+    index: &BindingIndex<'_, '_>,
+    budget: &mut ScanBudget,
+) -> Result<Option<Caller>, &'static str> {
+    for node in std::iter::successors(call.parent(), Node::parent) {
+        budget.visit(1)?;
+        match node.kind() {
+            "public_field_definition" | "field_definition"
+                if !token(node, "static")
+                    && node
+                        .child_by_field_name("value")
+                        .is_some_and(|value| value.byte_range().contains(&call.start_byte())) =>
+            {
+                return Ok(None);
+            }
+            "method_definition" => return Ok(None),
+            "function_declaration"
+            | "function_expression"
+            | "generator_function_declaration"
+            | "generator_function"
+            | "arrow_function" => {
+                let name = node
+                    .child_by_field_name("name")
+                    .and_then(|name| index.name(name))
+                    .or_else(|| {
+                        let parent = node.parent()?;
+                        let binding = match parent.kind() {
+                            "variable_declarator" => parent.child_by_field_name("name")?,
+                            "assignment_expression" if node.kind() != "arrow_function" => {
+                                parent.child_by_field_name("left")?
+                            }
+                            _ => return None,
+                        };
+                        source.get(binding.byte_range()).map(Into::into)
+                    });
+                return Ok(name.map(|name| Caller {
+                    name: name.into_owned(),
+                    span: span(node),
+                }));
+            }
+            _ => {}
+        }
+    }
+    Ok(None)
+}
+
+pub(super) fn analyze_mode(
+    root: &Path,
+    path: &Path,
+    paths: &[PathBuf],
+    source: String,
+    budget: &mut ScanBudget,
+    outgoing: bool,
+    reference_selection: Option<(&Path, &str)>,
+) -> Result<Option<File>, &'static str> {
+    let Some(dialect) = Dialect::from_path(path) else {
+        return Ok(None);
+    };
+    let Some(tree) = declarations::parse_javascript(&source, dialect) else {
+        return Ok(None);
+    };
+    let root_node = tree.root_node();
+    let tree_nodes: Vec<_> = nodes(root_node)
+        .filter(|node| node.is_named() && !node.is_extra())
+        .collect();
+    budget.visit(tree_nodes.len())?;
+    let index = BindingIndex::new(&tree_nodes, &source);
+    if tree_nodes
+        .iter()
+        .any(|&node| node.kind() == "with_statement" || direct_eval(node, &index))
+    {
+        return Ok(None);
+    }
+    budget.visit(tree_nodes.len())?;
+    let written = writes(&tree_nodes, &index, budget)?;
+    let module = dialect.is_module()
+        || (!dialect.is_commonjs()
+            && root_node
+                .named_children(&mut root_node.walk())
+                .any(|node| matches!(node.kind(), "import_statement" | "export_statement")));
+    let mut bindings = HashMap::new();
+    let mut functions = Vec::new();
+    let mut unresolved_imports = 0;
+    let file_path: Rc<Path> = Rc::from(path);
+    let source_file = SourceFile {
+        root,
+        path,
+        eligible: paths,
+        source: &source,
+    };
+    budget.visit(tree_nodes.len())?;
+    for &node in &tree_nodes {
+        if matches!(
+            node.kind(),
+            "function_declaration"
+                | "function_expression"
+                | "generator_function_declaration"
+                | "generator_function"
+        ) && let (Some(id), Some(_)) = (
+            node.child_by_field_name("name"),
+            node.child_by_field_name("body"),
+        ) && let Some(raw) = source.get(id.byte_range())
+            && let Some(name) = index.name(id)
+        {
+            let supported = index.declared_as(node, &name) == Some(node)
+                && (reference_selection.is_some()
+                    || (!written.contains(&node.id())
+                        && !has_mapped_parameter(node, root_node, module, &name, &source, &index)));
+            let exported = supported
+                && node.parent().is_some_and(|parent| {
+                    parent.kind() == "export_statement"
+                        && !token(parent, "default")
+                        && parent.parent() == Some(root_node)
+                });
+            if supported && name.len() <= 1024 {
+                bindings.insert(
+                    node.id(),
+                    Rc::new(Target {
+                        path: Rc::clone(&file_path),
+                        name: name.to_string(),
+                        via_import: false,
+                        declaration: Some(span(node)),
+                        import: None,
+                    }),
+                );
+            }
+            functions.push(Function {
+                spelling: span(id),
+                decoded_name: (name.as_ref() != raw && name.len() <= 1024)
+                    .then(|| name.into_owned()),
+                span: span(node),
+                exported,
+                supported,
+            });
+        }
+        if node.kind() == "import_statement"
+            && !add_import(node, &source_file, &index, &written, &mut bindings, budget)?
+        {
+            unresolved_imports += 1;
+        }
+    }
+
+    let mut references = Vec::new();
+    let mut edges = Vec::new();
+    if let Some((selected_path, selection_name)) = reference_selection {
+        let selected_name = if path == selected_path {
+            functions
+                .iter()
+                .find(|f| f.has_name(&source, selection_name))
+                .and_then(|f| f.decoded_name.as_deref())
+                .unwrap_or(selection_name)
+        } else {
+            selection_name
+        };
+        if bindings
+            .values()
+            .any(|target| target.path.as_ref() == selected_path && target.name == selected_name)
+        {
+            budget.visit(tree_nodes.len())?;
+            for &node in &tree_nodes {
+                if !reference_token(node, &index) {
+                    continue;
+                }
+                let Some(name) = index.name(node) else {
+                    continue;
+                };
+                let owner = match index.at(node, &name, || budget.visit(1)) {
+                    Ok(owner) => owner,
+                    Err(reason) => {
+                        budget.stopped = Some(reason);
+                        break;
+                    }
+                };
+                let Some(target) = owner.and_then(|owner| bindings.get(&owner.id())) else {
+                    continue;
+                };
+                if target.path.as_ref() != selected_path || target.name != selected_name {
+                    continue;
+                }
+                if let Err(reason) = budget.retain_edge("") {
+                    budget.stopped = Some(reason);
+                    break;
+                }
+                references.push(Reference {
+                    site: span(node),
+                    target: Rc::clone(target),
+                });
+            }
+        }
+        references.sort_by_key(|reference| reference.site.start);
+    } else {
+        budget.stopped = propagate_aliases(&tree_nodes, &index, &written, &mut bindings, budget)
+            .and_then(|()| budget.visit(tree_nodes.len()))
+            .err();
+        for &node in &tree_nodes {
+            if budget.stopped.is_some() {
+                break;
+            }
+            if node.kind() != "call_expression"
+                || node
+                    .child_by_field_name("arguments")
+                    .is_none_or(|args| args.kind() != "arguments")
+                || node
+                    .child_by_field_name("function")
+                    .is_some_and(|callee| callee.kind() == "import")
+            {
+                continue;
+            }
+            let target = if let Some(callee) = node
+                .child_by_field_name("function")
+                .filter(|callee| callee.kind() == "identifier")
+                && let Some(name) = index.name(callee)
+            {
+                match index.at(callee, &name, || budget.visit(1)) {
+                    Ok(owner) => owner.and_then(|owner| bindings.get(&owner.id())),
+                    Err(reason) => {
+                        budget.stopped = Some(reason);
+                        break;
+                    }
+                }
+            } else {
+                None
+            };
+            if target.is_none() && !outgoing {
+                continue;
+            }
+            let result = caller(node, &source, &index, budget).and_then(|found| {
+                if let Some(caller) = found {
+                    budget.retain_edge(&caller.name)?;
+                    edges.push(Edge {
+                        caller,
+                        call: span(node),
+                        target: target.map(Rc::clone),
+                    });
+                }
+                Ok(())
+            });
+            if let Err(reason) = result {
+                budget.stopped = Some(reason);
+                break;
+            }
+        }
+    }
+    Ok(Some(File {
+        source,
+        functions,
+        edges,
+        references,
+        unresolved_imports,
+    }))
+}
