@@ -8,13 +8,12 @@ use std::{
 };
 mod destination;
 mod returned_object;
+mod use_site;
 
 use oxc_allocator::Allocator;
-use oxc_ast::{
-    AstKind,
-    ast::{ImportDeclarationSpecifier, ImportSpecifier, Program, Statement},
-};
+use oxc_ast::ast::{ImportDeclarationSpecifier, Program, Statement};
 use oxc_span::{GetSpan, SourceType, Span};
+use tree_sitter::{Node, Tree};
 
 pub(crate) fn parse<'a>(arena: &'a Allocator, path: &Path, source: &'a str) -> Option<Program<'a>> {
     if !matches!(path.extension()?.to_str()?, "ts" | "tsx") {
@@ -193,11 +192,7 @@ struct NamedImport<'source> {
     specifier: Option<Cow<'source, str>>,
 }
 
-fn browse_import<'source>(
-    path: &Path,
-    source: &'source str,
-    name: &str,
-) -> io::Result<Option<NamedImport<'source>>> {
+fn import_tree(path: &Path, source: &str) -> io::Result<Tree> {
     use crate::declarations;
 
     let invalid = || io::Error::other("unsupported or invalid import source");
@@ -208,8 +203,20 @@ fn browse_import<'source>(
         return Err(invalid());
     }
     let syntax = declarations::source_type(path).ok_or_else(invalid)?;
-    let tree = declarations::parse_javascript(source, syntax).ok_or_else(invalid)?;
-    let root = tree.root_node();
+    declarations::parse_javascript(source, syntax).ok_or_else(invalid)
+}
+
+fn named_import<'source, 'tree>(
+    root: Node<'tree>,
+    source: &'source str,
+    name: &str,
+) -> io::Result<Option<(NamedImport<'source>, Node<'tree>, bool)>> {
+    use crate::declarations;
+
+    let is_type_only = |node: Node<'tree>| {
+        node.children(&mut node.walk())
+            .any(|child| child.kind() == "type")
+    };
     let mut matched = None;
     for statement in root
         .named_children(&mut root.walk())
@@ -247,62 +254,13 @@ fn browse_import<'source>(
                 original: &source[original.byte_range()],
                 specifier: declarations::module_specifier(&source[token.byte_range()]),
             };
-            if matched.replace(selected).is_some() {
+            let type_only = is_type_only(statement) || is_type_only(binding);
+            if matched.replace((selected, local, type_only)).is_some() {
                 return Ok(None);
             }
         }
     }
     Ok(matched)
-}
-
-fn unique_use<'a>(
-    program: &'a Program<'a>,
-    binding: &ImportSpecifier<'a>,
-    source: &str,
-    line: usize,
-) -> Option<Span> {
-    let mut starts = std::iter::once(0).chain(source.match_indices('\n').map(|(i, _)| i + 1));
-    let start = starts.nth(line.checked_sub(1)?)?;
-    let range = start..starts.next().unwrap_or(source.len());
-    let analyzed = oxc_semantic::SemanticBuilder::new()
-        .with_check_syntax_error(true)
-        .build(program);
-    if !analyzed.errors.is_empty() {
-        return None;
-    }
-    let semantic = analyzed.semantic;
-    let nodes = semantic.nodes();
-    let mut matched = None;
-    for node in nodes.iter() {
-        let AstKind::IdentifierReference(id) = node.kind() else {
-            continue;
-        };
-        if !range.contains(&(id.span.start as usize)) {
-            continue;
-        }
-        let eligible = match nodes.parent_kind(node.id()) {
-            AstKind::JSXExpressionContainer(_) => true,
-            AstKind::CallExpression(call) => call.callee.span() == id.span,
-            _ => false,
-        };
-        if !eligible {
-            continue;
-        }
-        if id.span.source_text(source).contains('\\') {
-            return None;
-        }
-        if id.name == binding.local.name && matched.replace(id).is_some() {
-            return None;
-        }
-    }
-    let id = matched?;
-    let symbol = binding.local.symbol_id.get()?;
-    (semantic
-        .scoping()
-        .get_reference(id.reference_id.get()?)
-        .symbol_id()
-        == Some(symbol))
-    .then_some(id.span)
 }
 
 pub(crate) fn follow(root: &Path, path: &Path, name: &str) -> io::Result<Value> {
@@ -347,11 +305,27 @@ pub(crate) fn resolve_member(
         .ok_or_else(|| io::Error::other("cannot read import source"))?;
     let missing = || json!({"status":"unresolved","reason":"import not uniquely found"});
     let browse = use_line.is_none() && !include_return;
-    let (selected, use_site) = if browse {
-        let Some(selected) = browse_import(path, &source, name)? else {
+    let (selected, use_site) = if browse || use_line.is_some() {
+        let tree = import_tree(path, &source)?;
+        let root = tree.root_node();
+        let Some((selected, binding, type_only)) = named_import(root, &source, name)? else {
             return Ok(missing());
         };
-        (selected, None)
+        let use_site = if let Some(line) = use_line {
+            let Some(span) = (!type_only)
+                .then(|| use_site::unique_use(root, binding, &source, name, line))
+                .flatten()
+            else {
+                return Ok(json!({
+                    "status":"unresolved",
+                    "reason":"use site does not uniquely confirm this import"
+                }));
+            };
+            Some(endpoint(path, &source, span))
+        } else {
+            None
+        };
+        (selected, use_site)
     } else {
         let arena = Allocator::default();
         let program = parse(&arena, path, &source)
@@ -373,27 +347,13 @@ pub(crate) fn resolve_member(
         let Some((site, binding)) = found else {
             return Ok(missing());
         };
-        let use_site = if let Some(line) = use_line {
-            let type_only = site.import_kind.is_type() || binding.import_kind.is_type();
-            let Some(span) = (!type_only)
-                .then(|| unique_use(&program, binding, &source, line))
-                .flatten()
-            else {
-                return Ok(
-                    json!({"status":"unresolved","reason":"use site does not uniquely confirm this import"}),
-                );
-            };
-            Some(endpoint(path, &source, span))
-        } else {
-            None
-        };
         let span = binding.imported.span();
         let selected = NamedImport {
             site: site.span,
             original: &source[span.start as usize..span.end as usize],
             specifier: Some(Cow::Owned(site.source.value.to_string())),
         };
-        (selected, use_site)
+        (selected, None)
     };
     let original = selected.original;
     let import = endpoint(path, &source, selected.site);

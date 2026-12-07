@@ -797,6 +797,72 @@ class Continuation(unittest.TestCase):
                 (root/'state.tsx').write_text('export function make() { return { command }; }')
                 self.assertEqual(server.call('follow_import', args)['status'], 'unresolved')
 
+    def test_verified_import_respects_the_selected_lexical_scope(self):
+        import_line = "import { change as amount } from './state';"
+        target = 'export function change() { return "pære"; }'
+        cases = (
+            ('sibling-jsx', 'function sibling({ amount }) {}\nfunction panel() {\n  return <B onClick={amount}/>\n}', 5, True),
+            ('destructured-jsx', 'function panel({ props: { amount } }) {\n  return <B onClick={amount}/>\n}', 4, False),
+            ('direct-parameter', 'function panel(amount) {\n  amount()\n}', 4, False),
+            ('block-binding', 'function panel() {\n  {\n    amount(); let amount;\n  }\n}', 5, False),
+            ('hoisted-var', 'function panel() {\n  amount();\n  if (true) { var amount; }\n}', 4, False),
+            ('sibling-block', 'function panel() {\n  { const amount = () => {}; }\n  amount();\n}', 5, True),
+            ('catch-binding', 'try {} catch (amount) {\n  amount();\n}', 4, False),
+            ('resource-binding', 'function panel() {\n  using amount = resource;\n  amount();\n}', 5, False),
+            ('async-resource', 'async function panel() {\n  await using amount = resource;\n  amount();\n}', 5, False),
+            ('other-resource', 'function panel() {\n  using other = resource;\n  amount();\n}', 5, True),
+            ('named-function-expression', 'const panel = function amount() {\n  amount();\n};', 4, False),
+            ('sibling-named-function-expression', 'const sibling = function amount() {};\nfunction panel() {\n  amount();\n}', 5, True),
+            ('escaped-parameter', 'function panel(am\\u006funt) {\n  amount();\n}', 4, False),
+            ('enum-initializer', 'enum E {\n  amount = 1, Other = amount()\n}', 4, False),
+            ('wrapped-call', '(amount)();', 3, False),
+            ('for-binding', 'for (const { amount } of values) {\n  amount();\n}', 4, False),
+            ('static-block-var', 'class Panel { static { var amount; amount(); } }', 3, False),
+            ('sibling-static-block-var', 'class Panel { static { var amount; } static { amount(); } }', 3, True),
+            ('default-parameter', 'function panel(x = amount()) { var amount; }', 3, True),
+            ('computed-key', 'class Panel { [amount()](amount) {} }', 3, True),
+            ('parameter-decorator', 'class Panel { constructor(@amount() amount: unknown) {} }', 3, True),
+            ('reopened-namespace', 'namespace N { export function amount() {} }\nnamespace N { amount(); }', 4, False),
+            ('qualified-namespace', 'namespace N.Child { export function amount() {} }\nnamespace N.Child { amount(); }', 4, False),
+            ('unrelated-namespace', 'namespace N { export function amount() {} }\nnamespace Other { amount(); }', 4, True),
+            ('single-namespace', 'namespace N { amount(); }', 3, True),
+            ('unrelated-property', 'const obj = { amount: 0 }; amount();', 3, True),
+            ('method-call', 'const obj = { amount() {} }; obj.amount();', 3, False),
+            ('ambiguous-line', 'amount(); amount();', 3, False),
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'state.ts').write_bytes(target.encode())
+            files = {}
+            for label, body, line, resolved in cases:
+                path = f'{label}.tsx'
+                raw = f'// café 🎛\n{import_line}\n{body}\n'.replace('\n', '\r\n').encode()
+                files[path] = raw
+                (root / path).write_bytes(raw)
+            with Stdio(BINARY, root) as server:
+                for label, body, line, resolved in cases:
+                    with self.subTest(case=label):
+                        path = f'{label}.tsx'
+                        result = server.call('follow_import', {'path': path, 'name': 'amount', 'use_line': line})
+                        self.assertEqual(result['status'], 'resolved' if resolved else 'unresolved')
+                        if not resolved:
+                            continue
+                        raw = files[path]
+                        lines = raw.splitlines(keepends=True)
+                        text = lines[line - 1]
+                        relative = text.index(b'amount()') if b'amount()' in text else text.index(b'{amount}') + 1
+                        site = result['use_site']
+                        start = sum(map(len, lines[:line - 1])) + relative
+                        self.assertEqual((site['path'], site['start_line'], site['end_line'], site['start_byte'], site['end_byte'], site['excerpt']),
+                                         (path, line, line, start, start + len('amount'), 'amount'))
+                        self.assertEqual(result['import']['excerpt'], import_line)
+                        self.assertEqual(result['destination']['excerpt'], target.removeprefix('export '))
+                        self.assertEqual(result['destination']['path'], 'state.ts')
+
+                (root / 'strict.ts').write_text("import { change as arguments } from './state';\narguments();\n")
+                invalid = server.call('follow_import', {'path': 'strict.ts', 'name': 'arguments', 'use_line': 2})
+                self.assertEqual(invalid['status'], 'unresolved')
+
     def test_direct_named_imports_match_frozen_source_and_linked_edits(self):
         changes = Path(__file__).resolve().parents[1] / 'openspec' / 'changes'
         fixture = changes / 'remove-oxc' / 'named-import-cases.json'
