@@ -11,8 +11,8 @@ mod returned_object;
 mod use_site;
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{ImportDeclarationSpecifier, Program, Statement};
-use oxc_span::{GetSpan, SourceType, Span};
+use oxc_ast::ast::Program;
+use oxc_span::{SourceType, Span};
 use tree_sitter::{Node, Tree};
 
 pub(crate) fn parse<'a>(arena: &'a Allocator, path: &Path, source: &'a str) -> Option<Program<'a>> {
@@ -304,56 +304,24 @@ pub(crate) fn resolve_member(
     let source = search::read_source(root, path)
         .ok_or_else(|| io::Error::other("cannot read import source"))?;
     let missing = || json!({"status":"unresolved","reason":"import not uniquely found"});
-    let browse = use_line.is_none() && !include_return;
-    let (selected, use_site) = if browse || use_line.is_some() {
-        let tree = import_tree(path, &source)?;
-        let root = tree.root_node();
-        let Some((selected, binding, type_only)) = named_import(root, &source, name)? else {
-            return Ok(missing());
+    let tree = import_tree(path, &source)?;
+    let root_node = tree.root_node();
+    let Some((selected, binding, type_only)) = named_import(root_node, &source, name)? else {
+        return Ok(missing());
+    };
+    let use_site = if let Some(line) = use_line {
+        let Some(span) = (!type_only)
+            .then(|| use_site::unique_use(root_node, binding, &source, name, line))
+            .flatten()
+        else {
+            return Ok(json!({
+                "status":"unresolved",
+                "reason":"use site does not uniquely confirm this import"
+            }));
         };
-        let use_site = if let Some(line) = use_line {
-            let Some(span) = (!type_only)
-                .then(|| use_site::unique_use(root, binding, &source, name, line))
-                .flatten()
-            else {
-                return Ok(json!({
-                    "status":"unresolved",
-                    "reason":"use site does not uniquely confirm this import"
-                }));
-            };
-            Some(endpoint(path, &source, span))
-        } else {
-            None
-        };
-        (selected, use_site)
+        Some(endpoint(path, &source, span))
     } else {
-        let arena = Allocator::default();
-        let program = parse(&arena, path, &source)
-            .ok_or_else(|| io::Error::other("unsupported or invalid import source"))?;
-        let mut found = None;
-        for statement in &program.body {
-            let Statement::ImportDeclaration(import) = statement else {
-                continue;
-            };
-            for specifier in import.specifiers.iter().flatten() {
-                if let ImportDeclarationSpecifier::ImportSpecifier(binding) = specifier
-                    && binding.local.span.source_text(&source) == name
-                    && found.replace((import, binding)).is_some()
-                {
-                    return Ok(missing());
-                }
-            }
-        }
-        let Some((site, binding)) = found else {
-            return Ok(missing());
-        };
-        let span = binding.imported.span();
-        let selected = NamedImport {
-            site: site.span,
-            original: &source[span.start as usize..span.end as usize],
-            specifier: Some(Cow::Owned(site.source.value.to_string())),
-        };
-        (selected, None)
+        None
     };
     let original = selected.original;
     let import = endpoint(path, &source, selected.site);
@@ -392,28 +360,25 @@ pub(crate) fn resolve_member(
     let Some(target) = search::read_source(root, destination) else {
         return Ok(unresolved());
     };
-    if use_site.is_some() && extensionless && !has_unique_filename(&root.join(destination)) {
+    if use_site.is_some()
+        && (crate::declarations::source_type(destination)
+            .is_some_and(|syntax| syntax.is_typescript_definition())
+            || (extensionless && !has_unique_filename(&root.join(destination))))
+    {
         return Ok(unresolved());
     }
-    let (span, returned) = if browse {
-        let Some(span) = destination::find_browse(destination, &target, original) else {
-            return Ok(unresolved());
-        };
-        (span, None)
-    } else {
-        let target_arena = Allocator::default();
-        let Some(target_program) = parse(&target_arena, destination, &target) else {
-            return Ok(unresolved());
-        };
-        let Some(span) = destination::find(&target_program, &target, original, use_site.is_some())
-        else {
-            return Ok(unresolved());
-        };
-        let returned = include_return
-            .then(|| returned_object::find(&target_program, span, member))
-            .flatten();
-        (span, returned)
+    let Ok(target_tree) = import_tree(destination, &target) else {
+        return Ok(unresolved());
     };
+    let target_root = target_tree.root_node();
+    let Some(selected) = destination::find(target_root, &target, original, use_site.is_some())
+    else {
+        return Ok(unresolved());
+    };
+    let span = selected.span;
+    let returned = include_return
+        .then(|| returned_object::find(target_root, selected.declaration, &target, member))
+        .flatten();
     if search::read_source(root, path).as_deref() != Some(&source)
         || search::read_source(root, destination).as_deref() != Some(&target)
     {

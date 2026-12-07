@@ -1,124 +1,136 @@
 //! Compact evidence for a deliberately bounded synchronous object factory.
-use oxc_ast::{
-    AstKind,
-    ast::{Expression, ObjectExpression, ObjectPropertyKind, Program, PropertyKind, Statement},
-};
-use oxc_semantic::Semantic;
-use oxc_span::{GetSpan, Span};
+use super::use_site::{binding_at, binding_is_unwritten, function_scope, nodes};
+use oxc_span::Span;
+use std::borrow::Cow;
+use tree_sitter::Node;
 
 pub(super) struct ReturnedObject {
     pub span: Span,
     pub member: Option<(String, Span)>,
 }
 
+fn span(node: Node<'_>) -> Option<Span> {
+    Some(Span::new(
+        node.start_byte().try_into().ok()?,
+        node.end_byte().try_into().ok()?,
+    ))
+}
+
 /// Use the same parsed destination as the import resolver.
 pub(super) fn find(
-    program: &Program<'_>,
-    destination: Span,
+    root: Node<'_>,
+    function: Node<'_>,
+    source: &str,
     member: Option<&str>,
 ) -> Option<ReturnedObject> {
-    let analyzed = oxc_semantic::SemanticBuilder::new()
-        .with_check_syntax_error(true)
-        .build(program);
-    if !analyzed.errors.is_empty() {
-        return None;
-    }
-    let nodes = analyzed.semantic.nodes();
-    let function = nodes.iter().find_map(|node| match node.kind() {
-        AstKind::Function(f) if f.span == destination => Some(f),
-        _ => None,
-    })?;
-    if function.r#async || function.generator {
-        return None;
-    }
-    let symbol = function.id.as_ref()?.symbol_id.get()?;
-    if analyzed
-        .semantic
-        .scoping()
-        .get_resolved_references(symbol)
-        .any(|r| r.is_write())
+    if function.kind() != "function_declaration"
+        || function
+            .children(&mut function.walk())
+            .any(|child| child.kind() == "async")
     {
         return None;
     }
-    let body = function.body.as_ref()?;
-    let Statement::ReturnStatement(returned) = body.statements.last()? else {
-        return None;
-    };
-    if returned.span.size() as usize > crate::search::MAX_EXCERPT {
+    let name = source.get(function.child_by_field_name("name")?.byte_range())?;
+    if !binding_is_unwritten(root, function, source, name) {
         return None;
     }
-    let Some(Expression::ObjectExpression(object)) = &returned.argument else {
+    let body = function.child_by_field_name("body")?;
+    let returned = body
+        .named_children(&mut body.walk())
+        .filter(|child| !child.is_extra())
+        .last()?;
+    if returned.kind() != "return_statement"
+        || returned.byte_range().len() > crate::search::MAX_EXCERPT
+    {
         return None;
-    };
-    // Fixed own keys only: no spreads, computed keys, getters or methods.
-    if object.properties.iter().any(|property| {
-        !matches!(property,
-        ObjectPropertyKind::ObjectProperty(p) if !p.computed && !p.method && p.kind == PropertyKind::Init)
+    }
+    let object = returned
+        .named_children(&mut returned.walk())
+        .find(|child| !child.is_extra())?;
+    if object.kind() != "object"
+        || properties(object).any(|child| property(child, source).is_none())
+    {
+        return None;
+    }
+    if nodes(body).any(|node| {
+        node.kind() == "return_statement"
+            && node != returned
+            && std::iter::successors(node.parent(), Node::parent)
+                .find(|parent| function_scope(*parent))
+                == Some(function)
     }) {
         return None;
     }
-    for node in nodes.iter() {
-        if !matches!(node.kind(), AstKind::ReturnStatement(_)) {
-            continue;
-        }
-        let owner = nodes.ancestor_kinds(node.id()).find(|kind| {
-            matches!(
-                kind,
-                AstKind::Function(_) | AstKind::ArrowFunctionExpression(_)
-            )
-        });
-        if matches!(owner, Some(AstKind::Function(f)) if f.span == function.span)
-            && node.kind().span() != returned.span
-        {
-            return None;
-        }
-    }
     Some(ReturnedObject {
-        span: returned.span,
-        member: member.and_then(|name| member_target(&analyzed.semantic, object, name)),
+        span: span(returned)?,
+        member: member.and_then(|name| member_target(root, object, source, name)),
     })
 }
 
-/// Resolve the value in the already verified return using its original lexical scope.
-/// No name-based fallback: only an unwritten local function declaration qualifies.
-fn member_target(
-    semantic: &Semantic<'_>,
-    object: &ObjectExpression<'_>,
-    member: &str,
-) -> Option<(String, Span)> {
-    let mut properties = object
-        .properties
-        .iter()
-        .filter_map(|property| match property {
-            ObjectPropertyKind::ObjectProperty(p)
-                if p.key.static_name().as_deref() == Some(member) =>
-            {
-                Some(p)
-            }
-            _ => None,
-        });
-    let property = properties.next()?;
-    if properties.next().is_some() {
+fn properties(object: Node<'_>) -> impl Iterator<Item = Node<'_>> {
+    (0..object.named_child_count())
+        .filter_map(move |index| object.named_child(index as u32))
+        .filter(|child| !child.is_extra())
+}
+
+fn property<'tree, 'src>(
+    node: Node<'tree>,
+    source: &'src str,
+) -> Option<(Cow<'src, str>, Node<'tree>)> {
+    if node.kind() == "shorthand_property_identifier" {
+        let name = source.get(node.byte_range())?;
+        return Some((identifier_key(name)?, node));
+    }
+    if node.kind() != "pair" {
         return None;
     }
-    let Expression::Identifier(id) = &property.value else {
-        return None;
+    let key = node.child_by_field_name("key")?;
+    let raw = source.get(key.byte_range())?;
+    let key = match key.kind() {
+        "property_identifier" => identifier_key(raw)?,
+        "string" => crate::declarations::module_specifier(raw)?,
+        "number" => Cow::Borrowed(raw), // a direct call's property name cannot be a numeric literal
+        _ => return None,
     };
-    let scoping = semantic.scoping();
-    let symbol = scoping.get_reference(id.reference_id.get()?).symbol_id()?;
-    if !scoping.symbol_redeclarations(symbol).is_empty()
-        || scoping
-            .get_resolved_references(symbol)
-            .any(|r| r.is_write())
+    // A literal __proto__ setter changes the prototype rather than defining an own key.
+    if key == "__proto__" {
+        return None;
+    }
+    Some((key, node.child_by_field_name("value")?))
+}
+
+fn identifier_key(raw: &str) -> Option<Cow<'_, str>> {
+    if raw.contains('\\') {
+        let quoted = format!("\"{raw}\"");
+        crate::declarations::module_specifier(&quoted).map(|key| Cow::Owned(key.into_owned()))
+    } else {
+        Some(Cow::Borrowed(raw))
+    }
+}
+
+/// Resolve the value in the already verified return using its original lexical scope.
+fn member_target(
+    root: Node<'_>,
+    object: Node<'_>,
+    source: &str,
+    member: &str,
+) -> Option<(String, Span)> {
+    let mut members = properties(object).filter_map(|child| {
+        let (key, value) = property(child, source)?;
+        (key.as_ref() == member).then_some(value)
+    });
+    let value = members.next()?;
+    if members.next().is_some()
+        || !matches!(value.kind(), "identifier" | "shorthand_property_identifier")
     {
         return None;
     }
-    let AstKind::Function(function) = semantic.nodes().kind(scoping.symbol_declaration(symbol))
-    else {
-        return None;
-    };
-    if !function.is_function_declaration() || function.body.is_none() {
+    let name = source.get(value.byte_range())?;
+    let declaration = binding_at(root, value, source, name)?;
+    if declaration.kind() != "function_declaration"
+        || !binding_is_unwritten(root, declaration, source, name)
+    {
         return None;
     }
-    Some((function.id.as_ref()?.name.to_string(), function.span))
+    Some((name.to_owned(), span(declaration)?))
 }

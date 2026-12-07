@@ -205,12 +205,13 @@ class WorktreeSearchTests(unittest.TestCase):
         panel = ("import { controls } from './active';\n"
                  "function Panel() { const ui = controls();\n"
                  "return <button onClick={() => ui.act()}>Restart</button>; }\n")
+        marker = " // reserved for a member write\r\n"
         source = ("// ø 🎛\r\nfunction execute() { return 'outer'; }\r\n"
                   "export function controls() {\r\n"
                   " function release() { return 'actual'; }\r\n"
                   " function revised() { return 'edited'; }\r\n"
                   " function execute() { return release(); }\r\n"
-                  " return { act: execute };\r\n}\r\n")
+                  + marker + " return { act: execute };\r\n}\r\n")
         for root in (self.left, self.right):
             (root / 'active.ts').write_bytes(source.encode())
             (root / 'panel.tsx').write_bytes(panel.encode())
@@ -260,6 +261,23 @@ class WorktreeSearchTests(unittest.TestCase):
             (self.right / 'active.ts').write_bytes(edited.replace("'edited'", "'change'").encode())
             with self.assertRaisesRegex(ValueError, 'stale declaration selection'):
                 right.call('get_call_hierarchy', dict(args, symbol_id=fresh['symbol_id']))
+
+            # A same-size write to the selected member removes only the callable link.
+            params = dict(path='panel.tsx', start_line=3, end_line=3, max_result_bytes=4000)
+            before, = right.call('read_source', params)['verified_handlers']
+            state = (self.right / 'active.ts').stat()
+            raw = (self.right / 'active.ts').read_bytes()
+            replacement = ' execute = revised;'.ljust(len(marker) - 2) + '\r\n'
+            changed = raw.replace(marker.encode(), replacement.encode())
+            self.assertNotEqual(changed, raw)
+            self.assertEqual(len(changed), len(raw))
+            (self.right / 'active.ts').write_bytes(changed)
+            os.utime(self.right / 'active.ts', ns=(state.st_atime_ns, state.st_mtime_ns))
+            after, = right.call('read_source', params)['verified_handlers']
+            self.assertEqual(after['return'], before['return'])
+            self.assertEqual(after['return']['excerpt'], 'return { act: execute };')
+            self.assertNotIn('member_target', after)
+            self.assertEqual(evidence(left), original)
 
     def test_direct_callees_shadows_ambiguity_and_limits(self):
         (self.left / "ambiguous.ts").write_text("export function target() {}")
