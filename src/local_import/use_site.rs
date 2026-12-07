@@ -103,22 +103,29 @@ pub(crate) fn function_scope(node: Node<'_>) -> bool {
     )
 }
 
-fn enclosing_scope(node: Node<'_>, hoisted: bool) -> Option<Node<'_>> {
-    let scope = std::iter::successors(node.parent(), Node::parent).find(|scope| {
-        function_scope(*scope)
-            || matches!(scope.kind(), "program" | "internal_module" | "module")
-            || (!hoisted
-                && matches!(
-                    scope.kind(),
-                    "statement_block" | "switch_body" | "for_statement" | "for_in_statement"
-                ))
-    })?;
+fn is_enclosing_scope(node: Node<'_>, hoisted: bool) -> bool {
+    function_scope(node)
+        || matches!(node.kind(), "program" | "internal_module" | "module")
+        || (!hoisted
+            && matches!(
+                node.kind(),
+                "statement_block" | "switch_body" | "for_statement" | "for_in_statement"
+            ))
+}
+
+fn scope_body(scope: Node<'_>, hoisted: bool) -> Option<Node<'_>> {
     if hoisted && function_scope(scope) {
         // Body declarations are invisible to parameter initializers and method keys.
         scope.child_by_field_name("body")
     } else {
         Some(scope)
     }
+}
+
+fn enclosing_scope(node: Node<'_>, hoisted: bool) -> Option<Node<'_>> {
+    std::iter::successors(node.parent(), Node::parent)
+        .find(|scope| is_enclosing_scope(*scope, hoisted))
+        .and_then(|scope| scope_body(scope, hoisted))
 }
 
 fn is_namespace(node: Node<'_>) -> bool {
@@ -188,15 +195,20 @@ fn shadows(node: Node<'_>, selected: Node<'_>, import: Node<'_>, source: &str, n
 }
 
 fn binding_scope<'tree>(node: Node<'tree>, source: &str) -> Option<(Node<'tree>, Node<'tree>)> {
+    binding_scope_with(node, source, |hoisted| enclosing_scope(node, hoisted))
+}
+
+fn binding_scope_with<'tree>(
+    node: Node<'tree>,
+    source: &str,
+    scope_for: impl Fn(bool) -> Option<Node<'tree>>,
+) -> Option<(Node<'tree>, Node<'tree>)> {
     let (binding, scope) = match node.kind() {
         "variable_declarator" => {
             let hoisted = node
                 .parent()
                 .is_some_and(|parent| parent.kind() == "variable_declaration");
-            (
-                node.child_by_field_name("name"),
-                enclosing_scope(node, hoisted),
-            )
+            (node.child_by_field_name("name"), scope_for(hoisted))
         }
         "assignment_expression" => {
             // The pinned TS grammar models untyped resource declarations as assignments.
@@ -206,12 +218,12 @@ fn binding_scope<'tree>(node: Node<'tree>, source: &str) -> Option<(Node<'tree>,
                     .get(token.end_byte()..left.start_byte())
                     .is_some_and(|gap| !gap.contains(['\n', '\r', '\u{2028}', '\u{2029}']))
             });
-            (binding, enclosing_scope(node, false))
+            (binding, scope_for(false))
         }
         "for_in_statement" => {
             let kind = node.child_by_field_name("kind")?;
             let scope = if kind.kind() == "var" {
-                enclosing_scope(node, true)
+                scope_for(true)
             } else {
                 Some(node)
             };
@@ -233,19 +245,16 @@ fn binding_scope<'tree>(node: Node<'tree>, source: &str) -> Option<(Node<'tree>,
         | "abstract_class_declaration"
         | "enum_declaration"
         | "module"
-        | "internal_module" => (
-            node.child_by_field_name("name"),
-            enclosing_scope(node, false),
-        ),
+        | "internal_module" => (node.child_by_field_name("name"), scope_for(false)),
         "import_specifier" => (
             node.child_by_field_name("alias")
                 .or_else(|| node.child_by_field_name("name")),
-            enclosing_scope(node, false),
+            scope_for(false),
         ),
         "import_clause" | "namespace_import" | "import_alias" | "import_require_clause" => (
             node.named_children(&mut node.walk())
                 .find(|child| child.kind() == "identifier"),
-            enclosing_scope(node, false),
+            scope_for(false),
         ),
         _ => return None,
     };
@@ -438,10 +447,26 @@ impl<'tree, 'src> BindingIndex<'tree, 'src> {
             ambiguous_namespaces: std::collections::HashSet::new(),
         };
         let mut namespaces = HashMap::new();
+        // Preorder guarantees that the parent's nearest scopes are known.
+        // Compute both scope modes once rather than walking ancestors per declaration.
+        let mut scopes = HashMap::new();
         for &node in tree_nodes {
+            let outer = node.parent().map_or([None; 2], |parent| {
+                let inherited = scopes.get(&parent.id()).copied().unwrap_or([None; 2]);
+                [false, true].map(|hoisted| {
+                    if is_enclosing_scope(parent, hoisted) {
+                        Some(parent)
+                    } else {
+                        inherited[usize::from(hoisted)]
+                    }
+                })
+            });
+            scopes.insert(node.id(), outer);
+            let scope_for =
+                |hoisted| outer[usize::from(hoisted)].and_then(|scope| scope_body(scope, hoisted));
             if is_namespace(node)
                 && let (Some(scope), Some(name)) = (
-                    enclosing_scope(node, false),
+                    scope_for(false),
                     namespace_name(node, source).and_then(identifier_name),
                 )
                 && let Some(previous) = namespaces.insert((scope.id(), name), node.id())
@@ -456,7 +481,7 @@ impl<'tree, 'src> BindingIndex<'tree, 'src> {
                 .filter(|_| !matches!(node.kind(), "required_parameter" | "optional_parameter"));
             let Some((pattern, scope)) = bare_parameter
                 .map(|scope| (node, scope))
-                .or_else(|| binding_scope(node, source))
+                .or_else(|| binding_scope_with(node, source, scope_for))
             else {
                 continue;
             };

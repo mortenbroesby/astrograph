@@ -63,20 +63,20 @@ fn has_directive(scope: Node<'_>, source: &str) -> bool {
 // hoisted declaration of the same name through the mapped arguments object.
 fn has_mapped_parameter(
     node: Node<'_>,
-    root: Node<'_>,
-    module: bool,
+    strict: bool,
     name: &str,
     source: &str,
     index: &BindingIndex<'_, '_>,
-) -> bool {
-    if module || has_directive(root, source) {
-        return false;
+    budget: &mut ScanBudget,
+) -> Result<bool, &'static str> {
+    if strict {
+        return Ok(false);
     }
     let Some(body) = node
         .parent()
         .filter(|body| body.kind() == "statement_block")
     else {
-        return false;
+        return Ok(false);
     };
     let Some(parent) = body.parent().filter(|parent| {
         matches!(
@@ -87,16 +87,17 @@ fn has_mapped_parameter(
                 | "generator_function"
         ) && parent.child_by_field_name("body") == Some(body)
     }) else {
-        return false;
+        return Ok(false);
     };
     let Some(params) = parent.child_by_field_name("parameters") else {
-        return false;
+        return Ok(false);
     };
     let mut matched = false;
     for param in params
         .named_children(&mut params.walk())
         .filter(|param| !param.is_extra())
     {
+        budget.visit(1)?;
         let binding = if param.kind() == "required_parameter"
             && param.child_by_field_name("value").is_none()
         {
@@ -105,19 +106,26 @@ fn has_mapped_parameter(
             param
         };
         if binding.kind() != "identifier" {
-            return false;
+            return Ok(false);
         }
         matched |= index.name(binding).as_deref() == Some(name);
     }
-    matched
-        && !std::iter::successors(Some(body), Node::parent).any(|node| {
-            matches!(node.kind(), "class_body" | "method_definition")
-                || (node.kind() == "statement_block"
-                    && node
-                        .parent()
-                        .is_some_and(local_import::use_site::function_scope)
-                    && has_directive(node, source))
-        })
+    if !matched {
+        return Ok(false);
+    }
+    for node in std::iter::successors(Some(body), Node::parent) {
+        budget.visit(1)?;
+        if matches!(node.kind(), "class_body" | "method_definition")
+            || (node.kind() == "statement_block"
+                && node
+                    .parent()
+                    .is_some_and(local_import::use_site::function_scope)
+                && has_directive(node, source))
+        {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 fn writes(
@@ -320,7 +328,14 @@ fn caller(
             {
                 return Ok(None);
             }
-            "method_definition" => return Ok(None),
+            "method_definition" => {
+                if node.child_by_field_name("name").is_none_or(|name| {
+                    name.kind() != "computed_property_name"
+                        || !name.byte_range().contains(&call.start_byte())
+                }) {
+                    return Ok(None);
+                }
+            }
             "function_declaration"
             | "function_expression"
             | "generator_function_declaration"
@@ -385,6 +400,7 @@ pub(super) fn analyze_mode(
             && root_node
                 .named_children(&mut root_node.walk())
                 .any(|node| matches!(node.kind(), "import_statement" | "export_statement")));
+    let strict = module || has_directive(root_node, &source);
     let mut bindings = HashMap::new();
     let mut functions = Vec::new();
     let mut unresolved_imports = 0;
@@ -412,7 +428,7 @@ pub(super) fn analyze_mode(
             let supported = index.declared_as(node, &name) == Some(node)
                 && (reference_selection.is_some()
                     || (!written.contains(&node.id())
-                        && !has_mapped_parameter(node, root_node, module, &name, &source, &index)));
+                        && !has_mapped_parameter(node, strict, &name, &source, &index, budget)?));
             let exported = supported
                 && node.parent().is_some_and(|parent| {
                     parent.kind() == "export_statement"
