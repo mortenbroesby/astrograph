@@ -325,7 +325,11 @@ class Continuation(unittest.TestCase):
                 self.assertEqual(result['verified_handlers'][0]['member_target']['name'], 'actual')
 
                 for use in ('ui.act', "ui['act']()", 'ui.act.call(null)', '(() => ui.act())',
-                            'ui.act?.()', '{ ui.act(); other?.act(); }'):
+                            'ui.act?.()', '{ ui.act(); other?.act(); }',
+                            '{ ui.act(); (other.act)(); }',
+                            '{ ui.act(); (0, other.act)(); }',
+                            '{ ui.act(); (flag ? other.act : ui.act)(); }',
+                            '{ ui.act(); (other.act || ui.act)(); }'):
                     (root / 'panel.tsx').write_bytes(panel.replace('ui.act()', use).encode())
                     result = server.call('read_source', args)
                     self.assertFalse(any('member_target' in x for x in result.get('verified_handlers', [])), use)

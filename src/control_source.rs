@@ -84,7 +84,7 @@ fn handler_target<'tree>(
     let mut receivers = Vec::new();
     let mut imports = Vec::new();
     for call in nodes(handler).filter(|node| node.kind() == "call_expression") {
-        let callee = call.child_by_field_name("function")?;
+        let callee = unwrapped(call.child_by_field_name("function")?);
         if call.child_by_field_name("arguments")?.kind() != "arguments" {
             continue;
         }
@@ -108,11 +108,11 @@ fn handler_target<'tree>(
         if functions.next().is_some() {
             continue;
         }
-        if callee.kind() == "subscript_expression" {
-            return None;
+        if function_scope(callee) || callee.kind() == "import" {
+            continue;
         }
         if callee.kind() != "member_expression" {
-            continue;
+            return None;
         }
         let mut object = callee;
         while object.kind() == "member_expression" {
@@ -144,7 +144,7 @@ fn called_member<'src>(
 ) -> Option<&'src str> {
     let mut selected = None;
     for call in nodes(handler).filter(|node| node.kind() == "call_expression") {
-        let callee = call.child_by_field_name("function")?;
+        let callee = unwrapped(call.child_by_field_name("function")?);
         if callee.kind() != "member_expression"
             || call.child_by_field_name("arguments")?.kind() != "arguments"
             || optional_call(call, callee)
