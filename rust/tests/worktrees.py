@@ -243,11 +243,15 @@ class WorktreeSearchTests(unittest.TestCase):
                 prior = json.loads(json.dumps(value))
                 for row in prior['verified_handlers']:
                     row.pop('member_target')
-                    row.pop('citations')
+                    row['citations'].pop('member_target')
                 text = json.dumps(prior, ensure_ascii=False, separators=(',', ':'))
                 cap = len(json.dumps(dict(content=[dict(type='text', text=text)]),
                                      ensure_ascii=False, separators=(',', ':')).encode())
-                self.assertEqual(server.call('read_source', dict(args, max_result_bytes=cap)), prior)
+                bounded = server.call('read_source', dict(args, max_result_bytes=cap))
+                self.assertEqual(bounded['excerpt'], prior['excerpt'])
+                for actual, expected in zip(bounded['verified_handlers'], prior['verified_handlers']):
+                    for key in ('handler', 'local_binding', 'import', 'return'):
+                        self.assertEqual(actual[key], expected[key])
                 reply = subprocess.run([self.binary, 'read-source', '--root', root,
                     '--max-result-bytes', '4000', 'panel.tsx', '3', '7'],
                     capture_output=True, check=True)
@@ -258,6 +262,73 @@ class WorktreeSearchTests(unittest.TestCase):
             (self.right / 'panel.tsx').write_bytes(panel.replace('./active', './edited').encode())
             check(right, self.right, 'edited.ts')
             self.assertEqual(check(left, self.left, 'active.ts'), original)
+
+    def test_verified_static_button_citation_stays_with_handler(self):
+        from copy import deepcopy
+
+        panel = ("import { controls } from './active';\n"
+                 "function Panel() {\n"
+                 "  const ui = controls();\n"
+                 "  return (\n"
+                 "    <button\n"
+                 "      onClick={() => ui.restart()}\n"
+                 "    >\n"
+                 "      Restart\n"
+                 "    </button>\n"
+                 "  );\n"
+                 "}\n"
+                 "const Decoy = () => <button onClick={() => unknown.restart()}>Restart</button>;\n")
+        hook = ("export function controls() {\n"
+                "  function releaseHeldInputs() { return \"released\"; }\n"
+                "  function restart() { return releaseHeldInputs(); }\n"
+                "  return { restart };\n"
+                "}\n")
+        for root in (self.left, self.right):
+            (root / 'panel.tsx').write_text(panel, encoding='utf-8')
+            (root / 'active.ts').write_text(hook, encoding='utf-8')
+
+        args = dict(path='panel.tsx', start_line=2, end_line=12, max_result_bytes=4000)
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            value = None
+            for server, root in ((left, self.left), (right, self.right)):
+                value = server.call('read_source', args)
+                self.assertEqual(len(value['verified_handlers']), 1)
+                self.assertEqual(value['verified_handlers'][0]['citations']['control'],
+                                 'panel.tsx:5-9')
+                self.assertNotIn('control', value['verified_handlers'][0])
+                raw = (root / 'panel.tsx').read_bytes().splitlines(keepends=True)
+                lines = value['excerpt'].encode().splitlines(keepends=True)
+                self.assertEqual(lines[3:8], raw[4:9])
+                cli = json.loads(subprocess.check_output([
+                    self.binary, 'read-source', 'panel.tsx', '2', '12', '--root', root,
+                    '--max-result-bytes', '4000']))
+                self.assertEqual(cli, value)
+
+            prior = deepcopy(value)
+            prior['verified_handlers'][0]['citations'].pop('control')
+            old_mcp_size = len(json.dumps(
+                dict(content=[dict(type='text', text=json.dumps(
+                    prior, ensure_ascii=False, separators=(',', ':')))]),
+                ensure_ascii=False, separators=(',', ':')).encode())
+            bounded = right.call('read_source', dict(args, max_result_bytes=old_mcp_size))
+            self.assertEqual(bounded, prior)
+
+            clipped = left.call('read_source', dict(args, end_line=8))
+            self.assertNotIn('control', clipped['verified_handlers'][0])
+            self.assertNotIn('control', clipped['verified_handlers'][0]['citations'])
+            (self.left / 'panel.tsx').write_text(panel.replace('Restart', '{label}'),
+                                                encoding='utf-8')
+            dynamic = left.call('read_source', args)
+            self.assertNotIn('control', dynamic['verified_handlers'][0])
+            self.assertNotIn('control', dynamic['verified_handlers'][0]['citations'])
+
+            (self.right / 'panel.tsx').write_text(panel.replace('./active', './edited'), encoding='utf-8')
+            (self.right / 'edited.ts').write_text(hook.replace('released', 'released after edit'),
+                                                  encoding='utf-8')
+            edited = right.call('read_source', args)
+            self.assertEqual(edited['verified_handlers'][0]['citations']['control'],
+                             'panel.tsx:5-9')
+            self.assertEqual(edited['verified_handlers'][0]['member_target']['path'], 'edited.ts')
 
     def test_call_chain_changes_are_versioned_and_bounded(self):
         changes = Path(__file__).resolve().parents[2] / "openspec" / "changes"

@@ -367,9 +367,12 @@ pub(super) fn declaration_result(
 
 pub(super) fn evidence_result(value: Value, budget: Option<u32>) -> Value {
     let render = |value: &Value| json!({"content":[{"type":"text","text":value.to_string()}]});
+    if value.get("verified_handlers").is_some() {
+        return bound_evidence(value, budget, render);
+    }
     let full = render(&value);
     if fits(&full, budget) {
-        return cited_evidence(value, full, budget, &render);
+        return full;
     }
     let mut value = value;
     if value["status"] == "resolved"
@@ -397,6 +400,7 @@ pub(super) fn direct_evidence_result(value: Value, budget: Option<u32>) -> Value
 // Enrich the already bounded response, with the original rendering as a fallback.
 fn cited_evidence(
     mut value: Value,
+    controls: &[Option<Value>],
     baseline: Value,
     budget: Option<u32>,
     render: &impl Fn(&Value) -> Value,
@@ -445,6 +449,25 @@ fn cited_evidence(
     }
     let full = render(&value);
     if fits(&full, budget) {
+        // The extra label must fit in addition to the complete old response.
+        let mut added = false;
+        for (row, label) in value["verified_handlers"]
+            .as_array_mut()
+            .expect("verified handlers are an array")
+            .iter_mut()
+            .zip(controls)
+        {
+            if let Some(label) = label {
+                row["citations"]["control"] = label.clone();
+                added = true;
+            }
+        }
+        if added {
+            let enriched = render(&value);
+            if fits(&enriched, budget) {
+                return enriched;
+            }
+        }
         return full;
     }
     for row in value["verified_handlers"]
@@ -469,9 +492,19 @@ fn bound_evidence(
     budget: Option<u32>,
     render: impl Fn(&Value) -> Value,
 ) -> Value {
+    // Keep the new labels outside the previously bounded wire shape.
+    let controls: Vec<_> = value
+        .get_mut("verified_handlers")
+        .and_then(Value::as_array_mut)
+        .map(|rows| {
+            rows.iter_mut()
+                .map(|row| row.as_object_mut()?.remove("control"))
+                .collect()
+        })
+        .unwrap_or_default();
     let result = render(&value);
     if fits(&result, budget) {
-        return cited_evidence(value, result, budget, &render);
+        return cited_evidence(value, &controls, result, budget, &render);
     }
     // Optional member navigation must never displace a previously fitting connection.
     if let Some(handlers) = value
@@ -485,7 +518,7 @@ fn bound_evidence(
         if removed {
             let result = render(&value);
             if fits(&result, budget) {
-                return cited_evidence(value, result, budget, &render);
+                return cited_evidence(value, &controls, result, budget, &render);
             }
         }
     }
@@ -507,14 +540,14 @@ fn bound_evidence(
                 value["verified_handlers_omitted"] = json!(true);
                 let marked = render(&value);
                 if fits(&marked, budget) {
-                    return cited_evidence(value, marked, budget, &render);
+                    return cited_evidence(value, &controls, marked, budget, &render);
                 }
             }
             value
                 .as_object_mut()
                 .expect("range evidence is an object")
                 .remove("verified_handlers_omitted");
-            return cited_evidence(value, range, budget, &render);
+            return cited_evidence(value, &controls, range, budget, &render);
         }
     }
     let mut rejected = json!({"status":"unresolved","reason":"result exceeds byte budget","budget_truncated":true});
