@@ -4006,6 +4006,55 @@
     }
   },
   {
+    "id": "retire-oxc-release-dependencies",
+    "status": "approved",
+    "depends_on": [
+      "migrate-tree-sitter-call-graph-evidence"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Build and install Astrograph with one registered syntax stack",
+      "observed_gap": "With call analysis migrated, byte span types, test comparators, and five direct manifest entries still retain the Oxc crate family.",
+      "developer_benefit": "Keep one parser architecture and a smaller dependency surface while preserving exact current source across CLI and MCP.",
+      "priority": "P1, finish the owner-approved Oxc migration."
+    },
+    "goal": "Remove Oxc from the manifest, lockfile, release graph and remaining source imports. Preserve Astrograph's byte span behavior and frozen declaration validation fixtures.",
+    "acceptance": [
+      "Build with the updated lockfile. The manifest, lockfile and resolved release dependency graph contain no Oxc crates.",
+      "Keep the exact CLI and MCP source, declarations, imports and call graph contracts. Retain the current dialect and syntax fixture expectations independently of Oxc.",
+      "Build and install the locked release locally. Run the existing native stdio, selected-source and live call graph replays using the installed executable. Reject a shifted or stale source assertion."
+    ],
+    "specs": [
+      "openspec/changes/remove-oxc/dependency-retirement.md"
+    ],
+    "write_roots": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "src/source_range.rs",
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/analysis.rs",
+      "src/local_import.rs",
+      "src/local_import/destination.rs",
+      "src/local_import/returned_object.rs",
+      "src/local_import/use_site.rs",
+      "src/declarations/dialect.rs",
+      "src/declarations/registered/validity.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800,
+    "prerequisites": {
+      "verifier": {
+        "readable_files": [
+          "target/replay-review/ci.json"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/replay-review/oxc-free-candidate-astrograph"
+        ]
+      }
+    }
+  },
+  {
     "id": "select-test-assertion-evidence",
     "status": "approved",
     "depends_on": [
