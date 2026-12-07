@@ -4289,11 +4289,11 @@
       "Exercise the candidate installed CLI and MCP paths and the existing import and reference tests. Pin the exact additive native tool schema in the stdio checker and preserve every other frozen observation."
     ],
     "specs": [
-      "openspec/changes/find-verified-module-importers/proposal.md",
-      "openspec/changes/find-verified-module-importers/design.md",
-      "openspec/changes/find-verified-module-importers/tasks.md",
-      "openspec/changes/find-verified-module-importers/specs/module-importers/spec.md",
-      "openspec/changes/find-verified-module-importers/baseline.json"
+      "openspec/changes/archive/2026-12-07-find-verified-module-importers/proposal.md",
+      "openspec/changes/archive/2026-12-07-find-verified-module-importers/design.md",
+      "openspec/changes/archive/2026-12-07-find-verified-module-importers/tasks.md",
+      "openspec/changes/archive/2026-12-07-find-verified-module-importers/specs/module-importers/spec.md",
+      "openspec/changes/archive/2026-12-07-find-verified-module-importers/baseline.json"
     ],
     "write_roots": [
       "src/main.rs",
@@ -4305,6 +4305,48 @@
       "src/local_import.rs",
       "src/local_import/",
       "src/walker.rs",
+      "rust/tests/stdio_contract.py",
+      "rust/tests/worktrees.py",
+      "docs/cli.md",
+      "docs/retrieval.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "compare-verified-call-chain",
+    "status": "approved",
+    "depends_on": [
+      "find-verified-module-importers"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Show what changed in a verified call chain",
+      "observed_gap": "Current call paths verify each original and edited snapshot. Clients still need to compare their verified connections to identify the change.",
+      "developer_benefit": "Inspect each changed connection with exact evidence before and after the edit.",
+      "priority": "P1 change-aware navigation and grounded traversal."
+    },
+    "goal": "Expose a bounded CLI and MCP comparison of a verified current same-file call chain with its committed baseline.",
+    "acceptance": [
+      "On the frozen original and edited fixture, confirm the verified reachable addition, removal and unambiguous redirect. Preserve each version's exact file path, call range and destination evidence. Exclude unrelated edges and shadowed names.",
+      "Classify the line-only shift as unchanged and keep the original linked checkout correct independently of the edited one. Report ambiguous pairing, missing or invalid source and analysis or wire omissions explicitly. Bind before evidence to the local immutable HEAD revision and after evidence to the current file bytes.",
+      "Run the installed candidate CLI and MCP replay and existing verified path, caller and reference controls. Pin the exact additive native schema in the stdio checker and preserve all other frozen observations."
+    ],
+    "specs": [
+      "openspec/changes/compare-verified-call-chain/proposal.md",
+      "openspec/changes/compare-verified-call-chain/design.md",
+      "openspec/changes/compare-verified-call-chain/tasks.md",
+      "openspec/changes/compare-verified-call-chain/specs/call-chain-changes/spec.md",
+      "openspec/changes/compare-verified-call-chain/baseline.json"
+    ],
+    "write_roots": [
+      "src/main.rs",
+      "src/direct_cli.rs",
+      "src/mcp.rs",
+      "src/tools.json",
+      "src/response.rs",
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/",
       "rust/tests/stdio_contract.py",
       "rust/tests/worktrees.py",
       "docs/cli.md",
