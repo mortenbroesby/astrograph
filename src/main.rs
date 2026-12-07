@@ -1,4 +1,6 @@
 mod call_hierarchy;
+mod changed_symbols;
+mod committed_source;
 mod control_source;
 mod declarations;
 mod direct_cli;
@@ -39,6 +41,7 @@ fn main() -> ExitCode {
                 | "find-module-importers"
                 | "trace-call-path"
                 | "compare-call-chain"
+                | "changed-symbols"
                 | "find-call-impact"),
             ),
             rest,

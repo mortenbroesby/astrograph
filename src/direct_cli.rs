@@ -14,6 +14,7 @@ Usage: astrograph COMMAND [OPTIONS]
   find-call-impact TARGET       Find upstream callers within two verified call hops
   trace-call-path SOURCE TARGET Trace a verified JS/TS path between symbol IDs
   compare-call-chain PATH ENTRY Compare a verified same-file call chain with HEAD
+  changed-symbols PATH          Compare named declarations with HEAD
   find-references PATH NAME     Find verified JS/TS uses of a named function
   find-module-importers PATH    Find verified direct importers of a module
   outline-file PATH             Outline JS/TS or Python declarations and class methods
@@ -91,6 +92,9 @@ enum Retrieval {
     CompareCallChain {
         path: PathBuf,
         entry: String,
+    },
+    ChangedSymbols {
+        path: PathBuf,
     },
     FindReferences {
         path: PathBuf,
@@ -244,6 +248,16 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
                 args["max_result_bytes"] = budget.into();
             }
             crate::call_hierarchy::changes::lookup(&root, &args, false)?
+        }
+        Retrieval::ChangedSymbols { path } => {
+            if limit.is_some() {
+                return Err("--limit does not apply to changed symbols".into());
+            }
+            let mut args = serde_json::json!({"repo": root.to_str(), "path": path.to_str()});
+            if let Some(budget) = budget {
+                args["max_result_bytes"] = budget.into();
+            }
+            crate::changed_symbols::lookup(&root, &args, false)?
         }
         Retrieval::FindReferences { path, name } => {
             if limit.is_some() {

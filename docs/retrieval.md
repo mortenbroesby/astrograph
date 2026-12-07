@@ -190,3 +190,16 @@ the compact UTF-8 JSON result, including metadata and escaped text. The
 JSON-RPC envelope and newline are outside this count. When only a ranked
 prefix fits, the result sets `structuredContent.budget_truncated` and includes
 a text notice. Source coverage is reported independently.
+
+
+### Finding changed symbols
+
+`changed-symbols PATH` (MCP `compare_changed_symbols`) compares supported named
+TypeScript and Python functions, including direct Python methods, between the
+active checkout's immutable local `HEAD` and its current live bytes. A row is
+`added`, `removed`, or `modified` and contains the declaration's owner when
+applicable plus versioned coordinates, source identity, and exact excerpt.
+Coordinate-only movement is unchanged. Changed duplicate owner/name groups are
+withheld and reported through partial source coverage; oversized declaration excerpts
+retain coordinates and report `excerpt_omitted`. The whole response, including
+the MCP envelope, is bounded by `max_result_bytes` and whole rows are retained.
