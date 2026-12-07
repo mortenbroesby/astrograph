@@ -257,19 +257,25 @@ impl Session {
                     Some(mode) if mode == "lexical" => {
                         search::search(root, query, limit, include.as_ref(), warmup)
                     }
-                    Some(mode) if mode == "declarations" || mode == "selections" => {
+                    Some(mode)
+                        if mode == "declarations" || mode == "selections" || mode == "symbols" =>
+                    {
                         declarations::search(
                             root,
                             query,
                             limit,
                             include.as_ref(),
-                            mode == "selections",
+                            match mode.as_str() {
+                                Some("symbols") => declarations::SearchMode::Ranked,
+                                Some("selections") => declarations::SearchMode::Selections,
+                                _ => declarations::SearchMode::Exact,
+                            },
                             warmup,
                         )
                     }
                     _ => {
                         return Err(invalid(
-                            "mode must be lexical, declarations, selections or occurrences",
+                            "mode must be lexical, declarations, symbols, selections or occurrences",
                         ));
                     }
                 };

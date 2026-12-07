@@ -180,14 +180,25 @@ pub(crate) fn populate(index: &crate::index::Index, source: &str, syntax: Dialec
     );
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum SearchMode {
+    Exact,
+    Selections,
+    Ranked,
+}
+
 pub(crate) fn search(
     root: &Path,
     name: &str,
     limit: usize,
     include: Option<&GlobMatcher>,
-    select: bool,
+    mode: SearchMode,
     warmup: &mut crate::search::Warmup,
 ) -> io::Result<SearchResult> {
+    use heck::ToSnakeCase;
+
+    let select = mode == SearchMode::Selections;
+    let query_words = (mode == SearchMode::Ranked).then(|| name.to_snake_case());
     let enabled = crate::index::enabled();
     let index = crate::index::Index::declarations(root, false);
     let mut parsed = 0usize;
@@ -195,6 +206,7 @@ pub(crate) fn search(
     let mut paths = walker::discover(root)?;
     paths.sort_unstable();
     let mut match_count = 0;
+    let mut ranked_hits = Vec::new();
     let mut result = SearchResult {
         declaration_parents: Default::default(),
         hits: Vec::new(),
@@ -228,9 +240,9 @@ pub(crate) fn search(
             records
         } else {
             parsed += 1;
-            let contains_name = source.contains(name);
-            let records = extract_source(&source, syntax, contains_name);
-            if !contains_name && records.is_some() {
+            let retain_spans = query_words.is_some() || source.contains(name);
+            let records = extract_source(&source, syntax, retain_spans);
+            if !retain_spans && records.is_some() {
                 if let Some(syntax) = syntax.filter(|_| populate) {
                     warmup.retain(source.len(), || PendingSource::Declaration {
                         source,
@@ -254,36 +266,60 @@ pub(crate) fn search(
         };
         let previous = result.hits.len();
         let mut found = 0;
+        let mut file_ranked_hits = Vec::new();
         for record in matches {
-            if source.get(record.name.clone()) != Some(name) {
+            let Some(symbol_name) = source.get(record.name.clone()) else {
                 continue;
-            }
+            };
+            let rank = if let Some(words) = &query_words {
+                let Some(rank) = ranked_name(name, words, symbol_name) else {
+                    continue;
+                };
+                Some(rank)
+            } else if symbol_name == name {
+                None
+            } else {
+                continue;
+            };
             found += 1;
             let bytes = record.span.clone();
             if bytes.len() > MAX_EXCERPT {
                 result.partial = true;
-            } else if result.hits.len() < limit {
-                let Some(text) = source.get(bytes.clone()) else {
-                    result.partial = true;
-                    continue;
-                };
-                let first = record.first_line;
-                if let Some(parent) = &record.parent {
+                continue;
+            }
+            if rank.is_none() && result.hits.len() >= limit {
+                continue;
+            }
+            let Some(text) = source.get(bytes.clone()) else {
+                result.partial = true;
+                continue;
+            };
+            let first = record.first_line;
+            let parent = record.parent.as_ref().map(|range| &source[range.clone()]);
+            if let Some(rank) = rank {
+                if let Some(slot) = ranked_slot(&file_ranked_hits, limit, rank, &path, bytes.start)
+                {
+                    let hit = declaration_hit(&path, first, bytes, text);
+                    insert_ranked(
+                        &mut file_ranked_hits,
+                        limit,
+                        slot,
+                        RankedHit {
+                            rank,
+                            hit,
+                            parent: parent.map(str::to_owned),
+                        },
+                    );
+                }
+            } else {
+                if let Some(parent) = parent {
                     result
                         .declaration_parents
                         .entry(path.clone())
                         .or_default()
-                        .insert(bytes.start, source[parent.clone()].to_owned());
+                        .insert(bytes.start, parent.to_owned());
                 }
-                result.hits.push(Hit {
-                    matched: Vec::new(),
-                    snapshot: None,
-                    path: path.clone(),
-                    first,
-                    last: first + text.lines().count() - 1,
-                    bytes,
-                    text: text.to_owned(),
-                });
+                result.hits.push(declaration_hit(&path, first, bytes, text));
             }
         }
         if result.hits.len() > previous || (!select && found > 0) {
@@ -298,6 +334,19 @@ pub(crate) fn search(
                         hit.snapshot = Some(snapshot.clone());
                     }
                 }
+                for entry in file_ranked_hits {
+                    // Validate the file before allowing it to displace an accepted hit.
+                    let RankedHit { rank, hit, parent } = entry;
+                    let slot = ranked_slot(&ranked_hits, limit, rank, &hit.path, hit.bytes.start);
+                    if let Some(slot) = slot {
+                        insert_ranked(
+                            &mut ranked_hits,
+                            limit,
+                            slot,
+                            RankedHit { rank, hit, parent },
+                        );
+                    }
+                }
             }
         }
         if let Some(syntax) = syntax.filter(|_| populate) {
@@ -309,17 +358,124 @@ pub(crate) fn search(
             });
         }
     }
+    for RankedHit { hit, parent, .. } in ranked_hits {
+        if let Some(parent) = parent {
+            result
+                .declaration_parents
+                .entry(hit.path.clone())
+                .or_default()
+                .insert(hit.bytes.start, parent);
+        }
+        result.hits.push(hit);
+    }
     if std::env::var_os("ASTROGRAPH_INDEX_STATS").as_deref() == Some(std::ffi::OsStr::new("1")) {
         eprintln!("astrograph declarations parsed={parsed} reused={reused}");
     }
-    // Selection handles retain their frozen payload; only declarations publish counts.
+    // Selection handles retain their frozen payload; other modes publish counts.
     result.declaration_matches = (!select).then_some(match_count);
     Ok(result)
+}
+
+fn declaration_hit(path: &Path, first: usize, bytes: std::ops::Range<usize>, text: &str) -> Hit {
+    Hit {
+        matched: Vec::new(),
+        snapshot: None,
+        path: path.to_owned(),
+        first,
+        last: first + text.lines().count() - 1,
+        bytes,
+        text: text.to_owned(),
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum NameRank {
+    Prefix,
+    WholeWords,
+    Exact,
+}
+
+struct RankedHit {
+    rank: NameRank,
+    hit: Hit,
+    parent: Option<String>,
+}
+
+fn ranked_slot(
+    hits: &[RankedHit],
+    limit: usize,
+    rank: NameRank,
+    path: &Path,
+    offset: usize,
+) -> Option<usize> {
+    use std::cmp::Reverse;
+
+    let key = (Reverse(rank), path, offset);
+    let slot = hits.partition_point(|current| {
+        (
+            Reverse(current.rank),
+            current.hit.path.as_path(),
+            current.hit.bytes.start,
+        ) <= key
+    });
+    (slot < limit).then_some(slot)
+}
+
+fn insert_ranked(hits: &mut Vec<RankedHit>, limit: usize, slot: usize, entry: RankedHit) {
+    if hits.len() == limit {
+        hits.pop();
+    }
+    hits.insert(slot, entry);
+}
+
+fn ranked_name(query: &str, query_words: &str, candidate: &str) -> Option<NameRank> {
+    use heck::ToSnakeCase;
+
+    if query == candidate {
+        return Some(NameRank::Exact);
+    }
+    if query_words.is_empty() {
+        return None;
+    }
+    let candidate = candidate.to_snake_case();
+    let matches = |allow_prefix| {
+        let mut words = candidate.split('_');
+        query_words.split('_').all(|query| {
+            words.any(|word| word == query || (allow_prefix && word.starts_with(query)))
+        })
+    };
+    if matches(false) {
+        Some(NameRank::WholeWords)
+    } else if matches(true) {
+        Some(NameRank::Prefix)
+    } else {
+        None
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ranked_names_prefer_complete_words_and_split_acronyms() {
+        assert!(matches!(
+            ranked_name(
+                "invoice exporter",
+                "invoice_exporter",
+                "InvoicesInvoiceExporter"
+            ),
+            Some(NameRank::WholeWords)
+        ));
+        assert!(matches!(
+            ranked_name("invoice exporter", "invoice_exporter", "InvoicesExporter"),
+            Some(NameRank::Prefix)
+        ));
+        assert!(matches!(
+            ranked_name("HTTP Server", "http_server", "getHTTPServer"),
+            Some(NameRank::WholeWords)
+        ));
+    }
     use proptest::prelude::*;
     use proptest::test_runner::{Config, TestRunner};
     use std::fs;
@@ -462,7 +618,7 @@ mod tests {
                 &name,
                 2,
                 None,
-                false,
+                SearchMode::Exact,
                 &mut crate::search::Warmup::default(),
             )?;
             fs::remove_file(path)?;

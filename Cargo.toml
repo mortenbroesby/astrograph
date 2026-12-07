@@ -28,6 +28,7 @@ tree-sitter-javascript = { version = "=0.25.0", path = "src/declarations/registe
 tree-sitter-typescript = { version = "=0.23.2", path = "src/declarations/registered/grammars/typescript" }
 serde_json = "1"
 unicode-id-start = "=1.5.0"
+heck = "=0.5.0"
 globset = "0.4"
 ignore = "0.4"
 rusqlite = { version = "0.43.0", features = ["bundled"] }

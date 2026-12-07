@@ -642,6 +642,93 @@ class WorktreeSearchTests(unittest.TestCase):
                                                           '--root', self.left, '--limit', '10']))
             self.assertIn('calls.py', [r['path'] for r in lexical['hits']])
 
+    def test_ranked_symbol_search(self):
+        changes = Path(__file__).resolve().parents[2] / 'openspec' / 'changes'
+        fixture = changes / 'rank-symbol-names/cases.json'
+        if not fixture.is_file():
+            fixture, = (changes / 'archive').glob('*-rank-symbol-names/cases.json')
+        labels = json.loads(fixture.read_text(encoding='utf-8'))
+        sources = {path: value['source'].encode() for path, value in labels['sources'].items()}
+        expected = labels['expected']
+        for root in (self.left, self.right):
+            for path, source in sources.items():
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_bytes(source)
+
+        def cli(root, query):
+            result = subprocess.run(
+                [self.binary, 'search', query, '--mode', 'symbols', '--root', str(root)],
+                capture_output=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return json.loads(result.stdout)
+
+        with Stdio(self.binary, self.left) as server:
+            for query in ('invoice exporter', 'InvoiceExporter', 'invoi expo'):
+                direct = cli(self.left, query)
+                wire = server.result('search_code', dict(query=query, mode='symbols'))['structuredContent']
+                self.assertEqual(direct, wire)
+                labelled = sorted(expected, key=lambda row: (row['path'], row['start_byte']))
+                self.assertEqual([(row['path'], row.get('parent')) for row in wire['hits']],
+                                 [(row['path'], row.get('owner')) for row in labelled])
+                for row, label in zip(wire['hits'], labelled, strict=True):
+                    source = sources[label['path']]
+                    self.assertEqual(row['excerpt'].encode(), source[label['start_byte']:label['end_byte']])
+                    self.assertEqual((row['start_byte'], row['end_byte'], row['start_line'], row['end_line']),
+                                     (label['start_byte'], label['end_byte'], label['start_line'], label['end_line']))
+            self.assertEqual([row['path'] for row in cli(self.left, 'createInvoiceExporter')['hits'][:2]],
+                             ['accounts/export.ts', 'billing/export.ts'])
+            self.assertEqual(cli(self.left, 'create_invoice_exporter')['hits'][0]['path'],
+                             'accounting/export.py')
+            limited = server.result('search_code', dict(query='invoice exporter', mode='symbols', limit=2))
+            self.assertEqual(limited['structuredContent']['match_count'], 3)
+            self.assertTrue(limited['structuredContent']['hits_omitted'])
+            best = server.result('search_code', dict(query='createInvoiceExporter', mode='symbols', limit=1))
+            self.assertEqual([row['path'] for row in best['structuredContent']['hits']],
+                             ['accounts/export.ts'])
+            (self.left / 'billing/export.ts').write_bytes(
+                sources['billing/export.ts'].replace(b'createInvoiceExporter', b'createStatementExporter'))
+            self.assertNotIn('billing/export.ts',
+                             [row['path'] for row in cli(self.left, 'invoice exporter')['hits']])
+            self.assertIn('billing/export.ts',
+                          [row['path'] for row in cli(self.right, 'invoice exporter')['hits']])
+            (self.left / 'broken.ts').write_bytes(b'function broken(:\n')
+            partial = server.result('search_code', dict(query='invoice exporter', mode='symbols'))['structuredContent']
+            self.assertEqual(partial['source_coverage'], 'partial')
+            self.assertNotIn('match_count', partial)
+
+    def test_ranked_symbols_prefer_whole_words_and_break_ties_by_byte(self):
+        first = b'function buildInvoiceExporter() { return "first"; }'
+        second = b'function makeInvoiceExporter() { return "second"; }'
+        (self.left / 'a-prefix.ts').write_bytes(b'export function InvoicesExporter() {}\n')
+        (self.left / 'b-whole.ts').write_bytes(b'// caf\xc3\xa9\r\nexport ' + first + b'\r\n\r\nexport ' + second + b'\r\n')
+        (self.left / 'c-reversed.ts').write_bytes(b'export function ExporterInvoice() {}\n')
+        query = 'invoice exporter'
+        expected = ['b-whole.ts', 'b-whole.ts', 'a-prefix.ts']
+
+        def cli(budget):
+            raw = subprocess.check_output([self.binary, 'search', query, '--mode', 'symbols',
+                                           '--root', self.left, '--max-result-bytes', str(budget)])
+            self.assertLessEqual(len(raw.rstrip(b'\n')), budget)
+            return json.loads(raw)
+
+        def mcp(server, budget):
+            wire = server.result('search_code', dict(query=query, mode='symbols', max_result_bytes=budget))
+            self.assertLessEqual(len(json.dumps(wire, ensure_ascii=False,
+                                                separators=(',', ':')).encode()), budget)
+            return wire['structuredContent']
+
+        with Stdio(self.binary, self.left) as server:
+            for result in (cli(4000), mcp(server, 4000)):
+                self.assertEqual([hit['path'] for hit in result['hits']], expected)
+                self.assertEqual([hit['excerpt'].encode() for hit in result['hits'][:2]], [first, second])
+                raw = (self.left / 'b-whole.ts').read_bytes()
+                self.assertEqual([hit['start_byte'] for hit in result['hits'][:2]],
+                                 [raw.index(first), raw.index(second)])
+            for result in (cli(320), mcp(server, 320)):
+                self.assertTrue(result['budget_truncated'])
+                self.assertTrue(result['hits_omitted'])
+                self.assertEqual(result['source_coverage'], 'complete')
+
     def test_checkout_symbol_search(self):
         from copy import deepcopy
 

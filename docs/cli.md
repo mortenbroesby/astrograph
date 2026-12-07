@@ -4,7 +4,7 @@ Run `astrograph --version` to print the installed version. `search`, `occurrence
 
 | Command | Arguments and result |
 | --- | --- |
-| `astrograph search QUERY` | Search the checkout for keywords or identifiers. Quote a query containing spaces. Use `--mode declarations` for an exact TS/TSX or Python declared name without a path (current source build). |
+| `astrograph search QUERY` | Search the checkout for keywords or identifiers. Quote a query containing spaces. Use `--mode declarations` for an exact TS/TSX or Python declared name, or `--mode symbols` to rank partial names in that declaration scope (current source build). |
 | `astrograph occurrences PATH SYMBOL` | Find case-sensitive literal matches for `SYMBOL` in the file at `PATH`, relative to the checkout root. |
 | `astrograph follow-import PATH NAME` | Resolve a local TypeScript import in `PATH`. Use the name bound in that file, including its alias if it has one. A resolved result includes the import and destination. An unresolved result includes a reason. |
 | `astrograph find-declaration PATH NAME` | Find a case-sensitive declared source name in one literal TS/TSX or Python path. Available in a [current source build](development.md). |
@@ -21,7 +21,7 @@ Run `astrograph --version` to print the installed version. `search`, `occurrence
 | Option | Meaning |
 | --- | --- |
 | `--root DIR` | Select the checkout to read. Defaults to the current directory. |
-| `--mode lexical\|declarations` | Search mode. The default is lexical. Declaration mode matches case-sensitive source names. |
+| `--mode lexical\|declarations\|symbols` | Search mode. The default is lexical. Declaration mode matches case-sensitive source names; symbols ranks ordered identifier-word and prefix matches. |
 | `--include GLOB` | Optional checkout-relative search glob, for example `src/**/*.ts`. Ignore rules still apply. Quote shell metacharacters. |
 | `--limit N` | Return up to N hits for search or occurrences. Accepts 1–10 and defaults to 5. Outlines accept 1–1000 entries and default to 100. |
 | `--max-result-bytes N` | Cap the JSON response size before its final newline. The minimum is 320 bytes. |
