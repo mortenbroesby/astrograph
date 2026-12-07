@@ -198,7 +198,7 @@ def check_contract(binary):
     for name in ("outline_file", "outline_directory"):
         outline_tool = actual["schemas"].pop(name)
         assert outline_tool["annotations"] == range_tool["annotations"]
-        assert outline_tool["inputSchema"] == {
+        expected_outline_schema = {
             "type": "object",
             "properties": {
                 "path": {"type": "string", "minLength": 1, "maxLength": 512},
@@ -210,6 +210,11 @@ def check_contract(binary):
             "required": ["path"],
             "additionalProperties": False,
         }
+        if name == "outline_directory":
+            expected_outline_schema["properties"]["view"] = {
+                "type": "string", "enum": ["declarations", "layout"], "default": "declarations",
+            }
+        assert outline_tool["inputSchema"] == expected_outline_schema
     reference_tool = actual["schemas"].pop("find_references")
     assert reference_tool["annotations"] == range_tool["annotations"]
     assert reference_tool["inputSchema"] == {

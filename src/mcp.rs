@@ -81,6 +81,13 @@ impl Session {
                     .as_str()
                     .filter(|s| valid_source_argument(s) && !s.trim().is_empty())
                     .ok_or_else(|| invalid("expected source path"))?;
+                let view = match args.get("view").map(Value::as_str) {
+                    None | Some(Some("declarations")) => file_outline::DirectoryView::Declarations,
+                    Some(Some("layout")) if name == "outline_directory" => {
+                        file_outline::DirectoryView::Layout
+                    }
+                    _ => return Err(invalid("invalid outline view")),
+                };
                 let limit = args
                     .get("limit")
                     .map(|v| {
@@ -100,16 +107,19 @@ impl Session {
                             .ok_or_else(|| invalid("invalid max_result_bytes"))
                     })
                     .transpose()?;
-                let outline = if name == "outline_directory" {
-                    file_outline::outline_directory
+                let result = if name == "outline_directory" {
+                    file_outline::outline_directory(
+                        root,
+                        Path::new(path),
+                        limit,
+                        budget,
+                        true,
+                        view,
+                    )
                 } else {
-                    file_outline::outline
+                    file_outline::outline(root, Path::new(path), limit, budget, true)
                 };
-                response::outline_result(
-                    outline(root, Path::new(path), limit, budget, true),
-                    budget,
-                    true,
-                )
+                response::outline_result(result, budget, true)
             }
             "find_declaration" => {
                 let path = args["path"]

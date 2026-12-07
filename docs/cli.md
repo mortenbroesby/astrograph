@@ -155,18 +155,24 @@ retry. Open evidence with `read-source` or MCP `read_source`.
 
 `outline-directory src/widgets` and MCP `outline_directory({"path":"src/widgets"})`
 recursively browse current supported declarations before you know a name.
-Use `.` to browse the checkout root. Each row gives its checkout-relative path,
-name, kind, owning class (`parent`, when applicable), inclusive display lines
-and half-open UTF-8 byte range. Open a row with `read-source` / `read_source`.
+Use `--view layout` or MCP `{"path":".","view":"layout"}` to browse the
+literal checkout layout instead: rows label immediate visible files and
+directories with exact checkout-relative paths. A complete walk reports
+`visible_files` per row and `entry_count` for the whole layout. An incomplete
+walk omits those counts. Use `.` to browse the checkout root. The declaration
+view is the default. Declaration rows give their path, name,
+kind, owning class (`parent`, when applicable), inclusive display lines and
+half-open UTF-8 byte range. Open a declaration row with `read-source` /
+`read_source`.
 The supported subset is top-level JS/TS and Python functions and classes and
 direct named class methods. Nested declarations and dynamic methods are excluded.
 File rows follow source order. Directory rows sort by relative path, then source
 position, before limiting. Existing ignore rules apply. Symlinks and literal
 absolute or parent paths cannot expose source outside the checkout.
 
-Directory traversal inspects at most 4096 walker entries (including directories
-and errors) and attempts at most 32 supported files. Each source read retains the
-existing 512 KiB limit. Whole rows are bounded to 100 by default (maximum 1000),
+Directory traversal inspects at most 4096 walker entries, including directories
+and errors. The declaration view attempts at most 32 supported files. Each
+source read retains the existing 512 KiB limit. Whole rows are bounded to 100 by default (maximum 1000),
 and 16384 serialized UTF-8 bytes by default (hard maximum 65536). MCP includes
 its escaped result envelope. File, row and byte limits preserve a complete-row
 prefix. At the traversal limit the result reports partial coverage with no

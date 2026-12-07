@@ -299,7 +299,7 @@
       "openWorldHint": false,
       "idempotentHint": true
     },
-    "description": "Browse top-level JS/TS and Python functions, classes and direct named methods in one literal checkout-relative directory. Use . for the checkout root. Rows contain exact current paths, owners and coordinates. Open a row with read_source. Applies checkout ignore rules. Reports partial coverage when source or response bounds prevent a complete outline. A scope at the traversal bound returns no rows. Try a narrower directory.",
+    "description": "Browse declarations or the bounded layout of one literal checkout-relative directory. Use view=layout to list visible immediate files and directories with descendant file counts; use . for the checkout root. Layout rows contain exact current paths and kind labels. Applies checkout ignore and containment rules, reports partial coverage for incomplete walks, and preserves declaration view by default.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -307,6 +307,14 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 512
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "declarations",
+            "layout"
+          ],
+          "default": "declarations"
         },
         "limit": {
           "type": "integer",
