@@ -1,0 +1,124 @@
+{
+  "candidate": "e742603361cdacc98e0f6db4e2f49958a5a2c604",
+  "fixture_head": "b87f85a73669bbc123ee267ccd7cf341e7b8f6d6",
+  "provenance": "Original synthetic fixture written for this product delivery.",
+  "observation": "The installed adapters return exact symbol evidence for each queried snapshot. They expose no operation to identify changed symbols across committed and live versions.",
+  "files": {
+    "quote.py": {
+      "before": "# Shared billing names exercise owner matching.\nclass ManualQuote:\n    def amount(self):\n        return 12\n\nclass LiveQuote:\n    def amount(self):\n        return 20\n\ndef legacy_total():\n    return 32\n",
+      "after": "# Shared billing names exercise owner matching.\nclass ManualQuote:\n    def amount(self):\n        return 12\n\nclass LiveQuote:\n    def amount(self):\n        return 25\n\ndef current_total():\n    return 32\n",
+      "query": "amount",
+      "expected": [
+        {
+          "kind": "modified",
+          "owner": "LiveQuote",
+          "name": "amount",
+          "before_text": "return 20",
+          "after_text": "return 25"
+        },
+        {
+          "kind": "removed",
+          "owner": null,
+          "name": "legacy_total",
+          "before_text": "return 32"
+        },
+        {
+          "kind": "added",
+          "owner": null,
+          "name": "current_total",
+          "after_text": "return 32"
+        }
+      ],
+      "observations": {
+        "before": {
+          "sha256": "f4265280fd46ffe39e71b2292171b4bd183ee32b172801d47e34575d319fc49d",
+          "observed_cli_and_mcp_search": [
+            {
+              "end_byte": 106,
+              "end_line": 4,
+              "excerpt": "def amount(self):\n        return 12",
+              "parent": "ManualQuote",
+              "path": "quote.py",
+              "start_byte": 71,
+              "start_line": 3
+            },
+            {
+              "end_byte": 164,
+              "end_line": 8,
+              "excerpt": "def amount(self):\n        return 20",
+              "parent": "LiveQuote",
+              "path": "quote.py",
+              "start_byte": 129,
+              "start_line": 7
+            }
+          ]
+        },
+        "after": {
+          "sha256": "4794de6235ebf045192880a8793de4e8c7127581fb19d1e463883d354c017855",
+          "observed_cli_and_mcp_search": [
+            {
+              "end_byte": 106,
+              "end_line": 4,
+              "excerpt": "def amount(self):\n        return 12",
+              "parent": "ManualQuote",
+              "path": "quote.py",
+              "start_byte": 71,
+              "start_line": 3
+            },
+            {
+              "end_byte": 164,
+              "end_line": 8,
+              "excerpt": "def amount(self):\n        return 25",
+              "parent": "LiveQuote",
+              "path": "quote.py",
+              "start_byte": 129,
+              "start_line": 7
+            }
+          ]
+        }
+      }
+    },
+    "invoice.ts": {
+      "before": "// A Unicode expression exercises exact committed and current bytes.\nexport function invoiceLabel() {\n  return \"café\";\n}\n\nexport function unchangedLabel() {\n  return \"same\";\n}\n",
+      "after": "// A Unicode expression exercises exact committed and current bytes.\nexport function invoiceLabel() {\n  return \"café 🍐\";\n}\n\nexport function unchangedLabel() {\n  return \"same\";\n}\n",
+      "query": "invoice label",
+      "expected": [
+        {
+          "kind": "modified",
+          "owner": null,
+          "name": "invoiceLabel",
+          "before_text": "return \"café\";",
+          "after_text": "return \"café 🍐\";"
+        }
+      ],
+      "observations": {
+        "before": {
+          "sha256": "842ce57abdf599dbe91f1db95d9ebb34c99df8f5c7d99b8dad3824fa2c73c1f0",
+          "observed_cli_and_mcp_search": [
+            {
+              "end_byte": 121,
+              "end_line": 4,
+              "excerpt": "function invoiceLabel() {\n  return \"café\";\n}",
+              "path": "invoice.ts",
+              "start_byte": 76,
+              "start_line": 2
+            }
+          ]
+        },
+        "after": {
+          "sha256": "b75c665c88807ec41b5beff4419c89294f8768456263d95b75a4913b4cb03efc",
+          "observed_cli_and_mcp_search": [
+            {
+              "end_byte": 126,
+              "end_line": 4,
+              "excerpt": "function invoiceLabel() {\n  return \"café 🍐\";\n}",
+              "path": "invoice.ts",
+              "start_byte": 76,
+              "start_line": 2
+            }
+          ]
+        }
+      }
+    }
+  }
+}

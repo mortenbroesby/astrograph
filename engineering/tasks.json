@@ -4333,11 +4333,11 @@
       "Run the installed candidate CLI and MCP replay and existing verified path, caller and reference controls. Pin the exact additive native schema in the stdio checker and preserve all other frozen observations."
     ],
     "specs": [
-      "openspec/changes/compare-verified-call-chain/proposal.md",
-      "openspec/changes/compare-verified-call-chain/design.md",
-      "openspec/changes/compare-verified-call-chain/tasks.md",
-      "openspec/changes/compare-verified-call-chain/specs/call-chain-changes/spec.md",
-      "openspec/changes/compare-verified-call-chain/baseline.json"
+      "openspec/changes/archive/2026-12-07-compare-verified-call-chain/proposal.md",
+      "openspec/changes/archive/2026-12-07-compare-verified-call-chain/design.md",
+      "openspec/changes/archive/2026-12-07-compare-verified-call-chain/tasks.md",
+      "openspec/changes/archive/2026-12-07-compare-verified-call-chain/specs/call-chain-changes/spec.md",
+      "openspec/changes/archive/2026-12-07-compare-verified-call-chain/baseline.json"
     ],
     "write_roots": [
       "src/main.rs",
@@ -4347,6 +4347,50 @@
       "src/response.rs",
       "src/call_hierarchy.rs",
       "src/call_hierarchy/",
+      "rust/tests/stdio_contract.py",
+      "rust/tests/worktrees.py",
+      "docs/cli.md",
+      "docs/retrieval.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "compare-changed-symbols",
+    "status": "approved",
+    "depends_on": [
+      "compare-verified-call-chain"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Identify the named implementations changed by a local edit",
+      "observed_gap": "Current adapters return exact symbol evidence per snapshot. A developer must compare separate searches to tell which named implementations changed.",
+      "developer_benefit": "Find changed Python and TypeScript functions and supported methods after a local edit.",
+      "priority": "P1 change-aware navigation and feature-set parity."
+    },
+    "goal": "Expose a bounded CLI and MCP comparison of supported TypeScript and Python functions in a regular tracked file between committed HEAD and live bytes, including direct Python methods.",
+    "acceptance": [
+      "In the independently labeled Python and TypeScript fixtures, report exactly the modified, removed and added functions or methods with exact versioned source and owner evidence. Exclude the unchanged method with the same name in another class and the unchanged neighbouring TypeScript function.",
+      "Verify line-only movement, ambiguous same-owner names, exact Git commit and live source identity, linked checkout isolation, invalid or unsupported source and whole-row bounds. Report excerpt omission honestly when a declaration exceeds the excerpt limit.",
+      "Run the installed candidate CLI and MCP replay and existing verified symbol search, outline and call-chain controls. Pin the exact additive native tool schema and retain the other frozen observations."
+    ],
+    "specs": [
+      "openspec/changes/compare-changed-symbols/proposal.md",
+      "openspec/changes/compare-changed-symbols/design.md",
+      "openspec/changes/compare-changed-symbols/tasks.md",
+      "openspec/changes/compare-changed-symbols/specs/changed-symbols/spec.md",
+      "openspec/changes/compare-changed-symbols/baseline.json"
+    ],
+    "write_roots": [
+      "src/main.rs",
+      "src/direct_cli.rs",
+      "src/mcp.rs",
+      "src/tools.json",
+      "src/response.rs",
+      "src/committed_source.rs",
+      "src/call_hierarchy/changes.rs",
+      "src/declarations.rs",
+      "src/changed_symbols.rs",
       "rust/tests/stdio_contract.py",
       "rust/tests/worktrees.py",
       "docs/cli.md",

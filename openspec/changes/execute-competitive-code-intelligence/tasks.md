@@ -169,8 +169,15 @@ As a developer who knows which module to edit, I can identify the files that imp
 
 As a developer who edits a known call chain, I can see the added, removed and redirected links with source from both versions.
 
-- [x] Reproduce the gap. Current call paths verify each original and edited snapshot. Clients still need to compare their verified connections to identify the change. [Baseline](../compare-verified-call-chain/baseline.json)
-- [ ] Compare a verified call chain between committed HEAD and live source. [Call-chain change tasks](../compare-verified-call-chain/tasks.md)
+- [x] Reproduce the gap. Current call paths verify each original and edited snapshot. Clients still need to compare their verified connections to identify the change. [Baseline](../archive/2026-12-07-compare-verified-call-chain/baseline.json)
+- [x] Compare a verified call chain between committed HEAD and live source. [Merged replay](../archive/2026-12-07-compare-verified-call-chain/tasks.md)
+
+## 19. Find changed named implementations after a local edit
+
+As a developer who edits Python or TypeScript, I can see which named implementations changed and inspect exact evidence from each version.
+
+- [x] Reproduce the gap. Current adapters return exact symbol evidence per snapshot. A developer must compare separate searches to tell which named implementations changed. [Baseline](../compare-changed-symbols/baseline.json)
+- [ ] Find changed Python and TypeScript functions and supported methods after a local edit. [Changed symbol tasks](../compare-changed-symbols/tasks.md)
 
 ## Controlled coding outcomes
 
