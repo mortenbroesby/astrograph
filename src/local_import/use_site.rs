@@ -1,5 +1,6 @@
 //! Prove that one direct call or JSX expression refers to the selected import.
 use oxc_span::Span;
+use std::collections::HashMap;
 use tree_sitter::Node;
 
 pub(super) fn unique_use(
@@ -41,10 +42,8 @@ pub(super) fn unique_use(
         }
     }
     let selected = found?;
-    if std::iter::successors(selected.parent(), Node::parent).any(|node| {
-        matches!(node.kind(), "with_statement" | "enum_body")
-            || (is_namespace(node) && namespace_can_merge(root, node, source))
-    }) || nodes(root).any(|node| shadows(node, selected, import, source, name))
+    if unproven_scope(root, selected, source)
+        || nodes(root).any(|node| shadows(node, selected, import, source, name))
     {
         return None;
     }
@@ -54,7 +53,7 @@ pub(super) fn unique_use(
     ))
 }
 
-fn nodes(root: Node<'_>) -> impl Iterator<Item = Node<'_>> {
+pub(super) fn nodes(root: Node<'_>) -> impl Iterator<Item = Node<'_>> {
     let mut cursor = root.walk();
     let mut next = Some(root);
     std::iter::from_fn(move || {
@@ -91,7 +90,7 @@ fn is_direct_use(node: Node<'_>) -> bool {
     }
 }
 
-fn function_scope(node: Node<'_>) -> bool {
+pub(super) fn function_scope(node: Node<'_>) -> bool {
     matches!(
         node.kind(),
         "function_declaration"
@@ -173,7 +172,22 @@ fn contains_use(scope: Node<'_>, selected: Node<'_>) -> bool {
     }
 }
 
+fn unproven_scope(root: Node<'_>, selected: Node<'_>, source: &str) -> bool {
+    std::iter::successors(selected.parent(), Node::parent).any(|node| {
+        matches!(node.kind(), "with_statement" | "enum_body")
+            || (is_namespace(node) && namespace_can_merge(root, node, source))
+    })
+}
+
 fn shadows(node: Node<'_>, selected: Node<'_>, import: Node<'_>, source: &str, name: &str) -> bool {
+    binding_scope(node, source).is_some_and(|(binding, scope)| {
+        binding != import
+            && contains_use(scope, selected)
+            && pattern_can_name(binding, source, name, false)
+    })
+}
+
+fn binding_scope<'tree>(node: Node<'tree>, source: &str) -> Option<(Node<'tree>, Node<'tree>)> {
     let (binding, scope) = match node.kind() {
         "variable_declarator" => {
             let hoisted = node
@@ -186,9 +200,7 @@ fn shadows(node: Node<'_>, selected: Node<'_>, import: Node<'_>, source: &str, n
         }
         "assignment_expression" => {
             // The pinned TS grammar models untyped resource declarations as assignments.
-            let Some(token) = node.child(0).filter(|child| child.kind() == "using") else {
-                return false;
-            };
+            let token = node.child(0).filter(|child| child.kind() == "using")?;
             let binding = node.child_by_field_name("left").filter(|left| {
                 source
                     .get(token.end_byte()..left.start_byte())
@@ -197,9 +209,7 @@ fn shadows(node: Node<'_>, selected: Node<'_>, import: Node<'_>, source: &str, n
             (binding, enclosing_scope(node, false))
         }
         "for_in_statement" => {
-            let Some(kind) = node.child_by_field_name("kind") else {
-                return false;
-            };
+            let kind = node.child_by_field_name("kind")?;
             let scope = if kind.kind() == "var" {
                 enclosing_scope(node, true)
             } else {
@@ -237,22 +247,19 @@ fn shadows(node: Node<'_>, selected: Node<'_>, import: Node<'_>, source: &str, n
                 .find(|child| child.kind() == "identifier"),
             enclosing_scope(node, false),
         ),
-        _ => return false,
+        _ => return None,
     };
-    binding.is_some_and(|binding| {
-        binding != import
-            && scope.is_some_and(|scope| contains_use(scope, selected))
-            && pattern_can_bind(binding, source, name)
-    })
+    Some((binding?, scope?))
 }
 
-fn pattern_can_bind(node: Node<'_>, source: &str, name: &str) -> bool {
+fn pattern_can_name(node: Node<'_>, source: &str, name: &str, assignment: bool) -> bool {
     let mut pending = vec![node];
     while let Some(node) = pending.pop() {
         let field = match node.kind() {
             "identifier"
             | "type_identifier"
             | "shorthand_property_identifier_pattern"
+            | "shorthand_property_identifier"
             | "undefined" => {
                 let text = &source[node.byte_range()];
                 if text == name || text.contains('\\') {
@@ -270,8 +277,23 @@ fn pattern_can_bind(node: Node<'_>, source: &str, name: &str) -> bool {
                 );
                 continue;
             }
+            "object" | "array" | "spread_element" if assignment => {
+                pending.extend(
+                    node.named_children(&mut node.walk())
+                        .filter(|child| !child.is_extra()),
+                );
+                continue;
+            }
+            "pair" if assignment => "value",
+            "member_expression" | "subscript_expression" if assignment => continue,
             "this" | "string" => continue,
-            _ => return true,
+            _ => {
+                let Some(inner) = assignment.then(|| wrapped_expression(node)).flatten() else {
+                    return true;
+                };
+                pending.push(inner);
+                continue;
+            }
         };
         let Some(child) = node.child_by_field_name(field) else {
             return true;
@@ -279,4 +301,129 @@ fn pattern_can_bind(node: Node<'_>, source: &str, name: &str) -> bool {
         pending.push(child);
     }
     false
+}
+
+fn wrapped_expression(node: Node<'_>) -> Option<Node<'_>> {
+    let mut cursor = node.walk();
+    let mut children = node
+        .named_children(&mut cursor)
+        .filter(|child| !child.is_extra());
+    match node.kind() {
+        "parenthesized_expression"
+        | "non_null_expression"
+        | "as_expression"
+        | "satisfies_expression" => children.next(),
+        "type_assertion" => children.find(|child| child.kind() != "type_arguments"),
+        _ => None,
+    }
+}
+
+// A scope with multiple matching declarations is not a unique source binding.
+fn binding_owners<'tree>(
+    root: Node<'tree>,
+    source: &str,
+    name: &str,
+) -> HashMap<usize, Option<Node<'tree>>> {
+    let mut owners = HashMap::new();
+    for node in nodes(root) {
+        if let Some((binding, scope)) = binding_scope(node, source)
+            && pattern_can_name(binding, source, name, false)
+        {
+            owners
+                .entry(scope.id())
+                .and_modify(|owner| *owner = None)
+                .or_insert(Some(node));
+        }
+    }
+    owners
+}
+
+fn visible_binding<'tree>(
+    root: Node<'tree>,
+    reference: Node<'tree>,
+    source: &str,
+    owners: &HashMap<usize, Option<Node<'tree>>>,
+) -> Option<Node<'tree>> {
+    if unproven_scope(root, reference, source) {
+        return None;
+    }
+    std::iter::successors(Some(reference), Node::parent)
+        .find_map(|scope| {
+            contains_use(scope, reference)
+                .then(|| owners.get(&scope.id()))
+                .flatten()
+        })
+        .copied()
+        .flatten()
+}
+
+/// Resolve an identifier to the closest proven binding owner in this file.
+pub(super) fn binding_at<'tree>(
+    root: Node<'tree>,
+    reference: Node<'tree>,
+    source: &str,
+    name: &str,
+) -> Option<Node<'tree>> {
+    visible_binding(root, reference, source, &binding_owners(root, source, name))
+}
+
+fn assignment_target(node: Node<'_>) -> Option<Node<'_>> {
+    match node.kind() {
+        "assignment_expression" | "augmented_assignment_expression" => {
+            node.child_by_field_name("left")
+        }
+        "update_expression" => node.child_by_field_name("argument"),
+        "for_in_statement" if node.child_by_field_name("kind").is_none() => {
+            node.child_by_field_name("left")
+        }
+        _ => None,
+    }
+}
+
+fn possible_direct_eval(node: Node<'_>, source: &str) -> bool {
+    if node.kind() != "call_expression"
+        || node
+            .child_by_field_name("arguments")
+            .is_none_or(|args| args.kind() != "arguments")
+        || node
+            .children(&mut node.walk())
+            .any(|child| matches!(child.kind(), "?." | "optional_chain"))
+    {
+        return false;
+    }
+    let Some(mut callee) = node.child_by_field_name("function") else {
+        return false;
+    };
+    while let Some(inner) = wrapped_expression(callee) {
+        callee = inner;
+    }
+    callee.kind() == "identifier" && {
+        let text = &source[callee.byte_range()];
+        text == "eval" || text.contains('\\')
+    }
+}
+
+pub(super) fn binding_is_unwritten(
+    root: Node<'_>,
+    declaration: Node<'_>,
+    source: &str,
+    name: &str,
+) -> bool {
+    let Some((binding, scope)) = binding_scope(declaration, source) else {
+        return false;
+    };
+    let owners = binding_owners(root, source, name);
+    if source.get(binding.byte_range()) != Some(name)
+        || visible_binding(root, binding, source, &owners) != Some(declaration)
+    {
+        return false;
+    }
+    !nodes(root).any(|node| {
+        contains_use(scope, node)
+            && (assignment_target(node)
+                .is_some_and(|target| pattern_can_name(target, source, name, true))
+                || possible_direct_eval(node, source))
+            && visible_binding(root, node, source, &owners)
+                .is_none_or(|written| written == declaration)
+    })
 }

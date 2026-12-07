@@ -753,6 +753,50 @@ class Continuation(unittest.TestCase):
                 (root/'state.ts').write_text('export function make() { return { broken')
                 self.assertNotIn('continuations', server.result('search_code', query)['structuredContent'])
 
+    def test_direct_eval_cannot_prove_returned_callable(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/'panel.tsx').write_text("import { make } from './state';\n"
+                                         "const ui = make();\n"
+                                         "<button onClick={() => ui.act()}/>;\n")
+            factory = ("export function make() {\n"
+                       " function execute() { return 'original'; }\n"
+                       " function replacement() { return 'replacement'; }\n"
+                       " return { act: execute };\n}\n")
+            cases = [
+                factory.replace(' return {', " eval('execute = replacement');\n return {"),
+                factory.replace(' return {', " (eval)('execute = replacement');\n return {"),
+                factory + "function replacement() { return { act: () => 'replacement' }; }\n"
+                          "eval('make = replacement');\n",
+            ]
+            with Stdio(BINARY, folder, dict(os.environ, ASTROGRAPH_NO_CACHE='1')) as server:
+                for source in cases:
+                    with self.subTest(source=source):
+                        (root/'state.ts').write_text(source)
+                        imported = server.call('follow_import', dict(path='panel.tsx', name='make', use_line=2))
+                        self.assertEqual(imported['status'], 'resolved')
+                        self.assertNotIn('returned_object', imported)
+                        result = server.call('read_source', dict(path='panel.tsx', start_line=3, end_line=3, max_result_bytes=4000))
+                        self.assertFalse(any('member_target' in row for row in result.get('verified_handlers', [])))
+
+    def test_prototype_setter_cannot_prove_returned_callable(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/'panel.tsx').write_text("import { make } from './state';\n"
+                                         "const ui = make();\n"
+                                         "<button onClick={() => ui.__proto__()}/>;\n")
+            (root/'state.ts').write_text("export function make() {\n"
+                                        " function execute() { return 'original'; }\n"
+                                        " function replacement() { return 'replacement'; }\n"
+                                        " Object.defineProperty(execute, '__proto__', { value: replacement });\n"
+                                        " return { '__proto__': execute };\n}\n")
+            with Stdio(BINARY, folder, dict(os.environ, ASTROGRAPH_NO_CACHE='1')) as server:
+                imported = server.call('follow_import', dict(path='panel.tsx', name='make', use_line=2))
+                self.assertEqual(imported['status'], 'resolved')
+                self.assertNotIn('returned_object', imported)
+                result = server.call('read_source', dict(path='panel.tsx', start_line=3, end_line=3, max_result_bytes=4000))
+                self.assertFalse(any('member_target' in row for row in result.get('verified_handlers', [])))
+
     def test_ordinary_import_return_abstains_on_unsupported_or_ambiguous_source(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
