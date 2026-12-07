@@ -1997,6 +1997,51 @@ class WorktreeSearchTests(unittest.TestCase):
             self.assertEqual(span, expected[hit["path"]])
             self.assertEqual(hit["excerpt"].encode(), span)
 
+    def test_explicit_declaration_index_preparation(self):
+        cache = self.left.with_name("prepared-cache")
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE="0", ASTROGRAPH_CACHE_DIR=str(cache),
+                   ASTROGRAPH_INDEX_STATS="1")
+        ts_excerpt = 'function price() { return "pære" }'.encode()
+        python_excerpt = b'def price():\n    return "python"'
+        for root in (self.left, self.right):
+            (root / "handler.ts").write_bytes("// café\r\nexport ".encode() + ts_excerpt + b"\r\n")
+            (root / "invoice.py").write_bytes(python_excerpt + b"\n")
+            (root / ".ignore").write_text("decoy.py\n")
+            (root / "decoy.py").write_text("def price(): return 'decoy'\n")
+
+        def prepare(root, **overrides):
+            result = subprocess.run([self.binary, "prepare-index", "--root", root], check=True,
+                                    capture_output=True, timeout=15, env=dict(env, **overrides))
+            return json.loads(result.stdout)
+
+        def check(root, expected):
+            cli = subprocess.run([self.binary, "search", "price", "--mode", "declarations",
+                                  "--root", root], check=True, capture_output=True, timeout=15, env=env)
+            self.assertIn(b"parsed=0 reused=2", cli.stderr)
+            hits = json.loads(cli.stdout)["hits"]
+            self.assertEqual({hit["path"]: hit["excerpt"].encode() for hit in hits}, expected)
+            self.assert_indexed_scan(root, cache, expected)
+
+        disabled = prepare(self.left, ASTROGRAPH_NO_CACHE="1")
+        self.assertEqual((disabled["status"], disabled["written"]), ("unavailable", 0))
+        self.assertFalse(cache.exists())
+        original = prepare(self.left)
+        self.assertEqual((original["status"], original["written"], original["reused"]),
+                         ("complete", 2, 0))
+
+        invoice = self.right / "invoice.py"
+        before = invoice.stat()
+        changed_excerpt = python_excerpt.replace(b"python", b"edited")
+        invoice.write_bytes(changed_excerpt + b"\n")
+        os.utime(invoice, ns=(before.st_atime_ns, before.st_mtime_ns))
+        after = invoice.stat()
+        self.assertEqual((before.st_size, before.st_mtime_ns), (after.st_size, after.st_mtime_ns))
+        edited = prepare(self.right)
+        self.assertEqual((edited["status"], edited["written"], edited["reused"]),
+                         ("complete", 1, 1))
+        check(self.right, {"handler.ts": ts_excerpt, "invoice.py": changed_excerpt})
+        check(self.left, {"handler.ts": ts_excerpt, "invoice.py": python_excerpt})
+
     def test_default_cache_and_scan_only(self):
         profile = self.left.with_name("profile")
         profile.mkdir()

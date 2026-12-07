@@ -1,0 +1,53 @@
+use crate::{declarations, index, search, walker};
+use serde_json::json;
+use std::path::Path;
+
+const MAX_ENTRIES: usize = 4096;
+const MAX_BYTES: usize = 8 * 1024 * 1024;
+
+pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
+    if !index::enabled() {
+        return Ok(
+            json!({"status":"unavailable","source_coverage":"partial","reason":"cache disabled","reused":0,"written":0,"unprepared":0}),
+        );
+    }
+    let Some(db) = index::Index::declarations(root, true) else {
+        return Ok(
+            json!({"status":"unavailable","source_coverage":"partial","reason":"cache storage unavailable","reused":0,"written":0,"unprepared":0}),
+        );
+    };
+    let (paths, mut partial) = walker::discover_bounded(root, MAX_ENTRIES)
+        .map_err(|error| format!("preparing declaration index: {error}"))?;
+    let mut bytes = 0;
+    let mut reused = 0;
+    let mut written = 0;
+    let mut unprepared = 0;
+    for path in paths {
+        let syntax = declarations::source_type(&path);
+        if syntax.is_none() && !declarations::is_python(&path) {
+            continue;
+        }
+        let Some(source) = search::read_source(root, &path) else {
+            partial = true;
+            unprepared += 1;
+            continue;
+        };
+        if bytes + source.len() > MAX_BYTES {
+            partial = true;
+            unprepared += 1;
+            continue;
+        }
+        bytes += source.len();
+        match declarations::prepare_record(&db, &source, syntax) {
+            declarations::PrepareRecord::Reused => reused += 1,
+            declarations::PrepareRecord::Written => written += 1,
+            declarations::PrepareRecord::Unprepared => {
+                partial = true;
+                unprepared += 1;
+            }
+        }
+    }
+    Ok(
+        json!({"status":if partial {"partial"} else {"complete"},"source_coverage":if partial {"partial"} else {"complete"},"reused":reused,"written":written,"unprepared":unprepared}),
+    )
+}

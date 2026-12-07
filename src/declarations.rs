@@ -56,7 +56,7 @@ fn extract_projected<'e>(
     registered::extract(source, syntax, collect_spans, emit)
 }
 
-fn is_python(path: &Path) -> bool {
+pub(crate) fn is_python(path: &Path) -> bool {
     path.extension()
         .is_some_and(|ext| ext.eq_ignore_ascii_case("py"))
 }
@@ -174,6 +174,28 @@ pub(crate) fn populate(index: &crate::index::Index, source: &str, syntax: Option
         &index.key(syntax, source),
         &extract_source(source, syntax, true),
     );
+}
+
+pub(crate) enum PrepareRecord {
+    Reused,
+    Written,
+    Unprepared,
+}
+
+pub(crate) fn prepare_record(
+    index: &crate::index::Index,
+    source: &str,
+    syntax: Option<Dialect>,
+) -> PrepareRecord {
+    let key = index.key(syntax, source);
+    match index.read::<Declarations>(&key) {
+        Some(Some(_)) => PrepareRecord::Reused,
+        Some(None) => PrepareRecord::Unprepared,
+        None => match extract_source(source, syntax, true) {
+            Some(records) if index.write_checked(&key, &records) => PrepareRecord::Written,
+            _ => PrepareRecord::Unprepared,
+        },
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]

@@ -8,6 +8,7 @@ mod file_outline;
 mod index;
 mod local_import;
 mod module_importers;
+mod prepare_index;
 mod response;
 mod search;
 mod selection;
@@ -42,7 +43,8 @@ fn main() -> ExitCode {
                 | "trace-call-path"
                 | "compare-call-chain"
                 | "changed-symbols"
-                | "find-call-impact"),
+                | "find-call-impact"
+                | "prepare-index"),
             ),
             rest,
         ) => match direct_cli::run(cmd, rest) {
