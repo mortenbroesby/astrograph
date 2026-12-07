@@ -277,6 +277,56 @@ class WorktreeSearchTests(unittest.TestCase):
             (self.right / path).write_bytes(b"// shift\n" + before)
             self.assertEqual(right.call("compare_call_chain", args)["changes"], [])
 
+    def test_changed_symbols_are_versioned_and_owner_matched(self):
+        changes = Path(__file__).resolve().parents[2] / "openspec" / "changes"
+        fixture_path = changes / "compare-changed-symbols" / "baseline.json"
+        if not fixture_path.is_file():
+            fixture_path, = (changes / "archive").glob("*-compare-changed-symbols/baseline.json")
+        frozen = json.loads(fixture_path.read_text(encoding="utf-8"))
+        fixture = frozen["files"]["quote.py"]
+        path = "quote.py"
+        (self.left / path).write_text(fixture["before"], encoding="utf-8")
+        git(self.left, "add", ".")
+        git(self.left, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "-qm", "Pin changed-symbol baseline")
+        revision = subprocess.check_output(["git", "-C", self.left, "rev-parse", "HEAD"], text=True).strip()
+        git(self.right, "reset", "--hard", revision)
+        (self.right / path).write_text(fixture["after"], encoding="utf-8")
+
+        def cli(root):
+            return json.loads(subprocess.check_output(
+                [self.binary, "changed-symbols", path, "--root", root], timeout=15))
+
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            args = dict(repo=str(self.right), path=path)
+            value = right.call("compare_changed_symbols", args)
+            self.assertEqual(value, cli(self.right))
+            self.assertEqual(value["before_revision"], revision)
+            self.assertNotEqual(value["before_source_identity"], value["after_source_identity"])
+            self.assertEqual(left.call("compare_changed_symbols", dict(args, repo=str(self.left)))["changes"], [])
+            observed = {(row["kind"], row["owner"], row["name"]): row for row in value["changes"]}
+            self.assertEqual(set(observed), {
+                ("modified", "LiveQuote", "amount"),
+                ("removed", None, "legacy_total"),
+                ("added", None, "current_total"),
+            })
+            for row in value["changes"]:
+                for version in ("before", "after"):
+                    evidence = row.get(version)
+                    if evidence is not None:
+                        source = fixture[version]
+                        self.assertEqual(source.encode()[evidence["start_byte"]:evidence["end_byte"]],
+                                         evidence["excerpt"].encode())
+            for limit in (320, 1000):
+                bounded = right.result("compare_changed_symbols", dict(args, max_result_bytes=limit))
+                self.assertLessEqual(len(json.dumps(bounded, separators=(",", ":")).encode()), limit)
+                limited = json.loads(bounded["content"][0]["text"])
+                self.assertTrue(limited["budget_truncated"])
+                self.assertEqual(limited["source_coverage"], "partial")
+                self.assertEqual(limited["changes"], value["changes"][:len(limited["changes"])])
+            (self.right / path).write_text("# shift\n" + fixture["before"], encoding="utf-8")
+            self.assertEqual(right.call("compare_changed_symbols", args)["changes"], [])
+
     def test_exact_callee_selection_freshness_in_linked_worktrees(self):
         receiver_write = 'eval("ui.act = replacement");'
         padding = '/*' + ' ' * (len(receiver_write) - 4) + '*/'

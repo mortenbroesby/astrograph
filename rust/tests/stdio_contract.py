@@ -291,6 +291,22 @@ def check_contract(binary):
             "additionalProperties": False,
         },
     }
+    changed_symbols_tool = actual["schemas"].pop("compare_changed_symbols")
+    assert changed_symbols_tool == {
+        "name": "compare_changed_symbols",
+        "annotations": range_tool["annotations"],
+        "description": "Compare supported named TypeScript and Python functions and direct Python methods in one tracked file between local HEAD and live bytes. Reports exact added, removed and modified declaration evidence, including owners, source identities, ambiguity and bounded omissions.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo": {"type": "string", "minLength": 1, "maxLength": 4096},
+                "path": {"type": "string", "minLength": 1, "maxLength": 512},
+                "max_result_bytes": {"type": "integer", "minimum": 320, "maximum": 4294967295, "default": 16384},
+            },
+            "required": ["repo", "path"],
+            "additionalProperties": False,
+        },
+    }
     # Freeze all incoming observations while checking the additive outgoing schema.
     hierarchy = actual["schemas"]["get_call_hierarchy"]
     prior = expected["schemas"]["get_call_hierarchy"]

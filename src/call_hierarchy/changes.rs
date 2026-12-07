@@ -1,15 +1,12 @@
 //! Compare verified, reachable edges in one file before and after a local edit.
 
 use super::{Edge, File, ScanBudget, analyze_mode, source_extension};
-use crate::{local_import, response, search};
+use crate::{committed_source, local_import, response, search};
 use serde_json::{Value, json};
 use std::{
     collections::{BTreeMap, BTreeSet},
     path::{Component, Path, PathBuf},
-    process::Command,
 };
-
-const MAX_SOURCE: usize = 512 * 1024;
 
 fn valid_path(path: &Path) -> bool {
     !path.as_os_str().is_empty()
@@ -17,67 +14,6 @@ fn valid_path(path: &Path) -> bool {
             .components()
             .all(|component| matches!(component, Component::Normal(_)))
         && source_extension(path)
-}
-
-fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
-    let output = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .env_remove("GIT_DIR")
-        .env_remove("GIT_COMMON_DIR")
-        .env_remove("GIT_WORK_TREE")
-        .env_remove("GIT_OBJECT_DIRECTORY")
-        .env_remove("GIT_ALTERNATE_OBJECT_DIRECTORIES")
-        .env("GIT_NO_REPLACE_OBJECTS", "1")
-        .env("GIT_NO_LAZY_FETCH", "1")
-        .args(args)
-        .output()
-        .map_err(|error| format!("git: {error}"))?;
-    if !output.status.success() {
-        return Err("committed source is unavailable".into());
-    }
-    Ok(output.stdout)
-}
-
-fn committed_source(root: &Path, path: &Path) -> Result<(String, String), String> {
-    let top = git(root, &["rev-parse", "--show-toplevel"])?;
-    if std::str::from_utf8(top.strip_suffix(b"\n").unwrap_or(&top))
-        .ok()
-        .map(Path::new)
-        != Some(root)
-    {
-        return Err("root must identify the active Git checkout".into());
-    }
-    let revision = String::from_utf8(git(root, &["rev-parse", "--verify", "HEAD^{commit}"])?)
-        .map_err(|_| "invalid committed revision")?
-        .trim()
-        .to_owned();
-    let literal = format!(":(literal){}", path.display());
-    let info = git(
-        root,
-        &["ls-tree", "--full-tree", "-z", &revision, "--", &literal],
-    )?;
-    let header = info.split(|byte| *byte == b'\t').next().unwrap_or_default();
-    let header = std::str::from_utf8(header).map_err(|_| "invalid committed source")?;
-    let mut fields = header.split_whitespace();
-    if !matches!(fields.next(), Some("100644" | "100755")) || fields.next() != Some("blob") {
-        return Err("committed source is missing or is not a regular file".into());
-    }
-    let object = fields.next().ok_or("invalid committed file object")?;
-    let length = String::from_utf8(git(root, &["cat-file", "-s", object])?)
-        .map_err(|_| "invalid committed file size")?
-        .trim()
-        .parse::<usize>()
-        .map_err(|_| "invalid committed file size")?;
-    if length > MAX_SOURCE {
-        return Err("committed source exceeds the source bound".into());
-    }
-    let bytes = git(root, &["cat-file", "blob", object])?;
-    if bytes.len() != length || bytes.contains(&0) {
-        return Err("committed source is invalid".into());
-    }
-    let source = String::from_utf8(bytes).map_err(|_| "committed source is not UTF-8")?;
-    Ok((revision, source))
 }
 
 fn analyze(root: &Path, path: &Path, source: String) -> Result<File, String> {
@@ -278,7 +214,7 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         .and_then(Value::as_str)
         .filter(|name| !name.is_empty() && name.chars().count() <= 512)
         .ok_or("expected entry")?;
-    let (revision, before_source) = committed_source(root, &path)?;
+    let (revision, before_source) = committed_source::read(root, &path)?;
     let after_source = search::read_source(root, &path)
         .ok_or("current source is missing, invalid or unsupported")?;
     let before = analyze(root, &path, before_source)?;
