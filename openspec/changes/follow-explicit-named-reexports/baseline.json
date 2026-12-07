@@ -1,0 +1,289 @@
+{
+  "candidate": "8940dce447704c8bfa97341f59f401aede6b9852",
+  "provenance": "Original synthetic fixture written for this product delivery.",
+  "sources": {
+    "core.ts": "export function computeTotal() { return 'core'; }\n",
+    "replacement.ts": "export function computeTotal() { return 'replacement'; }\n",
+    "direct.ts": "import { computeTotal as finish } from './core';\nexport function submit() { return finish(); }\n",
+    "entry.ts": "import { settleOrder as finish } from './billing';\nexport function submit() { return finish(); }\n",
+    "billing.ts": "export { computeTotal as settleOrder } from './core';\n"
+  },
+  "observations": {
+    "original": {
+      "direct.ts": {
+        "import_result": {
+          "destination": {
+            "end_byte": 49,
+            "end_line": 1,
+            "excerpt": "function computeTotal() { return 'core'; }",
+            "path": "core.ts",
+            "start_byte": 7,
+            "start_line": 1
+          },
+          "import": {
+            "end_byte": 48,
+            "end_line": 1,
+            "excerpt": "import { computeTotal as finish } from './core';",
+            "path": "direct.ts",
+            "start_byte": 0,
+            "start_line": 1
+          },
+          "kind": "import",
+          "status": "resolved"
+        },
+        "callee_result": {
+          "call_count": 1,
+          "callees": [
+            {
+              "call_site": {
+                "end_byte": 91,
+                "end_line": 2,
+                "excerpt": "finish()",
+                "path": "direct.ts",
+                "start_byte": 83,
+                "start_line": 2
+              },
+              "destination": {
+                "end_byte": 49,
+                "end_line": 1,
+                "excerpt": "function computeTotal() { return 'core'; }",
+                "path": "core.ts",
+                "start_byte": 7,
+                "start_line": 1
+              },
+              "status": "resolved"
+            }
+          ],
+          "coverage": "supported_subset",
+          "depth": 1,
+          "depth_reached": 1,
+          "direction": "callees",
+          "limits": [
+            "Unwritten JS/TS named function bindings (excluding shared parameters with mapped arguments); named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+            "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+            "Deferred instance-field values have no supported named caller; namespace members are not module exports; explicit JS imports from TypeScript with competing typed sources and extensionless imports with competing declaration files are unresolved",
+            "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+            "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+            "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+            "Partial coverage when analysis reaches its scan budget: 4 million AST visits, 16 importer directories requiring config validation, 32,768 directory entries for import uniqueness, 16,384 candidate edges, 1 MiB of retained caller labels, or 1,024 bytes per caller label",
+            "Files are read live and rechecked before publication; concurrent edits can require a retry"
+          ],
+          "skipped_files": [],
+          "source": {
+            "end_byte": 94,
+            "end_line": 2,
+            "excerpt": "function submit() { return finish(); }",
+            "path": "direct.ts",
+            "start_byte": 56,
+            "start_line": 2
+          },
+          "symbol": {
+            "file": "direct.ts",
+            "id": "direct.ts::submit#function",
+            "name": "submit"
+          }
+        }
+      },
+      "entry.ts": {
+        "import_result": {
+          "import": {
+            "end_byte": 50,
+            "end_line": 1,
+            "excerpt": "import { settleOrder as finish } from './billing';",
+            "path": "entry.ts",
+            "start_byte": 0,
+            "start_line": 1
+          },
+          "kind": "import",
+          "reason": "destination not uniquely confirmed",
+          "status": "unresolved"
+        },
+        "callee_result": {
+          "call_count": 1,
+          "callees": [
+            {
+              "call_site": {
+                "end_byte": 93,
+                "end_line": 2,
+                "excerpt": "finish()",
+                "path": "entry.ts",
+                "start_byte": 85,
+                "start_line": 2
+              },
+              "reason": "destination is unavailable, unsupported or ambiguous",
+              "status": "unresolved"
+            }
+          ],
+          "coverage": "supported_subset",
+          "depth": 1,
+          "depth_reached": 1,
+          "direction": "callees",
+          "limits": [
+            "Unwritten JS/TS named function bindings (excluding shared parameters with mapped arguments); named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+            "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+            "Deferred instance-field values have no supported named caller; namespace members are not module exports; explicit JS imports from TypeScript with competing typed sources and extensionless imports with competing declaration files are unresolved",
+            "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+            "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+            "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+            "Partial coverage when analysis reaches its scan budget: 4 million AST visits, 16 importer directories requiring config validation, 32,768 directory entries for import uniqueness, 16,384 candidate edges, 1 MiB of retained caller labels, or 1,024 bytes per caller label",
+            "Files are read live and rechecked before publication; concurrent edits can require a retry"
+          ],
+          "skipped_files": [],
+          "source": {
+            "end_byte": 96,
+            "end_line": 2,
+            "excerpt": "function submit() { return finish(); }",
+            "path": "entry.ts",
+            "start_byte": 58,
+            "start_line": 2
+          },
+          "symbol": {
+            "file": "entry.ts",
+            "id": "entry.ts::submit#function",
+            "name": "submit"
+          }
+        }
+      }
+    },
+    "edited": {
+      "direct.ts": {
+        "import_result": {
+          "destination": {
+            "end_byte": 49,
+            "end_line": 1,
+            "excerpt": "function computeTotal() { return 'core'; }",
+            "path": "core.ts",
+            "start_byte": 7,
+            "start_line": 1
+          },
+          "import": {
+            "end_byte": 48,
+            "end_line": 1,
+            "excerpt": "import { computeTotal as finish } from './core';",
+            "path": "direct.ts",
+            "start_byte": 0,
+            "start_line": 1
+          },
+          "kind": "import",
+          "status": "resolved"
+        },
+        "callee_result": {
+          "call_count": 1,
+          "callees": [
+            {
+              "call_site": {
+                "end_byte": 91,
+                "end_line": 2,
+                "excerpt": "finish()",
+                "path": "direct.ts",
+                "start_byte": 83,
+                "start_line": 2
+              },
+              "destination": {
+                "end_byte": 49,
+                "end_line": 1,
+                "excerpt": "function computeTotal() { return 'core'; }",
+                "path": "core.ts",
+                "start_byte": 7,
+                "start_line": 1
+              },
+              "status": "resolved"
+            }
+          ],
+          "coverage": "supported_subset",
+          "depth": 1,
+          "depth_reached": 1,
+          "direction": "callees",
+          "limits": [
+            "Unwritten JS/TS named function bindings (excluding shared parameters with mapped arguments); named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+            "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+            "Deferred instance-field values have no supported named caller; namespace members are not module exports; explicit JS imports from TypeScript with competing typed sources and extensionless imports with competing declaration files are unresolved",
+            "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+            "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+            "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+            "Partial coverage when analysis reaches its scan budget: 4 million AST visits, 16 importer directories requiring config validation, 32,768 directory entries for import uniqueness, 16,384 candidate edges, 1 MiB of retained caller labels, or 1,024 bytes per caller label",
+            "Files are read live and rechecked before publication; concurrent edits can require a retry"
+          ],
+          "skipped_files": [],
+          "source": {
+            "end_byte": 94,
+            "end_line": 2,
+            "excerpt": "function submit() { return finish(); }",
+            "path": "direct.ts",
+            "start_byte": 56,
+            "start_line": 2
+          },
+          "symbol": {
+            "file": "direct.ts",
+            "id": "direct.ts::submit#function",
+            "name": "submit"
+          }
+        }
+      },
+      "entry.ts": {
+        "import_result": {
+          "import": {
+            "end_byte": 50,
+            "end_line": 1,
+            "excerpt": "import { settleOrder as finish } from './billing';",
+            "path": "entry.ts",
+            "start_byte": 0,
+            "start_line": 1
+          },
+          "kind": "import",
+          "reason": "destination not uniquely confirmed",
+          "status": "unresolved"
+        },
+        "callee_result": {
+          "call_count": 1,
+          "callees": [
+            {
+              "call_site": {
+                "end_byte": 93,
+                "end_line": 2,
+                "excerpt": "finish()",
+                "path": "entry.ts",
+                "start_byte": 85,
+                "start_line": 2
+              },
+              "reason": "destination is unavailable, unsupported or ambiguous",
+              "status": "unresolved"
+            }
+          ],
+          "coverage": "supported_subset",
+          "depth": 1,
+          "depth_reached": 1,
+          "direction": "callees",
+          "limits": [
+            "Unwritten JS/TS named function bindings (excluding shared parameters with mapped arguments); named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+            "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+            "Deferred instance-field values have no supported named caller; namespace members are not module exports; explicit JS imports from TypeScript with competing typed sources and extensionless imports with competing declaration files are unresolved",
+            "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
+            "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
+            "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
+            "Partial coverage when analysis reaches its scan budget: 4 million AST visits, 16 importer directories requiring config validation, 32,768 directory entries for import uniqueness, 16,384 candidate edges, 1 MiB of retained caller labels, or 1,024 bytes per caller label",
+            "Files are read live and rechecked before publication; concurrent edits can require a retry"
+          ],
+          "skipped_files": [],
+          "source": {
+            "end_byte": 96,
+            "end_line": 2,
+            "excerpt": "function submit() { return finish(); }",
+            "path": "entry.ts",
+            "start_byte": 58,
+            "start_line": 2
+          },
+          "symbol": {
+            "file": "entry.ts",
+            "id": "entry.ts::submit#function",
+            "name": "submit"
+          }
+        }
+      }
+    }
+  },
+  "independent_expected_destination": {
+    "original": "core.ts",
+    "edited": "replacement.ts"
+  }
+}

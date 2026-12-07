@@ -176,8 +176,15 @@ As a developer who edits a known call chain, I can see the added, removed and re
 
 As a developer who edits Python or TypeScript, I can see which named implementations changed and inspect exact evidence from each version.
 
-- [x] Reproduce the gap. Current adapters return exact symbol evidence per snapshot. A developer must compare separate searches to tell which named implementations changed. [Baseline](../compare-changed-symbols/baseline.json)
-- [ ] Find changed Python and TypeScript functions and supported methods after a local edit. [Changed symbol tasks](../compare-changed-symbols/tasks.md)
+- [x] Reproduce the gap. Current adapters return exact symbol evidence per snapshot. A developer must compare separate searches to tell which named implementations changed. [Baseline](../archive/2026-12-07-compare-changed-symbols/baseline.json)
+- [x] Find changed Python and TypeScript functions and supported methods after a local edit. [Merged replay](../archive/2026-12-07-compare-changed-symbols/tasks.md)
+
+## 20. Follow a verified function through an explicit re-export
+
+As a developer following a named function, I can inspect its current implementation even when an intermediate module exports it under another name.
+
+- [x] Reproduce the gap. A direct named import resolves to its exact implementation. An otherwise equivalent call through one explicit relative named re-export stays unresolved in both linked checkouts. [Baseline](../follow-explicit-named-reexports/baseline.json)
+- [ ] Follow a verified named function through one explicit relative re-export. [Named re-export tasks](../follow-explicit-named-reexports/tasks.md)
 
 ## Controlled coding outcomes
 

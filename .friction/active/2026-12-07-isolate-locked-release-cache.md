@@ -24,3 +24,7 @@ Reusing a mutable shared registry creates a dependency on cache persistence betw
 ## Improvement and validation
 
 When a locked replay reports a missing crate or manifest, keep the same revision and retry in task-local Cargo storage after a locked fetch. Measure retry time and storage cost before changing the default registry policy.
+
+## Recurrence on #587
+
+The native implementer could not build offline because its Cargo registry lacked the locked `unicode-id-start v1.5.0` package. The isolated registry prepared for the earlier importer replay already contained the locked dependency. Reusing that registry let the owner build the draft and expose two compile errors before any candidate was submitted. The corrected candidate and merged replay built from the same lockfile. No owner intervention or gate change was required. [#587](https://github.com/mortenbroesby/astrograph/pull/587)

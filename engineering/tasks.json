@@ -4375,11 +4375,11 @@
       "Run the installed candidate CLI and MCP replay and existing verified symbol search, outline and call-chain controls. Pin the exact additive native tool schema and retain the other frozen observations."
     ],
     "specs": [
-      "openspec/changes/compare-changed-symbols/proposal.md",
-      "openspec/changes/compare-changed-symbols/design.md",
-      "openspec/changes/compare-changed-symbols/tasks.md",
-      "openspec/changes/compare-changed-symbols/specs/changed-symbols/spec.md",
-      "openspec/changes/compare-changed-symbols/baseline.json"
+      "openspec/changes/archive/2026-12-07-compare-changed-symbols/proposal.md",
+      "openspec/changes/archive/2026-12-07-compare-changed-symbols/design.md",
+      "openspec/changes/archive/2026-12-07-compare-changed-symbols/tasks.md",
+      "openspec/changes/archive/2026-12-07-compare-changed-symbols/specs/changed-symbols/spec.md",
+      "openspec/changes/archive/2026-12-07-compare-changed-symbols/baseline.json"
     ],
     "write_roots": [
       "src/main.rs",
@@ -4392,6 +4392,45 @@
       "src/declarations.rs",
       "src/changed_symbols.rs",
       "rust/tests/stdio_contract.py",
+      "rust/tests/worktrees.py",
+      "docs/cli.md",
+      "docs/retrieval.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "follow-explicit-named-reexports",
+    "status": "approved",
+    "depends_on": [
+      "compare-changed-symbols"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Follow one named function through an intermediate module",
+      "observed_gap": "A direct named import resolves to its exact implementation. An otherwise equivalent call through one explicit relative named re-export stays unresolved in both linked checkouts.",
+      "developer_benefit": "Follow a verified named function through one explicit relative re-export.",
+      "priority": "P1 verified cross-file navigation and grounded traversal."
+    },
+    "goal": "Follow one verified explicit relative TypeScript named re-export from the existing CLI and MCP import operation and MCP direct call evidence.",
+    "acceptance": [
+      "On the frozen original and edited fixture, confirm the verified final declaration identity through the renamed import and renamed export. Preserve exact call or import, intermediate export and final declaration evidence. Keep the existing direct control correct.",
+      "Verify linked-checkout isolation after editing the intermediate export. Reject shadowed use, duplicates, competing destinations, wildcard and type-only bindings, cycles and additional intermediate hops with explicit uncertainty. Retain the existing source and serialized result bounds.",
+      "Run the installed candidate CLI and MCP replay and existing verified caller, callee and import controls. Preserve the existing native tool schemas and frozen observations."
+    ],
+    "specs": [
+      "openspec/changes/follow-explicit-named-reexports/proposal.md",
+      "openspec/changes/follow-explicit-named-reexports/design.md",
+      "openspec/changes/follow-explicit-named-reexports/tasks.md",
+      "openspec/changes/follow-explicit-named-reexports/specs/explicit-named-reexports/spec.md",
+      "openspec/changes/follow-explicit-named-reexports/baseline.json"
+    ],
+    "write_roots": [
+      "src/local_import.rs",
+      "src/local_import/",
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/",
+      "src/response.rs",
       "rust/tests/worktrees.py",
       "docs/cli.md",
       "docs/retrieval.md"
