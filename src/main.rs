@@ -38,6 +38,7 @@ fn main() -> ExitCode {
                 | "find-references"
                 | "find-module-importers"
                 | "trace-call-path"
+                | "compare-call-chain"
                 | "find-call-impact"),
             ),
             rest,

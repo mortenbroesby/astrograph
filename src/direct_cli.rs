@@ -13,6 +13,7 @@ Usage: astrograph COMMAND [OPTIONS]
   find-declaration PATH NAME    Find an exact declared name in a literal TS/TSX or Python path
   find-call-impact TARGET       Find upstream callers within two verified call hops
   trace-call-path SOURCE TARGET Trace a verified JS/TS path between symbol IDs
+  compare-call-chain PATH ENTRY Compare a verified same-file call chain with HEAD
   find-references PATH NAME     Find verified JS/TS uses of a named function
   find-module-importers PATH    Find verified direct importers of a module
   outline-file PATH             Outline JS/TS or Python declarations and class methods
@@ -86,6 +87,10 @@ enum Retrieval {
         target: String,
         #[arg(long, default_value_t = 4, value_parser = value_parser!(u32).range(1..=8))]
         max_depth: u32,
+    },
+    CompareCallChain {
+        path: PathBuf,
+        entry: String,
     },
     FindReferences {
         path: PathBuf,
@@ -228,6 +233,17 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
                 args["max_result_bytes"] = budget.into();
             }
             crate::call_hierarchy::verified_call_path::lookup(&root, &args, false)?
+        }
+        Retrieval::CompareCallChain { path, entry } => {
+            if limit.is_some() {
+                return Err("--limit does not apply to call-chain comparison".into());
+            }
+            let mut args =
+                serde_json::json!({"repo": root.to_str(), "path": path.to_str(), "entry": entry});
+            if let Some(budget) = budget {
+                args["max_result_bytes"] = budget.into();
+            }
+            crate::call_hierarchy::changes::lookup(&root, &args, false)?
         }
         Retrieval::FindReferences { path, name } => {
             if limit.is_some() {

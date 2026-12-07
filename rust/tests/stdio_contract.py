@@ -274,6 +274,23 @@ def check_contract(binary):
             "additionalProperties": False,
         },
     }
+    comparison_tool = actual["schemas"].pop("compare_call_chain")
+    assert comparison_tool == {
+        "name": "compare_call_chain",
+        "annotations": range_tool["annotations"],
+        "description": "Compare one bounded, verified same-file JS/TS call chain from a uniquely selected entry between the committed local HEAD and current source. Reports exact versioned evidence for added, removed and unambiguous return redirects; coordinate-only shifts are unchanged. Baseline identity, current freshness, unsupported analysis and invalid evidence are explicit.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo": {"type": "string", "minLength": 1, "maxLength": 4096},
+                "path": {"type": "string", "minLength": 1, "maxLength": 512},
+                "entry": {"type": "string", "minLength": 1, "maxLength": 512},
+                "max_result_bytes": {"type": "integer", "minimum": 320, "maximum": 4294967295, "default": 16384},
+            },
+            "required": ["repo", "path", "entry"],
+            "additionalProperties": False,
+        },
+    }
     # Freeze all incoming observations while checking the additive outgoing schema.
     hierarchy = actual["schemas"]["get_call_hierarchy"]
     prior = expected["schemas"]["get_call_hierarchy"]

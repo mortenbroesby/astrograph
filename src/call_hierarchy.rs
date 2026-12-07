@@ -7,6 +7,7 @@ use std::{
     rc::Rc,
 };
 
+pub(crate) mod changes;
 #[path = "verified_call_path.rs"]
 pub(crate) mod verified_call_path;
 
@@ -29,6 +30,7 @@ struct Function {
     span: Span,
     exported: bool,
     supported: bool,
+    top_level: bool,
 }
 impl Function {
     fn has_name(&self, source: &str, name: &str) -> bool {
@@ -49,6 +51,7 @@ struct Reference {
 struct Edge {
     caller: Caller,
     call: Span,
+    role: &'static str,
     target: Option<Rc<Target>>,
 }
 struct Caller {
@@ -59,6 +62,7 @@ struct Target {
     path: Rc<Path>,
     name: String,
     via_import: bool,
+    top_level: bool,
     declaration: Option<Span>,
     import: Option<Span>,
 }

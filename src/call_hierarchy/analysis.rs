@@ -229,6 +229,7 @@ fn add_import(
                     path: Rc::clone(&destination),
                     name: name.into_owned(),
                     via_import: true,
+                    top_level: false,
                     declaration: None,
                     import: Some(span(node)),
                 }),
@@ -366,6 +367,47 @@ fn caller(
     Ok(None)
 }
 
+fn top_level_function(node: Node<'_>) -> bool {
+    matches!(
+        node.kind(),
+        "function_declaration" | "generator_function_declaration"
+    ) && node.parent().is_some_and(|parent| {
+        parent.kind() == "program"
+            || (parent.kind() == "export_statement"
+                && parent
+                    .parent()
+                    .is_some_and(|outer| outer.kind() == "program"))
+    })
+}
+
+fn call_role(call: Node<'_>) -> &'static str {
+    let Some(parent) = call.parent() else {
+        return "unsupported";
+    };
+    let Some(block) = parent
+        .parent()
+        .filter(|node| node.kind() == "statement_block")
+    else {
+        return "unsupported";
+    };
+    let Some(function) = block.parent().filter(|node| {
+        matches!(
+            node.kind(),
+            "function_declaration" | "generator_function_declaration"
+        )
+    }) else {
+        return "unsupported";
+    };
+    if !top_level_function(function) || parent.named_child(0) != Some(call) {
+        return "unsupported";
+    }
+    match parent.kind() {
+        "return_statement" => "return",
+        "expression_statement" => "statement",
+        _ => "unsupported",
+    }
+}
+
 pub(super) fn analyze_mode(
     root: &Path,
     path: &Path,
@@ -442,6 +484,7 @@ pub(super) fn analyze_mode(
                         path: Rc::clone(&file_path),
                         name: name.to_string(),
                         via_import: false,
+                        top_level: top_level_function(node),
                         declaration: Some(span(node)),
                         import: None,
                     }),
@@ -454,6 +497,7 @@ pub(super) fn analyze_mode(
                 span: span(node),
                 exported,
                 supported,
+                top_level: top_level_function(node),
             });
         }
         if node.kind() == "import_statement"
@@ -553,6 +597,7 @@ pub(super) fn analyze_mode(
                     edges.push(Edge {
                         caller,
                         call: span(node),
+                        role: call_role(node),
                         target: target.map(Rc::clone),
                     });
                 }
