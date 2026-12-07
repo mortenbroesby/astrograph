@@ -99,6 +99,51 @@ fn fresh_server_reuses_current_declarations() -> Result<(), Box<dyn std::error::
 }
 
 #[test]
+fn fresh_server_reuses_python_declarations_for_exact_and_ranked_searches()
+-> Result<(), Box<dyn std::error::Error>> {
+    let tmp = std::env::temp_dir().join(format!(
+        "astrograph-python-cache-test-{}",
+        std::process::id()
+    ));
+    let root = tmp.join("repo");
+    let cache = tmp.join("cache");
+    fs::create_dir_all(&root)?;
+    fs::create_dir(&cache)?;
+    fs::write(
+        root.join("invoice.py"),
+        "class Exporter:\n    def build_invoice(self):\n        return \"python\"\n",
+    )?;
+
+    for (query, mode) in [
+        ("build_invoice", "declarations"),
+        ("build invoice", "symbols"),
+    ] {
+        let query_cache = cache.join(query.replace(' ', "-"));
+        fs::create_dir(&query_cache)?;
+        let (baseline, _) = search(&root, None, query, mode)?;
+        let (cold, cold_stats) = search(&root, Some(&query_cache), query, mode)?;
+        assert!(
+            cold_stats.contains("parsed=1 reused=0"),
+            "{query}: {cold_stats}"
+        );
+        assert_eq!(cold, baseline);
+        let (warm, warm_stats) = search(&root, Some(&query_cache), query, mode)?;
+        assert!(
+            warm_stats.contains("parsed=0 reused=1"),
+            "{query}: {warm_stats}"
+        );
+        assert_eq!(warm, baseline);
+        assert_eq!(
+            warm["result"]["structuredContent"]["source_coverage"],
+            "complete"
+        );
+    }
+
+    fs::remove_dir_all(tmp)?;
+    Ok(())
+}
+
+#[test]
 fn declaration_cache_respects_module_and_definition_modes() -> Result<(), Box<dyn std::error::Error>>
 {
     let tmp = std::env::temp_dir().join(format!("astrograph-module-cache-{}", std::process::id()));
