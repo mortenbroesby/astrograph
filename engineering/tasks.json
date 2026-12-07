@@ -4500,11 +4500,11 @@
       "Run the installed CLI preparation and fresh-client replay. Retain the existing automatic cache and native stdio checks and MCP schemas."
     ],
     "specs": [
-      "openspec/changes/prepare-local-declaration-index/proposal.md",
-      "openspec/changes/prepare-local-declaration-index/design.md",
-      "openspec/changes/prepare-local-declaration-index/tasks.md",
-      "openspec/changes/prepare-local-declaration-index/specs/local-index/spec.md",
-      "openspec/changes/prepare-local-declaration-index/baseline.json"
+      "openspec/changes/archive/2026-12-07-prepare-local-declaration-index/proposal.md",
+      "openspec/changes/archive/2026-12-07-prepare-local-declaration-index/design.md",
+      "openspec/changes/archive/2026-12-07-prepare-local-declaration-index/tasks.md",
+      "openspec/changes/archive/2026-12-07-prepare-local-declaration-index/specs/local-index/spec.md",
+      "openspec/changes/archive/2026-12-07-prepare-local-declaration-index/baseline.json"
     ],
     "write_roots": [
       "src/main.rs",
@@ -4517,6 +4517,45 @@
       "docs/cli.md",
       "docs/local-index.md",
       "rust/tests/cache.rs",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "cite-verified-static-controls",
+    "status": "approved",
+    "depends_on": [
+      "prepare-local-declaration-index",
+      "ship-verified-handler-citations",
+      "check-restart-citations-after-source-labels"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Cite the complete static control associated with a verified handler",
+      "observed_gap": "A verified handler citation can omit the line that labels its own static button although both are already in the delivered source.",
+      "developer_benefit": "Cite the labelled control and its current verified handler together without another read.",
+      "priority": "P0 grounded Restart behaviour under #458 after the verified citation diagnosis."
+    },
+    "goal": "Add an optional bounded citation for the static button associated with an already verified handler through the existing CLI and MCP source range.",
+    "acceptance": [
+      "On the independently labelled multiline button, cite the exact current checkout-relative lines containing the control and verified handler in both CLI and MCP. Preserve exact existing handler, binding, import, return and member evidence. Retarget the hook in one linked checkout and keep both checkouts correct.",
+      "Reject ambiguous, unrelated same-label, dynamic and out-of-range controls. When the added citation exceeds the old response budget, preserve the previously fitting source and relationship evidence. Keep handler identity and native MCP schemas.",
+      "Replay the installed candidate and after integration. Preserve the existing direct-callee and Restart evidence checks. Keep ordinary full-answer citation qualification open."
+    ],
+    "specs": [
+      "openspec/changes/cite-verified-static-controls/proposal.md",
+      "openspec/changes/cite-verified-static-controls/design.md",
+      "openspec/changes/cite-verified-static-controls/tasks.md",
+      "openspec/changes/cite-verified-static-controls/specs/source-range/spec.md",
+      "openspec/changes/cite-verified-static-controls/baseline.json"
+    ],
+    "write_roots": [
+      "src/control_source.rs",
+      "src/source_range.rs",
+      "src/response.rs",
+      "docs/cli.md",
+      "docs/retrieval.md",
       "rust/tests/worktrees.py"
     ],
     "max_attempts": 3,

@@ -20,6 +20,7 @@ As a developer investigating Restart, I can follow the button to its handler, re
 - [x] 3.1 Locate the observable gap between evidence delivery and the answer. In both edited Restart sessions the combined tools supplied the missing connections, but each answer cited only three of six facts. Ordinary Codex cited all five original Bass facts. [Per-fact diagnosis](https://github.com/mortenbroesby/astrograph/pull/462)
 - [x] 3.2 Pair adjacent controls with their own receivers, verify the new endpoint after an import edit in the same server, and withhold ambiguous relationships. [Implementation and replay](https://github.com/mortenbroesby/astrograph/pull/478)
 - [ ] 3.3 Verify the actual ordinary-agent answer against all six Restart facts on original and edited source and retain Bass as a control. Record missing citations separately from missing tool evidence. Freeze fresh held-out questions before promoting the change. [Agent acceptance](../trace-frontend-behavior/tasks.md#33-complete-the-developer-journey-in-ordinary-codex)
+- [ ] Give the existing verified handler a complete static control citation without requesting more source. [Control citation tasks](../cite-verified-static-controls/tasks.md)
 
 - [x] 3.4 Preserve the verified binding and exact return citation at a 4,000-byte budget. Original and edited Restart replies were 826 and 871 bytes in the real public MCP replay. Replaying a shifted return failed. [Implementation and independent review](https://github.com/mortenbroesby/astrograph/pull/495) · [Hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/47587974587)
 
@@ -197,8 +198,8 @@ As a developer changing shared code, I can verify which implementation an instal
 
 As a developer starting an investigation, I can prepare reusable local declaration records and tell whether source or storage limits left work unprepared.
 
-- [x] Reproduce the gap. A fresh process reuses both prepared records, but only after a search has populated them. [Baseline](../prepare-local-declaration-index/baseline.json)
-- [ ] Prepare one local declaration index explicitly and verify that fresh CLI and MCP searches reuse current records. [Delivery tasks](../prepare-local-declaration-index/tasks.md)
+- [x] Reproduce the gap. A fresh process reuses both prepared records, but only after a search has populated them. [Baseline](../archive/2026-12-07-prepare-local-declaration-index/baseline.json)
+- [x] Prepare one local declaration index explicitly and verify that fresh CLI and MCP searches reuse current records. [Delivery tasks](../archive/2026-12-07-prepare-local-declaration-index/tasks.md)
 
 ## Controlled coding outcomes
 

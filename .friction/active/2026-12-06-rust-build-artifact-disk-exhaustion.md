@@ -28,3 +28,7 @@ Check that the generated CLI starts once before running dependent tests. Compare
 ## Resolution
 
 Package-scoped cleanup and rebuilding recovered this claim. Automated detection remains open.
+
+## Recurrence on declaration preparation
+
+On [#593](https://github.com/mortenbroesby/astrograph/pull/593), the exact build succeeded in the owned shared Cargo target. Some local acceptance tests still looked for `target/debug/astrograph` in the worktree and returned 44 missing-executable errors. The same candidate binary was copied to the expected ignored path without a clean build. The local rerun had no test failures and the exact hosted gate passed. Checking the executable path each suite uses would catch this case before the expensive gate starts.

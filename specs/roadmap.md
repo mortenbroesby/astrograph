@@ -103,7 +103,9 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Local workspace exports.** CLI call paths and MCP direct callees follow a literal installed workspace export to its exact implementation. An edited manifest retargets the correct linked checkout. [Merged replay](../openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/tasks.md)
 
-**Next index lifecycle work.** Prepare one local checkout's declaration records explicitly and verify that fresh searches reuse them after an edit. [Delivery tasks](../openspec/changes/prepare-local-declaration-index/tasks.md)
+**Explicit local declaration preparation.** Prepare one current checkout before the first search. Fresh CLI and MCP reuse committed records and preserve exact source across linked-checkout edits. [Merged replay](../openspec/changes/archive/2026-12-07-prepare-local-declaration-index/tasks.md)
+
+**Next grounded navigation work.** Provide a citation for a static control and its verified handler when both are already in the source range. [Delivery tasks](../openspec/changes/cite-verified-static-controls/tasks.md)
 
 **Within-file search evidence.** The merged selector recovers all seven pinned source labels at unchanged path order and byte limits. The async migration query now returns the matched test’s assertions through CLI and MCP. [Assertion evidence tasks](../openspec/changes/archive/2026-12-07-select-test-assertion-evidence/tasks.md)
 
