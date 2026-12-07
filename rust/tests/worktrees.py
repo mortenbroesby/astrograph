@@ -64,7 +64,7 @@ class WorktreeSearchTests(unittest.TestCase):
         from copy import deepcopy
 
         prefix = '// café 梨 🎛\r\n'.encode()
-        source = prefix + b"import { make as hook } from './old';\r\nconst ui = hook();\r\n"
+        source = prefix + b"import { make as hook } from './old';\r\nfunction panel(/**/) { const ui = hook(); }\r\n"
         # Escapes expand again inside MCP's JSON text envelope.
         returned = b'return { command: "\\\\\\\"", label: "pear" };'
         declaration = b'function make() {\r\n' + b'// "\\ padding\r\n' * 300 + returned + b'\r\n}'
@@ -125,9 +125,23 @@ class WorktreeSearchTests(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     endpoint(wrong, self.left, 'old.ts', returned)
             print('PASS return oracle rejects wrong path and shifted byte coordinate')
-            (self.left / 'panel.tsx').write_bytes(source.replace(b"'./old'", b"'./new'"))
+            importer = self.left / 'panel.tsx'
+            retargeted = source.replace(b"'./old'", b"'./new'")
+            importer.write_bytes(retargeted)
             check(left, self.left, 'new.ts')
             check(right, self.right, 'old.ts')
+
+            shadowed = retargeted.replace(b'/**/', b'hook', 1)
+            self.assertEqual(len(shadowed), len(retargeted))
+            original_stat = importer.stat()
+            importer.write_bytes(shadowed)
+            os.utime(importer, ns=(original_stat.st_atime_ns, original_stat.st_mtime_ns))
+            self.assertEqual(left.call('follow_import', args), {
+                'status': 'unresolved', 'reason': 'use site does not uniquely confirm this import',
+            })
+            check(right, self.right, 'old.ts')
+            importer.write_bytes(retargeted)
+            check(left, self.left, 'new.ts')
 
     def test_returned_member_targets_stay_in_the_active_worktree(self):
         panel = ("import { controls } from './active';\n"
