@@ -3830,6 +3830,45 @@
     "attempt_seconds": 1800
   },
   {
+    "id": "integrate-tree-sitter-use-site-binding-proof",
+    "status": "approved",
+    "depends_on": [
+      "use-tree-sitter-named-import-browsing"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Follow a named TypeScript import from its verified use",
+      "observed_gap": "Ordinary browsing uses Tree-sitter, while the verified use-line path invokes Oxc to prove the source binding.",
+      "developer_benefit": "Follow an exact TS/TSX call or handler to its current local import and destination when the selected name refers to the import.",
+      "priority": "P1, next in the approved Oxc removal after ordinary named-import browsing."
+    },
+    "goal": "Preserve and integrate the submitted Tree-sitter named-import use-site implementation, with explicit verified coverage and an independent challenge of its source-proof boundary.",
+    "acceptance": [
+      "For a supported use_line request, remove the Oxc parser and semantic analysis of the importer. Reuse the registered checked parse and named import facts. On the existing public binding replay, preserve the four original and retargeted demo links, the aliased JSX handler, the imported use beside a shadowing sibling, and the unrelated-property case, with exact source path, bytes and coordinates.",
+      "On labelled call and JSX fixtures, distinguish a use bound to the import from a same-named parameter, destructured binding, hoisted var, block local or catch binding. Decline ambiguous same-line sites, type-only imports and other unproven bindings. Preserve a correct imported use next to same-named sibling scopes, and reject an unrelated property as the imported use. Audit the stated support and abstention boundary against the pinned grammar. Independently challenge one additional grammar family with positive and negative cases, and test two unsupported cases from distinct families through the public MCP route. A concrete false verified link or missed supported binding family fails acceptance.",
+      "Retain the existing malformed-source diagnostic and local destination eligibility. Replay a same-length retarget while a server is running and verify the untouched linked checkout independently. Pass ordinary browsing, named-import and returned-member regressions, and the frozen public CLI and MCP checks. Exercise the live same-size shadowing edit with restored modification time and verify that the untouched checkout still resolves."
+    ],
+    "specs": [
+      "openspec/changes/remove-oxc/design.md",
+      "benchmarks/declaration-trial/oxc-bindings.md",
+      "openspec/changes/remove-oxc/use-site-binding-proof.md"
+    ],
+    "write_roots": [
+      "src/local_import.rs",
+      "src/local_import/use_site.rs",
+      "tests/test_control_source_continuation.py",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800,
+    "supersedes": {
+      "task": "verify-tree-sitter-named-import-use-sites",
+      "claim": "90651a3626ce469bb2255c5b2967f15a",
+      "candidate": "ff9449e24bdeb73a17502d28c0f7500a0bc9587b",
+      "pr": 561
+    }
+  },
+  {
     "id": "select-test-assertion-evidence",
     "status": "approved",
     "depends_on": [
