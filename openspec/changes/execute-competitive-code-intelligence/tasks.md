@@ -162,8 +162,15 @@ As a developer who opens an unfamiliar checkout, I can see its root files and so
 
 As a developer who knows which module to edit, I can identify the files that import it before deciding which consumers to inspect.
 
-- [x] Reproduce the gap. Both adapters can follow a known named import, but a function reference query returns only the named function use. It misses the other module importer with an unused binding. [Baseline](../find-verified-module-importers/baseline.json)
-- [ ] Find direct importers of one current module before editing it. [Module importer tasks](../find-verified-module-importers/tasks.md)
+- [x] Reproduce the gap. Both adapters can follow a known named import, but a function reference query returns only the named function use. It misses the other module importer with an unused binding. [Baseline](../archive/2026-12-07-find-verified-module-importers/baseline.json)
+- [x] Find direct importers, including an unused binding, with exact current source. [Merged replay](../archive/2026-12-07-find-verified-module-importers/tasks.md)
+
+## 18. See which links a local edit changed
+
+As a developer who edits a known call chain, I can see the added, removed and redirected links with source from both versions.
+
+- [x] Reproduce the gap. Current call paths verify each original and edited snapshot. Clients still need to compare their verified connections to identify the change. [Baseline](../compare-verified-call-chain/baseline.json)
+- [ ] Compare a verified call chain between committed HEAD and live source. [Call-chain change tasks](../compare-verified-call-chain/tasks.md)
 
 ## Controlled coding outcomes
 

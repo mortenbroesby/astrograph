@@ -93,7 +93,9 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Checkout layout.** CLI and MCP show current root files and source directories with exact paths, counts and explicit coverage. [Merged replay](../openspec/changes/archive/2026-12-07-outline-repository-layout/tasks.md)
 
-**Next navigation work.** Find direct importers of one current module before editing it. [Importer story](../openspec/changes/execute-competitive-code-intelligence/tasks.md#17-find-direct-module-importers-before-editing-a-file)
+**Module importers.** CLI and MCP verify direct incoming TS and TSX named import statements, retain exact specifier evidence and recheck edges after a retarget. [Merged replay](../openspec/changes/archive/2026-12-07-find-verified-module-importers/tasks.md)
+
+**Next navigation work.** Compare a verified call chain between committed HEAD and live source. [Call-chain change story](../openspec/changes/execute-competitive-code-intelligence/tasks.md#18-see-which-links-a-local-edit-changed)
 
 **Within-file search evidence.** The merged selector recovers all seven pinned source labels at unchanged path order and byte limits. The async migration query now returns the matched test’s assertions through CLI and MCP. [Assertion evidence tasks](../openspec/changes/archive/2026-12-07-select-test-assertion-evidence/tasks.md)
 
