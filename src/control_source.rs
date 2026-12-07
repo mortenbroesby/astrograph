@@ -60,6 +60,13 @@ fn attribute_name(attribute: Node<'_>) -> Option<Node<'_>> {
         .filter(|node| matches!(node.kind(), "property_identifier" | "identifier"))
 }
 
+fn member_receiver(mut member: Node<'_>) -> Option<Node<'_>> {
+    while member.kind() == "member_expression" {
+        member = unwrapped(member.child_by_field_name("object")?);
+    }
+    (member.kind() == "identifier").then_some(member)
+}
+
 fn declaration_at<'tree>(root: Node<'tree>, id: Node<'tree>, source: &str) -> Option<Node<'tree>> {
     if id.kind() != "identifier" {
         return None;
@@ -114,14 +121,7 @@ fn handler_target<'tree>(
         if callee.kind() != "member_expression" {
             return None;
         }
-        let mut object = callee;
-        while object.kind() == "member_expression" {
-            object = object.child_by_field_name("object")?;
-        }
-        if object.kind() != "identifier" {
-            return None;
-        }
-        receivers.push(object);
+        receivers.push(member_receiver(callee)?);
     }
     let candidates = if receivers.is_empty() {
         imports
@@ -143,21 +143,22 @@ fn called_member<'src>(
     source: &'src str,
 ) -> Option<&'src str> {
     let mut selected = None;
+    let mut direct_call = false;
     for call in nodes(handler).filter(|node| node.kind() == "call_expression") {
         let callee = unwrapped(call.child_by_field_name("function")?);
         if callee.kind() != "member_expression"
             || call.child_by_field_name("arguments")?.kind() != "arguments"
-            || optional_call(call, callee)
             || enclosing_functions(call, handler).next().is_some()
         {
             continue;
         }
-        let object = callee.child_by_field_name("object")?;
-        if declaration_at(root, object, source) != Some(declaration) {
+        let receiver = member_receiver(callee)?;
+        if declaration_at(root, receiver, source) != Some(declaration) {
             continue;
         }
+        let object = unwrapped(callee.child_by_field_name("object")?);
         let property = callee.child_by_field_name("property")?;
-        if property.kind() != "property_identifier" {
+        if object != receiver || property.kind() != "property_identifier" {
             return None;
         }
         let name = source.get(property.byte_range())?;
@@ -165,8 +166,9 @@ fn called_member<'src>(
             return None;
         }
         selected = Some(name);
+        direct_call |= !optional_call(call, callee);
     }
-    selected
+    selected.filter(|_| direct_call)
 }
 
 fn read_properties<'src>(

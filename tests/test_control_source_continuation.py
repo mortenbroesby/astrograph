@@ -324,6 +324,13 @@ class Continuation(unittest.TestCase):
                 result = server.call('read_source', args)
                 self.assertEqual(result['verified_handlers'][0]['member_target']['name'], 'actual')
 
+                # Even an optional second property makes the called member ambiguous.
+                (root / 'active.ts').write_bytes(hook.replace('act: actual', 'act: actual, other: release').encode())
+                (root / 'panel.tsx').write_bytes(panel.replace('ui.act()', '{ ui.act(); ui.other?.(); }').encode())
+                result = server.call('read_source', args)
+                self.assertNotIn('member_target', result['verified_handlers'][0])
+
+                (root / 'active.ts').write_bytes(hook.encode())
                 for use in ('ui.act', "ui['act']()", 'ui.act.call(null)', '(() => ui.act())',
                             'ui.act?.()', '{ ui.act(); other?.act(); }',
                             '{ ui.act(); (other.act)(); }',
