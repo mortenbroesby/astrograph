@@ -131,6 +131,11 @@ def replay_frozen_labels():
                     exact_hit((root / hit['path']).read_bytes(), hit)
                     self.assertLessEqual(len(hit['excerpt'].encode()), 4096)
                 hit = next(h for h in hits if h['path'] == case['path'])
+                if case['id'] == 'migration-test-intent':
+                    self.assertEqual((hit['start_byte'], hit['end_byte'],
+                                      hit['start_line'], hit['end_line']),
+                                     (case['first_byte'], case['last_byte_exclusive'],
+                                      case['first'], case['last']))
                 outcomes[case['id']] = covered(raw, hit, case)
                 print(json.dumps(dict(id=case['id'], covered=outcomes[case['id']],
                                       lines=[hit['start_line'], hit['end_line']], response_bytes=wire_bytes)))

@@ -492,14 +492,26 @@ fn matched_test_assertions(
     let mut statements = body
         .named_children(&mut cursor)
         .filter(|node| node.kind() != "comment");
-    let first = statements.find(|&node| owned_assertion(node, source))?;
-    // A single excerpt cannot present separated assertions without including
-    // the intervening code, which can register a different test.
-    let last = statements
-        .take_while(|&node| owned_assertion(node, source))
-        .last()
-        .unwrap_or(first);
-    if !complete_assertion_span(body, source, first.start_byte()..last.end_byte()) {
+    let mut assertions = statements
+        .by_ref()
+        .map(|node| (node, assertion_kind(node, source)));
+    let (first, kind) = assertions.find_map(|(node, kind)| kind.map(|kind| (node, kind)))?;
+    let mut selected_last = first;
+    let mut candidate_last = first;
+    let mut selected = kind == AssertionKind::Poll;
+    for (node, kind) in assertions.map_while(|(node, kind)| kind.map(|kind| (node, kind))) {
+        candidate_last = node;
+        if !selected {
+            selected_last = node;
+            if kind == AssertionKind::Poll {
+                selected = true;
+            }
+        }
+    }
+    // Validate the complete contiguous candidate run, including later polls,
+    // so unsupported ownership still falls back. Selection itself stops at
+    // the first polling callback: later polls may assert another outcome.
+    if !complete_assertion_span(body, source, first.start_byte()..candidate_last.end_byte()) {
         return None;
     }
     let line_start = source[..first.start_byte()]
@@ -509,7 +521,7 @@ fn matched_test_assertions(
     if source[line_start..start].trim().is_empty() {
         start = line_start;
     }
-    let mut end = last.end_byte();
+    let mut end = selected_last.end_byte();
     if let Some(newline) = source[end..].find('\n')
         && source[end..end + newline].trim().is_empty()
     {
@@ -619,43 +631,41 @@ fn matcher_call(mut expression: tree_sitter::Node<'_>, source: &str) -> bool {
             .is_some_and(|target| source.get(target.byte_range()) == Some("expect"))
 }
 
-fn owned_assertion(statement: tree_sitter::Node<'_>, source: &str) -> bool {
-    let Some(expression) = expression_statement(statement) else {
-        return false;
-    };
+#[derive(PartialEq, Eq)]
+enum AssertionKind {
+    Direct,
+    Poll,
+}
+
+fn assertion_kind(statement: tree_sitter::Node<'_>, source: &str) -> Option<AssertionKind> {
+    let expression = expression_statement(statement)?;
     if matcher_call(expression, source) {
-        return true;
+        return Some(AssertionKind::Direct);
     }
     // An awaited waitFor contributes its own assertions when its inline body
     // contains only matchers. A nested test or unrelated callback stays outside.
     if expression.kind() != "await_expression" {
-        return false;
+        return None;
     }
-    let Some(call) = expression.named_child(0) else {
-        return false;
-    };
-    let Some(function) = call.child_by_field_name("function") else {
-        return false;
-    };
+    let call = expression.named_child(0)?;
+    let function = call.child_by_field_name("function")?;
     if call.kind() != "call_expression" || source.get(function.byte_range()) != Some("waitFor") {
-        return false;
+        return None;
     }
-    let Some(body) = call
-        .child_by_field_name("arguments")
-        .and_then(|arguments| arguments.named_child(0))
-        .and_then(inline_test_body)
-    else {
-        return false;
-    };
+    let body = call
+        .child_by_field_name("arguments")?
+        .named_child(0)
+        .and_then(inline_test_body)?;
     let mut cursor = body.walk();
     let mut inner = body
         .named_children(&mut cursor)
         .filter(|node| node.kind() != "comment")
         .peekable();
-    inner.peek().is_some()
+    (inner.peek().is_some()
         && inner.all(|node| {
             expression_statement(node).is_some_and(|expression| matcher_call(expression, source))
-        })
+        }))
+    .then_some(AssertionKind::Poll)
 }
 
 // Evidence selection is deliberately separate from file scoring. A replacement
