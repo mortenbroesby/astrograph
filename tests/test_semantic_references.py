@@ -7,6 +7,7 @@ No upstream source is redistributed by this test.
 from copy import deepcopy
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -83,6 +84,59 @@ class SemanticReferencesTests(unittest.TestCase):
             wrong['source'] = dict(value['source'], path='peer.ts')
             with self.assertRaises(AssertionError):
                 check_endpoint(wrong['source'], self.right, 'target.ts', b'function chosen() { return 7; }')
+
+    def test_equal_length_call_and_reference_transitions_in_linked_worktrees(self):
+        write = b'chosen = replacement;'
+        padding = b'/*' + b' ' * (len(write) - 4) + b'*/'
+        source = (b"export function chosen() { return 'old'; }\n"
+                  b"function replacement() { return 'new'; }\n"
+                  + padding + b"\nexport function consumer() { return chosen(); }\n")
+        entry = (b"import { chosen as selected } from './target';\n"
+                 b"export function imported() { return selected(); }\n")
+        for root in (self.left, self.right):
+            (root / 'target.ts').write_bytes(source)
+            (root / 'second.ts').write_bytes(b"export function chosen() { return 'second'; }\n")
+            (root / 'entry.ts').write_bytes(entry)
+
+        def edit(path, old, new):
+            original = path.read_bytes()
+            updated = original.replace(old, new)
+            self.assertNotEqual(updated, original)
+            self.assertEqual(len(updated), len(original))
+            state = path.stat()
+            path.write_bytes(updated)
+            os.utime(path, ns=(state.st_atime_ns, state.st_mtime_ns))
+
+        def check(server, root, filename, sites, callers):
+            args = dict(repo=str(root), symbol_id=f'{filename}::chosen#function')
+            refs = server.call('find_references', args)
+            self.assertEqual(self.cli_refs(filename, root=root), refs)
+            self.assertEqual([
+                (row['site']['path'], row['site']['start_line'], row['site']['excerpt'])
+                for row in refs['references']
+            ], sites)
+            for row in refs['references']:
+                site = row['site']
+                self.assertEqual((root / site['path']).read_bytes()[site['start_byte']:site['end_byte']],
+                                 site['excerpt'].encode())
+            self.assertEqual(server.call('get_call_hierarchy', args)['direct_caller_count'], callers)
+
+        original = [('entry.ts', 2, 'selected'), ('target.ts', 4, 'chosen')]
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            for server, root in ((left, self.left), (right, self.right)):
+                check(server, root, 'target.ts', original, 2)
+                check(server, root, 'second.ts', [], 0)
+            edit(self.right / 'entry.ts', b'./target', b'./second')
+            check(right, self.right, 'target.ts', [original[1]], 1)
+            check(right, self.right, 'second.ts', [original[0]], 1)
+            check(left, self.left, 'target.ts', original, 2)
+            check(left, self.left, 'second.ts', [], 0)
+
+            edit(self.right / 'entry.ts', b'./second', b'./target')
+            edit(self.right / 'target.ts', padding, write)
+            check(right, self.right, 'target.ts',
+                  [original[0], ('target.ts', 3, 'chosen'), original[1]], 0)
+            check(left, self.left, 'target.ts', original, 2)
 
     def test_reference_budget_prefix_and_partial_scan(self):
         self.fixture()

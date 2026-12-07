@@ -277,13 +277,14 @@ class CallerTests(unittest.TestCase):
     def test_static_field_and_computed_key_run_when_factory_creates_class(self):
         (self.root / 'fields.js').write_text(
             'function key() {}\n'
-            'function factory() { return class { static x = key(); [key()] = key(); }; }')
+            'function factory() { return class { static x = key(); [key()] = key(); [key()]() {} }; }')
         result = consume(self.request('fields.js::key#function'))
         caller, = result['callers']
         self.assertEqual(caller['name'], 'factory')
         data = (self.root / 'fields.js').read_bytes()
         self.assertEqual([site['start_byte'] for site in caller['call_sites']],
-                         [data.index(b'key(); [key()]'), data.index(b'[key()]') + 1])
+                         [data.index(b'key(); [key()]'), data.index(b'[key()]') + 1,
+                          data.index(b'[key()]()') + 1])
         for site in caller['call_sites']:
             exact(site, self.root)
 

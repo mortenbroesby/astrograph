@@ -297,6 +297,51 @@ class WorktreeSearchTests(unittest.TestCase):
             self.assertNotIn('member_target', after)
             self.assertEqual(evidence(left), original)
 
+    def test_javascript_shadowing_keeps_exact_callers_and_references_in_linked_worktrees(self):
+        target = b"export function chosen() { return 'original'; }\n"
+        importer = (b"import { chosen } from './target.js';\n"
+                    b"function direct() { chosen(); }\n"
+                    b"function parameter(chosen) { chosen(); }\n"
+                    b"function destructured({ chosen }) { chosen(); }\n"
+                    b"function defaulted(chosen = () => {}) { chosen(); }\n"
+                    b"function block() { { const chosen = () => {}; chosen(); } chosen(); }\n")
+        for root in (self.left, self.right):
+            (root / 'target.js').write_bytes(target)
+            (root / 'second.js').write_bytes(target.replace(b'original', b'new sink'))
+            (root / 'entry.js').write_bytes(importer)
+
+        def check(server, root, filename, present):
+            args = dict(repo=str(root), symbol_id=f'{filename}::chosen#function')
+            refs = server.call('find_references', args)['references']
+            callers = server.call('get_call_hierarchy', args)['callers']
+            self.assertEqual({caller['name'] for caller in callers}, {'direct', 'block'} if present else set())
+            self.assertEqual([row['site']['start_line'] for row in refs], [2, 6] if present else [])
+            source = (root / 'entry.js').read_bytes()
+            for row in refs:
+                site = row['site']
+                self.assertEqual(site['path'], 'entry.js')
+                self.assertEqual(source[site['start_byte']:site['end_byte']], b'chosen')
+            for caller in callers:
+                site, = caller['call_sites']
+                self.assertEqual(site['path'], 'entry.js')
+                self.assertEqual(source[site['start_byte']:site['end_byte']], b'chosen()')
+
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            for server, root in ((left, self.left), (right, self.right)):
+                check(server, root, 'target.js', True)
+                check(server, root, 'second.js', False)
+            path = self.right / 'entry.js'
+            state = path.stat()
+            changed = importer.replace(b'./target.js', b'./second.js')
+            self.assertEqual(len(changed), len(importer))
+            path.write_bytes(changed)
+            os.utime(path, ns=(state.st_atime_ns, state.st_mtime_ns))
+            self.assertEqual(path.stat().st_mtime_ns, state.st_mtime_ns)
+            check(right, self.right, 'target.js', False)
+            check(right, self.right, 'second.js', True)
+            check(left, self.left, 'target.js', True)
+            check(left, self.left, 'second.js', False)
+
     def test_direct_callees_shadows_ambiguity_and_limits(self):
         (self.left / "ambiguous.ts").write_text("export function target() {}")
         (self.left / "ambiguous.js").write_text("export function target() {}")
