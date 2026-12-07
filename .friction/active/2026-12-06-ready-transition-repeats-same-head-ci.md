@@ -32,3 +32,7 @@ The latest run passed and the claim integrated. Trigger behavior remains open fo
 ## Recurrence on #524
 
 The ready transition repeated all three engineering jobs on `7373cad5a6a857c017f6779588cc32e912f9ad9a`. External review had completed with no findings while the second verify and Rust jobs were still running. The controller refused merge readiness until the second run passed. The second verify job took 2 minutes and 15 seconds and the Rust job 2 minutes and 27 seconds. The first independent review was sufficient after the new run passed. [Draft CI](https://github.com/mortenbroesby/astrograph/actions/runs/47622086948) · [Ready CI](https://github.com/mortenbroesby/astrograph/actions/runs/47622676264) · [Merged PR](https://github.com/mortenbroesby/astrograph/pull/524)
+
+## Recurrence on #585
+
+The reviewed head `e742603361cdacc98e0f6db4e2f49958a5a2c604` remained fixed when the draft was marked ready. The ready transition produced a second run 14 seconds after the first was created. GitHub cancelled the first run after 29 seconds. This records a cancelled setup cost rather than two completed suites. The ready run passed Linux and both macOS architectures and supplied the controller evidence. [Cancelled draft run](https://github.com/mortenbroesby/astrograph/actions/runs/47776854154) · [Ready run](https://github.com/mortenbroesby/astrograph/actions/runs/47776887491)

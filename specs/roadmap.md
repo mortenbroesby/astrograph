@@ -95,7 +95,9 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Module importers.** CLI and MCP verify direct incoming TS and TSX named import statements, retain exact specifier evidence and recheck edges after a retarget. [Merged replay](../openspec/changes/archive/2026-12-07-find-verified-module-importers/tasks.md)
 
-**Next navigation work.** Compare a verified call chain between committed HEAD and live source. [Call-chain change story](../openspec/changes/execute-competitive-code-intelligence/tasks.md#18-see-which-links-a-local-edit-changed)
+**Call-chain changes.** CLI and MCP show the added, removed and unambiguously redirected links in a supported same-file JS or TS call chain between committed HEAD and live source. [Merged replay](../openspec/changes/archive/2026-12-07-compare-verified-call-chain/tasks.md)
+
+**Next navigation work.** Find changed Python and TypeScript functions and supported methods after a local edit. [Changed symbol story](../openspec/changes/execute-competitive-code-intelligence/tasks.md#19-find-changed-named-implementations-after-a-local-edit)
 
 **Within-file search evidence.** The merged selector recovers all seven pinned source labels at unchanged path order and byte limits. The async migration query now returns the matched test’s assertions through CLI and MCP. [Assertion evidence tasks](../openspec/changes/archive/2026-12-07-select-test-assertion-evidence/tasks.md)
 
