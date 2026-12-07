@@ -155,8 +155,15 @@ As a developer who restarts an agent or edits one checkout, I can reuse declarat
 
 As a developer who opens an unfamiliar checkout, I can see its root files and source directories before selecting a narrow outline.
 
-- [x] Reproduce the gap. The root CLI and MCP declaration outlines list only the Python and TypeScript definitions in the mixed checkout. The root manifest, README and Rust subtree have no layout rows. [Baseline](../outline-repository-layout/baseline.json)
-- [ ] Expose a bounded layout view in the existing directory outline so an agent can discover root files and source directories, then select a narrower scope. [Layout tasks](../outline-repository-layout/tasks.md)
+- [x] Reproduce the gap. The root CLI and MCP declaration outlines list only the Python and TypeScript definitions in the mixed checkout. The root manifest, README and Rust subtree have no layout rows. [Baseline](../archive/2026-12-07-outline-repository-layout/baseline.json)
+- [x] Expose the layout view in CLI and MCP with exact paths, descendant counts and explicit partial coverage. [Merged replay](../archive/2026-12-07-outline-repository-layout/tasks.md)
+
+## 17. Find direct module importers before editing a file
+
+As a developer who knows which module to edit, I can identify the files that import it before deciding which consumers to inspect.
+
+- [x] Reproduce the gap. Both adapters can follow a known named import, but a function reference query returns only the named function use. It misses the other module importer with an unused binding. [Baseline](../find-verified-module-importers/baseline.json)
+- [ ] Find direct importers of one current module before editing it. [Module importer tasks](../find-verified-module-importers/tasks.md)
 
 ## Controlled coding outcomes
 

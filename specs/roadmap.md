@@ -91,7 +91,9 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Declaration cache reuse.** Fresh CLI and MCP processes reuse TypeScript and Python records and preserve current source after a linked-checkout edit. [Merged proof](../openspec/changes/archive/2026-12-07-reuse-python-declaration-cache/tasks.md)
 
-**Next navigation work.** Expose a bounded layout view in the existing directory outline so an agent can discover root files and source directories, then select a narrower scope. [Checkout layout story](../openspec/changes/execute-competitive-code-intelligence/tasks.md#16-orient-in-an-unfamiliar-checkout)
+**Checkout layout.** CLI and MCP show current root files and source directories with exact paths, counts and explicit coverage. [Merged replay](../openspec/changes/archive/2026-12-07-outline-repository-layout/tasks.md)
+
+**Next navigation work.** Find direct importers of one current module before editing it. [Importer story](../openspec/changes/execute-competitive-code-intelligence/tasks.md#17-find-direct-module-importers-before-editing-a-file)
 
 **Within-file search evidence.** The merged selector recovers all seven pinned source labels at unchanged path order and byte limits. The async migration query now returns the matched test’s assertions through CLI and MCP. [Assertion evidence tasks](../openspec/changes/archive/2026-12-07-select-test-assertion-evidence/tasks.md)
 

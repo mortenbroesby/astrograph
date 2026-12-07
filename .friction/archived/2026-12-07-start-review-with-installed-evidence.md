@@ -24,3 +24,9 @@ The parallel review request asked for acceptance before the required runtime rec
 ## Improvement and validation
 
 Use the relevant existing invariant and executable from the Rust verification guide. Supply the candidate's completed runtime receipt, frozen checkout and pre-populated cache before the next acceptance review. Compare reviewer attempts and elapsed time on the next contract.
+
+## Outcome
+
+The checkout-layout candidate needed one read-only source review. It started after the installed receipt and frozen fixtures were available, and it independently replayed the installed adapters. We also waited for both native matrix jobs to appear under their actual check names before marking the draft ready. The controller integrated the original reviewed head after its checks passed. [#581](https://github.com/mortenbroesby/astrograph/pull/581)
+
+Keep the evidence handoff and the check expansion before the ready transition for the next native delivery. This is one follow-up measurement.

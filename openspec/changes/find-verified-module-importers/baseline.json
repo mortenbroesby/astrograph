@@ -1,0 +1,183 @@
+{
+  "sources": {
+    "billing/pricing.ts": "export function price() { return 1; }\nexport function tax() { return 2; }\n",
+    "examples/pricing.ts": "export function price() { return 1; }\nexport function tax() { return 2; }\n",
+    "clients/checkout.ts": "import { price as subtotal } from \"../billing/pricing\";\nsubtotal();\n",
+    "clients/staged.ts": "import { tax } from \"../billing/pricing\";\nexport const pending = true;\n",
+    "clients/demo.ts": "import { price } from \"../examples/pricing\";\nprice();\n",
+    "README.md": "Example import: ../billing/pricing\n"
+  },
+  "target": "billing/pricing.ts",
+  "expected_original_edges": {
+    "clients/checkout.ts": {
+      "path": "clients/checkout.ts",
+      "start_byte": 34,
+      "end_byte": 54,
+      "excerpt": "\"../billing/pricing\""
+    },
+    "clients/staged.ts": {
+      "path": "clients/staged.ts",
+      "start_byte": 20,
+      "end_byte": 40,
+      "excerpt": "\"../billing/pricing\""
+    }
+  },
+  "expected_after_retarget": [
+    "clients/checkout.ts"
+  ],
+  "observed": {
+    "original": [
+      {
+        "destination": {
+          "end_byte": 73,
+          "end_line": 2,
+          "excerpt": "function tax() { return 2; }",
+          "path": "billing/pricing.ts",
+          "start_byte": 45,
+          "start_line": 2
+        },
+        "import": {
+          "end_byte": 41,
+          "end_line": 1,
+          "excerpt": "import { tax } from \"../billing/pricing\";",
+          "path": "clients/staged.ts",
+          "start_byte": 0,
+          "start_line": 1
+        },
+        "kind": "import",
+        "status": "resolved"
+      },
+      {
+        "coverage": "supported_subset",
+        "coverage_reason": null,
+        "limits": [
+          "JS/TS named function bindings; exact lexical reads and writes, excluding declarations, properties and uses of separate alias bindings",
+          "Direct relative named imports of directly exported functions; no reexports, default/namespace imports, CommonJS or package resolution",
+          "Unsupported, invalid and eval/with-containing files are skipped; no runtime execution proof",
+          "Ignore rules and live source checks; 512 KiB per file, 2000 eligible files, 16 MiB total source; shared hierarchy AST, import and candidate budgets",
+          "At most 1000 complete rows and 512 KiB retained serialized row bytes; byte limits return a deterministic path/source-ordered prefix with partial coverage"
+        ],
+        "reference_count": 1,
+        "references": [
+          {
+            "import": {
+              "end_byte": 55,
+              "end_line": 1,
+              "excerpt": "import { price as subtotal } from \"../billing/pricing\";",
+              "path": "clients/checkout.ts",
+              "start_byte": 0,
+              "start_line": 1
+            },
+            "kind": "imported",
+            "site": {
+              "end_byte": 64,
+              "end_line": 2,
+              "excerpt": "subtotal",
+              "path": "clients/checkout.ts",
+              "start_byte": 56,
+              "start_line": 2
+            }
+          }
+        ],
+        "references_omitted": false,
+        "skipped_files": [],
+        "skipped_non_utf8_paths": 0,
+        "source": {
+          "end_byte": 37,
+          "end_line": 1,
+          "excerpt": "function price() { return 1; }",
+          "path": "billing/pricing.ts",
+          "start_byte": 7,
+          "start_line": 1
+        },
+        "status": "resolved",
+        "symbol": {
+          "file": "billing/pricing.ts",
+          "id": "billing/pricing.ts::price#function",
+          "name": "price"
+        },
+        "unresolved_import_files": []
+      }
+    ],
+    "edited": [
+      {
+        "destination": {
+          "end_byte": 73,
+          "end_line": 2,
+          "excerpt": "function tax() { return 2; }",
+          "path": "examples/pricing.ts",
+          "start_byte": 45,
+          "start_line": 2
+        },
+        "import": {
+          "end_byte": 42,
+          "end_line": 1,
+          "excerpt": "import { tax } from \"../examples/pricing\";",
+          "path": "clients/staged.ts",
+          "start_byte": 0,
+          "start_line": 1
+        },
+        "kind": "import",
+        "status": "resolved"
+      },
+      {
+        "coverage": "supported_subset",
+        "coverage_reason": null,
+        "limits": [
+          "JS/TS named function bindings; exact lexical reads and writes, excluding declarations, properties and uses of separate alias bindings",
+          "Direct relative named imports of directly exported functions; no reexports, default/namespace imports, CommonJS or package resolution",
+          "Unsupported, invalid and eval/with-containing files are skipped; no runtime execution proof",
+          "Ignore rules and live source checks; 512 KiB per file, 2000 eligible files, 16 MiB total source; shared hierarchy AST, import and candidate budgets",
+          "At most 1000 complete rows and 512 KiB retained serialized row bytes; byte limits return a deterministic path/source-ordered prefix with partial coverage"
+        ],
+        "reference_count": 1,
+        "references": [
+          {
+            "import": {
+              "end_byte": 55,
+              "end_line": 1,
+              "excerpt": "import { price as subtotal } from \"../billing/pricing\";",
+              "path": "clients/checkout.ts",
+              "start_byte": 0,
+              "start_line": 1
+            },
+            "kind": "imported",
+            "site": {
+              "end_byte": 64,
+              "end_line": 2,
+              "excerpt": "subtotal",
+              "path": "clients/checkout.ts",
+              "start_byte": 56,
+              "start_line": 2
+            }
+          }
+        ],
+        "references_omitted": false,
+        "skipped_files": [],
+        "skipped_non_utf8_paths": 0,
+        "source": {
+          "end_byte": 37,
+          "end_line": 1,
+          "excerpt": "function price() { return 1; }",
+          "path": "billing/pricing.ts",
+          "start_byte": 7,
+          "start_line": 1
+        },
+        "status": "resolved",
+        "symbol": {
+          "file": "billing/pricing.ts",
+          "id": "billing/pricing.ts::price#function",
+          "name": "price"
+        },
+        "unresolved_import_files": []
+      }
+    ]
+  },
+  "candidate": "e27cfd8cbc54a6215124a0960aa5fac551293cad",
+  "binary_sha256": "0aeeb9c2a937a8f43968c4064e31f5a47b29f3647e26ff66defe20a23b0a0fc2",
+  "linked_edit": {
+    "path": "clients/staged.ts",
+    "before": "../billing/pricing",
+    "after": "../examples/pricing"
+  }
+}
