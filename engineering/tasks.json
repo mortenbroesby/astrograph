@@ -3915,6 +3915,50 @@
     }
   },
   {
+    "id": "verify-tree-sitter-handler-connections",
+    "status": "approved",
+    "depends_on": [
+      "verify-tree-sitter-import-return-members"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Follow a TSX click handler to its active imported function and exact callable evidence",
+      "observed_gap": "Handler selection, receiver binding and returned property coverage still use Oxc. Direct eval can retarget a receiver member while the range response cites the original callable.",
+      "developer_benefit": "Investigate the exact click behavior and distinguish a current source link from an unverified target after an edit.",
+      "priority": "P1, continue the owner-approved Tree-sitter migration after imported factory return and member identity."
+    },
+    "goal": "Move selected TSX handler and receiver proof to registered Tree-sitter. Reuse scoped bindings and verified return facts, and remove the remaining Oxc parsing from local_import and control_source.",
+    "acceptance": [
+      "Use registered Tree-sitter for existing TSX control-source selection. Preserve exact ordered CLI and MCP range responses, the candidate and response limits, and occurrence continuations for the supported handler forms.",
+      "Verify the current receiver and requested returned property against shared named-import and return evidence. Pass the existing scoped shadowing, nested callback, and receiver write controls. Do not infer a callable link for an ambiguous or mutated receiver property.",
+      "Reproduce the direct-eval receiver-property false link against the predecessor and the changed value in a strict Node module. The candidate must withhold the wrong callable, retain exact range bytes, and keep the original link in an untouched live linked checkout after a same-length edit."
+    ],
+    "specs": [
+      "openspec/changes/remove-oxc/handler-proof.md"
+    ],
+    "write_roots": [
+      "src/control_source.rs",
+      "src/local_import.rs",
+      "src/local_import/returned_object.rs",
+      "src/local_import/use_site.rs",
+      "tests/test_control_source_continuation.py",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800,
+    "prerequisites": {
+      "verifier": {
+        "readable_files": [
+          "target/replay-review/ci.json"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/replay-review/handler-candidate-astrograph"
+        ]
+      }
+    }
+  },
+  {
     "id": "select-test-assertion-evidence",
     "status": "approved",
     "depends_on": [
