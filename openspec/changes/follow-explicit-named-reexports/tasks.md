@@ -1,6 +1,0 @@
-## 1. Follow a named function through one explicit re-export
-
-- [x] 1.1 Reproduce direct resolution and the unresolved intermediate route on original and edited source. [Baseline](baseline.json)
-- [ ] 1.2 Follow one verified explicit relative named re-export in the existing import and call routes.
-- [ ] 1.3 Verify the complete source chain, partial coverage, shadowing, ambiguity, and checkout isolation after an intermediate retarget.
-- [ ] 1.4 Pass the exact native and installed CLI and MCP replays, including the direct import and unchanged checkout controls. Repeat after integration.
