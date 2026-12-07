@@ -211,7 +211,7 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
     Ok(bound(
         json!({
             "status":"resolved", "target":target,
-            "coverage":if partial { "partial" } else { "supported_subset" },
+            "coverage":if partial || rows.omitted { "partial" } else { "supported_subset" },
             "importer_count":rows.rows.len(), "importers":rows.rows, "importers_omitted":rows.omitted,
             "unresolved_import_files":unresolved, "skipped_files":skipped,
             "skipped_non_utf8_paths":skipped_non_utf8, "limits":LIMITS
@@ -243,6 +243,7 @@ fn bound(mut value: Value, budget: usize, mcp: bool) -> Value {
         return full;
     }
     let rows = std::mem::take(value["importers"].as_array_mut().expect("importer rows"));
+    value["coverage"] = json!("partial");
     value["importers_omitted"] = json!(true);
     value["budget_truncated"] = json!(true);
     value["importer_count"] = json!(0);

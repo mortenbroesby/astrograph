@@ -996,8 +996,12 @@ class WorktreeSearchTests(unittest.TestCase):
             bounded = right.result('find_module_importers', dict(args, max_result_bytes=320))
             size = len(json.dumps(bounded, ensure_ascii=False, separators=(',', ':')).encode())
             self.assertLessEqual(size, 320)
-            self.assertTrue(json.loads(bounded['content'][0]['text'])['budget_truncated'])
-            self.assertTrue(cli(self.right, budget=320)['budget_truncated'])
+            bounded_value = json.loads(bounded['content'][0]['text'])
+            self.assertTrue(bounded_value['budget_truncated'])
+            self.assertEqual(bounded_value['coverage'], 'partial')
+            cli_bounded = cli(self.right, budget=320)
+            self.assertTrue(cli_bounded['budget_truncated'])
+            self.assertEqual(cli_bounded['coverage'], 'partial')
             for budget in (False, 319, 4294967296):
                 with self.assertRaises(ValueError):
                     right.call('find_module_importers', dict(args, max_result_bytes=budget))
