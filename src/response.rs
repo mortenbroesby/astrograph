@@ -300,6 +300,7 @@ pub(super) fn outline_result(
     mcp: bool,
 ) -> Value {
     let budget = crate::file_outline::byte_budget(budget);
+    let layout_view = outline.layout_view;
     let render = |value: &Value| {
         if mcp {
             json!({"content":[{"type":"text","text":value.to_string()}]})
@@ -318,7 +319,9 @@ pub(super) fn outline_result(
             .as_array_mut()
             .expect("outline entries are an array"),
     );
-    value["source_coverage"] = json!("partial");
+    if !layout_view {
+        value["source_coverage"] = json!("partial");
+    }
     value["entries_omitted"] = json!(true);
     value["budget_truncated"] = json!(true);
     let mut used = render(&value).to_string().len();

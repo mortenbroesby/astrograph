@@ -160,6 +160,13 @@ observed reads of eligible files during this search. Ripgrep ignore rules,
 hidden paths and unsupported extensions define the scope. Hit and excerpt
 limits still apply to a complete scan.
 
+`outline_directory` keeps declaration browsing as its default. Set
+`view: "layout"` (or use `outline-directory --view layout`) to list visible
+immediate files and directories with exact checkout-relative paths. A complete
+walk reports `visible_files` per row and `entry_count` for the whole layout.
+Layout uses the same ignore, containment, symlink and traversal bounds and
+reports response row omissions separately from incomplete coverage.
+
 Pass the optional integer `max_result_bytes` (320 through 4294967295) to cap
 the compact UTF-8 JSON result, including metadata and escaped text. The
 JSON-RPC envelope and newline are outside this count. When only a ranked

@@ -15,7 +15,7 @@ Usage: astrograph COMMAND [OPTIONS]
   trace-call-path SOURCE TARGET Trace a verified JS/TS path between symbol IDs
   find-references PATH NAME     Find verified JS/TS uses of a named function
   outline-file PATH             Outline JS/TS or Python declarations and class methods
-  outline-directory PATH        Browse declarations under a directory (root: .)
+  outline-directory PATH        Browse declarations or layout under a directory (root: .)
   read-source PATH FIRST LAST   Read exact source lines by inclusive range
   serve --root ABS              Start the MCP stdio server
   --version                     Print the version
@@ -95,6 +95,8 @@ enum Retrieval {
     },
     OutlineDirectory {
         path: PathBuf,
+        #[arg(long, default_value = "declarations", value_parser = ["declarations", "layout"])]
+        view: String,
     },
     ReadSource {
         path: PathBuf,
@@ -235,24 +237,31 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
             }
             crate::semantic_references::lookup(&root, &args, false)?
         }
-        Retrieval::OutlineFile { ref path } | Retrieval::OutlineDirectory { ref path } => {
+        Retrieval::OutlineFile { ref path } | Retrieval::OutlineDirectory { ref path, .. } => {
             text(path.as_os_str(), "source path")?;
-            let outline = if matches!(command, Retrieval::OutlineDirectory { .. }) {
-                file_outline::outline_directory
-            } else {
-                file_outline::outline
-            };
-            response::outline_result(
-                outline(
+            let result = match command {
+                Retrieval::OutlineDirectory { ref view, .. } => file_outline::outline_directory(
+                    &root,
+                    path,
+                    limit.unwrap_or(file_outline::DEFAULT_LIMIT),
+                    budget,
+                    false,
+                    if view == "layout" {
+                        file_outline::DirectoryView::Layout
+                    } else {
+                        file_outline::DirectoryView::Declarations
+                    },
+                ),
+                Retrieval::OutlineFile { .. } => file_outline::outline(
                     &root,
                     path,
                     limit.unwrap_or(file_outline::DEFAULT_LIMIT),
                     budget,
                     false,
                 ),
-                budget,
-                false,
-            )
+                _ => unreachable!("outline match arm already narrowed"),
+            };
+            response::outline_result(result, budget, false)
         }
         Retrieval::ReadSource { path, first, last } => {
             if limit.is_some() {

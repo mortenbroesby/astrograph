@@ -2,12 +2,19 @@
 use crate::declarations::Dialect;
 use crate::{response, search, walker};
 use serde_json::Value;
-use std::path::{Component, Path};
+use std::collections::BTreeMap;
+use std::path::{Component, Path, PathBuf};
 
 pub(crate) const DEFAULT_LIMIT: usize = 100;
 pub(crate) const MAX_LIMIT: usize = 1000;
 pub(crate) const DEFAULT_BYTES: u32 = 16 * 1024;
 const MAX_BYTES: u32 = 64 * 1024;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum DirectoryView {
+    Declarations,
+    Layout,
+}
 
 pub(crate) fn byte_budget(requested: Option<u32>) -> usize {
     requested.unwrap_or(DEFAULT_BYTES).min(MAX_BYTES) as usize
@@ -25,6 +32,8 @@ pub(crate) struct Outline {
     pub entries_omitted: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub budget_truncated: Option<bool>,
+    #[serde(skip)]
+    pub(crate) layout_view: bool,
 }
 
 #[derive(serde::Serialize)]
@@ -110,6 +119,7 @@ fn failure(status: &'static str, reason: &'static str) -> Outline {
         entries: Vec::new(),
         entries_omitted: false,
         budget_truncated: None,
+        layout_view: false,
     }
 }
 
@@ -132,6 +142,7 @@ pub(crate) fn outline_directory(
     limit: usize,
     budget: Option<u32>,
     mcp: bool,
+    view: DirectoryView,
 ) -> Outline {
     // A literal dot selects the root. All other components retain the same
     // containment and hidden-source restrictions as read_source.
@@ -152,6 +163,9 @@ pub(crate) fn outline_directory(
     let Some((paths, mut partial)) = walker::outline_paths(root, path) else {
         return failure("unavailable", "source unavailable");
     };
+    if view == DirectoryView::Layout {
+        return outline_layout(path, paths, partial, limit, budget, mcp);
+    }
     let mut entries = Vec::new();
     let mut count = 0;
     let mut bytes_left = byte_budget(budget);
@@ -197,6 +211,73 @@ pub(crate) fn outline_directory(
         entries,
         entries_omitted: partial || rows_omitted,
         budget_truncated: truncated.then_some(true),
+        layout_view: false,
+    }
+}
+
+fn outline_layout(
+    target: &Path,
+    paths: Vec<PathBuf>,
+    mut partial: bool,
+    limit: usize,
+    budget: Option<u32>,
+    mcp: bool,
+) -> Outline {
+    // The walker has already applied ignore and symlink containment rules. A
+    // layout only projects those accepted regular files, so it never needs to
+    // parse source or silently drop unsupported extensions.
+    let mut groups = BTreeMap::<PathBuf, (bool, usize)>::new();
+    for path in paths {
+        let Ok(relative) = path.strip_prefix(target) else {
+            partial = true;
+            continue;
+        };
+        let mut components = relative.components();
+        let Some(Component::Normal(first)) = components.next() else {
+            partial = true;
+            continue;
+        };
+        let is_file = components.next().is_none();
+        let row_path = target.join(first);
+        if row_path.to_str().is_none() {
+            partial = true;
+            continue;
+        }
+        let entry = groups.entry(row_path).or_insert((is_file, 0));
+        entry.0 &= is_file;
+        entry.1 += 1;
+    }
+
+    let total_rows = groups.len();
+    let mut entries = Vec::new();
+    let mut bytes_left = byte_budget(budget);
+    let mut truncated = false;
+    for (path, (is_file, visible_files)) in groups.into_iter().take(limit) {
+        let mut row = serde_json::json!({
+            "path": path,
+            "kind": if is_file { "file" } else { "directory" },
+        });
+        if !partial {
+            row["visible_files"] = serde_json::json!(visible_files);
+        }
+        let size = response::outline_row_bytes(&row, mcp) + usize::from(!entries.is_empty());
+        if size > bytes_left {
+            truncated = true;
+            break;
+        }
+        bytes_left -= size;
+        entries.push(row);
+    }
+    let rows_omitted = entries.len() < total_rows;
+    Outline {
+        status: "resolved",
+        source_coverage: if partial { "partial" } else { "complete" },
+        reason: partial.then_some("directory coverage incomplete"),
+        entry_count: (!partial).then_some(total_rows),
+        entries,
+        entries_omitted: rows_omitted,
+        budget_truncated: truncated.then_some(true),
+        layout_view: true,
     }
 }
 
@@ -246,5 +327,6 @@ fn outline_file(root: &Path, path: &Path, limit: usize, budget: Option<u32>, mcp
         entries: rows.entries,
         entries_omitted: omitted,
         budget_truncated: rows.budget_truncated.then_some(true),
+        layout_view: false,
     }
 }

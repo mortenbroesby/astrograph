@@ -860,6 +860,80 @@ class WorktreeSearchTests(unittest.TestCase):
             self.assertEqual(left.call('find_declaration', dict(path='[id].ts', name='settleOrder'))['status'],
                              'resolved')
 
+    def test_checkout_layout_reports_visible_paths_and_coverage(self):
+        changes = Path(__file__).resolve().parents[2] / 'openspec' / 'changes'
+        fixture = changes / 'outline-repository-layout' / 'baseline.json'
+        if not fixture.is_file():
+            fixture, = (changes / 'archive').glob('*-outline-repository-layout/baseline.json')
+        labels = json.loads(fixture.read_text(encoding='utf-8'))
+        for root in (self.left, self.right):
+            for name, contents in labels['sources'].items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(contents.encode())
+        old, new = labels['linked_edit']['rename']
+        (self.right / old).rename(self.right / new)
+        (self.left / 'escape').symlink_to(self.right / new, target_is_directory=True)
+
+        def cli(root, path='.', view='layout', limit=None, budget=None):
+            command = [self.binary, 'outline-directory', path, '--root', root]
+            if view is not None:
+                command += ['--view', view]
+            if limit is not None:
+                command += ['--limit', str(limit)]
+            if budget is not None:
+                command += ['--max-result-bytes', str(budget)]
+            raw = subprocess.check_output(command, timeout=15)
+            if budget is not None:
+                self.assertLessEqual(len(raw.rstrip(b'\n')), budget)
+            return json.loads(raw)
+
+        args = dict(path='.', view='layout')
+        expected = labels['expected_layout']['.']
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            for path, rows in labels['expected_layout'].items():
+                layout = cli(self.left, path)
+                self.assertEqual(layout, left.call('outline_directory', dict(args, path=path)))
+                self.assertEqual(layout['entries'], rows)
+                self.assertEqual(layout['entry_count'], len(rows))
+                self.assertEqual(layout['source_coverage'], 'complete')
+            self.assertEqual(cli(self.left, view=None), labels['cli'])
+            self.assertEqual(left.call('outline_directory', dict(path='.')), labels['mcp'])
+            for path in ('escape', 'vendor'):
+                rejected = cli(self.left, path)
+                self.assertEqual(rejected['status'], 'unavailable')
+                self.assertEqual(rejected, left.call('outline_directory', dict(args, path=path)))
+            self.assertEqual(right.call('outline_directory', dict(args, path=old))['status'], 'unavailable')
+            renamed = sorted([row | {'path': new} if row['path'] == old else row for row in expected],
+                             key=lambda row: row['path'])
+            self.assertEqual(cli(self.right)['entries'], renamed)
+            self.assertEqual(right.call('outline_directory', args)['entries'], renamed)
+
+            limited = cli(self.left, limit=2)
+            self.assertEqual(limited, left.call('outline_directory', dict(args, limit=2)))
+            self.assertEqual(limited['entries'], expected[:2])
+            self.assertEqual(limited['entry_count'], len(expected))
+            self.assertEqual(limited['source_coverage'], 'complete')
+            self.assertTrue(limited['entries_omitted'])
+            for view in (7, None, 'unknown'):
+                with self.assertRaises(ValueError):
+                    left.call('outline_directory', dict(args, view=view))
+
+            blocked = self.left / old / 'blocked'
+            blocked.mkdir()
+            (blocked / 'source.rs').write_text('pub fn hidden() {}')
+            blocked.chmod(0)
+            try:
+                if not os.access(blocked, os.R_OK | os.X_OK):
+                    partial = cli(self.left, old)
+                    self.assertEqual(partial, left.call('outline_directory', dict(args, path=old)))
+                    self.assertEqual(partial['source_coverage'], 'partial')
+                    self.assertNotIn('entry_count', partial)
+                    self.assertFalse(partial['entries_omitted'])
+                    self.assertEqual(partial['entries'], [{'path': old + '/worker', 'kind': 'directory'}])
+            finally:
+                blocked.chmod(0o700)
+
     def test_exact_declaration_navigation(self):
         declaration = b"function load() {\r\n  return 'route';\r\n}"
         original = "// café 梨 🍐\r\n".encode() + b"export " + declaration + b"\r\n"
