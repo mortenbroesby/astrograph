@@ -13,7 +13,7 @@ The rejected verifier used 133 seconds, and the focused correction attempt used 
 - Scope: assertion excerpt selection and independent verification
 - Task: [Astrograph #573](https://github.com/mortenbroesby/astrograph/pull/573)
 - Revisions: `10e5dda5` rejected, `8e7f1ae2` accepted
-- Paths: `src/search.rs`, `tests/test_lexical_excerpt_selection.py`, `openspec/changes/select-test-assertion-evidence/cases.json`
+- Paths: `src/search.rs`, `tests/test_lexical_excerpt_selection.py`, `openspec/changes/archive/2026-12-07-select-test-assertion-evidence/cases.json`
 - Category: acceptance evidence
 - Severity: medium
 

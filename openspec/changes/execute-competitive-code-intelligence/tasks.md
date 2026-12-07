@@ -139,7 +139,7 @@ As a developer who knows an exact symbol name, I can choose between definitions 
 
 As a developer who knows roughly what a function is called, I can find its declaration and open the correct current definition.
 
-- [x] Reproduce the gap. CLI and MCP find `buildInvoiceExporter` and `build_invoice_exporter` by exact spelling and return no declarations for `invoice exporter` or `InvoiceExporter`.
+- [x] Reproduce the gap. CLI and MCP find `createInvoiceExporter` and `create_invoice_exporter` by exact spelling and return no declarations for `invoice exporter` or `InvoiceExporter`.
 - [x] Define a bounded contract with source labels, same-name and near-match controls, stable tie ordering, and exact-name behavior as a control. [Ranked symbol tasks](../rank-symbol-names/tasks.md)
 - [ ] Rank names within the existing TypeScript and Python declaration coverage and return the selected source through CLI and MCP.
 - [ ] Verify owner identity, bounded responses and linked edits, then repeat the exact source check after integration.
