@@ -66,6 +66,13 @@ It accepts the default source formats used by search; unsupported extensions,
 symlinks and paths outside the checkout are unavailable. If the requested slice cannot be returned
 whole, the response gives a reason without partial source.
 
+A range with a verified TSX handler can include an optional `citations.control`
+location for the associated intrinsic button. It covers the complete element
+when the label and handler are already in the returned range and the control adds lines beyond the handler citation.
+Dynamic labels, ambiguous associations, clipped elements and tight response
+budgets omit the control citation. Earlier source and relationship evidence
+follows the existing response rules.
+
 Use `search_code({"query":"selectPear","mode":"declarations"})` for a case-sensitive
 TS/TSX or Python checkout-wide declaration lookup without a path. CLI uses
 `astrograph search selectPear --mode declarations`. Both accept an optional

@@ -60,6 +60,77 @@ fn attribute_name(attribute: Node<'_>) -> Option<Node<'_>> {
         .filter(|node| matches!(node.kind(), "property_identifier" | "identifier"))
 }
 
+fn static_button(
+    path: &Path,
+    attribute: Node<'_>,
+    handler: Node<'_>,
+    source: &str,
+    range: &Range<usize>,
+) -> Option<String> {
+    let opening = attribute.parent()?;
+    if opening.kind() != "jsx_opening_element"
+        || opening
+            .child_by_field_name("name")
+            .and_then(|name| source.get(name.byte_range()))
+            != Some("button")
+    {
+        return None;
+    }
+    let mut cursor = opening.walk();
+    // A spread or a second onClick can make the runtime handler ambiguous.
+    if opening.named_children(&mut cursor).any(|sibling| {
+        sibling != attribute
+            && (sibling.kind() == "jsx_expression"
+                || (sibling.kind() == "jsx_attribute"
+                    && attribute_name(sibling).and_then(|name| source.get(name.byte_range()))
+                        == Some("onClick")))
+    }) {
+        return None;
+    }
+    let element = opening.parent()?;
+    if element.kind() != "jsx_element"
+        || element.has_error()
+        || !range.contains(&element.start_byte())
+        || element.end_byte() > range.end
+    {
+        return None;
+    }
+    let closing = element.child_by_field_name("close_tag")?;
+    if closing
+        .child_by_field_name("name")
+        .and_then(|name| source.get(name.byte_range()))
+        != Some("button")
+    {
+        return None;
+    }
+    let mut cursor = element.walk();
+    let mut label = false;
+    for child in element.named_children(&mut cursor) {
+        if child == opening || child == closing {
+            continue;
+        }
+        if child.kind() != "jsx_text" {
+            return None;
+        }
+        if !child.utf8_text(source.as_bytes()).ok()?.trim().is_empty() {
+            if label {
+                return None;
+            }
+            label = true;
+        }
+    }
+    if !label {
+        return None;
+    }
+    let path = path.to_str()?;
+    let first = element.start_position().row;
+    let last = element.end_position().row;
+    if first == handler.start_position().row && last == handler.end_position().row {
+        return None;
+    }
+    Some(format!("{path}:{}-{}", first + 1, last + 1))
+}
+
 fn member_receiver(mut member: Node<'_>) -> Option<Node<'_>> {
     while member.kind() == "member_expression" {
         member = unwrapped(member.child_by_field_name("object")?);
@@ -254,6 +325,7 @@ fn verified_action(
     attribute: Node<'_>,
     tree_root: Node<'_>,
     require_properties: bool,
+    source_range: Option<&Range<usize>>,
 ) -> Option<Value> {
     let handler = expression(attribute)?;
     let id = handler_target(tree_root, handler, source)?;
@@ -334,6 +406,11 @@ fn verified_action(
         "handler":local_import::endpoint_range(path, source, handler.byte_range())?,
         "source_use":local_import::endpoint_range(path, source, id.byte_range())?,
         "call":call("follow_import",json!({"path":path,"name":target_name,"use_line":line}))});
+    if let Some(range) = source_range
+        && let Some(control) = static_button(path, attribute, handler, source, range)
+    {
+        action["control"] = json!(control);
+    }
     if let Some(binding) = binding {
         action["local_binding"] = binding;
         if let Some(evidence) = resolved.get("returned_object") {
@@ -378,7 +455,18 @@ fn selected_actions(
         })
         .take(MAX_HANDLER_CANDIDATES)
         .filter_map(|attribute| {
-            verified_action(root, path, source, attribute, root_node, require_properties)
+            verified_action(
+                root,
+                path,
+                source,
+                attribute,
+                root_node,
+                require_properties,
+                match &selection {
+                    HandlerSelection::Range(range) => Some(range),
+                    HandlerSelection::Occurrences(_) => None,
+                },
+            )
         })
         .collect();
     if !actions.is_empty() && search::read_source(root, path).as_deref() != Some(source) {
@@ -442,6 +530,9 @@ fn range_connection(mut action: Value) -> Option<Value> {
     handler.as_object_mut()?.remove("excerpt");
     binding.as_object_mut()?.remove("path");
     let mut connection = json!({"handler":handler,"local_binding":binding,"import":returned.get("import")?,"return":returned.get("return")?});
+    if let Some(control) = action.get("control") {
+        connection["control"] = control.clone();
+    }
     if let Some(target) = returned.get("member_target") {
         connection["member_target"] = target.clone();
     }
