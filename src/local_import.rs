@@ -105,6 +105,50 @@ pub(crate) fn resolve_module_file(
     destination
 }
 
+pub(crate) struct NamedReexport {
+    pub path: PathBuf,
+    pub name: String,
+    pub span: ByteSpan,
+}
+
+/// Resolve exactly one explicit relative re-export from the supplied module
+/// snapshot. The caller verifies the final declaration and both snapshots.
+pub(crate) fn named_reexport(
+    root: &Path,
+    module: &Path,
+    source: &str,
+    tree: &Tree,
+    name: &str,
+    eligible: impl Fn(&Path) -> bool,
+    unique: impl FnOnce(&Path) -> bool,
+) -> Result<Option<NamedReexport>, ()> {
+    let Some(link) = destination::reexport(tree.root_node(), source, name)? else {
+        return Ok(None);
+    };
+    let base = target_path(module, &link.specifier).ok_or(())?;
+    let extensionless = base.extension().is_none();
+    let path = resolve_module_file(root, module, base, eligible).ok_or(())?;
+    if path == module
+        || crate::declarations::source_type(&path)
+            .is_none_or(|syntax| syntax.is_typescript_definition())
+        || (extensionless && !unique(&path))
+    {
+        return Err(());
+    }
+    Ok(Some(NamedReexport {
+        path,
+        name: link.original,
+        span: link.span,
+    }))
+}
+
+pub(crate) fn is_direct_reexport_destination(tree: &Tree, source: &str, name: &str) -> bool {
+    matches!(
+        destination::reexport(tree.root_node(), source, name),
+        Ok(None)
+    )
+}
+
 // TypeScript and runtime loaders can prefer different suffixes. When the
 // caller asks about an actual use, decline an extensionless link if there is
 // another same-stem file or directory, even one ignored by source discovery.
@@ -381,43 +425,112 @@ pub(crate) fn resolve_member(
     let Ok(target_tree) = import_tree(destination, &target) else {
         return Ok(unresolved());
     };
+    let mut entries = 4096usize;
+    let mut unique_reexport_source = |path: &Path| {
+        check_unique_filename(&root.join(path), || {
+            entries = entries
+                .checked_sub(1)
+                .ok_or("re-export directory entry budget")?;
+            Ok(())
+        })
+        .unwrap_or(false)
+    };
+    let hop = match named_reexport(
+        root,
+        destination,
+        &target,
+        &target_tree,
+        original,
+        |candidate| paths.iter().any(|path| path == candidate),
+        &mut unique_reexport_source,
+    ) {
+        Ok(Some(hop))
+            if type_only
+                || path == destination
+                || hop.path == path
+                || (use_site.is_none()
+                    && extensionless
+                    && !unique_reexport_source(destination)) =>
+        {
+            return Ok(unresolved());
+        }
+        Ok(hop) => hop,
+        Err(()) => return Ok(unresolved()),
+    };
+    let linked_source = if let Some(hop) = &hop {
+        let Some(source) = search::read_source(root, &hop.path) else {
+            return Ok(unresolved());
+        };
+        let Ok(tree) = import_tree(&hop.path, &source) else {
+            return Ok(unresolved());
+        };
+        if !is_direct_reexport_destination(&tree, &source, &hop.name) {
+            return Ok(unresolved());
+        }
+        Some((source, tree))
+    } else {
+        None
+    };
+    let first_module = destination;
+    let first_source = &target;
+    let (destination, target, target_tree, name) = match (&hop, &linked_source) {
+        (Some(hop), Some((source, tree))) => (&hop.path, source, tree, hop.name.as_str()),
+        _ => (destination, &target, &target_tree, original),
+    };
     let target_root = target_tree.root_node();
-    let Some(selected) = destination::find(target_root, &target, original, use_site.is_some())
-    else {
+    let Some(selected) = destination::find(
+        target_root,
+        target,
+        name,
+        use_site.is_some() || hop.is_some(),
+    ) else {
         return Ok(unresolved());
     };
+    if hop.is_some()
+        && !matches!(
+            selected.declaration.kind(),
+            "function_declaration" | "generator_function_declaration"
+        )
+    {
+        return Ok(unresolved());
+    }
     let span = selected.span;
     let returned = include_return
         .then(|| {
             returned_object::find(
                 target_root,
                 selected.declaration,
-                &target,
+                target,
                 member,
                 required_properties,
             )
         })
         .flatten();
     if search::read_source(root, path).as_deref() != Some(&source)
-        || search::read_source(root, destination).as_deref() != Some(&target)
+        || search::read_source(root, destination).as_deref() != Some(target)
+        || (hop.is_some()
+            && search::read_source(root, first_module).as_deref() != Some(first_source))
     {
         return Ok(unresolved());
     }
-    let mut result = json!({"status":"resolved","kind":"import","import":import,"destination":endpoint(destination, &target, span)});
+    let mut result = json!({"status":"resolved","kind":"import","import":import,"destination":endpoint(destination, target, span)});
+    if let Some(hop) = &hop {
+        result["reexport"] = endpoint(first_module, first_source, hop.span);
+    }
     if let Some(use_site) = use_site {
         result["use_site"] = use_site;
     }
     if let Some(returned) = returned {
-        result["returned_object"] = json!({"import": result["import"], "return": endpoint(destination, &target, returned.span)});
+        result["returned_object"] = json!({"import": result["import"], "return": endpoint(destination, target, returned.span)});
         if let (Some(member), Some((name, span))) = (member, returned.member) {
             let symbol_id = format!(
                 "{}::{name}#function@{}:{}:{}",
                 destination.display(),
                 span.start,
                 span.end,
-                source_identity(root, destination, &target)
+                source_identity(root, destination, target)
             );
-            let mut target = coordinates(destination, &target, span);
+            let mut target = coordinates(destination, target, span);
             if symbol_id.len() <= 1024 {
                 target["symbol_id"] = json!(symbol_id);
             }

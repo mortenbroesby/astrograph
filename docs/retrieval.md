@@ -175,6 +175,16 @@ walk reports `visible_files` per row and `entry_count` for the whole layout.
 Layout uses the same ignore, containment, symlink and traversal bounds and
 reports response row omissions separately from incomplete coverage.
 
+### Following a named TypeScript re-export
+
+`follow-import` and MCP `follow_import` can follow one explicit relative
+named re-export to a verified function declaration. A resolved route cites
+the import, the intermediate export and the final function. MCP direct callees
+also report the call site and the same intermediate and final source. Linked
+checkouts use their own current module bytes. Ambiguous destinations, type-only
+bindings, wildcard exports and further re-export hops cannot establish this
+route.
+
 ### Comparing a verified call chain
 
 `compare-call-chain PATH ENTRY` (MCP `compare_call_chain`) compares a uniquely

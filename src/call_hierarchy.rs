@@ -13,7 +13,7 @@ pub(crate) mod verified_call_path;
 
 const LIMITS: &[&str] = &[
     "Unwritten JS/TS named function bindings (excluding shared parameters with mapped arguments); named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
-    "Direct relative named imports of directly exported functions; no re-exports, default/namespace imports or package resolution",
+    "Direct relative named imports of directly exported functions; callees can follow one explicit relative TypeScript named re-export; no default/namespace imports or package resolution",
     "Deferred instance-field values have no supported named caller; namespace members are not module exports; explicit JS imports from TypeScript with competing typed sources and extensionless imports with competing declaration files are unresolved",
     "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
     "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
@@ -358,12 +358,17 @@ fn lookup_mode_with_budget(
         .chain(paths.iter().filter(|p| *p != target_path));
     let mut total = 0;
     let mut outgoing_paths = HashSet::new();
+    let mut outgoing_sources = BTreeMap::new();
+    let mut reexports = BTreeMap::new();
     let mut reference_name: Option<String> = None;
     for path in scan_order {
         if outgoing && path != target_path && !outgoing_paths.contains(path.as_path()) {
             continue;
         }
-        let Some(source) = search::read_source(root, path) else {
+        let Some(source) = outgoing_sources
+            .remove(path)
+            .or_else(|| search::read_source(root, path))
+        else {
             skipped.push(path.clone());
             continue;
         };
@@ -400,14 +405,80 @@ fn lookup_mode_with_budget(
                             && selection.is_none_or(|(span, _)| function.span == span)
                     });
                     if let (Some(selected), None) = (matches.next(), matches.next()) {
-                        outgoing_paths.extend(
-                            file.edges
-                                .iter()
-                                .filter(|edge| edge.caller.span == selected.span)
-                                .filter_map(|edge| {
-                                    edge.target.as_ref().map(|target| Rc::clone(&target.path))
-                                }),
-                        );
+                        let mut trees = BTreeMap::new();
+                        for edge in file
+                            .edges
+                            .iter()
+                            .filter(|edge| edge.caller.span == selected.span)
+                        {
+                            let Some(target) = &edge.target else {
+                                continue;
+                            };
+                            outgoing_paths.insert(Rc::clone(&target.path));
+                            let module = target.path.as_ref();
+                            if !target.via_import
+                                || !matches!(
+                                    module.extension().and_then(|ext| ext.to_str()),
+                                    Some("ts" | "tsx")
+                                )
+                            {
+                                continue;
+                            }
+                            let key = (Rc::clone(&target.path), target.name.clone());
+                            if module == target_path {
+                                reexports.insert(key, Err(()));
+                                continue;
+                            }
+                            if reexports.contains_key(&key) {
+                                continue;
+                            }
+                            if let std::collections::btree_map::Entry::Vacant(slot) =
+                                trees.entry(module.to_owned())
+                            {
+                                let Some(source) = search::read_source(root, module) else {
+                                    continue;
+                                };
+                                if let Err(reason) = budget.visit(source.len()) {
+                                    budget.stopped = Some(reason);
+                                    break;
+                                }
+                                let tree = local_import::import_tree(module, &source).ok();
+                                outgoing_sources.insert(module.to_owned(), source);
+                                slot.insert(tree);
+                            }
+                            let result = trees
+                                .get(module)
+                                .and_then(Option::as_ref)
+                                .ok_or(())
+                                .and_then(|tree| {
+                                    local_import::named_reexport(
+                                        root,
+                                        module,
+                                        &outgoing_sources[module],
+                                        tree,
+                                        &target.name,
+                                        |candidate| paths.iter().any(|p| p == candidate),
+                                        |candidate| match budget.unique_import(root, candidate) {
+                                            Ok(unique) => unique,
+                                            Err(reason) => {
+                                                budget.stopped = Some(reason);
+                                                false
+                                            }
+                                        },
+                                    )
+                                })
+                                .and_then(|route| {
+                                    if route.as_ref().is_some_and(|hop| hop.path == target_path) {
+                                        Err(())
+                                    } else {
+                                        Ok(route)
+                                    }
+                                });
+                            if let Ok(Some(hop)) = &result {
+                                outgoing_paths.insert(Rc::from(hop.path.as_path()));
+                            }
+                            reexports.insert(key, result);
+                        }
                     }
                 }
                 files.insert(path.clone(), file);
@@ -504,6 +575,7 @@ fn lookup_mode_with_budget(
     }
     if outgoing {
         let mut callees = Vec::new();
+        let mut terminal_trees = BTreeMap::new();
         let mut site_bytes = 0;
         for edge in &target_file.edges {
             if edge.caller.span != target.span {
@@ -522,7 +594,43 @@ fn lookup_mode_with_budget(
             });
             if let Some(destination) = &edge.target {
                 row["reason"] = json!("destination is unavailable, unsupported or ambiguous");
-                if let Some(file) = files.get(destination.path.as_ref()) {
+                let module = destination.path.as_ref();
+                let route =
+                    reexports.get(&(Rc::clone(&destination.path), destination.name.clone()));
+                let (final_path, final_name, hop) = match route {
+                    Some(Err(())) => {
+                        callees.push(row);
+                        continue;
+                    }
+                    Some(Ok(Some(hop))) => (hop.path.as_path(), hop.name.as_str(), Some(hop)),
+                    _ => (module, destination.name.as_str(), None),
+                };
+                if let Some(file) = files.get(final_path) {
+                    let intermediate = if let Some(hop) = hop {
+                        let tree = terminal_trees.entry(final_path).or_insert_with(|| {
+                            local_import::import_tree(final_path, &file.source).ok()
+                        });
+                        let evidence = files.get(module).filter(|_| {
+                            tree.as_ref().is_some_and(|tree| {
+                                local_import::is_direct_reexport_destination(
+                                    tree,
+                                    &file.source,
+                                    &hop.name,
+                                )
+                            })
+                        });
+                        let Some(intermediate) = evidence else {
+                            callees.push(row);
+                            continue;
+                        };
+                        Some(local_import::endpoint(
+                            module,
+                            &intermediate.source,
+                            hop.span,
+                        ))
+                    } else {
+                        None
+                    };
                     let matches: Vec<_> = file
                         .functions
                         .iter()
@@ -530,8 +638,7 @@ fn lookup_mode_with_budget(
                             if let Some(span) = destination.declaration {
                                 function.span == span
                             } else {
-                                function.exported
-                                    && function.has_name(&file.source, &destination.name)
+                                function.exported && function.has_name(&file.source, final_name)
                             }
                         })
                         .collect();
@@ -541,7 +648,10 @@ fn lookup_mode_with_budget(
                             .expect("row is an object")
                             .remove("reason");
                         row["destination"] =
-                            local_import::endpoint(&destination.path, &file.source, function.span);
+                            local_import::endpoint(final_path, &file.source, function.span);
+                        if let Some(intermediate) = intermediate {
+                            row["reexport"] = intermediate;
+                        }
                     }
                 }
             }
