@@ -1,0 +1,43 @@
+{
+  "candidate": "b4dbbb32569af2c690fec24a87c0caf26b57ea85",
+  "fixture_provenance": "Original synthetic TypeScript and Python declaration fixture.",
+  "sources": {
+    "handler.ts": "export function plan_invoice() { return 'typescript'; }\n",
+    "invoice.py": "def plan_invoice():\n    return 'python'\n"
+  },
+  "explicit_preparation": {
+    "exit_status": 2,
+    "available": false
+  },
+  "cold": {
+    "parsed": 2,
+    "reused": 0
+  },
+  "warm": {
+    "parsed": 0,
+    "reused": 2
+  },
+  "scan_only_agrees": true,
+  "evidence": {
+    "hits": [
+      {
+        "end_byte": 55,
+        "end_line": 1,
+        "excerpt": "function plan_invoice() { return 'typescript'; }",
+        "path": "handler.ts",
+        "start_byte": 7,
+        "start_line": 1
+      },
+      {
+        "end_byte": 39,
+        "end_line": 2,
+        "excerpt": "def plan_invoice():\n    return 'python'",
+        "path": "invoice.py",
+        "start_byte": 0,
+        "start_line": 1
+      }
+    ],
+    "match_count": 2,
+    "source_coverage": "complete"
+  }
+}

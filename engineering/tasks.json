@@ -4458,11 +4458,11 @@
       "Verify installed CLI call paths and MCP direct callees, rerun existing direct imports and explicit named re-exports, and preserve native tool schemas and frozen observations."
     ],
     "specs": [
-      "openspec/changes/verify-local-workspace-package-export/proposal.md",
-      "openspec/changes/verify-local-workspace-package-export/design.md",
-      "openspec/changes/verify-local-workspace-package-export/tasks.md",
-      "openspec/changes/verify-local-workspace-package-export/specs/local-workspace-package-exports/spec.md",
-      "openspec/changes/verify-local-workspace-package-export/baseline.json"
+      "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/proposal.md",
+      "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/design.md",
+      "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/tasks.md",
+      "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/specs/local-workspace-package-exports/spec.md",
+      "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/baseline.json"
     ],
     "write_roots": [
       "src/local_import.rs",
@@ -4475,6 +4475,49 @@
       "rust/tests/worktrees.py",
       "docs/cli.md",
       "docs/retrieval.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "prepare-local-declaration-index",
+    "status": "approved",
+    "depends_on": [
+      "verify-local-workspace-package-export",
+      "reuse-python-declaration-cache"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Prepare a local declaration index before searching",
+      "observed_gap": "Current declaration records can be reused after a search has populated them. A developer has no explicit bounded command to prepare them before the first investigation.",
+      "developer_benefit": "Prepare current local declaration records and see whether scope or storage left work unprepared.",
+      "priority": "P1 local indexing lifecycle and feature-set parity under #238 and #458."
+    },
+    "goal": "Add explicit bounded CLI preparation of the current declaration cache for one local checkout and verify reuse by fresh CLI and MCP searches.",
+    "acceptance": [
+      "From a private empty cache, prepare the pinned eligible TypeScript and Python records before running a search. Verify both fresh CLI and MCP reuse and compare exact source, coordinates and coverage with scan-only. Repeat after a same-size, same-mtime edit in one linked checkout and keep the original correct.",
+      "Keep existing declaration language scope, worktree containment, deduplication and ignore rules. Respect disabled and unavailable storage, and disclose bounded or incomplete work without optimistic persisted counts.",
+      "Run the installed CLI preparation and fresh-client replay. Retain the existing automatic cache and native stdio checks and MCP schemas."
+    ],
+    "specs": [
+      "openspec/changes/prepare-local-declaration-index/proposal.md",
+      "openspec/changes/prepare-local-declaration-index/design.md",
+      "openspec/changes/prepare-local-declaration-index/tasks.md",
+      "openspec/changes/prepare-local-declaration-index/specs/local-index/spec.md",
+      "openspec/changes/prepare-local-declaration-index/baseline.json"
+    ],
+    "write_roots": [
+      "src/main.rs",
+      "src/direct_cli.rs",
+      "src/prepare_index.rs",
+      "src/index.rs",
+      "src/declarations.rs",
+      "src/search.rs",
+      "src/walker.rs",
+      "docs/cli.md",
+      "docs/local-index.md",
+      "rust/tests/cache.rs",
+      "rust/tests/worktrees.py"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800

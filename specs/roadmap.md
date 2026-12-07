@@ -101,7 +101,9 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Explicit named re-exports.** CLI and MCP can follow one supported relative TypeScript re-export and cite the intermediate export and final function. [Merged replay](../openspec/changes/archive/2026-12-07-follow-explicit-named-reexports/tasks.md)
 
-**Next navigation work.** Follow a verified named call across one installed local workspace package export. [Workspace export story](../openspec/changes/execute-competitive-code-intelligence/tasks.md#21-follow-a-verified-named-call-across-a-local-workspace-package-export)
+**Local workspace exports.** CLI call paths and MCP direct callees follow a literal installed workspace export to its exact implementation. An edited manifest retargets the correct linked checkout. [Merged replay](../openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/tasks.md)
+
+**Next index lifecycle work.** Prepare one local checkout's declaration records explicitly and verify that fresh searches reuse them after an edit. [Delivery tasks](../openspec/changes/prepare-local-declaration-index/tasks.md)
 
 **Within-file search evidence.** The merged selector recovers all seven pinned source labels at unchanged path order and byte limits. The async migration query now returns the matched test’s assertions through CLI and MCP. [Assertion evidence tasks](../openspec/changes/archive/2026-12-07-select-test-assertion-evidence/tasks.md)
 
