@@ -4248,11 +4248,11 @@
       "Run the installed-candidate CLI and MCP replay and existing declaration controls on the submitted revision. Update the exact outline_directory input expectation for the new view and preserve all other frozen native protocol observations."
     ],
     "specs": [
-      "openspec/changes/outline-repository-layout/proposal.md",
-      "openspec/changes/outline-repository-layout/design.md",
-      "openspec/changes/outline-repository-layout/tasks.md",
-      "openspec/changes/outline-repository-layout/specs/file-outline/spec.md",
-      "openspec/changes/outline-repository-layout/baseline.json"
+      "openspec/changes/archive/2026-12-07-outline-repository-layout/proposal.md",
+      "openspec/changes/archive/2026-12-07-outline-repository-layout/design.md",
+      "openspec/changes/archive/2026-12-07-outline-repository-layout/tasks.md",
+      "openspec/changes/archive/2026-12-07-outline-repository-layout/specs/file-outline/spec.md",
+      "openspec/changes/archive/2026-12-07-outline-repository-layout/baseline.json"
     ],
     "write_roots": [
       "src/file_outline.rs",
@@ -4263,6 +4263,50 @@
       "src/tools.json",
       "rust/tests/worktrees.py",
       "rust/tests/stdio_contract.py",
+      "docs/cli.md",
+      "docs/retrieval.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "find-verified-module-importers",
+    "status": "approved",
+    "depends_on": [
+      "outline-repository-layout"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Identify module dependencies before editing a file",
+      "observed_gap": "Both adapters can follow a known named import, but a function reference query returns only the named function use. It misses the other module importer with an unused binding.",
+      "developer_benefit": "Find direct importers of one current module before editing it.",
+      "priority": "P1 bounded verified dependency traversal and change impact."
+    },
+    "goal": "Expose a bounded direct importer view for one current TypeScript module and its verified named imports.",
+    "acceptance": [
+      "Given the frozen literal target, return both verified named importing statements in CLI and MCP, including the unused binding. Preserve exact quoted specifier bytes, paths and source ranges. Exclude the same-named decoy module, comments and ignored source.",
+      "Rerun the bounded incoming view after the linked-checkout retarget and reject the stale edge while preserving the original checkout. Report ambiguous and unsupported resolution and row or wire omissions. Preserve the existing forward import and symbol reference routes.",
+      "Exercise the candidate installed CLI and MCP paths and the existing import and reference tests. Pin the exact additive native tool schema in the stdio checker and preserve every other frozen observation."
+    ],
+    "specs": [
+      "openspec/changes/find-verified-module-importers/proposal.md",
+      "openspec/changes/find-verified-module-importers/design.md",
+      "openspec/changes/find-verified-module-importers/tasks.md",
+      "openspec/changes/find-verified-module-importers/specs/module-importers/spec.md",
+      "openspec/changes/find-verified-module-importers/baseline.json"
+    ],
+    "write_roots": [
+      "src/main.rs",
+      "src/direct_cli.rs",
+      "src/mcp.rs",
+      "src/tools.json",
+      "src/response.rs",
+      "src/module_importers.rs",
+      "src/local_import.rs",
+      "src/local_import/",
+      "src/walker.rs",
+      "rust/tests/stdio_contract.py",
+      "rust/tests/worktrees.py",
       "docs/cli.md",
       "docs/retrieval.md"
     ],
