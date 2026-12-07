@@ -4419,17 +4419,58 @@
       "Run the installed candidate CLI and MCP replay and existing verified caller, callee and import controls. Preserve the existing native tool schemas and frozen observations."
     ],
     "specs": [
-      "openspec/changes/follow-explicit-named-reexports/proposal.md",
-      "openspec/changes/follow-explicit-named-reexports/design.md",
-      "openspec/changes/follow-explicit-named-reexports/tasks.md",
-      "openspec/changes/follow-explicit-named-reexports/specs/explicit-named-reexports/spec.md",
-      "openspec/changes/follow-explicit-named-reexports/baseline.json"
+      "openspec/changes/archive/2026-12-07-follow-explicit-named-reexports/proposal.md",
+      "openspec/changes/archive/2026-12-07-follow-explicit-named-reexports/design.md",
+      "openspec/changes/archive/2026-12-07-follow-explicit-named-reexports/tasks.md",
+      "openspec/changes/archive/2026-12-07-follow-explicit-named-reexports/specs/explicit-named-reexports/spec.md",
+      "openspec/changes/archive/2026-12-07-follow-explicit-named-reexports/baseline.json"
     ],
     "write_roots": [
       "src/local_import.rs",
       "src/local_import/",
       "src/call_hierarchy.rs",
       "src/call_hierarchy/",
+      "src/response.rs",
+      "rust/tests/worktrees.py",
+      "docs/cli.md",
+      "docs/retrieval.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "verify-local-workspace-package-export",
+    "status": "approved",
+    "depends_on": [
+      "follow-explicit-named-reexports"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Verify a named call across a real installed workspace package export",
+      "observed_gap": "The relative control resolves, but a real installed workspace package subpath remains unresolved in Astrograph. Editing its export selects a different implementation in Node, and fixing the stale target leaves the executable test failing.",
+      "developer_benefit": "Follow a verified named call across one installed local workspace package export.",
+      "priority": "P0 prerequisite for the package-boundary coding journey in #225 and #458."
+    },
+    "goal": "Follow one named import through a literal export of an installed local workspace package using existing CLI call paths and MCP direct callees.",
+    "acceptance": [
+      "On the independently labeled installed npm workspace, follow the direct named call through the exact package subpath to the original and retargeted declarations. Match the Node runtime outputs, verify exact export-manifest and destination evidence, and reproduce the executable stale-target failure and correct-target success.",
+      "Verify linked-checkout isolation when only the package manifest changes. Keep the direct relative control correct. Report missing, external or shadowed package links, unsupported export maps and ambiguous or unavailable bindings without false confirmation. Enforce existing source and wire bounds.",
+      "Verify installed CLI call paths and MCP direct callees, rerun existing direct imports and explicit named re-exports, and preserve native tool schemas and frozen observations."
+    ],
+    "specs": [
+      "openspec/changes/verify-local-workspace-package-export/proposal.md",
+      "openspec/changes/verify-local-workspace-package-export/design.md",
+      "openspec/changes/verify-local-workspace-package-export/tasks.md",
+      "openspec/changes/verify-local-workspace-package-export/specs/local-workspace-package-exports/spec.md",
+      "openspec/changes/verify-local-workspace-package-export/baseline.json"
+    ],
+    "write_roots": [
+      "src/local_import.rs",
+      "src/local_import/",
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/",
+      "src/verified_call_path.rs",
+      "src/verified_call_path/",
       "src/response.rs",
       "rust/tests/worktrees.py",
       "docs/cli.md",

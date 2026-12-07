@@ -183,8 +183,15 @@ As a developer who edits Python or TypeScript, I can see which named implementat
 
 As a developer following a named function, I can inspect its current implementation even when an intermediate module exports it under another name.
 
-- [x] Reproduce the gap. A direct named import resolves to its exact implementation. An otherwise equivalent call through one explicit relative named re-export stays unresolved in both linked checkouts. [Baseline](../follow-explicit-named-reexports/baseline.json)
-- [ ] Follow a verified named function through one explicit relative re-export. [Named re-export tasks](../follow-explicit-named-reexports/tasks.md)
+- [x] Reproduce the gap. A direct named import resolves to its exact implementation. An otherwise equivalent call through one explicit relative named re-export stays unresolved in both linked checkouts. [Baseline](../archive/2026-12-07-follow-explicit-named-reexports/baseline.json)
+- [x] Follow a verified named function through one explicit relative re-export. [Merged replay](../archive/2026-12-07-follow-explicit-named-reexports/tasks.md)
+
+## 21. Follow a verified named call across a local workspace package export
+
+As a developer changing shared code, I can verify which implementation an installed workspace package exposes before making a patch.
+
+- [x] Reproduce the gap. The relative control resolves, but a real installed workspace package subpath remains unresolved in Astrograph. Editing its export selects a different implementation in Node, and fixing the stale target leaves the executable test failing. [Baseline](../verify-local-workspace-package-export/baseline.json)
+- [ ] Follow a verified named call across one installed local workspace package export. [Workspace export tasks](../verify-local-workspace-package-export/tasks.md)
 
 ## Controlled coding outcomes
 

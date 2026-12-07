@@ -1,0 +1,263 @@
+{
+  "candidate": "b08056f50782d5cfb9ecd9ca6a9e26c0fde5b527",
+  "fixture_head": "3f6eba81eaca29983105db07e8882952b47b150f",
+  "fixture_provenance": "Original synthetic npm workspace with no external dependencies.",
+  "node_version": "v22.23.1",
+  "sources": {
+    "package.json": "{\n  \"name\": \"workspace-source-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"workspaces\": [\n    \"packages/*\"\n  ]\n}\n",
+    "packages/quote/package.json": "{\n  \"name\": \"@astrograph-fixture/quote\",\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"exports\": {\n    \"./pricing\": \"./src/base.js\"\n  }\n}\n",
+    "packages/quote/src/base.js": "export function calculateQuote(quantity) { return { source: 'base', total: Math.floor(quantity) }; }\n",
+    "packages/quote/src/retargeted.js": "export function calculateQuote(quantity) { return { source: 'retargeted', total: Math.floor(quantity) }; }\n",
+    "entry.js": "import { calculateQuote as quote } from '@astrograph-fixture/quote/pricing';\nexport function submit() { return quote(2.5); }\n",
+    "direct.js": "import { calculateQuote as quote } from './packages/quote/src/base.js';\nexport function submit() { return quote(2.5); }\n"
+  },
+  "retargeted_manifest": "{\n  \"name\": \"@astrograph-fixture/quote\",\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"exports\": {\n    \"./pricing\": \"./src/retargeted.js\"\n  }\n}\n",
+  "observations": {
+    "original": {
+      "node": {
+        "source": "base",
+        "total": 2
+      },
+      "expected_path": "packages/quote/src/base.js",
+      "mcp_direct_control": {
+        "call_site": {
+          "end_byte": 116,
+          "end_line": 2,
+          "excerpt": "quote(2.5)",
+          "path": "direct.js",
+          "start_byte": 106,
+          "start_line": 2
+        },
+        "destination": {
+          "end_byte": 100,
+          "end_line": 1,
+          "excerpt": "function calculateQuote(quantity) { return { source: 'base', total: Math.floor(quantity) }; }",
+          "path": "packages/quote/src/base.js",
+          "start_byte": 7,
+          "start_line": 1
+        },
+        "status": "resolved"
+      },
+      "mcp_workspace_route": {
+        "call_site": {
+          "end_byte": 121,
+          "end_line": 2,
+          "excerpt": "quote(2.5)",
+          "path": "entry.js",
+          "start_byte": 111,
+          "start_line": 2
+        },
+        "reason": "unsupported call or unresolved binding",
+        "status": "unresolved"
+      },
+      "cli_direct_control": {
+        "coverage": "supported_subset",
+        "destination": {
+          "end_byte": 100,
+          "end_line": 1,
+          "excerpt": "function calculateQuote(quantity) { return { source: 'base', total: Math.floor(quantity) }; }",
+          "path": "packages/quote/src/base.js",
+          "start_byte": 7,
+          "start_line": 1
+        },
+        "hop_count": 1,
+        "limits": [
+          "Supported JS/TS named functions, direct identifier calls, immutable aliases and direct relative named imports; no runtime execution proof",
+          "Shortest verified route, with ties ordered by destination path then call byte offset; maximum depth 8 (default 4)",
+          "Shared hierarchy bounds: 512 KiB per file, 2000 eligible files, 16 MiB source, 4 million AST visits, 16384 candidate edges, 1 MiB labels, 16 importer config directories, 32768 import directory entries",
+          "At most 256 KiB combined path source evidence; default 16384 serialized result bytes, hard maximum 1 MiB including MCP escaping; incomplete results contain no path",
+          "Live source snapshots are reused within one request and rechecked before publication; unsupported resolution is explicit"
+        ],
+        "max_depth": 4,
+        "path": [
+          {
+            "call_site": {
+              "end_byte": 116,
+              "end_line": 2,
+              "excerpt": "quote(2.5)",
+              "path": "direct.js",
+              "start_byte": 106,
+              "start_line": 2
+            },
+            "destination": {
+              "end_byte": 100,
+              "end_line": 1,
+              "excerpt": "function calculateQuote(quantity) { return { source: 'base', total: Math.floor(quantity) }; }",
+              "path": "packages/quote/src/base.js",
+              "start_byte": 7,
+              "start_line": 1
+            },
+            "destination_id": "packages/quote/src/base.js::calculateQuote#function",
+            "source": {
+              "end_byte": 119,
+              "end_line": 2,
+              "excerpt": "function submit() { return quote(2.5); }",
+              "path": "direct.js",
+              "start_byte": 79,
+              "start_line": 2
+            },
+            "source_id": "direct.js::submit#function"
+          }
+        ],
+        "skipped_non_utf8_paths": 0,
+        "source": {
+          "end_byte": 119,
+          "end_line": 2,
+          "excerpt": "function submit() { return quote(2.5); }",
+          "path": "direct.js",
+          "start_byte": 79,
+          "start_line": 2
+        },
+        "status": "verified"
+      },
+      "cli_workspace_route": {
+        "coverage": "partial",
+        "hop_count": 0,
+        "limits": [
+          "Supported JS/TS named functions, direct identifier calls, immutable aliases and direct relative named imports; no runtime execution proof",
+          "Shortest verified route, with ties ordered by destination path then call byte offset; maximum depth 8 (default 4)",
+          "Shared hierarchy bounds: 512 KiB per file, 2000 eligible files, 16 MiB source, 4 million AST visits, 16384 candidate edges, 1 MiB labels, 16 importer config directories, 32768 import directory entries",
+          "At most 256 KiB combined path source evidence; default 16384 serialized result bytes, hard maximum 1 MiB including MCP escaping; incomplete results contain no path",
+          "Live source snapshots are reused within one request and rechecked before publication; unsupported resolution is explicit"
+        ],
+        "max_depth": 4,
+        "path": [],
+        "reason": "unsupported or unavailable call destinations",
+        "skipped_non_utf8_paths": 0,
+        "status": "incomplete"
+      }
+    },
+    "edited": {
+      "node": {
+        "source": "retargeted",
+        "total": 2
+      },
+      "expected_path": "packages/quote/src/retargeted.js",
+      "mcp_direct_control": {
+        "call_site": {
+          "end_byte": 116,
+          "end_line": 2,
+          "excerpt": "quote(2.5)",
+          "path": "direct.js",
+          "start_byte": 106,
+          "start_line": 2
+        },
+        "destination": {
+          "end_byte": 100,
+          "end_line": 1,
+          "excerpt": "function calculateQuote(quantity) { return { source: 'base', total: Math.floor(quantity) }; }",
+          "path": "packages/quote/src/base.js",
+          "start_byte": 7,
+          "start_line": 1
+        },
+        "status": "resolved"
+      },
+      "mcp_workspace_route": {
+        "call_site": {
+          "end_byte": 121,
+          "end_line": 2,
+          "excerpt": "quote(2.5)",
+          "path": "entry.js",
+          "start_byte": 111,
+          "start_line": 2
+        },
+        "reason": "unsupported call or unresolved binding",
+        "status": "unresolved"
+      },
+      "cli_direct_control": {
+        "coverage": "supported_subset",
+        "destination": {
+          "end_byte": 100,
+          "end_line": 1,
+          "excerpt": "function calculateQuote(quantity) { return { source: 'base', total: Math.floor(quantity) }; }",
+          "path": "packages/quote/src/base.js",
+          "start_byte": 7,
+          "start_line": 1
+        },
+        "hop_count": 1,
+        "limits": [
+          "Supported JS/TS named functions, direct identifier calls, immutable aliases and direct relative named imports; no runtime execution proof",
+          "Shortest verified route, with ties ordered by destination path then call byte offset; maximum depth 8 (default 4)",
+          "Shared hierarchy bounds: 512 KiB per file, 2000 eligible files, 16 MiB source, 4 million AST visits, 16384 candidate edges, 1 MiB labels, 16 importer config directories, 32768 import directory entries",
+          "At most 256 KiB combined path source evidence; default 16384 serialized result bytes, hard maximum 1 MiB including MCP escaping; incomplete results contain no path",
+          "Live source snapshots are reused within one request and rechecked before publication; unsupported resolution is explicit"
+        ],
+        "max_depth": 4,
+        "path": [
+          {
+            "call_site": {
+              "end_byte": 116,
+              "end_line": 2,
+              "excerpt": "quote(2.5)",
+              "path": "direct.js",
+              "start_byte": 106,
+              "start_line": 2
+            },
+            "destination": {
+              "end_byte": 100,
+              "end_line": 1,
+              "excerpt": "function calculateQuote(quantity) { return { source: 'base', total: Math.floor(quantity) }; }",
+              "path": "packages/quote/src/base.js",
+              "start_byte": 7,
+              "start_line": 1
+            },
+            "destination_id": "packages/quote/src/base.js::calculateQuote#function",
+            "source": {
+              "end_byte": 119,
+              "end_line": 2,
+              "excerpt": "function submit() { return quote(2.5); }",
+              "path": "direct.js",
+              "start_byte": 79,
+              "start_line": 2
+            },
+            "source_id": "direct.js::submit#function"
+          }
+        ],
+        "skipped_non_utf8_paths": 0,
+        "source": {
+          "end_byte": 119,
+          "end_line": 2,
+          "excerpt": "function submit() { return quote(2.5); }",
+          "path": "direct.js",
+          "start_byte": 79,
+          "start_line": 2
+        },
+        "status": "verified"
+      },
+      "cli_workspace_route": {
+        "coverage": "partial",
+        "hop_count": 0,
+        "limits": [
+          "Supported JS/TS named functions, direct identifier calls, immutable aliases and direct relative named imports; no runtime execution proof",
+          "Shortest verified route, with ties ordered by destination path then call byte offset; maximum depth 8 (default 4)",
+          "Shared hierarchy bounds: 512 KiB per file, 2000 eligible files, 16 MiB source, 4 million AST visits, 16384 candidate edges, 1 MiB labels, 16 importer config directories, 32768 import directory entries",
+          "At most 256 KiB combined path source evidence; default 16384 serialized result bytes, hard maximum 1 MiB including MCP escaping; incomplete results contain no path",
+          "Live source snapshots are reused within one request and rechecked before publication; unsupported resolution is explicit"
+        ],
+        "max_depth": 4,
+        "path": [],
+        "reason": "unsupported or unavailable call destinations",
+        "skipped_non_utf8_paths": 0,
+        "status": "incomplete"
+      }
+    }
+  },
+  "coding_check": {
+    "wrong_target": {
+      "source": "retargeted",
+      "total": 2
+    },
+    "correct_target": {
+      "source": "retargeted",
+      "total": 3
+    }
+  },
+  "source_sha256": {
+    "package.json": "d5a79910dfe7348b12aaca631bfd9a0be66fb1d6a529c66ab711b453ae78404b",
+    "packages/quote/package.json": "a2aeb98d1d61c029bfd5e3063bad392f7608bf41e061879a5bb4113a29d24741",
+    "packages/quote/src/base.js": "e8e53a353ac2082710ae93200063f4bed5d71afc4bdad48d65a7ab36faa61448",
+    "packages/quote/src/retargeted.js": "8257cac34f2cafa0b6203239063a9c9fbbdd624a8bdec4808b64a20181aafe68",
+    "entry.js": "4ee973a2855650695827388d4471fc1087de6d789e06a36bc5f1c73f2cc18af9",
+    "direct.js": "57bab667f0b4ce6c5cbede1651c1858bf0fe167c535cfc82a752c098be436b61"
+  }
+}

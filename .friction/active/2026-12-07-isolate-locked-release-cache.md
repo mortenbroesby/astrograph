@@ -28,3 +28,7 @@ When a locked replay reports a missing crate or manifest, keep the same revision
 ## Recurrence on #587
 
 The native implementer could not build offline because its Cargo registry lacked the locked `unicode-id-start v1.5.0` package. The isolated registry prepared for the earlier importer replay already contained the locked dependency. Reusing that registry let the owner build the draft and expose two compile errors before any candidate was submitted. The corrected candidate and merged replay built from the same lockfile. No owner intervention or gate change was required. [#587](https://github.com/mortenbroesby/astrograph/pull/587)
+
+## Follow-up on #589
+
+The named re-export implementation attempt inherited the prepared Cargo registry. Its build, Rust tests and lint ran without the missing dependency reported by the preceding implementation attempt. The owner then ran a separately pinned replay that found missing intermediate callee evidence. This separates registry recovery from independent correctness verification. [#589](https://github.com/mortenbroesby/astrograph/pull/589)
