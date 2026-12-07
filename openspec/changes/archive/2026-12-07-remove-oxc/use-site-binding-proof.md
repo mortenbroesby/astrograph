@@ -16,7 +16,7 @@ When checking whether another value binding can intervene, compare the selected 
 
 ## Independent evidence
 
-Keep the four original and retargeted demo routes in [the pinned binding trial](../../../benchmarks/declaration-trial/oxc-bindings.md). Check paths, source bytes, byte ranges and lines. Test direct and JSX controls with independent source labels for a same-named sibling, unrelated property, parameters, nested destructuring, block locals, hoisted `var` and catch bindings. Preserve the controls for computed method keys, parameter decorators, resources and reopened namespaces.
+Keep the four original and retargeted demo routes in [the pinned binding trial](../../../../benchmarks/declaration-trial/oxc-bindings.md). Check paths, source bytes, byte ranges and lines. Test direct and JSX controls with independent source labels for a same-named sibling, unrelated property, parameters, nested destructuring, block locals, hoisted `var` and catch bindings. Preserve the controls for computed method keys, parameter decorators, resources and reopened namespaces.
 
 Challenge the source proof beyond the shipped fixtures. Verify both positive and negative outcomes on an additional grammar family, and include at least two unsupported cases from different families. Examples include escaped local names, a call inside an enum initializer, an unsupported loop resource declaration, or a call through a wrapper. Check the classification from the pinned grammar and the exact behavior through the public tool. A concrete false verified link, or a declaration family within the stated support boundary that the implementation demonstrably misses, fails acceptance. The evidence applies to this source proof and its checks.
 
