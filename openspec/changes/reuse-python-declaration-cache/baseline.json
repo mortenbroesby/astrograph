@@ -1,0 +1,81 @@
+{
+  "candidate": "3a37a3b2fa4a980c99e44fc2583748f38a349ed2",
+  "scenarios": {
+    "ts": [
+      {
+        "stderr": "astrograph declarations parsed=1 reused=0",
+        "hits": [
+          {
+            "end_byte": 55,
+            "end_line": 1,
+            "excerpt": "function buildInvoice() { return \"typescript\"; }",
+            "path": "invoice.ts",
+            "start_byte": 7,
+            "start_line": 1
+          }
+        ]
+      },
+      {
+        "stderr": "astrograph declarations parsed=0 reused=1",
+        "hits": [
+          {
+            "end_byte": 55,
+            "end_line": 1,
+            "excerpt": "function buildInvoice() { return \"typescript\"; }",
+            "path": "invoice.ts",
+            "start_byte": 7,
+            "start_line": 1
+          }
+        ]
+      }
+    ],
+    "py": [
+      {
+        "stderr": "astrograph declarations parsed=1 reused=0",
+        "hits": [
+          {
+            "end_byte": 68,
+            "end_line": 3,
+            "excerpt": "def build_invoice(self):\n        return \"python\"",
+            "parent": "Exporter",
+            "path": "invoice.py",
+            "start_byte": 20,
+            "start_line": 2
+          }
+        ]
+      },
+      {
+        "stderr": "astrograph declarations parsed=1 reused=0",
+        "hits": [
+          {
+            "end_byte": 68,
+            "end_line": 3,
+            "excerpt": "def build_invoice(self):\n        return \"python\"",
+            "parent": "Exporter",
+            "path": "invoice.py",
+            "start_byte": 20,
+            "start_line": 2
+          }
+        ]
+      }
+    ]
+  },
+  "sources": {
+    "invoice.ts": "export function buildInvoice() { return \"typescript\"; }\n",
+    "invoice.py": "class Exporter:\n    def build_invoice(self):\n        return \"python\"\n"
+  },
+  "argv": [
+    "search",
+    "invoice",
+    "--mode",
+    "symbols",
+    "--root",
+    "CHECKOUT",
+    "--include",
+    "*.SUFFIX"
+  ],
+  "environment": {
+    "ASTROGRAPH_CACHE_DIR": "PRIVATE_CACHE",
+    "ASTROGRAPH_INDEX_STATS": "1"
+  }
+}

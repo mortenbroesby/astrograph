@@ -4114,11 +4114,11 @@
       "Exercise the public CLI and MCP paths and the existing exact-declaration and source-range tests on the submitted candidate. Run the exact source and name discovery replay from an installed release, preserve response bounds, and repeat the focused replay after integration."
     ],
     "specs": [
-      "openspec/changes/rank-symbol-names/proposal.md",
-      "openspec/changes/rank-symbol-names/design.md",
-      "openspec/changes/rank-symbol-names/tasks.md",
-      "openspec/changes/rank-symbol-names/specs/exact-declaration/spec.md",
-      "openspec/changes/rank-symbol-names/cases.json"
+      "openspec/changes/archive/2026-12-07-rank-symbol-names/proposal.md",
+      "openspec/changes/archive/2026-12-07-rank-symbol-names/design.md",
+      "openspec/changes/archive/2026-12-07-rank-symbol-names/tasks.md",
+      "openspec/changes/archive/2026-12-07-rank-symbol-names/specs/exact-declaration/spec.md",
+      "openspec/changes/archive/2026-12-07-rank-symbol-names/cases.json"
     ],
     "write_roots": [
       "src/declarations.rs",
@@ -4160,11 +4160,11 @@
       "Update the exact frozen search_code mode schema to admit the additive symbols option and its description. Keep the existing 31 protocol observations and unrelated schema expectations exact. The native contract replay and both installed adapter paths must pass."
     ],
     "specs": [
-      "openspec/changes/rank-symbol-names/proposal.md",
-      "openspec/changes/rank-symbol-names/design.md",
-      "openspec/changes/rank-symbol-names/tasks.md",
-      "openspec/changes/rank-symbol-names/specs/exact-declaration/spec.md",
-      "openspec/changes/rank-symbol-names/cases.json"
+      "openspec/changes/archive/2026-12-07-rank-symbol-names/proposal.md",
+      "openspec/changes/archive/2026-12-07-rank-symbol-names/design.md",
+      "openspec/changes/archive/2026-12-07-rank-symbol-names/tasks.md",
+      "openspec/changes/archive/2026-12-07-rank-symbol-names/specs/exact-declaration/spec.md",
+      "openspec/changes/archive/2026-12-07-rank-symbol-names/cases.json"
     ],
     "write_roots": [
       "src/declarations.rs",
@@ -4189,6 +4189,44 @@
       "candidate": "8ba9d864314fbb264288d9ce8a2c9015bd1b4edc",
       "pr": 575
     }
+  },
+  {
+    "id": "reuse-python-declaration-cache",
+    "status": "approved",
+    "depends_on": [
+      "rank-symbol-names-stdio"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Reuse unchanged declarations across sessions",
+      "observed_gap": "A fresh second CLI process reuses the labelled TypeScript record and reparses the unchanged Python method. The cold and warm attempts returned identical source.",
+      "developer_benefit": "Avoid reparsing unchanged code after an agent restarts while preserving exact current evidence.",
+      "priority": "P1 index and refresh parity across existing symbol-search coverage."
+    },
+    "goal": "Reuse the current declaration cache for Python exact-name and ranked searches through both adapters.",
+    "acceptance": [
+      "Prove cold Python parsing then reuse in fresh CLI and MCP processes with a private cache and completed background warmup. Cover exact and ranked search. Preserve TypeScript reuse and equivalent scan-only evidence.",
+      "Verify exact stored bytes, owner and coordinates before and after a size- and timestamp-preserving edit in one linked checkout. Reject cross-dialect records, stale ranges and false complete coverage for malformed source. Preserve cache-unavailable live extraction.",
+      "Pass existing exact source, worktree, native stdio and predecessor cache checks on the submitted candidate. Run the focused pre-integration replay from a locked installation of that candidate."
+    ],
+    "specs": [
+      "openspec/changes/reuse-python-declaration-cache/proposal.md",
+      "openspec/changes/reuse-python-declaration-cache/design.md",
+      "openspec/changes/reuse-python-declaration-cache/tasks.md",
+      "openspec/changes/reuse-python-declaration-cache/specs/local-index/spec.md",
+      "openspec/changes/reuse-python-declaration-cache/baseline.json"
+    ],
+    "write_roots": [
+      "src/declarations.rs",
+      "src/declarations/",
+      "src/index.rs",
+      "src/search.rs",
+      "rust/tests/cache.rs",
+      "rust/tests/worktrees.py",
+      "docs/local-index.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   },
   {
     "id": "migrate-tree-sitter-declarations",

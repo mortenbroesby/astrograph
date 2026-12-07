@@ -140,9 +140,16 @@ As a developer who knows an exact symbol name, I can choose between definitions 
 As a developer who knows roughly what a function is called, I can find its declaration and open the correct current definition.
 
 - [x] Reproduce the gap. CLI and MCP find `createInvoiceExporter` and `create_invoice_exporter` by exact spelling and return no declarations for `invoice exporter` or `InvoiceExporter`.
-- [x] Define a bounded contract with source labels, same-name and near-match controls, stable tie ordering, and exact-name behavior as a control. [Ranked symbol tasks](../rank-symbol-names/tasks.md)
-- [ ] Rank names within the existing TypeScript and Python declaration coverage and return the selected source through CLI and MCP.
-- [ ] Verify owner identity, bounded responses and linked edits, then repeat the exact source check after integration.
+- [x] Define a bounded contract with source labels, same-name and near-match controls, stable tie ordering, and exact-name behavior as a control. [Ranked symbol tasks](../archive/2026-12-07-rank-symbol-names/tasks.md)
+- [x] Rank names within the existing TypeScript and Python declaration coverage and return the selected source through CLI and MCP. [#577](https://github.com/mortenbroesby/astrograph/pull/577)
+- [x] Verify owner identity, bounded responses and linked edits, then repeat the exact source check after integration. [Merged replay](../archive/2026-12-07-rank-symbol-names/tasks.md)
+
+## 15. Reuse unchanged declarations across sessions
+
+As a developer who restarts an agent or edits one checkout, I can reuse declaration work without giving up exact source.
+
+- [x] Reproduce the difference. A fresh second CLI process reuses the labelled TypeScript record and reparses the unchanged Python method. The cold and warm attempts returned identical source.
+- [ ] Reuse the current content-keyed declaration store for Python exact-name and ranked searches, with cold, warm, edited and scan-only checks. [Current story](../reuse-python-declaration-cache/tasks.md)
 
 ## Controlled coding outcomes
 
