@@ -3959,6 +3959,53 @@
     }
   },
   {
+    "id": "migrate-tree-sitter-call-graph-evidence",
+    "status": "approved",
+    "depends_on": [
+      "verify-tree-sitter-handler-connections"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Follow current JS and TS references, callers and callees from one checked analysis",
+      "observed_gap": "Call hierarchy still builds its shared file and binding facts with the Oxc parser and semantic builder.",
+      "developer_benefit": "Use exact source to follow cross-file calls and references while keeping uncertain dispatch and stale evidence explicit.",
+      "priority": "P1, continue the owner-approved Tree-sitter migration after TSX handler proof."
+    },
+    "goal": "Replace the remaining product Oxc analysis with registered Tree-sitter. Reuse shared lexical binding facts for verified references and edges, then retain the existing hierarchy, path, impact and response logic.",
+    "acceptance": [
+      "Build JS and TS call and reference facts from registered Tree-sitter. Preserve current CLI and MCP response fields, exact source spans, and scan and response bounds.",
+      "Preserve the distinction between lexical references and callable destinations after writes. Cover direct named imports, immutable aliases, shadowing, namespaces, parameter mappings, and deferred class fields.",
+      "Pass the existing caller, reference, path and impact suites on the submitted candidate. Reproduce a live equal-length retarget in linked checkouts and reject a wrong destination or coordinate in a separate negative control."
+    ],
+    "specs": [
+      "openspec/changes/remove-oxc/call-graph-proof.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/",
+      "src/local_import.rs",
+      "src/local_import/use_site.rs",
+      "tests/test_call_hierarchy.py",
+      "tests/test_semantic_references.py",
+      "tests/test_verified_call_path.py",
+      "tests/test_verified_call_impact.py",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800,
+    "prerequisites": {
+      "verifier": {
+        "readable_files": [
+          "target/replay-review/ci.json"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/replay-review/call-graph-candidate-astrograph"
+        ]
+      }
+    }
+  },
+  {
     "id": "select-test-assertion-evidence",
     "status": "approved",
     "depends_on": [
