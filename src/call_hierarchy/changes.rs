@@ -4,7 +4,7 @@ use super::{Edge, File, ScanBudget, analyze_mode, source_extension};
 use crate::{local_import, response, search};
 use serde_json::{Value, json};
 use std::{
-    collections::{BTreeMap, BTreeSet, VecDeque},
+    collections::{BTreeMap, BTreeSet},
     path::{Component, Path, PathBuf},
     process::Command,
 };
@@ -159,14 +159,14 @@ fn evidence(file: &File, path: &Path, edge: &Edge, version: &str, identity: &str
 type EdgeKey<'a> = (&'a str, &'static str, &'a str);
 type Change<'a> = (&'static str, Option<&'a Edge>, Option<&'a Edge>);
 
-fn by_edge<'a>(edges: &[&'a Edge], path: &Path) -> BTreeMap<EdgeKey<'a>, VecDeque<&'a Edge>> {
-    let mut keyed: BTreeMap<_, VecDeque<_>> = BTreeMap::new();
+fn by_edge<'a>(edges: &[&'a Edge], path: &Path) -> BTreeMap<EdgeKey<'a>, Vec<&'a Edge>> {
+    let mut keyed: BTreeMap<_, Vec<_>> = BTreeMap::new();
     for edge in edges {
         if let Some(target) = verified_target(edge, path) {
             keyed
                 .entry((edge.caller.name.as_str(), edge.role, target.name.as_str()))
                 .or_default()
-                .push_back(*edge);
+                .push(*edge);
         }
     }
     keyed
@@ -185,18 +185,18 @@ fn returns_by_caller<'a>(edges: &[&'a Edge]) -> BTreeMap<&'a str, usize> {
 fn different<'a>(before: &[&'a Edge], after: &[&'a Edge], path: &Path) -> (Vec<Change<'a>>, bool) {
     let mut after_keyed = by_edge(after, path);
     let mut removed = Vec::new();
-    for edge in before {
-        if let Some(target) = verified_target(edge, path) {
-            let key = (edge.caller.name.as_str(), edge.role, target.name.as_str());
-            if after_keyed
-                .get_mut(&key)
-                .and_then(VecDeque::pop_front)
-                .is_none()
-            {
-                removed.push(*edge);
-            }
+    let mut ambiguous = false;
+    for (key, mut old) in by_edge(before, path) {
+        if let Some(new) = after_keyed.remove(&key) {
+            // Equal multiplicity means the relationship is unchanged. With
+            // unequal multiplicity, neither side identifies which occurrence
+            // changed, so withhold those site-specific claims.
+            ambiguous |= old.len() != new.len();
+        } else {
+            removed.append(&mut old);
         }
     }
+    removed.sort_by_key(|edge| edge.call.start);
 
     let before_returns = returns_by_caller(before);
     let after_returns = returns_by_caller(after);
@@ -210,7 +210,6 @@ fn different<'a>(before: &[&'a Edge], after: &[&'a Edge], path: &Path) -> (Vec<C
         .collect();
     let mut paired = BTreeSet::new();
     let mut changes = Vec::new();
-    let mut ambiguous = false;
     for edge in removed {
         let caller = edge.caller.name.as_str();
         if edge.role == "return"

@@ -218,6 +218,8 @@ class WorktreeSearchTests(unittest.TestCase):
             "function dispatch() {\n  return one();\n  return two();\n}\n"
         )
         (self.left / "multiple.js").write_text(multiple, encoding="utf-8")
+        repeated = multiple.replace("return one();", "one();").replace("return two();", "one();")
+        (self.left / "repeated.js").write_text(repeated, encoding="utf-8")
         git(self.left, "add", ".")
         git(self.left, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
             "commit", "-qm", "Pin call-chain baseline")
@@ -228,6 +230,8 @@ class WorktreeSearchTests(unittest.TestCase):
         (self.right / "invalid.js").write_bytes(after)
         (self.right / "multiple.js").write_text(
             multiple.replace("return two()", "return three()"), encoding="utf-8")
+        (self.right / "repeated.js").write_text(
+            repeated.replace("  one();", "  three();", 1), encoding="utf-8")
 
         def cli(root):
             return json.loads(subprocess.check_output(
@@ -265,6 +269,11 @@ class WorktreeSearchTests(unittest.TestCase):
             ambiguous = right.call("compare_call_chain", dict(args, path="multiple.js"))
             self.assertTrue(ambiguous["ambiguous_pairing"])
             self.assertEqual({row["kind"] for row in ambiguous["changes"]}, {"added", "removed"})
+            repeated = right.call("compare_call_chain", dict(args, path="repeated.js"))
+            self.assertTrue(repeated["ambiguous_pairing"])
+            self.assertEqual(repeated["coverage"], "partial")
+            self.assertEqual([(row["kind"], row["after"]["target"]) for row in repeated["changes"]],
+                             [("added", "three")])
             (self.right / path).write_bytes(b"// shift\n" + before)
             self.assertEqual(right.call("compare_call_chain", args)["changes"], [])
 
