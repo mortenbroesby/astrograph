@@ -468,7 +468,6 @@ fn matched_test_assertions(
             && title.kind() == "string"
             && original.start <= title.start_byte()
             && title.end_byte() <= original.end
-            && let Some(body) = arguments.named_child(1).and_then(inline_test_body)
         {
             let title_terms: BTreeSet<_> = words(&source[title.byte_range()]).into_iter().collect();
             let score = terms
@@ -480,7 +479,7 @@ fn matched_test_assertions(
                 .count();
             if score > best_score {
                 best_score = score;
-                best_body = Some(body);
+                best_body = arguments.named_child(1).and_then(inline_test_body);
             } else if score == best_score {
                 best_body = None;
             }
@@ -494,11 +493,16 @@ fn matched_test_assertions(
         .named_children(&mut cursor)
         .filter(|node| node.kind() != "comment");
     let first = statements.find(|&node| owned_assertion(node, source))?;
-    // An intervening executable statement could supply material from a different owner.
+    // A single excerpt cannot present separated assertions without including
+    // the intervening code, which can register a different test.
     let last = statements
+        .by_ref()
         .take_while(|&node| owned_assertion(node, source))
         .last()
         .unwrap_or(first);
+    if statements.any(|node| owned_assertion(node, source)) {
+        return None;
+    }
     let line_start = source[..first.start_byte()]
         .rfind('\n')
         .map_or(0, |i| i + 1);
@@ -993,6 +997,7 @@ pub(crate) fn search(
             b.text = fresh[bytes.clone()].to_owned();
         }
         if definition_line.is_none()
+            && !prefer_exact_expression
             && let Some(range) = matched_test_assertions(&fresh, &b.path, bytes.clone(), &terms)
         {
             b.first = 1 + fresh[..range.start].bytes().filter(|&b| b == b'\n').count();
