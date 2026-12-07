@@ -4524,7 +4524,7 @@
   },
   {
     "id": "cite-verified-static-controls",
-    "status": "approved",
+    "status": "superseded",
     "depends_on": [
       "prepare-local-declaration-index",
       "ship-verified-handler-citations",
@@ -4560,6 +4560,51 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "ship-static-control-citations",
+    "status": "approved",
+    "depends_on": [
+      "prepare-local-declaration-index",
+      "ship-verified-handler-citations",
+      "check-restart-citations-after-source-labels"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Cite the complete static control associated with a verified handler",
+      "observed_gap": "A verified handler citation can omit the line that labels its own static button although both are already in the delivered source.",
+      "developer_benefit": "Cite the labelled control and its current verified handler together without another read.",
+      "priority": "P0 grounded Restart behaviour under #458 after the verified citation diagnosis."
+    },
+    "goal": "Add an optional bounded citation for the static button associated with an already verified handler through the existing CLI and MCP source range.",
+    "acceptance": [
+      "On the independently labelled multiline button, cite the exact current checkout-relative lines containing the control and verified handler in both CLI and MCP. Preserve exact existing handler, binding, import, return and member evidence. Retarget the hook in one linked checkout and keep both checkouts correct.",
+      "Reject ambiguous, unrelated same-label, dynamic and out-of-range controls. When the added citation exceeds the old response budget, preserve the previously fitting source and relationship evidence. Keep handler identity and native MCP schemas.",
+      "On the submitted candidate before integration, run the installed CLI and MCP replay and check exact-head CI. Preserve the existing direct-callee and Restart evidence checks. Keep ordinary full-answer citation qualification open. The mandatory post-merge installed replay is a separate OpenSpec task."
+    ],
+    "specs": [
+      "openspec/changes/cite-verified-static-controls/proposal.md",
+      "openspec/changes/cite-verified-static-controls/design.md",
+      "openspec/changes/cite-verified-static-controls/tasks.md",
+      "openspec/changes/cite-verified-static-controls/specs/source-range/spec.md",
+      "openspec/changes/cite-verified-static-controls/baseline.json"
+    ],
+    "write_roots": [
+      "src/control_source.rs",
+      "src/source_range.rs",
+      "src/response.rs",
+      "docs/cli.md",
+      "docs/retrieval.md",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800,
+    "supersedes": {
+      "task": "cite-verified-static-controls",
+      "claim": "7a5b39b9cadc4eb8991bdf8b806991e3",
+      "candidate": "6415ee21ad69185e4b21cd328ba0150c16e677d9",
+      "pr": 595
+    }
   },
   {
     "id": "migrate-tree-sitter-declarations",
