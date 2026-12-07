@@ -1109,7 +1109,7 @@ class WorktreeSearchTests(unittest.TestCase):
             wrapped = original.replace(
                 original_assertions.splitlines(keepends=True)[0],
                 b"    expect(() => {\n"
-                b"        test.only('nested throw case', () => {\n"
+                b"        (test.only)('nested throw case', () => {\n"
                 b"            expect(total).toBe('wrapped nested owner control')\n"
                 b"        })\n"
                 b"    }).toThrow()\n", 1)
@@ -1117,6 +1117,13 @@ class WorktreeSearchTests(unittest.TestCase):
             for hit in hits(self.left, left, frozen["query"]):
                 self.assertIn("reports an error when the invoice converter is missing", hit["excerpt"])
                 self.assertNotIn("wrapped nested owner control", hit["excerpt"])
+            mixed_wait = source.replace(
+                b"    await waitFor(() => {\n",
+                b"    await waitFor(() => {\n        recordEvent('mixed setup')\n")
+            (self.left / path).write_bytes(mixed_wait)
+            for hit in hits(self.left, left, query):
+                self.assertIn("reports a missing invoice converter", hit["excerpt"])
+                self.assertNotIn("No converter installed", hit["excerpt"])
 
     def test_python_handler_excerpt_agrees_across_adapters_and_worktrees(self):
         handler = ("def validation_handler(\r\n"

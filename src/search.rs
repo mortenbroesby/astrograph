@@ -496,13 +496,10 @@ fn matched_test_assertions(
     // A single excerpt cannot present separated assertions without including
     // the intervening code, which can register a different test.
     let last = statements
-        .by_ref()
         .take_while(|&node| owned_assertion(node, source))
         .last()
         .unwrap_or(first);
-    if statements.any(|node| owned_assertion(node, source))
-        || contains_nested_test(body, source, first.start_byte()..last.end_byte())
-    {
+    if !complete_assertion_span(body, source, first.start_byte()..last.end_byte()) {
         return None;
     }
     let line_start = source[..first.start_byte()]
@@ -523,34 +520,63 @@ fn matched_test_assertions(
         .then_some(range)
 }
 
-// A matcher may itself evaluate a function. Keep any test enclosed in its
-// arguments out of the selected evidence, including modifier calls.
-fn contains_nested_test(
+// A single excerpt cannot safely represent a body with additional assertion
+// syntax elsewhere, or include a nested test registered inside a matcher.
+fn complete_assertion_span(
     body: tree_sitter::Node<'_>,
     source: &str,
     range: std::ops::Range<usize>,
 ) -> bool {
     let mut pending = vec![body];
     while let Some(node) = pending.pop() {
-        if node.start_byte() >= range.end || node.end_byte() <= range.start {
-            continue;
-        }
         if node.kind() == "call_expression"
-            && let Some(mut target) = node.child_by_field_name("function")
+            && let Some(target) = node.child_by_field_name("function")
         {
-            while matches!(target.kind(), "member_expression" | "subscript_expression")
-                && let Some(object) = target.child_by_field_name("object")
-            {
-                target = object;
-            }
-            if matches!(source.get(target.byte_range()), Some("it" | "test")) {
-                return true;
+            let inside = range.start <= node.start_byte() && node.end_byte() <= range.end;
+            if violates_assertion_scope(target, source, inside) {
+                return false;
             }
         }
         let mut cursor = node.walk();
         pending.extend(node.named_children(&mut cursor));
     }
-    false
+    true
+}
+
+fn violates_assertion_scope(mut target: tree_sitter::Node<'_>, source: &str, inside: bool) -> bool {
+    let disallowed: &[&str] = if inside { &["test", "it"] } else { &["expect"] };
+    loop {
+        let next = match target.kind() {
+            "member_expression" | "subscript_expression" => {
+                let property = target.child_by_field_name("property");
+                let index = target
+                    .child_by_field_name("index")
+                    .filter(|node| node.kind() == "string");
+                if property.is_some_and(|node| disallowed.contains(&&source[node.byte_range()]))
+                    || index.is_some_and(|node| {
+                        crate::declarations::module_specifier(&source[node.byte_range()])
+                            .is_some_and(|name| disallowed.contains(&name.as_ref()))
+                    })
+                {
+                    return true;
+                }
+                target.child_by_field_name("object")
+            }
+            "parenthesized_expression"
+            | "non_null_expression"
+            | "as_expression"
+            | "satisfies_expression" => target.named_child(0),
+            "instantiation_expression" => target
+                .child_by_field_name("function")
+                .or_else(|| target.named_child(0)),
+            "type_assertion" | "sequence_expression" => {
+                target.named_child(target.named_child_count().saturating_sub(1) as u32)
+            }
+            _ => return disallowed.contains(&&source[target.byte_range()]),
+        };
+        let Some(next) = next else { return false };
+        target = next;
+    }
 }
 
 fn inline_test_body(callback: tree_sitter::Node<'_>) -> Option<tree_sitter::Node<'_>> {
