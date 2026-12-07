@@ -4075,11 +4075,11 @@
       "On the submitted candidate, retain the six existing positive source labels and literal-search controls under their original limits. Run the existing public CLI and MCP fixtures and frozen protocol checks before integration."
     ],
     "specs": [
-      "openspec/changes/select-test-assertion-evidence/proposal.md",
-      "openspec/changes/select-test-assertion-evidence/design.md",
-      "openspec/changes/select-test-assertion-evidence/tasks.md",
-      "openspec/changes/select-test-assertion-evidence/specs/search-source-coverage/spec.md",
-      "openspec/changes/select-test-assertion-evidence/cases.json",
+      "openspec/changes/archive/2026-12-07-select-test-assertion-evidence/proposal.md",
+      "openspec/changes/archive/2026-12-07-select-test-assertion-evidence/design.md",
+      "openspec/changes/archive/2026-12-07-select-test-assertion-evidence/tasks.md",
+      "openspec/changes/archive/2026-12-07-select-test-assertion-evidence/specs/search-source-coverage/spec.md",
+      "openspec/changes/archive/2026-12-07-select-test-assertion-evidence/cases.json",
       "openspec/changes/archive/2026-12-06-select-complete-search-evidence/cases.json"
     ],
     "write_roots": [
@@ -4088,6 +4088,51 @@
       "tests/test_lexical_excerpt_selection.py",
       "docs/cli.md",
       "docs/retrieval.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "rank-symbol-names",
+    "status": "approved",
+    "depends_on": [
+      "deliver-python-symbol-search",
+      "share-symbol-declaration-extraction",
+      "select-test-assertion-evidence"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Find a symbol from its partial name before choosing a file",
+      "observed_gap": "Both published adapters find the labelled TypeScript definitions and Python method by exact name, but return no declaration for InvoiceExporter or invoice exporter.",
+      "developer_benefit": "Find and open the current definition when its file or precise spelling is still unknown.",
+      "priority": "P1 ranked symbol parity. Existing TypeScript and Python scopes."
+    },
+    "goal": "Deliver explicit bounded ranked symbol search using the current registered declaration extraction and shared CLI and MCP retrieval.",
+    "acceptance": [
+      "Rank both labelled TypeScript definitions and the Python method for the frozen split-word and partial-name queries in both adapters. Preserve the Python owner and stable path and byte order for equal ranks. Exclude the call-only file, the receipt definition and the nested Python function. Verify that exact names rank first and keep the existing exact and lexical-mode controls.",
+      "Return the independently labelled current source bytes and coordinates. Preserve row and serialized byte budgets and report omissions separately from incomplete coverage. Verify cold and warm TypeScript discovery, a malformed eligible file, a rename or move in one linked checkout, and a negative check rejecting a wrong owner or shifted coordinates.",
+      "Exercise the public CLI and MCP paths and the existing exact-declaration and source-range tests on the submitted candidate. Run the exact source and name discovery replay from an installed release, preserve response bounds, and repeat the focused replay after integration."
+    ],
+    "specs": [
+      "openspec/changes/rank-symbol-names/proposal.md",
+      "openspec/changes/rank-symbol-names/design.md",
+      "openspec/changes/rank-symbol-names/tasks.md",
+      "openspec/changes/rank-symbol-names/specs/exact-declaration/spec.md",
+      "openspec/changes/rank-symbol-names/cases.json"
+    ],
+    "write_roots": [
+      "src/declarations.rs",
+      "src/direct_cli.rs",
+      "src/mcp.rs",
+      "src/response.rs",
+      "src/search.rs",
+      "src/tools.json",
+      "Cargo.toml",
+      "Cargo.lock",
+      "docs/cli.md",
+      "docs/retrieval.md",
+      "rust/tests/worktrees.py",
+      "tests/test_file_outline.py"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800

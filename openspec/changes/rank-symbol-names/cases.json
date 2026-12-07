@@ -1,0 +1,83 @@
+{
+  "query": "invoice exporter",
+  "expected": [
+    {
+      "path": "accounts/export.ts",
+      "start_byte": 25,
+      "end_byte": 83,
+      "excerpt": "function createInvoiceExporter() {\r\n  return 'accounts'\r\n}",
+      "start_line": 2,
+      "end_line": 4
+    },
+    {
+      "path": "billing/export.ts",
+      "start_byte": 26,
+      "end_byte": 81,
+      "excerpt": "function createInvoiceExporter() {\n  return 'billing'\n}",
+      "start_line": 2,
+      "end_line": 4
+    },
+    {
+      "path": "accounting/export.py",
+      "start_byte": 26,
+      "end_byte": 88,
+      "excerpt": "def create_invoice_exporter(self):\n        return 'accounting'",
+      "start_line": 2,
+      "end_line": 3,
+      "owner": "InvoiceFactory"
+    }
+  ],
+  "excluded": [
+    "billing/receipt.ts",
+    "billing/use.ts"
+  ],
+  "sources": {
+    "accounting/export.py": {
+      "source": "class InvoiceFactory:\n    def create_invoice_exporter(self):\n        return 'accounting'\n\ndef build_local():\n    def create_invoice_exporter():\n        return 'nested'\n    return create_invoice_exporter\n",
+      "sha256": "ab2a9b580de2505c22beafde12a08d622eaa3d28639d7e89dc303b2eff7e2b79"
+    },
+    "accounts/export.ts": {
+      "source": "// Café invoice\r\nexport function createInvoiceExporter() {\r\n  return 'accounts'\r\n}\r\n",
+      "sha256": "9dd31d15634800cc4504ae60b689e790839e608f4d01d6e94a04077a02cc188a"
+    },
+    "billing/export.ts": {
+      "source": "// Billing invoice\nexport function createInvoiceExporter() {\n  return 'billing'\n}\n",
+      "sha256": "3d1f05a671f17270bfe6effa1d0f9f795042a77bb42fb1df01b9551ce43c3bb5"
+    },
+    "billing/receipt.ts": {
+      "source": "export function createReceiptExporter() { return 'receipt'; }\n",
+      "sha256": "5de86ff94a97c46f3d00c097ea87c0f562e0cd111fdfb66e404e0df4b97e161f"
+    },
+    "billing/use.ts": {
+      "source": "import { createInvoiceExporter } from './export';\ncreateInvoiceExporter();\n",
+      "sha256": "a09005fdb4fc4d3aef8fdddb942a757c23366f6d7dcee6b5b000dedbb661c35b"
+    }
+  },
+  "old_exact_names": {
+    "createInvoiceExporter": [
+      "accounts/export.ts",
+      "billing/export.ts"
+    ],
+    "create_invoice_exporter": [
+      "accounting/export.py"
+    ]
+  },
+  "scope": {
+    "limit": 3,
+    "max_result_bytes": 4000,
+    "ordered_matching_paths": [
+      "accounting/export.py",
+      "accounts/export.ts",
+      "billing/export.ts"
+    ]
+  },
+  "linked_edit": {
+    "path": "billing/export.ts",
+    "replace": [
+      "createInvoiceExporter",
+      "createStatementExporter"
+    ],
+    "original_ranked_match": true,
+    "edited_ranked_match": false
+  }
+}

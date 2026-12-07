@@ -14,4 +14,4 @@ Search can rank the correct test and show its title while omitting the assertion
 
 ## Impact
 
-CLI and MCP share the same within-file selection. Reuse Oxc and the existing search and response bounds.
+CLI and MCP share the same within-file selection. Reuse the registered Tree-sitter parser and existing search and response bounds.
