@@ -33,11 +33,12 @@
           "enum": [
             "lexical",
             "declarations",
+            "symbols",
             "selections",
             "occurrences"
           ],
           "default": "lexical",
-          "description": "Use declarations with an exact source name to find TS/TSX definitions (including named arrow bindings) or Python top-level functions/classes and direct named class methods. Python methods include parent class names; nested Python definitions are excluded. Selections returns compact handles for later read_selected verification. Lexical searches by keywords; occurrences finds case-sensitive literal sites in one path."
+          "description": "Use declarations with an exact source name or symbols for ranked partial-name discovery over TS/TSX definitions and Python top-level functions/classes and direct named class methods. Python methods include parent class names; nested Python definitions are excluded. Selections returns compact handles for later read_selected verification. Lexical searches by keywords; occurrences finds case-sensitive literal sites in one path."
         },
         "format": {
           "type": "string",
