@@ -500,7 +500,9 @@ fn matched_test_assertions(
         .take_while(|&node| owned_assertion(node, source))
         .last()
         .unwrap_or(first);
-    if statements.any(|node| owned_assertion(node, source)) {
+    if statements.any(|node| owned_assertion(node, source))
+        || contains_nested_test(body, source, first.start_byte()..last.end_byte())
+    {
         return None;
     }
     let line_start = source[..first.start_byte()]
@@ -519,6 +521,36 @@ fn matched_test_assertions(
     let range = start..end;
     (range.len() <= original.len() && source[range.clone()].lines().count() <= BLOCK)
         .then_some(range)
+}
+
+// A matcher may itself evaluate a function. Keep any test enclosed in its
+// arguments out of the selected evidence, including modifier calls.
+fn contains_nested_test(
+    body: tree_sitter::Node<'_>,
+    source: &str,
+    range: std::ops::Range<usize>,
+) -> bool {
+    let mut pending = vec![body];
+    while let Some(node) = pending.pop() {
+        if node.start_byte() >= range.end || node.end_byte() <= range.start {
+            continue;
+        }
+        if node.kind() == "call_expression"
+            && let Some(mut target) = node.child_by_field_name("function")
+        {
+            while matches!(target.kind(), "member_expression" | "subscript_expression")
+                && let Some(object) = target.child_by_field_name("object")
+            {
+                target = object;
+            }
+            if matches!(source.get(target.byte_range()), Some("it" | "test")) {
+                return true;
+            }
+        }
+        let mut cursor = node.walk();
+        pending.extend(node.named_children(&mut cursor));
+    }
+    false
 }
 
 fn inline_test_body(callback: tree_sitter::Node<'_>) -> Option<tree_sitter::Node<'_>> {
