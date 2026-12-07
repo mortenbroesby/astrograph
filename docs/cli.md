@@ -33,7 +33,7 @@ For a root beginning with a dash, use `--root -checkout` or `--root=-checkout`. 
 
 ## Reading results
 
-Each retrieval command prints one JSON object. Search and occurrences return `hits` and `source_coverage`. Each hit includes a path, an excerpt, inclusive line numbers and a half-open UTF-8 byte range. Check `budget_truncated` to see whether the byte budget omitted evidence.
+Each retrieval command prints one JSON object. Search and occurrences return `hits` and `source_coverage`. Each hit includes a path, an excerpt, inclusive line numbers and a half-open UTF-8 byte range. Check `budget_truncated` to see whether the byte budget omitted evidence. An explicit lexical test query, for example `astrograph search "tests async missing converter"`, can return assertions from the matching test. [Lexical evidence scope](retrieval.md).
 
 `astrograph search settleOrder --mode declarations` and MCP
 `search_code({"query":"settleOrder","mode":"declarations"})` share the checkout-wide

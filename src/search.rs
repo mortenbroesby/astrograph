@@ -434,6 +434,246 @@ fn preserves_matched_terms(original: &str, replacement: &str, terms: &[&String])
         .all(|term| !original.contains(term) || replacement.contains(term))
 }
 
+// A literal title in the ranked passage connects an explicit test query to the
+// inline body that supplies its assertions.
+fn matched_test_assertions(
+    source: &str,
+    path: &Path,
+    original: std::ops::Range<usize>,
+    terms: &[&String],
+) -> Option<std::ops::Range<usize>> {
+    if !terms
+        .iter()
+        .any(|term| matches!(term.as_str(), "test" | "tests"))
+    {
+        return None;
+    }
+    let syntax = crate::declarations::Dialect::from_lexical_path(path)?;
+    let tree = crate::declarations::parse_javascript(source, syntax)?;
+    if tree.root_node().has_error() {
+        return None;
+    }
+    let mut pending = vec![tree.root_node()];
+    let mut best_score = 0;
+    let mut best_body = None;
+    while let Some(node) = pending.pop() {
+        if node.start_byte() >= original.end || node.end_byte() <= original.start {
+            continue;
+        }
+        if node.kind() == "call_expression"
+            && let Some(function) = node.child_by_field_name("function")
+            && matches!(source.get(function.byte_range()), Some("it" | "test"))
+            && let Some(arguments) = node.child_by_field_name("arguments")
+            && let Some(title) = arguments.named_child(0)
+            && title.kind() == "string"
+            && original.start <= title.start_byte()
+            && title.end_byte() <= original.end
+        {
+            let title_terms: BTreeSet<_> = words(&source[title.byte_range()]).into_iter().collect();
+            let score = terms
+                .iter()
+                .filter(|term| {
+                    !matches!(term.as_str(), "test" | "tests")
+                        && title_terms.contains(term.as_str())
+                })
+                .count();
+            if score > best_score {
+                best_score = score;
+                best_body = arguments.named_child(1).and_then(inline_test_body);
+            } else if score == best_score {
+                best_body = None;
+            }
+        }
+        let mut cursor = node.walk();
+        pending.extend(node.named_children(&mut cursor));
+    }
+    let body = best_body?;
+    let mut cursor = body.walk();
+    let mut statements = body
+        .named_children(&mut cursor)
+        .filter(|node| node.kind() != "comment");
+    let mut assertions = statements
+        .by_ref()
+        .map(|node| (node, assertion_kind(node, source)));
+    let (first, kind) = assertions.find_map(|(node, kind)| kind.map(|kind| (node, kind)))?;
+    let mut selected_last = first;
+    let mut candidate_last = first;
+    let mut selected = kind == AssertionKind::Poll;
+    for (node, kind) in assertions {
+        // Unrecognized code later in the callback may check another outcome.
+        let kind = kind?;
+        candidate_last = node;
+        if !selected {
+            selected_last = node;
+            if kind == AssertionKind::Poll {
+                selected = true;
+            }
+        }
+    }
+    // Validate the complete contiguous candidate run, including later polls,
+    // so unsupported ownership still falls back. Selection itself stops at
+    // the first polling callback: later polls may assert another outcome.
+    if !complete_assertion_span(body, source, first.start_byte()..candidate_last.end_byte()) {
+        return None;
+    }
+    let line_start = source[..first.start_byte()]
+        .rfind('\n')
+        .map_or(0, |i| i + 1);
+    let mut start = first.start_byte();
+    if source[line_start..start].trim().is_empty() {
+        start = line_start;
+    }
+    let mut end = selected_last.end_byte();
+    if let Some(newline) = source[end..].find('\n')
+        && source[end..end + newline].trim().is_empty()
+    {
+        end += newline + 1;
+    }
+    let range = start..end;
+    (range.len() <= original.len() && source[range.clone()].lines().count() <= BLOCK)
+        .then_some(range)
+}
+
+// A single excerpt cannot safely represent a body with additional assertion
+// syntax elsewhere, or include a nested test registered inside a matcher.
+fn complete_assertion_span(
+    body: tree_sitter::Node<'_>,
+    source: &str,
+    range: std::ops::Range<usize>,
+) -> bool {
+    let mut pending = vec![body];
+    while let Some(node) = pending.pop() {
+        if node.kind() == "call_expression"
+            && let Some(target) = node.child_by_field_name("function")
+        {
+            let inside = range.start <= node.start_byte() && node.end_byte() <= range.end;
+            if violates_assertion_scope(target, source, inside) {
+                return false;
+            }
+        }
+        let mut cursor = node.walk();
+        pending.extend(node.named_children(&mut cursor));
+    }
+    true
+}
+
+fn violates_assertion_scope(mut target: tree_sitter::Node<'_>, source: &str, inside: bool) -> bool {
+    let disallowed: &[&str] = if inside {
+        &["test", "it"]
+    } else {
+        &["expect", "assert"]
+    };
+    loop {
+        let next = match target.kind() {
+            "member_expression" | "subscript_expression" => {
+                let property = target.child_by_field_name("property");
+                let index = target
+                    .child_by_field_name("index")
+                    .filter(|node| node.kind() == "string");
+                if property.is_some_and(|node| disallowed.contains(&&source[node.byte_range()]))
+                    || index.is_some_and(|node| {
+                        crate::declarations::module_specifier(&source[node.byte_range()])
+                            .is_some_and(|name| disallowed.contains(&name.as_ref()))
+                    })
+                {
+                    return true;
+                }
+                target.child_by_field_name("object")
+            }
+            "parenthesized_expression"
+            | "non_null_expression"
+            | "as_expression"
+            | "satisfies_expression" => target.named_child(0),
+            "instantiation_expression" => target
+                .child_by_field_name("function")
+                .or_else(|| target.named_child(0)),
+            "type_assertion" | "sequence_expression" => {
+                target.named_child(target.named_child_count().saturating_sub(1) as u32)
+            }
+            _ => return disallowed.contains(&&source[target.byte_range()]),
+        };
+        let Some(next) = next else { return false };
+        target = next;
+    }
+}
+
+fn inline_test_body(callback: tree_sitter::Node<'_>) -> Option<tree_sitter::Node<'_>> {
+    if !matches!(callback.kind(), "arrow_function" | "function_expression") {
+        return None;
+    }
+    callback
+        .child_by_field_name("body")
+        .filter(|body| body.kind() == "statement_block")
+}
+
+fn expression_statement(statement: tree_sitter::Node<'_>) -> Option<tree_sitter::Node<'_>> {
+    (statement.kind() == "expression_statement")
+        .then(|| statement.named_child(0))
+        .flatten()
+}
+
+fn matcher_call(mut expression: tree_sitter::Node<'_>, source: &str) -> bool {
+    if expression.kind() == "await_expression" {
+        let Some(inner) = expression.named_child(0) else {
+            return false;
+        };
+        expression = inner;
+    }
+    let Some(mut callee) = expression.child_by_field_name("function") else {
+        return false;
+    };
+    if expression.kind() != "call_expression" || callee.kind() != "member_expression" {
+        return false;
+    }
+    while callee.kind() == "member_expression" {
+        let Some(object) = callee.child_by_field_name("object") else {
+            return false;
+        };
+        callee = object;
+    }
+    callee.kind() == "call_expression"
+        && callee
+            .child_by_field_name("function")
+            .is_some_and(|target| source.get(target.byte_range()) == Some("expect"))
+}
+
+#[derive(PartialEq, Eq)]
+enum AssertionKind {
+    Direct,
+    Poll,
+}
+
+fn assertion_kind(statement: tree_sitter::Node<'_>, source: &str) -> Option<AssertionKind> {
+    let expression = expression_statement(statement)?;
+    if matcher_call(expression, source) {
+        return Some(AssertionKind::Direct);
+    }
+    // An awaited waitFor contributes its own assertions when its inline body
+    // contains only matchers. A nested test or unrelated callback stays outside.
+    if expression.kind() != "await_expression" {
+        return None;
+    }
+    let call = expression.named_child(0)?;
+    let function = call.child_by_field_name("function")?;
+    if call.kind() != "call_expression" || source.get(function.byte_range()) != Some("waitFor") {
+        return None;
+    }
+    let body = call
+        .child_by_field_name("arguments")?
+        .named_child(0)
+        .and_then(inline_test_body)?;
+    let mut cursor = body.walk();
+    let mut inner = body
+        .named_children(&mut cursor)
+        .filter(|node| node.kind() != "comment")
+        .peekable();
+    (inner.peek().is_some()
+        && inner.all(|node| {
+            expression_statement(node).is_some_and(|expression| matcher_call(expression, source))
+        }))
+    .then_some(AssertionKind::Poll)
+}
+
 // Evidence selection is deliberately separate from file scoring. A replacement
 // must fit the ranked passage's byte cap and improve distinct query coverage,
 // or complete an overlapping Python condition without losing matched terms.
@@ -831,6 +1071,13 @@ pub(crate) fn search(
             b.text = fresh[bytes.clone()].to_owned();
         }
         if definition_line.is_none()
+            && !prefer_exact_expression
+            && let Some(range) = matched_test_assertions(&fresh, &b.path, bytes.clone(), &terms)
+        {
+            b.first = 1 + fresh[..range.start].bytes().filter(|&b| b == b'\n').count();
+            b.text = fresh[range.clone()].to_owned();
+            bytes = range;
+        } else if definition_line.is_none()
             && prefer_implementation
             && !prefer_exact_expression
             && !b.supporting

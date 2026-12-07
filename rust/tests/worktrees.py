@@ -1004,6 +1004,136 @@ class WorktreeSearchTests(unittest.TestCase):
                     with Stdio(self.binary, self.left, env) as reopened:
                         check(self.left, reopened, edited, env, path, query, matching)
 
+    def test_test_intent_selects_owned_assertions_in_both_adapters(self):
+        changes = Path(__file__).resolve().parents[2] / "openspec/changes"
+        fixture = changes / "select-test-assertion-evidence/cases.json"
+        if not fixture.is_file():
+            fixture, = (changes / "archive").glob("*-select-test-assertion-evidence/cases.json")
+        frozen = json.loads(fixture.read_bytes())["original_neighbor_control"]
+        path = frozen["path"]
+        source = (
+            "import { expect, it, test } from 'vitest'\n"
+            "\n"
+            "test('totals a billing export', () => {\n"
+            "    expect(total).toBe('unrelated title control')\n"
+            "})\n"
+            "\n"
+            "it('reports a missing invoice converter', async () => {\n"
+            "    const clock = makeClock('2026-02-01')\n"
+            "    const store = createInvoiceStore()\n"
+            "    const send = spy()\n"
+            "    const warn = spy()\n"
+            "    const input = { customer: 'Café', subtotal: 100 }\n"
+            "    await store.put(input)\n"
+            "    const exporter = makeExporter({ clock, store, send, warn })\n"
+            "    await exporter.run()\n"
+            "    // Keep setup longer than the ordinary lexical window.\n"
+            "    expect(warn).toHaveBeenCalledWith('No converter installed')\n"
+            "    await waitFor(() => {\n"
+            "        expect(send).not.toHaveBeenCalled()\n"
+            "    })\n"
+            "    await waitFor(() => {\n"
+            "        expect(invoice).toBeDefined()\n"
+            "    })\n"
+            "})\n"
+            "\n"
+            "test('reports an invalid currency', async () => {\n"
+            "    const send = spy()\n"
+            "    await runInvoiceExport({ currency: 'INVALID', send })\n"
+            "    expect(send).toHaveBeenCalledWith('currency error')\n"
+            "})\n"
+        ).encode()
+        query = "tests async missing invoice converter"
+        budget = 4000
+        expected = (b"    expect(warn).toHaveBeenCalledWith('No converter installed')\n"
+                    b"    await waitFor(() => {\n"
+                    b"        expect(send).not.toHaveBeenCalled()\n"
+                    b"    })\n")
+
+        def hits(root, server, query):
+            raw_cli = subprocess.check_output(
+                [self.binary, "search", query, "--root", root, "--limit", "3",
+                 "--max-result-bytes", str(budget)], env=env, timeout=15)
+            wire = server.result("search_code", dict(query=query, limit=3,
+                                                     max_result_bytes=budget))
+            self.assertLessEqual(len(raw_cli.rstrip(b"\n")), budget)
+            self.assertLessEqual(len(json.dumps(wire, ensure_ascii=False,
+                                                separators=(",", ":")).encode()), budget)
+            cli = json.loads(raw_cli)
+            mcp = wire["structuredContent"]
+            self.assertEqual([hit["path"] for hit in cli["hits"]], [hit["path"] for hit in mcp["hits"]])
+            return [next(hit for hit in result["hits"] if hit["path"] == path)
+                    for result in (cli, mcp)]
+
+        def check(root, server, data, query, expected):
+            for hit in hits(root, server, query):
+                first = data.index(expected)
+                self.assertEqual((hit["start_byte"], hit["end_byte"]),
+                                 (first, first + len(expected)))
+                self.assertEqual(hit["excerpt"].encode(), expected)
+                first_line = 1 + data[:first].count(b"\n")
+                self.assertEqual(hit["start_line"], first_line)
+                self.assertEqual(hit["end_line"], first_line + expected.count(b"\n") - 1)
+
+        env = {**os.environ, "ASTROGRAPH_NO_CACHE": "1"}
+        original = frozen["source"].encode()
+        original_assertions = original[frozen["first_byte"]:frozen["last_byte_exclusive"]]
+        (self.left / path).parent.mkdir(exist_ok=True)
+        (self.right / path).parent.mkdir(exist_ok=True)
+        (self.left / path).write_bytes(original)
+        (self.right / path).write_bytes(source)
+        with Stdio(self.binary, self.left, env) as left, Stdio(self.binary, self.right, env) as right:
+            check(self.left, left, original, frozen["query"], original_assertions)
+            check(self.right, right, source, query, expected)
+            edited = "// inserted løst\r\n".encode() + source
+            (self.left / path).write_bytes(edited)
+            check(self.left, left, edited, query, expected)
+            check(self.right, right, source, query, expected)
+            literal = "test('totals a billing export'"
+            for hit in hits(self.right, right, literal):
+                self.assertIn(literal, hit["excerpt"])
+            nested = (b"    test('registers a nested currency case', () => {\n"
+                      b"        expect(total).toBe('nested owner control')\n"
+                      b"    })\n")
+            separated = source.replace(b"    await waitFor", nested + b"    await waitFor")
+            (self.left / path).write_bytes(separated)
+            for hit in hits(self.left, left, query):
+                self.assertIn("reports a missing invoice converter", hit["excerpt"])
+                self.assertNotIn("nested owner control", hit["excerpt"])
+                self.assertNotIn("No converter installed", hit["excerpt"])
+            unsupported = (b"import { expect, test } from 'vitest'\n\n"
+                           b"test('records converter telemetry', () => {\n"
+                           b"    expect(total).toBe('low score owner control')\n"
+                           b"})\n\n"
+                           b"test('reports a missing invoice converter', invoiceScenario)\n")
+            (self.left / path).write_bytes(unsupported)
+            for hit in hits(self.left, left, query):
+                self.assertEqual(hit["excerpt"].encode(), unsupported)
+            wrapped = original.replace(
+                original_assertions.splitlines(keepends=True)[0],
+                b"    expect(() => {\n"
+                b"        (test.only)('nested throw case', () => {\n"
+                b"            expect(total).toBe('wrapped nested owner control')\n"
+                b"        })\n"
+                b"    }).toThrow()\n", 1)
+            (self.left / path).write_bytes(wrapped)
+            for hit in hits(self.left, left, frozen["query"]):
+                self.assertIn("reports an error when the invoice converter is missing", hit["excerpt"])
+                self.assertNotIn("wrapped nested owner control", hit["excerpt"])
+            mixed_wait = source.replace(
+                b"    await waitFor(() => {\n",
+                b"    await waitFor(() => {\n        recordEvent('mixed setup')\n")
+            (self.left / path).write_bytes(mixed_wait)
+            for hit in hits(self.left, left, query):
+                self.assertIn("reports a missing invoice converter", hit["excerpt"])
+                self.assertNotIn("No converter installed", hit["excerpt"])
+            mixed_assert = original.replace(
+                original_assertions, original_assertions + b"    assert.equal(result.status, 'ready')\n")
+            (self.left / path).write_bytes(mixed_assert)
+            for hit in hits(self.left, left, frozen["query"]):
+                self.assertIn("reports an error when the invoice converter is missing", hit["excerpt"])
+                self.assertNotIn("No converter installed", hit["excerpt"])
+
     def test_python_handler_excerpt_agrees_across_adapters_and_worktrees(self):
         handler = ("def validation_handler(\r\n"
                    "    request,\r\n"
