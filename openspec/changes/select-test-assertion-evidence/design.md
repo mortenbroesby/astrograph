@@ -4,7 +4,7 @@ The pinned Zustand query ranks `tests/persistAsync.test.tsx` first and includes 
 
 ## Implementation boundary
 
-The search already separates within-file evidence from ranking. Use the existing Oxc syntax for the bounded path after file ranking. Restrict the new option to explicit test intent and a test title anchored by the selected excerpt. Follow the literal title to its own inline callback and choose exact assertion source within that callback. Ignore assertions owned by the adjacent or nested test. Keep existing literal and production-code selection. Expose the result through the existing hit and response shape.
+The search already separates within-file evidence from ranking. Use the registered Tree-sitter parser for the bounded path after file ranking. Restrict the new option to explicit test intent and a test title anchored by the selected excerpt. Follow the literal title to its own inline callback and choose exact assertion source within that callback. Ignore assertions owned by the adjacent or nested test. Keep existing literal and production-code selection. Expose the result through the existing hit and response shape.
 
 A candidate must preserve original response and per-excerpt limits, exact line and byte ranges, current source and linked-worktree isolation. Unsupported syntax or missing assertions use existing evidence behavior.
 
