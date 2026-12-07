@@ -22,7 +22,7 @@ Usage: astrograph COMMAND [OPTIONS]
 
 Direct retrieval options:
   --root DIR                    Checkout to read (default: current directory)
-  --mode lexical|declarations   Search mode (default lexical); declarations matches exact TS/TSX or Python names
+  --mode lexical|declarations|symbols   Search mode (default lexical); symbols ranks partial declaration names
   --include GLOB                Checkout-relative search scope; ignore rules still apply
   --limit N                     Hits (1–10, default 5); outline entries (1–1000, default 100)
   --max-depth N                 Path hops (1–8, default 4); impact hops (1–2, default 2)
@@ -58,7 +58,7 @@ struct Options {
 enum Retrieval {
     Search {
         query: OsString,
-        #[arg(long, default_value = "lexical", value_parser = ["lexical", "declarations"])]
+        #[arg(long, default_value = "lexical", value_parser = ["lexical", "declarations", "symbols"])]
         mode: String,
         #[arg(long)]
         include: Option<OsString>,
@@ -153,13 +153,17 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
                 })
                 .transpose()?;
             let query = text(&query, "query")?;
-            let hits = if mode == "declarations" {
+            let hits = if mode == "declarations" || mode == "symbols" {
                 declarations::search(
                     &root,
                     query,
                     limit.unwrap_or(5),
                     include.as_ref(),
-                    false,
+                    if mode == "symbols" {
+                        declarations::SearchMode::Ranked
+                    } else {
+                        declarations::SearchMode::Exact
+                    },
                     &mut warmup,
                 )
             } else {

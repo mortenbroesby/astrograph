@@ -46,6 +46,7 @@ dependencies = [
  "clap",
  "criterion",
  "globset",
+ "heck",
  "ignore",
  "libc",
  "proptest",

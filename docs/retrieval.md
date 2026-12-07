@@ -72,6 +72,14 @@ are excluded. Python parses current bytes on every request without a cache.
 Choose a method by path and `parent`, then open its inclusive lines with
 `read_source`. For example, choose `settle_order` owned by `Beta`. MCP compact and auto
 formats fall back to JSON for owned methods so the owner survives.
+
+Use `mode: "symbols"` (or `astrograph search "invoice exporter" --mode symbols`)
+to rank partial names in the same declaration scope. Case-sensitive exact names
+rank first. Complete identifier-word matches rank ahead of prefixes. Ties use
+checkout-relative path and declaration byte offset. The response includes exact
+current source coordinates and the `match_count`, `hits_omitted`,
+`budget_truncated`, and `source_coverage` fields.
+
 A declaration span starts at the captured syntax node. For a variable,
 that starts at its name. An import alias or call site needs a lexical search.
 Files with syntax errors and matching declarations over 4096 bytes
