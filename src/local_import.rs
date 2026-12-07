@@ -7,6 +7,8 @@ use std::{
     path::{Path, PathBuf},
 };
 mod destination;
+mod workspace_package;
+pub(crate) use workspace_package::{PackageTarget, package_target, supported_package_subpath};
 mod returned_object;
 pub(crate) mod use_site;
 

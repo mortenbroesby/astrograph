@@ -8,7 +8,7 @@ pub(crate) mod call_impact;
 
 const MAX_DEPTH: usize = 8;
 const LIMITS: &[&str] = &[
-    "Supported JS/TS named functions, direct identifier calls, immutable aliases and direct relative named imports; no runtime execution proof",
+    "Supported JS/TS named functions, direct identifier calls, immutable aliases, direct relative named imports and verified literal local workspace exports; no runtime execution proof",
     "Shortest verified route, with ties ordered by destination path then call byte offset; maximum depth 8 (default 4)",
     "Shared hierarchy bounds: 512 KiB per file, 2000 eligible files, 16 MiB source, 4 million AST visits, 16384 candidate edges, 1 MiB labels, 16 importer config directories, 32768 import directory entries",
     "At most 256 KiB combined path source evidence; default 16384 serialized result bytes, hard maximum 1 MiB including MCP escaping; incomplete results contain no path",
@@ -206,12 +206,14 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         ));
     }
     let unrepresentable = retain_json_paths(&mut paths);
+    let mut budget = ScanBudget::new();
+    budget.follow_packages = true;
     let mut query = Query {
         root,
         paths,
         files: BTreeMap::new(),
         unavailable: BTreeSet::new(),
-        budget: ScanBudget::new(),
+        budget,
         bytes: 0,
     };
     let start = query.selection(source)?;
@@ -358,9 +360,28 @@ fn evidence(query: &Query<'_>, nodes: &[Node], mut index: usize) -> Value {
         if source_bytes > 256 * 1024 {
             return incomplete("path source evidence exceeds 256 KiB");
         }
-        path.push(json!({"source_id":query.id(source), "destination_id":query.id(target),
+        let mut row = json!({"source_id":query.id(source), "destination_id":query.id(target),
             "source":query.endpoint(source), "call_site":local_import::endpoint(&source.path, &file.source, edge.call),
-            "destination":query.endpoint(target)}));
+            "destination":query.endpoint(target)});
+        if let Some(package) = edge
+            .target
+            .as_ref()
+            .and_then(|target| target.package.as_deref())
+        {
+            if !package.still_current(query.root) {
+                return incomplete("package export changed during path lookup");
+            }
+            source_bytes += package.export_span.size() as usize;
+            if source_bytes > 256 * 1024 {
+                return incomplete("path source evidence exceeds 256 KiB");
+            }
+            row["package_export"] = local_import::endpoint(
+                &package.manifest,
+                &package.manifest_source,
+                package.export_span,
+            );
+        }
+        path.push(row);
         index = parent;
     }
     path.reverse();

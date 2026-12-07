@@ -121,9 +121,11 @@ Breadth-first search chooses the shortest verified route within the supported
 static subset; equal-length routes order outgoing edges by destination path and
 call byte offset. Visited declaration spans terminate cycles. This is the
 hierarchy's direct-call subset: immutable named function bindings, direct
-identifier calls, immutable aliases and direct relative named imports of directly
-exported functions. Reexports, default/namespace imports, packages, CommonJS,
-member/dynamic/callback dispatch and runtime execution proof are excluded.
+identifier calls, immutable aliases and named imports of directly exported
+functions. A supported literal subpath of an installed local workspace package
+also cites its exact `package_export` manifest source on the matching hop.
+Reexports, default and namespace imports, CommonJS, dynamic dispatch and runtime
+execution proof are outside the path tool's supported subset.
 
 `not_found` means the reachable supported search was exhausted. `incomplete`
 includes a reason and an empty `path`: endpoints could not be resolved, a
