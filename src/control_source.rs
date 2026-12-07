@@ -105,7 +105,7 @@ fn handler_target<'tree>(
             }
             continue;
         }
-        if functions.next().is_some() || optional_call(call, callee) {
+        if functions.next().is_some() {
             continue;
         }
         if callee.kind() == "subscript_expression" {
@@ -176,7 +176,10 @@ fn read_properties<'src>(
     source: &'src str,
 ) -> Vec<&'src str> {
     nodes(handler)
-        .filter(|node| node.kind() == "member_expression")
+        .filter(|node| {
+            node.kind() == "member_expression"
+                && enclosing_functions(*node, handler).next().is_none()
+        })
         .filter_map(|member| {
             let object = unwrapped(member.child_by_field_name("object")?);
             if declaration_at(root, object, source) != Some(declaration) {
