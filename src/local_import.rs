@@ -8,27 +8,27 @@ use std::{
 };
 mod destination;
 mod returned_object;
-mod use_site;
+pub(crate) mod use_site;
 
-use oxc_allocator::Allocator;
-use oxc_ast::ast::Program;
-use oxc_span::{SourceType, Span};
+use oxc_span::Span;
 use tree_sitter::{Node, Tree};
-
-pub(crate) fn parse<'a>(arena: &'a Allocator, path: &Path, source: &'a str) -> Option<Program<'a>> {
-    if !matches!(path.extension()?.to_str()?, "ts" | "tsx") {
-        return None;
-    }
-    let filename = path.file_name()?.to_str()?.to_ascii_lowercase();
-    let syntax = SourceType::from_path(filename).ok()?;
-    let parsed = oxc_parser::Parser::new(arena, source, syntax).parse();
-    (parsed.errors.is_empty() && !parsed.panicked).then_some(parsed.program)
-}
 
 pub(crate) fn endpoint(path: &Path, source: &str, span: Span) -> Value {
     let mut result = coordinates(path, source, span);
     result["excerpt"] = json!(span.source_text(source));
     result
+}
+
+pub(crate) fn endpoint_range(
+    path: &Path,
+    source: &str,
+    range: std::ops::Range<usize>,
+) -> Option<Value> {
+    Some(endpoint(
+        path,
+        source,
+        Span::new(range.start.try_into().ok()?, range.end.try_into().ok()?),
+    ))
 }
 
 // The identity covers the full file snapshot and its active checkout, so even
@@ -192,7 +192,7 @@ struct NamedImport<'source> {
     specifier: Option<Cow<'source, str>>,
 }
 
-fn import_tree(path: &Path, source: &str) -> io::Result<Tree> {
+pub(crate) fn import_tree(path: &Path, source: &str) -> io::Result<Tree> {
     use crate::declarations;
 
     let invalid = || io::Error::other("unsupported or invalid import source");
@@ -283,7 +283,7 @@ pub(crate) fn resolve(
     use_line: Option<usize>,
     include_return: bool,
 ) -> io::Result<Value> {
-    resolve_member(root, path, name, use_line, include_return, None)
+    resolve_member(root, path, name, use_line, include_return, None, &[])
 }
 
 pub(crate) fn resolve_member(
@@ -293,6 +293,7 @@ pub(crate) fn resolve_member(
     use_line: Option<usize>,
     include_return: bool,
     member: Option<&str>,
+    required_properties: &[&str],
 ) -> io::Result<Value> {
     let paths = walker::discover(root)?;
     if !paths.iter().any(|p| p == path) {
@@ -377,7 +378,15 @@ pub(crate) fn resolve_member(
     };
     let span = selected.span;
     let returned = include_return
-        .then(|| returned_object::find(target_root, selected.declaration, &target, member))
+        .then(|| {
+            returned_object::find(
+                target_root,
+                selected.declaration,
+                &target,
+                member,
+                required_properties,
+            )
+        })
         .flatten();
     if search::read_source(root, path).as_deref() != Some(&source)
         || search::read_source(root, destination).as_deref() != Some(&target)
@@ -415,10 +424,9 @@ mod tests {
     use super::*;
     #[test]
     fn parses_implicit_ambient_exports_in_declaration_files() {
-        let arena = Allocator::default();
         let source = "export const target: number;";
-        assert!(parse(&arena, Path::new("types.d.ts"), source).is_some());
-        assert!(parse(&arena, Path::new("runtime.ts"), source).is_none());
+        assert!(import_tree(Path::new("types.d.ts"), source).is_ok());
+        assert!(import_tree(Path::new("runtime.ts"), source).is_err());
     }
 
     #[test]

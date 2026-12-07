@@ -311,6 +311,13 @@ class Continuation(unittest.TestCase):
                     (root / 'active.ts').write_text('export function controls() { ' + body + ' }')
                     result = server.call('read_source', args)
                     self.assertFalse(any('member_target' in x for x in result.get('verified_handlers', [])), body)
+                # Literal punctuation is not optional syntax. Quoted and escaped keys are parsed facts.
+                (root / 'panel.tsx').write_bytes(panel.replace('ui.act()', 'ui.act("? : ?. ")').encode())
+                for key in ("'act'", r"'\u0061ct'"):
+                    (root / 'active.ts').write_bytes(hook.replace('act: actual', key + ': actual').encode())
+                    result = server.call('read_source', args)
+                    self.assertEqual(result['verified_handlers'][0]['member_target']['name'], 'actual')
+
                 (root / 'active.ts').write_bytes(hook.encode())
                 for use in ('ui.act', "ui['act']()", 'ui.act.call(null)',
                             '(() => ui.act())', 'ui.act?.()'):
@@ -499,6 +506,8 @@ class Continuation(unittest.TestCase):
             )
             controls = ('', 'consume(ui.act);',
                         'const other = {}; other.act = replacement;',
+                        'const other = {}; other[ui.act] = replacement;',
+                        '{ const ui = {}; ui.act = replacement; }',
                         'function shadow(ui) { ui.act = replacement; }')
             with Stdio(BINARY, folder, env) as server, Stdio(
                     BINARY, folder, dict(env, ASTROGRAPH_CONTROL_SOURCE='1')) as search_server:

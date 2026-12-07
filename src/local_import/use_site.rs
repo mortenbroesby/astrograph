@@ -53,7 +53,7 @@ pub(super) fn unique_use(
     ))
 }
 
-pub(super) fn nodes(root: Node<'_>) -> impl Iterator<Item = Node<'_>> {
+pub(crate) fn nodes(root: Node<'_>) -> impl Iterator<Item = Node<'_>> {
     let mut cursor = root.walk();
     let mut next = Some(root);
     std::iter::from_fn(move || {
@@ -90,7 +90,7 @@ fn is_direct_use(node: Node<'_>) -> bool {
     }
 }
 
-pub(super) fn function_scope(node: Node<'_>) -> bool {
+pub(crate) fn function_scope(node: Node<'_>) -> bool {
     matches!(
         node.kind(),
         "function_declaration"
@@ -303,7 +303,7 @@ fn pattern_can_name(node: Node<'_>, source: &str, name: &str, assignment: bool) 
     false
 }
 
-fn wrapped_expression(node: Node<'_>) -> Option<Node<'_>> {
+pub(crate) fn wrapped_expression(node: Node<'_>) -> Option<Node<'_>> {
     let mut cursor = node.walk();
     let mut children = node
         .named_children(&mut cursor)
@@ -358,7 +358,7 @@ fn visible_binding<'tree>(
 }
 
 /// Resolve an identifier to the closest proven binding owner in this file.
-pub(super) fn binding_at<'tree>(
+pub(crate) fn binding_at<'tree>(
     root: Node<'tree>,
     reference: Node<'tree>,
     source: &str,
@@ -367,7 +367,7 @@ pub(super) fn binding_at<'tree>(
     visible_binding(root, reference, source, &binding_owners(root, source, name))
 }
 
-fn assignment_target(node: Node<'_>) -> Option<Node<'_>> {
+pub(crate) fn assignment_target(node: Node<'_>) -> Option<Node<'_>> {
     match node.kind() {
         "assignment_expression" | "augmented_assignment_expression" => {
             node.child_by_field_name("left")
@@ -403,7 +403,7 @@ fn possible_direct_eval(node: Node<'_>, source: &str) -> bool {
     }
 }
 
-pub(super) fn binding_is_unwritten(
+pub(crate) fn binding_is_unwritten(
     root: Node<'_>,
     declaration: Node<'_>,
     source: &str,

@@ -202,8 +202,11 @@ class WorktreeSearchTests(unittest.TestCase):
             self.assertEqual(check(left, self.left, 'active.ts'), original)
 
     def test_exact_callee_selection_freshness_in_linked_worktrees(self):
+        receiver_write = 'eval("ui.act = replacement");'
+        padding = '/*' + ' ' * (len(receiver_write) - 4) + '*/'
         panel = ("import { controls } from './active';\n"
-                 "function Panel() { const ui = controls();\n"
+                 "function Panel() { const ui = controls(); const replacement = () => 'changed'; "
+                 + padding + "\n"
                  "return <button onClick={() => ui.act()}>Restart</button>; }\n")
         marker = " // reserved for a member write\r\n"
         source = ("// ø 🎛\r\nfunction execute() { return 'outer'; }\r\n"
@@ -241,6 +244,21 @@ class WorktreeSearchTests(unittest.TestCase):
             original = evidence(left)
             old = evidence(right)
             self.assertNotEqual(original['symbol_id'], old['symbol_id'])
+            # Edit the receiver's property in one checkout without changing its size or mtime.
+            receiver_path = self.right / 'panel.tsx'
+            receiver_stat = receiver_path.stat()
+            changed_panel = panel.replace(padding, receiver_write)
+            self.assertEqual(len(changed_panel.encode()), len(panel.encode()))
+            receiver_path.write_bytes(changed_panel.encode())
+            os.utime(receiver_path, ns=(receiver_stat.st_atime_ns, receiver_stat.st_mtime_ns))
+            row = right.call('read_source', dict(path='panel.tsx', start_line=3, end_line=3, max_result_bytes=4000))
+            self.assertEqual(row['excerpt'], changed_panel.splitlines(keepends=True)[2])
+            self.assertFalse(any('member_target' in x for x in row.get('verified_handlers', [])))
+            self.assertEqual(evidence(left), original)
+            receiver_path.write_bytes(panel.encode())
+            os.utime(receiver_path, ns=(receiver_stat.st_atime_ns, receiver_stat.st_mtime_ns))
+            self.assertEqual(evidence(right), old)
+
             args = dict(repo=str(self.right), direction='callees')
             with self.assertRaisesRegex(ValueError, 'stale declaration selection'):
                 right.call('get_call_hierarchy', dict(args, symbol_id=original['symbol_id']))

@@ -22,6 +22,7 @@ pub(super) fn find(
     function: Node<'_>,
     source: &str,
     member: Option<&str>,
+    required_properties: &[&str],
 ) -> Option<ReturnedObject> {
     if function.kind() != "function_declaration"
         || function
@@ -49,6 +50,9 @@ pub(super) fn find(
         .find(|child| !child.is_extra())?;
     if object.kind() != "object"
         || properties(object).any(|child| property(child, source).is_none())
+        || required_properties
+            .iter()
+            .any(|name| unique_property(object, source, name).is_none())
     {
         return None;
     }
@@ -108,6 +112,15 @@ fn identifier_key(raw: &str) -> Option<Cow<'_, str>> {
     }
 }
 
+fn unique_property<'tree>(object: Node<'tree>, source: &str, name: &str) -> Option<Node<'tree>> {
+    let mut members = properties(object).filter_map(|child| {
+        let (key, value) = property(child, source)?;
+        (key.as_ref() == name).then_some(value)
+    });
+    let value = members.next()?;
+    members.next().is_none().then_some(value)
+}
+
 /// Resolve the value in the already verified return using its original lexical scope.
 fn member_target(
     root: Node<'_>,
@@ -115,14 +128,8 @@ fn member_target(
     source: &str,
     member: &str,
 ) -> Option<(String, Span)> {
-    let mut members = properties(object).filter_map(|child| {
-        let (key, value) = property(child, source)?;
-        (key.as_ref() == member).then_some(value)
-    });
-    let value = members.next()?;
-    if members.next().is_some()
-        || !matches!(value.kind(), "identifier" | "shorthand_property_identifier")
-    {
+    let value = unique_property(object, source, member)?;
+    if !matches!(value.kind(), "identifier" | "shorthand_property_identifier") {
         return None;
     }
     let name = source.get(value.byte_range())?;
