@@ -190,8 +190,15 @@ As a developer following a named function, I can inspect its current implementat
 
 As a developer changing shared code, I can verify which implementation an installed workspace package exposes before making a patch.
 
-- [x] Reproduce the gap. The relative control resolves, but a real installed workspace package subpath remains unresolved in Astrograph. Editing its export selects a different implementation in Node, and fixing the stale target leaves the executable test failing. [Baseline](../verify-local-workspace-package-export/baseline.json)
-- [ ] Follow a verified named call across one installed local workspace package export. [Workspace export tasks](../verify-local-workspace-package-export/tasks.md)
+- [x] Reproduce the gap. The relative control resolves, but a real installed workspace package subpath remains unresolved in Astrograph. Editing its export selects a different implementation in Node, and fixing the stale target leaves the executable test failing. [Baseline](../archive/2026-12-07-verify-local-workspace-package-export/baseline.json)
+- [x] Follow a verified named call across one installed local workspace package export. [Workspace export tasks](../archive/2026-12-07-verify-local-workspace-package-export/tasks.md)
+
+## 22. Prepare a local declaration index before searching
+
+As a developer starting an investigation, I can prepare reusable local declaration records and tell whether source or storage limits left work unprepared.
+
+- [x] Reproduce the gap. A fresh process reuses both prepared records, but only after a search has populated them. [Baseline](../prepare-local-declaration-index/baseline.json)
+- [ ] Prepare one local declaration index explicitly and verify that fresh CLI and MCP searches reuse current records. [Delivery tasks](../prepare-local-declaration-index/tasks.md)
 
 ## Controlled coding outcomes
 
