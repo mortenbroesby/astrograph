@@ -11,6 +11,7 @@ Run `astrograph --version` to print the installed version. `search`, `occurrence
 | `astrograph find-call-impact TARGET` | Discover upstream callers within two verified JS/TS calls of one current function symbol ID. Available in a [current source build](development.md). |
 | `astrograph trace-call-path SOURCE TARGET` | Trace a shortest verified JS/TS call path between function symbol IDs. Available in a [current source build](development.md). |
 | `astrograph find-references PATH NAME` | Find verified identifier uses of a current named JS/TS function and directly resolved relative named imports. Available in a [current source build](development.md). |
+| `astrograph find-module-importers PATH` | Find bounded direct TS/TSX named import statements resolving to the current checkout-relative module at `PATH`, including unused bindings and exact quoted specifier evidence. Available in a [current source build](development.md). |
 | `astrograph outline-file PATH` | Browse declarations in a known JS/TS or Python file. Available in a [current source build](development.md). |
 | `astrograph outline-directory PATH` | Browse declarations under a directory. Use `.` for the checkout root. Available in a [current source build](development.md). |
 | `astrograph read-source PATH FIRST LAST` | Read exact source at one-based inclusive lines `FIRST` to `LAST` in a checkout-relative file. Available in a [current source build](development.md). |

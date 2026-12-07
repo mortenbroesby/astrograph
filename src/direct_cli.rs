@@ -14,6 +14,7 @@ Usage: astrograph COMMAND [OPTIONS]
   find-call-impact TARGET       Find upstream callers within two verified call hops
   trace-call-path SOURCE TARGET Trace a verified JS/TS path between symbol IDs
   find-references PATH NAME     Find verified JS/TS uses of a named function
+  find-module-importers PATH    Find verified direct importers of a module
   outline-file PATH             Outline JS/TS or Python declarations and class methods
   outline-directory PATH        Browse declarations or layout under a directory (root: .)
   read-source PATH FIRST LAST   Read exact source lines by inclusive range
@@ -89,6 +90,9 @@ enum Retrieval {
     FindReferences {
         path: PathBuf,
         name: OsString,
+    },
+    FindModuleImporters {
+        path: PathBuf,
     },
     OutlineFile {
         path: PathBuf,
@@ -236,6 +240,17 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
                 args["max_result_bytes"] = budget.into();
             }
             crate::semantic_references::lookup(&root, &args, false)?
+        }
+        Retrieval::FindModuleImporters { path } => {
+            if limit.is_some() {
+                return Err("--limit does not apply to module importers".into());
+            }
+            let path = path.to_str().ok_or("module path must be UTF-8")?;
+            let mut args = serde_json::json!({"path": path});
+            if let Some(budget) = budget {
+                args["max_result_bytes"] = budget.into();
+            }
+            crate::module_importers::lookup(&root, &args, false)?
         }
         Retrieval::OutlineFile { ref path } | Retrieval::OutlineDirectory { ref path, .. } => {
             text(path.as_os_str(), "source path")?;

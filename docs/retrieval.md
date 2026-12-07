@@ -1,5 +1,13 @@
 # Search and verify source
 
+To identify files that import one module before editing it, call
+`find_module_importers` with a literal checkout-relative `path` or run
+`find-module-importers PATH`. Each row shows the exact quoted specifier and its
+coordinates for a supported static relative named import, including type-only
+and unused bindings. The lookup verifies the destination in the active
+checkout using current source, and reports unresolved files and bounded
+response omissions.
+
 To connect another MCP client, configure it to run the absolute
 path to `target/release/astrograph` with the arguments `serve --root` followed
 by the absolute path of the worktree you want to search. No target repository

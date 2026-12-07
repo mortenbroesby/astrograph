@@ -259,6 +259,21 @@ def check_contract(binary):
         "required": ["repo", "symbol_id"],
         "additionalProperties": False,
     }
+    importer_tool = actual["schemas"].pop("find_module_importers")
+    assert importer_tool == {
+        "name": "find_module_importers",
+        "annotations": range_tool["annotations"],
+        "description": "Find bounded, verified direct TS/TSX named import statements whose uniquely resolved relative destination is one current checkout module. Includes unused bindings, preserves exact quoted specifier evidence, rejects same-named decoys and reports unsupported or ambiguous resolution and bounded omissions.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "minLength": 1, "maxLength": 512},
+                "max_result_bytes": {"type": "integer", "minimum": 320, "maximum": 4294967295, "default": 16384},
+            },
+            "required": ["path"],
+            "additionalProperties": False,
+        },
+    }
     # Freeze all incoming observations while checking the additive outgoing schema.
     hierarchy = actual["schemas"]["get_call_hierarchy"]
     prior = expected["schemas"]["get_call_hierarchy"]

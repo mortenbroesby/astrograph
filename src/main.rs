@@ -5,6 +5,7 @@ mod direct_cli;
 mod file_outline;
 mod index;
 mod local_import;
+mod module_importers;
 mod response;
 mod search;
 mod selection;
@@ -27,9 +28,17 @@ fn main() -> ExitCode {
         }
         (
             Some(
-                cmd @ ("search" | "occurrences" | "follow-import" | "read-source"
-                | "find-declaration" | "outline-file" | "outline-directory"
-                | "find-references" | "trace-call-path" | "find-call-impact"),
+                cmd @ ("search"
+                | "occurrences"
+                | "follow-import"
+                | "read-source"
+                | "find-declaration"
+                | "outline-file"
+                | "outline-directory"
+                | "find-references"
+                | "find-module-importers"
+                | "trace-call-path"
+                | "find-call-impact"),
             ),
             rest,
         ) => match direct_cli::run(cmd, rest) {
