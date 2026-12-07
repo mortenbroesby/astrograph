@@ -201,6 +201,73 @@ class WorktreeSearchTests(unittest.TestCase):
             check(right, self.right, 'edited.ts')
             self.assertEqual(check(left, self.left, 'active.ts'), original)
 
+    def test_call_chain_changes_are_versioned_and_bounded(self):
+        changes = Path(__file__).resolve().parents[2] / "openspec" / "changes"
+        fixture = changes / "compare-verified-call-chain" / "baseline.json"
+        if not fixture.is_file():
+            fixture, = (changes / "archive").glob("*-compare-verified-call-chain/baseline.json")
+        frozen = json.loads(fixture.read_text(encoding="utf-8"))
+        labels = frozen["independent_labels"]
+        path, entry = labels["path"], labels["entry"]
+        before = frozen["snapshots"]["original"]["source"].encode()
+        after = frozen["snapshots"]["edited"]["source"].encode()
+        (self.left / path).write_bytes(before)
+        (self.left / "invalid.js").symlink_to("function dispatch() {}")
+        multiple = (
+            "function one() {}\nfunction two() {}\nfunction three() {}\n"
+            "function dispatch() {\n  return one();\n  return two();\n}\n"
+        )
+        (self.left / "multiple.js").write_text(multiple, encoding="utf-8")
+        git(self.left, "add", ".")
+        git(self.left, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "-qm", "Pin call-chain baseline")
+        revision = subprocess.check_output(["git", "-C", self.left, "rev-parse", "HEAD"], text=True).strip()
+        git(self.right, "reset", "--hard", revision)
+        (self.right / path).write_bytes(after)
+        (self.right / "invalid.js").unlink()
+        (self.right / "invalid.js").write_bytes(after)
+        (self.right / "multiple.js").write_text(
+            multiple.replace("return two()", "return three()"), encoding="utf-8")
+
+        def cli(root):
+            return json.loads(subprocess.check_output(
+                [self.binary, "compare-call-chain", path, entry, "--root", root], timeout=15))
+
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            args = dict(repo=str(self.right), path=path, entry=entry)
+            value = right.call("compare_call_chain", args)
+            self.assertEqual(value, cli(self.right))
+            self.assertEqual(value["before_revision"], revision)
+            self.assertNotEqual(value["before_source_identity"], value["after_source_identity"])
+            self.assertEqual(left.call("compare_call_chain", dict(args, repo=str(self.left)))["changes"], [])
+            observed = {row["kind"]: row for row in value["changes"]}
+            self.assertEqual(value["change_count"], len(labels["edit"]))
+            self.assertEqual(set(observed), {row["kind"] for row in labels["edit"]})
+            for expected in labels["edit"]:
+                for version, data in (("before", before), ("after", after)):
+                    label = expected[version]
+                    hit = observed[expected["kind"]][version]
+                    if label is None:
+                        self.assertIsNone(hit)
+                        continue
+                    self.assertEqual(hit["version"], version)
+                    self.assertEqual((hit["caller"], hit["target"]), (label["caller"], label["target"]))
+                    for endpoint in (hit["call_site"], hit["destination"]):
+                        self.assertEqual(endpoint["path"], path)
+                        self.assertEqual(data[endpoint["start_byte"]:endpoint["end_byte"]],
+                                         endpoint["excerpt"].encode())
+                    self.assertEqual(hit["call_site"]["start_byte"], label["call_bytes"][0])
+            bounded = right.result("compare_call_chain", dict(args, max_result_bytes=320))
+            self.assertLessEqual(len(json.dumps(bounded, separators=(",", ":")).encode()), 320)
+            self.assertTrue(json.loads(bounded["content"][0]["text"])["budget_truncated"])
+            with self.assertRaises(ValueError):
+                right.call("compare_call_chain", dict(args, path="invalid.js"))
+            ambiguous = right.call("compare_call_chain", dict(args, path="multiple.js"))
+            self.assertTrue(ambiguous["ambiguous_pairing"])
+            self.assertEqual({row["kind"] for row in ambiguous["changes"]}, {"added", "removed"})
+            (self.right / path).write_bytes(b"// shift\n" + before)
+            self.assertEqual(right.call("compare_call_chain", args)["changes"], [])
+
     def test_exact_callee_selection_freshness_in_linked_worktrees(self):
         receiver_write = 'eval("ui.act = replacement");'
         padding = '/*' + ' ' * (len(receiver_write) - 4) + '*/'

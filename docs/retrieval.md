@@ -175,6 +175,16 @@ walk reports `visible_files` per row and `entry_count` for the whole layout.
 Layout uses the same ignore, containment, symlink and traversal bounds and
 reports response row omissions separately from incomplete coverage.
 
+### Comparing a verified call chain
+
+`compare-call-chain PATH ENTRY` (MCP `compare_call_chain`) compares a uniquely
+selected supported same-file entry from the immutable local committed `HEAD` to
+the current file bytes. Added, removed and unambiguous return redirects retain
+exact before/after call and destination endpoints. Edits that only move
+coordinates are unchanged. The result exposes the bound `before_revision`,
+versioned source identities and a partial-coverage reason when unsupported,
+ambiguous or bounded analysis prevents a complete classification.
+
 Pass the optional integer `max_result_bytes` (320 through 4294967295) to cap
 the compact UTF-8 JSON result, including metadata and escaped text. The
 JSON-RPC envelope and newline are outside this count. When only a ranked

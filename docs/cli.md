@@ -10,6 +10,7 @@ Run `astrograph --version` to print the installed version. `search`, `occurrence
 | `astrograph find-declaration PATH NAME` | Find a case-sensitive declared source name in one literal TS/TSX or Python path. Available in a [current source build](development.md). |
 | `astrograph find-call-impact TARGET` | Discover upstream callers within two verified JS/TS calls of one current function symbol ID. Available in a [current source build](development.md). |
 | `astrograph trace-call-path SOURCE TARGET` | Trace a shortest verified JS/TS call path between function symbol IDs. Available in a [current source build](development.md). |
+| `astrograph compare-call-chain PATH ENTRY` | Compare one verified same-file call chain between committed `HEAD` and current bytes, reporting exact added, removed and unambiguous redirected links. Available in a [current source build](development.md). |
 | `astrograph find-references PATH NAME` | Find verified identifier uses of a current named JS/TS function and directly resolved relative named imports. Available in a [current source build](development.md). |
 | `astrograph find-module-importers PATH` | Find bounded direct TS/TSX named import statements resolving to the current checkout-relative module at `PATH`, including unused bindings and exact quoted specifier evidence. Available in a [current source build](development.md). |
 | `astrograph outline-file PATH` | Browse declarations in a known JS/TS or Python file. Available in a [current source build](development.md). |
@@ -55,6 +56,14 @@ and `read_selected` to reject stale source after edits. Known-file
 `find-declaration PATH NAME` uses the same supported subsets in one literal file.
 For example, search `settle_order` in declaration mode, choose the row with
 `parent: "Beta"`, then open its path and inclusive lines with `read-source`.
+
+`compare-call-chain PATH ENTRY` and MCP `compare_call_chain` compare the
+reachable supported direct calls from one unique same-file JS/TS entry against
+the regular file at the local committed `HEAD`. Each changed row contains
+versioned exact call and destination evidence; a line-only shift produces no
+relationship changes. Source identities and `before_revision` identify the two
+versions. Partial results flag unresolved calls, ambiguous pairing or response
+truncation. Cross-file and dynamic calls are outside the comparison scope.
 
 When tracing a handler, distinguish the module import from the identifier used by the component. For example, a file can import `flip` and also declare a component parameter named `flip`. The CLI command `astrograph follow-import Control.tsx flip` looks up the module import. To check which binding a particular line uses, call the MCP tool on a [current source build](development.md) with the checkout-relative path, name and line, for example `follow_import({"path":"Control.tsx","name":"flip","use_line":3})`. If that line invokes the component parameter, the tool returns `unresolved`. Cite the destination as the handler implementation only when the use-site lookup confirms it.
 

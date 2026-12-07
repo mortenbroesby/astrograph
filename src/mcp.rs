@@ -36,6 +36,8 @@ impl Session {
                 crate::call_hierarchy::verified_call_path::lookup(root, args, true)
                     .map_err(|message| ErrorData::invalid_params(message, None))?
             }
+            "compare_call_chain" => crate::call_hierarchy::changes::lookup(root, args, true)
+                .map_err(|message| ErrorData::invalid_params(message, None))?,
             "find_references" => crate::semantic_references::lookup(root, args, true)
                 .map_err(|message| ErrorData::invalid_params(message, None))?,
             "find_module_importers" => crate::module_importers::lookup(root, args, true)
