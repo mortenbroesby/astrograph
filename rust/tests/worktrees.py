@@ -934,6 +934,80 @@ class WorktreeSearchTests(unittest.TestCase):
             finally:
                 blocked.chmod(0o700)
 
+    def test_module_importers_resolve_current_destination_and_quote_exact_specifier(self):
+        changes = Path(__file__).resolve().parents[2] / 'openspec' / 'changes'
+        fixture = changes / 'find-verified-module-importers' / 'baseline.json'
+        if not fixture.is_file():
+            fixture, = (changes / 'archive').glob('*-find-verified-module-importers/baseline.json')
+        labels = json.loads(fixture.read_text(encoding='utf-8'))
+        edit = labels['linked_edit']
+        for root in (self.left, self.right):
+            for name, text in labels['sources'].items():
+                file = root / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(text.encode())
+            (root / '.gitignore').write_text('clients/ignored.ts\n')
+            (root / 'clients/ignored.ts').write_text(labels['sources'][edit['path']])
+            (root / 'clients/comment.ts').write_text('// import { tax } from "../billing/pricing";\n')
+        (self.right / edit['path']).write_text(labels['sources'][edit['path']].replace(edit['before'], edit['after']))
+        (self.left / 'clients/escape.ts').symlink_to(self.right / 'clients/checkout.ts')
+        target = labels['target']
+        expected = labels['expected_original_edges']
+
+        def cli(root, budget=None):
+            command = [self.binary, 'find-module-importers', target, '--root', root]
+            if budget is not None:
+                command += ['--max-result-bytes', str(budget)]
+            raw = subprocess.check_output(command, timeout=15)
+            if budget is not None:
+                self.assertLessEqual(len(raw.rstrip(b'\n')), budget)
+            return json.loads(raw)
+
+        args = dict(path=target)
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            for root, server, paths in ((self.left, left, list(expected)),
+                                        (self.right, right, labels['expected_after_retarget']),
+                                        (self.left, left, list(expected))):
+                value = cli(root)
+                self.assertEqual(value, server.call('find_module_importers', args))
+                self.assertEqual(value['status'], 'resolved')
+                self.assertEqual(value['coverage'], 'supported_subset')
+                self.assertEqual(value['importer_count'], len(paths))
+                sites = [row['specifier'] for row in value['importers']]
+                self.assertEqual([site['path'] for site in sites], paths)
+                for site in sites:
+                    self.assertEqual({key: site[key] for key in expected[site['path']]},
+                                     expected[site['path']])
+                    raw = (root / site['path']).read_bytes()
+                    self.assertEqual(raw[site['start_byte']:site['end_byte']], site['excerpt'].encode())
+                    self.assertEqual(site['start_line'], 1)
+
+            (self.left / 'clients/default-only.ts').write_text('import item from "../billing/pricing";')
+            unsupported = left.call('find_module_importers', args)
+            self.assertEqual(unsupported['coverage'], 'partial')
+            self.assertIn('clients/default-only.ts', unsupported['unresolved_import_files'])
+            (self.left / 'billing/pricing.tsx').write_text(labels['sources'][target])
+            ambiguous = cli(self.left)
+            self.assertEqual(ambiguous, left.call('find_module_importers', args))
+            self.assertEqual(ambiguous['coverage'], 'partial')
+            self.assertEqual(ambiguous['importers'], [])
+            self.assertTrue(set(expected) <= set(ambiguous['unresolved_import_files']))
+
+            bounded = right.result('find_module_importers', dict(args, max_result_bytes=320))
+            size = len(json.dumps(bounded, ensure_ascii=False, separators=(',', ':')).encode())
+            self.assertLessEqual(size, 320)
+            bounded_value = json.loads(bounded['content'][0]['text'])
+            self.assertTrue(bounded_value['budget_truncated'])
+            self.assertEqual(bounded_value['coverage'], 'partial')
+            cli_bounded = cli(self.right, budget=320)
+            self.assertTrue(cli_bounded['budget_truncated'])
+            self.assertEqual(cli_bounded['coverage'], 'partial')
+            for budget in (False, 319, 4294967296):
+                with self.assertRaises(ValueError):
+                    right.call('find_module_importers', dict(args, max_result_bytes=budget))
+            with self.assertRaises(ValueError):
+                right.call('find_module_importers', dict(path='../billing/pricing.ts'))
+
     def test_exact_declaration_navigation(self):
         declaration = b"function load() {\r\n  return 'route';\r\n}"
         original = "// café 梨 🍐\r\n".encode() + b"export " + declaration + b"\r\n"

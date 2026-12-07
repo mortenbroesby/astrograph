@@ -76,6 +76,35 @@ pub(crate) fn target_path(importer: &Path, specifier: &str) -> Option<PathBuf> {
     Some(path)
 }
 
+// Resolve only direct local file candidates. An existing ignored or symlinked
+// candidate still makes the destination ambiguous.
+pub(crate) fn resolve_module_file(
+    root: &Path,
+    importer: &Path,
+    base: PathBuf,
+    eligible: impl Fn(&Path) -> bool,
+) -> Option<PathBuf> {
+    if !config_allows_lookup(root, importer) {
+        return None;
+    }
+    let candidates = if base.extension().is_some() {
+        vec![base]
+    } else {
+        vec![base.with_extension("ts"), base.with_extension("tsx")]
+    };
+    let mut destination = None;
+    for candidate in candidates {
+        match root.join(&candidate).symlink_metadata() {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
+            Ok(_) if destination.is_none() && eligible(&candidate) => {
+                destination = Some(candidate);
+            }
+            _ => return None,
+        }
+    }
+    destination
+}
+
 // TypeScript and runtime loaders can prefer different suffixes. When the
 // caller asks about an actual use, decline an extensionless link if there is
 // another same-stem file or directory, even one ignored by source discovery.
@@ -333,30 +362,12 @@ pub(crate) fn resolve_member(
     else {
         return Ok(unresolved());
     };
-    if !config_allows_lookup(root, path) {
-        return Ok(unresolved());
-    }
     let extensionless = base.extension().is_none();
-    let candidates: Vec<_> = if !extensionless {
-        vec![base]
-    } else {
-        vec![base.with_extension("ts"), base.with_extension("tsx")]
-    };
-    // An ignored or symlinked sibling can shadow an eligible module. Check
-    // membership before reading and decline the link if resolution is unclear.
-    let mut destination = None;
-    for candidate in &candidates {
-        match root.join(candidate).symlink_metadata() {
-            Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
-            Ok(_) if destination.is_none() && paths.contains(candidate) => {
-                destination = Some(candidate);
-            }
-            _ => return Ok(unresolved()),
-        }
-    }
-    let Some(destination) = destination else {
+    let Some(destination) = resolve_module_file(root, path, base, |p| paths.iter().any(|q| q == p))
+    else {
         return Ok(unresolved());
     };
+    let destination = &destination;
     let Some(target) = search::read_source(root, destination) else {
         return Ok(unresolved());
     };
