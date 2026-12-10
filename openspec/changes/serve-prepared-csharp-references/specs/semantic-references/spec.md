@@ -2,7 +2,7 @@
 
 ### Requirement: Reopen references to a selected C# declaration from prepared compiler evidence
 
-Both public adapters SHALL allow a caller to select one current supported C# declaration and request its references within an explicitly prepared project. The returned source paths, spans and excerpts SHALL come from the verified current files in the active checkout. The result SHALL identify the preparation scope and distinguish an empty observed set from unavailable or incomplete evidence. A complete absence claim SHALL require successful compilation evidence for the same preparation. Reference queries SHALL use bounded, read-only local data access.
+Both public adapters SHALL allow references to one current C# declaration in an explicitly prepared project. Returned paths, spans and excerpts SHALL come from verified current files in the active checkout. Reference queries SHALL use bounded, read-only local data access.
 
 #### Scenario: Open a project reference from exact source identity
 
@@ -17,6 +17,10 @@ Both public adapters SHALL allow a caller to select one current supported C# dec
 - **WHEN** a global import or an input to project evaluation changes, while both endpoints stay byte-for-byte identical
 - **THEN** reference lookup withholds the stale row and reports that the preparation is stale
 - **AND** a fresh preparation reflects the new project context and the sibling retains its own evidence
+
+### Requirement: Report the scope of prepared C# evidence
+
+The result SHALL identify the preparation scope and distinguish an empty observed set from unavailable or incomplete evidence. A complete absence claim SHALL require successful compilation evidence for the same preparation.
 
 #### Scenario: Preserve uncertainty with unusable preparation
 
