@@ -60,6 +60,92 @@ class DirectCliTests(unittest.TestCase):
 
 
 class WorktreeSearchTests(unittest.TestCase):
+    def test_installed_workspace_package_export_call_impact(self):
+        changes = Path(__file__).resolve().parents[2] / "openspec/changes"
+        fixture = changes / "verify-local-workspace-package-export/baseline.json"
+        if not fixture.is_file():
+            fixture, = (changes / "archive").glob("*-verify-local-workspace-package-export/baseline.json")
+        baseline = json.loads(fixture.read_text(encoding="utf-8"))
+        sources = dict(baseline["sources"], **{
+            "upstream.js": "import { submit } from './entry.js';\nexport function dispatch() { return submit(); }\n",
+        })
+        manifest = "packages/quote/package.json"
+        target = "packages/quote/src/base.js"
+        for root in (self.left, self.right):
+            for name, source in sources.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(source, encoding="utf-8")
+            link = root / "node_modules" / "@astrograph-fixture" / "quote"
+            link.parent.mkdir(parents=True)
+            link.symlink_to(root / "packages/quote", target_is_directory=True)
+
+        def cli(root, symbol):
+            raw = subprocess.check_output([
+                self.binary, "find-call-impact", symbol, "--root", root,
+            ], timeout=15)
+            return json.loads(raw)
+
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            for root, server in ((self.left, left), (self.right, right)):
+                value = json.loads(server.result("find_call_impact", {
+                    "repo": str(root), "symbol_id": target + "::calculateQuote#function",
+                })["content"][0]["text"])
+                self.assertEqual(value, cli(root, target + "::calculateQuote#function"))
+                self.assertEqual([row["caller_id"] for row in value["callers"]], [
+                    "direct.js::submit#function", "entry.js::submit#function",
+                    "upstream.js::dispatch#function",
+                ])
+                for row, depth in zip(value["callers"], (1, 1, 2), strict=True):
+                    self.assertEqual(row["hop_count"], depth)
+                    self.assertEqual(len(row["path"]), depth)
+                    for hop in row["path"]:
+                        self.assertEqual(hop["call_site"]["path"], hop["source"]["path"])
+                        for key in ("source", "destination", "call_site", "package_export"):
+                            if key not in hop:
+                                continue
+                            proof = hop[key]
+                            raw = (root / proof["path"]).read_bytes()
+                            first, end = proof["start_byte"], proof["end_byte"]
+                            self.assertEqual(raw[first:end], proof["excerpt"].encode())
+                            self.assertEqual(proof["start_line"], 1 + raw[:first].count(b"\n"))
+                            self.assertEqual(proof["end_line"], 1 + raw[:end - 1].count(b"\n"))
+                for row in value["callers"][1:]:
+                    self.assertEqual(row["path"][-1]["package_export"]["path"], manifest)
+            changed = json.loads(baseline["retargeted_manifest"])
+            (self.right / manifest).write_text(json.dumps(changed), encoding="utf-8")
+            retargeted = "packages/quote/src/retargeted.js"
+            retargeted_args = {
+                "repo": str(self.right), "symbol_id": retargeted + "::calculateQuote#function",
+            }
+            retargeted_value = json.loads(right.result(
+                "find_call_impact", retargeted_args)["content"][0]["text"])
+            self.assertEqual(retargeted_value, cli(self.right, retargeted + "::calculateQuote#function"))
+            self.assertEqual([row["caller_id"] for row in retargeted_value["callers"]], [
+                "entry.js::submit#function", "upstream.js::dispatch#function",
+            ])
+            self.assertEqual([row["caller_id"] for row in cli(
+                self.right, target + "::calculateQuote#function")["callers"]],
+                ["direct.js::submit#function"])
+            (self.right / "node_modules" / "@astrograph-fixture" / "quote").unlink()
+            uninstalled = json.loads(right.result(
+                "find_call_impact", retargeted_args)["content"][0]["text"])
+            self.assertEqual(uninstalled["callers"], [])
+            self.assertEqual(uninstalled["coverage"], "partial")
+            self.assertEqual(cli(self.left, target + "::calculateQuote#function")["callers"][1]["path"][-1][
+                "destination"]["path"], target)
+
+            (self.left / "00-unrelated.js").write_text("".join(
+                f"import {{ value as dep{i} }} from '@irrelevant/package{i}/value';\n"
+                for i in range(65)))
+            capped = cli(self.left, target + "::calculateQuote#function")
+            self.assertEqual(capped["coverage"], "partial")
+            self.assertEqual([row["caller_id"] for row in capped["callers"]],
+                             ["direct.js::submit#function"])
+            self.assertEqual(capped, json.loads(left.result("find_call_impact", {
+                "repo": str(self.left), "symbol_id": target + "::calculateQuote#function",
+            })["content"][0]["text"]))
+
     def test_installed_workspace_package_export_call(self):
         changes = Path(__file__).resolve().parents[2] / "openspec/changes"
         fixture = changes / "verify-local-workspace-package-export/baseline.json"

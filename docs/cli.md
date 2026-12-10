@@ -159,8 +159,10 @@ breadth-first order. Ties follow caller path, declaration span and call offset
 while walking upstream. Each caller retains one shortest complete route.
 
 Every hop includes exact current caller declaration, call site and destination
-declaration. Scope is the same supported JS/TS named functions, direct identifier
-calls, immutable aliases and direct relative named imports as call paths.
+declaration. A hop through a verified literal installed local workspace export
+also includes exact `package_export` manifest evidence. Scope is the same
+supported JS/TS named functions, direct identifier calls, immutable aliases,
+direct relative named imports and verified workspace exports as call paths.
 Unsupported or unavailable relationships make coverage `partial`. A complete
 bounded search reports `supported_subset`, including an empty caller list.
 Shared analysis bounds apply once per request. Source evidence is limited to
