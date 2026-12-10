@@ -5214,5 +5214,36 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "reuse-python-excerpt-tree",
+    "status": "approved",
+    "depends_on": [
+      "complete-bounded-conditional-evidence",
+      "reuse-python-declaration-cache"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Consolidate Tree-sitter analysis across retrieval",
+      "observed_gap": "Two excerpt selectors can parse the same freshly verified ranked Python source in one search request.",
+      "developer_benefit": "Get the same exact current source with one Tree-sitter parse for both Python excerpt decisions.",
+      "priority": "P0 Tree-sitter refactor under #458."
+    },
+    "goal": "Use one fresh Python syntax tree for the enclosing-function and conditional excerpt decisions of each eligible selected file.",
+    "acceptance": [
+      "Reproduce the baseline parse count on an ordinary Python implementation search that reaches both selectors and demonstrate a single parse for that source snapshot on the installed candidate. Leave unranked, plain and syntax-independent evidence paths unparsed as before.",
+      "Preserve exact public CLI and MCP results, current byte and line coordinates, ranking, response bounds and malformed-source fallback on the existing Python fixtures. Verify original and edited source, and preserve non-Python behavior.",
+      "Use request-local reuse from verified source bytes. Independently verify the exact candidate and its CI before integration."
+    ],
+    "specs": [
+      "openspec/changes/consolidate-tree-sitter-analysis/proposal.md",
+      "openspec/changes/consolidate-tree-sitter-analysis/design.md",
+      "openspec/changes/consolidate-tree-sitter-analysis/tasks.md"
+    ],
+    "write_roots": [
+      "src/search.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
