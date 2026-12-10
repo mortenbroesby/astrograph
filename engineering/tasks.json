@@ -5248,7 +5248,7 @@
   },
   {
     "id": "reuse-verified-import-caller-tree",
-    "status": "approved",
+    "status": "superseded",
     "depends_on": [
       "ship-static-control-citations",
       "retain-exact-handler-member-with-optional-focus",
@@ -5281,6 +5281,56 @@
       "claim": "18d6b13a15a144a3bbf6bf276ebb5005",
       "candidate": "fda895acf0997c9aab606d922ce1b755842b5abd",
       "pr": 618
+    }
+  },
+  {
+    "id": "resume-verified-import-caller-tree",
+    "status": "approved",
+    "depends_on": [
+      "ship-static-control-citations",
+      "retain-exact-handler-member-with-optional-focus",
+      "follow-explicit-named-reexports"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Make frontend retrieval and verified navigation reuse current source analysis",
+      "observed_gap": "A verified range read of the original or edited Restart component parses the caller three times for two verified connections.",
+      "developer_benefit": "Trace multiple imports from one current source file with less repeated analysis and the same exact evidence.",
+      "priority": "P0 frontend Tree-sitter refactor under #458."
+    },
+    "goal": "Reuse the existing checked JS/TS caller syntax tree while resolving verified imports from the same current source.",
+    "acceptance": [
+      "An installed CLI and MCP replay of original and edited Restart reduces the caller parse count from three to one while preserving both verified relationships, exact active hook destinations, locations and bounded responses.",
+      "Preserve standalone import lookup, workspace eligibility and current source verification. Replay the public caller suite with a nonzero test count and check the standalone non-UI import, shadowed and unresolved destinations, and both retained linked checkouts.",
+      "Independently verify the locked installed candidate against the submitted integration base, exact-head CI and the held JSX draft before integration."
+    ],
+    "specs": [
+      "openspec/changes/consolidate-tree-sitter-analysis/stories/frontend-caller-tree.md"
+    ],
+    "write_roots": [
+      "src/control_source.rs",
+      "src/local_import.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800,
+    "supersedes": {
+      "task": "reuse-verified-import-caller-tree",
+      "claim": "8dd055985d944d219750b5dff68ae0c3",
+      "candidate": "c0e3dbc68b825bb3243c1257b7918c66f92c4143",
+      "pr": 623
+    },
+    "prerequisites": {
+      "verifier": {
+        "readable_files": [
+          "target/replay-review/ci.json",
+          "target/replay-review/candidate-review.txt",
+          "target/replay-review/verifier-handoff.md"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/replay-review/installed/bin/astrograph"
+        ]
+      }
     }
   },
   {
