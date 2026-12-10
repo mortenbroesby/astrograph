@@ -60,7 +60,9 @@ As a developer investigating an unfamiliar handler, I can see its implementation
 
 - [x] List direct importers of verified workspace exports before and after a manifest edit. [Delivery tasks](../archive/2026-12-10-find-verified-workspace-module-importers/tasks.md)
 
-- [ ] Find verified workspace symbol uses after an export target moves. [Delivery tasks](../find-verified-workspace-symbol-references/tasks.md)
+- [x] Find verified workspace symbol uses after an export target moves. [Delivery tasks](../archive/2026-12-10-find-verified-workspace-symbol-references/tasks.md)
+
+- [ ] Find verified direct and upstream callers of a workspace export before and after a manifest edit. [Delivery tasks](../find-verified-workspace-call-impact/tasks.md)
 
 ## 5. Maintain permanent comparative evidence
 
