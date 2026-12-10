@@ -5403,6 +5403,7 @@
       "src/direct_cli.rs",
       "src/tools.json",
       "docs/cli.md",
+      "docs/retrieval.md",
       "tests/test_file_outline.py",
       "rust/tests/worktrees.py",
       "rust/tests/stdio_contract.py"

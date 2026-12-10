@@ -16,7 +16,17 @@
       "end_line": 3,
       "outline": "resolved",
       "known_file_lookup": "unresolved unsupported source",
-      "typescript_control": "resolved"
+      "typescript_control": "resolved",
+      "declarations_query": "isPreviewVisible",
+      "declarations_hits": {
+        "cli": 0,
+        "mcp": 0
+      },
+      "symbols_query": "preview visible",
+      "symbols_hits": {
+        "cli": 0,
+        "mcp": 0
+      }
     },
     {
       "variant": "edited",
@@ -29,7 +39,17 @@
       "end_line": 5,
       "outline": "resolved",
       "known_file_lookup": "unresolved unsupported source",
-      "typescript_control": "resolved"
+      "typescript_control": "resolved",
+      "declarations_query": "isWorkspacePreviewVisible",
+      "declarations_hits": {
+        "cli": 0,
+        "mcp": 0
+      },
+      "symbols_query": "workspace preview visible",
+      "symbols_hits": {
+        "cli": 0,
+        "mcp": 0
+      }
     }
   ],
   "source_snapshots": {

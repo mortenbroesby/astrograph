@@ -1,6 +1,6 @@
 ## Context
 
-The [epic comparison](../consolidate-tree-sitter-analysis/comparison.md) found that file outlines and ranges locate the original and moved JavaScript export, but both global symbol modes return zero rows. The comparison observed the active export and same-name decoy in the connected jCodeMunch runtime before the rename and only the decoy under the old name after refresh. That runtime's version remains unpinned.
+The [pinned Astrograph baseline](baseline.json) records the original export and a renamed definition shifted to later lines in the same JavaScript file. Both file outlines report the expected coordinates, while known-file lookup returns unsupported coverage and both checkout-wide symbol modes return zero rows through CLI and MCP. The regression will add a separate path move. The [epic comparison](../consolidate-tree-sitter-analysis/comparison.md) records the initial jCodeMunch observation and tracks qualification of the edited comparison.
 
 ## Decisions
 
