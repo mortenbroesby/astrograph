@@ -227,6 +227,12 @@
           "type": "integer",
           "minimum": 1
         },
+        "include": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Optional checkout-relative glob selecting additional text formats; ignore and symlink rules still apply."
+        },
         "max_result_bytes": {
           "type": "integer",
           "minimum": 320,

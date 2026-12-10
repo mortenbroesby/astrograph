@@ -49,6 +49,71 @@ class SourceRangeRetry(unittest.TestCase):
             dict(status='current', path=path, start_line=first, end_line=last,
                  start_byte=start, end_byte=end, excerpt=raw[start:end].decode()))
 
+    def test_scoped_markdown_search_handoff(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = 'docs/preview.md'
+            raw = b'# Preview\r\n\r\nworkspace-preview: enabled\r\n'
+            (root / 'docs').mkdir()
+            (root / path).write_bytes(raw)
+            include = '**/*.md'
+            with Stdio(BINARY, root) as server:
+                search = server.result('search_code', dict(
+                    query='workspace-preview', mode='lexical', include=include))
+                self.assertEqual(search['structuredContent']['hits'][0]['path'], path)
+                request = dict(path=path, start_line=3, end_line=3, include=include)
+                value = json.loads(server.result('read_source', request)['content'][0]['text'])
+                expected = dict(status='current', path=path, start_line=3, end_line=3,
+                                 start_byte=13, end_byte=len(raw),
+                                 excerpt=raw[13:].decode())
+
+            cli = subprocess.run([
+                BINARY, 'read-source', path, '3', '3', '--include', include,
+                '--root', str(root),
+            ], capture_output=True, timeout=15)
+            self.assertEqual(value, expected)
+            self.assertEqual(cli.returncode, 0, cli.stderr)
+            self.assertEqual(json.loads(cli.stdout), expected)
+
+    def test_scoped_read_keeps_restrictions(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'docs').mkdir()
+            (root / 'docs/ignored.md').write_bytes(b'ignored\r\n')
+            (root / 'docs/invalid.md').write_bytes(b'\xff\n')
+            (root / 'docs/target.md').write_bytes(b'target\r\n')
+            (root / '.ignore').write_text('docs/ignored.md\n', encoding='utf-8')
+            try:
+                (root / 'docs/link.md').symlink_to('target.md')
+            except (NotImplementedError, OSError):
+                link = None
+            else:
+                link = 'docs/link.md'
+            with Stdio(BINARY, root) as server:
+                for path, include in [
+                    ('docs/target.md', '**/*.txt'),
+                    ('docs/ignored.md', '**/*.md'),
+                    ('docs/invalid.md', '**/*.md'),
+                ]:
+                    value = server.call('read_source', dict(
+                        path=path, start_line=1, end_line=1, include=include))
+                    self.assertEqual(value, {'status': 'unresolved',
+                                              'reason': 'source unavailable'})
+                if link is not None:
+                    self.assertEqual(server.call('read_source', dict(
+                        path=link, start_line=1, end_line=1, include='**/*.md')),
+                        {'status': 'unresolved', 'reason': 'source unavailable'})
+                with self.assertRaises(ValueError):
+                    server.result('read_source', dict(
+                        path='docs/target.md', start_line=1, end_line=1, include='['))
+
+            cli = subprocess.run([
+                BINARY, 'read-source', 'docs/target.md', '1', '1',
+                '--include', '[', '--root', str(root),
+            ], capture_output=True, timeout=15)
+            self.assertEqual(cli.returncode, 2)
+            self.assertEqual(cli.stdout, b'')
+
     def adapter_read(self, adapter, root, server, request):
         if adapter == 'cli':
             reply = subprocess.run([

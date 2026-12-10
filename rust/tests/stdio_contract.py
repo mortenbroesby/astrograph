@@ -176,6 +176,12 @@ def check_contract(binary):
             "path": {"type": "string", "minLength": 1, "maxLength": 512},
             "start_line": {"type": "integer", "minimum": 1},
             "end_line": {"type": "integer", "minimum": 1},
+            "include": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512,
+                "description": "Optional checkout-relative glob selecting additional text formats; ignore and symlink rules still apply.",
+            },
             "max_result_bytes": {"type": "integer", "minimum": 320, "maximum": 4294967295},
         },
         "required": ["path", "start_line", "end_line"],

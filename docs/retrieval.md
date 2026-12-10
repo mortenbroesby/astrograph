@@ -74,10 +74,12 @@ explicit import lookup requires no flag.
 
 When you know the file and lines, call
 `read_source({"path":"src/search.rs","start_line":20,"end_line":28})` in a current
-source build. This returns exact current bytes, one-based inclusive line numbers
+source build. For a frontend text result, pass the same explicit include, for example
+`include:"**/*.md"`. This returns exact current bytes, one-based inclusive line numbers
 and half-open byte offsets. It respects checkout ignore rules and the existing
 source and response size limits (512 KiB per file, 4096 bytes per excerpt).
-It accepts the default source formats used by search; unsupported extensions,
+Without an include it accepts the default source formats used by search; an explicit
+include also selects matching text formats. Unsupported extensions,
 symlinks and paths outside the checkout are unavailable. If the requested slice cannot be returned
 whole, the response gives a reason without partial source.
 

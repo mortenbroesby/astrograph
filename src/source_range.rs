@@ -1,4 +1,5 @@
 use crate::{control_source, search, walker};
+use globset::GlobMatcher;
 use serde_json::{Value, json};
 use std::path::Path;
 
@@ -26,13 +27,22 @@ impl ByteSpan {
     }
 }
 
-pub(crate) fn read(root: &Path, path: &Path, first: usize, last: usize) -> Value {
+pub(crate) fn read(
+    root: &Path,
+    path: &Path,
+    first: usize,
+    last: usize,
+    include: Option<&GlobMatcher>,
+) -> Value {
     let unresolved = |reason| json!({"status": "unresolved", "reason": reason});
     if first == 0 || last < first {
         return unresolved("expected a positive, ordered line range");
     }
-    // Match the default source formats in search. Keep this check before opening
-    // the file; range reads do not offer the search include-glob override.
+    if include.is_some_and(|pattern| !pattern.is_match(path)) {
+        return unresolved("source unavailable");
+    }
+    // Match the default source formats in search. An explicit include selects
+    // additional text formats, but does not bypass the path eligibility check.
     let supported = path
         .extension()
         .and_then(|ext| ext.to_str())
@@ -45,7 +55,7 @@ pub(crate) fn read(root: &Path, path: &Path, first: usize, last: usize) -> Value
             .iter()
             .any(|value| ext.eq_ignore_ascii_case(value))
         });
-    if !supported || !walker::eligible_path(root, path) {
+    if (include.is_none() && !supported) || !walker::eligible_path(root, path) {
         return unresolved("source unavailable");
     }
     let Some(source) = search::read_source(root, path) else {

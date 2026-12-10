@@ -24,6 +24,22 @@ pub(crate) fn valid_source_argument(value: &str) -> bool {
     !value.is_empty() && value.chars().count() <= 512
 }
 
+fn compile_include(args: &Value) -> Result<Option<globset::GlobMatcher>, ErrorData> {
+    args.get("include")
+        .map(|value| {
+            let pattern = value
+                .as_str()
+                .filter(|s| valid_source_argument(s))
+                .ok_or_else(|| invalid("include must be a glob of 1 to 512 characters"))?;
+            globset::GlobBuilder::new(pattern)
+                .literal_separator(true)
+                .build()
+                .map(|glob| glob.compile_matcher())
+                .map_err(|_| invalid("invalid include glob"))
+        })
+        .transpose()
+}
+
 impl Session {
     fn call(&mut self, root: &Path, name: &str, args: &Value) -> Result<Value, ErrorData> {
         let Session { store, warmup, .. } = self;
@@ -178,11 +194,13 @@ impl Session {
                             .ok_or_else(|| invalid("invalid max_result_bytes"))
                     })
                     .transpose()?;
+                let include = compile_include(args)?;
                 let value = source_range::read(
                     root,
                     Path::new(path),
                     line("start_line")?,
                     line("end_line")?,
+                    include.as_ref(),
                 );
                 response::evidence_result(value, budget)
             }
@@ -239,24 +257,7 @@ impl Session {
                         }
                     },
                 };
-                let include = match args.get("include") {
-                    None => None,
-                    Some(value) => {
-                        let Some(pattern) = value
-                            .as_str()
-                            .filter(|s| !s.is_empty() && s.chars().count() <= 512)
-                        else {
-                            return Err(invalid("include must be a glob of 1 to 512 characters"));
-                        };
-                        match globset::GlobBuilder::new(pattern)
-                            .literal_separator(true)
-                            .build()
-                        {
-                            Ok(glob) => Some(glob.compile_matcher()),
-                            Err(_) => return Err(invalid("invalid include glob")),
-                        }
-                    }
-                };
+                let include = compile_include(args)?;
                 if args.get("path").is_some() && args["mode"] != "occurrences" {
                     return Err(invalid("path is only supported in occurrences mode"));
                 }

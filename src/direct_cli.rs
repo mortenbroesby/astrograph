@@ -20,7 +20,7 @@ Usage: astrograph COMMAND [OPTIONS]
   find-module-importers PATH    Find verified direct importers of a module or workspace export
   outline-file PATH             Outline JS/TS or Python declarations and class methods
   outline-directory PATH        Browse declarations or layout under a directory (root: .)
-  read-source PATH FIRST LAST   Read exact source lines by inclusive range
+  read-source PATH FIRST LAST   Read exact source lines by inclusive range (optional --include GLOB)
   prepare-index                 Prepare current TypeScript and Python declaration records
   serve --root ABS              Start the MCP stdio server
   --version                     Print the version
@@ -28,7 +28,7 @@ Usage: astrograph COMMAND [OPTIONS]
 Direct retrieval options:
   --root DIR                    Checkout to read (default: current directory)
   --mode lexical|declarations|symbols   Search mode (default lexical); symbols ranks partial declaration names
-  --include GLOB                Checkout-relative search scope; ignore rules still apply
+  --include GLOB                Checkout-relative search/read scope; ignore rules still apply
   --limit N                     Hits (1–10, default 5); outline entries (1–1000, default 100)
   --max-depth N                 Path hops (1–8, default 4); impact hops (1–2, default 2)
   --max-result-bytes N          Cap JSON bytes before the final newline (minimum 320)
@@ -44,6 +44,18 @@ fn text<'a>(raw: &'a OsStr, label: &str) -> Result<&'a str, String> {
     raw.to_str()
         .filter(|s| !s.trim().is_empty() && s.chars().count() <= 512)
         .ok_or_else(|| format!("{label} requires 1–512 characters"))
+}
+
+fn compile_include(pattern: Option<&OsStr>) -> Result<Option<globset::GlobMatcher>, String> {
+    pattern
+        .map(|pattern| {
+            globset::GlobBuilder::new(text(pattern, "include")?)
+                .literal_separator(true)
+                .build()
+                .map(|glob| glob.compile_matcher())
+                .map_err(|error| format!("invalid include glob: {error}"))
+        })
+        .transpose()
 }
 
 #[derive(Parser)]
@@ -121,6 +133,8 @@ enum Retrieval {
         path: PathBuf,
         first: usize,
         last: usize,
+        #[arg(long)]
+        include: Option<OsString>,
     },
 }
 
@@ -169,16 +183,7 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
             mode,
             include,
         } => {
-            let include = include
-                .as_deref()
-                .map(|pattern| {
-                    globset::GlobBuilder::new(text(pattern, "include")?)
-                        .literal_separator(true)
-                        .build()
-                        .map(|glob| glob.compile_matcher())
-                        .map_err(|error| format!("invalid include glob: {error}"))
-                })
-                .transpose()?;
+            let include = compile_include(include.as_deref())?;
             let query = text(&query, "query")?;
             let hits = if mode == "declarations" || mode == "symbols" {
                 declarations::search(
@@ -336,12 +341,18 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
             };
             response::outline_result(result, budget, false)
         }
-        Retrieval::ReadSource { path, first, last } => {
+        Retrieval::ReadSource {
+            path,
+            first,
+            last,
+            include,
+        } => {
             if limit.is_some() {
                 return Err("--limit applies to search and occurrences".into());
             }
             text(path.as_os_str(), "source path")?;
-            let value = source_range::read(&root, &path, first, last);
+            let include = compile_include(include.as_deref())?;
+            let value = source_range::read(&root, &path, first, last, include.as_ref());
             response::direct_evidence_result(value, budget)
         }
         Retrieval::FollowImport { path, name } => {
