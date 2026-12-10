@@ -1,23 +1,52 @@
-## 1. Remove duplicate Python parsing
+## 1. Frontend milestone
 
-- [x] Trace both parse sites on a ranked Python implementation request and confirm they consume the same verified source bytes.
-- [ ] Reproduce the parse count on a request that reaches both excerpt decisions. Share one syntax tree within that request.
-- [ ] Verify equivalent CLI and MCP excerpts on original, edited, malformed and byte-bounded inputs.
-- [ ] Independently review and merge the first refactor.
+### Story 1.1 — Follow an import without reparsing the caller
 
-## 2. Consolidate syntax consumption
+- [x] Reproduce three caller parses for two verified connections on original and edited Restart.
+- [ ] Share the validated caller tree within import resolution. [Implementation and acceptance](stories/frontend-caller-tree.md)
+- [ ] Verify and merge the CLI and MCP replays, including a non-UI import and a shadowed binding.
 
-- [ ] Trace parse and tree-walk counts through declaration, outline, import and call navigation on Python and JS/TS.
-- [ ] Eliminate the next proven repeated read, parse or walk while retaining exact current evidence.
-- [ ] Check unchanged-snapshot reuse and independent linked worktrees after edits.
+### Story 1.2 — Search and open frontend text
 
-## 3. Simplify retrieval boundaries
+- [ ] Reproduce the current mismatch where lexical search can select an unlisted text file with an explicit include, while a range read rejects its extension.
+- [ ] Give a bounded supported path from search result to exact current source for a frontend configuration or documentation file such as JSON or Markdown. Specify default and explicit scope behavior.
+- [ ] Verify edited bytes, UTF-8/CRLF coordinates, response bounds, ignored paths, non-text inputs and linked-checkout isolation. Confirm the plain-text path requires zero Tree-sitter parses. Merge and replay.
 
-- [ ] Exercise general range, symbol and relationship retrieval on JSX, Python and a non-UI cross-file example.
-- [ ] Decide where verified enrichment belongs, including the held JSX extension.
-- [ ] Remove a redundant or overly narrow path after its replacement passes the same developer journey.
+### Story 1.3 — Carry JS and TS search or outline selections to exact source
 
-## 4. Verify the refactor
+- [ ] Pin the same discovery and source-opening task in a TypeScript module and a JavaScript module. Check JS exact and ranked symbol lookup against the existing outline coverage.
+- [ ] Carry each result unchanged into the exact source read in CLI and MCP. After a rename or move, confirm that a stale selection is rejected and a fresh selection opens the new source.
+- [ ] Close the demonstrated JS discovery or source-handoff gap. Merge and record the installed replay.
 
-- [ ] Record parse counts and correctness for cold, warm and edited cases.
-- [ ] Compare elapsed time for equivalent requests after the structural improvements land.
+### Story 1.4 — Continue into verified relationships
+
+- [ ] Follow the selected source to a verified destination in both a UI and a non-UI workflow. Keep ordinary source reads useful on their own.
+- [ ] Test moved imports, ambiguous bindings and unavailable evidence under the same response cap.
+- [ ] Decide whether the shared result covers the user need behind #618. Preserve or retire that draft with an evidence link.
+- [ ] Merge the shared retrieval change and record the installed replay. Update the existing jCodeMunch feature inventory with supported workflows and explicit coverage gaps. Close the frontend milestone when all four stories have merged evidence.
+
+## 2. .NET milestone
+
+### Story 2.1 — Discover and open code in a representative .NET solution
+
+- [ ] Pin a representative C# solution and a real developer question. Identify the source, project and text artifacts needed to answer it.
+- [ ] Verify discovery, symbol or file selection, exact source opening and edit freshness through CLI and MCP.
+- [ ] Fix the highest-value missing capability needed for the workflow. Merge with regression evidence.
+
+### Story 2.2 — Investigate a change across files
+
+- [ ] Verify one practically useful relationship or impact path across the chosen solution. Distinguish verified and unresolved destinations.
+- [ ] Exercise an edit, unrelated same-name declaration and linked-checkout isolation. Preserve the frontend regressions.
+- [ ] Merge and replay the installed solution workflow before closing the .NET milestone.
+
+## 3. Compare Tree-sitter design and qualify improvements
+
+- [x] Pin upstream architecture documentation and map the two retrieval paths.
+- [x] Observe the initial JavaScript symbol and text handoff gaps on a shared original fixture.
+- [ ] Compare the same cold, unchanged and edited workflows under equivalent response budgets. Record the observed bytes and locations and each tool's refresh operation.
+- [ ] Record local parse or walk counts for candidate improvements. Independently verify merged wins and disposition the remaining candidates in the existing parity inventory.
+- [ ] Confirm the [epic exit criteria](comparison.md#evidence-required-to-finish-the-epic) after the frontend and .NET replays.
+
+## 4. Optional follow-up
+
+- [ ] Reassess the parked Python excerpt optimization after .NET. It does not gate either milestone.

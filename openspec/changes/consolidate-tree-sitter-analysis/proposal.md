@@ -1,15 +1,15 @@
 ## Why
 
-Astrograph already uses a language registry for declaration extraction. Retrieval still has separate paths for parsing fresh source, inspecting syntax and assembling evidence. A Python implementation query can parse one selected file twice. The optional TSX control extension also puts a narrow use case into the generic source-read flow.
+Frontend agents need to find current source, follow a verified relationship across files and cite enough evidence to change the code safely. Astrograph extracts declarations through Tree-sitter, but parts of retrieval repeat analysis on the same bytes and assemble evidence around narrow examples. A single Restart range read reparsed the caller twice while finding two different destinations.
 
 ## What changes
 
-- Reuse syntax within a request for the same verified source bytes.
-- Keep language-specific extraction behind the existing language rules, with common source selection and evidence delivery across CLI and MCP.
-- Prefer indexed facts and exact source ranges when they can answer a request without another parse.
-- Keep optional relationship enrichment at a clear boundary so ordinary reads can remain range reads.
-- Use Restart as one regression alongside Python, JavaScript and other supported source workflows.
+- Make TypeScript, JavaScript and plain text the first delivery milestone.
+- Share current source and syntax within a request when several verified operations consume the same file.
+- Keep exact range and symbol retrieval independent of framework-specific reasoning. Attach verified relationships through a shared bounded path.
+- Use the frontend design to qualify a .NET workflow in the next milestone.
+- Keep the existing Python support and any parked optimization available for later work.
 
 ## Capabilities
 
-The first refactor preserves public retrieval behavior. Later changes that alter source coverage or presentation need their own capability delta.
+The initial caller-tree refactor preserves public retrieval behavior. Open a focused capability delta before changing a public contract, its default scope or coverage.

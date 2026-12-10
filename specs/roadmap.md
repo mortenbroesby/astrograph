@@ -42,6 +42,8 @@ The [performance measurement roadmap](../engineering/backlog/238.md#performance-
 
 ## Current delivery priority
 
+The active refactor milestone serves frontend-first repositories through TypeScript, JavaScript and plain-text search and retrieval. Start with reusable caller analysis, exact source handoffs and verified cross-file evidence. .NET is the next workflow milestone. Python support remains available, and additional Python work is optional after .NET. [Epic stories and acceptance](../openspec/changes/consolidate-tree-sitter-analysis/tasks.md)
+
 Astrograph 2.0.0 shipped through npm and GitHub Releases. Clean public npm installations passed on Apple Silicon and Intel Macs, including stdio source retrieval. [Deployment receipt](../engineering/backlog/304.md#verified-delivery)
 
 Installed tool discovery and directed invocation passed in [#327](https://github.com/mortenbroesby/astrograph/pull/327). The complete scripted projector trace passed on the original and edited worktrees in [#335](https://github.com/mortenbroesby/astrograph/pull/335).

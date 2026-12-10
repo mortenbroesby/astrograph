@@ -1,19 +1,25 @@
 ## Reference architecture
 
-jCodeMunch describes a registry of language-specific extraction rules feeding a shared symbol catalog. Exact symbol source uses stored byte spans, plain file reads use line ranges, and bounded context bundles compose symbol and relationship evidence. Astrograph uses the same broad separation with its own requirement to serve and verify the active worktree. [Architecture](https://github.com/jgravelle/jcodemunch-mcp/blob/main/ARCHITECTURE.md#parsing-and-symbol-extraction) · [Retrieval](https://github.com/jgravelle/jcodemunch-mcp/blob/main/SPEC.md#retrieval-semantics)
+jCodeMunch uses language-specific extraction feeding shared symbol records, cached source spans and separately bounded context. Use the [comparison and exit criteria](comparison.md) to decide which parts improve Astrograph's active-worktree retrieval.
 
-## 1. Share a fresh Python parse
+## 1. Source and syntax
 
-`src/search.rs` can run both `enclosing_python_function` and `evidence_window` over the same fresh bytes for a single ranked Python candidate. Both construct a new parser and parse the whole source. Reuse one tree for those two decisions. Keep parse creation after ranking and byte verification. A plain read, a lexical hit without syntax-dependent enrichment and a search path that currently bypasses Python parsing should continue to avoid that work. Preserve malformed-source fallbacks, rankings, byte limits and exact coordinates.
+Treat the checkout, path and verified bytes as the identity of source evidence. Language registration owns parsing and syntax-specific extraction. A consumer that already holds the matching tree can pass it to the next analysis. An independent request must still obtain current source. Use request-local reuse first and add longer-lived state only after measuring recurring work that remains. The first story shares the caller tree between verified handler selection and import resolution.
 
-## 2. Consolidate request-local syntax and facts
+## 2. Retrieval and relationships
 
-Trace declaration lookup and outline, search evidence, import resolution and call analysis on Python and at least one JS/TS workflow. Count reads, parses and tree walks in specific public requests. Share the parsing or already projected facts only where the same source snapshot is consumed repeatedly. Keep language-specific semantics behind the existing registration and reuse coordinates from the same bytes. Compare live retargeting and same-name decoys before moving a consumer.
+Text search, files, ranges, indexed symbols and outlines form the general retrieval path. Return exact current bytes or locations with clear bounds and coverage. Resolve callers, imports and references against their real bindings and attach that evidence through the shared CLI and MCP path. Preserve fallback and explicit uncertainty when a target is ambiguous, unsupported or unavailable.
 
-## 3. Separate exact retrieval from optional enrichment
+Restart exercises verification and post-edit retargeting. A non-UI frontend module exercises the same relationship mechanics. A text configuration or documentation example exercises exact retrieval without parser-dependent enrichment. Hold draft #618 while checking whether the shared paths adequately support the authored use site.
 
-Keep raw source ranges and indexed symbol retrieval usable without understanding buttons, handlers or frameworks. Evaluate verified relationships as an explicit enrichment or continuation over exact evidence. Use a JSX control, a Python function and a non-UI cross-file case. Preserve behavior needed by the supported journeys before removing a special path. Draft #618 is held pending this reassessment.
+## 3. Milestone sequence
 
-## 4. Qualify recurring work
+First prove the frontend journey on TypeScript, JavaScript and text. Start from a search result or outline and continue to exact evidence, then verify the active destination after an edit. Remove repeated work within that journey and record the savings in operations.
 
-Distinguish cold extraction, reuse on unedited source and work after an edit. Use operation counts first to confirm the removed work, then measure end-to-end effects on representative requests. Keep exact checkout identity, byte coordinates, coverage and bounded responses as acceptance conditions. Process-wide tree retention or incremental editing is a separate decision if request-local reuse leaves a demonstrated gap.
+Next select a representative .NET solution and prove discovery, exact opening and a concrete cross-file change investigation. Qualify the C# source and project context needed by that workflow. Record which relationships can be verified and where the operation must abstain. Bring in other file types or ecosystems when the chosen workflow exposes a gap.
+
+Python remains supported. The earlier duplicate-parse observation is an optional follow-up after the .NET milestone.
+
+## 4. Verification
+
+For each shipped story compare exact CLI and MCP evidence, operation counts before and after, bounds and coverage. Include original and edited source, an unrelated same-name declaration and a linked-checkout negative. Use focused fixtures and repeatable local probes for implementation. Run broader matched comparisons after the frontend refactor stabilizes.

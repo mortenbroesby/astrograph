@@ -5217,7 +5217,7 @@
   },
   {
     "id": "reuse-python-excerpt-tree",
-    "status": "approved",
+    "status": "planned",
     "depends_on": [
       "complete-bounded-conditional-evidence",
       "reuse-python-declaration-cache"
@@ -5227,7 +5227,7 @@
       "milestone": "Consolidate Tree-sitter analysis across retrieval",
       "observed_gap": "Two excerpt selectors can parse the same freshly verified ranked Python source in one search request.",
       "developer_benefit": "Get the same exact current source with one Tree-sitter parse for both Python excerpt decisions.",
-      "priority": "P0 Tree-sitter refactor under #458."
+      "priority": "Optional after the .NET milestone under #458."
     },
     "goal": "Use one fresh Python syntax tree for the enclosing-function and conditional excerpt decisions of each eligible selected file.",
     "acceptance": [
@@ -5245,5 +5245,42 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "reuse-verified-import-caller-tree",
+    "status": "approved",
+    "depends_on": [
+      "ship-static-control-citations",
+      "retain-exact-handler-member-with-optional-focus",
+      "follow-explicit-named-reexports"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Make frontend retrieval and verified navigation reuse current source analysis",
+      "observed_gap": "A verified range read of the original or edited Restart component parses the caller three times for two verified connections.",
+      "developer_benefit": "Trace multiple imports from one current source file with less repeated analysis and the same exact evidence.",
+      "priority": "P0 frontend Tree-sitter refactor under #458."
+    },
+    "goal": "Reuse the existing checked JS/TS caller syntax tree while resolving verified imports from the same current source.",
+    "acceptance": [
+      "An installed CLI and MCP replay of original and edited Restart reduces the caller parse count from three to one while preserving both verified relationships, exact active hook destinations, locations and bounded responses.",
+      "Preserve standalone import lookup, workspace eligibility and current source verification. Verify a non-UI JS or TS import, shadowed or same-name bindings, unresolved destinations and a retargeted linked checkout.",
+      "Verify the installed exact candidate and its CI independently before integration. Keep the existing JSX PR held as evidence. The OpenSpec story records the separate post-merge replay."
+    ],
+    "specs": [
+      "openspec/changes/consolidate-tree-sitter-analysis/stories/frontend-caller-tree.md"
+    ],
+    "write_roots": [
+      "src/control_source.rs",
+      "src/local_import.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800,
+    "supersedes": {
+      "task": "cite-jsx-component-use",
+      "claim": "18d6b13a15a144a3bbf6bf276ebb5005",
+      "candidate": "fda895acf0997c9aab606d922ce1b755842b5abd",
+      "pr": 618
+    }
   }
 ]
