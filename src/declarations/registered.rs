@@ -120,8 +120,8 @@ fn registration(syntax: Option<Dialect>) -> Option<&'static Registration> {
 }
 
 fn has_word_joiner_between_tokens(root: Node<'_>, source: &str) -> bool {
-    // The grammars skip U+2060 as trivia. The previous parser only accepts
-    // it inside a token, such as a string, comment, or regular expression.
+    // The grammars skip U+2060 as trivia. Accept it only inside a single
+    // token, such as a string, comment, or regular expression.
     source.match_indices('\u{2060}').any(|(start, joiner)| {
         root.descendant_for_byte_range(start, start + joiner.len())
             .is_none_or(|token| token.child_count() != 0)
@@ -134,8 +134,8 @@ fn parse_checked(
     syntax: Option<Dialect>,
     comments: Option<&mut Vec<Range<usize>>>,
 ) -> Option<Tree> {
-    // Oxc accepts U+0085 as whitespace. Keep parser byte offsets aligned by
-    // replacing its two UTF-8 bytes with ASCII spaces. Project original bytes.
+    // Treat U+0085 as whitespace for JavaScript-family files. Replace its two
+    // UTF-8 bytes with two ASCII spaces for parsing and project original bytes.
     let normalized =
         (syntax.is_some() && source.contains('\u{85}')).then(|| source.replace('\u{85}', "  "));
     let parser_source = normalized.as_deref().unwrap_or(source);

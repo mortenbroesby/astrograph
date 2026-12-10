@@ -79,7 +79,7 @@ MIT. See [LICENSE](./LICENSE).
 
 ## 🙏 Acknowledgements
 
-- [Oxc](https://oxc.rs/) for TypeScript and TSX parsing and lexical binding analysis
+- [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) for syntax trees used by declaration discovery and verified navigation
 - the [Model Context Protocol](https://modelcontextprotocol.io/) ecosystem for a common agent integration surface
 - the open-source maintainers whose work makes local-first developer tooling possible
 
