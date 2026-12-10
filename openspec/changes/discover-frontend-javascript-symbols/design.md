@@ -4,7 +4,7 @@ The [epic comparison](../consolidate-tree-sitter-analysis/comparison.md) found t
 
 ## Decisions
 
-- Use the dialect registered for the path when extracting symbols for known-file lookup, checkout-wide discovery or index preparation. Continue using the same Rust Tree-sitter extractor, byte spans, fresh source reads and dialect-aware cache keys.
+- Use the dialect registered for the path when extracting symbols for known-file lookup, checkout-wide discovery or index preparation. Continue using the same Rust Tree-sitter extractor, byte spans and fresh source reads. Include the registered grammar in declaration cache identity. The existing key encodes module mode, JSX and declaration-file status, so ordinary JavaScript and TypeScript can share the same key for byte-identical input unless the grammar is added.
 - Keep the TypeScript-only selection in the existing import and changed-symbol consumers. The discovery proof does not establish that their relationship or change policies can be broadened.
 - Verify the source handoff using returned line coordinates through both public adapters. Exercise opaque selection staleness through the existing MCP selection interface.
 

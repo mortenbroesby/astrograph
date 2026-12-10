@@ -62,6 +62,12 @@ CLI and MCP SHALL provide case-sensitive exact-name search over the existing sup
 - **WHEN** a caller searches by the exact name through CLI or MCP and then renames and moves the export in one checkout
 - **THEN** the original checkout still returns both declarations, the edited checkout returns only the decoy under the old name, and a fresh search can reopen the moved declaration at its exact current source coordinates
 
+#### Scenario: Preserve grammar identity when caching identical source bytes
+
+- **GIVEN** eligible JavaScript and TypeScript paths hold byte-identical source whose declaration coverage differs between the two registered grammars
+- **WHEN** the declaration index is prepared and each path is queried in either cache order
+- **THEN** each query agrees with its cold result, keeps its own coverage, and reuses only records for its registered grammar
+
 ### Requirement: Discover symbols by a partial name
 
 CLI and MCP SHALL offer ranked search over the existing JavaScript, TypeScript and Python declaration scope. Case-sensitive exact names SHALL rank ahead of matches on ordered, case-normalized identifier words and prefixes. Equal scores SHALL be ordered by checkout-relative path and start byte. Existing exact declaration and lexical modes SHALL retain their behavior.

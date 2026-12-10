@@ -5387,7 +5387,7 @@
     "acceptance": [
       "Through installed CLI and MCP, find current eligible JavaScript definitions by literal-file and case-sensitive exact-name lookup, and rank distinctive partial names. Compare the known TypeScript path, exact bytes and coordinates, deterministic ordering, same-name declaration, call-only decoy and coverage at existing limits.",
       "Carry the selected JavaScript line range into the existing current-source read in both adapters. Confirm the old MCP selection becomes stale and a fresh selection opens the moved and renamed definition. An unchanged linked checkout still resolves the previous name. Distinguish invalid source from a complete miss.",
-      "Run the same cold, prepared, unchanged and post-edit workflows with a controlled declaration cache. Record parse and reuse counts and independently verify source eligibility, bounded results and TypeScript and Python control results. Preserve the existing import and changed-symbol scope and pass exact-head checks before integration."
+      "Run the same cold, prepared, unchanged and post-edit workflows with a controlled declaration cache. Record parse and reuse counts and independently verify source eligibility, bounded results and TypeScript and Python control results. Byte-identical files in different registered grammars must keep distinct cache entries or unresolved results, including when prepared in opposite order. Preserve the existing import and changed-symbol scope and pass exact-head checks before integration."
     ],
     "specs": [
       "openspec/changes/discover-frontend-javascript-symbols/proposal.md",
@@ -5398,6 +5398,7 @@
     ],
     "write_roots": [
       "src/declarations.rs",
+      "src/declarations/dialect.rs",
       "src/prepare_index.rs",
       "src/direct_cli.rs",
       "src/tools.json",
