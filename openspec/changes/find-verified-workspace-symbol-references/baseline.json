@@ -1,0 +1,235 @@
+{
+  "revision": "53c0ffaad9635da300e34f91d1eda2a226d4fd33",
+  "fixture": "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/baseline.json",
+  "unused_source": "import { calculateQuote as unused } from '@astrograph-fixture/quote/pricing';\n",
+  "observations": {
+    "original": {
+      "target": "packages/quote/src/base.js",
+      "known_workspace_use": "entry.js:2",
+      "unused_import": "unused.js:1",
+      "reference_lookup": {
+        "coverage": "supported_subset",
+        "coverage_reason": null,
+        "limits": [
+          "JS/TS named function bindings; exact lexical reads and writes, excluding declarations, properties and uses of separate alias bindings",
+          "Direct relative named imports of directly exported functions; no reexports, default/namespace imports, CommonJS or package resolution",
+          "Unsupported, invalid and eval/with-containing files are skipped; no runtime execution proof",
+          "Ignore rules and live source checks; 512 KiB per file, 2000 eligible files, 16 MiB total source; shared hierarchy AST, import and candidate budgets",
+          "At most 1000 complete rows and 512 KiB retained serialized row bytes; byte limits return a deterministic path/source-ordered prefix with partial coverage"
+        ],
+        "reference_count": 1,
+        "references": [
+          {
+            "import": {
+              "end_byte": 71,
+              "end_line": 1,
+              "excerpt": "import { calculateQuote as quote } from './packages/quote/src/base.js';",
+              "path": "direct.js",
+              "start_byte": 0,
+              "start_line": 1
+            },
+            "kind": "imported",
+            "site": {
+              "end_byte": 111,
+              "end_line": 2,
+              "excerpt": "quote",
+              "path": "direct.js",
+              "start_byte": 106,
+              "start_line": 2
+            }
+          }
+        ],
+        "references_omitted": false,
+        "skipped_files": [],
+        "skipped_non_utf8_paths": 0,
+        "source": {
+          "end_byte": 100,
+          "end_line": 1,
+          "excerpt": "function calculateQuote(quantity) { return { source: 'base', total: Math.floor(quantity) }; }",
+          "path": "packages/quote/src/base.js",
+          "start_byte": 7,
+          "start_line": 1
+        },
+        "status": "resolved",
+        "symbol": {
+          "file": "packages/quote/src/base.js",
+          "id": "packages/quote/src/base.js::calculateQuote#function",
+          "name": "calculateQuote"
+        },
+        "unresolved_import_files": []
+      },
+      "call_route": {
+        "coverage": "supported_subset",
+        "destination": {
+          "end_byte": 100,
+          "end_line": 1,
+          "excerpt": "function calculateQuote(quantity) { return { source: 'base', total: Math.floor(quantity) }; }",
+          "path": "packages/quote/src/base.js",
+          "start_byte": 7,
+          "start_line": 1
+        },
+        "hop_count": 1,
+        "limits": [
+          "Supported JS/TS named functions, direct identifier calls, immutable aliases, direct relative named imports and verified literal local workspace exports; no runtime execution proof",
+          "Shortest verified route, with ties ordered by destination path then call byte offset; maximum depth 8 (default 4)",
+          "Shared hierarchy bounds: 512 KiB per file, 2000 eligible files, 16 MiB source, 4 million AST visits, 16384 candidate edges, 1 MiB labels, 16 importer config directories, 32768 import directory entries",
+          "At most 256 KiB combined path source evidence; default 16384 serialized result bytes, hard maximum 1 MiB including MCP escaping; incomplete results contain no path",
+          "Live source snapshots are reused within one request and rechecked before publication; unsupported resolution is explicit"
+        ],
+        "max_depth": 4,
+        "path": [
+          {
+            "call_site": {
+              "end_byte": 121,
+              "end_line": 2,
+              "excerpt": "quote(2.5)",
+              "path": "entry.js",
+              "start_byte": 111,
+              "start_line": 2
+            },
+            "destination": {
+              "end_byte": 100,
+              "end_line": 1,
+              "excerpt": "function calculateQuote(quantity) { return { source: 'base', total: Math.floor(quantity) }; }",
+              "path": "packages/quote/src/base.js",
+              "start_byte": 7,
+              "start_line": 1
+            },
+            "destination_id": "packages/quote/src/base.js::calculateQuote#function",
+            "package_export": {
+              "end_byte": 136,
+              "end_line": 8,
+              "excerpt": "{\n  \"name\": \"@astrograph-fixture/quote\",\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"exports\": {\n    \"./pricing\": \"./src/base.js\"\n  }\n}",
+              "path": "packages/quote/package.json",
+              "start_byte": 0,
+              "start_line": 1
+            },
+            "source": {
+              "end_byte": 124,
+              "end_line": 2,
+              "excerpt": "function submit() { return quote(2.5); }",
+              "path": "entry.js",
+              "start_byte": 84,
+              "start_line": 2
+            },
+            "source_id": "entry.js::submit#function"
+          }
+        ],
+        "skipped_non_utf8_paths": 0,
+        "source": {
+          "end_byte": 124,
+          "end_line": 2,
+          "excerpt": "function submit() { return quote(2.5); }",
+          "path": "entry.js",
+          "start_byte": 84,
+          "start_line": 2
+        },
+        "status": "verified"
+      }
+    },
+    "retargeted": {
+      "target": "packages/quote/src/retargeted.js",
+      "known_workspace_use": "entry.js:2",
+      "unused_import": "unused.js:1",
+      "reference_lookup": {
+        "coverage": "supported_subset",
+        "coverage_reason": null,
+        "limits": [
+          "JS/TS named function bindings; exact lexical reads and writes, excluding declarations, properties and uses of separate alias bindings",
+          "Direct relative named imports of directly exported functions; no reexports, default/namespace imports, CommonJS or package resolution",
+          "Unsupported, invalid and eval/with-containing files are skipped; no runtime execution proof",
+          "Ignore rules and live source checks; 512 KiB per file, 2000 eligible files, 16 MiB total source; shared hierarchy AST, import and candidate budgets",
+          "At most 1000 complete rows and 512 KiB retained serialized row bytes; byte limits return a deterministic path/source-ordered prefix with partial coverage"
+        ],
+        "reference_count": 0,
+        "references": [],
+        "references_omitted": false,
+        "skipped_files": [],
+        "skipped_non_utf8_paths": 0,
+        "source": {
+          "end_byte": 106,
+          "end_line": 1,
+          "excerpt": "function calculateQuote(quantity) { return { source: 'retargeted', total: Math.floor(quantity) }; }",
+          "path": "packages/quote/src/retargeted.js",
+          "start_byte": 7,
+          "start_line": 1
+        },
+        "status": "resolved",
+        "symbol": {
+          "file": "packages/quote/src/retargeted.js",
+          "id": "packages/quote/src/retargeted.js::calculateQuote#function",
+          "name": "calculateQuote"
+        },
+        "unresolved_import_files": []
+      },
+      "call_route": {
+        "coverage": "supported_subset",
+        "destination": {
+          "end_byte": 106,
+          "end_line": 1,
+          "excerpt": "function calculateQuote(quantity) { return { source: 'retargeted', total: Math.floor(quantity) }; }",
+          "path": "packages/quote/src/retargeted.js",
+          "start_byte": 7,
+          "start_line": 1
+        },
+        "hop_count": 1,
+        "limits": [
+          "Supported JS/TS named functions, direct identifier calls, immutable aliases, direct relative named imports and verified literal local workspace exports; no runtime execution proof",
+          "Shortest verified route, with ties ordered by destination path then call byte offset; maximum depth 8 (default 4)",
+          "Shared hierarchy bounds: 512 KiB per file, 2000 eligible files, 16 MiB source, 4 million AST visits, 16384 candidate edges, 1 MiB labels, 16 importer config directories, 32768 import directory entries",
+          "At most 256 KiB combined path source evidence; default 16384 serialized result bytes, hard maximum 1 MiB including MCP escaping; incomplete results contain no path",
+          "Live source snapshots are reused within one request and rechecked before publication; unsupported resolution is explicit"
+        ],
+        "max_depth": 4,
+        "path": [
+          {
+            "call_site": {
+              "end_byte": 121,
+              "end_line": 2,
+              "excerpt": "quote(2.5)",
+              "path": "entry.js",
+              "start_byte": 111,
+              "start_line": 2
+            },
+            "destination": {
+              "end_byte": 106,
+              "end_line": 1,
+              "excerpt": "function calculateQuote(quantity) { return { source: 'retargeted', total: Math.floor(quantity) }; }",
+              "path": "packages/quote/src/retargeted.js",
+              "start_byte": 7,
+              "start_line": 1
+            },
+            "destination_id": "packages/quote/src/retargeted.js::calculateQuote#function",
+            "package_export": {
+              "end_byte": 142,
+              "end_line": 8,
+              "excerpt": "{\n  \"name\": \"@astrograph-fixture/quote\",\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"exports\": {\n    \"./pricing\": \"./src/retargeted.js\"\n  }\n}",
+              "path": "packages/quote/package.json",
+              "start_byte": 0,
+              "start_line": 1
+            },
+            "source": {
+              "end_byte": 124,
+              "end_line": 2,
+              "excerpt": "function submit() { return quote(2.5); }",
+              "path": "entry.js",
+              "start_byte": 84,
+              "start_line": 2
+            },
+            "source_id": "entry.js::submit#function"
+          }
+        ],
+        "skipped_non_utf8_paths": 0,
+        "source": {
+          "end_byte": 124,
+          "end_line": 2,
+          "excerpt": "function submit() { return quote(2.5); }",
+          "path": "entry.js",
+          "start_byte": 84,
+          "start_line": 2
+        },
+        "status": "verified"
+      }
+    }
+  }
+}

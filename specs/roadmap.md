@@ -109,7 +109,9 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Conditional evidence.** Search can return an exact short condition and direct action within the original Python excerpt budget. [Merged replay](../openspec/changes/archive/2026-12-10-complete-bounded-conditional-evidence/tasks.md)
 
-**Next dependency work.** Find direct importers of a verified local workspace export before and after a manifest edit. [Delivery tasks](../openspec/changes/find-verified-workspace-module-importers/tasks.md)
+**Workspace dependencies.** Find named importers of a verified workspace export, including unused imports, with exact manifest evidence after a retarget. [Merged replay](../openspec/changes/archive/2026-12-10-find-verified-workspace-module-importers/tasks.md)
+
+**Next navigation work.** Find actual uses of an exported symbol before and after a manifest edit. [Delivery tasks](../openspec/changes/find-verified-workspace-symbol-references/tasks.md)
 
 **Within-file search evidence.** The merged selector recovers all seven pinned source labels at unchanged path order and byte limits. The async migration query now returns the matched test’s assertions through CLI and MCP. [Assertion evidence tasks](../openspec/changes/archive/2026-12-07-select-test-assertion-evidence/tasks.md)
 

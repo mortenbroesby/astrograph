@@ -58,7 +58,9 @@ As a developer investigating an unfamiliar handler, I can see its implementation
 
 - [x] 4.10 Recover the assertions for the held-out async migration test and verify the neighboring-test control. [Assertion evidence tasks](../archive/2026-12-07-select-test-assertion-evidence/tasks.md)
 
-- [ ] List direct importers of verified workspace exports before and after a manifest edit. [Delivery tasks](../find-verified-workspace-module-importers/tasks.md)
+- [x] List direct importers of verified workspace exports before and after a manifest edit. [Delivery tasks](../archive/2026-12-10-find-verified-workspace-module-importers/tasks.md)
+
+- [ ] Find verified workspace symbol uses after an export target moves. [Delivery tasks](../find-verified-workspace-symbol-references/tasks.md)
 
 ## 5. Maintain permanent comparative evidence
 
