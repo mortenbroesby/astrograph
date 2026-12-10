@@ -5179,5 +5179,40 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "cite-jsx-component-use",
+    "status": "approved",
+    "depends_on": [
+      "ship-static-control-citations",
+      "retain-exact-handler-member-with-optional-focus"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Complete a cited Restart investigation",
+      "observed_gap": "On both Restart checkouts, the verified handler ends before the literal label on the same named JSX component. An intrinsic tag substitution alone restores the complete citation.",
+      "developer_benefit": "Cite the authored control text and its verified handler together from one bounded source response.",
+      "priority": "P0 grounded Restart behavior under #458."
+    },
+    "goal": "Extend the optional static control source citation to simple named JSX components with verified handlers.",
+    "acceptance": [
+      "Use the already verified handler and its exact JSX element. On the original and retargeted Restart revisions, return the checkout-relative control citation for lines 108\u2013117 through CLI and MCP while preserving the original and edited active return targets.",
+      "Exercise the same-text neighbor, dynamic children, duplicate handler, spread attribute, clipped element and tight byte-budget negatives. Preserve existing intrinsic-button behavior, source coordinates, handler identity and previously fitting serialized evidence.",
+      "Independently verify the submitted installed CLI and MCP candidate and exact-head CI before integration. Keep ordinary answer qualification open and replay the installed merged product as the existing OpenSpec follow-up."
+    ],
+    "specs": [
+      "openspec/changes/cite-jsx-component-use/proposal.md",
+      "openspec/changes/cite-jsx-component-use/design.md",
+      "openspec/changes/cite-jsx-component-use/tasks.md",
+      "openspec/changes/cite-jsx-component-use/specs/source-range/spec.md"
+    ],
+    "write_roots": [
+      "src/control_source.rs",
+      "rust/tests/worktrees.py",
+      "docs/cli.md",
+      "docs/retrieval.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]

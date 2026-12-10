@@ -44,6 +44,8 @@ As a developer investigating Restart, I can follow the button to its handler, re
 - [x] Continue from the verified helper when a different scope declares the same name, and preserve the existing evidence at the same response limit. [Merged replay](../archive/2026-12-10-continue-from-verified-callee-destination/tasks.md)
 - [x] Follow the active Restart command and held-input release with the optional canvas focus call still present. [Merged replay](../archive/2026-12-10-retain-exact-handler-member-with-optional-focus/tasks.md)
 
+- [ ] Cite the authored JSX control label with its verified Restart handler on original and edited source. [Product tasks](../cite-jsx-component-use/tasks.md)
+
 ## 4. Read the implementation in a bounded excerpt
 
 As a developer investigating an unfamiliar handler, I can see its implementation and return in the relevant file’s excerpt.
