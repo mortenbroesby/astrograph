@@ -22,6 +22,8 @@ Astrograph provides a native CLI and local MCP server for exploring a checkout. 
 search for a piece of behavior, open the TypeScript declaration it found, and
 check that the source still matches after an edit.
 
+<img src="docs/assets/how-it-works.png" width="600" alt="An agent finds settleOrder by inspecting text matches or by asking Astrograph for matching declarations. Both routes end at the source.">
+
 [See how Astrograph works](docs/how-it-works.md) — follow the same code question with and without Astrograph.
 
 <a id="start-here"></a>
