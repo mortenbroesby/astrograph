@@ -1,0 +1,67 @@
+{
+  "installed_main": "415c0ba62c3c86cbaffe6e3613c82b5f7c8ebc91",
+  "adapters": [
+    "cli",
+    "mcp"
+  ],
+  "rows": [
+    {
+      "variant": "original",
+      "path": "src/preview.js",
+      "name": "isPreviewVisible",
+      "source_sha256": "78ee1bb7dd6386c452c987ae05c0fc5159c3c8cf0765b61cad062ea817d2cc1d",
+      "start_byte": 7,
+      "end_byte": 89,
+      "start_line": 1,
+      "end_line": 3,
+      "outline": "resolved",
+      "known_file_lookup": "unresolved unsupported source",
+      "typescript_control": "resolved",
+      "declarations_query": "isPreviewVisible",
+      "declarations_hits": {
+        "cli": 0,
+        "mcp": 0
+      },
+      "symbols_query": "preview visible",
+      "symbols_hits": {
+        "cli": 0,
+        "mcp": 0
+      }
+    },
+    {
+      "variant": "edited",
+      "path": "src/preview.js",
+      "name": "isWorkspacePreviewVisible",
+      "source_sha256": "e5e09f64419146ecfd4f255b88345ad41721b5a1f7a86d0b62ae6b4ca478c214",
+      "start_byte": 56,
+      "end_byte": 147,
+      "start_line": 3,
+      "end_line": 5,
+      "outline": "resolved",
+      "known_file_lookup": "unresolved unsupported source",
+      "typescript_control": "resolved",
+      "declarations_query": "isWorkspacePreviewVisible",
+      "declarations_hits": {
+        "cli": 0,
+        "mcp": 0
+      },
+      "symbols_query": "workspace preview visible",
+      "symbols_hits": {
+        "cli": 0,
+        "mcp": 0
+      }
+    }
+  ],
+  "source_snapshots": {
+    "original": {
+      "examples/preview.js": "export function isPreviewVisible(flags) {\n  return flags['demo-preview'] === true;\n}\n",
+      "src/navigation.ts": "import { isPreviewVisible } from \"./preview.js\";\nexport function navigationLabel(flags: Record<string, boolean>) {\n  return isPreviewVisible(flags) ? \"Workspace preview\" : \"Home\";\n}\n",
+      "src/preview.js": "export function isPreviewVisible(flags) {\n  return flags['workspace-preview'] === true;\n}\n"
+    },
+    "edited": {
+      "examples/preview.js": "export function isPreviewVisible(flags) {\n  return flags['demo-preview'] === true;\n}\n",
+      "src/navigation.ts": "// Source shifts before the dependent declaration.\nimport { isWorkspacePreviewVisible } from \"./preview.js\";\nexport function navigationLabel(flags: Record<string, boolean>) {\n  return isWorkspacePreviewVisible(flags) ? \"Workspace preview\" : \"Home\";\n}\n",
+      "src/preview.js": "// Source shifts before the renamed definition.\n\nexport function isWorkspacePreviewVisible(flags) {\n  return flags['workspace-preview'] === true;\n}\n"
+    }
+  }
+}

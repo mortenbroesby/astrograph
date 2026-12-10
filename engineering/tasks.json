@@ -5368,5 +5368,47 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "discover-frontend-javascript-symbols",
+    "status": "approved",
+    "depends_on": [
+      "open-scoped-frontend-text",
+      "resume-verified-import-caller-tree"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Discover an eligible JavaScript declaration and open its exact current source",
+      "observed_gap": "An existing file outline locates the JavaScript export, but both global symbol modes omit it.",
+      "developer_benefit": "Find and reopen JavaScript definitions by name through existing CLI and MCP tools before knowing their files.",
+      "priority": "P0 frontend Tree-sitter refactor under #458."
+    },
+    "goal": "Reuse registered JavaScript dialect eligibility through direct lookup, checkout-wide symbol discovery and declaration index preparation.",
+    "acceptance": [
+      "Through installed CLI and MCP, find current eligible JavaScript definitions by literal-file and case-sensitive exact-name lookup, and rank distinctive partial names. Compare the known TypeScript path, exact bytes and coordinates, deterministic ordering, same-name declaration, call-only decoy and coverage at existing limits.",
+      "Carry the selected JavaScript line range into the existing current-source read in both adapters. Confirm the old MCP selection becomes stale and a fresh selection opens the moved and renamed definition. An unchanged linked checkout still resolves the previous name. Distinguish invalid source from a complete miss.",
+      "Run the same cold, prepared, unchanged and post-edit workflows with a controlled declaration cache. Record parse and reuse counts and independently verify source eligibility, bounded results and TypeScript and Python control results. Byte-identical files in different registered grammars must keep distinct cache entries or unresolved results, including when prepared in opposite order. Preserve the existing import and changed-symbol scope and pass exact-head checks before integration."
+    ],
+    "specs": [
+      "openspec/changes/discover-frontend-javascript-symbols/proposal.md",
+      "openspec/changes/discover-frontend-javascript-symbols/design.md",
+      "openspec/changes/discover-frontend-javascript-symbols/tasks.md",
+      "openspec/changes/discover-frontend-javascript-symbols/specs/exact-declaration/spec.md",
+      "openspec/changes/discover-frontend-javascript-symbols/baseline.json"
+    ],
+    "write_roots": [
+      "src/declarations.rs",
+      "src/declarations/dialect.rs",
+      "src/prepare_index.rs",
+      "src/direct_cli.rs",
+      "src/tools.json",
+      "docs/cli.md",
+      "docs/retrieval.md",
+      "tests/test_file_outline.py",
+      "rust/tests/worktrees.py",
+      "rust/tests/stdio_contract.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
