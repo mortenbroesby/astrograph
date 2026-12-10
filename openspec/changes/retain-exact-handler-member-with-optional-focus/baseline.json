@@ -1,0 +1,113 @@
+{
+  "main_revision": "7e78c22f3348fb121c02fdfa12db809b0bf122a4",
+  "retained_restart": [
+    {
+      "case": "original",
+      "source_pin": {
+        "files": 566,
+        "manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d"
+      },
+      "panel_sha256": "70d2c57053479c595cefee759cbb306e036aec482d709d91e099ee905581bb82",
+      "before": {
+        "handler": "demos/lunar-lander/index.tsx:111-114",
+        "import": "demos/lunar-lander/index.tsx:3",
+        "local_binding": "demos/lunar-lander/index.tsx:49",
+        "return": "demos/lunar-lander/use-flight.ts:116"
+      },
+      "after": {
+        "handler": "demos/lunar-lander/index.tsx:111-114",
+        "import": "demos/lunar-lander/index.tsx:3",
+        "local_binding": "demos/lunar-lander/index.tsx:49",
+        "member_target": "demos/lunar-lander/use-flight.ts:32-39",
+        "return": "demos/lunar-lander/use-flight.ts:116"
+      },
+      "member": {
+        "name": "command",
+        "path": "demos/lunar-lander/use-flight.ts",
+        "start_line": 32,
+        "end_line": 39
+      },
+      "verified_release": {
+        "call_site": {
+          "end_byte": 1007,
+          "end_line": 34,
+          "excerpt": "release()",
+          "path": "demos/lunar-lander/use-flight.ts",
+          "start_byte": 998,
+          "start_line": 34
+        },
+        "destination": {
+          "end_byte": 900,
+          "end_line": 31,
+          "excerpt": "function release() {\n    keys.current.clear();\n    touches.current.clear();\n  }",
+          "path": "demos/lunar-lander/use-flight.ts",
+          "start_byte": 821,
+          "start_line": 28
+        }
+      }
+    },
+    {
+      "case": "edited",
+      "source_pin": {
+        "files": 567,
+        "manifest_sha256": "7dd6aa1ab7349d59bba9a1c72a18c273deb4bc7dfe6db7b3b78518c0322d2a35"
+      },
+      "panel_sha256": "65b5978299f2745106392bc0017801df0bb079270fddca1e533de19786c668b7",
+      "before": {
+        "handler": "demos/lunar-lander/index.tsx:111-114",
+        "import": "demos/lunar-lander/index.tsx:3",
+        "local_binding": "demos/lunar-lander/index.tsx:49",
+        "return": "demos/lunar-lander/use-paused-restart-flight.ts:116"
+      },
+      "after": {
+        "handler": "demos/lunar-lander/index.tsx:111-114",
+        "import": "demos/lunar-lander/index.tsx:3",
+        "local_binding": "demos/lunar-lander/index.tsx:49",
+        "member_target": "demos/lunar-lander/use-paused-restart-flight.ts:32-39",
+        "return": "demos/lunar-lander/use-paused-restart-flight.ts:116"
+      },
+      "member": {
+        "name": "command",
+        "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+        "start_line": 32,
+        "end_line": 39
+      },
+      "verified_release": {
+        "call_site": {
+          "end_byte": 1007,
+          "end_line": 34,
+          "excerpt": "release()",
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start_byte": 998,
+          "start_line": 34
+        },
+        "destination": {
+          "end_byte": 900,
+          "end_line": 31,
+          "excerpt": "function release() {\n    keys.current.clear();\n    touches.current.clear();\n  }",
+          "path": "demos/lunar-lander/use-paused-restart-flight.ts",
+          "start_byte": 821,
+          "start_line": 28
+        }
+      }
+    }
+  ],
+  "minimal_control": {
+    "prior_fixture": "openspec/changes/archive/2026-12-10-cite-verified-static-controls/baseline.json",
+    "current_candidate": "783ff3c7e3bee6581f881a1c8b168e5625cece85",
+    "observations": {
+      "original": {
+        "panel": "import { controls } from './hooks/active';\nfunction Panel() {\n  const ui = controls();\n  return (\n    <button\n      onClick={() => { ui.restart(); ui.canvas.current?.focus(); }}\n    >\n      Restart\n    </button>\n  );\n}\nconst Decoy = () => <button onClick={() => unknown.restart()}>Restart</button>;\n",
+        "control": "ui/panel.tsx:5-9",
+        "active_return": "ui/hooks/active.ts:5",
+        "known_selection": "ui/hooks/active.ts"
+      },
+      "retargeted": {
+        "panel": "import { controls } from './hooks/edited';\nfunction Panel() {\n  const ui = controls();\n  return (\n    <button\n      onClick={() => { ui.restart(); ui.canvas.current?.focus(); }}\n    >\n      Restart\n    </button>\n  );\n}\nconst Decoy = () => <button onClick={() => unknown.restart()}>Restart</button>;\n",
+        "control": "ui/panel.tsx:5-9",
+        "active_return": "ui/hooks/edited.ts:5",
+        "known_selection": "ui/hooks/edited.ts"
+      }
+    }
+  }
+}

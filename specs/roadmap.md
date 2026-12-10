@@ -117,7 +117,9 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Direct CLI callees.** Open a handler member in CLI and discover its verified direct callees. [Merged replay](../openspec/changes/archive/2026-12-10-expose-verified-cli-callees/tasks.md)
 
-**Next navigation work.** Continue from the exact verified destination and preserve the original source evidence when optional selections exceed the response limit. [Delivery tasks](../openspec/changes/continue-from-verified-callee-destination/tasks.md)
+**Bounded callee continuation.** Follow the exact verified destination and preserve prior evidence when optional selections exceed the response limit. [Merged replay](../openspec/changes/archive/2026-12-10-continue-from-verified-callee-destination/tasks.md)
+
+**Next navigation work.** Recover the exact Restart command selection with the optional canvas focus call still present. [Delivery tasks](../openspec/changes/retain-exact-handler-member-with-optional-focus/tasks.md)
 
 **Within-file search evidence.** The merged selector recovers all seven pinned source labels at unchanged path order and byte limits. The async migration query now returns the matched test’s assertions through CLI and MCP. [Assertion evidence tasks](../openspec/changes/archive/2026-12-07-select-test-assertion-evidence/tasks.md)
 
