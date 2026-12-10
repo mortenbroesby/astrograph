@@ -1,0 +1,207 @@
+{
+  "sources": {
+    "src/selection.ts": "type Selection = { current: string };\nexport const emptySelection = { current: \"\" };\nconst revision = 1;\n\nexport function empty() {\n  return { ...emptySelection };\n}\n\nexport const selectionVersion = revision;\n\nexport function updateSelection(state: Selection, next: Selection) {\n  return Object.assign(\n    state,\n    next,\n  );\n}\n\nexport function preview(item: string) {\n  return item.toUpperCase();\n}\n",
+    "src/network.ts": "type Dispatch = { retries: number };\nexport function refreshDispatch(cache: Dispatch, next: Dispatch) {\n  return Object.assign(cache, next);\n}\n",
+    "src/dispatch.py": "DEFAULT_ATTEMPTS = 3\n\ndef reset_budget():\n    return DEFAULT_ATTEMPTS\n\ndef run_dispatch(queue):\n    for attempt in range(DEFAULT_ATTEMPTS):\n        result = queue.next()\n        if result is None:\n            continue\n        if result.cancelled:\n            return discard(\n                result,\n                reason=\"cancelled delivery\",\n            )\n        return result\n    return None\n\ndef discard(result, reason):\n    result.stop(reason)\n    return False\n"
+  },
+  "cases": [
+    {
+      "query": "Object.assign(state, next,)",
+      "path": "src/selection.ts",
+      "required_lines": [
+        12,
+        15
+      ],
+      "covered": false,
+      "response": {
+        "hits": [
+          {
+            "end_byte": 303,
+            "end_line": 12,
+            "excerpt": "type Selection = { current: string };\nexport const emptySelection = { current: \"\" };\nconst revision = 1;\n\nexport function empty() {\n  return { ...emptySelection };\n}\n\nexport const selectionVersion = revision;\n\nexport function updateSelection(state: Selection, next: Selection) {\n  return Object.assign(\n",
+            "path": "src/selection.ts",
+            "start_byte": 0,
+            "start_line": 1
+          },
+          {
+            "end_byte": 143,
+            "end_line": 4,
+            "excerpt": "type Dispatch = { retries: number };\nexport function refreshDispatch(cache: Dispatch, next: Dispatch) {\n  return Object.assign(cache, next);\n}\n",
+            "path": "src/network.ts",
+            "start_byte": 0,
+            "start_line": 1
+          },
+          {
+            "end_byte": 275,
+            "end_line": 12,
+            "excerpt": "DEFAULT_ATTEMPTS = 3\n\ndef reset_budget():\n    return DEFAULT_ATTEMPTS\n\ndef run_dispatch(queue):\n    for attempt in range(DEFAULT_ATTEMPTS):\n        result = queue.next()\n        if result is None:\n            continue\n        if result.cancelled:\n            return discard(\n",
+            "path": "src/dispatch.py",
+            "start_byte": 0,
+            "start_line": 1
+          }
+        ],
+        "source_coverage": "complete"
+      },
+      "mcp_hits": [
+        {
+          "end_byte": 303,
+          "end_line": 12,
+          "excerpt": "type Selection = { current: string };\nexport const emptySelection = { current: \"\" };\nconst revision = 1;\n\nexport function empty() {\n  return { ...emptySelection };\n}\n\nexport const selectionVersion = revision;\n\nexport function updateSelection(state: Selection, next: Selection) {\n  return Object.assign(\n",
+          "path": "src/selection.ts",
+          "start_byte": 0,
+          "start_line": 1
+        },
+        {
+          "end_byte": 143,
+          "end_line": 4,
+          "excerpt": "type Dispatch = { retries: number };\nexport function refreshDispatch(cache: Dispatch, next: Dispatch) {\n  return Object.assign(cache, next);\n}\n",
+          "path": "src/network.ts",
+          "start_byte": 0,
+          "start_line": 1
+        },
+        {
+          "end_byte": 275,
+          "end_line": 12,
+          "excerpt": "DEFAULT_ATTEMPTS = 3\n\ndef reset_budget():\n    return DEFAULT_ATTEMPTS\n\ndef run_dispatch(queue):\n    for attempt in range(DEFAULT_ATTEMPTS):\n        result = queue.next()\n        if result is None:\n            continue\n        if result.cancelled:\n            return discard(\n",
+          "path": "src/dispatch.py",
+          "start_byte": 0,
+          "start_line": 1
+        }
+      ]
+    },
+    {
+      "query": "Object.assign(cache, next)",
+      "path": "src/network.ts",
+      "required_lines": [
+        3,
+        3
+      ],
+      "covered": true,
+      "response": {
+        "hits": [
+          {
+            "end_byte": 143,
+            "end_line": 4,
+            "excerpt": "type Dispatch = { retries: number };\nexport function refreshDispatch(cache: Dispatch, next: Dispatch) {\n  return Object.assign(cache, next);\n}\n",
+            "path": "src/network.ts",
+            "start_byte": 0,
+            "start_line": 1
+          },
+          {
+            "end_byte": 303,
+            "end_line": 12,
+            "excerpt": "type Selection = { current: string };\nexport const emptySelection = { current: \"\" };\nconst revision = 1;\n\nexport function empty() {\n  return { ...emptySelection };\n}\n\nexport const selectionVersion = revision;\n\nexport function updateSelection(state: Selection, next: Selection) {\n  return Object.assign(\n",
+            "path": "src/selection.ts",
+            "start_byte": 0,
+            "start_line": 1
+          },
+          {
+            "end_byte": 275,
+            "end_line": 12,
+            "excerpt": "DEFAULT_ATTEMPTS = 3\n\ndef reset_budget():\n    return DEFAULT_ATTEMPTS\n\ndef run_dispatch(queue):\n    for attempt in range(DEFAULT_ATTEMPTS):\n        result = queue.next()\n        if result is None:\n            continue\n        if result.cancelled:\n            return discard(\n",
+            "path": "src/dispatch.py",
+            "start_byte": 0,
+            "start_line": 1
+          }
+        ],
+        "source_coverage": "complete"
+      },
+      "mcp_hits": [
+        {
+          "end_byte": 143,
+          "end_line": 4,
+          "excerpt": "type Dispatch = { retries: number };\nexport function refreshDispatch(cache: Dispatch, next: Dispatch) {\n  return Object.assign(cache, next);\n}\n",
+          "path": "src/network.ts",
+          "start_byte": 0,
+          "start_line": 1
+        },
+        {
+          "end_byte": 303,
+          "end_line": 12,
+          "excerpt": "type Selection = { current: string };\nexport const emptySelection = { current: \"\" };\nconst revision = 1;\n\nexport function empty() {\n  return { ...emptySelection };\n}\n\nexport const selectionVersion = revision;\n\nexport function updateSelection(state: Selection, next: Selection) {\n  return Object.assign(\n",
+          "path": "src/selection.ts",
+          "start_byte": 0,
+          "start_line": 1
+        },
+        {
+          "end_byte": 275,
+          "end_line": 12,
+          "excerpt": "DEFAULT_ATTEMPTS = 3\n\ndef reset_budget():\n    return DEFAULT_ATTEMPTS\n\ndef run_dispatch(queue):\n    for attempt in range(DEFAULT_ATTEMPTS):\n        result = queue.next()\n        if result is None:\n            continue\n        if result.cancelled:\n            return discard(\n",
+          "path": "src/dispatch.py",
+          "start_byte": 0,
+          "start_line": 1
+        }
+      ]
+    },
+    {
+      "query": "cancelled delivery discard result",
+      "path": "src/dispatch.py",
+      "required_lines": [
+        11,
+        15
+      ],
+      "covered": false,
+      "response": {
+        "hits": [
+          {
+            "end_byte": 467,
+            "end_line": 21,
+            "excerpt": "                result,\n                reason=\"cancelled delivery\",\n            )\n        return result\n    return None\n\ndef discard(result, reason):\n    result.stop(reason)\n    return False\n",
+            "path": "src/dispatch.py",
+            "start_byte": 275,
+            "start_line": 13
+          }
+        ],
+        "source_coverage": "complete"
+      },
+      "mcp_hits": [
+        {
+          "end_byte": 467,
+          "end_line": 21,
+          "excerpt": "                result,\n                reason=\"cancelled delivery\",\n            )\n        return result\n    return None\n\ndef discard(result, reason):\n    result.stop(reason)\n    return False\n",
+          "path": "src/dispatch.py",
+          "start_byte": 275,
+          "start_line": 13
+        }
+      ],
+      "required_excerpt_bytes": 140,
+      "baseline_excerpt_bytes": 192
+    },
+    {
+      "query": "reason=",
+      "path": "src/dispatch.py",
+      "required_lines": [
+        14,
+        14
+      ],
+      "covered": true,
+      "response": {
+        "hits": [
+          {
+            "end_byte": 467,
+            "end_line": 21,
+            "excerpt": "                result,\n                reason=\"cancelled delivery\",\n            )\n        return result\n    return None\n\ndef discard(result, reason):\n    result.stop(reason)\n    return False\n",
+            "path": "src/dispatch.py",
+            "start_byte": 275,
+            "start_line": 13
+          }
+        ],
+        "source_coverage": "complete"
+      },
+      "mcp_hits": [
+        {
+          "end_byte": 467,
+          "end_line": 21,
+          "excerpt": "                result,\n                reason=\"cancelled delivery\",\n            )\n        return result\n    return None\n\ndef discard(result, reason):\n    result.stop(reason)\n    return False\n",
+          "path": "src/dispatch.py",
+          "start_byte": 275,
+          "start_line": 13
+        }
+      ]
+    }
+  ],
+  "binary_sha256": "4ed0c54407660f1f87d7c65ffcd15605967265aa35c1ba25db82c44b883ea165",
+  "fixture_provenance": "Original TypeScript and Python fixtures labelled before query execution.",
+  "max_result_bytes": 4000,
+  "limit": 3
+}
