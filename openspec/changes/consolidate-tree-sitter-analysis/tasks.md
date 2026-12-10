@@ -3,16 +3,20 @@
 ### Story 1.1 — Follow an import without reparsing the caller
 
 - [x] Reproduce three caller parses for two verified connections on original and edited Restart.
-- [ ] Share the validated caller tree within import resolution. [Implementation and acceptance](stories/frontend-caller-tree.md)
-- [ ] Verify and merge the CLI and MCP replays, including a non-UI import and a shadowed binding.
+- [x] Share the validated caller tree within import resolution. [Implementation and acceptance](stories/frontend-caller-tree.md)
+- [x] Verify and merge the CLI and MCP replays, including a non-UI import and a shadowed binding.
 
 ### Story 1.2 — Search and open frontend text
 
 - [x] Reproduce the current mismatch where lexical search can select an unlisted text file with an explicit include, while a range read rejects its extension. [Scoped text story](../open-scoped-frontend-text/tasks.md)
-- [ ] Give a bounded supported path from search result to exact current source for a frontend configuration or documentation file such as JSON or Markdown. Specify default and explicit scope behavior.
-- [ ] Verify edited bytes, UTF-8/CRLF coordinates, response bounds, ignored paths, non-text inputs and linked-checkout isolation. Confirm the plain-text path requires zero Tree-sitter parses. Merge and replay.
+- [x] Give a bounded supported path from search result to exact current source for a frontend configuration or documentation file such as JSON or Markdown. Specify default and explicit scope behavior.
+- [x] Verify edited bytes, UTF-8/CRLF coordinates, response bounds, ignored paths, non-text inputs and linked-checkout isolation. Confirm the plain-text path requires zero Tree-sitter parses. Merge and replay.
+
+[Merged implementation and installed replay](../open-scoped-frontend-text/tasks.md)
 
 ### Story 1.3 — Carry JS and TS search or outline selections to exact source
+
+[JavaScript discovery acceptance](../discover-frontend-javascript-symbols/tasks.md)
 
 - [ ] Pin the same discovery and source-opening task in a TypeScript module and a JavaScript module. Check JS exact and ranked symbol lookup against the existing outline coverage.
 - [ ] Carry each result unchanged into the exact source read in CLI and MCP. After a rename or move, confirm that a stale selection is rejected and a fresh selection opens the new source.
