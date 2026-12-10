@@ -631,13 +631,46 @@ def verify_integration_base(state, integration_base, head):
     return tip
 
 
-def check_mergeable(pr, number):
+NATIVE_SCOPE_CHECK = "native_evidence_scope"
+NATIVE_MATRIX_CHECK = "Native declaration evidence (${{ matrix.arch }})"
+
+
+def check_mergeable(pr, number, native_links=None):
     checked(not pr["isDraft"] and pr["mergeStateStatus"] == "CLEAN",
             "The PR must be ready and mergeable on GitHub.")
-    checks = json.loads(subprocess.check_output(["gh", "pr", "checks", str(number),
-                        "--repo", "mortenbroesby/astrograph", "--json", "bucket"]))
-    checked(checks and all(check["bucket"] == "pass" for check in checks),
-            "All reported CI checks must pass before merge.")
+    command = ["gh", "pr", "checks", str(number), "--repo", "mortenbroesby/astrograph",
+               "--json", "name,bucket,link"]
+    checks = json.loads(subprocess.check_output(command))
+    failure = "All reported CI checks must pass before merge."
+    checked(checks, failure)
+    nonpassing = [check for check in checks if check["bucket"] != "pass"]
+    if not nonpassing:
+        return
+
+    # Job identities are bound to the latest verified attempt, not merely
+    # the workflow run ID, which GitHub preserves across reruns.
+    checked(native_links and len(nonpassing) == 1, failure)
+    skipped = nonpassing[0]
+    checked(skipped.get("name") == NATIVE_MATRIX_CHECK and skipped["bucket"] == "skipping"
+            and skipped.get("link") == native_links[NATIVE_MATRIX_CHECK], failure)
+    checked(any(check.get("name") == NATIVE_SCOPE_CHECK and check["bucket"] == "pass"
+                and check.get("link") == native_links[NATIVE_SCOPE_CHECK] for check in checks), failure)
+    required = json.loads(subprocess.check_output([*command, "--required"]))
+    checked(required and all(check["bucket"] == "pass" for check in required), failure)
+
+
+def optional_native_links(jobs, candidate, run_url):
+    result = {}
+    for name, conclusion in ((NATIVE_SCOPE_CHECK, "success"), (NATIVE_MATRIX_CHECK, "skipped")):
+        matches = [job for job in jobs if job["name"] == name]
+        if len(matches) != 1:
+            return None
+        job, = matches
+        if (job["head_sha"] != candidate or job["status"] != "completed"
+                or job["conclusion"] != conclusion or type(job.get("id")) is not int):
+            return None
+        result[name] = f"{run_url}/job/{job['id']}"
+    return result
 
 
 def scheduler_matches_pr(logs, number):
@@ -695,7 +728,8 @@ def successful_ci(candidate, number, target, prior=None, *, merged=False):
             (merged and prior is None and merged_run_association(latest, number)),
             "Missing PR association for the latest run and no matching integration evidence.")
     verify_job = next(job for job in jobs["jobs"] if job["name"] == "verify")
-    return latest["html_url"], binding, verify_job.get("id")
+    url = latest["html_url"]
+    return url, binding, verify_job.get("id"), optional_native_links(jobs["jobs"], candidate, url)
 
 
 def diagnostic(stream):
@@ -1174,7 +1208,7 @@ def integration_evidence(state, number, action):
             and pr["headRefOid"] == state["candidate"], "PR state, target or candidate does not match the claim.")
     check_review_pr(state, number, pr["baseRefName"])
     previous = state.get("ready_ci") if action == "integrate" else None
-    url, binding, _ = successful_ci(state["candidate"], number, pr["baseRefName"], previous,
+    url, binding, _, native_links = successful_ci(state["candidate"], number, pr["baseRefName"], previous,
                                      merged=action == "integrate")
     evidence = {"candidate": state["candidate"], "pr": pr["url"], "review": digest, "ci": url}
     if outcome is not None:
@@ -1187,7 +1221,7 @@ def integration_evidence(state, number, action):
         checked(re.fullmatch(r"[0-9a-f]{40}", merge), "Merged commit identity unavailable.")
         evidence["merge_commit"] = merge
     else:
-        check_mergeable(pr, number)
+        check_mergeable(pr, number, native_links)
     return evidence, binding, pr
 
 
@@ -1411,7 +1445,7 @@ def supervise_attempt(args, local, path, state, lock):
         pr = github_api(f"pulls/{args.pr}")
         checked(pr["head"]["sha"] == state["candidate"], "PR head differs from candidate.")
         check_review_pr(state, args.pr, pr["base"]["ref"])
-        url, binding, verify_job = successful_ci(state["candidate"], args.pr, pr["base"]["ref"])
+        url, binding, verify_job, _ = successful_ci(state["candidate"], args.pr, pr["base"]["ref"])
         state["verification_ci"] = url
         inventory = review_inventory(binding, verify_job)
         if inventory:

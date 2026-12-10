@@ -28,6 +28,8 @@ Assign a read-only review pass to the implementer or a designated reviewer. Spec
 
 The independent verifier still checks every frozen criterion on the same head and supplies the receipt used by the controller. Do not request or wait for external PR code or security reviews. Proceed through the existing GitHub mergeability and exact-head CI checks.
 
+The conditional native declaration check can be skipped when its scope check passes in the latest verified attempt of the same engineering run. The controller confirms that GitHub reports every required check as passing. Failed, cancelled, pending, or other skipped checks still block delivery.
+
 ### Diagnose a blocker
 
 | Need | Command |
