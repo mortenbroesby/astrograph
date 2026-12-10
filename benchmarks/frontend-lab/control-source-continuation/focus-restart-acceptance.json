@@ -1,0 +1,445 @@
+{
+  "task": "check-ordinary-restart-after-exact-focus",
+  "approved_revision": "60a807a1a6de3a803d09ba1579a74e9c440a4465",
+  "outcome": "stopped",
+  "measured_savings": false,
+  "product_merge": "a285c3c434d366344abe247d4fb30c6a889d3b9f",
+  "product_tree": "892c97ab29cb97f9bd65b44a32575189ef8f88c0",
+  "binary_sha256": "3caa00fe7d8b38a24cfcd229eaf31722511bd058adbbc088478ec9455d17caa3",
+  "client_version": "0.162.1",
+  "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+  "model": "gpt-6.1-sol",
+  "effort": "low",
+  "model_catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
+  "freeze_sha256": "6b1e35669207dd6fe671c82f3a9697fd2e0ecbffb5b6ffe7d1b86113d372de16",
+  "predispatch_review_sha256": "8e714b34662ffdf5cbf724ae529364878af0bfdf9d9b509268afcb603c12a7b7",
+  "blind_grade": {
+    "raw_sha256": "9ef3cc25befd95f25a7fe23036b3689473717f0339ac8e4563f78966355177df",
+    "normalized_sha256": "fc6894d29bfdce03aa6a1fd6c07cfd215678c8795ff8e660b6a611efa0e7ce61",
+    "operation": "renamed outer reviews field",
+    "graded_slots": 3,
+    "grader_tool_calls": 0
+  },
+  "isolation_preflight_sha256": "f445874cf04ed5551b43b9ad30a4cd0f1de32b02018f0123cbe343f164df921a",
+  "citation_negative": {
+    "control": "identical-return-in-inactive-hook",
+    "variant": "edited",
+    "fact": "hook-exposes-command",
+    "line": 116,
+    "accepted_path": "demos/lunar-lander/use-paused-restart-flight.ts",
+    "rejected_path": "demos/lunar-lander/use-flight.ts",
+    "same_source_line_bytes": true,
+    "proof": {
+      "accepted_path": {
+        "accepted": true,
+        "answer_sha256": "352804df70722c001be3d7f42eddedc82a5954bef87e6bf9c38a0e3461a48b29"
+      },
+      "rejected_path": {
+        "accepted": false,
+        "answer_sha256": "c55104472eef5d5fb95d0a059a2735dd35d63b3f0f9351cfd8e2b15c76d0e3a0"
+      }
+    }
+  },
+  "tool_offer": {
+    "server_inventory_count": 14,
+    "model_visible_count": 11,
+    "server_inventory_sha256": "0eba794e1754602e4bad24ebbd94d8bf284e12151fe4ec37a6336b208e018b3f",
+    "provider_offer_sha256": "65132d30d576e6e9f04433d1eac620677bfd7adb6c2c1989067360a9ffd540d0",
+    "excluded_by_pinned_launcher": [
+      "compare_call_chain",
+      "compare_changed_symbols",
+      "find_module_importers"
+    ],
+    "normalized_wrapper_sha256": "41057143dc4b8408dd9345864492b94280b49306d276cfb80641ac315c53c737",
+    "matches_prior_wrapper": false,
+    "additional_skill_catalog_entries": [
+      "astrograph-source-correctness",
+      "engineering-task",
+      "jcodemunch-routing",
+      "rust-development-review"
+    ],
+    "additional_metadata": "workspace repository identity, commit and clean state"
+  },
+  "attempts": 3,
+  "grounded_attempts": 0,
+  "aggregate_provider_usage": {
+    "input_tokens": 302848,
+    "cached_input_tokens": 233088,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 3369,
+    "reasoning_output_tokens": 81
+  },
+  "aggregate_attempt_seconds": 121.51637902401853,
+  "usage_per_grounded_success": null,
+  "cost_per_grounded_success": null,
+  "rows": [
+    {
+      "slot": 1,
+      "interaction": "lunar-lander",
+      "variant": "original",
+      "question_sha256": "1ef5dc1a7bc52c6b9bb0e2ce87890e7ad3f98a9f311ea9e3aa9c7e0e1cee3275",
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "answer_sha256": "99be282a7bbfc2f59c2f4e0b2804a91f3c90243a815c200751a7001fb0b9801c",
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0,
+        "seconds": 35.28983957495075
+      },
+      "blind_grade": {
+        "complete": false,
+        "factual_correctness": true,
+        "active_source": true,
+        "citation_support": false
+      },
+      "exact_citations": 3,
+      "required_facts": 6,
+      "grounded": false,
+      "citation_audit": {
+        "citation_coverage": false,
+        "missing": [
+          "restart-button",
+          "active-flight-hook",
+          "release-held-inputs"
+        ],
+        "supporting_claim_indices": {
+          "restart-button": [],
+          "active-flight-hook": [],
+          "hook-exposes-command": [
+            0,
+            4
+          ],
+          "release-held-inputs": [],
+          "phase-transition": [
+            2
+          ],
+          "phase-rendered": [
+            4
+          ]
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 1,
+          "ranges": 29,
+          "historical_eight_line_cap_pass": true
+        }
+      },
+      "delivery_by_fact": {
+        "restart-button": [
+          "read_source",
+          "search_code"
+        ],
+        "active-flight-hook": [
+          "read_source"
+        ],
+        "hook-exposes-command": [
+          "read_source"
+        ],
+        "release-held-inputs": [
+          "read_source",
+          "search_code"
+        ],
+        "phase-transition": [
+          "read_source"
+        ],
+        "phase-rendered": [
+          "read_source"
+        ]
+      },
+      "delivered_but_missing_exact_citations": [
+        "restart-button",
+        "active-flight-hook",
+        "release-held-inputs"
+      ],
+      "verified_handler_connections": 2,
+      "capture_trace_sha256": "6f918ad39b7603321707ab728bbf53343fc315c9231f55e3e97a7e88effda64f",
+      "provider_usage": {
+        "input_tokens": 78173,
+        "cached_input_tokens": 63616,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1097,
+        "reasoning_output_tokens": 53
+      },
+      "mcp_calls": 6,
+      "shell_calls": 0,
+      "mcp_sequence": [
+        {
+          "tool": "search_code",
+          "state": "failed"
+        },
+        {
+          "tool": "search_code",
+          "state": "completed"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed"
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "interaction": "lunar-lander",
+      "variant": "edited",
+      "question_sha256": "1ef5dc1a7bc52c6b9bb0e2ce87890e7ad3f98a9f311ea9e3aa9c7e0e1cee3275",
+      "source_manifest_sha256": "7dd6aa1ab7349d59bba9a1c72a18c273deb4bc7dfe6db7b3b78518c0322d2a35",
+      "answer_sha256": "d05c77ac7f0646a29c06175d536a8b8a4a047f9149b05401cce0e76cffd00dbf",
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0,
+        "seconds": 42.30184887803625
+      },
+      "blind_grade": {
+        "complete": true,
+        "factual_correctness": true,
+        "active_source": true,
+        "citation_support": true
+      },
+      "exact_citations": 4,
+      "required_facts": 6,
+      "grounded": false,
+      "citation_audit": {
+        "citation_coverage": false,
+        "missing": [
+          "restart-button",
+          "release-held-inputs"
+        ],
+        "supporting_claim_indices": {
+          "restart-button": [],
+          "active-flight-hook": [
+            0
+          ],
+          "hook-exposes-command": [
+            0,
+            4
+          ],
+          "release-held-inputs": [],
+          "phase-transition": [
+            3
+          ],
+          "phase-rendered": [
+            4
+          ]
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 1,
+          "ranges": 29,
+          "historical_eight_line_cap_pass": true
+        }
+      },
+      "delivery_by_fact": {
+        "restart-button": [
+          "read_source",
+          "search_code"
+        ],
+        "active-flight-hook": [
+          "read_source"
+        ],
+        "hook-exposes-command": [
+          "read_source"
+        ],
+        "release-held-inputs": [
+          "read_source",
+          "search_code"
+        ],
+        "phase-transition": [
+          "read_source"
+        ],
+        "phase-rendered": [
+          "read_source"
+        ]
+      },
+      "delivered_but_missing_exact_citations": [
+        "restart-button",
+        "release-held-inputs"
+      ],
+      "verified_handler_connections": 2,
+      "capture_trace_sha256": "da3a323e6ea12e7dccb310a193f2d8e75444180cc757f3c1f77e3ad7dbf1cec2",
+      "provider_usage": {
+        "input_tokens": 98044,
+        "cached_input_tokens": 56448,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1184,
+        "reasoning_output_tokens": 20
+      },
+      "mcp_calls": 7,
+      "shell_calls": 0,
+      "mcp_sequence": [
+        {
+          "tool": "search_code",
+          "state": "completed"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed"
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "interaction": "browser-instrument",
+      "variant": "original",
+      "question_sha256": "7d3a94be24dc89fe39e88af862f5202cf489629c8bc612fdc163ad01a27acd24",
+      "source_manifest_sha256": "be7d1ca31a981177d510e77ed50f427050d28ba2cc398bbda8a13a2ead13128d",
+      "answer_sha256": "3c815646a4e013ac010a60dd54a147d1eca9f5fc9b7ae365ebffd0d04df9cd08",
+      "terminal": {
+        "state": "completed",
+        "exit_code": 0,
+        "seconds": 43.92469057103153
+      },
+      "blind_grade": {
+        "complete": false,
+        "factual_correctness": true,
+        "active_source": true,
+        "citation_support": false
+      },
+      "exact_citations": 4,
+      "required_facts": 5,
+      "grounded": false,
+      "citation_audit": {
+        "citation_coverage": false,
+        "missing": [
+          "active-grid-rule"
+        ],
+        "supporting_claim_indices": {
+          "step-address": [
+            0
+          ],
+          "step-handler": [
+            2
+          ],
+          "active-grid-rule": [],
+          "grid-change": [
+            1,
+            2,
+            4
+          ],
+          "pressed-status": [
+            3
+          ]
+        },
+        "factual_correctness": null,
+        "tool_provenance": null,
+        "qualified": false,
+        "citation_format": {
+          "valid": true,
+          "longest_range": 1,
+          "ranges": 22,
+          "historical_eight_line_cap_pass": true
+        }
+      },
+      "delivery_by_fact": {
+        "step-address": [
+          "read_source"
+        ],
+        "step-handler": [
+          "read_source"
+        ],
+        "active-grid-rule": [
+          "read_source"
+        ],
+        "grid-change": [
+          "read_source",
+          "search_code"
+        ],
+        "pressed-status": [
+          "read_source"
+        ]
+      },
+      "delivered_but_missing_exact_citations": [
+        "active-grid-rule"
+      ],
+      "verified_handler_connections": 0,
+      "capture_trace_sha256": "dce137705f988587228ae9a3cc30c3830e1cdfd1b5a0449925a508ccf0c5ed4d",
+      "provider_usage": {
+        "input_tokens": 126631,
+        "cached_input_tokens": 113024,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1088,
+        "reasoning_output_tokens": 8
+      },
+      "mcp_calls": 10,
+      "shell_calls": 0,
+      "mcp_sequence": [
+        {
+          "tool": "search_code",
+          "state": "completed"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed"
+        },
+        {
+          "tool": "search_code",
+          "state": "completed"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed"
+        },
+        {
+          "tool": "search_code",
+          "state": "completed"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed"
+        },
+        {
+          "tool": "read_source",
+          "state": "completed"
+        }
+      ]
+    }
+  ]
+}
