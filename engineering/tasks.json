@@ -4665,11 +4665,11 @@
       "Before integration, verify the locked-installed CLI and MCP candidate on the pinned original, retargeted and negative cases and check exact-head CI. Repeat the installed replay on merged main as a separate task."
     ],
     "specs": [
-      "openspec/changes/find-verified-workspace-module-importers/proposal.md",
-      "openspec/changes/find-verified-workspace-module-importers/design.md",
-      "openspec/changes/find-verified-workspace-module-importers/tasks.md",
-      "openspec/changes/find-verified-workspace-module-importers/specs/module-importers/spec.md",
-      "openspec/changes/find-verified-workspace-module-importers/baseline.json",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-module-importers/proposal.md",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-module-importers/design.md",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-module-importers/tasks.md",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-module-importers/specs/module-importers/spec.md",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-module-importers/baseline.json",
       "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/baseline.json",
       "openspec/changes/archive/2026-12-07-find-verified-module-importers/baseline.json"
     ],
@@ -4707,11 +4707,11 @@
       "Before integration, verify the locked-installed CLI and MCP candidate on the pinned original, retargeted and negative cases and check exact-head CI."
     ],
     "specs": [
-      "openspec/changes/find-verified-workspace-module-importers/proposal.md",
-      "openspec/changes/find-verified-workspace-module-importers/design.md",
-      "openspec/changes/find-verified-workspace-module-importers/tasks.md",
-      "openspec/changes/find-verified-workspace-module-importers/specs/module-importers/spec.md",
-      "openspec/changes/find-verified-workspace-module-importers/baseline.json",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-module-importers/proposal.md",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-module-importers/design.md",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-module-importers/tasks.md",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-module-importers/specs/module-importers/spec.md",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-module-importers/baseline.json",
       "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/baseline.json",
       "openspec/changes/archive/2026-12-07-find-verified-module-importers/baseline.json"
     ],
@@ -4732,6 +4732,48 @@
       "candidate": "f48d7ba3d72103db8c80806ee6cb8df9fa70eafd",
       "pr": 600
     }
+  },
+  {
+    "id": "find-verified-workspace-symbol-references",
+    "status": "approved",
+    "depends_on": [
+      "find-verified-symbol-references",
+      "verify-local-workspace-package-export",
+      "ship-verified-workspace-module-importers"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Navigate actual symbol uses through verified workspace exports",
+      "observed_gap": "Reference lookup omits the independently verified workspace call after both literal manifest mappings.",
+      "developer_benefit": "Find current use sites before changing an exported symbol, with source and manifest proof.",
+      "priority": "P1 current-checkout navigation under #458."
+    },
+    "goal": "Find verified identifier uses across supported literal installed workspace exports through the current CLI and MCP reference reader.",
+    "acceptance": [
+      "Return exact call, callback and value use locations through CLI and MCP with their import and manifest evidence. Verify selected declaration identity through the existing lexical analyzer and exclude shadowed names and unused imports. Preserve the prior relative reference control.",
+      "After a literal manifest retarget in one linked checkout, attach the same uses to the new declaration there, exclude stale and uninstalled edges, and preserve the untouched checkout. Verify deterministic complete rows at the response limit and maintain existing scan limits.",
+      "Verify the locked-installed candidate through CLI and MCP on the pinned original, retargeted and negative cases, check the exact-head CI evidence, and keep the MCP catalogue and its checked stdio contract consistent."
+    ],
+    "specs": [
+      "openspec/changes/find-verified-workspace-symbol-references/proposal.md",
+      "openspec/changes/find-verified-workspace-symbol-references/design.md",
+      "openspec/changes/find-verified-workspace-symbol-references/tasks.md",
+      "openspec/changes/find-verified-workspace-symbol-references/specs/semantic-references/spec.md",
+      "openspec/changes/find-verified-workspace-symbol-references/baseline.json",
+      "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/baseline.json"
+    ],
+    "write_roots": [
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/analysis.rs",
+      "src/semantic_references.rs",
+      "src/tools.json",
+      "docs/cli.md",
+      "docs/retrieval.md",
+      "rust/tests/worktrees.py",
+      "rust/tests/stdio_contract.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   },
   {
     "id": "migrate-tree-sitter-declarations",
