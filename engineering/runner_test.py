@@ -1986,6 +1986,44 @@ class ReviewEvidenceTest(unittest.TestCase):
         with patch("runner.subprocess.check_output", return_value='[{"bucket":"pass"}]'):
             runner.check_mergeable(pr, 3)
 
+    def test_optional_native_skip_requires_current_scope_and_passing_required_checks(self):
+        pr = {"mergeStateStatus": "CLEAN", "isDraft": False}
+        run = "https://github.com/mortenbroesby/astrograph/actions/runs/123"
+        passed = {"name": "verify", "bucket": "pass", "link": run + "/job/1"}
+        scope = {"name": "native_evidence_scope", "bucket": "pass", "link": run + "/job/2"}
+        native = {"name": "Native declaration evidence (${{ matrix.arch }})",
+                  "bucket": "skipping", "link": run + "/job/3"}
+
+        jobs = [
+            {"name": scope["name"], "id": 2, "conclusion": "success", "head_sha": "abc", "status": "completed"},
+            {"name": native["name"], "id": 3, "conclusion": "skipped", "head_sha": "abc", "status": "completed"},
+        ]
+        links = runner.optional_native_links(jobs, "abc", run)
+        self.assertEqual(links, {scope["name"]: scope["link"], native["name"]: native["link"]})
+        self.assertIsNone(runner.optional_native_links(jobs, "other", run))
+
+        with patch("runner.subprocess.check_output", side_effect=[
+            json.dumps([passed, scope, native]), json.dumps([passed]),
+        ]):
+            runner.check_mergeable(pr, 3, links)
+
+        failures = (
+            ([passed, native], [passed]),
+            ([passed, scope, dict(native, link=run + "4/job/3")], [passed]),
+            ([passed, scope, dict(native, link=run + "/job/30")], [passed]),
+            ([passed, dict(scope, link=run + "/job/20"), native], [passed]),
+            ([passed, scope, dict(native, name="rust")], [passed]),
+            ([passed, scope, dict(native, bucket="cancel")], [passed]),
+            ([passed, scope, native], [native]),
+            ([passed, scope, native], []),
+        )
+        for checks, required in failures:
+            with self.subTest(checks=checks, required=required), patch(
+                "runner.subprocess.check_output",
+                side_effect=[json.dumps(checks), json.dumps(required)],
+            ), self.assertRaises(ValueError):
+                runner.check_mergeable(pr, 3, links)
+
     def test_recovery_resources_require_exact_live_values(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(runner, "REVIEW_DIR", Path(tmp)):
             path = Path(tmp) / "recovery.txt"
@@ -2243,6 +2281,26 @@ class ReviewEvidenceTest(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         runner.successful_ci("abc", 3, "main")
 
+    def test_native_skip_links_are_taken_from_latest_engineering_attempt(self):
+        run = {"status": "completed", "conclusion": "success", "head_sha": "abc",
+               "event": "pull_request", "path": ".github/workflows/engineering.yml",
+               "id": 1, "run_number": 1, "run_attempt": 1, "html_url": "url",
+               "pull_requests": [{"number": 3, "head": {"sha": "abc"}, "base": {"ref": "main"}}]}
+        verify = {"name": "verify", "head_sha": "abc", "conclusion": "success", "status": "completed"}
+        jobs = [
+            verify, dict(verify, name="rust"),
+            dict(verify, name=runner.NATIVE_SCOPE_CHECK, id=22),
+            dict(verify, name=runner.NATIVE_MATRIX_CHECK, conclusion="skipped", id=23),
+        ]
+        with patch("runner.subprocess.check_output", side_effect=[
+            json.dumps({"workflow_runs": [run, dict(run, run_attempt=2)]}),
+            json.dumps({"jobs": jobs}),
+        ]) as call:
+            self.assertEqual(runner.successful_ci("abc", 3, "main")[3], {
+                runner.NATIVE_SCOPE_CHECK: "url/job/22", runner.NATIVE_MATRIX_CHECK: "url/job/23",
+            })
+        self.assertTrue(call.call_args.args[0][-1].endswith("/runs/1/attempts/2/jobs"))
+
 
 NATIVE_RESULT_KEYS = {"cwd", "path_tool", "missing_tool", "readable", "missing", "unreadable", "write"}
 
@@ -2413,6 +2471,7 @@ def native_preflight_replay():
             os.chdir(original_cwd)
     print(json.dumps(receipt, sort_keys=True))
     return receipt["passed"]
+
 
 
 if __name__ == "__main__":
