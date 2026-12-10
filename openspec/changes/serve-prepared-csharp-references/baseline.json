@@ -1,0 +1,26 @@
+{
+  "source_revision": "f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd",
+  "project": "src/Catalog.API/Catalog.API.csproj",
+  "sdk": "11.0.101",
+  "scip_dotnet_package": "0.2.14",
+  "jcodemunch": "1.108.501",
+  "caller": {
+    "path": "src/Catalog.API/Program.cs",
+    "line": 26,
+    "start_byte": 748,
+    "end_byte": 761
+  },
+  "declaration": {
+    "path": "src/Catalog.API/Apis/CatalogApi.cs",
+    "line": 13,
+    "start_byte": 380,
+    "end_byte": 393
+  },
+  "edit": {
+    "path": "src/Catalog.API/GlobalUsings.cs",
+    "line": 3,
+    "operation": "Comment out the global namespace import eShop.Catalog.API",
+    "expected_references_at_caller": 0
+  },
+  "wrong_comparison_path": "src/HybridApp/MauiProgram.cs"
+}

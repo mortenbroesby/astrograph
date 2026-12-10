@@ -5566,6 +5566,61 @@
     }
   },
   {
+    "id": "serve-prepared-csharp-references",
+    "status": "approved",
+    "depends_on": [
+      "verify-dotnet-csharp-symbols-for-integration"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Investigate a change across files in a representative .NET solution",
+      "observed_gap": "Both adapters discover the eShop Catalog route declaration but cannot verify the startup reference or its post-edit state.",
+      "developer_benefit": "Open the exact current C# reference and see when the selected project requires a fresh preparation.",
+      "priority": "P0 .NET cross-file story under #458."
+    },
+    "goal": "Serve current C# references from explicitly prepared compiler evidence using the existing reference and exact source tools.",
+    "acceptance": [
+      "From the exact C# declaration, both CLI and MCP return the pinned eShop Program.cs reference with verified current byte and line coordinates. Use one selected project and the published Rust SCIP bindings. Report the prepared project scope and preserve existing source and serialized result bounds.",
+      "Prove the relationship on current original, stale, and reprepared linked snapshots. Detect a changed global import, external imported project configuration, source membership change and copied or mismatched evidence. Scope support to preparations that can attest to all inputs. Reopen exact decoded bytes and reject the suffix path from the comparator.",
+      "With separately prepared evidence, exclude the same-name unrelated receiver, report the ambiguous fixture as unresolved or incomplete when the compiler supplies no binding, and qualify UTF-16 conversion on the observed same-line Unicode case and CRLF. Missing or unsupported evidence leaves exact Tree-sitter retrieval available. Reference requests execute no build and retain the existing JS/TS behavior.",
+      "Independently replay the exact installed candidate through both adapters with the anchored original and edit controls and a rejected coordinate or identity negative control. Record the equivalent focused jCodeMunch reference operation."
+    ],
+    "specs": [
+      "openspec/changes/serve-prepared-csharp-references/proposal.md",
+      "openspec/changes/serve-prepared-csharp-references/design.md",
+      "openspec/changes/serve-prepared-csharp-references/tasks.md",
+      "openspec/changes/serve-prepared-csharp-references/baseline.json",
+      "openspec/changes/serve-prepared-csharp-references/specs/semantic-references/spec.md"
+    ],
+    "write_roots": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "src/main.rs",
+      "src/tools.json",
+      "src/direct_cli.rs",
+      "src/mcp.rs",
+      "src/semantic_references.rs",
+      "src/compiler_references.rs",
+      "src/compiler_references/",
+      "docs/cli.md",
+      "docs/retrieval.md",
+      "rust/tests/worktrees.py",
+      "rust/tests/stdio_contract.py",
+      "rust/tests/csharp_references.py"
+    ],
+    "prerequisites": {
+      "implementer": {
+        "executables": [
+          "cargo",
+          "rustc",
+          "python3"
+        ]
+      }
+    },
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
     "id": "refresh-native-declaration-baseline",
     "status": "approved",
     "depends_on": [
