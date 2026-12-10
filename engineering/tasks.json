@@ -4755,17 +4755,60 @@
       "Verify the locked-installed candidate through CLI and MCP on the pinned original, retargeted and negative cases, check the exact-head CI evidence, and keep the MCP catalogue and its checked stdio contract consistent."
     ],
     "specs": [
-      "openspec/changes/find-verified-workspace-symbol-references/proposal.md",
-      "openspec/changes/find-verified-workspace-symbol-references/design.md",
-      "openspec/changes/find-verified-workspace-symbol-references/tasks.md",
-      "openspec/changes/find-verified-workspace-symbol-references/specs/semantic-references/spec.md",
-      "openspec/changes/find-verified-workspace-symbol-references/baseline.json",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-symbol-references/proposal.md",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-symbol-references/design.md",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-symbol-references/tasks.md",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-symbol-references/specs/semantic-references/spec.md",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-symbol-references/baseline.json",
       "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/baseline.json"
     ],
     "write_roots": [
       "src/call_hierarchy.rs",
       "src/call_hierarchy/analysis.rs",
       "src/semantic_references.rs",
+      "src/tools.json",
+      "docs/cli.md",
+      "docs/retrieval.md",
+      "rust/tests/worktrees.py",
+      "rust/tests/stdio_contract.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "find-verified-workspace-call-impact",
+    "status": "approved",
+    "depends_on": [
+      "find-bounded-call-impact",
+      "verify-local-workspace-package-export",
+      "find-verified-workspace-symbol-references"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Trace verified reverse impact through installed workspace exports",
+      "observed_gap": "Both impact adapters omit the two labelled callers although forward tracing verifies their direct and two-hop routes after both export mappings.",
+      "developer_benefit": "Find current upstream callers and their exact route before modifying a workspace export.",
+      "priority": "P1 current-checkout navigation under #458."
+    },
+    "goal": "Find direct and second-hop callers of a supported verified installed workspace export through the existing reverse impact reader.",
+    "acceptance": [
+      "Return the independently labelled direct workspace caller and two-hop upstream caller through CLI and MCP with exact declaration, call and manifest evidence. Preserve the prior relative caller and the existing depth and deterministic route rules.",
+      "After a literal manifest retarget in one linked checkout, attach the same paths to the new target there, suppress stale and uninstalled routes, and preserve the untouched checkout. Preserve scan limits, include only complete paths at the response limit, and report unsupported relationships explicitly.",
+      "Verify the locked-installed candidate through CLI and MCP on the pinned original, retargeted and negative cases, check the exact-head CI evidence, and keep the MCP catalogue consistent with its checked stdio contract."
+    ],
+    "specs": [
+      "openspec/changes/find-verified-workspace-call-impact/proposal.md",
+      "openspec/changes/find-verified-workspace-call-impact/design.md",
+      "openspec/changes/find-verified-workspace-call-impact/tasks.md",
+      "openspec/changes/find-verified-workspace-call-impact/specs/verified-call-impact/spec.md",
+      "openspec/changes/find-verified-workspace-call-impact/baseline.json",
+      "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/baseline.json"
+    ],
+    "write_roots": [
+      "src/call_impact.rs",
+      "src/verified_call_path.rs",
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/analysis.rs",
       "src/tools.json",
       "docs/cli.md",
       "docs/retrieval.md",
