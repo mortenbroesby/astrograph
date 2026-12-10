@@ -22,6 +22,8 @@ Astrograph provides a native CLI and local MCP server for exploring a checkout. 
 search for a piece of behavior, open the TypeScript declaration it found, and
 check that the source still matches after an edit.
 
+[See how Astrograph works](docs/how-it-works.md) — follow the same code question with and without Astrograph.
+
 <a id="start-here"></a>
 <a id="install-with-npm-on-macos"></a>
 ## 🚀 Start here
@@ -41,73 +43,8 @@ and try this with a function name from your checkout:
 > Use Astrograph to find the declaration of `myFunction`. Read its source and
 > cite the file and lines where it is defined.
 
-### Use the CLI
-
-Run these commands from your repository:
-
-```sh
-astrograph outline-file src/view.ts
-astrograph find-references src/view.ts render
-astrograph trace-call-path 'src/entry.ts::dispatch#function' 'src/pay.ts::charge#function'
-astrograph find-call-impact 'src/pay.ts::charge#function'
-astrograph read-source src/view.ts 4 12
-astrograph search calculate
-astrograph occurrences src/view.ts calculate
-astrograph follow-import src/view.ts calculate
-```
-
-`find-call-impact TARGET` (MCP: `find_call_impact` with `repo` and `symbol_id`)
-finds callers within two supported direct calls of one current function. Use
-`--max-depth 1` for direct callers only. Each caller has one deterministic shortest
-route with exact call sites and declarations. Unsupported relationships and
-analysis or response limits report partial coverage. Returned routes stay whole.
-This JS/TS operation is available in a current source build.
-
-`trace-call-path SOURCE TARGET` (MCP: `trace_call_path`) follows a shortest
-verified route between two current JS/TS function symbol IDs. Every hop includes
-exact current call-site and declaration evidence to open with `read-source`.
-The default maximum depth is four, configurable from one to eight. Cycles
-terminate and equal-length routes are repeatable. Depth, analysis and response
-limits return explicit incomplete evidence with no partial path. This covers
-supported static direct calls, aliases and relative named imports; runtime and
-dynamic dispatch remain outside scope. See [arguments and limits](docs/cli.md).
-Available in a current source build.
-
-`find-references PATH NAME` (MCP: `find_references` with `repo` and
-`symbol_id: "relative/path::name#function"`) finds exact identifier uses of a
-current named JS/TS function, including callbacks, values and direct relative
-named imports. Each row includes a `site` and labels a `local` or `imported` use;
-imported rows include the import statement that connects the binding. Open a
-site with `read-source` or `read_source`. Lexical shadows, declaration names,
-properties and uses of separate alias bindings are excluded. Results cover a
-supported subset; skipped files, unresolved relative imports and truncation
-make coverage partial. Reexports, package resolution and dynamic dispatch
-remain unsupported. Available in a current source build.
-
-`outline-file PATH` (MCP: `outline_file`) accepts a literal checkout-relative JS/TS
-or Python path. Rows contain `name`, `kind`, `parent` (owning class for methods),
-`path`, one-based inclusive `start_line`/`end_line` and half-open UTF-8
-`start_byte`/`end_byte`. Use a row's lines with `read-source` (`read_source`) to open
-current source. Outlines read fresh source on each call.
-
-The supported subset is top-level named functions and classes, function-valued
-JS/TS variable bindings, and direct named class methods (including constructors,
-accessors and Python decorated methods). Nested declarations, class fields and
-dynamic method keys are excluded. Export prefixes and Python decorators are
-outside declaration byte spans. A range read returns complete lines and is
-subject to the existing 4096-byte excerpt limit.
-
-`--limit` defaults to 100 outline rows (1–1000); `--max-result-bytes` defaults to
-16384 (minimum 320, with a hard cap of 65536). MCP uses `limit` and
-`max_result_bytes`. Budgets include the serialized MCP envelope and retain only
-whole rows in source order.
-`entry_count` reports the supported declarations before limiting;
-`entries_omitted`, `budget_truncated` and `source_coverage: "partial"` identify
-omissions. `resolved` with zero entries is a supported empty outline;
-`unavailable`, `unsupported` and `invalid` distinguish source access, language and
-syntax failures. Complete coverage refers to the supported subset.
-
-[CLI command reference](docs/cli.md)
+<a id="use-the-cli"></a>
+For terminal examples and command options, see the [CLI reference](docs/cli.md).
 
 <a id="key-features"></a>
 ## ✨ What you get
