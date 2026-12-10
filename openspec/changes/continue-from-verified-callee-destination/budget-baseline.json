@@ -1,0 +1,31 @@
+{
+  "previous": "5dc3ff759bd0d139766044a28c9d896e97161d2b",
+  "candidate": "51ade3d1853099c247233926ad59d90cc0de95b6",
+  "byte_cap": 2261,
+  "previous_bytes": 2261,
+  "candidate_bytes": 2394,
+  "previous_evidence": {
+    "call_site": {
+      "end_byte": 185,
+      "end_line": 4,
+      "excerpt": "releaseHeldInputs()",
+      "path": "ui/hooks/active.ts",
+      "start_byte": 166,
+      "start_line": 4
+    },
+    "destination": {
+      "end_byte": 135,
+      "end_line": 3,
+      "excerpt": "function releaseHeldInputs() { return resetPointer(); }",
+      "path": "ui/hooks/active.ts",
+      "start_byte": 80,
+      "start_line": 3
+    },
+    "status": "resolved"
+  },
+  "candidate_at_cap": {
+    "budget_truncated": true,
+    "reason": "result exceeds byte budget",
+    "status": "unresolved"
+  }
+}
