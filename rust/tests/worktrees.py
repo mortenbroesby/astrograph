@@ -429,9 +429,10 @@ class WorktreeSearchTests(unittest.TestCase):
                 "  function restart() { return releaseHeldInputs(); }\n"
                 "  return { restart };\n"
                 "}\n")
-        for root in (self.left, self.right):
-            (root / 'panel.tsx').write_text(panel, encoding='utf-8')
-            (root / 'active.ts').write_text(hook, encoding='utf-8')
+        (self.left / 'panel.tsx').write_text(panel, encoding='utf-8')
+        (self.left / 'active.ts').write_text(hook, encoding='utf-8')
+        (self.right / 'panel.tsx').write_text(panel.replace('./active', './edited'), encoding='utf-8')
+        (self.right / 'edited.ts').write_text(hook, encoding='utf-8')
 
         args = dict(path='panel.tsx', start_line=2, end_line=12, max_result_bytes=4000)
         with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
@@ -441,6 +442,8 @@ class WorktreeSearchTests(unittest.TestCase):
                 self.assertEqual(len(value['verified_handlers']), 1)
                 self.assertEqual(value['verified_handlers'][0]['citations']['control'],
                                  'panel.tsx:5-9')
+                target = 'active.ts' if root == self.left else 'edited.ts'
+                self.assertEqual(value['verified_handlers'][0]['citations']['return'], f'{target}:4')
                 self.assertNotIn('control', value['verified_handlers'][0])
                 raw = (root / 'panel.tsx').read_bytes().splitlines(keepends=True)
                 lines = value['excerpt'].encode().splitlines(keepends=True)
@@ -491,6 +494,77 @@ class WorktreeSearchTests(unittest.TestCase):
             self.assertEqual(edited['verified_handlers'][0]['citations']['control'],
                              'panel.tsx:5-9')
             self.assertEqual(edited['verified_handlers'][0]['member_target']['path'], 'edited.ts')
+
+    def test_verified_static_named_component_citation_stays_with_handler(self):
+        panel = ("import { controls } from './active';\n"
+                 "function Panel() {\n"
+                 "  const ui = controls();\n"
+                 "  return (\n"
+                 "    <RestartControl\n"
+                 "      onClick={() => ui.restart()}\n"
+                 "    >\n"
+                 "      Restart\n"
+                 "    </RestartControl>\n"
+                 "  );\n"
+                 "}\n"
+                 "const Decoy = () => <RestartControl>Restart</RestartControl>;\n")
+        hook = ("export function controls() {\n"
+                "  function releaseHeldInputs() { return \"released\"; }\n"
+                "  function restart() { return releaseHeldInputs(); }\n"
+                "  return { restart };\n"
+                "}\n")
+        for root in (self.left, self.right):
+            (root / 'panel.tsx').write_text(panel, encoding='utf-8')
+            (root / 'active.ts').write_text(hook, encoding='utf-8')
+
+        args = dict(path='panel.tsx', start_line=2, end_line=12, max_result_bytes=4000)
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            for server, root in ((left, self.left), (right, self.right)):
+                value = server.call('read_source', args)
+                self.assertEqual(len(value['verified_handlers']), 1)
+                self.assertEqual(value['verified_handlers'][0]['citations']['control'],
+                                 'panel.tsx:5-9')
+                cli = json.loads(subprocess.check_output([
+                    self.binary, 'read-source', 'panel.tsx', '2', '12', '--root', root,
+                    '--max-result-bytes', '4000']))
+                self.assertEqual(cli, value)
+
+            same_text = panel.replace("      Restart\n", "      <span>Restart</span>\n")
+            (self.left / 'panel.tsx').write_text(same_text, encoding='utf-8')
+            ambiguous = left.call('read_source', args)
+            self.assertNotIn('control', ambiguous['verified_handlers'][0]['citations'])
+
+            (self.left / 'panel.tsx').write_text(panel.replace('      Restart\n', '      {label}\n'), encoding='utf-8')
+            dynamic = left.call('read_source', args)
+            self.assertNotIn('control', dynamic['verified_handlers'][0]['citations'])
+
+            duplicate = panel.replace(
+                "      onClick={() => ui.restart()}\n",
+                "      onClick={() => ui.restart()}\n      onClick={() => ui.restart()}\n",
+            )
+            (self.left / 'panel.tsx').write_text(duplicate, encoding='utf-8')
+            duplicate_value = left.call('read_source', args)
+            self.assertNotIn('control', duplicate_value['verified_handlers'][0]['citations'])
+
+            spread = panel.replace(
+                "      onClick={() => ui.restart()}\n",
+                "      {...props}\n      onClick={() => ui.restart()}\n",
+            )
+            (self.left / 'panel.tsx').write_text(spread, encoding='utf-8')
+            spread_value = left.call('read_source', args)
+            self.assertNotIn('control', spread_value['verified_handlers'][0]['citations'])
+
+            (self.left / 'panel.tsx').write_text(panel, encoding='utf-8')
+            clipped = left.call('read_source', dict(args, end_line=8))
+            self.assertNotIn('control', clipped['verified_handlers'][0]['citations'])
+
+            prior = json.loads(json.dumps(left.call('read_source', args)))
+            prior['verified_handlers'][0]['citations'].pop('control')
+            old_size = len(json.dumps(
+                dict(content=[dict(type='text', text=json.dumps(
+                    prior, ensure_ascii=False, separators=(',', ':')))]),
+                ensure_ascii=False, separators=(',', ':')).encode())
+            self.assertEqual(left.call('read_source', dict(args, max_result_bytes=old_size)), prior)
 
     def test_call_chain_changes_are_versioned_and_bounded(self):
         changes = Path(__file__).resolve().parents[2] / "openspec" / "changes"
