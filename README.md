@@ -24,7 +24,7 @@ check that the source still matches after an edit.
 
 <img src="docs/assets/how-it-works.png" width="600" alt="An agent finds settleOrder by inspecting text matches or by asking Astrograph for matching declarations. Both routes end at the source.">
 
-[See how Astrograph works](docs/how-it-works.md) — follow the same code question with and without Astrograph.
+Looking up a symbol such as the function `settleOrder` lets the agent read its definition without loading every mention into the conversation. [See how the lookup works and when it saves tokens](docs/how-it-works.md).
 
 <a id="start-here"></a>
 <a id="install-with-npm-on-macos"></a>
