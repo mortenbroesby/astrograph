@@ -1,24 +1,39 @@
-//! Verified direct importers of one current TypeScript module.
+//! Verified direct importers of one current ESM module.
 use crate::{declarations, local_import, response, search, walker};
 use serde_json::{Value, json};
 use std::path::{Component, Path};
-use tree_sitter::Node;
+use tree_sitter::{Node, Tree};
 
 const MAX_FILES: usize = 2000;
 const MAX_SOURCE_BYTES: usize = 16 * 1024 * 1024;
 const MAX_ROWS: usize = 1000;
 const MAX_ROW_BYTES: usize = 512 * 1024;
+const MAX_PACKAGE_LOOKUPS: usize = 4096;
 const LIMITS: &[&str] = &[
-    "Static relative named imports in eligible TS and TSX files; no package, default-only, namespace-only, dynamic or re-export resolution",
-    "Bounded checkout walk; 512 KiB per file, 2000 eligible files and 16 MiB total source",
+    "Static named imports in eligible ESM JS, TS and TSX files; no default-only, namespace-only, dynamic or re-export resolution",
+    "Bounded checkout walk; 512 KiB per file, 2000 eligible files, 16 MiB total source and 4096 workspace export lookups",
     "At most 1000 complete rows and 512 KiB retained row bytes; byte limits retain a deterministic path/source-ordered prefix",
 ];
 
-fn eligible_extension(path: &Path) -> bool {
+fn typescript_module(path: &Path) -> bool {
     matches!(
         path.extension().and_then(|ext| ext.to_str()),
         Some("ts" | "tsx")
     )
+}
+
+fn workspace_module(path: &Path) -> bool {
+    matches!(
+        path.extension().and_then(|ext| ext.to_str()),
+        Some("js" | "mjs")
+    )
+}
+
+fn import_tree(path: &Path, source: &str) -> Option<Tree> {
+    if typescript_module(path) {
+        return local_import::import_tree(path, source).ok();
+    }
+    declarations::parse_javascript(source, declarations::Dialect::from_path(path)?)
 }
 
 fn named_import(statement: Node<'_>) -> bool {
@@ -44,7 +59,13 @@ struct Importers {
 }
 
 impl Importers {
-    fn push(&mut self, importer: &Path, source: &str, token: Node<'_>) {
+    fn push(
+        &mut self,
+        importer: &Path,
+        source: &str,
+        token: Node<'_>,
+        package: Option<&local_import::PackageTarget>,
+    ) {
         if self.omitted {
             return;
         }
@@ -57,7 +78,14 @@ impl Importers {
             self.omitted = true;
             return;
         };
-        let row = json!({"specifier":specifier, "status":"resolved"});
+        let mut row = json!({"specifier":specifier, "status":"resolved"});
+        if let Some(package) = package {
+            row["package_export"] = local_import::endpoint(
+                &package.manifest,
+                &package.manifest_source,
+                package.export_span,
+            );
+        }
         let size = row.to_string().len();
         if size > MAX_ROW_BYTES - self.bytes {
             self.omitted = true;
@@ -99,17 +127,18 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
             p.components()
                 .all(|component| matches!(component, Component::Normal(_)))
         })
-        .filter(|p| eligible_extension(p))
-        .ok_or("expected a checkout-relative TS or TSX module path")?;
+        .filter(|path| typescript_module(path) || workspace_module(path))
+        .ok_or("expected a checkout-relative ESM module path")?;
     if !walker::eligible_path(root, target) {
         return Err("module path is not eligible".into());
     }
     let target_source = search::read_source(root, target).ok_or("module source is unavailable")?;
-    local_import::import_tree(target, &target_source).map_err(|_| "invalid module source")?;
+    import_tree(target, &target_source).ok_or("invalid module source")?;
+    let workspace_target = workspace_module(target);
     let target_stem = target.with_extension("");
     let (mut paths, partial_walk) =
         walker::outline_paths(root, Path::new("")).ok_or("cannot discover module importers")?;
-    paths.retain(|path| eligible_extension(path));
+    paths.retain(|path| typescript_module(path) || (workspace_target && workspace_module(path)));
     let mut skipped = Vec::new();
     let mut unresolved = Vec::new();
     let mut partial = partial_walk || paths.len() > MAX_FILES;
@@ -120,6 +149,8 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         omitted: false,
     };
     let mut accepted_sources = Vec::new();
+    let mut accepted_packages = Vec::new();
+    let mut package_lookups = 0;
     let mut total = 0;
     let mut skipped_non_utf8 = 0;
     let mut accepted_extensionless = false;
@@ -139,7 +170,7 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
             partial = true;
             break;
         }
-        let Ok(tree) = local_import::import_tree(importer, &source) else {
+        let Some(tree) = import_tree(importer, &source) else {
             partial = true;
             skipped.push(importer);
             continue;
@@ -161,32 +192,58 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
             else {
                 continue;
             };
-            let Some(base) = local_import::target_path(importer, &specifier) else {
+            let mut extensionless = false;
+            let package = if let Some(base) = local_import::target_path(importer, &specifier) {
+                extensionless = base.extension().is_none();
+                if base != target && (!extensionless || base != target_stem) {
+                    continue;
+                }
+                if !named_import(statement) {
+                    uncertain = true;
+                    continue;
+                }
+                let verified = *resolved[usize::from(extensionless)].get_or_insert_with(|| {
+                    local_import::resolve_module_file(root, importer, base, |path| {
+                        paths
+                            .binary_search_by(|listed| listed.as_os_str().cmp(path.as_os_str()))
+                            .is_ok()
+                    })
+                    .as_deref()
+                        == Some(target)
+                });
+                if (extensionless && !extensionless_unique) || !verified {
+                    uncertain = true;
+                    continue;
+                }
+                None
+            } else if workspace_target && local_import::supported_package_subpath(&specifier) {
+                if package_lookups == MAX_PACKAGE_LOOKUPS {
+                    uncertain = true;
+                    continue;
+                }
+                package_lookups += 1;
+                let Some(package) = local_import::package_target(root, importer, &specifier) else {
+                    uncertain = true;
+                    continue;
+                };
+                if package.path != target {
+                    continue;
+                }
+                if !named_import(statement) {
+                    uncertain = true;
+                    continue;
+                }
+                Some(package)
+            } else {
                 continue;
             };
-            let extensionless = base.extension().is_none();
-            if base != target && (!extensionless || base != target_stem) {
-                continue;
-            }
-            if !named_import(statement) {
-                uncertain = true;
-                continue;
-            }
-            let verified = *resolved[usize::from(extensionless)].get_or_insert_with(|| {
-                local_import::resolve_module_file(root, importer, base, |path| {
-                    paths
-                        .binary_search_by(|listed| listed.as_os_str().cmp(path.as_os_str()))
-                        .is_ok()
-                })
-                .as_deref()
-                    == Some(target)
-            });
-            if (extensionless && !extensionless_unique) || !verified {
-                uncertain = true;
-                continue;
-            }
             let previous = rows.rows.len();
-            rows.push(importer, &source, token);
+            rows.push(importer, &source, token, package.as_ref());
+            if let Some(package) = package
+                && rows.rows.len() > previous
+            {
+                accepted_packages.push(package);
+            }
             accepted_extensionless |= extensionless && rows.rows.len() > previous;
         }
         if uncertain {
@@ -205,6 +262,9 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
                 || search::read_source(root, path)
                     .is_none_or(|current| blake3::hash(current.as_bytes()) != *digest)
         })
+        || accepted_packages
+            .iter()
+            .any(|package| !package.still_current(root))
     {
         return Err("source changed during module importer lookup; retry".into());
     }

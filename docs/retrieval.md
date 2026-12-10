@@ -3,8 +3,9 @@
 To identify files that import one module before editing it, call
 `find_module_importers` with a literal checkout-relative `path` or run
 `find-module-importers PATH`. Each row shows the exact quoted specifier and its
-coordinates for a supported static relative named import, including type-only
-and unused bindings. The lookup verifies the destination in the active
+coordinates for a supported static named import, including type-only and unused
+bindings. Local workspace package imports additionally include the exact current
+manifest export evidence. The lookup verifies the destination in the active
 checkout using current source, and reports unresolved files and bounded
 response omissions.
 

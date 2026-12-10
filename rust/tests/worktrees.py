@@ -1254,6 +1254,8 @@ class WorktreeSearchTests(unittest.TestCase):
             (root / '.gitignore').write_text('clients/ignored.ts\n')
             (root / 'clients/ignored.ts').write_text(labels['sources'][edit['path']])
             (root / 'clients/comment.ts').write_text('// import { tax } from "../billing/pricing";\n')
+            (root / 'clients/side-effect.ts').write_text("import './unrelated.ts';\n")
+            (root / 'clients/unrelated.ts').write_text('export const unrelated = true;\n')
         (self.right / edit['path']).write_text(labels['sources'][edit['path']].replace(edit['before'], edit['after']))
         (self.left / 'clients/escape.ts').symlink_to(self.right / 'clients/checkout.ts')
         target = labels['target']
@@ -1312,6 +1314,71 @@ class WorktreeSearchTests(unittest.TestCase):
                     right.call('find_module_importers', dict(args, max_result_bytes=budget))
             with self.assertRaises(ValueError):
                 right.call('find_module_importers', dict(path='../billing/pricing.ts'))
+
+    def test_module_importers_follow_verified_workspace_export(self):
+        changes = Path(__file__).resolve().parents[2] / 'openspec' / 'changes'
+        fixture, = (changes / 'archive').glob('*-verify-local-workspace-package-export/baseline.json')
+        labels = json.loads(fixture.read_text(encoding='utf-8'))
+        package = '@astrograph-fixture/quote'
+        manifest = 'packages/quote/package.json'
+        specifier = "'@astrograph-fixture/quote/pricing'"
+        original_target = labels['observations']['original']['expected_path']
+        edited_target = labels['observations']['edited']['expected_path']
+        for root in (self.left, self.right):
+            for name, source in labels['sources'].items():
+                file = root / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(source.encode())
+            link = root / 'node_modules' / package
+            link.parent.mkdir(parents=True)
+            link.symlink_to(root / 'packages/quote', target_is_directory=True)
+            (root / 'unused.js').write_text(f'import {{ calculateQuote as unused }} from {specifier};\n')
+
+        def lookup(root, server, target, budget=16000):
+            cli = subprocess.check_output(
+                [self.binary, 'find-module-importers', target, '--root', root,
+                 '--max-result-bytes', str(budget)], timeout=15)
+            wire = server.result('find_module_importers', dict(path=target, max_result_bytes=budget))
+            self.assertLessEqual(len(cli.rstrip(b'\n')), budget)
+            self.assertLessEqual(len(json.dumps(wire, ensure_ascii=False,
+                                                separators=(',', ':')).encode()), budget)
+            result = json.loads(cli)
+            mcp = json.loads(wire['content'][0]['text'])
+            if budget == 16000:
+                self.assertEqual(result, mcp)
+            return result, mcp
+
+        def check(root, server, target, expected_paths):
+            result, _ = lookup(root, server, target)
+            package_rows = [row for row in result['importers'] if 'package_export' in row]
+            self.assertEqual([row['specifier']['path'] for row in package_rows], expected_paths)
+            for row in package_rows:
+                self.assertEqual(row['specifier']['excerpt'], specifier)
+                export = row['package_export']
+                self.assertEqual(export['path'], manifest)
+                self.assertEqual(json.loads(export['excerpt'])['exports']['./pricing'],
+                                 './src/' + Path(target).name)
+                for endpoint in (row['specifier'], export):
+                    source = (root / endpoint['path']).read_bytes()
+                    first, last = endpoint['start_byte'], endpoint['end_byte']
+                    self.assertEqual(source[first:last], endpoint['excerpt'].encode())
+                    self.assertEqual(endpoint['start_line'], 1 + source[:first].count(b'\n'))
+                    self.assertEqual(endpoint['end_line'], 1 + source[:last - 1].count(b'\n'))
+            return result['importers']
+
+        users = ['entry.js', 'unused.js']
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            original = check(self.left, left, original_target, users)
+            check(self.right, right, original_target, users)
+            for bounded in lookup(self.left, left, original_target, budget=768):
+                self.assertTrue(bounded['importers_omitted'])
+                self.assertEqual(bounded['importers'], original[:len(bounded['importers'])])
+            (self.right / manifest).write_bytes(labels['retargeted_manifest'].encode())
+            check(self.right, right, edited_target, users)
+            check(self.right, right, original_target, [])
+            check(self.left, left, original_target, users)
+            (self.right / 'node_modules' / package).unlink()
+            check(self.right, right, edited_target, [])
 
     def test_exact_declaration_navigation(self):
         declaration = b"function load() {\r\n  return 'route';\r\n}"
