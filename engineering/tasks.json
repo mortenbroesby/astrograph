@@ -5450,5 +5450,56 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "discover-dotnet-csharp-symbols",
+    "status": "approved",
+    "depends_on": [
+      "bound-source-before-relationships"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Discover and open code in a representative .NET solution",
+      "observed_gap": "Installed CLI and MCP can open eShop route and project source but cannot look up CatalogApi methods by exact declaration.",
+      "developer_benefit": "Find the handler and the current source needed to investigate an ASP.NET endpoint.",
+      "priority": "P0 first .NET slice of #458."
+    },
+    "goal": "Add syntactic C# class and class method discovery to existing declaration lookup, search and file outline.",
+    "acceptance": [
+      "Load the published pinned C# grammar on the existing runtime. In both CLI and MCP, discover, look up and outline the pinned eShop GetAllItems handler with its exact owning class and coordinates. For the larger MapCatalogApi registration, preserve existing excerpt limits and truthful hit omissions, use exact outline coordinates, and open the relevant route line through a bounded read. Reopen handler, route, program, solution and project evidence through the existing read path.",
+      "Prove case-sensitive exact selection, distinct same-name class methods, invalid-file incomplete coverage, applicable budgets and grammar-specific cache identity. Preserve existing JS, TS and Python coverage and keep C# out of JavaScript relationship and validation paths.",
+      "Compare fresh scan with prepared discovery and source evidence after an equal-length C# rename in one linked checkout and verify the other checkout retains its own current evidence. Independently verify the exact candidate and replay the installed merge."
+    ],
+    "specs": [
+      "openspec/changes/discover-dotnet-csharp-symbols/proposal.md",
+      "openspec/changes/discover-dotnet-csharp-symbols/design.md",
+      "openspec/changes/discover-dotnet-csharp-symbols/tasks.md",
+      "openspec/changes/discover-dotnet-csharp-symbols/baseline.json",
+      "openspec/changes/discover-dotnet-csharp-symbols/specs/declaration-language-support/spec.md"
+    ],
+    "write_roots": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "src/declarations.rs",
+      "src/declarations/registered.rs",
+      "src/declarations/registered/csharp.scm",
+      "src/declarations/registered/tests.rs",
+      "src/file_outline.rs",
+      "src/index.rs",
+      "src/prepare_index.rs",
+      "src/search.rs",
+      "src/direct_cli.rs",
+      "src/tools.json",
+      "docs/cli.md",
+      "docs/retrieval.md",
+      "docs/local-index.md",
+      "rust/tests/worktrees.py",
+      "rust/tests/stdio_contract.py"
+    ],
+    "prerequisites": {
+      "implementer": { "executables": ["cargo", "rustc", "python3"] }
+    },
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
