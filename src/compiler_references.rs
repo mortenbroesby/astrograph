@@ -239,7 +239,7 @@ fn occurrence_span(
     source: &str,
     line_starts: &[usize],
     fallback: PositionEncoding,
-) -> Option<Range<usize>> {
+) -> Option<(Range<usize>, usize)> {
     let (line, start, end) = if occurrence.has_single_line_range() {
         let row = occurrence.single_line_range();
         (row.line, row.start_character, row.end_character)
@@ -260,6 +260,7 @@ fn occurrence_span(
         usize::try_from(start).ok()?,
         usize::try_from(end).ok()?,
     );
+    let number = line + 1;
     let base = *line_starts.get(line)?;
     let limit = line_starts.get(line + 1).copied().unwrap_or(source.len());
     if limit - base > search::MAX_EXCERPT {
@@ -270,7 +271,7 @@ fn occurrence_span(
     let line = text.strip_suffix('\r').unwrap_or(text);
     let start = column(line, start, encoding)?;
     let end = column(line, end, encoding)?;
-    (start < end).then_some((base + start)..(base + end))
+    (start < end).then_some(((base + start)..(base + end), number))
 }
 
 fn line_starts(source: &str) -> Vec<usize> {
@@ -407,7 +408,7 @@ fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, 
         if last.name != name || last.suffix.enum_value().ok()? != Suffix::Method {
             return None;
         }
-        let span = occurrence_span(row, document, &source, &lines, fallback)?;
+        let (span, _) = occurrence_span(row, document, &source, &lines, fallback)?;
         (span.start >= declaration.start
             && span.end <= declaration.end
             && source.get(span.clone()) == Some(name))
@@ -450,7 +451,8 @@ fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, 
             if row.symbol_roles & 1 != 0 {
                 continue;
             }
-            let Some(span) = occurrence_span(row, document, &source, &lines, fallback) else {
+            let Some((span, line)) = occurrence_span(row, document, &source, &lines, fallback)
+            else {
                 omitted = true;
                 continue;
             };
@@ -458,8 +460,7 @@ fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, 
                 omitted = true;
                 continue;
             }
-            let key = (path, span.start, span.end);
-            rows.entry(key).or_insert_with(|| json!({"kind":"compiler","site":local_import::endpoint_range(path, &source, span)}));
+            rows.insert((path, span.start, span.end), line);
             if rows.len() > MAX_REFERENCES {
                 rows.pop_last();
                 omitted = true;
@@ -471,10 +472,17 @@ fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, 
             return Err("prepared input changed during lookup");
         }
     }
+    let references = rows
+        .into_iter()
+        .map(|((path, start, end), line)| {
+            json!({"kind":"compiler","site":{"path":path,"start_byte":start,"end_byte":end,
+            "start_line":line,"end_line":line,"excerpt":name}})
+        })
+        .collect::<Vec<_>>();
     Ok(
         json!({"status":"resolved","coverage":if omitted || !prep.compilation_succeeded {"partial"} else {"prepared"},
         "preparation":{"project":prep.project,"build_context":prep.build_context},
-        "source":selected_endpoint,"reference_count":rows.len(),"references":rows.into_values().collect::<Vec<_>>(),
+        "source":selected_endpoint,"reference_count":references.len(),"references":references,
         "references_omitted":omitted}),
     )
 }
