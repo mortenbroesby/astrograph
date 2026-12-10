@@ -4,7 +4,7 @@ The Restart trace identifies the exact held-input helper and returns its current
 
 ## What changes
 
-Return a reusable exact selection with eligible verified callee destinations using the existing outgoing lookup. The next lookup follows the declaration already verified by the first call.
+Return a reusable exact selection with eligible verified callee destinations using the existing outgoing lookup. The next lookup follows the declaration already verified by the first call. Omit optional selections before dropping verified source evidence at an existing size limit. [Same-budget baseline](budget-baseline.json)
 
 ## Capabilities
 

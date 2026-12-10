@@ -5021,7 +5021,7 @@
   },
   {
     "id": "continue-from-verified-callee-destination",
-    "status": "approved",
+    "status": "superseded",
     "depends_on": [
       "expose-verified-cli-callees",
       "select-exact-callee-declaration"
@@ -5056,5 +5056,53 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "preserve-evidence-with-callee-selection",
+    "status": "approved",
+    "depends_on": [
+      "expose-verified-cli-callees",
+      "select-exact-callee-declaration"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Continue exact callee navigation without losing bounded source evidence",
+      "observed_gap": "The verified held-input helper cannot be reopened by name when a peer shares it. Draft #609 fixes the handoff but drops all call evidence at the CLI budget where the prior full result fit.",
+      "developer_benefit": "Follow an exact verified callee and keep current cited evidence when the response is tightly capped.",
+      "priority": "P0 grounded navigation under #458. Ordinary Restart answer qualification remains open."
+    },
+    "goal": "Continue through a verified callee in both adapters while preserving prior verified source evidence at the existing byte limits.",
+    "acceptance": [
+      "Using the pinned Restart derivative, verify exact declaration, call-site and destination bytes through both adapters. Pass the first verified destination's supplied selection directly into the next lookup and return the labelled resetPointer call, with the unrelated same-name function excluded and name-only ambiguity preserved.",
+      "Offer reusable selections for eligible verified destinations in both adapters. Verify the retargeted linked checkout, stale and shifted selections, unchanged original checkout, name-only ambiguity and source evidence for destinations whose paths cannot be represented.",
+      "Reproduce the pinned previous CLI payload cap and the MCP serialized envelope boundary. Preserve the prior source and relationship evidence at both limits by withholding optional selections when needed, and retain the established response when the prior evidence itself cannot fit. Pass the locked-installed exact candidate replay, coordinate negative control and exact-head CI before integration."
+    ],
+    "specs": [
+      "openspec/changes/continue-from-verified-callee-destination/proposal.md",
+      "openspec/changes/continue-from-verified-callee-destination/design.md",
+      "openspec/changes/continue-from-verified-callee-destination/tasks.md",
+      "openspec/changes/continue-from-verified-callee-destination/specs/direct-callees/spec.md",
+      "openspec/changes/continue-from-verified-callee-destination/baseline.json",
+      "openspec/changes/archive/2026-12-10-cite-verified-static-controls/baseline.json",
+      "openspec/changes/continue-from-verified-callee-destination/budget-baseline.json"
+    ],
+    "write_roots": [
+      "src/call_hierarchy.rs",
+      "src/local_import.rs",
+      "docs/cli.md",
+      "docs/retrieval.md",
+      "rust/tests/worktrees.py",
+      "src/direct_cli.rs",
+      "src/mcp.rs",
+      "tests/test_verified_call_path.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800,
+    "supersedes": {
+      "task": "continue-from-verified-callee-destination",
+      "claim": "3fd82feb5acf46ba837d8eae1f0c7e41",
+      "candidate": "51ade3d1853099c247233926ad59d90cc0de95b6",
+      "pr": 609
+    }
   }
 ]

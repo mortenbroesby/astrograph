@@ -16,3 +16,9 @@ The outgoing hierarchy SHALL expose a reusable current declaration selection whe
 - **WHEN** that selection is used against the edited checkout
 - **THEN** the lookup withholds outgoing callees for the stale selection
 - **AND** a new verified selection follows the edited destination
+
+#### Scenario: Preserve the previously fitting call evidence
+
+- **GIVEN** a verified outgoing response whose exact source evidence fits the current adapter limit
+- **WHEN** adding reusable destination selections would exceed that limit
+- **THEN** the adapter omits those optional selections and returns the verified evidence at the original limit
