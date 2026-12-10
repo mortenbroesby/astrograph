@@ -1,0 +1,73 @@
+{
+  "repository": "dotnet/eShop",
+  "revision": "f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd",
+  "astrograph_installed_revision": "ffebb754b25203950b2713f14deb00f3270d02ec",
+  "question": "Which handler serves the v2 catalog item list, where is the route registered, and which solution project builds it?",
+  "scope": "Four pinned source and project files; no claims about repository-wide coverage",
+  "adapters": [
+    "cli",
+    "mcp"
+  ],
+  "labels": [
+    {
+      "path": "src/Catalog.API/Apis/CatalogApi.cs",
+      "line": 27,
+      "start_byte": 1038,
+      "end_byte": 1079,
+      "sha256": "20085fdfa539e4157f05a077cebb1a1cf2dcd3a87c6283bc081ba77ea98f34fd"
+    },
+    {
+      "path": "src/Catalog.API/Program.cs",
+      "line": 26,
+      "start_byte": 744,
+      "end_byte": 765,
+      "sha256": "536d4aa01a5e16732682fb636eac1faf71c62dafb29a0b8fa9c48efe21161858"
+    },
+    {
+      "path": "eShop.slnx",
+      "line": 5,
+      "start_byte": 156,
+      "end_byte": 214,
+      "sha256": "ad9c38cb63a1677de0101d6d2c5643664668b973a3c405d2235f17d77c7b8d8e"
+    },
+    {
+      "path": "src/Catalog.API/Catalog.API.csproj",
+      "line": 40,
+      "start_byte": 1547,
+      "end_byte": 1626,
+      "sha256": "3ad546fdcd9e6fe3a0d7d2af8c2e56609243d3e3c6c24fa18bc3b65fa0eefe08"
+    }
+  ],
+  "lexical_results": [
+    {
+      "path": "src/Catalog.API/Program.cs",
+      "start_line": 25,
+      "end_line": 29
+    },
+    {
+      "path": "src/Catalog.API/Apis/CatalogApi.cs",
+      "start_line": 13,
+      "end_line": 24
+    }
+  ],
+  "known_file_lookup": {
+    "hits": [],
+    "reason": "unsupported declaration source",
+    "source_coverage": "partial",
+    "status": "unresolved"
+  },
+  "exact_search_hits": 0,
+  "v2_handler_signature": {
+    "path": "src/Catalog.API/Apis/CatalogApi.cs",
+    "start_line": 131,
+    "end_line": 131,
+    "start_byte": 6440,
+    "end_byte": 6515
+  },
+  "v2_handler_lookup": {
+    "hits": [],
+    "reason": "unsupported declaration source",
+    "source_coverage": "partial",
+    "status": "unresolved"
+  }
+}
