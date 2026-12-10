@@ -5410,5 +5410,45 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "bound-source-before-relationships",
+    "status": "approved",
+    "depends_on": [
+      "resume-verified-import-caller-tree",
+      "open-scoped-frontend-text",
+      "discover-frontend-javascript-symbols"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Open exact source within its budget before resolving optional relationships",
+      "observed_gap": "A 320-byte retained Restart range parses the caller and two destinations before returning a budget retry in both adapters.",
+      "developer_benefit": "Get the same actionable retry without parsing three files that cannot contribute evidence to the rejected request.",
+      "priority": "P0 frontend Tree-sitter refactor under #458."
+    },
+    "goal": "Separate exact source budget admission from optional current relationship analysis while preserving the existing range response and retry behavior.",
+    "acceptance": [
+      "On both retained Restart checkouts, installed CLI and MCP source-range requests at a 320-byte budget preserve the full baseline rejection and each adapter's exact whole-line retry while reducing caller plus destination parses from three to zero.",
+      "At fitting, intermediate and unrestricted budgets, preserve exact current source or truthful coverage, verified connections, active destinations, and existing optional fields and omission priority. Use the same source snapshot for encoding and enrichment.",
+      "Prove the retry returns current bytes and preserves scoped text, ignored and unavailable paths, linked-worktree isolation and ordinary non-UI import evidence. Obtain independent checks on the exact candidate and keep the held JSX draft as separate evidence."
+    ],
+    "specs": [
+      "openspec/changes/bound-source-before-relationships/proposal.md",
+      "openspec/changes/bound-source-before-relationships/design.md",
+      "openspec/changes/bound-source-before-relationships/tasks.md",
+      "openspec/changes/bound-source-before-relationships/baseline.md",
+      "openspec/changes/bound-source-before-relationships/specs/source-range/spec.md"
+    ],
+    "write_roots": [
+      "src/source_range.rs",
+      "src/response.rs",
+      "src/control_source.rs",
+      "src/direct_cli.rs",
+      "src/mcp.rs",
+      "tests/test_source_range_retry.py",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]

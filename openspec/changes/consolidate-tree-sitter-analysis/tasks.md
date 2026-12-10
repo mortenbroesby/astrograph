@@ -24,6 +24,8 @@
 
 ### Story 1.4 — Continue into verified relationships
 
+[Budget-first source range acceptance](../bound-source-before-relationships/tasks.md)
+
 - [ ] Follow the selected source to a verified destination in both a UI and a non-UI workflow. Keep ordinary source reads useful on their own.
 - [ ] Test moved imports, ambiguous bindings and unavailable evidence under the same response cap.
 - [ ] Decide whether the shared result covers the user need behind #618. Preserve or retire that draft with an evidence link.
