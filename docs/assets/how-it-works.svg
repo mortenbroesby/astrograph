@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="428" viewBox="0 0 448 428" role="img" aria-labelledby="title desc">
+  <title id="title">Where is settleOrder defined?</title>
+  <desc id="desc">File search returns tests, callers and definitions for the agent to inspect. Astrograph searches the local checkout for declarations by name. Both routes end with the agent reading the definition and citing its location.</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#131d39"/><stop offset="1" stop-color="#252354"/>
+    </linearGradient>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#7782b3" opacity=".45"/></pattern>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #202946 }
+      .mono { font-family: 'Courier New', monospace; font-weight: bold }
+      .label { font-size: 13px; font-weight: bold; letter-spacing: 1.3px }
+      .step { font-size: 17px; font-weight: bold }
+      .detail { font-size: 16px }
+      .light { fill: #f9faff }
+      .mint { fill: #8af4d6 }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="446" height="426" rx="20" fill="#f3f5fa" stroke="#cdd4e4"/>
+  <rect x="8" y="8" width="432" height="91" rx="14" fill="url(#sky)"/>
+  <rect x="8" y="8" width="432" height="91" rx="14" fill="url(#grid)"/>
+  <text x="24" y="37" class="label mint">THE AGENT’S QUESTION</text>
+  <text x="24" y="72" class="light" font-size="24" font-weight="bold">Where is <tspan class="mono" fill="#a6f6e1">settleOrder</tspan> defined?</text>
+
+  <g fill="none" stroke-width="2.5">
+    <path d="M224 99v6q0 8-8 8h-96q-8 0-8 8v7" stroke="#967aaf"/>
+    <path d="M224 99v6q0 8 8 8h96q8 0 8 8v7" stroke="#378378"/>
+  </g>
+  <rect x="9" y="126" width="209" height="187" rx="13" fill="#fcf7ff" stroke="#cfb7df"/>
+  <rect x="230" y="126" width="209" height="187" rx="13" fill="#effbf6" stroke="#99cdbf"/>
+  <text x="22" y="154" class="label" style="fill:#6b4984">BEFORE</text>
+  <text x="243" y="154" class="label" style="fill:#176857">WITH ASTROGRAPH</text>
+  <text x="22" y="182" class="step">Search for text</text>
+  <text x="243" y="182" class="step">Ask the local server</text>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+    <path d="M29 197v50m0-44h11m-11 21h11m-11 22h11" stroke="#a580bd"/>
+    <path d="M251 200v23q0 5 5 5h10m-5-5 5 5-5 5" stroke="#31937c"/>
+  </g>
+  <g class="detail">
+    <text x="48" y="208">Test</text>
+    <text x="48" y="230">Call site</text>
+    <text x="48" y="252">Definition</text>
+    <text x="262" y="207">Named declaration</text>
+    <text x="275" y="234">Matching paths</text>
+  </g>
+  <path d="M22 265h182m39 0h182" stroke="#ccd4df" stroke-dasharray="3 4"/>
+  <text x="22" y="291" class="detail">Inspect the matches</text>
+  <text x="243" y="291" class="detail">Pick the relevant path</text>
+  <g fill="none" stroke-width="2.5">
+    <path d="M112 313v5q0 8 8 8h96q8 0 8 8" stroke="#967aaf"/>
+    <path d="M336 313v5q0 8-8 8h-96q-8 0-8 8" stroke="#378378"/>
+  </g>
+  <path d="m219 333 5 6 5-6" fill="none" stroke="#384667" stroke-width="2.5"/>
+  <rect x="9" y="342" width="430" height="76" rx="13" fill="#19233c"/>
+  <text x="24" y="368" class="label mint">READ THE DEFINITION · CITE ITS LINES</text>
+  <text x="24" y="397" class="mono light" font-size="21">src/orders.ts:12–18</text>
+  <text x="343" y="397" font-size="14" fill="#bec9df" style="fill:#bec9df">example</text>
+</svg>
