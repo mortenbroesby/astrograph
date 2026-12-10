@@ -21,6 +21,28 @@ Run `astrograph --version` to print the installed version. `search`, `occurrence
 | `astrograph read-source PATH FIRST LAST` | Read exact source at one-based inclusive lines `FIRST` to `LAST` in a checkout-relative file. Available in a [current source build](development.md). |
 | `astrograph serve --root ABS` | Start the MCP server over standard input and output for the checkout at absolute path `ABS`. See [client setup](installation.md). |
 
+## Try the commands
+
+Run these from the checkout you want to explore. Substitute paths and names from your own code.
+
+From npm 2.1.0 on macOS, search for a name, list its uses as text, or follow its import.
+
+```sh
+astrograph search calculate
+astrograph occurrences src/view.ts calculate
+astrograph follow-import src/view.ts calculate
+```
+
+With a [current source build](development.md), inspect declarations, references, calls and source lines.
+
+```sh
+astrograph outline-file src/view.ts
+astrograph find-references src/view.ts render
+astrograph trace-call-path 'src/entry.ts::dispatch#function' 'src/pay.ts::charge#function'
+astrograph find-call-impact 'src/pay.ts::charge#function'
+astrograph read-source src/view.ts 4 12
+```
+
 ## Retrieval options
 
 | Option | Meaning |
@@ -171,6 +193,31 @@ Shared analysis bounds apply once per request. Source evidence is limited to
 snapshots. Response limits omit whole routes from the end and set
 `budget_truncated`. Concurrent source changes discard all routes and require a
 retry. Open evidence with `read-source` or MCP `read_source`.
+
+### File and directory outlines
+
+`outline-file PATH` (MCP: `outline_file`) accepts a literal checkout-relative JS/TS
+or Python path. Rows contain `name`, `kind`, `parent` (owning class for methods),
+`path`, one-based inclusive `start_line`/`end_line` and half-open UTF-8
+`start_byte`/`end_byte`. Use a row's lines with `read-source` (`read_source`) to open
+current source. Outlines read fresh source on each call.
+
+The supported subset is top-level named functions and classes, function-valued
+JS/TS variable bindings, and direct named class methods (including constructors,
+accessors and Python decorated methods). Nested declarations, class fields and
+dynamic method keys are excluded. Export prefixes and Python decorators are
+outside declaration byte spans. A range read returns complete lines and is
+subject to the existing 4096-byte excerpt limit.
+
+`--limit` defaults to 100 outline rows (1–1000); `--max-result-bytes` defaults to
+16384 (minimum 320, with a hard cap of 65536). MCP uses `limit` and
+`max_result_bytes`. Budgets include the serialized MCP envelope and retain only
+whole rows in source order.
+`entry_count` reports the supported declarations before limiting;
+`entries_omitted`, `budget_truncated` and `source_coverage: "partial"` identify
+omissions. `resolved` with zero entries is a supported empty outline;
+`unavailable`, `unsupported` and `invalid` distinguish source access, language and
+syntax failures. Complete coverage refers to the supported subset.
 
 `outline-directory src/widgets` and MCP `outline_directory({"path":"src/widgets"})`
 recursively browse current supported declarations before you know a name.
