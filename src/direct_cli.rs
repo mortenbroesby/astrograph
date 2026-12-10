@@ -12,6 +12,7 @@ Usage: astrograph COMMAND [OPTIONS]
   follow-import PATH NAME       Resolve a local TypeScript import by its bound name
   find-declaration PATH NAME    Find an exact declared name in a literal TS/TSX or Python path
   find-call-impact TARGET       Find upstream callers within two verified call hops
+  direct-callees SYMBOL         Find verified direct callees of a selected function
   trace-call-path SOURCE TARGET Trace a verified JS/TS path between symbol IDs
   compare-call-chain PATH ENTRY Compare a verified same-file call chain with HEAD
   changed-symbols PATH          Compare named declarations with HEAD
@@ -83,6 +84,9 @@ enum Retrieval {
         target: String,
         #[arg(long, default_value_t = 2, value_parser = value_parser!(u32).range(1..=2))]
         max_depth: u32,
+    },
+    DirectCallees {
+        symbol: String,
     },
     TraceCallPath {
         source: String,
@@ -231,6 +235,19 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
                 args["max_result_bytes"] = budget.into();
             }
             crate::call_hierarchy::verified_call_path::call_impact::lookup(&root, &args, false)?
+        }
+        Retrieval::DirectCallees { symbol } => {
+            if limit.is_some() {
+                return Err("--limit does not apply to direct callees".into());
+            }
+            let args = serde_json::json!({
+                "repo": root.to_str(),
+                "symbol_id": symbol,
+                "direction": "callees",
+                "depth": 1,
+            });
+            let result = crate::call_hierarchy::lookup(&root, &args)?;
+            response::direct_evidence_result(result, budget)
         }
         Retrieval::TraceCallPath {
             source,
