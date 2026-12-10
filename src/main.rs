@@ -1,6 +1,7 @@
 mod call_hierarchy;
 mod changed_symbols;
 mod committed_source;
+mod compiler_references;
 mod control_source;
 mod declarations;
 mod direct_cli;

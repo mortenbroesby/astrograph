@@ -126,6 +126,47 @@ reports partial coverage even when no rows fit. If selection metadata cannot
 fit, the response omits it and asks for a larger budget. `--limit` is unsupported
 for references. Direct caller lookup remains a separate operation.
 
+For C#, pass `--prepared RECORD` or the MCP `prepared` argument. Choose a record
+from a trusted, closed build with the restored dependency context held fixed.
+Keep the record and SCIP file outside the source snapshot. Run
+`scip-dotnet` 0.2.14 against the selected project after restore and record the
+source inputs that the isolated preparation received. Use the same input
+inventory before and after generation.
+
+The JSON record uses this version-one shape. Use lowercase BLAKE3 hex for
+the artifact and file digests.
+
+```json
+{
+  "version": 1,
+  "checkout": "/absolute/active/checkout",
+  "project": "src/App/App.csproj",
+  "producer": "scip-dotnet@0.2.14",
+  "position_encoding": "utf16",
+  "build_context": "immutable identifier for the prepared SDK and dependency environment",
+  "complete": true,
+  "compilation_succeeded": true,
+  "scip": "app.scip",
+  "artifact_blake3": "<digest of app.scip>",
+  "source_files": [
+    {"path": "src/App/App.csproj", "blake3": "<digest>"}
+  ]
+}
+```
+
+Include every regular file in the live snapshot except repository metadata
+at the root. The example's file list is abbreviated. Paths are relative to
+the checkout. An artifact path may be absolute or relative to the record.
+The prepared lookup checks at most 2,000 files, 16,000 entries and 64 MiB of
+input bytes. Additional, changed or missing inputs require a new
+preparation. Include imported configuration outside the checkout in an
+optional `build_inputs` array with the same digest fields and canonical
+absolute paths. These files are checked by digest and stay out of reference
+results. Record `compilation_succeeded` as false when the preparation
+cannot establish a successful compile. Exact rows can still be available
+with partial coverage. A reference request reads the preparation and
+current source without running the compiler.
+
 An empty search, unresolved declaration, unresolved import or unresolved source read exits successfully. Invalid arguments and retrieval failures exit with status 2 and print a diagnostic to standard error.
 
 `trace-call-path SOURCE TARGET` accepts symbol IDs such as

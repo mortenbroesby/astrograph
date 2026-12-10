@@ -16,7 +16,7 @@ Usage: astrograph COMMAND [OPTIONS]
   trace-call-path SOURCE TARGET Trace a verified JS/TS path between symbol IDs
   compare-call-chain PATH ENTRY Compare a verified same-file call chain with HEAD
   changed-symbols PATH          Compare named declarations with HEAD
-  find-references PATH NAME     Find verified JS/TS uses of a named function
+  find-references PATH NAME     Find verified JS/TS uses or prepared C# references
   find-module-importers PATH    Find verified direct importers of a module or workspace export
   outline-file PATH             Outline JS/TS, C# or Python declarations and class methods
   outline-directory PATH        Browse declarations or layout under a directory (root: .)
@@ -116,6 +116,8 @@ enum Retrieval {
     FindReferences {
         path: PathBuf,
         name: OsString,
+        #[arg(long)]
+        prepared: Option<PathBuf>,
     },
     FindModuleImporters {
         path: PathBuf,
@@ -292,13 +294,21 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
             }
             crate::changed_symbols::lookup(&root, &args, false)?
         }
-        Retrieval::FindReferences { path, name } => {
+        Retrieval::FindReferences {
+            path,
+            name,
+            prepared,
+        } => {
             if limit.is_some() {
                 return Err("--limit does not apply to references".into());
             }
             let path = path.to_str().ok_or("source path must be UTF-8")?;
             let name = text(&name, "name")?;
             let mut args = serde_json::json!({"repo": root.to_str(), "symbol_id": format!("{path}::{name}#function")});
+            if let Some(prepared) = prepared {
+                args["prepared"] =
+                    serde_json::json!(prepared.to_str().ok_or("preparation path must be UTF-8")?);
+            }
             if let Some(budget) = budget {
                 args["max_result_bytes"] = budget.into();
             }

@@ -10,7 +10,13 @@ checkout using current source, and reports unresolved files and bounded
 response omissions.
 
 `find-references` and MCP `find_references` use the same verified binding
-analysis. Imported uses through a literal installed local workspace export
+analysis. For a C# declaration, supply the explicit `prepared` record. It
+binds compiler evidence to a chosen project, build context and current
+checkout. Reference lookup reads current source on disk. A stale
+preparation leaves declaration and source reads available. See the [CLI
+guide](cli.md#retrieval-options) for the preparation record.
+
+Imported uses through a literal installed local workspace export
 include the exact current manifest export as `package_export` evidence. A valid
 manifest retarget moves the uses to the new declaration. Unresolved workspace
 links are reported as partial coverage. Unused imports yield no use sites.

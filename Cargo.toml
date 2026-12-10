@@ -34,6 +34,8 @@ globset = "0.4"
 ignore = "0.4"
 rusqlite = { version = "0.43.0", features = ["bundled"] }
 blake3 = "1.8.8"
+scip = "=0.10.0"
+protobuf = "=3.7.2"
 serde = { version = "1.0.229", features = ["derive"] }
 
 [target.'cfg(unix)'.dependencies]
