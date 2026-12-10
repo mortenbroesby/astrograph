@@ -246,7 +246,10 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
                 "direction": "callees",
                 "depth": 1,
             });
-            let result = crate::call_hierarchy::lookup(&root, &args)?;
+            let mut result = crate::call_hierarchy::lookup(&root, &args)?;
+            if budget.is_some_and(|bytes| result.to_string().len() > bytes as usize) {
+                crate::call_hierarchy::omit_callee_selections(&mut result);
+            }
             response::direct_evidence_result(result, budget)
         }
         Retrieval::TraceCallPath {

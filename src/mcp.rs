@@ -45,12 +45,19 @@ impl Session {
             "find_module_importers" => crate::module_importers::lookup(root, args, true)
                 .map_err(|message| ErrorData::invalid_params(message, None))?,
             "get_call_hierarchy" => {
-                let value = crate::call_hierarchy::lookup(root, args)
+                let mut value = crate::call_hierarchy::lookup(root, args)
                     .map_err(|message| ErrorData::invalid_params(message, None))?;
-                let result = json!({"content":[{"type":"text","text":value.to_string()}]});
+                let render =
+                    |value: &Value| json!({"content":[{"type":"text","text":value.to_string()}]});
+                let mut result = render(&value);
                 // Include escaping and the content envelope in the hierarchy limit.
                 if result.to_string().len() > 1024 * 1024 {
-                    return Err(invalid("hierarchy JSON result exceeds 1 MiB"));
+                    if crate::call_hierarchy::omit_callee_selections(&mut value) {
+                        result = render(&value);
+                    }
+                    if result.to_string().len() > 1024 * 1024 {
+                        return Err(invalid("hierarchy JSON result exceeds 1 MiB"));
+                    }
                 }
                 result
             }

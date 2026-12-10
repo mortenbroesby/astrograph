@@ -70,8 +70,11 @@ class VerifiedCallPathTests(unittest.TestCase):
                 for row in value['path']:
                     direct = server.call('get_call_hierarchy', dict(repo=str(self.left),
                                          symbol_id=row['source_id'], direction='callees'))
+                    evidence = [dict(status=callee['status'], call_site=callee['call_site'],
+                                     destination=callee['destination'])
+                                for callee in direct['callees'] if callee['status'] == 'resolved']
                     self.assertIn(dict(status='resolved', call_site=row['call_site'], destination=row['destination']),
-                                  direct['callees'])
+                                  evidence)
                     for endpoint in (row['source'], row['call_site'], row['destination']):
                         opened = server.call('read_source', dict(path=endpoint['path'],
                             start_line=endpoint['start_line'], end_line=endpoint['end_line']))
