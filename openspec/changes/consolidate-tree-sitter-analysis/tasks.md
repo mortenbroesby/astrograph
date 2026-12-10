@@ -8,7 +8,7 @@
 
 ### Story 1.2 — Search and open frontend text
 
-- [ ] Reproduce the current mismatch where lexical search can select an unlisted text file with an explicit include, while a range read rejects its extension.
+- [x] Reproduce the current mismatch where lexical search can select an unlisted text file with an explicit include, while a range read rejects its extension. [Scoped text story](../open-scoped-frontend-text/tasks.md)
 - [ ] Give a bounded supported path from search result to exact current source for a frontend configuration or documentation file such as JSON or Markdown. Specify default and explicit scope behavior.
 - [ ] Verify edited bytes, UTF-8/CRLF coordinates, response bounds, ignored paths, non-text inputs and linked-checkout isolation. Confirm the plain-text path requires zero Tree-sitter parses. Merge and replay.
 

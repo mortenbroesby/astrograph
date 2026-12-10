@@ -5282,5 +5282,41 @@
       "candidate": "fda895acf0997c9aab606d922ce1b755842b5abd",
       "pr": 618
     }
+  },
+  {
+    "id": "open-scoped-frontend-text",
+    "status": "approved",
+    "depends_on": [],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Give frontend search results an exact current source handoff",
+      "observed_gap": "CLI and MCP find an explicitly scoped Markdown match, then their range reader rejects that same file.",
+      "developer_benefit": "Open current text evidence from an existing frontend search result through either adapter.",
+      "priority": "P0 frontend retrieval under #458."
+    },
+    "goal": "Open the exact current text range using the same explicit include scope as lexical search.",
+    "acceptance": [
+      "Reproduce the Markdown discovery and direct-read rejection on baseline. Through installed CLI and MCP, open the exact UTF-8 and CRLF bytes from the same include, and preserve distinct current text in edited linked checkouts.",
+      "Preserve default scope and existing budget and retry semantics. A malformed or nonmatching scope, ignored or symlinked path, non-text bytes, invalid coordinates or too-large response must retain the existing failure boundary without leaking source bytes.",
+      "Check that plain-text requests use no Tree-sitter parse and that existing supported source and verified relationships are unchanged. Obtain independent installed candidate verification and required CI before integration."
+    ],
+    "specs": [
+      "openspec/changes/open-scoped-frontend-text/proposal.md",
+      "openspec/changes/open-scoped-frontend-text/design.md",
+      "openspec/changes/open-scoped-frontend-text/tasks.md",
+      "openspec/changes/open-scoped-frontend-text/specs/source-range/spec.md"
+    ],
+    "write_roots": [
+      "src/source_range.rs",
+      "src/direct_cli.rs",
+      "src/mcp.rs",
+      "src/tools.json",
+      "docs/cli.md",
+      "docs/retrieval.md",
+      "tests/test_source_range_retry.py",
+      "rust/tests/stdio_contract.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
