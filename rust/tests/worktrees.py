@@ -1364,11 +1364,11 @@ class WorktreeSearchTests(unittest.TestCase):
                     self.assertEqual(source[first:last], endpoint['excerpt'].encode())
                     self.assertEqual(endpoint['start_line'], 1 + source[:first].count(b'\n'))
                     self.assertEqual(endpoint['end_line'], 1 + source[:last - 1].count(b'\n'))
-            return result['importers']
+            return result
 
         users = ['entry.js', 'unused.js']
         with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
-            original = check(self.left, left, original_target, users)
+            original = check(self.left, left, original_target, users)['importers']
             check(self.right, right, original_target, users)
             for bounded in lookup(self.left, left, original_target, budget=768):
                 self.assertTrue(bounded['importers_omitted'])
@@ -1378,7 +1378,17 @@ class WorktreeSearchTests(unittest.TestCase):
             check(self.right, right, original_target, [])
             check(self.left, left, original_target, users)
             (self.right / 'node_modules' / package).unlink()
-            check(self.right, right, edited_target, [])
+            absent = check(self.right, right, edited_target, [])
+            self.assertEqual(absent['importers'], [])
+            self.assertEqual(absent['coverage'], 'partial')
+
+            link = self.right / 'node_modules' / package
+            link.symlink_to(self.right / 'packages/quote', target_is_directory=True)
+            (self.right / manifest).write_bytes(labels['retargeted_manifest'].replace(
+                './src/retargeted.js', './src/missing.js').encode())
+            unresolved = check(self.right, right, edited_target, [])
+            self.assertEqual(unresolved['importers'], [])
+            self.assertEqual(unresolved['coverage'], 'partial')
 
     def test_exact_declaration_navigation(self):
         declaration = b"function load() {\r\n  return 'route';\r\n}"
