@@ -217,6 +217,7 @@ def check_contract(binary):
         assert outline_tool["inputSchema"] == expected_outline_schema
     reference_tool = actual["schemas"].pop("find_references")
     assert reference_tool["annotations"] == range_tool["annotations"]
+    assert reference_tool["description"] == "Find verified identifier uses of a selected current JS/TS named function, including callback and value sites, direct relative named imports and literal installed local workspace exports. Returns exact source, import and manifest evidence; excludes lexical shadows and separate alias uses. Unsupported resolution and bounded partial coverage are explicit. Open a returned site with read_source."
     assert reference_tool["inputSchema"] == {
         "type": "object",
         "properties": {
@@ -263,7 +264,7 @@ def check_contract(binary):
     assert importer_tool == {
         "name": "find_module_importers",
         "annotations": range_tool["annotations"],
-        "description": "Find bounded, verified direct TS/TSX named import statements whose uniquely resolved relative destination is one current checkout module. Includes unused bindings, preserves exact quoted specifier evidence, rejects same-named decoys and reports unsupported or ambiguous resolution and bounded omissions.",
+        "description": "Find bounded direct named imports that resolve to a current checkout module. Supports relative TypeScript imports and verified literal installed local workspace exports, including unused bindings. Returns exact quoted import and workspace manifest evidence. Reports unresolved cases and bounded omissions.",
         "inputSchema": {
             "type": "object",
             "properties": {

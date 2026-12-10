@@ -312,7 +312,7 @@ fn lookup_mode_with_budget(
         return fail("unknown caller argument");
     }
     let outgoing = args.get("direction").is_some_and(|v| v == "callees");
-    budget.follow_packages = outgoing;
+    budget.follow_packages = outgoing || references;
     if args
         .get("direction")
         .is_some_and(|v| v != "callers" && v != "callees")
@@ -537,6 +537,7 @@ fn lookup_mode_with_budget(
         let mut rows = Vec::new();
         let mut bytes = 0;
         let mut truncated = false;
+        let mut checked_package_bindings = HashSet::new();
         'files: for (path, file) in &files {
             for reference in &file.references {
                 let destination = &reference.target;
@@ -560,6 +561,18 @@ fn lookup_mode_with_budget(
                         break 'files;
                     }
                     row["import"] = local_import::endpoint(path, &file.source, span);
+                }
+                if let Some(package) = &destination.package {
+                    if checked_package_bindings.insert(Rc::as_ptr(package))
+                        && !package.still_current(root)
+                    {
+                        return fail("package export changed during reference lookup; retry");
+                    }
+                    row["package_export"] = local_import::endpoint(
+                        &package.manifest,
+                        &package.manifest_source,
+                        package.export_span,
+                    );
                 }
                 bytes += crate::response::outline_row_bytes(&row, true) + 1;
                 if rows.len() >= 1000 || bytes > 512 * 1024 {

@@ -174,6 +174,7 @@ struct SourceFile<'a> {
     path: &'a Path,
     eligible: &'a [PathBuf],
     source: &'a str,
+    reference_name: Option<&'a str>,
 }
 
 fn add_import(
@@ -194,20 +195,32 @@ fn add_import(
     else {
         return Ok(true);
     };
-    if !(specifier.starts_with("./")
-        || specifier.starts_with("../")
-        || budget.follow_packages && local_import::supported_package_subpath(&specifier))
-    {
+    let workspace_import =
+        budget.follow_packages && local_import::supported_package_subpath(&specifier);
+    if !(specifier.starts_with("./") || specifier.starts_with("../") || workspace_import) {
         return Ok(true);
     }
     let named: Vec<_> = nodes(node)
         .filter(|child| child.kind() == "import_specifier" && !token(*child, "type"))
         .collect();
+    // A package import of another exported name cannot identify the selected
+    // declaration. Keep unrelated imports from using its workspace budget.
+    if workspace_import
+        && let Some(selected) = file.reference_name
+        && !named.iter().any(|binding| {
+            binding
+                .child_by_field_name("name")
+                .and_then(|name| index.name(name))
+                .is_some_and(|name| name == selected)
+        })
+    {
+        return Ok(true);
+    }
     if named.is_empty() || !budget.config_allows(file.root, file.path)? {
         return Ok(false);
     }
     budget.visit(file.eligible.len())?;
-    if local_import::supported_package_subpath(&specifier) {
+    if workspace_import {
         budget.package_imports += 1;
         if budget.package_imports > 64 {
             return Err("caller analysis exceeds 64 local package imports");
@@ -466,6 +479,7 @@ pub(super) fn analyze_mode(
         path,
         eligible: paths,
         source: &source,
+        reference_name: reference_selection.map(|(_, name)| name),
     };
     budget.visit(tree_nodes.len())?;
     for &node in &tree_nodes {

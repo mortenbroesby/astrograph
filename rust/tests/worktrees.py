@@ -1390,6 +1390,91 @@ class WorktreeSearchTests(unittest.TestCase):
             self.assertEqual(unresolved['importers'], [])
             self.assertEqual(unresolved['coverage'], 'partial')
 
+    def test_references_follow_verified_workspace_export(self):
+        changes = Path(__file__).resolve().parents[2] / 'openspec' / 'changes'
+        fixture, = (changes / 'archive').glob('*-verify-local-workspace-package-export/baseline.json')
+        labels = json.loads(fixture.read_text(encoding='utf-8'))
+        package = '@astrograph-fixture/quote'
+        manifest = 'packages/quote/package.json'
+        original_target = labels['observations']['original']['expected_path']
+        edited_target = labels['observations']['edited']['expected_path']
+        package_manifest = labels['sources']['packages/quote/package.json']
+        workspace_manifest = labels['sources']['package.json']
+        package_source = labels['sources']['packages/quote/src/base.js']
+        retargeted_source = package_source.replace("source: 'base'", "source: 'retargeted'")
+        entry = ("import { calculateQuote as quote } from '@astrograph-fixture/quote/pricing';\n"
+                 "export function submit() { return quote(2.5); }\n"
+                 "export function register(addHandler) { addHandler(quote); }\n"
+                 "const value = quote;\n"
+                 "function shadow(quote) { quote(); }\n")
+        unused = "import { calculateQuote as unused } from '@astrograph-fixture/quote/pricing';\n"
+        for root in (self.left, self.right):
+            for path, source in {
+                'package.json': workspace_manifest,
+                manifest: package_manifest,
+                original_target: package_source,
+                edited_target: retargeted_source,
+                'entry.js': entry,
+                'unused.js': unused,
+            }.items():
+                path = root / path
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(source, encoding='utf-8')
+            (root / '00-unrelated.js').write_text(''.join(
+                f"import {{ value as dep{i} }} from '@irrelevant/package{i}/value';\n"
+                for i in range(65)))
+            link = root / 'node_modules' / package
+            link.parent.mkdir(parents=True)
+            link.symlink_to(root / 'packages/quote', target_is_directory=True)
+
+        def exact(endpoint, root):
+            raw = (root / endpoint['path']).read_bytes()
+            first, last = endpoint['start_byte'], endpoint['end_byte']
+            self.assertEqual(raw[first:last], endpoint['excerpt'].encode())
+            self.assertEqual(endpoint['start_line'], 1 + raw[:first].count(b'\n'))
+            self.assertEqual(endpoint['end_line'], 1 + raw[:last - 1].count(b'\n'))
+
+        def lookup(root, server, target):
+            args = dict(repo=str(root), symbol_id=f'{target}::calculateQuote#function')
+            cli = json.loads(subprocess.check_output([
+                self.binary, 'find-references', target, 'calculateQuote', '--root', str(root)],
+                timeout=15))
+            mcp = server.call('find_references', args)
+            self.assertEqual(cli, mcp)
+            for row in cli['references']:
+                exact(row['site'], root)
+                exact(row['import'], root)
+                exact(row['package_export'], root)
+            return cli
+
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            original = lookup(self.left, left, original_target)
+            self.assertEqual(original['reference_count'], 3)
+            self.assertEqual([row['site']['path'] for row in original['references']],
+                             ['entry.js', 'entry.js', 'entry.js'])
+            self.assertEqual([row['site']['start_line'] for row in original['references']], [2, 3, 4])
+            self.assertEqual(lookup(self.right, right, original_target), original)
+
+            (self.right / manifest).write_text(labels['retargeted_manifest'], encoding='utf-8')
+            retargeted = lookup(self.right, right, edited_target)
+            self.assertEqual([row['site']['start_line'] for row in retargeted['references']], [2, 3, 4])
+            bounded = right.result('find_references', dict(
+                repo=str(self.right),
+                symbol_id=f'{edited_target}::calculateQuote#function',
+                max_result_bytes=768))
+            value = json.loads(bounded['content'][0]['text'])
+            self.assertLessEqual(len(json.dumps(bounded, ensure_ascii=False,
+                                                 separators=(',', ':')).encode()), 768)
+            self.assertTrue(value['budget_truncated'])
+            self.assertEqual(value['references'], retargeted['references'][:len(value['references'])])
+            self.assertEqual(lookup(self.right, right, original_target)['references'], [])
+            self.assertEqual(lookup(self.left, left, original_target), original)
+
+            (self.right / 'node_modules' / package).unlink()
+            absent = lookup(self.right, right, edited_target)
+            self.assertEqual(absent['references'], [])
+            self.assertEqual(absent['coverage'], 'partial')
+
     def test_exact_declaration_navigation(self):
         declaration = b"function load() {\r\n  return 'route';\r\n}"
         original = "// café 梨 🍐\r\n".encode() + b"export " + declaration + b"\r\n"
