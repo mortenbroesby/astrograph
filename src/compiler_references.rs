@@ -1,5 +1,5 @@
 //! Read a single explicitly selected compiler preparation against its full source snapshot.
-use crate::{declarations, local_import};
+use crate::{declarations, local_import, search, walker};
 use protobuf::Message;
 use scip::types::{Document, Index, Occurrence, PositionEncoding, descriptor::Suffix};
 use serde::Deserialize;
@@ -94,11 +94,49 @@ fn bounded(path: &Path, capacity: u64) -> Result<Vec<u8>, &'static str> {
     Ok(bytes)
 }
 
+struct Snapshot {
+    sources: BTreeMap<PathBuf, Vec<u8>>,
+    stamps: Vec<(PathBuf, fs::Metadata)>,
+}
+
+fn stamp(path: &Path) -> Result<fs::Metadata, &'static str> {
+    fs::symlink_metadata(path).map_err(|_| "prepared input changed during lookup")
+}
+
+fn unchanged(left: &fs::Metadata, right: &fs::Metadata) -> bool {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        left.dev() == right.dev()
+            && left.ino() == right.ino()
+            && left.ctime() == right.ctime()
+            && left.ctime_nsec() == right.ctime_nsec()
+            && left.mtime() == right.mtime()
+            && left.mtime_nsec() == right.mtime_nsec()
+            && left.len() == right.len()
+    }
+    #[cfg(not(unix))]
+    {
+        left.file_type() == right.file_type()
+            && left.len() == right.len()
+            && left
+                .modified()
+                .ok()
+                .zip(right.modified().ok())
+                .is_some_and(|(a, b)| a == b)
+            && left
+                .created()
+                .ok()
+                .zip(right.created().ok())
+                .is_some_and(|(a, b)| a == b)
+    }
+}
+
 fn verify_sources(
     root: &Path,
     manifest: &[InputFile],
     external: &[InputFile],
-) -> Result<BTreeMap<PathBuf, Vec<u8>>, &'static str> {
+) -> Result<Snapshot, &'static str> {
     let mut listed = BTreeMap::new();
     if manifest.len().saturating_add(external.len()) > MAX_FILES {
         return Err("preparation exceeds source file limit");
@@ -111,6 +149,7 @@ fn verify_sources(
     }
 
     let mut sources = BTreeMap::new();
+    let mut stamps = vec![(root.to_owned(), stamp(root)?)];
     let mut remaining = MAX_INPUT_BYTES;
     for input in external {
         let path = Path::new(&input.path);
@@ -120,6 +159,7 @@ fn verify_sources(
         {
             return Err("invalid external build input path");
         }
+        stamps.push((path.to_owned(), stamp(path)?));
         let bytes = bounded(path, remaining)?;
         remaining -= bytes.len() as u64;
         if blake3::hash(&bytes).to_hex().as_str() != input.blake3 {
@@ -138,6 +178,9 @@ fn verify_sources(
         let kind = entry
             .file_type()
             .ok_or("cannot identify prepared source entry")?;
+        if entry.depth() != 0 {
+            stamps.push((entry.path().to_owned(), stamp(entry.path())?));
+        }
         if kind.is_dir() {
             continue;
         }
@@ -166,7 +209,7 @@ fn verify_sources(
     if !listed.is_empty() {
         return Err("prepared source membership is stale");
     }
-    Ok(sources)
+    Ok(Snapshot { sources, stamps })
 }
 
 fn column(line: &str, position: usize, encoding: PositionEncoding) -> Option<usize> {
@@ -194,6 +237,7 @@ fn occurrence_span(
     occurrence: &Occurrence,
     document: &Document,
     source: &str,
+    line_starts: &[usize],
     fallback: PositionEncoding,
 ) -> Option<Range<usize>> {
     let (line, start, end) = if occurrence.has_single_line_range() {
@@ -216,14 +260,35 @@ fn occurrence_span(
         usize::try_from(start).ok()?,
         usize::try_from(end).ok()?,
     );
-    let mut lines = source.split_inclusive('\n');
-    let base: usize = (&mut lines).take(line).map(str::len).sum();
-    let line = lines.next()?;
-    let line = line.strip_suffix('\n').unwrap_or(line);
-    let line = line.strip_suffix('\r').unwrap_or(line);
+    let base = *line_starts.get(line)?;
+    let limit = line_starts.get(line + 1).copied().unwrap_or(source.len());
+    if limit - base > search::MAX_EXCERPT {
+        return None;
+    }
+    let text = source.get(base..limit)?;
+    let text = text.strip_suffix('\n').unwrap_or(text);
+    let line = text.strip_suffix('\r').unwrap_or(text);
     let start = column(line, start, encoding)?;
     let end = column(line, end, encoding)?;
     (start < end).then_some((base + start)..(base + end))
+}
+
+fn line_starts(source: &str) -> Vec<usize> {
+    std::iter::once(0)
+        .chain(
+            source
+                .bytes()
+                .enumerate()
+                .filter_map(|(offset, byte)| (byte == b'\n').then_some(offset + 1)),
+        )
+        .collect()
+}
+
+fn reopenable(root: &Path, path: &Path, bytes: &[u8]) -> Option<String> {
+    if !walker::eligible_path(root, path) {
+        return None;
+    }
+    search::read_source(root, path).filter(|source| source.as_bytes() == bytes)
 }
 
 fn declaration_span(path: &Path, source: &str, name: &str) -> Result<Range<usize>, &'static str> {
@@ -314,14 +379,15 @@ fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, 
         return Err("unsupported prepared SCIP fallback position encoding");
     }
     let fallback = PositionEncoding::UTF16CodeUnitOffsetFromLineStart;
-    let sources = verify_sources(&root, &prep.source_files, &prep.build_inputs)?;
-    let source = std::str::from_utf8(
-        sources
-            .get(selected_path)
-            .ok_or("selected source is not attested")?,
-    )
-    .map_err(|_| "selected C# source is not UTF-8")?;
-    let declaration = declaration_span(selected_path, source, name)?;
+    let snapshot = verify_sources(&root, &prep.source_files, &prep.build_inputs)?;
+    let sources = &snapshot.sources;
+    let bytes = sources
+        .get(selected_path)
+        .ok_or("selected source is not attested")?;
+    let source = reopenable(&root, selected_path, bytes)
+        .ok_or("selected source is not currently reopenable")?;
+    let lines = line_starts(&source);
+    let declaration = declaration_span(selected_path, &source, name)?;
     let mut documents = BTreeMap::new();
     for document in &index.documents {
         let path = relative(&document.relative_path).ok_or("invalid SCIP document path")?;
@@ -336,17 +402,16 @@ fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, 
         if row.symbol_roles & 1 == 0 {
             return None;
         }
-        let span = occurrence_span(row, document, source, fallback)?;
-        if span.start < declaration.start
-            || span.end > declaration.end
-            || source.get(span.clone()) != Some(name)
-        {
-            return None;
-        }
         let parsed = scip::symbol::parse_symbol(&row.symbol).ok()?;
         let last = parsed.descriptors.last()?;
-        (last.name == name && last.suffix.enum_value().ok()? == Suffix::Method)
-            .then_some((row.symbol.as_str(), span))
+        if last.name != name || last.suffix.enum_value().ok()? != Suffix::Method {
+            return None;
+        }
+        let span = occurrence_span(row, document, &source, &lines, fallback)?;
+        (span.start >= declaration.start
+            && span.end <= declaration.end
+            && source.get(span.clone()) == Some(name))
+        .then_some((row.symbol.as_str(), span))
     });
     let (symbol, span) = definitions
         .next()
@@ -354,29 +419,38 @@ fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, 
     if definitions.next().is_some() {
         return Err("selected declaration has multiple compiler bindings");
     }
-    let selected_endpoint = local_import::endpoint_range(selected_path, source, span)
+    let selected_endpoint = local_import::endpoint_range(selected_path, &source, span)
         .ok_or("invalid prepared declaration coordinates")?;
     let mut rows = BTreeMap::new();
     let mut omitted = false;
     for (path, document) in documents {
-        // A compiler can index generated files that are outside current source
-        // retrieval. Only a relevant occurrence there limits this answer.
-        let Some(bytes) = sources.get(path) else {
-            omitted |= document.occurrences.iter().any(|row| row.symbol == symbol);
+        if !document.occurrences.iter().any(|row| row.symbol == symbol) {
+            continue;
+        }
+        if path != selected_path
+            && document
+                .occurrences
+                .iter()
+                .any(|row| row.symbol == symbol && row.symbol_roles & 1 != 0)
+        {
+            return Err("compiler symbol is defined in multiple prepared files");
+        }
+        let Some(source) = sources
+            .get(path)
+            .and_then(|bytes| reopenable(&root, path, bytes))
+        else {
+            omitted = true;
             continue;
         };
-        let source = std::str::from_utf8(bytes).map_err(|_| "prepared C# source is not UTF-8")?;
+        let lines = line_starts(&source);
         for row in &document.occurrences {
             if row.symbol != symbol {
                 continue;
             }
             if row.symbol_roles & 1 != 0 {
-                if path != selected_path {
-                    return Err("compiler symbol is defined in multiple prepared files");
-                }
                 continue;
             }
-            let Some(span) = occurrence_span(row, document, source, fallback) else {
+            let Some(span) = occurrence_span(row, document, &source, &lines, fallback) else {
                 omitted = true;
                 continue;
             };
@@ -385,11 +459,16 @@ fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, 
                 continue;
             }
             let key = (path, span.start, span.end);
-            rows.entry(key).or_insert_with(|| json!({"kind":"compiler","site":local_import::endpoint_range(path, source, span)}));
+            rows.entry(key).or_insert_with(|| json!({"kind":"compiler","site":local_import::endpoint_range(path, &source, span)}));
             if rows.len() > MAX_REFERENCES {
                 rows.pop_last();
                 omitted = true;
             }
+        }
+    }
+    for (path, before) in &snapshot.stamps {
+        if !unchanged(before, &stamp(path)?) {
+            return Err("prepared input changed during lookup");
         }
     }
     Ok(
@@ -429,11 +508,18 @@ mod tests {
         let root = area.join("checkout");
         fs::create_dir_all(&root).unwrap();
         let root = root.canonicalize().unwrap();
+        let long_line = format!(
+            "/*{}*/ new Catalog().M();\n",
+            " ".repeat(search::MAX_EXCERPT)
+        );
         let samples = [
             ("Catalog.cs", "class Catalog { public void M() {} }\r\n"),
             ("Program.cs", "/* 🍐 */ new Catalog().M();\r\n"),
             ("Fixture.csproj", "<Project/>"),
             ("Directory.Build.props", "<Project/>"),
+            ("Ignored.cs", "new Catalog().M();\n"),
+            ("Long.cs", long_line.as_str()),
+            (".ignore", "Ignored.cs\n"),
         ];
         let files = samples
             .iter()
@@ -463,6 +549,16 @@ mod tests {
                     ..Default::default()
                 },
                 Document {
+                    relative_path: "Ignored.cs".into(),
+                    occurrences: vec![occurrence(name, samples[4].1, false)],
+                    ..Default::default()
+                },
+                Document {
+                    relative_path: "Long.cs".into(),
+                    occurrences: vec![occurrence(name, &long_line, false)],
+                    ..Default::default()
+                },
+                Document {
                     relative_path: "obj/Generated.cs".into(),
                     ..Default::default()
                 },
@@ -486,14 +582,18 @@ mod tests {
         assert_eq!(site["path"], "Program.cs", "{current}");
         assert_eq!(site["start_byte"], samples[1].1.find("M()").unwrap());
         assert_eq!(site["excerpt"], "M");
-        assert_eq!(current["coverage"], "prepared");
+        assert_eq!(current["reference_count"], 1);
+        assert_eq!(current["coverage"], "partial");
+        assert_eq!(current["references_omitted"], true);
         fs::write(root.join("New.cs"), "").unwrap();
         assert_eq!(lookup()["reason"], "prepared source membership is stale");
         fs::remove_file(root.join("New.cs")).unwrap();
         fs::write(root.join("Directory.Build.props"), "<Project />").unwrap();
         assert_eq!(lookup()["reason"], "prepared source input is stale");
         fs::write(root.join("Directory.Build.props"), "<Project/>").unwrap();
-        fs::write(&external, "<Project />").unwrap();
+        let before = stamp(&external).unwrap();
+        fs::write(&external, "<Project >").unwrap();
+        assert!(!unchanged(&before, &stamp(&external).unwrap()));
         assert_eq!(lookup()["reason"], "prepared external build input is stale");
         fs::remove_dir_all(area).unwrap();
     }
