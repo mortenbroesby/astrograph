@@ -32,3 +32,7 @@ Package-scoped cleanup and rebuilding recovered this claim. Automated detection 
 ## Recurrence on declaration preparation
 
 On [#593](https://github.com/mortenbroesby/astrograph/pull/593), the exact build succeeded in the owned shared Cargo target. Some local acceptance tests still looked for `target/debug/astrograph` in the worktree and returned 44 missing-executable errors. The same candidate binary was copied to the expected ignored path without a clean build. The local rerun had no test failures and the exact hosted gate passed. Checking the executable path each suite uses would catch this case before the expensive gate starts.
+
+## Follow-up on #595
+
+The previous declaration-preparation gate encountered 44 launch errors when Cargo used the owned shared target and local tests expected the executable under the worktree. On [#595](https://github.com/mortenbroesby/astrograph/pull/595), the same exact build was placed at the expected ignored path and started before the first local gate. The gate completed 401 product tests with no launch errors or test failures and the one expected macOS filesystem skip. The hosted gate independently passed. This measures the preflight on one follow-up candidate.

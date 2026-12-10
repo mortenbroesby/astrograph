@@ -105,7 +105,9 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Explicit local declaration preparation.** Prepare one current checkout before the first search. Fresh CLI and MCP reuse committed records and preserve exact source across linked-checkout edits. [Merged replay](../openspec/changes/archive/2026-12-07-prepare-local-declaration-index/tasks.md)
 
-**Next grounded navigation work.** Provide a citation for a static control and its verified handler when both are already in the source range. [Delivery tasks](../openspec/changes/cite-verified-static-controls/tasks.md)
+**Static control evidence.** A verified handler can cite its complete static button when the returned source contains the additional label lines. The old response remains exact at tight budgets. [Merged replay](../openspec/changes/archive/2026-12-10-cite-verified-static-controls/tasks.md)
+
+**Next excerpt work.** Complete a short overlapping condition and its action in the selected file. [Delivery tasks](../openspec/changes/complete-bounded-conditional-evidence/tasks.md)
 
 **Within-file search evidence.** The merged selector recovers all seven pinned source labels at unchanged path order and byte limits. The async migration query now returns the matched test’s assertions through CLI and MCP. [Assertion evidence tasks](../openspec/changes/archive/2026-12-07-select-test-assertion-evidence/tasks.md)
 

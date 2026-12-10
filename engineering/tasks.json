@@ -4544,11 +4544,11 @@
       "Replay the installed candidate and after integration. Preserve the existing direct-callee and Restart evidence checks. Keep ordinary full-answer citation qualification open."
     ],
     "specs": [
-      "openspec/changes/cite-verified-static-controls/proposal.md",
-      "openspec/changes/cite-verified-static-controls/design.md",
-      "openspec/changes/cite-verified-static-controls/tasks.md",
-      "openspec/changes/cite-verified-static-controls/specs/source-range/spec.md",
-      "openspec/changes/cite-verified-static-controls/baseline.json"
+      "openspec/changes/archive/2026-12-10-cite-verified-static-controls/proposal.md",
+      "openspec/changes/archive/2026-12-10-cite-verified-static-controls/design.md",
+      "openspec/changes/archive/2026-12-10-cite-verified-static-controls/tasks.md",
+      "openspec/changes/archive/2026-12-10-cite-verified-static-controls/specs/source-range/spec.md",
+      "openspec/changes/archive/2026-12-10-cite-verified-static-controls/baseline.json"
     ],
     "write_roots": [
       "src/control_source.rs",
@@ -4583,11 +4583,11 @@
       "On the submitted candidate before integration, run the installed CLI and MCP replay and check exact-head CI. Preserve the existing direct-callee and Restart evidence checks. Keep ordinary full-answer citation qualification open. The mandatory post-merge installed replay is a separate OpenSpec task."
     ],
     "specs": [
-      "openspec/changes/cite-verified-static-controls/proposal.md",
-      "openspec/changes/cite-verified-static-controls/design.md",
-      "openspec/changes/cite-verified-static-controls/tasks.md",
-      "openspec/changes/cite-verified-static-controls/specs/source-range/spec.md",
-      "openspec/changes/cite-verified-static-controls/baseline.json"
+      "openspec/changes/archive/2026-12-10-cite-verified-static-controls/proposal.md",
+      "openspec/changes/archive/2026-12-10-cite-verified-static-controls/design.md",
+      "openspec/changes/archive/2026-12-10-cite-verified-static-controls/tasks.md",
+      "openspec/changes/archive/2026-12-10-cite-verified-static-controls/specs/source-range/spec.md",
+      "openspec/changes/archive/2026-12-10-cite-verified-static-controls/baseline.json"
     ],
     "write_roots": [
       "src/control_source.rs",
@@ -4605,6 +4605,43 @@
       "candidate": "6415ee21ad69185e4b21cd328ba0150c16e677d9",
       "pr": 595
     }
+  },
+  {
+    "id": "complete-bounded-conditional-evidence",
+    "status": "approved",
+    "depends_on": [
+      "ship-static-control-citations",
+      "select-complete-search-evidence",
+      "select-test-assertion-evidence"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Complete an overlapping bounded conditional action",
+      "observed_gap": "A held-out cancellation search finds the correct Python file but returns lines 13\u201321 without the condition. The complete lines 11\u201315 fit within the earlier excerpt limit.",
+      "developer_benefit": "See an exact predicate and the one action it governs in the original bounded result.",
+      "priority": "P1 within-file evidence selection before changing the lexical ranking algorithm."
+    },
+    "goal": "Complete the exact overlapping Python condition and its single direct statement using the current shared lexical selection pipeline.",
+    "acceptance": [
+      "At the pinned result and byte limits, return the whole independently labelled condition and return in the already ranked Python file through CLI and MCP. Preserve exact paths, line and byte ranges, current source after a linked edit, and cached and scan-only parity.",
+      "Do not enlarge the original ranked excerpt or change file order. Retain the successful literal and explicit-expression controls. Reject unsupported and oversize cases, and keep the separate multiline TypeScript seam miss visible.",
+      "Before integration, verify the submitted installed CLI and MCP candidate and exact-head CI. Preserve native MCP schemas and the preceding held-out evidence and source-integrity checks."
+    ],
+    "specs": [
+      "openspec/changes/complete-bounded-conditional-evidence/proposal.md",
+      "openspec/changes/complete-bounded-conditional-evidence/design.md",
+      "openspec/changes/complete-bounded-conditional-evidence/tasks.md",
+      "openspec/changes/complete-bounded-conditional-evidence/specs/search-source-coverage/spec.md",
+      "openspec/changes/complete-bounded-conditional-evidence/baseline.json"
+    ],
+    "write_roots": [
+      "src/search.rs",
+      "docs/retrieval.md",
+      "docs/cli.md",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   },
   {
     "id": "migrate-tree-sitter-declarations",
