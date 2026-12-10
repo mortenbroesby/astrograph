@@ -349,6 +349,66 @@ class WorktreeSearchTests(unittest.TestCase):
             check(right, self.right, 'edited.ts')
             self.assertEqual(check(left, self.left, 'active.ts'), original)
 
+    def test_returned_member_target_survives_optional_focus(self):
+        panel = ("import { controls } from './active';\n"
+                 "function Panel() {\n"
+                 "  const ui = controls();\n"
+                 "  return (\n"
+                 "    <button onClick={() => { ui.restart(); ui.canvas.current?.focus(); }}>\n"
+                 "      Restart\n"
+                 "    </button>\n"
+                 "  );\n"
+                 "}\n")
+        hook = ("export function controls() {\n"
+                "  function releaseHeldInputs() { return \"released\"; }\n"
+                "  function restart() { return releaseHeldInputs(); }\n"
+                "  const canvas = { current: null };\n"
+                "  return { restart, canvas };\n"
+                "}\n")
+        for root in (self.left, self.right):
+            (root / 'panel.tsx').write_text(panel, encoding='utf-8')
+            (root / 'active.ts').write_text(hook, encoding='utf-8')
+            (root / 'edited.ts').write_text(hook.replace('released', 'edited'), encoding='utf-8')
+
+        args = dict(path='panel.tsx', start_line=2, end_line=9, max_result_bytes=4000)
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            def check(server, root, path):
+                value = server.call('read_source', args)
+                self.assertIn('verified_handlers', value, value)
+                self.assertEqual(len(value['verified_handlers']), 1)
+                link = value['verified_handlers'][0]
+                self.assertEqual(link['member_target']['name'], 'restart')
+                self.assertEqual(link['member_target']['path'], path)
+                self.assertEqual(link['citations']['member_target'], f'{path}:3')
+                selected = link['member_target']['symbol_id']
+                direct = json.loads(subprocess.check_output([
+                    self.binary, 'direct-callees', selected, '--root', root,
+                ]))
+                self.assertEqual(direct['callees'][0]['call_site']['excerpt'],
+                                 'releaseHeldInputs()')
+                return value
+
+            original = check(left, self.left, 'active.ts')
+            (self.right / 'panel.tsx').write_bytes(panel.replace('./active', './edited').encode())
+            edited = check(right, self.right, 'edited.ts')
+            self.assertNotEqual(original['verified_handlers'][0]['member_target']['path'],
+                                edited['verified_handlers'][0]['member_target']['path'])
+            self.assertEqual(check(left, self.left, 'active.ts'), original)
+            for suffix in (
+                    'ui.restart(); ui.canvas.current.focus();',
+                    'ui.restart(ui.canvas.current?.focus());',
+                    'ui.canvas.current?.focus(); ui.restart();',
+                    'ui.restart(); ui.canvas.current?.[focus]();',
+                    'ui.canvas = other; ui.restart(); ui.canvas.current?.focus();'):
+                self.left.joinpath('panel.tsx').write_text(
+                    panel.replace('ui.restart(); ui.canvas.current?.focus();', suffix),
+                    encoding='utf-8')
+                value = left.call('read_source', args)
+                handlers = value.get('verified_handlers', [])
+                self.assertTrue(not handlers or 'member_target' not in handlers[0], value)
+            self.left.joinpath('panel.tsx').write_text(panel, encoding='utf-8')
+            self.assertEqual(check(left, self.left, 'active.ts'), original)
+
     def test_verified_static_button_citation_stays_with_handler(self):
         from copy import deepcopy
 

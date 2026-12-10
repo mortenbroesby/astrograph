@@ -138,6 +138,22 @@ fn member_receiver(mut member: Node<'_>) -> Option<Node<'_>> {
     (member.kind() == "identifier").then_some(member)
 }
 
+fn static_nested_member(mut member: Node<'_>, receiver: Node<'_>) -> bool {
+    while member.kind() == "member_expression" {
+        if member
+            .child_by_field_name("property")
+            .is_none_or(|property| property.kind() != "property_identifier")
+        {
+            return false;
+        }
+        let Some(object) = member.child_by_field_name("object") else {
+            return false;
+        };
+        member = unwrapped(object);
+    }
+    member == receiver
+}
+
 fn declaration_at<'tree>(root: Node<'tree>, id: Node<'tree>, source: &str) -> Option<Node<'tree>> {
     if id.kind() != "identifier" {
         return None;
@@ -215,6 +231,13 @@ fn called_member<'src>(
 ) -> Option<&'src str> {
     let mut selected = None;
     let mut direct_call = false;
+    let body = handler.child_by_field_name("body");
+    let statement_in_body = |call: Node<'_>| {
+        call.parent().is_some_and(|statement| {
+            statement.kind() == "expression_statement" && statement.parent() == body
+        })
+    };
+    let mut previous_direct_statement_end = None;
     for call in nodes(handler).filter(|node| node.kind() == "call_expression") {
         let callee = unwrapped(call.child_by_field_name("function")?);
         if callee.kind() != "member_expression"
@@ -229,15 +252,29 @@ fn called_member<'src>(
         }
         let object = unwrapped(callee.child_by_field_name("object")?);
         let property = callee.child_by_field_name("property")?;
-        if object != receiver || property.kind() != "property_identifier" {
+        let direct = object == receiver;
+        let optional_nested = !direct
+            && optional_call(call, callee)
+            && statement_in_body(call)
+            && previous_direct_statement_end.is_some_and(|end| call.start_byte() >= end)
+            && static_nested_member(object, receiver);
+        if (!direct && !optional_nested) || property.kind() != "property_identifier" {
             return None;
+        }
+        if optional_nested {
+            continue;
         }
         let name = source.get(property.byte_range())?;
         if selected.is_some_and(|previous| previous != name) {
             return None;
         }
         selected = Some(name);
-        direct_call |= !optional_call(call, callee);
+        if !optional_call(call, callee) {
+            direct_call = true;
+            if statement_in_body(call) {
+                previous_direct_statement_end = Some(call.end_byte());
+            }
+        }
     }
     selected.filter(|_| direct_call)
 }
