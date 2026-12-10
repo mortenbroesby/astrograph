@@ -17,7 +17,7 @@ import sys
 import tarfile
 import tempfile
 
-PRODUCER = "d90dedd00b69a232d893202047d596081bf38283"
+PRODUCER = "09324ce50cf0b2ccad1bae0f5a8c8e910549f79c"
 FROZEN = "openspec/changes/share-symbol-declaration-extraction/cases.json"
 METHOD = "test_frozen_shared_declaration_projections"
 CORPUS_HEADER = re.compile(rb"(?m)^(={3,})\n([^\n]+)\n((?::[^\n]+\n)*)\1\n")
@@ -112,7 +112,7 @@ def cache_rows(cache):
         return set(db.execute("SELECT key, payload, checksum FROM declarations"))
 
 
-def replay_cache(producer, candidate, scratch, rebuild):
+def replay_cache(producer, candidate, scratch):
     root, cache = scratch / "source", scratch / "cache"
     root.mkdir()
     source = root / "item.ts"
@@ -122,18 +122,22 @@ def replay_cache(producer, candidate, scratch, rebuild):
     assert search(producer, root, cache, "parsed=0 reused=1") == baseline
     old = cache_rows(cache)
     expected = (
-        bytes.fromhex("F22884A608E2430392934A76025664FAF09B792B1F651519F6CA3397304DD4BB"),
+        bytes.fromhex("0491B02CD7CE0EE44EBB33958EAEB20B0D26E5B5B821A212151C081E8E8E2991"),
         b'[{"name":{"start":31,"end":36},"span":{"start":22,"end":57},"first_line":2}]',
-        bytes.fromhex("7763BB16DF0A350214F6E059A70AC3F2D815D0C7FEDB871B4449A750BF499AC9"),
+        bytes.fromhex("68EE8727C5EAAB1A7F0D1C47E5450763C269B4F64D7923115C40BEAA53D76694"),
     )
     assert old == {expected}, old
     print(f"cache: key={expected[0].hex()} payload={expected[1].decode()} checksum={expected[2].hex()}",
           flush=True)
     print(f"cache: predecessor database sha256={digest(cache / 'declarations-v1.sqlite3')}", flush=True)
+    clean_cache = scratch / "clean-candidate-cache"
+    assert search(candidate, root, clean_cache, "parsed=1 reused=0") == baseline
+    candidate_row, = cache_rows(clean_cache)
+    rebuild = candidate_row[0] != expected[0]
     candidate_stats = "parsed=1 reused=0" if rebuild else "parsed=0 reused=1"
     assert search(candidate, root, cache, candidate_stats) == baseline
     after = cache_rows(cache)
-    assert old <= after and len(after) == len(old) + int(rebuild)
+    assert after == old | {candidate_row}, after
     assert search(candidate, root, cache, "parsed=0 reused=1") == baseline
     assert search(candidate, root, cache, "parsed=1 reused=0", disabled=True) == baseline
     assert cache_rows(cache) == after
@@ -352,7 +356,7 @@ def replay_outline_cases(label, cases, root, binaries, stdio):
                     source.count(b"\n", 0, start) + 1, source.count(b"\n", 0, end - 1) + 1
                 ), (label, path, row)
             print(json.dumps({"suite": label, "case": name, "source_sha256": digest(fixture),
-                              "request": args, "matched_oxc": True, "response": after},
+                              "request": args, "matched_predecessor": True, "response": after},
                              separators=(",", ":")), flush=True)
             fixture.unlink()
             counts[suffix] += 1
@@ -409,6 +413,27 @@ def replay_shift(repo, revision, candidate, scratch, target, host):
     print("negative: exact candidate matched frozen rows; shifted candidate failed frozen outline equality", flush=True)
 
 
+def assert_current_parser_dependencies(checkout_path):
+    lock = (checkout_path / "Cargo.lock").read_text(encoding="utf-8")
+    assert not re.search(r'^name = "oxc(?:[_-][^"]+)?"$', lock, flags=re.MULTILINE), checkout_path
+    metadata = json.loads(output("cargo", "metadata", "--locked", "--format-version", "1",
+                                 cwd=checkout_path))
+    packages = metadata["packages"]
+    retired = sorted(
+        package["name"] for package in packages
+        if package["name"] == "oxc" or package["name"].startswith(("oxc-", "oxc_"))
+    )
+    assert not retired, (checkout_path, retired)
+    revision = output("git", "rev-parse", "HEAD", cwd=checkout_path)
+    parser_sources = sorted({
+        package["source"] or "workspace/path"
+        for package in packages
+        if package["name"] == "tree-sitter" or package["name"].startswith("tree-sitter-")
+    })
+    print(f"supported parser dependencies: sha={revision} lock_sha256={digest(checkout_path / 'Cargo.lock')} "
+          f"resolved_packages={len(packages)} tree_sitter_sources={parser_sources}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--shift-only", action="store_true")
@@ -423,13 +448,7 @@ def main():
     print(f"candidate: sha={args.revision} sha256={digest(candidate)}", flush=True)
     subprocess.run(["git", "merge-base", "--is-ancestor", PRODUCER, args.revision],
                    cwd=repo, check=True, timeout=30)
-    # The predecessor namespace hashes the exact Cargo lock and declaration engine.
-    # Either may change independently of the Tree-sitter cutover.
-    rebuild = any(
-        output("git", "rev-parse", f"{args.revision}:{name}", cwd=repo)
-        != output("git", "rev-parse", f"{PRODUCER}:{name}", cwd=repo)
-        for name in ("Cargo.lock", "src/declarations.rs")
-    )
+    assert_current_parser_dependencies(repo)
     with tempfile.TemporaryDirectory(prefix="astrograph-declaration-evidence-") as directory:
         scratch = Path(directory).resolve()
         target, producer = scratch / "target", scratch / "astrograph-producer"
@@ -438,9 +457,9 @@ def main():
             shutil.copytree(args.build_cache.resolve(strict=True), target, symlinks=True)
         if not args.shift_only:
             with checkout(repo, scratch / "producer-source", PRODUCER) as producer_checkout:
-                assert not (producer_checkout / "src/declarations/registered.rs").exists()
-                build(producer_checkout, target, args.rust_host, producer, "Oxc predecessor")
-            replay_cache(producer, candidate, scratch, rebuild)
+                assert_current_parser_dependencies(producer_checkout)
+                build(producer_checkout, target, args.rust_host, producer, "Tree-sitter predecessor")
+            replay_cache(producer, candidate, scratch)
             replay_grammar_cache(repo, args.revision, candidate, scratch, target, args.rust_host)
             sys.path.insert(0, str(repo / "tests"))
             replay_compatibility(repo, producer, candidate, scratch)
