@@ -1,28 +1,33 @@
-# How Astrograph works
-
-Suppose you ask your coding agent, “Where is `settleOrder` defined?” The name appears in a TypeScript function, its callers and its tests. Both routes below start with the same local checkout and end with a citation you can open.
-
 ```mermaid
 flowchart LR
-    accTitle: Finding a function before and after connecting Astrograph
-    accDescr: Without Astrograph the agent searches for text and checks the matching files. With Astrograph the agent requests a declaration by name and reads its source before citing it.
-    subgraph before["Before · File tools"]
+    accTitle: Where is settleOrder defined?
+    accDescr: Before Astrograph, the agent checks text matches to find the definition. With Astrograph, the agent asks for definitions by name and chooses a matching path. In both cases the agent reads the source and cites its lines.
+    subgraph before["Before"]
         direction TB
-        B1["Agent searches for<br/>settleOrder as text"]
-        B2["Opens matches to tell<br/>calls from definitions"]
-        B3["Reads the definition<br/>and cites its lines"]
+        B1["Search for<br/>settleOrder"]
+        B2["Open files and<br/>check each match"]
+        B3["Read definition<br/>and cite lines"]
         B1 --> B2 --> B3
     end
-    subgraph after["After · Astrograph"]
+    subgraph after["With Astrograph"]
         direction TB
-        A1["Agent asks the local server<br/>for a named declaration"]
-        A2["Server searches the checkout<br/>and returns matching locations"]
-        A3["Agent reads the selected source<br/>and cites its lines"]
+        A1["Ask local server<br/>for settleOrder"]
+        A2["Choose among<br/>matching definitions"]
+        A3["Read definition<br/>and cite lines"]
         A1 --> A2 --> A3
     end
     before ~~~ after
 ```
 
-Astrograph runs as a local tool your agent calls through the Model Context Protocol (MCP). If two files define `settleOrder`, the agent can use their paths to choose which definition to read. If you edit the file before it opens a saved selection, Astrograph can mark that selection stale so the agent knows to look again.
+[Open the diagram as an image](assets/how-it-works.png)
+
+# How Astrograph works
+
+**Where is `settleOrder` defined?** Suppose the name appears in a TypeScript function, its callers and its tests.
+
+- **Before Astrograph**, your agent searches the checkout for the text `settleOrder`, opens matching files and distinguishes the definition from calls. It reads the definition and cites the file and lines.
+- **With Astrograph**, your agent asks a local server for declarations named `settleOrder`. If two files define it, the agent picks the relevant path, reads that definition and cites its lines.
+
+The agent calls Astrograph through the Model Context Protocol (MCP). If a file changes before the agent opens a saved selection, Astrograph can mark the selection stale so the agent knows to look again.
 
 [Connect your agent](installation.md) · [See the search and source-reading examples](retrieval.md)
