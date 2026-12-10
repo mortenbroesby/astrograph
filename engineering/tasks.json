@@ -4937,10 +4937,10 @@
       "Supply exact-head engineering run metadata and raw hosted job logs compatible with the existing controller inventory of at most four job IDs. Record actual hosted replay outcomes before merging the support PR. Keep #543 available for the migration owner to refresh and qualify on its own exact head."
     ],
     "specs": [
-      "openspec/changes/host-declaration-migration-evidence/proposal.md",
-      "openspec/changes/host-declaration-migration-evidence/design.md",
-      "openspec/changes/host-declaration-migration-evidence/tasks.md",
-      "openspec/changes/host-declaration-migration-evidence/specs/declaration-migration-verification/spec.md"
+      "openspec/changes/archive/2026-12-10-host-declaration-migration-evidence/proposal.md",
+      "openspec/changes/archive/2026-12-10-host-declaration-migration-evidence/design.md",
+      "openspec/changes/archive/2026-12-10-host-declaration-migration-evidence/tasks.md",
+      "openspec/changes/archive/2026-12-10-host-declaration-migration-evidence/specs/declaration-migration-verification/spec.md"
     ],
     "write_roots": [
       ".github/workflows/engineering.yml",
@@ -5499,6 +5499,102 @@
     "prerequisites": {
       "implementer": { "executables": ["cargo", "rustc", "python3"] }
     },
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "verify-dotnet-csharp-symbols-for-integration",
+    "status": "approved",
+    "depends_on": [
+      "bound-source-before-relationships"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Discover and open code in a representative .NET solution",
+      "observed_gap": "Installed CLI and MCP can open eShop route and project source but cannot look up CatalogApi methods by exact declaration.",
+      "developer_benefit": "Find the handler and the current source needed to investigate an ASP.NET endpoint.",
+      "priority": "P0 first .NET slice of #458."
+    },
+    "goal": "Add syntactic C# class and class method discovery to existing declaration lookup, search and file outline.",
+    "acceptance": [
+      "Load the published pinned C# grammar on the existing runtime. In both CLI and MCP, discover, look up and outline the pinned eShop GetAllItems handler with its exact owning class and coordinates. For the larger MapCatalogApi registration, preserve existing excerpt limits and truthful hit omissions, use exact outline coordinates, and open the relevant route line through a bounded read. Reopen handler, route, program, solution and project evidence through the existing read path.",
+      "Prove case-sensitive exact selection, distinct same-name class methods, invalid-file incomplete coverage, applicable budgets and grammar-specific cache identity. Preserve existing JS, TS and Python coverage and keep C# out of JavaScript relationship and validation paths. Reuse the existing pending cache record without modifying src/search.rs.",
+      "Compare fresh scan with prepared discovery and source evidence after an equal-length C# rename in one linked checkout and verify the other checkout retains its own current evidence. Independently verify the exact candidate through both public adapters before integration."
+    ],
+    "specs": [
+      "openspec/changes/discover-dotnet-csharp-symbols/proposal.md",
+      "openspec/changes/discover-dotnet-csharp-symbols/design.md",
+      "openspec/changes/discover-dotnet-csharp-symbols/tasks.md",
+      "openspec/changes/discover-dotnet-csharp-symbols/baseline.json",
+      "openspec/changes/discover-dotnet-csharp-symbols/specs/declaration-language-support/spec.md"
+    ],
+    "write_roots": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "src/declarations.rs",
+      "src/declarations/registered.rs",
+      "src/declarations/registered/csharp.scm",
+      "src/declarations/registered/tests.rs",
+      "src/file_outline.rs",
+      "src/index.rs",
+      "src/prepare_index.rs",
+      "src/declarations/dialect.rs",
+      "src/direct_cli.rs",
+      "src/tools.json",
+      "docs/cli.md",
+      "docs/retrieval.md",
+      "docs/local-index.md",
+      "rust/tests/worktrees.py",
+      "rust/tests/stdio_contract.py"
+    ],
+    "prerequisites": {
+      "implementer": {
+        "executables": [
+          "cargo",
+          "rustc",
+          "python3"
+        ]
+      }
+    },
+    "max_attempts": 3,
+    "attempt_seconds": 1800,
+    "supersedes": {
+      "task": "discover-dotnet-csharp-symbols",
+      "claim": "ecc568937c134fd1938283195b1c9331",
+      "candidate": "ccb2ae8b29d9188809b1d73a175fecd4bd592414",
+      "pr": 636
+    }
+  },
+  {
+    "id": "refresh-native-declaration-baseline",
+    "status": "approved",
+    "depends_on": [
+      "host-declaration-migration-evidence",
+      "retire-oxc-release-dependencies"
+    ],
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Finish the Tree-sitter retirement in native verification",
+      "observed_gap": "The product has no retired parser dependency, but the arm64 native job builds an old predecessor with that dependency.",
+      "developer_benefit": "Keep exact-source, cache and negative controls while building only maintained parsers.",
+      "priority": "Finish the requested parser retirement without changing product behavior."
+    },
+    "goal": "Run the existing native declaration comparison using the verified Tree-sitter predecessor at 09324ce50cf0b2ccad1bae0f5a8c8e910549f79c.",
+    "acceptance": [
+      "Candidate and dynamically built predecessor locks and resolved graphs contain no packages from the retired parser family. Verify the exact predecessor SHA and its pinned source, cache key, payload and checksum on the native arm64 run.",
+      "The before-and-after cache replay checks preserved predecessor rows, cache-disabled exact source, and correct first and second candidate lookups. Preserve the frozen original migration-row regression without rebuilding its producer.",
+      "Preserve exact-head builds on both macOS architectures, frozen stdio, corpus and continuation comparisons, grammar qualification and the shifted-coordinate rejection. Keep the existing verify and rust gates and the controller unchanged."
+    ],
+    "specs": [
+      "openspec/changes/refresh-native-declaration-baseline/proposal.md",
+      "openspec/changes/refresh-native-declaration-baseline/design.md",
+      "openspec/changes/refresh-native-declaration-baseline/tasks.md",
+      "openspec/changes/refresh-native-declaration-baseline/specs/declaration-migration-verification/spec.md"
+    ],
+    "write_roots": [
+      "rust/tests/declaration_migration_evidence.py",
+      ".github/workflows/engineering.yml"
+    ],
     "max_attempts": 3,
     "attempt_seconds": 1800
   }
