@@ -5586,10 +5586,10 @@
       "Preserve exact-head builds on both macOS architectures, frozen stdio, corpus and continuation comparisons, grammar qualification and the shifted-coordinate rejection. Keep the existing verify and rust gates and the controller unchanged."
     ],
     "specs": [
-      "openspec/changes/refresh-native-declaration-baseline/proposal.md",
-      "openspec/changes/refresh-native-declaration-baseline/design.md",
-      "openspec/changes/refresh-native-declaration-baseline/tasks.md",
-      "openspec/changes/refresh-native-declaration-baseline/specs/declaration-migration-verification/spec.md"
+      "openspec/changes/archive/2026-12-10-refresh-native-declaration-baseline/proposal.md",
+      "openspec/changes/archive/2026-12-10-refresh-native-declaration-baseline/design.md",
+      "openspec/changes/archive/2026-12-10-refresh-native-declaration-baseline/tasks.md",
+      "openspec/changes/archive/2026-12-10-refresh-native-declaration-baseline/specs/declaration-migration-verification/spec.md"
     ],
     "write_roots": [
       "rust/tests/declaration_migration_evidence.py",

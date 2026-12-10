@@ -18,23 +18,17 @@ Engineering pull-request verification SHALL run native Intel and Apple Silicon j
 - **AND** both executables pass the frozen stdio and declaration evidence replay
 - **AND** the same source verifier rejects a disposable candidate binary with a deliberately shifted coordinate in a real response
 
-### Requirement: Establish hosted cache provenance
+### Requirement: Verify hosted declaration cache against the supported parser baseline
 
-One engineering job SHALL generate the cache with the locked binary built from the pinned Oxc predecessor and verify its original row before checking reuse or migration.
+One engineering job SHALL generate the cache with the locked binary built from the pinned, verified Tree-sitter predecessor and verify its original key, payload and checksum. The current candidate and the comparison build SHALL use the supported parser dependencies.
 
-#### Scenario: Verify support with an Oxc head
+#### Scenario: Exercise reuse and migration
 
-- **GIVEN** the support pull request still uses the predecessor declaration engine
-- **WHEN** it queries the hosted predecessor cache
-- **THEN** it reuses the known row and returns exact current source evidence
-
-#### Scenario: Verify migration with a Tree-sitter head
-
-- **GIVEN** a verified predecessor cache and a declaration migration candidate
-- **WHEN** the candidate queries the cache in two fresh server processes
-- **THEN** the first process rebuilds the declaration data and the second reuses it
-- **AND** both return exact source evidence matching a cache-disabled query
-- **AND** the predecessor payload and checksum remain intact alongside the new row
+- **GIVEN** independently produced predecessor and candidate cache rows for the same source
+- **WHEN** the candidate queries the predecessor cache and then repeats the query in a fresh process
+- **THEN** a matching key is reused and a different key is rebuilt once before warm reuse
+- **AND** both queries return exact source evidence matching a cache-disabled query
+- **AND** the predecessor row remains intact
 
 #### Scenario: Hand off exact-head evidence
 
