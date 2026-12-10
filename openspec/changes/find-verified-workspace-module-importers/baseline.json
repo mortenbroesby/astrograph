@@ -1,0 +1,58 @@
+{
+  "revision": "ea6d0daf855c8ba7c603f6d93b9e9025ba5cf489",
+  "fixture": "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/baseline.json",
+  "installed_workspace_link": {
+    "path": "node_modules/@astrograph-fixture/quote",
+    "target": "../../packages/quote"
+  },
+  "observations": {
+    "original": {
+      "expected_target": "packages/quote/src/base.js",
+      "expected_importer": "entry.js",
+      "call_export_evidence": {
+        "end_byte": 136,
+        "end_line": 8,
+        "excerpt": "{\n  \"name\": \"@astrograph-fixture/quote\",\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"exports\": {\n    \"./pricing\": \"./src/base.js\"\n  }\n}",
+        "path": "packages/quote/package.json",
+        "start_byte": 0,
+        "start_line": 1
+      },
+      "importer_cli": {
+        "exit_code": 2,
+        "error": "astrograph: expected a checkout-relative TS or TSX module path\n"
+      },
+      "importer_mcp": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "error": {
+          "code": -32602,
+          "message": "expected a checkout-relative TS or TSX module path"
+        }
+      }
+    },
+    "retargeted": {
+      "expected_target": "packages/quote/src/retargeted.js",
+      "expected_importer": "entry.js",
+      "call_export_evidence": {
+        "end_byte": 142,
+        "end_line": 8,
+        "excerpt": "{\n  \"name\": \"@astrograph-fixture/quote\",\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"exports\": {\n    \"./pricing\": \"./src/retargeted.js\"\n  }\n}",
+        "path": "packages/quote/package.json",
+        "start_byte": 0,
+        "start_line": 1
+      },
+      "importer_cli": {
+        "exit_code": 2,
+        "error": "astrograph: expected a checkout-relative TS or TSX module path\n"
+      },
+      "importer_mcp": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "error": {
+          "code": -32602,
+          "message": "expected a checkout-relative TS or TSX module path"
+        }
+      }
+    }
+  }
+}

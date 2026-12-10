@@ -51,12 +51,14 @@ As a developer investigating an unfamiliar handler, I can see its implementation
 - [x] 4.5 Use clap for the documented CLI commands and typed arguments. [Implementation and independent review](https://github.com/mortenbroesby/astrograph/pull/486) · [Hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/47581046480)
 - [x] 4.6 [Read a known path and range directly](../archive/2026-12-06-read-bounded-source-range/tasks.md) through CLI and MCP. Verified Rust and Python source bytes across linked worktrees and edits, bounded failures, and the edited source through installed Codex. A shifted byte offset failed the regression. [Implementation and independent review](https://github.com/mortenbroesby/astrograph/pull/486) · [Hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/47581046480)
 - [ ] 4.7 Check held-out expression, declaration and bounded-body questions before broadening the excerpt policy.
-- [ ] Complete the independently labelled overlapping Python branch within its original evidence limit. [Excerpt delivery tasks](../complete-bounded-conditional-evidence/tasks.md)
+- [x] Complete the independently labelled overlapping Python branch within its original evidence limit. [Excerpt delivery tasks](../archive/2026-12-10-complete-bounded-conditional-evidence/tasks.md)
 
 - [x] 4.8 Freeze seven source-labelled cases. Reproduce the four correct-file misses and confirm that the labelled FastAPI condition fits the original response budget. [Baseline cases](../archive/2026-12-06-select-complete-search-evidence/cases.json)
 - [x] 4.9 Recover the FastAPI condition and additional held-out evidence under the same limits and file order. Verify existing literal, test and source-freshness controls. [Excerpt selection story](../archive/2026-12-06-select-complete-search-evidence/tasks.md)
 
 - [x] 4.10 Recover the assertions for the held-out async migration test and verify the neighboring-test control. [Assertion evidence tasks](../archive/2026-12-07-select-test-assertion-evidence/tasks.md)
+
+- [ ] List direct importers of verified workspace exports before and after a manifest edit. [Delivery tasks](../find-verified-workspace-module-importers/tasks.md)
 
 ## 5. Maintain permanent comparative evidence
 

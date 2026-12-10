@@ -107,7 +107,9 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Static control evidence.** A verified handler can cite its complete static button when the returned source contains the additional label lines. The old response remains exact at tight budgets. [Merged replay](../openspec/changes/archive/2026-12-10-cite-verified-static-controls/tasks.md)
 
-**Next excerpt work.** Complete a short overlapping condition and its action in the selected file. [Delivery tasks](../openspec/changes/complete-bounded-conditional-evidence/tasks.md)
+**Conditional evidence.** Search can return an exact short condition and direct action within the original Python excerpt budget. [Merged replay](../openspec/changes/archive/2026-12-10-complete-bounded-conditional-evidence/tasks.md)
+
+**Next dependency work.** Find direct importers of a verified local workspace export before and after a manifest edit. [Delivery tasks](../openspec/changes/find-verified-workspace-module-importers/tasks.md)
 
 **Within-file search evidence.** The merged selector recovers all seven pinned source labels at unchanged path order and byte limits. The async migration query now returns the matched test’s assertions through CLI and MCP. [Assertion evidence tasks](../openspec/changes/archive/2026-12-07-select-test-assertion-evidence/tasks.md)
 

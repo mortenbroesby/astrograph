@@ -4628,16 +4628,58 @@
       "Before integration, verify the submitted installed CLI and MCP candidate and exact-head CI. Preserve native MCP schemas and the preceding held-out evidence and source-integrity checks."
     ],
     "specs": [
-      "openspec/changes/complete-bounded-conditional-evidence/proposal.md",
-      "openspec/changes/complete-bounded-conditional-evidence/design.md",
-      "openspec/changes/complete-bounded-conditional-evidence/tasks.md",
-      "openspec/changes/complete-bounded-conditional-evidence/specs/search-source-coverage/spec.md",
-      "openspec/changes/complete-bounded-conditional-evidence/baseline.json"
+      "openspec/changes/archive/2026-12-10-complete-bounded-conditional-evidence/proposal.md",
+      "openspec/changes/archive/2026-12-10-complete-bounded-conditional-evidence/design.md",
+      "openspec/changes/archive/2026-12-10-complete-bounded-conditional-evidence/tasks.md",
+      "openspec/changes/archive/2026-12-10-complete-bounded-conditional-evidence/specs/search-source-coverage/spec.md",
+      "openspec/changes/archive/2026-12-10-complete-bounded-conditional-evidence/baseline.json"
     ],
     "write_roots": [
       "src/search.rs",
       "docs/retrieval.md",
       "docs/cli.md",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "find-verified-workspace-module-importers",
+    "status": "approved",
+    "depends_on": [
+      "find-verified-module-importers",
+      "verify-local-workspace-package-export",
+      "complete-bounded-conditional-evidence"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Navigate reverse dependencies across a verified local workspace export",
+      "observed_gap": "Both importer adapters reject the target even when the pinned call route verifies that exact workspace export before and after retargeting.",
+      "developer_benefit": "Find current consumers, including unused named bindings, before editing an exported module.",
+      "priority": "P1 current-checkout navigation under #458."
+    },
+    "goal": "Find direct named importers of a supported verified installed workspace export through the existing module importer tools.",
+    "acceptance": [
+      "Find the named imports of the independently labelled installed workspace export through CLI and MCP, including an unused named binding, with exact quoted import and manifest source coordinates. Keep the existing relative TypeScript importer behavior.",
+      "After a literal manifest retarget in one linked checkout, report the new target and suppress the old package edge there while the untouched checkout remains correct. An absent or unresolved package link must not yield a verified row. Preserve scan limits, deterministic row order and complete evidence at the response budget.",
+      "Before integration, verify the locked-installed CLI and MCP candidate on the pinned original, retargeted and negative cases and check exact-head CI. Repeat the installed replay on merged main as a separate task."
+    ],
+    "specs": [
+      "openspec/changes/find-verified-workspace-module-importers/proposal.md",
+      "openspec/changes/find-verified-workspace-module-importers/design.md",
+      "openspec/changes/find-verified-workspace-module-importers/tasks.md",
+      "openspec/changes/find-verified-workspace-module-importers/specs/module-importers/spec.md",
+      "openspec/changes/find-verified-workspace-module-importers/baseline.json",
+      "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/baseline.json",
+      "openspec/changes/archive/2026-12-07-find-verified-module-importers/baseline.json"
+    ],
+    "write_roots": [
+      "src/module_importers.rs",
+      "src/direct_cli.rs",
+      "src/tools.json",
+      "src/response.rs",
+      "docs/cli.md",
+      "docs/retrieval.md",
       "rust/tests/worktrees.py"
     ],
     "max_attempts": 3,
