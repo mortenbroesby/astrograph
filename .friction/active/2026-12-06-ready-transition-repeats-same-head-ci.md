@@ -36,3 +36,9 @@ The ready transition repeated all three engineering jobs on `7373cad5a6a857c017f
 ## Recurrence on #585
 
 The reviewed head `e742603361cdacc98e0f6db4e2f49958a5a2c604` remained fixed when the draft was marked ready. The ready transition produced a second run 14 seconds after the first was created. GitHub cancelled the first run after 29 seconds. This records a cancelled setup cost rather than two completed suites. The ready run passed Linux and both macOS architectures and supplied the controller evidence. [Cancelled draft run](https://github.com/mortenbroesby/astrograph/actions/runs/47776854154) · [Ready run](https://github.com/mortenbroesby/astrograph/actions/runs/47776887491)
+
+## Recurrence on #633
+
+The draft and ready engineering runs both targeted `32bf6d7a12373d1528f61f22f118ae989ac00ddf`. The ready transition cancelled the draft run about 2 minutes and 44 seconds after its creation. Exact-head verification resumed on the replacement run without another review request. [Draft run](https://github.com/mortenbroesby/astrograph/actions/runs/48644913760) · [Replacement run](https://github.com/mortenbroesby/astrograph/actions/runs/48645371539)
+
+For new reviewable candidates under [#474](https://github.com/mortenbroesby/astrograph/issues/474), use the ready PR path so hosted CI and independent review can start together. Keep drafts for incomplete work. When an existing draft becomes ready, use the replacement run tied to the same head and continue from its actual state. Compare run counts on the next ready-first delivery. The underlying draft transition still launches a replacement run.
