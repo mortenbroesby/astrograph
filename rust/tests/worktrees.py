@@ -429,10 +429,9 @@ class WorktreeSearchTests(unittest.TestCase):
                 "  function restart() { return releaseHeldInputs(); }\n"
                 "  return { restart };\n"
                 "}\n")
-        (self.left / 'panel.tsx').write_text(panel, encoding='utf-8')
-        (self.left / 'active.ts').write_text(hook, encoding='utf-8')
-        (self.right / 'panel.tsx').write_text(panel.replace('./active', './edited'), encoding='utf-8')
-        (self.right / 'edited.ts').write_text(hook, encoding='utf-8')
+        for root in (self.left, self.right):
+            (root / 'panel.tsx').write_text(panel, encoding='utf-8')
+            (root / 'active.ts').write_text(hook, encoding='utf-8')
 
         args = dict(path='panel.tsx', start_line=2, end_line=12, max_result_bytes=4000)
         with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
@@ -442,8 +441,6 @@ class WorktreeSearchTests(unittest.TestCase):
                 self.assertEqual(len(value['verified_handlers']), 1)
                 self.assertEqual(value['verified_handlers'][0]['citations']['control'],
                                  'panel.tsx:5-9')
-                target = 'active.ts' if root == self.left else 'edited.ts'
-                self.assertEqual(value['verified_handlers'][0]['citations']['return'], f'{target}:4')
                 self.assertNotIn('control', value['verified_handlers'][0])
                 raw = (root / 'panel.tsx').read_bytes().splitlines(keepends=True)
                 lines = value['excerpt'].encode().splitlines(keepends=True)
@@ -513,9 +510,10 @@ class WorktreeSearchTests(unittest.TestCase):
                 "  function restart() { return releaseHeldInputs(); }\n"
                 "  return { restart };\n"
                 "}\n")
-        for root in (self.left, self.right):
-            (root / 'panel.tsx').write_text(panel, encoding='utf-8')
-            (root / 'active.ts').write_text(hook, encoding='utf-8')
+        (self.left / 'panel.tsx').write_text(panel, encoding='utf-8')
+        (self.left / 'active.ts').write_text(hook, encoding='utf-8')
+        (self.right / 'panel.tsx').write_text(panel.replace('./active', './edited'), encoding='utf-8')
+        (self.right / 'edited.ts').write_text(hook, encoding='utf-8')
 
         args = dict(path='panel.tsx', start_line=2, end_line=12, max_result_bytes=4000)
         with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
@@ -524,6 +522,8 @@ class WorktreeSearchTests(unittest.TestCase):
                 self.assertEqual(len(value['verified_handlers']), 1)
                 self.assertEqual(value['verified_handlers'][0]['citations']['control'],
                                  'panel.tsx:5-9')
+                target = 'active.ts' if root == self.left else 'edited.ts'
+                self.assertEqual(value['verified_handlers'][0]['citations']['return'], f'{target}:4')
                 cli = json.loads(subprocess.check_output([
                     self.binary, 'read-source', 'panel.tsx', '2', '12', '--root', root,
                     '--max-result-bytes', '4000']))
