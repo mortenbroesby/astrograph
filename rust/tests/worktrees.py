@@ -714,6 +714,95 @@ class WorktreeSearchTests(unittest.TestCase):
             self.assertNotIn('member_target', after)
             self.assertEqual(evidence(left), original)
 
+    def test_verified_callee_destination_continues_exactly(self):
+        source = ("export function controls() {\n"
+                  "  function resetPointer() { return \"released\"; }\n"
+                  "  function releaseHeldInputs() { return resetPointer(); }\n"
+                  "  function restart() { return releaseHeldInputs(); }\n"
+                  "  return { restart };\n"
+                  "}\n\n"
+                  "function outgoingDecoy() { function releaseHeldInputs() { return \"unused\"; } "
+                  "return releaseHeldInputs(); }\n")
+        for root in (self.left, self.right):
+            (root / "ui" / "hooks").mkdir(parents=True)
+            (root / "ui" / "hooks" / "active.ts").write_text(source, encoding="utf-8")
+
+        def outgoing(server, root, symbol):
+            mcp = server.call("get_call_hierarchy", {
+                "repo": str(root), "symbol_id": symbol, "direction": "callees",
+            })
+            cli = json.loads(subprocess.check_output([
+                self.binary, "direct-callees", symbol, "--root", root,
+            ], timeout=15))
+            self.assertEqual(cli, mcp)
+            return mcp
+
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            first = outgoing(left, self.left, "ui/hooks/active.ts::restart#function")
+            row = first["callees"][0]
+            self.assertEqual(row["destination"]["excerpt"],
+                             "function releaseHeldInputs() { return resetPointer(); }")
+            selected = row["selection"]
+            second = outgoing(left, self.left, selected)
+            self.assertEqual(second["callees"][0]["call_site"]["excerpt"], "resetPointer()")
+            self.assertEqual(second["callees"][0]["destination"]["excerpt"],
+                             'function resetPointer() { return "released"; }')
+            with self.assertRaisesRegex(ValueError, "absent or ambiguous"):
+                left.call("get_call_hierarchy", {
+                    "repo": str(self.left),
+                    "symbol_id": "ui/hooks/active.ts::releaseHeldInputs#function",
+                    "direction": "callees",
+                })
+            right_first = outgoing(right, self.right,
+                                   "ui/hooks/active.ts::restart#function")
+            right_selected = right_first["callees"][0]["selection"]
+            outgoing(right, self.right, right_selected)
+            (self.right / "ui" / "hooks" / "active.ts").write_text(
+                source.replace("resetPointer()", "resetPointeR()"), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "stale declaration selection"):
+                right.call("get_call_hierarchy", {
+                    "repo": str(self.right), "symbol_id": right_selected,
+                    "direction": "callees",
+                })
+            fresh = outgoing(right, self.right,
+                             "ui/hooks/active.ts::restart#function")
+            fresh_selected = fresh["callees"][0]["selection"]
+            self.assertNotEqual(fresh_selected, right_selected)
+            self.assertEqual(outgoing(right, self.right, fresh_selected)["callees"][0]
+                             ["call_site"]["excerpt"], "resetPointeR()")
+            start = row["destination"]["start_byte"]
+            end = row["destination"]["end_byte"]
+            identity = selected.rsplit(":", 1)[1]
+            shifted = (f"ui/hooks/active.ts::releaseHeldInputs#function@"
+                       f"{start + 1}:{end}:{identity}")
+            with self.assertRaisesRegex(ValueError, "absent or ambiguous"):
+                left.call("get_call_hierarchy", {
+                    "repo": str(self.left), "symbol_id": shifted,
+                    "direction": "callees",
+                })
+            bounded = subprocess.check_output([
+                self.binary, "direct-callees", selected, "--root", self.left,
+                "--max-result-bytes", "320",
+            ], timeout=15)
+            self.assertLessEqual(len(bounded.rstrip(b"\n")), 320)
+            self.assertTrue(json.loads(bounded)["budget_truncated"])
+
+    @unittest.skipIf(os.name == "nt", "Windows filenames cannot contain colons")
+    def test_direct_callee_preserves_evidence_when_its_path_cannot_be_selected(self):
+        (self.left / "entry.ts").write_text(
+            "import { helper } from './edge::target';\n"
+            "function entry() { return helper(); }\n", encoding="utf-8")
+        (self.left / "edge::target.ts").write_text(
+            "export function helper() { return 1; }\n", encoding="utf-8")
+        run = subprocess.check_output([
+            self.binary, "direct-callees", "entry.ts::entry#function", "--root", self.left,
+        ], timeout=15)
+        row, = json.loads(run)["callees"]
+        self.assertEqual(row["status"], "resolved")
+        self.assertEqual(row["destination"]["path"], "edge::target.ts")
+        self.assertEqual(row["destination"]["excerpt"], "function helper() { return 1; }")
+        self.assertNotIn("selection", row)
+
     def test_javascript_shadowing_keeps_exact_callers_and_references_in_linked_worktrees(self):
         target = b"export function chosen() { return 'original'; }\n"
         importer = (b"import { chosen } from './target.js';\n"

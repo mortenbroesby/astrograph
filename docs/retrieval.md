@@ -150,6 +150,12 @@ For a supported named JS/TS function, request
 The default direction remains `callers`. Outgoing results contain the selected
 function's exact `source` and a `callees` row per direct call, in source order.
 Each row has an exact `call_site`; resolved rows also have an exact `destination`.
+For an exact input or a destination with a same-name peer, the callee row
+includes a reusable `selection` when the destination can be represented within
+the exact-selection and response limits.
+Pass that value unchanged as the next outgoing query's `symbol_id` to continue
+from the verified declaration. A stale or shifted selection is rejected, while
+name-only ambiguity remains unchanged.
 Unresolved rows carry a reason and no destination. Local declaration identity,
 immutable aliases and direct relative named imports are supported. Calls owned
 by nested functions are excluded. Member dispatch, mutable bindings, ambiguous
