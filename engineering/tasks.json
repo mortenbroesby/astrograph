@@ -4686,6 +4686,54 @@
     "attempt_seconds": 1800
   },
   {
+    "id": "ship-verified-workspace-module-importers",
+    "status": "approved",
+    "depends_on": [
+      "find-verified-module-importers",
+      "verify-local-workspace-package-export",
+      "complete-bounded-conditional-evidence"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Navigate reverse dependencies across a verified local workspace export",
+      "observed_gap": "Both importer adapters reject the target even when the pinned call route verifies that exact workspace export before and after retargeting.",
+      "developer_benefit": "Find current consumers, including unused named bindings, before editing an exported module.",
+      "priority": "P1 current-checkout navigation under #458."
+    },
+    "goal": "Find direct named importers of a supported verified installed workspace export through the existing module importer tools.",
+    "acceptance": [
+      "Find the named imports of the independently labelled installed workspace export through CLI and MCP, including an unused named binding, with exact quoted import and manifest source coordinates. Keep the existing relative TypeScript importer behavior.",
+      "After a literal manifest retarget in one linked checkout, report the new target and suppress the old package edge there while the untouched checkout remains correct. An absent or unresolved package link must not yield a verified row. Preserve scan limits, deterministic row order and complete evidence at the response budget.",
+      "Before integration, verify the locked-installed CLI and MCP candidate on the pinned original, retargeted and negative cases and check exact-head CI."
+    ],
+    "specs": [
+      "openspec/changes/find-verified-workspace-module-importers/proposal.md",
+      "openspec/changes/find-verified-workspace-module-importers/design.md",
+      "openspec/changes/find-verified-workspace-module-importers/tasks.md",
+      "openspec/changes/find-verified-workspace-module-importers/specs/module-importers/spec.md",
+      "openspec/changes/find-verified-workspace-module-importers/baseline.json",
+      "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/baseline.json",
+      "openspec/changes/archive/2026-12-07-find-verified-module-importers/baseline.json"
+    ],
+    "write_roots": [
+      "src/module_importers.rs",
+      "src/direct_cli.rs",
+      "src/tools.json",
+      "src/response.rs",
+      "docs/cli.md",
+      "docs/retrieval.md",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800,
+    "supersedes": {
+      "task": "find-verified-workspace-module-importers",
+      "claim": "588e48caaf1248daade1931deee06666",
+      "candidate": "f48d7ba3d72103db8c80806ee6cb8df9fa70eafd",
+      "pr": 600
+    }
+  },
+  {
     "id": "migrate-tree-sitter-declarations",
     "status": "approved",
     "depends_on": [
