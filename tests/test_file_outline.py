@@ -117,7 +117,7 @@ def replay_registered_declaration_modes(producer, candidate, root):
                     assert row['end_line'] == source[:end - 1].count(b'\n') + 1, row
                 outcomes[tool] = value
             outline = outcomes['outline_file']
-            if stem.lower() in ('.js', '.jsx', '.mjs', '.cjs', '.txt', '.json', '.pyi', ''):
+            if stem.lower() in ('.txt', '.json', '.pyi', ''):
                 assert not outcomes['find_declaration']['hits'], path
                 assert not outcomes['search_code']['hits'], path
             if mode.split('-')[0] in negatives or mode == 'python-error':

@@ -188,7 +188,7 @@ def check_contract(binary):
         "additionalProperties": False,
     }
     declaration_tool = actual["schemas"].pop("find_declaration")
-    assert declaration_tool["description"] == 'Find a case-sensitive declared source name in one literal checkout-relative TS/TSX or Python file. Python supports top-level functions/classes and direct named class methods with parent class names; nested Python definitions are excluded. Returns current exact source, missing, ambiguous or unresolved within the existing declaration extractor scope. Counts survive bounded evidence omissions.'
+    assert declaration_tool["description"] == 'Find a case-sensitive declared source name in one literal checkout-relative JavaScript, TypeScript or Python file within the registered extractor subset. Python supports top-level functions/classes and direct named class methods with parent class names; nested Python definitions are excluded. Returns current exact source, missing, ambiguous or unresolved within the existing declaration extractor scope. Counts survive bounded evidence omissions.'
     assert declaration_tool["annotations"] == range_tool["annotations"]
     assert declaration_tool["inputSchema"] == {
         "type": "object",
@@ -335,10 +335,10 @@ def check_contract(binary):
     # Pin the exact additive search descriptions and modes. All other schema
     # fields and frozen observations are compared below.
     search = expected["schemas"]["search_code"]
-    search["description"] = 'Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets. Declaration mode finds exact TS/TSX names or Python top-level functions/classes and direct named class methods with parent class names; nested Python definitions are excluded. If a result locates the component but misses the control, use occurrences in that path to find its label or handler.'
-    search["inputSchema"]["properties"]["mode"]["description"] = 'Use declarations with an exact source name or symbols for ranked partial-name discovery over TS/TSX definitions and Python top-level functions/classes and direct named class methods. Python methods include parent class names; nested Python definitions are excluded. Selections returns compact handles for later read_selected verification. Lexical searches by keywords; occurrences finds case-sensitive literal sites in one path.'
+    search["description"] = 'Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets. Declaration mode finds exact JavaScript, TypeScript or Python declarations within the registered extractor subset; Python direct named class methods include parent class names and nested Python definitions are excluded. If a result locates the component but misses the control, use occurrences in that path to find its label or handler.'
+    search["inputSchema"]["properties"]["mode"]["description"] = 'Use declarations with an exact source name or symbols for ranked partial-name discovery over registered JavaScript and TypeScript definitions plus Python top-level functions/classes and direct named class methods. Python methods include parent class names; nested Python definitions are excluded. Selections returns compact handles for later read_selected verification. Lexical searches by keywords; occurrences finds case-sensitive literal sites in one path.'
     search["inputSchema"]["properties"]["mode"]["enum"] = ['lexical', 'declarations', 'symbols', 'selections', 'occurrences']
-    search["inputSchema"]["properties"]["include"]["description"] = 'Optional checkout-relative glob, such as **/*.py or **/Dockerfile. Selects eligible text sources for lexical search or narrows supported TypeScript and Python declaration sources. Ignore rules still apply.'
+    search["inputSchema"]["properties"]["include"]["description"] = 'Optional checkout-relative glob, such as **/*.py or **/Dockerfile. Selects eligible text sources for lexical search or narrows supported JavaScript, TypeScript and Python declaration sources. Ignore rules still apply.'
     differences = sorted(key for key in actual.keys() | expected.keys()
                          if key not in actual or key not in expected or actual[key] != expected[key])
     assert not differences, f"stdio contract differs at {differences}"

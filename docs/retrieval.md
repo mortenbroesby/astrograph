@@ -91,7 +91,7 @@ budgets omit the control citation. Earlier source and relationship evidence
 follows the existing response rules.
 
 Use `search_code({"query":"selectPear","mode":"declarations"})` for a case-sensitive
-TS/TSX or Python checkout-wide declaration lookup without a path. CLI uses
+registered JavaScript, TypeScript or Python checkout-wide declaration lookup without a path. CLI uses
 `astrograph search selectPear --mode declarations`. Both accept an optional
 checkout-relative include glob (`--include` in CLI). Ignore rules still apply.
 Results include duplicate names in source order within
@@ -127,7 +127,7 @@ When you know the file and declared name, use
 `find_declaration({"path":"routes/[id].ts","name":"load"})` in a current source
 build, or `astrograph find-declaration 'routes/[id].ts' load`. The path is literal,
 so brackets do not select a different file. This reads and parses current source
-using the same TypeScript or Python traversal described above, without an index lookup or
+using the same registered JavaScript, TypeScript or Python traversal described above, without an index lookup or
 searching unrelated file contents. Names match source spelling exactly and are
 case-sensitive. It returns `resolved` for one match, `ambiguous` for multiple
 matches, `missing` for none in supported parsable source, or `unresolved` with a
