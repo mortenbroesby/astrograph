@@ -1,11 +1,12 @@
 use std::path::Path;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u8)]
 enum Grammar {
-    Js,
-    Jsx,
-    Ts,
-    Tsx,
+    Js = 1,
+    Jsx = 2,
+    Ts = 3,
+    Tsx = 4,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -84,9 +85,11 @@ impl Dialect {
         self.mode == Mode::Infer
     }
 
-    pub(crate) fn key_bytes(self) -> [u8; 3] {
-        // Keep the existing declaration cache encoding explicit and stable.
+    pub(crate) fn key_bytes(self) -> [u8; 4] {
+        // Grammar identity matters: identical bytes can have different
+        // declaration coverage under JavaScript and TypeScript.
         [
+            self.grammar as u8,
             self.mode as u8,
             u8::from(self.is_jsx()),
             u8::from(self.is_typescript_definition()),
@@ -133,21 +136,21 @@ mod tests {
             (".", false, false),
         ];
         let suffixes = [
-            ("js", Some((false, [2, 0, 0]))),
-            ("mjs", Some((false, [1, 0, 0]))),
-            ("cjs", Some((false, [3, 0, 0]))),
-            ("jsx", Some((false, [2, 1, 0]))),
-            ("ts", Some((true, [2, 0, 0]))),
-            ("mts", Some((true, [1, 0, 0]))),
-            ("cts", Some((true, [3, 0, 0]))),
-            ("tsx", Some((true, [2, 1, 0]))),
-            ("JS", Some((false, [2, 0, 0]))),
-            ("mJs", Some((false, [1, 0, 0]))),
-            ("CJS", Some((false, [3, 0, 0]))),
-            ("JSX", Some((false, [2, 1, 0]))),
-            ("MTS", Some((true, [1, 0, 0]))),
-            ("CTS", Some((true, [3, 0, 0]))),
-            ("tSx", Some((true, [2, 1, 0]))),
+            ("js", Some((false, [1, 2, 0, 0]))),
+            ("mjs", Some((false, [1, 1, 0, 0]))),
+            ("cjs", Some((false, [1, 3, 0, 0]))),
+            ("jsx", Some((false, [2, 2, 1, 0]))),
+            ("ts", Some((true, [3, 2, 0, 0]))),
+            ("mts", Some((true, [3, 1, 0, 0]))),
+            ("cts", Some((true, [3, 3, 0, 0]))),
+            ("tsx", Some((true, [4, 2, 1, 0]))),
+            ("JS", Some((false, [1, 2, 0, 0]))),
+            ("mJs", Some((false, [1, 1, 0, 0]))),
+            ("CJS", Some((false, [1, 3, 0, 0]))),
+            ("JSX", Some((false, [2, 2, 1, 0]))),
+            ("MTS", Some((true, [3, 1, 0, 0]))),
+            ("CTS", Some((true, [3, 3, 0, 0]))),
+            ("tSx", Some((true, [4, 2, 1, 0]))),
             ("py", None),
             ("PY", None),
             ("", None),
@@ -163,7 +166,7 @@ mod tests {
                 let expected = baseline
                     .filter(|_| !stem.is_empty())
                     .map(|(typed, mut bytes)| {
-                        bytes[2] = match suffix.to_ascii_lowercase().as_str() {
+                        bytes[3] = match suffix.to_ascii_lowercase().as_str() {
                             "ts" => u8::from(ts_definition),
                             "mts" | "cts" => u8::from(explicit_definition),
                             _ => 0,
@@ -182,8 +185,8 @@ mod tests {
             ("/", None),
             ("nested/", None),
             ("index", None),
-            ("index.ts/", Some((true, [2, 0, 0]))),
-            ("index.ts/.", Some((true, [2, 0, 0]))),
+            ("index.ts/", Some((true, [3, 2, 0, 0]))),
+            ("index.ts/.", Some((true, [3, 2, 0, 0]))),
             ("index.ts/..", None),
         ] {
             compare(Path::new(name), expected);

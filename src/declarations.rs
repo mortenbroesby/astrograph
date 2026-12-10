@@ -47,6 +47,12 @@ pub(crate) fn source_type(path: &Path) -> Option<Dialect> {
     Dialect::from_path(path).filter(|syntax| syntax.is_typescript())
 }
 
+/// Registered grammars for declaration discovery and index preparation.
+/// TypeScript-only consumers continue using `source_type`.
+pub(crate) fn declaration_source_type(path: &Path) -> Option<Dialect> {
+    Dialect::from_path(path)
+}
+
 fn extract_projected<'e>(
     source: &str,
     syntax: Option<Dialect>,
@@ -108,7 +114,7 @@ pub(crate) fn lookup(root: &Path, path: &Path, name: &str) -> Lookup {
         hits: Vec::new(),
         hits_omitted: false,
     };
-    let syntax = source_type(path);
+    let syntax = declaration_source_type(path);
     if syntax.is_none() && !is_python(path) {
         return unresolved("unsupported declaration source");
     }
@@ -240,7 +246,7 @@ pub(crate) fn search(
         if include.is_some_and(|pattern| !pattern.is_match(&path)) {
             continue;
         }
-        let syntax = source_type(&path);
+        let syntax = declaration_source_type(&path);
         if syntax.is_none() && !is_python(&path) {
             continue;
         }

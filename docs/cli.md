@@ -4,11 +4,11 @@ Run `astrograph --version` to print the installed version. `search`, `occurrence
 
 | Command | Arguments and result |
 | --- | --- |
-| `astrograph search QUERY` | Search the checkout for keywords or identifiers. Quote a query containing spaces. Use `--mode declarations` for an exact TS/TSX or Python declared name, or `--mode symbols` to rank partial names in that declaration scope (current source build). |
-| `astrograph prepare-index` | Prepare the bounded current TypeScript and Python declaration cache for one checkout. Reports `written`, `reused`, `unprepared`, and complete or partial coverage. |
+| `astrograph search QUERY` | Search the checkout for keywords or identifiers. Quote a query containing spaces. Use `--mode declarations` for an exact registered JavaScript, TypeScript or Python declared name, or `--mode symbols` to rank partial names in that declaration scope (current source build). |
+| `astrograph prepare-index` | Prepare the bounded current JavaScript, TypeScript and Python declaration cache for one checkout. Reports `written`, `reused`, `unprepared`, and complete or partial coverage. |
 | `astrograph occurrences PATH SYMBOL` | Find case-sensitive literal matches for `SYMBOL` in the file at `PATH`, relative to the checkout root. |
 | `astrograph follow-import PATH NAME` | Resolve a local TypeScript import in `PATH`. Use the name bound in that file, including its alias if it has one. A resolved result includes the import and destination. One supported explicit relative TypeScript re-export also returns its exact intermediate source. An unresolved result includes a reason. |
-| `astrograph find-declaration PATH NAME` | Find a case-sensitive declared source name in one literal TS/TSX or Python path. Available in a [current source build](development.md). |
+| `astrograph find-declaration PATH NAME` | Find a case-sensitive declared source name in one literal JavaScript, TypeScript or Python path. Available in a [current source build](development.md). |
 | `astrograph find-call-impact TARGET` | Discover upstream callers within two verified JS/TS calls of one current function symbol ID. Available in a [current source build](development.md). |
 | `astrograph direct-callees SYMBOL` | Discover verified direct callees of a current function symbol ID, including exact call-site and destination evidence. Resolved callee rows may include a `selection`; pass it verbatim to continue through that exact declaration. For an exact declaration selection, pass the `member_target.symbol_id` returned by `read-source`. Available in a [current source build](development.md). |
 | `astrograph trace-call-path SOURCE TARGET` | Trace a shortest verified JS/TS call path between function symbol IDs. Available in a [current source build](development.md). |
@@ -64,7 +64,7 @@ Each retrieval command prints one JSON object. Search and occurrences return `hi
 
 `astrograph search settleOrder --mode declarations` and MCP
 `search_code({"query":"settleOrder","mode":"declarations"})` share the checkout-wide
-TS/TSX extractor and Python outline traversal. Python supports module-level functions
+registered JavaScript and TypeScript extractor and Python outline traversal. Python supports module-level functions
 and classes and direct named methods, including decorated and async definitions.
 Python methods include a `parent` class name; nested definitions are excluded.
 Matches sort by relative path, then declaration byte offset,

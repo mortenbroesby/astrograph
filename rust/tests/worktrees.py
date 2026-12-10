@@ -1905,6 +1905,105 @@ class WorktreeSearchTests(unittest.TestCase):
             self.assertLessEqual(len(json.dumps(shorter, ensure_ascii=False, separators=(",", ":")).encode()),
                                  exact_wire - 1)
 
+    def test_javascript_declaration_discovery(self):
+        source = b"// caf\xc3\xa9\nexport function renderPreview(flags) {\n  return flags.preview;\n}\n"
+        for root in (self.left, self.right):
+            (root / "preview.js").write_bytes(source)
+            (root / "caller.ts").write_text("renderPreview({ preview: true });\n")
+
+        def cli(root, name, mode="declarations"):
+            return json.loads(subprocess.check_output([
+                self.binary, "search", name, "--mode", mode, "--root", root,
+            ], timeout=15))
+
+        with Stdio(self.binary, self.left) as server:
+            exact = cli(self.left, "renderPreview")
+            wire = server.result("search_code", {
+                "query": "renderPreview", "mode": "declarations",
+            })["structuredContent"]
+            self.assertEqual(exact, wire)
+            self.assertEqual(exact["match_count"], 1)
+            hit, = exact["hits"]
+            self.assertEqual(hit["path"], "preview.js")
+            self.assertEqual(source[hit["start_byte"]:hit["end_byte"]],
+                             hit["excerpt"].encode())
+            ranked = cli(self.left, "preview", mode="symbols")
+            self.assertEqual([row["path"] for row in ranked["hits"]], ["preview.js"])
+            lookup = json.loads(subprocess.check_output([
+                self.binary, "find-declaration", "preview.js", "renderPreview",
+                "--root", self.left,
+            ], timeout=15))
+            self.assertEqual(lookup["status"], "resolved")
+            self.assertEqual(lookup["hits"], [hit])
+            mcp_lookup = server.call("find_declaration", {
+                "path": "preview.js", "name": "renderPreview",
+            })
+            self.assertEqual(mcp_lookup, lookup)
+
+            selected = server.result("search_code", {
+                "query": "renderPreview", "mode": "selections", "limit": 1,
+            })["structuredContent"]["hits"][0]
+            self.assertEqual(server.call("read_selected", {"handle": selected["handle"]})["status"],
+                             "current")
+            (self.left / "decoy.js").write_text("function renderPreview() { return false; }\n")
+            (self.left / "preview.js").rename(self.left / "moved.js")
+            moved = (self.left / "moved.js").read_bytes().replace(b"renderPreview", b"renderWorkspacePreview")
+            (self.left / "moved.js").write_bytes(moved)
+            self.assertEqual(server.call("read_selected", {"handle": selected["handle"]})["status"],
+                             "stale")
+            old = server.result("search_code", {
+                "query": "renderPreview", "mode": "declarations",
+            })["structuredContent"]
+            self.assertEqual([row["path"] for row in old["hits"]], ["decoy.js"])
+            fresh = server.call("find_declaration", {
+                "path": "moved.js", "name": "renderWorkspacePreview",
+            })
+            self.assertEqual(fresh["status"], "resolved")
+            self.assertEqual(fresh["hits"][0]["excerpt"].encode(),
+                             moved[fresh["hits"][0]["start_byte"]:fresh["hits"][0]["end_byte"]])
+
+        self.assertEqual(cli(self.right, "renderPreview")["hits"][0]["path"], "preview.js")
+
+    def test_javascript_index_uses_grammar_specific_cache_records(self):
+        root = self.left / "grammar-cache"
+        root.mkdir()
+        identical = b"interface Config {}\n"
+        (root / "same.js").write_bytes(identical)
+        (root / "same.ts").write_bytes(identical)
+        cache = self.left.with_name("javascript-grammar-cache")
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE="0", ASTROGRAPH_CACHE_DIR=str(cache),
+                   ASTROGRAPH_INDEX_STATS="1")
+        prepared = subprocess.run([self.binary, "prepare-index", "--root", root],
+                                  capture_output=True, text=True, check=True, env=env, timeout=15)
+        value = json.loads(prepared.stdout)
+        self.assertEqual((value["written"], value["unprepared"]), (1, 1))
+        with closing(sqlite3.connect(cache / "declarations-v1.sqlite3")) as connection:
+            self.assertEqual(connection.execute("SELECT count(*) FROM declarations").fetchone(), (1,))
+        result = subprocess.run([self.binary, "search", "Config", "--mode", "declarations",
+                                 "--root", root], capture_output=True, text=True, check=True, env=env)
+        self.assertIn("parsed=1 reused=1", result.stderr)
+        hits = json.loads(result.stdout)["hits"]
+        self.assertEqual([hit["path"] for hit in hits], ["same.ts"])
+
+        roots = {}
+        for suffix, extension in (("js", "js"), ("ts", "ts")):
+            path = self.left / f"grammar-cache-{suffix}"
+            path.mkdir()
+            (path / f"same.{extension}").write_bytes(identical)
+            roots[suffix] = path
+        for order in (("js", "ts"), ("ts", "js")):
+            ordered_cache = self.left.with_name("grammar-order-" + "-".join(order))
+            for suffix in order:
+                prepared = subprocess.run(
+                    [self.binary, "prepare-index", "--root", roots[suffix]],
+                    capture_output=True, text=True, check=True,
+                    env=dict(env, ASTROGRAPH_CACHE_DIR=str(ordered_cache)), timeout=15)
+                value = json.loads(prepared.stdout)
+                expected = (0, 1) if suffix == "js" else (1, 0)
+                self.assertEqual((value["written"], value["unprepared"]), expected)
+            with closing(sqlite3.connect(ordered_cache / "declarations-v1.sqlite3")) as connection:
+                self.assertEqual(connection.execute("SELECT count(*) FROM declarations").fetchone(), (1,))
+
     def test_declaration_limits_and_read_denial(self):
         def both(server, path):
             mcp = server.call("find_declaration", dict(path=path, name="load"))

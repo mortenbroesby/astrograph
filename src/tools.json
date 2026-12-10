@@ -7,7 +7,7 @@
       "openWorldHint": false,
       "idempotentHint": false
     },
-    "description": "Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets. Declaration mode finds exact TS/TSX names or Python top-level functions/classes and direct named class methods with parent class names; nested Python definitions are excluded. If a result locates the component but misses the control, use occurrences in that path to find its label or handler.",
+    "description": "Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets. Declaration mode finds exact JavaScript, TypeScript or Python declarations within the registered extractor subset; Python direct named class methods include parent class names and nested Python definitions are excluded. If a result locates the component but misses the control, use occurrences in that path to find its label or handler.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -26,7 +26,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 512,
-          "description": "Optional checkout-relative glob, such as **/*.py or **/Dockerfile. Selects eligible text sources for lexical search or narrows supported TypeScript and Python declaration sources. Ignore rules still apply."
+          "description": "Optional checkout-relative glob, such as **/*.py or **/Dockerfile. Selects eligible text sources for lexical search or narrows supported JavaScript, TypeScript and Python declaration sources. Ignore rules still apply."
         },
         "mode": {
           "type": "string",
@@ -38,7 +38,7 @@
             "occurrences"
           ],
           "default": "lexical",
-          "description": "Use declarations with an exact source name or symbols for ranked partial-name discovery over TS/TSX definitions and Python top-level functions/classes and direct named class methods. Python methods include parent class names; nested Python definitions are excluded. Selections returns compact handles for later read_selected verification. Lexical searches by keywords; occurrences finds case-sensitive literal sites in one path."
+          "description": "Use declarations with an exact source name or symbols for ranked partial-name discovery over registered JavaScript and TypeScript definitions plus Python top-level functions/classes and direct named class methods. Python methods include parent class names; nested Python definitions are excluded. Selections returns compact handles for later read_selected verification. Lexical searches by keywords; occurrences finds case-sensitive literal sites in one path."
         },
         "format": {
           "type": "string",
@@ -255,7 +255,7 @@
       "openWorldHint": false,
       "idempotentHint": true
     },
-    "description": "Find a case-sensitive declared source name in one literal checkout-relative TS/TSX or Python file. Python supports top-level functions/classes and direct named class methods with parent class names; nested Python definitions are excluded. Returns current exact source, missing, ambiguous or unresolved within the existing declaration extractor scope. Counts survive bounded evidence omissions.",
+    "description": "Find a case-sensitive declared source name in one literal checkout-relative JavaScript, TypeScript or Python file within the registered extractor subset. Python supports top-level functions/classes and direct named class methods with parent class names; nested Python definitions are excluded. Returns current exact source, missing, ambiguous or unresolved within the existing declaration extractor scope. Counts survive bounded evidence omissions.",
     "inputSchema": {
       "type": "object",
       "properties": {
