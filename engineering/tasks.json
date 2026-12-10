@@ -5040,11 +5040,11 @@
       "Document and run the locked-installed replay and independent negative control. Check exact-head CI before integration."
     ],
     "specs": [
-      "openspec/changes/continue-from-verified-callee-destination/proposal.md",
-      "openspec/changes/continue-from-verified-callee-destination/design.md",
-      "openspec/changes/continue-from-verified-callee-destination/tasks.md",
-      "openspec/changes/continue-from-verified-callee-destination/specs/direct-callees/spec.md",
-      "openspec/changes/continue-from-verified-callee-destination/baseline.json",
+      "openspec/changes/archive/2026-12-10-continue-from-verified-callee-destination/proposal.md",
+      "openspec/changes/archive/2026-12-10-continue-from-verified-callee-destination/design.md",
+      "openspec/changes/archive/2026-12-10-continue-from-verified-callee-destination/tasks.md",
+      "openspec/changes/archive/2026-12-10-continue-from-verified-callee-destination/specs/direct-callees/spec.md",
+      "openspec/changes/archive/2026-12-10-continue-from-verified-callee-destination/baseline.json",
       "openspec/changes/archive/2026-12-10-cite-verified-static-controls/baseline.json"
     ],
     "write_roots": [
@@ -5078,13 +5078,13 @@
       "Reproduce the pinned previous CLI payload cap and the MCP serialized envelope boundary. Preserve the prior source and relationship evidence at both limits by withholding optional selections when needed, and retain the established response when the prior evidence itself cannot fit. Pass the locked-installed exact candidate replay, coordinate negative control and exact-head CI before integration."
     ],
     "specs": [
-      "openspec/changes/continue-from-verified-callee-destination/proposal.md",
-      "openspec/changes/continue-from-verified-callee-destination/design.md",
-      "openspec/changes/continue-from-verified-callee-destination/tasks.md",
-      "openspec/changes/continue-from-verified-callee-destination/specs/direct-callees/spec.md",
-      "openspec/changes/continue-from-verified-callee-destination/baseline.json",
+      "openspec/changes/archive/2026-12-10-continue-from-verified-callee-destination/proposal.md",
+      "openspec/changes/archive/2026-12-10-continue-from-verified-callee-destination/design.md",
+      "openspec/changes/archive/2026-12-10-continue-from-verified-callee-destination/tasks.md",
+      "openspec/changes/archive/2026-12-10-continue-from-verified-callee-destination/specs/direct-callees/spec.md",
+      "openspec/changes/archive/2026-12-10-continue-from-verified-callee-destination/baseline.json",
       "openspec/changes/archive/2026-12-10-cite-verified-static-controls/baseline.json",
-      "openspec/changes/continue-from-verified-callee-destination/budget-baseline.json"
+      "openspec/changes/archive/2026-12-10-continue-from-verified-callee-destination/budget-baseline.json"
     ],
     "write_roots": [
       "src/call_hierarchy.rs",
@@ -5104,5 +5104,44 @@
       "candidate": "51ade3d1853099c247233926ad59d90cc0de95b6",
       "pr": 609
     }
+  },
+  {
+    "id": "retain-exact-handler-member-with-optional-focus",
+    "status": "approved",
+    "depends_on": [
+      "preserve-evidence-with-callee-selection",
+      "ship-static-control-citations",
+      "select-exact-callee-declaration"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Follow the active Restart command and its released input in the retained handler",
+      "observed_gap": "Both pinned Frontend Lab variants lose the exact returned command ID when an optional canvas focus follows the direct call. Replacing only focus with whitespace restores the exact active command and release evidence.",
+      "developer_benefit": "Continue from the actual control to its verified held-input action while inspecting the complete current handler.",
+      "priority": "P0 grounded navigation under #458. The ordinary answer citation acceptance remains separate."
+    },
+    "goal": "Preserve the exact direct returned-member selection in a verified handler with a following optional static nested member call through the same unwritten receiver.",
+    "acceptance": [
+      "Reproduce the tracked synthetic and retained Frontend Lab original and retargeted fixtures. At the existing bounded CLI and MCP range sizes, return the exact current active command selection while the focus call remains present, then follow that selection to the labelled held-input release with exact source evidence.",
+      "Preserve the original checkout after retargeting a linked checkout. Reject ambiguous direct members, computed calls, receiver writes and unsupported cases. Preserve tight-budget fallback and existing handler/import/return evidence.",
+      "Verify the locked-installed candidate, shifted-coordinate negative control and exact-head CI before integration."
+    ],
+    "specs": [
+      "openspec/changes/retain-exact-handler-member-with-optional-focus/proposal.md",
+      "openspec/changes/retain-exact-handler-member-with-optional-focus/design.md",
+      "openspec/changes/retain-exact-handler-member-with-optional-focus/tasks.md",
+      "openspec/changes/retain-exact-handler-member-with-optional-focus/specs/source-range/spec.md",
+      "openspec/changes/retain-exact-handler-member-with-optional-focus/baseline.json",
+      "openspec/changes/archive/2026-12-10-cite-verified-static-controls/baseline.json"
+    ],
+    "write_roots": [
+      "src/control_source.rs",
+      "docs/cli.md",
+      "docs/retrieval.md",
+      "tests/test_control_source_continuation.py",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
