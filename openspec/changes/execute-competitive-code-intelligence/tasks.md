@@ -40,7 +40,8 @@ As a developer investigating Restart, I can follow the button to its handler, re
 - [x] 3.16 Show exact citations for the verified Restart relationship without losing earlier evidence at its budget. [Merged proof](../archive/2026-12-06-render-verified-handler-citations/tasks.md)
 - [x] 3.17 Check the three ordinary acceptance slots against the merged citation labels. Original Restart verified 3/6 and Bass 4/5. Edited Restart exact coverage remains unresolved. All required source reached the agents. The journey in 3.3 stays open. [Merged acceptance #533](https://github.com/mortenbroesby/astrograph/pull/533)
 
-- [ ] Use the exact handler member returned by CLI source reading to discover its verified direct call and held-input helper on both Restart checkouts. [Delivery tasks](../expose-verified-cli-callees/tasks.md)
+- [x] Use the exact handler member returned by CLI source reading to discover its verified direct call and held-input helper on both Restart checkouts. [Merged replay](../archive/2026-12-10-expose-verified-cli-callees/tasks.md)
+- [ ] Continue from the verified helper into its outgoing calls when a different scope declares the same name. [Delivery tasks](../continue-from-verified-callee-destination/tasks.md)
 
 ## 4. Read the implementation in a bounded excerpt
 
