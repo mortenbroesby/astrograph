@@ -64,7 +64,7 @@ Each retrieval command prints one JSON object. Search and occurrences return `hi
 
 `astrograph search settleOrder --mode declarations` and MCP
 `search_code({"query":"settleOrder","mode":"declarations"})` share the checkout-wide
-TS/TSX extractor and Python outline traversal. Python supports module-level functions
+registered JavaScript and TypeScript extractor and Python outline traversal. Python supports module-level functions
 and classes and direct named methods, including decorated and async definitions.
 Python methods include a `parent` class name; nested definitions are excluded.
 Matches sort by relative path, then declaration byte offset,

@@ -108,8 +108,22 @@ def replay_registered_declaration_modes(producer, candidate, root):
                            else server.call(tool, arguments))
                     assert cli == mcp, (path, tool, binary, cli, mcp)
                     results.append(cli)
-                assert results[0] == results[1], (path, tool, *results)
-                value = results[1]
+                predecessor, value = results
+                new_js_discovery = stem.lower() in ('.js', '.jsx', '.mjs', '.cjs') and tool in (
+                    'find_declaration', 'search_code',
+                )
+                if new_js_discovery:
+                    # The predecessor exposed JS outlines but did not search JS declarations.
+                    assert not predecessor['hits'], (path, tool, predecessor)
+                    outline = outcomes['outline_file']
+                    fields = ('path', 'start_byte', 'end_byte', 'start_line', 'end_line')
+                    expected = [tuple(row[key] for key in fields)
+                                for row in outline['entries'] if row['name'] == 'known']
+                    actual = [tuple(row[key] for key in fields) for row in value['hits']]
+                    assert actual == expected, (path, tool, expected, actual)
+                    assert value['source_coverage'] == outline['source_coverage'], (path, tool, value)
+                else:
+                    assert predecessor == value, (path, tool, predecessor, value)
                 for row in value.get('hits', []):
                     start, end = row['start_byte'], row['end_byte']
                     assert row['path'] == path and source[start:end] == row['excerpt'].encode(), row
