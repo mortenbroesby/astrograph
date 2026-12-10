@@ -26,7 +26,7 @@ For each trial, identify where required evidence stopped contributing to the out
 
 ## Where we are
 
-[Lexical source search](../src/search.rs) already searches Python, Rust, Go, and other source formats. The current [declaration and selection path](../src/declarations.rs) supports TypeScript. Verified callers support the JS and TS subset documented in the capability inventory. A [local index](../src/index.rs) reuses work across sessions.
+[Lexical source search](../src/search.rs) already searches Python, Rust, Go, and other source formats. The current [declaration and selection path](../src/declarations.rs) supports registered JavaScript and TypeScript declarations and the documented Python subset. Verified callers support the JS and TS subset documented in the capability inventory. A [local index](../src/index.rs) reuses work across sessions.
 
 Astrograph can now follow a TypeScript handler from its use site to a directly imported declaration. It checks which binding is active, including when a component parameter shadows the import. The remaining cross-file problem is getting from a developer’s question to a complete, cited answer in ordinary Codex. [Use-site navigation](https://github.com/mortenbroesby/astrograph/pull/425) · [Oxc binding results](../benchmarks/declaration-trial/oxc-bindings.md)
 

@@ -26,10 +26,10 @@
 
 [Budget-first source range acceptance](../bound-source-before-relationships/tasks.md)
 
-- [ ] Follow the selected source to a verified destination in both a UI and a non-UI workflow. Keep ordinary source reads useful on their own.
-- [ ] Test moved imports, ambiguous bindings and unavailable evidence under the same response cap.
-- [ ] Decide whether the shared result covers the user need behind #618. Preserve or retire that draft with an evidence link.
-- [ ] Merge the shared retrieval change and record the installed replay. Update the existing jCodeMunch feature inventory with supported workflows and explicit coverage gaps. Close the frontend milestone when all four stories have merged evidence.
+- [x] Follow the selected source to a verified destination in both a UI and a non-UI workflow. Keep ordinary source reads useful on their own.
+- [x] Test moved imports, ambiguous bindings and unavailable evidence under the same response cap.
+- [x] Decide whether the shared result covers the user need behind #618. Preserve or retire that draft with an evidence link.
+- [x] Merge the shared retrieval change and record the installed replay. Update the existing jCodeMunch feature inventory with supported workflows and explicit coverage gaps. Close the frontend milestone when all four stories have merged evidence.
 
 ## 2. .NET milestone
 
