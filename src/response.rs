@@ -5,7 +5,7 @@ use std::io;
 // Fits an empty hit array together with both the partial-coverage and truncation notices.
 pub(super) const MIN_RESULT_BYTES: u32 = 320;
 
-fn fits(result: &Value, max_bytes: Option<u32>) -> bool {
+pub(crate) fn fits(result: &Value, max_bytes: Option<u32>) -> bool {
     max_bytes.is_none_or(|budget| result.to_string().len() <= budget as usize)
 }
 

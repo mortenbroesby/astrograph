@@ -33,6 +33,7 @@ pub(crate) fn read(
     first: usize,
     last: usize,
     include: Option<&GlobMatcher>,
+    base_fits: impl Fn(&Value) -> bool,
 ) -> Value {
     let unresolved = |reason| json!({"status": "unresolved", "reason": reason});
     if first == 0 || last < first {
@@ -91,9 +92,60 @@ pub(crate) fn read(
         "end_byte": end,
         "excerpt": &source[start..end],
     });
-    let connections = control_source::range_connections(root, path, &source, start..end);
-    if !connections.is_empty() {
-        value["verified_handlers"] = json!(connections);
+    // Relationship analysis can open and parse the caller and its destinations.
+    // Admit the exact source through the adapter's real encoder first; the
+    // response layer will perform the same check again after enrichment.
+    if base_fits(&value) {
+        let connections = control_source::range_connections(root, path, &source, start..end);
+        if !connections.is_empty() {
+            value["verified_handlers"] = json!(connections);
+        }
     }
     value
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn oversized_base_does_not_parse_optional_relationships() -> std::io::Result<()> {
+        let root = std::env::temp_dir().join(format!(
+            "astrograph-source-range-budget-{}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&root)?;
+        std::fs::create_dir(root.join(".git"))?;
+        let root = root.canonicalize()?;
+        let path = Path::new("panel.tsx");
+        let source = format!(
+            "import {{ controls }} from './active';\n// {}\nfunction Panel() {{ const ui = controls(); return <button onClick={{() => ui.act()}}/>; }}\n",
+            "x".repeat(400)
+        );
+        std::fs::write(
+            root.join("active.ts"),
+            "export function controls() { return { act }; }",
+        )?;
+        std::fs::write(root.join(path), source)?;
+
+        crate::local_import::reset_test_parse_counts();
+        let value = read(&root, path, 1, 3, None, |value| {
+            crate::response::fits(value, Some(320))
+        });
+
+        assert_eq!(value["status"], "current");
+        assert_eq!(crate::local_import::test_parse_count(path), 0);
+
+        crate::local_import::reset_test_parse_counts();
+        let value = read(&root, path, 1, 3, None, |value| {
+            crate::response::fits(
+                &json!({"content":[{"type":"text","text":value.to_string()}]}),
+                Some(320),
+            )
+        });
+        assert_eq!(value["status"], "current");
+        assert_eq!(crate::local_import::test_parse_count(path), 0);
+        std::fs::remove_dir_all(root)?;
+        Ok(())
+    }
 }

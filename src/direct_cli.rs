@@ -352,7 +352,9 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
             }
             text(path.as_os_str(), "source path")?;
             let include = compile_include(include.as_deref())?;
-            let value = source_range::read(&root, &path, first, last, include.as_ref());
+            let value = source_range::read(&root, &path, first, last, include.as_ref(), |value| {
+                response::fits(value, budget)
+            });
             response::direct_evidence_result(value, budget)
         }
         Retrieval::FollowImport { path, name } => {

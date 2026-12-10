@@ -201,6 +201,12 @@ impl Session {
                     line("start_line")?,
                     line("end_line")?,
                     include.as_ref(),
+                    |value| {
+                        response::fits(
+                            &json!({"content":[{"type":"text","text":value.to_string()}]}),
+                            budget,
+                        )
+                    },
                 );
                 response::evidence_result(value, budget)
             }
