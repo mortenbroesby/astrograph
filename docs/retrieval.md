@@ -156,6 +156,10 @@ by nested functions are excluded. Member dispatch, mutable bindings, ambiguous
 imports and unavailable destinations remain unresolved; this is static evidence,
 not proof that a call executes. Selection by name must identify one function.
 
+The CLI equivalent is `direct-callees SYMBOL`, using the active checkout selected
+by `--root`; pass `member_target.symbol_id` from `read-source` verbatim to retain
+an exact declaration selection.
+
 Hierarchy queries read current source and recheck analysed files before returning.
 Outgoing queries analyze the selected file and its candidate destinations.
 Retargeting an import changes only that checkout's result. The existing bounds

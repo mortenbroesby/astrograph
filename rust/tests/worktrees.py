@@ -389,6 +389,12 @@ class WorktreeSearchTests(unittest.TestCase):
                     self.binary, 'read-source', 'panel.tsx', '2', '12', '--root', root,
                     '--max-result-bytes', '4000']))
                 self.assertEqual(cli, value)
+                selected = value['verified_handlers'][0]['member_target']['symbol_id']
+                direct = json.loads(subprocess.check_output([
+                    self.binary, 'direct-callees', selected, '--root', root]))
+                expected = server.call('get_call_hierarchy', dict(
+                    repo=str(root), symbol_id=selected, direction='callees', depth=1))
+                self.assertEqual(direct, expected)
 
             prior = deepcopy(value)
             prior['verified_handlers'][0]['citations'].pop('control')
@@ -398,6 +404,16 @@ class WorktreeSearchTests(unittest.TestCase):
                 ensure_ascii=False, separators=(',', ':')).encode())
             bounded = right.call('read_source', dict(args, max_result_bytes=old_mcp_size))
             self.assertEqual(bounded, prior)
+            old_selection = value['verified_handlers'][0]['member_target']['symbol_id']
+            active = (self.right / 'active.ts').read_text(encoding='utf-8')
+            (self.right / 'active.ts').write_text(active.replace('released', 'released!'),
+                                                  encoding='utf-8')
+            stale = subprocess.run([
+                self.binary, 'direct-callees', old_selection, '--root', self.right,
+            ], capture_output=True)
+            self.assertEqual(stale.returncode, 2)
+            self.assertIn(b'stale', stale.stderr)
+            (self.right / 'active.ts').write_text(active, encoding='utf-8')
 
             clipped = left.call('read_source', dict(args, end_line=8))
             self.assertNotIn('control', clipped['verified_handlers'][0])
@@ -621,6 +637,10 @@ class WorktreeSearchTests(unittest.TestCase):
         def outgoing(server, root, selection, call, declaration):
             result = server.call('get_call_hierarchy', dict(repo=str(root),
                 symbol_id=selection['symbol_id'], direction='callees'))
+            cli = json.loads(subprocess.check_output([
+                self.binary, 'direct-callees', selection['symbol_id'], '--root', root,
+            ], timeout=15))
+            self.assertEqual(cli, result)
             self.assertEqual(result['call_count'], 1)
             row = result['callees'][0]
             self.assertEqual(row['status'], 'resolved')
@@ -655,6 +675,12 @@ class WorktreeSearchTests(unittest.TestCase):
                 right.call('get_call_hierarchy', dict(args, symbol_id=original['symbol_id']))
             baseline = outgoing(left, self.left, original, 'release()', "function release() { return 'actual'; }")
             outgoing(right, self.right, old, 'release()', "function release() { return 'actual'; }")
+            bounded = subprocess.check_output([
+                self.binary, 'direct-callees', original['symbol_id'], '--root', self.left,
+                '--max-result-bytes', '320',
+            ], timeout=15)
+            self.assertLessEqual(len(bounded.rstrip(b'\n')), 320)
+            self.assertTrue(json.loads(bounded)['budget_truncated'])
             edited = source.replace('return release();', 'return revised();')
             self.assertEqual(len(source.encode()), len(edited.encode()))
             (self.right / 'active.ts').write_bytes(edited.encode())
@@ -800,6 +826,11 @@ class WorktreeSearchTests(unittest.TestCase):
         def check(server, root, destination, declaration):
             result = server.call("get_call_hierarchy", dict(repo=str(root),
                 symbol_id="ui.ts::selected#function", direction="callees", depth=1))
+            cli = json.loads(subprocess.check_output([
+                self.binary, "direct-callees", "ui.ts::selected#function",
+                "--root", root,
+            ], timeout=15))
+            self.assertEqual(cli, result)
             self.assertEqual(result["coverage"], "supported_subset")
             endpoint(result["source"], root, "ui.ts", selected)
             rows = result["callees"]

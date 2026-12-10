@@ -44,6 +44,7 @@ fn main() -> ExitCode {
                 | "compare-call-chain"
                 | "changed-symbols"
                 | "find-call-impact"
+                | "direct-callees"
                 | "prepare-index"),
             ),
             rest,
