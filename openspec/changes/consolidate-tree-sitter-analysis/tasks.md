@@ -18,9 +18,9 @@
 
 [JavaScript discovery acceptance](../discover-frontend-javascript-symbols/tasks.md)
 
-- [ ] Pin the same discovery and source-opening task in a TypeScript module and a JavaScript module. Check JS exact and ranked symbol lookup against the existing outline coverage.
-- [ ] Carry each result unchanged into the exact source read in CLI and MCP. After a rename or move, confirm that a stale selection is rejected and a fresh selection opens the new source.
-- [ ] Close the demonstrated JS discovery or source-handoff gap. Merge and record the installed replay.
+- [x] Pin the same discovery and source-opening task in a TypeScript module and a JavaScript module. Check JS exact and ranked symbol lookup against the existing outline coverage.
+- [x] Carry each result unchanged into the exact source read in CLI and MCP. After a rename or move, confirm that a stale selection is rejected and a fresh selection opens the new source.
+- [x] Close the demonstrated JS discovery or source-handoff gap. Merge and record the installed replay.
 
 ### Story 1.4 — Continue into verified relationships
 
