@@ -217,6 +217,11 @@ active checkout supplies both the installed link and the current manifest.
 An unavailable link, external or ambiguous target, conditional or wildcard
 map, or unsupported destination remains unresolved.
 
+`find-call-impact` and MCP `find_call_impact` use the same verified workspace
+export resolution in reverse. Each complete workspace hop carries the exact
+call, declaration and `package_export` manifest evidence, and a retargeted
+manifest affects only the checkout where it changed.
+
 ### Comparing a verified call chain
 
 `compare-call-chain PATH ENTRY` (MCP `compare_call_chain`) compares a uniquely

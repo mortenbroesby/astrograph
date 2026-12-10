@@ -2,9 +2,9 @@
 use super::*;
 
 const IMPACT_LIMITS: &[&str] = &[
-    "Supported JS/TS named functions, direct identifier calls, immutable aliases and direct relative named imports; no runtime execution proof",
+    "Supported JS/TS named functions, direct identifier calls, immutable aliases, direct relative named imports and verified literal local workspace exports; no runtime execution proof",
     "One shortest route per caller, excluding the target; depth 1–2 (default 2); breadth-first order, ties by caller path, declaration span and call offset while walking upstream",
-    "Shared hierarchy bounds: 512 KiB per file, 2000 eligible files, 16 MiB source, 4 million AST visits, 16384 candidate edges, 1 MiB labels, 16 importer config directories, 32768 import directory entries",
+    "Shared hierarchy bounds: 512 KiB per file, 2000 eligible files, 16 MiB source, 4 million AST visits, 16384 candidate edges, 1 MiB labels, 16 importer config directories, 32768 import directory entries, 64 workspace export lookups",
     "256 KiB combined route source evidence; default 16384 serialized bytes, hard maximum 1 MiB including MCP escaping; limits omit whole routes",
     "Exact live snapshots reused per request and rechecked before publication; unsupported or unavailable relationships make coverage partial",
 ];
@@ -65,7 +65,10 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         budget: ScanBudget::new(),
         bytes: 0,
     };
+    query.budget.follow_packages = true;
+    query.budget.continue_relative_after_package_cap = true;
     // Resolve the target before unrelated files can consume the shared budget.
+    let mut package_proofs = BTreeMap::new();
     let selected = query.selection(target)?;
     if let Some(selected) = selected {
         for path in query.paths.clone() {
@@ -74,7 +77,7 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
                 break;
             }
         }
-        value = upstream(&query, selected, depth);
+        value = upstream(&query, selected, depth, &mut package_proofs);
     } else {
         partial(
             &mut value,
@@ -89,7 +92,11 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
             "some source files are unavailable or unsupported",
         );
     }
-    if !query.current() {
+    if !query.current()
+        || package_proofs
+            .values()
+            .any(|package| !package.still_current(query.root))
+    {
         // None of the previously verified routes can be published after a race.
         value = empty(depth);
         partial(&mut value, "source changed during impact lookup; retry");
@@ -116,7 +123,15 @@ struct Incoming {
     edge: usize,
 }
 
-fn upstream(query: &Query<'_>, selected: Key, depth: usize) -> Value {
+fn upstream<'a>(
+    query: &'a Query<'_>,
+    selected: Key,
+    depth: usize,
+    package_proofs: &mut BTreeMap<
+        *const local_import::PackageTarget,
+        &'a local_import::PackageTarget,
+    >,
+) -> Value {
     let mut value = empty(depth);
     let mut incoming: BTreeMap<Key, Vec<Incoming>> = BTreeMap::new();
     let mut unresolved = 0;
@@ -220,17 +235,33 @@ fn upstream(query: &Query<'_>, selected: Key, depth: usize) -> Value {
                 let destination = &nodes[parent].key;
                 let file = &query.files[&source.path];
                 let call = file.edges[edge_index].call;
+                let package = file.edges[edge_index]
+                    .target
+                    .as_ref()
+                    .and_then(|target| target.package.as_deref());
                 route_bytes += (source.end - source.start) as usize
                     + (destination.end - destination.start) as usize
                     + call.size() as usize;
+                if let Some(package) = package {
+                    route_bytes += package.export_span.size() as usize;
+                }
                 if source_bytes + route_bytes > 256 * 1024 {
                     partial(&mut value, "impact source evidence exceeds 256 KiB");
                     value["callers"] = json!(routes);
                     return value;
                 }
-                route.push(json!({"source_id":query.id(source), "destination_id":query.id(destination),
+                let mut hop = json!({"source_id":query.id(source), "destination_id":query.id(destination),
                     "source":query.endpoint(source), "call_site":local_import::endpoint(&source.path, &file.source, call),
-                    "destination":query.endpoint(destination)}));
+                    "destination":query.endpoint(destination)});
+                if let Some(package) = package {
+                    package_proofs.insert(std::ptr::from_ref(package), package);
+                    hop["package_export"] = local_import::endpoint(
+                        &package.manifest,
+                        &package.manifest_source,
+                        package.export_span,
+                    );
+                }
+                route.push(hop);
                 cursor = parent;
             }
             source_bytes += route_bytes;

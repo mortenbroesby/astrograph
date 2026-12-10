@@ -247,6 +247,7 @@ def check_contract(binary):
     }
     impact_tool = actual["schemas"].pop("find_call_impact")
     assert impact_tool["annotations"] == range_tool["annotations"]
+    assert impact_tool["description"] == "Discover upstream JS/TS callers within one or two calls of one exact current function symbol ID. Returns one deterministic shortest route per caller with exact current call-site, declaration and verified literal local workspace manifest evidence. Direct identifiers, immutable aliases, direct relative named imports and supported workspace exports only; no runtime execution proof. Unsupported relationships and analysis or response limits report partial coverage; returned routes remain whole. Open evidence with read_source."
     assert impact_tool["inputSchema"] == {
         "type": "object",
         "properties": {

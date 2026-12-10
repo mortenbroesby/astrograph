@@ -219,12 +219,16 @@ fn add_import(
     if named.is_empty() || !budget.config_allows(file.root, file.path)? {
         return Ok(false);
     }
+    if workspace_import && budget.package_imports == 64 {
+        // Impact can still verify relative edges when workspace lookup is capped.
+        if budget.continue_relative_after_package_cap {
+            return Ok(false);
+        }
+        return Err("caller analysis exceeds 64 local package imports");
+    }
     budget.visit(file.eligible.len())?;
     if workspace_import {
         budget.package_imports += 1;
-        if budget.package_imports > 64 {
-            return Err("caller analysis exceeds 64 local package imports");
-        }
     }
     let Some((destination, unique, package)) =
         import_path(file.root, file.path, &specifier, file.eligible)

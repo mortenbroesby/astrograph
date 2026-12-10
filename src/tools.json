@@ -468,7 +468,7 @@
       "openWorldHint": false,
       "idempotentHint": true
     },
-    "description": "Discover upstream JS/TS callers within one or two calls of one exact current function symbol ID. Returns one deterministic shortest route per caller with exact current call-site and declaration evidence. Direct identifiers, immutable aliases and direct relative named imports only; no runtime execution proof. Unsupported relationships and analysis or response limits report partial coverage; returned routes remain whole. Open evidence with read_source.",
+    "description": "Discover upstream JS/TS callers within one or two calls of one exact current function symbol ID. Returns one deterministic shortest route per caller with exact current call-site, declaration and verified literal local workspace manifest evidence. Direct identifiers, immutable aliases, direct relative named imports and supported workspace exports only; no runtime execution proof. Unsupported relationships and analysis or response limits report partial coverage; returned routes remain whole. Open evidence with read_source.",
     "inputSchema": {
       "type": "object",
       "properties": {
