@@ -5471,11 +5471,11 @@
       "Compare fresh scan with prepared discovery and source evidence after an equal-length C# rename in one linked checkout and verify the other checkout retains its own current evidence. Independently verify the exact candidate and replay the installed merge."
     ],
     "specs": [
-      "openspec/changes/discover-dotnet-csharp-symbols/proposal.md",
-      "openspec/changes/discover-dotnet-csharp-symbols/design.md",
-      "openspec/changes/discover-dotnet-csharp-symbols/tasks.md",
-      "openspec/changes/discover-dotnet-csharp-symbols/baseline.json",
-      "openspec/changes/discover-dotnet-csharp-symbols/specs/declaration-language-support/spec.md"
+      "openspec/changes/archive/2026-12-10-discover-dotnet-csharp-symbols/proposal.md",
+      "openspec/changes/archive/2026-12-10-discover-dotnet-csharp-symbols/design.md",
+      "openspec/changes/archive/2026-12-10-discover-dotnet-csharp-symbols/tasks.md",
+      "openspec/changes/archive/2026-12-10-discover-dotnet-csharp-symbols/baseline.json",
+      "openspec/changes/archive/2026-12-10-discover-dotnet-csharp-symbols/specs/declaration-language-support/spec.md"
     ],
     "write_roots": [
       "Cargo.toml",
@@ -5522,11 +5522,11 @@
       "Compare fresh scan with prepared discovery and source evidence after an equal-length C# rename in one linked checkout and verify the other checkout retains its own current evidence. Independently verify the exact candidate through both public adapters before integration."
     ],
     "specs": [
-      "openspec/changes/discover-dotnet-csharp-symbols/proposal.md",
-      "openspec/changes/discover-dotnet-csharp-symbols/design.md",
-      "openspec/changes/discover-dotnet-csharp-symbols/tasks.md",
-      "openspec/changes/discover-dotnet-csharp-symbols/baseline.json",
-      "openspec/changes/discover-dotnet-csharp-symbols/specs/declaration-language-support/spec.md"
+      "openspec/changes/archive/2026-12-10-discover-dotnet-csharp-symbols/proposal.md",
+      "openspec/changes/archive/2026-12-10-discover-dotnet-csharp-symbols/design.md",
+      "openspec/changes/archive/2026-12-10-discover-dotnet-csharp-symbols/tasks.md",
+      "openspec/changes/archive/2026-12-10-discover-dotnet-csharp-symbols/baseline.json",
+      "openspec/changes/archive/2026-12-10-discover-dotnet-csharp-symbols/specs/declaration-language-support/spec.md"
     ],
     "write_roots": [
       "Cargo.toml",
