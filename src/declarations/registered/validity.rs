@@ -9,8 +9,8 @@ use super::javascript::{
     valid_jsx_hyphenated_name,
 };
 
-/// Tree-sitter accepts these forms without recovery nodes. Reject them where
-/// the previous Oxc declaration parser reported syntax errors.
+/// Check JavaScript and TypeScript syntax constraints that Tree-sitter does
+/// not report as recovery nodes.
 pub(super) fn valid(
     root: Node<'_>,
     source: &str,
@@ -169,7 +169,7 @@ pub(super) fn valid(
             "jsx_element" => syntax.is_jsx() && matching_jsx_tags(node, source),
             "jsx_self_closing_element" => syntax.is_jsx(),
             "function_declaration" | "generator_function_declaration" => {
-                // Oxc rejects implementations with an explicit declare modifier.
+                // An explicitly ambient function may declare a signature without a body.
                 // A declaration-file suffix alone does not trigger this parser check.
                 node.parent()
                     .is_none_or(|parent| parent.kind() != "ambient_declaration")
@@ -300,8 +300,8 @@ fn method_signature_allowed(node: Node<'_>) -> bool {
         while next.is_some_and(|sibling| sibling.is_extra()) {
             next = next.and_then(|sibling| sibling.next_sibling());
         }
-        // Commas can separate type members. The old parser rejects them after
-        // class method signatures but accepts some comma-separated class fields.
+        // Type-member lists can use commas. Reject a comma after a class
+        // method signature; class fields use their own validation.
         return next.is_none_or(|sibling| sibling.kind() != ",");
     }
     true
@@ -741,7 +741,7 @@ fn valid_typescript_specifier(node: Node<'_>, source: &str) -> bool {
         };
         return statement.is_none_or(|parent| !has_child(parent, "type"));
     }
-    // Oxc treats an escaped leading contextual type token as a syntax error.
+    // A leading contextual type token cannot contain an escape.
     // In a quoted name or a non-leading alias, the same decoded text is legal.
     !node.child_by_field_name("name").is_some_and(|name| {
         name.kind() == "identifier"
@@ -1032,8 +1032,8 @@ fn contextual_using_allowed(node: Node<'_>, root: Node<'_>, source: &str, syntax
     let split_binding = source[token.end_byte()..binding.start_byte()]
         .contains(['\n', '\r', '\u{2028}', '\u{2029}']);
     if split_binding {
-        // The newline ends the using statement. In the await form, Oxc
-        // checks the remaining await expression against its original context.
+        // The newline ends the using statement. Check the remaining await
+        // expression against its original context.
         return awaiting.is_none() || await_expression_allowed(statement, root, syntax);
     }
     remaining_initialized

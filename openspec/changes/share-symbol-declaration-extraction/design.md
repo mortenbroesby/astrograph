@@ -1,3 +1,5 @@
+> Migration record. Current builds use registered Tree-sitter declarations and shared binding analysis. [Retirement evidence](../archive/2026-12-07-remove-oxc/tasks.md)
+
 ## Extraction boundary
 
 Keep parser-specific code behind a shared declaration extraction boundary. Have exact symbol search and file and directory outlines use the same classification and traversal for overlapping JavaScript and TypeScript declarations. Reuse Python's existing definition traversal through that boundary. Keep syntax recovery, source identity and per-tool projection explicit. Keep Oxc semantic binding for verified references and call relationships.

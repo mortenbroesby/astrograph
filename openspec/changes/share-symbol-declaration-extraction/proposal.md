@@ -1,3 +1,5 @@
+> Migration record. Current builds use registered Tree-sitter declarations and shared binding analysis. [Retirement evidence](../archive/2026-12-07-remove-oxc/tasks.md)
+
 ## Why
 
 Symbol lookup and file outlines classify overlapping declarations through separate extraction paths. A developer can reach the same definition through either tool. Keeping the common rules in one place makes fixes to source selection easier to apply and verify across both paths.
