@@ -10,7 +10,7 @@ Usage: astrograph COMMAND [OPTIONS]
   search QUERY                  Search source for keywords or identifiers
   occurrences PATH SYMBOL       List case-sensitive literal matches in one file
   follow-import PATH NAME       Resolve a local TypeScript import by its bound name
-  find-declaration PATH NAME    Find an exact declared name in a literal JS/TS or Python path
+  find-declaration PATH NAME    Find an exact declared name in a literal JS/TS, C# or Python path
   find-call-impact TARGET       Find upstream callers within two verified call hops
   direct-callees SYMBOL         Find verified direct callees of a selected function
   trace-call-path SOURCE TARGET Trace a verified JS/TS path between symbol IDs
@@ -18,10 +18,10 @@ Usage: astrograph COMMAND [OPTIONS]
   changed-symbols PATH          Compare named declarations with HEAD
   find-references PATH NAME     Find verified JS/TS uses of a named function
   find-module-importers PATH    Find verified direct importers of a module or workspace export
-  outline-file PATH             Outline JS/TS or Python declarations and class methods
+  outline-file PATH             Outline JS/TS, C# or Python declarations and class methods
   outline-directory PATH        Browse declarations or layout under a directory (root: .)
   read-source PATH FIRST LAST   Read exact source lines by inclusive range (optional --include GLOB)
-  prepare-index                 Prepare current JavaScript, TypeScript and Python declaration records
+  prepare-index                 Prepare current JavaScript, TypeScript, C# and Python declaration records
   serve --root ABS              Start the MCP stdio server
   --version                     Print the version
 
