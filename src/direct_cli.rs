@@ -16,7 +16,7 @@ Usage: astrograph COMMAND [OPTIONS]
   compare-call-chain PATH ENTRY Compare a verified same-file call chain with HEAD
   changed-symbols PATH          Compare named declarations with HEAD
   find-references PATH NAME     Find verified JS/TS uses of a named function
-  find-module-importers PATH    Find verified direct importers of a module
+  find-module-importers PATH    Find verified direct importers of a module or workspace export
   outline-file PATH             Outline JS/TS or Python declarations and class methods
   outline-directory PATH        Browse declarations or layout under a directory (root: .)
   read-source PATH FIRST LAST   Read exact source lines by inclusive range
