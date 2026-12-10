@@ -5,6 +5,9 @@ use std::fs;
 use std::io;
 use std::path::{Component, Path, PathBuf};
 
+#[cfg(test)]
+use std::cell::Cell;
+
 pub(crate) const MAX_EXCERPT: usize = 4096;
 // Unlisted text formats can be selected with the caller's include glob.
 const SOURCE_EXTENSIONS: &[&str] = &[
@@ -14,6 +17,21 @@ const SOURCE_EXTENSIONS: &[&str] = &[
 ];
 const BLOCK: usize = 12;
 const MAX_FILE: usize = 512 * 1024;
+
+#[cfg(test)]
+thread_local! {
+    static PYTHON_PARSE_COUNT: Cell<usize> = const { Cell::new(0) };
+}
+
+fn parse_python(source: &str) -> Option<tree_sitter::Tree> {
+    #[cfg(test)]
+    PYTHON_PARSE_COUNT.with(|count| count.set(count.get() + 1));
+    let mut parser = tree_sitter::Parser::new();
+    parser
+        .set_language(&tree_sitter_python::LANGUAGE.into())
+        .ok()?;
+    parser.parse(source, None)
+}
 
 fn words(text: &str) -> Vec<String> {
     let mut words = Vec::new();
@@ -376,8 +394,21 @@ fn definition_window(source: &str) -> usize {
 
 // Parse the fresh file only after ranking selects a Python passage. The
 // original passage remains the fallback for incomplete or oversized evidence.
+#[cfg(test)]
 fn enclosing_python_function(
     source: &str,
+    start: usize,
+    line_limit: usize,
+    byte_limit: usize,
+    terms: &[&String],
+) -> Option<(usize, std::ops::Range<usize>)> {
+    let syntax = parse_python(source)?;
+    enclosing_python_function_with_tree(source, &syntax, start, line_limit, byte_limit, terms)
+}
+
+fn enclosing_python_function_with_tree(
+    source: &str,
+    syntax: &tree_sitter::Tree,
     start: usize,
     line_limit: usize,
     byte_limit: usize,
@@ -388,11 +419,6 @@ fn enclosing_python_function(
     let anchor = start + line.len() - content.len();
     let width = content.chars().next()?.len_utf8();
 
-    let mut parser = tree_sitter::Parser::new();
-    parser
-        .set_language(&tree_sitter_python::LANGUAGE.into())
-        .ok()?;
-    let syntax = parser.parse(source, None)?;
     let root = syntax.root_node();
     if root.has_error() {
         return None;
@@ -678,12 +704,29 @@ fn assertion_kind(statement: tree_sitter::Node<'_>, source: &str) -> Option<Asse
 // must fit the ranked passage's byte cap and improve distinct query coverage,
 // or complete an overlapping Python condition without losing matched terms.
 // Other ties retain the passage; alternate ties prefer fewer lines, then source order.
+#[cfg(test)]
 fn evidence_window(
     source: &str,
     path: &Path,
     original: std::ops::Range<usize>,
     terms: &[&String],
     query: &str,
+) -> Option<std::ops::Range<usize>> {
+    let syntax = path
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("py"))
+        .then(|| parse_python(source))
+        .flatten();
+    evidence_window_with_tree(source, path, original, terms, query, syntax.as_ref())
+}
+
+fn evidence_window_with_tree(
+    source: &str,
+    path: &Path,
+    original: std::ops::Range<usize>,
+    terms: &[&String],
+    query: &str,
+    python_syntax: Option<&tree_sitter::Tree>,
 ) -> Option<std::ops::Range<usize>> {
     let offsets: Vec<_> = std::iter::once(0)
         .chain(source.match_indices('\n').map(|(i, _)| i + 1))
@@ -719,11 +762,7 @@ fn evidence_window(
         .extension()
         .is_some_and(|ext| ext.eq_ignore_ascii_case("py"))
     {
-        let mut parser = tree_sitter::Parser::new();
-        parser
-            .set_language(&tree_sitter_python::LANGUAGE.into())
-            .ok()?;
-        let syntax = parser.parse(source, None)?;
+        let syntax = python_syntax?;
         if syntax.root_node().has_error() {
             return None;
         }
@@ -1093,41 +1132,58 @@ pub(crate) fn search(
             bytes.start += offset;
             bytes.end = bytes.start + definition_window(&fresh[bytes.start..]);
             b.text = fresh[bytes.clone()].to_owned();
-        } else if prefer_implementation
-            && !prefer_exact_expression
-            && !b.supporting
-            && b.path
-                .extension()
-                .is_some_and(|ext| ext.eq_ignore_ascii_case("py"))
-            && let Some((back, range)) = enclosing_python_function(
-                &fresh,
-                start,
-                b.text.lines().count(),
-                b.text.len(),
-                &terms,
-            )
-            && preserves_matched_terms(&b.text, &fresh[range.clone()], &terms)
-        {
-            b.first -= back;
-            bytes = range;
-            b.text = fresh[bytes.clone()].to_owned();
-        }
-        if definition_line.is_none()
-            && !prefer_exact_expression
-            && let Some(range) = matched_test_assertions(&fresh, &b.path, bytes.clone(), &terms)
-        {
-            b.first = 1 + fresh[..range.start].bytes().filter(|&b| b == b'\n').count();
-            b.text = fresh[range.clone()].to_owned();
-            bytes = range;
-        } else if definition_line.is_none()
-            && prefer_implementation
-            && !prefer_exact_expression
-            && !b.supporting
-            && let Some(range) = evidence_window(&fresh, &b.path, bytes.clone(), &terms, query)
-        {
-            b.first = 1 + fresh[..range.start].bytes().filter(|&b| b == b'\n').count();
-            b.text = fresh[range.clone()].to_owned();
-            bytes = range;
+        } else {
+            let python_syntax = (prefer_implementation
+                && !prefer_exact_expression
+                && !b.supporting
+                && b.path
+                    .extension()
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("py")))
+            .then(|| parse_python(&fresh));
+            if let Some((back, range)) =
+                python_syntax
+                    .as_ref()
+                    .and_then(Option::as_ref)
+                    .and_then(|syntax| {
+                        enclosing_python_function_with_tree(
+                            &fresh,
+                            syntax,
+                            start,
+                            b.text.lines().count(),
+                            b.text.len(),
+                            &terms,
+                        )
+                    })
+                && preserves_matched_terms(&b.text, &fresh[range.clone()], &terms)
+            {
+                b.first -= back;
+                bytes = range;
+                b.text = fresh[bytes.clone()].to_owned();
+            }
+            if definition_line.is_none()
+                && !prefer_exact_expression
+                && let Some(range) = matched_test_assertions(&fresh, &b.path, bytes.clone(), &terms)
+            {
+                b.first = 1 + fresh[..range.start].bytes().filter(|&b| b == b'\n').count();
+                b.text = fresh[range.clone()].to_owned();
+                bytes = range;
+            } else if definition_line.is_none()
+                && prefer_implementation
+                && !prefer_exact_expression
+                && !b.supporting
+                && let Some(range) = evidence_window_with_tree(
+                    &fresh,
+                    &b.path,
+                    bytes.clone(),
+                    &terms,
+                    query,
+                    python_syntax.as_ref().and_then(Option::as_ref),
+                )
+            {
+                b.first = 1 + fresh[..range.start].bytes().filter(|&b| b == b'\n').count();
+                b.text = fresh[range.clone()].to_owned();
+                bytes = range;
+            }
         }
         seen.insert(b.path.clone());
         hits.push(Hit {
@@ -1154,8 +1210,8 @@ pub(crate) fn search(
 
 #[cfg(test)]
 mod tests {
-    use super::search;
-    use std::{fs, io, path::PathBuf};
+    use super::{PYTHON_PARSE_COUNT, search};
+    use std::{cell::Cell, fs, io, path::PathBuf};
 
     struct FixtureDirectory(PathBuf);
 
@@ -1378,6 +1434,41 @@ mod tests {
                 "        if result.cancelled:\n            return discard(\n                result,\n                reason=\"cancelled delivery\",\n            )\n",
             )
         );
+    }
+
+    #[test]
+    fn python_excerpt_decisions_parse_one_verified_snapshot() -> io::Result<()> {
+        PYTHON_PARSE_COUNT.with(|count| count.set(0));
+        let root = std::env::temp_dir().join(format!(
+            "astrograph-python-parse-count-{}",
+            std::process::id()
+        ));
+        fs::create_dir(&root)?;
+        let fixture = FixtureDirectory(root);
+        let root = fixture.0.canonicalize()?;
+        fs::write(
+            root.join("dispatch.py"),
+            concat!(
+                "def run_dispatch(queue):\n",
+                "    result = queue.next()\n",
+                "    if result.cancelled:\n",
+                "        return discard(result, reason='cancelled delivery')\n",
+                "    return result\n",
+                "\n",
+                "def discard(result, reason):\n",
+                "    result.stop(reason)\n",
+                "    return False\n",
+            ),
+        )?;
+        let _ = search(
+            &root,
+            "cancelled delivery discard result",
+            1,
+            None,
+            &mut super::Warmup::default(),
+        )?;
+        assert_eq!(PYTHON_PARSE_COUNT.with(Cell::get), 1);
+        Ok(())
     }
 
     #[test]
