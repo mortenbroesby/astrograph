@@ -18,11 +18,13 @@
 
 [JavaScript discovery acceptance](../discover-frontend-javascript-symbols/tasks.md)
 
-- [ ] Pin the same discovery and source-opening task in a TypeScript module and a JavaScript module. Check JS exact and ranked symbol lookup against the existing outline coverage.
-- [ ] Carry each result unchanged into the exact source read in CLI and MCP. After a rename or move, confirm that a stale selection is rejected and a fresh selection opens the new source.
-- [ ] Close the demonstrated JS discovery or source-handoff gap. Merge and record the installed replay.
+- [x] Pin the same discovery and source-opening task in a TypeScript module and a JavaScript module. Check JS exact and ranked symbol lookup against the existing outline coverage.
+- [x] Carry each result unchanged into the exact source read in CLI and MCP. After a rename or move, confirm that a stale selection is rejected and a fresh selection opens the new source.
+- [x] Close the demonstrated JS discovery or source-handoff gap. Merge and record the installed replay.
 
 ### Story 1.4 — Continue into verified relationships
+
+[Budget-first source range acceptance](../bound-source-before-relationships/tasks.md)
 
 - [ ] Follow the selected source to a verified destination in both a UI and a non-UI workflow. Keep ordinary source reads useful on their own.
 - [ ] Test moved imports, ambiguous bindings and unavailable evidence under the same response cap.
