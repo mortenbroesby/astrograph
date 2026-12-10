@@ -683,6 +683,7 @@ fn evidence_window(
     path: &Path,
     original: std::ops::Range<usize>,
     terms: &[&String],
+    query: &str,
 ) -> Option<std::ops::Range<usize>> {
     let offsets: Vec<_> = std::iter::once(0)
         .chain(source.match_indices('\n').map(|(i, _)| i + 1))
@@ -698,7 +699,7 @@ fn evidence_window(
     let mut best_score = coverage(&source[original.clone()]).len();
     let baseline_score = best_score;
     let mut best_lines = usize::MAX;
-    let mut consider = |range: std::ops::Range<usize>, score: usize| {
+    let mut consider = |range: std::ops::Range<usize>, score: usize, completes_branch: bool| {
         let lines = source[range.clone()].lines().count();
         if range.len() <= original.len()
             && lines <= BLOCK
@@ -706,7 +707,7 @@ fn evidence_window(
                 || (score == baseline_score
                     && range.start < original.end
                     && original.start < range.end
-                    && original.end < range.end))
+                    && (completes_branch || original.end < range.end)))
             && (score > best_score || (score == best_score && lines < best_lines))
         {
             best_lines = lines;
@@ -740,10 +741,51 @@ fn evidence_window(
                     .filter(|parent| matches!(parent.kind(), "for_statement" | "while_statement"));
                 let first = offsets[owner.unwrap_or(node).start_position().row];
                 let end = offsets[condition.end_position().row + 1];
-                let range = first..end;
-                if preserves_matched_terms(&source[original.clone()], &source[range.clone()], terms)
+                let condition_range = first..end;
+                if preserves_matched_terms(
+                    &source[original.clone()],
+                    &source[condition_range.clone()],
+                    terms,
+                ) {
+                    let score = coverage(&source[condition_range.clone()]).len();
+                    consider(condition_range, score, false);
+                }
+                // A short branch can explain an overlapping action without
+                // widening the ranked file or admitting a partial body. Only
+                // one immediate statement is eligible; its syntax node gives
+                // us the complete multiline source range.
+                let action = node
+                    .child_by_field_name(if node.kind() == "if_statement" {
+                        "consequence"
+                    } else {
+                        "body"
+                    })
+                    .filter(|body| body.named_child_count() == 1)
+                    .and_then(|body| body.named_child(0))
+                    .filter(|statement| {
+                        matches!(
+                            statement.kind(),
+                            "expression_statement"
+                                | "return_statement"
+                                | "raise_statement"
+                                | "break_statement"
+                                | "continue_statement"
+                        )
+                    });
+                if let Some(action) = action
+                    && !query.contains(['=', '\'', '"'])
+                    && action.start_byte() > condition.end_byte()
+                    && action.start_byte() < original.end
+                    && original.start < action.end_byte()
                 {
-                    consider(range.clone(), coverage(&source[range]).len());
+                    let range = first..offsets[action.end_position().row + 1];
+                    let excerpt = &source[range.clone()];
+                    if (range.start < original.start || original.end < range.end)
+                        && excerpt.lines().count() <= source[original.clone()].lines().count()
+                        && preserves_matched_terms(&source[original.clone()], excerpt, terms)
+                    {
+                        consider(range, coverage(excerpt).len(), true);
+                    }
                 }
             }
             // Reverse pushes retain source-order tie breaking.
@@ -1081,7 +1123,7 @@ pub(crate) fn search(
             && prefer_implementation
             && !prefer_exact_expression
             && !b.supporting
-            && let Some(range) = evidence_window(&fresh, &b.path, bytes.clone(), &terms)
+            && let Some(range) = evidence_window(&fresh, &b.path, bytes.clone(), &terms, query)
         {
             b.first = 1 + fresh[..range.start].bytes().filter(|&b| b == b'\n').count();
             b.text = fresh[range.clone()].to_owned();
@@ -1281,6 +1323,61 @@ mod tests {
             "def dispatch():\n    return 'error exception'\n",
             &query_terms,
         ));
+    }
+
+    #[test]
+    fn bounded_python_condition_includes_its_direct_action() {
+        let source = concat!(
+            "def run_dispatch(queue):\n",
+            "    for attempt in range(DEFAULT_ATTEMPTS):\n",
+            "        result = queue.next()\n",
+            "        if result is None:\n",
+            "            continue\n",
+            "        if result.cancelled:\n",
+            "            return discard(\n",
+            "                result,\n",
+            "                reason=\"cancelled delivery\",\n",
+            "            )\n",
+            "        return result\n",
+            "    return None\n",
+            "\n",
+            "def discard(result, reason):\n",
+            "    result.stop(reason)\n",
+            "    return False\n",
+        );
+        let original_start = source.find("            return discard").unwrap();
+        let original_end = source.len();
+        let terms = [
+            "cancelled".to_owned(),
+            "delivery".to_owned(),
+            "discard".to_owned(),
+            "result".to_owned(),
+        ];
+        let query_terms: Vec<_> = terms.iter().collect();
+        let selected = super::evidence_window(
+            source,
+            std::path::Path::new("dispatch.py"),
+            original_start..original_end,
+            &query_terms,
+            "cancelled delivery discard result",
+        );
+        let literal = "reason".to_owned();
+        assert_eq!(
+            super::evidence_window(
+                source,
+                std::path::Path::new("dispatch.py"),
+                original_start..original_end,
+                &[&literal],
+                "reason=",
+            ),
+            None,
+        );
+        assert_eq!(
+            selected.map(|range| &source[range]),
+            Some(
+                "        if result.cancelled:\n            return discard(\n                result,\n                reason=\"cancelled delivery\",\n            )\n",
+            )
+        );
     }
 
     #[test]
