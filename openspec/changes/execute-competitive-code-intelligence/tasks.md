@@ -42,7 +42,7 @@ As a developer investigating Restart, I can follow the button to its handler, re
 
 - [x] Use the exact handler member returned by CLI source reading to discover its verified direct call and held-input helper on both Restart checkouts. [Merged replay](../archive/2026-12-10-expose-verified-cli-callees/tasks.md)
 - [x] Continue from the verified helper when a different scope declares the same name, and preserve the existing evidence at the same response limit. [Merged replay](../archive/2026-12-10-continue-from-verified-callee-destination/tasks.md)
-- [ ] Follow the active Restart command and held-input release with the optional canvas focus call still present. [Delivery tasks](../retain-exact-handler-member-with-optional-focus/tasks.md)
+- [x] Follow the active Restart command and held-input release with the optional canvas focus call still present. [Merged replay](../archive/2026-12-10-retain-exact-handler-member-with-optional-focus/tasks.md)
 
 ## 4. Read the implementation in a bounded excerpt
 

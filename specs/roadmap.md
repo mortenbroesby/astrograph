@@ -119,7 +119,9 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Bounded callee continuation.** Follow the exact verified destination and preserve prior evidence when optional selections exceed the response limit. [Merged replay](../openspec/changes/archive/2026-12-10-continue-from-verified-callee-destination/tasks.md)
 
-**Next navigation work.** Recover the exact Restart command selection with the optional canvas focus call still present. [Delivery tasks](../openspec/changes/retain-exact-handler-member-with-optional-focus/tasks.md)
+**Exact Restart command continuation.** The range reader verifies the active command with the optional canvas focus statement present. The installed replay followed held-input release on both source revisions. [Merged replay](../openspec/changes/archive/2026-12-10-retain-exact-handler-member-with-optional-focus/tasks.md)
+
+**Next Restart acceptance.** Reuse the two ordinary Restart questions and the Bass control to measure whether each answer cites every material fact. [Ordinary acceptance](../openspec/specs/ordinary-restart-acceptance/spec.md)
 
 **Within-file search evidence.** The merged selector recovers all seven pinned source labels at unchanged path order and byte limits. The async migration query now returns the matched test’s assertions through CLI and MCP. [Assertion evidence tasks](../openspec/changes/archive/2026-12-07-select-test-assertion-evidence/tasks.md)
 

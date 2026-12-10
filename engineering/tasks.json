@@ -5127,11 +5127,11 @@
       "Verify the locked-installed candidate, shifted-coordinate negative control and exact-head CI before integration."
     ],
     "specs": [
-      "openspec/changes/retain-exact-handler-member-with-optional-focus/proposal.md",
-      "openspec/changes/retain-exact-handler-member-with-optional-focus/design.md",
-      "openspec/changes/retain-exact-handler-member-with-optional-focus/tasks.md",
-      "openspec/changes/retain-exact-handler-member-with-optional-focus/specs/source-range/spec.md",
-      "openspec/changes/retain-exact-handler-member-with-optional-focus/baseline.json",
+      "openspec/changes/archive/2026-12-10-retain-exact-handler-member-with-optional-focus/proposal.md",
+      "openspec/changes/archive/2026-12-10-retain-exact-handler-member-with-optional-focus/design.md",
+      "openspec/changes/archive/2026-12-10-retain-exact-handler-member-with-optional-focus/tasks.md",
+      "openspec/changes/archive/2026-12-10-retain-exact-handler-member-with-optional-focus/specs/source-range/spec.md",
+      "openspec/changes/archive/2026-12-10-retain-exact-handler-member-with-optional-focus/baseline.json",
       "openspec/changes/archive/2026-12-10-cite-verified-static-controls/baseline.json"
     ],
     "write_roots": [
@@ -5140,6 +5140,42 @@
       "docs/retrieval.md",
       "tests/test_control_source_continuation.py",
       "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "check-ordinary-restart-after-exact-focus",
+    "status": "approved",
+    "depends_on": [
+      "retain-exact-handler-member-with-optional-focus",
+      "check-restart-citations-after-source-labels"
+    ],
+    "allowed_outcomes": [
+      "stopped",
+      "qualified"
+    ],
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Complete a cited Restart investigation",
+      "observed_gap": "The active command and held-input release can now be followed from both real Restart handlers, while the last ordinary answers did not establish exact complete citations.",
+      "developer_benefit": "Show whether ordinary answers independently discover and cite the active Restart route after an edit, with missing delivery kept separate from missing citations.",
+      "priority": "P0 ordinary Restart acceptance, bounded to the three existing slots."
+    },
+    "goal": "Verify ordinary cited explanations against the merged exact Restart focus behavior on the two retained Restart revisions and Bass control.",
+    "acceptance": [
+      "Reuse the three existing plain questions, retained source manifests, source facts and runtime capture protocol. Independently freeze the actual merged binary, installed stock client, exact model and tool offer before dispatch. Preserve one ordinary slot for original Restart, one for retargeted Restart and one for original Bass, including failed attempts. Do not prescribe a route or add answer hints.",
+      "Grade exact citation destinations independently and blindly, then join current-source delivery and routing evidence. Keep omitted facts, wrong paths, stale or inactive sources and unavailable delivery distinct. Confirm the inactive-hook negative and preserve the raw source, answers and provider captures privately.",
+      "Qualify only with verified exact current citations for all six facts on both Restart checkouts and all five on Bass. Otherwise record stopped and the observed failure boundary. Report every attempt and available usage with unverified attribution and comparative outcome explicitly left open."
+    ],
+    "specs": [
+      "openspec/specs/ordinary-restart-acceptance/spec.md",
+      "openspec/changes/archive/2026-12-10-retain-exact-handler-member-with-optional-focus/tasks.md",
+      "benchmarks/frontend-lab/control-source-continuation/source-label-restart-acceptance.md"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/control-source-continuation/focus-restart-acceptance.md",
+      "benchmarks/frontend-lab/control-source-continuation/focus-restart-acceptance.json"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
