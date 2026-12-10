@@ -5002,11 +5002,11 @@
       "Document the CLI command and show it in help. Verify the locked-installed candidate through CLI and MCP and pass exact-head CI before integration."
     ],
     "specs": [
-      "openspec/changes/expose-verified-cli-callees/proposal.md",
-      "openspec/changes/expose-verified-cli-callees/design.md",
-      "openspec/changes/expose-verified-cli-callees/tasks.md",
-      "openspec/changes/expose-verified-cli-callees/specs/direct-cli-retrieval/spec.md",
-      "openspec/changes/expose-verified-cli-callees/baseline.json",
+      "openspec/changes/archive/2026-12-10-expose-verified-cli-callees/proposal.md",
+      "openspec/changes/archive/2026-12-10-expose-verified-cli-callees/design.md",
+      "openspec/changes/archive/2026-12-10-expose-verified-cli-callees/tasks.md",
+      "openspec/changes/archive/2026-12-10-expose-verified-cli-callees/specs/direct-cli-retrieval/spec.md",
+      "openspec/changes/archive/2026-12-10-expose-verified-cli-callees/baseline.json",
       "openspec/changes/archive/2026-12-10-cite-verified-static-controls/baseline.json"
     ],
     "write_roots": [
@@ -5015,6 +5015,44 @@
       "rust/tests/worktrees.py",
       "docs/cli.md",
       "docs/retrieval.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "continue-from-verified-callee-destination",
+    "status": "approved",
+    "depends_on": [
+      "expose-verified-cli-callees",
+      "select-exact-callee-declaration"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Continue through exact current verified callee evidence",
+      "observed_gap": "Restart returns the intended releaseHeldInputs declaration, but another scope declares the same name. The returned evidence cannot select that helper for the second lookup and the name-only query fails.",
+      "developer_benefit": "Follow an already verified destination into its own calls without guessing which declaration was reached.",
+      "priority": "P0 grounded navigation under #458. Ordinary Restart answer qualification remains open."
+    },
+    "goal": "Continue through a verified callee using its existing exact current source selection in CLI and MCP.",
+    "acceptance": [
+      "Using the pinned Restart derivative, verify exact declaration, call-site and destination bytes through both adapters. Pass the first verified destination's supplied selection directly into the next lookup and return the labelled resetPointer call, with the unrelated same-name function excluded and name-only ambiguity preserved.",
+      "Verify a retargeted linked checkout, stale and shifted selection, and unchanged original checkout. Offer a selection only when it is supported and representable, preserve exact evidence and explicit unresolved relationships, and keep the existing response and analysis bounds.",
+      "Document and run the locked-installed replay and independent negative control. Check exact-head CI before integration."
+    ],
+    "specs": [
+      "openspec/changes/continue-from-verified-callee-destination/proposal.md",
+      "openspec/changes/continue-from-verified-callee-destination/design.md",
+      "openspec/changes/continue-from-verified-callee-destination/tasks.md",
+      "openspec/changes/continue-from-verified-callee-destination/specs/direct-callees/spec.md",
+      "openspec/changes/continue-from-verified-callee-destination/baseline.json",
+      "openspec/changes/archive/2026-12-10-cite-verified-static-controls/baseline.json"
+    ],
+    "write_roots": [
+      "src/call_hierarchy.rs",
+      "src/local_import.rs",
+      "docs/cli.md",
+      "docs/retrieval.md",
+      "rust/tests/worktrees.py"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800

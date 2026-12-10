@@ -115,7 +115,9 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Workspace reverse call impact.** CLI and MCP now find verified direct and upstream callers of a supported workspace export. [Merged replay](../openspec/changes/archive/2026-12-10-find-verified-workspace-call-impact/tasks.md)
 
-**Next navigation work.** Open a handler member in CLI and discover its verified direct callees without a destination ID in advance. [Delivery tasks](../openspec/changes/expose-verified-cli-callees/tasks.md)
+**Direct CLI callees.** Open a handler member in CLI and discover its verified direct callees. [Merged replay](../openspec/changes/archive/2026-12-10-expose-verified-cli-callees/tasks.md)
+
+**Next navigation work.** Continue from the exact verified destination when the file contains a same-name function. [Delivery tasks](../openspec/changes/continue-from-verified-callee-destination/tasks.md)
 
 **Within-file search evidence.** The merged selector recovers all seven pinned source labels at unchanged path order and byte limits. The async migration query now returns the matched test’s assertions through CLI and MCP. [Assertion evidence tasks](../openspec/changes/archive/2026-12-07-select-test-assertion-evidence/tasks.md)
 

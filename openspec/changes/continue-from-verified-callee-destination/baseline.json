@@ -1,0 +1,30 @@
+{
+  "candidate": "5dc3ff759bd0d139766044a28c9d896e97161d2b",
+  "fixture": "openspec/changes/archive/2026-12-10-cite-verified-static-controls/baseline.json",
+  "derived_source": "export function controls() {\n  function resetPointer() { return \"released\"; }\n  function releaseHeldInputs() { return resetPointer(); }\n  function restart() { return releaseHeldInputs(); }\n  return { restart };\n}\n\nfunction outgoingDecoy() { function releaseHeldInputs() { return \"unused\"; } return releaseHeldInputs(); }\n",
+  "first_hop": {
+    "call_site": {
+      "end_byte": 185,
+      "end_line": 4,
+      "excerpt": "releaseHeldInputs()",
+      "path": "ui/hooks/active.ts",
+      "start_byte": 166,
+      "start_line": 4
+    },
+    "destination": {
+      "end_byte": 135,
+      "end_line": 3,
+      "excerpt": "function releaseHeldInputs() { return resetPointer(); }",
+      "path": "ui/hooks/active.ts",
+      "start_byte": 80,
+      "start_line": 3
+    },
+    "status": "resolved"
+  },
+  "second_hop_name_only_error": "astrograph: selected function is absent or ambiguous",
+  "expected_second_hop": {
+    "path": "ui/hooks/active.ts",
+    "call": "resetPointer()",
+    "destination": "function resetPointer() { return \"released\"; }"
+  }
+}
