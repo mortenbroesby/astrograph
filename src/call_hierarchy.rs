@@ -297,6 +297,36 @@ fn exact_selection(suffix: &str) -> Option<(Span, &str)> {
         .then(|| (Span::new(start, end), source_id))
 }
 
+fn declaration_selection<'a>(
+    root: &Path,
+    path: &'a Path,
+    source: &str,
+    name: &str,
+    span: Span,
+    identities: &mut BTreeMap<&'a Path, String>,
+) -> Option<String> {
+    let display_path = path.to_str().filter(|path| !path.contains("::"))?;
+    let identity = identities
+        .entry(path)
+        .or_insert_with(|| local_import::source_identity(root, path, source));
+    let selection = format!(
+        "{display_path}::{name}#function@{}:{}:{identity}",
+        span.start, span.end,
+    );
+    (selection.len() <= 1024).then_some(selection)
+}
+
+pub(crate) fn omit_callee_selections(value: &mut Value) -> bool {
+    let Some(callees) = value.get_mut("callees").and_then(Value::as_array_mut) else {
+        return false;
+    };
+    let mut omitted = false;
+    for callee in callees.iter_mut().filter_map(Value::as_object_mut) {
+        omitted |= callee.remove("selection").is_some();
+    }
+    omitted
+}
+
 fn lookup_mode_with_budget(
     root: &Path,
     args: &Value,
@@ -604,6 +634,7 @@ fn lookup_mode_with_budget(
     if outgoing {
         let mut callees = Vec::new();
         let mut checked_package_bindings = HashSet::new();
+        let mut destination_identities = BTreeMap::new();
         let mut terminal_trees = BTreeMap::new();
         let mut site_bytes = 0;
         for edge in &target_file.edges {
@@ -678,6 +709,20 @@ fn lookup_mode_with_budget(
                             .remove("reason");
                         row["destination"] =
                             local_import::endpoint(final_path, &file.source, function.span);
+                        let selected_name = function
+                            .decoded_name
+                            .as_deref()
+                            .unwrap_or_else(|| function.spelling.source_text(&file.source));
+                        if let Some(selection) = declaration_selection(
+                            root,
+                            final_path,
+                            &file.source,
+                            selected_name,
+                            function.span,
+                            &mut destination_identities,
+                        ) {
+                            row["selection"] = json!(selection);
+                        }
                         if let Some(package) = &destination.package {
                             if checked_package_bindings.insert(Rc::as_ptr(package))
                                 && !package.still_current(root)
@@ -723,7 +768,9 @@ fn lookup_mode_with_budget(
         if unrepresentable_paths > 0 {
             value["skipped_non_utf8_paths"] = json!(unrepresentable_paths);
         }
-        if value.to_string().len() > 1024 * 1024 {
+        if value.to_string().len() > 1024 * 1024
+            && (!omit_callee_selections(&mut value) || value.to_string().len() > 1024 * 1024)
+        {
             return fail("callee JSON result exceeds 1 MiB");
         }
         return Ok(value);

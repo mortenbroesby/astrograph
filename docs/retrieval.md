@@ -150,6 +150,13 @@ For a supported named JS/TS function, request
 The default direction remains `callers`. Outgoing results contain the selected
 function's exact `source` and a `callees` row per direct call, in source order.
 Each row has an exact `call_site`; resolved rows also have an exact `destination`.
+A verified named destination includes a reusable `selection` when its exact
+declaration can be represented. If extra selections would exceed the existing
+CLI or MCP response limit, the adapter omits those selections and preserves
+the verified source evidence that fits.
+Pass that value unchanged as the next outgoing query's `symbol_id` to continue
+from the verified declaration. A stale or shifted selection is rejected, while
+name-only ambiguity remains unchanged.
 Unresolved rows carry a reason and no destination. Local declaration identity,
 immutable aliases and direct relative named imports are supported. Calls owned
 by nested functions are excluded. Member dispatch, mutable bindings, ambiguous
