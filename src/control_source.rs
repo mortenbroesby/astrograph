@@ -425,11 +425,14 @@ fn verified_action(
     let resolved = local_import::resolve_member(
         root,
         path,
-        target_name,
-        Some(line),
-        binding.is_some(),
-        member,
-        &properties,
+        local_import::ImportRequest {
+            name: target_name,
+            use_line: Some(line),
+            include_return: binding.is_some(),
+            member,
+            required_properties: &properties,
+        },
+        Some((source, tree_root)),
     )
     .ok()?;
     if resolved["status"] != "resolved"
@@ -587,6 +590,31 @@ pub(crate) fn retry(args: &Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reuses_the_caller_tree_for_each_verified_connection() -> std::io::Result<()> {
+        let root =
+            std::env::temp_dir().join(format!("astrograph-caller-tree-{}", std::process::id()));
+        std::fs::create_dir(&root)?;
+        let root = root.canonicalize()?;
+        std::fs::create_dir(root.join(".git"))?;
+        let path = Path::new("caller-tree-panel.tsx");
+        let source = "import { controls } from './active';\nfunction Panel() { const ui = controls();\nreturn <>\n<button onClick={() => ui.act('pause')}>Pause</button>\n<button onClick={() => ui.act('restart')}>Restart</button>\n</>; }\n";
+        std::fs::write(
+            root.join("active.ts"),
+            "export function controls() { return { act }; }",
+        )?;
+        std::fs::write(root.join(path), source)?;
+
+        local_import::reset_test_parse_counts();
+        let connections = range_connections(&root, path, source, 0..source.len());
+
+        assert_eq!(connections.len(), 2);
+        assert_eq!(local_import::test_parse_count(path), 1);
+        std::fs::remove_dir_all(root)?;
+        Ok(())
+    }
+
     #[test]
     fn range_connection_rejects_stale_snapshot() -> std::io::Result<()> {
         let root = std::env::temp_dir().join(format!(

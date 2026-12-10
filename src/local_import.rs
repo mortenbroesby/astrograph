@@ -14,6 +14,22 @@ pub(crate) mod use_site;
 
 use tree_sitter::{Node, Tree};
 
+#[cfg(test)]
+thread_local! {
+    static TEST_PARSE_COUNTS: std::cell::RefCell<std::collections::BTreeMap<PathBuf, usize>> =
+        const { std::cell::RefCell::new(std::collections::BTreeMap::new()) };
+}
+
+#[cfg(test)]
+pub(crate) fn reset_test_parse_counts() {
+    TEST_PARSE_COUNTS.with(|counts| counts.borrow_mut().clear());
+}
+
+#[cfg(test)]
+pub(crate) fn test_parse_count(path: &Path) -> usize {
+    TEST_PARSE_COUNTS.with(|counts| counts.borrow().get(path).copied().unwrap_or_default())
+}
+
 pub(crate) fn endpoint(path: &Path, source: &str, span: ByteSpan) -> Value {
     let mut result = coordinates(path, source, span);
     result["excerpt"] = json!(span.source_text(source));
@@ -277,7 +293,12 @@ pub(crate) fn import_tree(path: &Path, source: &str) -> io::Result<Tree> {
         return Err(invalid());
     }
     let syntax = declarations::source_type(path).ok_or_else(invalid)?;
-    declarations::parse_javascript(source, syntax).ok_or_else(invalid)
+    let tree = declarations::parse_javascript(source, syntax).ok_or_else(invalid)?;
+    #[cfg(test)]
+    TEST_PARSE_COUNTS.with(|counts| {
+        *counts.borrow_mut().entry(path.to_path_buf()).or_default() += 1;
+    });
+    Ok(tree)
 }
 
 fn named_import<'source, 'tree>(
@@ -357,17 +378,33 @@ pub(crate) fn resolve(
     use_line: Option<usize>,
     include_return: bool,
 ) -> io::Result<Value> {
-    resolve_member(root, path, name, use_line, include_return, None, &[])
+    resolve_member(
+        root,
+        path,
+        ImportRequest {
+            name,
+            use_line,
+            include_return,
+            member: None,
+            required_properties: &[],
+        },
+        None,
+    )
+}
+
+pub(crate) struct ImportRequest<'a> {
+    pub name: &'a str,
+    pub use_line: Option<usize>,
+    pub include_return: bool,
+    pub member: Option<&'a str>,
+    pub required_properties: &'a [&'a str],
 }
 
 pub(crate) fn resolve_member(
     root: &Path,
     path: &Path,
-    name: &str,
-    use_line: Option<usize>,
-    include_return: bool,
-    member: Option<&str>,
-    required_properties: &[&str],
+    request: ImportRequest<'_>,
+    parsed_caller: Option<(&str, Node<'_>)>,
 ) -> io::Result<Value> {
     let paths = walker::discover(root)?;
     if !paths.iter().any(|p| p == path) {
@@ -376,17 +413,32 @@ pub(crate) fn resolve_member(
             "import source is not eligible",
         ));
     }
-    let source = search::read_source(root, path)
+    let caller_source = search::read_source(root, path)
         .ok_or_else(|| io::Error::other("cannot read import source"))?;
+    let tree;
+    let root_node = match parsed_caller {
+        Some((source, root_node)) if source == caller_source => root_node,
+        Some(_) => return Ok(json!({"status":"unresolved","reason":"import source changed"})),
+        None => {
+            tree = import_tree(path, &caller_source)?;
+            tree.root_node()
+        }
+    };
+    let source = caller_source.as_str();
+    let ImportRequest {
+        name,
+        use_line,
+        include_return,
+        member,
+        required_properties,
+    } = request;
     let missing = || json!({"status":"unresolved","reason":"import not uniquely found"});
-    let tree = import_tree(path, &source)?;
-    let root_node = tree.root_node();
-    let Some((selected, binding, type_only)) = named_import(root_node, &source, name)? else {
+    let Some((selected, binding, type_only)) = named_import(root_node, source, name)? else {
         return Ok(missing());
     };
     let use_site = if let Some(line) = use_line {
         let Some(span) = (!type_only)
-            .then(|| use_site::unique_use(root_node, binding, &source, name, line))
+            .then(|| use_site::unique_use(root_node, binding, source, name, line))
             .flatten()
         else {
             return Ok(json!({
@@ -394,12 +446,12 @@ pub(crate) fn resolve_member(
                 "reason":"use site does not uniquely confirm this import"
             }));
         };
-        Some(endpoint(path, &source, span))
+        Some(endpoint(path, source, span))
     } else {
         None
     };
     let original = selected.original;
-    let import = endpoint(path, &source, selected.site);
+    let import = endpoint(path, source, selected.site);
     let unresolved = || json!({"status":"unresolved","kind":"import","import":import,"reason":"destination not uniquely confirmed"});
     let Some(base) = selected
         .specifier
@@ -508,7 +560,7 @@ pub(crate) fn resolve_member(
             )
         })
         .flatten();
-    if search::read_source(root, path).as_deref() != Some(&source)
+    if search::read_source(root, path).as_deref() != Some(source)
         || search::read_source(root, destination).as_deref() != Some(target)
         || (hop.is_some()
             && search::read_source(root, first_module).as_deref() != Some(first_source))
