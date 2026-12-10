@@ -179,7 +179,7 @@ jobs:
           python3 -B rust/tests/stdio_contract.py "$BINARY" | tee "$RUNNER_TEMP/native-stdio.log"
           grep -Fx 'Matched 31 frozen stdio observations' "$RUNNER_TEMP/native-stdio.log"
           python3 -B rust/tests/worktrees.py "$BINARY" FileOutlineTests.test_frozen_shared_declaration_projections -v
-      - name: Replay predecessor cache and shifted proof
+      - name: Replay Tree-sitter predecessor cache and shifted proof
         env:
           BINARY: ${{ steps.build.outputs.binary }}
           RUST_HOST: ${{ steps.build.outputs.host }}
