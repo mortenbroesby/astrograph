@@ -9,6 +9,12 @@ manifest export evidence. The lookup verifies the destination in the active
 checkout using current source, and reports unresolved files and bounded
 response omissions.
 
+`find-references` and MCP `find_references` use the same verified binding
+analysis. Imported uses through a literal installed local workspace export
+include the exact current manifest export as `package_export` evidence. A valid
+manifest retarget moves the uses to the new declaration. Unresolved workspace
+links are reported as partial coverage. Unused imports yield no use sites.
+
 To connect another MCP client, configure it to run the absolute
 path to `target/release/astrograph` with the arguments `serve --root` followed
 by the absolute path of the worktree you want to search. No target repository

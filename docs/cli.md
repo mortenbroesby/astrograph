@@ -85,13 +85,15 @@ row contains an exact identifier `site`, `kind` (`local` or `imported`), and an
 `import` endpoint for an imported use. The coordinates refer to current bytes;
 open the site with the range reader. Shadowed names, properties, declarations
 and uses of separate aliases do not count. An alias initializer can count. Reads
-and writes refer to the same lexical binding when its function value changes.
+and writes refer to the same lexical binding when its function value changes. A
+literal installed local workspace export also includes exact manifest
+`package_export` evidence on imported rows.
 
 Coverage is `supported_subset` or `partial`, never a claim about all runtime
 uses. `skipped_files`, `unresolved_import_files`, `coverage_reason` and
 `references_omitted` explain incomplete evidence. Unsupported or ambiguous
-selections fail explicitly. Reexports, default/namespace imports, package and
-CommonJS resolution are outside this subset. The query inherits the hierarchy's
+selections fail explicitly. Reexports, default/namespace imports, external
+package and CommonJS resolution are outside this subset. The query inherits the hierarchy's
 source, AST and import-analysis limits. At most 1000 complete rows are returned
 in path and byte order. The default response budget is 16,384 bytes, with a
 1 MiB ceiling; MCP counts its escaped content envelope. A smaller

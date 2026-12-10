@@ -364,7 +364,7 @@
       "openWorldHint": false,
       "idempotentHint": true
     },
-    "description": "Find bounded, verified direct TS/TSX named import statements whose uniquely resolved relative destination is one current checkout module. Includes unused bindings, preserves exact quoted specifier evidence, rejects same-named decoys and reports unsupported or ambiguous resolution and bounded omissions.",
+    "description": "Find bounded direct named imports that resolve to a current checkout module. Supports relative TypeScript imports and verified literal installed local workspace exports, including unused bindings. Returns exact quoted import and workspace manifest evidence. Reports unresolved cases and bounded omissions.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -383,7 +383,7 @@
       "openWorldHint": false,
       "idempotentHint": true
     },
-    "description": "Find verified identifier uses of a selected current JS/TS named function, including callback and value sites and direct relative named imports. Returns exact source and import evidence; excludes lexical shadows and separate alias uses. Unsupported resolution and bounded partial coverage are explicit. Open a returned site with read_source.",
+    "description": "Find verified identifier uses of a selected current JS/TS named function, including callback and value sites, direct relative named imports and literal installed local workspace exports. Returns exact source, import and manifest evidence; excludes lexical shadows and separate alias uses. Unsupported resolution and bounded partial coverage are explicit. Open a returned site with read_source.",
     "inputSchema": {
       "type": "object",
       "properties": {
