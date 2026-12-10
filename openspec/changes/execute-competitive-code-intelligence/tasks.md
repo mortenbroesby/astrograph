@@ -40,6 +40,8 @@ As a developer investigating Restart, I can follow the button to its handler, re
 - [x] 3.16 Show exact citations for the verified Restart relationship without losing earlier evidence at its budget. [Merged proof](../archive/2026-12-06-render-verified-handler-citations/tasks.md)
 - [x] 3.17 Check the three ordinary acceptance slots against the merged citation labels. Original Restart verified 3/6 and Bass 4/5. Edited Restart exact coverage remains unresolved. All required source reached the agents. The journey in 3.3 stays open. [Merged acceptance #533](https://github.com/mortenbroesby/astrograph/pull/533)
 
+- [ ] Use the exact handler member returned by CLI source reading to discover its verified direct call and held-input helper on both Restart checkouts. [Delivery tasks](../expose-verified-cli-callees/tasks.md)
+
 ## 4. Read the implementation in a bounded excerpt
 
 As a developer investigating an unfamiliar handler, I can see its implementation and return in the relevant file’s excerpt.
@@ -62,7 +64,7 @@ As a developer investigating an unfamiliar handler, I can see its implementation
 
 - [x] Find verified workspace symbol uses after an export target moves. [Delivery tasks](../archive/2026-12-10-find-verified-workspace-symbol-references/tasks.md)
 
-- [ ] Find verified direct and upstream callers of a workspace export before and after a manifest edit. [Delivery tasks](../find-verified-workspace-call-impact/tasks.md)
+- [x] Find verified direct and upstream callers of a workspace export before and after a manifest edit. [Merged replay](../archive/2026-12-10-find-verified-workspace-call-impact/tasks.md)
 
 ## 5. Maintain permanent comparative evidence
 
