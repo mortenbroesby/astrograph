@@ -11,7 +11,7 @@ Story 2.1 of the [Tree-sitter refactor](../consolidate-tree-sitter-analysis/task
 ## Decisions
 
 1. Use the published [Tree-sitter C# grammar 0.23.5](https://docs.rs/tree-sitter-c-sharp/0.23.5/tree_sitter_c_sharp/) with the current runtime. Verify ABI compatibility and successful parsing of the pinned Catalog API before widening production routing. Start with declarative class and direct class method captures.
-2. Keep the existing JavaScript/TypeScript dialect meaning. Route C# in declaration consumers and share the parser registration, coordinate projection, bounds and stale-data checks. Keep grammar/query/lock identity in the existing declaration cache key. Prefer a small explicit declaration language selection to teaching JavaScript validation about C#.
+2. Add a declaration-only C# grammar tag with a distinct cache identity in the existing dialect carrier. Keep JavaScript/TypeScript path routing, parser validation and relationship consumers on their existing dialects. Reuse the parser registration, coordinate projection and pending warmup record, with the C# tag introduced by declaration path selection. Preserve the existing grammar/query/lock cache namespace. Exercise the private C# constructor through declaration discovery, preparation and file outline. This lets the Python excerpt claim keep its existing ownership of `src/search.rs` while the first .NET story proceeds.
 3. Keep solution and project inspection in the existing text read path for this story. Matching method names are syntactic evidence. Verified endpoint binding and project-aware relationship or impact analysis belong to Story 2.2.
 
 ## Grammar smoke check

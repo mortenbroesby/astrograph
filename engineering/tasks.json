@@ -5467,7 +5467,7 @@
     "goal": "Add syntactic C# class and class method discovery to existing declaration lookup, search and file outline.",
     "acceptance": [
       "Load the published pinned C# grammar on the existing runtime. In both CLI and MCP, discover, look up and outline the pinned eShop GetAllItems handler with its exact owning class and coordinates. For the larger MapCatalogApi registration, preserve existing excerpt limits and truthful hit omissions, use exact outline coordinates, and open the relevant route line through a bounded read. Reopen handler, route, program, solution and project evidence through the existing read path.",
-      "Prove case-sensitive exact selection, distinct same-name class methods, invalid-file incomplete coverage, applicable budgets and grammar-specific cache identity. Preserve existing JS, TS and Python coverage and keep C# out of JavaScript relationship and validation paths.",
+      "Prove case-sensitive exact selection, distinct same-name class methods, invalid-file incomplete coverage, applicable budgets and grammar-specific cache identity. Preserve existing JS, TS and Python coverage and keep C# out of JavaScript relationship and validation paths. Reuse the existing pending cache record without modifying src/search.rs.",
       "Compare fresh scan with prepared discovery and source evidence after an equal-length C# rename in one linked checkout and verify the other checkout retains its own current evidence. Independently verify the exact candidate and replay the installed merge."
     ],
     "specs": [
@@ -5487,7 +5487,7 @@
       "src/file_outline.rs",
       "src/index.rs",
       "src/prepare_index.rs",
-      "src/search.rs",
+      "src/declarations/dialect.rs",
       "src/direct_cli.rs",
       "src/tools.json",
       "docs/cli.md",
