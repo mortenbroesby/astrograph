@@ -300,8 +300,8 @@ fn method_signature_allowed(node: Node<'_>) -> bool {
         while next.is_some_and(|sibling| sibling.is_extra()) {
             next = next.and_then(|sibling| sibling.next_sibling());
         }
-        // Commas can separate type members. The old parser rejects them after
-        // class method signatures but accepts some comma-separated class fields.
+        // Type-member lists can use commas. Reject a comma after a class
+        // method signature; class fields use their own validation.
         return next.is_none_or(|sibling| sibling.kind() != ",");
     }
     true
