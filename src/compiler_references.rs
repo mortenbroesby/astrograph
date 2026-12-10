@@ -26,7 +26,7 @@ struct Preparation {
     project: String,
     scip: PathBuf,
     artifact_blake3: String,
-    build_context: String,
+    build_context: SealedContext,
     producer: String,
     complete: bool,
     #[serde(default)]
@@ -35,6 +35,33 @@ struct Preparation {
     #[serde(default)]
     build_inputs: Vec<InputFile>,
     position_encoding: String,
+}
+
+#[derive(Deserialize)]
+struct SealedContext {
+    image: String,
+    network: String,
+    mounts: usize,
+    privileged: bool,
+    workdir: String,
+}
+
+impl SealedContext {
+    fn supported(&self) -> bool {
+        self.image.strip_prefix("sha256:").is_some_and(|digest| {
+            digest.len() == 64
+                && digest
+                    .bytes()
+                    .all(|byte| byte.is_ascii_hexdigit() && !byte.is_ascii_uppercase())
+        }) && self.network == "none"
+            && self.mounts == 0
+            && !self.privileged
+            && self.workdir.strip_prefix('/').and_then(relative).is_some()
+            && self
+                .workdir
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || b"/._-".contains(&byte))
+    }
 }
 
 #[derive(Deserialize)]
@@ -342,7 +369,7 @@ fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, 
     }
     let prep: Preparation = serde_json::from_slice(&bounded(&path, MAX_RECORD_BYTES)?)
         .map_err(|_| "invalid preparation record")?;
-    if prep.version != 1 || !prep.complete || prep.build_context.is_empty() {
+    if prep.version != 1 || !prep.complete || !prep.build_context.supported() {
         return Err("preparation context is incomplete or unsupported");
     }
     if prep.checkout != root {
@@ -375,6 +402,9 @@ fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, 
     let index = Index::parse_from_bytes(&bytes).map_err(|_| "malformed SCIP evidence")?;
     if prep.producer != "scip-dotnet@0.2.14" || index.metadata.tool_info.name != "scip-dotnet" {
         return Err("unsupported prepared SCIP producer");
+    }
+    if index.metadata.project_root != format!("file://{}", prep.build_context.workdir) {
+        return Err("SCIP root does not match the sealed build context");
     }
     if prep.position_encoding != "utf16" {
         return Err("unsupported prepared SCIP fallback position encoding");
@@ -481,7 +511,7 @@ fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, 
         .collect::<Vec<_>>();
     Ok(
         json!({"status":"resolved","coverage":if omitted || !prep.compilation_succeeded {"partial"} else {"prepared"},
-        "preparation":{"project":prep.project,"build_context":prep.build_context},
+        "preparation":{"project":prep.project,"build_context":prep.build_context.image},
         "source":selected_endpoint,"reference_count":references.len(),"references":references,
         "references_omitted":omitted}),
     )
@@ -539,6 +569,7 @@ mod tests {
         let name = "scip-dotnet nuget . . Catalog#M().";
         let index = Index {
             metadata: protobuf::MessageField::some(Metadata {
+                project_root: "file:///work".into(),
                 tool_info: protobuf::MessageField::some(ToolInfo {
                     name: "scip-dotnet".into(),
                     ..Default::default()
@@ -580,7 +611,9 @@ mod tests {
         let record = json!({"version":1,"checkout":root,"project":"Fixture.csproj",
             "scip":"project.scip","artifact_blake3":blake3::hash(&scip).to_hex().as_str(),
             "complete":true,"compilation_succeeded":true,"producer":"scip-dotnet@0.2.14",
-            "build_context":"trusted fixture preparation","position_encoding":"utf16","source_files":files,
+            "build_context":{"image":format!("sha256:{}","1".repeat(64)),"network":"none",
+                "mounts":0,"privileged":false,"workdir":"/work"},
+            "position_encoding":"utf16","source_files":files,
             "build_inputs":[{"path":external,"blake3":blake3::hash(b"<Project/>").to_hex().as_str()}]});
         let prep = area.join("prepared.json");
         fs::write(&prep, record.to_string()).unwrap();
@@ -593,6 +626,21 @@ mod tests {
         assert_eq!(current["reference_count"], 1);
         assert_eq!(current["coverage"], "partial");
         assert_eq!(current["references_omitted"], true);
+        let mut mounted = record.clone();
+        mounted["build_context"]["mounts"] = 1.into();
+        fs::write(&prep, mounted.to_string()).unwrap();
+        assert_eq!(
+            lookup()["reason"],
+            "preparation context is incomplete or unsupported"
+        );
+        let mut wrong_root = record.clone();
+        wrong_root["build_context"]["workdir"] = "/another-project".into();
+        fs::write(&prep, wrong_root.to_string()).unwrap();
+        assert_eq!(
+            lookup()["reason"],
+            "SCIP root does not match the sealed build context"
+        );
+        fs::write(&prep, record.to_string()).unwrap();
         fs::write(root.join("New.cs"), "").unwrap();
         assert_eq!(lookup()["reason"], "prepared source membership is stale");
         fs::remove_file(root.join("New.cs")).unwrap();

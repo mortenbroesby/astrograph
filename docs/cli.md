@@ -127,7 +127,11 @@ fit, the response omits it and asks for a larger budget. `--limit` is unsupporte
 for references. Direct caller lookup remains a separate operation.
 
 For C#, pass `--prepared RECORD` or the MCP `prepared` argument. Choose a record
-from a trusted, closed build with the restored dependency context held fixed.
+from a trusted OCI preparation with the SDK and restored dependencies in an
+immutable image. Capture the container's actual image identity and runtime
+settings. Index the source with networking disabled, without mounted paths
+and without privileged mode. The captured working directory must match
+the root URI in the SCIP artifact.
 Keep the record and SCIP file outside the source snapshot. Run
 `scip-dotnet` 0.2.14 against the selected project after restore and record the
 source inputs that the isolated preparation received. Use the same input
@@ -143,7 +147,13 @@ the artifact and file digests.
   "project": "src/App/App.csproj",
   "producer": "scip-dotnet@0.2.14",
   "position_encoding": "utf16",
-  "build_context": "immutable identifier for the prepared SDK and dependency environment",
+  "build_context": {
+    "image": "sha256:<digest of the restored OCI image>",
+    "network": "none",
+    "mounts": 0,
+    "privileged": false,
+    "workdir": "/work"
+  },
   "complete": true,
   "compilation_succeeded": true,
   "scip": "app.scip",
