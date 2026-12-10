@@ -37,7 +37,7 @@ For a root beginning with a dash, use `--root -checkout` or `--root=-checkout`. 
 
 ## Reading results
 
-Each retrieval command prints one JSON object. Search and occurrences return `hits` and `source_coverage`. Each hit includes a path, an excerpt, inclusive line numbers and a half-open UTF-8 byte range. Check `budget_truncated` to see whether the byte budget omitted evidence. An explicit lexical test query, for example `astrograph search "tests async missing converter"`, can return assertions from the matching test. [Lexical evidence scope](retrieval.md).
+Each retrieval command prints one JSON object. Search and occurrences return `hits` and `source_coverage`. Each hit includes a path, an excerpt, inclusive line numbers and a half-open UTF-8 byte range. Check `budget_truncated` to see whether the byte budget omitted evidence. An explicit lexical test query, for example `astrograph search "tests async missing converter"`, can return assertions from the matching test. Ordinary Python implementation queries may return a complete overlapping condition and its single direct action when that bounded syntax evidence fits the original excerpt limits; ambiguous or oversized branches retain the ordinary excerpt. [Lexical evidence scope](retrieval.md).
 
 `astrograph search settleOrder --mode declarations` and MCP
 `search_code({"query":"settleOrder","mode":"declarations"})` share the checkout-wide

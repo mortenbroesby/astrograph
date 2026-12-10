@@ -1544,6 +1544,63 @@ class WorktreeSearchTests(unittest.TestCase):
                     with Stdio(self.binary, self.left, env) as reopened:
                         check(self.left, reopened, edited, env, path, query, matching)
 
+    def test_bounded_python_condition_agrees_across_cli_mcp_cache_and_edits(self):
+        changes = Path(__file__).resolve().parents[2] / "openspec/changes"
+        fixture = changes / "complete-bounded-conditional-evidence/baseline.json"
+        if not fixture.is_file():
+            fixture, = (changes / "archive").glob("*-complete-bounded-conditional-evidence/baseline.json")
+        frozen = json.loads(fixture.read_bytes())
+        query = "cancelled delivery discard result"
+        target = next(row for row in frozen["cases"] if row["query"] == query)
+        literal = next(row for row in frozen["cases"] if row["query"] == "reason=")
+        path = target["path"]
+        original = frozen["sources"][path].encode()
+        first_line, last_line = target["required_lines"]
+        expected = b"".join(original.splitlines(keepends=True)[first_line - 1:last_line])
+        budget = 4000
+
+        for root in (self.left, self.right):
+            for name, source in frozen["sources"].items():
+                file = root / name
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_bytes(source.encode())
+
+        def hits(root, server, text):
+            cli = subprocess.check_output(
+                [self.binary, "search", text, "--root", root, "--limit", "3",
+                 "--max-result-bytes", str(budget)], env=env, timeout=15)
+            wire = server.result("search_code", dict(query=text, limit=3, max_result_bytes=budget))
+            self.assertLessEqual(len(cli.rstrip(b"\n")), budget)
+            self.assertLessEqual(len(json.dumps(wire, ensure_ascii=False,
+                                                separators=(",", ":")).encode()), budget)
+            result = json.loads(cli)["hits"]
+            self.assertEqual(result, json.loads(wire["content"][0]["text"]))
+            return result
+
+        def check(root, server, data):
+            result = hits(root, server, query)
+            self.assertEqual([hit["path"] for hit in result], [hit["path"] for hit in target["mcp_hits"]])
+            hit, = (item for item in result if item["path"] == path)
+            first = data.index(expected)
+            self.assertEqual((hit["start_byte"], hit["end_byte"]), (first, first + len(expected)))
+            self.assertEqual(hit["excerpt"].encode(), expected)
+            line = 1 + data[:first].count(b"\n")
+            self.assertEqual((hit["start_line"], hit["end_line"]), (line, line + last_line - first_line))
+
+        for cache in (None, self.left.parent / "conditional-cache"):
+            env = dict(os.environ, ASTROGRAPH_NO_CACHE="1" if cache is None else "0")
+            if cache is not None:
+                env["ASTROGRAPH_CACHE_DIR"] = str(cache)
+            (self.left / path).write_bytes(original)
+            with Stdio(self.binary, self.left, env) as left, Stdio(self.binary, self.right, env) as right:
+                self.assertEqual(hits(self.left, left, literal["query"]), literal["mcp_hits"])
+                check(self.left, left, original)
+                check(self.right, right, original)
+                edited = "# inserted løst\r\n".encode() + original
+                (self.left / path).write_bytes(edited)
+                check(self.left, left, edited)
+                check(self.right, right, original)
+
     def test_test_intent_selects_owned_assertions_in_both_adapters(self):
         changes = Path(__file__).resolve().parents[2] / "openspec/changes"
         fixture = changes / "select-test-assertion-evidence/cases.json"
