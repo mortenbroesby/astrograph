@@ -13,6 +13,7 @@ mod validity;
 const JS_RULES: &str = include_str!("registered/javascript.scm");
 const TS_RULES: &str = include_str!("registered/typescript.scm");
 const PYTHON_RULES: &str = include_str!("registered/python.scm");
+const CSHARP_RULES: &str = include_str!("registered/csharp.scm");
 
 pub(super) fn include_cache_inputs(hash: &mut blake3::Hasher) {
     for input in [
@@ -22,6 +23,7 @@ pub(super) fn include_cache_inputs(hash: &mut blake3::Hasher) {
         JS_RULES,
         TS_RULES,
         PYTHON_RULES,
+        CSHARP_RULES,
         tree_sitter_javascript::GRAMMAR_INPUT_DIGEST,
         tree_sitter_typescript::GRAMMAR_INPUT_DIGEST,
     ] {
@@ -96,11 +98,17 @@ fn registration(syntax: Option<Dialect>) -> Option<&'static Registration> {
     static TYPESCRIPT: OnceLock<Option<Registration>> = OnceLock::new();
     static TSX: OnceLock<Option<Registration>> = OnceLock::new();
     static PYTHON: OnceLock<Option<Registration>> = OnceLock::new();
+    static CSHARP: OnceLock<Option<Registration>> = OnceLock::new();
     let Some(syntax) = syntax else {
         return PYTHON
             .get_or_init(|| Registration::new(tree_sitter_python::LANGUAGE.into(), PYTHON_RULES))
             .as_ref();
     };
+    if syntax.is_csharp() {
+        return CSHARP
+            .get_or_init(|| Registration::new(tree_sitter_c_sharp::LANGUAGE.into(), CSHARP_RULES))
+            .as_ref();
+    }
     if !syntax.is_typescript() {
         return JAVASCRIPT
             .get_or_init(|| Registration::new(tree_sitter_javascript::LANGUAGE.into(), JS_RULES))
@@ -134,6 +142,7 @@ fn parse_checked(
     syntax: Option<Dialect>,
     comments: Option<&mut Vec<Range<usize>>>,
 ) -> Option<Tree> {
+    let syntax = syntax.filter(|dialect| !dialect.is_csharp());
     // Treat U+0085 as whitespace for JavaScript-family files. Replace its two
     // UTF-8 bytes with two ASCII spaces for parsing and project original bytes.
     let normalized =
@@ -225,7 +234,21 @@ pub(super) fn extract(
         }
     };
     registration.captures(root, source, |found| {
-        if syntax.is_some() {
+        if syntax.is_some_and(|syntax| syntax.is_csharp()) {
+            let name = found.name.byte_range();
+            let parent = found.owner.map(|owner| owner.byte_range());
+            if let Some(emit) = &mut emit {
+                emit(
+                    &source[name.clone()],
+                    found.kind,
+                    parent.clone().map(|range| &source[range]),
+                    found.node.byte_range(),
+                );
+            }
+            if collect_spans {
+                record(name, found.node.byte_range(), parent);
+            }
+        } else if syntax.is_some() {
             if let Some(emit) = &mut emit {
                 javascript::outline(&found, source, emit);
             }

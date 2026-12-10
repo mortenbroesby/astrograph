@@ -4,11 +4,11 @@ Run `astrograph --version` to print the installed version. `search`, `occurrence
 
 | Command | Arguments and result |
 | --- | --- |
-| `astrograph search QUERY` | Search the checkout for keywords or identifiers. Quote a query containing spaces. Use `--mode declarations` for an exact registered JavaScript, TypeScript or Python declared name, or `--mode symbols` to rank partial names in that declaration scope (current source build). |
-| `astrograph prepare-index` | Prepare the bounded current JavaScript, TypeScript and Python declaration cache for one checkout. Reports `written`, `reused`, `unprepared`, and complete or partial coverage. |
+| `astrograph search QUERY` | Search the checkout for keywords or identifiers. Quote a query containing spaces. Use `--mode declarations` for an exact registered JavaScript, TypeScript, C# or Python declared name, or `--mode symbols` to rank partial names in that declaration scope (current source build). |
+| `astrograph prepare-index` | Prepare the bounded current JavaScript, TypeScript, C# and Python declaration cache for one checkout. Reports `written`, `reused`, `unprepared`, and complete or partial coverage. |
 | `astrograph occurrences PATH SYMBOL` | Find case-sensitive literal matches for `SYMBOL` in the file at `PATH`, relative to the checkout root. |
 | `astrograph follow-import PATH NAME` | Resolve a local TypeScript import in `PATH`. Use the name bound in that file, including its alias if it has one. A resolved result includes the import and destination. One supported explicit relative TypeScript re-export also returns its exact intermediate source. An unresolved result includes a reason. |
-| `astrograph find-declaration PATH NAME` | Find a case-sensitive declared source name in one literal JavaScript, TypeScript or Python path. Available in a [current source build](development.md). |
+| `astrograph find-declaration PATH NAME` | Find a case-sensitive declared source name in one literal JavaScript, TypeScript, C# or Python path. Available in a [current source build](development.md). |
 | `astrograph find-call-impact TARGET` | Discover upstream callers within two verified JS/TS calls of one current function symbol ID. Available in a [current source build](development.md). |
 | `astrograph direct-callees SYMBOL` | Discover verified direct callees of a current function symbol ID, including exact call-site and destination evidence. Resolved callee rows may include a `selection`; pass it verbatim to continue through that exact declaration. For an exact declaration selection, pass the `member_target.symbol_id` returned by `read-source`. Available in a [current source build](development.md). |
 | `astrograph trace-call-path SOURCE TARGET` | Trace a shortest verified JS/TS call path between function symbol IDs. Available in a [current source build](development.md). |
@@ -16,7 +16,7 @@ Run `astrograph --version` to print the installed version. `search`, `occurrence
 | `astrograph changed-symbols PATH` | Compare supported TypeScript and Python functions and direct Python methods in one tracked file between committed `HEAD` and current bytes. Reports exact versioned declaration evidence and bounded omissions. |
 | `astrograph find-references PATH NAME` | Find verified identifier uses of a current named JS/TS function and directly resolved relative named imports. Available in a [current source build](development.md). |
 | `astrograph find-module-importers PATH` | Find bounded direct ESM named import statements resolving relatively or through a verified local workspace export to the current checkout-relative module at `PATH`, including unused bindings and exact import/manifest evidence. Available in a [current source build](development.md). |
-| `astrograph outline-file PATH` | Browse declarations in a known JS/TS or Python file. Available in a [current source build](development.md). |
+| `astrograph outline-file PATH` | Browse declarations in a known JS/TS, C# or Python file. Available in a [current source build](development.md). |
 | `astrograph outline-directory PATH` | Browse declarations under a directory. Use `.` for the checkout root. Available in a [current source build](development.md). |
 | `astrograph read-source PATH FIRST LAST [--include GLOB]` | Read exact source at one-based inclusive lines `FIRST` to `LAST` in a checkout-relative file. An explicit `--include` uses the lexical search glob to open additional text formats such as Markdown; ignore and symlink rules still apply. Available in a [current source build](development.md). |
 | `astrograph serve --root ABS` | Start the MCP server over standard input and output for the checkout at absolute path `ABS`. See [client setup](installation.md). |
@@ -64,8 +64,9 @@ Each retrieval command prints one JSON object. Search and occurrences return `hi
 
 `astrograph search settleOrder --mode declarations` and MCP
 `search_code({"query":"settleOrder","mode":"declarations"})` share the checkout-wide
-registered JavaScript and TypeScript extractor and Python outline traversal. Python supports module-level functions
-and classes and direct named methods, including decorated and async definitions.
+declaration extractor. C# supports classes and direct class methods, including
+methods in nested classes. Python supports module-level functions and classes
+and direct named methods, including decorated and async definitions.
 Python methods include a `parent` class name; nested definitions are excluded.
 Matches sort by relative path, then declaration byte offset,
 before limiting. Call sites, differently cased names and ignored files are excluded.
@@ -196,16 +197,18 @@ retry. Open evidence with `read-source` or MCP `read_source`.
 
 ### File and directory outlines
 
-`outline-file PATH` (MCP: `outline_file`) accepts a literal checkout-relative JS/TS
-or Python path. Rows contain `name`, `kind`, `parent` (owning class for methods),
+`outline-file PATH` (MCP: `outline_file`) accepts a literal checkout-relative
+JS/TS, C# or Python path. Rows contain `name`, `kind`, `parent` (owning class for methods),
 `path`, one-based inclusive `start_line`/`end_line` and half-open UTF-8
 `start_byte`/`end_byte`. Use a row's lines with `read-source` (`read_source`) to open
 current source. Outlines read fresh source on each call.
 
 The supported subset is top-level named functions and classes, function-valued
 JS/TS variable bindings, and direct named class methods (including constructors,
-accessors and Python decorated methods). Nested declarations, class fields and
-dynamic method keys are excluded. Export prefixes and Python decorators are
+accessors and Python decorated methods) for JS/TS and Python. C# outlines
+include classes and direct methods, including nested classes. JS/TS and Python
+exclude nested declarations, class fields and dynamic method keys. Export
+prefixes and Python decorators are
 outside declaration byte spans. A range read returns complete lines and is
 subject to the existing 4096-byte excerpt limit.
 
@@ -230,8 +233,8 @@ view is the default. Declaration rows give their path, name,
 kind, owning class (`parent`, when applicable), inclusive display lines and
 half-open UTF-8 byte range. Open a declaration row with `read-source` /
 `read_source`.
-The supported subset is top-level JS/TS and Python functions and classes and
-direct named class methods. Nested declarations and dynamic methods are excluded.
+The supported subset follows the file outline, including C# classes and their
+direct methods.
 File rows follow source order. Directory rows sort by relative path, then source
 position, before limiting. Existing ignore rules apply. Symlinks and literal
 absolute or parent paths cannot expose source outside the checkout.

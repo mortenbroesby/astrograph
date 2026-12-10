@@ -1,5 +1,5 @@
 //! Fresh file and bounded directory navigation. Parser spans and display lines share one snapshot.
-use crate::declarations::Dialect;
+use crate::declarations::declaration_source_type;
 use crate::{response, search, walker};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -105,7 +105,7 @@ fn supported(path: &Path) -> bool {
         .is_some_and(|ext| {
             matches!(
                 ext.to_ascii_lowercase().as_str(),
-                "py" | "js" | "jsx" | "mjs" | "cjs" | "ts" | "tsx" | "mts" | "cts"
+                "py" | "js" | "jsx" | "mjs" | "cjs" | "ts" | "tsx" | "mts" | "cts" | "cs"
             )
         })
 }
@@ -292,7 +292,7 @@ fn outline_file(root: &Path, path: &Path, limit: usize, budget: Option<u32>, mcp
     {
         None
     } else {
-        let Some(syntax) = Dialect::from_path(path) else {
+        let Some(syntax) = declaration_source_type(path) else {
             return failure("unsupported", "unsupported outline source");
         };
         Some(syntax)

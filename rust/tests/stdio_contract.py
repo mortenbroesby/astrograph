@@ -161,6 +161,53 @@ def exercise(binary, root):
     return out
 
 
+def check_csharp_declarations(binary, root):
+    method = ("void Read() { /* " + "x" * 280 + " */ }").encode()
+    source = b"// moon: " + "🌙".encode() + b"\r\nclass Outer { class Inner { " + method + (
+        b" } }\r\nclass Other { " + method + b" }\r\n"
+    )
+    (root / "Catalog.cs").write_bytes(source)
+    (root / "Broken.cs").write_text("class Broken { void Read( { }", encoding="utf-8")
+    first = source.index(method)
+    second = source.index(method, first + len(method))
+    expected = [("Inner", first, first + len(method)), ("Other", second, second + len(method))]
+
+    def inspect(lookup):
+        full = lookup("Catalog.cs", "Read", 4000)
+        assert full["status"] == "ambiguous" and full["match_count"] == 2, full
+        hits = full["hits"]
+        assert [(hit["parent"], hit["start_byte"], hit["end_byte"]) for hit in hits] == expected
+        assert all(hit["excerpt"].encode() == method for hit in hits)
+        limited = lookup("Catalog.cs", "Read", 320)
+        assert limited["match_count"] == 2 and limited["hits_omitted"], limited
+        assert not limited["hits"], limited
+        assert lookup("Catalog.cs", "read", 4000)["status"] == "missing"
+        invalid = lookup("Broken.cs", "Read", 4000)
+        assert invalid["status"] == "unresolved" and invalid["source_coverage"] == "partial"
+
+    def cli(path, name, budget):
+        reply = subprocess.check_output(
+            [binary, "find-declaration", path, name, "--root", str(root),
+             "--max-result-bytes", str(budget)],
+            env=dict(os.environ, ASTROGRAPH_NO_CACHE="1"),
+        )
+        assert len(reply.rstrip(b"\n")) <= budget
+        return json.loads(reply)
+
+    inspect(cli)
+    with session(binary, root) as client:
+        client.initialize("2025-06-18")
+
+        def mcp(path, name, budget):
+            reply = client.tool("find_declaration", path=path, name=name, max_result_bytes=budget)
+            result = reply["result"]
+            assert not result.get("isError"), result
+            assert len(compact(result)) <= budget
+            return json.loads(result["content"][0]["text"])
+
+        inspect(mcp)
+
+
 def check_contract(binary):
     checkout = Path(__file__).resolve().parents[2]
     oracle = checkout / "benchmarks/rmcp-trial/native-contract.json"
@@ -188,7 +235,7 @@ def check_contract(binary):
         "additionalProperties": False,
     }
     declaration_tool = actual["schemas"].pop("find_declaration")
-    assert declaration_tool["description"] == 'Find a case-sensitive declared source name in one literal checkout-relative JavaScript, TypeScript or Python file within the registered extractor subset. Python supports top-level functions/classes and direct named class methods with parent class names; nested Python definitions are excluded. Returns current exact source, missing, ambiguous or unresolved within the existing declaration extractor scope. Counts survive bounded evidence omissions.'
+    assert declaration_tool["description"] == 'Find a case-sensitive declared source name in one literal checkout-relative JavaScript, TypeScript, C# or Python file within the registered extractor subset. C# supports classes and direct methods, including nested classes. Python supports top-level functions/classes and direct named class methods, and excludes nested definitions. Both report the owning class for methods. Returns current exact source, missing, ambiguous or unresolved within the existing declaration extractor scope. Counts survive bounded evidence omissions.'
     assert declaration_tool["annotations"] == range_tool["annotations"]
     assert declaration_tool["inputSchema"] == {
         "type": "object",
@@ -335,14 +382,17 @@ def check_contract(binary):
     # Pin the exact additive search descriptions and modes. All other schema
     # fields and frozen observations are compared below.
     search = expected["schemas"]["search_code"]
-    search["description"] = 'Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets. Declaration mode finds exact JavaScript, TypeScript or Python declarations within the registered extractor subset; Python direct named class methods include parent class names and nested Python definitions are excluded. If a result locates the component but misses the control, use occurrences in that path to find its label or handler.'
-    search["inputSchema"]["properties"]["mode"]["description"] = 'Use declarations with an exact source name or symbols for ranked partial-name discovery over registered JavaScript and TypeScript definitions plus Python top-level functions/classes and direct named class methods. Python methods include parent class names; nested Python definitions are excluded. Selections returns compact handles for later read_selected verification. Lexical searches by keywords; occurrences finds case-sensitive literal sites in one path.'
+    search["description"] = 'Search source code in this checkout by keywords or identifiers. Returns ranked excerpts with relative paths, inclusive line numbers and half-open UTF-8 byte offsets. Declaration mode finds exact JavaScript, TypeScript, C# or Python declarations within the registered extractor subset; C# includes classes and their direct methods, including nested classes. Python excludes nested definitions. Both report the owning class for methods. If a result locates the component but misses the control, use occurrences in that path to find its label or handler.'
+    search["inputSchema"]["properties"]["mode"]["description"] = 'Use declarations with an exact source name or symbols for ranked partial-name discovery over registered JavaScript, TypeScript and C# definitions plus Python top-level functions/classes and direct named class methods. C# includes nested classes and their direct methods. Python excludes nested definitions. Both report the owning class for methods. Selections returns compact handles for later read_selected verification. Lexical searches by keywords; occurrences finds case-sensitive literal sites in one path.'
     search["inputSchema"]["properties"]["mode"]["enum"] = ['lexical', 'declarations', 'symbols', 'selections', 'occurrences']
-    search["inputSchema"]["properties"]["include"]["description"] = 'Optional checkout-relative glob, such as **/*.py or **/Dockerfile. Selects eligible text sources for lexical search or narrows supported JavaScript, TypeScript and Python declaration sources. Ignore rules still apply.'
+    search["inputSchema"]["properties"]["include"]["description"] = 'Optional checkout-relative glob, such as **/*.py or **/Dockerfile. Selects eligible text sources for lexical search or narrows supported JavaScript, TypeScript, C# and Python declaration sources. Ignore rules still apply.'
     differences = sorted(key for key in actual.keys() | expected.keys()
                          if key not in actual or key not in expected or actual[key] != expected[key])
     assert not differences, f"stdio contract differs at {differences}"
     print(f"Matched {len(expected)} frozen stdio observations")
+    with tempfile.TemporaryDirectory() as directory:
+        check_csharp_declarations(binary.resolve(strict=True), Path(directory).resolve())
+    print("Verified bounded C# declarations through CLI and MCP")
 
 
 if __name__ == "__main__":

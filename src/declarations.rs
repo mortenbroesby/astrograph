@@ -50,7 +50,7 @@ pub(crate) fn source_type(path: &Path) -> Option<Dialect> {
 /// Registered grammars for declaration discovery and index preparation.
 /// TypeScript-only consumers continue using `source_type`.
 pub(crate) fn declaration_source_type(path: &Path) -> Option<Dialect> {
-    Dialect::from_path(path)
+    Dialect::from_declaration_path(path)
 }
 
 fn extract_projected<'e>(

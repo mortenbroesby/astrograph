@@ -7,6 +7,7 @@ enum Grammar {
     Jsx = 2,
     Ts = 3,
     Tsx = 4,
+    Csharp = 5,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -32,6 +33,21 @@ impl Dialect {
 
     pub(crate) fn from_lexical_path(path: &Path) -> Option<Self> {
         Self::from_basename(path.file_name()?.to_str()?)
+    }
+
+    pub(super) fn from_declaration_path(path: &Path) -> Option<Self> {
+        let basename = path.file_name()?.to_str()?.to_ascii_lowercase();
+        if Path::new(&basename)
+            .extension()
+            .is_some_and(|ext| ext == "cs")
+        {
+            return Some(Self {
+                grammar: Grammar::Csharp,
+                mode: Mode::Infer,
+                definition: false,
+            });
+        }
+        Self::from_basename(&basename)
     }
 
     fn from_basename(basename: &str) -> Option<Self> {
@@ -63,6 +79,10 @@ impl Dialect {
 
     pub(crate) fn is_typescript(self) -> bool {
         matches!(self.grammar, Grammar::Ts | Grammar::Tsx)
+    }
+
+    pub(crate) fn is_csharp(self) -> bool {
+        self.grammar == Grammar::Csharp
     }
 
     pub(crate) fn is_typescript_definition(self) -> bool {
@@ -110,6 +130,25 @@ impl Dialect {
 mod tests {
     use super::Dialect;
     use std::path::Path;
+
+    #[test]
+    fn csharp_dialect_is_available_only_for_declarations() {
+        for name in ["CatalogApi.cs", "catalog.CS"] {
+            let path = Path::new(name);
+            let dialect = Dialect::from_declaration_path(path).unwrap();
+            assert!(dialect.is_csharp());
+            assert_eq!(dialect.key_bytes(), [5, 2, 0, 0]);
+            assert!(Dialect::from_path(path).is_none());
+            assert!(Dialect::from_lexical_path(path).is_none());
+        }
+        for name in ["module.js", "route.ts", "panel.tsx", "defs.d.mts"] {
+            let path = Path::new(name);
+            assert_eq!(
+                Dialect::from_declaration_path(path),
+                Dialect::from_path(path)
+            );
+        }
+    }
 
     #[test]
     fn path_dialects_preserve_frozen_modes_and_cache_bytes() {
