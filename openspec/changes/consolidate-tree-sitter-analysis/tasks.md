@@ -41,6 +41,8 @@
 
 ### Story 2.2 — Investigate a change across files
 
+- [x] Establish an independent compiler baseline and a same-source jCodeMunch reference. [eShop Catalog route binding](stories/dotnet-project-binding.md)
+
 - [ ] Verify one practically useful relationship or impact path across the chosen solution. Distinguish verified and unresolved destinations.
 - [ ] Exercise an edit, unrelated same-name declaration and linked-checkout isolation. Preserve the frontend regressions.
 - [ ] Merge and replay the installed solution workflow before closing the .NET milestone.
