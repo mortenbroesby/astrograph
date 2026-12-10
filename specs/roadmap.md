@@ -113,7 +113,9 @@ The CLI, MCP and shell preflight stopped before the cost comparison. The later h
 
 **Workspace symbol references.** Find actual uses of an exported symbol with exact manifest evidence after a retarget. [Merged replay](../openspec/changes/archive/2026-12-10-find-verified-workspace-symbol-references/tasks.md)
 
-**Next navigation work.** Find direct and upstream callers of a workspace export. [Delivery tasks](../openspec/changes/find-verified-workspace-call-impact/tasks.md)
+**Workspace reverse call impact.** CLI and MCP now find verified direct and upstream callers of a supported workspace export. [Merged replay](../openspec/changes/archive/2026-12-10-find-verified-workspace-call-impact/tasks.md)
+
+**Next navigation work.** Open a handler member in CLI and discover its verified direct callees without a destination ID in advance. [Delivery tasks](../openspec/changes/expose-verified-cli-callees/tasks.md)
 
 **Within-file search evidence.** The merged selector recovers all seven pinned source labels at unchanged path order and byte limits. The async migration query now returns the matched test’s assertions through CLI and MCP. [Assertion evidence tasks](../openspec/changes/archive/2026-12-07-select-test-assertion-evidence/tasks.md)
 

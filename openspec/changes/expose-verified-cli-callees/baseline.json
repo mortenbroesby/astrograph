@@ -1,0 +1,89 @@
+{
+  "fixture": "openspec/changes/archive/2026-12-10-cite-verified-static-controls/baseline.json",
+  "observations": {
+    "original": {
+      "member_target": {
+        "end_byte": 135,
+        "end_line": 3,
+        "member": "restart",
+        "name": "restart",
+        "path": "ui/hooks/active.ts",
+        "start_byte": 85,
+        "start_line": 3,
+        "symbol_id": "ui/hooks/active.ts::restart#function@85:135:6d11ff583a8c55d351b7d3a90b23261ad9b26b508005af2e2f44750022ae8143"
+      },
+      "handler_citations": {
+        "control": "ui/panel.tsx:5-9",
+        "handler": "ui/panel.tsx:6",
+        "import": "ui/panel.tsx:1",
+        "local_binding": "ui/panel.tsx:3",
+        "member_target": "ui/hooks/active.ts:3",
+        "return": "ui/hooks/active.ts:4"
+      },
+      "verified_callee": {
+        "call_site": {
+          "end_byte": 132,
+          "end_line": 3,
+          "excerpt": "releaseHeldInputs()",
+          "path": "ui/hooks/active.ts",
+          "start_byte": 113,
+          "start_line": 3
+        },
+        "destination": {
+          "end_byte": 82,
+          "end_line": 2,
+          "excerpt": "function releaseHeldInputs() { return \"released\"; }",
+          "path": "ui/hooks/active.ts",
+          "start_byte": 31,
+          "start_line": 2
+        },
+        "status": "resolved"
+      },
+      "cli_status": 2,
+      "cli_error": "Usage: astrograph --version | astrograph serve --root ABS\n"
+    },
+    "retargeted": {
+      "member_target": {
+        "end_byte": 146,
+        "end_line": 3,
+        "member": "restart",
+        "name": "restart",
+        "path": "ui/hooks/edited.ts",
+        "start_byte": 96,
+        "start_line": 3,
+        "symbol_id": "ui/hooks/edited.ts::restart#function@96:146:ada386fc4cfbb84f0a9de0acea8377a98a9a508a8645261f34822b1e43d6531f"
+      },
+      "handler_citations": {
+        "control": "ui/panel.tsx:5-9",
+        "handler": "ui/panel.tsx:6",
+        "import": "ui/panel.tsx:1",
+        "local_binding": "ui/panel.tsx:3",
+        "member_target": "ui/hooks/edited.ts:3",
+        "return": "ui/hooks/edited.ts:4"
+      },
+      "verified_callee": {
+        "call_site": {
+          "end_byte": 143,
+          "end_line": 3,
+          "excerpt": "releaseHeldInputs()",
+          "path": "ui/hooks/edited.ts",
+          "start_byte": 124,
+          "start_line": 3
+        },
+        "destination": {
+          "end_byte": 93,
+          "end_line": 2,
+          "excerpt": "function releaseHeldInputs() { return \"released after edit\"; }",
+          "path": "ui/hooks/edited.ts",
+          "start_byte": 31,
+          "start_line": 2
+        },
+        "status": "resolved"
+      },
+      "cli_status": 2,
+      "cli_error": "Usage: astrograph --version | astrograph serve --root ABS\n"
+    }
+  },
+  "main_revision": "e854b16673c4cbf64002e3a78cf10ef16435d514",
+  "installed_binary_sha256": "fc834cdd832202c9d38f02740eaf08df9186f027322a15795ca2c51735b3101b"
+}

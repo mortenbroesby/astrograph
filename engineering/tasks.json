@@ -4797,11 +4797,11 @@
       "Verify the locked-installed candidate through CLI and MCP on the pinned original, retargeted and negative cases, check the exact-head CI evidence, and keep the MCP catalogue consistent with its checked stdio contract."
     ],
     "specs": [
-      "openspec/changes/find-verified-workspace-call-impact/proposal.md",
-      "openspec/changes/find-verified-workspace-call-impact/design.md",
-      "openspec/changes/find-verified-workspace-call-impact/tasks.md",
-      "openspec/changes/find-verified-workspace-call-impact/specs/verified-call-impact/spec.md",
-      "openspec/changes/find-verified-workspace-call-impact/baseline.json",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-call-impact/proposal.md",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-call-impact/design.md",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-call-impact/tasks.md",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-call-impact/specs/verified-call-impact/spec.md",
+      "openspec/changes/archive/2026-12-10-find-verified-workspace-call-impact/baseline.json",
       "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/baseline.json"
     ],
     "write_roots": [
@@ -4976,6 +4976,45 @@
     "write_roots": [
       "benchmarks/store-fix/",
       "tests/test_store_fix_comparison.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "expose-verified-cli-callees",
+    "status": "approved",
+    "depends_on": [
+      "find-verified-workspace-call-impact",
+      "select-exact-callee-declaration",
+      "ship-static-control-citations"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Follow a verified handler member to its direct callees in CLI",
+      "observed_gap": "CLI read-source supplies an exact member ID on both pinned Restart checkouts. MCP accepts it and discovers the held-input helper. CLI has no direct callee operation, and CLI forward tracing requires the destination first.",
+      "developer_benefit": "Continue from current source evidence to a previously unknown implementation helper without guessing a destination or switching adapters.",
+      "priority": "P0 grounded navigation under #458. Ordinary Restart answer qualification remains open."
+    },
+    "goal": "Expose the existing verified direct callee lookup in CLI using the same evidence, current checkout and bounds as MCP.",
+    "acceptance": [
+      "Run CLI read-source and pass its returned exact member ID to the new CLI command. On pinned original and retargeted Restart checkouts verify that both public adapters return the same independently labelled held-input helper and exact declaration and call-site evidence.",
+      "Reject stale and shifted exact selections, keep same-name siblings distinct, and preserve the existing bounds, source identity checks and unresolved relationship reporting. Match the existing supported MCP identifier length and preserve CLI routing and MCP behavior.",
+      "Document the CLI command and show it in help. Verify the locked-installed candidate through CLI and MCP and pass exact-head CI before integration."
+    ],
+    "specs": [
+      "openspec/changes/expose-verified-cli-callees/proposal.md",
+      "openspec/changes/expose-verified-cli-callees/design.md",
+      "openspec/changes/expose-verified-cli-callees/tasks.md",
+      "openspec/changes/expose-verified-cli-callees/specs/direct-cli-retrieval/spec.md",
+      "openspec/changes/expose-verified-cli-callees/baseline.json",
+      "openspec/changes/archive/2026-12-10-cite-verified-static-controls/baseline.json"
+    ],
+    "write_roots": [
+      "src/direct_cli.rs",
+      "src/main.rs",
+      "rust/tests/worktrees.py",
+      "docs/cli.md",
+      "docs/retrieval.md"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
