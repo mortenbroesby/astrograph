@@ -1,6 +1,6 @@
 ## Context
 
-The [retirement merge](https://github.com/mortenbroesby/astrograph/pull/571) at `09324ce50cf0b2ccad1bae0f5a8c8e910549f79c` removed the old dependencies. The [historical native evidence](../archive/2026-12-10-host-declaration-migration-evidence/tasks.md) established executable, source and cache provenance before the cutover. Current qualifying pull requests still compile that older executable for their comparison.
+The [retirement merge](https://github.com/mortenbroesby/astrograph/pull/571) at `09324ce50cf0b2ccad1bae0f5a8c8e910549f79c` removed the old dependencies. The [historical native evidence](../2026-12-10-host-declaration-migration-evidence/tasks.md) established executable, source and cache provenance before the cutover. Current qualifying pull requests still compile that older executable for their comparison.
 
 ## Decisions
 

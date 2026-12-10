@@ -35,9 +35,9 @@
 
 ### Story 2.1 — Discover and open code in a representative .NET solution
 
-- [x] Pin a representative C# solution and a real developer question. [eShop revision, file digests and evidence coordinates](../discover-dotnet-csharp-symbols/baseline.json)
-- [ ] Verify discovery, symbol or file selection, exact source opening and edit freshness through CLI and MCP.
-- [ ] Implement and merge [C# declaration discovery](../discover-dotnet-csharp-symbols/tasks.md) with regression evidence.
+- [x] Pin a representative C# solution and a real developer question. [eShop revision, file digests and evidence coordinates](../archive/2026-12-10-discover-dotnet-csharp-symbols/baseline.json)
+- [x] Verify discovery, symbol or file selection, exact source opening and edit freshness through CLI and MCP.
+- [x] Implement and merge [C# declaration discovery](../archive/2026-12-10-discover-dotnet-csharp-symbols/tasks.md) with regression evidence.
 
 ### Story 2.2 — Investigate a change across files
 

@@ -1,6 +1,6 @@
 ## Context
 
-Story 2.1 of the [Tree-sitter refactor](../consolidate-tree-sitter-analysis/tasks.md) starts with the v2 catalog item list in [dotnet/eShop](https://github.com/dotnet/eShop/tree/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd). On installed Astrograph `ffebb754`, CLI and MCP could open labeled route, program, solution and project lines. Exact declaration search returned no matches and named-file lookup reported unsupported source. The [four-file oracle](baseline.json) records the source coordinates and file digests. Source stays local when running the replay. [Upstream MIT license](https://github.com/dotnet/eShop/blob/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/LICENSE)
+Story 2.1 of the [Tree-sitter refactor](../../consolidate-tree-sitter-analysis/tasks.md) starts with the v2 catalog item list in [dotnet/eShop](https://github.com/dotnet/eShop/tree/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd). On installed Astrograph `ffebb754`, CLI and MCP could open labeled route, program, solution and project lines. Exact declaration search returned no matches and named-file lookup reported unsupported source. The [four-file oracle](baseline.json) records the source coordinates and file digests. Source stays local when running the replay. [Upstream MIT license](https://github.com/dotnet/eShop/blob/f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd/LICENSE)
 
 ## Goals
 
