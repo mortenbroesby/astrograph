@@ -270,13 +270,15 @@ def check_contract(binary):
         assert outline_tool["inputSchema"] == expected_outline_schema
     reference_tool = actual["schemas"].pop("find_references")
     assert reference_tool["annotations"] == range_tool["annotations"]
-    assert reference_tool["description"] == "Find verified identifier uses of a selected current JS/TS named function, including callback and value sites, direct relative named imports and literal installed local workspace exports. Returns exact source, import and manifest evidence; excludes lexical shadows and separate alias uses. Unsupported resolution and bounded partial coverage are explicit. Open a returned site with read_source."
+    assert reference_tool["description"] == "Find verified identifier uses of a selected current JS/TS function, including callback and value sites and supported imports. For C#, supply trusted prepared compiler evidence to find current references in the selected project. Open a returned site with read_source."
     assert reference_tool["inputSchema"] == {
         "type": "object",
         "properties": {
             "repo": {"type": "string", "minLength": 1, "maxLength": 4096},
             "symbol_id": {"type": "string", "minLength": 1, "maxLength": 1024,
                           "description": "relative/path::name#function"},
+            "prepared": {"type": "string", "minLength": 1, "maxLength": 4096,
+                          "description": "Absolute path to a trusted C# compiler preparation record outside the source snapshot"},
             "max_result_bytes": {"type": "integer", "minimum": 320,
                                  "maximum": 4294967295, "default": 16384},
         },

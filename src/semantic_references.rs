@@ -15,7 +15,7 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
     let object = args.as_object().ok_or("expected arguments object")?;
     if object
         .keys()
-        .any(|key| !["repo", "symbol_id", "max_result_bytes"].contains(&key.as_str()))
+        .any(|key| !["repo", "symbol_id", "max_result_bytes", "prepared"].contains(&key.as_str()))
     {
         return Err("unknown reference argument".into());
     }
@@ -31,6 +31,31 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         .transpose()?
         .unwrap_or(16384)
         .min(1024 * 1024) as usize;
+    let symbol = args
+        .get("symbol_id")
+        .and_then(Value::as_str)
+        .ok_or("expected symbol_id")?;
+    let prepared = args
+        .get("prepared")
+        .map(|value| value.as_str().ok_or("expected preparation path"))
+        .transpose()?;
+    if let Some(prepared) = prepared {
+        return Ok(bound(
+            crate::compiler_references::lookup(root, symbol, prepared),
+            budget,
+            mcp,
+        ));
+    }
+    if symbol.split_once("::").is_some_and(|(path, _)| {
+        Path::new(path)
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("cs"))
+    }) {
+        let unavailable = crate::compiler_references::unavailable(
+            "C# references require explicit prepared project evidence",
+        );
+        return Ok(bound(unavailable, budget, mcp));
+    }
     let selection = json!({"repo": args["repo"], "symbol_id": args["symbol_id"]});
     let value = call_hierarchy::reference_lookup(root, &selection)?;
     Ok(bound(value, budget, mcp))
