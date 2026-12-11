@@ -52,7 +52,8 @@
 - [x] Pin upstream architecture documentation and map the two retrieval paths.
 - [x] Observe the initial JavaScript symbol and text handoff gaps on a shared original fixture.
 - [ ] Compare the same cold, unchanged and edited workflows under equivalent response budgets. Record the observed bytes and locations and each tool's refresh operation.
-- [x] Record local parse or walk counts for candidate improvements. Independently verify merged wins and disposition the remaining candidates in the existing parity inventory.
+- [x] Record local operation counts and independently verify the three shipped refactor changes.
+- [ ] Record decisions and revisit conditions for the remaining comparison candidates in the existing parity inventory.
 - [ ] Confirm the [epic exit criteria](comparison.md#evidence-required-to-finish-the-epic) after the frontend and .NET replays.
 
 ## 4. Optional follow-up
