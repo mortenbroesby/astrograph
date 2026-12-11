@@ -5247,6 +5247,43 @@
     "attempt_seconds": 1800
   },
   {
+    "id": "verify-shared-python-excerpt-tree-for-integration",
+    "status": "approved",
+    "depends_on": [
+      "complete-bounded-conditional-evidence",
+      "reuse-python-declaration-cache"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Consolidate Tree-sitter analysis across retrieval",
+      "observed_gap": "Two excerpt selectors can parse the same freshly verified ranked Python source in one search request.",
+      "developer_benefit": "Get the same exact current source with one Tree-sitter parse for both Python excerpt decisions.",
+      "priority": "Finish the remaining Tree-sitter refactor goal slice after the qualified .NET workflow."
+    },
+    "goal": "Use one fresh Python syntax tree for the enclosing-function and conditional excerpt decisions of each eligible selected file.",
+    "acceptance": [
+      "Reproduce the baseline parse count on an ordinary Python implementation search that reaches both selectors and demonstrate a single parse for that source snapshot on the installed candidate. Leave unranked, plain and syntax-independent evidence paths unparsed as before.",
+      "Preserve exact public CLI and MCP results, current byte and line coordinates, ranking, response bounds and malformed-source fallback on the existing Python fixtures. Verify original and edited source, and preserve non-Python behavior.",
+      "Use request-local reuse from verified source bytes. Independently verify the exact candidate and its CI before integration."
+    ],
+    "specs": [
+      "openspec/changes/consolidate-tree-sitter-analysis/proposal.md",
+      "openspec/changes/consolidate-tree-sitter-analysis/design.md",
+      "openspec/changes/consolidate-tree-sitter-analysis/tasks.md"
+    ],
+    "write_roots": [
+      "src/search.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800,
+    "supersedes": {
+      "task": "reuse-python-excerpt-tree",
+      "claim": "50250f6d014b4542a0c8221bc8138ca9",
+      "candidate": "fc4e6d1bcd539b63590d175d3cde463297f75199",
+      "pr": 644
+    }
+  },
+  {
     "id": "reuse-verified-import-caller-tree",
     "status": "superseded",
     "depends_on": [
@@ -5586,11 +5623,11 @@
       "Independently replay the exact installed candidate through both adapters with the anchored original and edit controls and a rejected coordinate or identity negative control. Record the equivalent focused jCodeMunch reference operation."
     ],
     "specs": [
-      "openspec/changes/serve-prepared-csharp-references/proposal.md",
-      "openspec/changes/serve-prepared-csharp-references/design.md",
-      "openspec/changes/serve-prepared-csharp-references/tasks.md",
-      "openspec/changes/serve-prepared-csharp-references/baseline.json",
-      "openspec/changes/serve-prepared-csharp-references/specs/semantic-references/spec.md"
+      "openspec/changes/archive/2026-12-11-serve-prepared-csharp-references/proposal.md",
+      "openspec/changes/archive/2026-12-11-serve-prepared-csharp-references/design.md",
+      "openspec/changes/archive/2026-12-11-serve-prepared-csharp-references/tasks.md",
+      "openspec/changes/archive/2026-12-11-serve-prepared-csharp-references/baseline.json",
+      "openspec/changes/archive/2026-12-11-serve-prepared-csharp-references/specs/semantic-references/spec.md"
     ],
     "write_roots": [
       "Cargo.toml",
@@ -5642,11 +5679,11 @@
       "Independently replay the exact installed candidate through both adapters with the anchored original and edit controls and a rejected coordinate or identity negative control. Record the equivalent focused jCodeMunch reference operation."
     ],
     "specs": [
-      "openspec/changes/serve-prepared-csharp-references/proposal.md",
-      "openspec/changes/serve-prepared-csharp-references/design.md",
-      "openspec/changes/serve-prepared-csharp-references/tasks.md",
-      "openspec/changes/serve-prepared-csharp-references/baseline.json",
-      "openspec/changes/serve-prepared-csharp-references/specs/semantic-references/spec.md"
+      "openspec/changes/archive/2026-12-11-serve-prepared-csharp-references/proposal.md",
+      "openspec/changes/archive/2026-12-11-serve-prepared-csharp-references/design.md",
+      "openspec/changes/archive/2026-12-11-serve-prepared-csharp-references/tasks.md",
+      "openspec/changes/archive/2026-12-11-serve-prepared-csharp-references/baseline.json",
+      "openspec/changes/archive/2026-12-11-serve-prepared-csharp-references/specs/semantic-references/spec.md"
     ],
     "write_roots": [
       "Cargo.toml",

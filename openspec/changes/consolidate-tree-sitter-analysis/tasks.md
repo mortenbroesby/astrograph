@@ -43,9 +43,9 @@
 
 - [x] Establish an independent compiler baseline and a same-source jCodeMunch reference. [eShop Catalog route binding](stories/dotnet-project-binding.md)
 
-- [ ] Verify one practically useful relationship or impact path across the chosen solution. Distinguish verified and unresolved destinations. [Prepared C# references](../serve-prepared-csharp-references/tasks.md)
-- [ ] Exercise an edit, unrelated same-name declaration and linked-checkout isolation. Preserve the frontend regressions.
-- [ ] Merge and replay the installed solution workflow before closing the .NET milestone.
+- [x] Verify one practically useful relationship or impact path across the chosen solution. Distinguish verified and unresolved destinations. [Prepared C# references](../archive/2026-12-11-serve-prepared-csharp-references/tasks.md)
+- [x] Exercise an edit, unrelated same-name declaration and linked-checkout isolation. Preserve the frontend regressions.
+- [x] Merge and replay the installed solution workflow before closing the .NET milestone.
 
 ## 3. Compare Tree-sitter design and qualify improvements
 
@@ -57,4 +57,4 @@
 
 ## 4. Optional follow-up
 
-- [ ] Reassess the parked Python excerpt optimization after .NET. It does not gate either milestone.
+- [ ] Resume the parked Python excerpt optimization using the existing request-local parse-reuse contract. Verify the operation count and exact CLI and MCP evidence, then merge and replay the installed change.

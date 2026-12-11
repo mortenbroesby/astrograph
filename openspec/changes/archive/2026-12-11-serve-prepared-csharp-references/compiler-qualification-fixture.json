@@ -1,0 +1,143 @@
+{
+  "description": "Original fixture with ordinary C# extension methods and a same-line Unicode comment.",
+  "sdk": "11.0.101",
+  "scip_dotnet_package": "0.2.14",
+  "base_files": {
+    "CatalogOne.cs": "using Catalog.Contracts;\n\n// 🍐\nnamespace Catalog.One;\npublic static class CatalogApi\n{\n    public static int MapCatalogApi(this Endpoint app) => 1;\n}\n",
+    "CatalogTwo.cs": "using Catalog.Contracts;\n\nnamespace Catalog.Two;\npublic static class CatalogApi\n{\n    public static int MapCatalogApi(this Endpoint app) => 2;\n}\n",
+    "Decoy.cs": "namespace SeparateProbe;\npublic static class CatalogApi\n{\n    public static int MapCatalogApi(this int value) => value;\n    public static int Start() => (3).MapCatalogApi();\n}\n",
+    "Endpoint.cs": "namespace Catalog.Contracts; public sealed class Endpoint { }\n",
+    "Fixture.csproj": "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net11.0</TargetFramework></PropertyGroup></Project>\n",
+    "GlobalUsings.cs": "global using Catalog.One;\n",
+    "NuGet.Config": "<configuration><packageSources><clear/></packageSources></configuration>\n",
+    "Program.cs": "using Catalog.Contracts;\n\n// 🍐\npublic static class Program\n{\n    public static int Start()\n    {\n        var app = new Endpoint();\n        return /* 🍐 */ app.MapCatalogApi();\n    }\n}\n"
+  },
+  "cases": [
+    {
+      "fixture": "compiler-original",
+      "replace_files": {},
+      "sha256": {
+        "CatalogOne.cs": "03a108224aa37a2f28b7369d9ba6006f2de6f20f9ff8bab7db2040b9f1144ea5",
+        "CatalogTwo.cs": "df394b7cff7922e4688b19be280306fcc38c90e6a9b490ade8ab869c0cd41d83",
+        "Decoy.cs": "6c2ce78604f091e189d517df030797a54bacf512a602ba623a3438128f654f52",
+        "Endpoint.cs": "5287e45c9d6ef10bef1d9f7d5a5e9b0ec60e44839ac64d05cb864223a70e8c46",
+        "Fixture.csproj": "02d3b4fc92cc2d12e6110dd0f10b54b5b65884b667304cba120d0119f5b5138c",
+        "GlobalUsings.cs": "e8974338ad9ef5bb9954811049cd2b13c4772bb641785c0c479507c6bb52a4d1",
+        "NuGet.Config": "3eb413f39fb8791745d58c6769618f9ada15a480caca042d72838817c4b7c359",
+        "Program.cs": "9415e9d912211730a5a5520e87848f3ad9ebef6394c367c17aa3047e362f5a83"
+      },
+      "expected_reference_sites": [
+        {
+          "path": "Program.cs",
+          "line": 9,
+          "observed": {
+            "destination": "CatalogOne.cs",
+            "column": 28,
+            "matching_units": [
+              "UTF-16"
+            ],
+            "start_byte": 164
+          }
+        },
+        {
+          "path": "Decoy.cs",
+          "line": 5,
+          "observed": {
+            "destination": "Decoy.cs",
+            "column": 37,
+            "matching_units": [
+              "UTF-8",
+              "UTF-16",
+              "UTF-32"
+            ],
+            "start_byte": 157
+          }
+        }
+      ],
+      "successful_compile_expected": true
+    },
+    {
+      "fixture": "compiler-edited",
+      "replace_files": {
+        "GlobalUsings.cs": "global using Catalog.Two;\n"
+      },
+      "sha256": {
+        "CatalogOne.cs": "03a108224aa37a2f28b7369d9ba6006f2de6f20f9ff8bab7db2040b9f1144ea5",
+        "CatalogTwo.cs": "df394b7cff7922e4688b19be280306fcc38c90e6a9b490ade8ab869c0cd41d83",
+        "Decoy.cs": "6c2ce78604f091e189d517df030797a54bacf512a602ba623a3438128f654f52",
+        "Endpoint.cs": "5287e45c9d6ef10bef1d9f7d5a5e9b0ec60e44839ac64d05cb864223a70e8c46",
+        "Fixture.csproj": "02d3b4fc92cc2d12e6110dd0f10b54b5b65884b667304cba120d0119f5b5138c",
+        "GlobalUsings.cs": "7801c194e19c41682caf13e71cc387700e5010a7383f0417adb116e149029211",
+        "NuGet.Config": "3eb413f39fb8791745d58c6769618f9ada15a480caca042d72838817c4b7c359",
+        "Program.cs": "9415e9d912211730a5a5520e87848f3ad9ebef6394c367c17aa3047e362f5a83"
+      },
+      "expected_reference_sites": [
+        {
+          "path": "Program.cs",
+          "line": 9,
+          "observed": {
+            "destination": "CatalogTwo.cs",
+            "column": 28,
+            "matching_units": [
+              "UTF-16"
+            ],
+            "start_byte": 164
+          }
+        },
+        {
+          "path": "Decoy.cs",
+          "line": 5,
+          "observed": {
+            "destination": "Decoy.cs",
+            "column": 37,
+            "matching_units": [
+              "UTF-8",
+              "UTF-16",
+              "UTF-32"
+            ],
+            "start_byte": 157
+          }
+        }
+      ],
+      "successful_compile_expected": true
+    },
+    {
+      "fixture": "compiler-ambiguous",
+      "replace_files": {
+        "GlobalUsings.cs": "global using Catalog.One;\nglobal using Catalog.Two;\n"
+      },
+      "sha256": {
+        "CatalogOne.cs": "03a108224aa37a2f28b7369d9ba6006f2de6f20f9ff8bab7db2040b9f1144ea5",
+        "CatalogTwo.cs": "df394b7cff7922e4688b19be280306fcc38c90e6a9b490ade8ab869c0cd41d83",
+        "Decoy.cs": "6c2ce78604f091e189d517df030797a54bacf512a602ba623a3438128f654f52",
+        "Endpoint.cs": "5287e45c9d6ef10bef1d9f7d5a5e9b0ec60e44839ac64d05cb864223a70e8c46",
+        "Fixture.csproj": "02d3b4fc92cc2d12e6110dd0f10b54b5b65884b667304cba120d0119f5b5138c",
+        "GlobalUsings.cs": "49e44337222cf3705b089664c42f7d48b04f00f2c2b22916e39c15de79bda1ce",
+        "NuGet.Config": "3eb413f39fb8791745d58c6769618f9ada15a480caca042d72838817c4b7c359",
+        "Program.cs": "9415e9d912211730a5a5520e87848f3ad9ebef6394c367c17aa3047e362f5a83"
+      },
+      "expected_reference_sites": [
+        {
+          "path": "Program.cs",
+          "line": 9,
+          "observed": null
+        },
+        {
+          "path": "Decoy.cs",
+          "line": 5,
+          "observed": {
+            "destination": "Decoy.cs",
+            "column": 37,
+            "matching_units": [
+              "UTF-8",
+              "UTF-16",
+              "UTF-32"
+            ],
+            "start_byte": 157
+          }
+        }
+      ],
+      "successful_compile_expected": false
+    }
+  ]
+}

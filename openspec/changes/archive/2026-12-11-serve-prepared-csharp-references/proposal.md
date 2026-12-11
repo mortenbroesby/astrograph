@@ -22,4 +22,4 @@ None.
 
 ## Impact
 
-Reference lookup consumes a bounded SCIP artifact and its preparation record through the standard Rust bindings. Tool setup supplies the evidence explicitly. Ordinary source reads continue to use the existing retrieval path. [Parent story](../consolidate-tree-sitter-analysis/stories/dotnet-project-binding.md)
+Reference lookup consumes a bounded SCIP artifact and its preparation record through the standard Rust bindings. Tool setup supplies the evidence explicitly. Ordinary source reads continue to use the existing retrieval path. [Parent story](../../consolidate-tree-sitter-analysis/stories/dotnet-project-binding.md)
