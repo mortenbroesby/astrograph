@@ -46,5 +46,6 @@ The tested jCodeMunch 1.108.501 reference lookup on the original eShop
 checkout attributed the SCIP occurrence to `src/HybridApp/MauiProgram.cs`.
 The compiler and the installed Astrograph replay independently identify
 `src/Catalog.API/Program.cs:26`. This comparison covers the scoped
-reference operation and prepared artifact. Both adapters passed the 31
-frozen stdio observations and the separate selected-source replay.
+reference operation and prepared artifact. The merged binary matched 31 frozen MCP
+stdio observations, passed the selected-source MCP replay in scan and
+persistent modes, and passed bounded C# declaration checks in CLI and MCP.
