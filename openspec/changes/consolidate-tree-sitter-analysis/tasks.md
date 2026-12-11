@@ -52,9 +52,37 @@
 - [x] Pin upstream architecture documentation and map the two retrieval paths.
 - [x] Observe the initial JavaScript symbol and text handoff gaps on a shared original fixture.
 - [ ] Compare the same cold, unchanged and edited workflows under equivalent response budgets. Record the observed bytes and locations and each tool's refresh operation.
-- [ ] Record local parse or walk counts for candidate improvements. Independently verify merged wins and disposition the remaining candidates in the existing parity inventory.
+- [x] Record local parse or walk counts for candidate improvements. Independently verify merged wins and disposition the remaining candidates in the existing parity inventory.
 - [ ] Confirm the [epic exit criteria](comparison.md#evidence-required-to-finish-the-epic) after the frontend and .NET replays.
 
 ## 4. Optional follow-up
 
-- [ ] Resume the parked Python excerpt optimization using the existing request-local parse-reuse contract. Verify the operation count and exact CLI and MCP evidence, then merge and replay the installed change.
+- [x] Reuse one verified Python tree for both excerpt decisions. Verify the operation count and exact CLI and MCP evidence, then merge and replay the installed change.
+
+### Installed Python replay
+
+[PR #644](https://github.com/mortenbroesby/astrograph/pull/644) merged at
+`0a54c51e8446271525de95380ffe794deeed9b2d`. [Exact candidate CI](https://github.com/mortenbroesby/astrograph/actions/runs/48686196259)
+and independent verification `cde62d06f74e` passed.
+
+The original conditional fixture runs two Tree-sitter parse calls on
+`b04e46dbe7f4096663702a9873cccfeb6787a050` and one on the locked install
+from the merge. A debugger counted the same `ts_parser_parse` entry point
+in both binaries with caching disabled. The explicitly scoped search and
+the `discard(` exact-expression control retained zero parse calls.
+
+The original, equals-sign, exact-expression and malformed controls returned
+byte-identical pre-change and post-change results for each public adapter.
+The original returned 288 CLI JSON bytes and
+623 MCP result bytes at a 4,000-byte cap.
+Each excerpt matched the current file bytes and line coordinates. The
+installed worktree replay also checked a UTF-8/CRLF edit, persistent and
+disabled caching, the untouched sibling, ranked terms and the uncertain
+template. The caller and budget-first stories above retain the corresponding
+Restart and ordinary non-UI checks.
+
+To repeat the Python source check, run
+`python3 -B rust/tests/worktrees.py BINARY -v -k test_bounded_python_condition_agrees_across_cli_mcp_cache_and_edits`.
+The labelled fixture comes from the existing conditional-evidence OpenSpec.
+The focused `python_excerpt_decisions_parse_one_verified_snapshot` Rust
+test checks the operation count without a debugger.
