@@ -6410,6 +6410,9 @@
   {
     "id": "reject-unaffordable-trace-tool-offer",
     "status": "approved",
+    "depends_on": [
+      "frontend-trace-fixed-budget-replay"
+    ],
     "alignment": {
       "kind": "harness",
       "milestone": "Verify bounded CLI and MCP delivery",
