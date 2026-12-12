@@ -6406,5 +6406,32 @@
     },
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "reject-unaffordable-trace-tool-offer",
+    "status": "approved",
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Verify bounded CLI and MCP delivery",
+      "observed_gap": "PR #668 added a discoverable tool. The full tools/list result moved from 16254 to 17185 bytes and the 16384-byte constrained Birthday House control charged it after it could no longer fit.",
+      "developer_benefit": "Keep the identical replay ceiling and identify that no retrieval can start when mandatory discovery itself is unaffordable.",
+      "priority": "P1. Resolve the exact-head Rust replay failure before integrating the prepared C# implementation lookup."
+    },
+    "goal": "Handle an unaffordable mandatory MCP tool offer in the existing fixed-budget replay.",
+    "acceptance": [
+      "Keep the original 16384-byte constrained ceiling, 8192-byte per-call ceiling and 1048576-byte trace ceiling. When tools/list cannot fit, report its observed serialized size separately, admit zero budgeted calls and bytes, and reject the constrained trace with its existing missing source facts.",
+      "Replay the unchanged original and edited source trees twice on the prior main build and on the PR #668 installed build. Preserve all exact labeled source and import checks, validation for existing controls, and accounting when discovery fits. The original uncorrected replay must continue to fail on the larger offer.",
+      "Obtain independent verification on the exact candidate and passing hosted CI. Preserve shipped tools, response envelopes, grading, fixture source and budgets."
+    ],
+    "specs": [
+      "openspec/changes/trace-frontend-behavior/specs/behavior-tracing/spec.md",
+      "benchmarks/frontend-lab/birthday-house-oracle.json",
+      "openspec/changes/trace-frontend-behavior/projector-trace-labels.md"
+    ],
+    "write_roots": [
+      "benchmarks/frontend-lab/behavior-trace/replay.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
   }
 ]
