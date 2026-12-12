@@ -288,8 +288,9 @@ JS/TS paths changed from one pinned local `HEAD`. Each changed named function in
 exact before and after declaration evidence and verified direct or second-hop caller
 routes for each available side. Verified routes cover same-file calls, supported
 immutable aliases, and explicit relative named imports. Each version uses its own
-source and resolver inputs. The comparison accepts up to 256 JS/TS paths in
-each inventory and reads up to 16 MiB of source per version.
+source and resolver inputs. The comparison accepts up to 256 distinct JS/TS paths across
+its inventories, visits fewer than 4,096 live traversal entries, and reads up to
+16 MiB of source per version.
 Unsupported, unavailable, ambiguous, or
 response-bounded evidence is reported as partial and unverified routes are omitted.
 `max_depth` accepts 1 or 2, and `max_result_bytes` bounds the complete serialized

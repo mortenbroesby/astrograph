@@ -775,6 +775,37 @@ class WorktreeSearchTests(unittest.TestCase):
                     hop["call_site"]["excerpt"] == "calculateOrder(quantity)"
                     for hop in callers[1]["path"]))
 
+    def test_multi_file_change_impact_does_not_run_git_filters(self):
+        attributes = self.right / ".gitattributes"
+        attributes.write_text("*.ts filter=impact-probe\n", encoding="utf-8")
+        source = self.right / "tracked.ts"
+        source.write_text("export function tracked() { return 1; }\n", encoding="utf-8")
+        git(self.right, "add", ".gitattributes", "tracked.ts")
+        git(self.right, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "-qm", "Pin unfiltered source")
+        git(self.right, "config", "filter.impact-probe.clean", "touch .impact-filter-ran; cat")
+        index = Path(subprocess.check_output(
+            ["git", "-C", self.right, "rev-parse", "--path-format=absolute", "--git-path", "index"],
+            text=True).strip())
+        before = index.read_bytes()
+        source.write_text("export function tracked() { return 12; }\n", encoding="utf-8")
+        answer = json.loads(subprocess.check_output(
+            [self.binary, "compare-change-impact", "--root", self.right], timeout=30))
+        self.assertEqual([row["name"] for row in answer["changes"]], ["tracked"])
+        self.assertFalse((self.right / ".impact-filter-ran").exists())
+        self.assertEqual(index.read_bytes(), before)
+
+    def test_multi_file_change_impact_bounds_live_discovery(self):
+        filler = self.right / "notes"
+        filler.mkdir()
+        for index in range(4096):
+            (filler / f"{index}.txt").touch()
+        answer = json.loads(subprocess.check_output(
+            [self.binary, "compare-change-impact", "--root", self.right], timeout=30))
+        self.assertEqual(answer["source_coverage"], "partial")
+        self.assertEqual(answer["changes"], [])
+        self.assertIn("live source discovery", answer["reason"])
+
     def test_call_chain_reports_workspace_export_redirect(self):
         changes = Path(__file__).resolve().parents[2] / "openspec/changes"
         archived = json.loads((changes / "archive/2026-12-07-verify-local-workspace-package-export/baseline.json").read_text(encoding="utf-8"))

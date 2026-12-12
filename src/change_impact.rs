@@ -6,6 +6,7 @@ use crate::{changed_symbols, committed_source};
 use std::io::ErrorKind;
 
 const MAX_FILES: usize = 256;
+const MAX_LIVE_ENTRIES: usize = 4096;
 const MAX_SOURCE_BYTES: usize = 16 * 1024 * 1024;
 type Observation = Result<Option<String>, ()>;
 
@@ -20,45 +21,31 @@ fn read(root: &Path, revision: Option<&str>, path: &Path) -> Observation {
     }
 }
 
-fn changed_paths(root: &Path, revision: &str) -> Option<BTreeSet<PathBuf>> {
-    let modified = committed_source::git_paths(
-        root,
-        &[
-            "diff",
-            "--name-only",
-            "-z",
-            "--no-renames",
-            "--no-ext-diff",
-            "--no-textconv",
-            revision,
-            "--",
-        ],
-    )?;
-    let untracked = committed_source::git_paths(
-        root,
-        &["ls-files", "--others", "--exclude-standard", "-z", "--"],
-    )?;
-    Some(
-        modified
-            .split_terminator('\0')
-            .chain(untracked.split_terminator('\0'))
-            .map(Path::new)
-            .filter(|p| source_extension(p))
-            .map(Path::to_owned)
-            .collect(),
-    )
+fn source_paths(raw: &str) -> BTreeSet<PathBuf> {
+    raw.split_terminator('\0')
+        .map(Path::new)
+        .filter(|path| source_extension(path))
+        .map(Path::to_owned)
+        .collect()
 }
 
-fn live_paths(root: &Path) -> Result<BTreeSet<PathBuf>, String> {
-    Ok(walker::discover(root)
-        .map_err(|e| format!("discover impact sources: {e}"))?
-        .into_iter()
-        .filter(|p| source_extension(p))
-        .collect())
+fn index_paths(root: &Path) -> Option<BTreeSet<PathBuf>> {
+    // Enumerate only names. Worktree comparisons use the bytes checked below
+    // and must never refresh the index or run Git's content conversion.
+    let entries = committed_source::git_paths(root, &["ls-files", "--cached", "-z", "--"])?;
+    Some(source_paths(&entries))
+}
+
+fn live_absent(root: &Path, path: &Path) -> bool {
+    matches!(root.join(path).symlink_metadata(), Err(error) if error.kind() == ErrorKind::NotFound)
+}
+
+fn live_paths(root: &Path) -> Option<BTreeSet<PathBuf>> {
+    let (paths, partial) = walker::discover_bounded(root, MAX_LIVE_ENTRIES).ok()?;
+    (!partial).then(|| paths.into_iter().filter(|p| source_extension(p)).collect())
 }
 
 struct Version<'a> {
-    revision: Option<&'a str>,
     query: Query<'a>,
     index: ReverseIndex,
     inputs: BTreeMap<PathBuf, Observation>,
@@ -136,7 +123,6 @@ impl<'a> Version<'a> {
                         .all(|ext| observe(&target.path.with_extension(ext)) == Ok(None)))
         });
         Self {
-            revision,
             query,
             index,
             inputs,
@@ -144,15 +130,12 @@ impl<'a> Version<'a> {
         }
     }
 
-    fn source(&self, inventory: &BTreeSet<PathBuf>, path: &Path) -> Result<&str, ()> {
+    fn source(&self, path: &Path, absent: bool) -> Result<&str, ()> {
         if let Some(file) = self.query.files.get(path) {
             return Ok(&file.source);
         }
         // An excluded or unreadable path cannot establish an added or removed symbol.
-        if inventory.contains(path) || read(self.query.root, self.revision, path) != Ok(None) {
-            return Err(());
-        }
-        Ok("")
+        absent.then_some("").ok_or(())
     }
 
     fn impact(&self, path: &Path, name: &str, evidence: &Value, depth: usize) -> Value {
@@ -259,12 +242,20 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         .min(1024 * 1024) as usize;
 
     let revision = committed_source::revision(root)?;
-    let Some(changed) = changed_paths(root, &revision) else {
+    let Some(live) = live_paths(root) else {
         return Ok(unavailable(
             &revision,
             budget,
             mcp,
-            "changed source inventory unavailable or exceeds bounds",
+            "live source discovery is incomplete or exceeds 4096 entries",
+        ));
+    };
+    let Some(indexed) = index_paths(root) else {
+        return Ok(unavailable(
+            &revision,
+            budget,
+            mcp,
+            "Git index inventory unavailable or exceeds bounds",
         ));
     };
     let Some(committed) = committed_source::paths_at(root, &revision) else {
@@ -275,19 +266,14 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
             "historical source inventory unavailable or exceeds bounds",
         ));
     };
-    let committed: BTreeSet<_> = committed
-        .split_terminator('\0')
-        .map(Path::new)
-        .filter(|p| source_extension(p))
-        .map(Path::to_owned)
-        .collect();
-    let live = live_paths(root)?;
-    if committed.len().max(live.len()).max(changed.len()) > MAX_FILES {
+    let committed = source_paths(&committed);
+    let paths: BTreeSet<_> = committed.union(&live).chain(&indexed).collect();
+    if paths.len() > MAX_FILES {
         return Ok(unavailable(
             &revision,
             budget,
             mcp,
-            "comparison exceeds 256 JS/TS paths in one inventory",
+            "comparison exceeds 256 distinct JS/TS paths",
         ));
     }
     let before = Version::new(root, Some(&revision), &committed);
@@ -298,17 +284,25 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         || after.index.unresolved > 0;
     let mut changes = Vec::new();
     let mut declaration_bytes = 0usize;
-    let missing_live: BTreeMap<_, _> = changed
+    let missing_live: BTreeMap<_, _> = paths
         .iter()
+        .copied()
         .filter(|p| !live.contains(*p))
-        .map(|path| (path, read(root, None, path)))
+        .map(|path| (path, live_absent(root, path)))
         .collect();
-    'paths: for path in &changed {
-        let (Ok(old), Ok(new)) = (before.source(&committed, path), after.source(&live, path))
-        else {
+    'paths: for path in paths {
+        let missing_before = !committed.contains(path);
+        let missing_after = missing_live.get(path).copied().unwrap_or(false);
+        let (Ok(old), Ok(new)) = (
+            before.source(path, missing_before),
+            after.source(path, missing_after),
+        ) else {
             incomplete = true;
             continue;
         };
+        if old == new {
+            continue;
+        }
         match changed_symbols::compare_sources(root, path, old, new) {
             Ok((rows, ambiguous)) => {
                 incomplete |= ambiguous;
@@ -341,12 +335,12 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         budget,
         mcp,
     );
-    if changed_paths(root, &revision).as_ref() != Some(&changed)
-        || live_paths(root)? != live
+    if index_paths(root).as_ref() != Some(&indexed)
+        || live_paths(root).as_ref() != Some(&live)
         || !after.current()
         || missing_live
             .iter()
-            .any(|(path, observed)| read(root, None, path) != *observed)
+            .any(|(path, observed)| live_absent(root, path) != *observed)
     {
         return Ok(unavailable(
             &revision,
