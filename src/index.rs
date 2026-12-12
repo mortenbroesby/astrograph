@@ -106,15 +106,11 @@ pub(crate) fn register_inventory(root: &Path) -> Option<Connection> {
     let db = open_inventory_at(&dir, flags)?;
     db.execute_batch(
         "CREATE TABLE IF NOT EXISTS prepared_roots
-         (root TEXT PRIMARY KEY, identity TEXT NOT NULL, generation INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL,
+         (root TEXT PRIMARY KEY, identity TEXT NOT NULL, status TEXT NOT NULL,
           source_coverage TEXT NOT NULL, reused INTEGER NOT NULL,
           written INTEGER NOT NULL, unprepared INTEGER NOT NULL) WITHOUT ROWID;",
     )
     .ok()?;
-    let _ = db.execute(
-        "ALTER TABLE prepared_roots ADD COLUMN generation INTEGER NOT NULL DEFAULT 0",
-        [],
-    );
     Some(db)
 }
 

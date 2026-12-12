@@ -96,6 +96,8 @@ fn resets_one_prepared_checkout_scope() -> Result<(), Box<dyn std::error::Error>
         reset(&tmp.join("missing"), &cache, true)?["status"],
         "unavailable"
     );
+    let generation = result["generation"].as_i64().unwrap();
+    assert_eq!(prepare(&root, &cache)?["written"], 1);
 
     fs::rename(&root, tmp.join("old"))?;
     fs::create_dir(&root)?;
@@ -107,6 +109,15 @@ fn resets_one_prepared_checkout_scope() -> Result<(), Box<dyn std::error::Error>
     let replacement = prepare(&root, &cache)?;
     assert_eq!(replacement["inventory"], "recorded");
     assert_eq!(replacement["written"], 1);
+
+    fs::rename(&root, tmp.join("replacement"))?;
+    fs::rename(tmp.join("old"), &root)?;
+    assert_eq!(prepare(&root, &cache)?["inventory"], "recorded");
+    let restored = reset(&root, &cache, true)?;
+    assert_eq!(restored["generation"], generation + 1);
+    let rebuilt = prepare(&root, &cache)?;
+    assert_eq!(rebuilt["written"], 1);
+    assert_eq!(rebuilt["reused"], 0);
 
     fs::remove_dir_all(tmp)?;
     Ok(())
@@ -174,6 +185,33 @@ fn resets_isolate_generations_and_keep_the_sibling_warm() -> Result<(), Box<dyn 
     assert_eq!(independently_rebuilt["written"], 2);
     assert_eq!(independently_rebuilt["reused"], 0);
 
+    fs::remove_dir_all(tmp)?;
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn shared_cache_reuses_source_without_registerable_git_metadata()
+-> Result<(), Box<dyn std::error::Error>> {
+    let tmp = std::env::temp_dir().join(format!(
+        "astrograph-reset-unregistered-{}",
+        std::process::id()
+    ));
+    let root = tmp.join("repo");
+    let cache = tmp.join("cache");
+    fs::create_dir_all(&root)?;
+    fs::write(
+        root.join("app.ts"),
+        "export function price() { return 2; }\n",
+    )?;
+    std::os::unix::fs::symlink(".git", root.join(".git"))?;
+
+    for mode in ["lexical", "declarations"] {
+        let (_, cold) = search(&root, Some(&cache), "price", mode)?;
+        assert!(cold.contains("reused=0"), "{cold}");
+        let (_, warm) = search(&root, Some(&cache), "price", mode)?;
+        assert!(warm.contains("reused=1"), "{warm}");
+    }
     fs::remove_dir_all(tmp)?;
     Ok(())
 }
