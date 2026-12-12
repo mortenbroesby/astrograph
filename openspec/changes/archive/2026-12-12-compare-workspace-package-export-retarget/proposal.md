@@ -16,4 +16,4 @@ A developer can follow a verified local workspace export to its current implemen
 
 ## Impact
 
-This closes the next source-navigation gap in the existing [parity inventory](../../../engineering/backlog/174.md#feature-set-parity) and supports the [package-boundary coding journey](../../../engineering/BACKLOG.md#priority-index).
+This closes the next source-navigation gap in the existing [parity inventory](../../../../engineering/backlog/174.md#feature-set-parity) and supports the [package-boundary coding journey](../../../../engineering/BACKLOG.md#priority-index).

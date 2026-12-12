@@ -1,4 +1,5 @@
 {
+  "jcodemunch_version": "1.108.501",
   "purpose": "Trace exact versioned dependent routes across a working edit in more than one TypeScript file.",
   "base_sources": {
     "price.ts": "export function linePrice(quantity: number) {\n  return quantity * 2;\n}\n",

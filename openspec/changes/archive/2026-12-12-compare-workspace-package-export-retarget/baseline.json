@@ -1,5 +1,5 @@
 {
-  "fixture": "../archive/2026-12-07-verify-local-workspace-package-export/baseline.json",
+  "fixture": "../2026-12-07-verify-local-workspace-package-export/baseline.json",
   "fixture_source_sha256": {
     "package.json": "d5a79910dfe7348b12aaca631bfd9a0be66fb1d6a529c66ab711b453ae78404b",
     "packages/quote/package.json": "a2aeb98d1d61c029bfd5e3063bad392f7608bf41e061879a5bb4113a29d24741",
