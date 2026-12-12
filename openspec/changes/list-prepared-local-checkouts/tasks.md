@@ -16,6 +16,9 @@
 ## 3. Deliver
 
 - [ ] Independently verify the locked installed candidate and required CI on the exact head.
+  From the real default cache, list a current registration. With device and
+  inode unchanged, a stale creation time must make the negative row unavailable
+  and nonselectable. This is the expected passing result for that control.
 - [ ] Install the locked build from the actual merged revision and replay the same-checkout positive, label-swap negative and replacement controls.
 - [ ] Archive the supported scope in the existing parity inventory and keep
   scoped invalidation and GitHub URL intake tracked for follow-on delivery.
