@@ -1,0 +1,104 @@
+{
+  "fixture_provenance": "Original dependency-free JavaScript fixture. The only edit replaces the named import specifier in dispatch.js.",
+  "astrograph_installed_revision": "0a54c51e8446271525de95380ffe794deeed9b2d",
+  "sources": {
+    "dispatch.js": "import { quote } from './retail.js';\nexport function submit() { return quote(3); }\n",
+    "retail.js": "export function quote(quantity) { return quantity * 2; }\n",
+    "wholesale.js": "export function quote(quantity) { return quantity * 4; }\n"
+  },
+  "sources_sha256": {
+    "dispatch.js": "fa5bd2d1cf3feb8146be5924bf1782cbee9a88b89db315a47594a99561d0d159",
+    "retail.js": "daf21efc71aa7463e7a705864fa1ab17182253cd31adc1fb2bbede0c54dc7328",
+    "wholesale.js": "58f56e44c082acf3758fc011ff524252fd1616616a8f22af93d8e30c0bb3ee90"
+  },
+  "edited_entry": "import { quote } from './wholesale.js';\nexport function submit() { return quote(3); }\n",
+  "edited_entry_sha256": "e83aeeacf6e0653070d43229b5ea4c91b0703b361d869f50ad1dcedb1396f8c6",
+  "expected": {
+    "entry": "submit",
+    "before": {
+      "caller": {
+        "path": "dispatch.js",
+        "start_byte": 71,
+        "end_byte": 79,
+        "start_line": 2,
+        "excerpt": "quote(3)"
+      },
+      "destination": {
+        "path": "retail.js",
+        "start_byte": 7,
+        "end_byte": 56,
+        "start_line": 1,
+        "excerpt": "function quote(quantity) { return quantity * 2; }"
+      }
+    },
+    "after": {
+      "caller": {
+        "path": "dispatch.js",
+        "start_byte": 74,
+        "end_byte": 82,
+        "start_line": 2,
+        "excerpt": "quote(3)"
+      },
+      "destination": {
+        "path": "wholesale.js",
+        "start_byte": 7,
+        "end_byte": 56,
+        "start_line": 1,
+        "excerpt": "function quote(quantity) { return quantity * 4; }"
+      }
+    }
+  },
+  "astrograph_observed": {
+    "cli": {
+      "status": "resolved",
+      "coverage": "partial",
+      "unresolved_calls": true,
+      "changes": []
+    },
+    "mcp": {
+      "status": "resolved",
+      "coverage": "partial",
+      "unresolved_calls": true,
+      "changes": []
+    }
+  },
+  "jcodemunch": {
+    "version": "1.108.501",
+    "before_revision": "81d10f40ffe9c2c8b75ef76c73ac6fab39f84782",
+    "after_revision": "4d9c75ede5e4f7eab743610dea13439cde907a70",
+    "changed_files": [
+      "dispatch.js"
+    ],
+    "changed_symbol_count": 0,
+    "snapshot_direct_callees": {
+      "before": [
+        {
+          "id": "retail.js::quote#function",
+          "file": "retail.js",
+          "line": 1,
+          "resolution": "ast_inferred"
+        },
+        {
+          "id": "wholesale.js::quote#function",
+          "file": "wholesale.js",
+          "line": 1,
+          "resolution": "ast_inferred"
+        }
+      ],
+      "after": [
+        {
+          "id": "retail.js::quote#function",
+          "file": "retail.js",
+          "line": 1,
+          "resolution": "ast_inferred"
+        },
+        {
+          "id": "wholesale.js::quote#function",
+          "file": "wholesale.js",
+          "line": 1,
+          "resolution": "ast_inferred"
+        }
+      ]
+    }
+  }
+}

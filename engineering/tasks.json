@@ -5751,5 +5751,56 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "compare-direct-cross-file-call-redirect",
+    "status": "approved",
+    "depends_on": [
+      "compare-verified-call-chain"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Show what changed in a verified call chain",
+      "observed_gap": "A live relative import retarget changes the direct callee, but CLI and MCP call-chain comparison reports zero changes and partial coverage.",
+      "developer_benefit": "Verify what a direct import retarget changed and reopen exact old and new declaration evidence.",
+      "priority": "P1 documented cross-file edit gap in #174 and #458."
+    },
+    "goal": "Extend the existing bounded CLI and MCP comparison to one direct JavaScript or TypeScript relative named import redirect.",
+    "acceptance": [
+      "On the pinned relative import fixture, both adapters report one redirect with exact old and new call sites, destination identities, source paths, coordinates and excerpts. Exercise JavaScript and TypeScript.",
+      "Use one pinned revision for historical source and resolution inputs. Verify live source and inputs within the active checkout. Test divergent destination bytes and a divergent eligibility or configuration input.",
+      "Preserve no-change results for line shifts and the untouched sibling. Report incomplete coverage for ambiguous or unavailable bindings and enforce the existing response budget in both adapters.",
+      "Preserve established same-file outcomes. Independently verify the exact candidate and replay the installed merge."
+    ],
+    "specs": [
+      "openspec/changes/compare-direct-cross-file-call-redirect/proposal.md",
+      "openspec/changes/compare-direct-cross-file-call-redirect/design.md",
+      "openspec/changes/compare-direct-cross-file-call-redirect/tasks.md",
+      "openspec/changes/compare-direct-cross-file-call-redirect/baseline.json",
+      "openspec/changes/compare-direct-cross-file-call-redirect/specs/call-chain-changes/spec.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/",
+      "src/committed_source.rs",
+      "src/local_import.rs",
+      "src/direct_cli.rs",
+      "src/tools.json",
+      "docs/cli.md",
+      "docs/retrieval.md",
+      "rust/tests/worktrees.py",
+      "rust/tests/stdio_contract.py"
+    ],
+    "prerequisites": {
+      "implementer": {
+        "executables": [
+          "cargo",
+          "rustc",
+          "python3"
+        ]
+      }
+    },
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
