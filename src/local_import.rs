@@ -8,7 +8,9 @@ use std::{
 };
 mod destination;
 mod workspace_package;
-pub(crate) use workspace_package::{PackageTarget, package_target, supported_package_subpath};
+pub(crate) use workspace_package::{
+    PackageTarget, historical_package_target, package_target, supported_package_subpath,
+};
 mod returned_object;
 pub(crate) mod use_site;
 

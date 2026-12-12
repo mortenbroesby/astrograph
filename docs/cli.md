@@ -12,7 +12,7 @@ Run `astrograph --version` to print the installed version. `search`, `occurrence
 | `astrograph find-call-impact TARGET` | Discover upstream callers within two verified JS/TS calls of one current function symbol ID. Available in a [current source build](development.md). |
 | `astrograph direct-callees SYMBOL` | Discover verified direct callees of a current function symbol ID, including exact call-site and destination evidence. Resolved callee rows may include a `selection`; pass it verbatim to continue through that exact declaration. For an exact declaration selection, pass the `member_target.symbol_id` returned by `read-source`. Available in a [current source build](development.md). |
 | `astrograph trace-call-path SOURCE TARGET` | Trace a shortest verified JS/TS call path between function symbol IDs. Available in a [current source build](development.md). |
-| `astrograph compare-call-chain PATH ENTRY` | Compare one verified same-file or direct relative-import call chain between committed `HEAD` and current bytes, reporting exact added, removed and unambiguous redirected links. Available in a [current source build](development.md). |
+| `astrograph compare-call-chain PATH ENTRY` | Compare one verified same-file, relative-import or local workspace export call chain between committed `HEAD` and current bytes, reporting exact added, removed and unambiguous redirected links. Available in a [current source build](development.md). |
 | `astrograph changed-symbols PATH` | Compare supported TypeScript and Python functions and direct Python methods in one tracked file between committed `HEAD` and current bytes. Reports exact versioned declaration evidence and bounded omissions. |
 | `astrograph find-references PATH NAME` | Find verified identifier uses of a current named JS/TS function and directly resolved relative named imports. Available in a [current source build](development.md). |
 | `astrograph find-module-importers PATH` | Find bounded direct ESM named import statements resolving relatively or through a verified local workspace export to the current checkout-relative module at `PATH`, including unused bindings and exact import/manifest evidence. Available in a [current source build](development.md). |
@@ -86,12 +86,15 @@ For example, search `settle_order` in declaration mode, choose the row with
 `compare-call-chain PATH ENTRY` and MCP `compare_call_chain` compare the
 supported direct calls from one unique JS/TS entry against the pinned local
 commit. The comparison follows the existing same-file chain and can show a
-redirect through one relative named import with an explicit source extension.
-Each changed row carries exact versioned call and destination evidence. Line
-shifts alone leave relationships unchanged. The result marks incomplete
-coverage when a binding is unavailable, pairing is ambiguous, or the response
-is truncated. Re-export chains, package exports and dynamic calls are outside
-this comparison scope.
+redirect through one relative named import with an explicit source extension
+or one named import from a literal local workspace package export. Each changed
+row carries exact versioned call and destination evidence. Workspace redirects
+include each version's export manifest. The historical mapping comes from the
+pinned commit, using current installed placement to identify the workspace
+package. Line shifts alone leave relationships unchanged. The result marks
+incomplete coverage when a binding is unavailable, pairing is ambiguous, or the
+response is truncated. Conditional exports, re-export chains and dynamic calls
+are outside this comparison scope.
 
 When tracing a handler, distinguish the module import from the identifier used by the component. For example, a file can import `flip` and also declare a component parameter named `flip`. The CLI command `astrograph follow-import Control.tsx flip` looks up the module import. To check which binding a particular line uses, call the MCP tool on a [current source build](development.md) with the checkout-relative path, name and line, for example `follow_import({"path":"Control.tsx","name":"flip","use_line":3})`. If that line invokes the component parameter, the tool returns `unresolved`. Cite the destination as the handler implementation only when the use-site lookup confirms it.
 

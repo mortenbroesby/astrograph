@@ -1,6 +1,7 @@
 //! Verified literal exports of installed packages belonging to this checkout.
 
-use crate::{search, source_range::ByteSpan};
+use crate::{committed_source, search, source_range::ByteSpan};
+use globset::{GlobBuilder, GlobSet, GlobSetBuilder};
 use serde_json::Value;
 use std::{
     io::ErrorKind,
@@ -9,6 +10,7 @@ use std::{
 
 const MAX_MANIFEST: usize = 16 * 1024;
 const MAX_ANCESTORS: usize = 32;
+const MAX_WORKSPACE_MEMBERS: usize = 128;
 
 #[derive(Clone, PartialEq, Eq)]
 pub(crate) struct PackageTarget {
@@ -23,6 +25,10 @@ pub(crate) struct PackageTarget {
 impl PackageTarget {
     pub(crate) fn still_current(&self, root: &Path) -> bool {
         package_target(root, &self.importer, &self.specifier).as_ref() == Some(self)
+    }
+
+    pub(crate) fn matches(&self, importer: &Path, specifier: &str) -> bool {
+        self.importer == importer && self.specifier == specifier
     }
 }
 
@@ -116,13 +122,12 @@ fn installed_link(root: &Path, directory: &Path, name: &str) -> Option<PathBuf> 
     None
 }
 
-fn workspace_member(root: &Path, package: &Path) -> Option<bool> {
-    let (_, root_manifest) = read_manifest(root, Path::new("package.json"))?;
-    let members = root_manifest.get("workspaces")?.as_array()?;
-    if members.len() > 128 {
+fn workspace_patterns(value: &Value) -> Option<GlobSet> {
+    let members = value.get("workspaces")?.as_array()?;
+    if members.len() > MAX_WORKSPACE_MEMBERS {
         return None;
     }
-    let mut matched = false;
+    let mut patterns = GlobSetBuilder::new();
     for member in members {
         let pattern = member.as_str()?;
         if pattern.is_empty()
@@ -133,14 +138,14 @@ fn workspace_member(root: &Path, package: &Path) -> Option<bool> {
         {
             return None;
         }
-        let matcher = globset::GlobBuilder::new(pattern.trim_start_matches("./"))
-            .literal_separator(true)
-            .build()
-            .ok()?
-            .compile_matcher();
-        matched |= matcher.is_match(package);
+        patterns.add(
+            GlobBuilder::new(pattern.trim_start_matches("./"))
+                .literal_separator(true)
+                .build()
+                .ok()?,
+        );
     }
-    Some(matched)
+    patterns.build().ok()
 }
 
 pub(crate) fn package_target(
@@ -158,7 +163,8 @@ pub(crate) fn package_target(
     }
     let package_dir = installed_link(root, parent, name)?;
     let package = package_dir.strip_prefix(root).ok()?;
-    if package.as_os_str().is_empty() || !workspace_member(root, package)? {
+    let (_, root_manifest) = read_manifest(root, Path::new("package.json"))?;
+    if package.as_os_str().is_empty() || !workspace_patterns(&root_manifest)?.is_match(package) {
         return None;
     }
     let manifest = package.join("package.json");
@@ -166,28 +172,7 @@ pub(crate) fn package_target(
     if value.get("name").and_then(Value::as_str) != Some(name) {
         return None;
     }
-    let exports = value.get("exports")?.as_object()?;
-    if exports
-        .keys()
-        .any(|key| key.contains('*') || !key.starts_with('.'))
-    {
-        return None;
-    }
-    let target = exports
-        .get(&format!("./{subpath}"))?
-        .as_str()?
-        .strip_prefix("./")?;
-    if target.is_empty()
-        || target.contains(['\\', '%'])
-        || target
-            .split('/')
-            .any(|part| part.is_empty() || part.starts_with('.') || part == "node_modules")
-        || !Path::new(target)
-            .components()
-            .all(|part| matches!(part, Component::Normal(_)))
-    {
-        return None;
-    }
+    let target = export_target(&value, subpath)?;
     let path = package.join(target);
     let joined = root.join(&path);
     if joined.canonicalize().ok()? != joined || !joined.symlink_metadata().ok()?.is_file() {
@@ -205,6 +190,150 @@ pub(crate) fn package_target(
     Some(PackageTarget {
         path,
         manifest,
+        manifest_source,
+        export_span,
+        importer: importer.to_owned(),
+        specifier: specifier.to_owned(),
+    })
+}
+
+fn export_target(value: &Value, subpath: &str) -> Option<String> {
+    let exports = value.get("exports")?.as_object()?;
+    if exports
+        .keys()
+        .any(|key| key.contains('*') || !key.starts_with('.'))
+    {
+        return None;
+    }
+    let target = exports
+        .get(&format!("./{subpath}"))?
+        .as_str()?
+        .strip_prefix("./")?;
+    (!target.is_empty()
+        && !target.contains(['\\', '%'])
+        && !target
+            .split('/')
+            .any(|part| part.is_empty() || part.starts_with('.') || part == "node_modules")
+        && Path::new(target)
+            .components()
+            .all(|part| matches!(part, Component::Normal(_))))
+    .then(|| target.to_owned())
+}
+
+fn historical_package_scope(
+    root: &Path,
+    revision: &str,
+    directory: &Path,
+) -> Option<Option<(PathBuf, Value)>> {
+    for parent in directory.ancestors().take(MAX_ANCESTORS) {
+        let manifest = parent.join("package.json");
+        if let Some(source) =
+            committed_source::read_at_bounded(root, revision, &manifest, MAX_MANIFEST).ok()?
+        {
+            return Some(Some((manifest, serde_json::from_str(&source).ok()?)));
+        }
+        if parent.as_os_str().is_empty() {
+            return Some(None);
+        }
+    }
+    None
+}
+
+fn unique_historical_member(
+    root: &Path,
+    revision: &str,
+    package_manifest: &Path,
+    importer_directory: &Path,
+    name: &str,
+    patterns: &GlobSet,
+) -> Option<bool> {
+    let tracked = committed_source::paths_at(root, revision)?;
+    let checkout_links: Vec<_> = importer_directory
+        .ancestors()
+        .take(MAX_ANCESTORS)
+        .map(|parent| parent.join("node_modules").join(name))
+        .collect();
+    let mut other_members = 0;
+    for raw in tracked.split_terminator('\0') {
+        let path = Path::new(raw);
+        if checkout_links.iter().any(|link| path.starts_with(link)) {
+            return Some(false);
+        }
+        if path == package_manifest
+            || path.file_name()? != "package.json"
+            || !patterns.is_match(path.parent()?)
+        {
+            continue;
+        }
+        other_members += 1;
+        if other_members >= MAX_WORKSPACE_MEMBERS {
+            return None;
+        }
+        let source =
+            committed_source::read_at_bounded(root, revision, path, MAX_MANIFEST).ok()??;
+        let member: Value = serde_json::from_str(&source).ok()?;
+        if member.get("name").and_then(Value::as_str) == Some(name) {
+            return Some(false);
+        }
+    }
+    Some(true)
+}
+
+pub(crate) fn historical_package_target(
+    root: &Path,
+    revision: &str,
+    importer: &Path,
+    specifier: &str,
+    current: &PackageTarget,
+) -> Option<PackageTarget> {
+    let (name, subpath) = package_parts(specifier)?;
+    if !current.matches(importer, specifier) {
+        return None;
+    }
+    let importer_directory = importer.parent()?;
+    if let Some((_, owner)) = historical_package_scope(root, revision, importer_directory)?
+        && owner.get("name").and_then(Value::as_str) == Some(name)
+    {
+        return None;
+    }
+    let package = current.manifest.parent()?;
+    let root_source =
+        committed_source::read_at_bounded(root, revision, Path::new("package.json"), MAX_MANIFEST)
+            .ok()??;
+    let root_value: Value = serde_json::from_str(&root_source).ok()?;
+    let patterns = workspace_patterns(&root_value)?;
+    if !patterns.is_match(package)
+        || !unique_historical_member(
+            root,
+            revision,
+            &current.manifest,
+            importer_directory,
+            name,
+            &patterns,
+        )?
+    {
+        return None;
+    }
+    let manifest_source =
+        committed_source::read_at_bounded(root, revision, &current.manifest, MAX_MANIFEST)
+            .ok()??;
+    let value: Value = serde_json::from_str(&manifest_source).ok()?;
+    if value.get("name").and_then(Value::as_str) != Some(name) {
+        return None;
+    }
+    let path = package.join(export_target(&value, subpath)?);
+    match path.extension().and_then(|ext| ext.to_str()) {
+        Some("mjs") => {}
+        Some("js")
+            if value.get("type").and_then(Value::as_str) == Some("module")
+                && historical_package_scope(root, revision, path.parent()?)?
+                    .is_some_and(|(scope, _)| scope == current.manifest) => {}
+        _ => return None,
+    }
+    let export_span = ByteSpan::new(0, manifest_source.trim_end().len().try_into().ok()?);
+    Some(PackageTarget {
+        path,
+        manifest: current.manifest.clone(),
         manifest_source,
         export_span,
         importer: importer.to_owned(),

@@ -714,6 +714,113 @@ class WorktreeSearchTests(unittest.TestCase):
         self.assertEqual(nested["changes"], [])
         self.assertEqual(nested["coverage"], "partial")
 
+    def test_call_chain_reports_workspace_export_redirect(self):
+        changes = Path(__file__).resolve().parents[2] / "openspec/changes"
+        archived = json.loads((changes / "archive/2026-12-07-verify-local-workspace-package-export/baseline.json").read_text(encoding="utf-8"))
+        sources = archived["sources"]
+        (self.left / "package.json").write_text(sources["package.json"], encoding="utf-8")
+        for path in ("entry.js", "direct.js", "packages/quote/package.json", "packages/quote/src/base.js", "packages/quote/src/retargeted.js"):
+            target = self.left / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(sources[path], encoding="utf-8")
+        (self.left / "node_modules/@astrograph-fixture").mkdir(parents=True)
+        (self.left / "node_modules/@astrograph-fixture/quote").symlink_to(
+            (self.left / "packages/quote").resolve(), target_is_directory=True)
+        git(self.left, "add", "package.json", "entry.js", "direct.js", "packages/quote")
+        git(self.left, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "-qm", "Pin workspace export baseline")
+        revision = subprocess.check_output(
+            ["git", "-C", self.left, "rev-parse", "HEAD"], text=True).strip()
+        git(self.right, "reset", "--hard", revision)
+        (self.right / "node_modules/@astrograph-fixture").mkdir(parents=True, exist_ok=True)
+        quote_link = self.right / "node_modules/@astrograph-fixture/quote"
+        if quote_link.is_symlink():
+            quote_link.unlink()
+        elif quote_link.exists():
+            shutil.rmtree(quote_link)
+        quote_link.symlink_to((self.right / "packages/quote").resolve(), target_is_directory=True)
+        (self.right / "packages/quote/package.json").write_text(
+            archived["retargeted_manifest"], encoding="utf-8")
+
+        node = subprocess.check_output([
+            "node", "-e", "import('./entry.js').then(({submit}) => console.log(JSON.stringify(submit())))",
+        ], cwd=self.right, text=True)
+        self.assertIn("retargeted", node)
+
+        args = {"repo": str(self.right), "path": "entry.js", "entry": "submit"}
+        cli = json.loads(subprocess.check_output([
+            self.binary, "compare-call-chain", "entry.js", "submit", "--root", self.right,
+        ], timeout=15))
+        with Stdio(self.binary, self.right) as server:
+            value = server.call("compare_call_chain", args)
+        self.assertEqual(value, cli)
+        self.assertEqual(value["before_revision"], revision)
+        self.assertEqual(value["change_count"], 1, value)
+        row = value["changes"][0]
+        self.assertEqual(row["kind"], "redirected")
+        self.assertEqual(row["before"]["destination"]["path"], "packages/quote/src/base.js")
+        self.assertEqual(row["after"]["destination"]["path"], "packages/quote/src/retargeted.js")
+        self.assertEqual(row["before"]["package_export"]["excerpt"], sources["packages/quote/package.json"].rstrip())
+        self.assertEqual(row["after"]["package_export"]["excerpt"], archived["retargeted_manifest"].rstrip())
+        self.assertEqual(row["before"]["call_site"]["path"], "entry.js")
+        self.assertEqual(row["after"]["call_site"]["path"], "entry.js")
+        (self.right / "packages/quote/src/base.js").write_text(
+            sources["packages/quote/src/base.js"].replace("source: 'base'", "source: 'stale-edit'"),
+            encoding="utf-8")
+        stale = subprocess.check_output([
+            "node", "-e", "import('./entry.js').then(({submit}) => console.log(JSON.stringify(submit())))",
+        ], cwd=self.right, text=True)
+        self.assertIn("retargeted", stale)
+        (self.right / "packages/quote/src/retargeted.js").write_text(
+            sources["packages/quote/src/retargeted.js"].replace("Math.floor(quantity)", "Math.floor(quantity) + 1"),
+            encoding="utf-8")
+        correct = subprocess.check_output([
+            "node", "-e", "import('./entry.js').then(({submit}) => console.log(JSON.stringify(submit())))",
+        ], cwd=self.right, text=True)
+        self.assertIn('"total":3', correct)
+
+        git(self.right, "reset", "--hard", revision)
+        entry = self.right / "entry.js"
+        entry.write_text(
+            'import { unused } from "@astrograph-fixture/other/unused";\n' + sources["entry.js"],
+            encoding="utf-8")
+        git(self.right, "add", "entry.js")
+        git(self.right, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "-qm", "Include an unrelated package-shaped binding")
+        (self.right / "packages/quote/package.json").write_text(
+            archived["retargeted_manifest"], encoding="utf-8")
+        with Stdio(self.binary, self.right) as server:
+            selected = server.call("compare_call_chain", args)
+        self.assertEqual(selected["change_count"], 1, selected)
+        self.assertEqual(selected["changes"][0]["after"]["destination"]["path"],
+                         "packages/quote/src/retargeted.js")
+
+        owner = json.loads(sources["package.json"])
+        owner["name"] = "@astrograph-fixture/quote"
+        owner["exports"] = {"./pricing": "./packages/quote/src/retargeted.js"}
+        for path, contents in (
+            ("package.json", json.dumps(owner)),
+            ("packages/duplicate/package.json", sources["packages/quote/package.json"]),
+        ):
+            with self.subTest(historical_manifest=path):
+                git(self.right, "reset", "--hard", revision)
+                manifest = self.right / path
+                manifest.parent.mkdir(parents=True, exist_ok=True)
+                manifest.write_text(contents, encoding="utf-8")
+                git(self.right, "add", path)
+                git(self.right, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                    "commit", "-qm", "Pin ambiguous historical workspace")
+                if path == "package.json":
+                    manifest.write_text(sources[path], encoding="utf-8")
+                else:
+                    manifest.unlink()
+                (self.right / "packages/quote/package.json").write_text(
+                    archived["retargeted_manifest"], encoding="utf-8")
+                with Stdio(self.binary, self.right) as server:
+                    unsupported = server.call("compare_call_chain", args)
+                self.assertEqual(unsupported["coverage"], "partial", unsupported)
+                self.assertEqual(unsupported["changes"], [], unsupported)
+
     def test_changed_symbols_are_versioned_and_owner_matched(self):
         changes = Path(__file__).resolve().parents[2] / "openspec" / "changes"
         fixture_path = changes / "compare-changed-symbols" / "baseline.json"

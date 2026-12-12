@@ -14,7 +14,7 @@ Usage: astrograph COMMAND [OPTIONS]
   find-call-impact TARGET       Find upstream callers within two verified call hops
   direct-callees SYMBOL         Find verified direct callees of a selected function
   trace-call-path SOURCE TARGET Trace a verified JS/TS path between symbol IDs
-  compare-call-chain PATH ENTRY Compare a verified same-file or direct imported call chain with HEAD
+  compare-call-chain PATH ENTRY Compare a verified same-file or direct import call chain with HEAD
   changed-symbols PATH          Compare named declarations with HEAD
   find-references PATH NAME     Find verified JS/TS uses or prepared C# references
   find-module-importers PATH    Find verified direct importers of a module or workspace export

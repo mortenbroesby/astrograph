@@ -92,6 +92,7 @@ struct Snapshot<'a> {
     revision: Option<&'a str>,
     observed: BTreeMap<PathBuf, ObservedFile>,
     destination: Option<PathBuf>,
+    observed_package: Option<local_import::PackageTarget>,
 }
 
 impl<'a> Snapshot<'a> {
@@ -101,6 +102,7 @@ impl<'a> Snapshot<'a> {
             revision,
             observed: BTreeMap::new(),
             destination: None,
+            observed_package: None,
         }
     }
 
@@ -141,6 +143,12 @@ impl<'a> Snapshot<'a> {
         }))
     }
 
+    fn package_is_current(&self) -> bool {
+        self.observed_package
+            .as_ref()
+            .is_none_or(|package| package.still_current(self.root))
+    }
+
     fn is_current(&self) -> bool {
         self.destination
             .as_deref()
@@ -153,9 +161,9 @@ impl<'a> Snapshot<'a> {
 }
 
 fn external(edge: &Edge, path: &Path) -> bool {
-    edge.target
-        .as_deref()
-        .is_some_and(|target| target.via_import && target.path.as_ref() != path)
+    edge.target.as_deref().is_some_and(|target| {
+        target.via_import && (target.snapshot_package.is_some() || target.path.as_ref() != path)
+    })
 }
 
 struct ComparedEntry<'a> {
@@ -182,20 +190,30 @@ fn cross_file_evidence(
     caller: &File,
     edge: &Edge,
     version: &str,
+    package: Option<&local_import::PackageTarget>,
 ) -> Option<Value> {
     let target = edge.target.as_deref()?;
-    let destination = snapshot.destination(path, &target.path, &target.name)?;
-    Some(json!({
+    let target_path = package.map_or(target.path.as_ref(), |package| package.path.as_path());
+    let destination = snapshot.destination(path, target_path, &target.name)?;
+    let mut value = json!({
         "version": version,
         "source_identity": local_import::source_identity(snapshot.root, path, &caller.source),
         "destination_source_identity": destination["identity"],
         "caller": edge.caller.name,
         "role": edge.role,
         "target": target.name,
-        "destination_id": format!("{}::{}#function", target.path.display(), target.name),
+        "destination_id": format!("{}::{}#function", target_path.display(), target.name),
         "call_site": local_import::endpoint(path, &caller.source, edge.call),
         "destination": destination["source"],
-    }))
+    });
+    if let Some(package) = package {
+        value["package_export"] = local_import::endpoint(
+            &package.manifest,
+            &package.manifest_source,
+            package.export_span,
+        );
+    }
+    Some(value)
 }
 
 fn cross_file_change(
@@ -219,9 +237,49 @@ fn cross_file_change(
     {
         return Err(());
     }
-    let before_value =
-        cross_file_evidence(historical, path, before.file, old_edge, "before").ok_or(())?;
-    let after_value = cross_file_evidence(live, path, after.file, new_edge, "after").ok_or(())?;
+    let old_specifier = old_edge
+        .target
+        .as_ref()
+        .and_then(|target| target.snapshot_package.as_deref());
+    let new_specifier = new_edge
+        .target
+        .as_ref()
+        .and_then(|target| target.snapshot_package.as_deref());
+    let (old_package, new_package) = match (old_specifier, new_specifier) {
+        (None, None) => (None, None),
+        (Some(old), Some(new)) if old == new => {
+            let current = local_import::package_target(live.root, path, new).ok_or(())?;
+            let committed = local_import::historical_package_target(
+                historical.root,
+                historical.revision.ok_or(())?,
+                path,
+                old,
+                &current,
+            )
+            .ok_or(())?;
+            (Some(committed), Some(current))
+        }
+        _ => return Err(()),
+    };
+    let before_value = cross_file_evidence(
+        historical,
+        path,
+        before.file,
+        old_edge,
+        "before",
+        old_package.as_ref(),
+    );
+    let after_value = cross_file_evidence(
+        live,
+        path,
+        after.file,
+        new_edge,
+        "after",
+        new_package.as_ref(),
+    );
+    live.observed_package = new_package;
+    let before_value = before_value.ok_or(())?;
+    let after_value = after_value.ok_or(())?;
     if before_value["destination_id"] == after_value["destination_id"] {
         return Ok(None);
     }
@@ -364,6 +422,8 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
     let (revision, before_source) = committed_source::read(root, &path)?;
     let after_source = search::read_source(root, &path)
         .ok_or("current source is missing, invalid or unsupported")?;
+    let mut historical = Snapshot::new(root, Some(&revision));
+    let mut live = Snapshot::new(root, None);
     let before = analyze_snapshot(root, &path, before_source)?
         .ok_or("source is invalid or outside the supported JS/TS subset")?;
     let after = analyze_snapshot(root, &path, after_source)?
@@ -385,8 +445,6 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         function: after_entry,
         edges: &after_edges,
     };
-    let mut historical = Snapshot::new(root, Some(&revision));
-    let mut live = Snapshot::new(root, None);
     let cross_change = cross_file_change(
         &path,
         &before_context,
@@ -394,6 +452,12 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         &mut historical,
         &mut live,
     );
+    let package_current = live.package_is_current();
+    let cross_change = if package_current {
+        cross_change
+    } else {
+        Err(())
+    };
     let unresolved = cross_change.is_err()
         || [&before_context, &after_context].iter().any(|entry| {
             entry.edges.iter().any(|edge| {
@@ -463,7 +527,10 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
             mcp,
         );
     }
-    if search::read_source(root, &path).as_deref() != Some(&after.source) || !live.is_current() {
+    if search::read_source(root, &path).as_deref() != Some(&after.source)
+        || !live.is_current()
+        || package_current && !live.package_is_current()
+    {
         return Err("current source changed during call-chain comparison; retry".into());
     }
     Ok(output)
