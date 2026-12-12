@@ -1,0 +1,191 @@
+{
+  "jcodemunch_version": "1.108.501",
+  "purpose": "Trace exact versioned dependent routes across a working edit in more than one TypeScript file.",
+  "base_sources": {
+    "price.ts": "export function linePrice(quantity: number) {\n  return quantity * 2;\n}\n",
+    "tax.ts": "export function computeTax(total: number) {\n  return Math.floor(total * 0.1);\n}\n",
+    "order.ts": "import { linePrice as price } from \"./price.ts\";\nimport { computeTax } from \"./tax.ts\";\n\nexport function calculateOrder(quantity: number) {\n  const subtotal = price(quantity);\n  return subtotal + computeTax(subtotal);\n}\n",
+    "receipt.ts": "import { calculateOrder } from \"./order.ts\";\n\nexport function printReceipt(quantity: number) {\n  return calculateOrder(quantity);\n}\n",
+    "unrelated.ts": "export function linePrice(quantity: number) {\n  return quantity;\n}\n\nexport function preview(quantity: number) {\n  return linePrice(quantity);\n}\n"
+  },
+  "base_sha256": {
+    "price.ts": "4660cf8cd4bb4ddf550fcf16af8e792663c0d513810078dbebdc332bddbd84b2",
+    "tax.ts": "f7a53f79905381e9532b5d7f989cb8030ad8bbca5efa7d3270a7b2c63755a254",
+    "order.ts": "d64b6ea2da001d7c5c832f64c98a0e5e2f8e24d4795fcc30a89ce1356e55dc61",
+    "receipt.ts": "efe934af4c734d3d24a1059a923872532783ab7be38d56175fb5bf3198bec734",
+    "unrelated.ts": "ef516df6aa759641c76f4d7fa4376da39673a28a3f6206b3e965525b021ca075"
+  },
+  "independent_negative": "The unrelated same-name linePrice remains outside both call trees. The decoy returns 5 before and after the edit.",
+  "node_original": {
+    "receipt": 11,
+    "decoy": 5
+  },
+  "cases": {
+    "two_changed_files": {
+      "before_revision": "bc1f5ab8db3cedab59b437ba5cd6b230244f989b",
+      "same_source_comparator_after_revision": "95f1dd25efee9d6e9df3257f9c295a9119c9293f",
+      "working_changes": {
+        "price.ts": "export function linePrice(quantity: number) {\n  return quantity * 3;\n}\n",
+        "tax.ts": "export function computeTax(total: number) {\n  return Math.ceil(total * 0.1);\n}\n"
+      },
+      "sha256": {
+        "price.ts": "b2f24d2d63a119877ac635c22b6660c08114bcff24ebe3b84b94e1dd311cbe59",
+        "tax.ts": "97d73e2344bb40f94eb0194b5515754a207171cdb92627a9e4e6e4a662802c20",
+        "order.ts": "d64b6ea2da001d7c5c832f64c98a0e5e2f8e24d4795fcc30a89ce1356e55dc61",
+        "receipt.ts": "efe934af4c734d3d24a1059a923872532783ab7be38d56175fb5bf3198bec734",
+        "unrelated.ts": "ef516df6aa759641c76f4d7fa4376da39673a28a3f6206b3e965525b021ca075"
+      },
+      "jcodemunch_changed_symbols": [
+        {
+          "symbol_id": "price.ts::linePrice#function",
+          "change_type": "modified",
+          "blast_radius": [
+            "order.ts",
+            "receipt.ts"
+          ]
+        },
+        {
+          "symbol_id": "tax.ts::computeTax#function",
+          "change_type": "modified",
+          "blast_radius": [
+            "order.ts",
+            "receipt.ts"
+          ]
+        }
+      ],
+      "jcodemunch_current_callers": {
+        "price": [],
+        "tax": [
+          "order.ts::calculateOrder#function",
+          "receipt.ts::printReceipt#function"
+        ]
+      },
+      "expected_price_route_before": [
+        "order.ts:5",
+        "receipt.ts:4"
+      ],
+      "expected_price_route_after": [
+        "order.ts:5",
+        "receipt.ts:4"
+      ],
+      "expected_tax_route_before": [
+        "order.ts:6",
+        "receipt.ts:4"
+      ],
+      "expected_tax_route_after": [
+        "order.ts:6",
+        "receipt.ts:4"
+      ],
+      "node": {
+        "receipt": 17,
+        "decoy": 5
+      }
+    },
+    "removed_route": {
+      "before_revision": "bc1f5ab8db3cedab59b437ba5cd6b230244f989b",
+      "same_source_comparator_after_revision": "2ffdb08778998701a85c356c9bdba16eae9b08e9",
+      "working_changes": {
+        "price.ts": "export function linePrice(quantity: number) {\n  return quantity * 3;\n}\n",
+        "tax.ts": "export function computeTax(total: number) {\n  return Math.ceil(total * 0.1);\n}\n",
+        "order.ts": "import { computeTax } from \"./tax.ts\";\n\nexport function calculateOrder(quantity: number) {\n  const subtotal = quantity;\n  return subtotal + computeTax(subtotal);\n}\n"
+      },
+      "sha256": {
+        "price.ts": "b2f24d2d63a119877ac635c22b6660c08114bcff24ebe3b84b94e1dd311cbe59",
+        "tax.ts": "97d73e2344bb40f94eb0194b5515754a207171cdb92627a9e4e6e4a662802c20",
+        "order.ts": "99582fd3b0020808c17b1757b5d003dc22cd03a904ad59bfe5ae905e4329e4b0",
+        "receipt.ts": "efe934af4c734d3d24a1059a923872532783ab7be38d56175fb5bf3198bec734",
+        "unrelated.ts": "ef516df6aa759641c76f4d7fa4376da39673a28a3f6206b3e965525b021ca075"
+      },
+      "jcodemunch_changed_symbols": [
+        {
+          "symbol_id": "order.ts::calculateOrder#function",
+          "change_type": "modified",
+          "blast_radius": [
+            "receipt.ts"
+          ]
+        },
+        {
+          "symbol_id": "price.ts::linePrice#function",
+          "change_type": "modified",
+          "blast_radius": []
+        },
+        {
+          "symbol_id": "tax.ts::computeTax#function",
+          "change_type": "modified",
+          "blast_radius": [
+            "order.ts",
+            "receipt.ts"
+          ]
+        }
+      ],
+      "jcodemunch_current_callers": {
+        "price": [],
+        "tax": [
+          "order.ts::calculateOrder#function",
+          "receipt.ts::printReceipt#function"
+        ]
+      },
+      "expected_price_route_before": [
+        "order.ts:5",
+        "receipt.ts:4"
+      ],
+      "expected_price_route_after": [],
+      "expected_tax_route_before": [
+        "order.ts:6",
+        "receipt.ts:4"
+      ],
+      "expected_tax_route_after": [
+        "order.ts:5",
+        "receipt.ts:4"
+      ],
+      "node": {
+        "receipt": 6,
+        "decoy": 5
+      }
+    },
+    "replaced_tax_function": {
+      "before_revision": "bc1f5ab8db3cedab59b437ba5cd6b230244f989b",
+      "same_source_comparator_after_revision": "2a8105524600486438c96241cdf208a1a75fe98a",
+      "working_changes": {
+        "tax.ts": "export function computeLevy(total: number) {\n  return Math.ceil(total * 0.2);\n}\n",
+        "order.ts": "import { linePrice as price } from \"./price.ts\";\nimport { computeLevy } from \"./tax.ts\";\n\nexport function calculateOrder(quantity: number) {\n  const subtotal = price(quantity);\n  return subtotal + computeLevy(subtotal);\n}\n"
+      },
+      "sha256": {
+        "price.ts": "4660cf8cd4bb4ddf550fcf16af8e792663c0d513810078dbebdc332bddbd84b2",
+        "tax.ts": "1c9ade6cfda4d50acf9fa08acfd0f2680bcaabdc7b1bb67e3a68dcab23c8c70a",
+        "order.ts": "f341670a6643dab3ecab72ebb86f7ddfb796b819015d830953e33dab7b2dd50b",
+        "receipt.ts": "efe934af4c734d3d24a1059a923872532783ab7be38d56175fb5bf3198bec734",
+        "unrelated.ts": "ef516df6aa759641c76f4d7fa4376da39673a28a3f6206b3e965525b021ca075"
+      },
+      "jcodemunch_changed_symbols": {
+        "modified": [
+          "order.ts::calculateOrder#function"
+        ],
+        "added": [
+          "tax.ts::computeLevy#function"
+        ],
+        "removed": [
+          "tax.ts::computeTax#function"
+        ]
+      },
+      "jcodemunch_current_callers": [
+        "order.ts::calculateOrder#function",
+        "receipt.ts::printReceipt#function"
+      ],
+      "expected_tax_route_before": [
+        "order.ts:6",
+        "receipt.ts:4"
+      ],
+      "expected_tax_route_after": [],
+      "expected_levy_route_before": [],
+      "expected_levy_route_after": [
+        "order.ts:6",
+        "receipt.ts:4"
+      ],
+      "node": {
+        "receipt": 12,
+        "decoy": 5
+      }
+    }
+  }
+}

@@ -5825,11 +5825,11 @@
       "Independently verify the exact candidate and replay the installed merge."
     ],
     "specs": [
-      "openspec/changes/compare-workspace-package-export-retarget/proposal.md",
-      "openspec/changes/compare-workspace-package-export-retarget/design.md",
-      "openspec/changes/compare-workspace-package-export-retarget/tasks.md",
-      "openspec/changes/compare-workspace-package-export-retarget/baseline.json",
-      "openspec/changes/compare-workspace-package-export-retarget/specs/call-chain-changes/spec.md",
+      "openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/proposal.md",
+      "openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/design.md",
+      "openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/tasks.md",
+      "openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/baseline.json",
+      "openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/specs/call-chain-changes/spec.md",
       "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/baseline.json"
     ],
     "write_roots": [
@@ -5882,13 +5882,13 @@
       "Before integration, independently verify the exact locked candidate on both adapters with the prepared replay. Once integrated, repeat the locked installed replay and record it in the existing OpenSpec delivery checklist."
     ],
     "specs": [
-      "openspec/changes/compare-workspace-package-export-retarget/proposal.md",
-      "openspec/changes/compare-workspace-package-export-retarget/design.md",
-      "openspec/changes/compare-workspace-package-export-retarget/tasks.md",
-      "openspec/changes/compare-workspace-package-export-retarget/baseline.json",
-      "openspec/changes/compare-workspace-package-export-retarget/specs/call-chain-changes/spec.md",
+      "openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/proposal.md",
+      "openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/design.md",
+      "openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/tasks.md",
+      "openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/baseline.json",
+      "openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/specs/call-chain-changes/spec.md",
       "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/baseline.json",
-      "openspec/changes/compare-workspace-package-export-retarget/exports-disabled-baseline.json"
+      "openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/exports-disabled-baseline.json"
     ],
     "write_roots": [
       "src/call_hierarchy.rs",
@@ -5956,13 +5956,13 @@
       "Independently verify the exact locked pre-merge candidate on CLI and MCP using the prepared read-only fixture and compiler trace. Check the installed candidate digest, exact source evidence and the positive and negative controls."
     ],
     "specs": [
-      "openspec/changes/compare-workspace-package-export-retarget/proposal.md",
-      "openspec/changes/compare-workspace-package-export-retarget/design.md",
-      "openspec/changes/compare-workspace-package-export-retarget/tasks.md",
-      "openspec/changes/compare-workspace-package-export-retarget/baseline.json",
-      "openspec/changes/compare-workspace-package-export-retarget/specs/call-chain-changes/spec.md",
+      "openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/proposal.md",
+      "openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/design.md",
+      "openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/tasks.md",
+      "openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/baseline.json",
+      "openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/specs/call-chain-changes/spec.md",
       "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/baseline.json",
-      "openspec/changes/compare-workspace-package-export-retarget/exports-disabled-baseline.json"
+      "openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/exports-disabled-baseline.json"
     ],
     "write_roots": [
       "src/call_hierarchy.rs",
@@ -6012,5 +6012,75 @@
       "candidate": "71b3083a15e58195be36a1a726f839221a8ddb20",
       "pr": 654
     }
+  },
+  {
+    "id": "compare-multi-file-change-impact",
+    "status": "approved",
+    "depends_on": [
+      "qualify-workspace-package-export-retarget",
+      "compare-changed-symbols",
+      "find-bounded-call-impact"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Identify changed functions and dependent routes before and after a multi-file edit",
+      "observed_gap": "Current impact for one function cannot identify the committed route removed from the live checkout, and symbol comparison selects only one file.",
+      "developer_benefit": "Ground a multi-file change investigation in exactly which symbols changed and which verified calls were retained or removed.",
+      "priority": "P1 core navigation and change-aware feature parity in #174 and #458."
+    },
+    "goal": "Expose bounded CLI and MCP multi-file changed-function impact over one pinned commit and the active checkout using exact versioned source.",
+    "acceptance": [
+      "Discover multiple eligible Git-visible changed JS/TS paths in the active checkout and report supported added, removed and modified named functions with exact versioned declaration evidence from one pinned commit and the live checkout.",
+      "Replay the pinned variants through both adapters. Verify direct and second-hop routes, including relative named imports and the independent same-name control. Retain the removed price route only historically and the tax route in both versions. Verify the replacement fixture's removed tax and added levy routes. Add a focused same-file route control.",
+      "Verify linked checkout isolation, a moving HEAD after pinning, changing live inputs and exact bounded response omissions. Report unavailable, ambiguous and unsupported relationship or source scope without emitting speculative routes. Preserve current-symbol impact and one-file changed-symbol lookup.",
+      "Before integration, independently verify the exact locked candidate on both public adapters. Record the same-source comparator at its supported scope and preserve the replay inputs and commands for the mandatory post-merge install check in the OpenSpec tasks."
+    ],
+    "specs": [
+      "openspec/changes/compare-multi-file-change-impact/proposal.md",
+      "openspec/changes/compare-multi-file-change-impact/design.md",
+      "openspec/changes/compare-multi-file-change-impact/tasks.md",
+      "openspec/changes/compare-multi-file-change-impact/baseline.json",
+      "openspec/changes/compare-multi-file-change-impact/specs/verified-call-impact/spec.md"
+    ],
+    "write_roots": [
+      "src/main.rs",
+      "src/direct_cli.rs",
+      "src/mcp.rs",
+      "src/tools.json",
+      "src/response.rs",
+      "src/committed_source.rs",
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/",
+      "src/call_impact.rs",
+      "src/change_impact.rs",
+      "src/verified_call_path.rs",
+      "src/changed_symbols.rs",
+      "rust/tests/stdio_contract.py",
+      "rust/tests/worktrees.py",
+      "docs/cli.md",
+      "docs/retrieval.md"
+    ],
+    "prerequisites": {
+      "implementer": {
+        "executables": [
+          "cargo",
+          "rustc",
+          "python3",
+          "node"
+        ]
+      },
+      "verifier": {
+        "executables": [
+          "git",
+          "python3"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/release/astrograph"
+        ]
+      }
+    },
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
