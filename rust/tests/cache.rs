@@ -60,6 +60,168 @@ fn prepare(root: &Path, cache: &Path) -> Result<Value, Box<dyn std::error::Error
     Ok(serde_json::from_slice(&output.stdout)?)
 }
 
+fn reset(root: &Path, cache: &Path, enabled: bool) -> Result<Value, Box<dyn std::error::Error>> {
+    let output = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+        .args(["reset-index", "--root"])
+        .arg(root)
+        .env("ASTROGRAPH_NO_CACHE", if enabled { "0" } else { "1" })
+        .env("ASTROGRAPH_CACHE_DIR", cache)
+        .output()?;
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    Ok(serde_json::from_slice(&output.stdout)?)
+}
+
+#[test]
+fn resets_one_prepared_checkout_scope() -> Result<(), Box<dyn std::error::Error>> {
+    let tmp = std::env::temp_dir().join(format!("astrograph-reset-test-{}", std::process::id()));
+    let root = tmp.join("repo");
+    let cache = tmp.join("cache");
+    fs::create_dir_all(&root)?;
+    fs::create_dir(&cache)?;
+    fs::write(
+        root.join("app.ts"),
+        "export function price() { return 2; }\n",
+    )?;
+    assert_eq!(prepare(&root, &cache)?["status"], "complete");
+
+    let result = reset(&root, &cache, true)?;
+    assert_eq!(result["status"], "reset");
+    assert_eq!(result["root"], root.canonicalize()?.to_str().unwrap());
+    assert_eq!(reset(&root, &cache, false)?["status"], "unavailable");
+    assert_eq!(
+        reset(&tmp.join("missing"), &cache, true)?["status"],
+        "unavailable"
+    );
+    let generation = result["generation"].as_i64().unwrap();
+    assert_eq!(prepare(&root, &cache)?["written"], 1);
+
+    fs::rename(&root, tmp.join("old"))?;
+    fs::create_dir(&root)?;
+    fs::write(
+        root.join("app.ts"),
+        "export function replacement() { return 5; }\n",
+    )?;
+    assert_eq!(reset(&root, &cache, true)?["status"], "stale");
+    let replacement = prepare(&root, &cache)?;
+    assert_eq!(replacement["inventory"], "recorded");
+    assert_eq!(replacement["written"], 1);
+
+    fs::rename(&root, tmp.join("replacement"))?;
+    fs::rename(tmp.join("old"), &root)?;
+    assert_eq!(prepare(&root, &cache)?["inventory"], "recorded");
+    let restored = reset(&root, &cache, true)?;
+    assert_eq!(restored["generation"], generation + 1);
+    let rebuilt = prepare(&root, &cache)?;
+    assert_eq!(rebuilt["written"], 1);
+    assert_eq!(rebuilt["reused"], 0);
+
+    fs::remove_dir_all(tmp)?;
+    Ok(())
+}
+
+#[test]
+fn resets_isolate_generations_and_keep_the_sibling_warm() -> Result<(), Box<dyn std::error::Error>>
+{
+    let tmp =
+        std::env::temp_dir().join(format!("astrograph-reset-siblings-{}", std::process::id()));
+    let left = tmp.join("left");
+    let right = tmp.join("right");
+    let cache = tmp.join("cache");
+    fs::create_dir_all(&left)?;
+    fs::create_dir_all(&right)?;
+    fs::create_dir(&cache)?;
+    for root in [&left, &right] {
+        fs::write(
+            root.join("app.ts"),
+            "export function price() { return 2; }\n",
+        )?;
+        fs::write(root.join("shared.ts"), "export const receipt = 1;\n")?;
+        assert_eq!(prepare(root, &cache)?["status"], "complete");
+    }
+    fs::write(
+        left.join("app.ts"),
+        "export function price() { return 3; }\n",
+    )?;
+    assert_eq!(reset(&left, &cache, true)?["status"], "reset");
+
+    let (_, sibling_stats) = search(&right, Some(&cache), "price", "declarations")?;
+    assert!(
+        sibling_stats.contains("parsed=0 reused=2"),
+        "{sibling_stats}"
+    );
+    let (target, target_stats) = search(&left, Some(&cache), "price", "declarations")?;
+    assert!(target_stats.contains("parsed=2 reused=0"), "{target_stats}");
+    assert!(
+        target["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("return 3")
+    );
+
+    let registry = cache.join("inventory-v1.sqlite3");
+    let saved = cache.join("inventory.backup");
+    let declarations = cache.join("declarations-v1.sqlite3");
+    fs::rename(&registry, &saved)?;
+    fs::write(&registry, b"unreadable registry")?;
+    let before = fs::read(&declarations)?;
+    let (live, stats) = search(&left, Some(&cache), "price", "declarations")?;
+    assert!(stats.contains("parsed=2 reused=0"), "{stats}");
+    assert!(
+        live["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("return 3")
+    );
+    assert_eq!(fs::read(&declarations)?, before);
+    fs::remove_file(&registry)?;
+    fs::rename(&saved, &registry)?;
+
+    assert_eq!(reset(&right, &cache, true)?["status"], "reset");
+    let independently_rebuilt = prepare(&right, &cache)?;
+    assert_eq!(independently_rebuilt["written"], 2);
+    assert_eq!(independently_rebuilt["reused"], 0);
+
+    fs::remove_dir_all(tmp)?;
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn shared_cache_reuses_source_without_registerable_git_metadata()
+-> Result<(), Box<dyn std::error::Error>> {
+    let tmp = std::env::temp_dir().join(format!(
+        "astrograph-reset-unregistered-{}",
+        std::process::id()
+    ));
+    let root = tmp.join("repo");
+    let cache = tmp.join("cache");
+    fs::create_dir_all(&root)?;
+    fs::write(
+        root.join("app.ts"),
+        "export function price() { return 2; }\n",
+    )?;
+    std::os::unix::fs::symlink(".git", root.join(".git"))?;
+    let prepared = prepare(&root, &cache)?;
+    assert_eq!(prepared["status"], "complete");
+    assert_eq!(prepared["written"], 1);
+    assert_eq!(prepared["inventory"], "unavailable");
+    assert!(!cache.join("inventory-v1.sqlite3").exists());
+    assert_eq!(reset(&root, &cache, true)?["status"], "unavailable");
+
+    let (_, first_lexical) = search(&root, Some(&cache), "price", "lexical")?;
+    assert!(first_lexical.contains("reused=0"), "{first_lexical}");
+    for mode in ["lexical", "declarations"] {
+        let (_, warm) = search(&root, Some(&cache), "price", mode)?;
+        assert!(warm.contains("reused=1"), "{warm}");
+    }
+    fs::remove_dir_all(tmp)?;
+    Ok(())
+}
+
 #[test]
 fn lists_a_prepared_checkout_after_a_fresh_process() -> Result<(), Box<dyn std::error::Error>> {
     let tmp =

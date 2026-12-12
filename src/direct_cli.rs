@@ -23,6 +23,7 @@ Usage: astrograph COMMAND [OPTIONS]
   outline-directory PATH        Browse declarations or layout under a directory (root: .)
   read-source PATH FIRST LAST   Read exact source lines by inclusive range (optional --include GLOB)
   prepare-index                 Prepare current JavaScript, TypeScript, C# and Python declaration records
+  reset-index                   Reset reusable records for one current prepared checkout
   list-prepared                 List explicitly prepared local checkout roots
   serve --root ABS              Start the MCP stdio server
   --version                     Print the version
@@ -137,6 +138,8 @@ enum Retrieval {
         view: String,
     },
     PrepareIndex,
+    #[command(name = "reset-index")]
+    ResetIndex,
     #[command(name = "list-prepared")]
     ListPrepared,
     ReadSource {
@@ -175,7 +178,7 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
     }
     let limit = limit.map(|value| value as usize);
     let inventory_only = matches!(command, Retrieval::ListPrepared);
-    let root = if inventory_only {
+    let root = if inventory_only || matches!(command, Retrieval::ResetIndex) {
         // Inventory discovery is deliberately independent of the selected
         // checkout. This also lets a caller report a registered root after it
         // has been removed or replaced.
@@ -196,6 +199,12 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
                 return Err("--limit and --max-result-bytes do not apply to prepare-index".into());
             }
             crate::prepare_index::run(&root)?
+        }
+        Retrieval::ResetIndex => {
+            if limit.is_some() || budget.is_some() {
+                return Err("--limit and --max-result-bytes do not apply to reset-index".into());
+            }
+            crate::repository_inventory::reset(&root)
         }
         Retrieval::ListPrepared => {
             if limit.is_some() {

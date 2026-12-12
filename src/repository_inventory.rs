@@ -1,5 +1,5 @@
 use crate::{index, response};
-use rusqlite::params;
+use rusqlite::{OptionalExtension, TransactionBehavior, params};
 use serde_json::{Value, json};
 use std::fs;
 #[cfg(unix)]
@@ -18,6 +18,88 @@ pub(crate) struct Preparation {
     pub reused: usize,
     pub written: usize,
     pub unprepared: usize,
+    pub generation: Generation,
+}
+
+#[derive(Clone, Copy, Default)]
+pub(crate) struct Generation {
+    sequence: i64,
+    pub(crate) namespace: Option<blake3::Hash>,
+}
+
+const CREATE_GENERATIONS: &str = "CREATE TABLE IF NOT EXISTS checkout_generations (
+        root TEXT NOT NULL, identity TEXT NOT NULL, sequence INTEGER NOT NULL,
+        PRIMARY KEY(root, identity)
+     ) WITHOUT ROWID";
+
+pub(crate) fn generation(root: &Path) -> Option<Generation> {
+    let path = root.canonicalize().ok()?;
+    let Some(key) = inventory_key(&path) else {
+        return Some(Generation::default());
+    };
+    if let Some(captured) = capture(&path) {
+        return generation_for(&captured);
+    }
+    // A readable checkout can lack reliable Git or creation-time metadata.
+    // Shared reuse is safe only when this path has no prior scoped reset.
+    let Some(db) = index::read_checkout_inventory(&path).ok()? else {
+        return Some(Generation::default());
+    };
+    let lookup = db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM checkout_generations WHERE root = ?)",
+        [key],
+        |row| row.get::<_, bool>(0),
+    );
+    match lookup {
+        Ok(false) => Some(Generation::default()),
+        Err(_) if !has_generation_table(&db).ok()? => Some(Generation::default()),
+        _ => None,
+    }
+}
+
+fn has_generation_table(db: &rusqlite::Connection) -> rusqlite::Result<bool> {
+    db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE type='table' AND name='checkout_generations')",
+        [], |row| row.get(0),
+    )
+}
+
+fn sequence(db: &rusqlite::Connection, root: &PreparedRoot) -> rusqlite::Result<i64> {
+    let value = db
+        .query_row(
+            "SELECT sequence FROM checkout_generations WHERE root = ? AND identity = ?",
+            params![root.root, root.identity],
+            |row| row.get::<_, i64>(0),
+        )
+        .optional();
+    match value {
+        Ok(value) => Ok(value.unwrap_or(0)),
+        Err(_) if !has_generation_table(db)? => Ok(0),
+        Err(error) => Err(error),
+    }
+}
+
+pub(crate) fn generation_for(captured: &PreparedRoot) -> Option<Generation> {
+    let Some(db) = index::read_checkout_inventory(Path::new(&captured.root)).ok()? else {
+        return Some(Generation::default());
+    };
+    let sequence = sequence(&db, captured).ok()?;
+    if sequence < 0 {
+        return None;
+    }
+    let namespace = (sequence != 0).then(|| {
+        let mut hash = blake3::Hasher::new();
+        hash.update(b"astrograph/checkout-generation/v1");
+        hash.update(&(captured.root.len() as u64).to_le_bytes());
+        hash.update(captured.root.as_bytes());
+        hash.update(captured.identity.as_bytes());
+        hash.update(&sequence.to_le_bytes());
+        hash.finalize()
+    });
+    Some(Generation {
+        sequence,
+        namespace,
+    })
 }
 
 fn metadata_identity(metadata: &fs::Metadata) -> Option<String> {
@@ -45,16 +127,17 @@ pub(crate) struct PreparedRoot {
     identity: String,
 }
 
+fn inventory_key(path: &Path) -> Option<&str> {
+    path.to_str().filter(|root| root.len() <= MAX_ROOT_BYTES)
+}
+
 pub(crate) fn capture(path: &Path) -> Option<PreparedRoot> {
     let path = path.canonicalize().ok()?;
     let metadata = fs::metadata(&path).ok()?;
     if !metadata.is_dir() {
         return None;
     }
-    let root = path
-        .to_str()
-        .filter(|root| root.len() <= MAX_ROOT_BYTES)?
-        .to_owned();
+    let root = inventory_key(&path)?.to_owned();
     let mut identity = metadata_identity(&metadata)?;
     match fs::metadata(path.join(".git")) {
         Ok(git) => {
@@ -74,24 +157,94 @@ pub(crate) fn record(captured: &PreparedRoot, preparation: Preparation) -> bool 
     }
     // Persist the original identity even when the path changes after this
     // check. A subsequent listing will then mark the old preparation unavailable.
-    let Some(db) = index::register_inventory(root) else {
+    let Some(mut db) = index::register_inventory(root) else {
         return false;
     };
-    db.execute(
-        "INSERT OR REPLACE INTO prepared_roots
+    let Ok(tx) = db.transaction_with_behavior(TransactionBehavior::Immediate) else {
+        return false;
+    };
+    if sequence(&tx, captured).ok() != Some(preparation.generation.sequence)
+        || capture(root).as_ref() != Some(captured)
+    {
+        return false;
+    }
+    if tx
+        .execute(
+            "INSERT OR REPLACE INTO prepared_roots
          (root, identity, status, source_coverage, reused, written, unprepared)
          VALUES (?, ?, ?, ?, ?, ?, ?)",
-        params![
-            captured.root,
-            captured.identity,
-            preparation.status,
-            preparation.source_coverage,
-            preparation.reused as i64,
-            preparation.written as i64,
-            preparation.unprepared as i64,
-        ],
-    )
-    .is_ok()
+            params![
+                captured.root,
+                captured.identity,
+                preparation.status,
+                preparation.source_coverage,
+                preparation.reused as i64,
+                preparation.written as i64,
+                preparation.unprepared as i64,
+            ],
+        )
+        .is_err()
+    {
+        return false;
+    }
+    tx.commit().is_ok()
+}
+
+pub(crate) fn reset(root: &Path) -> Value {
+    if !index::enabled() {
+        return json!({"status":"unavailable","reason":"cache disabled"});
+    }
+    let Some(captured) = capture(root) else {
+        return json!({"status":"unavailable","reason":"checkout unavailable"});
+    };
+    let Some(mut db) = index::update_inventory(root) else {
+        return json!({"status":"unavailable","reason":"cache storage unavailable"});
+    };
+    let Ok(tx) = db.transaction_with_behavior(TransactionBehavior::Immediate) else {
+        return json!({"status":"unavailable","reason":"cache storage unavailable"});
+    };
+    let current = tx
+        .query_row(
+            "SELECT identity FROM prepared_roots WHERE root = ?",
+            [&captured.root],
+            |row| row.get::<_, String>(0),
+        )
+        .optional();
+    let identity = match current {
+        Ok(Some(prepared)) => prepared,
+        Ok(None) => return json!({"status":"unavailable","reason":"checkout is not prepared"}),
+        Err(_) => return json!({"status":"unavailable","reason":"cache storage unavailable"}),
+    };
+    if identity != captured.identity {
+        return json!({"status":"stale","reason":"checkout identity changed"});
+    }
+    let Some(next) = sequence(&tx, &captured)
+        .ok()
+        .filter(|value| *value >= 0)
+        .and_then(|value| value.checked_add(1))
+    else {
+        return json!({"status":"unavailable","reason":"cache generation unavailable"});
+    };
+    if capture(root).as_ref() != Some(&captured) {
+        return json!({"status":"stale","reason":"checkout identity changed"});
+    }
+    let reset = || -> rusqlite::Result<usize> {
+        tx.execute_batch(CREATE_GENERATIONS)?;
+        tx.execute(
+            "INSERT INTO checkout_generations (root, identity, sequence) VALUES (?, ?, ?)
+             ON CONFLICT(root, identity) DO UPDATE SET sequence=excluded.sequence",
+            params![captured.root, captured.identity, next],
+        )?;
+        tx.execute(
+            "UPDATE prepared_roots SET status='partial', source_coverage='partial',
+             reused=0, written=0, unprepared=0 WHERE root=? AND identity=?",
+            params![captured.root, captured.identity],
+        )
+    };
+    if !matches!(reset(), Ok(1)) || tx.commit().is_err() {
+        return json!({"status":"unavailable","reason":"cache storage unavailable"});
+    }
+    json!({"status":"reset","root":captured.root,"generation":next})
 }
 
 fn unavailable(reason: &str) -> Value {
@@ -216,6 +369,7 @@ mod tests {
                 reused: 0,
                 written: 1,
                 unprepared: 0,
+                generation: Generation::default(),
             },
         );
         fs::remove_dir_all(&temp)?;

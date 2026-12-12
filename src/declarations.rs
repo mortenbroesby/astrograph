@@ -221,10 +221,12 @@ pub(crate) fn search(
 ) -> io::Result<SearchResult> {
     use heck::ToSnakeCase;
 
+    let generation = warmup.capture_generation(root);
+
     let select = mode == SearchMode::Selections;
     let query_words = (mode == SearchMode::Ranked).then(|| name.to_snake_case());
     let enabled = crate::index::enabled();
-    let index = crate::index::Index::declarations(root, false);
+    let index = generation.and_then(|scope| crate::index::Index::declarations(root, false, scope));
     let mut parsed = 0usize;
     let mut reused = 0usize;
     let mut paths = walker::discover(root)?;

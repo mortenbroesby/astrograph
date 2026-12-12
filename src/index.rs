@@ -1,4 +1,5 @@
 //! Disposable derived data. Worktree membership always comes from the live walker.
+use crate::repository_inventory::Generation;
 use rusqlite::{Connection, OpenFlags, params};
 use serde::{Serialize, de::DeserializeOwned};
 #[cfg(unix)]
@@ -30,18 +31,18 @@ fn default_directory() -> Option<PathBuf> {
     None
 }
 
+fn configured_cache_directory() -> Option<PathBuf> {
+    let path = env::var_os("ASTROGRAPH_CACHE_DIR")
+        .map(PathBuf::from)
+        .or_else(default_directory)?;
+    (path.is_absolute() && !path.components().any(|c| c == Component::ParentDir)).then_some(path)
+}
+
 fn cache_directory(root: Option<&Path>, write: bool) -> Option<PathBuf> {
     if !enabled() {
         return None;
     }
-    let override_dir = env::var_os("ASTROGRAPH_CACHE_DIR");
-    let directory = override_dir
-        .as_ref()
-        .map(PathBuf::from)
-        .or_else(default_directory)?;
-    if !directory.is_absolute() || directory.components().any(|c| c == Component::ParentDir) {
-        return None;
-    }
+    let directory = configured_cache_directory()?;
     let root = match root {
         Some(root) => Some(root.canonicalize().ok()?),
         None => None,
@@ -86,7 +87,7 @@ fn cache_directory(root: Option<&Path>, write: bool) -> Option<PathBuf> {
         }
     }
     #[cfg(unix)]
-    if override_dir.is_none() {
+    if env::var_os("ASTROGRAPH_CACHE_DIR").is_none() {
         let leaf = resolved.symlink_metadata().ok()?;
         // SAFETY: geteuid takes no arguments and reads the process credentials.
         let uid = unsafe { libc::geteuid() };
@@ -101,11 +102,8 @@ const INVENTORY_FILE: &str = "inventory-v1.sqlite3";
 
 pub(crate) fn register_inventory(root: &Path) -> Option<Connection> {
     let dir = cache_directory(Some(root), true)?;
-    let flags = OpenFlags::SQLITE_OPEN_READ_WRITE
-        | OpenFlags::SQLITE_OPEN_CREATE
-        | OpenFlags::SQLITE_OPEN_NOFOLLOW;
-    let db = Connection::open_with_flags(dir.join(INVENTORY_FILE), flags).ok()?;
-    db.busy_timeout(Duration::ZERO).ok()?;
+    let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_CREATE;
+    let db = open_inventory_at(&dir, flags)?;
     db.execute_batch(
         "CREATE TABLE IF NOT EXISTS prepared_roots
          (root TEXT PRIMARY KEY, identity TEXT NOT NULL, status TEXT NOT NULL,
@@ -118,19 +116,49 @@ pub(crate) fn register_inventory(root: &Path) -> Option<Connection> {
 
 pub(crate) fn read_inventory() -> Result<Option<Connection>, ()> {
     // Listing a user's inventory is independent of the current source checkout.
-    let path = cache_directory(None, false).ok_or(())?.join(INVENTORY_FILE);
+    read_inventory_at(&cache_directory(None, false).ok_or(())?)
+}
+
+pub(crate) fn read_checkout_inventory(root: &Path) -> Result<Option<Connection>, ()> {
+    if !enabled() {
+        return Err(());
+    }
+    if let Some(dir) = cache_directory(Some(root), false) {
+        return read_inventory_at(&dir);
+    }
+    // A genuinely absent cache permits the normal lazy first-write path.
+    // An existing but inaccessible or invalid cache cannot establish a scope.
+    match configured_cache_directory().ok_or(())?.symlink_metadata() {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        _ => Err(()),
+    }
+}
+
+pub(crate) fn update_inventory(root: &Path) -> Option<Connection> {
+    let dir = cache_directory(Some(root), false)?;
+    open_inventory_at(&dir, OpenFlags::SQLITE_OPEN_READ_WRITE)
+}
+
+fn read_inventory_at(dir: &Path) -> Result<Option<Connection>, ()> {
+    let path = dir.join(INVENTORY_FILE);
     match path.symlink_metadata() {
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Ok(metadata) if metadata.is_file() => (),
         _ => return Err(()),
     }
+    open_inventory_at(dir, OpenFlags::SQLITE_OPEN_READ_ONLY)
+        .map(Some)
+        .ok_or(())
+}
+
+fn open_inventory_at(dir: &Path, flags: OpenFlags) -> Option<Connection> {
     let db = Connection::open_with_flags(
-        path,
-        OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NOFOLLOW,
+        dir.join(INVENTORY_FILE),
+        flags | OpenFlags::SQLITE_OPEN_NOFOLLOW,
     )
-    .map_err(|_| ())?;
-    db.busy_timeout(Duration::ZERO).map_err(|_| ())?;
-    Ok(Some(db))
+    .ok()?;
+    db.busy_timeout(Duration::ZERO).ok()?;
+    Some(db)
 }
 
 pub(crate) struct Index {
@@ -140,15 +168,15 @@ pub(crate) struct Index {
 }
 
 impl Index {
-    pub(crate) fn declarations(root: &Path, write: bool) -> Option<Self> {
-        Self::connect(root, false, write)
+    pub(crate) fn declarations(root: &Path, write: bool, generation: Generation) -> Option<Self> {
+        Self::connect(root, false, write, generation)
     }
 
-    pub(crate) fn lexical(root: &Path, write: bool) -> Option<Self> {
-        Self::connect(root, true, write)
+    pub(crate) fn lexical(root: &Path, write: bool, generation: Generation) -> Option<Self> {
+        Self::connect(root, true, write, generation)
     }
 
-    fn connect(root: &Path, lexical: bool, write: bool) -> Option<Self> {
+    fn connect(root: &Path, lexical: bool, write: bool, generation: Generation) -> Option<Self> {
         let dir = cache_directory(Some(root), write)?;
         let flags = if write {
             OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_CREATE
@@ -186,6 +214,9 @@ impl Index {
         namespace.update(blake3::hash(extractor).as_bytes());
         if !lexical {
             crate::declarations::include_cache_inputs(&mut namespace);
+        }
+        if let Some(scope) = generation.namespace {
+            namespace.update(scope.as_bytes());
         }
         Some(Self {
             db,

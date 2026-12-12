@@ -50,6 +50,7 @@ fn main() -> ExitCode {
                 | "compare-change-impact"
                 | "direct-callees"
                 | "prepare-index"
+                | "reset-index"
                 | "list-prepared"
                 | "list-prepared-local-checkouts"),
             ),
