@@ -1,0 +1,161 @@
+{
+  "state": "proposal input only, no reviewed dispatch freeze or model launch",
+  "question": "What state does Zustand send to Redux DevTools when initializing a named store, and where does that state come from? Cite the checkout-relative source lines for each part of the explanation.",
+  "question_sha256": "43ede134106e72f7bdf37ef217359fbcc0e6362a2e7b598272c9c812ad0e10bf",
+  "source": {
+    "original": {
+      "path": "src/middleware/devtools.ts",
+      "file_sha256": "c2feff750ac30e8285fc2dc96b3f9e88da81132a7f3c63d332acfdaea69d17cf",
+      "facts": [
+        {
+          "id": "compute-initial-state-and-register-store",
+          "lines": [
+            256,
+            261
+          ],
+          "source_sha256": "c8af6636a912bcd8cfe310d071f814f55a5871193174b1d71315e93ef979edec"
+        },
+        {
+          "id": "select-initial-state-for-new-store-and-live-state-for-others",
+          "lines": [
+            262,
+            269
+          ],
+          "source_sha256": "b181dd3fbfbe0c31a20d449b59ce098cb8a2c4c9bc6c0932c32bf7a9d2bf4f25"
+        }
+      ]
+    },
+    "edited": {
+      "path": "src/middleware/devtools.ts",
+      "file_sha256": "b36a216a4427ea49f9e2273d06a78925c29a304134919f425a89ab7310be4a55",
+      "facts": [
+        {
+          "id": "compute-initial-state-and-register-store",
+          "lines": [
+            258,
+            263
+          ],
+          "source_sha256": "03b208a964d9720ef4abf46df628bc06c33e98758582830455423260dc5cf529"
+        },
+        {
+          "id": "select-initial-state-for-new-store-and-live-state-for-others",
+          "lines": [
+            264,
+            271
+          ],
+          "source_sha256": "be93458a7b878dd17f9005eb0866950b2428bc5d021fc28a96ee4b3280954bd3"
+        }
+      ]
+    }
+  },
+  "matrix": [
+    {
+      "source": "original",
+      "profile": "launcher"
+    },
+    {
+      "source": "edited",
+      "profile": "focused"
+    },
+    {
+      "source": "original",
+      "profile": "focused"
+    },
+    {
+      "source": "edited",
+      "profile": "launcher"
+    }
+  ],
+  "profiles": {
+    "launcher": {
+      "tool_offer_sha256": "9dedc1ff0e87855d897b8888cdb26505206ade2715be1a309c7eda748bc62c7d",
+      "tool_offer_bytes": 16894,
+      "model": "gpt-6.1-sol",
+      "client": "codex-cli 0.162.1",
+      "astrograph_actions": [
+        "find_call_impact",
+        "find_declaration",
+        "find_references",
+        "follow_import",
+        "get_call_hierarchy",
+        "outline_directory",
+        "outline_file",
+        "read_selected",
+        "read_source",
+        "search_code",
+        "trace_call_path"
+      ]
+    },
+    "focused": {
+      "tool_offer_sha256": "592dc68969509583b0213782160b42f44f1affdfee9caba76ceb20508add9ed5",
+      "tool_offer_bytes": 11319,
+      "model": "gpt-6.1-sol",
+      "client": "codex-cli 0.162.1",
+      "astrograph_actions": [
+        "find_references",
+        "outline_file",
+        "read_source",
+        "search_code"
+      ]
+    }
+  },
+  "success": [
+    "Before any scoring dispatch, independently verify this profile through actual first-request capture with the frozen launcher, binary, client and model, and lock the complete approved source, isolation and settings.",
+    "Check each scored request against its exact frozen profile and preserve every attempt.",
+    "Require both focused answers to support both material facts with exact current-source citations, require actual evidence delivery by Astrograph, and retain the baseline grades without inflating causal attribution.",
+    "Keep default routing unchanged pending an accepted result. Report outcome, failed citations, delivery, calls and usage. Scope this as direct-profile grounding, not a rival win or broad default adoption."
+  ],
+  "fixtures": {
+    "upstream": "https://github.com/pmndrs/zustand",
+    "revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+    "license_blob": "a2c2649deec2aabf248294a60a6e2e63a58f4a2b",
+    "archive_recipe": "archive the pinned commit, then apply the retained CRLF/Unicode edits for the edited slot",
+    "permitted_edited_paths": [
+      "src/middleware/devtools.ts",
+      "src/traditional.ts"
+    ]
+  },
+  "runtime": {
+    "astrograph_revision": "b8d7d441373fc4a149c8a45377d940deb06e0b4f",
+    "astrograph_sha256": "6d7cfc36f9035e389942a06737e006f7a23b933e740c79a3b68c080209cf5ebb",
+    "codex_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "low",
+    "exposure": "direct in both profiles"
+  },
+  "observed_first_requests": [
+    {
+      "slot": 1,
+      "source": "original",
+      "profile": "launcher",
+      "source_of_tools": "Responses Lite input additional_tools",
+      "canonical_tool_offer_sha256": "9dedc1ff0e87855d897b8888cdb26505206ade2715be1a309c7eda748bc62c7d"
+    },
+    {
+      "slot": 2,
+      "source": "edited",
+      "profile": "focused",
+      "source_of_tools": "Responses Lite input additional_tools",
+      "canonical_tool_offer_sha256": "592dc68969509583b0213782160b42f44f1affdfee9caba76ceb20508add9ed5"
+    },
+    {
+      "slot": 3,
+      "source": "original",
+      "profile": "focused",
+      "source_of_tools": "Responses Lite input additional_tools",
+      "canonical_tool_offer_sha256": "592dc68969509583b0213782160b42f44f1affdfee9caba76ceb20508add9ed5"
+    },
+    {
+      "slot": 4,
+      "source": "edited",
+      "profile": "launcher",
+      "source_of_tools": "Responses Lite input additional_tools",
+      "canonical_tool_offer_sha256": "9dedc1ff0e87855d897b8888cdb26505206ade2715be1a309c7eda748bc62c7d"
+    }
+  ],
+  "preflight_controls": {
+    "extra_actual_schema_changes_canonical_offer_digest": true,
+    "original_citation_ranges_do_not_resolve_to_the_edited_fact_bytes": true,
+    "scored_provider_dispatches": 0
+  }
+}

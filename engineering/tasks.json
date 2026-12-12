@@ -6550,5 +6550,40 @@
       "candidate": "8045734e50aaa85a61f481fec082cb07cd522f19",
       "pr": 672
     }
+  },
+  {
+    "id": "qualify-focused-typescript-tool-offer",
+    "status": "approved",
+    "depends_on": [
+      "preserve-ranked-typescript-search-evidence"
+    ],
+    "allowed_outcomes": [
+      "stopped",
+      "qualified"
+    ],
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Ground an ordinary frontend investigation with a smaller tool offer",
+      "observed_gap": "The captured direct offer shrank from eleven Astrograph actions to four. Ordinary agent grounding with the candidate offer is unmeasured.",
+      "developer_benefit": "Determine whether agents can find and cite the complete current source with four familiar operations.",
+      "priority": "Existing frontend-first #174 and #458 priority after merged TypeScript excerpt evidence."
+    },
+    "goal": "Qualify or stop the focused four-action offer on a bounded ordinary Zustand developer investigation.",
+    "acceptance": [
+      "Before model dispatch obtain independent freeze acceptance of the actual model-visible offers, exact locked Astrograph and client, corpus manifests, ordinary question, matcher and four one-shot slots. Preserve both exposure settings and detect missing or extra tool schemas, including Responses Lite additional_tools payloads.",
+      "Run each approved slot at most once in the frozen order with identical runtime, budgets and source isolation. Authenticate actual first offers and tool deliveries, retain every attempt, and grade exact current citations independently and blindly. A plausible wrong-checkout citation must be rejected.",
+      "Qualify only with both focused answers grounded for both material facts, relevant Astrograph evidence actually delivered in both, and no loss of a fact supported by the matched launcher result. Otherwise record stopped and the observed boundary. Publish scoped results including available usage and preserve the existing defaults."
+    ],
+    "specs": [
+      "openspec/changes/qualify-focused-typescript-tool-offer/proposal.md",
+      "openspec/changes/qualify-focused-typescript-tool-offer/design.md",
+      "openspec/changes/qualify-focused-typescript-tool-offer/tasks.md",
+      "openspec/changes/qualify-focused-typescript-tool-offer/preflight.json"
+    ],
+    "write_roots": [
+      "benchmarks/zustand-heldout/focused-tool-offer/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
