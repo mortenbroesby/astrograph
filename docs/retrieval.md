@@ -244,12 +244,14 @@ manifest affects only the checkout where it changed.
 ### Comparing a verified call chain
 
 `compare-call-chain PATH ENTRY` (MCP `compare_call_chain`) compares a uniquely
-selected supported same-file entry from the immutable local committed `HEAD` to
-the current file bytes. Added, removed and unambiguous return redirects retain
-exact before/after call and destination endpoints. Edits that only move
-coordinates are unchanged. The result exposes the bound `before_revision`,
-versioned source identities and a partial-coverage reason when unsupported,
-ambiguous or bounded analysis prevents a complete classification.
+selected supported entry from pinned local `HEAD` to the current file bytes.
+One direct relative named import with an explicit source extension can resolve
+its callee declaration independently in each snapshot. Added, removed and unambiguous
+return redirects retain exact before/after call and destination endpoints. Edits
+that only move coordinates are unchanged. The result exposes the bound
+`before_revision`, versioned source identities and a partial-coverage reason when
+unsupported, ambiguous, divergent or bounded analysis prevents a complete
+classification.
 
 Pass the optional integer `max_result_bytes` (320 through 4294967295) to cap
 the compact UTF-8 JSON result, including metadata and escaped text. The

@@ -1,6 +1,6 @@
-//! Compare verified, reachable edges in one file before and after a local edit.
+//! Compare verified call edges before and after a local edit.
 
-use super::{Edge, File, ScanBudget, analyze_mode, source_extension};
+use super::{Edge, File, Function, analysis::analyze_snapshot, source_extension};
 use crate::{committed_source, local_import, response, search};
 use serde_json::{Value, json};
 use std::{
@@ -14,21 +14,6 @@ fn valid_path(path: &Path) -> bool {
             .components()
             .all(|component| matches!(component, Component::Normal(_)))
         && source_extension(path)
-}
-
-fn analyze(root: &Path, path: &Path, source: String) -> Result<File, String> {
-    let mut budget = ScanBudget::new();
-    analyze_mode(
-        root,
-        path,
-        std::slice::from_ref(&path.to_path_buf()),
-        source,
-        &mut budget,
-        true,
-        None,
-    )
-    .map_err(|reason| reason.to_owned())?
-    .ok_or_else(|| "source is invalid or outside the supported JS/TS subset".into())
 }
 
 fn selected<'a>(file: &'a File, name: &str) -> Result<&'a super::Function, String> {
@@ -90,6 +75,165 @@ fn evidence(file: &File, path: &Path, edge: &Edge, version: &str, identity: &str
         "call_site": local_import::endpoint(path, &file.source, edge.call),
         "destination": local_import::endpoint(path, &file.source, target.declaration.expect("verified declaration")),
     })
+}
+
+type ObservedFile = Result<Option<String>, ()>;
+
+fn live_read(root: &Path, path: &Path) -> ObservedFile {
+    match root.join(path).symlink_metadata() {
+        Ok(_) => search::read_source(root, path).map(Some).ok_or(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(_) => Err(()),
+    }
+}
+
+struct Snapshot<'a> {
+    root: &'a Path,
+    revision: Option<&'a str>,
+    observed: BTreeMap<PathBuf, ObservedFile>,
+    destination: Option<PathBuf>,
+}
+
+impl<'a> Snapshot<'a> {
+    fn new(root: &'a Path, revision: Option<&'a str>) -> Self {
+        Self {
+            root,
+            revision,
+            observed: BTreeMap::new(),
+            destination: None,
+        }
+    }
+
+    fn read(&mut self, path: &Path) -> ObservedFile {
+        if let Some(revision) = self.revision {
+            return committed_source::read_at(self.root, revision, path).map_err(|_| ());
+        }
+        let result = live_read(self.root, path);
+        self.observed.insert(path.to_owned(), result.clone());
+        result
+    }
+
+    fn destination(&mut self, importer: &Path, target: &Path, name: &str) -> Option<Value> {
+        if !local_import::config_allows_source(importer, |path| self.read(path))
+            || crate::declarations::Dialect::from_path(importer)?.is_typescript()
+                && super::typescript_substitutes(target)
+                    .iter()
+                    .any(|ext| self.read(&target.with_extension(ext)) != Ok(None))
+            || self.revision.is_none() && !crate::walker::eligible_path(self.root, target)
+        {
+            return None;
+        }
+        let source = self.read(target).ok()??;
+        let file = analyze_snapshot(self.root, target, source).ok()??;
+        let declaration = selected(&file, name).ok()?;
+        if !declaration.exported {
+            return None;
+        }
+        if self.revision.is_none() {
+            self.destination = Some(target.to_owned());
+        }
+        Some(json!({
+            "source": local_import::endpoint(target, &file.source, declaration.span),
+            "identity": local_import::source_identity(self.root, target, &file.source),
+        }))
+    }
+
+    fn is_current(&self) -> bool {
+        self.destination
+            .as_deref()
+            .is_none_or(|path| crate::walker::eligible_path(self.root, path))
+            && self
+                .observed
+                .iter()
+                .all(|(path, original)| live_read(self.root, path) == *original)
+    }
+}
+
+fn external(edge: &Edge, path: &Path) -> bool {
+    edge.target
+        .as_deref()
+        .is_some_and(|target| target.via_import && target.path.as_ref() != path)
+}
+
+struct ComparedEntry<'a> {
+    file: &'a File,
+    function: &'a Function,
+    edges: &'a [&'a Edge],
+}
+
+impl<'a> ComparedEntry<'a> {
+    fn imports(&self, path: &Path) -> Vec<&'a Edge> {
+        self.edges
+            .iter()
+            .copied()
+            .filter(|edge| {
+                edge.caller.span.start == self.function.span.start && external(edge, path)
+            })
+            .collect()
+    }
+}
+
+fn cross_file_evidence(
+    snapshot: &mut Snapshot<'_>,
+    path: &Path,
+    caller: &File,
+    edge: &Edge,
+    version: &str,
+) -> Option<Value> {
+    let target = edge.target.as_deref()?;
+    let destination = snapshot.destination(path, &target.path, &target.name)?;
+    Some(json!({
+        "version": version,
+        "source_identity": local_import::source_identity(snapshot.root, path, &caller.source),
+        "destination_source_identity": destination["identity"],
+        "caller": edge.caller.name,
+        "role": edge.role,
+        "target": target.name,
+        "destination_id": format!("{}::{}#function", target.path.display(), target.name),
+        "call_site": local_import::endpoint(path, &caller.source, edge.call),
+        "destination": destination["source"],
+    }))
+}
+
+fn cross_file_change(
+    path: &Path,
+    before: &ComparedEntry<'_>,
+    after: &ComparedEntry<'_>,
+    historical: &mut Snapshot<'_>,
+    live: &mut Snapshot<'_>,
+) -> Result<Option<Value>, ()> {
+    let old = before.imports(path);
+    let new = after.imports(path);
+    if old.is_empty() && new.is_empty() {
+        return Ok(None);
+    }
+    let ([old_edge], [new_edge]) = (old.as_slice(), new.as_slice()) else {
+        return Err(());
+    };
+    if old_edge.role == "unsupported"
+        || old_edge.role != new_edge.role
+        || old_edge.caller.name != new_edge.caller.name
+    {
+        return Err(());
+    }
+    let before_value =
+        cross_file_evidence(historical, path, before.file, old_edge, "before").ok_or(())?;
+    let after_value = cross_file_evidence(live, path, after.file, new_edge, "after").ok_or(())?;
+    if before_value["destination_id"] == after_value["destination_id"] {
+        return Ok(None);
+    }
+    if [before, after].iter().any(|entry| {
+        entry
+            .edges
+            .iter()
+            .filter(|edge| edge.caller.span.start == entry.function.span.start)
+            .any(|edge| edge.target.is_none() || edge.role == "unsupported")
+    }) {
+        return Err(());
+    }
+    Ok(Some(
+        json!({"kind": "redirected", "before":before_value, "after":after_value}),
+    ))
 }
 
 type EdgeKey<'a> = (&'a str, &'static str, &'a str);
@@ -217,8 +361,10 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
     let (revision, before_source) = committed_source::read(root, &path)?;
     let after_source = search::read_source(root, &path)
         .ok_or("current source is missing, invalid or unsupported")?;
-    let before = analyze(root, &path, before_source)?;
-    let after = analyze(root, &path, after_source)?;
+    let before = analyze_snapshot(root, &path, before_source)?
+        .ok_or("source is invalid or outside the supported JS/TS subset")?;
+    let after = analyze_snapshot(root, &path, after_source)?
+        .ok_or("source is invalid or outside the supported JS/TS subset")?;
     let before_entry = selected(&before, entry)?;
     let after_entry = selected(&after, entry)?;
     let before_edges = reachable(&before, before_entry, &path);
@@ -226,10 +372,35 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
     let before_identity = local_import::source_identity(root, &path, &before.source);
     let after_identity = local_import::source_identity(root, &path, &after.source);
     let (changes, ambiguous) = different(&before_edges, &after_edges, &path);
-    let unresolved = before_edges
-        .iter()
-        .chain(&after_edges)
-        .any(|edge| verified_target(edge, &path).is_none());
+    let before_context = ComparedEntry {
+        file: &before,
+        function: before_entry,
+        edges: &before_edges,
+    };
+    let after_context = ComparedEntry {
+        file: &after,
+        function: after_entry,
+        edges: &after_edges,
+    };
+    let mut historical = Snapshot::new(root, Some(&revision));
+    let mut live = Snapshot::new(root, None);
+    let cross_change = cross_file_change(
+        &path,
+        &before_context,
+        &after_context,
+        &mut historical,
+        &mut live,
+    );
+    let unresolved = cross_change.is_err()
+        || [&before_context, &after_context].iter().any(|entry| {
+            entry.edges.iter().any(|edge| {
+                if external(edge, &path) {
+                    edge.caller.span.start != entry.function.span.start
+                } else {
+                    verified_target(edge, &path).is_none()
+                }
+            })
+        });
     let mut value = json!({
         "status":"resolved", "path":path, "entry":entry, "before_revision":revision,
         "before_source_identity":before_identity, "after_source_identity":after_identity,
@@ -242,18 +413,24 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
     if ambiguous {
         value["ambiguous_pairing"] = json!(true);
     }
-    let total = changes.len();
+    let mut rows: Vec<Value> = changes
+        .into_iter()
+        .map(|(kind, old, new)| {
+            json!({
+                "kind":kind,
+                "before":old.map(|edge| evidence(&before, &path, edge, "before", &before_identity)),
+                "after":new.map(|edge| evidence(&after, &path, edge, "after", &after_identity)),
+            })
+        })
+        .collect();
+    rows.extend(cross_change.ok().flatten());
+    let total = rows.len();
     let mut accepted = Vec::new();
     // Reserve room for the omission notice even when the last candidate might fit.
     value["budget_truncated"] = json!(true);
     value["coverage"] = json!("partial");
     let mut used = render(&value, mcp).to_string().len();
-    for (kind, old, new) in changes {
-        let row = json!({
-            "kind":kind,
-            "before":old.map(|edge| evidence(&before, &path, edge, "before", &before_identity)),
-            "after":new.map(|edge| evidence(&after, &path, edge, "after", &after_identity)),
-        });
+    for row in rows {
         let count = accepted.len() + 1;
         used += response::outline_row_bytes(&row, mcp)
             + usize::from(count > 1)
@@ -283,7 +460,7 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
             mcp,
         );
     }
-    if search::read_source(root, &path).as_deref() != Some(&after.source) {
+    if search::read_source(root, &path).as_deref() != Some(&after.source) || !live.is_current() {
         return Err("current source changed during call-chain comparison; retry".into());
     }
     Ok(output)

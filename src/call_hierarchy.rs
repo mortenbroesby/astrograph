@@ -158,6 +158,15 @@ fn retain_json_paths(paths: &mut Vec<PathBuf>) -> usize {
     count - paths.len()
 }
 
+fn typescript_substitutes(path: &Path) -> &'static [&'static str] {
+    match path.extension().and_then(|ext| ext.to_str()) {
+        Some("js" | "jsx") => &["ts", "tsx", "d.ts"],
+        Some("mjs") => &["mts", "d.mts"],
+        Some("cjs") => &["cts", "d.cts"],
+        _ => &[],
+    }
+}
+
 fn import_path(
     root: &Path,
     path: &Path,
@@ -172,14 +181,8 @@ fn import_path(
     };
     if source_extension(&base) {
         // TypeScript can substitute a typed source for a written JS suffix.
-        let substitutes: &[&str] = match base.extension().and_then(|ext| ext.to_str()) {
-            Some("js" | "jsx") => &["ts", "tsx", "d.ts"],
-            Some("mjs") => &["mts", "d.mts"],
-            Some("cjs") => &["cts", "d.cts"],
-            _ => &[],
-        };
         if crate::declarations::Dialect::from_path(path)?.is_typescript()
-            && substitutes.iter().any(|ext| {
+            && typescript_substitutes(&base).iter().any(|ext| {
                 root.join(base.with_extension(ext))
                     .symlink_metadata()
                     .is_ok()
