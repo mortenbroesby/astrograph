@@ -87,6 +87,7 @@ fn lists_a_prepared_checkout_after_a_fresh_process() -> Result<(), Box<dyn std::
 
     let prepared = prepare(&root, &cache)?;
     assert_eq!(prepared["status"], "complete");
+    fs::write(root.join("another.ts"), "export const total = 5;\n")?;
     let listed = Command::new(env!("CARGO_BIN_EXE_astrograph"))
         .args(["list-prepared", "--max-result-bytes", "320"])
         .current_dir(&tmp)
@@ -101,6 +102,7 @@ fn lists_a_prepared_checkout_after_a_fresh_process() -> Result<(), Box<dyn std::
     assert!(listed.stdout.trim_ascii_end().len() <= 320);
     let listed: Value = serde_json::from_slice(&listed.stdout)?;
     assert_eq!(listed["status"], "complete");
+    assert_eq!(listed["roots"][0]["selectable"], true);
     assert_eq!(
         listed["roots"][0]["root"],
         root.canonicalize()?.to_str().unwrap()
@@ -121,6 +123,8 @@ fn lists_a_prepared_checkout_after_a_fresh_process() -> Result<(), Box<dyn std::
     );
 
     fs::remove_dir_all(&root)?;
+    fs::create_dir(&root)?;
+    fs::write(root.join("replacement.ts"), "export const novel = 1;\n")?;
     let unavailable = Command::new(env!("CARGO_BIN_EXE_astrograph"))
         .args(["list-prepared"])
         .env("ASTROGRAPH_NO_CACHE", "0")
