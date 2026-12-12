@@ -5773,11 +5773,11 @@
       "Preserve established same-file outcomes. Independently verify the exact candidate and replay the installed merge."
     ],
     "specs": [
-      "openspec/changes/compare-direct-cross-file-call-redirect/proposal.md",
-      "openspec/changes/compare-direct-cross-file-call-redirect/design.md",
-      "openspec/changes/compare-direct-cross-file-call-redirect/tasks.md",
-      "openspec/changes/compare-direct-cross-file-call-redirect/baseline.json",
-      "openspec/changes/compare-direct-cross-file-call-redirect/specs/call-chain-changes/spec.md"
+      "openspec/changes/archive/2026-12-12-compare-direct-cross-file-call-redirect/proposal.md",
+      "openspec/changes/archive/2026-12-12-compare-direct-cross-file-call-redirect/design.md",
+      "openspec/changes/archive/2026-12-12-compare-direct-cross-file-call-redirect/tasks.md",
+      "openspec/changes/archive/2026-12-12-compare-direct-cross-file-call-redirect/baseline.json",
+      "openspec/changes/archive/2026-12-12-compare-direct-cross-file-call-redirect/specs/call-chain-changes/spec.md"
     ],
     "write_roots": [
       "src/call_hierarchy.rs",
