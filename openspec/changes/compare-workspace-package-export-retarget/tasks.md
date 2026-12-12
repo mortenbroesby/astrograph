@@ -12,4 +12,5 @@
 
 ## 3. Deliver
 
-- [ ] Pass independent exact-head checks, merge and replay a locked install. Record this scope and the remaining cross-file gaps in the existing parity inventory.
+- [ ] Before integration, pass independent exact-head CI and read-only replay on the locked candidate, with the compiler trace and original fixture controls.
+- [ ] After confirmed integration, install the merged revision with the lockfile and replay both adapters. Record the supported scope and remaining cross-file gaps in the existing parity inventory before archiving this change.

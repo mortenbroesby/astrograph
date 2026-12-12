@@ -16,6 +16,15 @@ Compare a single named call through a supported local workspace subpath when its
 
 Read the applicable configuration from each retained snapshot. Report partial coverage when TypeScript disables export-map resolution, since the current workspace installation does not establish a compiler binding through that export. The verified direct relative comparison retains its existing configuration scope. [Compiler trace baseline](exports-disabled-baseline.json)
 
+## Delivery verification
+
+Pre-merge acceptance qualifies the exact candidate and its locked installation.
+The read-only verifier can independently run the retained compiler and adapter
+fixtures before authorizing integration. After integration, the delivery owner
+must replay the locked installation from the actual merged revision. The
+OpenSpec archive requires that measured post-merge evidence and the updated
+parity inventory.
+
 ## Risks / Trade-offs
 
 The package map is an extra source file that can change without altering either the caller or the declaration. Bound the observed files and make uncertainty explicit. The focused jCodeMunch 1.108.501 comparison identified the modified `exports` declaration in the same manifest edit. The Node fixture and the stale-target regression are the independent destination oracle.
