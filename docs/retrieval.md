@@ -246,9 +246,17 @@ manifest affects only the checkout where it changed.
 `compare-call-chain PATH ENTRY` (MCP `compare_call_chain`) compares a uniquely
 selected supported entry from pinned local `HEAD` to the current file bytes.
 One direct relative named import with an explicit source extension can resolve
-its callee declaration independently in each snapshot. The historical side
-applies the committed repository ignore rules from the pinned revision. Added, removed and unambiguous
-return redirects retain exact before/after call and destination endpoints. Edits
+its callee declaration independently in each snapshot. A named import through
+one literal local workspace export can also report a redirect, with a
+`package_export` excerpt on each endpoint. The commit proves the historical
+workspace mapping and source. The current checkout provides the verified
+installed workspace link. Historical ignore rules and package scope come from
+the pinned revision. A tracked historical installation ancestor, a matching
+TypeScript path mapping or a TypeScript base URL makes a package comparison
+partial. TypeScript workspace comparisons require bundler resolution, either
+configured directly or selected by the Preserve module mode. Disabled package
+export resolution also makes the comparison partial. Added, removed and unambiguous return redirects retain
+exact before/after call and destination endpoints. Edits
 that only move coordinates are unchanged. The result exposes the bound
 `before_revision`, versioned source identities and a partial-coverage reason when
 unsupported, ambiguous, divergent or bounded analysis prevents a complete

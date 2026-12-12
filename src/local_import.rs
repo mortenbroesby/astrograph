@@ -8,7 +8,9 @@ use std::{
 };
 mod destination;
 mod workspace_package;
-pub(crate) use workspace_package::{PackageTarget, package_target, supported_package_subpath};
+pub(crate) use workspace_package::{
+    PackageTarget, historical_package_target, package_target, supported_package_subpath,
+};
 mod returned_object;
 pub(crate) mod use_site;
 
@@ -215,8 +217,19 @@ pub(crate) fn config_allows_lookup(root: &Path, importer: &Path) -> bool {
 
 pub(crate) fn config_allows_source(
     importer: &Path,
+    read: impl FnMut(&Path) -> Result<Option<String>, ()>,
+) -> bool {
+    config_allows_resolution(importer, None, read)
+}
+
+pub(crate) fn config_allows_resolution(
+    importer: &Path,
+    workspace_specifier: Option<&str>,
     mut read: impl FnMut(&Path) -> Result<Option<String>, ()>,
 ) -> bool {
+    let workspace_needs_compiler_mode = workspace_specifier.is_some()
+        && crate::declarations::Dialect::from_path(importer)
+            .is_some_and(|dialect| dialect.is_typescript());
     let mut directory = importer.parent();
     let mut config = None;
     while let Some(dir) = directory {
@@ -232,6 +245,8 @@ pub(crate) fn config_allows_source(
         directory = dir.parent();
     }
     let mut seen = Vec::new();
+    let mut explicit_bundler_resolution = false;
+    let mut module_defaults_to_bundler = None;
     while let Some((path, source)) = config {
         if seen.len() == 16 || seen.contains(&path) {
             return false;
@@ -250,6 +265,17 @@ pub(crate) fn config_allows_source(
             let Some(options) = options.as_object() else {
                 return false;
             };
+            if workspace_needs_compiler_mode {
+                // Validate explicit modes below. The closest module setting
+                // supplies the default when no resolution mode was configured.
+                explicit_bundler_resolution |= options.contains_key("moduleResolution");
+                if module_defaults_to_bundler.is_none() {
+                    module_defaults_to_bundler = options.get("module").map(|mode| {
+                        mode.as_str()
+                            .is_some_and(|mode| mode.eq_ignore_ascii_case("preserve"))
+                    });
+                }
+            }
             if [
                 "moduleSuffixes",
                 "rootDirs",
@@ -259,6 +285,25 @@ pub(crate) fn config_allows_source(
             ]
             .iter()
             .any(|key| options.contains_key(*key))
+                || workspace_specifier.is_some_and(|specifier| {
+                    options.contains_key("baseUrl")
+                        || options
+                            .get("resolvePackageJsonExports")
+                            .is_some_and(|value| value.as_bool() != Some(true))
+                        || options.get("paths").is_some_and(|paths| {
+                            paths.as_object().is_none_or(|paths| {
+                                paths.keys().any(|pattern| match pattern.split_once('*') {
+                                    None => pattern == specifier,
+                                    Some((prefix, suffix)) => {
+                                        suffix.contains('*')
+                                            || specifier
+                                                .strip_prefix(prefix)
+                                                .is_some_and(|rest| rest.ends_with(suffix))
+                                    }
+                                })
+                            })
+                        })
+                })
                 || options.get("moduleResolution").is_some_and(|v| {
                     !v.as_str()
                         .is_some_and(|s| s.eq_ignore_ascii_case("bundler"))
@@ -284,7 +329,9 @@ pub(crate) fn config_allows_source(
             _ => return false,
         };
     }
-    true
+    !workspace_needs_compiler_mode
+        || explicit_bundler_resolution
+        || module_defaults_to_bundler == Some(true)
 }
 
 struct NamedImport<'source> {

@@ -714,6 +714,319 @@ class WorktreeSearchTests(unittest.TestCase):
         self.assertEqual(nested["changes"], [])
         self.assertEqual(nested["coverage"], "partial")
 
+    def test_call_chain_reports_workspace_export_redirect(self):
+        changes = Path(__file__).resolve().parents[2] / "openspec/changes"
+        archived = json.loads((changes / "archive/2026-12-07-verify-local-workspace-package-export/baseline.json").read_text(encoding="utf-8"))
+        sources = archived["sources"]
+        (self.left / "package.json").write_text(sources["package.json"], encoding="utf-8")
+        for path in ("entry.js", "direct.js", "packages/quote/package.json", "packages/quote/src/base.js", "packages/quote/src/retargeted.js"):
+            target = self.left / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(sources[path], encoding="utf-8")
+        (self.left / "node_modules/@astrograph-fixture").mkdir(parents=True)
+        (self.left / "node_modules/@astrograph-fixture/quote").symlink_to(
+            (self.left / "packages/quote").resolve(), target_is_directory=True)
+        git(self.left, "add", "package.json", "entry.js", "direct.js", "packages/quote")
+        git(self.left, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "-qm", "Pin workspace export baseline")
+        revision = subprocess.check_output(
+            ["git", "-C", self.left, "rev-parse", "HEAD"], text=True).strip()
+        git(self.right, "reset", "--hard", revision)
+        (self.right / "node_modules/@astrograph-fixture").mkdir(parents=True, exist_ok=True)
+        quote_link = self.right / "node_modules/@astrograph-fixture/quote"
+        if quote_link.is_symlink():
+            quote_link.unlink()
+        elif quote_link.exists():
+            shutil.rmtree(quote_link)
+        quote_link.symlink_to((self.right / "packages/quote").resolve(), target_is_directory=True)
+        (self.right / "packages/quote/package.json").write_text(
+            archived["retargeted_manifest"], encoding="utf-8")
+
+        node = subprocess.check_output([
+            "node", "-e", "import('./entry.js').then(({submit}) => console.log(JSON.stringify(submit())))",
+        ], cwd=self.right, text=True)
+        self.assertIn("retargeted", node)
+
+        args = {"repo": str(self.right), "path": "entry.js", "entry": "submit"}
+        cli = json.loads(subprocess.check_output([
+            self.binary, "compare-call-chain", "entry.js", "submit", "--root", self.right,
+        ], timeout=15))
+        with Stdio(self.binary, self.right) as server:
+            value = server.call("compare_call_chain", args)
+        self.assertEqual(value, cli)
+        self.assertEqual(value["before_revision"], revision)
+        self.assertEqual(value["change_count"], 1, value)
+        row = value["changes"][0]
+        self.assertEqual(row["kind"], "redirected")
+        self.assertEqual(row["before"]["destination"]["path"], "packages/quote/src/base.js")
+        self.assertEqual(row["after"]["destination"]["path"], "packages/quote/src/retargeted.js")
+        self.assertEqual(row["before"]["package_export"]["excerpt"], sources["packages/quote/package.json"].rstrip())
+        self.assertEqual(row["after"]["package_export"]["excerpt"], archived["retargeted_manifest"].rstrip())
+        self.assertEqual(row["before"]["call_site"]["path"], "entry.js")
+        self.assertEqual(row["after"]["call_site"]["path"], "entry.js")
+
+        def exact(proof, root, expected_path, expected_excerpt):
+            self.assertEqual(proof["path"], expected_path)
+            raw = (root / expected_path).read_bytes()
+            expected_bytes = expected_excerpt.encode()
+            start = raw.index(expected_bytes)
+            end = start + len(expected_bytes)
+            self.assertEqual((proof["start_byte"], proof["end_byte"]), (start, end))
+            self.assertEqual(proof["excerpt"], expected_excerpt)
+            self.assertEqual(proof["start_line"], 1 + raw[:start].count(b"\n"))
+            self.assertEqual(proof["end_line"], 1 + raw[:end - 1].count(b"\n"))
+
+        for version, root, leaf, manifest_source in (
+                ("before", self.left, "base", sources["packages/quote/package.json"]),
+                ("after", self.right, "retargeted", archived["retargeted_manifest"])):
+            evidence = row[version]
+            self.assertEqual(evidence["version"], version)
+            self.assertEqual((evidence["caller"], evidence["target"], evidence["role"]),
+                             ("submit", "calculateQuote", "return"))
+            exact(evidence["call_site"], root, "entry.js", "quote(2.5)")
+            destination = f"packages/quote/src/{leaf}.js"
+            exact(evidence["destination"], root, destination,
+                  sources[destination].removeprefix("export ").rstrip())
+            self.assertEqual(evidence["destination_id"], f"{destination}::calculateQuote#function")
+            export = evidence["package_export"]
+            exact(export, root, "packages/quote/package.json", manifest_source.rstrip())
+            self.assertEqual(json.loads(export["excerpt"])["exports"]["./pricing"],
+                             f"./src/{leaf}.js")
+
+        # The unedited linked checkout and the relative call in the edited
+        # checkout keep their own bindings.
+        for root, path in ((self.left, "entry.js"), (self.right, "direct.js")):
+            unchanged_args = {"repo": str(root), "path": path, "entry": "submit"}
+            unchanged_cli = json.loads(subprocess.check_output([
+                self.binary, "compare-call-chain", path, "submit", "--root", root,
+            ], timeout=15))
+            with Stdio(self.binary, root) as unchanged_server:
+                unchanged_mcp = unchanged_server.call("compare_call_chain", unchanged_args)
+            self.assertEqual(unchanged_mcp, unchanged_cli)
+            self.assertEqual(unchanged_mcp["before_revision"], revision)
+            self.assertEqual(unchanged_mcp["changes"], [])
+            self.assertEqual(unchanged_mcp["coverage"], "supported_subset")
+
+        limited_cli = subprocess.check_output([
+            self.binary, "compare-call-chain", "entry.js", "submit", "--root", self.right,
+            "--max-result-bytes", "320",
+        ], timeout=15).rstrip(b"\n")
+        with Stdio(self.binary, self.right) as server:
+            limited_mcp = server.result("compare_call_chain", dict(args, max_result_bytes=320))
+        limited_mcp_bytes = json.dumps(limited_mcp, ensure_ascii=False, separators=(",", ":")).encode()
+        for wire, bounded in (
+                (limited_cli, json.loads(limited_cli)),
+                (limited_mcp_bytes, json.loads(limited_mcp["content"][0]["text"]))):
+            self.assertLessEqual(len(wire), 320)
+            self.assertTrue(bounded["budget_truncated"])
+            self.assertEqual(bounded["coverage"], "partial")
+            self.assertEqual(bounded["changes"], [])
+
+        (self.right / "packages/quote/src/base.js").write_text(
+            sources["packages/quote/src/base.js"].replace("source: 'base'", "source: 'stale-edit'"),
+            encoding="utf-8")
+        stale = subprocess.check_output([
+            "node", "-e", "import('./entry.js').then(({submit}) => console.log(JSON.stringify(submit())))",
+        ], cwd=self.right, text=True)
+        self.assertIn("retargeted", stale)
+        (self.right / "packages/quote/src/retargeted.js").write_text(
+            sources["packages/quote/src/retargeted.js"].replace("Math.floor(quantity)", "Math.floor(quantity) + 1"),
+            encoding="utf-8")
+        correct = subprocess.check_output([
+            "node", "-e", "import('./entry.js').then(({submit}) => console.log(JSON.stringify(submit())))",
+        ], cwd=self.right, text=True)
+        self.assertIn('"total":3', correct)
+
+        git(self.right, "reset", "--hard", revision)
+        entry = self.right / "entry.js"
+        entry.write_text(
+            'import { unused } from "@astrograph-fixture/other/unused";\n' + sources["entry.js"],
+            encoding="utf-8")
+        git(self.right, "add", "entry.js")
+        git(self.right, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "-qm", "Include an unrelated package-shaped binding")
+        (self.right / "packages/quote/package.json").write_text(
+            archived["retargeted_manifest"], encoding="utf-8")
+        with Stdio(self.binary, self.right) as server:
+            selected = server.call("compare_call_chain", args)
+        self.assertEqual(selected["change_count"], 1, selected)
+        self.assertEqual(selected["changes"][0]["after"]["destination"]["path"],
+                         "packages/quote/src/retargeted.js")
+
+        # A body-only edit and an unrelated export do not redirect this binding.
+        git(self.right, "reset", "--hard", revision)
+        (self.right / "packages/quote/package.json").write_text(
+            json.dumps({"name": "@astrograph-fixture/quote", "version": "1.0.0",
+                        "type": "module", "exports": {
+                            "./pricing": "./src/base.js", "./unrelated": "./src/retargeted.js"}}),
+            encoding="utf-8")
+        (self.right / "packages/quote/src/base.js").write_text(
+            sources["packages/quote/src/base.js"].replace("source: 'base'", "source: 'body-only'"),
+            encoding="utf-8")
+        with Stdio(self.binary, self.right) as server:
+            unchanged = server.call("compare_call_chain", args)
+        self.assertEqual(unchanged["changes"], [], unchanged)
+        self.assertEqual(unchanged["coverage"], "supported_subset")
+
+        # Conditional exports are outside the verified literal-export subset.
+        (self.right / "packages/quote/package.json").write_text(
+            json.dumps({"name": "@astrograph-fixture/quote", "version": "1.0.0",
+                        "type": "module", "exports": {
+                            "./pricing": {"import": "./src/retargeted.js",
+                                          "default": "./src/base.js"}}}),
+            encoding="utf-8")
+        with Stdio(self.binary, self.right) as server:
+            conditional = server.call("compare_call_chain", args)
+        self.assertEqual(conditional["changes"], [], conditional)
+        self.assertEqual(conditional["coverage"], "partial", conditional)
+
+        owner = json.loads(sources["package.json"])
+        owner["name"] = "@astrograph-fixture/quote"
+        owner["exports"] = {"./pricing": "./packages/quote/src/retargeted.js"}
+        for path, contents in (
+            ("package.json", json.dumps(owner)),
+            ("packages/duplicate/package.json", sources["packages/quote/package.json"]),
+        ):
+            with self.subTest(historical_manifest=path):
+                git(self.right, "reset", "--hard", revision)
+                manifest = self.right / path
+                manifest.parent.mkdir(parents=True, exist_ok=True)
+                manifest.write_text(contents, encoding="utf-8")
+                git(self.right, "add", path)
+                git(self.right, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                    "commit", "-qm", "Pin ambiguous historical workspace")
+                if path == "package.json":
+                    manifest.write_text(sources[path], encoding="utf-8")
+                else:
+                    manifest.unlink()
+                (self.right / "packages/quote/package.json").write_text(
+                    archived["retargeted_manifest"], encoding="utf-8")
+                with Stdio(self.binary, self.right) as server:
+                    unsupported = server.call("compare_call_chain", args)
+                self.assertEqual(unsupported["coverage"], "partial", unsupported)
+                self.assertEqual(unsupported["changes"], [], unsupported)
+
+    def test_call_chain_withholds_link_ancestor_and_ts_overrides(self):
+        changes = Path(__file__).resolve().parents[2] / "openspec/changes"
+        archived = json.loads((changes / "archive/2026-12-07-verify-local-workspace-package-export/baseline.json").read_text(encoding="utf-8"))
+        sources = archived["sources"]
+        package = "@astrograph-fixture/quote"
+        manifest = "packages/quote/package.json"
+        for path in ("package.json", "entry.js", "entry.ts", manifest,
+                     "packages/quote/src/base.js", "packages/quote/src/retargeted.js"):
+            target = self.left / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(sources["entry.js" if path == "entry.ts" else path], encoding="utf-8")
+        (self.left / "override.js").write_text(
+            "export function calculateQuote(quantity) { return quantity + 42; }", encoding="utf-8")
+        enabled = {"module": "ESNext", "moduleResolution": "bundler", "allowJs": True,
+                   "noEmit": True, "resolvePackageJsonExports": True}
+
+        def write_config(root, options):
+            (root / "tsconfig.json").write_text(json.dumps({"compilerOptions": options}), encoding="utf-8")
+
+        write_config(self.left, enabled)
+        git(self.left, "add", "package.json", "entry.js", "entry.ts", "override.js",
+            "packages/quote", "tsconfig.json")
+
+        def commit(message):
+            git(self.left, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                "commit", "-qm", message)
+            return subprocess.check_output(["git", "-C", self.left, "rev-parse", "HEAD"], text=True).strip()
+
+        original = commit("Pin the unchanged workspace fixture")
+        scope = self.right / "node_modules/@astrograph-fixture"
+
+        def edit_checkout(revision):
+            git(self.right, "reset", "--hard", revision)
+            if scope.is_symlink():
+                scope.unlink()
+            scope.mkdir(parents=True, exist_ok=True)
+            quote_link = scope / "quote"
+            if quote_link.is_symlink():
+                quote_link.unlink()
+            quote_link.symlink_to((self.right / "packages/quote").resolve(), target_is_directory=True)
+            (self.right / manifest).write_text(archived["retargeted_manifest"], encoding="utf-8")
+
+        def compare(entry, expected_coverage, expected_count):
+            args = {"repo": str(self.right), "path": entry, "entry": "submit"}
+            cli = json.loads(subprocess.check_output([
+                self.binary, "compare-call-chain", entry, "submit", "--root", self.right,
+            ], timeout=15))
+            with Stdio(self.binary, self.right) as server:
+                mcp = server.call("compare_call_chain", args)
+            self.assertEqual(mcp, cli)
+            self.assertEqual((mcp["coverage"], len(mcp["changes"])),
+                             (expected_coverage, expected_count), mcp)
+
+        vendor_scope = self.left / "vendor_modules/@astrograph-fixture"
+        vendor = vendor_scope / "quote"
+        vendor.mkdir(parents=True)
+        (vendor / "package.json").write_text(json.dumps({
+            "name": package, "type": "module", "exports": {"./pricing": "./index.js"},
+        }), encoding="utf-8")
+        (vendor / "index.js").write_text(
+            "export function calculateQuote() { return {source:'vendor',total:42}; }", encoding="utf-8")
+        tracked_scope = self.left / "node_modules/@astrograph-fixture"
+        tracked_scope.parent.mkdir(parents=True)
+        tracked_scope.symlink_to("../vendor_modules/@astrograph-fixture", target_is_directory=True)
+        git(self.left, "add", "-f", "node_modules/@astrograph-fixture", "vendor_modules")
+        vendor_revision = commit("Pin a tracked installation ancestor selecting a vendor package")
+
+        def node_result(root):
+            return json.loads(subprocess.check_output([
+                "node", "--input-type=module", "-e",
+                "import {submit} from './entry.js'; console.log(JSON.stringify(submit()))",
+            ], cwd=root, text=True, timeout=15))
+
+        self.assertEqual(node_result(self.left), {"source": "vendor", "total": 42})
+        edit_checkout(vendor_revision)
+        self.assertEqual(node_result(self.right), {"source": "retargeted", "total": 2})
+        compare("entry.js", "partial", 0)
+
+        # The TypeScript cases have a separate baseline with ordinary placement.
+        git(self.left, "reset", "--hard", original)
+        override = dict(enabled, paths={f"{package}/pricing": ["./override.js"]})
+        write_config(self.left, override)
+        git(self.left, "add", "tsconfig.json")
+        historical_override = commit("Pin a TypeScript path override")
+        edit_checkout(historical_override)
+        write_config(self.right, enabled)
+        compare("entry.ts", "partial", 0)
+
+        edit_checkout(original)
+        write_config(self.right, override)
+        compare("entry.ts", "partial", 0)
+
+        write_config(self.right, dict(enabled, paths={"@/*": ["./src/*"]}))
+        compare("entry.ts", "supported_subset", 1)
+
+        # Verify disabled export resolution independently in each version.
+        disabled = dict(enabled, resolvePackageJsonExports=False)
+        git(self.left, "reset", "--hard", original)
+        write_config(self.left, disabled)
+        git(self.left, "add", "tsconfig.json")
+        disabled_historical = commit("Pin disabled package exports")
+        edit_checkout(disabled_historical)
+        compare("entry.ts", "partial", 0)
+        write_config(self.right, enabled)
+        compare("entry.ts", "partial", 0)
+
+        edit_checkout(original)
+        write_config(self.right, disabled)
+        compare("entry.ts", "partial", 0)
+        compare("entry.js", "partial", 0)
+
+        # Compiler defaults that bypass package exports cannot verify the
+        # redirect. Preserve defaults to the supported bundler resolver.
+        for module, coverage, count in (("CommonJS", "partial", 0), ("ESNext", "partial", 0),
+                                        ("Preserve", "supported_subset", 1)):
+            with self.subTest(module=module):
+                write_config(self.right, {"module": module})
+                compare("entry.ts", coverage, count)
+        (self.right / "tsconfig.json").unlink()
+        compare("entry.ts", "partial", 0)
+
     def test_changed_symbols_are_versioned_and_owner_matched(self):
         changes = Path(__file__).resolve().parents[2] / "openspec" / "changes"
         fixture_path = changes / "compare-changed-symbols" / "baseline.json"
