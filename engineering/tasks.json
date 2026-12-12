@@ -6085,7 +6085,7 @@
   },
   {
     "id": "list-prepared-local-checkouts",
-    "status": "approved",
+    "status": "superseded",
     "depends_on": [
       "prepare-local-declaration-index",
       "compare-multi-file-change-impact"
@@ -6139,5 +6139,72 @@
     },
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "deliver-prepared-local-checkout-inventory",
+    "status": "approved",
+    "depends_on": [
+      "prepare-local-declaration-index",
+      "compare-multi-file-change-impact"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Discover and reopen an explicitly prepared local checkout",
+      "observed_gap": "The first product candidate passed exact checkout, source and cache replays. Its frozen acceptance required the actual installed merged build before it could be merged.",
+      "developer_benefit": "Choose the intended local checkout without guessing its path and verify the current source in a fresh CLI or MCP process.",
+      "priority": "P1 repository lifecycle and feature-set parity under #174 and #458."
+    },
+    "goal": "Expose a bounded CLI inventory of explicitly prepared local roots and verify exact selection through the existing CLI and MCP root arguments.",
+    "acceptance": [
+      "Record explicit local preparation in the configured private cache and list registered roots deterministically after restart. Distinguish aliases, linked worktrees with the same basename and moved or replaced checkout roots. Report storage and partial preparation outcomes accurately.",
+      "Replay the pinned generated same-name TypeScript case. Select each listed root in fresh CLI and MCP and verify exact live excerpts, byte and line ranges after an edit, with no sibling fallback. Tie the observations to the pinned jCodeMunch comparator at the equivalent scope.",
+      "Verify bounded inventory omissions, cache disabled and unavailable, interrupted publication, and unchanged ordinary explicit root selection. Preserve private cache checks, scan-only mode, content-record sharing and the frozen model-visible tool discovery budget.",
+      "Independently verify the exact locked and installed candidate using both public adapters, the prepared read-only fixture and the same-source comparator. Validate hosted CI, real home discovery, birth time identity, and the counterexamples."
+    ],
+    "specs": [
+      "openspec/changes/list-prepared-local-checkouts/proposal.md",
+      "openspec/changes/list-prepared-local-checkouts/design.md",
+      "openspec/changes/list-prepared-local-checkouts/tasks.md",
+      "openspec/changes/list-prepared-local-checkouts/baseline.json",
+      "openspec/changes/list-prepared-local-checkouts/specs/local-index/spec.md"
+    ],
+    "write_roots": [
+      "src/main.rs",
+      "src/direct_cli.rs",
+      "src/prepare_index.rs",
+      "src/index.rs",
+      "src/repository_inventory.rs",
+      "docs/cli.md",
+      "docs/local-index.md",
+      "rust/tests/cache.rs",
+      "rust/tests/worktrees.py"
+    ],
+    "prerequisites": {
+      "implementer": {
+        "executables": [
+          "cargo",
+          "rustc",
+          "python3"
+        ]
+      },
+      "verifier": {
+        "executables": [
+          "git",
+          "python3"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/replay-review/candidate-install/bin/astrograph"
+        ]
+      }
+    },
+    "max_attempts": 3,
+    "attempt_seconds": 1800,
+    "supersedes": {
+      "task": "list-prepared-local-checkouts",
+      "claim": "6a9ad2dd84dc426ca5dd2a61452841df",
+      "candidate": "2c67d41e1cc90450d9bbc92a0e2b79b34a32f7a6",
+      "pr": 660
+    }
   }
 ]
