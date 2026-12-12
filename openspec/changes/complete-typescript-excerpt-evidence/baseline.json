@@ -1,0 +1,625 @@
+{
+  "label_manifest": {
+    "revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+    "license_blob": "a2c2649deec2aabf248294a60a6e2e63a58f4a2b",
+    "license": "MIT",
+    "limit": 3,
+    "max_result_bytes": 4000,
+    "cases": [
+      {
+        "id": "react-subscription-expression",
+        "question": "Which subscription and snapshot callbacks does Zustand pass to React.useSyncExternalStore?",
+        "query": "React.useSyncExternalStore(",
+        "path": "src/react.ts",
+        "lines": [
+          30,
+          34
+        ],
+        "git_blob": "7b2b07bb494ef53d806d6cd8afbb20730bef6725",
+        "required_bytes": [
+          685,
+          902
+        ],
+        "expected_sha256": "fe4e4729d756e9fe4f5a5bd165a1327fadff07b8e9e8021c77d50224d85a7838"
+      },
+      {
+        "id": "tracked-store-initialization-expression",
+        "question": "In the Redux DevTools startup mapping, when does the mapped value come from initialState rather than getState?",
+        "query": "Object.fromEntries(Object.entries(connectionInformation.stores).map(",
+        "path": "src/middleware/devtools.ts",
+        "lines": [
+          262,
+          269
+        ],
+        "git_blob": "4becf446d10984b711234e286fe6d5ed490d51ca",
+        "required_bytes": [
+          7481,
+          7740
+        ],
+        "expected_sha256": "87c2a8b37e5747050b42eaf23fc11f40f62dde96093dfa781c7acaa8f71c64fb"
+      },
+      {
+        "id": "equality-selector-declaration-body",
+        "question": "What does useStoreWithEqualityFn pass to the selector-based subscription before returning the slice?",
+        "query": "useStoreWithEqualityFn",
+        "path": "src/traditional.ts",
+        "lines": [
+          31,
+          45
+        ],
+        "git_blob": "82983998105bb7c50de346df726c8d532bbbbb1a",
+        "required_bytes": [
+          769,
+          1176
+        ],
+        "expected_sha256": "8db4859a99fbc7ba8e9d09423e6e0244706a2d361bfe40753b841167cdf8f387"
+      },
+      {
+        "id": "exact-library-call-control",
+        "question": "Where does the bound React store copy the API?",
+        "query": "Object.assign(useBoundStore, api)",
+        "path": "src/react.ts",
+        "lines": [
+          58,
+          58
+        ],
+        "git_blob": "7b2b07bb494ef53d806d6cd8afbb20730bef6725",
+        "required_bytes": [
+          1599,
+          1634
+        ],
+        "expected_sha256": "bb7b4103c3f8532418fc8dd945b5470890f5c7512a7d6f60531b33281012b42d"
+      }
+    ]
+  },
+  "query_baseline": {
+    "binary_sha256": "59d87c4200f06ec1c379ff3c43474594c0ed3a35e5e054e1f92ed1316522ad18",
+    "labels_sha256": "04f8d7a96e3d85b1131338116fbaea374fb5d3a07206cdde336c5b05f1df2671",
+    "limit": 3,
+    "max_result_bytes": 4000,
+    "rows": [
+      {
+        "id": "react-subscription-expression",
+        "paths": [
+          "src/react.ts",
+          "src/traditional.ts",
+          "rollup.config.mjs"
+        ],
+        "ranges": [
+          [
+            25,
+            36
+          ]
+        ],
+        "covers_required": true,
+        "wire_bytes": {
+          "cli": 1533,
+          "mcp": 3184
+        }
+      },
+      {
+        "id": "tracked-store-initialization-expression",
+        "paths": [
+          "src/middleware/devtools.ts",
+          "src/vanilla/shallow.ts",
+          "tests/persistSync.test.tsx"
+        ],
+        "ranges": [
+          [
+            253,
+            264
+          ]
+        ],
+        "covers_required": false,
+        "wire_bytes": {
+          "cli": 1613,
+          "mcp": 3344
+        }
+      },
+      {
+        "id": "equality-selector-declaration-body",
+        "paths": [
+          "src/traditional.ts",
+          "src/middleware/subscribeWithSelector.ts",
+          "tests/basic.test.tsx"
+        ],
+        "ranges": [
+          [
+            25,
+            29
+          ]
+        ],
+        "covers_required": false,
+        "wire_bytes": {
+          "cli": 1539,
+          "mcp": 3177
+        }
+      },
+      {
+        "id": "exact-library-call-control",
+        "paths": [
+          "src/react.ts",
+          "src/traditional.ts",
+          "src/vanilla.ts"
+        ],
+        "ranges": [
+          [
+            49,
+            60
+          ]
+        ],
+        "covers_required": true,
+        "wire_bytes": {
+          "cli": 1456,
+          "mcp": 3018
+        }
+      }
+    ]
+  },
+  "matched_jcodemunch": {
+    "version": "1.108.501",
+    "method": "one search_text call through order with literal query, at most three matches and four context lines",
+    "tracked_files": 137,
+    "indexed_files": 74,
+    "rows": [
+      {
+        "id": "react-subscription-expression",
+        "first_file": "src/react.ts",
+        "covers_required": true,
+        "evidence": [
+          {
+            "source": "exact matched lines",
+            "lines": [
+              26,
+              34
+            ]
+          },
+          {
+            "source": "exact indexed source attachment"
+          }
+        ],
+        "wire_bytes": 1243
+      },
+      {
+        "id": "tracked-store-initialization-expression",
+        "first_file": null,
+        "covers_required": false,
+        "evidence": [],
+        "wire_bytes": 214
+      },
+      {
+        "id": "equality-selector-declaration-body",
+        "first_file": "src/traditional.ts",
+        "covers_required": true,
+        "evidence": [
+          {
+            "source": "exact indexed source attachment"
+          }
+        ],
+        "wire_bytes": 2388
+      },
+      {
+        "id": "exact-library-call-control",
+        "first_file": "src/react.ts",
+        "covers_required": true,
+        "evidence": [
+          {
+            "source": "exact matched lines",
+            "lines": [
+              54,
+              62
+            ]
+          },
+          {
+            "source": "exact indexed source attachment"
+          }
+        ],
+        "wire_bytes": 890
+      }
+    ]
+  },
+  "matched_jcodemunch_followup": {
+    "query": "Object.fromEntries(",
+    "context_lines": 7,
+    "paths": [
+      "src/middleware/devtools.ts",
+      "tests/persistSync.test.tsx"
+    ],
+    "evidence_ranges": [
+      [
+        255,
+        269
+      ]
+    ],
+    "covers_label": true,
+    "wire_bytes": 2757,
+    "wire_with_initial_miss": 2971
+  },
+  "published_source": "https://github.com/pmndrs/zustand/tree/0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+  "archived_control": "openspec/changes/archive/2026-12-10-complete-bounded-conditional-evidence/baseline.json",
+  "scope": "Coordinate and retrieval evidence only. Ordinary-agent evidence remains open.",
+  "linked_edit_manifest": {
+    "revision": "0ea8be27db13019819fc1c0492e5b672dd7b6f4b",
+    "license_blob": "a2c2649deec2aabf248294a60a6e2e63a58f4a2b",
+    "license": "MIT",
+    "limit": 3,
+    "max_result_bytes": 4000,
+    "cases": [
+      {
+        "id": "react-subscription-expression",
+        "question": "Which subscription and snapshot callbacks does Zustand pass to React.useSyncExternalStore?",
+        "query": "React.useSyncExternalStore(",
+        "path": "src/react.ts",
+        "lines": [
+          30,
+          34
+        ],
+        "git_blob": "7b2b07bb494ef53d806d6cd8afbb20730bef6725",
+        "required_bytes": [
+          685,
+          902
+        ],
+        "expected_sha256": "fe4e4729d756e9fe4f5a5bd165a1327fadff07b8e9e8021c77d50224d85a7838"
+      },
+      {
+        "id": "tracked-store-initialization-expression",
+        "question": "In the Redux DevTools startup mapping, when does the mapped value come from initialState rather than getState?",
+        "query": "Object.fromEntries(Object.entries(connectionInformation.stores).map(",
+        "path": "src/middleware/devtools.ts",
+        "lines": [
+          264,
+          271
+        ],
+        "git_blob": "4becf446d10984b711234e286fe6d5ed490d51ca",
+        "required_bytes": [
+          7803,
+          8069
+        ],
+        "expected_sha256": "97960b83ec5a6dd79c2fb532abd9f43cdd211d26a3d3f213f90ac724038cd15b"
+      },
+      {
+        "id": "equality-selector-declaration-body",
+        "question": "What does useStoreWithEqualityFn pass to the selector-based subscription before returning the slice?",
+        "query": "useStoreWithEqualityFn",
+        "path": "src/traditional.ts",
+        "lines": [
+          33,
+          47
+        ],
+        "git_blob": "82983998105bb7c50de346df726c8d532bbbbb1a",
+        "required_bytes": [
+          860,
+          1281
+        ],
+        "expected_sha256": "7c69a5f63afee4454c0a0f0dc85ef41a144287a87258e28ee413b55fcb8466a9"
+      },
+      {
+        "id": "exact-library-call-control",
+        "question": "Where does the bound React store copy the API?",
+        "query": "Object.assign(useBoundStore, api)",
+        "path": "src/react.ts",
+        "lines": [
+          58,
+          58
+        ],
+        "git_blob": "7b2b07bb494ef53d806d6cd8afbb20730bef6725",
+        "required_bytes": [
+          1599,
+          1634
+        ],
+        "expected_sha256": "bb7b4103c3f8532418fc8dd945b5470890f5c7512a7d6f60531b33281012b42d"
+      }
+    ],
+    "permitted_edited_paths": [
+      "src/middleware/devtools.ts",
+      "src/traditional.ts"
+    ],
+    "edit": {
+      "front_insert_lines": 2,
+      "newline": "CRLF"
+    }
+  },
+  "selection_prototype": {
+    "kind": "local feasibility",
+    "original": {
+      "binary_sha256": "f59a2afea452dc629b287082817363963367e971521aa6a50799355d2656770c",
+      "labels_sha256": "04f8d7a96e3d85b1131338116fbaea374fb5d3a07206cdde336c5b05f1df2671",
+      "limit": 3,
+      "max_result_bytes": 4000,
+      "rows": [
+        {
+          "id": "react-subscription-expression",
+          "paths": [
+            "src/react.ts",
+            "src/traditional.ts",
+            "rollup.config.mjs"
+          ],
+          "ranges": [
+            [
+              25,
+              36
+            ]
+          ],
+          "covers_required": true,
+          "wire_bytes": {
+            "cli": 1533,
+            "mcp": 3184
+          }
+        },
+        {
+          "id": "tracked-store-initialization-expression",
+          "paths": [
+            "src/middleware/devtools.ts",
+            "src/vanilla/shallow.ts",
+            "tests/persistSync.test.tsx"
+          ],
+          "ranges": [
+            [
+              262,
+              269
+            ]
+          ],
+          "covers_required": true,
+          "wire_bytes": {
+            "cli": 1448,
+            "mcp": 3010
+          }
+        },
+        {
+          "id": "equality-selector-declaration-body",
+          "paths": [
+            "src/traditional.ts",
+            "src/middleware/subscribeWithSelector.ts",
+            "tests/basic.test.tsx"
+          ],
+          "ranges": [
+            [
+              31,
+              45
+            ]
+          ],
+          "covers_required": true,
+          "wire_bytes": {
+            "cli": 1780,
+            "mcp": 3669
+          }
+        },
+        {
+          "id": "exact-library-call-control",
+          "paths": [
+            "src/react.ts",
+            "src/traditional.ts",
+            "src/vanilla.ts"
+          ],
+          "ranges": [
+            [
+              49,
+              60
+            ]
+          ],
+          "covers_required": true,
+          "wire_bytes": {
+            "cli": 1456,
+            "mcp": 3018
+          }
+        }
+      ]
+    },
+    "edited": {
+      "binary_sha256": "f59a2afea452dc629b287082817363963367e971521aa6a50799355d2656770c",
+      "labels_sha256": "a9902cd18e11d18a23da6fdc8535b642b00c5ccfa76dc368a06b17e76e26eb18",
+      "limit": 3,
+      "max_result_bytes": 4000,
+      "rows": [
+        {
+          "id": "react-subscription-expression",
+          "paths": [
+            "src/react.ts",
+            "src/traditional.ts",
+            "rollup.config.mjs"
+          ],
+          "ranges": [
+            [
+              25,
+              36
+            ]
+          ],
+          "covers_required": true,
+          "wire_bytes": {
+            "cli": 1542,
+            "mcp": 3214
+          }
+        },
+        {
+          "id": "tracked-store-initialization-expression",
+          "paths": [
+            "src/middleware/devtools.ts",
+            "src/vanilla/shallow.ts",
+            "tests/persistSync.test.tsx"
+          ],
+          "ranges": [
+            [
+              264,
+              271
+            ]
+          ],
+          "covers_required": true,
+          "wire_bytes": {
+            "cli": 1464,
+            "mcp": 3050
+          }
+        },
+        {
+          "id": "equality-selector-declaration-body",
+          "paths": [
+            "src/traditional.ts",
+            "src/middleware/subscribeWithSelector.ts",
+            "tests/basic.test.tsx"
+          ],
+          "ranges": [
+            [
+              33,
+              47
+            ]
+          ],
+          "covers_required": true,
+          "wire_bytes": {
+            "cli": 1810,
+            "mcp": 3744
+          }
+        },
+        {
+          "id": "exact-library-call-control",
+          "paths": [
+            "src/react.ts",
+            "src/traditional.ts",
+            "src/vanilla.ts"
+          ],
+          "ranges": [
+            [
+              49,
+              60
+            ]
+          ],
+          "covers_required": true,
+          "wire_bytes": {
+            "cli": 1424,
+            "mcp": 2966
+          }
+        }
+      ]
+    },
+    "unrelated_and_invalid_controls": [
+      {
+        "case": "different-declaration",
+        "preserved_original_line": 1
+      },
+      {
+        "case": "nested-scope",
+        "preserved_original_line": 1
+      },
+      {
+        "case": "local-parse-error",
+        "preserved_original_line": 1
+      }
+    ],
+    "edited_scan_only": {
+      "binary_sha256": "f59a2afea452dc629b287082817363963367e971521aa6a50799355d2656770c",
+      "labels_sha256": "a9902cd18e11d18a23da6fdc8535b642b00c5ccfa76dc368a06b17e76e26eb18",
+      "limit": 3,
+      "max_result_bytes": 4000,
+      "rows": [
+        {
+          "id": "react-subscription-expression",
+          "paths": [
+            "src/react.ts",
+            "src/traditional.ts",
+            "rollup.config.mjs"
+          ],
+          "ranges": [
+            [
+              25,
+              36
+            ]
+          ],
+          "covers_required": true,
+          "wire_bytes": {
+            "cli": 1542,
+            "mcp": 3214
+          }
+        },
+        {
+          "id": "tracked-store-initialization-expression",
+          "paths": [
+            "src/middleware/devtools.ts",
+            "src/vanilla/shallow.ts",
+            "tests/persistSync.test.tsx"
+          ],
+          "ranges": [
+            [
+              264,
+              271
+            ]
+          ],
+          "covers_required": true,
+          "wire_bytes": {
+            "cli": 1464,
+            "mcp": 3050
+          }
+        },
+        {
+          "id": "equality-selector-declaration-body",
+          "paths": [
+            "src/traditional.ts",
+            "src/middleware/subscribeWithSelector.ts",
+            "tests/basic.test.tsx"
+          ],
+          "ranges": [
+            [
+              33,
+              47
+            ]
+          ],
+          "covers_required": true,
+          "wire_bytes": {
+            "cli": 1810,
+            "mcp": 3744
+          }
+        },
+        {
+          "id": "exact-library-call-control",
+          "paths": [
+            "src/react.ts",
+            "src/traditional.ts",
+            "src/vanilla.ts"
+          ],
+          "ranges": [
+            [
+              49,
+              60
+            ]
+          ],
+          "covers_required": true,
+          "wire_bytes": {
+            "cli": 1424,
+            "mcp": 2966
+          }
+        }
+      ]
+    },
+    "cache_reuse": [
+      {
+        "root": "zustand",
+        "scanned": 0,
+        "reused": 49,
+        "lines": [
+          262,
+          269
+        ]
+      },
+      {
+        "root": "zustand-edited",
+        "scanned": 0,
+        "reused": 49,
+        "lines": [
+          264,
+          271
+        ]
+      },
+      {
+        "root": "zustand",
+        "scanned": 0,
+        "reused": 49,
+        "lines": [
+          262,
+          269
+        ]
+      }
+    ]
+  },
+  "baseline_provenance": {
+    "locked_install_from": "b2898f0ab856a2758c2302dfd1f0acff9e4eddcf",
+    "admission_base": "64a1d3eda46c5defcd62179eb49b814393a078f9",
+    "note": "No Rust source, Rust test tree, manifest or lockfile difference between these revisions."
+  }
+}
