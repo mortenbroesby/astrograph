@@ -2,7 +2,9 @@
 
 ## Purpose
 
-TBD - created by archiving change complete-typescript-excerpt-evidence. Update Purpose after archive.
+Lexical search returns complete evidence for supported TypeScript calls and
+overloads within an already ranked file. It preserves current source coordinates,
+ranked results, and the caller's response limits.
 
 ## Requirements
 
