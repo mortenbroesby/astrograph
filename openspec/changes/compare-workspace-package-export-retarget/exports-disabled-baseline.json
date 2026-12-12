@@ -1,0 +1,55 @@
+{
+  "candidate": "83ec681154749635792a5289b272bcd5f8673796",
+  "typescript_version": "Version 5.9.3",
+  "retargeted_manifest": "{\n  \"name\": \"@astrograph-fixture/quote\",\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"exports\": {\n    \"./pricing\": \"./src/retargeted.js\"\n  }\n}\n",
+  "additional_file": {
+    "path": "packages/quote/pricing.js",
+    "source": "export function calculateQuote(quantity) { return quantity + 42; }\n"
+  },
+  "config_disabled": {
+    "compilerOptions": {
+      "module": "ESNext",
+      "moduleResolution": "bundler",
+      "resolvePackageJsonExports": false,
+      "allowJs": true,
+      "noEmit": true
+    },
+    "files": [
+      "entry.ts"
+    ]
+  },
+  "cases": {
+    "disabled-both": {
+      "compiler_before": "packages/quote/pricing.js",
+      "compiler_after": "packages/quote/pricing.js",
+      "resolve_exports_before": false,
+      "resolve_exports_after": false,
+      "astrograph_coverage": "supported_subset",
+      "astrograph_redirects": 1
+    },
+    "disabled-historical": {
+      "compiler_before": "packages/quote/pricing.js",
+      "compiler_after": "packages/quote/src/retargeted.js",
+      "resolve_exports_before": false,
+      "resolve_exports_after": true,
+      "astrograph_coverage": "supported_subset",
+      "astrograph_redirects": 1
+    },
+    "disabled-live": {
+      "compiler_before": "packages/quote/src/base.js",
+      "compiler_after": "packages/quote/pricing.js",
+      "resolve_exports_before": true,
+      "resolve_exports_after": false,
+      "astrograph_coverage": "supported_subset",
+      "astrograph_redirects": 1
+    },
+    "enabled-both": {
+      "compiler_before": "packages/quote/src/base.js",
+      "compiler_after": "packages/quote/src/retargeted.js",
+      "resolve_exports_before": true,
+      "resolve_exports_after": true,
+      "astrograph_coverage": "supported_subset",
+      "astrograph_redirects": 1
+    }
+  }
+}

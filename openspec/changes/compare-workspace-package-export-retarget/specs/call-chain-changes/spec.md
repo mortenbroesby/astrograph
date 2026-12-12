@@ -19,3 +19,8 @@ The existing CLI and MCP call-chain comparison SHALL compare a supported direct 
 - **WHEN** package identity, source eligibility, export mapping or installed placement is unsupported, missing, ambiguous or changes during verification
 - **THEN** the comparison marks coverage incomplete and withholds an unverified redirect
 - **AND** ordinary relative-import and same-file comparison and response bounds remain supported
+
+#### Scenario: TypeScript disables the workspace export map
+
+- **WHEN** the applicable TypeScript configuration disables package export-map resolution in either version
+- **THEN** the comparison reports incomplete coverage and withholds a redirect through that export map

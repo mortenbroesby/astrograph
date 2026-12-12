@@ -12,6 +12,10 @@ Compare a single named call through a supported local workspace subpath when its
 - Read historical caller, target and export evidence at one revision. Apply historical source eligibility in that revision. Recheck live caller, target, manifests, eligibility and installed link before emitting a verified redirect. Historical evidence describes the committed workspace mapping. A Git commit does not record the prior state of ignored installation symlinks.
 - Reuse existing response bounds and exact coordinates. A change to an unrelated export or destination body without a binding change does not constitute a redirect.
 
+## TypeScript package export mode
+
+Read the applicable configuration from each retained snapshot. Report partial coverage when TypeScript disables export-map resolution, since the current workspace installation does not establish a compiler binding through that export. The verified direct relative comparison retains its existing configuration scope. [Compiler trace baseline](exports-disabled-baseline.json)
+
 ## Risks / Trade-offs
 
 The package map is an extra source file that can change without altering either the caller or the declaration. Bound the observed files and make uncertainty explicit. The focused jCodeMunch 1.108.501 comparison identified the modified `exports` declaration in the same manifest edit. The Node fixture and the stale-target regression are the independent destination oracle.
