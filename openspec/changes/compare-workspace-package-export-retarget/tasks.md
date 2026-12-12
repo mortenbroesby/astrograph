@@ -8,6 +8,8 @@
 - [ ] Verify a manifest-only retarget, the old-target edit that has no effect, and a correct-target edit. Check the unchanged sibling and an unrelated export change.
 - [ ] Check unsupported export shapes, mismatched package membership or placement, and stable versioned evidence when HEAD or live inputs change. Preserve same-file and relative redirects and both adapters' response caps.
 
+- [ ] Verify TypeScript export-map resolution is enabled in both source versions. Preserve the supported redirect with exports enabled and withhold misleading evidence when either version disables it. [Compiler trace baseline](exports-disabled-baseline.json)
+
 ## 3. Deliver
 
 - [ ] Pass independent exact-head checks, merge and replay a locked install. Record this scope and the remaining cross-file gaps in the existing parity inventory.
