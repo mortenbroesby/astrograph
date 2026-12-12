@@ -48,6 +48,8 @@ impl Session {
                 crate::call_hierarchy::verified_call_path::call_impact::lookup(root, args, true)
                     .map_err(|message| ErrorData::invalid_params(message, None))?
             }
+            "compare_change_impact" => crate::change_impact::lookup(root, args, true)
+                .map_err(|message| ErrorData::invalid_params(message, None))?,
             "trace_call_path" => {
                 crate::call_hierarchy::verified_call_path::lookup(root, args, true)
                     .map_err(|message| ErrorData::invalid_params(message, None))?

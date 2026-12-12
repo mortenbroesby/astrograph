@@ -714,6 +714,67 @@ class WorktreeSearchTests(unittest.TestCase):
         self.assertEqual(nested["changes"], [])
         self.assertEqual(nested["coverage"], "partial")
 
+    def test_multi_file_change_impact(self):
+        plan = Path(__file__).resolve().parents[2] / "openspec/changes"
+        fixture = json.loads((plan / "compare-multi-file-change-impact/baseline.json").read_text(
+            encoding="utf-8"))
+        sources = fixture["base_sources"]
+        for path, source in sources.items():
+            (self.left / path).write_text(source, encoding="utf-8")
+        git(self.left, "add", *sources)
+        git(self.left, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "-qm", "Pin multi-file impact sources")
+        pinned = subprocess.check_output(
+            ["git", "-C", self.left, "rev-parse", "HEAD"], text=True).strip()
+        git(self.right, "reset", "--hard", pinned)
+        live = sources | fixture["cases"]["removed_route"]["working_changes"]
+        for path, source in live.items():
+            (self.right / path).write_text(source, encoding="utf-8")
+
+        def cli(root, *limits):
+            return json.loads(subprocess.check_output(
+                [self.binary, "compare-change-impact", "--root", root, *limits], timeout=30))
+
+        def exact_range(endpoint, source, excerpt):
+            data = source.encode()
+            start = data.index(excerpt.encode())
+            self.assertEqual(endpoint["start_byte"], start)
+            self.assertEqual(endpoint["end_byte"], start + len(excerpt.encode()))
+            self.assertEqual(endpoint["start_line"], data[:start].count(b"\n") + 1)
+            self.assertEqual(endpoint["excerpt"], excerpt)
+
+        with Stdio(self.binary, self.right) as server:
+            args = {"repo": str(self.right)}
+            answer = server.call("compare_change_impact", args)
+            self.assertEqual(answer, cli(self.right))
+            capped = cli(self.right, "--max-result-bytes", "320")
+            self.assertEqual(server.call("compare_change_impact", args | {"max_result_bytes": 320}),
+                             capped)
+        self.assertEqual(answer["before_revision"], pinned)
+        self.assertTrue(capped["budget_truncated"])
+        self.assertEqual(capped["changes"], [])
+        self.assertEqual(cli(self.left)["changes"], [])
+        rows = {row["name"]: row for row in answer["changes"]}
+        self.assertEqual(set(rows), {"linePrice", "computeTax", "calculateOrder"})
+        self.assertEqual(rows["linePrice"]["impact"]["after"]["callers"], [])
+        for name, argument, versions in (
+            ("linePrice", "price(quantity)", ("before",)),
+            ("computeTax", "computeTax(subtotal)", ("before", "after")),
+        ):
+            row = rows[name]
+            exact_range(row["before"], sources[row["path"]], sources[row["path"]].removeprefix("export ").rstrip())
+            exact_range(row["after"], live[row["path"]], live[row["path"]].removeprefix("export ").rstrip())
+            for version in versions:
+                checkout = sources if version == "before" else live
+                callers = row["impact"][version]["callers"]
+                self.assertEqual([caller["caller_id"] for caller in callers], [
+                    "order.ts::calculateOrder#function", "receipt.ts::printReceipt#function"])
+                self.assertEqual(len(callers[1]["path"]), 2)
+                exact_range(callers[0]["path"][0]["call_site"], checkout["order.ts"], argument)
+                self.assertTrue(any(
+                    hop["call_site"]["excerpt"] == "calculateOrder(quantity)"
+                    for hop in callers[1]["path"]))
+
     def test_call_chain_reports_workspace_export_redirect(self):
         changes = Path(__file__).resolve().parents[2] / "openspec/changes"
         archived = json.loads((changes / "archive/2026-12-07-verify-local-workspace-package-export/baseline.json").read_text(encoding="utf-8"))

@@ -494,12 +494,21 @@ pub(super) fn analyze_snapshot(
 ) -> Result<Option<File>, &'static str> {
     let mut budget = ScanBudget::new();
     budget.follow_packages = true;
+    analyze_snapshot_with_budget(root, path, source, &mut budget)
+}
+
+pub(super) fn analyze_snapshot_with_budget(
+    root: &Path,
+    path: &Path,
+    source: String,
+    budget: &mut ScanBudget,
+) -> Result<Option<File>, &'static str> {
     let result = analyze(
         root,
         path,
         &[],
         source,
-        &mut budget,
+        budget,
         true,
         AnalysisOptions {
             reference_selection: None,

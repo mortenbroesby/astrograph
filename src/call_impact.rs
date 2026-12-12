@@ -1,6 +1,9 @@
 //! Reverse BFS over a single request's bounded hierarchy scan and snapshots.
 use super::*;
 
+#[path = "change_impact.rs"]
+pub(crate) mod change_impact;
+
 const IMPACT_LIMITS: &[&str] = &[
     "Supported JS/TS named functions, direct identifier calls, immutable aliases, direct relative named imports and verified literal local workspace exports; no runtime execution proof",
     "One shortest route per caller, excluding the target; depth 1–2 (default 2); breadth-first order, ties by caller path, declaration span and call offset while walking upstream",
@@ -123,16 +126,15 @@ struct Incoming {
     edge: usize,
 }
 
-fn upstream<'a>(
-    query: &'a Query<'_>,
-    selected: Key,
-    depth: usize,
-    package_proofs: &mut BTreeMap<
-        *const local_import::PackageTarget,
-        &'a local_import::PackageTarget,
-    >,
-) -> Value {
-    let mut value = empty(depth);
+struct ReverseIndex {
+    incoming: BTreeMap<Key, Vec<Incoming>>,
+    unresolved: usize,
+}
+
+fn reverse_index(
+    query: &Query<'_>,
+    mut allows: impl FnMut(&Path, &Target) -> bool,
+) -> ReverseIndex {
     let mut incoming: BTreeMap<Key, Vec<Incoming>> = BTreeMap::new();
     let mut unresolved = 0;
     for (path, file) in &query.files {
@@ -142,6 +144,10 @@ fn upstream<'a>(
                 unresolved += 1;
                 continue;
             };
+            if !allows(path, target) {
+                unresolved += 1;
+                continue;
+            }
             let Some(destination) = query.files.get(target.path.as_ref()) else {
                 unresolved += 1;
                 continue;
@@ -193,6 +199,38 @@ fn upstream<'a>(
                 ))
         });
     }
+    ReverseIndex {
+        incoming,
+        unresolved,
+    }
+}
+
+fn upstream<'a>(
+    query: &'a Query<'_>,
+    selected: Key,
+    depth: usize,
+    package_proofs: &mut BTreeMap<
+        *const local_import::PackageTarget,
+        &'a local_import::PackageTarget,
+    >,
+) -> Value {
+    let index = reverse_index(query, |_, _| true);
+    collect_routes(query, selected, depth, &index, package_proofs)
+}
+
+fn collect_routes<'a>(
+    query: &'a Query<'_>,
+    selected: Key,
+    depth: usize,
+    index: &ReverseIndex,
+    package_proofs: &mut BTreeMap<
+        *const local_import::PackageTarget,
+        &'a local_import::PackageTarget,
+    >,
+) -> Value {
+    let mut value = empty(depth);
+    let unresolved = index.unresolved;
+    let incoming_edges = &index.incoming;
     if unresolved > 0 {
         partial(&mut value, "unsupported or unavailable call relationships");
     }
@@ -216,7 +254,7 @@ fn upstream<'a>(
         if nodes[index].depth == depth {
             continue;
         }
-        for edge in incoming.get(&nodes[index].key).into_iter().flatten() {
+        for edge in incoming_edges.get(&nodes[index].key).into_iter().flatten() {
             if !seen.insert(edge.caller.clone()) {
                 continue;
             }

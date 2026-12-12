@@ -364,6 +364,22 @@ def check_contract(binary):
             "additionalProperties": False,
         },
     }
+    change_impact_tool = actual["schemas"].pop("compare_change_impact")
+    assert change_impact_tool == {
+        "name": "compare_change_impact",
+        "annotations": range_tool["annotations"],
+        "description": "Compare bounded verified impact for all changed named JavaScript and TypeScript functions between one pinned local HEAD and the active checkout. Reports exact versioned declaration evidence and verified direct or second-hop routes for each available side; unsupported, unavailable and response-bounded evidence is partial.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo": {"type": "string", "minLength": 1, "maxLength": 4096},
+                "max_depth": {"type": "integer", "minimum": 1, "maximum": 2, "default": 2},
+                "max_result_bytes": {"type": "integer", "minimum": 320, "maximum": 4294967295, "default": 16384},
+            },
+            "required": ["repo"],
+            "additionalProperties": False,
+        },
+    }
     # Freeze all incoming observations while checking the additive outgoing schema.
     hierarchy = actual["schemas"]["get_call_hierarchy"]
     prior = expected["schemas"]["get_call_hierarchy"]

@@ -12,6 +12,7 @@ Usage: astrograph COMMAND [OPTIONS]
   follow-import PATH NAME       Resolve a local TypeScript import by its bound name
   find-declaration PATH NAME    Find an exact declared name in a literal JS/TS, C# or Python path
   find-call-impact TARGET       Find upstream callers within two verified call hops
+  compare-change-impact         Compare verified impact for all changed JS/TS functions
   direct-callees SYMBOL         Find verified direct callees of a selected function
   trace-call-path SOURCE TARGET Trace a verified JS/TS path between symbol IDs
   compare-call-chain PATH ENTRY Compare a verified same-file or direct import call chain with HEAD
@@ -94,6 +95,10 @@ enum Retrieval {
     },
     FindCallImpact {
         target: String,
+        #[arg(long, default_value_t = 2, value_parser = value_parser!(u32).range(1..=2))]
+        max_depth: u32,
+    },
+    CompareChangeImpact {
         #[arg(long, default_value_t = 2, value_parser = value_parser!(u32).range(1..=2))]
         max_depth: u32,
     },
@@ -242,6 +247,16 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
                 args["max_result_bytes"] = budget.into();
             }
             crate::call_hierarchy::verified_call_path::call_impact::lookup(&root, &args, false)?
+        }
+        Retrieval::CompareChangeImpact { max_depth } => {
+            if limit.is_some() {
+                return Err("--limit does not apply to change impact".into());
+            }
+            let mut args = serde_json::json!({"repo":root.to_string_lossy(),"max_depth":max_depth});
+            if let Some(budget) = budget {
+                args["max_result_bytes"] = budget.into();
+            }
+            crate::change_impact::lookup(&root, &args, false)?
         }
         Retrieval::DirectCallees { symbol } => {
             if limit.is_some() {
