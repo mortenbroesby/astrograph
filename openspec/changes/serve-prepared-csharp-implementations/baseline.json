@@ -1,0 +1,107 @@
+{
+  "source_revision": "f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd",
+  "producer": "scip-dotnet@0.2.14",
+  "project": "src/Catalog.API/Catalog.API.csproj",
+  "sealed_artifact_sha256": "3406781647aea7d50a425d7c1bceb0108ae67793e8481f37dcdd21e473650118",
+  "indexed_documents": 45,
+  "target_scip_symbol": "scip-dotnet nuget . . Services/ICatalogAI#",
+  "implementation_scip_symbol": "scip-dotnet nuget . . Services/CatalogAI#",
+  "declarations": {
+    "CatalogAI": {
+      "path": "src/Catalog.API/Services/CatalogAI.cs",
+      "start_byte": 133,
+      "end_byte": 142,
+      "line": 7,
+      "name": "CatalogAI",
+      "sha256": "a1e1a02421d9ac27ff7d6089ba974df898fda4375960b769c7c7559e46b80b52"
+    },
+    "ICatalogAI": {
+      "path": "src/Catalog.API/Services/ICatalogAI.cs",
+      "start_byte": 76,
+      "end_byte": 86,
+      "line": 5,
+      "name": "ICatalogAI",
+      "sha256": "e39aad9cc7cc3a5238f7c267c9279d0a435e53676930ad3f9794f0ebaf0db6b1"
+    }
+  },
+  "direction_control": "Only the reverse lookup of implementation relationships identifies CatalogAI from ICatalogAI; the interface has no outgoing relationship to that class.",
+  "scope": "Existing prepared artifact, direct type relationship only. No claim for transitive hierarchy, external implementations, or methods.",
+  "jcodemunch_black_box": {
+    "version": "1.108.501",
+    "tracked_source_documents_supplied": 42,
+    "generated_documents_excluded": 3,
+    "source_files_indexed": 42,
+    "lookup": "find_implementations(ICatalogAI, cross_repo=false)",
+    "tool_error": false,
+    "result": {},
+    "hits": [
+      {
+        "file": "src/Catalog.API/Services/CatalogAI.cs",
+        "line": 7,
+        "kind": "class",
+        "name": "CatalogAI",
+        "symbol_id": "src/Catalog.API/Services/CatalogAI.cs::CatalogAI#class",
+        "confidence": 0.85,
+        "relationship": "subclass"
+      }
+    ],
+    "uses": {
+      "astrograph_fixture": "sealed compiler preparation",
+      "comparator_fixture": "same tracked source documents with default local index preparation"
+    }
+  },
+  "astrograph_existing_source_selection": {
+    "status": "missing",
+    "match_count": 0,
+    "adapter_agreement": true,
+    "includes_exact_view": false
+  },
+  "base_list_binding": {
+    "path": "src/Catalog.API/Services/CatalogAI.cs",
+    "line": 7,
+    "start_byte": 145,
+    "end_byte": 155,
+    "symbol": "scip-dotnet nuget . . Services/ICatalogAI#"
+  },
+  "sealed_artifact_replay": {
+    "selected_project_document_count": 45,
+    "interface_definition_and_class_definition": true,
+    "direct_base_occurrence": true,
+    "unique_inverse_implementation_edge": true,
+    "outgoing_direction_has_no_implementation": true
+  },
+  "checked_missing_on_current_inventory_build": {
+    "current_reset_candidate": "d99a700f64fcd8d92ec33d36cbf9500d0620d97d",
+    "current_cli_and_mcp_interface_selection": "missing",
+    "sealed_checkout_available": true,
+    "sealed_project": "src/Catalog.API/Catalog.API.csproj"
+  },
+  "derived_negative_artifact_controls": {
+    "provenance": "Disposable SCIP copies derived from the exact sealed original. Each changes only the named relationship or occurrence, retaining the pinned source. They are negative validation controls.",
+    "cases": {
+      "reversed": {
+        "artifact_sha256": "8d19c548598229b58480e49fcd538d4e7acd989105012a6b0165c4a6d5d67de6",
+        "expected_verified_direct_edges": 0
+      },
+      "reference_only": {
+        "artifact_sha256": "6899619dde189549cb5853b413310538d69da2be92b5529e8ef175bb071848c6",
+        "expected_verified_direct_edges": 0
+      },
+      "wrong_base_range": {
+        "artifact_sha256": "d090c4919db4dbdbb280dbb1e0e00de0002607a406b1bb2b71a6e3da7d02406f",
+        "expected_verified_direct_edges": 0
+      }
+    }
+  },
+  "current_existing_prepared_reference_control": {
+    "mode": "current",
+    "cli_references": 1,
+    "mcp_references": 1,
+    "cli_status": "resolved",
+    "mcp_status": "resolved",
+    "cli_coverage": "prepared",
+    "mcp_coverage": "prepared",
+    "cli_wire_bytes": 554,
+    "mcp_wire_bytes": 657
+  }
+}

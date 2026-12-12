@@ -6300,11 +6300,11 @@
       "Independently verify the installed exact candidate and its hosted CI before integration. Keep parity claims limited to the supported local workflow, with the separate post-integration replay required by the OpenSpec delivery task."
     ],
     "specs": [
-      "openspec/changes/reset-prepared-checkout-cache/proposal.md",
-      "openspec/changes/reset-prepared-checkout-cache/design.md",
-      "openspec/changes/reset-prepared-checkout-cache/tasks.md",
-      "openspec/changes/reset-prepared-checkout-cache/baseline.json",
-      "openspec/changes/reset-prepared-checkout-cache/specs/local-index/spec.md"
+      "openspec/changes/archive/2026-12-12-reset-prepared-checkout-cache/proposal.md",
+      "openspec/changes/archive/2026-12-12-reset-prepared-checkout-cache/design.md",
+      "openspec/changes/archive/2026-12-12-reset-prepared-checkout-cache/tasks.md",
+      "openspec/changes/archive/2026-12-12-reset-prepared-checkout-cache/baseline.json",
+      "openspec/changes/archive/2026-12-12-reset-prepared-checkout-cache/specs/local-index/spec.md"
     ],
     "write_roots": [
       "src/main.rs",
@@ -6319,6 +6319,71 @@
       "rust/tests/worktrees.py",
       "docs/cli.md",
       "docs/local-index.md"
+    ],
+    "prerequisites": {
+      "implementer": {
+        "executables": [
+          "cargo",
+          "rustc",
+          "python3"
+        ]
+      },
+      "verifier": {
+        "executables": [
+          "git",
+          "python3"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/replay-review/candidate-install/bin/astrograph"
+        ]
+      }
+    },
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "serve-prepared-csharp-implementations",
+    "status": "approved",
+    "depends_on": [
+      "reset-prepared-checkout-cache",
+      "verify-prepared-csharp-references-for-integration"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Open verified implementations of a selected .NET interface",
+      "observed_gap": "Prepared C# evidence supports references but does not expose the direct compiler-attested class implementation.",
+      "developer_benefit": "Follow a current C# interface to the exact implementing class and verify the binding in source.",
+      "priority": "P1 prepared .NET workflow and feature-set parity under #174 and #458."
+    },
+    "goal": "Deliver bounded exact direct implementation lookup for one C# interface in a selected prepared project.",
+    "acceptance": [
+      "Both CLI and MCP resolve the pinned eShop ICatalogAI interface to CatalogAI using a reverse compiler implementation edge and the exact directly bound base-list occurrence. Return the prepared project scope and exact byte and line coordinates for both declarations and the base occurrence.",
+      "Reject same-name unrelated symbols, transitive-only candidates, reverse-direction decoys, ambiguous or invalid source ranges, stale input and linked-checkout preparation mismatch. Use a fresh removal control and verify Unicode or CRLF coordinate conversion.",
+      "Preserve exact current source and existing prepared reference behavior. Expose one additive bounded MCP operation with a deterministic whole-row prefix and explicit partial or unavailable outcomes. Exercise a 320-byte serialized limit and no build during lookup.",
+      "Independently verify the exact locked and installed candidate and successful hosted CI. Compare both exact source labels with the same-source jCodeMunch workflow and independently verify the identity or coordinate negative."
+    ],
+    "specs": [
+      "openspec/changes/serve-prepared-csharp-implementations/proposal.md",
+      "openspec/changes/serve-prepared-csharp-implementations/design.md",
+      "openspec/changes/serve-prepared-csharp-implementations/tasks.md",
+      "openspec/changes/serve-prepared-csharp-implementations/baseline.json",
+      "openspec/changes/serve-prepared-csharp-implementations/specs/prepared-csharp-implementations/spec.md"
+    ],
+    "write_roots": [
+      "src/main.rs",
+      "src/direct_cli.rs",
+      "src/mcp.rs",
+      "src/tools.json",
+      "src/compiler_references.rs",
+      "src/compiler_implementations.rs",
+      "src/semantic_references.rs",
+      "src/declarations/registered/csharp.rs",
+      "src/declarations/registered/csharp.scm",
+      "docs/cli.md",
+      "docs/retrieval.md",
+      "rust/tests/stdio_contract.py",
+      "rust/tests/worktrees.py"
     ],
     "prerequisites": {
       "implementer": {
