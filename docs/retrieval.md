@@ -90,9 +90,11 @@ symlinks and paths outside the checkout are unavailable. If the requested slice 
 whole, the response gives a reason without partial source.
 
 A range with a verified TSX handler can include an optional `citations.control`
-location for the associated intrinsic button. It covers the complete element
-when the label and handler are already in the returned range and the control adds lines beyond the handler citation.
-Dynamic labels, ambiguous associations, clipped elements and tight response
+location for the associated intrinsic button or simple named JSX component. It
+covers the complete element when its direct literal label and handler are
+already in the returned range and the control adds lines beyond the handler
+citation. The label must belong to that same element. Dynamic children,
+ambiguous associations, spread attributes, clipped elements and tight response
 budgets omit the control citation. Earlier source and relationship evidence
 follows the existing response rules.
 

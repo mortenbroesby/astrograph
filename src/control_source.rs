@@ -60,7 +60,7 @@ fn attribute_name(attribute: Node<'_>) -> Option<Node<'_>> {
         .filter(|node| matches!(node.kind(), "property_identifier" | "identifier"))
 }
 
-fn static_button(
+fn static_control(
     path: &Path,
     attribute: Node<'_>,
     handler: Node<'_>,
@@ -68,12 +68,20 @@ fn static_button(
     range: &Range<usize>,
 ) -> Option<String> {
     let opening = attribute.parent()?;
-    if opening.kind() != "jsx_opening_element"
-        || opening
-            .child_by_field_name("name")
-            .and_then(|name| source.get(name.byte_range()))
-            != Some("button")
-    {
+    if opening.kind() != "jsx_opening_element" {
+        return None;
+    }
+    let opening_name_node = opening.child_by_field_name("name")?;
+    let opening_name = source.get(opening_name_node.byte_range())?;
+    let named_component = opening_name_node.kind() == "identifier"
+        && opening_name
+            .as_bytes()
+            .first()
+            .is_some_and(u8::is_ascii_uppercase)
+        && opening_name
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'$');
+    if opening_name != "button" && !named_component {
         return None;
     }
     let mut cursor = opening.walk();
@@ -96,11 +104,8 @@ fn static_button(
         return None;
     }
     let closing = element.child_by_field_name("close_tag")?;
-    if closing
-        .child_by_field_name("name")
-        .and_then(|name| source.get(name.byte_range()))
-        != Some("button")
-    {
+    let closing_name = closing.child_by_field_name("name")?;
+    if source.get(closing_name.byte_range())? != opening_name {
         return None;
     }
     let mut cursor = element.walk();
@@ -447,7 +452,7 @@ fn verified_action(
         "source_use":local_import::endpoint_range(path, source, id.byte_range())?,
         "call":call("follow_import",json!({"path":path,"name":target_name,"use_line":line}))});
     if let Some(range) = source_range
-        && let Some(control) = static_button(path, attribute, handler, source, range)
+        && let Some(control) = static_control(path, attribute, handler, source, range)
     {
         action["control"] = json!(control);
     }
