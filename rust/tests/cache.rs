@@ -61,6 +61,75 @@ fn prepare(root: &Path, cache: &Path) -> Result<Value, Box<dyn std::error::Error
 }
 
 #[test]
+fn lists_a_prepared_checkout_after_a_fresh_process() -> Result<(), Box<dyn std::error::Error>> {
+    let tmp =
+        std::env::temp_dir().join(format!("astrograph-inventory-test-{}", std::process::id()));
+    let root = tmp.join("repo");
+    let cache = tmp.join("cache");
+    fs::create_dir_all(&root)?;
+    fs::create_dir(&cache)?;
+    fs::write(
+        root.join("app.ts"),
+        "export function price() { return 2; }\n",
+    )?;
+
+    let prepared = prepare(&root, &cache)?;
+    assert_eq!(prepared["status"], "complete");
+    let listed = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+        .args(["list-prepared"])
+        .env("ASTROGRAPH_NO_CACHE", "0")
+        .env("ASTROGRAPH_CACHE_DIR", &cache)
+        .output()?;
+    assert!(
+        listed.status.success(),
+        "{}",
+        String::from_utf8_lossy(&listed.stderr)
+    );
+    let listed: Value = serde_json::from_slice(&listed.stdout)?;
+    assert_eq!(listed["status"], "complete");
+    assert_eq!(
+        listed["roots"][0]["root"],
+        root.canonicalize()?.to_str().unwrap()
+    );
+
+    let alias = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+        .args(["list-prepared-local-checkouts"])
+        .env("ASTROGRAPH_NO_CACHE", "0")
+        .env("ASTROGRAPH_CACHE_DIR", &cache)
+        .output()?;
+    assert!(alias.status.success());
+    assert_eq!(
+        serde_json::from_slice::<Value>(&alias.stdout)?["roots"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+
+    fs::remove_dir_all(&root)?;
+    let unavailable = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+        .args(["list-prepared"])
+        .env("ASTROGRAPH_NO_CACHE", "0")
+        .env("ASTROGRAPH_CACHE_DIR", &cache)
+        .output()?;
+    let unavailable: Value = serde_json::from_slice(&unavailable.stdout)?;
+    assert_eq!(unavailable["roots"][0]["status"], "unavailable");
+    assert_eq!(unavailable["roots"][0]["selectable"], false);
+
+    let disabled = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+        .args(["list-prepared"])
+        .env("ASTROGRAPH_NO_CACHE", "1")
+        .env("ASTROGRAPH_CACHE_DIR", &cache)
+        .output()?;
+    let disabled: Value = serde_json::from_slice(&disabled.stdout)?;
+    assert_eq!(disabled["status"], "unavailable");
+    assert_eq!(disabled["reason"], "cache disabled");
+
+    fs::remove_dir_all(tmp)?;
+    Ok(())
+}
+
+#[test]
 fn explicit_preparation_warms_a_fresh_declaration_lookup() -> Result<(), Box<dyn std::error::Error>>
 {
     let tmp = std::env::temp_dir().join(format!("astrograph-prepare-test-{}", std::process::id()));
@@ -104,6 +173,13 @@ fn explicit_preparation_warms_a_fresh_declaration_lookup() -> Result<(), Box<dyn
     assert_eq!(result["reused"], 2);
     assert_eq!(result["written"], 0);
     assert_eq!(result["unprepared"], 1);
+    let listed = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+        .args(["list-prepared"])
+        .env("ASTROGRAPH_NO_CACHE", "0")
+        .env("ASTROGRAPH_CACHE_DIR", &cache)
+        .output()?;
+    let listed: Value = serde_json::from_slice(&listed.stdout)?;
+    assert_eq!(listed["roots"][0]["status"], "partial");
 
     fs::remove_dir_all(tmp)?;
     Ok(())
