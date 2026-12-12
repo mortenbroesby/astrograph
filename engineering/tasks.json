@@ -5768,7 +5768,7 @@
     "goal": "Extend the existing bounded CLI and MCP comparison to one direct JavaScript or TypeScript relative named import redirect.",
     "acceptance": [
       "On the pinned relative import fixture, both adapters report one redirect with exact old and new call sites, destination identities, source paths, coordinates and excerpts. Exercise JavaScript and TypeScript.",
-      "Read historical caller and destination bytes from one pinned revision. Verify live caller and destination source from the active checkout. Prove historical and live contents cannot be mixed.",
+      "Use one pinned revision for historical source and resolution inputs. Verify live source and inputs within the active checkout. Test divergent destination bytes and a divergent eligibility or configuration input.",
       "Preserve no-change results for line shifts and the untouched sibling. Report incomplete coverage for ambiguous or unavailable bindings and enforce the existing response budget in both adapters.",
       "Preserve established same-file outcomes. Independently verify the exact candidate and replay the installed merge."
     ],

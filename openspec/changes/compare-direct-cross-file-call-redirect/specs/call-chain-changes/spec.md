@@ -2,7 +2,7 @@
 
 ### Requirement: Compare a verified direct imported call before and after a local edit
 
-The existing CLI and MCP call-chain comparison SHALL compare a supported direct call through a relative named import from a uniquely selected JavaScript or TypeScript function. The committed call and destination SHALL use the same pinned revision. The live call and destination SHALL use current source from the active checkout.
+The existing CLI and MCP call-chain comparison SHALL compare a supported direct call through a relative named import from a uniquely selected JavaScript or TypeScript function. The committed call and destination SHALL use the same pinned revision. The live call and destination SHALL use current source from the active checkout. Any file eligibility and configuration used to resolve each binding SHALL come from that same snapshot.
 
 #### Scenario: An import edit redirects an otherwise identical call
 

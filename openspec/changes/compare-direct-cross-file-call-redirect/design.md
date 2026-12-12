@@ -8,7 +8,7 @@ Support one direct named import relationship at the selected entry while retaini
 
 ## Decisions
 
-- Pin the commit once. Resolve committed caller and destination source against that commit using regular Git blobs. Resolve the live side against the active checkout using the existing source checks and recheck all files that support any returned relationship.
+- Pin the commit once. Resolve committed caller and destination source against that commit using regular Git blobs. Resolve the live side against the active checkout using the existing source checks and recheck all files that support any returned relationship. Each side uses its own path eligibility, candidate existence and applicable configuration. Start with explicit supported file paths and report incomplete coverage when the comparison cannot establish equivalent eligibility within either snapshot.
 - Reuse the current supported syntactic binding and named-export checks and the comparison's pairing logic. Identify an external destination by file and declaration. Compare identities independently of line shifts and include each version's exact call site and declaration evidence.
 - Bound resolution to the selected relationship and control response serialization using the existing budget. Missing, invalid or ambiguous evidence on either side keeps the relationship unresolved and the coverage partial. Preserve independently verified same-file results.
 - Qualify the product change with baseline and current-source reads from the same three-file fixture. When historical and live contents of a destination differ, verify each endpoint against its own source version.
