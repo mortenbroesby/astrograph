@@ -1,0 +1,56 @@
+{
+  "scope": "one Zustand TypeScript investigation, matched direct exposure; ordinary grounding only",
+  "admission": "https://github.com/mortenbroesby/astrograph/pull/676",
+  "admitted_revision": "05ff9dd7c23ccf7821c6d1520a4c3ffd480f8fe6",
+  "launcher_sha256": "2ebf4e7a901f3bf9b22365bcac5b922074b23c40e364879880dfa285d822d69c",
+  "isolation_sha256": "cb2931e344bc655c60dd40112e6b351167e85368f7b58b65697d54564532b61e",
+  "matcher_controls_sha256": "4467ca75c8d223d29c33e33746eeea366450de2894b45c1caeefc55c340e01b5",
+  "one_shot_controls_sha256": "aef964583b68dcf3f409f6f428461796e2ce201387939d66d86a2893718ba353",
+  "plan_sha256": "91b8695d620dc97ab9758a1353ae45ec53015ed05009f15f2cac3ac8a937c33d",
+  "question_sha256": "43ede134106e72f7bdf37ef217359fbcc0e6362a2e7b598272c9c812ad0e10bf",
+  "model_catalog_sha256": "eff37f30bc8366848d551c327a536ff3f7078600cf9bd82445f3ded436f22cec",
+  "codex_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+  "astrograph_sha256": "6d7cfc36f9035e389942a06737e006f7a23b933e740c79a3b68c080209cf5ebb",
+  "model": "gpt-6.1-sol",
+  "provider": "openai",
+  "slots": [
+    {
+      "slot": 1,
+      "source": "original",
+      "profile": "launcher",
+      "source_manifest_sha256": "43c94d2708f6db28ebbfae41ba4d1ef310c5e61126e72be271b870b70c30791e",
+      "expected_offer_sha256": "9dedc1ff0e87855d897b8888cdb26505206ade2715be1a309c7eda748bc62c7d",
+      "deadline_seconds": 100,
+      "max_launches": 1
+    },
+    {
+      "slot": 2,
+      "source": "edited",
+      "profile": "focused",
+      "source_manifest_sha256": "1fc2531e8fca05ae3a23346e41d1bf12a1fc4a4f74fae627dcc33fdb0277e5da",
+      "expected_offer_sha256": "592dc68969509583b0213782160b42f44f1affdfee9caba76ceb20508add9ed5",
+      "deadline_seconds": 100,
+      "max_launches": 1
+    },
+    {
+      "slot": 3,
+      "source": "original",
+      "profile": "focused",
+      "source_manifest_sha256": "43c94d2708f6db28ebbfae41ba4d1ef310c5e61126e72be271b870b70c30791e",
+      "expected_offer_sha256": "592dc68969509583b0213782160b42f44f1affdfee9caba76ceb20508add9ed5",
+      "deadline_seconds": 100,
+      "max_launches": 1
+    },
+    {
+      "slot": 4,
+      "source": "edited",
+      "profile": "launcher",
+      "source_manifest_sha256": "1fc2531e8fca05ae3a23346e41d1bf12a1fc4a4f74fae627dcc33fdb0277e5da",
+      "expected_offer_sha256": "9dedc1ff0e87855d897b8888cdb26505206ade2715be1a309c7eda748bc62c7d",
+      "deadline_seconds": 100,
+      "max_launches": 1
+    }
+  ],
+  "scored_dispatches": 0,
+  "review_sha256": "1e5aa143ba7dc6996256bee830fcc363c450b12bd00afd0fb8f58c2fdb810947"
+}
