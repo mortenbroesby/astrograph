@@ -764,6 +764,64 @@ class WorktreeSearchTests(unittest.TestCase):
         self.assertEqual(row["after"]["package_export"]["excerpt"], archived["retargeted_manifest"].rstrip())
         self.assertEqual(row["before"]["call_site"]["path"], "entry.js")
         self.assertEqual(row["after"]["call_site"]["path"], "entry.js")
+
+        def exact(proof, root, expected_path, expected_excerpt):
+            self.assertEqual(proof["path"], expected_path)
+            raw = (root / expected_path).read_bytes()
+            expected_bytes = expected_excerpt.encode()
+            start = raw.index(expected_bytes)
+            end = start + len(expected_bytes)
+            self.assertEqual((proof["start_byte"], proof["end_byte"]), (start, end))
+            self.assertEqual(proof["excerpt"], expected_excerpt)
+            self.assertEqual(proof["start_line"], 1 + raw[:start].count(b"\n"))
+            self.assertEqual(proof["end_line"], 1 + raw[:end - 1].count(b"\n"))
+
+        for version, root, leaf, manifest_source in (
+                ("before", self.left, "base", sources["packages/quote/package.json"]),
+                ("after", self.right, "retargeted", archived["retargeted_manifest"])):
+            evidence = row[version]
+            self.assertEqual(evidence["version"], version)
+            self.assertEqual((evidence["caller"], evidence["target"], evidence["role"]),
+                             ("submit", "calculateQuote", "return"))
+            exact(evidence["call_site"], root, "entry.js", "quote(2.5)")
+            destination = f"packages/quote/src/{leaf}.js"
+            exact(evidence["destination"], root, destination,
+                  sources[destination].removeprefix("export ").rstrip())
+            self.assertEqual(evidence["destination_id"], f"{destination}::calculateQuote#function")
+            export = evidence["package_export"]
+            exact(export, root, "packages/quote/package.json", manifest_source.rstrip())
+            self.assertEqual(json.loads(export["excerpt"])["exports"]["./pricing"],
+                             f"./src/{leaf}.js")
+
+        # The unedited linked checkout and the relative call in the edited
+        # checkout keep their own bindings.
+        for root, path in ((self.left, "entry.js"), (self.right, "direct.js")):
+            unchanged_args = {"repo": str(root), "path": path, "entry": "submit"}
+            unchanged_cli = json.loads(subprocess.check_output([
+                self.binary, "compare-call-chain", path, "submit", "--root", root,
+            ], timeout=15))
+            with Stdio(self.binary, root) as unchanged_server:
+                unchanged_mcp = unchanged_server.call("compare_call_chain", unchanged_args)
+            self.assertEqual(unchanged_mcp, unchanged_cli)
+            self.assertEqual(unchanged_mcp["before_revision"], revision)
+            self.assertEqual(unchanged_mcp["changes"], [])
+            self.assertEqual(unchanged_mcp["coverage"], "supported_subset")
+
+        limited_cli = subprocess.check_output([
+            self.binary, "compare-call-chain", "entry.js", "submit", "--root", self.right,
+            "--max-result-bytes", "320",
+        ], timeout=15).rstrip(b"\n")
+        with Stdio(self.binary, self.right) as server:
+            limited_mcp = server.result("compare_call_chain", dict(args, max_result_bytes=320))
+        limited_mcp_bytes = json.dumps(limited_mcp, ensure_ascii=False, separators=(",", ":")).encode()
+        for wire, bounded in (
+                (limited_cli, json.loads(limited_cli)),
+                (limited_mcp_bytes, json.loads(limited_mcp["content"][0]["text"]))):
+            self.assertLessEqual(len(wire), 320)
+            self.assertTrue(bounded["budget_truncated"])
+            self.assertEqual(bounded["coverage"], "partial")
+            self.assertEqual(bounded["changes"], [])
+
         (self.right / "packages/quote/src/base.js").write_text(
             sources["packages/quote/src/base.js"].replace("source: 'base'", "source: 'stale-edit'"),
             encoding="utf-8")
@@ -794,6 +852,33 @@ class WorktreeSearchTests(unittest.TestCase):
         self.assertEqual(selected["change_count"], 1, selected)
         self.assertEqual(selected["changes"][0]["after"]["destination"]["path"],
                          "packages/quote/src/retargeted.js")
+
+        # A body-only edit and an unrelated export do not redirect this binding.
+        git(self.right, "reset", "--hard", revision)
+        (self.right / "packages/quote/package.json").write_text(
+            json.dumps({"name": "@astrograph-fixture/quote", "version": "1.0.0",
+                        "type": "module", "exports": {
+                            "./pricing": "./src/base.js", "./unrelated": "./src/retargeted.js"}}),
+            encoding="utf-8")
+        (self.right / "packages/quote/src/base.js").write_text(
+            sources["packages/quote/src/base.js"].replace("source: 'base'", "source: 'body-only'"),
+            encoding="utf-8")
+        with Stdio(self.binary, self.right) as server:
+            unchanged = server.call("compare_call_chain", args)
+        self.assertEqual(unchanged["changes"], [], unchanged)
+        self.assertEqual(unchanged["coverage"], "supported_subset")
+
+        # Conditional exports are outside the verified literal-export subset.
+        (self.right / "packages/quote/package.json").write_text(
+            json.dumps({"name": "@astrograph-fixture/quote", "version": "1.0.0",
+                        "type": "module", "exports": {
+                            "./pricing": {"import": "./src/retargeted.js",
+                                          "default": "./src/base.js"}}}),
+            encoding="utf-8")
+        with Stdio(self.binary, self.right) as server:
+            conditional = server.call("compare_call_chain", args)
+        self.assertEqual(conditional["changes"], [], conditional)
+        self.assertEqual(conditional["coverage"], "partial", conditional)
 
         owner = json.loads(sources["package.json"])
         owner["name"] = "@astrograph-fixture/quote"
