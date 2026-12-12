@@ -16,4 +16,4 @@ After a multi-file edit, an agent needs to know which implementations changed an
 
 ## Impact
 
-The CLI and MCP share one bounded implementation using existing changed-symbol extraction and call verification. The existing [capability inventory](../../../engineering/backlog/174.md#feature-set-parity) records broader resolution scope. [Fixture and comparison](baseline.json)
+The CLI and MCP share one bounded implementation using existing changed-symbol extraction and call verification. The existing [capability inventory](../../../../engineering/backlog/174.md#feature-set-parity) records broader resolution scope. [Fixture and comparison](baseline.json)

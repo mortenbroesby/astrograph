@@ -6036,11 +6036,11 @@
       "Before integration, independently verify the exact locked candidate on both public adapters. Record the same-source comparator at its supported scope and preserve the replay inputs and commands for the mandatory post-merge install check in the OpenSpec tasks."
     ],
     "specs": [
-      "openspec/changes/compare-multi-file-change-impact/proposal.md",
-      "openspec/changes/compare-multi-file-change-impact/design.md",
-      "openspec/changes/compare-multi-file-change-impact/tasks.md",
-      "openspec/changes/compare-multi-file-change-impact/baseline.json",
-      "openspec/changes/compare-multi-file-change-impact/specs/verified-call-impact/spec.md"
+      "openspec/changes/archive/2026-12-12-compare-multi-file-change-impact/proposal.md",
+      "openspec/changes/archive/2026-12-12-compare-multi-file-change-impact/design.md",
+      "openspec/changes/archive/2026-12-12-compare-multi-file-change-impact/tasks.md",
+      "openspec/changes/archive/2026-12-12-compare-multi-file-change-impact/baseline.json",
+      "openspec/changes/archive/2026-12-12-compare-multi-file-change-impact/specs/verified-call-impact/spec.md"
     ],
     "write_roots": [
       "src/main.rs",
@@ -6077,6 +6077,63 @@
         "candidate_replay": [
           "target/replay-review/result.json",
           "target/release/astrograph"
+        ]
+      }
+    },
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "list-prepared-local-checkouts",
+    "status": "approved",
+    "depends_on": [
+      "prepare-local-declaration-index",
+      "compare-multi-file-change-impact"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Discover and reopen an explicitly prepared local checkout",
+      "observed_gap": "Preparation supports one selected root, but fresh clients cannot list prepared local checkouts. A shared Git common directory or basename cannot identify an individual side.",
+      "developer_benefit": "Choose the intended local checkout without guessing its path and verify the current source in a fresh CLI or MCP process.",
+      "priority": "P1 repository lifecycle and feature-set parity under #174 and #458."
+    },
+    "goal": "Expose a bounded CLI inventory of explicitly prepared local roots and verify exact selection through the existing CLI and MCP root arguments.",
+    "acceptance": [
+      "Record explicit local preparation in the configured private cache and list registered roots deterministically after restart. Distinguish aliases, linked worktrees with the same basename and moved or replaced checkout roots. Report storage and partial preparation outcomes accurately.",
+      "Replay the pinned generated same-name TypeScript case. Select each listed root in fresh CLI and MCP and verify exact live excerpts, byte and line ranges after an edit, with no sibling fallback. Tie the observations to the pinned jCodeMunch comparator at the equivalent scope.",
+      "Verify bounded inventory omissions, cache disabled and unavailable, interrupted publication, and unchanged ordinary explicit root selection. Preserve private cache checks, scan-only mode, content-record sharing and the frozen model-visible tool discovery budget.",
+      "Verify independently on the exact candidate and replay the installed merged build. Keep scoped invalidation, MCP-only inventory and direct GitHub URL intake visible in the existing parity records."
+    ],
+    "specs": [
+      "openspec/changes/list-prepared-local-checkouts/proposal.md",
+      "openspec/changes/list-prepared-local-checkouts/design.md",
+      "openspec/changes/list-prepared-local-checkouts/tasks.md",
+      "openspec/changes/list-prepared-local-checkouts/baseline.json",
+      "openspec/changes/list-prepared-local-checkouts/specs/local-index/spec.md"
+    ],
+    "write_roots": [
+      "src/main.rs",
+      "src/direct_cli.rs",
+      "src/prepare_index.rs",
+      "src/index.rs",
+      "src/repository_inventory.rs",
+      "docs/cli.md",
+      "docs/local-index.md",
+      "rust/tests/cache.rs",
+      "rust/tests/worktrees.py"
+    ],
+    "prerequisites": {
+      "implementer": {
+        "executables": [
+          "cargo",
+          "rustc",
+          "python3"
+        ]
+      },
+      "verifier": {
+        "executables": [
+          "git",
+          "python3"
         ]
       }
     },
