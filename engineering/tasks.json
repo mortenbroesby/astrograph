@@ -6457,11 +6457,11 @@
       "Pass independent exact-head verification on the locked installed candidate and successful hosted CI. Record the before/after source and response bytes, including unresolved cases."
     ],
     "specs": [
-      "openspec/changes/complete-typescript-excerpt-evidence/proposal.md",
-      "openspec/changes/complete-typescript-excerpt-evidence/design.md",
-      "openspec/changes/complete-typescript-excerpt-evidence/tasks.md",
-      "openspec/changes/complete-typescript-excerpt-evidence/baseline.json",
-      "openspec/changes/complete-typescript-excerpt-evidence/specs/typescript-excerpt-evidence/spec.md"
+      "openspec/changes/archive/2026-12-13-complete-typescript-excerpt-evidence/proposal.md",
+      "openspec/changes/archive/2026-12-13-complete-typescript-excerpt-evidence/design.md",
+      "openspec/changes/archive/2026-12-13-complete-typescript-excerpt-evidence/tasks.md",
+      "openspec/changes/archive/2026-12-13-complete-typescript-excerpt-evidence/baseline.json",
+      "openspec/changes/archive/2026-12-13-complete-typescript-excerpt-evidence/specs/typescript-excerpt-evidence/spec.md"
     ],
     "write_roots": [
       "src/search.rs",
@@ -6511,11 +6511,11 @@
       "Pass independent exact-head verification on the locked installed candidate and successful hosted CI. Record the before/after source and response bytes, including unresolved cases."
     ],
     "specs": [
-      "openspec/changes/complete-typescript-excerpt-evidence/proposal.md",
-      "openspec/changes/complete-typescript-excerpt-evidence/design.md",
-      "openspec/changes/complete-typescript-excerpt-evidence/tasks.md",
-      "openspec/changes/complete-typescript-excerpt-evidence/baseline.json",
-      "openspec/changes/complete-typescript-excerpt-evidence/specs/typescript-excerpt-evidence/spec.md"
+      "openspec/changes/archive/2026-12-13-complete-typescript-excerpt-evidence/proposal.md",
+      "openspec/changes/archive/2026-12-13-complete-typescript-excerpt-evidence/design.md",
+      "openspec/changes/archive/2026-12-13-complete-typescript-excerpt-evidence/tasks.md",
+      "openspec/changes/archive/2026-12-13-complete-typescript-excerpt-evidence/baseline.json",
+      "openspec/changes/archive/2026-12-13-complete-typescript-excerpt-evidence/specs/typescript-excerpt-evidence/spec.md"
     ],
     "write_roots": [
       "src/search.rs",
