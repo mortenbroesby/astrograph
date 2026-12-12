@@ -2,6 +2,7 @@ mod call_hierarchy;
 use call_hierarchy::verified_call_path::call_impact::change_impact;
 mod changed_symbols;
 mod committed_source;
+mod compiler_implementations;
 mod compiler_references;
 mod control_source;
 mod declarations;
@@ -42,6 +43,7 @@ fn main() -> ExitCode {
                 | "outline-file"
                 | "outline-directory"
                 | "find-references"
+                | "find-implementations"
                 | "find-module-importers"
                 | "trace-call-path"
                 | "compare-call-chain"

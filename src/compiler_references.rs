@@ -75,7 +75,7 @@ pub(crate) fn unavailable(reason: &str) -> Value {
         "reference_count":0,"references_omitted":false,"reason":reason})
 }
 
-fn relative(value: &str) -> Option<&Path> {
+pub(crate) fn relative(value: &str) -> Option<&Path> {
     let path = Path::new(value);
     let canonical = !value.is_empty()
         && !value.contains('\\')
@@ -260,7 +260,7 @@ fn column(line: &str, position: usize, encoding: PositionEncoding) -> Option<usi
     (units == position).then_some(line.len())
 }
 
-fn occurrence_span(
+pub(crate) fn occurrence_span(
     occurrence: &Occurrence,
     document: &Document,
     source: &str,
@@ -301,7 +301,7 @@ fn occurrence_span(
     (start < end).then_some(((base + start)..(base + end), number))
 }
 
-fn line_starts(source: &str) -> Vec<usize> {
+pub(crate) fn line_starts(source: &str) -> Vec<usize> {
     std::iter::once(0)
         .chain(
             source
@@ -338,22 +338,48 @@ fn declaration_span(path: &Path, source: &str, name: &str) -> Result<Range<usize
     matching.ok_or("selected C# declaration is unavailable")
 }
 
-pub(crate) fn lookup(root: &Path, symbol: &str, preparation_path: &str) -> Value {
-    retrieve(root, symbol, preparation_path).unwrap_or_else(unavailable)
+pub(crate) const PREPARED_POSITION_ENCODING: PositionEncoding =
+    PositionEncoding::UTF16CodeUnitOffsetFromLineStart;
+
+pub(crate) struct PreparedCsharpProject {
+    pub(crate) root: PathBuf,
+    pub(crate) index: Index,
+    pub(crate) project: String,
+    pub(crate) image: String,
+    pub(crate) compilation_succeeded: bool,
+    snapshot: Snapshot,
 }
 
-fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, &'static str> {
-    let (selected, name) = symbol
-        .strip_suffix("#function")
-        .and_then(|id| id.split_once("::"))
-        .ok_or("invalid C# symbol identifier")?;
-    let selected_path = relative(selected).ok_or("invalid C# source path")?;
-    if !selected_path
-        .extension()
-        .is_some_and(|ext| ext.eq_ignore_ascii_case("cs"))
-    {
-        return Err("prepared compiler evidence requires a C# source path");
+impl PreparedCsharpProject {
+    pub(crate) fn source(&self, path: &Path) -> Option<String> {
+        reopenable(&self.root, path, self.snapshot.sources.get(path)?)
     }
+
+    pub(crate) fn documents(&self) -> Result<BTreeMap<&Path, &Document>, &'static str> {
+        let mut documents = BTreeMap::new();
+        for document in &self.index.documents {
+            let path = relative(&document.relative_path).ok_or("invalid SCIP document path")?;
+            if documents.insert(path, document).is_some() {
+                return Err("prepared document membership is incomplete or ambiguous");
+            }
+        }
+        Ok(documents)
+    }
+
+    pub(crate) fn confirm_current(&self) -> Result<(), &'static str> {
+        for (path, before) in &self.snapshot.stamps {
+            if !unchanged(before, &stamp(path)?) {
+                return Err("prepared input changed during lookup");
+            }
+        }
+        Ok(())
+    }
+}
+
+pub(crate) fn open_prepared_project(
+    root: &Path,
+    preparation_path: &str,
+) -> Result<PreparedCsharpProject, &'static str> {
     let root = root
         .canonicalize()
         .map_err(|_| "cannot identify active checkout")?;
@@ -409,23 +435,43 @@ fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, 
     if prep.position_encoding != "utf16" {
         return Err("unsupported prepared SCIP fallback position encoding");
     }
-    let fallback = PositionEncoding::UTF16CodeUnitOffsetFromLineStart;
     let snapshot = verify_sources(&root, &prep.source_files, &prep.build_inputs)?;
-    let sources = &snapshot.sources;
-    let bytes = sources
-        .get(selected_path)
-        .ok_or("selected source is not attested")?;
-    let source = reopenable(&root, selected_path, bytes)
+    Ok(PreparedCsharpProject {
+        root,
+        index,
+        project: prep.project,
+        image: prep.build_context.image,
+        compilation_succeeded: prep.compilation_succeeded,
+        snapshot,
+    })
+}
+
+pub(crate) fn lookup(root: &Path, symbol: &str, preparation_path: &str) -> Value {
+    retrieve(root, symbol, preparation_path).unwrap_or_else(unavailable)
+}
+
+fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, &'static str> {
+    let (selected, name) = symbol
+        .strip_suffix("#function")
+        .and_then(|id| id.split_once("::"))
+        .ok_or("invalid C# symbol identifier")?;
+    let selected_path = relative(selected).ok_or("invalid C# source path")?;
+    if !selected_path
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("cs"))
+    {
+        return Err("prepared compiler evidence requires a C# source path");
+    }
+    let prep = open_prepared_project(root, preparation_path)?;
+    if !prep.snapshot.sources.contains_key(selected_path) {
+        return Err("selected source is not attested");
+    }
+    let source = prep
+        .source(selected_path)
         .ok_or("selected source is not currently reopenable")?;
     let lines = line_starts(&source);
     let declaration = declaration_span(selected_path, &source, name)?;
-    let mut documents = BTreeMap::new();
-    for document in &index.documents {
-        let path = relative(&document.relative_path).ok_or("invalid SCIP document path")?;
-        if documents.insert(path, document).is_some() {
-            return Err("prepared document membership is incomplete or ambiguous");
-        }
-    }
+    let documents = prep.documents()?;
     let document = documents
         .get(selected_path)
         .ok_or("selected declaration is outside prepared project")?;
@@ -438,7 +484,8 @@ fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, 
         if last.name != name || last.suffix.enum_value().ok()? != Suffix::Method {
             return None;
         }
-        let (span, _) = occurrence_span(row, document, &source, &lines, fallback)?;
+        let (span, _) =
+            occurrence_span(row, document, &source, &lines, PREPARED_POSITION_ENCODING)?;
         (span.start >= declaration.start
             && span.end <= declaration.end
             && source.get(span.clone()) == Some(name))
@@ -466,10 +513,7 @@ fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, 
         {
             return Err("compiler symbol is defined in multiple prepared files");
         }
-        let Some(source) = sources
-            .get(path)
-            .and_then(|bytes| reopenable(&root, path, bytes))
-        else {
+        let Some(source) = prep.source(path) else {
             omitted = true;
             continue;
         };
@@ -481,7 +525,8 @@ fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, 
             if row.symbol_roles & 1 != 0 {
                 continue;
             }
-            let Some((span, line)) = occurrence_span(row, document, &source, &lines, fallback)
+            let Some((span, line)) =
+                occurrence_span(row, document, &source, &lines, PREPARED_POSITION_ENCODING)
             else {
                 omitted = true;
                 continue;
@@ -497,11 +542,7 @@ fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, 
             }
         }
     }
-    for (path, before) in &snapshot.stamps {
-        if !unchanged(before, &stamp(path)?) {
-            return Err("prepared input changed during lookup");
-        }
-    }
+    prep.confirm_current()?;
     let references = rows
         .into_iter()
         .map(|((path, start, end), line)| {
@@ -511,7 +552,7 @@ fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, 
         .collect::<Vec<_>>();
     Ok(
         json!({"status":"resolved","coverage":if omitted || !prep.compilation_succeeded {"partial"} else {"prepared"},
-        "preparation":{"project":prep.project,"build_context":prep.build_context.image},
+        "preparation":{"project":prep.project,"build_context":prep.image},
         "source":selected_endpoint,"reference_count":references.len(),"references":references,
         "references_omitted":omitted}),
     )

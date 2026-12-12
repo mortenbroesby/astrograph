@@ -18,6 +18,7 @@ Usage: astrograph COMMAND [OPTIONS]
   compare-call-chain PATH ENTRY Compare a verified same-file or direct import call chain with HEAD
   changed-symbols PATH          Compare named declarations with HEAD
   find-references PATH NAME     Find verified JS/TS uses or prepared C# references
+  find-implementations PATH NAME Find prepared direct C# interface implementations
   find-module-importers PATH    Find verified direct importers of a module or workspace export
   outline-file PATH             Outline JS/TS, C# or Python declarations and class methods
   outline-directory PATH        Browse declarations or layout under a directory (root: .)
@@ -125,6 +126,12 @@ enum Retrieval {
         name: OsString,
         #[arg(long)]
         prepared: Option<PathBuf>,
+    },
+    FindImplementations {
+        path: PathBuf,
+        name: OsString,
+        #[arg(long)]
+        prepared: PathBuf,
     },
     FindModuleImporters {
         path: PathBuf,
@@ -355,6 +362,22 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
                 args["max_result_bytes"] = budget.into();
             }
             crate::semantic_references::lookup(&root, &args, false)?
+        }
+        Retrieval::FindImplementations {
+            path,
+            name,
+            prepared,
+        } => {
+            if limit.is_some() {
+                return Err("--limit does not apply to implementations".into());
+            }
+            let path = path.to_str().ok_or("source path must be UTF-8")?;
+            let name = text(&name, "name")?;
+            let mut args = serde_json::json!({"repo": root.to_str(), "symbol_id": format!("{path}::{name}#interface"), "prepared": prepared.to_str().ok_or("preparation path must be UTF-8")?});
+            if let Some(budget) = budget {
+                args["max_result_bytes"] = budget.into();
+            }
+            crate::compiler_implementations::lookup(&root, &args, false)?
         }
         Retrieval::FindModuleImporters { path } => {
             if limit.is_some() {

@@ -60,6 +60,8 @@ impl Session {
                 .map_err(|message| ErrorData::invalid_params(message, None))?,
             "find_references" => crate::semantic_references::lookup(root, args, true)
                 .map_err(|message| ErrorData::invalid_params(message, None))?,
+            "find_implementations" => crate::compiler_implementations::lookup(root, args, true)
+                .map_err(|message| ErrorData::invalid_params(message, None))?,
             "find_module_importers" => crate::module_importers::lookup(root, args, true)
                 .map_err(|message| ErrorData::invalid_params(message, None))?,
             "get_call_hierarchy" => {

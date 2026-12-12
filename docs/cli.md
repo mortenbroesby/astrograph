@@ -18,6 +18,7 @@ Run `astrograph --version` to print the installed version. `search`, `occurrence
 | `astrograph compare-call-chain PATH ENTRY` | Compare one verified same-file, relative-import or local workspace export call chain between committed `HEAD` and current bytes, reporting exact added, removed and unambiguous redirected links. Available in a [current source build](development.md). |
 | `astrograph changed-symbols PATH` | Compare supported TypeScript and Python functions and direct Python methods in one tracked file between committed `HEAD` and current bytes. Reports exact versioned declaration evidence and bounded omissions. |
 | `astrograph find-references PATH NAME` | Find verified identifier uses of a current named JS/TS function and directly resolved relative named imports. Available in a [current source build](development.md). |
+| `astrograph find-implementations PATH NAME --prepared RECORD` | Find verified direct C# class implementations of one current interface in a trusted prepared project, including exact interface, class and base-list coordinates. |
 | `astrograph find-module-importers PATH` | Find bounded direct ESM named import statements resolving relatively or through a verified local workspace export to the current checkout-relative module at `PATH`, including unused bindings and exact import/manifest evidence. Available in a [current source build](development.md). |
 | `astrograph outline-file PATH` | Browse declarations in a known JS/TS, C# or Python file. Available in a [current source build](development.md). |
 | `astrograph outline-directory PATH` | Browse declarations under a directory. Use `.` for the checkout root. Available in a [current source build](development.md). |
@@ -133,6 +134,19 @@ in path and byte order. The default response budget is 16,384 bytes, with a
 reports partial coverage even when no rows fit. If selection metadata cannot
 fit, the response omits it and asks for a larger budget. `--limit` is unsupported
 for references. Direct caller lookup remains a separate operation.
+
+`find-implementations PATH NAME --prepared RECORD` and MCP
+`find_implementations` resolve direct C# class implementations of one current
+interface in the selected prepared project. The compiler relationship is
+reversed from the implementing symbol and is accepted only when the current
+class has the exact interface occurrence in its explicit base list. Results
+include the interface declaration, class declaration, base-list occurrence,
+project scope, and byte/line coordinates. This scope verifies an unqualified
+interface name in the direct base list. It reports partial coverage when a
+compiler candidate cannot be corroborated, and unavailable coverage for stale
+or wrong-checkout preparation. Results contain deterministic whole rows. A
+320-byte limit can yield a partial response with any oversized evidence
+omitted in full. Lookup never runs a build.
 
 For C#, pass `--prepared RECORD` or the MCP `prepared` argument. Choose a record
 from a trusted OCI preparation with the SDK and restored dependencies in an

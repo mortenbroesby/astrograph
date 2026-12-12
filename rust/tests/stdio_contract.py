@@ -285,6 +285,26 @@ def check_contract(binary):
         "required": ["repo", "symbol_id"],
         "additionalProperties": False,
     }
+    implementation_tool = actual["schemas"].pop("find_implementations")
+    assert implementation_tool == {
+        "name": "find_implementations",
+        "annotations": range_tool["annotations"],
+        "description": "Find verified direct class implementations of a selected current C# interface using one explicitly prepared compiler project. Returns exact interface, class declaration and direct base-list evidence, or an explicit unavailable or partial outcome. No build is run.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repo": {"type": "string", "minLength": 1, "maxLength": 4096},
+                "symbol_id": {"type": "string", "minLength": 1, "maxLength": 1024,
+                              "description": "relative/path.cs::InterfaceName#interface"},
+                "prepared": {"type": "string", "minLength": 1, "maxLength": 4096,
+                             "description": "Absolute preparation record outside the source snapshot"},
+                "max_result_bytes": {"type": "integer", "minimum": 320,
+                                     "maximum": 4294967295, "default": 16384},
+            },
+            "required": ["repo", "symbol_id", "prepared"],
+            "additionalProperties": False,
+        },
+    }
     path_tool = actual["schemas"].pop("trace_call_path")
     assert path_tool["annotations"] == range_tool["annotations"]
     assert path_tool["inputSchema"] == {

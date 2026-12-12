@@ -16,6 +16,13 @@ checkout. Reference lookup reads current source on disk. A stale
 preparation leaves declaration and source reads available. See the [CLI
 guide](cli.md#retrieval-options) for the preparation record.
 
+For a direct C# interface relationship, use `find_implementations` with a
+symbol ID ending in `#interface` and the same preparation record. It returns
+only reverse compiler implementation edges whose current class source contains
+the exact bound interface in its explicit base list. The result is bounded to
+complete rows and reports `partial` or `unavailable` evidence when preparation,
+freshness, coordinates, or the response budget prevent a complete answer.
+
 Imported uses through a literal installed local workspace export
 include the exact current manifest export as `package_export` evidence. A valid
 manifest retarget moves the uses to the new declaration. Unresolved workspace
