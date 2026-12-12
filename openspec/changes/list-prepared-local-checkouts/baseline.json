@@ -1,0 +1,50 @@
+{
+  "provenance": "Original generated TypeScript fixture; only the expected source and sanitized observations are retained.",
+  "fixture_revision": "814f56bed9d6d0bb2f0805616e11fec7738ef23a",
+  "initial_sources": {
+    "price.ts": "export function price() { return 2; }\n",
+    "receipt.ts": "export function receipt() { return \"ok\"; }\n"
+  },
+  "left_source_after_edit": "export function price() { return 3; }\n",
+  "linked_roots": [
+    "one/app",
+    "two/app"
+  ],
+  "astrograph": {
+    "prepared": [
+      {
+        "reused": 0,
+        "source_coverage": "complete",
+        "status": "complete",
+        "unprepared": 0,
+        "written": 2
+      },
+      {
+        "reused": 2,
+        "source_coverage": "complete",
+        "status": "complete",
+        "unprepared": 0,
+        "written": 0
+      }
+    ],
+    "left_prepared_after_edit": {
+      "reused": 1,
+      "source_coverage": "complete",
+      "status": "complete",
+      "unprepared": 0,
+      "written": 1
+    },
+    "fresh_cli_mcp_excerpt": [
+      "export function price() { return 3; }\n",
+      "export function price() { return 2; }\n"
+    ]
+  },
+  "jcodemunch": {
+    "version": "1.108.501",
+    "separate_same_name_checkout_identifiers": true,
+    "both_listable_after_restart": true,
+    "source_isolated_after_refresh": true,
+    "one_checkout_invalidated": true,
+    "same_identity_on_rebuild": true
+  }
+}

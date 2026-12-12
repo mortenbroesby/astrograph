@@ -715,9 +715,10 @@ class WorktreeSearchTests(unittest.TestCase):
         self.assertEqual(nested["coverage"], "partial")
 
     def test_multi_file_change_impact(self):
-        plan = Path(__file__).resolve().parents[2] / "openspec/changes"
-        fixture = json.loads((plan / "compare-multi-file-change-impact/baseline.json").read_text(
-            encoding="utf-8"))
+        changes = Path(__file__).resolve().parents[2] / "openspec/changes/archive"
+        fixture = json.loads(
+            (changes / "2026-12-12-compare-multi-file-change-impact/baseline.json").read_text(
+                encoding="utf-8"))
         sources = fixture["base_sources"]
         for path, source in sources.items():
             (self.left / path).write_text(source, encoding="utf-8")
