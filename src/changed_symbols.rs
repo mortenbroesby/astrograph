@@ -119,6 +119,38 @@ fn compare<'a>(before: &'a Snapshot<'_>, after: &'a Snapshot<'_>) -> (Vec<Change
     (changes, ambiguous)
 }
 
+fn change_row(
+    path: &Path,
+    before: &Snapshot<'_>,
+    after: &Snapshot<'_>,
+    change: Change<'_>,
+) -> Value {
+    json!({
+        "kind":change.kind, "name":change.symbol.name, "owner":change.symbol.owner,
+        "symbol_kind":change.symbol.kind,
+        "before":change.before.map(|span| before.evidence(path, span, "before")),
+        "after":change.after.map(|span| after.evidence(path, span, "after")),
+    })
+}
+
+pub(crate) fn compare_sources(
+    root: &Path,
+    path: &Path,
+    before: &str,
+    after: &str,
+) -> Result<(Vec<Value>, bool), String> {
+    let before = Snapshot::new(root, path, before)?;
+    let after = Snapshot::new(root, path, after)?;
+    let (changes, ambiguous) = compare(&before, &after);
+    Ok((
+        changes
+            .into_iter()
+            .map(|change| change_row(path, &before, &after, change))
+            .collect(),
+        ambiguous,
+    ))
+}
+
 fn render(value: &Value, mcp: bool) -> Value {
     if mcp {
         json!({"content":[{"type":"text","text":value.to_string()}]})
@@ -127,7 +159,12 @@ fn render(value: &Value, mcp: bool) -> Value {
     }
 }
 
-fn bounded(mut value: Value, rows: impl Iterator<Item = Value>, budget: usize, mcp: bool) -> Value {
+pub(crate) fn bounded(
+    mut value: Value,
+    rows: impl Iterator<Item = Value>,
+    budget: usize,
+    mcp: bool,
+) -> Value {
     let mut used = render(&value, mcp).to_string().len();
     let mut prefix = Vec::new();
     let mut truncated = false;
@@ -209,14 +246,9 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
     if ambiguous {
         value["ambiguous_pairing"] = json!(true);
     }
-    let rows = changes.into_iter().map(|change| {
-        json!({
-            "kind":change.kind, "name":change.symbol.name, "owner":change.symbol.owner,
-            "symbol_kind":change.symbol.kind,
-            "before":change.before.map(|span| before.evidence(&path, span, "before")),
-            "after":change.after.map(|span| after.evidence(&path, span, "after")),
-        })
-    });
+    let rows = changes
+        .into_iter()
+        .map(|change| change_row(&path, &before, &after, change));
     let result = bounded(value, rows, budget, mcp);
     if search::read_source(root, &path).as_deref() != Some(&live) {
         return Err("current source changed during changed-symbol comparison; retry".into());

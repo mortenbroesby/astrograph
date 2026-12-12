@@ -14,11 +14,14 @@ fn git_command(root: &Path) -> Command {
     command
         .arg("-C")
         .arg(root)
+        .args(["-c", "core.fsmonitor=false"])
         .env_remove("GIT_DIR")
         .env_remove("GIT_COMMON_DIR")
         .env_remove("GIT_WORK_TREE")
+        .env_remove("GIT_INDEX_FILE")
         .env_remove("GIT_OBJECT_DIRECTORY")
         .env_remove("GIT_ALTERNATE_OBJECT_DIRECTORIES")
+        .env("GIT_OPTIONAL_LOCKS", "0")
         .env("GIT_NO_REPLACE_OBJECTS", "1")
         .env("GIT_NO_LAZY_FETCH", "1");
     command
@@ -37,16 +40,23 @@ fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
 }
 
 pub(crate) fn paths_at(root: &Path, revision: &str) -> Option<String> {
-    const MAX_TREE_BYTES: u64 = 1024 * 1024;
-    let mut child = git_command(root)
-        .args([
+    git_paths(
+        root,
+        &[
             "ls-tree",
             "-r",
             "--full-tree",
             "--name-only",
             "-z",
             revision,
-        ])
+        ],
+    )
+}
+
+pub(crate) fn git_paths(root: &Path, args: &[&str]) -> Option<String> {
+    const MAX_PATH_BYTES: u64 = 1024 * 1024;
+    let mut child = git_command(root)
+        .args(args)
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
@@ -56,9 +66,9 @@ pub(crate) fn paths_at(root: &Path, revision: &str) -> Option<String> {
         .stdout
         .take()
         .expect("piped git stdout")
-        .take(MAX_TREE_BYTES + 1)
+        .take(MAX_PATH_BYTES + 1)
         .read_to_end(&mut bytes);
-    if result.is_err() || bytes.len() as u64 > MAX_TREE_BYTES {
+    if result.is_err() || bytes.len() as u64 > MAX_PATH_BYTES {
         let _ = child.kill();
         let _ = child.wait();
         return None;
@@ -67,7 +77,7 @@ pub(crate) fn paths_at(root: &Path, revision: &str) -> Option<String> {
     String::from_utf8(bytes).ok()
 }
 
-fn pin(root: &Path) -> Result<String, String> {
+pub(crate) fn revision(root: &Path) -> Result<String, String> {
     let top = git(root, &["rev-parse", "--show-toplevel"])?;
     if std::str::from_utf8(top.strip_suffix(b"\n").unwrap_or(&top))
         .ok()
@@ -91,7 +101,7 @@ pub(crate) fn read(root: &Path, path: &Path) -> Result<(String, String), String>
     {
         return Err("path must be checkout-relative".into());
     }
-    let revision = pin(root)?;
+    let revision = revision(root)?;
     let source = read_at(root, &revision, path)?
         .ok_or("committed source is missing or is not a regular file")?;
     Ok((revision, source))

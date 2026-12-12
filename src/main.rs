@@ -1,4 +1,5 @@
 mod call_hierarchy;
+use call_hierarchy::verified_call_path::call_impact::change_impact;
 mod changed_symbols;
 mod committed_source;
 mod compiler_references;
@@ -45,6 +46,7 @@ fn main() -> ExitCode {
                 | "compare-call-chain"
                 | "changed-symbols"
                 | "find-call-impact"
+                | "compare-change-impact"
                 | "direct-callees"
                 | "prepare-index"),
             ),

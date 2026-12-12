@@ -280,3 +280,18 @@ Coordinate-only movement is unchanged. Changed duplicate owner/name groups are
 withheld and reported through partial source coverage; oversized declaration excerpts
 retain coordinates and report `excerpt_omitted`. The whole response, including
 the MCP envelope, is bounded by `max_result_bytes` and whole rows are retained.
+
+### Comparing multi-file change impact
+
+`compare-change-impact` (MCP `compare_change_impact`) discovers eligible Git-visible
+JS/TS paths changed from one pinned local `HEAD`. Each changed named function includes
+exact before and after declaration evidence and verified direct or second-hop caller
+routes for each available side. Verified routes cover same-file calls, supported
+immutable aliases, and explicit relative named imports. Each version uses its own
+source and resolver inputs. The comparison accepts up to 256 distinct JS/TS paths across
+its inventories, visits fewer than 4,096 live traversal entries, and reads up to
+16 MiB of source per version.
+Unsupported, unavailable, ambiguous, or
+response-bounded evidence is reported as partial and unverified routes are omitted.
+`max_depth` accepts 1 or 2, and `max_result_bytes` bounds the complete serialized
+response including the MCP envelope.

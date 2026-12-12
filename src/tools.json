@@ -534,5 +534,25 @@
       "required": ["repo", "path"],
       "additionalProperties": false
     }
+  },
+  {
+    "name": "compare_change_impact",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "openWorldHint": false,
+      "idempotentHint": true
+    },
+    "description": "Report changed named JS/TS functions since local HEAD with exact before/after declarations and verified caller routes up to two hops. Coverage may be partial.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "repo": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "max_depth": {"type": "integer", "minimum": 1, "maximum": 2, "default": 2},
+        "max_result_bytes": {"type": "integer", "minimum": 320, "maximum": 4294967295, "default": 16384}
+      },
+      "required": ["repo"],
+      "additionalProperties": false
+    }
   }
 ]
