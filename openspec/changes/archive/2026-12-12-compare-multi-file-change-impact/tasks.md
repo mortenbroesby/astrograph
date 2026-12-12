@@ -61,7 +61,57 @@ python3 -B rust/tests/worktrees.py /tmp/astrograph-impact-install/bin/astrograph
 
 [The baseline](baseline.json) retains base source, worktree edits, source
 hashes, comparator revisions and expected routes for all three variants.
-Reconstruct each worktree from its pinned before revision and working
-changes, then run `compare-change-impact --root CHECKOUT` and MCP
-`compare_change_impact` with that root. Compare exact route and source evidence
-in both result versions with the baseline labels.
+Recreate source-equivalent worktrees from those bytes. The original
+temporary revision identifies the recorded observation. This replay creates
+a fresh pinned HEAD with the same source.
+
+```sh
+baseline=openspec/changes/archive/2026-12-12-compare-multi-file-change-impact/baseline.json
+fixture=$(mktemp -d)
+python3 -B - "$baseline" "$fixture" <<'PYTHON'
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+baseline = json.loads(Path(sys.argv[1]).read_text())
+fixture = Path(sys.argv[2]).resolve()
+base = fixture / "base"
+base.mkdir()
+
+def git(*args):
+    env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+    subprocess.run(["git", "-C", base, "-c", "core.hooksPath=/dev/null", *args],
+                   check=True, env=env)
+
+def write(root, sources):
+    for path, source in sources.items():
+        dest = root / path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(source.encode("utf-8"))
+
+def verify(root, hashes):
+    for path, digest in hashes.items():
+        assert hashlib.sha256((root / path).read_bytes()).hexdigest() == digest, path
+
+git("init", "--quiet")
+write(base, baseline["base_sources"])
+verify(base, baseline["base_sha256"])
+git("add", "--", *baseline["base_sources"])
+git("-c", "user.name=Astrograph Fixture", "-c", "user.email=fixture@example.invalid",
+    "-c", "commit.gpgSign=false", "commit", "--quiet", "-m", "Pin impact sources")
+for name, variant in baseline["cases"].items():
+    checkout = fixture / name
+    git("worktree", "add", "--quiet", "--detach", checkout, "HEAD")
+    write(checkout, variant["working_changes"])
+    verify(checkout, variant["sha256"])
+PYTHON
+```
+
+Run `compare-change-impact --root "$fixture/removed_route"` and MCP
+`compare_change_impact` with that root. Repeat for `two_changed_files` and
+`replaced_tax_function`. Compare the versioned callers, call-site paths and
+lines with the labels in the respective baseline cases. The response's
+`before_revision` must match the reconstructed checkout's HEAD.
