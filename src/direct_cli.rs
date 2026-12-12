@@ -174,12 +174,21 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
         return Err("invalid value for --limit: must be 1–10 for search or occurrences".into());
     }
     let limit = limit.map(|value| value as usize);
-    let root = root
-        .canonicalize()
-        .map_err(|e| format!("opening checkout {}: {e}", root.display()))?;
-    if !root.is_dir() {
-        return Err(format!("checkout is not a directory: {}", root.display()));
-    }
+    let inventory_only = matches!(command, Retrieval::ListPrepared);
+    let root = if inventory_only {
+        // Inventory discovery is deliberately independent of the selected
+        // checkout. This also lets a caller report a registered root after it
+        // has been removed or replaced.
+        root
+    } else {
+        let root = root
+            .canonicalize()
+            .map_err(|e| format!("opening checkout {}: {e}", root.display()))?;
+        if !root.is_dir() {
+            return Err(format!("checkout is not a directory: {}", root.display()));
+        }
+        root
+    };
     let mut warmup = search::Warmup::default();
     let value = match command {
         Retrieval::PrepareIndex => {
