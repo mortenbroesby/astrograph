@@ -15,6 +15,7 @@
 
 ## 3. Deliver
 
-- [ ] Obtain independent exact-head review, required CI and merged replay.
+- [ ] Independently verify the locked installed candidate and required CI on the exact head.
+- [ ] Install the locked build from the actual merged revision and replay the same-checkout positive, label-swap negative and replacement controls.
 - [ ] Archive the supported scope in the existing parity inventory and keep
   scoped invalidation and GitHub URL intake tracked for follow-on delivery.
