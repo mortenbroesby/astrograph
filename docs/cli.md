@@ -137,7 +137,8 @@ for references. Direct caller lookup remains a separate operation.
 
 `find-implementations PATH NAME --prepared RECORD` and MCP
 `find_implementations` resolve direct C# class implementations of one current
-interface in the selected prepared project. The compiler relationship is
+interface in the selected prepared project. Set MCP `repo` to an absolute
+path identifying the server's active checkout. The compiler relationship is
 reversed from the implementing symbol and is accepted only when the current
 class has the exact interface occurrence in its explicit base list. Results
 include the interface declaration, class declaration, base-list occurrence,

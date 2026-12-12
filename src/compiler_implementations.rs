@@ -241,6 +241,17 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
     {
         return Err("unknown implementation argument".into());
     }
+    let repo = args["repo"]
+        .as_str()
+        .filter(|value| !value.is_empty() && value.len() <= 4096)
+        .ok_or("expected repo")?;
+    let repo = Path::new(repo);
+    let active = root
+        .canonicalize()
+        .map_err(|_| "cannot identify active checkout")?;
+    if !repo.is_absolute() || repo.canonicalize().ok().as_deref() != Some(active.as_path()) {
+        return Err("repo must identify the active checkout by absolute path".into());
+    }
     let budget = args
         .get("max_result_bytes")
         .map(|value| {
@@ -257,7 +268,7 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
     let prep = args["prepared"]
         .as_str()
         .ok_or("expected preparation path")?;
-    let value = retrieve(root, symbol, prep).unwrap_or_else(unavailable);
+    let value = retrieve(&active, symbol, prep).unwrap_or_else(unavailable);
     Ok(bound(value, budget, mcp))
 }
 fn bound(mut value: Value, budget: usize, mcp: bool) -> Value {

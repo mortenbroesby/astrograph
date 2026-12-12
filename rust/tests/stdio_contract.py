@@ -436,5 +436,37 @@ def check_contract(binary):
     print("Verified bounded C# declarations through CLI and MCP")
 
 
+def check_csharp_implementation_checkout(binary, root):
+    active = root / "active"
+    sibling = root / "sibling"
+    active.mkdir()
+    sibling.mkdir()
+    alias = root / "alias"
+    alias.symlink_to(active, target_is_directory=True)
+    arguments = dict(
+        symbol_id="Interface.cs::IExample#interface",
+        prepared=str(root / "absent-preparation.json"),
+    )
+    with session(binary, active) as client:
+        client.initialize("2025-06-18")
+        for repo, reason in [
+            ({}, "expected repo"),
+            ({"repo": None}, "expected repo"),
+            ({"repo": str(sibling)}, "repo must identify the active checkout by absolute path"),
+            ({"repo": "active"}, "repo must identify the active checkout by absolute path"),
+        ]:
+            response = client.tool("find_implementations", **arguments, **repo)
+            assert response["error"] == {"code": -32602, "message": reason}, response
+        for repo in [active, alias]:
+            response = client.tool("find_implementations", **arguments, repo=str(repo))
+            result = json.loads(response["result"]["content"][0]["text"])
+            assert result["coverage"] == "unavailable", result
+            assert result["reason"] == "preparation record is unavailable", result
+
+
 if __name__ == "__main__":
-    check_contract(Path(sys.argv[1]))
+    binary = Path(sys.argv[1]).resolve(strict=True)
+    check_contract(binary)
+    with tempfile.TemporaryDirectory() as directory:
+        check_csharp_implementation_checkout(binary, Path(directory).resolve())
+    print("Verified C# implementation checkout routing through MCP")
