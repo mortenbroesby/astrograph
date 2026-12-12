@@ -6439,7 +6439,7 @@
   },
   {
     "id": "complete-typescript-excerpt-evidence",
-    "status": "approved",
+    "status": "superseded",
     "depends_on": [
       "complete-bounded-conditional-evidence"
     ],
@@ -6489,5 +6489,66 @@
     },
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "preserve-ranked-typescript-search-evidence",
+    "status": "approved",
+    "depends_on": [
+      "complete-bounded-conditional-evidence"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Open complete current TypeScript source evidence in the already ranked file",
+      "observed_gap": "Two pinned Zustand queries rank the right file first but return an incomplete call or an overload signature. The earlier conditional delivery also left its separate multiline TypeScript seam open. Independent review of #672 also found that fuller excerpts can evict previously fitting ranked hits and that stripping whitespace can fuse separate source tokens.",
+      "developer_benefit": "Read the complete initialization or actual function body within the same result and byte limits.",
+      "priority": "Frontend-first within-file evidence completeness through existing search. The prepared C# implementation path is deferred."
+    },
+    "goal": "Complete the bounded overlapping call and contiguous overload implementation evidenced by the approved TypeScript excerpt cases.",
+    "acceptance": [
+      "Recover both held-out Zustand misses and the archived multiline expression through CLI and MCP. Preserve the two held-out positives, the archived literal and Python controls, ranked paths, exact coordinates, three-hit and 4000-byte limits. Record matched jCodeMunch direct and follow-up scope without claiming overall agent effectiveness.",
+      "Verify exact evidence in both original and CRLF/Unicode edited linked checkouts with a shared cache and scan-only operation. Preserve fallback for unrelated, nested, ambiguous, malformed or oversized local syntax and reject mutated coordinates. Leave existing ranking and tool definitions unchanged.",
+      "Under the actual CLI and MCP response encoding, preserve the original ranked prefix whenever fuller evidence would evict a previously fitting row. Replay the 1600-byte CLI and 1000/3300-byte MCP overload cases from independent review, plus 4000-byte recovery. Preserve query token boundaries on both sides and reject false completion for copy(typeofvalue, against copy(typeof value,.",
+      "Pass independent exact-head verification on the locked installed candidate and successful hosted CI. Record the before/after source and response bytes, including unresolved cases."
+    ],
+    "specs": [
+      "openspec/changes/complete-typescript-excerpt-evidence/proposal.md",
+      "openspec/changes/complete-typescript-excerpt-evidence/design.md",
+      "openspec/changes/complete-typescript-excerpt-evidence/tasks.md",
+      "openspec/changes/complete-typescript-excerpt-evidence/baseline.json",
+      "openspec/changes/complete-typescript-excerpt-evidence/specs/typescript-excerpt-evidence/spec.md"
+    ],
+    "write_roots": [
+      "src/search.rs",
+      "src/declarations.rs",
+      "src/declarations/registered.rs",
+      "src/response.rs"
+    ],
+    "prerequisites": {
+      "implementer": {
+        "executables": [
+          "cargo",
+          "rustc",
+          "python3"
+        ]
+      },
+      "verifier": {
+        "executables": [
+          "git",
+          "python3"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/replay-review/candidate-install/bin/astrograph"
+        ]
+      }
+    },
+    "max_attempts": 3,
+    "attempt_seconds": 1800,
+    "supersedes": {
+      "task": "complete-typescript-excerpt-evidence",
+      "claim": "cfd4a9ff11f94117b605e8240b229e7f",
+      "candidate": "8045734e50aaa85a61f481fec082cb07cd522f19",
+      "pr": 672
+    }
   }
 ]
