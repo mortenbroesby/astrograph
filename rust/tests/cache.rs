@@ -73,10 +73,23 @@ fn lists_a_prepared_checkout_after_a_fresh_process() -> Result<(), Box<dyn std::
         "export function price() { return 2; }\n",
     )?;
 
+    let empty = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+        .args(["list-prepared"])
+        .current_dir(&tmp)
+        .env("ASTROGRAPH_NO_CACHE", "0")
+        .env("ASTROGRAPH_CACHE_DIR", &cache)
+        .output()?;
+    assert!(empty.status.success());
+    let empty: Value = serde_json::from_slice(&empty.stdout)?;
+    assert_eq!(empty["status"], "complete");
+    assert_eq!(empty["roots"], json!([]));
+    assert_eq!(fs::read_dir(&cache)?.count(), 0);
+
     let prepared = prepare(&root, &cache)?;
     assert_eq!(prepared["status"], "complete");
     let listed = Command::new(env!("CARGO_BIN_EXE_astrograph"))
-        .args(["list-prepared"])
+        .args(["list-prepared", "--max-result-bytes", "320"])
+        .current_dir(&tmp)
         .env("ASTROGRAPH_NO_CACHE", "0")
         .env("ASTROGRAPH_CACHE_DIR", &cache)
         .output()?;
@@ -85,6 +98,7 @@ fn lists_a_prepared_checkout_after_a_fresh_process() -> Result<(), Box<dyn std::
         "{}",
         String::from_utf8_lossy(&listed.stderr)
     );
+    assert!(listed.stdout.trim_ascii_end().len() <= 320);
     let listed: Value = serde_json::from_slice(&listed.stdout)?;
     assert_eq!(listed["status"], "complete");
     assert_eq!(

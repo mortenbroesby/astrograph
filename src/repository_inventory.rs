@@ -1,4 +1,4 @@
-use crate::index;
+use crate::{index, response};
 use rusqlite::params;
 use serde_json::{Value, json};
 use std::fs;
@@ -6,7 +6,10 @@ use std::fs;
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 
-pub(crate) const MAX_ROOTS: usize = 100;
+const MAX_ROOTS: usize = 100;
+const MAX_ROOT_BYTES: usize = 4096;
+const DEFAULT_RESULT_BYTES: u32 = 16384;
+const MAX_RESULT_BYTES: u32 = 1024 * 1024;
 
 #[derive(Clone, Copy)]
 pub(crate) struct Preparation {
@@ -40,7 +43,10 @@ pub(crate) fn capture(path: &Path) -> Option<PreparedRoot> {
     if !metadata.is_dir() {
         return None;
     }
-    let root = path.to_str()?.to_owned();
+    let root = path
+        .to_str()
+        .filter(|root| root.len() <= MAX_ROOT_BYTES)?
+        .to_owned();
     let mut identity = metadata_identity(&metadata)?;
     match fs::metadata(path.join(".git")) {
         Ok(git) => {
@@ -60,7 +66,7 @@ pub(crate) fn record(captured: &PreparedRoot, preparation: Preparation) -> bool 
     }
     // Persist the original identity even when the path changes after this
     // check. A subsequent listing will then mark the old preparation unavailable.
-    let Some(db) = index::open_inventory(root, true) else {
+    let Some(db) = index::register_inventory(root) else {
         return false;
     };
     db.execute(
@@ -80,24 +86,37 @@ pub(crate) fn record(captured: &PreparedRoot, preparation: Preparation) -> bool 
     .is_ok()
 }
 
-pub(crate) fn list(root_for_cache: &Path) -> Value {
+fn unavailable(reason: &str) -> Value {
+    json!({"status":"unavailable","reason":reason,"roots":[],"omitted_at_least":0})
+}
+
+fn inventory(roots: Vec<Value>, omitted: usize) -> Value {
+    json!({"status":if omitted == 0 {"complete"} else {"partial"},"roots":roots,"omitted_at_least":omitted})
+}
+
+pub(crate) fn list(budget: Option<u32>) -> Value {
     if !index::enabled() {
-        return json!({"status":"unavailable","reason":"cache disabled","roots":[],"omitted_at_least":0});
+        return unavailable("cache disabled");
     }
-    let Some(db) = index::open_inventory(root_for_cache, false) else {
-        return json!({"status":"unavailable","reason":"cache storage unavailable","roots":[],"omitted_at_least":0});
+    let db = match index::read_inventory() {
+        Ok(Some(db)) => db,
+        Ok(None) => return inventory(Vec::new(), 0),
+        Err(()) => return unavailable("cache storage unavailable"),
     };
+    let budget = budget.unwrap_or(DEFAULT_RESULT_BYTES).min(MAX_RESULT_BYTES) as usize;
     let mut statement = match db.prepare(
-        "SELECT root, identity, status, source_coverage, reused, written, unprepared
-         FROM prepared_roots ORDER BY root LIMIT ?",
+        "SELECT CASE WHEN length(CAST(root AS BLOB)) <= ?2 THEN root END,
+                CASE WHEN length(CAST(identity AS BLOB)) <= 256 THEN identity END,
+                CASE WHEN status IN ('complete', 'partial') THEN status END,
+                CASE WHEN source_coverage IN ('complete', 'partial') THEN source_coverage END,
+                reused, written, unprepared
+         FROM prepared_roots ORDER BY root LIMIT ?1",
     ) {
         Ok(statement) => statement,
-        Err(_) => {
-            return json!({"status":"unavailable","reason":"cache storage unavailable","roots":[],"omitted_at_least":0});
-        }
+        Err(_) => return unavailable("cache storage unavailable"),
     };
     let rows = statement
-        .query_map([MAX_ROOTS as i64 + 1], |row| {
+        .query_map([MAX_ROOTS as i64 + 1, MAX_ROOT_BYTES as i64], |row| {
             Ok((
                 row.get::<_, String>(0)?,
                 row.get::<_, String>(1)?,
@@ -110,22 +129,26 @@ pub(crate) fn list(root_for_cache: &Path) -> Value {
         })
         .ok();
     let Some(rows) = rows else {
-        return json!({"status":"unavailable","reason":"cache storage unavailable","roots":[],"omitted_at_least":0});
+        return unavailable("cache storage unavailable");
     };
     let mut roots = Vec::new();
     let mut total = 0usize;
+    // Reserve room for the longest status and omission count. Each additional
+    // row includes its JSON escaping and the separator between rows.
+    let mut used =
+        inventory(Vec::new(), 0).to_string().len() + (MAX_ROOTS + 1).to_string().len() - 1;
     for row in rows {
         let Ok(row) = row else {
-            return json!({"status":"unavailable","reason":"cache storage unavailable","roots":[],"omitted_at_least":0});
+            return unavailable("cache storage unavailable");
         };
         total += 1;
-        if roots.len() >= MAX_ROOTS {
+        if total > MAX_ROOTS || total != roots.len() + 1 {
             continue;
         }
         let (root, stored_identity, recorded_status, coverage, reused, written, unprepared) = row;
         let available = capture(Path::new(&root))
             .is_some_and(|current| current.root == root && current.identity == stored_identity);
-        roots.push(json!({
+        let row = json!({
             "root": root,
             "status": if available { recorded_status } else { "unavailable".to_owned() },
             "source_coverage": if available { coverage.as_str() } else { "partial" },
@@ -133,10 +156,15 @@ pub(crate) fn list(root_for_cache: &Path) -> Value {
             "reused": reused,
             "written": written,
             "unprepared": unprepared,
-        }));
+        });
+        let bytes = response::outline_row_bytes(&row, false) + usize::from(!roots.is_empty());
+        if used + bytes <= budget {
+            used += bytes;
+            roots.push(row);
+        }
     }
-    let omitted = total.saturating_sub(roots.len());
-    json!({"status":if omitted == 0 {"complete"} else {"partial"},"roots":roots,"omitted_at_least":omitted})
+    let omitted = total - roots.len();
+    inventory(roots, omitted)
 }
 
 #[cfg(all(test, unix))]

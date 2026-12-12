@@ -189,10 +189,10 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
             crate::prepare_index::run(&root)?
         }
         Retrieval::ListPrepared => {
-            if limit.is_some() || budget.is_some() {
-                return Err("--limit and --max-result-bytes do not apply to list-prepared".into());
+            if limit.is_some() {
+                return Err("--limit does not apply to list-prepared".into());
             }
-            crate::repository_inventory::list(&root)
+            crate::repository_inventory::list(budget)
         }
         Retrieval::Search {
             query,
