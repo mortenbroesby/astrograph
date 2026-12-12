@@ -6105,11 +6105,11 @@
       "Verify independently on the exact candidate and replay the installed merged build. Keep scoped invalidation, MCP-only inventory and direct GitHub URL intake visible in the existing parity records."
     ],
     "specs": [
-      "openspec/changes/list-prepared-local-checkouts/proposal.md",
-      "openspec/changes/list-prepared-local-checkouts/design.md",
-      "openspec/changes/list-prepared-local-checkouts/tasks.md",
-      "openspec/changes/list-prepared-local-checkouts/baseline.json",
-      "openspec/changes/list-prepared-local-checkouts/specs/local-index/spec.md"
+      "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/proposal.md",
+      "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/design.md",
+      "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/tasks.md",
+      "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/baseline.json",
+      "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/specs/local-index/spec.md"
     ],
     "write_roots": [
       "src/main.rs",
@@ -6162,11 +6162,11 @@
       "Independently verify the exact locked and installed candidate using both public adapters, the prepared read-only fixture and the same-source comparator. Validate hosted CI, real home discovery, birth time identity, and the counterexamples."
     ],
     "specs": [
-      "openspec/changes/list-prepared-local-checkouts/proposal.md",
-      "openspec/changes/list-prepared-local-checkouts/design.md",
-      "openspec/changes/list-prepared-local-checkouts/tasks.md",
-      "openspec/changes/list-prepared-local-checkouts/baseline.json",
-      "openspec/changes/list-prepared-local-checkouts/specs/local-index/spec.md"
+      "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/proposal.md",
+      "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/design.md",
+      "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/tasks.md",
+      "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/baseline.json",
+      "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/specs/local-index/spec.md"
     ],
     "write_roots": [
       "src/main.rs",
@@ -6229,11 +6229,11 @@
       "Independently verify the exact locked and installed candidate through both public adapters and verify successful hosted CI. From the home directory reopen the live registry. With device and inode held constant, the negative control must report the stale birth-time identity as unavailable and nonselectable. Validate the exact pinned comparator response against both source labels."
     ],
     "specs": [
-      "openspec/changes/list-prepared-local-checkouts/proposal.md",
-      "openspec/changes/list-prepared-local-checkouts/design.md",
-      "openspec/changes/list-prepared-local-checkouts/tasks.md",
-      "openspec/changes/list-prepared-local-checkouts/baseline.json",
-      "openspec/changes/list-prepared-local-checkouts/specs/local-index/spec.md"
+      "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/proposal.md",
+      "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/design.md",
+      "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/tasks.md",
+      "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/baseline.json",
+      "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/specs/local-index/spec.md"
     ],
     "write_roots": [
       "src/main.rs",
@@ -6278,5 +6278,68 @@
       "candidate": "7f6f4fa7cabf629d83e948c1717b83d6e90e0298",
       "pr": 662
     }
+  },
+  {
+    "id": "reset-prepared-checkout-cache",
+    "status": "approved",
+    "depends_on": [
+      "qualify-prepared-local-checkout-inventory"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Invalidate and refresh one registered checkout while preserving sibling reuse",
+      "observed_gap": "Current manual cache reset removes shared records. It makes the untouched checkout rebuild and allows earlier in-flight work to repopulate the reset store.",
+      "developer_benefit": "Start a fresh checkout index without clearing a sibling’s warm records or trusting pending pre-reset work.",
+      "priority": "P1 repository lifecycle and feature-set parity under #174 and #458."
+    },
+    "goal": "Deliver explicit local cache invalidation for an exact currently registered checkout, and verify targeted refresh and generation isolation across CLI and MCP.",
+    "acceptance": [
+      "Reset one canonical current prepared checkout after a same-size edit. Its next preparation must rebuild under the new scope. Preserve the sibling's inventory and prove its pinned lexical and declaration queries remain warm. Verify fresh exact CLI and MCP source bytes and ranges on both sides.",
+      "Fence cache and registration publications retained by a query or preparation started before the reset. Exercise the delayed-output control, overlapping preparation, repeat reset and a moved or replaced checkout identity. Preserve live source verification.",
+      "Unavailable, disabled or stale selections must return explicit status and preserve all other registrations and cache scopes. Preserve existing tool discovery bounds and ordinary explicit root selection.",
+      "Independently verify the installed exact candidate and its hosted CI before integration. Keep parity claims limited to the supported local workflow, with the separate post-integration replay required by the OpenSpec delivery task."
+    ],
+    "specs": [
+      "openspec/changes/reset-prepared-checkout-cache/proposal.md",
+      "openspec/changes/reset-prepared-checkout-cache/design.md",
+      "openspec/changes/reset-prepared-checkout-cache/tasks.md",
+      "openspec/changes/reset-prepared-checkout-cache/baseline.json",
+      "openspec/changes/reset-prepared-checkout-cache/specs/local-index/spec.md"
+    ],
+    "write_roots": [
+      "src/main.rs",
+      "src/direct_cli.rs",
+      "src/index.rs",
+      "src/repository_inventory.rs",
+      "src/prepare_index.rs",
+      "src/search.rs",
+      "src/declarations.rs",
+      "src/mcp.rs",
+      "rust/tests/cache.rs",
+      "rust/tests/worktrees.py",
+      "docs/cli.md",
+      "docs/local-index.md"
+    ],
+    "prerequisites": {
+      "implementer": {
+        "executables": [
+          "cargo",
+          "rustc",
+          "python3"
+        ]
+      },
+      "verifier": {
+        "executables": [
+          "git",
+          "python3"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/replay-review/candidate-install/bin/astrograph"
+        ]
+      }
+    },
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
