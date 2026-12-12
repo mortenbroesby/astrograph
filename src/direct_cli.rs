@@ -23,6 +23,7 @@ Usage: astrograph COMMAND [OPTIONS]
   outline-directory PATH        Browse declarations or layout under a directory (root: .)
   read-source PATH FIRST LAST   Read exact source lines by inclusive range (optional --include GLOB)
   prepare-index                 Prepare current JavaScript, TypeScript, C# and Python declaration records
+  list-prepared                 List explicitly prepared local checkout roots
   serve --root ABS              Start the MCP stdio server
   --version                     Print the version
 
@@ -136,6 +137,8 @@ enum Retrieval {
         view: String,
     },
     PrepareIndex,
+    #[command(name = "list-prepared")]
+    ListPrepared,
     ReadSource {
         path: PathBuf,
         first: usize,
@@ -184,6 +187,12 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
                 return Err("--limit and --max-result-bytes do not apply to prepare-index".into());
             }
             crate::prepare_index::run(&root)?
+        }
+        Retrieval::ListPrepared => {
+            if limit.is_some() {
+                return Err("--limit does not apply to list-prepared".into());
+            }
+            crate::repository_inventory::list(budget)
         }
         Retrieval::Search {
             query,
