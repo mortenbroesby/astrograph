@@ -30,7 +30,7 @@ fn default_directory() -> Option<PathBuf> {
     None
 }
 
-fn cache_directory(root: &Path, write: bool) -> Option<PathBuf> {
+fn cache_directory(root: Option<&Path>, write: bool) -> Option<PathBuf> {
     if !enabled() {
         return None;
     }
@@ -42,8 +42,12 @@ fn cache_directory(root: &Path, write: bool) -> Option<PathBuf> {
     if !directory.is_absolute() || directory.components().any(|c| c == Component::ParentDir) {
         return None;
     }
-    let root = root.canonicalize().ok()?;
-    if directory.starts_with(&root) {
+    let root = match root {
+        Some(root) => Some(root.canonicalize().ok()?),
+        None => None,
+    };
+    let inside_checkout = |path: &Path| root.as_ref().is_some_and(|root| path.starts_with(root));
+    if inside_checkout(&directory) {
         return None;
     }
     // Resolve existing ancestors before creating a missing directory. A symlink
@@ -58,12 +62,12 @@ fn cache_directory(root: &Path, write: bool) -> Option<PathBuf> {
         ancestor = ancestor.parent()?;
     }
     let mut resolved = ancestor.canonicalize().ok()?;
-    if !resolved.is_dir() || resolved.starts_with(&root) {
+    if !resolved.is_dir() || inside_checkout(&resolved) {
         return None;
     }
     for name in missing.into_iter().rev() {
         resolved.push(name);
-        if resolved.starts_with(&root) {
+        if inside_checkout(&resolved) {
             return None;
         }
         #[cfg(unix)]
@@ -93,6 +97,42 @@ fn cache_directory(root: &Path, write: bool) -> Option<PathBuf> {
     Some(resolved)
 }
 
+const INVENTORY_FILE: &str = "inventory-v1.sqlite3";
+
+pub(crate) fn register_inventory(root: &Path) -> Option<Connection> {
+    let dir = cache_directory(Some(root), true)?;
+    let flags = OpenFlags::SQLITE_OPEN_READ_WRITE
+        | OpenFlags::SQLITE_OPEN_CREATE
+        | OpenFlags::SQLITE_OPEN_NOFOLLOW;
+    let db = Connection::open_with_flags(dir.join(INVENTORY_FILE), flags).ok()?;
+    db.busy_timeout(Duration::ZERO).ok()?;
+    db.execute_batch(
+        "CREATE TABLE IF NOT EXISTS prepared_roots
+         (root TEXT PRIMARY KEY, identity TEXT NOT NULL, status TEXT NOT NULL,
+          source_coverage TEXT NOT NULL, reused INTEGER NOT NULL,
+          written INTEGER NOT NULL, unprepared INTEGER NOT NULL) WITHOUT ROWID;",
+    )
+    .ok()?;
+    Some(db)
+}
+
+pub(crate) fn read_inventory() -> Result<Option<Connection>, ()> {
+    // Listing a user's inventory is independent of the current source checkout.
+    let path = cache_directory(None, false).ok_or(())?.join(INVENTORY_FILE);
+    match path.symlink_metadata() {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Ok(metadata) if metadata.is_file() => (),
+        _ => return Err(()),
+    }
+    let db = Connection::open_with_flags(
+        path,
+        OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NOFOLLOW,
+    )
+    .map_err(|_| ())?;
+    db.busy_timeout(Duration::ZERO).map_err(|_| ())?;
+    Ok(Some(db))
+}
+
 pub(crate) struct Index {
     db: Connection,
     namespace: blake3::Hasher,
@@ -109,7 +149,7 @@ impl Index {
     }
 
     fn connect(root: &Path, lexical: bool, write: bool) -> Option<Self> {
-        let dir = cache_directory(root, write)?;
+        let dir = cache_directory(Some(root), write)?;
         let flags = if write {
             OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_CREATE
         } else {

@@ -1,4 +1,4 @@
-use crate::{declarations, index, search, walker};
+use crate::{declarations, index, repository_inventory, search, walker};
 use serde_json::json;
 use std::path::Path;
 
@@ -16,6 +16,7 @@ pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
             json!({"status":"unavailable","source_coverage":"partial","reason":"cache storage unavailable","reused":0,"written":0,"unprepared":0}),
         );
     };
+    let captured = repository_inventory::capture(root);
     let (paths, mut partial) = walker::discover_bounded(root, MAX_ENTRIES)
         .map_err(|error| format!("preparing declaration index: {error}"))?;
     let mut bytes = 0;
@@ -47,7 +48,22 @@ pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
             }
         }
     }
-    Ok(
-        json!({"status":if partial {"partial"} else {"complete"},"source_coverage":if partial {"partial"} else {"complete"},"reused":reused,"written":written,"unprepared":unprepared}),
-    )
+    let preparation = repository_inventory::Preparation {
+        status: if partial { "partial" } else { "complete" },
+        source_coverage: if partial { "partial" } else { "complete" },
+        reused,
+        written,
+        unprepared,
+    };
+    let registered = captured
+        .as_ref()
+        .is_some_and(|root| repository_inventory::record(root, preparation));
+    Ok(json!({
+        "status": preparation.status,
+        "source_coverage": preparation.source_coverage,
+        "reused": reused,
+        "written": written,
+        "unprepared": unprepared,
+        "inventory": if registered { "recorded" } else { "unavailable" },
+    }))
 }
