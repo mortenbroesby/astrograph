@@ -543,7 +543,7 @@
       "openWorldHint": false,
       "idempotentHint": true
     },
-    "description": "Compare bounded verified impact for all changed named JavaScript and TypeScript functions between one pinned local HEAD and the active checkout. Reports exact versioned declaration evidence and verified direct or second-hop routes for each available side; unsupported, unavailable and response-bounded evidence is partial.",
+    "description": "Report changed named JS/TS functions since local HEAD with exact before/after declarations and verified caller routes up to two hops. Coverage may be partial.",
     "inputSchema": {
       "type": "object",
       "properties": {
