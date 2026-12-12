@@ -162,14 +162,25 @@ pub(crate) struct Warmup {
     sources: Vec<PendingSource>,
     bytes: usize,
     worker: Option<std::thread::JoinHandle<()>>,
+    generation: Option<crate::repository_inventory::Generation>,
 }
 
 impl Warmup {
+    pub(crate) fn capture_generation(
+        &mut self,
+        root: &Path,
+    ) -> Option<crate::repository_inventory::Generation> {
+        if self.sources.is_empty() {
+            self.generation = crate::repository_inventory::generation(root);
+        }
+        self.generation
+    }
     pub(crate) fn retain(&mut self, size: usize, source: impl FnOnce() -> PendingSource) {
-        if self
-            .worker
-            .as_ref()
-            .is_some_and(|worker| !worker.is_finished())
+        if self.generation.is_none()
+            || self
+                .worker
+                .as_ref()
+                .is_some_and(|worker| !worker.is_finished())
             || self.sources.len() >= 4096
             || self.bytes + size > 8 * 1024 * 1024
         {
@@ -185,15 +196,20 @@ impl Warmup {
         }
         let sources = std::mem::take(&mut self.sources);
         self.bytes = 0;
+        let Some(generation) = self.generation.take() else {
+            return;
+        };
         let root = root.to_owned();
         self.worker = std::thread::Builder::new()
             .name("index-warmup".into())
             .spawn(move || {
                 // Each flushed search has one mode and one bounded batch.
                 let index = match sources.first() {
-                    Some(PendingSource::Lexical(_)) => crate::index::Index::lexical(&root, true),
+                    Some(PendingSource::Lexical(_)) => {
+                        crate::index::Index::lexical(&root, true, generation)
+                    }
                     Some(PendingSource::Declaration { .. } | PendingSource::Extracted { .. }) => {
-                        crate::index::Index::declarations(&root, true)
+                        crate::index::Index::declarations(&root, true, generation)
                     }
                     None => return,
                 };
@@ -917,6 +933,7 @@ pub(crate) fn search(
     include: Option<&GlobMatcher>,
     warmup: &mut Warmup,
 ) -> io::Result<SearchResult> {
+    let generation = warmup.capture_generation(root);
     let diagnostics =
         std::env::var_os("ASTROGRAPH_INDEX_STATS").as_deref() == Some(std::ffi::OsStr::new("1"));
     let started = diagnostics.then(std::time::Instant::now);
@@ -925,9 +942,7 @@ pub(crate) fn search(
     let mut lookup_time = std::time::Duration::ZERO;
     let mut source_bytes = 0usize;
     let enabled = crate::index::enabled();
-    let index = enabled
-        .then(|| crate::index::Index::lexical(root, false))
-        .flatten();
+    let index = generation.and_then(|scope| crate::index::Index::lexical(root, false, scope));
     let mut reused = 0usize;
     let mut scanned = 0usize;
     let mut partial = false;

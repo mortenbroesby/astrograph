@@ -11,12 +11,19 @@ pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
             json!({"status":"unavailable","source_coverage":"partial","reason":"cache disabled","reused":0,"written":0,"unprepared":0}),
         );
     }
-    let Some(db) = index::Index::declarations(root, true) else {
+    let setup = || {
+        let captured = repository_inventory::capture(root)?;
+        // Establish the registry schema before reading a still-unknown scope.
+        index::register_inventory(root)?;
+        let generation = repository_inventory::generation_for(&captured)?;
+        let db = index::Index::declarations(root, true, generation)?;
+        Some((captured, generation, db))
+    };
+    let Some((captured, generation, db)) = setup() else {
         return Ok(
-            json!({"status":"unavailable","source_coverage":"partial","reason":"cache storage unavailable","reused":0,"written":0,"unprepared":0}),
+            json!({"status":"unavailable","source_coverage":"partial","reason":"checkout or cache scope unavailable","reused":0,"written":0,"unprepared":0}),
         );
     };
-    let captured = repository_inventory::capture(root);
     let (paths, mut partial) = walker::discover_bounded(root, MAX_ENTRIES)
         .map_err(|error| format!("preparing declaration index: {error}"))?;
     let mut bytes = 0;
@@ -54,10 +61,9 @@ pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
         reused,
         written,
         unprepared,
+        generation,
     };
-    let registered = captured
-        .as_ref()
-        .is_some_and(|root| repository_inventory::record(root, preparation));
+    let registered = repository_inventory::record(&captured, preparation);
     Ok(json!({
         "status": preparation.status,
         "source_coverage": preparation.source_coverage,
