@@ -140,7 +140,7 @@
       "openWorldHint": false,
       "idempotentHint": true
     },
-    "description": "Compare one bounded, verified same-file or direct relative-import JS/TS call chain from a uniquely selected entry between the committed local HEAD and current source. Reports exact versioned evidence for added, removed and unambiguous return redirects; coordinate-only shifts are unchanged. Baseline identity, current freshness, unsupported analysis and invalid evidence are explicit.",
+    "description": "Compare one bounded, verified JS/TS call chain using same-file calls, one direct relative import, or one literal local workspace export from a uniquely selected entry between the committed local HEAD and current source. Reports exact versioned evidence for added, removed and unambiguous return redirects; coordinate-only shifts are unchanged. Baseline identity, current freshness, unsupported analysis and invalid evidence are explicit.",
     "inputSchema": {
       "type": "object",
       "properties": {

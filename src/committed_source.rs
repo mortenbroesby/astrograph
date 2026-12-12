@@ -2,14 +2,16 @@
 
 use ignore::gitignore::{Gitignore, GitignoreBuilder};
 use std::{
+    io::Read,
     path::{Component, Path, PathBuf},
-    process::Command,
+    process::{Command, Stdio},
 };
 
 const MAX_SOURCE: usize = 512 * 1024;
 
-fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
-    let output = Command::new("git")
+fn git_command(root: &Path) -> Command {
+    let mut command = Command::new("git");
+    command
         .arg("-C")
         .arg(root)
         .env_remove("GIT_DIR")
@@ -18,7 +20,12 @@ fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
         .env_remove("GIT_OBJECT_DIRECTORY")
         .env_remove("GIT_ALTERNATE_OBJECT_DIRECTORIES")
         .env("GIT_NO_REPLACE_OBJECTS", "1")
-        .env("GIT_NO_LAZY_FETCH", "1")
+        .env("GIT_NO_LAZY_FETCH", "1");
+    command
+}
+
+fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
+    let output = git_command(root)
         .args(args)
         .output()
         .map_err(|error| format!("git: {error}"))?;
@@ -27,6 +34,37 @@ fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
     } else {
         Err("committed source is unavailable".into())
     }
+}
+
+pub(crate) fn paths_at(root: &Path, revision: &str) -> Option<String> {
+    const MAX_TREE_BYTES: u64 = 1024 * 1024;
+    let mut child = git_command(root)
+        .args([
+            "ls-tree",
+            "-r",
+            "--full-tree",
+            "--name-only",
+            "-z",
+            revision,
+        ])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    let mut bytes = Vec::new();
+    let result = child
+        .stdout
+        .take()
+        .expect("piped git stdout")
+        .take(MAX_TREE_BYTES + 1)
+        .read_to_end(&mut bytes);
+    if result.is_err() || bytes.len() as u64 > MAX_TREE_BYTES {
+        let _ = child.kill();
+        let _ = child.wait();
+        return None;
+    }
+    child.wait().ok()?.success().then_some(())?;
+    String::from_utf8(bytes).ok()
 }
 
 fn pin(root: &Path) -> Result<String, String> {
@@ -60,6 +98,15 @@ pub(crate) fn read(root: &Path, path: &Path) -> Result<(String, String), String>
 }
 
 pub(crate) fn read_at(root: &Path, revision: &str, path: &Path) -> Result<Option<String>, String> {
+    read_at_bounded(root, revision, path, MAX_SOURCE)
+}
+
+pub(crate) fn read_at_bounded(
+    root: &Path,
+    revision: &str,
+    path: &Path,
+    limit: usize,
+) -> Result<Option<String>, String> {
     if path.as_os_str().is_empty()
         || path.to_str().is_none()
         || path
@@ -89,7 +136,7 @@ pub(crate) fn read_at(root: &Path, revision: &str, path: &Path) -> Result<Option
         .trim()
         .parse::<usize>()
         .map_err(|_| "invalid committed file size")?;
-    if length > MAX_SOURCE {
+    if length > limit {
         return Err("committed source exceeds the source bound".into());
     }
     let bytes = git(root, &["cat-file", "blob", object])?;

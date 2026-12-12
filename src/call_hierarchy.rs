@@ -66,6 +66,7 @@ struct Target {
     declaration: Option<Span>,
     import: Option<Span>,
     package: Option<Rc<local_import::PackageTarget>>,
+    snapshot_package: Option<Rc<str>>,
 }
 
 struct ScanBudget {

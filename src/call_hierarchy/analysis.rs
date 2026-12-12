@@ -222,13 +222,19 @@ fn add_import(
     if named.is_empty() {
         return Ok(false);
     }
+    let mut snapshot_package = None;
     let (destination, package) = if file.collect_explicit_imports {
-        // Only collect the lexical binding here. The comparator resolves its
-        // destination and configuration inside the appropriate snapshot.
-        let Some(destination) =
-            local_import::target_path(file.path, &specifier).filter(|path| source_extension(path))
-        else {
-            return Ok(false);
+        // Resolve package placement only if the selected entry calls this binding.
+        let destination = if workspace_import {
+            snapshot_package = Some(Rc::from(specifier.as_ref()));
+            file.path.to_owned()
+        } else {
+            let Some(destination) = local_import::target_path(file.path, &specifier)
+                .filter(|path| source_extension(path))
+            else {
+                return Ok(false);
+            };
+            destination
         };
         (destination, None)
     } else {
@@ -281,6 +287,7 @@ fn add_import(
                     declaration: None,
                     import: Some(span(node)),
                     package: package.clone(),
+                    snapshot_package: snapshot_package.clone(),
                 }),
             );
         }
@@ -486,6 +493,7 @@ pub(super) fn analyze_snapshot(
     source: String,
 ) -> Result<Option<File>, &'static str> {
     let mut budget = ScanBudget::new();
+    budget.follow_packages = true;
     let result = analyze(
         root,
         path,
@@ -595,6 +603,7 @@ fn analyze(
                         declaration: Some(span(node)),
                         import: None,
                         package: None,
+                        snapshot_package: None,
                     }),
                 );
             }
