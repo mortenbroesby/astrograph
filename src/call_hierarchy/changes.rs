@@ -119,7 +119,10 @@ impl<'a> Snapshot<'a> {
                 && super::typescript_substitutes(target)
                     .iter()
                     .any(|ext| self.read(&target.with_extension(ext)) != Ok(None))
-            || self.revision.is_none() && !crate::walker::eligible_path(self.root, target)
+            || !self.revision.map_or_else(
+                || crate::walker::eligible_path(self.root, target),
+                |revision| committed_source::eligible_at(self.root, revision, target),
+            )
         {
             return None;
         }
@@ -413,7 +416,9 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
     if ambiguous {
         value["ambiguous_pairing"] = json!(true);
     }
-    let mut rows: Vec<Value> = changes
+    let cross_row = cross_change.ok().flatten();
+    let total = changes.len() + usize::from(cross_row.is_some());
+    let rows = changes
         .into_iter()
         .map(|(kind, old, new)| {
             json!({
@@ -422,9 +427,7 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
                 "after":new.map(|edge| evidence(&after, &path, edge, "after", &after_identity)),
             })
         })
-        .collect();
-    rows.extend(cross_change.ok().flatten());
-    let total = rows.len();
+        .chain(cross_row);
     let mut accepted = Vec::new();
     // Reserve room for the omission notice even when the last candidate might fit.
     value["budget_truncated"] = json!(true);

@@ -1,7 +1,8 @@
 //! Read one bounded, regular source blob from the active checkout's pinned HEAD.
 
+use ignore::gitignore::{Gitignore, GitignoreBuilder};
 use std::{
-    path::{Component, Path},
+    path::{Component, Path, PathBuf},
     process::Command,
 };
 
@@ -98,4 +99,61 @@ pub(crate) fn read_at(root: &Path, revision: &str, path: &Path) -> Result<Option
     String::from_utf8(bytes)
         .map(Some)
         .map_err(|_| "committed source is not UTF-8".into())
+}
+
+// The historical side uses only repository-owned ignore files from the
+// pinned commit. Check the directory prefixes as traversal would, since a
+// whitelist below an excluded directory cannot make that directory visible.
+pub(crate) fn eligible_at(root: &Path, revision: &str, path: &Path) -> bool {
+    fn check(root: &Path, revision: &str, path: &Path) -> Result<bool, String> {
+        const IGNORE_FILES: [&str; 3] = [".rgignore", ".ignore", ".gitignore"];
+        let components: Vec<_> = path.components().collect();
+        if components.is_empty() || components.len() > 32 {
+            return Ok(false);
+        }
+        let mut rules: [Vec<(PathBuf, Gitignore)>; 3] = Default::default();
+        let mut current = PathBuf::new();
+        let mut ignore_bytes_left = 2 * 1024 * 1024;
+        for (index, component) in components.iter().enumerate() {
+            let Component::Normal(name) = component else {
+                return Ok(false);
+            };
+            if name.to_str().is_none_or(|name| name.starts_with('.')) {
+                return Ok(false);
+            }
+            for (file, group) in IGNORE_FILES.iter().zip(&mut rules) {
+                let rule_path = current.join(file);
+                let Some(source) = read_at(root, revision, &rule_path)? else {
+                    continue;
+                };
+                let Some(remaining) = usize::checked_sub(ignore_bytes_left, source.len()) else {
+                    return Ok(false);
+                };
+                ignore_bytes_left = remaining;
+                let mut builder = GitignoreBuilder::new("");
+                for line in source.trim_start_matches('\u{feff}').lines() {
+                    builder
+                        .add_line(None, line)
+                        .map_err(|error| error.to_string())?;
+                }
+                let matcher = builder.build().map_err(|error| error.to_string())?;
+                group.push((current.clone(), matcher));
+            }
+            current.push(name);
+            let is_dir = index + 1 < components.len();
+            let ignored = rules.iter().find_map(|group| {
+                group.iter().rev().find_map(|(directory, matcher)| {
+                    let relative = current.strip_prefix(directory).ok()?;
+                    let rule = matcher.matched(relative, is_dir);
+                    (!rule.is_none()).then(|| rule.is_ignore())
+                })
+            });
+            if ignored == Some(true) {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    check(root, revision, path).unwrap_or(false)
 }

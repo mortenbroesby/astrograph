@@ -246,7 +246,8 @@ manifest affects only the checkout where it changed.
 `compare-call-chain PATH ENTRY` (MCP `compare_call_chain`) compares a uniquely
 selected supported entry from pinned local `HEAD` to the current file bytes.
 One direct relative named import with an explicit source extension can resolve
-its callee declaration independently in each snapshot. Added, removed and unambiguous
+its callee declaration independently in each snapshot. The historical side
+applies the committed repository ignore rules from the pinned revision. Added, removed and unambiguous
 return redirects retain exact before/after call and destination endpoints. Edits
 that only move coordinates are unchanged. The result exposes the bound
 `before_revision`, versioned source identities and a partial-coverage reason when

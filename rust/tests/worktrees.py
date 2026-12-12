@@ -670,6 +670,50 @@ class WorktreeSearchTests(unittest.TestCase):
             self.assertEqual(noncallable["changes"], [])
             self.assertEqual(noncallable["coverage"], "partial")
 
+        (self.left / ".rgignore").write_text("retail.js\n", encoding="utf-8")
+        git(self.left, "add", ".rgignore")
+        git(self.left, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "-qm", "Exclude the historical destination")
+        ignored_revision = subprocess.check_output(
+            ["git", "-C", self.left, "rev-parse", "HEAD"], text=True).strip()
+        git(self.right, "reset", "--hard", ignored_revision)
+        (self.right / ".rgignore").unlink()
+        (self.right / "dispatch.js").write_text(fixture["edited_entry"], encoding="utf-8")
+        cli = json.loads(subprocess.check_output([
+            self.binary, "compare-call-chain", "dispatch.js", "submit", "--root", self.right,
+        ], timeout=15))
+        with Stdio(self.binary, self.right) as server:
+            self.assertEqual(server.call("compare_call_chain", args), cli)
+        self.assertEqual(cli["before_revision"], ignored_revision)
+        self.assertEqual(cli["changes"], [])
+        self.assertEqual(cli["coverage"], "partial")
+
+        nested_sources = {
+            "nested/dispatch.js": sources["dispatch.js"].replace("./retail.js", "./local.js"),
+            "nested/local.js": sources["retail.js"],
+            "nested/other.js": sources["wholesale.js"],
+        }
+        for nested_path, source in nested_sources.items():
+            path = self.left / nested_path
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(source, encoding="utf-8")
+        (self.left / "nested/.rgignore").write_text("local.js\n", encoding="utf-8")
+        git(self.left, "add", "nested")
+        git(self.left, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "-qm", "Exclude the nested historical destination")
+        nested_revision = subprocess.check_output(
+            ["git", "-C", self.left, "rev-parse", "HEAD"], text=True).strip()
+        git(self.right, "reset", "--hard", nested_revision)
+        (self.right / "nested/.rgignore").unlink()
+        (self.right / "nested/dispatch.js").write_text(
+            fixture["edited_entry"].replace("./wholesale.js", "./other.js"), encoding="utf-8")
+        nested_args = {"repo": str(self.right), "path": "nested/dispatch.js", "entry": "submit"}
+        with Stdio(self.binary, self.right) as server:
+            nested = server.call("compare_call_chain", nested_args)
+        self.assertEqual(nested["before_revision"], nested_revision)
+        self.assertEqual(nested["changes"], [])
+        self.assertEqual(nested["coverage"], "partial")
+
     def test_changed_symbols_are_versioned_and_owner_matched(self):
         changes = Path(__file__).resolve().parents[2] / "openspec" / "changes"
         fixture_path = changes / "compare-changed-symbols" / "baseline.json"
