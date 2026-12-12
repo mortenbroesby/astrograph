@@ -11,6 +11,7 @@ mod index;
 mod local_import;
 mod module_importers;
 mod prepare_index;
+mod repository_inventory;
 mod response;
 mod search;
 mod selection;
@@ -48,10 +49,18 @@ fn main() -> ExitCode {
                 | "find-call-impact"
                 | "compare-change-impact"
                 | "direct-callees"
-                | "prepare-index"),
+                | "prepare-index"
+                | "list-prepared"
+                | "list-prepared-local-checkouts"),
             ),
             rest,
-        ) => match direct_cli::run(cmd, rest) {
+        ) => match direct_cli::run(
+            match cmd {
+                "list-prepared-local-checkouts" => "list-prepared",
+                other => other,
+            },
+            rest,
+        ) {
             Ok(()) => ExitCode::SUCCESS,
             Err(e) => {
                 eprintln!("astrograph: {e}");

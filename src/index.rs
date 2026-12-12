@@ -30,7 +30,7 @@ fn default_directory() -> Option<PathBuf> {
     None
 }
 
-fn cache_directory(root: &Path, write: bool) -> Option<PathBuf> {
+pub(crate) fn cache_directory(root: &Path, write: bool) -> Option<PathBuf> {
     if !enabled() {
         return None;
     }
@@ -91,6 +91,27 @@ fn cache_directory(root: &Path, write: bool) -> Option<PathBuf> {
         }
     }
     Some(resolved)
+}
+
+pub(crate) fn open_inventory(root: &Path, write: bool) -> Option<Connection> {
+    let dir = cache_directory(root, write)?;
+    let flags = if write {
+        OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_CREATE
+    } else {
+        OpenFlags::SQLITE_OPEN_READ_ONLY
+    } | OpenFlags::SQLITE_OPEN_NOFOLLOW;
+    let db = Connection::open_with_flags(dir.join("inventory-v1.sqlite3"), flags).ok()?;
+    db.busy_timeout(Duration::ZERO).ok()?;
+    if write {
+        db.execute_batch(
+            "CREATE TABLE IF NOT EXISTS prepared_roots
+             (root TEXT PRIMARY KEY, identity TEXT NOT NULL, status TEXT NOT NULL,
+              source_coverage TEXT NOT NULL, reused INTEGER NOT NULL,
+              written INTEGER NOT NULL, unprepared INTEGER NOT NULL) WITHOUT ROWID;",
+        )
+        .ok()?;
+    }
+    Some(db)
 }
 
 pub(crate) struct Index {
