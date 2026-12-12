@@ -926,6 +926,162 @@ fn evidence_window_with_tree(
     best
 }
 
+fn typescript_overload_implementation(
+    source: &str,
+    path: &Path,
+    anchor: usize,
+    query: &str,
+) -> Option<std::ops::Range<usize>> {
+    let syntax = crate::declarations::source_type(path)?;
+    let tree = crate::declarations::parse_typescript_syntax(source, syntax)?;
+    let text = source.get(anchor..)?;
+    let first = anchor + text.len() - text.trim_start_matches([' ', '\t']).len();
+    let mut statement = tree
+        .root_node()
+        .named_descendant_for_byte_range(first, first + 1)?;
+    while !matches!(statement.kind(), "export_statement" | "function_signature") {
+        statement = statement.parent()?;
+    }
+    if statement
+        .parent()
+        .is_some_and(|node| node.kind() == "export_statement")
+    {
+        statement = statement.parent()?;
+    }
+    fn declaration(node: tree_sitter::Node<'_>) -> Option<tree_sitter::Node<'_>> {
+        if node.kind() == "export_statement" {
+            node.child_by_field_name("declaration")
+        } else {
+            Some(node)
+        }
+    }
+    let has_name = |node: tree_sitter::Node<'_>| {
+        node.child_by_field_name("name")
+            .is_some_and(|name| source.get(name.byte_range()) == Some(query))
+    };
+    let signature = declaration(statement)?;
+    if signature.kind() != "function_signature" || signature.has_error() || !has_name(signature) {
+        return None;
+    }
+    let declaration_scope = statement.parent()?;
+    let matching_implementations = declaration_scope
+        .named_children(&mut declaration_scope.walk())
+        .filter_map(declaration)
+        .filter(|node| node.kind() == "function_declaration" && has_name(*node))
+        .count();
+    if matching_implementations != 1 {
+        return None;
+    }
+    let exported = statement.kind() == "export_statement";
+    while let Some(next) = statement.next_named_sibling() {
+        if (next.kind() == "export_statement") != exported {
+            break;
+        }
+        let function = declaration(next)?;
+        if function.has_error() || !has_name(function) {
+            break;
+        }
+        match function.kind() {
+            "function_signature" => statement = next,
+            "function_declaration" if function.child_by_field_name("body").is_some() => {
+                let start = source[..next.start_byte()]
+                    .rfind('\n')
+                    .map_or(0, |offset| offset + 1);
+                let end = source[next.end_byte()..]
+                    .find('\n')
+                    .map_or(source.len(), |offset| next.end_byte() + offset + 1);
+                if end - start > MAX_EXCERPT || end - anchor > MAX_EXCERPT {
+                    return None;
+                }
+                crate::declarations::parse_javascript(source.get(anchor..end)?, syntax)?;
+                return Some(start..end);
+            }
+            _ => break,
+        }
+    }
+    None
+}
+
+fn complete_overlapping_call(
+    source: &str,
+    path: &Path,
+    original: std::ops::Range<usize>,
+    query: &str,
+) -> Option<std::ops::Range<usize>> {
+    let (callee, _) = query.trim().split_once('(')?;
+    if callee.is_empty()
+        || !callee.split('.').all(|segment| {
+            !segment.is_empty()
+                && segment
+                    .chars()
+                    .all(|c| c.is_alphanumeric() || matches!(c, '_' | '$'))
+        })
+        || !query
+            .chars()
+            .all(|c| c.is_ascii_whitespace() || c.is_alphanumeric() || "()[]_$.,?".contains(c))
+    {
+        return None;
+    }
+    let token = |c: char| c.is_alphanumeric() || matches!(c, '_' | '$');
+    if query
+        .split_ascii_whitespace()
+        .collect::<Vec<_>>()
+        .windows(2)
+        .any(|pair| pair[0].ends_with(token) && pair[1].starts_with(token))
+    {
+        return None;
+    }
+    let query: String = query.chars().filter(|c| !c.is_ascii_whitespace()).collect();
+    let prefix_len = query.chars().count();
+    let syntax = crate::declarations::Dialect::from_path(path)?;
+    let tree = crate::declarations::parse_javascript(source, syntax)?;
+    let mut cursor = tree.walk();
+    let mut matching = None;
+    loop {
+        let node = cursor.node();
+        let range = node.byte_range();
+        let overlaps = range.start < original.end && original.start < range.end;
+        let matches_call = overlaps
+            && node.kind() == "call_expression"
+            && node
+                .child_by_field_name("function")
+                .is_some_and(|node| source[node.byte_range()].trim() == callee)
+            && source[range.clone()]
+                .chars()
+                .filter(|c| !c.is_ascii_whitespace())
+                .zip(query.chars())
+                .take_while(|(actual, expected)| actual == expected)
+                .count()
+                == prefix_len;
+        if matches_call {
+            if matching.is_some() {
+                return None;
+            }
+            matching = Some(range);
+        }
+        if overlaps && cursor.goto_first_child() {
+            continue;
+        }
+        while !cursor.goto_next_sibling() {
+            if !cursor.goto_parent() {
+                let range = matching?;
+                if original.start <= range.start && range.end <= original.end {
+                    return None;
+                }
+                let span = source[..range.start]
+                    .rfind('\n')
+                    .map_or(0, |offset| offset + 1)
+                    ..source[range.end..]
+                        .find('\n')
+                        .map_or(source.len(), |offset| range.end + offset + 1);
+                return (span.len() <= original.len()
+                    && source[span.clone()].lines().count() <= BLOCK)
+                    .then_some(span);
+            }
+        }
+    }
+}
+
 pub(crate) fn search(
     root: &Path,
     query: &str,
@@ -1145,9 +1301,29 @@ pub(crate) fn search(
                 .sum::<usize>();
             b.first += line;
             bytes.start += offset;
-            bytes.end = bytes.start + definition_window(&fresh[bytes.start..]);
+            if let Some(implementation) =
+                typescript_overload_implementation(&fresh, &b.path, bytes.start, query)
+            {
+                b.first = 1 + fresh[..implementation.start]
+                    .bytes()
+                    .filter(|&byte| byte == b'\n')
+                    .count();
+                bytes = implementation;
+            } else {
+                bytes.end = bytes.start + definition_window(&fresh[bytes.start..]);
+            }
             b.text = fresh[bytes.clone()].to_owned();
         } else {
+            if prefer_exact_expression
+                && !b.supporting
+                && let Some(range) =
+                    complete_overlapping_call(&fresh, &b.path, bytes.clone(), query)
+                && preserves_matched_terms(&b.text, &fresh[range.clone()], &terms)
+            {
+                b.first = 1 + fresh[..range.start].bytes().filter(|&b| b == b'\n').count();
+                b.text = fresh[range.clone()].to_owned();
+                bytes = range;
+            }
             let python_syntax = (prefer_implementation
                 && !prefer_exact_expression
                 && !b.supporting
@@ -1225,6 +1401,78 @@ pub(crate) fn search(
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn exact_call_completes_only_one_overlapping_expression() {
+        let source = "let pad = 0;\n".repeat(4) + "const x = copy(\r\n  from,\r\n  to,\r\n);\r\n";
+        let last = source.find("  to").unwrap();
+        let range = super::complete_overlapping_call(
+            &source,
+            std::path::Path::new("app.ts"),
+            0..last,
+            "copy(from, to,)",
+        )
+        .unwrap();
+        assert_eq!(
+            &source[range],
+            "const x = copy(\r\n  from,\r\n  to,\r\n);\r\n"
+        );
+
+        let repeated = source.clone() + "const y = copy(\r\n  from,\r\n  to,\r\n);\r\n";
+        assert!(
+            super::complete_overlapping_call(
+                &repeated,
+                std::path::Path::new("app.ts"),
+                0..source.len() + 22,
+                "copy(from, to,)",
+            )
+            .is_none()
+        );
+
+        // The enclosing complete literal result remains the existing window.
+        assert!(
+            super::complete_overlapping_call(
+                "const result = copy(from, to);\n",
+                std::path::Path::new("app.ts"),
+                0..31,
+                "copy(from, to)",
+            )
+            .is_none()
+        );
+    }
+
+    #[test]
+    fn typescript_overload_requires_one_valid_adjacent_body() {
+        let path = std::path::Path::new("app.ts");
+        let signature = "export function adapt(input: string): string\n";
+        let body = "export function adapt(input: string) {\n  return input.trim()\n}\n";
+        let source = format!("{signature}{body}const broken = ;\n");
+        let range = super::typescript_overload_implementation(&source, path, 0, "adapt").unwrap();
+        assert_eq!(&source[range], body);
+
+        // These scopes have no single locally valid adjacent implementation.
+        for source in [
+            format!("{signature}export const fence = 42\n{body}"),
+            format!("{signature}namespace Other {{\n{body}}}\n"),
+            format!("{signature}{body}{body}"),
+            format!("{signature}export function adapt(input: string) {{ return input + ; }}\n"),
+            format!(
+                "{signature}export function adapt(input: string) {{\n/* {} */\n return input\n}}\n",
+                "long ".repeat(super::MAX_EXCERPT)
+            ),
+        ] {
+            assert!(super::typescript_overload_implementation(&source, path, 0, "adapt").is_none());
+        }
+
+        let indented = format!(
+            "{}{}export function adapt(input: string) {{\n{}}}\n",
+            " ".repeat(128),
+            signature,
+            "  return input;\n".repeat(260),
+        );
+        assert!(super::typescript_overload_implementation(&indented, path, 128, "adapt").is_none());
+    }
+
     use super::{PYTHON_PARSE_COUNT, search};
     use std::{cell::Cell, fs, io, path::PathBuf};
 

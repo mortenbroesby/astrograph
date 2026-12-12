@@ -32,6 +32,12 @@ pub(crate) fn module_specifier(token: &str) -> Option<std::borrow::Cow<'_, str>>
     registered::module_specifier(token)
 }
 
+// A recovered tree locates a candidate. Validate the entire candidate slice
+// with parse_javascript before it influences a source excerpt.
+pub(crate) fn parse_typescript_syntax(source: &str, syntax: Dialect) -> Option<tree_sitter::Tree> {
+    registered::parse_typescript_syntax(source, syntax)
+}
+
 pub(crate) fn parse_javascript(source: &str, syntax: Dialect) -> Option<tree_sitter::Tree> {
     registered::parse_javascript(source, syntax)
 }

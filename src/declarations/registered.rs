@@ -194,6 +194,11 @@ pub(super) fn module_specifier(token: &str) -> Option<std::borrow::Cow<'_, str>>
     String::from_utf16(&units).ok().map(std::borrow::Cow::Owned)
 }
 
+pub(super) fn parse_typescript_syntax(source: &str, syntax: Dialect) -> Option<Tree> {
+    syntax.is_typescript().then_some(())?;
+    registration(Some(syntax))?.parse(source)
+}
+
 pub(super) fn parse_javascript(source: &str, syntax: Dialect) -> Option<Tree> {
     parse_checked(registration(Some(syntax))?, source, Some(syntax), None)
 }
