@@ -256,7 +256,10 @@ fn unique_historical_member(
     let mut other_members = 0;
     for raw in tracked.split_terminator('\0') {
         let path = Path::new(raw);
-        if checkout_links.iter().any(|link| path.starts_with(link)) {
+        if checkout_links
+            .iter()
+            .any(|link| path.starts_with(link) || link.starts_with(path))
+        {
             return Some(false);
         }
         if path == package_manifest

@@ -115,12 +115,19 @@ impl<'a> Snapshot<'a> {
         result
     }
 
-    fn destination(&mut self, importer: &Path, target: &Path, name: &str) -> Option<Value> {
-        if !local_import::config_allows_source(importer, |path| self.read(path))
-            || crate::declarations::Dialect::from_path(importer)?.is_typescript()
-                && super::typescript_substitutes(target)
-                    .iter()
-                    .any(|ext| self.read(&target.with_extension(ext)) != Ok(None))
+    fn destination(
+        &mut self,
+        importer: &Path,
+        target: &Path,
+        name: &str,
+        workspace_specifier: Option<&str>,
+    ) -> Option<Value> {
+        if !local_import::config_allows_resolution(importer, workspace_specifier, |path| {
+            self.read(path)
+        }) || crate::declarations::Dialect::from_path(importer)?.is_typescript()
+            && super::typescript_substitutes(target)
+                .iter()
+                .any(|ext| self.read(&target.with_extension(ext)) != Ok(None))
             || !self.revision.map_or_else(
                 || crate::walker::eligible_path(self.root, target),
                 |revision| committed_source::eligible_at(self.root, revision, target),
@@ -194,7 +201,12 @@ fn cross_file_evidence(
 ) -> Option<Value> {
     let target = edge.target.as_deref()?;
     let target_path = package.map_or(target.path.as_ref(), |package| package.path.as_path());
-    let destination = snapshot.destination(path, target_path, &target.name)?;
+    let destination = snapshot.destination(
+        path,
+        target_path,
+        &target.name,
+        target.snapshot_package.as_deref(),
+    )?;
     let mut value = json!({
         "version": version,
         "source_identity": local_import::source_identity(snapshot.root, path, &caller.source),

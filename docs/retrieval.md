@@ -251,7 +251,9 @@ one literal local workspace export can also report a redirect, with a
 `package_export` excerpt on each endpoint. The commit proves the historical
 workspace mapping and source. The current checkout provides the verified
 installed workspace link. Historical ignore rules and package scope come from
-the pinned revision. Added, removed and unambiguous return redirects retain
+the pinned revision. A tracked historical installation ancestor, a matching
+TypeScript path mapping or a TypeScript base URL makes a package comparison
+partial. Added, removed and unambiguous return redirects retain
 exact before/after call and destination endpoints. Edits
 that only move coordinates are unchanged. The result exposes the bound
 `before_revision`, versioned source identities and a partial-coverage reason when

@@ -906,6 +906,94 @@ class WorktreeSearchTests(unittest.TestCase):
                 self.assertEqual(unsupported["coverage"], "partial", unsupported)
                 self.assertEqual(unsupported["changes"], [], unsupported)
 
+    def test_call_chain_withholds_link_ancestor_and_ts_overrides(self):
+        changes = Path(__file__).resolve().parents[2] / "openspec/changes"
+        archived = json.loads((changes / "archive/2026-12-07-verify-local-workspace-package-export/baseline.json").read_text(encoding="utf-8"))
+        sources = archived["sources"]
+        package = "@astrograph-fixture/quote"
+        manifest = "packages/quote/package.json"
+        for path in ("package.json", "entry.js", "entry.ts", manifest,
+                     "packages/quote/src/base.js", "packages/quote/src/retargeted.js"):
+            target = self.left / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(sources["entry.js" if path == "entry.ts" else path], encoding="utf-8")
+        (self.left / "override.js").write_text(
+            "export function calculateQuote(quantity) { return quantity + 42; }", encoding="utf-8")
+        git(self.left, "add", "package.json", "entry.js", "entry.ts", "override.js", "packages/quote")
+
+        def commit(message):
+            git(self.left, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                "commit", "-qm", message)
+            return subprocess.check_output(["git", "-C", self.left, "rev-parse", "HEAD"], text=True).strip()
+
+        original = commit("Pin the unchanged workspace fixture")
+        scope = self.right / "node_modules/@astrograph-fixture"
+
+        def edit_checkout(revision):
+            git(self.right, "reset", "--hard", revision)
+            if scope.is_symlink():
+                scope.unlink()
+            scope.mkdir(parents=True, exist_ok=True)
+            quote_link = scope / "quote"
+            if quote_link.is_symlink():
+                quote_link.unlink()
+            quote_link.symlink_to((self.right / "packages/quote").resolve(), target_is_directory=True)
+            (self.right / manifest).write_text(archived["retargeted_manifest"], encoding="utf-8")
+
+        def compare(entry, expected_coverage, expected_count):
+            args = {"repo": str(self.right), "path": entry, "entry": "submit"}
+            cli = json.loads(subprocess.check_output([
+                self.binary, "compare-call-chain", entry, "submit", "--root", self.right,
+            ], timeout=15))
+            with Stdio(self.binary, self.right) as server:
+                mcp = server.call("compare_call_chain", args)
+            self.assertEqual(mcp, cli)
+            self.assertEqual((mcp["coverage"], len(mcp["changes"])),
+                             (expected_coverage, expected_count), mcp)
+
+        vendor_scope = self.left / "vendor_modules/@astrograph-fixture"
+        vendor = vendor_scope / "quote"
+        vendor.mkdir(parents=True)
+        (vendor / "package.json").write_text(json.dumps({
+            "name": package, "type": "module", "exports": {"./pricing": "./index.js"},
+        }), encoding="utf-8")
+        (vendor / "index.js").write_text(
+            "export function calculateQuote() { return {source:'vendor',total:42}; }", encoding="utf-8")
+        tracked_scope = self.left / "node_modules/@astrograph-fixture"
+        tracked_scope.parent.mkdir(parents=True)
+        tracked_scope.symlink_to("../vendor_modules/@astrograph-fixture", target_is_directory=True)
+        git(self.left, "add", "-f", "node_modules/@astrograph-fixture", "vendor_modules")
+        vendor_revision = commit("Pin a tracked installation ancestor selecting a vendor package")
+
+        def node_result(root):
+            return json.loads(subprocess.check_output([
+                "node", "--input-type=module", "-e",
+                "import {submit} from './entry.js'; console.log(JSON.stringify(submit()))",
+            ], cwd=root, text=True, timeout=15))
+
+        self.assertEqual(node_result(self.left), {"source": "vendor", "total": 42})
+        edit_checkout(vendor_revision)
+        self.assertEqual(node_result(self.right), {"source": "retargeted", "total": 2})
+        compare("entry.js", "partial", 0)
+
+        # The TypeScript cases have a separate baseline with ordinary placement.
+        git(self.left, "reset", "--hard", original)
+        config = json.dumps({"compilerOptions": {"paths": {f"{package}/pricing": ["./override.js"]}}})
+        (self.left / "tsconfig.json").write_text(config, encoding="utf-8")
+        git(self.left, "add", "tsconfig.json")
+        historical_override = commit("Pin a TypeScript path override")
+        edit_checkout(historical_override)
+        (self.right / "tsconfig.json").unlink()
+        compare("entry.ts", "partial", 0)
+
+        edit_checkout(original)
+        (self.right / "tsconfig.json").write_text(config, encoding="utf-8")
+        compare("entry.ts", "partial", 0)
+
+        (self.right / "tsconfig.json").write_text(
+            json.dumps({"compilerOptions": {"paths": {"@/*": ["./src/*"]}}}), encoding="utf-8")
+        compare("entry.ts", "supported_subset", 1)
+
     def test_changed_symbols_are_versioned_and_owner_matched(self):
         changes = Path(__file__).resolve().parents[2] / "openspec" / "changes"
         fixture_path = changes / "compare-changed-symbols" / "baseline.json"

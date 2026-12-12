@@ -217,6 +217,14 @@ pub(crate) fn config_allows_lookup(root: &Path, importer: &Path) -> bool {
 
 pub(crate) fn config_allows_source(
     importer: &Path,
+    read: impl FnMut(&Path) -> Result<Option<String>, ()>,
+) -> bool {
+    config_allows_resolution(importer, None, read)
+}
+
+pub(crate) fn config_allows_resolution(
+    importer: &Path,
+    workspace_specifier: Option<&str>,
     mut read: impl FnMut(&Path) -> Result<Option<String>, ()>,
 ) -> bool {
     let mut directory = importer.parent();
@@ -261,6 +269,22 @@ pub(crate) fn config_allows_source(
             ]
             .iter()
             .any(|key| options.contains_key(*key))
+                || workspace_specifier.is_some_and(|specifier| {
+                    options.contains_key("baseUrl")
+                        || options.get("paths").is_some_and(|paths| {
+                            paths.as_object().is_none_or(|paths| {
+                                paths.keys().any(|pattern| match pattern.split_once('*') {
+                                    None => pattern == specifier,
+                                    Some((prefix, suffix)) => {
+                                        suffix.contains('*')
+                                            || specifier
+                                                .strip_prefix(prefix)
+                                                .is_some_and(|rest| rest.ends_with(suffix))
+                                    }
+                                })
+                            })
+                        })
+                })
                 || options.get("moduleResolution").is_some_and(|v| {
                     !v.as_str()
                         .is_some_and(|s| s.eq_ignore_ascii_case("bundler"))
