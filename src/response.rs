@@ -1,4 +1,4 @@
-use crate::search::SearchResult;
+use crate::search::{Hit, SearchResult};
 use serde_json::{Value, json};
 use std::io;
 
@@ -83,6 +83,16 @@ fn saves_fifteen_percent(compact_bytes: usize, json_bytes: usize) -> bool {
     compact_bytes <= json_bytes - required_saving
 }
 
+fn search_row(hit: &Hit) -> Value {
+    json!({
+        "path": hit.path,
+        "start_line": hit.first,
+        "end_line": hit.last,
+        "start_byte": hit.bytes.start,
+        "end_byte": hit.bytes.end,
+    })
+}
+
 fn bounded_hits(
     search: SearchResult,
     max_bytes: Option<u32>,
@@ -93,13 +103,7 @@ fn bounded_hits(
         .hits
         .into_iter()
         .map(|mut hit| {
-            let mut row = json!({
-                "path": hit.path,
-                "start_line": hit.first,
-                "end_line": hit.last,
-                "start_byte": hit.bytes.start,
-                "end_byte": hit.bytes.end,
-            });
+            let mut row = search_row(&hit);
             if let Some(parent) = search
                 .declaration_parents
                 .get(&hit.path)
@@ -123,7 +127,7 @@ fn bounded_hits(
     if let Some(count) = search.declaration_matches.filter(|_| !search.partial) {
         metadata["match_count"] = json!(count);
     }
-    loop {
+    let mut result = loop {
         if search
             .declaration_matches
             .is_some_and(|count| count > rows.len())
@@ -132,11 +136,28 @@ fn bounded_hits(
         }
         let result = render(&rows, &metadata);
         if fits(&result, max_bytes) || rows.is_empty() {
-            return result;
+            break result;
         }
         rows.pop();
         metadata["budget_truncated"] = json!(true);
+    };
+    // Size each improvement against the already fitting prefix using the real
+    // adapter. A fuller excerpt must never displace a ranked source row.
+    for (index, hit) in search.preferred_excerpts {
+        let Some(row) = rows.get_mut(index) else {
+            break;
+        };
+        let mut preferred = search_row(&hit);
+        preferred["excerpt"] = json!(hit.text);
+        let original = std::mem::replace(row, preferred);
+        let improved = render(&rows, &metadata);
+        if fits(&improved, max_bytes) {
+            result = improved;
+        } else {
+            rows[index] = original;
+        }
     }
+    result
 }
 
 pub(super) fn direct_search_result(search: SearchResult, max_bytes: Option<u32>) -> Value {
@@ -633,6 +654,7 @@ mod tests {
             let text = "🍐".repeat(100);
             SearchResult {
                 declaration_parents: Default::default(),
+                preferred_excerpts: Default::default(),
                 hits: vec![crate::search::Hit {
                     matched: Vec::new(),
                     snapshot: None,
@@ -664,6 +686,7 @@ mod tests {
             let text = "🍐, \"quoted\"\r\nnext\n".repeat(12);
             SearchResult {
                 declaration_parents: Default::default(),
+                preferred_excerpts: Default::default(),
                 hits: vec![crate::search::Hit {
                     matched: Vec::new(),
                     snapshot: None,
@@ -705,6 +728,66 @@ mod tests {
     }
 
     #[test]
+    fn fuller_search_evidence_preserves_the_fitting_ranked_rows() {
+        let hit = |path: &str, first, text: String| Hit {
+            matched: Vec::new(),
+            snapshot: None,
+            path: path.into(),
+            first,
+            last: first,
+            bytes: first - 1..first - 1 + text.len(),
+            text,
+        };
+        let search = |improve| {
+            let mut search = SearchResult {
+                declaration_parents: Default::default(),
+                hits: vec![
+                    hit("a.ts", 1, "overload".to_owned()),
+                    hit("b.ts", 1, "other".repeat(45)),
+                ],
+                preferred_excerpts: Default::default(),
+                partial: false,
+                declaration_matches: None,
+                occurrences_omitted: false,
+            };
+            if improve {
+                search
+                    .preferred_excerpts
+                    .insert(0, hit("a.ts", 2, "🍐\"".repeat(40)));
+            }
+            search
+        };
+        let direct = direct_search_result(search(false), None);
+        let budget = Some(direct.to_string().len() as u32);
+        assert_eq!(direct_search_result(search(true), budget), direct);
+        assert_eq!(
+            direct_search_result(search(true), None)["hits"][0]["start_line"],
+            2
+        );
+
+        for format in [Format::Json, Format::Compact, Format::Auto] {
+            let render = |improve, budget| {
+                search_result(
+                    search(improve),
+                    budget,
+                    &mut crate::selection::Store::default(),
+                    format,
+                    false,
+                )
+            };
+            let baseline = render(false, None);
+            let budget = Some(baseline.to_string().len() as u32);
+            assert_eq!(render(true, budget), baseline);
+            let improved = render(true, None);
+            assert_ne!(improved, baseline);
+            assert_eq!(
+                render(true, Some(improved.to_string().len() as u32)),
+                improved
+            );
+        }
+    }
+
+    #[test]
     fn direct_import_budget_counts_raw_utf8_and_json_escapes() {
         let resolved = json!({"status":"resolved","excerpt":"🍐\n\"".repeat(60)});
         let exact = resolved.to_string().len() as u32;
@@ -728,6 +811,7 @@ mod tests {
         let empty = || SearchResult {
             declaration_parents: Default::default(),
             hits: Vec::new(),
+            preferred_excerpts: Default::default(),
             partial: false,
             declaration_matches: None,
             occurrences_omitted: false,
