@@ -1,0 +1,60 @@
+{
+  "fixture": "../archive/2026-12-07-verify-local-workspace-package-export/baseline.json",
+  "fixture_source_sha256": {
+    "package.json": "d5a79910dfe7348b12aaca631bfd9a0be66fb1d6a529c66ab711b453ae78404b",
+    "packages/quote/package.json": "a2aeb98d1d61c029bfd5e3063bad392f7608bf41e061879a5bb4113a29d24741",
+    "packages/quote/src/base.js": "e8e53a353ac2082710ae93200063f4bed5d71afc4bdad48d65a7ab36faa61448",
+    "packages/quote/src/retargeted.js": "8257cac34f2cafa0b6203239063a9c9fbbdd624a8bdec4808b64a20181aafe68",
+    "entry.js": "4ee973a2855650695827388d4471fc1087de6d789e06a36bc5f1c73f2cc18af9",
+    "direct.js": "57bab667f0b4ce6c5cbede1651c1858bf0fe167c535cfc82a752c098be436b61"
+  },
+  "astrograph_revision": "4a6fc6dd60fe2a9e33a2f2952f01527d32f7c4a3",
+  "node_observed": {
+    "before": {
+      "source": "base",
+      "total": 2
+    },
+    "after": {
+      "source": "retargeted",
+      "total": 2
+    },
+    "wrong-target": {
+      "source": "retargeted",
+      "total": 2
+    },
+    "correct-target": {
+      "source": "retargeted",
+      "total": 3
+    }
+  },
+  "astrograph_observed": {
+    "adapters": [
+      "cli",
+      "mcp"
+    ],
+    "coverage": "partial",
+    "changes": [],
+    "live_destination": {
+      "end_byte": 106,
+      "end_line": 1,
+      "excerpt": "function calculateQuote(quantity) { return { source: 'retargeted', total: Math.floor(quantity) }; }",
+      "path": "packages/quote/src/retargeted.js",
+      "start_byte": 7,
+      "start_line": 1
+    }
+  },
+  "jcodemunch": {
+    "version": "1.108.501",
+    "tool": "get_changed_symbols",
+    "from_sha": "59d6c7b5efc1",
+    "to_sha": "998e77feecf6",
+    "changed_files": [
+      "packages/quote/package.json"
+    ],
+    "changed_symbol": {
+      "symbol_id": "packages/quote/package.json::exports#constant",
+      "line": 5,
+      "change_type": "modified"
+    }
+  }
+}

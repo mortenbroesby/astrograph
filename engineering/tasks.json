@@ -5802,5 +5802,61 @@
     },
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "compare-workspace-package-export-retarget",
+    "status": "approved",
+    "depends_on": [
+      "verify-local-workspace-package-export",
+      "compare-direct-cross-file-call-redirect"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Verify a cross-package edit on the active checkout",
+      "observed_gap": "A manifest-only workspace retarget changes the live call but reports zero changes in both adapters.",
+      "developer_benefit": "Identify which package implementation a call previously used and where it goes after a manifest edit.",
+      "priority": "P0 prerequisite for the package-boundary coding journey in #225 and #458."
+    },
+    "goal": "Extend the existing call-chain comparison for one verified redirect through a literal local workspace package export.",
+    "acceptance": [
+      "On the pinned package fixture, both adapters report exact before and after call sites, destination identities, and export-map evidence for the manifest-only retarget. Verify the stale-target and correct-target behavior with Node.",
+      "Pin historical workspace and source evidence to one commit. Recheck live manifests, installed placement, eligible destination, and caller before publication.",
+      "Preserve unchanged bindings and the untouched sibling. Withhold unverifiable redirects for unsupported exports or uncertain package identity, and retain existing response caps and relative and same-file behavior.",
+      "Independently verify the exact candidate and replay the installed merge."
+    ],
+    "specs": [
+      "openspec/changes/compare-workspace-package-export-retarget/proposal.md",
+      "openspec/changes/compare-workspace-package-export-retarget/design.md",
+      "openspec/changes/compare-workspace-package-export-retarget/tasks.md",
+      "openspec/changes/compare-workspace-package-export-retarget/baseline.json",
+      "openspec/changes/compare-workspace-package-export-retarget/specs/call-chain-changes/spec.md",
+      "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/baseline.json"
+    ],
+    "write_roots": [
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/",
+      "src/committed_source.rs",
+      "src/local_import.rs",
+      "src/local_import/workspace_package.rs",
+      "src/direct_cli.rs",
+      "src/tools.json",
+      "docs/cli.md",
+      "docs/retrieval.md",
+      "rust/tests/worktrees.py",
+      "rust/tests/stdio_contract.py"
+    ],
+    "prerequisites": {
+      "implementer": {
+        "executables": [
+          "cargo",
+          "rustc",
+          "python3",
+          "node",
+          "npm"
+        ]
+      }
+    },
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]

@@ -1,0 +1,13 @@
+## 1. Reproduce the gap
+
+- [x] Replay the existing workspace fixture through Node and both Astrograph adapters. Preserve the stale-target negative and focused same-source jCodeMunch observation. [Baseline](baseline.json)
+
+## 2. Compare the direct binding
+
+- [ ] Resolve the pinned committed and live literal exports through the selected local workspace package. Report exact caller, declaration and export-map evidence.
+- [ ] Verify a manifest-only retarget, the old-target edit that has no effect, and a correct-target edit. Check the unchanged sibling and an unrelated export change.
+- [ ] Check unsupported export shapes, mismatched package membership or placement, and stable versioned evidence when HEAD or live inputs change. Preserve same-file and relative redirects and both adapters' response caps.
+
+## 3. Deliver
+
+- [ ] Pass independent exact-head checks, merge and replay a locked install. Record this scope and the remaining cross-file gaps in the existing parity inventory.
