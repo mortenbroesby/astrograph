@@ -16,4 +16,4 @@ The existing parity inventory documents cross-file edit comparison as open. A de
 
 ## Impact
 
-The existing source reader, binding analysis, response cap, and user entry points carry this change. The work belongs to the existing [feature inventory](../../../engineering/backlog/174.md#feature-set-parity) and [competitive work](../../../engineering/backlog/458.md#capability-assessment).
+The existing source reader, binding analysis, response cap, and user entry points carry this change. The work belongs to the existing [feature inventory](../../../../engineering/backlog/174.md#feature-set-parity) and [competitive work](../../../../engineering/backlog/458.md#capability-assessment).
