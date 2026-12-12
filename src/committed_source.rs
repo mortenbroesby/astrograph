@@ -1,7 +1,8 @@
 //! Read one bounded, regular source blob from the active checkout's pinned HEAD.
 
+use ignore::gitignore::{Gitignore, GitignoreBuilder};
 use std::{
-    path::{Component, Path},
+    path::{Component, Path, PathBuf},
     process::Command,
 };
 
@@ -28,14 +29,7 @@ fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
     }
 }
 
-pub(crate) fn read(root: &Path, path: &Path) -> Result<(String, String), String> {
-    if path.as_os_str().is_empty()
-        || path
-            .components()
-            .any(|c| !matches!(c, Component::Normal(_)))
-    {
-        return Err("path must be checkout-relative".into());
-    }
+fn pin(root: &Path) -> Result<String, String> {
     let top = git(root, &["rev-parse", "--show-toplevel"])?;
     if std::str::from_utf8(top.strip_suffix(b"\n").unwrap_or(&top))
         .ok()
@@ -48,11 +42,40 @@ pub(crate) fn read(root: &Path, path: &Path) -> Result<(String, String), String>
         .map_err(|_| "invalid committed revision")?
         .trim()
         .to_owned();
+    Ok(revision)
+}
+
+pub(crate) fn read(root: &Path, path: &Path) -> Result<(String, String), String> {
+    if path.as_os_str().is_empty()
+        || path
+            .components()
+            .any(|c| !matches!(c, Component::Normal(_)))
+    {
+        return Err("path must be checkout-relative".into());
+    }
+    let revision = pin(root)?;
+    let source = read_at(root, &revision, path)?
+        .ok_or("committed source is missing or is not a regular file")?;
+    Ok((revision, source))
+}
+
+pub(crate) fn read_at(root: &Path, revision: &str, path: &Path) -> Result<Option<String>, String> {
+    if path.as_os_str().is_empty()
+        || path.to_str().is_none()
+        || path
+            .components()
+            .any(|c| !matches!(c, Component::Normal(_)))
+    {
+        return Err("path must be checkout-relative".into());
+    }
     let literal = format!(":(literal){}", path.display());
     let info = git(
         root,
-        &["ls-tree", "--full-tree", "-z", &revision, "--", &literal],
+        &["ls-tree", "--full-tree", "-z", revision, "--", &literal],
     )?;
+    if info.is_empty() {
+        return Ok(None);
+    }
     let header = info.split(|byte| *byte == b'\t').next().unwrap_or_default();
     let mut fields = std::str::from_utf8(header)
         .map_err(|_| "invalid committed source")?
@@ -73,8 +96,64 @@ pub(crate) fn read(root: &Path, path: &Path) -> Result<(String, String), String>
     if bytes.len() != length || bytes.contains(&0) {
         return Err("committed source is invalid".into());
     }
-    Ok((
-        revision,
-        String::from_utf8(bytes).map_err(|_| "committed source is not UTF-8")?,
-    ))
+    String::from_utf8(bytes)
+        .map(Some)
+        .map_err(|_| "committed source is not UTF-8".into())
+}
+
+// The historical side uses only repository-owned ignore files from the
+// pinned commit. Check the directory prefixes as traversal would, since a
+// whitelist below an excluded directory cannot make that directory visible.
+pub(crate) fn eligible_at(root: &Path, revision: &str, path: &Path) -> bool {
+    fn check(root: &Path, revision: &str, path: &Path) -> Result<bool, String> {
+        const IGNORE_FILES: [&str; 3] = [".rgignore", ".ignore", ".gitignore"];
+        let components: Vec<_> = path.components().collect();
+        if components.is_empty() || components.len() > 32 {
+            return Ok(false);
+        }
+        let mut rules: [Vec<(PathBuf, Gitignore)>; 3] = Default::default();
+        let mut current = PathBuf::new();
+        let mut ignore_bytes_left = 2 * 1024 * 1024;
+        for (index, component) in components.iter().enumerate() {
+            let Component::Normal(name) = component else {
+                return Ok(false);
+            };
+            if name.to_str().is_none_or(|name| name.starts_with('.')) {
+                return Ok(false);
+            }
+            for (file, group) in IGNORE_FILES.iter().zip(&mut rules) {
+                let rule_path = current.join(file);
+                let Some(source) = read_at(root, revision, &rule_path)? else {
+                    continue;
+                };
+                let Some(remaining) = usize::checked_sub(ignore_bytes_left, source.len()) else {
+                    return Ok(false);
+                };
+                ignore_bytes_left = remaining;
+                let mut builder = GitignoreBuilder::new("");
+                for line in source.trim_start_matches('\u{feff}').lines() {
+                    builder
+                        .add_line(None, line)
+                        .map_err(|error| error.to_string())?;
+                }
+                let matcher = builder.build().map_err(|error| error.to_string())?;
+                group.push((current.clone(), matcher));
+            }
+            current.push(name);
+            let is_dir = index + 1 < components.len();
+            let ignored = rules.iter().find_map(|group| {
+                group.iter().rev().find_map(|(directory, matcher)| {
+                    let relative = current.strip_prefix(directory).ok()?;
+                    let rule = matcher.matched(relative, is_dir);
+                    (!rule.is_none()).then(|| rule.is_ignore())
+                })
+            });
+            if ignored == Some(true) {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
+    check(root, revision, path).unwrap_or(false)
 }

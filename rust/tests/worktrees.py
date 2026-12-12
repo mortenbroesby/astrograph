@@ -568,6 +568,152 @@ class WorktreeSearchTests(unittest.TestCase):
             (self.right / path).write_bytes(b"// shift\n" + before)
             self.assertEqual(right.call("compare_call_chain", args)["changes"], [])
 
+    def test_call_chain_reports_direct_relative_import_redirect(self):
+        changes = Path(__file__).resolve().parents[2] / "openspec/changes"
+        fixture_path = changes / "compare-direct-cross-file-call-redirect/baseline.json"
+        if not fixture_path.is_file():
+            fixture_path, = (changes / "archive").glob("*-compare-direct-cross-file-call-redirect/baseline.json")
+        fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+        sources = fixture["sources"]
+        (self.left / "dispatch.js").write_text(sources["dispatch.js"], encoding="utf-8")
+        (self.left / "retail.js").write_text(sources["retail.js"], encoding="utf-8")
+        (self.left / "wholesale.js").write_text(sources["wholesale.js"], encoding="utf-8")
+        (self.left / "dispatch.ts").write_text(
+            sources["dispatch.js"].replace("./retail.js", "./retail.ts"), encoding="utf-8")
+        (self.left / "dispatch-alias.js").write_text(
+            sources["dispatch.js"].replace("{ quote }", "{ quote as boundQuote }")
+            .replace("return quote(", "return boundQuote("), encoding="utf-8")
+        (self.left / "dispatch-unrelated.js").write_text(
+            sources["dispatch.js"].replace("function submit", "function unrelated")
+            + "export function submit() { return 7; }\n", encoding="utf-8")
+        (self.left / "dispatch-multiple.js").write_text(
+            sources["dispatch.js"].replace("return quote(3);", "if (flag) { return quote(3); } return quote(5);")
+            .replace("submit()", "submit(flag)"), encoding="utf-8")
+        (self.left / "retail.ts").write_text(
+            sources["retail.js"].replace(" * 2", " * 3"), encoding="utf-8")
+        (self.left / "wholesale.ts").write_text(
+            sources["wholesale.js"].replace(" * 4", " * 5"), encoding="utf-8")
+        git(self.left, "add", ".")
+        git(self.left, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "-qm", "Pin direct import baseline")
+        revision = subprocess.check_output(
+            ["git", "-C", self.left, "rev-parse", "HEAD"], text=True).strip()
+        git(self.right, "reset", "--hard", revision)
+        (self.right / "dispatch.js").write_text(fixture["edited_entry"], encoding="utf-8")
+        for path in ("dispatch-alias.js", "dispatch-unrelated.js", "dispatch-multiple.js"):
+            (self.right / path).write_text(
+                (self.left / path).read_text(encoding="utf-8").replace("./retail.js", "./wholesale.js"),
+                encoding="utf-8")
+        (self.right / "retail.ts").write_text(
+            sources["retail.js"].replace(" * 2", " * 99"), encoding="utf-8")
+        (self.right / "dispatch.ts").write_text(
+            fixture["edited_entry"].replace("./wholesale.js", "./wholesale.ts"), encoding="utf-8")
+        (self.right / "wholesale.ts").write_text(
+            sources["wholesale.js"].replace(" * 4", " * 6"), encoding="utf-8")
+
+        def check(path, expected_old, expected_new):
+            args = {"repo": str(self.right), "path": path, "entry": "submit"}
+            cli = json.loads(subprocess.check_output([
+                self.binary, "compare-call-chain", path, "submit", "--root", self.right,
+            ], timeout=15))
+            with Stdio(self.binary, self.right) as server:
+                value = server.call("compare_call_chain", args)
+                self.assertEqual(value, cli)
+                self.assertEqual(value["before_revision"], revision)
+                self.assertEqual(value["change_count"], 1, value)
+                row = value["changes"][0]
+                self.assertEqual(row["kind"], "redirected")
+                for version, expected in (("before", expected_old), ("after", expected_new)):
+                    evidence = row[version]
+                    self.assertEqual(evidence["call_site"]["path"], path)
+                    self.assertEqual(evidence["destination"]["path"], expected["path"])
+                    for endpoint in (evidence["call_site"], evidence["destination"]):
+                        raw = (self.right / endpoint["path"]).read_bytes() if version == "after" else (
+                            self.left / endpoint["path"]).read_bytes()
+                        self.assertEqual(raw[endpoint["start_byte"]:endpoint["end_byte"]],
+                                         endpoint["excerpt"].encode())
+                    self.assertEqual(evidence["destination"]["excerpt"], expected["excerpt"])
+                bounded = server.result("compare_call_chain", dict(args, max_result_bytes=320))
+                compact = json.loads(bounded["content"][0]["text"])
+                self.assertLessEqual(len(json.dumps(compact, separators=(",", ":")).encode()), 320)
+                self.assertTrue(compact["budget_truncated"])
+
+        check("dispatch.js", fixture["expected"]["before"]["destination"], {
+            "path": "wholesale.js", "excerpt": "function quote(quantity) { return quantity * 4; }"})
+        check("dispatch-alias.js", fixture["expected"]["before"]["destination"], {
+            "path": "wholesale.js", "excerpt": "function quote(quantity) { return quantity * 4; }"})
+        check("dispatch.ts", {
+            "path": "retail.ts", "excerpt": "function quote(quantity) { return quantity * 3; }"}, {
+            "path": "wholesale.ts", "excerpt": "function quote(quantity) { return quantity * 6; }"})
+        with Stdio(self.binary, self.left) as sibling, Stdio(self.binary, self.right) as server:
+            args = {"repo": str(self.right), "path": "dispatch.js", "entry": "submit"}
+            self.assertEqual(
+                sibling.call("compare_call_chain", dict(args, repo=str(self.left)))["changes"], [])
+            (self.right / "dispatch.js").write_text("// shift\n" + sources["dispatch.js"], encoding="utf-8")
+            self.assertEqual(server.call("compare_call_chain", args)["changes"], [])
+            (self.right / "dispatch.js").write_text(fixture["edited_entry"], encoding="utf-8")
+            unrelated = server.call("compare_call_chain", dict(args, path="dispatch-unrelated.js"))
+            self.assertEqual(unrelated["changes"], [])
+            self.assertEqual(unrelated["coverage"], "supported_subset")
+            multiple = server.call("compare_call_chain", dict(args, path="dispatch-multiple.js"))
+            self.assertEqual(multiple["changes"], [])
+            self.assertEqual(multiple["coverage"], "partial")
+            (self.right / "tsconfig.json").write_text('{"extends":"./resolver.json"}\n', encoding="utf-8")
+            (self.right / "resolver.json").write_text(
+                '{"compilerOptions":{"moduleSuffixes":[".alternate",""]}}\n', encoding="utf-8")
+            divergent = server.call("compare_call_chain", args)
+            self.assertEqual(divergent["changes"], [])
+            self.assertEqual(divergent["coverage"], "partial")
+            (self.right / "tsconfig.json").unlink()
+            (self.right / "wholesale.js").write_text("export const quote = 0;\n", encoding="utf-8")
+            noncallable = server.call("compare_call_chain", args)
+            self.assertEqual(noncallable["changes"], [])
+            self.assertEqual(noncallable["coverage"], "partial")
+
+        (self.left / ".rgignore").write_text("retail.js\n", encoding="utf-8")
+        git(self.left, "add", ".rgignore")
+        git(self.left, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "-qm", "Exclude the historical destination")
+        ignored_revision = subprocess.check_output(
+            ["git", "-C", self.left, "rev-parse", "HEAD"], text=True).strip()
+        git(self.right, "reset", "--hard", ignored_revision)
+        (self.right / ".rgignore").unlink()
+        (self.right / "dispatch.js").write_text(fixture["edited_entry"], encoding="utf-8")
+        cli = json.loads(subprocess.check_output([
+            self.binary, "compare-call-chain", "dispatch.js", "submit", "--root", self.right,
+        ], timeout=15))
+        with Stdio(self.binary, self.right) as server:
+            self.assertEqual(server.call("compare_call_chain", args), cli)
+        self.assertEqual(cli["before_revision"], ignored_revision)
+        self.assertEqual(cli["changes"], [])
+        self.assertEqual(cli["coverage"], "partial")
+
+        nested_sources = {
+            "nested/dispatch.js": sources["dispatch.js"].replace("./retail.js", "./local.js"),
+            "nested/local.js": sources["retail.js"],
+            "nested/other.js": sources["wholesale.js"],
+        }
+        for nested_path, source in nested_sources.items():
+            path = self.left / nested_path
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(source, encoding="utf-8")
+        (self.left / "nested/.rgignore").write_text("local.js\n", encoding="utf-8")
+        git(self.left, "add", "nested")
+        git(self.left, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "-qm", "Exclude the nested historical destination")
+        nested_revision = subprocess.check_output(
+            ["git", "-C", self.left, "rev-parse", "HEAD"], text=True).strip()
+        git(self.right, "reset", "--hard", nested_revision)
+        (self.right / "nested/.rgignore").unlink()
+        (self.right / "nested/dispatch.js").write_text(
+            fixture["edited_entry"].replace("./wholesale.js", "./other.js"), encoding="utf-8")
+        nested_args = {"repo": str(self.right), "path": "nested/dispatch.js", "entry": "submit"}
+        with Stdio(self.binary, self.right) as server:
+            nested = server.call("compare_call_chain", nested_args)
+        self.assertEqual(nested["before_revision"], nested_revision)
+        self.assertEqual(nested["changes"], [])
+        self.assertEqual(nested["coverage"], "partial")
+
     def test_changed_symbols_are_versioned_and_owner_matched(self):
         changes = Path(__file__).resolve().parents[2] / "openspec" / "changes"
         fixture_path = changes / "compare-changed-symbols" / "baseline.json"

@@ -1,4 +1,6 @@
-use super::{Caller, Edge, File, Function, Reference, ScanBudget, Target, import_path};
+use super::{
+    Caller, Edge, File, Function, Reference, ScanBudget, Target, import_path, source_extension,
+};
 use crate::source_range::ByteSpan;
 use crate::{
     declarations::{self, Dialect},
@@ -175,6 +177,7 @@ struct SourceFile<'a> {
     eligible: &'a [PathBuf],
     source: &'a str,
     reference_name: Option<&'a str>,
+    collect_explicit_imports: bool,
 }
 
 fn add_import(
@@ -216,31 +219,46 @@ fn add_import(
     {
         return Ok(true);
     }
-    if named.is_empty() || !budget.config_allows(file.root, file.path)? {
+    if named.is_empty() {
         return Ok(false);
     }
-    if workspace_import && budget.package_imports == 64 {
-        // Impact can still verify relative edges when workspace lookup is capped.
-        if budget.continue_relative_after_package_cap {
+    let (destination, package) = if file.collect_explicit_imports {
+        // Only collect the lexical binding here. The comparator resolves its
+        // destination and configuration inside the appropriate snapshot.
+        let Some(destination) =
+            local_import::target_path(file.path, &specifier).filter(|path| source_extension(path))
+        else {
+            return Ok(false);
+        };
+        (destination, None)
+    } else {
+        if !budget.config_allows(file.root, file.path)? {
             return Ok(false);
         }
-        return Err("caller analysis exceeds 64 local package imports");
-    }
-    budget.visit(file.eligible.len())?;
-    if workspace_import {
-        budget.package_imports += 1;
-    }
-    let Some((destination, unique, package)) =
-        import_path(file.root, file.path, &specifier, file.eligible)
-    else {
-        return Ok(false);
+        if workspace_import && budget.package_imports == 64 {
+            // Impact can still verify relative edges when workspace lookup is capped.
+            if budget.continue_relative_after_package_cap {
+                return Ok(false);
+            }
+            return Err("caller analysis exceeds 64 local package imports");
+        }
+        budget.visit(file.eligible.len())?;
+        if workspace_import {
+            budget.package_imports += 1;
+        }
+        let Some((destination, unique, package)) =
+            import_path(file.root, file.path, &specifier, file.eligible)
+        else {
+            return Ok(false);
+        };
+        if unique && !budget.unique_import(file.root, &destination)? {
+            return Ok(false);
+        }
+        if let Some(package) = &package {
+            budget.visit(package.manifest_source.len())?;
+        }
+        (destination, package)
     };
-    if unique && !budget.unique_import(file.root, &destination)? {
-        return Ok(false);
-    }
-    if let Some(package) = &package {
-        budget.visit(package.manifest_source.len())?;
-    }
     let destination: Rc<Path> = Rc::from(destination);
     for binding in named {
         let Some(original) = binding
@@ -448,6 +466,62 @@ pub(super) fn analyze_mode(
     outgoing: bool,
     reference_selection: Option<(&Path, &str)>,
 ) -> Result<Option<File>, &'static str> {
+    analyze(
+        root,
+        path,
+        paths,
+        source,
+        budget,
+        outgoing,
+        AnalysisOptions {
+            reference_selection,
+            collect_explicit_imports: false,
+        },
+    )
+}
+
+pub(super) fn analyze_snapshot(
+    root: &Path,
+    path: &Path,
+    source: String,
+) -> Result<Option<File>, &'static str> {
+    let mut budget = ScanBudget::new();
+    let result = analyze(
+        root,
+        path,
+        &[],
+        source,
+        &mut budget,
+        true,
+        AnalysisOptions {
+            reference_selection: None,
+            collect_explicit_imports: true,
+        },
+    )?;
+    match budget.stopped {
+        Some(reason) => Err(reason),
+        None => Ok(result),
+    }
+}
+
+struct AnalysisOptions<'a> {
+    reference_selection: Option<(&'a Path, &'a str)>,
+    collect_explicit_imports: bool,
+}
+
+fn analyze(
+    root: &Path,
+    path: &Path,
+    paths: &[PathBuf],
+    source: String,
+    budget: &mut ScanBudget,
+    outgoing: bool,
+    options: AnalysisOptions<'_>,
+) -> Result<Option<File>, &'static str> {
+    let AnalysisOptions {
+        reference_selection,
+        collect_explicit_imports,
+    } = options;
     let Some(dialect) = Dialect::from_path(path) else {
         return Ok(None);
     };
@@ -484,6 +558,7 @@ pub(super) fn analyze_mode(
         eligible: paths,
         source: &source,
         reference_name: reference_selection.map(|(_, name)| name),
+        collect_explicit_imports,
     };
     budget.visit(tree_nodes.len())?;
     for &node in &tree_nodes {

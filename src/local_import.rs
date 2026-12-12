@@ -206,29 +206,37 @@ pub(crate) fn check_unique_filename(
 // direct-file lookup can establish a binding. Never follow a config outside
 // the checkout or through a symlink; read_source also bounds each read.
 pub(crate) fn config_allows_lookup(root: &Path, importer: &Path) -> bool {
+    config_allows_source(importer, |path| match root.join(path).symlink_metadata() {
+        Ok(_) => search::read_source(root, path).map(Some).ok_or(()),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(_) => Err(()),
+    })
+}
+
+pub(crate) fn config_allows_source(
+    importer: &Path,
+    mut read: impl FnMut(&Path) -> Result<Option<String>, ()>,
+) -> bool {
     let mut directory = importer.parent();
     let mut config = None;
     while let Some(dir) = directory {
-        let candidate = dir.join("tsconfig.json");
-        match root.join(&candidate).symlink_metadata() {
-            Ok(_) => {
-                config = Some(candidate);
+        let path = dir.join("tsconfig.json");
+        match read(&path) {
+            Ok(Some(source)) => {
+                config = Some((path, source));
                 break;
             }
-            Err(error) if error.kind() == io::ErrorKind::NotFound => (),
-            Err(_) => return false,
+            Ok(None) => (),
+            Err(()) => return false,
         }
         directory = dir.parent();
     }
     let mut seen = Vec::new();
-    while let Some(path) = config {
+    while let Some((path, source)) = config {
         if seen.len() == 16 || seen.contains(&path) {
             return false;
         }
         seen.push(path.clone());
-        let Some(source) = search::read_source(root, &path) else {
-            return false;
-        };
         let Ok(value) = serde_json::from_str::<Value>(&source) else {
             return false;
         };
@@ -268,7 +276,10 @@ pub(crate) fn config_allows_lookup(root: &Path, importer: &Path) -> bool {
                 if next.extension().is_none() {
                     next.set_extension("json");
                 }
-                Some(next)
+                let Ok(Some(source)) = read(&next) else {
+                    return false;
+                };
+                Some((next, source))
             }
             _ => return false,
         };

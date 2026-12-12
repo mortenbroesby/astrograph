@@ -335,7 +335,7 @@ def check_contract(binary):
     assert comparison_tool == {
         "name": "compare_call_chain",
         "annotations": range_tool["annotations"],
-        "description": "Compare one bounded, verified same-file JS/TS call chain from a uniquely selected entry between the committed local HEAD and current source. Reports exact versioned evidence for added, removed and unambiguous return redirects; coordinate-only shifts are unchanged. Baseline identity, current freshness, unsupported analysis and invalid evidence are explicit.",
+        "description": "Compare one bounded, verified same-file or direct relative-import JS/TS call chain from a uniquely selected entry between the committed local HEAD and current source. Reports exact versioned evidence for added, removed and unambiguous return redirects; coordinate-only shifts are unchanged. Baseline identity, current freshness, unsupported analysis and invalid evidence are explicit.",
         "inputSchema": {
             "type": "object",
             "properties": {
