@@ -123,6 +123,20 @@ fn lists_a_prepared_checkout_after_a_fresh_process() -> Result<(), Box<dyn std::
     );
 
     fs::remove_dir_all(&root)?;
+    let missing = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+        .args(["list-prepared", "--root"])
+        .arg(&root)
+        .env("ASTROGRAPH_NO_CACHE", "0")
+        .env("ASTROGRAPH_CACHE_DIR", &cache)
+        .output()?;
+    assert!(
+        missing.status.success(),
+        "{}",
+        String::from_utf8_lossy(&missing.stderr)
+    );
+    let missing: Value = serde_json::from_slice(&missing.stdout)?;
+    assert_eq!(missing["roots"][0]["status"], "unavailable");
+
     fs::create_dir(&root)?;
     fs::write(root.join("replacement.ts"), "export const novel = 1;\n")?;
     let unavailable = Command::new(env!("CARGO_BIN_EXE_astrograph"))
