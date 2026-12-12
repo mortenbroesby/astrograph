@@ -360,9 +360,14 @@ def snapshot(binary, root, edited, budget):
     verify_fixture(root, edited)
     with session(binary, root) as server:
         discovery_bytes = list_tools(server)
-        trace = discover(server, ORACLE["question"], budget - discovery_bytes)
-        trace.used += discovery_bytes
-        trace.calls += 1
+        if discovery_bytes <= budget:
+            trace = discover(server, ORACLE["question"], budget - discovery_bytes)
+            trace.used += discovery_bytes
+            trace.calls += 1
+        else:
+            # Measure the mandatory offer before admitting it to the trace.
+            # An unaffordable offer leaves no budgeted calls or source evidence.
+            trace = Trace(server, 0)
     gaps = grade(root, trace.rows, edited)
     # The two resolved imports must connect to the active game module.
     spans = labels(edited)
@@ -433,6 +438,8 @@ def snapshot(binary, root, edited, budget):
                 calls=trace.calls,
                 result_bytes=trace.used,
                 budget=budget,
+                discovery_bytes=discovery_bytes,
+                discovery_admitted=discovery_bytes <= budget,
                 tool_omissions=trace.coverage,
                 omitted=gaps,
                 dynamic_runtime="unobserved",
@@ -496,8 +503,13 @@ def replay(where, binary):
     sibling_gaps = grade(original, [*others, sibling], False)
     assert "Distance" in sibling_gaps
     negative_evidence("sibling", sibling_gaps, "retrieve the distance declaration")
-    _, gaps = snapshot(binary, original, False, 2 * PER_CALL)
-    negative_evidence("constrained_budget", gaps, "continue retrieval with sufficient budget")
+    constrained, gaps = snapshot(binary, original, False, 2 * PER_CALL)
+    recovery = (
+        "continue retrieval with sufficient budget"
+        if constrained.calls
+        else "fit tool discovery in the budget before retrieval"
+    )
+    negative_evidence("constrained_budget", gaps, recovery)
 
 
 def main():
