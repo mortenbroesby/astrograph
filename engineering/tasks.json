@@ -6436,5 +6436,58 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
+  },
+  {
+    "id": "complete-typescript-excerpt-evidence",
+    "status": "approved",
+    "depends_on": [
+      "complete-bounded-conditional-evidence"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Open complete current TypeScript source evidence in the already ranked file",
+      "observed_gap": "Two pinned Zustand queries rank the right file first but return an incomplete call or an overload signature. The earlier conditional delivery also left its separate multiline TypeScript seam open.",
+      "developer_benefit": "Read the complete initialization or actual function body within the same result and byte limits.",
+      "priority": "Frontend-first within-file evidence completeness through existing search. The prepared C# implementation path is deferred."
+    },
+    "goal": "Complete the bounded overlapping call and contiguous overload implementation evidenced by the approved TypeScript excerpt cases.",
+    "acceptance": [
+      "Recover both held-out Zustand misses and the archived multiline expression through CLI and MCP. Preserve the two held-out positives, the archived literal and Python controls, ranked paths, exact coordinates, three-hit and 4000-byte limits. Record matched jCodeMunch direct and follow-up scope without claiming overall agent effectiveness.",
+      "Verify exact evidence in both original and CRLF/Unicode edited linked checkouts with a shared cache and scan-only operation. Preserve fallback for unrelated, nested, ambiguous, malformed or oversized local syntax and reject mutated coordinates. Leave existing ranking and tool definitions unchanged.",
+      "Pass independent exact-head verification on the locked installed candidate and successful hosted CI. Record the before/after source and response bytes, including unresolved cases."
+    ],
+    "specs": [
+      "openspec/changes/complete-typescript-excerpt-evidence/proposal.md",
+      "openspec/changes/complete-typescript-excerpt-evidence/design.md",
+      "openspec/changes/complete-typescript-excerpt-evidence/tasks.md",
+      "openspec/changes/complete-typescript-excerpt-evidence/baseline.json",
+      "openspec/changes/complete-typescript-excerpt-evidence/specs/typescript-excerpt-evidence/spec.md"
+    ],
+    "write_roots": [
+      "src/search.rs",
+      "src/declarations.rs",
+      "src/declarations/registered.rs"
+    ],
+    "prerequisites": {
+      "implementer": {
+        "executables": [
+          "cargo",
+          "rustc",
+          "python3"
+        ]
+      },
+      "verifier": {
+        "executables": [
+          "git",
+          "python3"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/replay-review/candidate-install/bin/astrograph"
+        ]
+      }
+    },
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
