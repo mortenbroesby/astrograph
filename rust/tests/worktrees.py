@@ -775,6 +775,36 @@ class WorktreeSearchTests(unittest.TestCase):
                     hop["call_site"]["excerpt"] == "calculateOrder(quantity)"
                     for hop in callers[1]["path"]))
 
+    def test_multi_file_change_impact_withholds_blocked_ancestors(self):
+        directory = self.right / "impact"
+        directory.mkdir()
+        target = directory / "target.ts"
+        target.write_text("export function target() { return 1; }\n", encoding="utf-8")
+
+        def pin():
+            git(self.right, "add", "-A", "impact")
+            git(self.right, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                "commit", "-qm", "Pin ancestor state")
+
+        def assert_partial():
+            cli = json.loads(subprocess.check_output(
+                [self.binary, "compare-change-impact", "--root", self.right], timeout=30))
+            with Stdio(self.binary, self.right) as server:
+                self.assertEqual(cli, server.call("compare_change_impact", {"repo": str(self.right)}))
+            self.assertEqual(cli["source_coverage"], "partial")
+            self.assertEqual(cli["changes"], [])
+
+        pin()
+        target.unlink()
+        directory.rmdir()
+        directory.symlink_to("missing", target_is_directory=True)
+        assert_partial()
+        pin()
+        directory.unlink()
+        directory.mkdir()
+        target.write_text("export function target() { return 2; }\n", encoding="utf-8")
+        assert_partial()
+
     def test_multi_file_change_impact_does_not_run_git_filters(self):
         attributes = self.right / ".gitattributes"
         attributes.write_text("*.ts filter=impact-probe\n", encoding="utf-8")

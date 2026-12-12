@@ -36,8 +36,18 @@ fn index_paths(root: &Path) -> Option<BTreeSet<PathBuf>> {
     Some(source_paths(&entries))
 }
 
+fn ancestors(path: &Path) -> impl Iterator<Item = &Path> {
+    path.ancestors()
+        .skip(1)
+        .take_while(|part| !part.as_os_str().is_empty())
+}
+
 fn live_absent(root: &Path, path: &Path) -> bool {
     matches!(root.join(path).symlink_metadata(), Err(error) if error.kind() == ErrorKind::NotFound)
+        && ancestors(path).all(|ancestor| match root.join(ancestor).symlink_metadata() {
+            Ok(metadata) => metadata.is_dir(),
+            Err(error) => error.kind() == ErrorKind::NotFound,
+        })
 }
 
 fn live_paths(root: &Path) -> Option<BTreeSet<PathBuf>> {
@@ -258,7 +268,7 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
             "Git index inventory unavailable or exceeds bounds",
         ));
     };
-    let Some(committed) = committed_source::paths_at(root, &revision) else {
+    let Some(committed_tree) = committed_source::paths_at(root, &revision) else {
         return Ok(unavailable(
             &revision,
             budget,
@@ -266,7 +276,13 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
             "historical source inventory unavailable or exceeds bounds",
         ));
     };
-    let committed = source_paths(&committed);
+    // Recursive Git tree listing includes every non-directory entry. Any
+    // such ancestor blocks an ordinary source path even if the leaf is absent.
+    let committed_entries: BTreeSet<_> = committed_tree
+        .split_terminator('\0')
+        .map(Path::new)
+        .collect();
+    let committed = source_paths(&committed_tree);
     let paths: BTreeSet<_> = committed.union(&live).chain(&indexed).collect();
     if paths.len() > MAX_FILES {
         return Ok(unavailable(
@@ -291,7 +307,8 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         .map(|path| (path, live_absent(root, path)))
         .collect();
     'paths: for path in paths {
-        let missing_before = !committed.contains(path);
+        let missing_before = !committed.contains(path)
+            && !ancestors(path).any(|ancestor| committed_entries.contains(ancestor));
         let missing_after = missing_live.get(path).copied().unwrap_or(false);
         let (Ok(old), Ok(new)) = (
             before.source(path, missing_before),
