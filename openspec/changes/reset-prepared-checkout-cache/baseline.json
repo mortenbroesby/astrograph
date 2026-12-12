@@ -1,0 +1,93 @@
+{
+  "provenance": "Independently observed on original generated local source and disposable stores. No customer paths.",
+  "inventory_fixture": "One app directory under each of two parent paths. Both are linked to the same Git repository.",
+  "jcodemunch": {
+    "version": "1.108.501",
+    "operations": [
+      "index_folder",
+      "list_repos",
+      "get_file_content",
+      "invalidate_cache"
+    ],
+    "linked_checkouts_listed_separately": true,
+    "survives_restart": true,
+    "refresh_preserves_sibling_source": true,
+    "invalidate_is_scoped": true,
+    "rebuild_restores_original_id": true
+  },
+  "manual_reset": {
+    "cache_isolated_to_disposable_fixture": true,
+    "shared_records_reused_on_second_checkout": 1,
+    "right_reused_before_manual_reset": 2,
+    "right_reused_after_manual_reset": 0,
+    "right_rewritten_after_manual_reset": 2
+  },
+  "delayed_write": {
+    "captured_source_before_reset": true,
+    "cache_recreated_after_inflight_reply": true,
+    "records_republished_at_flush": 1,
+    "fresh_search_verified_edited_source": true,
+    "store": "disposable shared SQLite declaration fixture"
+  },
+  "sqlite_transition_probe": {
+    "scope": "Independent SQLite transaction check. This does not claim Astrograph product implementation.",
+    "stale_preparation_after_reset_cannot_reregister": true,
+    "sibling_registration_and_shared_scope_unchanged": true,
+    "matched_root_identity_required": true,
+    "prepared_root_can_register_again_from_new_generation": true,
+    "repeated_reset_fences_previous_reset_generation": true,
+    "other_id_at_same_path_does_not_inherit_generation": true
+  },
+  "jcodemunch_scoped_reset": {
+    "version": "1.108.501",
+    "target_removed_from_inventory": true,
+    "sibling_source_retained_exactly": true,
+    "target_refreshed_to_edited_same_size_source": true,
+    "checked_sibling_fields": [
+      "content",
+      "start_line",
+      "end_line"
+    ]
+  },
+  "source_fixture": {
+    "revision": "814f56bed9d6d0bb2f0805616e11fec7738ef23a",
+    "linked_roots": [
+      "one/app",
+      "two/app"
+    ],
+    "initial_sources": {
+      "price.ts": "export function price() { return 2; }\n",
+      "receipt.ts": "export function receipt() { return \"ok\"; }\n"
+    },
+    "target_after_same_size_edit": "export function price() { return 3; }\n",
+    "replacement_source": "export function replacement() { return 9; }\n",
+    "sha256": {
+      "target_after_edit": "b283e3d1bebf574aea5aa5208c8e80bba47972a154ad2e9fbefc084ef87d2093",
+      "sibling_source": "faaef26314c3b040401cbcdd35d5911b103fff812f4ee70c579219170278dbce",
+      "shared_receipt": "0408d462590b6563c3c3517e46cc42fa7427788947d3ef679727d4ba03d6a2e5",
+      "replacement": "7d563b40b5dcf05a3128b5e427ba52f4ea773788fc19f9a6b085e2d66f891224"
+    },
+    "coordinates": {
+      "file": "price.ts",
+      "start_line": 1,
+      "end_line": 1,
+      "start_byte": 0,
+      "end_byte": 38
+    }
+  },
+  "installed_inventory_candidate_control": {
+    "pre_scoped_reset_candidate": "e9c4f644d40b881fd3eb9c2809efc9aac02d8a65",
+    "installed_binary_sha256": "27b7c6a0ad3df4ccbd4bad50cbaa47812dc2e8966736020097774e2c282e5398",
+    "fixture_revision": "814f56bed9d6d0bb2f0805616e11fec7738ef23a",
+    "sibling_records_reused_before_manual_reset": {
+      "lexical": 2,
+      "declarations": 2
+    },
+    "sibling_records_reused_after_manual_reset": {
+      "lexical": 0,
+      "declarations": 0
+    },
+    "inventory_keeps_both_roots_after_manual_content_reset": true,
+    "edited_exact_source_still_current": true
+  }
+}
