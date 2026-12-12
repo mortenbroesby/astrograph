@@ -12,10 +12,11 @@ pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
         );
     }
     let setup = || {
-        let captured = repository_inventory::capture(root)?;
-        // Establish the registry schema before reading a still-unknown scope.
-        index::register_inventory(root)?;
-        let generation = repository_inventory::generation_for(&captured)?;
+        let captured = repository_inventory::capture(root);
+        let generation = match &captured {
+            Some(captured) => repository_inventory::generation_for(captured),
+            None => repository_inventory::generation(root),
+        }?;
         let db = index::Index::declarations(root, true, generation)?;
         Some((captured, generation, db))
     };
@@ -63,7 +64,9 @@ pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
         unprepared,
         generation,
     };
-    let registered = repository_inventory::record(&captured, preparation);
+    let registered = captured
+        .as_ref()
+        .is_some_and(|root| repository_inventory::record(root, preparation));
     Ok(json!({
         "status": preparation.status,
         "source_coverage": preparation.source_coverage,

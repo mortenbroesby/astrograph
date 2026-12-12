@@ -205,10 +205,16 @@ fn shared_cache_reuses_source_without_registerable_git_metadata()
         "export function price() { return 2; }\n",
     )?;
     std::os::unix::fs::symlink(".git", root.join(".git"))?;
+    let prepared = prepare(&root, &cache)?;
+    assert_eq!(prepared["status"], "complete");
+    assert_eq!(prepared["written"], 1);
+    assert_eq!(prepared["inventory"], "unavailable");
+    assert!(!cache.join("inventory-v1.sqlite3").exists());
+    assert_eq!(reset(&root, &cache, true)?["status"], "unavailable");
 
+    let (_, first_lexical) = search(&root, Some(&cache), "price", "lexical")?;
+    assert!(first_lexical.contains("reused=0"), "{first_lexical}");
     for mode in ["lexical", "declarations"] {
-        let (_, cold) = search(&root, Some(&cache), "price", mode)?;
-        assert!(cold.contains("reused=0"), "{cold}");
         let (_, warm) = search(&root, Some(&cache), "price", mode)?;
         assert!(warm.contains("reused=1"), "{warm}");
     }
