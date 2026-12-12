@@ -21,13 +21,21 @@ pub(crate) struct Preparation {
 }
 
 fn metadata_identity(metadata: &fs::Metadata) -> Option<String> {
+    // Inodes can be reused after deletion. If the filesystem cannot supply
+    // creation time, leave the checkout unregistered rather than guess.
+    let created = metadata
+        .created()
+        .ok()?
+        .duration_since(std::time::UNIX_EPOCH)
+        .ok()?
+        .as_nanos();
     #[cfg(unix)]
     {
-        Some(format!("{}:{}", metadata.dev(), metadata.ino()))
+        Some(format!("{}:{}:{created}", metadata.dev(), metadata.ino()))
     }
     #[cfg(not(unix))]
     {
-        Some(format!("{:?}", metadata.created().ok()?))
+        Some(created.to_string())
     }
 }
 
@@ -170,6 +178,25 @@ pub(crate) fn list(budget: Option<u32>) -> Value {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unix_identity_includes_creation_time() -> std::io::Result<()> {
+        let metadata = fs::metadata(std::env::temp_dir())?;
+        let created = metadata
+            .created()?
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("temporary directory was created after the Unix epoch");
+        assert_eq!(
+            metadata_identity(&metadata),
+            Some(format!(
+                "{}:{}:{}",
+                metadata.dev(),
+                metadata.ino(),
+                created.as_nanos()
+            ))
+        );
+        Ok(())
+    }
 
     #[test]
     fn registration_rejects_replacement_after_capture() -> std::io::Result<()> {
