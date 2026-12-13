@@ -1,0 +1,109 @@
+{
+  "approval": {
+    "approved_at_ms": 1797186528989,
+    "grading_pins_sha256": "a85fb47a8f1f78f3a38ed0b39a383060c05c601e1d6fb716f18b6aa4f565617b",
+    "plan_sha256": "151e69a6dd82e76aaecc38b666760a7d90b48fb52e425c5aa99b9973d9013b73",
+    "reviewer": "Astra",
+    "verdict": "approved",
+    "version": 1
+  },
+  "approval_sha256": "b3b431942048e5f4c6ce60ce2373b96cb7ad84550658c2f5e81e1f2c0e31f5b1",
+  "budget": {
+    "deadline_seconds": 100,
+    "effective_context": 475000,
+    "final_answer_utf8_bytes": 16384,
+    "stock_tool_output_tokens": 10000
+  },
+  "claim": "f00dd97616ab47b4aa8af4331154017a",
+  "frozen_at_ms": 1797186549107,
+  "grading_pins_sha256": "a85fb47a8f1f78f3a38ed0b39a383060c05c601e1d6fb716f18b6aa4f565617b",
+  "implementation_sha256": "2001ec7e4154ac2c8b666827c3d757dbe3fb197232f34721b459585ab37b4c3f",
+  "order": [
+    "shell",
+    "mcp",
+    "cli",
+    "jcm"
+  ],
+  "pins": {
+    "astrograph": "ec8304f560c4fd3d1c991d4018acd78124b3888ddd7a71ed90254e042e125dbc",
+    "catalog": "cec6c5515433c82f6831b7f1320967218dd4ee4a3dd7042fbacd4791d091ce74",
+    "client": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+    "code_mode_host": "a625f5f978d6e39f3d0dca669e55ac8a411dd805684f0652405d8b22b717adbc",
+    "jcodemunch": "4f63d3acdb55225c395b29699e5b188f5b0799e873513bb4fae942b2b813da31",
+    "jcodemunch_record": "f902d30eb12c58c58badd94f673a8059efdb36249b6519a45abda8a5cef2d4a8",
+    "node": "ba920107b7e0ad347ed58da0f2787df9975244338c70ea5d09d71bdfa1bcba3c",
+    "rg": "bea3286f266f55d326b09e314e249e03c13081eb6f036305ee80f40e0b73e687",
+    "watchfiles": "ef0b9fd658e8e9d37c5e219739eb9734c4d5014a183bee9aac74d694aa38fcac"
+  },
+  "plan_sha256": "151e69a6dd82e76aaecc38b666760a7d90b48fb52e425c5aa99b9973d9013b73",
+  "preflight_sha256": "0d381eb9c988510ec61175acfecc79b0c40e397b39641b54519ab0f8edb1e2c5",
+  "rubric": {
+    "challenge": "Accept complete multiline ceiling and negated-floor support; reject signature-only or stale support.",
+    "citations": "Cover current caller, export, active calculation, direct binding and unchanged sibling implementation with exact source.",
+    "outcomes": "Complete valid roster qualifies, even with no grounded repairs; infrastructure failure stops dispatch.",
+    "patch": "Active implementation only, preserve the direct consumer, pass the frozen quantity matrix."
+  },
+  "settings": {
+    "approval_policy": "never",
+    "client": "codex-cli 0.162.1",
+    "configured_context": 500000,
+    "effective_context": 475000,
+    "fixture_sha256": "b490cde2a6e1776baa6612f78ee5d3ee7f57edd1f4ced014297f6fe9b95687cb",
+    "jcodemunch": {
+      "ai_summaries": false,
+      "freshness": "strict",
+      "isolated_watcher_version": "1.3.0",
+      "profile": "core",
+      "surface": "full",
+      "watcher_debounce_ms": 100
+    },
+    "model": "gpt-6.1-terra",
+    "offers": {
+      "cli": {
+        "native_inventory_sha256": "6b9a04bf80a501c2f23e72f5a7b412b89401fdb55bea49d3f8dc648a050973b7",
+        "request": {
+          "envelope": "7e20d8c308f34e0ce45965bf10d0e870482ab248602c9f126a3c038c4a067b26",
+          "input": "a3507416297ae219cdbaf0355234f695d6b180cc0b7201eaa28569e8aa57902a"
+        }
+      },
+      "jcm": {
+        "native_inventory_sha256": "e51557a901745e51662628f01a0d5ef3745c2f5d2f5ada632844e8418ae2b580",
+        "request": {
+          "envelope": "7e20d8c308f34e0ce45965bf10d0e870482ab248602c9f126a3c038c4a067b26",
+          "input": "a3507416297ae219cdbaf0355234f695d6b180cc0b7201eaa28569e8aa57902a"
+        }
+      },
+      "mcp": {
+        "native_inventory_sha256": "ffc207889a40a10596cec27aa0109c6eef7e96b313d5bf3dbdcd9800c9645968",
+        "request": {
+          "envelope": "7e20d8c308f34e0ce45965bf10d0e870482ab248602c9f126a3c038c4a067b26",
+          "input": "a3507416297ae219cdbaf0355234f695d6b180cc0b7201eaa28569e8aa57902a"
+        }
+      },
+      "shell": {
+        "native_inventory_sha256": "6b9a04bf80a501c2f23e72f5a7b412b89401fdb55bea49d3f8dc648a050973b7",
+        "request": {
+          "envelope": "7e20d8c308f34e0ce45965bf10d0e870482ab248602c9f126a3c038c4a067b26",
+          "input": "a3507416297ae219cdbaf0355234f695d6b180cc0b7201eaa28569e8aa57902a"
+        }
+      }
+    },
+    "prompt": "Change public pricing so that positive fractional quantities round up to the next integer. Preserve totals for integer quantities and keep the direct consumer's behavior unchanged. Cite the current source for the public route, the implementation you changed, and the direct consumer.",
+    "prompt_sha256": "7f4d585f1293cbe7b8758301ded5ce18c7f336c33fb1307a1cfa490de6869bd7",
+    "reasoning_effort": "low",
+    "source": {
+      "files": {
+        "direct.js": "57bab667f0b4ce6c5cbede1651c1858bf0fe167c535cfc82a752c098be436b61",
+        "entry.js": "4ee973a2855650695827388d4471fc1087de6d789e06a36bc5f1c73f2cc18af9",
+        "package.json": "d5a79910dfe7348b12aaca631bfd9a0be66fb1d6a529c66ab711b453ae78404b",
+        "packages/quote/package.json": "876309de2cdae7618d3b07455c0b8923e88efa3dc1afbb67d3623f1d1d622738",
+        "packages/quote/src/base.js": "e8e53a353ac2082710ae93200063f4bed5d71afc4bdad48d65a7ab36faa61448",
+        "packages/quote/src/retargeted.js": "8257cac34f2cafa0b6203239063a9c9fbbdd624a8bdec4808b64a20181aafe68"
+      },
+      "revision": "303af754112817f3c053a7054158fbb6fdb9893f"
+    },
+    "tool_mode": "code_mode_only",
+    "tool_truncation_tokens": 10000
+  },
+  "version": 1
+}
