@@ -145,7 +145,7 @@ class ZigDeclarations(unittest.TestCase):
         (self.root / 'sample.zig').write_bytes(b'// empty\n')
         value = self.cli('outline-file', 'sample.zig')
         self.assertEqual((value['status'], value['entry_count']), ('resolved', 0))
-        for suffix in ('rs', 'go'):
+        for suffix in ('go', 'swift'):
             (self.root / f'control.{suffix}').write_text('fn control() {}')
             self.assertEqual(self.cli('outline-file', f'control.{suffix}')['status'], 'unsupported')
         (self.root / 'sample.zig').write_bytes(SOURCE)

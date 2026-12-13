@@ -2,15 +2,22 @@
 
 Run `astrograph --version` to print the installed version. The commands below are available from npm 2.2.0 on macOS and from a [current source build](development.md). npm 2.1.0 includes `search`, `occurrences` and `follow-import`. npm 2.0.0 supports only `--version` and `serve --root ABS`.
 
+Current source builds also support [Zig](zig.md) and [Rust declarations](rust-declarations.md).
+Rust covers file-level functions, structs, enums and direct inherent methods for
+simple type names with optional generic arguments. Zig covers file-level functions,
+direct const-bound struct/union/enum types and direct methods. Owners distinguish
+same-name methods. Trait impls, nested Rust items and macro-generated items are
+excluded. These declaration operations add no relationship resolution or release claim.
+
 | Command | Arguments and result |
 | --- | --- |
-| `astrograph search QUERY` | Search the checkout for keywords or identifiers. Quote a query containing spaces. Use `--mode declarations` for an exact registered JavaScript, TypeScript, C# or Python declared name, or `--mode symbols` to rank partial names in that declaration scope. |
-| `astrograph prepare-index` | Prepare the bounded current JavaScript, TypeScript, C# and Python declaration cache for one checkout. Reports `written`, `reused`, `unprepared`, and complete or partial coverage. |
+| `astrograph search QUERY` | Search the checkout for keywords or identifiers. Quote a query containing spaces. Use `--mode declarations` for an exact registered JavaScript, TypeScript, C#, Python, Zig or Rust declared name, or `--mode symbols` to rank partial names in that declaration scope. |
+| `astrograph prepare-index` | Prepare the bounded current JavaScript, TypeScript, C#, Python, Zig and Rust declaration cache for one checkout. Reports `written`, `reused`, `unprepared`, and complete or partial coverage. |
 | `astrograph reset-index` | Invalidate reusable records for one current prepared checkout. Reports `reset`, `stale`, or `unavailable`. Run `prepare-index` afterward to rebuild declarations. |
 | `astrograph list-prepared` | List explicitly prepared local checkout roots from the private cache after a restart. Results are deterministic and bounded. Unavailable or incomplete roots remain visible with their status. The command lists the configured cache independently of any supplied checkout root. |
 | `astrograph occurrences PATH SYMBOL` | Find case-sensitive literal matches for `SYMBOL` in the file at `PATH`, relative to the checkout root. |
 | `astrograph follow-import PATH NAME` | Resolve a local TypeScript import in `PATH`. Use the name bound in that file, including its alias if it has one. A resolved result includes the import and destination. One supported explicit relative TypeScript re-export also returns its exact intermediate source. An unresolved result includes a reason. |
-| `astrograph find-declaration PATH NAME` | Find a case-sensitive declared source name in one literal JavaScript, TypeScript, C# or Python path. |
+| `astrograph find-declaration PATH NAME` | Find a case-sensitive declared source name in one literal JavaScript, TypeScript, C#, Python, Zig or Rust path. |
 | `astrograph find-call-impact TARGET` | Discover upstream callers within two verified JS/TS calls of one current function symbol ID. |
 | `astrograph compare-change-impact` | Compare all changed named JS/TS functions between one pinned local `HEAD` and the active checkout, including bounded verified routes for each available version. |
 | `astrograph direct-callees SYMBOL` | Discover verified direct callees of a current function symbol ID, including exact call-site and destination evidence. Resolved callee rows may include a `selection`; pass it verbatim to continue through that exact declaration. For an exact declaration selection, pass the `member_target.symbol_id` returned by `read-source`. |
@@ -19,7 +26,7 @@ Run `astrograph --version` to print the installed version. The commands below ar
 | `astrograph changed-symbols PATH` | Compare supported TypeScript and Python functions and direct Python methods in one tracked file between committed `HEAD` and current bytes. Reports exact versioned declaration evidence and bounded omissions. |
 | `astrograph find-references PATH NAME` | Find verified identifier uses of a current named JS/TS function and directly resolved relative named imports. |
 | `astrograph find-module-importers PATH` | Find bounded direct ESM named import statements resolving relatively or through a verified local workspace export to the current checkout-relative module at `PATH`, including unused bindings and exact import/manifest evidence. |
-| `astrograph outline-file PATH` | Browse declarations in a known JS/TS, C# or Python file. |
+| `astrograph outline-file PATH` | Browse declarations in a known JS/TS, C#, Python, Zig or Rust file. |
 | `astrograph outline-directory PATH` | Browse declarations under a directory. Use `.` for the checkout root. |
 | `astrograph read-source PATH FIRST LAST [--include GLOB]` | Read exact source at one-based inclusive lines `FIRST` to `LAST` in a checkout-relative file. An explicit `--include` uses the lexical search glob to open additional text formats such as Markdown; ignore and symlink rules still apply. |
 | `astrograph serve --root ABS` | Start the MCP server over standard input and output for the checkout at absolute path `ABS`. See [client setup](installation.md). |
@@ -257,7 +264,7 @@ retry. Open evidence with `read-source` or MCP `read_source`.
 ### File and directory outlines
 
 `outline-file PATH` (MCP: `outline_file`) accepts a literal checkout-relative
-JS/TS, C# or Python path. Rows contain `name`, `kind`, `parent` (owning class for methods),
+JS/TS, C#, Python, Zig or Rust path. Rows contain `name`, `kind`, `parent` (syntactic owning class or type for methods),
 `path`, one-based inclusive `start_line`/`end_line` and half-open UTF-8
 `start_byte`/`end_byte`. Use a row's lines with `read-source` (`read_source`) to open
 current source. Outlines read fresh source on each call.
@@ -265,8 +272,10 @@ current source. Outlines read fresh source on each call.
 The supported subset is top-level named functions and classes, function-valued
 JS/TS variable bindings, and direct named class methods (including constructors,
 accessors and Python decorated methods) for JS/TS and Python. C# outlines
-include classes and direct methods, including nested classes. JS/TS and Python
-exclude nested declarations, class fields and dynamic method keys. Export
+include classes and direct methods, including nested classes. Zig and Rust use
+the declaration subsets linked above, with Rust visibility and function modifiers
+retained and leading docs and attributes excluded. JS/TS and Python
+exclude nested declarations, class fields and dynamic method keys. JS/TS export
 prefixes and Python decorators are
 outside declaration byte spans. A range read returns complete lines and is
 subject to the existing 4096-byte excerpt limit.

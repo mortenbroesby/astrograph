@@ -6,6 +6,7 @@ use tree_sitter::{Language, Node, Parser, Query, QueryCursor, StreamingIterator,
 use super::{Declarations, Dialect, EmitOutline};
 
 mod javascript;
+mod rust;
 #[cfg(test)]
 mod tests;
 mod validity;
@@ -28,6 +29,11 @@ pub(super) fn include_cache_inputs(hash: &mut blake3::Hasher) {
         include_str!("registered/zig.rs"),
         include_str!("registered/zig.scm"),
         tree_sitter_zig::NODE_TYPES,
+        include_str!("registered/rust.rs"),
+        include_str!("registered/rust.scm"),
+        tree_sitter_rust::NODE_TYPES,
+        // The locked crate checksum identifies the generated parser and scanner.
+        "tree-sitter-rust=0.24.2;sha256=439e577dbe07423ec2582ac62c7531120dbfccfa6e5f92406f93dd271a120e45",
         "tree-sitter-zig=1.1.2",
         tree_sitter_javascript::GRAMMAR_INPUT_DIGEST,
         tree_sitter_typescript::GRAMMAR_INPUT_DIGEST,
@@ -66,6 +72,14 @@ impl Registration {
         let language = tree_sitter_zig::LANGUAGE.into();
         let traversal = super::engine::Rules::compile(&language, zig::RULES)?;
         let mut registration = Self::new(language, include_str!("registered/zig.scm"))?;
+        registration.traversal = Some(traversal);
+        Some(registration)
+    }
+
+    fn rust() -> Option<Self> {
+        let language = tree_sitter_rust::LANGUAGE.into();
+        let traversal = super::engine::Rules::compile(&language, rust::RULES)?;
+        let mut registration = Self::new(language, include_str!("registered/rust.scm"))?;
         registration.traversal = Some(traversal);
         Some(registration)
     }
@@ -120,6 +134,10 @@ fn registration(syntax: Dialect) -> Option<&'static Registration> {
     static PYTHON: OnceLock<Option<Registration>> = OnceLock::new();
     static ZIG: OnceLock<Option<Registration>> = OnceLock::new();
     static CSHARP: OnceLock<Option<Registration>> = OnceLock::new();
+    static RUST: OnceLock<Option<Registration>> = OnceLock::new();
+    if syntax.is_rust() {
+        return RUST.get_or_init(Registration::rust).as_ref();
+    }
     if syntax.is_zig() {
         return ZIG.get_or_init(Registration::zig).as_ref();
     }

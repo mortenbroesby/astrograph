@@ -38,13 +38,23 @@ pub(super) struct Container<'tree> {
     pub kind: &'static str,
 }
 
+pub(super) struct Scope<'tree> {
+    pub name: Node<'tree>,
+    pub body: Node<'tree>,
+}
+
 pub(super) enum Action {
     Named {
         field: &'static str,
         kind: &'static str,
         member_kind: &'static str,
     },
+    FileNamed {
+        field: &'static str,
+        kind: &'static str,
+    },
     Container(for<'tree> fn(Node<'tree>) -> Option<Container<'tree>>),
+    Scope(for<'tree> fn(Node<'tree>) -> Option<Scope<'tree>>),
 }
 
 pub(super) struct Rule {
@@ -68,8 +78,10 @@ impl Rules {
                 return None;
             }
             fields.push(match rule.action {
-                Action::Named { field, .. } => Some(language.field_id_for_name(field)?),
-                Action::Container(_) => None,
+                Action::Named { field, .. } | Action::FileNamed { field, .. } => {
+                    Some(language.field_id_for_name(field)?)
+                }
+                Action::Container(_) | Action::Scope(_) => None,
             });
             if by_kind[usize::from(id)].replace(index).is_some() {
                 return None;
@@ -125,7 +137,25 @@ impl Rules {
                             }
                         })
                     }
-                    Action::Container(_) => None,
+                    Action::FileNamed { kind, .. } if owner.is_none() => node
+                        .child_by_field_id(self.fields[index]?.get())
+                        .map(|name| Symbol {
+                            name: name.byte_range(),
+                            span: node.byte_range(),
+                            parent: None,
+                            kind,
+                        }),
+                    Action::Scope(resolve) if owner.is_none() => {
+                        if let Some(scope) = resolve(node) {
+                            let name = scope.name.byte_range();
+                            if name.is_empty() || source.get(name.clone()).is_none() {
+                                return None;
+                            }
+                            child_scope = Some((scope.body, name));
+                        }
+                        None
+                    }
+                    Action::Container(_) | Action::Scope(_) | Action::FileNamed { .. } => None,
                 };
                 if let Some(candidate) = candidate {
                     symbols.push(candidate.checked(source)?);

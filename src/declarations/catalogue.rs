@@ -9,6 +9,7 @@ pub(super) fn select(path: &Path) -> Option<Dialect> {
         ("py", Dialect::python()),
         ("cs", Dialect::csharp()),
         ("zig", Dialect::zig()),
+        ("rs", Dialect::rust()),
     ] {
         if extension.eq_ignore_ascii_case(suffix) {
             return Some(dialect);
@@ -24,7 +25,8 @@ mod tests {
     fn explicit_selections_keep_unsupported_languages_out() {
         assert!(select(Path::new("x.PY")).unwrap().is_python());
         assert!(select(Path::new("x.ZIG")).unwrap().is_zig());
-        for path in ["x.rs", "x.go", "x.pyi", "x.zig.ts.rs", "x"] {
+        assert!(select(Path::new("x.RS")).unwrap().is_rust());
+        for path in ["x.go", "x.pyi", "x.zig.ts.go", "x"] {
             assert!(select(Path::new(path)).is_none(), "{path}");
         }
         assert!(

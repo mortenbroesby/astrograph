@@ -52,7 +52,7 @@ For terminal examples and command options, see the [CLI reference](docs/cli.md).
 ## ✨ What you get
 
 - **Find the implementation.** Search source text across a checkout, narrow it with a glob, or list literal occurrences in one file.
-- **Read the right declaration.** Look up JavaScript, TypeScript, Python, C# and [Zig declarations](docs/zig.md) by name and use paths and owners to distinguish duplicate matches.
+- **Read the right declaration.** Look up JavaScript, TypeScript, Python, C#, [Zig](docs/zig.md) and [Rust declarations](docs/rust-declarations.md) by name and use paths and owners to distinguish duplicate matches.
 - **Check a citation after an edit.** Reopen a selection in the same session. Astrograph returns the current source or marks the selection stale.
 - **Bound the response.** Set a byte budget and see whether the search covered every eligible file or omitted results.
 

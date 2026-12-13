@@ -331,7 +331,8 @@ mod tests {
         // Synthetic paths also exercise this boundary on volumes which refuse
         // to create non-UTF-8 filenames (including typical macOS volumes).
         for suffix in [
-            "ts", "TS", "js", "jsx", "mjs", "cjs", "tsx", "mts", "cts", "py", "cs", "zig",
+            "ts", "TS", "js", "jsx", "mjs", "cjs", "tsx", "mts", "cts", "py", "cs", "zig", "rs",
+            "RS",
         ] {
             let bytes = [b"bad-\xff.".as_slice(), suffix.as_bytes()].concat();
             let path = Path::new(OsStr::from_bytes(&bytes));
@@ -343,7 +344,7 @@ mod tests {
             assert!(result.entries.is_empty());
         }
         for bytes in [
-            b"bad-\xff.rs".as_slice(),
+            b"bad-\xff.swift".as_slice(),
             b"bad-\xff.go",
             b"bad-\xff.txt",
             b"bad.ts\xff",

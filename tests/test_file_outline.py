@@ -719,6 +719,17 @@ class FileOutlineTests(unittest.TestCase):
         self.assertGreater(result.testsRun, 0)
         self.assertFalse(result.skipped, result.skipped)
         print('PASS Zig CLI/MCP ownership, bytes, preparation, stale edit, and negative controls')
+        from test_rust_declarations import RustDeclarations
+        suite = unittest.defaultTestLoader.loadTestsFromTestCase(RustDeclarations)
+        for case in suite:
+            case.binary = self.binary
+        result = unittest.TestResult()
+        suite.run(result)
+        self.assertTrue(result.wasSuccessful(), result.errors + result.failures)
+        self.assertGreater(result.testsRun, 0)
+        self.assertFalse(result.skipped, result.skipped)
+        print('PASS Rust CLI/MCP ownership, bytes, preparation, stale edit, pinned method, and negative controls')
+
 
     def test_outline_then_exact_source_and_live_ownership(self):
         fixtures = {
@@ -890,7 +901,7 @@ class FileOutlineTests(unittest.TestCase):
 
     def test_statuses_bounds_and_recovery(self):
         fixtures = {'empty.ts': b'// empty\n', 'empty.py': b'# empty\n', 'broken.ts': b'function (',
-                    'broken.py': b'def x(:', 'other.rs': b'fn x() {}', 'invalid.ts': b'\xff',
+                    'broken.py': b'def x(:', 'other.go': b'fn x() {}', 'invalid.ts': b'\xff',
                     'nul.ts': b'\0', 'large.ts': b' ' * (512 * 1024 + 1), 'ignored.ts': b'function x() {}'}
         for path, data in fixtures.items():
             (self.left / path).write_bytes(data)
@@ -898,7 +909,7 @@ class FileOutlineTests(unittest.TestCase):
         (self.left / 'link.ts').symlink_to(self.right / 'empty.ts')
         with Stdio(self.binary, self.left) as server:
             for path, status in [('empty.ts', 'resolved'), ('empty.py', 'resolved'),
-                                 ('broken.ts', 'invalid'), ('broken.py', 'invalid'), ('other.rs', 'unsupported'),
+                                 ('broken.ts', 'invalid'), ('broken.py', 'invalid'), ('other.go', 'unsupported'),
                                  *[(p, 'unavailable') for p in ('invalid.ts', 'nul.ts', 'large.ts', 'ignored.ts',
                                    'missing.ts', 'link.ts', '../right/empty.ts', str(self.right / 'empty.ts'))]]:
                 value = server.call('outline_file', dict(path=path))

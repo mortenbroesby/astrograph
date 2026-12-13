@@ -2106,8 +2106,17 @@ class WorktreeSearchTests(unittest.TestCase):
                 self.assertEqual(layout['entries'], rows)
                 self.assertEqual(layout['entry_count'], len(rows))
                 self.assertEqual(layout['source_coverage'], 'complete')
-            self.assertEqual(cli(self.left, view=None), labels['cli'])
-            self.assertEqual(left.call('outline_directory', dict(path='.')), labels['mcp'])
+            # Keep the frozen layout and existing declaration rows exact. The
+            # Rust source already in that snapshot now adds one labelled row.
+            self.assertEqual(labels['sources']['crates/worker/src/lib.rs'], 'pub fn deliver() {}\n')
+            rust_row = dict(path='crates/worker/src/lib.rs', name='deliver', kind='function',
+                            parent=None, start_line=1, end_line=1, start_byte=0, end_byte=19)
+            cli_declarations = labels['cli'] | dict(
+                entries=[rust_row, *labels['cli']['entries']], entry_count=3)
+            mcp_declarations = labels['mcp'] | dict(
+                entries=[rust_row, *labels['mcp']['entries']], entry_count=3)
+            self.assertEqual(cli(self.left, view=None), cli_declarations)
+            self.assertEqual(left.call('outline_directory', dict(path='.')), mcp_declarations)
             for path in ('escape', 'vendor'):
                 rejected = cli(self.left, path)
                 self.assertEqual(rejected['status'], 'unavailable')
@@ -2451,11 +2460,11 @@ class WorktreeSearchTests(unittest.TestCase):
             missing_python = left.call("find_declaration", dict(path="other.py", name="load"))
             self.assertEqual(missing_python, cli(self.left, "other.py", "load"))
             self.assertEqual(missing_python, dict(status="missing", source_coverage="complete", match_count=0, hits=[]))
-            (self.left / "other.rs").write_text("fn load() {}\n")
+            (self.left / "other.go").write_text("fn load() {}\n")
             (self.left / "ignored.ts").write_bytes(original)
             (self.left / ".ignore").write_text("ignored.ts\n")
             (self.left / "link.ts").symlink_to(self.right / "[id].ts")
-            for path in ("broken.ts", "invalid.ts", "other.rs", "ignored.ts", "link.ts", "absent.ts",
+            for path in ("broken.ts", "invalid.ts", "other.go", "ignored.ts", "link.ts", "absent.ts",
                          "../right/[id].ts", str(self.right / "[id].ts")):
                 value = left.call("find_declaration", dict(path=path, name="load"))
                 self.assertEqual(value, cli(self.left, path, "load"))

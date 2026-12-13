@@ -10,6 +10,7 @@ fn validate_registered_grammars_and_reject_an_invalid_query() {
         "fixture.cs",
         "fixture.py",
         "fixture.zig",
+        "fixture.rs",
     ];
     let dialects =
         filenames.map(|path| Dialect::from_declaration_path(std::path::Path::new(path)).unwrap());
@@ -221,4 +222,93 @@ extern fn external() void;
         .map(|record| &source[record.name.clone()])
         .collect::<Vec<_>>();
     assert_eq!(names, ["Direct", "yes", "external"]);
+}
+
+#[test]
+fn rust_inherent_scopes_preserve_items_and_exclude_complex_owners() {
+    let source = r#"// café 梨 🎛
+/// excluded documentation
+#[cfg(any())]
+pub async unsafe fn launch() { fn local() {} }
+pub struct First<T>(T);
+enum Choice { Yes }
+impl<T: Clone> First<T> where T: Send {
+    /// docs stay outside the method
+    #[inline]
+    pub const fn render(&self) -> u8 { 1 }
+    const HIDDEN: u8 = 2;
+}
+impl First<u8> { fn render(&self) -> u8 { 2 } }
+impl Trait for First<u8> { fn render(&self) -> u8 { 3 } }
+impl<T> crate::First<T> { fn qualified() {} }
+impl &First<u8> { fn referenced() {} }
+impl (First<u8>,) { fn tupled() {} }
+trait Trait { fn excluded(); }
+mod hidden { fn nested() {} struct Hidden; }
+macro_rules! make { () => { fn generated() {} }; }
+make!();
+"#;
+    let syntax = Dialect::rust();
+    let mut outline = Vec::new();
+    let records = extract(
+        source,
+        syntax,
+        true,
+        Some(&mut |name, kind, owner, span| {
+            outline.push((name.to_owned(), kind, owner.map(str::to_owned), span));
+        }),
+    )
+    .unwrap();
+    let labels = [
+        (
+            "launch",
+            "function",
+            None,
+            "pub async unsafe fn launch() { fn local() {} }",
+        ),
+        ("First", "struct", None, "pub struct First<T>(T);"),
+        ("Choice", "enum", None, "enum Choice { Yes }"),
+        (
+            "render",
+            "method",
+            Some("First"),
+            "pub const fn render(&self) -> u8 { 1 }",
+        ),
+        (
+            "render",
+            "method",
+            Some("First"),
+            "fn render(&self) -> u8 { 2 }",
+        ),
+    ];
+    assert_eq!(records.len(), labels.len());
+    assert_eq!(outline.len(), labels.len());
+    for ((record, row), (name, kind, owner, excerpt)) in records.iter().zip(outline).zip(labels) {
+        let start = source.find(excerpt).unwrap();
+        assert_eq!(&source[record.name.clone()], name);
+        assert_eq!(record.parent.clone().map(|range| &source[range]), owner);
+        assert_eq!(record.span, start..start + excerpt.len());
+        assert_eq!(
+            row,
+            (
+                name.to_owned(),
+                kind,
+                owner.map(str::to_owned),
+                record.span.clone()
+            )
+        );
+    }
+    assert!(extract("fn broken( {", syntax, true, None).is_none());
+}
+
+#[test]
+fn rust_dialect_is_distinct_and_declaration_only() {
+    for name in ["source.rs", "source.RS"] {
+        let path = std::path::Path::new(name);
+        let dialect = Dialect::from_declaration_path(path).unwrap();
+        assert!(dialect.is_rust());
+        assert_eq!(dialect.key_bytes(), [8, 2, 0, 0]);
+        assert!(Dialect::from_path(path).is_none());
+        assert!(Dialect::from_lexical_path(path).is_none());
+    }
 }
