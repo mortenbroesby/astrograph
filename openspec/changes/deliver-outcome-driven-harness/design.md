@@ -33,6 +33,33 @@ Story 1 opts a whole contract into candidate rows such as `{"id":"stale-root","c
 
 Story 2 assigns an explicit proof stage to new work. Candidate checks can use a locked installed candidate. Actual squash checks use the confirmed merge SHA and remain open through integration. Keep the latter in the existing OpenSpec delivery checklist with a durable link and owner. Reject circular or empty candidate plans before starting work. A wording scan can warn, but cannot determine which binary a check executes.
 
+### Declare evidence before reserving work
+
+The first Story 2 contract introduces an opt-in `candidate_evidence` object on stable-ID contracts. For a checkout task with `select-root` and `stale-root` as its two criteria, the planner supplies this declaration.
+
+```json
+{
+  "candidate_evidence": {
+    "proof_sources": {
+      "select-root": "candidate",
+      "stale-root": "candidate"
+    },
+    "action": {
+      "step": "Select checkout A and read its marker using the locked candidate",
+      "expected": "The marker and path both identify checkout A"
+    },
+    "counterexample": {
+      "step": "Replace checkout A at the same path and select the old identity",
+      "expected": "The replaced identity is unavailable and cannot be selected"
+    }
+  }
+}
+```
+
+Give each criterion exactly one source. Selection rejects a declared `actual-squash` source and directs the planner to move that obligation into the delivery checklist. In #654 split the mixed row after the locked candidate replay. In #660 keep independent candidate verification and move installation of the merged build. A comparison to a previously merged baseline can still run on the candidate. A reviewer must check the actual commands and artifacts against the declaration, since a mislabeled command can still demand a future build.
+
+Keep older contracts readable. During rollout, a passing legacy selection gives no assurance that a plan declares its proof sources. Require the new declaration in the planning guidance for subsequent staged deliveries once its reader has merged. For the next slice, keep an unchecked replay with a named owner and expected observation in OpenSpec before claiming. On merge, bind it to the actual squash SHA and retain a failed observation and resume action until the replay passes.
+
 ### Route each finding
 
 | Observation | Action | Proof required |
