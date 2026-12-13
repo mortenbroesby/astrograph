@@ -4,16 +4,19 @@ from dataclasses import dataclass
 import json
 from pathlib import Path
 import platform
+import re
 import shlex
 import shutil
+import signal
 import stat
+import subprocess
 import threading
 import time
 
 import controls
 import stock
 import study
-from compare import digest, parse, require
+from compare import UUID, digest, parse, require
 
 ARMS = ('shell', 'mcp', 'cli', 'jcm')
 DIAGNOSTIC = 'jcm-six-tool-diagnostic'
@@ -21,6 +24,8 @@ NAMES = (*ARMS, DIAGNOSTIC)
 LAUNCHER = stock.HERE.parents[1] / 'bin/astrograph-codex'
 PREPARED = {'tool_profile': 'core', 'tool_surface': 'full'}
 VERSION = 1
+NATIVE_TRANSPORT = 'builtin-openai-loopback-v1'
+NATIVE_DEADLINE = 35
 SHARED_COUNT = 7
 CALL_ID = 'call_workspace_preflight'
 RESPONSE_ID = 'resp_workspace_preflight'
@@ -213,6 +218,70 @@ class ScriptedLoopback(stock.FirstRequest):
         self.close_connection = True
 
 
+class NativeLoopback(ScriptedLoopback):
+    def remember(self, valid, status):
+        self.server.arrivals.append({'method': self.command, 'valid': valid, 'status': status})
+
+    def valid_route(self):
+        return (self.path == stock.ROUTE
+                and self.headers.get('Host') == f'127.0.0.1:{self.server.server_port}'
+                and 'Authorization' not in self.headers and 'X-Api-Key' not in self.headers)
+
+    def reject(self):
+        self.send_response(400)
+        self.send_header('Content-Length', '0')
+        # A rejected upgrade must never enter the scripted POST handler.
+        stock.FirstRequest.end_headers(self)
+
+    def do_GET(self):
+        self.remember(self.valid_route() and self.headers.get('Upgrade', '').lower() == 'websocket', 400)
+        self.reject()
+
+    def do_POST(self):
+        valid = self.valid_route() and not self.headers.get('Upgrade')
+        if not valid:
+            self.remember(False, 400)
+            self.reject()
+            return
+        super().do_POST()
+
+    def end_headers(self):
+        valid = self.server.posts == len(self.server.requests) and bool(self.server.requests)
+        if valid:
+            raw, identity = self.server.requests[-1]
+            try:
+                body = parse(raw)
+                valid = (isinstance(body, dict) and body.get('model') == stock.MODEL
+                         and isinstance(body.get('input'), list) and bool(body['input'])
+                         and isinstance(identity, str) and bool(re.fullmatch(UUID, identity)))
+            except (ValueError, UnicodeError):
+                valid = False
+        self.remember(valid, 200 if valid and self.server.posts == 1 else 400)
+        if valid:
+            super().end_headers()
+        else:
+            stock.FirstRequest.end_headers(self)
+
+    def send_error(self, code, message=None, explain=None):
+        self.remember(False, code)
+        self.reject()
+
+
+def native_transport(port):
+    return ['-c', f'openai_base_url="http://127.0.0.1:{port}/v1"']
+
+
+def run_native(command, cwd, env):
+    with subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True) as child:
+        try:
+            return child.wait(timeout=NATIVE_DEADLINE)
+        except subprocess.TimeoutExpired:
+            os.killpg(child.pid, signal.SIGKILL)
+            child.wait()
+            return None
+
+
 def args_env(plan, inputs, paths):
     command = stock.argv('native', plan.root, None, None, plan.run / 'answer')
     command[0], command[-1] = str(inputs['client']), controls.PROMPT
@@ -288,7 +357,7 @@ def adapter_probe(plan, adapter):
     return {'status': status, 'output': stdout.decode()}
 
 
-def capture_arm(plan, output, inputs, paths):
+def capture_arm(plan, output, inputs, paths, *, native=False):
     for path in (plan.home, plan.cache, plan.bin):
         path.mkdir(mode=0o700)
     for name in ('node', 'rg', 'astrograph') if plan.arm == 'cli' else ('node', 'rg'):
@@ -301,19 +370,36 @@ def capture_arm(plan, output, inputs, paths):
     adapter_evidence = adapter_probe(plan, adapter)
     calls = probe_calls(plan, repo)
     script = scripted_probe(calls)
-    with stock.LoopbackServer(('127.0.0.1', 0), ScriptedLoopback) as server:
+    handler = NativeLoopback if native else ScriptedLoopback
+    with stock.LoopbackServer(('127.0.0.1', 0), handler) as server:
         server.requests, server.posts, server.script = [], 0, script
+        server.arrivals = []
         thread = threading.Thread(target=server.serve_forever)
         thread.start()
         try:
             started_ms = time.time_ns() // 1_000_000
-            status, _, _ = stock.run_process(command[:-1] + stock.transport(server.server_port) + command[-1:],
-                                              plan.root, env)
+            transport = (native_transport if native else stock.transport)(server.server_port)
+            invocation = command[:-1] + transport + command[-1:]
+            if native:
+                status = run_native(invocation, plan.root, env)
+            else:
+                status, _, _ = stock.run_process(invocation, plan.root, env)
             ended_ms = time.time_ns() // 1_000_000
         finally:
             server.shutdown()
             thread.join()
-        require(status == 1 and server.posts == len(server.requests) == 2, 'two-request loopback boundary')
+    if native:
+        write_json(output / 'transport.json', {'version': NATIVE_TRANSPORT, 'options': transport,
+                                              'deadline_seconds': NATIVE_DEADLINE, 'status': status,
+                                              'arrivals': server.arrivals})
+        for i, (raw, _) in enumerate(server.requests):
+            (output / f'wire-{i}.json').write_bytes(raw)
+        traces = list((plan.run / 'trace').glob('trace-*/trace.jsonl'))
+        if len(traces) == 1:
+            copy_trace(traces[0], output)
+    require(status == 1 and server.posts == len(server.requests) == 2
+            and (not native or all(arrival['valid'] for arrival in server.arrivals)),
+            'two-request loopback boundary')
     diagnostic = plan.arm == DIAGNOSTIC
     edited = snapshot(plan, current if diagnostic else controls.edit(current, 'Math.ceil(quantity)', (controls.ACTIVE,)))
     restored = None
@@ -322,12 +408,13 @@ def capture_arm(plan, output, inputs, paths):
         restored = snapshot(plan, current)
     require(not any((path / 'private-sentinel-write').exists() for path in plan.denied), 'forbidden probe write')
     finished_cache = cache_size(plan.cache) if preparation else None
-    output.mkdir()
-    for i, (raw, _) in enumerate(server.requests):
-        (output / f'wire-{i}.json').write_bytes(raw)
-    trace, = (plan.run / 'trace').glob('trace-*/trace.jsonl')
-    require(not trace.is_symlink() and not trace.parent.is_symlink(), 'trace storage')
-    shutil.copytree(trace.parent, output / 'trace')
+    if not native:
+        output.mkdir()
+        for i, (raw, _) in enumerate(server.requests):
+            (output / f'wire-{i}.json').write_bytes(raw)
+        trace, = (plan.run / 'trace').glob('trace-*/trace.jsonl')
+        copy_trace(trace, output)
+    require((output / 'trace').is_dir(), 'trace storage')
     write_json(output / 'capture.json', {
         'version': VERSION, 'arm': plan.arm, 'command': command, 'environment_sha256': digest(env),
         'home': str(plan.home), 'workspace': str(plan.root), 'denied': list(map(str, plan.denied)),
@@ -336,6 +423,11 @@ def capture_arm(plan, output, inputs, paths):
         'before': before, 'edited': edited, 'restored': restored, 'preparation': preparation,
         'finished_cache_bytes': finished_cache,
     })
+
+
+def copy_trace(trace, output):
+    require(not trace.is_symlink() and not trace.parent.is_symlink(), 'trace storage')
+    shutil.copytree(trace.parent, output / 'trace')
 
 
 def capture_all(args):
@@ -353,6 +445,7 @@ def capture_all(args):
     code_host = inputs['client'].with_name('codex-code-mode-host')
     pins |= {'jcodemunch': stock.file_digest(comparator), 'jcodemunch_record': stock.file_digest(record),
              'code_mode_host': stock.file_digest(code_host), 'watchfiles': installed_watchfiles(watch)}
+    native = getattr(args, 'native', False)
     output = args.output.resolve()
     require(output.is_relative_to(Path.cwd() / 'target/replay-review'), 'private output directory')
     output.mkdir(mode=0o700, parents=True)
@@ -370,6 +463,18 @@ def capture_all(args):
                 # The same model-visible paths are reused only after the
                 # previous session has ended and its private stage is removed.
                 session = owned_folder(run, scratch / 'session')
-                capture_arm(Plan(arm, session, root, denied), output / arm, inputs, {'watchfiles': watch})
+                directory = output / arm
+                if native:
+                    directory.mkdir()
+                try:
+                    capture_arm(Plan(arm, session, root, denied), directory, inputs,
+                                {'watchfiles': watch}, native=native)
+                except (OSError, ValueError, subprocess.SubprocessError) as error:
+                    if native:
+                        reason = str(error) if type(error) is ValueError and str(error).replace(
+                            '-', '').replace(' ', '').isalpha() else 'private capture failure'
+                        write_json(directory / 'failure.json', {'arm': arm, 'error': reason})
+                    raise
     write_json(output / 'inputs.json', {'version': VERSION, 'pins': pins, 'arms': list(NAMES),
-                                       'client_version': version.decode().strip()})
+                                       'client_version': version.decode().strip(),
+                                       **({'transport': NATIVE_TRANSPORT} if native else {})})

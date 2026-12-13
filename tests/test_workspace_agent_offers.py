@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -160,6 +161,147 @@ class ProviderEnvelopeBoundary(unittest.TestCase):
                 frame[provider.PASSTHROUGH].update(turn_id=observed['client_metadata']['turn_id'], create_time=0.12)
         return observed, expected
 
+    def test_native_first_request_checks_attribution_before_fingerprinting(self):
+        observed, expected = self.request_pair()
+        original = deepcopy(observed)
+        self.assertEqual(offers_replay.native_first_request(
+            observed, 100, 150, HOME, '/assigned', 'a' * 40),
+            compare.fingerprints(expected, 100, 150, HOME))
+        self.assertEqual(observed, original)
+        observed['client_metadata']['mcp_attribution'] = '{"status":"all"}'
+        provider.transport_match(deepcopy(observed), observed)
+        with self.assertRaisesRegex(ValueError, 'attribution'):
+            offers_replay.native_first_request(observed, 100, 150, HOME, '/assigned', 'a' * 40)
+        del observed['client_metadata']['mcp_attribution']
+        with self.assertRaisesRegex(ValueError, 'missing attribution'):
+            offers_replay.native_first_request(observed, 100, 150, HOME, '/assigned', 'a' * 40)
+
+    def test_native_first_request_keeps_context_and_nested_schema_in_freeze(self):
+        observed, _ = self.request_pair()
+
+        def summarize(request):
+            return offers_replay.native_first_request(request, 100, 150, HOME, '/assigned', 'a' * 40)
+
+        pinned = summarize(observed)
+        for edit in (
+            lambda value: value['input'][1]['content'][0].update(text=f'- `r0` = `{HOME}/skills/.system`\nExtra skill'),
+            lambda value: value['input'][3]['content'][0].update(text='extra ambient context'),
+            lambda value: value['input'][0]['tools'][0].update(description='altered schema'),
+        ):
+            drifted = deepcopy(observed)
+            edit(drifted)
+            provider.transport_match(deepcopy(drifted), drifted)
+            with self.assertRaisesRegex(ValueError, 'independent expectation mismatch'):
+                offers_replay.independent_validation({'plans': pinned}, {'plans': summarize(drifted)}, 0)
+        with self.assertRaisesRegex(ValueError, 'workspace'):
+            offers_replay.native_first_request(observed, 100, 150, HOME, '/wrong', 'a' * 40)
+
+    def test_native_follow_up_requires_exact_source_metadata_and_output_identity(self):
+        first, _ = self.request_pair()
+        turn = first['client_metadata']['turn_id']
+        item = provider.host.response_item('fixed script')
+        second = deepcopy(first)
+        second['client_metadata']['mcp_attribution'] = json.dumps({
+            'status': 'complete', 'sources': [{
+                'first_turn_id': turn, 'server_name': 'astrograph', 'tool_name': 'search_code',
+            }],
+        })
+        second['input'].extend([
+            item | {provider.PASSTHROUGH: {'turn_id': turn}},
+            {'type': 'custom_tool_call_output', 'id': 'ctco_00000000-0000-4000-8000-000000000200',
+             'call_id': provider.host.CALL_ID, 'output': [],
+             provider.PASSTHROUGH: {'turn_id': turn, 'create_time': 0.12}},
+        ])
+        source = ('astrograph', 'search_code')
+        self.assertEqual(offers_replay.native_follow_up(first, second, item, 110, 150, source), second['input'][-1])
+        for edit, issue in (
+            (lambda value: value['client_metadata'].update(mcp_attribution='{"status":"none"}'), 'attribution'),
+            (lambda value: value['client_metadata'].update(mcp_attribution=value['client_metadata'][
+                'mcp_attribution'].replace('search_code', 'other_tool')), 'attribution'),
+            (lambda value: value['client_metadata'].update(extra=True), 'envelope'),
+            (lambda value: value['input'][2].update(role='user'), 'input prefix'),
+            (lambda value: value['input'][-2][provider.PASSTHROUGH].update(create_time=0.12), 'call metadata'),
+            (lambda value: value['input'][-2].update(input='changed script'), 'call metadata'),
+            (lambda value: value['input'][-1].update(call_id='parallel-call'), 'output metadata'),
+            (lambda value: value['input'][-1][provider.PASSTHROUGH].update(create_time=0.16), 'output metadata'),
+        ):
+            with self.subTest(issue=issue):
+                drifted = deepcopy(second)
+                edit(drifted)
+                provider.transport_match(deepcopy(drifted), drifted)
+                with self.assertRaisesRegex(ValueError, issue):
+                    offers_replay.native_follow_up(first, drifted, item, 110, 150, source)
+
+    def test_native_transport_mode_endpoint_and_arrival_order_fail_closed(self):
+        mode = provider.host.NATIVE_TRANSPORT
+        bundle = {'transport': mode}
+        offers_replay.require_mode(bundle, True)
+        offers_replay.require_mode({}, False)
+        for receipt, required in (({}, True), (bundle, False), ({'transport': None}, True)):
+            with self.assertRaisesRegex(ValueError, 'transport mode'):
+                offers_replay.require_mode(receipt, required)
+        expected = {'version': mode, 'options': provider.host.native_transport(9812),
+                    'deadline_seconds': provider.host.NATIVE_DEADLINE, 'status': 1,
+                    'arrivals': [{'method': method, 'status': status, 'valid': True}
+                                 for method, status in (('GET', 400), ('POST', 200), ('POST', 400))]}
+        self.assertEqual(offers_replay.check_native_transport(expected), 9812)
+        for changes, issue in (
+            ({'options': provider.stock.transport(9812)}, 'endpoint'),
+            ({'status': True}, 'disposition'),
+            ({'arrivals': list(reversed(expected['arrivals']))}, 'arrival order'),
+            ({'arrivals': [expected['arrivals'][0] | {'valid': False}, *expected['arrivals'][1:]]}, 'arrival order'),
+        ):
+            with self.assertRaisesRegex(ValueError, issue):
+                offers_replay.check_native_transport(expected | changes)
+
+    def test_native_loopback_only_scripts_valid_first_post(self):
+        handler = object.__new__(provider.host.NativeLoopback)
+        handler.command = 'POST'
+        identity = '00000000-0000-4000-8000-000000000200'
+        request = json.dumps({'model': provider.stock.MODEL, 'input': [{'type': 'message'}]}).encode()
+        for raw, call, posts, status, scripted in (
+            (request, identity, 1, 200, True),
+            (request, identity, 2, 400, True),
+            (request, None, 1, 400, False),
+            (b'not a JSON request', identity, 1, 400, False),
+        ):
+            handler.server = SimpleNamespace(posts=posts, requests=[(raw, call)] * posts, arrivals=[])
+            with patch.object(provider.host.ScriptedLoopback, 'end_headers') as send_scripted, patch.object(
+                provider.stock.FirstRequest, 'end_headers'
+            ) as terminate:
+                handler.end_headers()
+            self.assertEqual(handler.server.arrivals, [{'method': 'POST', 'valid': scripted, 'status': status}])
+            self.assertEqual(send_scripted.called, scripted)
+            self.assertEqual(terminate.called, not scripted)
+
+    def test_native_delivery_cannot_change_tool_output_even_when_wire_matches_trace(self):
+        output = [dict(type='input_text', text=text) for text in (
+            'Script completed\nWall time 0.1 seconds\nOutput:\n',
+            '{"name":"inventory","value":[]}',
+            '{"name":"before","value":{"hit":true}}',
+        )]
+        delivered = {'type': 'custom_tool_call_output', 'call_id': provider.host.CALL_ID, 'output': output}
+        offers_replay.check_delivery(delivered, ['before'], [{'hit': True}])
+        output[-1]['text'] = '{"name":"before","value":{"hit":1}}'
+        provider.transport_match(deepcopy(delivered), delivered)
+        with self.assertRaisesRegex(ValueError, 'native and delivered tool output mismatch'):
+            offers_replay.check_delivery(delivered, ['before'], [{'hit': True}])
+
+    def test_native_roster_rejects_reuse_and_out_of_order_capture(self):
+        def receipts(group, start):
+            return {arm: {'identity_sha256': [f'{group}-{arm}-{index}' for index in range(5)],
+                          'started': start + offset * 10, 'ended': start + offset * 10 + 3}
+                    for offset, arm in enumerate(offers_replay.NAMES)}
+
+        earlier, fresh = receipts('reference', 1), receipts('validation', 100)
+        offers_replay.check_native_freshness(fresh, earlier=earlier, cutoff=90)
+        for duplicate in (earlier['shell'], fresh['shell']):
+            changed = fresh | {'cli': fresh['cli'] | {'identity_sha256': duplicate['identity_sha256']}}
+            with self.assertRaisesRegex(ValueError, 'reused native capture identity'):
+                offers_replay.check_native_freshness(changed, earlier=earlier, cutoff=90)
+        with self.assertRaisesRegex(ValueError, 'out of order or stale arm capture'):
+            offers_replay.check_native_freshness(fresh | {'mcp': fresh['mcp'] | {'started': 102}})
+
     def test_requires_assigned_checkout_even_for_identical_revision(self):
         observed, expected = self.request_pair()
         provider.compare_envelope(observed, expected, 100, 150, HOME, '/assigned', 'a' * 40)
@@ -228,6 +370,7 @@ class ProviderEnvelopeBoundary(unittest.TestCase):
         provider.check_runtime(request, first, config, turn, [], slot, 'localtest')
         for observed, settings, runtime, category in (
             (request | {'model': 'wrong'}, config, turn, 'provider runtime'),
+            (request, config | {'model_provider_id': 'openai'}, turn, 'provider runtime'),
             (request, config | {'permission_profile': {'network': 'enabled'}}, turn, 'effective permissions'),
             (request, config, turn | {'model_context_window': 258400}, 'effective model budget'),
         ):

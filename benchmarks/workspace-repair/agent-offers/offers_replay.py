@@ -1,14 +1,17 @@
 """Recompute the bounded offer receipts from retained wire and native trace bytes."""
+from copy import deepcopy
 import json
+import math
 from pathlib import Path
 import re
 import time
 
 import controls
 import stock
-from compare import TURN_METADATA, digest, fingerprints, parse, require
-from host_capture import (CALL_ID, DIAGNOSTIC, NAMES, SHARED_COUNT, VERSION, Plan,
-                          check_catalog, probe_calls, response_item, scripted_probe, write_json)
+from compare import TURN_METADATA, UUID, digest, fingerprints, normalize, parse, require
+from host_capture import (CALL_ID, DIAGNOSTIC, NAMES, NATIVE_DEADLINE, NATIVE_TRANSPORT,
+                          SHARED_COUNT, VERSION, Plan, check_catalog, native_transport,
+                          probe_calls, response_item, scripted_probe, write_json)
 
 
 def read(path):
@@ -16,11 +19,76 @@ def read(path):
     return parse(path.read_bytes())
 
 
-def trace_checks(bundle, wire, capture):
+def native_first_request(request, started, ended, home, workspace, revision):
+    """Validate native-only fields before removing their dynamic values."""
+    import provider
+
+    observed = normalize(request, started, ended, home)
+    baseline = deepcopy(observed)
+    baseline['client_metadata'].pop('mcp_attribution', None)
+    baseline['client_metadata'][TURN_METADATA].pop('workspaces', None)
+    for frame in baseline['input'][1:]:
+        frame.pop(provider.PASSTHROUGH, None)
+    provider.check_fields(observed, baseline, request['client_metadata']['turn_id'],
+                          started, ended, workspace, revision, diagnostic=False)
+    return {**{section: digest(baseline[section]) for section in ('input', 'tools') if section in baseline},
+            'envelope': digest({key: value for key, value in baseline.items() if key not in ('input', 'tools')})}
+
+
+def native_follow_up(first, second, expected_item, started, ended, source=None):
+    import provider
+
+    turn = first['client_metadata']['turn_id']
+    first_meta, second_meta = (dict(request['client_metadata']) for request in (first, second))
+    first_meta.pop('mcp_attribution')
+    attribution = parse(second_meta.pop('mcp_attribution'))
+    expected_attribution = {'status': 'none'} if source is None else {
+        'status': 'complete', 'sources': [{
+            'server_name': source[0], 'tool_name': source[1], 'first_turn_id': turn,
+        }],
+    }
+    require(digest(attribution) == digest(expected_attribution), 'native follow-up attribution')
+    require(digest(first_meta) == digest(second_meta) and
+            digest({k: v for k, v in first.items() if k not in ('input', 'client_metadata')})
+            == digest({k: v for k, v in second.items() if k not in ('input', 'client_metadata')}),
+            'native follow-up envelope')
+    prefix, call, output = second['input'][:-2], second['input'][-2], second['input'][-1]
+    require(digest(prefix) == digest(first['input']), 'native follow-up input prefix')
+    require(digest(call) == digest(expected_item | {provider.PASSTHROUGH: {'turn_id': turn}}),
+            'native follow-up call metadata')
+    metadata = output[provider.PASSTHROUGH]
+    timestamp = metadata.get('create_time')
+    require(set(output) == {'type', 'id', 'call_id', 'output', provider.PASSTHROUGH}
+            and output['type'] == 'custom_tool_call_output' and output['call_id'] == CALL_ID
+            and isinstance(output['id'], str) and re.fullmatch('ctco_' + UUID, output['id'])
+            and set(metadata) == {'turn_id', 'create_time'} and metadata['turn_id'] == turn
+            and type(timestamp) is float and math.isfinite(timestamp)
+            and started <= int(timestamp * 1000) <= ended, 'native follow-up output metadata')
+    return output
+
+
+def check_native_transport(transport):
+    require(transport['version'] == NATIVE_TRANSPORT and type(transport['deadline_seconds']) is int
+            and transport['deadline_seconds'] == NATIVE_DEADLINE and type(transport['status']) is int
+            and transport['status'] == 1, 'native transport disposition')
+    options = transport['options']
+    port = re.fullmatch(r'openai_base_url="http://127\.0\.0\.1:([1-9][0-9]{0,4})/v1"', options[-1])
+    require(port and int(port[1]) <= 65535 and options == native_transport(int(port[1])),
+            'native loopback endpoint')
+    arrivals = transport['arrivals']
+    require(2 < len(arrivals) <= 18 and digest(arrivals) == digest(
+        [{'method': 'GET', 'valid': True, 'status': 400}] * (len(arrivals) - 2)
+        + [{'method': 'POST', 'valid': True, 'status': status} for status in (200, 400)]),
+        'native HTTP arrival order')
+    return int(port[1])
+
+
+def trace_checks(bundle, wire, capture, *, native_mode=False):
     require(not bundle.is_symlink(), 'native trace directory')
     log = bundle / 'trace.jsonl'
     require(not log.is_symlink(), 'native trace log')
-    events = [parse(line)['payload'] for line in log.read_bytes().splitlines()]
+    rows = [parse(line) for line in log.read_bytes().splitlines()]
+    events = [row['payload'] for row in rows]
 
     def native(event, field, kind):
         return stock.checked_payload(bundle, event[field], kind)
@@ -36,6 +104,8 @@ def trace_checks(bundle, wire, capture):
     require(len(ids) == len(set(ids)) == 2 and ids == [event['inference_call_id'] for event in started]
             and completed['inference_call_id'] == ids[0] and failed['inference_call_id'] == ids[1],
             'loopback trace chronology')
+    require(events.index(started[0]) < events.index(completed) < events.index(started[1])
+            < events.index(failed), 'scripted exchange chronology')
     for event, request in zip(started, wire, strict=True):
         require(digest(native(event, 'request_payload', 'inference_request')) == digest(request),
                 'native request and wire mismatch')
@@ -47,13 +117,20 @@ def trace_checks(bundle, wire, capture):
     turn, = protocol('turn_started')
     session = wire[0]['prompt_cache_key']
     turn_id = wire[0]['client_metadata']['turn_id']
+    expected_name, expected_provider = (('OpenAI', 'openai') if native_mode
+                                        else ('Localtest', stock.PROVIDER))
+    require(config.get('model_provider_id') == expected_provider
+            and all(event['provider_name'] == expected_name for event in started), 'native provider identity')
+    if native_mode:
+        require(all(request['model'] == stock.MODEL and request['reasoning']['effort'] == 'low'
+                    for request in wire), 'native wire model or reasoning')
     require(config.get('thread_id') == config.get('session_id') == session
             and all(request['prompt_cache_key'] == session and request['client_metadata']['turn_id'] == turn_id
                     for request in wire)
             and all(event['thread_id'] == session and event['codex_turn_id'] == turn_id
-                    and event['model'] == stock.MODEL and event['provider_name'] == 'Localtest' for event in started)
+                    and event['model'] == stock.MODEL for event in started)
             and turn.get('turn_id') == turn.get('root_turn_id') == turn_id
-            and config.get('model') == stock.MODEL and config.get('model_provider_id') == stock.PROVIDER
+            and config.get('model') == stock.MODEL
             and config.get('reasoning_effort') == 'low', 'native runtime')
     context = turn.get('model_context_window')
     require(type(context) is int and context == 475000
@@ -101,27 +178,50 @@ def trace_checks(bundle, wire, capture):
             'native tool call arguments or order')
 
     first, second = wire
-    require(digest(first['input'] + [expected_item]) == digest(second['input'][:-1]),
-            'follow-up request input prefix or call')
-    require(digest({k: v for k, v in first.items() if k not in ('input', 'client_metadata')})
-            == digest({k: v for k, v in second.items() if k not in ('input', 'client_metadata')}),
-            'follow-up request envelope')
-    before_metadata, after_metadata = (dict(request['client_metadata']) for request in wire)
-    before_turn, after_turn = (parse(metadata.pop(TURN_METADATA)) for metadata in (before_metadata, after_metadata))
-    expected_checkout = {capture['workspace']: {'latest_git_commit_hash': capture['before']['revision'],
-                                                'has_changes': True}}
-    require(before_metadata == after_metadata and after_turn.pop('workspaces', None) == expected_checkout
-            and before_turn == after_turn, 'follow-up workspace or turn identity')
-    delivered = second['input'][-1]
+    if native_mode:
+        import provider
+
+        provider.check_terminal_error(bundle, events, started[1])
+        require(failed['error'] == '', 'native terminal response')
+        cell_done, = [i for i, event in enumerate(events) if event['type'] == 'code_cell_ended']
+        require(start_index < cell_done < end_index, 'native code cell chronology')
+        # A successfully invoked adapter contributes its tool to the attribution
+        # roster. The diagnostic's blocked menu does not.
+        sources = {(namespace.removeprefix('mcp__'), name)
+                   for label, (namespace, name, _) in capture['calls']
+                   if label != 'blocked-menu' and namespace is not None}
+        require(len(sources) <= 1, 'scripted attribution roster')
+        delivered = native_follow_up(first, second, expected_item, rows[cell_done]['wall_time_unix_ms'],
+                                     rows[end_index]['wall_time_unix_ms'], next(iter(sources), None))
+    else:
+        require(digest(first['input'] + [expected_item]) == digest(second['input'][:-1]),
+                'follow-up request input prefix or call')
+        require(digest({k: v for k, v in first.items() if k not in ('input', 'client_metadata')})
+                == digest({k: v for k, v in second.items() if k not in ('input', 'client_metadata')}),
+                'follow-up request envelope')
+        before_metadata, after_metadata = (dict(request['client_metadata']) for request in wire)
+        before_turn, after_turn = (parse(metadata.pop(TURN_METADATA)) for metadata in (before_metadata, after_metadata))
+        expected_checkout = {capture['workspace']: {'latest_git_commit_hash': capture['before']['revision'],
+                                                    'has_changes': True}}
+        require(before_metadata == after_metadata and after_turn.pop('workspaces', None) == expected_checkout
+                and before_turn == after_turn, 'follow-up workspace or turn identity')
+        delivered = second['input'][-1]
+    labels = [tag for tag, _ in capture['calls']]
+    values = check_delivery(delivered, labels, [outputs[key] for key in order])
+    config = {key: value for key, value in config.items() if key not in ('thread_id', 'session_id')}
+    if native_mode:
+        config['model_provider_id'] = stock.PROVIDER
+    return config, context, values
+
+
+def check_delivery(delivered, labels, outputs):
     require(delivered['type'] == 'custom_tool_call_output' and delivered['call_id'] == CALL_ID,
             'delivered loopback call identity')
     values = tagged_results(delivered['output'])
-    labels = [tag for tag, _ in capture['calls']]
     require(list(values) == ['inventory', *labels], 'delivered probe roster')
-    for label, key in zip(labels, order, strict=True):
-        require(digest(values[label]['value']) == digest(outputs[key]), 'native and delivered tool output mismatch')
-    config = {key: value for key, value in config.items() if key not in ('thread_id', 'session_id')}
-    return config, context, values
+    for label, output in zip(labels, outputs, strict=True):
+        require(digest(values[label]['value']) == digest(output), 'native and delivered tool output mismatch')
+    return values
 
 
 def tagged_results(output):
@@ -251,24 +351,36 @@ def metrics(values, label, began, ended):
     return start, finish
 
 
-def arm_capture(directory, arm, pins):
+def arm_capture(directory, arm, pins, *, native=False):
     require(directory.is_dir() and not directory.is_symlink(), 'arm evidence directory')
     capture = read(directory / 'capture.json')
     require(type(capture['version']) is int and capture['version'] == VERSION and capture['arm'] == arm,
             'wrong arm receipt')
     wire = [read(directory / f'wire-{i}.json') for i in range(2)]
+    transport = directory / 'transport.json'
+    require(transport.is_file() == native and not transport.is_symlink(), 'offer transport mode')
+    native_receipt = read(transport) if native else None
+    if native:
+        check_native_transport(native_receipt)
     plan = Plan(arm, Path(capture['home']).parent, Path(capture['workspace']), tuple(map(Path, capture['denied'])))
     calls = probe_calls(plan, capture['repo'])
     require(digest(capture['calls']) == digest(calls) and capture['script'] == scripted_probe(calls)
             and capture['command'][-1] == controls.PROMPT, 'frozen scripted probes or prompt')
     diagnostic = arm == DIAGNOSTIC
-    config, context, values = trace_checks(directory / 'trace', wire, capture)
+    window = capture['started_ms'], capture['ended_ms']
+    config, context, values = trace_checks(directory / 'trace', wire, capture, native_mode=native)
+    if native:
+        require(all(type(time) is int for time in window) and 0 <= window[1] - window[0]
+                <= (NATIVE_DEADLINE + 2) * 1000, 'native client deadline')
+        first = native_first_request(wire[0], *window, capture['home'], capture['workspace'],
+                                     capture['before']['revision'])
+    else:
+        first = fingerprints(wire[0], *window, capture['home'])
     inventory = values['inventory']['value']
     shared = inventory_check(arm, wire[0], inventory)
     require(wire[0]['input'][-1]['role'] == 'user'
             and wire[0]['input'][-1]['content'] == [{'type': 'input_text', 'text': controls.PROMPT}],
             'wire repair prompt')
-    first = fingerprints(wire[0], capture['started_ms'], capture['ended_ms'], capture['home'])
     _, current = controls.fixture()
     expected_edit = current if diagnostic else controls.edit(current, 'Math.ceil(quantity)', (controls.ACTIVE,))
     before = capture['before']
@@ -299,6 +411,14 @@ def arm_capture(directory, arm, pins):
               'tool_count': len(inventory), 'preparation': prep,
               'cache_byte_delta': capture['finished_cache_bytes'] - prep['cache_bytes'] if prep else None,
               'provider_requests': 0, 'inference': 0, 'scored_reservations': 0}
+    if native:
+        stable['transport'] = NATIVE_TRANSPORT
+        result['transport'] = {'mode': NATIVE_TRANSPORT, 'deadline_seconds': NATIVE_DEADLINE,
+                               'upgrade_attempts': len(native_receipt['arrivals']) - 2,
+                               'post_statuses': [200, 400], 'provider_id': 'openai',
+                               'first_attribution': 'none',
+                               'follow_up_attribution': 'complete' if arm in ('mcp', 'jcm') else 'none',
+                               'message_annotations': 6}
     if diagnostic:
         blocked = values['blocked-menu']['value']
         require(blocked.get('isError') is True
@@ -340,13 +460,22 @@ def arm_capture(directory, arm, pins):
                              'refresh_observed_by_ms': observed_refresh}, shared
 
 
-def freshness(directory):
+def freshness(directory, *, native=False):
     capture = read(directory / 'capture.json')
     first = read(directory / 'wire-0.json')
-    return {'wire_sha256': stock.file_digest(directory / 'wire-0.json'),
+    fresh = {'wire_sha256': stock.file_digest(directory / 'wire-0.json'),
             'session_sha256': digest(first['prompt_cache_key']),
             'request_sha256': [digest(value) for value in capture['request_ids']],
             'turn_started_ms': parse(first['client_metadata'][TURN_METADATA])['turn_started_at_unix_ms']}
+    if native:
+        import provider
+
+        bundle = directory / 'trace'
+        identity = provider.capture_identity(bundle, provider.read_trace(bundle), first,
+                                             capture['started_ms'], capture['ended_ms'])
+        fresh.update(identity_sha256=[digest(value) for value in identity['ids']],
+                     started=identity['started'], ended=identity['ended'])
+    return fresh
 
 
 def unique_freshness(fresh):
@@ -367,11 +496,35 @@ def independent_validation(reference, validating, frozen_ms):
                     for sha in record['request_sha256']), 'reference request reused')
     require(all(record['turn_started_ms'] >= frozen_ms for record in validating['freshness'].values()),
             'validation predates freeze')
+    if reference.get('transport') == NATIVE_TRANSPORT:
+        check_native_freshness(reference['freshness'])
+        check_native_freshness(validating['freshness'],
+                               earlier=reference['freshness'], cutoff=frozen_ms)
 
 
-def receipts(directory, catalog):
+def check_native_freshness(fresh, *, earlier=None, cutoff=0):
+    import provider
+
+    def identities(records):
+        require(set(records) == set(NAMES), 'native arm roster')
+        return [{'ids': records[arm]['identity_sha256'], 'started': records[arm]['started'],
+                 'ended': records[arm]['ended']} for arm in NAMES]
+
+    predecessor = [{'ids': (), 'ended': cutoff}]
+    if earlier is not None:
+        predecessor.extend(identities(earlier))
+    provider.check_freshness(identities(fresh), predecessor)
+
+
+def require_mode(receipt, native):
+    require((receipt.get('transport') == NATIVE_TRANSPORT if native else 'transport' not in receipt),
+            'offer transport mode')
+
+
+def receipts(directory, catalog, *, native=False):
     require(directory.is_dir() and not directory.is_symlink(), 'private bundle directory')
     inputs = read(directory / 'inputs.json')
+    require_mode(inputs, native)
     require(type(inputs['version']) is int and inputs['version'] == VERSION
             and inputs['arms'] == list(NAMES) and inputs['client_version'] == stock.VERSION
             and set(inputs['pins']) == {'client', 'astrograph', 'node', 'rg', 'catalog', 'jcodemunch',
@@ -381,7 +534,7 @@ def receipts(directory, catalog):
     check_catalog(catalog, inputs['pins']['catalog'])
     plans, results, shared = {}, {}, []
     for arm in NAMES:
-        plan, result, common = arm_capture(directory / arm, arm, inputs['pins'])
+        plan, result, common = arm_capture(directory / arm, arm, inputs['pins'], native=native)
         plans[arm], results[arm] = plan, result
         shared.append(common)
     require(all(row == shared[0] for row in shared) and
@@ -392,9 +545,12 @@ def receipts(directory, catalog):
         require(not path.is_symlink(), 'private bundle contains link')
         if path.is_file():
             raw_receipts[path.relative_to(directory).as_posix()] = stock.file_digest(path)
-    fresh = {arm: freshness(directory / arm) for arm in NAMES}
+    fresh = {arm: freshness(directory / arm, native=native) for arm in NAMES}
     unique_freshness(fresh)
+    if native:
+        check_native_freshness(fresh)
     return {'version': VERSION, 'pins': inputs['pins'], 'plans': plans, 'freshness': fresh,
+            **({'transport': NATIVE_TRANSPORT} if native else {}),
             'evidence_sha256': digest(raw_receipts)}, results
 
 
@@ -403,13 +559,15 @@ def expectation(review):
 
 
 def run(args):
+    native = getattr(args, 'native', False)
     if args.action == 'replay':
         frozen = read(args.freeze)
         require(stock.file_digest(args.freeze) == args.freeze_sha256
                 and type(frozen['version']) is int and frozen['version'] == VERSION
                 and frozen['reviewer'].strip() and frozen['review_receipt'].strip()
                 and type(frozen['frozen_at_ms']) is int, 'independent freeze pin')
-    review, verdicts = receipts(args.evidence_dir, args.catalog)
+        require_mode(frozen['reference'], native)
+    review, verdicts = receipts(args.evidence_dir, args.catalog, native=native)
     if args.action == 'review':
         return {'review_sha256': digest(review), 'fingerprints': review, 'observations': verdicts}
     if args.action == 'freeze':
