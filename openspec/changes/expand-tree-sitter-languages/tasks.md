@@ -9,9 +9,11 @@ See [Zig implementation and evidence](https://github.com/mortenbroesby/astrograp
 
 ## B. Implement Rust through the same engine
 
-- [ ] B.1 Pin and register a compatible Rust grammar and language-owned rules. Reuse the Zig provider, walker and checked-symbol boundaries. Revisit a shared boundary if the two implementations expose a gap.
-- [ ] B.2 Cover file-level named functions, structs, enums and methods in the specified inherent impl scope. Preserve the unsupported-extension control when replacing the previous Rust negative fixture. Use focused fixtures for multiple owners, generic impls, trait exclusions, nested functions and macros.
-- [ ] B.3 Smoke the advertised operations on fixtures and a pinned Astrograph checkout. Verify exact source for a real inherent method, ambiguity, same-size edits and invalid syntax.
+- [x] B.1 Pin and register a compatible Rust grammar and language-owned rules. Reuse the Zig provider, walker and checked-symbol boundaries. Revisit a shared boundary if the two implementations expose a gap.
+- [x] B.2 Cover file-level named functions, structs, enums and methods in the specified inherent impl scope. Preserve the unsupported-extension control when replacing the previous Rust negative fixture. Use focused fixtures for multiple owners, generic impls, trait exclusions, nested functions and macros.
+- [x] B.3 Smoke the advertised operations on fixtures and a pinned Astrograph checkout. Verify exact source for a real inherent method, ambiguity, same-size edits and invalid syntax.
+
+See [Rust implementation and exact-source evidence](https://github.com/mortenbroesby/astrograph/pull/718).
 
 ## C. Migrate remaining consumers and retire superseded paths
 

@@ -7639,5 +7639,133 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 3600
+  },
+  {
+    "id": "centralize-declaration-registrations",
+    "status": "approved",
+    "depends_on": [
+      "ship-rust-declaration-runtime"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "One production declaration engine (#458)",
+      "observed_gap": "Adding Rust still needed language switches for suffix selection, cache inputs and grammar construction. A broken Zig query in the #717 isolation replay surfaced as invalid source. The compatibility outline and index APIs still allow an implicit Python fallback.",
+      "developer_benefit": "An agent can tell an unavailable language registration from broken source and keep using other languages.",
+      "priority": "Owner directed migration after Zig and Rust. Go remains parked."
+    },
+    "goal": "Make the typed catalogue the single authority for supported dialects, lazy grammar registration and language-specific cache inputs. Migrate remaining selection and cache consumers. Preserve explicit per-operation eligibility.",
+    "acceptance": [
+      {
+        "id": "typed-catalogue",
+        "criterion": "Replace scattered constructor dispatch with static typed language definitions linking suffix and mode rules, grammar key, lazy provider, extraction strategy and cache inputs. Keep parsers request-local. Reject ambiguous registrations, missing nodes, fields and invalid queries. Verify all linked grammars and no unrelated load for a lexical request. Preserve JS/JSX/TS/TSX casing, compound definition suffixes, module modes and narrower relationship/excerpt visibility. No runtime network, checkout code or production Go."
+      },
+      {
+        "id": "visible-failure",
+        "criterion": "Separate failed grammar acquisition from malformed source and supported empty files. Surface unavailable or incomplete evidence as appropriate for file and directory outline, exact lookup, search and preparation. Keep a safe cause without source text. Demonstrate an injected failure cannot poison another registration or persist a false empty or malformed cache record, and a fresh corrected process recovers. No user-accessible fault switch."
+      },
+      {
+        "id": "explicit-consumers",
+        "criterion": "Remove optional-dialect Python fallback and obsolete cache or extraction bridges. Move changed symbols and prepared C# declaration checks to explicit eligible dialects. Keep lexical keys separate. Preserve prior cache isolation, invalid syntax, linked edits, stale rejection, deterministic ranking and bounded responses across cold, warm and prepared paths. Run locked checks, real CLI/MCP fixtures and native predecessor and shifted-proof CI. No changes to verified relationship rules or public schemas."
+      }
+    ],
+    "specs": [
+      "openspec/changes/expand-tree-sitter-languages/proposal.md",
+      "openspec/changes/expand-tree-sitter-languages/design.md",
+      "openspec/changes/expand-tree-sitter-languages/specs/declaration-language-support/spec.md",
+      "openspec/changes/expand-tree-sitter-languages/tasks.md"
+    ],
+    "write_roots": [
+      "src/declarations.rs",
+      "src/declarations/catalogue.rs",
+      "src/declarations/dialect.rs",
+      "src/declarations/engine.rs",
+      "src/declarations/registered.rs",
+      "src/declarations/registered/tests.rs",
+      "src/file_outline.rs",
+      "src/changed_symbols.rs",
+      "src/compiler_references.rs",
+      "src/index.rs",
+      "src/prepare_index.rs",
+      "src/search.rs",
+      "src/declarations/provider.rs",
+      "src/declarations/registration.rs",
+      "src/declarations/engine/",
+      "src/declarations/registered/zig.rs",
+      "src/declarations/registered/rust.rs",
+      "src/walker.rs",
+      "src/source_range.rs",
+      "rust/tests/cache.rs",
+      "tests/test_file_outline.py",
+      "tests/test_directory_outline.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 3600
+  },
+  {
+    "id": "unify-checked-declaration-projections",
+    "status": "approved",
+    "depends_on": [
+      "centralize-declaration-registrations"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "One production declaration engine (#458)",
+      "observed_gap": "Query-backed language extraction duplicates outline and exact projection, including placeholder declaration kinds and owner handling separate from walked Zig and Rust records.",
+      "developer_benefit": "An agent gets consistent checked current spans and owners across lookup, selection, outlines and prepared reads without losing tool-specific visibility.",
+      "priority": "Owner directed migration after Zig and Rust. Go remains parked."
+    },
+    "goal": "Unify query, walker and exceptional language producers on checked original-byte records and common operation projections. Retire duplicated extraction paths.",
+    "acceptance": [
+      {
+        "id": "checked-records",
+        "criterion": "Use one checked record boundary for all languages, with actual kind, original name and owner ranges, declaration spans and explicit operation-specific presentation or visibility. Unify query and walker projection. Remove duplicate emit/record validation paths and placeholder kinds. Preserve JS decoded names and distinct exact versus outline spans. Keep the walker generic and language exceptions local. Preserve parse-only fast paths where valid, source order and bounded partial coverage."
+      },
+      {
+        "id": "language-parity",
+        "criterion": "Compare Python and C# separately against the predecessor and independently labelled decorators, async functions, nested classes, duplicate owners, overloads and excluded fields. Preserve JS/JSX/TS/TSX validation, typed repairs, comment ranges, import and caller semantics, module modes and declaration-file boundaries. Reuse existing fixtures where sufficient, including UTF-8/CRLF and shifted-span and wrong-owner controls. Eliminate superseded callbacks or test-only comparators once parity is demonstrated."
+      },
+      {
+        "id": "current-checkout",
+        "criterion": "Replay real CLI and MCP for both new and established languages. Maintain deterministic budgets, diagnosis and stale selection refusal after edits, predecessor cache isolation, exact and ranked preparation parity, corruption recovery, interrupted inspection, linked-worktree isolation and rollback. Preserve Python excerpt and prepared C# relationship controls. Run locked checks and hosted native evidence. No additional language, semantic expansion or performance claim."
+      }
+    ],
+    "specs": [
+      "openspec/changes/expand-tree-sitter-languages/proposal.md",
+      "openspec/changes/expand-tree-sitter-languages/design.md",
+      "openspec/changes/expand-tree-sitter-languages/specs/declaration-language-support/spec.md",
+      "openspec/changes/expand-tree-sitter-languages/tasks.md"
+    ],
+    "write_roots": [
+      "src/declarations.rs",
+      "src/declarations/catalogue.rs",
+      "src/declarations/dialect.rs",
+      "src/declarations/engine.rs",
+      "src/declarations/registered.rs",
+      "src/declarations/registered/tests.rs",
+      "src/file_outline.rs",
+      "src/changed_symbols.rs",
+      "src/compiler_references.rs",
+      "src/index.rs",
+      "src/prepare_index.rs",
+      "src/search.rs",
+      "src/declarations/engine/",
+      "src/declarations/provider.rs",
+      "src/declarations/registration.rs",
+      "src/declarations/projection.rs",
+      "src/declarations/registered/javascript.rs",
+      "src/declarations/registered/python.rs",
+      "src/declarations/registered/csharp.rs",
+      "src/declarations/registered/validity.rs",
+      "src/declarations/registered/python.scm",
+      "src/declarations/registered/csharp.scm",
+      "src/declarations/registered/javascript.scm",
+      "src/declarations/registered/typescript.scm",
+      "tests/test_file_outline.py",
+      "tests/test_directory_outline.py",
+      "rust/tests/cache.rs",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 3600
   }
 ]
