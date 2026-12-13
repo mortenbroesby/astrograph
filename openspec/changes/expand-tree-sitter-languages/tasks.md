@@ -1,54 +1,29 @@
-## A. Freeze the user journey and constraints
+## A. Implement Zig in the production declaration engine
 
-- [ ] A.1 Pin reviewed main, installed predecessor, native targets, lockfile, build profile and labelled source revisions. Agree numeric cost tolerances before any candidate run.
-- [ ] A.2 Write original mixed-checkout fixtures for the [developer journey](../../../specs/implementation/tree-sitter-language-expansion.md). Label paths, owner, name, kind, lines and half-open byte ranges independently of either parser.
-- [ ] A.3 Reproduce current Go and Rust outline gaps. Freeze old-language positive, negative, ranking, coverage and budget controls. Prove a wrong owner, shifted byte and stale excerpt fail the checker.
-- [ ] A.4 Record baseline installed and compressed size, clean build time, cold start, peak memory, parse counts and cold, warm and edited latency. Separate CLI startup from persistent MCP.
+- [ ] A.1 Pin and register a compatible Zig grammar with explicit dialect identity for eligible paths. Route it through the production lazy provider and check that grammar acquisition failures are visible and isolated.
+- [ ] A.2 Implement the shared scope walker and checked records. Add Zig rules for top-level named functions, direct top-level const bindings to struct, union or enum expressions, and direct named functions in those containers as methods. Exclude local declarations and test blocks. Carry invalid or partial outcomes through to callers.
+- [ ] A.3 Wire Zig through existing named lookup, exact and ranked search, file and directory outline, preparation and MCP selection. Use the same records in cached and uncached paths.
+- [ ] A.4 Run a focused build and smoke checks from production entry points as the route lands. Use compact labelled fixtures for ownership, source order, independent original-byte spans, malformed syntax, valid empty, excluded items, prepared versus cold, and a stale selection after an edit.
 
-## B. Route existing dialects through a catalogue
+## B. Implement Rust through the same engine
 
-- [ ] B.1 Inventory each path classifier and parser constructor. Freeze per-operation casing, compound suffix, module mode, declaration-file and validation semantics.
-- [ ] B.2 Introduce explicit language and operation selection. Test ambiguous registration rejection, unsupported paths, language isolation and no load for unrelated lexical requests.
-- [ ] B.3 Place existing grammar constructors behind the lazy provider. Verify a repeated request reuses compatible registration state without sharing mutable parser state across requests.
-- [ ] B.4 Verify all registrations eagerly in release checks. Inject an incompatible grammar, absent field and invalid query. Confirm independent healthy reads and visible failures.
+- [ ] B.1 Pin and register a compatible Rust grammar and language-owned rules. Reuse the Zig provider, walker and checked-symbol boundaries. Revisit a shared boundary if the two implementations expose a gap.
+- [ ] B.2 Cover file-level named functions, structs, enums and methods in the specified inherent impl scope. Preserve the unsupported-extension control when replacing the previous Rust negative fixture. Use focused fixtures for multiple owners, generic impls, trait exclusions, nested functions and macros.
+- [ ] B.3 Smoke the advertised operations on fixtures and a pinned Astrograph checkout. Verify exact source for a real inherent method, ambiguity, same-size edits and invalid syntax.
 
-## C. Choose how to bundle grammars
+## C. Migrate remaining consumers and retire superseded paths
 
-- [ ] C.1 Inventory pinned grammar licences, notices, generated sources, scanners, ABI, patches, target builds and toolchain constraints. Establish the curated linked bundle as the control.
-- [ ] C.2 Test a pinned Rust grammar-pack candidate on the same supported subset. Record subset selection, duplicate runtimes, transitive dependencies and the first incompatible input if parity fails.
-- [ ] C.3 Build from an isolated prepared dependency cache. Replay fresh installed binaries offline on release targets with empty user caches and untrusted grammar lookalikes in the checkout.
-- [ ] C.4 Compare costs with A and record the owner decision to adopt or retain the supplier. Block promotion where neither route passes.
+- [ ] C.1 Move existing grammar constructors behind the lazy provider as their consumers migrate. Preserve per-operation casing, compound suffixes, module modes and declaration-file semantics. Test ambiguous registration rejection, unsupported paths and no grammar load for unrelated lexical requests.
+- [ ] C.2 Adapt existing query captures to checked records. Compare Python and C# separately against the predecessor and independently labelled decorators, nested classes, overloads and excluded fields. Migrate JS, JSX, TS and TSX with their existing repairs, comment ranges, validation and tool visibility.
+- [ ] C.3 Migrate remaining callers and parser consumers. Preserve existing source, range, ranking, budget, selection, excerpt, caller and prepared C# controls.
+- [ ] C.4 Migrate remaining preparation and cache readers and writers together. Exercise predecessor entries, changed rules, corruption, invalid syntax, interruption and rollback. Remove superseded routing, callbacks and temporary comparators once their independent labels pass.
 
-## D. Build a reusable extraction engine
+## D. Qualify the settled architecture
 
-- [ ] D.1 Implement checked file results and symbol records. Test corrupt spans, UTF-8 boundaries, owner references, repeated names and partial outcomes.
-- [ ] D.2 Implement field-based matching and iterative scope traversal with bounded work. Exercise deep, wide, malformed and cancelled inputs. Verify scope restoration on skipped descendants.
-- [ ] D.3 Adapt existing query captures to the same records. Exercise a specialised strategy without duplicate symbols. Verify transformed parser input always projects to original bytes.
-- [ ] D.4 Compare Python and C# separately against the predecessor and independent labels. Exercise decorators, nested classes, overloads and excluded fields. Document strategy choice and remove temporary differential code after cutover.
-
-## E. Migrate consumers and retire old paths
-
-- [ ] E.1 Migrate JS, JSX, TS and TSX rules and validation. Preserve grammar repairs, comment ranges, declaration files, overloads, module modes and tool-specific visibility.
-- [ ] E.2 Migrate named lookup, exact and ranked search, selection creation, file and directory outlines. Verify complete serialized responses through CLI and MCP under row and byte pressure.
-- [ ] E.3 Migrate preparation and cache reads and writes together. Test predecessor, changed-rule, corrupt, invalid-syntax and interrupted-write cases against cold scans. Roll back to the predecessor with candidate data present.
-- [ ] E.4 Route Python excerpt and JS-family parser acquisition through the provider. Replay existing excerpt, import, caller and prepared C# controls. Compare parser counts and retained memory with A.
-- [ ] E.5 Remove superseded callbacks, registration branches and implicit Python routing. Audit direct parser construction and document any remaining justified exceptions. Run the installed migration and selected-read suites.
-
-## F. Promote Go
-
-- [ ] F.1 Add failing public tests for package functions, standalone and grouped type declarations, duplicate method names, generic pointer and value receivers, methods before types and local shadows.
-- [ ] F.2 Move the test grammar into the reviewed bundle and add language rules. Verify receiver labels without assuming package resolution, build tags or cross-file identity.
-- [ ] F.3 Replay every advertised operation on original fixtures and a pinned permitted Go checkout. Confirm prepared versus cold parity, partial coverage, linked edits and stale rejection. Record scope and costs.
-
-## G. Promote Rust
-
-- [ ] G.1 Keep an unsupported-extension control when replacing the previous Rust negative fixture. Add failing tests for file items, inherent generic impls, multiple owners, trait exclusions, nested functions and macros.
-- [ ] G.2 Pin and register a compatible Rust grammar and rules. Review the diff for generic engine changes. Reopen shared design if language-specific branches are needed.
-- [ ] G.3 Replay every advertised operation on fixtures and a pinned Astrograph checkout. Verify exact source for a real inherent method, ambiguity, same-size edits, invalid syntax, installed size and cost limits.
-
-## H. Verify the refactor and publish scope
-
-- [ ] H.1 Have an independent contributor exercise a test-only seventh language family. Record files changed, common code edits required and the first failed capability. Reassess the shared walker if reuse is unproven.
-- [ ] H.2 Replay the mixed journey with default and constrained budgets, edited and untouched worktrees. Record retrieval, actual client-visible evidence, ordinary agent choices and citation correctness separately.
-- [ ] H.3 Compare all measurements with frozen tolerances and publish the supported operation matrix, exclusions, contributor instructions and rollback evidence. Recheck installed merged builds.
-- [ ] H.4 Link independent reviews and merged evidence from [#458](../../../engineering/backlog/458.md). Decide whether another language, richer symbols or embedded source is justified. Archive only after verified completion.
+- [ ] D.1 Pin the installed predecessor, targets, lockfile, build profile and labelled source revisions. Agree numeric cost tolerances before the qualification comparison. Reproduce the predecessor's Zig and Rust outline gaps. Prove a wrong owner, shifted byte and stale excerpt fail the checker.
+- [ ] D.2 Inventory pinned grammar licences, notices, generated sources, scanners, ABI, patches, target builds and toolchain constraints. Keep the pinned bundle as the control. If comparing another supplier, record subset selection, duplicate runtimes, transitive dependencies and the first incompatible input.
+- [ ] D.3 Build from an isolated prepared dependency cache. Replay fresh installed binaries offline on release targets with empty user caches and untrusted grammar lookalikes in the checkout. Verify all registrations eagerly in release checks and exercise an incompatible grammar, absent field and invalid query.
+- [ ] D.4 Replay independently scoped Zig, Rust and existing-language cases and the mixed journey under default and constrained budgets, with valid, malformed and interrupted inspection, linked worktrees and edits. Record retrieval, actual client-visible evidence, ordinary agent choices and citation correctness separately.
+- [ ] D.5 Compare installed and compressed size, clean build time, cold start, peak memory, parse counts and cold, warm and edited latency against the tolerances. Separate CLI startup from persistent MCP. Record the grammar supplier decision.
+- [ ] D.6 Have an independent contributor exercise another language as a test-only registration. Record files changed, common code edits required and the first failed capability. Reassess the shared walker if reuse is unproven.
+- [ ] D.7 Publish the supported operation matrix, exclusions, contributor instructions and rollback evidence. Recheck installed merged builds and link independent reviews and merged evidence from [#458](../../../engineering/backlog/458.md). Archive after verified completion.

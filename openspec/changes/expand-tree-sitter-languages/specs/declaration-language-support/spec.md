@@ -20,7 +20,7 @@ An installed Astrograph build SHALL resolve each advertised declaration dialect 
 
 ### Requirement: Share checked declaration evidence across operations
 
-The declaration engine SHALL accept a new ordinary language through language-owned rules and a grammar registration without changes to the common walker, cache schema or public adapters. The shared walk and specialised extractors SHALL produce checked source spans and explicit coverage before projection. Existing tool-specific visibility SHALL remain intact for JS, TS, Python and C#.
+Ordinary language registration SHALL require no walker, cache schema or adapter edits. Zig first and Rust second SHALL route through explicit dialect identities, the shared lazy grammar provider and walker, and the existing declaration operations. The shared walk and specialised extractors SHALL produce checked source spans and explicit coverage before projection. Existing tool-specific visibility SHALL remain intact for JS, TS, Python and C#.
 
 #### Scenario: A test language is onboarded
 
@@ -35,21 +35,24 @@ The declaration engine SHALL accept a new ordinary language through language-own
 - **THEN** search returns the exact alias and outline retains its existing scope
 - **AND** an unsupported relationship stays unsupported even if the declaration is discoverable
 
-### Requirement: Discover Go package declarations and receiver methods
+### Requirement: Discover Zig file-level functions, types and methods
 
-For eligible Go files the engine SHALL expose package-level named functions, named type declarations and named methods on value, pointer and parameterised receivers. It SHALL preserve the declared receiver type name for methods and distinct source spans for grouped types. Local declarations and blank identifiers SHALL be excluded.
+For eligible Zig files the engine SHALL expose top-level named functions, direct top-level const bindings to struct, union or enum expressions and named functions directly inside those containers as methods. Method owners SHALL identify the containing binding. Local declarations and test blocks SHALL be excluded.
 
-#### Scenario: A generic receiver appears before its type
+#### Scenario: Containers share a method name
 
-- **GIVEN** two different types with same-named methods, one on a generic pointer receiver before its type declaration, and a shadowing local type
-- **WHEN** the developer outlines the file and searches for that method
-- **THEN** the methods have distinct locations and the expected owner names
-- **AND** the local type does not replace the package type or appear as a package declaration
+- **GIVEN** a Zig file with a top-level named function, const-bound struct and union containers with same-named methods, a const-bound enum, a shadowing local type and a test block
+- **WHEN** a caller outlines the file and searches for the method name
+- **THEN** the supported file items appear in source order and the methods have distinct locations and the expected owner names
+- **AND** opening either method returns its independently labelled original bytes
+- **AND** the local type and test block are absent
 
-#### Scenario: Grouped types are individually selectable
+#### Scenario: A malformed Zig file cannot report complete absence
 
-- **WHEN** two named types share a declaration group
-- **THEN** selecting either member returns its own specification without the neighbouring member
+- **GIVEN** an eligible Zig file containing malformed syntax
+- **WHEN** a caller outlines the file or searches its declarations
+- **THEN** the result exposes invalid or incomplete evidence according to the operation
+- **AND** the file cannot yield a cached complete empty result
 
 ### Requirement: Discover Rust items and inherent methods
 
@@ -62,9 +65,9 @@ For eligible Rust files the engine SHALL expose file-level named functions, stru
 - **THEN** the two inherent methods are separately selectable with their owners
 - **AND** the trait method and any implied generated item are absent
 
-### Requirement: Reopen Go and Rust evidence in a mixed checkout
+### Requirement: Reopen Zig and Rust evidence in a mixed checkout
 
-Go and Rust declarations SHALL support CLI and MCP file and directory outlines, exact lookup, exact and ranked search, index preparation and MCP selections. Each operation SHALL preserve its existing deterministic ordering, source limits and omission semantics. Selection reads SHALL validate current checkout identity and original bytes.
+Zig and Rust declarations SHALL support CLI and MCP file and directory outlines, exact lookup, exact and ranked search, index preparation and MCP selections. Each operation SHALL preserve its existing deterministic ordering, source limits and omission semantics. Selection reads SHALL validate current checkout identity and original bytes.
 
 #### Scenario: Search under a tight budget
 
