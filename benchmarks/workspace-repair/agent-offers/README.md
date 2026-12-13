@@ -58,3 +58,25 @@ python3 -B "$suite/preflight.py" freeze \
 ```
 
 After independent review, capture once more with the same paths and a fresh output directory. Review the validating bundle to obtain its digest, then run `replay` with that digest and the reviewed freeze. Keep the raw requests, catalog, native traces and sandbox observations private. Matched scoring requires its own reviewed study plan.
+
+## Provider-envelope diagnostic
+
+The original workspace repair pilot stopped at its first live shell request. The historical verifier still reproduces that rejection. The new comparison checks the retained provider attribution, exact assigned workspace, and six message annotations before comparing the remaining request field for field. [Original stop](../pilot/result.json)
+
+In the four fresh credential-free offers, the custom provider display name was OpenAI and WebSocket negotiation was enabled. Each attempted upgrade received HTTP 400. Each native first request matched its terminal fallback POST, included the assigned workspace and six valid annotations, and matched the remaining frozen envelope. None included MCP attribution. Only the original live shell receipt establishes a provider attribution value. The three other live treatments and parity for any fresh scored roster remain unverified.
+
+```sh
+suite=benchmarks/workspace-repair/agent-offers
+evidence=target/replay-review/workspace-provider-envelope
+negative=target/replay-review/workspace-provider-envelope-negative
+
+python3 -B "$suite/provider.py" replay --evidence-dir "$evidence"
+
+# Prepare the negative once, then use the same read-only replay on it.
+python3 -B "$suite/provider.py" challenge --evidence-dir "$negative"
+python3 -B "$suite/provider.py" replay --evidence-dir "$negative"
+```
+
+The negative replay exits 1 with `workspace`. It authenticates the same retained request and supplies a different checkout with identical revision and source digests as the expectation. Any rejected receipt in the four-arm bundle also produces a nonzero exit. Live scoring remains blocked even when all local receipts verify.
+
+An operator can populate a new private bundle with `python3 -B "$suite/provider.py" capture --evidence-dir "$evidence"`. This requires the retained #699 plan and pinned local inputs on the capture host. It refuses to overwrite an existing bundle, stages and cleans a separate credential-free client home per arm, and confines the model endpoint to the assigned loopback port using the reviewed #695 launch. The existing MCP adapter OS restrictions remain active. This endpoint check does not establish whole-client OS network isolation. Every diagnostic response terminates without model output, and no new scoring reservations are created.

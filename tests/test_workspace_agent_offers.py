@@ -1,4 +1,5 @@
 from copy import deepcopy
+import json
 from pathlib import Path
 import sys
 import unittest
@@ -12,6 +13,7 @@ MODULE_PATHS = ('workspace-repair/agent-offers', 'complete-request-preflight', '
 with patch.object(sys, 'path', [*(str(BENCHMARKS / name) for name in MODULE_PATHS), *sys.path]):
     import controls
     import offers_replay
+    import provider
 
 
 def additional_tools_request(suffix):
@@ -135,3 +137,139 @@ class WorkspaceAgentOffers(unittest.TestCase):
                     offers_replay.independent_validation(reference, tampered, 10)
         with self.assertRaisesRegex(ValueError, 'validation predates freeze'):
             offers_replay.independent_validation(reference, validating, 12)
+
+class ProviderEnvelopeBoundary(unittest.TestCase):
+    def request_pair(self):
+        expected = additional_tools_request(0)
+        # Construct the six recorded message roles and preserve the frozen skill root.
+        expected['input'] = [expected['input'][0]] + [
+            {'type': 'message', 'role': role,
+             'id': f'msg_00000000-0000-4000-8000-{200 + i:012x}',
+             'content': [{'type': 'input_text', 'text': (f'- `r0` = `{HOME}/skills/.system`' if i == 0 else str(i))}]}
+            for i, role in enumerate(('developer', 'developer', 'developer', 'developer', 'user', 'user'))]
+        observed = deepcopy(expected)
+        inner = compare.parse(observed['client_metadata'][compare.TURN_METADATA])
+        inner['workspaces'] = {'/assigned': {'latest_git_commit_hash': 'a' * 40, 'has_changes': True}}
+        observed['client_metadata'][compare.TURN_METADATA] = json.dumps(inner)
+        observed['client_metadata']['mcp_attribution'] = '{"status":"none"}'
+        for i, (frame, (_, kinds)) in enumerate(zip(observed['input'][1:], provider.MESSAGE_KINDS)):
+            frame[provider.PASSTHROUGH] = {'content_item_kinds': kinds}
+            if i:
+                frame[provider.PASSTHROUGH].update(turn_id=observed['client_metadata']['turn_id'], create_time=0.12)
+        return observed, expected
+
+    def test_requires_assigned_checkout_even_for_identical_revision(self):
+        observed, expected = self.request_pair()
+        provider.compare_envelope(observed, expected, 100, 150, HOME, '/assigned', 'a' * 40)
+        with self.assertRaisesRegex(ValueError, 'workspace'):
+            provider.compare_envelope(observed, expected, 100, 150, HOME, '/other', 'a' * 40)
+
+    def test_rejects_rehashed_semantic_mutations(self):
+        def mutate_workspace(request, key, value):
+            inner = compare.parse(request['client_metadata'][compare.TURN_METADATA])
+            inner['workspaces']['/assigned'][key] = value
+            request['client_metadata'][compare.TURN_METADATA] = json.dumps(inner)
+
+        for case, edit, category in (
+            ('attribution', lambda r: r['client_metadata'].update(mcp_attribution='{"status":"all"}'), 'attribution'),
+            ('missing attribution', lambda r: r['client_metadata'].pop('mcp_attribution'), 'attribution'),
+            ('revision', lambda r: mutate_workspace(r, 'latest_git_commit_hash', 'b' * 40), 'workspace'),
+            ('dirty', lambda r: mutate_workspace(r, 'has_changes', False), 'workspace'),
+            ('dirty type', lambda r: mutate_workspace(r, 'has_changes', 1), 'workspace'),
+            ('unknown workspace', lambda r: mutate_workspace(r, 'unknown', 1), 'workspace'),
+            ('turn', lambda r: r['input'][2][provider.PASSTHROUGH].update(turn_id='unrelated'), 'turn metadata'),
+            ('time', lambda r: r['input'][2][provider.PASSTHROUGH].update(create_time=0.16), 'turn metadata'),
+            ('kind', lambda r: r['input'][2][provider.PASSTHROUGH].update(content_item_kinds=['user.text']), 'kinds'),
+            ('unknown annotation', lambda r: r['input'][2][provider.PASSTHROUGH].update(unknown=True),
+             'turn metadata'),
+            ('missing annotation', lambda r: r['input'][2].pop(provider.PASSTHROUGH), 'message metadata'),
+            ('skill', lambda r: r['input'][1]['content'][0].update(text='no expected skill root'),
+             'disposable skill root'),
+            ('text', lambda r: r['input'][-1]['content'][0].update(text='different task'), 'request drift'),
+            ('schema', lambda r: r['input'][0]['tools'][0].update(description='different schema'), 'request drift'),
+            ('model', lambda r: r.update(model='another-model'), 'request drift'),
+            ('budget', lambda r: r.update(max_output_tokens=1), 'request drift'),
+            ('unknown', lambda r: r.update(unknown=True), 'request drift'),
+        ):
+            with self.subTest(case=case):
+                observed, expected = self.request_pair()
+                edit(observed)
+                rebuilt_native = deepcopy(observed)
+                provider.transport_match(rebuilt_native, observed)
+                with self.assertRaisesRegex(ValueError, category):
+                    provider.compare_envelope(observed, expected, 100, 150, HOME, '/assigned', 'a' * 40)
+
+    def test_local_diagnostic_reports_absence_but_rejects_explicit_null(self):
+        observed, expected = self.request_pair()
+        del observed['client_metadata']['mcp_attribution']
+        baseline = compare.normalize(expected, 100, 150, HOME)
+        role = observed['client_metadata']['turn_id']
+        result = provider.check_fields(compare.normalize(observed, 100, 150, HOME), baseline, role,
+                                       100, 150, '/assigned', 'a' * 40, diagnostic=True)
+        self.assertEqual(result['unknown'], ['mcp_attribution'])
+        observed['client_metadata']['mcp_attribution'] = None
+        with self.assertRaisesRegex(ValueError, 'attribution'):
+            provider.check_fields(compare.normalize(observed, 100, 150, HOME), baseline, role,
+                                  100, 150, '/assigned', 'a' * 40, diagnostic=True)
+
+    def test_rejects_altered_permissions_budget_and_model_after_wire_integrity(self):
+        request, _ = self.request_pair()
+        request['reasoning'] = {'effort': 'low'}
+        session, turn_id = request['prompt_cache_key'], request['client_metadata']['turn_id']
+        first = {'model': provider.stock.MODEL, 'thread_id': session, 'codex_turn_id': turn_id,
+                 'provider_name': 'OpenAI'}
+        config = {'model': provider.stock.MODEL, 'model_provider_id': 'localtest', 'session_id': session,
+                  'thread_id': session, 'permission_profile': {'network': 'restricted'}}
+        turn = {'turn_id': turn_id, 'root_turn_id': turn_id, 'model_context_window': 475000}
+        slot = {'preflight': {'context_window': 475000, 'permissions_sha256': compare.digest(
+            {key: value for key, value in config.items() if key not in ('session_id', 'thread_id')})}}
+        provider.check_runtime(request, first, config, turn, [], slot, 'localtest')
+        for observed, settings, runtime, category in (
+            (request | {'model': 'wrong'}, config, turn, 'provider runtime'),
+            (request, config | {'permission_profile': {'network': 'enabled'}}, turn, 'effective permissions'),
+            (request, config, turn | {'model_context_window': 258400}, 'effective model budget'),
+        ):
+            with self.subTest(category=category):
+                provider.transport_match(deepcopy(observed), observed)
+                with self.assertRaisesRegex(ValueError, category):
+                    provider.check_runtime(observed, first, settings, runtime, [], slot, 'localtest')
+        with self.assertRaisesRegex(ValueError, 'native and wire'):
+            provider.transport_match(request, request | {'model': 'wrong'})
+
+    def test_terminal_task_complete_requires_null_answer_and_linked_error(self):
+        first = {'type': 'inference_started', 'inference_call_id': 'request', 'codex_turn_id': 'turn'}
+        events = [
+            first,
+            {'type': 'inference_failed', 'inference_call_id': 'request', 'error': '',
+             'upstream_request_id': None, 'partial_response_payload': None},
+            {'type': 'protocol_event_observed', 'event_type': 'error'},
+            {'type': 'protocol_event_observed', 'event_type': 'turn_complete'},
+        ]
+        message = {'type': 'error', 'message': '', 'codex_error_info': 'other'}
+        completed = {'type': 'task_complete', 'last_agent_message': None, 'turn_id': 'turn', 'root_turn_id': 'turn',
+                     'error': {'message': '', 'codex_error_info': 'other'}}
+        with patch.object(provider, 'event_payload', side_effect=[message, completed]):
+            provider.check_terminal_error(None, events, first)
+        for ending in (completed | {'last_agent_message': 'some answer'}, completed | {'error': None}):
+            with patch.object(provider, 'event_payload', side_effect=[message, ending]):
+                with self.assertRaisesRegex(ValueError, 'terminal loopback error evidence'):
+                    provider.check_terminal_error(None, events, first)
+        with self.assertRaisesRegex(ValueError, 'inference or tool completion'):
+            provider.check_no_inference(events + [{'type': 'inference_completed'}])
+
+    def test_rehashed_bundle_cannot_hide_a_rejected_arm(self):
+        manifest = {'version': provider.VERSION, 'arms': list(provider.host.ARMS), 'files': {}}
+        with patch.object(provider.plan, 'read', return_value=manifest), patch.object(
+            provider, 'files', return_value={}
+        ), patch.object(
+            provider, 'arm_report', side_effect=[
+                {'arm': 'shell', 'observation': 'native request matches loopback'},
+                ValueError('effective permissions'),
+                {'arm': 'cli', 'observation': 'native request matches loopback'},
+                {'arm': 'jcm', 'observation': 'native request matches loopback'},
+            ]
+        ):
+            result = provider.replay(provider.BUNDLE, {}, {'validated_provider_metadata': {'attribution': 'none'}})
+        self.assertFalse(result['receipts_verified'])
+        self.assertEqual(result['arms'][1]['capture_failure'], 'effective permissions')
+        self.assertEqual(result['live_scoring'], 'blocked')
