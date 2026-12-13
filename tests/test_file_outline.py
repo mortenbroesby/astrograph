@@ -707,6 +707,18 @@ class FileOutlineTests(unittest.TestCase):
                         wire = cached.result('search_code', dict(query=name, mode='declarations', include=path))
                         self.assertEqual(wire['structuredContent'], value)
         print('PASS frozen TS/Python CLI/MCP source, scope, and disabled/cold/warm lookup')
+        # The existing hosted native entry point also exercises the newly
+        # advertised language with the exact native executable supplied to it.
+        from test_zig_declarations import ZigDeclarations
+        suite = unittest.defaultTestLoader.loadTestsFromTestCase(ZigDeclarations)
+        for case in suite:
+            case.binary = self.binary
+        result = unittest.TestResult()
+        suite.run(result)
+        self.assertTrue(result.wasSuccessful(), result.errors + result.failures)
+        self.assertGreater(result.testsRun, 0)
+        self.assertFalse(result.skipped, result.skipped)
+        print('PASS Zig CLI/MCP ownership, bytes, preparation, stale edit, and negative controls')
 
     def test_outline_then_exact_source_and_live_ownership(self):
         fixtures = {

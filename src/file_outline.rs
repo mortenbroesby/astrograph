@@ -100,14 +100,7 @@ impl Rows<'_> {
 }
 
 fn supported(path: &Path) -> bool {
-    path.extension()
-        .and_then(|ext| ext.to_str())
-        .is_some_and(|ext| {
-            matches!(
-                ext.to_ascii_lowercase().as_str(),
-                "py" | "js" | "jsx" | "mjs" | "cjs" | "ts" | "tsx" | "mts" | "cts" | "cs"
-            )
-        })
+    declaration_source_type(path).is_some()
 }
 
 fn failure(status: &'static str, reason: &'static str) -> Outline {
@@ -285,17 +278,8 @@ fn outline_file(root: &Path, path: &Path, limit: usize, budget: Option<u32>, mcp
     if path.to_str().is_none() {
         return failure("unavailable", "source path is not UTF-8");
     }
-    let syntax = if path
-        .extension()
-        .and_then(|ext| ext.to_str())
-        .is_some_and(|ext| ext.eq_ignore_ascii_case("py"))
-    {
-        None
-    } else {
-        let Some(syntax) = declaration_source_type(path) else {
-            return failure("unsupported", "unsupported outline source");
-        };
-        Some(syntax)
+    let Some(syntax) = declaration_source_type(path) else {
+        return failure("unsupported", "unsupported outline source");
     };
     let Some(source) = search::read_source(root, path) else {
         return failure("unavailable", "source unavailable");
@@ -312,9 +296,10 @@ fn outline_file(root: &Path, path: &Path, limit: usize, budget: Option<u32>, mcp
         budget_truncated: false,
         mcp,
     };
-    let parsed = crate::declarations::outline(&source, syntax, &mut |name, kind, parent, span| {
-        rows.push(name, kind, parent, span.start, span.end);
-    });
+    let parsed =
+        crate::declarations::outline(&source, Some(syntax), &mut |name, kind, parent, span| {
+            rows.push(name, kind, parent, span.start, span.end);
+        });
     if parsed.is_none() {
         return failure("invalid", "unparsable outline source");
     }

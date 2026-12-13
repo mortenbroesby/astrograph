@@ -51,7 +51,7 @@ pub(crate) fn read(
             [
                 "js", "jsx", "ts", "tsx", "mjs", "cjs", "mts", "cts", "vue", "svelte", "cs", "fs",
                 "fsx", "vb", "razor", "cshtml", "rs", "py", "go", "java", "kt", "kts", "rb", "php",
-                "swift", "c", "h", "cpp", "hpp",
+                "swift", "c", "h", "cpp", "hpp", "zig",
             ]
             .iter()
             .any(|value| ext.eq_ignore_ascii_case(value))

@@ -13,7 +13,7 @@ pub(crate) const MAX_EXCERPT: usize = 4096;
 const SOURCE_EXTENSIONS: &[&str] = &[
     "js", "jsx", "ts", "tsx", "mjs", "cjs", "mts", "cts", "vue", "svelte", "cs", "fs", "fsx", "vb",
     "razor", "cshtml", "rs", "py", "go", "java", "kt", "kts", "rb", "php", "swift", "c", "h",
-    "cpp", "hpp",
+    "cpp", "hpp", "zig",
 ];
 const BLOCK: usize = 12;
 const MAX_FILE: usize = 512 * 1024;
@@ -26,11 +26,7 @@ thread_local! {
 fn parse_python(source: &str) -> Option<tree_sitter::Tree> {
     #[cfg(test)]
     PYTHON_PARSE_COUNT.with(|count| count.set(count.get() + 1));
-    let mut parser = tree_sitter::Parser::new();
-    parser
-        .set_language(&tree_sitter_python::LANGUAGE.into())
-        .ok()?;
-    parser.parse(source, None)
+    crate::declarations::parse_python_syntax(source)
 }
 
 fn words(text: &str) -> Vec<String> {
@@ -148,11 +144,11 @@ pub(crate) enum PendingSource {
     Lexical(String),
     Declaration {
         source: String,
-        syntax: Option<crate::declarations::Dialect>,
+        syntax: crate::declarations::Dialect,
     },
     Extracted {
         source: String,
-        syntax: Option<crate::declarations::Dialect>,
+        syntax: crate::declarations::Dialect,
         records: crate::declarations::Declarations,
     },
 }
@@ -225,7 +221,7 @@ impl Warmup {
                             syntax,
                             records,
                         } => {
-                            index.write(&index.key(syntax, &source), &records);
+                            index.write(&index.key(Some(syntax), &source), &records);
                         }
                         PendingSource::Declaration { source, syntax } => {
                             crate::declarations::populate(&index, &source, syntax);

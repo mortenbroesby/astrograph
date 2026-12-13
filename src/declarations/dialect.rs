@@ -8,6 +8,8 @@ enum Grammar {
     Ts = 3,
     Tsx = 4,
     Csharp = 5,
+    Python = 6,
+    Zig = 7,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -36,18 +38,44 @@ impl Dialect {
     }
 
     pub(super) fn from_declaration_path(path: &Path) -> Option<Self> {
-        let basename = path.file_name()?.to_str()?.to_ascii_lowercase();
-        if Path::new(&basename)
-            .extension()
-            .is_some_and(|ext| ext == "cs")
-        {
-            return Some(Self {
-                grammar: Grammar::Csharp,
-                mode: Mode::Infer,
-                definition: false,
-            });
+        super::catalogue::select(path)
+    }
+
+    pub(super) const fn python() -> Self {
+        Self {
+            grammar: Grammar::Python,
+            mode: Mode::Infer,
+            definition: false,
         }
-        Self::from_basename(&basename)
+    }
+
+    pub(super) const fn zig() -> Self {
+        Self {
+            grammar: Grammar::Zig,
+            mode: Mode::Infer,
+            definition: false,
+        }
+    }
+
+    pub(super) const fn csharp() -> Self {
+        Self {
+            grammar: Grammar::Csharp,
+            mode: Mode::Infer,
+            definition: false,
+        }
+    }
+
+    pub(crate) fn is_python(self) -> bool {
+        self.grammar == Grammar::Python
+    }
+    pub(crate) fn is_zig(self) -> bool {
+        self.grammar == Grammar::Zig
+    }
+    pub(crate) fn is_javascript(self) -> bool {
+        matches!(
+            self.grammar,
+            Grammar::Js | Grammar::Jsx | Grammar::Ts | Grammar::Tsx
+        )
     }
 
     fn from_basename(basename: &str) -> Option<Self> {

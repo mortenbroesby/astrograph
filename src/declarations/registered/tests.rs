@@ -8,10 +8,12 @@ fn validate_registered_grammars_and_reject_an_invalid_query() {
         "fixture.ts",
         "fixture.tsx",
         "fixture.cs",
+        "fixture.py",
+        "fixture.zig",
     ];
-    let dialects = filenames
-        .map(|path| Some(Dialect::from_declaration_path(std::path::Path::new(path)).unwrap()));
-    for syntax in std::iter::once(None).chain(dialects) {
+    let dialects =
+        filenames.map(|path| Dialect::from_declaration_path(std::path::Path::new(path)).unwrap());
+    for syntax in dialects {
         assert!(registration(syntax).is_some());
         assert_eq!(extract("", syntax, false, None).unwrap().len(), 0);
     }
@@ -48,8 +50,7 @@ fn register_go_with_the_same_match_engine() {
 
 #[test]
 fn csharp_classes_and_direct_methods_keep_owners_and_spans() {
-    let syntax =
-        Some(Dialect::from_declaration_path(std::path::Path::new("CatalogApi.cs")).unwrap());
+    let syntax = Dialect::from_declaration_path(std::path::Path::new("CatalogApi.cs")).unwrap();
     let source =
         "class First { void GetAllItems() { } }\nclass Second { void GetAllItems() { } }\n";
     let records = extract(source, syntax, true, None).unwrap();
@@ -88,4 +89,136 @@ fn csharp_classes_and_direct_methods_keep_owners_and_spans() {
     assert_eq!(&nested[method.parent.clone().unwrap()], "Inner");
 
     assert!(extract("class Broken { void GetAllItems( { }", syntax, true, None).is_none());
+}
+
+#[test]
+fn shared_walker_can_select_python_scopes_without_language_branches() {
+    use crate::declarations::engine::{Action, Container, Rule, Rules};
+    fn class(node: Node<'_>) -> Option<Container<'_>> {
+        Some(Container {
+            name: node.child_by_field_name("name")?,
+            body: node.child_by_field_name("body")?,
+            kind: "class",
+        })
+    }
+    static RULES: &[Rule] = &[
+        Rule {
+            node: "function_definition",
+            action: Action::Named {
+                field: "name",
+                kind: "function",
+                member_kind: "method",
+            },
+        },
+        Rule {
+            node: "class_definition",
+            action: Action::Container(class),
+        },
+    ];
+    let source = "# 梨\r\ndef first():\r\n    def local(): pass\r\nclass Owner:\r\n    def direct(self): pass\r\n    class Hidden:\r\n        def excluded(self): pass\r\n";
+    let registration = registration(Dialect::python()).unwrap();
+    let rules = Rules::compile(&registration.language, RULES).unwrap();
+    let tree = registration.parse(source).unwrap();
+    let symbols = rules.walk(tree.root_node(), source).unwrap();
+    let actual = symbols
+        .iter()
+        .map(|symbol| {
+            (
+                &source[symbol.name.clone()],
+                symbol.kind,
+                symbol.parent.clone().map(|range| &source[range]),
+            )
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        actual,
+        [
+            ("first", "function", None),
+            ("Owner", "class", None),
+            ("direct", "method", Some("Owner"))
+        ]
+    );
+}
+
+#[test]
+fn walker_rejects_bad_rules_and_contradictory_utf8_evidence() {
+    use crate::declarations::engine::{Action, Rule, Rules, Symbol};
+    static BAD_NODE: &[Rule] = &[Rule {
+        node: "absent_kind",
+        action: Action::Named {
+            field: "name",
+            kind: "function",
+            member_kind: "method",
+        },
+    }];
+    static BAD_FIELD: &[Rule] = &[Rule {
+        node: "function_declaration",
+        action: Action::Named {
+            field: "absent_field",
+            kind: "function",
+            member_kind: "method",
+        },
+    }];
+    static DUPLICATE: &[Rule] = &[
+        Rule {
+            node: "function_declaration",
+            action: Action::Named {
+                field: "name",
+                kind: "function",
+                member_kind: "method",
+            },
+        },
+        Rule {
+            node: "function_declaration",
+            action: Action::Named {
+                field: "name",
+                kind: "function",
+                member_kind: "method",
+            },
+        },
+    ];
+    let registration = registration(Dialect::zig()).unwrap();
+    for rules in [BAD_NODE, BAD_FIELD, DUPLICATE] {
+        assert!(Rules::compile(&registration.language, rules).is_none());
+    }
+    let source = "// 梨\r\nfn named() void {}";
+    for (name, span, parent) in [
+        (4..5, 0..source.len(), None), // Inside a multibyte codepoint.
+        (10..15, 0..4, None),          // Name outside definition.
+        (10..15, 0..source.len() + 1, None),
+        (10..15, 0..source.len(), Some(4..5)),
+        (10..10, 0..source.len(), None),
+    ] {
+        assert!(
+            Symbol {
+                name,
+                span,
+                parent,
+                kind: "function"
+            }
+            .checked(source)
+            .is_none()
+        );
+    }
+}
+
+#[test]
+fn zig_only_opens_direct_const_containers() {
+    let source = r#"
+const Direct = packed struct { fn yes() void {} };
+const Wrapped = (struct { fn no() void {} });
+var Mutable = struct { fn no() void {} };
+const Indirect = choose(struct { fn no() void {} });
+const Optional = ?struct { fn no() void {} };
+const Conditional = if (true) struct { fn no() void {} } else void;
+comptime { const Hidden = struct { fn no() void {} }; }
+const Opaque = opaque { fn no() void {} };
+extern fn external() void;
+"#;
+    let records = extract(source, Dialect::zig(), true, None).unwrap();
+    let names = records
+        .iter()
+        .map(|record| &source[record.name.clone()])
+        .collect::<Vec<_>>();
+    assert_eq!(names, ["Direct", "yes", "external"]);
 }
