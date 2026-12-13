@@ -1,0 +1,62 @@
+{
+  "outcome": {
+    "evidence": "launch-parity",
+    "measured_savings": false,
+    "name": "stopped"
+  },
+  "publication": {
+    "at_ms": 1797186562000,
+    "commit": "b9db42ac5f3f79a43a8665bad23b445f020c846b",
+    "freeze_sha256": "c2ecbc2c4e65fa3005ed20b83c8440877cc272033326bcefc515c138c5f01c9d",
+    "publication_sha256": "4389c3a01f4b54b77a9c487c687f5dd5646cb9bd66a9c9e51046b736f3c98c0d",
+    "url": "https://github.com/mortenbroesby/astrograph/pull/699"
+  },
+  "slots": [
+    {
+      "arm": "shell",
+      "arm_lookup_observed": false,
+      "boundary": "launch-parity",
+      "cost": {
+        "cache_after_bytes": null,
+        "elapsed_ns": 3578550250,
+        "preparation": null,
+        "refresh_ns": null,
+        "seconds_per_grounded_repair": null,
+        "tokens_per_grounded_repair": null,
+        "usage": {
+          "money": null,
+          "normalized": null,
+          "observed": []
+        }
+      },
+      "grade": null,
+      "grounded": null,
+      "id": "1aecbbf8cca406b4ac376ad3f70911e1",
+      "native_tools": [],
+      "provider_calls": null,
+      "shell_lookup_observed": false,
+      "shell_only_fallback_observed": false,
+      "status": "launch-parity",
+      "valid": false
+    },
+    {
+      "arm": "mcp",
+      "cost": null,
+      "grounded": null,
+      "status": "undispatched"
+    },
+    {
+      "arm": "cli",
+      "cost": null,
+      "grounded": null,
+      "status": "undispatched"
+    },
+    {
+      "arm": "jcm",
+      "cost": null,
+      "grounded": null,
+      "status": "undispatched"
+    }
+  ],
+  "version": 1
+}
