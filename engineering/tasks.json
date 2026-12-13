@@ -6894,6 +6894,79 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "guard-ranked-response-on-public-adapters",
+    "status": "approved",
+    "depends_on": [
+      "diagnose-same-delivery-recovery",
+      "preserve-ranked-typescript-search-evidence"
+    ],
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Keep the ranked TypeScript source reachable when the response budget cannot fit its fuller excerpt",
+      "observed_gap": "[#672](https://github.com/mortenbroesby/astrograph/pull/672) lost the sole overload row at 1,000 MCP result bytes and completed a query with fused tokens. [#674](https://github.com/mortenbroesby/astrograph/pull/674) corrected both. The existing Rust tests isolate the two mechanisms, and the built-adapter tests lack this exact overload and token combination.",
+      "developer_benefit": "A developer still sees the correct TypeScript source row at a tight limit and gets the verified implementation when there is room.",
+      "priority": "Story 4.3 only, after the same-delivery recovery work."
+    },
+    "goal": "Add the missing executable adapter regression for bounded TypeScript overload evidence and exact token boundaries.",
+    "acceptance": [
+      {
+        "id": "keep-fitting-overload-signature",
+        "criterion": "Use the existing RegisteredLexicalCases adapter suite. Add test_ranked_response_and_token_boundaries with LEXICAL_BINARY and the retained synthetic overload.ts bytes. For lexical search adapt with limit 1, require the sole overload.ts signature at half-open bytes 0–46, line 1, under 500 CLI bytes and 1,000 MCP result bytes. With 4,000 bytes on either adapter, require the exact verified body at bytes 46–627, lines 2–11, for the same ranked path. Assert the real result budget and exact source evidence. Match the MCP content hits to structuredContent. The small test fixture must stay independent of the full Zustand corpus."
+      },
+      {
+        "id": "preserve-separate-query-tokens",
+        "criterion": "Use the retained calls.ts fixture on the same CLI and MCP entry points at 4,000 result bytes. The spaced query copy(typeof value, returns the full source call at bytes 130–180, lines 11–13. The fused query copy(typeofvalue, preserves the exact original bounded excerpt at bytes 0–170, lines 1–12. Verify path and returned bytes for both outcomes and reject the historical false completion."
+      },
+      {
+        "id": "reject-historical-binary",
+        "criterion": "Use the verified historical archive of 57 observations and its SHA256SUMS and BINARIES.sha256 to independently confirm the first red behavior on the locked #672 executable. Show the adapter regression rejects the empty 1,000-byte MCP and 500-byte CLI results and the fused false completion, while the locked #674 or reviewed candidate behavior satisfies the controls. Keep the existing Rust unit tests, product code and controller authority unchanged. Run the existing engineering and Rust gates and have an independent reviewer repeat a passing adapter case and a historical rejection on the pinned artifacts."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "keep-fitting-overload-signature": "candidate",
+        "preserve-separate-query-tokens": "candidate",
+        "reject-historical-binary": "candidate"
+      },
+      "action": {
+        "step": "Run the installed candidate's search through CLI and MCP on the frozen TypeScript fixtures with tight and wider result budgets.",
+        "expected": "The original overload signature remains the sole ranked row at tight ceilings and the exact implementation is available at 4,000 bytes. Only the spaced token query completes the call."
+      },
+      "counterexample": {
+        "step": "Run the new adapter oracle against the retained locked #672 executable on the same fixtures, budgets and queries.",
+        "expected": "The oracle rejects the empty tight-budget responses and the full call returned for the fused query, with exact path and source-range checks on the correct behavior."
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "section": "ranked-response-regression-replay"
+    },
+    "specs": [
+      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/deliver-outcome-driven-harness/design.md",
+      "openspec/changes/archive/2026-12-13-complete-typescript-excerpt-evidence/tasks.md",
+      "openspec/changes/archive/2026-12-13-complete-typescript-excerpt-evidence/baseline.json",
+      "openspec/changes/archive/2026-12-13-complete-typescript-excerpt-evidence/specs/typescript-excerpt-evidence/spec.md"
+    ],
+    "write_roots": [
+      "tests/test_lexical_excerpt_selection.py"
+    ],
+    "prerequisites": {
+      "verifier": {
+        "executables": [
+          "git",
+          "python3"
+        ],
+        "candidate_replay": [
+          "target/replay-review/ranked/result.json",
+          "target/replay-review/ranked/candidate-install/bin/astrograph"
+        ]
+      }
+    },
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "qualify-focused-typescript-tool-offer",
     "status": "superseded",
     "depends_on": [

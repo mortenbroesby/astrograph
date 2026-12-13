@@ -140,6 +140,33 @@ The recovery slice distinguishes a malformed report from a structured, independe
 
 During the [#698 public-audit admission](https://github.com/mortenbroesby/astrograph/pull/698), `test_watchdog_terminates_over_budget_process` in the full macOS runner suite recorded `unavailable` where it expected `timeout`. The [exact-head Linux CI](https://github.com/mortenbroesby/astrograph/actions/runs/49145514685/job/151180145873) and three isolated local reruns passed. The cause of the intermittent macOS classification remains unresolved. Preserve both outcomes as recorded and keep the attempt limits and recovery authority unchanged.
 
+### Ranked response regression
+
+Use `RegisteredLexicalCases.test_ranked_response_and_token_boundaries` in [the lexical adapter suite](../../../tests/test_lexical_excerpt_selection.py). This suite already accepts an installed binary through `LEXICAL_BINARY` and checks source ranges on both public adapters. The closed [#668](https://github.com/mortenbroesby/astrograph/pull/668) still reserves the worktree suite. The [#672 replay](https://github.com/mortenbroesby/astrograph/pull/672) lost the sole overload at 1,000 MCP result bytes. The locked baseline and [#674 correction](https://github.com/mortenbroesby/astrograph/pull/674) retain its signature. At 4,000 bytes #674 returns the exact implementation and completes the spaced call only. Test both developer adapters, counting CLI JSON bytes without its final newline and the MCP JSON result without its JSON-RPC envelope.
+
+The code below reconstructs the exact synthetic bytes as ASCII with LF line endings and a final LF. Use an empty disposable scan root for each file.
+
+```python
+import hashlib
+
+overload = (
+    "export function adapt(input: string): string;\n"
+    "export function adapt(input: string) {\n"
+    + "".join(
+        f'  const component{i} = input.trim().toLowerCase() + "marker-{i:02}";\n'
+        for i in range(7)
+    )
+    + "  return " + " + ".join(f"component{i}" for i in range(7)) + ";\n}\n"
+).encode("ascii")
+calls = ("let pad = 0;\n" * 10 + "const x = copy(typeof value,\n  another,\n  other);\n").encode("ascii")
+assert hashlib.sha256(overload).hexdigest() == "8678032ee75467457754e5488b264abb37ea2dfb8a2d8b59929fc7d090e5d0fe"
+assert hashlib.sha256(calls).hexdigest() == "7f3ca4f408989be8be16a9a2d2ef29d98c13a41412d2e96120c34a6baba0890f"
+```
+
+Save those bytes as `overload.ts` (627 bytes) and `calls.ts` (180 bytes). The overload signature is bytes [0, 46), line 1, and its body is [46, 627), lines 2–11. The spaced call is [130, 180), lines 11–13, and the fused query returns the bounded [0, 170) excerpt, lines 1–12.
+
+The common Git directory retains `astrograph-evidence/deliver-outcome-driven-harness/672-674` with 57 locked observations (19 baseline and 38 comparisons). The 444-entry `SHA256SUMS` digest is `3ba1ad88b41dde677df780a4fd6e71d71fa82a5340284c5141ff0bc8e48eba86`. The three-entry `BINARIES.sha256` digest is `a1f05aad8c4326e5ba68f2713c6d25ac397ed7532d24120d48738151f96187c7`. The retained #672 binary at `8045734e50aaa85a61f481fec082cb07cd522f19/install/bin/astrograph` has SHA-256 `f70a6ed8c501af34c7b5787945e46c8a2acebe252dac80aeb40df0566ada2b9c`. Keep the broader Zustand evidence in the archive and use only the two synthetic files in the regression. Scope and authority changes remain in 4.4–4.7.
+
 ## Risks / Trade-offs
 
 - A permissive parser can hide incomplete evidence. Fail closed on ambiguous rows and retain negative fixtures for each protocol.
