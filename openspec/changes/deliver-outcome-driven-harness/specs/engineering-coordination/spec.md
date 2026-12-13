@@ -2,7 +2,7 @@
 
 ### Requirement: Frozen criterion identity
 
-The controller SHALL accept opt-in candidate criteria by stable ID bound to the exact candidate and frozen contract digest. It SHALL preserve the legacy string protocol and require unique, complete, passing, evidenced rows in both protocols.
+The controller SHALL accept opt-in candidate criteria by stable ID bound to the exact candidate and frozen contract digest. It SHALL preserve legacy string receipt checks and require exactly one passing, evidenced row per unique opt-in ID.
 
 #### Scenario: Report omits long prose
 
