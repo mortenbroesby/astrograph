@@ -1,0 +1,68 @@
+## Context
+
+The [earlier workflow](../archive/2026-12-01-improve-controller-workflow/tasks.md) established isolation, preflight, exact scopes and diagnostics. Keep those guarantees. At main `85be0002`, 150 of 171 contracts said approved. This clone's ledger showed 129 of those integrated, 17 archived and four active. Approval describes permission to execute. The queue alone cannot answer what to resume.
+
+## Goals / Non-Goals
+
+A fresh agent must be able to identify the developer problem, reproduce it, implement one bounded change, distinguish an honest negative result from missing evidence and show what the merged software does. The owner should be able to trace every decision from one journey record.
+
+Keep product ranking in the roadmap and backlog. No global migration of old rows, new orchestration service, automatic claim takeover, relaxed review, new scored benchmark spending or product API change. Existing owner holds and release boundaries apply. This epic supports product work and has no authority to reorder it.
+
+## Decisions
+
+### One question per record
+
+| Question | Authority |
+| --- | --- |
+| Which developer action matters next? | Roadmap and ranked backlog |
+| What must the action do, including failure? | OpenSpec capability and story |
+| What can this worker change and prove now? | Approved contract pinned at claim |
+| Who owns the work and what was verified? | Controller ledger and immutable receipts |
+| What changed and why? | One delivery PR with head-specific checks and review |
+| What happened after integration? | Linked OpenSpec replay evidence and backlog disposition |
+
+The read-only resume view derives these answers. Conflicting or missing sources produce an explicit unresolved state. Never write a second authoritative queue.
+
+### Start with an observable action
+
+For checkout inventory, prepare two roots, select the intended root and verify the source returned through the installed client. Replace one root with a different identity. Observing an unavailable, nonselectable entry passes the negative case. Failing to run the check leaves the evidence missing. A fresh agent must explain both from the record.
+
+### Bind evidence without copying prose
+
+Story 1 opts a whole contract into candidate rows such as `{"id":"stale-root","criterion":"Reject selection of a replaced checkout"}`. The trusted controller presents the full frozen text. The reviewer returns `{"criterion_id":"stale-root","status":"passed","evidence":"Selection refused for the replaced root"}` in the exact-candidate report. Bind the report to the canonical frozen contract digest (contract_sha256) and candidate SHA. Resolve IDs only within the pinned contract. Reject duplicate, missing, unknown or mixed representations. Keep the existing string protocol for legacy claims. A valid report shape establishes coverage only. Independent review must still challenge the evidence.
+
+Story 2 assigns an explicit proof stage to new work. Candidate checks can use a locked installed candidate. Actual squash checks use the confirmed merge SHA and remain open through integration. Keep the latter in the existing OpenSpec delivery checklist with a durable link and owner. Reject circular or empty candidate plans before starting work. A wording scan can warn, but cannot determine which binary a check executes.
+
+### Route each finding
+
+| Observation | Action | Proof required |
+| --- | --- | --- |
+| Candidate loses a ranked hit | Revise on the same PR within scope | Failing fixture, corrected adapters, fresh exact-head checks |
+| Additional file or acceptance change needed | Pause affected work for reviewed amendment | Original and new pins, scope diff, owner decision where material, conflict recheck |
+| Receipt malformed | Preserve rejection and request corrected reporting within budget | Same frozen inputs, complete independently attributable evidence |
+| Valid stop rule met | Accept the documented stop | All required observations, no qualified credit |
+| Environment cannot run the check | Diagnose prerequisite or evidence gap | Successful probe and actual replay before credit |
+| Product direction changes | Return to owner | Recorded decision and linked successor when needed |
+
+Use the original PR as delivery identity with repository, branch, claim lineage and head history. Re-read GitHub before retrying. Invalidate affected evidence on amendment and always repeat exact-head verification on code changes. A closed or merged PR, mismatched owner, moving head or conflicting reservation blocks mutation. Until amendment support is reviewed, use existing recovery and successor procedures. Never manufacture a fresh budget by relabeling a failed review.
+
+## Historical acceptance suite
+
+| Incident | Future control | Falsifier |
+| --- | --- | --- |
+| [#642](https://github.com/mortenbroesby/astrograph/pull/642) shortened text | Resolve IDs from frozen rows | Missing row receives credit |
+| [#654](https://github.com/mortenbroesby/astrograph/pull/654) and [#660](https://github.com/mortenbroesby/astrograph/pull/660) | Separate candidate and merged replay | Future squash required to merge or replay silently dropped |
+| [#662](https://github.com/mortenbroesby/astrograph/pull/662) and [#663](https://github.com/mortenbroesby/astrograph/pull/663) | Verify expected rejection on one delivery | Untested stale root marked passed |
+| [#677](https://github.com/mortenbroesby/astrograph/pull/677) and [#678](https://github.com/mortenbroesby/astrograph/pull/678) | Authenticate consumed slots and stop | Invalid request counted as product failure or qualification |
+| [#672](https://github.com/mortenbroesby/astrograph/pull/672) and [#673](https://github.com/mortenbroesby/astrograph/pull/673) | Protect ranked hits under byte limits | Only hit lost at 1,000 MCP bytes despite passing review |
+
+## Risks / Trade-offs
+
+- A permissive parser can hide incomplete evidence. Fail closed on ambiguous rows and retain negative fixtures for each protocol.
+- A broader amendment path can undermine isolation. Require independent approval, atomic reservation checks and explicit owner authorization for changes to authority. Keep existing recovery available until proven.
+- A local ledger can be incomplete. Compare with GitHub and current worktrees. Missing paths never authorize reassignment.
+- A successful simulation can hide a poor user experience. Require an independent fresh-session journey on merged code and one subsequent real delivery before archive.
+
+## Migration and rollback
+
+Promote stories in checklist order, one reviewed contract per worktree. Each promotion names its story, acceptance inputs, counterexample, scope and predecessor evidence. Record any changed goal or removed condition in a reviewed proposal delta with the owner's decision. A blocked story stays open. Do not silently substitute another metric. Roll out opt-in readers before writers. On failure suspend new-format claims, retain their pinned reader and receipts, and keep legacy claims on their trusted base. Never downgrade a structured receipt to obtain a pass.

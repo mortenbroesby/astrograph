@@ -6552,6 +6552,36 @@
     }
   },
   {
+    "id": "controller-stable-criterion-ids",
+    "status": "approved",
+    "depends_on": [],
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Verify candidate behavior against the frozen delivery contract",
+      "observed_gap": "The [#642 verifier](https://github.com/mortenbroesby/astrograph/pull/642) checked the candidate but shortened a frozen criterion in its report. Literal matching rejected the report and required another verifier attempt.",
+      "developer_benefit": "Give the independent verifier a stable handle for each full criterion so a shortened label cannot invalidate otherwise complete evidence.",
+      "priority": "First bounded slice of the outcome-driven harness epic, extending [#167 delivery and recovery](https://github.com/mortenbroesby/astrograph/issues/167)."
+    },
+    "goal": "Accept independently verified candidate evidence for an opt-in frozen contract using stable criterion IDs and an exact candidate SHA.",
+    "acceptance": [
+      "Add an opt-in acceptance list of candidate-only rows with a unique, stable id and full criterion text. Reject malformed, mixed-format or duplicate-ID declarations at selection before a claim. Keep the full frozen text visible in the verifier prompt. Use a criterion_id field constrained to the frozen IDs in the native output schema and bind opt-in reports to both the frozen contract digest and the exact candidate SHA.",
+      "Accept an opt-in report only with an accepted verdict and exactly one passed row with nonblank evidence for every frozen ID. Reproduce the #642 shortened-text rejection on a disposable legacy contract and replay the matched opt-in report without recopying the criterion text. Reject missing, unknown or duplicate IDs, wrong contract digests, wrong candidate SHAs, non-passing status and blank evidence. Exercise the generated prompt and schema and the trusted receipt check used at integration.",
+      "Exercise the legacy string prompt, schema and receipt path unchanged, including exact quoted and multiline criteria and qualification outcomes. Run the existing engineering gate and independently replay a positive and a negative case on the exact candidate. Keep post-merge product evidence and other epic stages outside this contract."
+    ],
+    "specs": [
+      "openspec/changes/deliver-outcome-driven-harness/proposal.md",
+      "openspec/changes/deliver-outcome-driven-harness/design.md",
+      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
+    ],
+    "write_roots": [
+      "engineering/runner.py",
+      "engineering/runner_test.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "qualify-focused-typescript-tool-offer",
     "status": "superseded",
     "depends_on": [
