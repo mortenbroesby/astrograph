@@ -1,9 +1,11 @@
 ## A. Implement Zig in the production declaration engine
 
-- [ ] A.1 Pin and register a compatible Zig grammar with explicit dialect identity for eligible paths. Route it through the production lazy provider and check that grammar acquisition failures are visible and isolated.
-- [ ] A.2 Implement the shared scope walker and checked records. Add Zig rules for top-level named functions, direct top-level const bindings to struct, union or enum expressions, and direct named functions in those containers as methods. Exclude local declarations and test blocks. Carry invalid or partial outcomes through to callers.
-- [ ] A.3 Wire Zig through existing named lookup, exact and ranked search, file and directory outline, preparation and MCP selection. Use the same records in cached and uncached paths.
-- [ ] A.4 Run a focused build and smoke checks from production entry points as the route lands. Use compact labelled fixtures for ownership, source order, independent original-byte spans, malformed syntax, valid empty, excluded items, prepared versus cold, and a stale selection after an edit.
+- [x] A.1 Pin and register a compatible Zig grammar with explicit dialect identity for eligible paths. Route it through the production lazy provider and check that grammar acquisition failures are visible and isolated.
+- [x] A.2 Implement the shared scope walker and checked records. Add Zig rules for top-level named functions, direct top-level const bindings to struct, union or enum expressions, and direct named functions in those containers as methods. Exclude local declarations and test blocks. Carry invalid or partial outcomes through to callers.
+- [x] A.3 Wire Zig through existing named lookup, exact and ranked search, file and directory outline, preparation and MCP selection. Use the same records in cached and uncached paths.
+- [x] A.4 Run a focused build and smoke checks from production entry points as the route lands. Use compact labelled fixtures for ownership, source order, independent original-byte spans, malformed syntax, valid empty, excluded items, prepared versus cold, and a stale selection after an edit.
+
+See [Zig implementation and evidence](https://github.com/mortenbroesby/astrograph/pull/716). Installed cross-target qualification remains in D.
 
 ## B. Implement Rust through the same engine
 
