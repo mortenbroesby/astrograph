@@ -10,7 +10,7 @@ As an independent reviewer I can report what I observed without transcribing the
 
 [Implementation and independent review](https://github.com/mortenbroesby/astrograph/pull/685) · [496 passing Linux tests](https://github.com/mortenbroesby/astrograph/actions/runs/49132520667/job/151138705820) · [Receipt and selection controls](https://github.com/mortenbroesby/astrograph/blob/e0976f79582d1a92c6cc6a9336a520a4e4de337f/engineering/runner_test.py#L1922)
 
-The controller accepted all three criteria at `2b292919` and recorded integration at `e0976f79`. Both trees match. The independent replay rejected stale pins and incomplete evidence. The first live opt-in delivery and the field trial remain open.
+The controller accepted all three criteria at `2b292919` and recorded integration at `e0976f79`. Both trees match. The independent replay rejected stale pins and incomplete evidence.
 
 - [x] 1.1 Reproduce #642 with a shortened legacy criterion and show exact legacy text passes.
 - [x] 1.2 Validate opt-in rows at selection. Reject blank, duplicate and mixed definitions before a claim.
@@ -112,8 +112,10 @@ As a delivery owner I can correct a defect without losing the original discussio
 
 Contract [`diagnose-same-delivery-recovery`](../../../engineering/tasks.json) covers 4.1–4.2. See the [recovery replay](#recovery-decision-replay).
 
-- [ ] 4.1 Resume a simulated #662 interruption twice and assert exactly one PR and one reservation.
-- [ ] 4.2 Classify malformed reports, missing evidence, environment failure and product failure. Assert the permitted next action and remaining budget for each. Replay the [attempt-limit cases](design.md#recovery-and-attempt-limits) and compare the effect of unchanged inputs, new evidence and changed code before proposing a policy change.
+Contract [`guard-ranked-response-on-public-adapters`](../../../engineering/tasks.json) covers 4.3. See the [ranked response replay](#ranked-response-regression-replay).
+
+- [x] 4.1 Resume a simulated #662 interruption twice and assert exactly one PR and one reservation.
+- [x] 4.2 Classify malformed reports, missing evidence, environment failure and product failure. Assert the permitted next action and remaining budget for each. Replay the [attempt-limit cases](design.md#recovery-and-attempt-limits) and compare the effect of unchanged inputs, new evidence and changed code before proposing a policy change.
 - [ ] 4.3 Reproduce #672 at 1,000 MCP bytes. Reject a patch that drops the fitting hit or fuses separate tokens.
 - [ ] 4.4 Block the renderer write before approval. Review the amendment design and obtain an owner decision on authority before enabling it.
 - [ ] 4.5 Recheck overlapping reservations and original pins atomically. Reject an intervening owner, branch, head or scope change.
@@ -127,6 +129,20 @@ The merged observation belongs to 4.1–4.2.
 **Replay owner** Delivery coordinator for `diagnose-same-delivery-recovery`.
 
 Save the claim UUID before integration. After recording the receipt, use the installed reviewed merged controller from a fresh linked workspace and run `diagnose --claim "$CLAIM_UUID"`. Match the bound checklist section and the actual merge SHA. From that revision, repeat the disposable same-PR and recovery decisions, including the identical-input control and one repaired input. Record the observed next actions, role budgets, watchdog limit and unchanged claim and PR history. Keep any failed observation with its next action until the replay passes.
+
+**Observed by the delivery coordinator** [#704](https://github.com/mortenbroesby/astrograph/pull/704) integrated `948ca0dcc4cea59484db03388cc1c1c8ea1c271f` as `5f525049e18f46304ce8d706ffc4d0288b056de9`. The [exact-head checks](https://github.com/mortenbroesby/astrograph/actions/runs/49154445806) and two cold diagnoses recovered the original claim and bound replay while preserving the ledger. On the merged controller, the disposable controls retained one claim and PR, exposed the remaining attempts, flagged a conflicting supplied number, distinguished missing report rows, evidence and environment, and observed the same PR after evidence restoration. The changed-source and byte-identical refresh controls required fresh exact-head evidence. The three focused tests passed. A changed or missing accepted report required restoration even with attempts left.
+
+The first verification lacked a retained linked workspace. The second needed an observed product failure. The [third verification](https://github.com/mortenbroesby/astrograph/pull/704) accepted the same head after a new process reproduced the lost hit on #672. The independently bound historical report led to a reproduction check before revision. This supports correcting the evidence before retrying. It does not determine the ideal attempt count or timeout.
+
+Keep 4.3 open for the adapter regression and 4.4–4.7 open for owner decisions and amendment work.
+
+## Ranked Response Regression Replay
+
+The merged replay belongs to 4.3.
+
+**Replay owner** Delivery coordinator for `guard-ranked-response-on-public-adapters`.
+
+Save the actual claim UUID before integration. After integration, use the installed reviewed controller from a fresh linked workspace in the same clone, run `diagnose --claim "$CLAIM_UUID"`, and match the actual merge SHA and this section in the archived receipt. Run `LEXICAL_BINARY="$MERGED_BINARY" python3 -B -m unittest -v tests.test_lexical_excerpt_selection.RegisteredLexicalCases.test_ranked_response_and_token_boundaries` from the exact squash, setting `MERGED_BINARY` to the absolute path of a locked installation. Repeat the same test with the digest-checked historical #672 executable and require the expected adapter assertions to fail. Record the exact result bytes, path, source range, and mismatch if any. Retain all observations and leave 4.3 open until the expected replay passes.
 
 ## 5. Reliable resume for a fresh session
 
