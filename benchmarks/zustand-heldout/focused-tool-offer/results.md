@@ -47,6 +47,23 @@ successes, so cost per certified success is undefined. These diagnostic
 differences do not establish profile savings, ordinary adoption or an
 advantage over jCodeMunch.
 
+## Read-only replay
+
+In the owning checkout, replay the result against the retained private
+plan and four attempt and grading receipts:
+
+```sh
+python3 -B benchmarks/zustand-heldout/focused-tool-offer/check_stopped.py target/replay-review
+```
+
+The check binds the private plan to the review and publication, confirms
+each original ambient-wrapper rejection, then verifies the four complete
+first-request offers, native deliveries, physical source bytes, and blind
+answer digests separately. It reads the preflight from the admitted
+revision so the replay remains valid after OpenSpec archival. The replay
+returns `stopped`, with four offers verified, four wrappers rejected, four
+source deliveries replayed, four blind grades joined, and zero reruns.
+
 ## Disposition
 
 Keep the existing launcher defaults. The narrower direct offer is
