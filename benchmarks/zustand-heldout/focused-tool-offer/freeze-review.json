@@ -1,0 +1,10 @@
+{
+  "plan_sha256": "91b8695d620dc97ab9758a1353ae45ec53015ed05009f15f2cac3ac8a937c33d",
+  "launcher_sha256": "2ebf4e7a901f3bf9b22365bcac5b922074b23c40e364879880dfa285d822d69c",
+  "isolation_sha256": "cb2931e344bc655c60dd40112e6b351167e85368f7b58b65697d54564532b61e",
+  "matcher_controls_sha256": "4467ca75c8d223d29c33e33746eeea366450de2894b45c1caeefc55c340e01b5",
+  "one_shot_controls_sha256": "aef964583b68dcf3f409f6f428461796e2ce201387939d66d86a2893718ba353",
+  "reviewer": "admission_review_inventory",
+  "verdict": "accepted",
+  "scope": "Exact pre-dispatch artifacts only. Actual provider requests and grounded answers remain unobserved."
+}

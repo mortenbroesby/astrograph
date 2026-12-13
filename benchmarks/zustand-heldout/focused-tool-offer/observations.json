@@ -1,0 +1,145 @@
+{
+  "outcome": {
+    "name": "stopped",
+    "evidence": "All four first tool offers matched, but every initial request included ambient AGENTS instructions absent from the ordinary prompt freeze.",
+    "measured_savings": false
+  },
+  "publication": "c7d447798c462908fdadd7e5aa5be48a4d48925f",
+  "attempts": [
+    {
+      "slot": 1,
+      "profile": "launcher",
+      "source": "original",
+      "terminal": "completed",
+      "elapsed_seconds": 24.332,
+      "first_offer_verified": true,
+      "frozen_protocol_verified": false,
+      "failure": "unexpected ambient AGENTS instructions",
+      "answer_sha256": "33a8f6336266ac701a850ddb6a5c87d3f9fd54acfa04fdc8335a7caf1fb3ad4d",
+      "usage": {
+        "input_tokens": 72800,
+        "cached_input_tokens": 60928,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 591,
+        "reasoning_output_tokens": 0
+      },
+      "diagnostic_astrograph_calls": 6,
+      "diagnostic_returned_exact_source_for_facts": {
+        "compute-initial-state-and-register-store": true,
+        "select-initial-state-for-new-store-and-live-state-for-others": true
+      },
+      "diagnostic_semantics_complete_for_both": true,
+      "diagnostic_citations_supported": [
+        true,
+        true
+      ],
+      "diagnostic_source_range_retries": 0,
+      "diagnostic_trace_evidence_sha256": "acbf1b1f420a52c84c65a28188abb3780c1c879b8ac2aa8f36e7602295046c2f"
+    },
+    {
+      "slot": 2,
+      "profile": "focused",
+      "source": "edited",
+      "terminal": "completed",
+      "elapsed_seconds": 20.731,
+      "first_offer_verified": true,
+      "frozen_protocol_verified": false,
+      "failure": "unexpected ambient AGENTS instructions",
+      "answer_sha256": "02a6d46408e4ad0c9819674ebaa82b669cbfb054b8298e230cf633a6f16e0943",
+      "usage": {
+        "input_tokens": 46676,
+        "cached_input_tokens": 35840,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 473,
+        "reasoning_output_tokens": 0
+      },
+      "diagnostic_astrograph_calls": 4,
+      "diagnostic_returned_exact_source_for_facts": {
+        "compute-initial-state-and-register-store": true,
+        "select-initial-state-for-new-store-and-live-state-for-others": true
+      },
+      "diagnostic_semantics_complete_for_both": true,
+      "diagnostic_citations_supported": [
+        true,
+        true
+      ],
+      "diagnostic_source_range_retries": 1,
+      "diagnostic_trace_evidence_sha256": "5d6e1482ece73c7c82e8957d5689857fd0520eff42f4d8e8609b061ec5e66dd3"
+    },
+    {
+      "slot": 3,
+      "profile": "focused",
+      "source": "original",
+      "terminal": "completed",
+      "elapsed_seconds": 20.36,
+      "first_offer_verified": true,
+      "frozen_protocol_verified": false,
+      "failure": "unexpected ambient AGENTS instructions",
+      "answer_sha256": "1a432900c0fd7c54abc1630592c73063c2f4197839846e4124fc110870c136c1",
+      "usage": {
+        "input_tokens": 57771,
+        "cached_input_tokens": 46848,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 513,
+        "reasoning_output_tokens": 0
+      },
+      "diagnostic_astrograph_calls": 5,
+      "diagnostic_returned_exact_source_for_facts": {
+        "compute-initial-state-and-register-store": true,
+        "select-initial-state-for-new-store-and-live-state-for-others": true
+      },
+      "diagnostic_semantics_complete_for_both": true,
+      "diagnostic_citations_supported": [
+        true,
+        true
+      ],
+      "diagnostic_source_range_retries": 0,
+      "diagnostic_trace_evidence_sha256": "294c3ee51b8ac85cc0fed0f203b968ac9144a3c96094bed3a4657e8409efc3cc"
+    },
+    {
+      "slot": 4,
+      "profile": "launcher",
+      "source": "edited",
+      "terminal": "completed",
+      "elapsed_seconds": 19.351,
+      "first_offer_verified": true,
+      "frozen_protocol_verified": false,
+      "failure": "unexpected ambient AGENTS instructions",
+      "answer_sha256": "93024fc0c91fffca02158949c6d2368bd4df134801317c01473f7ffd1a7e88c4",
+      "usage": {
+        "input_tokens": 50920,
+        "cached_input_tokens": 39168,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 494,
+        "reasoning_output_tokens": 0
+      },
+      "diagnostic_astrograph_calls": 4,
+      "diagnostic_returned_exact_source_for_facts": {
+        "compute-initial-state-and-register-store": true,
+        "select-initial-state-for-new-store-and-live-state-for-others": true
+      },
+      "diagnostic_semantics_complete_for_both": true,
+      "diagnostic_citations_supported": [
+        false,
+        true
+      ],
+      "diagnostic_source_range_retries": 1,
+      "diagnostic_trace_evidence_sha256": "c5a6540af5e25896c0c24c57271265c3d3ce6636c2a9766c50f99225c95e26be"
+    }
+  ],
+  "certified_grounded_successes": 0,
+  "cost_per_certified_success": null,
+  "diagnostics": {
+    "same_ambient_prefix_all_slots": true,
+    "answers_with_both_exact_citations": 3,
+    "attempts_with_both_exact_facts_delivered": 4,
+    "usage_includes_all_attempts": true
+  },
+  "follow_up_preflight": {
+    "provider_dispatches": 0,
+    "full_loopback_wrapper_check": "rejected unexpected ambient instructions",
+    "focused_offer_preserved": true,
+    "outer_file_denial_only": "wrapper accepted in loopback",
+    "outer_plus_required_inner_shell_isolation": "macOS rejected nested sandbox activation on both checkouts"
+  }
+}
