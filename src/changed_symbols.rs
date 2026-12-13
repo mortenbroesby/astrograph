@@ -24,13 +24,9 @@ struct Snapshot<'a> {
 
 impl<'a> Snapshot<'a> {
     fn new(root: &Path, path: &Path, source: &'a str) -> Result<Self, String> {
-        let dialect = declarations::source_type(path);
-        let python = path
-            .extension()
-            .is_some_and(|ext| ext.eq_ignore_ascii_case("py"));
-        if dialect.is_none() && !python {
-            return Err("unsupported changed-symbol source".into());
-        }
+        let dialect =
+            declarations::changed_source_type(path).ok_or("unsupported changed-symbol source")?;
+        let python = dialect.is_python();
         let mut symbols: BTreeMap<_, Vec<_>> = BTreeMap::new();
         declarations::outline(source, dialect, &mut |name, kind, owner, span| {
             if kind == "function" || (python && kind == "method") {
@@ -44,7 +40,7 @@ impl<'a> Snapshot<'a> {
                     .push(span);
             }
         })
-        .ok_or("source is invalid or outside the supported declaration subset")?;
+        .map_err(|error| error.to_string())?;
         Ok(Self {
             source,
             identity: local_import::source_identity(root, path, source),

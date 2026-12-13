@@ -1,49 +1,23 @@
 use std::ops::Range;
-use std::sync::OnceLock;
 
 use tree_sitter::{Language, Node, Parser, Query, QueryCursor, StreamingIterator, Tree};
 
+#[cfg(test)]
+use super::provider::FAIL_ZIG;
 use super::{Declarations, Dialect, EmitOutline};
+use super::{
+    catalogue::{Definition, Strategy},
+    provider::{Cause, acquire as registration},
+};
 
 mod javascript;
-mod rust;
+pub(super) mod rust;
 #[cfg(test)]
 mod tests;
 mod validity;
-mod zig;
+pub(super) mod zig;
 
-const JS_RULES: &str = include_str!("registered/javascript.scm");
-const TS_RULES: &str = include_str!("registered/typescript.scm");
-const PYTHON_RULES: &str = include_str!("registered/python.scm");
-const CSHARP_RULES: &str = include_str!("registered/csharp.scm");
-
-pub(super) fn include_cache_inputs(hash: &mut blake3::Hasher) {
-    for input in [
-        include_str!("registered.rs"),
-        include_str!("registered/validity.rs"),
-        include_str!("registered/javascript.rs"),
-        JS_RULES,
-        TS_RULES,
-        PYTHON_RULES,
-        CSHARP_RULES,
-        include_str!("registered/zig.rs"),
-        include_str!("registered/zig.scm"),
-        tree_sitter_zig::NODE_TYPES,
-        include_str!("registered/rust.rs"),
-        include_str!("registered/rust.scm"),
-        tree_sitter_rust::NODE_TYPES,
-        // The locked crate checksum identifies the generated parser and scanner.
-        "tree-sitter-rust=0.24.2;sha256=439e577dbe07423ec2582ac62c7531120dbfccfa6e5f92406f93dd271a120e45",
-        "tree-sitter-zig=1.1.2",
-        tree_sitter_javascript::GRAMMAR_INPUT_DIGEST,
-        tree_sitter_typescript::GRAMMAR_INPUT_DIGEST,
-    ] {
-        hash.update(&(input.len() as u64).to_le_bytes());
-        hash.update(input.as_bytes());
-    }
-}
-
-struct Registration {
+pub(super) struct Registration {
     language: Language,
     query: Query,
     traversal: Option<super::engine::Rules>,
@@ -57,31 +31,91 @@ struct Match<'tree, 'query> {
 }
 
 impl Registration {
-    fn new(language: Language, rules: &str) -> Option<Self> {
-        // Validate ABI at registration time as well as at request parsing.
-        Parser::new().set_language(&language).ok()?;
-        let query = Query::new(&language, rules).ok()?;
-        Some(Self {
+    pub(super) fn new(language: Language, rules: &str) -> Result<Self, Cause> {
+        Parser::new()
+            .set_language(&language)
+            .map_err(|_| Cause::IncompatibleGrammar)?;
+        let query = Query::new(&language, rules).map_err(|_| Cause::InvalidQuery)?;
+        if !query.capture_names().contains(&"name")
+            || !query
+                .capture_names()
+                .iter()
+                .any(|name| name.starts_with("definition."))
+            || query
+                .capture_names()
+                .iter()
+                .any(|name| !matches!(*name, "name" | "owner") && !name.starts_with("definition."))
+        {
+            return Err(Cause::InvalidCaptures);
+        }
+        Ok(Self {
             language,
             query,
             traversal: None,
         })
     }
 
-    fn zig() -> Option<Self> {
-        let language = tree_sitter_zig::LANGUAGE.into();
-        let traversal = super::engine::Rules::compile(&language, zig::RULES)?;
-        let mut registration = Self::new(language, include_str!("registered/zig.scm"))?;
-        registration.traversal = Some(traversal);
-        Some(registration)
+    fn validate_capture_patterns(&self) -> Result<(), Cause> {
+        let query = &self.query;
+        // A valid query can still silently omit a pattern if it forgets a
+        // required capture. Reject that registration instead of publishing absence.
+        for pattern in 0..query.pattern_count() {
+            let present = |name: &str| {
+                query
+                    .capture_names()
+                    .iter()
+                    .zip(query.capture_quantifiers(pattern))
+                    .any(|(capture, count)| {
+                        *capture == name && *count != tree_sitter::CaptureQuantifier::Zero
+                    })
+            };
+            if !present("name")
+                || !query
+                    .capture_names()
+                    .iter()
+                    .any(|name| name.starts_with("definition.") && present(name))
+            {
+                return Err(Cause::InvalidCaptures);
+            }
+        }
+        Ok(())
     }
 
-    fn rust() -> Option<Self> {
-        let language = tree_sitter_rust::LANGUAGE.into();
-        let traversal = super::engine::Rules::compile(&language, rust::RULES)?;
-        let mut registration = Self::new(language, include_str!("registered/rust.scm"))?;
-        registration.traversal = Some(traversal);
-        Some(registration)
+    pub(super) fn load(definition: &Definition) -> Result<Self, Cause> {
+        let language = (definition.language)();
+        for node in definition.nodes {
+            let id = language.id_for_node_kind(node, true);
+            if language.node_kind_for_id(id) != Some(*node) {
+                return Err(Cause::InvalidRules);
+            }
+        }
+        if definition
+            .fields
+            .iter()
+            .any(|field| language.field_id_for_name(field).is_none())
+        {
+            return Err(Cause::InvalidRules);
+        }
+        let traversal = match definition.strategy {
+            Strategy::Walk(rules) => {
+                Some(super::engine::Rules::compile(&language, rules).ok_or(Cause::InvalidRules)?)
+            }
+            _ => None,
+        };
+        let mut registration = Self::new(language, &definition.queries.join("\n"))?;
+        if registration.query.capture_names().iter().any(|name| {
+            name.strip_prefix("definition.")
+                .is_some_and(|kind| !definition.kinds.contains(&kind))
+        }) {
+            return Err(Cause::InvalidCaptures);
+        }
+        // Walker queries also contain capture-free schema checks. Only a query
+        // that produces records must supply both captures in every pattern.
+        if traversal.is_none() {
+            registration.validate_capture_patterns()?;
+        }
+        registration.traversal = traversal;
+        Ok(registration)
     }
 
     fn parse(&self, source: &str) -> Option<Tree> {
@@ -124,48 +158,6 @@ impl Registration {
                 });
             }
         }
-    }
-}
-
-fn registration(syntax: Dialect) -> Option<&'static Registration> {
-    static JAVASCRIPT: OnceLock<Option<Registration>> = OnceLock::new();
-    static TYPESCRIPT: OnceLock<Option<Registration>> = OnceLock::new();
-    static TSX: OnceLock<Option<Registration>> = OnceLock::new();
-    static PYTHON: OnceLock<Option<Registration>> = OnceLock::new();
-    static ZIG: OnceLock<Option<Registration>> = OnceLock::new();
-    static CSHARP: OnceLock<Option<Registration>> = OnceLock::new();
-    static RUST: OnceLock<Option<Registration>> = OnceLock::new();
-    if syntax.is_rust() {
-        return RUST.get_or_init(Registration::rust).as_ref();
-    }
-    if syntax.is_zig() {
-        return ZIG.get_or_init(Registration::zig).as_ref();
-    }
-    if syntax.is_python() {
-        return PYTHON
-            .get_or_init(|| Registration::new(tree_sitter_python::LANGUAGE.into(), PYTHON_RULES))
-            .as_ref();
-    }
-    if syntax.is_csharp() {
-        return CSHARP
-            .get_or_init(|| Registration::new(tree_sitter_c_sharp::LANGUAGE.into(), CSHARP_RULES))
-            .as_ref();
-    }
-    if !syntax.is_typescript() {
-        return JAVASCRIPT
-            .get_or_init(|| Registration::new(tree_sitter_javascript::LANGUAGE.into(), JS_RULES))
-            .as_ref();
-    }
-    let rules = || format!("{JS_RULES}\n{TS_RULES}");
-    if syntax.is_jsx() {
-        TSX.get_or_init(|| Registration::new(tree_sitter_typescript::LANGUAGE_TSX.into(), &rules()))
-            .as_ref()
-    } else {
-        TYPESCRIPT
-            .get_or_init(|| {
-                Registration::new(tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into(), &rules())
-            })
-            .as_ref()
     }
 }
 
@@ -228,7 +220,7 @@ fn parse_checked(
 }
 
 pub(super) fn parse_python_syntax(source: &str) -> Option<Tree> {
-    registration(Dialect::python())?.parse(source)
+    registration(Dialect::python()).ok()?.parse(source)
 }
 
 pub(super) fn module_specifier(token: &str) -> Option<std::borrow::Cow<'_, str>> {
@@ -242,15 +234,15 @@ pub(super) fn module_specifier(token: &str) -> Option<std::borrow::Cow<'_, str>>
 
 pub(super) fn parse_typescript_syntax(source: &str, syntax: Dialect) -> Option<Tree> {
     syntax.is_typescript().then_some(())?;
-    registration(syntax)?.parse(source)
+    registration(syntax).ok()?.parse(source)
 }
 
 pub(super) fn parse_javascript(source: &str, syntax: Dialect) -> Option<Tree> {
-    parse_checked(registration(syntax)?, source, Some(syntax), None)
+    parse_checked(registration(syntax).ok()?, source, Some(syntax), None)
 }
 
 pub(super) fn comment_spans(source: &str, syntax: Dialect) -> Option<Vec<Range<usize>>> {
-    let registration = registration(syntax)?;
+    let registration = registration(syntax).ok()?;
     let mut comments = Vec::new();
     parse_checked(registration, source, Some(syntax), Some(&mut comments))?;
     Some(comments)
@@ -262,7 +254,7 @@ pub(super) fn extract(
     collect_spans: bool,
     mut emit: Option<&mut EmitOutline<'_>>,
 ) -> Declarations {
-    let registration = registration(syntax)?;
+    let registration = registration(syntax).ok()?;
     let tree = parse_checked(registration, source, Some(syntax), None)?;
     let root = tree.root_node();
     if let Some(rules) = &registration.traversal {
@@ -329,7 +321,10 @@ pub(super) fn extract(
                 valid.set(false);
             }
         };
-        if syntax.is_csharp() {
+        if matches!(
+            super::catalogue::definition(syntax).strategy,
+            Strategy::Csharp
+        ) {
             let name = found.name.byte_range();
             let parent = found.owner.map(|owner| owner.byte_range());
             checked_emit(
@@ -341,12 +336,19 @@ pub(super) fn extract(
             if collect_spans {
                 record(name, found.node.byte_range(), parent);
             }
-        } else if syntax.is_javascript() {
+        } else if matches!(
+            super::catalogue::definition(syntax).strategy,
+            Strategy::Javascript
+        ) {
             javascript::outline(&found, source, &mut checked_emit);
             if collect_spans && let Some(span) = javascript::exact(&found, source) {
                 record(found.name.byte_range(), span, None);
             }
-        } else if let Some((kind, owner)) = python_projection(&found) {
+        } else if matches!(
+            super::catalogue::definition(syntax).strategy,
+            Strategy::Python
+        ) && let Some((kind, owner)) = python_projection(&found)
+        {
             let name = found.name.byte_range();
             let span = found.node.byte_range();
             let parent = owner.map(|owner| owner.byte_range());

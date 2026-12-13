@@ -324,14 +324,15 @@ fn declaration_span(path: &Path, source: &str, name: &str) -> Result<Range<usize
     let mut ambiguous = false;
     declarations::outline(
         source,
-        declarations::declaration_source_type(path),
+        declarations::prepared_csharp_source_type(path)
+            .ok_or("unsupported C# declaration source")?,
         &mut |candidate, kind, _, span| {
             if kind == "method" && candidate == name {
                 ambiguous |= matching.replace(span).is_some();
             }
         },
     )
-    .ok_or("cannot verify current C# declaration")?;
+    .map_err(|_| "cannot verify current C# declaration")?;
     if ambiguous {
         return Err("selected C# declaration is ambiguous");
     }

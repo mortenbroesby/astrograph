@@ -225,18 +225,20 @@ impl Index {
         })
     }
 
-    pub(crate) fn key(
+    pub(crate) fn key(&self, source: &str) -> blake3::Hash {
+        let mut hash = self.namespace.clone();
+        hash.update(source.as_bytes());
+        hash.finalize()
+    }
+
+    pub(crate) fn declaration_key(
         &self,
-        syntax: Option<crate::declarations::Dialect>,
+        syntax: crate::declarations::Dialect,
         source: &str,
     ) -> blake3::Hash {
         let mut hash = self.namespace.clone();
-        if let Some(syntax) = syntax {
-            hash.update(&syntax.key_bytes());
-        } else if !self.lexical {
-            // Keep Python declarations separate from registered grammars.
-            hash.update(b"python");
-        }
+        hash.update(&syntax.key_bytes());
+        crate::declarations::include_dialect_cache_inputs(&mut hash, syntax);
         hash.update(source.as_bytes());
         hash.finalize()
     }
