@@ -7124,5 +7124,73 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "verify-workspace-provider-envelope",
+    "status": "approved",
+    "depends_on": [
+      "compare-workspace-agent-repairs"
+    ],
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Resume valid ordinary workspace repair measurement",
+      "observed_gap": "The shell launch in #699 carried provider metadata absent from the complete local preflight. Three slots were withheld.",
+      "developer_benefit": "Catch invalid comparisons before spending a coding attempt and preserve the ability to measure a correct package repair.",
+      "priority": "P0 prerequisite for #225 and #458 after the verified provider mismatch."
+    },
+    "goal": "Account for the exact workspace provider request differences before a new repair comparison.",
+    "acceptance": [
+      {
+        "id": "account-for-live-metadata",
+        "criterion": "Authenticate the retained #699 shell request and original rejection. Independently validate the allowed metadata and exact remaining request against the recorded launch, including source, runtime, permissions, budget, instructions, skills and tool schemas. Keep the historical pilot unchanged."
+      },
+      {
+        "id": "reject-altered-requests",
+        "criterion": "Reject each independent mutation in OpenSpec task 1.2 before dispatch, including missing and additional data. Exercise semantic checks after transport integrity verification."
+      },
+      {
+        "id": "compare-unscored-offers",
+        "criterion": "Use fresh credential-free stock loopback launches for all four #695 offers. Retain the native and wire requests, failed attempts, effective configuration and assigned source, with zero provider requests, inferences and reservations. Distinguish provider evidence from local observations and assumptions."
+      },
+      {
+        "id": "publish-unresolved-fields",
+        "criterion": "Publish and replay the per-arm differences and remaining blockers read-only. Report unknown attribution or other unobserved values explicitly. Keep live scoring closed and make no savings or agent effectiveness claim."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "account-for-live-metadata": "candidate",
+        "reject-altered-requests": "candidate",
+        "compare-unscored-offers": "candidate",
+        "publish-unresolved-fields": "candidate"
+      },
+      "action": {
+        "step": "Run the documented offline replay using retained #699 evidence and target/replay-review/workspace-provider-envelope on the submitted candidate.",
+        "expected": "The original pilot stop remains reproducible. The new comparison accounts for the exact retained shell metadata and reports the four observed offers, unsupported fields and zero new dispatches."
+      },
+      "counterexample": {
+        "step": "Run the same read-only comparison with the prepared wrong-checkout challenge under target/replay-review/workspace-provider-envelope-negative.",
+        "expected": "The checkout check rejects a different workspace with the same revision and source bytes, without a client, provider request or reservation."
+      }
+    },
+    "specs": [
+      "openspec/changes/verify-workspace-provider-envelope/proposal.md",
+      "openspec/changes/verify-workspace-provider-envelope/design.md",
+      "openspec/changes/verify-workspace-provider-envelope/specs/grounded-journey-comparison/spec.md",
+      "openspec/changes/verify-workspace-provider-envelope/tasks.md",
+      "benchmarks/workspace-repair/pilot/freeze.json",
+      "benchmarks/workspace-repair/pilot/result.json",
+      "benchmarks/workspace-repair/pilot/verify_stop.py",
+      "benchmarks/workspace-repair/agent-offers/evidence/freeze.json",
+      "benchmarks/complete-request-preflight/compare.py"
+    ],
+    "write_roots": [
+      "benchmarks/workspace-repair/agent-offers/provider.py",
+      "benchmarks/workspace-repair/agent-offers/README.md",
+      "benchmarks/workspace-repair/agent-offers/evidence/provider.json",
+      "tests/test_workspace_agent_offers.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]

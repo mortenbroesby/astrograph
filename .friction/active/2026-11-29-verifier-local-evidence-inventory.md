@@ -23,3 +23,7 @@ verification. The handoff identifies the submitted integration base and
 checks the public suite's test count. The OpenSpec retains a separate
 installed-main replay. Check the first successor verdict for the three
 observed failure modes.
+
+## Staged publication
+
+On [#699](https://github.com/mortenbroesby/astrograph/pull/699) at `881d92bb`, the first offline verification reproduced the stopped attempt but saw only the initial draft receipt. The result was still pending in that receipt. The review took 149 seconds and left publication unverified. The second review accepted the same candidate after the results receipt was retained and checked against the GitHub REST and GraphQL views. Preserve both timestamps. On the next staged publication, check whether the first review can establish both the freeze and the final disposition.
