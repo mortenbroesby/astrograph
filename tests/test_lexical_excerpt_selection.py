@@ -38,14 +38,74 @@ def covered(raw, hit, case):
 
 
 class RegisteredLexicalCases(unittest.TestCase):
+    def lexical_binary(self):
+        explicit = os.environ.get('LEXICAL_BINARY')
+        binary = Path(explicit if explicit is not None else ROOT / 'target/debug/astrograph').resolve()
+        if explicit is None and not binary.is_file():
+            subprocess.run(['cargo', 'build', '--locked'], cwd=ROOT, check=True)
+        self.assertTrue(binary.is_file() and os.access(binary, os.X_OK),
+                        f'Set LEXICAL_BINARY to an executable Astrograph binary. Checked {binary}.')
+        return binary
+
+    def test_ranked_response_and_token_boundaries(self):
+        binary = self.lexical_binary()
+        overload = (
+            "export function adapt(input: string): string;\n"
+            "export function adapt(input: string) {\n"
+            + "".join(f'  const component{i} = input.trim().toLowerCase() + "marker-{i:02}";\n'
+                      for i in range(7))
+            + "  return " + " + ".join(f"component{i}" for i in range(7)) + ";\n}\n"
+        ).encode('ascii')
+        calls = ("let pad = 0;\n" * 10 + "const x = copy(typeof value,\n  another,\n  other);\n").encode('ascii')
+        self.assertEqual(hashlib.sha256(overload).hexdigest(),
+                         '8678032ee75467457754e5488b264abb37ea2dfb8a2d8b59929fc7d090e5d0fe')
+        self.assertEqual(hashlib.sha256(calls).hexdigest(),
+                         '7f3ca4f408989be8be16a9a2d2ef29d98c13a41412d2e96120c34a6baba0890f')
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE='1')
+        cases = [
+            ('overload.ts', overload, 'adapt', 500, 1000, (0, 46, 1, 1)),
+            ('overload.ts', overload, 'adapt', 4000, 4000, (46, 627, 2, 11)),
+            ('calls.ts', calls, 'copy(typeof value,', 4000, 4000, (130, 180, 11, 13)),
+            ('calls.ts', calls, 'copy(typeofvalue,', 4000, 4000, (0, 170, 1, 12)),
+        ]
+        for path, source, query, cli_budget, mcp_budget, expected in cases:
+            for adapter, budget in (('cli', cli_budget), ('mcp', mcp_budget)):
+                with (
+                    self.subTest(path=path, query=query, adapter=adapter, budget=budget),
+                    tempfile.TemporaryDirectory() as temporary,
+                ):
+                    root = Path(temporary)
+                    (root / '.git').mkdir()
+                    (root / path).write_bytes(source)
+                    if adapter == 'cli':
+                        output = subprocess.check_output(
+                            [binary, 'search', query, '--root', root, '--limit', '1',
+                             '--max-result-bytes', str(budget)], env=env, timeout=15)
+                        self.assertLessEqual(len(output.removesuffix(b'\n')), budget)
+                        result = json.loads(output)
+                    else:
+                        args = dict(query=query, limit=1, max_result_bytes=budget)
+                        with Stdio(binary, root, env) as server:
+                            wire = server.result('search_code', args)
+                        self.assertLessEqual(len(json.dumps(wire, ensure_ascii=False,
+                                                           separators=(',', ':')).encode()), budget)
+                        result = wire['structuredContent']
+                        self.assertEqual(json.loads(wire['content'][0]['text']), result['hits'])
+                    self.assertEqual(result['source_coverage'], 'complete')
+                    self.assertEqual(len(result['hits']), 1)
+                    hit = result['hits'][0]
+                    self.assertEqual(hit['path'], path)
+                    self.assertEqual((hit['start_byte'], hit['end_byte'],
+                                      hit['start_line'], hit['end_line']), expected)
+                    self.assertEqual(hit['excerpt'].encode(), source[expected[0]:expected[1]])
+                    exact_hit(source, hit)
+
     def test_exact_excerpts_and_syntax_fallback(self):
         manifest_path = ROOT / 'openspec/changes/remove-oxc/lexical-cases.json'
         if not manifest_path.is_file():
             manifest_path, = manifest_path.parents[1].joinpath('archive').glob('*-remove-oxc/lexical-cases.json')
         manifest = json.loads(manifest_path.read_bytes())
-        binary = Path(os.environ.get('LEXICAL_BINARY', ROOT / 'target/debug/astrograph')).resolve()
-        if not binary.is_file():
-            subprocess.run(['cargo', 'build', '--locked'], cwd=ROOT, check=True)
+        binary = self.lexical_binary()
         args = {key: manifest[key] for key in ('query', 'limit', 'max_result_bytes')}
         env = dict(os.environ, ASTROGRAPH_NO_CACHE='1')
         with tempfile.TemporaryDirectory() as temporary, Stdio(binary, temporary, env) as server:
