@@ -1,0 +1,81 @@
+# Deliver an outcome-driven harness
+
+A developer must be able to trace a real action from failure through independent review to merged behavior or a justified stop. [Decision rules and incidents](design.md) · [Required behavior](specs/engineering-coordination/spec.md) · [Delivery record](../../../engineering/BACKLOG.md#delivery-and-recovery--167)
+
+Work top to bottom. Each group is a story, not blanket implementation approval. Before promotion link its approved contract and prior evidence. Check each item only with a durable test, PR or replay link. Record blocked items with the next owner in the handoff. Preserve failures. A changed goal, weaker control or new authority needs a reviewed delta and owner decision.
+
+## 1. Stable identity for candidate evidence
+
+As an independent reviewer I can report what I observed without transcribing the contract. First contract `controller-stable-criterion-ids` in [the queue](../../../engineering/tasks.json).
+
+- [ ] 1.1 Reproduce #642 with a shortened legacy criterion and show exact legacy text passes.
+- [ ] 1.2 Validate opt-in rows at selection. Reject blank, duplicate and mixed definitions before a claim.
+- [ ] 1.3 Inspect the generated verifier prompt for every frozen ID and full criterion, including quotes and line breaks.
+- [ ] 1.4 Exercise the generated response schema with ID-only references and both exact pins.
+- [ ] 1.5 Accept a complete evidenced report without copied prose and reject missing, duplicate and unknown rows.
+- [ ] 1.6 Reject a different contract with the same IDs, a different head, blank evidence and every non-passing status.
+- [ ] 1.7 Exercise the integration receipt check, legacy qualification and existing gate on the exact candidate. Link independent replay.
+
+## 2. A review that can actually finish
+
+As an implementer I can tell what must work before merge and which evidence is owed afterward.
+
+- [ ] 2.1 Recreate the #654 and #660 circular plans and demonstrate rejection before the first charged attempt.
+- [ ] 2.2 Show that a locked candidate install is admissible and that incidental mentions of earlier merges do not trigger rejection.
+- [ ] 2.3 Reject a plan with no candidate action or no observable counterexample. Demonstrate a valid checkout selection plan.
+- [ ] 2.4 Track the actual squash replay in OpenSpec with the owner, revision and expected result. Resume it after interruption.
+- [ ] 2.5 Simulate a failed merged replay. Verify integration history survives and the product journey remains open.
+
+## 3. Correct decisions from negative evidence
+
+As a maintainer I can distinguish expected refusal, a product defect, an invalid run and a valid stopped experiment.
+
+- [ ] 3.1 Replay #662 with a replaced checkout. Verify unavailable and nonselectable passes only when observed.
+- [ ] 3.2 Make the stale checkout selectable and then omit the probe. Require distinct failure and missing-evidence decisions.
+- [ ] 3.3 Replay #677 offline from preserved evidence with zero new reservations. Authenticate every consumed slot and stop rule.
+- [ ] 3.4 Reject a substituted digest, missing attempt and unsupported qualification. Verify stopped cannot unlock qualified-only work.
+- [ ] 3.5 Show an invalid request separately from product performance in the disposition. Link the benchmark preflight work in #682.
+
+## 4. One delivery through correction
+
+As a delivery owner I can correct a defect without losing the original discussion, ownership or failed evidence.
+
+- [ ] 4.1 Resume a simulated #662 interruption twice and assert exactly one PR and one reservation.
+- [ ] 4.2 Classify malformed reports, missing evidence, environment failure and product failure. Assert the permitted next action and remaining budget for each.
+- [ ] 4.3 Reproduce #672 at 1,000 MCP bytes. Reject a patch that drops the fitting hit or fuses separate tokens.
+- [ ] 4.4 Block the renderer write before approval. Review the amendment design and obtain an owner decision on authority before enabling it.
+- [ ] 4.5 Recheck overlapping reservations and original pins atomically. Reject an intervening owner, branch, head or scope change.
+- [ ] 4.6 Replay the approved amendment on one PR. Require fresh exact-head checks and independent review, retaining the old rejection.
+- [ ] 4.7 Simulate a changed product direction and an already merged PR. Require owner escalation and integration reconciliation respectively.
+
+## 5. Reliable resume for a fresh session
+
+As a new coordinator I can explain which action is still broken and who can safely address it.
+
+- [ ] 5.1 Extend the existing read-only diagnostics. Compare queue, ledger, worktree and PR fixtures with expected states.
+- [ ] 5.2 Distinguish approved, eligible, held, active, archived, integrated and awaiting replay. Verify a planned task cannot start.
+- [ ] 5.3 Simulate missing paths and unavailable GitHub. Verify the owner remains visible and no lease or file changes.
+- [ ] 5.4 Present two eligible tasks in reverse priority order. Confirm the agent explains the roadmap choice and honors a hold.
+- [ ] 5.5 Give a fresh session only the normal entry point. Check its owner, PR, evidence gap and next action against the fixture.
+
+## 6. Instructions that guide product work
+
+As a planner, implementer or reviewer I can find the decision I own and demonstrate the developer action.
+
+- [ ] 6.1 Audit AGENTS, role prompts and skills against the authority table. Remove conflicting instructions and check every routing link.
+- [ ] 6.2 Have a fresh planner reproduce a developer problem, consider an existing capability and name a result that reverses the plan.
+- [ ] 6.3 Have Sol or Terra implement a bounded fixture through the normal entry point. Verify the failing example and negative control in each affected adapter.
+- [ ] 6.4 Give an independent reviewer a plausible wrong result and a valid alternative. Verify rejection and acceptance with reasons.
+- [ ] 6.5 Exercise recovery from a stale handoff using only the documented skill. Check the original PR and owner survive.
+
+## 7. Learning and exit criteria
+
+As the owner I can decide whether the harness produced more usable software and sounder decisions.
+
+- [ ] 7.1 Turn the archived #529 recurrence into a failing regression and demonstrate the remedy on #595 and #660.
+- [ ] 7.2 Require the responsible component, regression and subsequent real delivery before resolving recurring friction. Reject a guidance-only closure.
+- [ ] 7.3 Freeze one real developer question, baseline, source revision, expected observations and strongest misleading answer before the field trial.
+- [ ] 7.4 Have a fresh session complete that journey on the merged build. Independently check the answer against current source and record any unresolved fact.
+- [ ] 7.5 Compare baseline and result for journey completion, regression detection, contract correctness, decision quality, resume accuracy, recurrence and reproducibility. Record failures and uncertainty.
+- [ ] 7.6 Link a later real delivery demonstrating the remedy. Keep the epic open if review misses the seeded defect, a valid stop is rejected or merged proof is absent.
+- [ ] 7.7 Reconcile every story with its evidence and owner decision. Run strict OpenSpec validation and review the archived capability and inbound links.
