@@ -6761,6 +6761,76 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "verify-public-focused-stop-evidence",
+    "status": "approved",
+    "depends_on": [
+      "review-replaced-checkout-refusal",
+      "verify-focused-typescript-stopped-disposition@stopped",
+      "verify-complete-benchmark-request"
+    ],
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Check the integrity of a preserved stopped result without a scored reservation",
+      "observed_gap": "[#677](https://github.com/mortenbroesby/astrograph/pull/677) has a surviving public stopped record and review reference. Its original private inputs are unavailable locally. The public preflight can recompute a normalized verdict but needs an exact historical artifact pin to reject a substituted raw request digest on replay.",
+      "developer_benefit": "An auditor can confirm the preserved four-slot stop and independently replay the public request controls without treating invalid requests as a product score.",
+      "priority": "Story 3.4–3.5 after the checkout refusal delivery. Story 3.3 stays open for private evidence recovery."
+    },
+    "goal": "Check the preserved public stop records and full-request evidence offline against immutable Git inputs.",
+    "acceptance": [
+      {
+        "id": "bind-public-stop-record",
+        "criterion": "Add a read-only public audit to the existing focused stopped checker. Compare the public freeze, review and slot observations to their exact blobs at 57de818d839bc13bad3a712d6f71fb7c1a12b595. Authenticate the recorded candidate, accepted-review SHA-256 and actual merge reference as published in the OpenSpec archive at 3129b923e1d5ecba4ecb2f02a28541069a6ccdc9. Confirm the frozen review digest and ordered slots 1 through 4, completed terminal summaries, matching offers and invalid ordinary contexts. Treat these as authenticated public records of the historical stop. The audit must run from a full clone using local Git and public files without any dependency on the local controller ledger or private receipts."
+      },
+      {
+        "id": "reject-substitution-and-qualification",
+        "criterion": "Start with the exact red case: a disposable copy of the #682 clean artifact keeps its normalized fingerprints but substitutes the ambient artifact's non-reference request SHA-256. The existing normalized verdict accepts it, and the public replay must reject its changed bytes against the original Git blob before applying that verdict. Also reject a substituted #677 slot-answer digest, a missing slot 2 public attempt row and a changed public outcome claiming qualification. Verify the stopped-only receipt rule and qualified-only dependency control with the existing controller fixtures. Integrate this audit as an ordinary engineering delivery with no new qualification outcome."
+      },
+      {
+        "id": "separate-invalid-request-from-performance",
+        "criterion": "Use the full-request preflight admitted by #682. Authenticate the freeze, clean and ambient artifacts at 501368a6debf3d8389d3eacddb1464251bbb472d, then run their existing offline verdict. Clean passes and ambient fails at request.input. Report the four preserved ordinary requests as invalid, the historical disposition as stopped, real usage separately and ordinary product performance as unmeasured. Keep the existing diagnostic source observations and zero certified successes as historical evidence. Exercise the exact candidate and independent negative controls without a client, provider traffic, new reservations or private-trace replay. Record 3.3 as open on missing raw receipts."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "bind-public-stop-record": "candidate",
+        "reject-substitution-and-qualification": "candidate",
+        "separate-invalid-request-from-performance": "candidate"
+      },
+      "action": {
+        "step": "Run the candidate public stopped audit against the immutable #679, #680 and #684 Git records and replay the preserved clean and ambient request controls.",
+        "expected": "Four public slots retain their invalid ordinary context and historical stopped disposition. Clean preflight passes, ambient fails at request.input, and ordinary product performance remains unmeasured."
+      },
+      "counterexample": {
+        "step": "Substitute the ambient raw request digest into a disposable clean observation, remove one public stopped-trial slot and challenge the stopped-only qualification decision.",
+        "expected": "Changed artifacts fail exact Git binding or slot coverage, and a stopped qualification leaves a qualified-only task ineligible."
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "section": "public-stop-record-replay"
+    },
+    "specs": [
+      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/deliver-outcome-driven-harness/specs/engineering-coordination/spec.md",
+      "openspec/changes/archive/2026-12-13-qualify-focused-typescript-tool-offer/tasks.md",
+      "openspec/changes/archive/2026-12-13-verify-complete-benchmark-request/tasks.md"
+    ],
+    "write_roots": [
+      "benchmarks/zustand-heldout/focused-tool-offer/check_stopped.py",
+      "tests/test_complete_request_preflight.py"
+    ],
+    "prerequisites": {
+      "verifier": {
+        "executables": [
+          "git",
+          "python3"
+        ]
+      }
+    },
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "qualify-focused-typescript-tool-offer",
     "status": "superseded",
     "depends_on": [
