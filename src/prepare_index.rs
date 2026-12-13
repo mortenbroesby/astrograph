@@ -32,10 +32,9 @@ pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
     let mut written = 0;
     let mut unprepared = 0;
     for path in paths {
-        let syntax = declarations::declaration_source_type(&path);
-        if syntax.is_none() && !declarations::is_python(&path) {
+        let Some(syntax) = declarations::declaration_source_type(&path) else {
             continue;
-        }
+        };
         let Some(source) = search::read_source(root, &path) else {
             partial = true;
             unprepared += 1;

@@ -18,14 +18,22 @@ pub(crate) type Declarations = Option<Vec<Declaration>>;
 
 type EmitOutline<'s> = dyn FnMut(&str, &'static str, Option<&str>, std::ops::Range<usize>) + 's;
 
+mod catalogue;
 mod dialect;
+mod engine;
 mod registered;
 
 pub(crate) use dialect::Dialect;
 
 pub(crate) fn include_cache_inputs(hash: &mut blake3::Hasher) {
     hash.update(include_bytes!("declarations/dialect.rs"));
+    hash.update(include_bytes!("declarations/catalogue.rs"));
+    hash.update(include_bytes!("declarations/engine.rs"));
     registered::include_cache_inputs(hash);
+}
+
+pub(crate) fn parse_python_syntax(source: &str) -> Option<tree_sitter::Tree> {
+    registered::parse_python_syntax(source)
 }
 
 pub(crate) fn module_specifier(token: &str) -> Option<std::borrow::Cow<'_, str>> {
@@ -59,22 +67,24 @@ pub(crate) fn declaration_source_type(path: &Path) -> Option<Dialect> {
     Dialect::from_declaration_path(path)
 }
 
+// Compatibility bridge for changed-symbol and compiler-backed callers of the
+// original outline API. Declaration paths themselves always select a dialect.
 fn extract_projected<'e>(
     source: &str,
     syntax: Option<Dialect>,
     collect_spans: bool,
     emit: Option<&'e mut EmitOutline<'e>>,
 ) -> Declarations {
-    registered::extract(source, syntax, collect_spans, emit)
+    registered::extract(
+        source,
+        syntax.unwrap_or_else(Dialect::python),
+        collect_spans,
+        emit,
+    )
 }
 
-pub(crate) fn is_python(path: &Path) -> bool {
-    path.extension()
-        .is_some_and(|ext| ext.eq_ignore_ascii_case("py"))
-}
-
-fn extract_source(source: &str, syntax: Option<Dialect>, collect_spans: bool) -> Declarations {
-    extract_projected(source, syntax, collect_spans, None)
+fn extract_source(source: &str, syntax: Dialect, collect_spans: bool) -> Declarations {
+    registered::extract(source, syntax, collect_spans, None)
 }
 
 pub(crate) fn outline<'s>(
@@ -120,10 +130,9 @@ pub(crate) fn lookup(root: &Path, path: &Path, name: &str) -> Lookup {
         hits: Vec::new(),
         hits_omitted: false,
     };
-    let syntax = declaration_source_type(path);
-    if syntax.is_none() && !is_python(path) {
+    let Some(syntax) = declaration_source_type(path) else {
         return unresolved("unsupported declaration source");
-    }
+    };
     if !walker::eligible_path(root, path) {
         return unresolved("source unavailable");
     }
@@ -181,9 +190,9 @@ pub(crate) fn lookup(root: &Path, path: &Path, name: &str) -> Lookup {
     result
 }
 
-pub(crate) fn populate(index: &crate::index::Index, source: &str, syntax: Option<Dialect>) {
+pub(crate) fn populate(index: &crate::index::Index, source: &str, syntax: Dialect) {
     index.write(
-        &index.key(syntax, source),
+        &index.key(Some(syntax), source),
         &extract_source(source, syntax, true),
     );
 }
@@ -197,9 +206,9 @@ pub(crate) enum PrepareRecord {
 pub(crate) fn prepare_record(
     index: &crate::index::Index,
     source: &str,
-    syntax: Option<Dialect>,
+    syntax: Dialect,
 ) -> PrepareRecord {
-    let key = index.key(syntax, source);
+    let key = index.key(Some(syntax), source);
     match index.read::<Declarations>(&key) {
         Some(Some(_)) => PrepareRecord::Reused,
         Some(None) => PrepareRecord::Unprepared,
@@ -255,15 +264,14 @@ pub(crate) fn search(
         if include.is_some_and(|pattern| !pattern.is_match(&path)) {
             continue;
         }
-        let syntax = declaration_source_type(&path);
-        if syntax.is_none() && !is_python(&path) {
+        let Some(syntax) = declaration_source_type(&path) else {
             continue;
-        }
+        };
         let Some(source) = read_source(root, &path) else {
             result.partial = true;
             continue;
         };
-        let entry = index.as_ref().map(|db| (db, db.key(syntax, &source)));
+        let entry = index.as_ref().map(|db| (db, db.key(Some(syntax), &source)));
         let cached = entry.as_ref().and_then(|(db, key)| db.read(key));
         let populate = enabled && cached.is_none();
         let records = if let Some(records) = cached {
@@ -576,8 +584,7 @@ mod tests {
     #[test]
     fn decorator_declarations_precede_the_decorated_method() {
         let source = "class C { @dec({ target() {} }) target() {} }";
-        let records =
-            extract_source(source, Some(Dialect::ts()), true).expect("valid decorated class");
+        let records = extract_source(source, Dialect::ts(), true).expect("valid decorated class");
         let starts: Vec<_> = records
             .iter()
             .filter(|r| &source[r.name.clone()] == "target")
@@ -601,8 +608,7 @@ mod tests {
             "class C { @mark #refresh() {} }\r\n",
             "for (const value of items) { const result = () => value; }",
         );
-        let records =
-            extract_source(source, Some(Dialect::ts()), true).expect("fixture should parse");
+        let records = extract_source(source, Dialect::ts(), true).expect("fixture should parse");
         let actual: Vec<_> = records
             .iter()
             .map(|d| {
