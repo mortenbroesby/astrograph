@@ -83,6 +83,46 @@ def check_native_transport(transport):
     return int(port[1])
 
 
+def native_tool_chronology(events, start_index, end_index, *, expected_status='completed'):
+    cell_events = [(i, event) for i, event in enumerate(events) if event['type'].startswith('code_cell_')]
+    require([event['type'] for _, event in cell_events]
+            == ['code_cell_started', 'code_cell_initial_response', 'code_cell_ended'], 'native code cell chronology')
+    (cell_start, start), (cell_response, response), (cell_done, done) = cell_events
+    cell_id = start['runtime_cell_id']
+    require(start_index < cell_start < cell_response < cell_done < end_index
+            and cell_id and response['runtime_cell_id'] == done['runtime_cell_id'] == cell_id
+            and start['model_visible_call_id'] == CALL_ID, 'native code cell chronology')
+    # Runtime bookkeeping can finish after a logical result. Awaited calls
+    # must still start and finish in alternating pairs before cell delivery.
+    calls = []
+    runtime = {}
+    for i, event in enumerate(events):
+        kind = event['type']
+        if kind.startswith('tool_call_'):
+            require(cell_start < i < cell_response, 'native code cell chronology')
+        if kind in ('tool_call_started', 'tool_call_ended'):
+            calls.append((i, event))
+        elif kind in ('tool_call_runtime_started', 'tool_call_runtime_ended'):
+            key = event['tool_call_id'], kind
+            require(key not in runtime, 'native tool runtime chronology')
+            runtime[key] = i
+    require(len(calls) % 2 == 0, 'native awaited tool chronology')
+    require(len(runtime) == len(calls), 'native tool runtime chronology')
+    for (begin_index, begin), (end_index, end) in zip(calls[::2], calls[1::2], strict=True):
+        require(begin['type'] == 'tool_call_started' and end['type'] == 'tool_call_ended'
+                and begin['tool_call_id'] == end['tool_call_id']
+                and begin['requester']['runtime_cell_id'] == cell_id, 'native awaited tool chronology')
+        identity = begin['tool_call_id']
+        runtime_start = runtime.get((identity, 'tool_call_runtime_started'))
+        runtime_end = runtime.get((identity, 'tool_call_runtime_ended'))
+        require(runtime_start is not None and runtime_end is not None
+                and begin_index < runtime_start < min(end_index, runtime_end)
+                and 'status' not in events[runtime_start]
+                and events[runtime_end]['status'] == end['status'] == expected_status,
+                'native tool runtime chronology')
+    return cell_done
+
+
 def trace_checks(bundle, wire, capture, *, native_mode=False):
     require(not bundle.is_symlink(), 'native trace directory')
     log = bundle / 'trace.jsonl'
@@ -183,8 +223,8 @@ def trace_checks(bundle, wire, capture, *, native_mode=False):
 
         provider.check_terminal_error(bundle, events, started[1])
         require(failed['error'] == '', 'native terminal response')
-        cell_done, = [i for i, event in enumerate(events) if event['type'] == 'code_cell_ended']
-        require(start_index < cell_done < end_index, 'native code cell chronology')
+        expected_status = 'failed' if capture['arm'] == DIAGNOSTIC else 'completed'
+        cell_done = native_tool_chronology(events, start_index, end_index, expected_status=expected_status)
         # A successfully invoked adapter contributes its tool to the attribution
         # roster. The diagnostic's blocked menu does not.
         sources = {(namespace.removeprefix('mcp__'), name)

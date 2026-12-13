@@ -287,6 +287,43 @@ class ProviderEnvelopeBoundary(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'native and delivered tool output mismatch'):
             offers_replay.check_delivery(delivered, ['before'], [{'hit': True}])
 
+    def test_native_tool_chronology_rejects_lookup_started_before_edit_ended(self):
+        events = [{'type': 'unrelated'} for _ in range(9)]
+        events[8] = {'type': 'inference_completed'}
+        events.append({'type': 'code_cell_started', 'runtime_cell_id': 'cell',
+                       'model_visible_call_id': provider.host.CALL_ID})
+        for call in ('scope', 'before', 'edit', 'immediate', 'node', 'after-node'):
+            events.extend([
+                {'type': 'tool_call_started', 'tool_call_id': call, 'requester': {'runtime_cell_id': 'cell'}},
+                {'type': 'tool_call_runtime_started', 'tool_call_id': call},
+                {'type': 'tool_call_runtime_ended', 'tool_call_id': call, 'status': 'completed'},
+                {'type': 'tool_call_ended', 'tool_call_id': call, 'status': 'completed'},
+            ])
+        events.extend({'type': f'code_cell_{phase}', 'runtime_cell_id': 'cell'}
+                      for phase in ('initial_response', 'ended'))
+        events.append({'type': 'inference_started'})
+        self.assertEqual(offers_replay.native_tool_chronology(events, 8, 36), 35)
+        runtime_later = events.copy()
+        runtime_later[12], runtime_later[13] = runtime_later[13], runtime_later[12]
+        self.assertEqual(offers_replay.native_tool_chronology(runtime_later, 8, 36), 35)
+        self.assertEqual((events[21]['tool_call_id'], events[22]['tool_call_id']), ('edit', 'immediate'))
+        for left, right, issue in ((21, 22, 'native awaited tool chronology'),
+                                   (19, 20, 'native tool runtime chronology'),
+                                   (9, 10, 'native code cell chronology'),
+                                   (33, 35, 'native code cell chronology')):
+            with self.subTest(left=left, right=right):
+                drifted = events.copy()
+                drifted[left], drifted[right] = drifted[right], drifted[left]
+                with self.assertRaisesRegex(ValueError, issue):
+                    offers_replay.native_tool_chronology(drifted, 8, 36)
+        for index, replacement in ((19, {'tool_call_id': 'before'}), (20, {'status': 'failed'}),
+                                   (21, {'status': 'failed'})):
+            with self.subTest(index=index):
+                drifted = events.copy()
+                drifted[index] = drifted[index] | replacement
+                with self.assertRaisesRegex(ValueError, 'native tool runtime chronology'):
+                    offers_replay.native_tool_chronology(drifted, 8, 36)
+
     def test_native_roster_rejects_reuse_and_out_of_order_capture(self):
         def receipts(group, start):
             return {arm: {'identity_sha256': [f'{group}-{arm}-{index}' for index in range(5)],

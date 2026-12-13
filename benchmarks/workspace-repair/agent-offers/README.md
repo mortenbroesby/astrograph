@@ -104,6 +104,7 @@ native_replay() {
 native_replay native-workspace-offers 27a49e674eaa74a2689afe007c7daf8d2dec186dee7e84facca517650812e017 \
   | cmp "$suite/evidence/native-result.json" -
 native_replay native-workspace-offers-negative df87c74737c0b7ce76a61a0ff917ed3877cd804bc78b6c4f6bb484cb602f45fa
+native_replay native-workspace-chronology cd99b323c189c04c2129f5630b80c658824adcdbc80c2553703d48e647de3f3f
 ```
 
-The negative copy changes only the attributed tool from `search_code` to `search_text` in the second Astrograph MCP wire request and its matching native payload. It uses its own recomputed bundle digest. Expect exit 1 with `native follow-up attribution`. The [original pilot](../pilot/result.json) remains stopped. No authenticated parity, agent repair, adoption or cost result follows from these local probes.
+The negative copy changes only the attributed tool from `search_code` to `search_text` in the second Astrograph MCP wire request and its matching native payload. It uses its own recomputed bundle digest. Expect exit 1 with `native follow-up attribution`. The chronology copy swaps only the shell trace payloads at zero-based rows 21 and 22, starting the next lookup before the edit ends. Its recomputed bundle digest is above. Expect exit 1 with `native awaited tool chronology`. The [original pilot](../pilot/result.json) remains stopped. No authenticated parity, agent repair, adoption or cost result follows from these local probes.
