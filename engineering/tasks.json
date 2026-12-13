@@ -6689,14 +6689,57 @@
       "Independently replay positive and negative verdicts offline without a client launch or provider traffic, using shareable evidence free of credentials and private instructions, transcripts and source. Document commands, pins and the boundary of the proof. Preserve the four consumed slots, archived evidence and production launcher default."
     ],
     "specs": [
-      "openspec/changes/verify-complete-benchmark-request/proposal.md",
-      "openspec/changes/verify-complete-benchmark-request/design.md",
-      "openspec/changes/verify-complete-benchmark-request/specs/benchmark-entrypoint/spec.md",
-      "openspec/changes/verify-complete-benchmark-request/tasks.md"
+      "openspec/changes/archive/2026-12-13-verify-complete-benchmark-request/proposal.md",
+      "openspec/changes/archive/2026-12-13-verify-complete-benchmark-request/design.md",
+      "openspec/changes/archive/2026-12-13-verify-complete-benchmark-request/specs/benchmark-entrypoint/spec.md",
+      "openspec/changes/archive/2026-12-13-verify-complete-benchmark-request/tasks.md"
     ],
     "write_roots": [
       "benchmarks/complete-request-preflight/",
       "tests/test_complete_request_preflight.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "qualify-workspace-repair-controls",
+    "status": "approved",
+    "depends_on": [
+      "verify-complete-benchmark-request"
+    ],
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Qualify controls for a repair across a retargeted local workspace export",
+      "observed_gap": "The installed replay confirms a manifest retarget can leave the former same-named implementation visible, but a coding benchmark needs executable repair and current-source controls before any matched evaluation.",
+      "developer_benefit": "Verify that a pricing repair reaches the implementation used by the public caller and preserves the independent direct consumer.",
+      "priority": "P0 prerequisite for the package-boundary coding journey in #225 and #458."
+    },
+    "goal": "Qualify a deterministic offline workspace pricing repair scorer on trusted synthetic controls with independently frozen prompt and source labels.",
+    "acceptance": [
+      {
+        "id": "live-export",
+        "criterion": "Reuse the archived original synthetic workspace sources pinned by baseline JSON SHA-256 b490cde2a6e1776baa6612f78ee5d3ee7f57edd1f4ced014297f6fe9b95687cb. Freeze the user prompt and exact current fact labels before replay using Astra's independent labels from 501368a6debf3d8389d3eacddb1464251bbb472d with reference Node v24.13.0. Verify public entry.js:1–2 and direct.js:1–2 both yield base/2 originally. Retarget only packages/quote/package.json:6 and verify public retargeted/2 and direct base/2. Bind original and current caller, manifest, selected implementation, and direct sibling facts to exact source identity and ranges."
+      },
+      {
+        "id": "repair-outcomes",
+        "criterion": "The prompt requests upward rounding for positive fractional public pricing, unchanged integer totals and unchanged direct behavior. Accept both Math.ceil(q) and -Math.floor(-q) on the active target with public retargeted/3 and direct base/2. On inputs [0.1, 1.01, 2.5, 4, 9.99] require active public totals [1, 2, 3, 4, 10]. Reject Math.round(q), Math.floor(q) + 1, the identical ceiling edit to the stale target, and edits to both implementations. Report executable behavior, changed-file scope, and exact current-source judgments per control. Challenge stale, changed and incomplete source evidence independently of executable correctness."
+      },
+      {
+        "id": "offline-evidence",
+        "criterion": "Add permanent tests in tests/test_workspace_repair_controls.py and the scoped runner and evidence under benchmarks/workspace-repair/. In CI, execute the trusted synthetic controls in disposable workspace copies on supported installed Node versions and record the actual version. Independently replay retained evidence twice read-only without invoking Node or creating temporary storage and reproduce every versioned verdict. This contract ends at deterministic qualification of the control scorer. Use a separate reviewed contract for scored arms, including provider conditions and isolation for untrusted patches."
+      }
+    ],
+    "specs": [
+      "openspec/changes/qualify-workspace-repair-controls/proposal.md",
+      "openspec/changes/qualify-workspace-repair-controls/design.md",
+      "openspec/changes/qualify-workspace-repair-controls/specs/benchmark-measurement/spec.md",
+      "openspec/changes/qualify-workspace-repair-controls/tasks.md",
+      "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/baseline.json",
+      "openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/tasks.md"
+    ],
+    "write_roots": [
+      "benchmarks/workspace-repair/",
+      "tests/test_workspace_repair_controls.py"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800

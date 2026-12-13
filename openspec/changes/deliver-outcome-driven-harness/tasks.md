@@ -8,13 +8,17 @@ Work top to bottom. Each group is a story, not blanket implementation approval. 
 
 As an independent reviewer I can report what I observed without transcribing the contract. First contract `controller-stable-criterion-ids` in [the queue](../../../engineering/tasks.json).
 
-- [ ] 1.1 Reproduce #642 with a shortened legacy criterion and show exact legacy text passes.
-- [ ] 1.2 Validate opt-in rows at selection. Reject blank, duplicate and mixed definitions before a claim.
-- [ ] 1.3 Inspect the generated verifier prompt for every frozen ID and full criterion, including quotes and line breaks.
-- [ ] 1.4 Exercise the generated response schema with ID-only references and both exact pins.
-- [ ] 1.5 Accept a complete evidenced report without copied prose and reject missing, duplicate and unknown rows.
-- [ ] 1.6 Reject a different contract with the same IDs, a different head, blank evidence and every non-passing status.
-- [ ] 1.7 Exercise the integration receipt check, legacy qualification and existing gate on the exact candidate. Link independent replay.
+[Implementation and independent review](https://github.com/mortenbroesby/astrograph/pull/685) · [496 passing Linux tests](https://github.com/mortenbroesby/astrograph/actions/runs/49132520667/job/151138705820) · [Receipt and selection controls](https://github.com/mortenbroesby/astrograph/blob/e0976f79582d1a92c6cc6a9336a520a4e4de337f/engineering/runner_test.py#L1922)
+
+The controller accepted all three criteria at `2b292919` and recorded integration at `e0976f79`. Both trees match. The independent replay rejected stale pins and incomplete evidence. The first live opt-in delivery and the field trial remain open.
+
+- [x] 1.1 Reproduce #642 with a shortened legacy criterion and show exact legacy text passes.
+- [x] 1.2 Validate opt-in rows at selection. Reject blank, duplicate and mixed definitions before a claim.
+- [x] 1.3 Inspect the generated verifier prompt for every frozen ID and full criterion, including quotes and line breaks.
+- [x] 1.4 Exercise the generated response schema with ID-only references and both exact pins.
+- [x] 1.5 Accept a complete evidenced report without copied prose and reject missing, duplicate and unknown rows.
+- [x] 1.6 Reject a different contract with the same IDs, a different head, blank evidence and every non-passing status.
+- [x] 1.7 Exercise the integration receipt check, legacy qualification and existing gate on the exact candidate. Link independent replay.
 
 ## 2. A review that can actually finish
 

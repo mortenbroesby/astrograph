@@ -2,7 +2,7 @@
 
 ## Context
 
-The [stopped trial](../../../benchmarks/zustand-heldout/focused-tool-offer/results.md) verified the combined tool offer and examined the wrapper after dispatch. The older checks accepted a matching question with altered developer content or text appended after the environment frame. The preflight needs evidence from the first request at the client transport boundary and from effective conditions outside that request.
+The [stopped trial](../../../../benchmarks/zustand-heldout/focused-tool-offer/results.md) verified the combined tool offer and examined the wrapper after dispatch. The older checks accepted a matching question with altered developer content or text appended after the environment frame. The preflight needs evidence from the first request at the client transport boundary and from effective conditions outside that request.
 
 ## Goals / Non-Goals
 
