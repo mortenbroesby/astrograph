@@ -2,6 +2,8 @@
 
 Astrograph retrieves and verifies evidence from one local checkout. MCP over stdio is the primary client boundary. The [shipped CLI](../../openspec/specs/direct-cli-retrieval/spec.md) starts the server and offers one-shot search, occurrences and local import resolution. Keep workspace membership, search, binding resolution, freshness and response budgets in the shared Rust engine. SQLite records remain local and reusable across processes; selection handles belong to the server session that issued them.
 
+Direct callees and live references include the full verified package manifest on the first use of each workspace binding. Later uses carry the exact top-level exports object when its byte span is unambiguous and retain the full manifest when it is ambiguous. The supplied path, byte offsets and lines describe each excerpt, and every excerpt counts toward the response budget.
+
 ## Observed Codex baseline
 
 Installed discovery and explicit invocation passed in [#327](https://github.com/mortenbroesby/astrograph/pull/327). An unprompted session used four shell commands and zero Astrograph calls. The [projector replay](https://github.com/mortenbroesby/astrograph/pull/335) verified twelve labeled spans and two imports before and after an edit. It used 672 calls and 1,040,437 serialized result bytes on the original and 643 calls and 1,040,879 bytes on the edit. These are scripted tool calls and result bytes. Neither count measures model turns or tokens.

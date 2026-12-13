@@ -85,6 +85,179 @@ class CallerTests(unittest.TestCase):
         return self.client.call(**dict(repo=str(self.root), symbol_id=symbol,
                                        direction='callers', depth=1, format='json') | overrides)
 
+    def test_repeated_workspace_export_evidence(self):
+        fixture = (Path(__file__).resolve().parents[1] / 'openspec/changes/archive/'
+                   '2026-12-07-verify-local-workspace-package-export/baseline.json')
+        baseline = json.loads(fixture.read_text())
+        for name, source in baseline['sources'].items():
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(source, encoding='utf-8')
+        link = self.root / 'node_modules/@astrograph-fixture/quote'
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.symlink_to(self.root / 'packages/quote', target_is_directory=True)
+        manifest = self.root / 'packages/quote/package.json'
+        source = baseline['retargeted_manifest']
+        exports = '{\r\n    "./pricing": "./src/retargeted.js"\r\n  }'
+        source = source.replace('  "exports":', '  "description": "' + 'é' * 3000 + '",\n  "exports":')
+        source = source.replace('\n', '\r\n')
+        manifest.write_bytes(source.encode())
+        entry = self.root / 'entry.js'
+        entry.write_text(entry.read_text().replace('quote(2.5)', ' + '.join(['quote(2.5)'] * 45)))
+        target = 'packages/quote/src/retargeted.js'
+        def cli(*args):
+            return json.loads(subprocess.check_output([str(BINARY), *args, '--root', str(self.root)]))
+        calls = cli('direct-callees', 'entry.js::submit#function')
+        mcp = json.loads(self.client.call(repo=str(self.root), symbol_id='entry.js::submit#function',
+                                         direction='callees')['result']['content'][0]['text'])
+        self.assertEqual(calls['callees'], mcp['callees'])
+        self.assertEqual(len(calls['callees']), 45)
+        for row in calls['callees']:
+            exact(row['call_site'], self.root)
+            self.assertEqual(row['destination']['path'], target)
+        raw = manifest.read_bytes()
+        first = calls['callees'][0]['package_export']
+        exact(first, self.root)
+        self.assertEqual(first['excerpt'], source.rstrip())
+        expected = raw.index(exports.encode())
+        selection = calls['callees'][0]['selection']
+        for row in calls['callees'][1:]:
+            proof = row['package_export']
+            exact(proof, self.root)
+            self.assertEqual((proof['start_byte'], proof['end_byte']), (expected, expected + len(exports.encode())))
+            self.assertEqual(row['selection'], selection)
+        refs = cli('find-references', target, 'calculateQuote', '--max-result-bytes', '16384')
+        self.assertGreater(refs['reference_count'], 2)
+        self.assertTrue(refs['references_omitted'])
+        self.assertEqual(refs['references'][0]['package_export']['excerpt'], source.rstrip())
+        for row in refs['references'][1:]:
+            exact(row['package_export'], self.root)
+            self.assertEqual(row['package_export']['start_byte'], expected)
+        reply = self.client.call('find_references', repo=str(self.root),
+                                 symbol_id=f'{target}::calculateQuote#function')
+        mcp_refs = json.loads(reply['result']['content'][0]['text'])
+        self.assertGreater(mcp_refs['reference_count'], 2)
+        self.assertTrue(mcp_refs['references_omitted'])
+        self.assertLessEqual(len(json.dumps(reply['result'], ensure_ascii=False,
+                                            separators=(',', ':')).encode()), 16384)
+        self.assertEqual(mcp_refs['references'], refs['references'][:mcp_refs['reference_count']])
+        for limit, count in ((4096, 0), (262144, 45)):
+            cli_raw = subprocess.check_output([str(BINARY), 'find-references', target, 'calculateQuote',
+                                               '--max-result-bytes', str(limit), '--root', str(self.root)])
+            capped = self.client.call('find_references', repo=str(self.root), max_result_bytes=limit,
+                                      symbol_id=f'{target}::calculateQuote#function')['result']
+            self.assertLessEqual(len(cli_raw.rstrip(b'\n')), limit)
+            self.assertLessEqual(len(json.dumps(capped, ensure_ascii=False, separators=(',', ':')).encode()), limit)
+            cli_result = json.loads(cli_raw)
+            self.assertEqual(cli_result['references'], json.loads(capped['content'][0]['text'])['references'])
+            self.assertEqual(cli_result['reference_count'], count)
+            self.assertEqual(cli_result['references_omitted'], count < 45)
+            if count:
+                self.assertEqual(refs['references'], cli_result['references'][:refs['reference_count']])
+                for row in cli_result['references']:
+                    exact(row['site'], self.root)
+                    exact(row['package_export'], self.root)
+        stale = cli('find-references', 'packages/quote/src/base.js', 'calculateQuote')
+        self.assertFalse(any(row['site']['path'] == 'entry.js' for row in stale['references']))
+        entry.write_text(baseline['sources']['entry.js'])
+        single, = cli('direct-callees', 'entry.js::submit#function')['callees']
+        self.assertEqual(single['package_export'], first)
+        self.assertEqual(single['selection'], selection)
+
+    def test_workspace_export_evidence_per_binding_and_current_checkout(self):
+        manifest_path = 'packages/quote/package.json'
+        base = 'packages/quote/src/base.js'
+        active = 'packages/quote/src/retargeted.js'
+        other = 'packages/quote/src/supplement.js'
+        submit = 'entry.js::submit#function'
+        entry = (
+            "import { price as one, extra as two } from '@layout/quote/pricing';\n"
+            "import { price as three } from '@layout/quote/supplement';\n"
+            'export function submit() { return one() + two() + one() + two() + three() + three(); }\n'
+        )
+
+        def manifest(destination, ambiguous=False):
+            mapping = (f'{{\r\n    "./pricing": "./src/{destination}.js",\r\n'
+                       '    "./supplement": "./src/supplement.js"\r\n  }')
+            prefix = ('{\r\n  "name": "@layout/quote",\r\n  "type": "module",\r\n  "description": "grøn",\r\n'
+                      f'  "metadata": {{"exports": {mapping}}},\r\n  "exports": ')
+            duplicate = f',\r\n  "exports": {mapping}' if ambiguous else ''
+            return (prefix + mapping + duplicate + '\r\n}\r\n').encode(), (
+                len(prefix.encode()), len((prefix + mapping).encode()))
+
+        def install(root):
+            (root / '.git').mkdir(exist_ok=True)
+            (root / 'packages/quote/src').mkdir(parents=True)
+            (root / 'package.json').write_text('{"workspaces":["packages/*"]}')
+            (root / 'entry.js').write_text(entry)
+            for path in (base, active, other):
+                (root / path).write_text('export function price() { return 1; }\n'
+                                         'export function extra() { return 2; }\n')
+            link = root / 'node_modules/@layout/quote'
+            link.parent.mkdir(parents=True)
+            link.symlink_to('../../packages/quote', target_is_directory=True)
+            (root / manifest_path).write_bytes(manifest('base')[0])
+
+        def assert_proofs(rows, root, source, repeated_span, full_rows):
+            for i, row in enumerate(rows):
+                proof = row['package_export']
+                self.assertEqual(proof['path'], manifest_path)
+                exact(proof, root)
+                span = (0, len(source.rstrip())) if i in full_rows else repeated_span
+                self.assertEqual((proof['start_byte'], proof['end_byte']), span)
+
+        def callees():
+            return json.loads(self.client.call(repo=str(self.root), symbol_id=submit,
+                                               direction='callees')['result']['content'][0]['text'])['callees']
+
+        install(self.root)
+        old_source, old_span = manifest('base')
+        first_proofs = {0, 1, 4}
+        assert_proofs(callees(), self.root, old_source, old_span, first_proofs)
+        with tempfile.TemporaryDirectory(prefix='untouched workspace ') as temp:
+            sibling = Path(temp).resolve()
+            install(sibling)
+            new_source, new_span = manifest('retargeted')
+            (self.root / manifest_path).write_bytes(new_source)
+            rows = callees()
+            self.assertEqual([row['destination']['path'] for row in rows], [active] * 4 + [other] * 2)
+            assert_proofs(rows, self.root, new_source, new_span, first_proofs)
+            for path, name, count in ((active, 'price', 2), (active, 'extra', 2), (base, 'price', 0)):
+                reply = self.client.call('find_references', repo=str(self.root),
+                                         symbol_id=f'{path}::{name}#function')
+                references = json.loads(reply['result']['content'][0]['text'])['references']
+                self.assertEqual(len(references), count)
+                assert_proofs(references, self.root, new_source, new_span, {0})
+            saved = json.loads(subprocess.check_output([str(BINARY), 'direct-callees', submit,
+                                                        '--root', str(sibling)]))['callees']
+            self.assertEqual([row['destination']['path'] for row in saved], [base] * 4 + [other] * 2)
+            assert_proofs(saved, sibling, old_source, old_span, first_proofs)
+        ambiguous, _ = manifest('retargeted', ambiguous=True)
+        (self.root / manifest_path).write_bytes(ambiguous)
+        rows = callees()
+        self.assertEqual(len(rows), 6)
+        assert_proofs(rows, self.root, ambiguous, None, set(range(6)))
+        reply = self.client.call('find_references', repo=str(self.root),
+                                 symbol_id=f'{active}::price#function')
+        references = json.loads(reply['result']['content'][0]['text'])['references']
+        self.assertEqual(len(references), 2)
+        assert_proofs(references, self.root, ambiguous, None, {0, 1})
+        fake_exports = {'$serde_json::private::RawValue': json.dumps({'./pricing': './src/retargeted.js'})}
+        (self.root / manifest_path).write_text(json.dumps({
+            'name': '@layout/quote', 'type': 'module', 'exports': fake_exports,
+        }))
+        rows = callees()
+        self.assertEqual([row['status'] for row in rows], ['unresolved'] * 6)
+        for row in rows:
+            self.assertNotIn('package_export', row)
+            self.assertNotIn('destination', row)
+        reply = self.client.call('find_references', repo=str(self.root),
+                                 symbol_id=f'{active}::price#function')
+        self.assertEqual(json.loads(reply['result']['content'][0]['text'])['references'], [])
+        cli = json.loads(subprocess.check_output([str(BINARY), 'direct-callees', submit,
+                                                  '--root', str(self.root)]))
+        self.assertEqual(cli['callees'], rows)
+
     def test_self_import_respects_export_visibility(self):
         path = self.root / "self.ts"
         source = ("import { hidden as imported } from './self.ts';\n"
