@@ -41,6 +41,10 @@ The conditional native declaration check can be skipped when its scope check pas
 
 Diagnostics are advisory and read-only, including on an idle clone. They read GitHub only with `--pr`. Run the reported action from the owning workspace and recorded branch. The action repeats its checks. A present process group signals a wait for the supervisor. Establish its identity separately. Reconcile unresolved process evidence before relaunching. An exhausted budget can still allow integration using an accepted exact-candidate receipt and matching CI.
 
+For a delivery with a required merged replay, put an unchecked item with the replay owner, action and expected result in its OpenSpec delivery checklist. Include the repository-relative `tasks.md` path in the frozen `specs` and set `merged_replay.checklist` to that path. Set `merged_replay.section` to the lowercase hyphen-separated anchor of one plain level-two heading such as `## Installed Replay` → `installed-replay`. Use single spaces between ASCII words or numbers, outside fenced blocks and comments.
+
+After integration, use `diagnose --claim UUID` from any linked workspace in the clone. The advisory identifies the checklist and its pinned revision alongside the archived receipt. Open the current checklist or its archived copy to see the replay state. Run an outstanding replay against the receipt's `merge_commit`, record failed observations, and check off the item when the expected result passes. Reconcile an unavailable checklist or unbound receipt before running the replay.
+
 ### Scope and acceptance pins
 
 Run contracts concurrently when scopes, dependencies and explicit conflicts permit. Serialize measurements that require a quiet host. Coordinate separate clones and machines through the issue and draft PR before claiming.
