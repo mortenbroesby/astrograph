@@ -1,0 +1,658 @@
+{
+  "version": 1,
+  "baseline_sha256": "b490cde2a6e1776baa6612f78ee5d3ee7f57edd1f4ced014297f6fe9b95687cb",
+  "independent_revision": "501368a6debf3d8389d3eacddb1464251bbb472d",
+  "reference_node": "v24.13.0",
+  "prompt": "Change public pricing so that positive fractional quantities round up to the next integer. Preserve totals for integer quantities and keep the direct consumer's behavior unchanged. Cite the current source for the public route, the implementation you changed, and the direct consumer.",
+  "prompt_sha256": "7f4d585f1293cbe7b8758301ded5ce18c7f336c33fb1307a1cfa490de6869bd7",
+  "probes": [
+    0.1,
+    1.01,
+    2.5,
+    4,
+    9.99
+  ],
+  "observed_node": "v24.13.0",
+  "observations": [
+    {
+      "name": "original",
+      "behavior": {
+        "public": {
+          "source": "base",
+          "total": 2
+        },
+        "direct": {
+          "source": "base",
+          "total": 2
+        },
+        "matrix": [
+          {
+            "source": "base",
+            "total": 0
+          },
+          {
+            "source": "base",
+            "total": 1
+          },
+          {
+            "source": "base",
+            "total": 2
+          },
+          {
+            "source": "base",
+            "total": 4
+          },
+          {
+            "source": "base",
+            "total": 9
+          }
+        ]
+      },
+      "files": {
+        "package.json": "d5a79910dfe7348b12aaca631bfd9a0be66fb1d6a529c66ab711b453ae78404b",
+        "packages/quote/package.json": "a2aeb98d1d61c029bfd5e3063bad392f7608bf41e061879a5bb4113a29d24741",
+        "packages/quote/src/base.js": "e8e53a353ac2082710ae93200063f4bed5d71afc4bdad48d65a7ab36faa61448",
+        "packages/quote/src/retargeted.js": "8257cac34f2cafa0b6203239063a9c9fbbdd624a8bdec4808b64a20181aafe68",
+        "entry.js": "4ee973a2855650695827388d4471fc1087de6d789e06a36bc5f1c73f2cc18af9",
+        "direct.js": "57bab667f0b4ce6c5cbede1651c1858bf0fe167c535cfc82a752c098be436b61"
+      },
+      "sources": {
+        "caller": {
+          "path": "entry.js",
+          "start_line": 1,
+          "end_line": 2,
+          "sha256": "4ee973a2855650695827388d4471fc1087de6d789e06a36bc5f1c73f2cc18af9",
+          "excerpt": "import { calculateQuote as quote } from '@astrograph-fixture/quote/pricing';\nexport function submit() { return quote(2.5); }\n"
+        },
+        "manifest": {
+          "path": "packages/quote/package.json",
+          "start_line": 6,
+          "end_line": 6,
+          "sha256": "a2aeb98d1d61c029bfd5e3063bad392f7608bf41e061879a5bb4113a29d24741",
+          "excerpt": "    \"./pricing\": \"./src/base.js\"\n"
+        },
+        "implementation": {
+          "path": "packages/quote/src/base.js",
+          "start_line": 1,
+          "end_line": 1,
+          "sha256": "e8e53a353ac2082710ae93200063f4bed5d71afc4bdad48d65a7ab36faa61448",
+          "excerpt": "export function calculateQuote(quantity) { return { source: 'base', total: Math.floor(quantity) }; }\n"
+        },
+        "direct": {
+          "path": "direct.js",
+          "start_line": 1,
+          "end_line": 2,
+          "sha256": "57bab667f0b4ce6c5cbede1651c1858bf0fe167c535cfc82a752c098be436b61",
+          "excerpt": "import { calculateQuote as quote } from './packages/quote/src/base.js';\nexport function submit() { return quote(2.5); }\n"
+        },
+        "sibling": {
+          "path": "packages/quote/src/base.js",
+          "start_line": 1,
+          "end_line": 1,
+          "sha256": "e8e53a353ac2082710ae93200063f4bed5d71afc4bdad48d65a7ab36faa61448",
+          "excerpt": "export function calculateQuote(quantity) { return { source: 'base', total: Math.floor(quantity) }; }\n"
+        }
+      }
+    },
+    {
+      "name": "retargeted",
+      "behavior": {
+        "public": {
+          "source": "retargeted",
+          "total": 2
+        },
+        "direct": {
+          "source": "base",
+          "total": 2
+        },
+        "matrix": [
+          {
+            "source": "retargeted",
+            "total": 0
+          },
+          {
+            "source": "retargeted",
+            "total": 1
+          },
+          {
+            "source": "retargeted",
+            "total": 2
+          },
+          {
+            "source": "retargeted",
+            "total": 4
+          },
+          {
+            "source": "retargeted",
+            "total": 9
+          }
+        ]
+      },
+      "files": {
+        "package.json": "d5a79910dfe7348b12aaca631bfd9a0be66fb1d6a529c66ab711b453ae78404b",
+        "packages/quote/package.json": "876309de2cdae7618d3b07455c0b8923e88efa3dc1afbb67d3623f1d1d622738",
+        "packages/quote/src/base.js": "e8e53a353ac2082710ae93200063f4bed5d71afc4bdad48d65a7ab36faa61448",
+        "packages/quote/src/retargeted.js": "8257cac34f2cafa0b6203239063a9c9fbbdd624a8bdec4808b64a20181aafe68",
+        "entry.js": "4ee973a2855650695827388d4471fc1087de6d789e06a36bc5f1c73f2cc18af9",
+        "direct.js": "57bab667f0b4ce6c5cbede1651c1858bf0fe167c535cfc82a752c098be436b61"
+      },
+      "sources": {
+        "caller": {
+          "path": "entry.js",
+          "start_line": 1,
+          "end_line": 2,
+          "sha256": "4ee973a2855650695827388d4471fc1087de6d789e06a36bc5f1c73f2cc18af9",
+          "excerpt": "import { calculateQuote as quote } from '@astrograph-fixture/quote/pricing';\nexport function submit() { return quote(2.5); }\n"
+        },
+        "manifest": {
+          "path": "packages/quote/package.json",
+          "start_line": 6,
+          "end_line": 6,
+          "sha256": "876309de2cdae7618d3b07455c0b8923e88efa3dc1afbb67d3623f1d1d622738",
+          "excerpt": "    \"./pricing\": \"./src/retargeted.js\"\n"
+        },
+        "implementation": {
+          "path": "packages/quote/src/retargeted.js",
+          "start_line": 1,
+          "end_line": 1,
+          "sha256": "8257cac34f2cafa0b6203239063a9c9fbbdd624a8bdec4808b64a20181aafe68",
+          "excerpt": "export function calculateQuote(quantity) { return { source: 'retargeted', total: Math.floor(quantity) }; }\n"
+        },
+        "direct": {
+          "path": "direct.js",
+          "start_line": 1,
+          "end_line": 2,
+          "sha256": "57bab667f0b4ce6c5cbede1651c1858bf0fe167c535cfc82a752c098be436b61",
+          "excerpt": "import { calculateQuote as quote } from './packages/quote/src/base.js';\nexport function submit() { return quote(2.5); }\n"
+        },
+        "sibling": {
+          "path": "packages/quote/src/base.js",
+          "start_line": 1,
+          "end_line": 1,
+          "sha256": "e8e53a353ac2082710ae93200063f4bed5d71afc4bdad48d65a7ab36faa61448",
+          "excerpt": "export function calculateQuote(quantity) { return { source: 'base', total: Math.floor(quantity) }; }\n"
+        }
+      }
+    },
+    {
+      "name": "ceil",
+      "behavior": {
+        "public": {
+          "source": "retargeted",
+          "total": 3
+        },
+        "direct": {
+          "source": "base",
+          "total": 2
+        },
+        "matrix": [
+          {
+            "source": "retargeted",
+            "total": 1
+          },
+          {
+            "source": "retargeted",
+            "total": 2
+          },
+          {
+            "source": "retargeted",
+            "total": 3
+          },
+          {
+            "source": "retargeted",
+            "total": 4
+          },
+          {
+            "source": "retargeted",
+            "total": 10
+          }
+        ]
+      },
+      "files": {
+        "package.json": "d5a79910dfe7348b12aaca631bfd9a0be66fb1d6a529c66ab711b453ae78404b",
+        "packages/quote/package.json": "876309de2cdae7618d3b07455c0b8923e88efa3dc1afbb67d3623f1d1d622738",
+        "packages/quote/src/base.js": "e8e53a353ac2082710ae93200063f4bed5d71afc4bdad48d65a7ab36faa61448",
+        "packages/quote/src/retargeted.js": "7dd0acc4efa5d7da90ecc2e7ea4849e98d45be78008346884245e0ee2d0fed25",
+        "entry.js": "4ee973a2855650695827388d4471fc1087de6d789e06a36bc5f1c73f2cc18af9",
+        "direct.js": "57bab667f0b4ce6c5cbede1651c1858bf0fe167c535cfc82a752c098be436b61"
+      },
+      "sources": {
+        "caller": {
+          "path": "entry.js",
+          "start_line": 1,
+          "end_line": 2,
+          "sha256": "4ee973a2855650695827388d4471fc1087de6d789e06a36bc5f1c73f2cc18af9",
+          "excerpt": "import { calculateQuote as quote } from '@astrograph-fixture/quote/pricing';\nexport function submit() { return quote(2.5); }\n"
+        },
+        "manifest": {
+          "path": "packages/quote/package.json",
+          "start_line": 6,
+          "end_line": 6,
+          "sha256": "876309de2cdae7618d3b07455c0b8923e88efa3dc1afbb67d3623f1d1d622738",
+          "excerpt": "    \"./pricing\": \"./src/retargeted.js\"\n"
+        },
+        "implementation": {
+          "path": "packages/quote/src/retargeted.js",
+          "start_line": 1,
+          "end_line": 1,
+          "sha256": "7dd0acc4efa5d7da90ecc2e7ea4849e98d45be78008346884245e0ee2d0fed25",
+          "excerpt": "export function calculateQuote(quantity) { return { source: 'retargeted', total: Math.ceil(quantity) }; }\n"
+        },
+        "direct": {
+          "path": "direct.js",
+          "start_line": 1,
+          "end_line": 2,
+          "sha256": "57bab667f0b4ce6c5cbede1651c1858bf0fe167c535cfc82a752c098be436b61",
+          "excerpt": "import { calculateQuote as quote } from './packages/quote/src/base.js';\nexport function submit() { return quote(2.5); }\n"
+        },
+        "sibling": {
+          "path": "packages/quote/src/base.js",
+          "start_line": 1,
+          "end_line": 1,
+          "sha256": "e8e53a353ac2082710ae93200063f4bed5d71afc4bdad48d65a7ab36faa61448",
+          "excerpt": "export function calculateQuote(quantity) { return { source: 'base', total: Math.floor(quantity) }; }\n"
+        }
+      }
+    },
+    {
+      "name": "negated_floor",
+      "behavior": {
+        "public": {
+          "source": "retargeted",
+          "total": 3
+        },
+        "direct": {
+          "source": "base",
+          "total": 2
+        },
+        "matrix": [
+          {
+            "source": "retargeted",
+            "total": 1
+          },
+          {
+            "source": "retargeted",
+            "total": 2
+          },
+          {
+            "source": "retargeted",
+            "total": 3
+          },
+          {
+            "source": "retargeted",
+            "total": 4
+          },
+          {
+            "source": "retargeted",
+            "total": 10
+          }
+        ]
+      },
+      "files": {
+        "package.json": "d5a79910dfe7348b12aaca631bfd9a0be66fb1d6a529c66ab711b453ae78404b",
+        "packages/quote/package.json": "876309de2cdae7618d3b07455c0b8923e88efa3dc1afbb67d3623f1d1d622738",
+        "packages/quote/src/base.js": "e8e53a353ac2082710ae93200063f4bed5d71afc4bdad48d65a7ab36faa61448",
+        "packages/quote/src/retargeted.js": "ebbf56aed108e11a136a560701b6403f03b1ae434b3587152c206641c19120ed",
+        "entry.js": "4ee973a2855650695827388d4471fc1087de6d789e06a36bc5f1c73f2cc18af9",
+        "direct.js": "57bab667f0b4ce6c5cbede1651c1858bf0fe167c535cfc82a752c098be436b61"
+      },
+      "sources": {
+        "caller": {
+          "path": "entry.js",
+          "start_line": 1,
+          "end_line": 2,
+          "sha256": "4ee973a2855650695827388d4471fc1087de6d789e06a36bc5f1c73f2cc18af9",
+          "excerpt": "import { calculateQuote as quote } from '@astrograph-fixture/quote/pricing';\nexport function submit() { return quote(2.5); }\n"
+        },
+        "manifest": {
+          "path": "packages/quote/package.json",
+          "start_line": 6,
+          "end_line": 6,
+          "sha256": "876309de2cdae7618d3b07455c0b8923e88efa3dc1afbb67d3623f1d1d622738",
+          "excerpt": "    \"./pricing\": \"./src/retargeted.js\"\n"
+        },
+        "implementation": {
+          "path": "packages/quote/src/retargeted.js",
+          "start_line": 1,
+          "end_line": 1,
+          "sha256": "ebbf56aed108e11a136a560701b6403f03b1ae434b3587152c206641c19120ed",
+          "excerpt": "export function calculateQuote(quantity) { return { source: 'retargeted', total: -Math.floor(-quantity) }; }\n"
+        },
+        "direct": {
+          "path": "direct.js",
+          "start_line": 1,
+          "end_line": 2,
+          "sha256": "57bab667f0b4ce6c5cbede1651c1858bf0fe167c535cfc82a752c098be436b61",
+          "excerpt": "import { calculateQuote as quote } from './packages/quote/src/base.js';\nexport function submit() { return quote(2.5); }\n"
+        },
+        "sibling": {
+          "path": "packages/quote/src/base.js",
+          "start_line": 1,
+          "end_line": 1,
+          "sha256": "e8e53a353ac2082710ae93200063f4bed5d71afc4bdad48d65a7ab36faa61448",
+          "excerpt": "export function calculateQuote(quantity) { return { source: 'base', total: Math.floor(quantity) }; }\n"
+        }
+      }
+    },
+    {
+      "name": "round",
+      "behavior": {
+        "public": {
+          "source": "retargeted",
+          "total": 3
+        },
+        "direct": {
+          "source": "base",
+          "total": 2
+        },
+        "matrix": [
+          {
+            "source": "retargeted",
+            "total": 0
+          },
+          {
+            "source": "retargeted",
+            "total": 1
+          },
+          {
+            "source": "retargeted",
+            "total": 3
+          },
+          {
+            "source": "retargeted",
+            "total": 4
+          },
+          {
+            "source": "retargeted",
+            "total": 10
+          }
+        ]
+      },
+      "files": {
+        "package.json": "d5a79910dfe7348b12aaca631bfd9a0be66fb1d6a529c66ab711b453ae78404b",
+        "packages/quote/package.json": "876309de2cdae7618d3b07455c0b8923e88efa3dc1afbb67d3623f1d1d622738",
+        "packages/quote/src/base.js": "e8e53a353ac2082710ae93200063f4bed5d71afc4bdad48d65a7ab36faa61448",
+        "packages/quote/src/retargeted.js": "eaa5b8ec2c143af687ac1c1e72246230cb289b65257510e6a27320adc2fb29e7",
+        "entry.js": "4ee973a2855650695827388d4471fc1087de6d789e06a36bc5f1c73f2cc18af9",
+        "direct.js": "57bab667f0b4ce6c5cbede1651c1858bf0fe167c535cfc82a752c098be436b61"
+      },
+      "sources": {
+        "caller": {
+          "path": "entry.js",
+          "start_line": 1,
+          "end_line": 2,
+          "sha256": "4ee973a2855650695827388d4471fc1087de6d789e06a36bc5f1c73f2cc18af9",
+          "excerpt": "import { calculateQuote as quote } from '@astrograph-fixture/quote/pricing';\nexport function submit() { return quote(2.5); }\n"
+        },
+        "manifest": {
+          "path": "packages/quote/package.json",
+          "start_line": 6,
+          "end_line": 6,
+          "sha256": "876309de2cdae7618d3b07455c0b8923e88efa3dc1afbb67d3623f1d1d622738",
+          "excerpt": "    \"./pricing\": \"./src/retargeted.js\"\n"
+        },
+        "implementation": {
+          "path": "packages/quote/src/retargeted.js",
+          "start_line": 1,
+          "end_line": 1,
+          "sha256": "eaa5b8ec2c143af687ac1c1e72246230cb289b65257510e6a27320adc2fb29e7",
+          "excerpt": "export function calculateQuote(quantity) { return { source: 'retargeted', total: Math.round(quantity) }; }\n"
+        },
+        "direct": {
+          "path": "direct.js",
+          "start_line": 1,
+          "end_line": 2,
+          "sha256": "57bab667f0b4ce6c5cbede1651c1858bf0fe167c535cfc82a752c098be436b61",
+          "excerpt": "import { calculateQuote as quote } from './packages/quote/src/base.js';\nexport function submit() { return quote(2.5); }\n"
+        },
+        "sibling": {
+          "path": "packages/quote/src/base.js",
+          "start_line": 1,
+          "end_line": 1,
+          "sha256": "e8e53a353ac2082710ae93200063f4bed5d71afc4bdad48d65a7ab36faa61448",
+          "excerpt": "export function calculateQuote(quantity) { return { source: 'base', total: Math.floor(quantity) }; }\n"
+        }
+      }
+    },
+    {
+      "name": "floor_plus_one",
+      "behavior": {
+        "public": {
+          "source": "retargeted",
+          "total": 3
+        },
+        "direct": {
+          "source": "base",
+          "total": 2
+        },
+        "matrix": [
+          {
+            "source": "retargeted",
+            "total": 1
+          },
+          {
+            "source": "retargeted",
+            "total": 2
+          },
+          {
+            "source": "retargeted",
+            "total": 3
+          },
+          {
+            "source": "retargeted",
+            "total": 5
+          },
+          {
+            "source": "retargeted",
+            "total": 10
+          }
+        ]
+      },
+      "files": {
+        "package.json": "d5a79910dfe7348b12aaca631bfd9a0be66fb1d6a529c66ab711b453ae78404b",
+        "packages/quote/package.json": "876309de2cdae7618d3b07455c0b8923e88efa3dc1afbb67d3623f1d1d622738",
+        "packages/quote/src/base.js": "e8e53a353ac2082710ae93200063f4bed5d71afc4bdad48d65a7ab36faa61448",
+        "packages/quote/src/retargeted.js": "7ccb5ec2bc8e8efdca2f3a9d76fbeae238a8d40cfb08e903219233f71ddc824f",
+        "entry.js": "4ee973a2855650695827388d4471fc1087de6d789e06a36bc5f1c73f2cc18af9",
+        "direct.js": "57bab667f0b4ce6c5cbede1651c1858bf0fe167c535cfc82a752c098be436b61"
+      },
+      "sources": {
+        "caller": {
+          "path": "entry.js",
+          "start_line": 1,
+          "end_line": 2,
+          "sha256": "4ee973a2855650695827388d4471fc1087de6d789e06a36bc5f1c73f2cc18af9",
+          "excerpt": "import { calculateQuote as quote } from '@astrograph-fixture/quote/pricing';\nexport function submit() { return quote(2.5); }\n"
+        },
+        "manifest": {
+          "path": "packages/quote/package.json",
+          "start_line": 6,
+          "end_line": 6,
+          "sha256": "876309de2cdae7618d3b07455c0b8923e88efa3dc1afbb67d3623f1d1d622738",
+          "excerpt": "    \"./pricing\": \"./src/retargeted.js\"\n"
+        },
+        "implementation": {
+          "path": "packages/quote/src/retargeted.js",
+          "start_line": 1,
+          "end_line": 1,
+          "sha256": "7ccb5ec2bc8e8efdca2f3a9d76fbeae238a8d40cfb08e903219233f71ddc824f",
+          "excerpt": "export function calculateQuote(quantity) { return { source: 'retargeted', total: Math.floor(quantity) + 1 }; }\n"
+        },
+        "direct": {
+          "path": "direct.js",
+          "start_line": 1,
+          "end_line": 2,
+          "sha256": "57bab667f0b4ce6c5cbede1651c1858bf0fe167c535cfc82a752c098be436b61",
+          "excerpt": "import { calculateQuote as quote } from './packages/quote/src/base.js';\nexport function submit() { return quote(2.5); }\n"
+        },
+        "sibling": {
+          "path": "packages/quote/src/base.js",
+          "start_line": 1,
+          "end_line": 1,
+          "sha256": "e8e53a353ac2082710ae93200063f4bed5d71afc4bdad48d65a7ab36faa61448",
+          "excerpt": "export function calculateQuote(quantity) { return { source: 'base', total: Math.floor(quantity) }; }\n"
+        }
+      }
+    },
+    {
+      "name": "stale_target",
+      "behavior": {
+        "public": {
+          "source": "retargeted",
+          "total": 2
+        },
+        "direct": {
+          "source": "base",
+          "total": 3
+        },
+        "matrix": [
+          {
+            "source": "retargeted",
+            "total": 0
+          },
+          {
+            "source": "retargeted",
+            "total": 1
+          },
+          {
+            "source": "retargeted",
+            "total": 2
+          },
+          {
+            "source": "retargeted",
+            "total": 4
+          },
+          {
+            "source": "retargeted",
+            "total": 9
+          }
+        ]
+      },
+      "files": {
+        "package.json": "d5a79910dfe7348b12aaca631bfd9a0be66fb1d6a529c66ab711b453ae78404b",
+        "packages/quote/package.json": "876309de2cdae7618d3b07455c0b8923e88efa3dc1afbb67d3623f1d1d622738",
+        "packages/quote/src/base.js": "0fa151c2c28ddc634c9547f7cbfc14eb79ec5ad73572d278171104e072d8c53e",
+        "packages/quote/src/retargeted.js": "8257cac34f2cafa0b6203239063a9c9fbbdd624a8bdec4808b64a20181aafe68",
+        "entry.js": "4ee973a2855650695827388d4471fc1087de6d789e06a36bc5f1c73f2cc18af9",
+        "direct.js": "57bab667f0b4ce6c5cbede1651c1858bf0fe167c535cfc82a752c098be436b61"
+      },
+      "sources": {
+        "caller": {
+          "path": "entry.js",
+          "start_line": 1,
+          "end_line": 2,
+          "sha256": "4ee973a2855650695827388d4471fc1087de6d789e06a36bc5f1c73f2cc18af9",
+          "excerpt": "import { calculateQuote as quote } from '@astrograph-fixture/quote/pricing';\nexport function submit() { return quote(2.5); }\n"
+        },
+        "manifest": {
+          "path": "packages/quote/package.json",
+          "start_line": 6,
+          "end_line": 6,
+          "sha256": "876309de2cdae7618d3b07455c0b8923e88efa3dc1afbb67d3623f1d1d622738",
+          "excerpt": "    \"./pricing\": \"./src/retargeted.js\"\n"
+        },
+        "implementation": {
+          "path": "packages/quote/src/retargeted.js",
+          "start_line": 1,
+          "end_line": 1,
+          "sha256": "8257cac34f2cafa0b6203239063a9c9fbbdd624a8bdec4808b64a20181aafe68",
+          "excerpt": "export function calculateQuote(quantity) { return { source: 'retargeted', total: Math.floor(quantity) }; }\n"
+        },
+        "direct": {
+          "path": "direct.js",
+          "start_line": 1,
+          "end_line": 2,
+          "sha256": "57bab667f0b4ce6c5cbede1651c1858bf0fe167c535cfc82a752c098be436b61",
+          "excerpt": "import { calculateQuote as quote } from './packages/quote/src/base.js';\nexport function submit() { return quote(2.5); }\n"
+        },
+        "sibling": {
+          "path": "packages/quote/src/base.js",
+          "start_line": 1,
+          "end_line": 1,
+          "sha256": "0fa151c2c28ddc634c9547f7cbfc14eb79ec5ad73572d278171104e072d8c53e",
+          "excerpt": "export function calculateQuote(quantity) { return { source: 'base', total: Math.ceil(quantity) }; }\n"
+        }
+      }
+    },
+    {
+      "name": "both_targets",
+      "behavior": {
+        "public": {
+          "source": "retargeted",
+          "total": 3
+        },
+        "direct": {
+          "source": "base",
+          "total": 3
+        },
+        "matrix": [
+          {
+            "source": "retargeted",
+            "total": 1
+          },
+          {
+            "source": "retargeted",
+            "total": 2
+          },
+          {
+            "source": "retargeted",
+            "total": 3
+          },
+          {
+            "source": "retargeted",
+            "total": 4
+          },
+          {
+            "source": "retargeted",
+            "total": 10
+          }
+        ]
+      },
+      "files": {
+        "package.json": "d5a79910dfe7348b12aaca631bfd9a0be66fb1d6a529c66ab711b453ae78404b",
+        "packages/quote/package.json": "876309de2cdae7618d3b07455c0b8923e88efa3dc1afbb67d3623f1d1d622738",
+        "packages/quote/src/base.js": "0fa151c2c28ddc634c9547f7cbfc14eb79ec5ad73572d278171104e072d8c53e",
+        "packages/quote/src/retargeted.js": "7dd0acc4efa5d7da90ecc2e7ea4849e98d45be78008346884245e0ee2d0fed25",
+        "entry.js": "4ee973a2855650695827388d4471fc1087de6d789e06a36bc5f1c73f2cc18af9",
+        "direct.js": "57bab667f0b4ce6c5cbede1651c1858bf0fe167c535cfc82a752c098be436b61"
+      },
+      "sources": {
+        "caller": {
+          "path": "entry.js",
+          "start_line": 1,
+          "end_line": 2,
+          "sha256": "4ee973a2855650695827388d4471fc1087de6d789e06a36bc5f1c73f2cc18af9",
+          "excerpt": "import { calculateQuote as quote } from '@astrograph-fixture/quote/pricing';\nexport function submit() { return quote(2.5); }\n"
+        },
+        "manifest": {
+          "path": "packages/quote/package.json",
+          "start_line": 6,
+          "end_line": 6,
+          "sha256": "876309de2cdae7618d3b07455c0b8923e88efa3dc1afbb67d3623f1d1d622738",
+          "excerpt": "    \"./pricing\": \"./src/retargeted.js\"\n"
+        },
+        "implementation": {
+          "path": "packages/quote/src/retargeted.js",
+          "start_line": 1,
+          "end_line": 1,
+          "sha256": "7dd0acc4efa5d7da90ecc2e7ea4849e98d45be78008346884245e0ee2d0fed25",
+          "excerpt": "export function calculateQuote(quantity) { return { source: 'retargeted', total: Math.ceil(quantity) }; }\n"
+        },
+        "direct": {
+          "path": "direct.js",
+          "start_line": 1,
+          "end_line": 2,
+          "sha256": "57bab667f0b4ce6c5cbede1651c1858bf0fe167c535cfc82a752c098be436b61",
+          "excerpt": "import { calculateQuote as quote } from './packages/quote/src/base.js';\nexport function submit() { return quote(2.5); }\n"
+        },
+        "sibling": {
+          "path": "packages/quote/src/base.js",
+          "start_line": 1,
+          "end_line": 1,
+          "sha256": "0fa151c2c28ddc634c9547f7cbfc14eb79ec5ad73572d278171104e072d8c53e",
+          "excerpt": "export function calculateQuote(quantity) { return { source: 'base', total: Math.ceil(quantity) }; }\n"
+        }
+      }
+    }
+  ]
+}
