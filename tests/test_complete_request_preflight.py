@@ -6,9 +6,12 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-DIRECTORY = pathlib.Path(__file__).resolve().parents[1] / 'benchmarks/complete-request-preflight'
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+DIRECTORY = ROOT / 'benchmarks/complete-request-preflight'
+FOCUSED_DIRECTORY = ROOT / 'benchmarks/zustand-heldout/focused-tool-offer'
 PUBLISHED_FREEZE_SHA256 = '041889f92f4ec4bf1731590111d73d139cfc127f874d921f80334c9cc9cce781'
-with patch.object(sys, 'path', [str(DIRECTORY), *sys.path]):
+with patch.object(sys, 'path', [str(DIRECTORY), str(FOCUSED_DIRECTORY), *sys.path]):
+    import check_stopped
     import compare
     import preflight
 
@@ -114,6 +117,77 @@ class PublishedPreflight(unittest.TestCase):
                                            PUBLISHED_FREEZE_SHA256)
                 self.assertEqual(result['mismatches'], mismatches)
                 self.assertEqual(result['passed'], not mismatches)
+
+
+class PublicStoppedAudit(unittest.TestCase):
+    def test_public_stopped_rejects_substituted_raw_request_before_verdict(self):
+        evidence = DIRECTORY / 'evidence'
+        clean_path = evidence / 'clean.json'
+        freeze = preflight.read_pinned(evidence / 'freeze.json', PUBLISHED_FREEZE_SHA256)
+        clean = preflight.parse(clean_path.read_bytes())
+        ambient = preflight.parse((evidence / 'ambient.json').read_bytes())
+        clean['observation']['request_sha256'] = ambient['observation']['request_sha256']
+        self.assertTrue(preflight.verdict(freeze, clean, PUBLISHED_FREEZE_SHA256)['passed'])
+
+        read_bytes = pathlib.Path.read_bytes
+
+        def altered_read(path):
+            return preflight.render(clean) if path == clean_path else read_bytes(path)
+
+        with patch.object(pathlib.Path, 'read_bytes', altered_read), patch.object(
+            preflight, 'verdict', side_effect=AssertionError('verdict ran before pin verification')
+        ), self.assertRaisesRegex(ValueError, r'clean\.json.*Git pin'):
+            check_stopped.check_public()
+
+    def test_public_stopped_audits_historical_records_with_git_only(self):
+        git_show = check_stopped.subprocess.check_output
+
+        def local_git(command, **kwargs):
+            self.assertEqual(command[:2], ['git', 'show'])
+            return git_show(command, **kwargs)
+
+        with patch.object(check_stopped.subprocess, 'check_output', side_effect=local_git), patch.object(
+            preflight, 'reserve_demo', side_effect=AssertionError('reservation attempted')
+        ), patch('socket.socket', side_effect=AssertionError('network attempted')):
+            result = check_stopped.check_public()
+        self.assertEqual(result['public_slots'], [1, 2, 3, 4])
+        self.assertEqual(result['historical_receipt_reference'], {
+            'candidate': 'be6820c9974677226db0adc381618f116f785947',
+            'review_sha256': 'daa74d979011bc73858cbadeed1eff136152d43118627458319b39ec737768ed',
+            'merge_commit': '57de818d839bc13bad3a712d6f71fb7c1a12b595',
+        })
+        self.assertEqual(result['historical_outcome'], 'stopped')
+        self.assertEqual(result['historical_completed_terminals'], 4)
+        self.assertEqual(result['historical_matching_offers'], 4)
+        self.assertEqual(result['historical_invalid_ordinary_requests'], 4)
+        self.assertEqual(result['historical_usage']['input_tokens'], 228167)
+        self.assertEqual(result['historical_usage']['output_tokens'], 2071)
+        self.assertEqual(result['historical_certified_grounded_successes'], 0)
+        self.assertEqual(result['ordinary_product_performance'], 'unmeasured')
+        self.assertEqual(result['private_replay'], 'unverified_missing_original_receipts')
+        self.assertTrue(result['public_preflight']['clean']['passed'])
+        self.assertFalse(result['public_preflight']['ambient']['passed'])
+        self.assertEqual(result['public_preflight']['ambient']['mismatches'], ['request.input'])
+        self.assertEqual((result['reservations_created'], result['client_launches']), (0, 0))
+
+    def test_public_stopped_rejects_altered_slot_records(self):
+        observations_path = FOCUSED_DIRECTORY / 'observations.json'
+        read_bytes = pathlib.Path.read_bytes
+        observations = json.loads(read_bytes(observations_path))
+        with_wrong_digest = deepcopy(observations)
+        with_wrong_digest['attempts'][0]['answer_sha256'] = observations['attempts'][1]['answer_sha256']
+        without_attempt = deepcopy(observations)
+        del without_attempt['attempts'][1]
+        with_qualification = deepcopy(observations)
+        with_qualification['outcome']['name'] = 'qualified'
+        for label, changed in (('substitute digest', with_wrong_digest),
+                               ('missing slot 2', without_attempt),
+                               ('unsupported qualification', with_qualification)):
+            with self.subTest(label=label), patch.object(
+                pathlib.Path, 'read_bytes',
+                lambda path: preflight.render(changed) if path == observations_path else read_bytes(path)
+            ), self.assertRaisesRegex(ValueError, r'observations\.json.*Git pin'):
+                check_stopped.check_public()
 
 
 class ReservationPreflight(unittest.TestCase):
