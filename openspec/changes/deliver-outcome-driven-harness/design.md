@@ -136,6 +136,10 @@ A later example, [#690](https://github.com/mortenbroesby/astrograph/pull/690), u
 
 Replay [#685](https://github.com/mortenbroesby/astrograph/pull/685) with byte-identical scoped files and a changed integration base, [#660](https://github.com/mortenbroesby/astrograph/pull/660) with an impossible requirement and [#684](https://github.com/mortenbroesby/astrograph/pull/684) with missing read-only evidence. Require a concrete changed input before a retry. Preserve every failed attempt and require fresh exact-head verification on refresh. Compare permitted actions and remaining role budgets before changing recovery authority.
 
+The recovery slice distinguishes a malformed report from a structured, independently bound unverified observation. An older or unbound report stays unresolved, even if its prose alleges a concrete failure. Reproduce the [#660](https://github.com/mortenbroesby/astrograph/pull/660) future-squash requirement using the reviewed stage declaration or an independently confirmed contract observation. Route that condition to existing reviewed contract correction. The diagnostic reports what is known and the next check. The existing claim, PR, role budgets and owner authority still govern any action.
+
+During the [#698 public-audit admission](https://github.com/mortenbroesby/astrograph/pull/698), `test_watchdog_terminates_over_budget_process` in the full macOS runner suite recorded `unavailable` where it expected `timeout`. The [exact-head Linux CI](https://github.com/mortenbroesby/astrograph/actions/runs/49145514685/job/151180145873) and three isolated local reruns passed. The cause of the intermittent macOS classification remains unresolved. Preserve both outcomes as recorded and keep the attempt limits and recovery authority unchanged.
+
 ## Risks / Trade-offs
 
 - A permissive parser can hide incomplete evidence. Fail closed on ambiguous rows and retain negative fixtures for each protocol.
