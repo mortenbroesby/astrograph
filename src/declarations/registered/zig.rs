@@ -2,7 +2,7 @@
 use super::super::engine::{Action, Container, Rule};
 use tree_sitter::Node;
 
-pub(super) static RULES: &[Rule] = &[
+pub(in crate::declarations) static RULES: &[Rule] = &[
     Rule {
         node: "function_declaration",
         action: Action::Named {

@@ -2,7 +2,7 @@ use std::path::Path;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u8)]
-enum Grammar {
+pub(super) enum Grammar {
     Js = 1,
     Jsx = 2,
     Ts = 3,
@@ -15,7 +15,7 @@ enum Grammar {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u8)]
-enum Mode {
+pub(super) enum Mode {
     Esm = 1,
     Infer = 2,
     CommonJs = 3,
@@ -30,12 +30,23 @@ pub(crate) struct Dialect {
 
 impl Dialect {
     pub(crate) fn from_path(path: &Path) -> Option<Self> {
-        let basename = path.file_name()?.to_str()?.to_ascii_lowercase();
-        Self::from_basename(&basename)
+        super::catalogue::select_for(path, super::catalogue::Operation::Javascript)
     }
 
     pub(crate) fn from_lexical_path(path: &Path) -> Option<Self> {
-        Self::from_basename(path.file_name()?.to_str()?)
+        super::catalogue::select_for(path, super::catalogue::Operation::Lexical)
+    }
+
+    pub(super) const fn new(grammar: Grammar, mode: Mode, definition: bool) -> Self {
+        Self {
+            grammar,
+            mode,
+            definition,
+        }
+    }
+
+    pub(super) fn grammar(self) -> Grammar {
+        self.grammar
     }
 
     pub(super) fn from_declaration_path(path: &Path) -> Option<Self> {
@@ -50,6 +61,7 @@ impl Dialect {
         }
     }
 
+    #[cfg(test)]
     pub(super) const fn zig() -> Self {
         Self {
             grammar: Grammar::Zig,
@@ -58,6 +70,7 @@ impl Dialect {
         }
     }
 
+    #[cfg(test)]
     pub(super) const fn rust() -> Self {
         Self {
             grammar: Grammar::Rust,
@@ -66,21 +79,15 @@ impl Dialect {
         }
     }
 
+    #[cfg(test)]
     pub(crate) fn is_rust(self) -> bool {
         self.grammar == Grammar::Rust
-    }
-
-    pub(super) const fn csharp() -> Self {
-        Self {
-            grammar: Grammar::Csharp,
-            mode: Mode::Infer,
-            definition: false,
-        }
     }
 
     pub(crate) fn is_python(self) -> bool {
         self.grammar == Grammar::Python
     }
+    #[cfg(test)]
     pub(crate) fn is_zig(self) -> bool {
         self.grammar == Grammar::Zig
     }
@@ -91,37 +98,11 @@ impl Dialect {
         )
     }
 
-    fn from_basename(basename: &str) -> Option<Self> {
-        let path = Path::new(basename);
-        let suffix = path.extension()?.to_str()?;
-        let stem = path.file_stem()?.to_str()?;
-        let (grammar, mode, definition) = match suffix {
-            "js" => (Grammar::Js, Mode::Infer, false),
-            "jsx" => (Grammar::Jsx, Mode::Infer, false),
-            "mjs" => (Grammar::Js, Mode::Esm, false),
-            "cjs" => (Grammar::Js, Mode::CommonJs, false),
-            // Include declarations for arbitrary extensions, such as x.d.css.ts.
-            "ts" => (
-                Grammar::Ts,
-                Mode::Infer,
-                stem.rsplit('.').take(2).any(|component| component == "d"),
-            ),
-            "tsx" => (Grammar::Tsx, Mode::Infer, false),
-            "mts" => (Grammar::Ts, Mode::Esm, stem.ends_with(".d")),
-            "cts" => (Grammar::Ts, Mode::CommonJs, stem.ends_with(".d")),
-            _ => return None,
-        };
-        Some(Self {
-            grammar,
-            mode,
-            definition,
-        })
-    }
-
     pub(crate) fn is_typescript(self) -> bool {
         matches!(self.grammar, Grammar::Ts | Grammar::Tsx)
     }
 
+    #[cfg(test)]
     pub(crate) fn is_csharp(self) -> bool {
         self.grammar == Grammar::Csharp
     }

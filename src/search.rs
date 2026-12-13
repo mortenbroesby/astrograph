@@ -213,7 +213,7 @@ impl Warmup {
                 for entry in sources {
                     match entry {
                         PendingSource::Lexical(source) => {
-                            let key = index.key(None, &source);
+                            let key = index.key(&source);
                             index.write(&key, &FilePostings::build(&source));
                         }
                         PendingSource::Extracted {
@@ -221,7 +221,7 @@ impl Warmup {
                             syntax,
                             records,
                         } => {
-                            index.write(&index.key(Some(syntax), &source), &records);
+                            index.write(&index.declaration_key(syntax, &source), &records);
                         }
                         PendingSource::Declaration { source, syntax } => {
                             crate::declarations::populate(&index, &source, syntax);
@@ -1169,7 +1169,7 @@ pub(crate) fn search(
                 .any(|word| role_words.contains(&word.as_str()));
         let cached: Option<FilePostings> = index.as_ref().and_then(|db| {
             let hash_started = diagnostics.then(std::time::Instant::now);
-            let key = db.key(None, &source);
+            let key = db.key(&source);
             hash_time += hash_started.map(|t| t.elapsed()).unwrap_or_default();
             let lookup_started = diagnostics.then(std::time::Instant::now);
             let records = db.read(&key);

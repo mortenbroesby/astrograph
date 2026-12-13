@@ -21,6 +21,7 @@ type EmitOutline<'s> = dyn FnMut(&str, &'static str, Option<&str>, std::ops::Ran
 mod catalogue;
 mod dialect;
 mod engine;
+mod provider;
 mod registered;
 
 pub(crate) use dialect::Dialect;
@@ -29,7 +30,13 @@ pub(crate) fn include_cache_inputs(hash: &mut blake3::Hasher) {
     hash.update(include_bytes!("declarations/dialect.rs"));
     hash.update(include_bytes!("declarations/catalogue.rs"));
     hash.update(include_bytes!("declarations/engine.rs"));
-    registered::include_cache_inputs(hash);
+    hash.update(include_bytes!("declarations/provider.rs"));
+    hash.update(include_bytes!("declarations/registered.rs"));
+    hash.update(include_bytes!("declarations/registered/validity.rs"));
+}
+
+pub(crate) fn include_dialect_cache_inputs(hash: &mut blake3::Hasher, syntax: Dialect) {
+    catalogue::include_cache_inputs(hash, syntax);
 }
 
 pub(crate) fn parse_python_syntax(source: &str) -> Option<tree_sitter::Tree> {
@@ -67,20 +74,30 @@ pub(crate) fn declaration_source_type(path: &Path) -> Option<Dialect> {
     Dialect::from_declaration_path(path)
 }
 
-// Compatibility bridge for changed-symbol and compiler-backed callers of the
-// original outline API. Declaration paths themselves always select a dialect.
-fn extract_projected<'e>(
-    source: &str,
-    syntax: Option<Dialect>,
-    collect_spans: bool,
-    emit: Option<&'e mut EmitOutline<'e>>,
-) -> Declarations {
-    registered::extract(
-        source,
-        syntax.unwrap_or_else(Dialect::python),
-        collect_spans,
-        emit,
-    )
+#[derive(Debug)]
+pub(crate) enum OutlineError {
+    Unavailable(provider::Unavailable),
+    InvalidSource,
+}
+
+impl OutlineError {
+    pub(crate) fn reason(&self) -> &'static str {
+        match self {
+            Self::Unavailable(_) => "declaration registration unavailable",
+            Self::InvalidSource => "unparsable outline source",
+        }
+    }
+}
+
+impl std::fmt::Display for OutlineError {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Unavailable(error) => {
+                write!(out, "declaration registration unavailable: {error}")
+            }
+            Self::InvalidSource => out.write_str(self.reason()),
+        }
+    }
 }
 
 fn extract_source(source: &str, syntax: Dialect, collect_spans: bool) -> Declarations {
@@ -89,10 +106,21 @@ fn extract_source(source: &str, syntax: Dialect, collect_spans: bool) -> Declara
 
 pub(crate) fn outline<'s>(
     source: &'s str,
-    syntax: Option<Dialect>,
+    syntax: Dialect,
     emit: &'s mut EmitOutline<'s>,
-) -> Option<()> {
-    extract_projected(source, syntax, false, Some(emit)).map(|_| ())
+) -> Result<(), OutlineError> {
+    provider::ready(syntax).map_err(OutlineError::Unavailable)?;
+    registered::extract(source, syntax, false, Some(emit))
+        .map(|_| ())
+        .ok_or(OutlineError::InvalidSource)
+}
+
+pub(crate) fn changed_source_type(path: &Path) -> Option<Dialect> {
+    catalogue::select_for(path, catalogue::Operation::ChangedSymbols)
+}
+
+pub(crate) fn prepared_csharp_source_type(path: &Path) -> Option<Dialect> {
+    catalogue::select_for(path, catalogue::Operation::PreparedCsharp)
 }
 
 /// Live evidence from one literal file, within the existing extractor's scope.
@@ -139,6 +167,9 @@ pub(crate) fn lookup(root: &Path, path: &Path, name: &str) -> Lookup {
     let Some(source) = read_source(root, path) else {
         return unresolved("source unavailable");
     };
+    if provider::ready(syntax).is_err() {
+        return unresolved("declaration registration unavailable");
+    }
     // Always parse, even for an absent name: invalid syntax cannot prove a miss.
     let Some(records) = extract_source(&source, syntax, true) else {
         return unresolved("unparsable declaration source");
@@ -191,8 +222,11 @@ pub(crate) fn lookup(root: &Path, path: &Path, name: &str) -> Lookup {
 }
 
 pub(crate) fn populate(index: &crate::index::Index, source: &str, syntax: Dialect) {
+    if provider::ready(syntax).is_err() {
+        return;
+    }
     index.write(
-        &index.key(Some(syntax), source),
+        &index.declaration_key(syntax, source),
         &extract_source(source, syntax, true),
     );
 }
@@ -208,7 +242,10 @@ pub(crate) fn prepare_record(
     source: &str,
     syntax: Dialect,
 ) -> PrepareRecord {
-    let key = index.key(Some(syntax), source);
+    if provider::ready(syntax).is_err() {
+        return PrepareRecord::Unprepared;
+    }
+    let key = index.declaration_key(syntax, source);
     match index.read::<Declarations>(&key) {
         Some(Some(_)) => PrepareRecord::Reused,
         Some(None) => PrepareRecord::Unprepared,
@@ -271,7 +308,13 @@ pub(crate) fn search(
             result.partial = true;
             continue;
         };
-        let entry = index.as_ref().map(|db| (db, db.key(Some(syntax), &source)));
+        if provider::ready(syntax).is_err() {
+            result.partial = true;
+            continue;
+        }
+        let entry = index
+            .as_ref()
+            .map(|db| (db, db.declaration_key(syntax, &source)));
         let cached = entry.as_ref().and_then(|(db, key)| db.read(key));
         let populate = enabled && cached.is_none();
         let records = if let Some(records) = cached {
@@ -523,9 +566,9 @@ mod tests {
     fn shared_projection_keeps_module_scope_and_lookup_bounds() {
         let source = "declare function ambient(): void;\nexport class C { @mark method() {} \"quoted\"() {} [key]() {} }\nfunction top() { function nested() {} }";
         let mut rows = Vec::new();
-        let records = extract_projected(
+        let records = registered::extract(
             source,
-            Some(Dialect::ts()),
+            Dialect::ts(),
             true,
             Some(&mut |name, kind, parent, span| {
                 rows.push((

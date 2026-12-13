@@ -1,5 +1,70 @@
 use super::*;
 
+struct PrivateTestDir(std::path::PathBuf);
+
+impl PrivateTestDir {
+    fn new(label: &str) -> Self {
+        static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let sequence = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let parent = std::env::temp_dir().canonicalize().unwrap();
+        Self::create(parent.join(format!(
+            "astrograph-{label}-{}-{sequence}",
+            std::process::id()
+        )))
+        .unwrap()
+    }
+
+    fn create(path: std::path::PathBuf) -> std::io::Result<Self> {
+        let mut builder = std::fs::DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        // Only a successful exclusive creation grants cleanup ownership.
+        builder.create(&path)?;
+        Ok(Self(path))
+    }
+}
+
+impl Drop for PrivateTestDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+#[test]
+fn private_test_directory_rejects_existing_entries_and_cleans_up_owned_paths() {
+    let sandbox = PrivateTestDir::new("private-directory");
+    let existing = sandbox.0.join("existing");
+    let owned = PrivateTestDir::create(existing.clone()).unwrap();
+    let sentinel = existing.join("sentinel");
+    std::fs::write(&sentinel, "keep").unwrap();
+    assert_eq!(
+        PrivateTestDir::create(existing.clone())
+            .err()
+            .unwrap()
+            .kind(),
+        std::io::ErrorKind::AlreadyExists
+    );
+    assert!(PrivateTestDir::create(sentinel.clone()).is_err());
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(
+            std::fs::metadata(&existing).unwrap().permissions().mode() & 0o777,
+            0o700
+        );
+        let link = sandbox.0.join("link");
+        std::os::unix::fs::symlink(&existing, &link).unwrap();
+        assert!(PrivateTestDir::create(link.clone()).is_err());
+        assert!(link.is_symlink());
+    }
+    assert_eq!(std::fs::read_to_string(sentinel).unwrap(), "keep");
+    drop(owned);
+    assert!(!existing.exists());
+}
+
 #[test]
 fn validate_registered_grammars_and_reject_an_invalid_query() {
     let filenames = [
@@ -15,10 +80,10 @@ fn validate_registered_grammars_and_reject_an_invalid_query() {
     let dialects =
         filenames.map(|path| Dialect::from_declaration_path(std::path::Path::new(path)).unwrap());
     for syntax in dialects {
-        assert!(registration(syntax).is_some());
+        assert!(registration(syntax).is_ok());
         assert_eq!(extract("", syntax, false, None).unwrap().len(), 0);
     }
-    assert!(Registration::new(tree_sitter_go::LANGUAGE.into(), "(unknown_node) @name").is_none());
+    assert!(Registration::new(tree_sitter_go::LANGUAGE.into(), "(unknown_node) @name").is_err());
 }
 
 #[test]
@@ -311,4 +376,77 @@ fn rust_dialect_is_distinct_and_declaration_only() {
         assert!(Dialect::from_path(path).is_none());
         assert!(Dialect::from_lexical_path(path).is_none());
     }
+}
+
+#[test]
+fn unavailable_registration_is_not_invalid_source() {
+    let fixture = PrivateTestDir::new("registration-fault");
+    let root = &fixture.0;
+    std::fs::write(root.join("source.zig"), "pub fn healthy() void {}\n").unwrap();
+    std::fs::write(root.join("healthy.rs"), "pub fn healthy() {}\n").unwrap();
+    struct ResetFault;
+    impl Drop for ResetFault {
+        fn drop(&mut self) {
+            FAIL_ZIG.set(false);
+        }
+    }
+    let _reset = ResetFault;
+    FAIL_ZIG.set(true);
+    let result =
+        crate::file_outline::outline(root, std::path::Path::new("source.zig"), 100, None, false);
+    assert_eq!(result.status, "unavailable");
+    assert_eq!(result.reason, Some("declaration registration unavailable"));
+    assert_eq!(result.entry_count, None);
+    let lookup = serde_json::to_value(crate::declarations::lookup(
+        root,
+        std::path::Path::new("source.zig"),
+        "healthy",
+    ))
+    .unwrap();
+    assert_eq!(lookup["source_coverage"], "partial");
+    assert_eq!(lookup["reason"], "declaration registration unavailable");
+    assert!(lookup.get("match_count").is_none());
+    let directory = crate::file_outline::outline_directory(
+        root,
+        std::path::Path::new("."),
+        100,
+        None,
+        false,
+        crate::file_outline::DirectoryView::Declarations,
+    );
+    assert_eq!(directory.source_coverage, "partial");
+    assert_eq!(directory.entries.len(), 1);
+    for mode in [
+        crate::declarations::SearchMode::Exact,
+        crate::declarations::SearchMode::Ranked,
+        crate::declarations::SearchMode::Selections,
+    ] {
+        let mut warmup = crate::search::Warmup::default();
+        let result =
+            crate::declarations::search(root, "healthy", 10, None, mode, &mut warmup).unwrap();
+        assert!(result.partial);
+        assert_eq!(result.hits.len(), 1);
+        assert_eq!(result.hits[0].path, std::path::Path::new("healthy.rs"));
+    }
+    assert!(extract("", Dialect::zig(), true, None).is_none());
+    assert_eq!(extract("", Dialect::rust(), true, None).unwrap().len(), 0);
+    FAIL_ZIG.set(false);
+    let repaired =
+        crate::file_outline::outline(root, std::path::Path::new("source.zig"), 100, None, false);
+    assert_eq!(repaired.status, "resolved");
+    assert_eq!(repaired.entries.len(), 1);
+    assert!(extract("fn broken(", Dialect::zig(), true, None).is_none());
+    assert_eq!(extract("", Dialect::zig(), true, None).unwrap().len(), 0);
+}
+
+#[test]
+fn unrelated_lexical_request_does_not_acquire_a_grammar() {
+    let fixture = PrivateTestDir::new("lexical-provider");
+    let root = &fixture.0;
+    std::fs::write(root.join("notes.rs"), "fn needle() {}\n").unwrap();
+    super::super::provider::LOADS.with_borrow_mut(Vec::clear);
+    let mut warmup = crate::search::Warmup::default();
+    let result = crate::search::search(root, "needle", 10, None, &mut warmup).unwrap();
+    assert_eq!(result.hits.len(), 1);
+    super::super::provider::LOADS.with_borrow(|loads| assert!(loads.is_empty()));
 }
