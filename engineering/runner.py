@@ -107,6 +107,63 @@ def validate_selection_task(task):
         validate_candidate_evidence(task["candidate_evidence"], ids)
 
 
+def replay_checklist_sections(text):
+    """Find plain heading anchors outside fenced blocks and comments."""
+    fence = ""
+    comment = False
+    for line in text.splitlines():
+        if comment:
+            comment = "-->" not in line
+            continue
+        marker = re.fullmatch(r" {0,3}(`{3,}|~{3,})(.*)", line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not marker[2].strip():
+                fence = ""
+            continue
+        if marker:
+            fence = marker[1]
+            continue
+        if "<!--" in line:
+            comment = "-->" not in line.split("<!--", 1)[1]
+            continue
+        heading = re.fullmatch(r" {0,3}(#{1,6}) ([A-Za-z0-9]+(?: [A-Za-z0-9]+)*) *", line)
+        if heading:
+            yield heading[1], heading[2].lower().replace(" ", "-")
+
+
+def pinned_merged_replay(contract, base):
+    if "merged_replay" not in contract:
+        return None
+    pointer = contract["merged_replay"]
+    checked(isinstance(pointer, dict) and set(pointer) == {"checklist", "section"},
+            "merged_replay requires checklist and section.")
+    checklist, section = pointer["checklist"], pointer["section"]
+    checked(isinstance(checklist, str)
+            and re.fullmatch(r"openspec/(?:[A-Za-z0-9][A-Za-z0-9._-]*/)+tasks\.md", checklist)
+            and isinstance(contract.get("specs"), list) and checklist in contract["specs"],
+            "merged_replay checklist must be a pinned OpenSpec tasks.md path.")
+    checked(isinstance(section, str) and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", section),
+            "merged_replay section must be a lowercase hyphen-separated anchor.")
+    checked(isinstance(base, str) and re.fullmatch(r"[0-9a-f]{40}", base),
+            "Pinned merged replay checklist revision is unavailable.")
+    message = f"Pinned merged replay checklist {checklist} is unreadable at {base}."
+    git_env = dict(os.environ, GIT_NO_LAZY_FETCH="1")
+    try:
+        entry = subprocess.check_output(
+            ["git", "ls-tree", base, "--", ":(literal)" + checklist],
+            encoding="utf-8", stderr=subprocess.DEVNULL, env=git_env)
+        parts = entry.partition("\t")[0].split()
+        checked(len(parts) == 3 and parts[0] in ("100644", "100755") and parts[1] == "blob", message)
+        text = subprocess.check_output(
+            ["git", "cat-file", "blob", parts[2]], encoding="utf-8", stderr=subprocess.DEVNULL, env=git_env)
+    except (OSError, UnicodeError, subprocess.SubprocessError) as exc:
+        raise ValueError(message) from exc
+    checked("\0" not in text, message)
+    checked([level for level, anchor in replay_checklist_sections(text) if anchor == section] == ["##"],
+            f"merged_replay section {section} must identify exactly one plain level-two heading in {checklist}.")
+    return pointer
+
+
 def selection_rows(base, completed, abandoned, active, requested):
     checked(base and re.fullmatch(r"[0-9a-f]{40}", base), "Pass the full approved contract commit with --base.")
     checked(git("rev-parse", base + "^{commit}") == base, "Invalid contract revision.")
@@ -124,6 +181,7 @@ def selection_rows(base, completed, abandoned, active, requested):
         elif task["status"] != "approved":
             row.update(reason="unapproved-task", status=task["status"], next_action="owner approval required")
         else:
+            pinned_merged_replay(task, base)
             blockers = []
             for dependency in task["depends_on"]:
                 name, _, outcome = dependency.partition("@")
@@ -1356,7 +1414,10 @@ def diagnose_claim(state, identity, args, integrated):
     if phase == "abandoned":
         return guidance("abandoned", "inspect the archive or select another task", authorization=state.get("authorization"))
     if state.get("id") in integrated:
-        return guidance("integrated", "select another task", evidence=integrated[state["id"]])
+        receipt = integrated[state["id"]]
+        if "merged_replay" in state.get("contract", {}):
+            return diagnose_merged_replay(state, receipt)
+        return guidance("integrated", "select another task", evidence=receipt)
     for row in state["attempts"]:
         if row["outcome"] == "interrupted-or-running":
             return diagnose_interrupted_attempt(row)
@@ -1368,6 +1429,34 @@ def diagnose_claim(state, identity, args, integrated):
                 return diagnose_successor(state, args.pr, attempt["reason"])
         return diagnose_integration(state, args.pr)
     return diagnose_attempt(state, identity, phase, args.role)
+
+
+def diagnose_merged_replay(state, receipt):
+    archived_receipts = state.get("integrated")
+    archived = archived_receipts.get(state["id"]) if isinstance(archived_receipts, dict) else None
+    candidate = state.get("candidate")
+    if not isinstance(archived, dict):
+        status = "receipt-unavailable"
+    elif not isinstance(candidate, str) or not re.fullmatch(r"[0-9a-f]{40}", candidate) \
+            or archived.get("candidate") != candidate:
+        status = "stale-candidate"
+    elif archived != receipt:
+        status = "receipt-mismatch"
+    elif not isinstance(archived.get("merge_commit"), str) or not re.fullmatch(r"[0-9a-f]{40}", archived["merge_commit"]):
+        status = "merge-unavailable"
+    elif not isinstance(archived.get("pr"), str) or not archived["pr"].strip():
+        status = "receipt-unavailable"
+    else:
+        base = state.get("base")
+        try:
+            pointer = pinned_merged_replay(state["contract"], base)
+        except ValueError as exc:
+            return guidance("integrated", "reconcile the pinned OpenSpec checklist", evidence=archived,
+                            merged_replay={"status": "checklist-unavailable"}, missing=str(exc))
+        return guidance("integrated", "consult the OpenSpec checklist and resume any open replay at the recorded merge SHA",
+                        evidence=archived, merged_replay=dict(pointer, checklist_revision=base, status="bound"))
+    return guidance("integrated", "reconcile the archived integration receipt", evidence=archived,
+                    merged_replay={"status": status})
 
 
 def diagnose_successor(state, number, exhausted):

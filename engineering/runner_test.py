@@ -91,6 +91,24 @@ class RunnerTest(unittest.TestCase):
         self.call("git", "config", "user.email", "fixture@example.invalid")
         shutil.copytree(SOURCE / "engineering", self.root / "engineering")
         shutil.copytree(SOURCE / ".codex", self.root / ".codex")
+        tasks = json.loads((self.root / "engineering/tasks.json").read_text())
+        checklists = set()
+        for task in tasks:
+            if task["status"] == "approved" and "merged_replay" in task:
+                name = task["merged_replay"]["checklist"]
+                self.assertIn(name, task["specs"])
+                checklists.add(name)
+        for name in sorted(checklists):
+            checklist = Path(name)
+            self.assertTrue(checklist.is_relative_to("openspec") and checklist.name == "tasks.md"
+                            and ".." not in checklist.parts, name)
+            source = SOURCE / checklist
+            self.assertEqual(source.resolve(strict=True), source)
+            self.assertTrue(source.is_file(), name)
+            fixture = self.root.resolve() / checklist
+            self.assertEqual(fixture.resolve(), fixture)
+            fixture.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, fixture, follow_symlinks=False)
         self.call("git", "add", ".")
         self.call("git", "-c", "core.hooksPath=/dev/null", "commit", "-qm", "contract")
         self.base = self.call("git", "rev-parse", "HEAD")
@@ -126,6 +144,176 @@ class RunnerTest(unittest.TestCase):
         result = json.loads(self.runner("diagnose", *args))
         self.assertEqual(self.diagnosis_snapshot(), before)
         return result
+
+    def merged_replay_contract(self):
+        checklist = "openspec/changes/fixture/tasks.md"
+        path = self.work / checklist
+        path.parent.mkdir(parents=True)
+        path.write_text("## Installed Replay\n\n- [ ] Read the checkout marker on the actual squash\n"
+                        "  - Owner: fixture replay owner\n  - Expected: checkout A\n")
+        return {
+            "id": "merged-replay-fixture", "status": "approved", "depends_on": [],
+            "acceptance": [{"id": "marker", "criterion": "Read the checkout marker on the candidate."}],
+            "specs": [checklist], "write_roots": ["marker.txt"],
+            "max_attempts": 2, "attempt_seconds": 5,
+            "merged_replay": {"checklist": checklist, "section": "installed-replay"},
+        }
+
+    def commit_replay_fixture(self, contract):
+        (self.work / "engineering/tasks.json").write_text(json.dumps([contract]))
+        self.call("git", "add", "engineering/tasks.json", "openspec")
+        self.call("git", "commit", "-qm", "replay checklist fixture")
+        return self.call("git", "rev-parse", "HEAD")
+
+    def test_merged_replay_selection_reads_unique_heading_at_pinned_base(self):
+        task = self.merged_replay_contract()
+        pointer = task["merged_replay"]
+        checklist = self.work / pointer["checklist"]
+        original = checklist.read_text()
+        base = self.commit_replay_fixture(task)
+        checklist.write_text("## Different Heading\n")
+        self.assertEqual(json.loads(self.runner("next", "--base", base)), task)
+        malformed = (
+            (dict(pointer, checklist="openspec/changes/../fixture/tasks.md"), task["specs"], original),
+            (dict(pointer, checklist="/openspec/tasks.md"), task["specs"], original),
+            (pointer, [], original),
+            (dict(pointer, section="Installed Replay"), task["specs"], original),
+            (pointer, task["specs"], "## Different Heading\n"),
+            (pointer, task["specs"], original + "\n## Installed replay\n"),
+            (pointer, task["specs"], original + "\n ## Installed replay\n"),
+            (pointer, task["specs"], "### Installed Replay\n\n" + original),
+            (pointer, task["specs"], "```markdown\n## Installed Replay\n```\n"),
+            (pointer, task["specs"], "<!--\n## Installed Replay\n-->\n"),
+        )
+        for value, specs, contents in malformed:
+            with self.subTest(pointer=value, specs=specs, contents=contents):
+                checklist.write_text(contents)
+                base = self.commit_replay_fixture(dict(task, merged_replay=value, specs=specs))
+                self.runner("next", "--base", base, ok=False)
+        checklist.unlink()
+        checklist.symlink_to("elsewhere")
+        base = self.commit_replay_fixture(task)
+        self.runner("next", "--base", base, ok=False)
+
+    def test_merged_replay_cold_resume_preserves_integration_and_failed_observation(self):
+        contract = self.merged_replay_contract()
+        checklist = Path(contract["merged_replay"]["checklist"])
+        base = self.commit_replay_fixture(contract)
+        self.cwd = self.root
+        self.call("git", "merge", "--ff-only", "fixture")
+        self.cwd = self.work
+        started = json.loads(self.runner("start", "--base", base))
+        claim = started["claim"]
+        self.native_script("exit 0\n")
+        self.runner("attempt")
+        (self.work / "marker.txt").write_text("checkout A\n")
+        self.call("git", "add", "marker.txt")
+        self.call("git", "commit", "-qm", "candidate marker")
+        candidate = self.call("git", "rev-parse", "HEAD")
+        self.runner("submit")
+        folder = self.root / ".git/astrograph-engineering"
+        state_path = folder / "workspaces" / started["workspace"] / "state.json"
+        state = json.loads(state_path.read_text())
+        report = Path(self.temp.name) / "independent-report.json"
+        report.write_text(json.dumps({
+            "candidate": candidate, "contract_sha256": runner.frozen_contract_digest(contract),
+            "verdict": "accepted", "criteria": [
+                {"criterion_id": "marker", "status": "passed", "evidence": "Candidate returns checkout A."}],
+        }))
+        state["attempts"].append({"role": "verifier", "revision": candidate, "outcome": "exited",
+                                  "report": str(report), "review_sha256": hashlib.sha256(report.read_bytes()).hexdigest()})
+        state_path.write_text(json.dumps(state))
+        self.cwd = self.root
+        self.call("git", "merge", "--squash", "fixture")
+        self.call("git", "commit", "-qm", "actual squash")
+        merge = self.call("git", "rev-parse", "HEAD")
+        self.assertNotEqual(merge, candidate)
+        self.assertNotIn(merge, (self.root / checklist).read_text())
+
+        pr = {"state": "MERGED", "baseRefName": "main", "headRefOid": candidate,
+              "url": "https://github.com/mortenbroesby/astrograph/pull/7", "mergeCommit": {"oid": merge}}
+        ordinary_check_output = subprocess.check_output
+
+        def hosting_or_git(argv, **kwargs):
+            if argv[:3] == ["gh", "pr", "view"]:
+                return json.dumps(pr)
+            if argv[:3] == ["gh", "repo", "view"]:
+                return "main"
+            return ordinary_check_output(argv, **kwargs)
+
+        with contextlib.chdir(self.work), patch.object(sys, "argv", ["runner", "integrate", "7"]), \
+                patch("runner.subprocess.check_output", side_effect=hosting_or_git), \
+                patch("runner.successful_ci", return_value=("ci", {}, {}, None)), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(runner.main(), 0)
+        archive = folder / (f"{contract['id']}-{candidate}.json")
+        ledger_before_replay = {path: path.read_bytes() for path in (archive, state_path, folder / "state.json")}
+        record = json.loads(archive.read_text())
+        receipt = record["integrated"][contract["id"]]
+        self.assertEqual(receipt["merge_commit"], merge)
+
+        self.call("git", "show", f"{merge}:stale-marker.txt", ok=False)
+        (self.root / checklist).write_text((self.root / checklist).read_text() +
+                                          f"  - Failed at {merge}: stale marker path was absent.\n")
+        self.call("git", "add", str(checklist))
+        self.call("git", "commit", "-qm", "record failed replay")
+        remote_workspace = Path(self.temp.name) / "resume"
+        self.call("git", "worktree", "add", "-qb", "fresh-resume", str(remote_workspace))
+        self.cwd = remote_workspace
+        resumed = self.diagnose("--claim", claim)
+        self.assertEqual(resumed["reason"], "integrated")
+        self.assertEqual(resumed["owner"], record["owner"])
+        self.assertEqual(resumed["evidence"], receipt)
+        self.assertEqual(resumed["merged_replay"], {
+            **contract["merged_replay"], "checklist_revision": base, "status": "bound",
+        })
+        self.assertIn("- [ ]", (remote_workspace / checklist).read_text())
+        self.assertIn("Failed at " + merge, (remote_workspace / checklist).read_text())
+        self.assertEqual(self.call("git", "show", f"{merge}:marker.txt"), "checkout A")
+        notes = (remote_workspace / checklist).read_text().replace("- [ ]", "- [x]")
+        (remote_workspace / checklist).write_text(notes + f"  - Passed at {merge}: checkout A.\n")
+        self.assertEqual(self.diagnose("--claim", claim), resumed)
+        self.assertIn("Failed at " + merge, (remote_workspace / checklist).read_text())
+        self.assertEqual({path: path.read_bytes() for path in ledger_before_replay}, ledger_before_replay)
+
+        archived_checklist = Path("openspec/changes/archive/fixture/tasks.md")
+        (remote_workspace / archived_checklist).parent.mkdir(parents=True)
+        self.call("git", "mv", str(checklist), str(archived_checklist))
+        self.call("git", "add", str(archived_checklist))
+        self.call("git", "commit", "-qm", "archive completed checklist")
+        newer = self.call("git", "rev-parse", "HEAD")
+        row = self.diagnose("--base", newer, "--task", contract["id"])["tasks"][0]
+        self.assertEqual((row["reason"], row["evidence"]), ("integrated", receipt))
+        self.assertEqual(self.diagnose("--claim", claim), resumed)
+
+        def set_receipt(path, replacement):
+            value = json.loads(path.read_text())
+            value["integrated"][contract["id"]] = replacement
+            path.write_text(json.dumps(value))
+
+        for replacement, status in (
+                (dict(receipt, candidate=base), "stale-candidate"),
+                ({key: value for key, value in receipt.items() if key != "merge_commit"}, "merge-unavailable"),
+                (dict(receipt, merge_commit="short"), "merge-unavailable")):
+            with self.subTest(status=status, receipt=replacement):
+                for path in (archive, state_path):
+                    set_receipt(path, replacement)
+                view = self.diagnose("--claim", claim)
+                self.assertEqual(view["merged_replay"], {"status": status})
+                self.assertEqual(view["next_action"], "reconcile the archived integration receipt")
+        state_path.write_bytes(ledger_before_replay[state_path])
+        set_receipt(archive, dict(receipt, ci="different from the registry"))
+        view = self.diagnose("--claim", claim)
+        self.assertEqual(view["merged_replay"], {"status": "receipt-mismatch"})
+        archive.write_text(json.dumps(dict(record, base="f" * 40)))
+        view = self.diagnose("--claim", claim)
+        self.assertEqual(view["merged_replay"], {"status": "checklist-unavailable"})
+        legacy = dict(contract)
+        legacy.pop("merged_replay")
+        archive.write_text(json.dumps(dict(record, contract=legacy)))
+        view = self.diagnose("--claim", claim)
+        self.assertEqual(view["next_action"], "select another task")
+        self.assertNotIn("merged_replay", view)
 
     def test_diagnosis_idle_selection(self):
         # Previously the operator only received the generic rejection from next.
