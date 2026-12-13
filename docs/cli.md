@@ -1,34 +1,34 @@
 # CLI command reference
 
-Run `astrograph --version` to print the installed version. `search`, `occurrences`, `follow-import` and `--help` are available from npm 2.1.0 on macOS, or in a [current source build](development.md). npm 2.0.0 supports only `--version` and `serve --root ABS`.
+Run `astrograph --version` to print the installed version. The commands below are available from npm 2.2.0 on macOS and from a [current source build](development.md). npm 2.1.0 includes `search`, `occurrences` and `follow-import`. npm 2.0.0 supports only `--version` and `serve --root ABS`.
 
 | Command | Arguments and result |
 | --- | --- |
-| `astrograph search QUERY` | Search the checkout for keywords or identifiers. Quote a query containing spaces. Use `--mode declarations` for an exact registered JavaScript, TypeScript, C# or Python declared name, or `--mode symbols` to rank partial names in that declaration scope (current source build). |
+| `astrograph search QUERY` | Search the checkout for keywords or identifiers. Quote a query containing spaces. Use `--mode declarations` for an exact registered JavaScript, TypeScript, C# or Python declared name, or `--mode symbols` to rank partial names in that declaration scope. |
 | `astrograph prepare-index` | Prepare the bounded current JavaScript, TypeScript, C# and Python declaration cache for one checkout. Reports `written`, `reused`, `unprepared`, and complete or partial coverage. |
 | `astrograph reset-index` | Invalidate reusable records for one current prepared checkout. Reports `reset`, `stale`, or `unavailable`. Run `prepare-index` afterward to rebuild declarations. |
 | `astrograph list-prepared` | List explicitly prepared local checkout roots from the private cache after a restart. Results are deterministic and bounded. Unavailable or incomplete roots remain visible with their status. The command lists the configured cache independently of any supplied checkout root. |
 | `astrograph occurrences PATH SYMBOL` | Find case-sensitive literal matches for `SYMBOL` in the file at `PATH`, relative to the checkout root. |
 | `astrograph follow-import PATH NAME` | Resolve a local TypeScript import in `PATH`. Use the name bound in that file, including its alias if it has one. A resolved result includes the import and destination. One supported explicit relative TypeScript re-export also returns its exact intermediate source. An unresolved result includes a reason. |
-| `astrograph find-declaration PATH NAME` | Find a case-sensitive declared source name in one literal JavaScript, TypeScript, C# or Python path. Available in a [current source build](development.md). |
-| `astrograph find-call-impact TARGET` | Discover upstream callers within two verified JS/TS calls of one current function symbol ID. Available in a [current source build](development.md). |
+| `astrograph find-declaration PATH NAME` | Find a case-sensitive declared source name in one literal JavaScript, TypeScript, C# or Python path. |
+| `astrograph find-call-impact TARGET` | Discover upstream callers within two verified JS/TS calls of one current function symbol ID. |
 | `astrograph compare-change-impact` | Compare all changed named JS/TS functions between one pinned local `HEAD` and the active checkout, including bounded verified routes for each available version. |
-| `astrograph direct-callees SYMBOL` | Discover verified direct callees of a current function symbol ID, including exact call-site and destination evidence. Resolved callee rows may include a `selection`; pass it verbatim to continue through that exact declaration. For an exact declaration selection, pass the `member_target.symbol_id` returned by `read-source`. Available in a [current source build](development.md). |
-| `astrograph trace-call-path SOURCE TARGET` | Trace a shortest verified JS/TS call path between function symbol IDs. Available in a [current source build](development.md). |
-| `astrograph compare-call-chain PATH ENTRY` | Compare one verified same-file, relative-import or local workspace export call chain between committed `HEAD` and current bytes, reporting exact added, removed and unambiguous redirected links. Available in a [current source build](development.md). |
+| `astrograph direct-callees SYMBOL` | Discover verified direct callees of a current function symbol ID, including exact call-site and destination evidence. Resolved callee rows may include a `selection`; pass it verbatim to continue through that exact declaration. For an exact declaration selection, pass the `member_target.symbol_id` returned by `read-source`. |
+| `astrograph trace-call-path SOURCE TARGET` | Trace a shortest verified JS/TS call path between function symbol IDs. |
+| `astrograph compare-call-chain PATH ENTRY` | Compare one verified same-file, relative-import or local workspace export call chain between committed `HEAD` and current bytes, reporting exact added, removed and unambiguous redirected links. |
 | `astrograph changed-symbols PATH` | Compare supported TypeScript and Python functions and direct Python methods in one tracked file between committed `HEAD` and current bytes. Reports exact versioned declaration evidence and bounded omissions. |
-| `astrograph find-references PATH NAME` | Find verified identifier uses of a current named JS/TS function and directly resolved relative named imports. Available in a [current source build](development.md). |
-| `astrograph find-module-importers PATH` | Find bounded direct ESM named import statements resolving relatively or through a verified local workspace export to the current checkout-relative module at `PATH`, including unused bindings and exact import/manifest evidence. Available in a [current source build](development.md). |
-| `astrograph outline-file PATH` | Browse declarations in a known JS/TS, C# or Python file. Available in a [current source build](development.md). |
-| `astrograph outline-directory PATH` | Browse declarations under a directory. Use `.` for the checkout root. Available in a [current source build](development.md). |
-| `astrograph read-source PATH FIRST LAST [--include GLOB]` | Read exact source at one-based inclusive lines `FIRST` to `LAST` in a checkout-relative file. An explicit `--include` uses the lexical search glob to open additional text formats such as Markdown; ignore and symlink rules still apply. Available in a [current source build](development.md). |
+| `astrograph find-references PATH NAME` | Find verified identifier uses of a current named JS/TS function and directly resolved relative named imports. |
+| `astrograph find-module-importers PATH` | Find bounded direct ESM named import statements resolving relatively or through a verified local workspace export to the current checkout-relative module at `PATH`, including unused bindings and exact import/manifest evidence. |
+| `astrograph outline-file PATH` | Browse declarations in a known JS/TS, C# or Python file. |
+| `astrograph outline-directory PATH` | Browse declarations under a directory. Use `.` for the checkout root. |
+| `astrograph read-source PATH FIRST LAST [--include GLOB]` | Read exact source at one-based inclusive lines `FIRST` to `LAST` in a checkout-relative file. An explicit `--include` uses the lexical search glob to open additional text formats such as Markdown; ignore and symlink rules still apply. |
 | `astrograph serve --root ABS` | Start the MCP server over standard input and output for the checkout at absolute path `ABS`. See [client setup](installation.md). |
 
 ## Try the commands
 
 Run these from the checkout you want to explore. Substitute paths and names from your own code.
 
-From npm 2.1.0 on macOS, search for a name, list its uses as text, or follow its import.
+Search for a name, list its uses as text, or follow its import.
 
 ```sh
 astrograph search calculate
@@ -36,7 +36,7 @@ astrograph occurrences src/view.ts calculate
 astrograph follow-import src/view.ts calculate
 ```
 
-With a [current source build](development.md), inspect declarations, references, calls and source lines.
+Inspect declarations, references, calls and source lines.
 
 ```sh
 astrograph outline-file src/view.ts
