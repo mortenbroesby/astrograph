@@ -6553,7 +6553,7 @@
   },
   {
     "id": "qualify-focused-typescript-tool-offer",
-    "status": "approved",
+    "status": "superseded",
     "depends_on": [
       "preserve-ranked-typescript-search-evidence"
     ],
@@ -6585,5 +6585,57 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "verify-focused-typescript-stopped-disposition",
+    "status": "approved",
+    "depends_on": [
+      "preserve-ranked-typescript-search-evidence"
+    ],
+    "allowed_outcomes": [
+      "stopped"
+    ],
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Integrate the audited stopped result of the four-slot frontend qualification",
+      "observed_gap": "The four frozen slots ran once and matched their tool offers, but every ordinary prompt failed the frozen context check. The exact predecessor verifications confirmed the stop while marking qualification-dependent rows failed under an ambiguous contract.",
+      "developer_benefit": "Preserve the audited result and the exact boundary a future frontend tool-offer qualification must resolve.",
+      "priority": "Existing frontend-first #174 and #458 priority after merged TypeScript excerpt evidence."
+    },
+    "goal": "Independently verify and integrate the stopped result of the consumed focused-tool-offer experiment, keeping ordinary grounding and the default decision open.",
+    "acceptance": [
+      "Authenticate the original independently accepted freeze, publication-before-reservation chronology, exact runtime and corpus pins, and all four unchanged one-shot reservations and terminal attempts. Verify their actual first tool offers against the frozen profiles. No replacement or additional scored launches are permitted.",
+      "Independently demonstrate that all four actual first request wrappers fail against the frozen ordinary context because of the recorded ambient instructions. Retain the rejection, hosted checks, original source isolation controls and all available per-slot usage. A stopped trial satisfies this row by proving the rejection, not by achieving valid ordinary scores.",
+      "Independently replay the retained diagnostic native-to-provider deliveries, exact current source oracles and blinded answer-digest grades, including rejection of a wrong-checkout citation. Report the stopped boundary and zero certified successes, preserve launcher defaults, and avoid ordinary grounding, savings or competitive claims from the diagnostic results."
+    ],
+    "specs": [
+      "openspec/changes/qualify-focused-typescript-tool-offer/proposal.md",
+      "openspec/changes/qualify-focused-typescript-tool-offer/design.md",
+      "openspec/changes/qualify-focused-typescript-tool-offer/tasks.md",
+      "openspec/changes/qualify-focused-typescript-tool-offer/preflight.json"
+    ],
+    "write_roots": [
+      "benchmarks/zustand-heldout/focused-tool-offer/"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800,
+    "prerequisites": {
+      "verifier": {
+        "executables": [
+          "git",
+          "python3"
+        ],
+        "readable_files": [
+          "target/replay-review/focused-ordinary-dispatch-plan.json",
+          "target/replay-review/focused-read-only-result-replay.json"
+        ]
+      }
+    },
+    "supersedes": {
+      "task": "qualify-focused-typescript-tool-offer",
+      "claim": "2bb1a54d1b8c428a923af7847d0522d2",
+      "candidate": "affbba97bea9213c5191403d9dcc41a68ecd6c9d",
+      "pr": 677
+    }
   }
 ]
