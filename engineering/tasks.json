@@ -6845,5 +6845,68 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "verify-workspace-agent-offers",
+    "status": "approved",
+    "depends_on": [
+      "qualify-workspace-repair-controls"
+    ],
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Qualify the four ordinary workspace repair launch conditions",
+      "observed_gap": "The pinned real Terra catalog exposes a different Code Mode request from the archived fallback shell profile. The six-tool jCodeMunch menu is advertised but blocked under the intended approval policy. The prepared core profile on the full surface returned real source results in the loopback prototype.",
+      "developer_benefit": "Verify that all four intended treatments can work on the same isolated retargeted checkout before reserving any scored repair attempts.",
+      "priority": "P0 prerequisite for the package-boundary coding journey in #225 and #458."
+    },
+    "goal": "Independently verify one real unscored loopback launch for each ordinary workspace repair arm, with complete requests, working tool offers, and effective isolation.",
+    "acceptance": [
+      {
+        "id": "four-first-requests",
+        "criterion": "Independently freeze the four expectations before validating. Stage the same archived retargeted workspace and ordinary repair prompt with no tool-selection guidance for shell, Astrograph MCP, Astrograph CLI, and the prepared jCodeMunch core treatment on the full surface. Pin stock Codex, the real gpt-6.1-terra catalog, code_mode_only, the 475000 effective context window, configured limits, launch settings, adapter binaries, permissions and exact source identities. Capture the actual first request of each arm at credential-free loopback. Verify the complete request including all instruction frames and complete schema definitions and placement in input.additional_tools, with no top-level tool offer."
+      },
+      {
+        "id": "effective-host-offers",
+        "criterion": "With fixed bounded loopback responses, trace actual native host execution and delivered results in each arm. Verify exact ALL_TOOLS names and descriptions including TypeScript declarations: seven shared tools in all arms, eleven additional Astrograph MCP tools in its arm and nineteen additional jCodeMunch tools in its prepared arm. Require successful real pre-edit source lookups through the respective arm and verify the current and former calculateQuote implementation paths. In the CLI arm authenticate the pinned Astrograph executable, its actual exec_command result, and its exclusive discovery. In the prepared core arm pin the isolated cache config.jsonc with tool_profile core and tool_surface full and JCODEMUNCH_TOOL_SURFACE=full. Index locally without AI summaries, charge preparation wall time and resulting index bytes, and verify search_text returns the four paths for the two callers and both implementations. Pin strict freshness and the watcher on the assigned checkout only, with no AI summaries and a 100 ms debounce. Verify the isolated watchfiles 1.3.0 dependency by version and artifact digest with no global changes. Keep approval_policy=never. Retain the six-tool menu with blocked order(list_repos) even after indexing as a failed infrastructure diagnostic. Reject disabled hosts, advertised-but-blocked pre-edit lookups and schema or inventory mismatches."
+      },
+      {
+        "id": "effective-workspace-isolation",
+        "criterion": "For every arm, prove matched usable Node and ripgrep through the effective shell. Read assigned source with ripgrep and load both consumers through ordinary Node resolution to observe public retargeted/2 and direct base/2. Stage only the assigned workspace where Node can resolve its package and ancestors. Deny sibling and peer checkout reads and writes and access to verifier-only material under the effective host and adapter profiles. Reuse the trusted workspace repair control to apply only the known active ceiling edit as the assigned checkout write. Verify the source delta, run one immediate lookup, run both Node consumers to observe public retargeted/3 and direct base/2, then run one lookup again. Bind each result to edited source, retain current, stale, unavailable and error outcomes, and record edit-to-lookup timings and measurable refresh costs independently of preparation. Do not poll, wait for a passing result, or require refresh success. Separate valid post-edit product observations from invalid launch or edit conditions. Restore and verify source bytes, recheck checkout identity and package placement, and clean up only the exclusively created disposable state. Reject ambient, runtime, binary, budget, source, permission or wrong-arm drift before qualification."
+      },
+      {
+        "id": "private-read-only-replay",
+        "criterion": "Reuse the existing preflight, repair controls and matched-study profile. Independently replay the validating captures, both post-edit observations per arm and negative controls from pinned private requests, native traces and sandbox observations with no client launch, temporary storage, provider contact or reservation. Recompute the published fingerprint verdicts and reject incomplete or tampered evidence. Retain sanitized output and CI-portable permanent tests, preserving legacy complete-request acceptance. Both capture and replay preserve the archived gate and evidence and record zero provider requests, inference, and scored reservations. A separate reviewed study plan remains required for matched scoring. The prepared comparator result establishes only the frozen treatment."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "four-first-requests": "candidate",
+        "effective-host-offers": "candidate",
+        "effective-workspace-isolation": "candidate",
+        "private-read-only-replay": "candidate"
+      },
+      "action": {
+        "step": "From a clean checkout of the exact submitted candidate, run its documented read-only replay on the independently frozen four-arm private evidence bundle under target/replay-review/workspace-agent-offers. Compare its sanitized result to the published fingerprint verdicts.",
+        "expected": "Replay exits successfully, verifies all four first requests and executable offers, reproduces the isolation results and both fixed post-edit outcomes for each arm, and reports zero provider requests, inference and scored reservations. It launches no client and writes no files."
+      },
+      "counterexample": {
+        "step": "Run the same candidate replay on the prepared wrong-arm counterexample under target/replay-review/workspace-agent-offers-wrong-arm, where a genuine shell capture is presented as the Astrograph MCP arm against the unchanged frozen arm plan.",
+        "expected": "Replay exits unsuccessfully and identifies the mismatched arm or tool offer before qualification. It launches no client, writes no files and creates no reservation."
+      }
+    },
+    "specs": [
+      "openspec/changes/verify-workspace-agent-offers/proposal.md",
+      "openspec/changes/verify-workspace-agent-offers/design.md",
+      "openspec/changes/verify-workspace-agent-offers/specs/benchmark-entrypoint/spec.md",
+      "openspec/changes/verify-workspace-agent-offers/tasks.md",
+      "benchmarks/workspace-repair/README.md"
+    ],
+    "write_roots": [
+      "benchmarks/complete-request-preflight/compare.py",
+      "benchmarks/workspace-repair/agent-offers/",
+      "tests/test_workspace_agent_offers.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]

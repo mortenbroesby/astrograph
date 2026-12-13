@@ -42,7 +42,11 @@ The [performance measurement roadmap](../engineering/backlog/238.md#performance-
 
 ## Current delivery priority
 
-All four [focused TypeScript attempts](../benchmarks/zustand-heldout/focused-tool-offer/results.md) received both source facts, but ambient instructions invalidated every first request. The smaller offer remains unqualified. Repair request validation first, then test the workspace change. The installed frontend and prepared C# replays remain useful controls while matched workflow costs are open. [Epic evidence](../openspec/changes/consolidate-tree-sitter-analysis/tasks.md)
+All four [focused TypeScript attempts](../benchmarks/zustand-heldout/focused-tool-offer/results.md) received both source facts, but ambient instructions invalidated every first request. The smaller offer remains unqualified.
+
+The [workspace controls](../benchmarks/workspace-repair/README.md) now distinguish a correct fix from one that breaks the direct consumer. Next, [verify the four offers](../openspec/changes/verify-workspace-agent-offers/tasks.md) inside the client. Require each arm to run a source lookup before comparing actual repairs, current citations and total effort.
+
+The installed frontend and prepared C# replays remain useful controls while matched workflow costs are open. [Epic evidence](../openspec/changes/consolidate-tree-sitter-analysis/tasks.md)
 
 Astrograph 2.0.0 shipped through npm and GitHub Releases. Clean public npm installations passed on Apple Silicon and Intel Macs, including stdio source retrieval. [Deployment receipt](../engineering/backlog/304.md#verified-delivery)
 
