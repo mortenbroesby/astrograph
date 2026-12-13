@@ -1808,6 +1808,8 @@ esac
 
 
 class CandidateEvidenceAdmissionTest(unittest.TestCase):
+    BASELINE = "54798104456d4537b9957acc4fa7fa3c5383ee9f"
+
     def candidate_plan(self):
         return {
             "id": "checkout-selection", "status": "approved", "depends_on": [],
@@ -1826,92 +1828,177 @@ class CandidateEvidenceAdmissionTest(unittest.TestCase):
             },
         }
 
-    def assert_admission(self, contract, rejection=None):
-        base = "a" * 40
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary).resolve()
-            common = root / ".git"
-            git_dir = common / "worktrees" / "fixture"
-            git_dir.mkdir(parents=True)
-            workspace_states = common / "astrograph-engineering" / "workspaces"
-            git_results = {
-                ("rev-parse", "--show-toplevel"): str(root),
-                ("rev-parse", "--git-common-dir"): str(common),
-                ("rev-parse", "--absolute-git-dir"): str(git_dir),
-                ("rev-parse", base + "^{commit}"): base,
-                ("rev-parse", "HEAD"): base,
-                ("show", base + ":engineering/tasks.json"): json.dumps([contract]),
-                ("status", "--porcelain=v1", "--untracked-files=all"): "",
-                ("symbolic-ref", "--short", "HEAD"): "fixture",
-            }
-            with patch("runner.git", side_effect=lambda *args: git_results[args]):
-                for action in ("next", "start"):
-                    argv = ["runner", action, "--base", base, "--task", contract["id"]]
-                    with self.subTest(action=action), patch.object(sys, "argv", argv), \
-                            contextlib.redirect_stdout(io.StringIO()) as output:
-                        if rejection:
-                            with self.assertRaisesRegex(ValueError, rejection):
-                                runner.main()
-                            self.assertEqual(list(workspace_states.glob("*/state.json")), [])
-                        else:
-                            self.assertEqual(runner.main(), 0)
-                            result = json.loads(output.getvalue())
-                            if action == "next":
-                                self.assertEqual(result, contract)
-                                self.assertEqual(list(workspace_states.glob("*/state.json")), [])
-                            else:
-                                [state_path] = workspace_states.glob("*/state.json")
-                                state = json.loads(state_path.read_text())
-                                self.assertEqual(state["contract"], contract)
-                                self.assertEqual(state["phase"], "implementing")
-                                self.assertEqual(state["attempts"], [])
+    def assert_invalid_declaration(self, contract, rejection):
+        with self.assertRaisesRegex(ValueError, rejection):
+            runner.validate_selection_task(contract)
 
     def test_candidate_evidence_admission_rejects_historical_circular_plans(self):
-        # These are the frozen acceptance rows preserved by the successors to #654 and #660.
-        original_rows = {
-            654: "Before integration, independently verify the exact locked candidate on both adapters with the "
-                 "prepared replay. Once integrated, repeat the locked installed replay and record it in the existing "
-                 "OpenSpec delivery checklist.",
-            660: "Verify independently on the exact candidate and replay the installed merged build. Keep scoped "
-                 "invalidation, MCP-only inventory and direct GitHub URL intake visible in the existing parity records.",
-        }
-        for pr, criterion in original_rows.items():
+        # Replay the frozen acceptance text preserved by each successor on the approved base.
+        original = json.loads(subprocess.check_output([
+            "git", "show", f"{self.BASELINE}:engineering/tasks.json"], cwd=SOURCE))
+        for pr in (654, 660):
+            prior = next(task["supersedes"]["task"] for task in original
+                         if task.get("supersedes", {}).get("pr") == pr)
+            criterion = next(task["acceptance"][-1] for task in original if task["id"] == prior)
             with self.subTest(pr=pr):
                 task = self.candidate_plan()
+                task["id"] = prior
                 row = f"installed-replay-{pr}"
                 task["acceptance"][0] = {"id": row, "criterion": criterion}
                 task["candidate_evidence"]["proof_sources"] = {row: "actual-squash", "stale-root": "candidate"}
-                self.assert_admission(task, f"{row}.*actual-squash.*OpenSpec")
+                self.assert_linked_admission(task, baseline=True)
+                self.assert_linked_admission(task, rejection=f"{row}.*actual-squash.*OpenSpec")
+
+    def assert_linked_admission(self, contract, *, baseline=False, rejection=None):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            repo = root / "repo"
+            repo.mkdir()
+            linked = root / "linked"
+            env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+            env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+
+            def git(*args):
+                return subprocess.check_output(["git", "-c", "core.hooksPath=" + os.devnull,
+                                                *args], cwd=repo, env=env, timeout=20)
+
+            git("init", "-q", "-b", "main")
+            (repo / "engineering").mkdir()
+            (repo / "engineering/tasks.json").write_text(json.dumps([contract]))
+            git("add", ".")
+            git("-c", "user.name=Replay", "-c", "user.email=replay@example.invalid",
+                "commit", "-qm", "freeze candidate evidence")
+            base = git("rev-parse", "HEAD").decode().strip()
+            git("worktree", "add", "-qb", "delivery", str(linked))
+
+            script = Path(runner.__file__).resolve()
+            if baseline:
+                script = root / "baseline-runner.py"
+                script.write_bytes(subprocess.check_output([
+                    "git", "show", f"{self.BASELINE}:engineering/runner.py"], cwd=SOURCE))
+            command = [sys.executable, "-I", "-B", str(script)]
+            states = repo / ".git/astrograph-engineering/workspaces"
+            for action in ("next", "start"):
+                result = subprocess.run([*command, action, "--base", base, "--task", contract["id"]],
+                                        cwd=linked, env=env, capture_output=True, text=True, timeout=20)
+                current = subprocess.check_output([*command, "status"], cwd=linked, env=env, timeout=20)
+                self.assert_selection_result(result, json.loads(current), states, contract, action, rejection)
+
+    def assert_selection_result(self, result, status, states, contract, action, rejection):
+        with self.subTest(action=action, rejection=rejection):
+            self.assertEqual(status.get("attempts", []), [])
+            if rejection:
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertRegex(result.stderr, rejection)
+            else:
+                self.assertEqual(result.returncode, 0, result.stderr)
+                selected = json.loads(result.stdout)
+                self.assertEqual(selected if action == "next" else selected["contract"], contract)
+            if action == "start" and rejection is None:
+                [state_path] = states.glob("*/state.json")
+                self.assertEqual(json.loads(state_path.read_bytes())["contract"], contract)
+                self.assertEqual(status["phase"], "implementing")
+                self.assertEqual([claim["id"] for claim in status["active_claims"]], [contract["id"]])
+            else:
+                self.assertEqual(status["phase"], "idle")
+                self.assertEqual(status["active_claims"], [])
+                self.assertEqual(list(states.glob("*/state.json")), [])
 
     def test_candidate_evidence_admission_preserves_candidate_and_legacy_plans(self):
         task = self.candidate_plan()
-        self.assert_admission(task)
+        self.assert_linked_admission(task)
         del task["candidate_evidence"]
-        self.assert_admission(task)
+        self.assert_linked_admission(task)
         task["acceptance"] = [row["criterion"] for row in task["acceptance"]]
-        self.assert_admission(task)
+        self.assert_linked_admission(task)
+
+    def test_existing_receipts_match_pinned_controller(self):
+        baseline = {}
+        code = subprocess.check_output([
+            "git", "show", f"{self.BASELINE}:engineering/runner.py"], cwd=SOURCE)
+        exec(compile(code, "baseline-runner.py", "exec"), baseline)
+        for stable in (False, True):
+            contract = self.candidate_plan()
+            del contract["candidate_evidence"]
+            if not stable:
+                contract["acceptance"] = [row["criterion"] for row in contract["acceptance"]]
+            state = {"candidate": "a" * 40, "contract": contract}
+            key = "criterion_id" if stable else "criterion"
+            receipt = {"candidate": state["candidate"], "verdict": "accepted", "criteria": [
+                {key: row["id"] if stable else row, "status": "passed", "evidence": "observed"}
+                for row in contract["acceptance"]]}
+            if stable:
+                receipt["contract_sha256"] = runner.frozen_contract_digest(contract)
+            with tempfile.TemporaryDirectory() as temporary:
+                report = Path(temporary) / "review.json"
+                report.write_text(json.dumps(receipt))
+                self.assertEqual(baseline["accepted_review"](report, state), runner.accepted_review(report, state))
+                receipt["criteria"].pop()
+                report.write_text(json.dumps(receipt))
+                for accept in (baseline["accepted_review"], runner.accepted_review):
+                    with self.assertRaises(ValueError):
+                        accept(report, state)
+
+    def test_candidate_evidence_action_reads_selected_root_and_refuses_replacement(self):
+        subprocess.run(["cargo", "build", "--locked"], cwd=SOURCE, check=True)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            installed = root / "bin/astrograph"
+            installed.parent.mkdir()
+            shutil.copy2(SOURCE / "target/debug/astrograph", installed)
+            cache = root / "cache"
+            cache.mkdir(mode=0o700)
+            env = dict(os.environ, ASTROGRAPH_CACHE_DIR=str(cache), ASTROGRAPH_NO_CACHE="0")
+
+            def execute(*args):
+                return json.loads(subprocess.check_output([installed, *args], cwd=root, env=env, timeout=20))
+
+            checkout = root / "a/checkout"
+            sibling = root / "b/checkout"
+            for path, label in ((checkout, "original A"), (sibling, "sibling B")):
+                path.mkdir(parents=True)
+                (path / "marker.ts").write_text(f'export const marker = "{label}";\n')
+                self.assertEqual(execute("prepare-index", "--root", path)["inventory"], "recorded")
+
+            current = b'export const marker = "current A";\n'
+            (checkout / "marker.ts").write_bytes(current)
+            choices = {row["root"]: row for row in execute("list-prepared")["roots"]}
+            self.assertEqual(set(choices), {str(checkout), str(sibling)})
+            selected = choices[str(checkout)]
+            self.assertTrue(selected["selectable"], selected)
+            read = execute("read-source", "marker.ts", "1", "1", "--root", selected["root"])
+            self.assertEqual(read, dict(status="current", path="marker.ts", start_line=1, end_line=1,
+                                        start_byte=0, end_byte=len(current), excerpt=current.decode()))
+
+            checkout.rename(root / "original")
+            checkout.mkdir()
+            (checkout / "marker.ts").write_text('export const marker = "replacement";\n')
+            choices = {row["root"]: row for row in execute("list-prepared")["roots"]}
+            stale = choices[selected["root"]]
+            self.assertEqual((stale["status"], stale["selectable"]), ("unavailable", False), stale)
+            self.assertTrue(choices[str(sibling)]["selectable"], choices)
 
     def test_candidate_evidence_admission_rejects_incomplete_declarations(self):
         task = self.candidate_plan()
         plan = task["candidate_evidence"]
-        self.assert_admission(dict(task, candidate_evidence=None), "candidate_evidence")
+        self.assert_invalid_declaration(dict(task, candidate_evidence=None), "candidate_evidence")
         legacy = [row["criterion"] for row in task["acceptance"]]
-        self.assert_admission(dict(task, acceptance=legacy), "stable")
+        self.assert_invalid_declaration(dict(task, acceptance=legacy), "stable")
         for key in ("action", "counterexample"):
             missing = {field: value for field, value in plan.items() if field != key}
-            self.assert_admission(dict(task, candidate_evidence=missing), f"candidate_evidence.*{key}")
+            self.assert_invalid_declaration(dict(task, candidate_evidence=missing), f"candidate_evidence.*{key}")
             for value in (None, {}, {"step": "", "expected": "available"},
                           {"step": "Select checkout A", "expected": " "}):
                 with self.subTest(field=key, value=value):
-                    self.assert_admission(dict(task, candidate_evidence=dict(plan, **{key: value})),
-                                          f"candidate_evidence.*{key}")
+                    self.assert_invalid_declaration(dict(task, candidate_evidence=dict(plan, **{key: value})),
+                                                    f"candidate_evidence.*{key}")
         for sources in ({"select-root": "candidate"},
                         dict(plan["proof_sources"], extra="candidate"),
                         {**plan["proof_sources"], "stale-root": "later"},
                         {**plan["proof_sources"], "stale-root": []}):
             with self.subTest(sources=sources):
-                self.assert_admission(dict(task, candidate_evidence=dict(plan, proof_sources=sources)),
-                                      "proof_sources")
+                self.assert_invalid_declaration(dict(task, candidate_evidence=dict(plan, proof_sources=sources)),
+                                                "proof_sources")
 
 
 class ReviewEvidenceTest(unittest.TestCase):
