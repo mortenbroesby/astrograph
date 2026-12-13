@@ -55,6 +55,22 @@ def conflicts(task, active):
                    for left in task["write_roots"] for right in active["write_roots"]))
 
 
+def stable_criterion_ids(contract):
+    rows = contract.get("acceptance")
+    checked(isinstance(rows, list), "Expected an acceptance criterion list.")
+    if all(isinstance(row, str) for row in rows):
+        return []
+    ids = []
+    for row in rows:
+        checked(isinstance(row, dict) and set(row) == {"id", "criterion"}
+                and isinstance(row["id"], str) and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", row["id"])
+                and isinstance(row["criterion"], str) and row["criterion"].strip(),
+                "Each opt-in acceptance criterion requires a stable ID and full text.")
+        ids.append(row["id"])
+    checked(len(ids) == len(set(ids)), "Duplicate acceptance criterion ID.")
+    return ids
+
+
 def validate_selection_task(task):
     checked(not task.get("required_outcomes"),
             "Encode dependency outcomes in depends_on as task@outcome.")
@@ -65,6 +81,8 @@ def validate_selection_task(task):
                 and parts[1] in ("stopped", "qualified")), "Invalid dependency outcome.")
     allowed_outcomes(task)
     prerequisites(task)
+    if "acceptance" in task:
+        stable_criterion_ids(task)
 
 
 def selection_rows(base, completed, abandoned, active, requested):
@@ -523,6 +541,11 @@ def verifier_evidence_prompt(state):
     return prompt
 
 
+def frozen_contract_digest(contract):
+    encoded = json.dumps(contract, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
 def codex_command(state, role, report):
     role_text = git("show", state["base"] + ":.codex/agents/" + role + ".toml")
     instructions = tomllib.loads(role_text)["developer_instructions"]
@@ -545,20 +568,32 @@ def codex_command(state, role, report):
                     *probe_environment_options(probe_environment()),
                     "--cd", str(Path.cwd())]
     if role == "verifier":
-        prompt += ("\nReturn exactly one criteria row for each frozen acceptance string, copied verbatim. "
-                   "Record supplemental checks and their limits within the relevant evidence field.")
-        # The provider restricts strict-schema literals. The trusted receipt
-        # check matches the original frozen criterion text after generation.
+        ids = stable_criterion_ids(state["contract"])
+        if ids:
+            identity_key = "criterion_id"
+            identity_schema = {"type": "string", "enum": ids}
+            contract_digest = frozen_contract_digest(state["contract"])
+            prompt += ("\nReturn exactly one criteria row with its criterion_id for each frozen acceptance row. "
+                       "Assess the full criterion text and return contract_sha256 " + contract_digest + ".")
+        else:
+            identity_key = "criterion"
+            # The provider restricts strict-schema literals for full criterion text.
+            identity_schema = {"type": "string"}
+            prompt += "\nReturn exactly one criteria row for each frozen acceptance string, copied verbatim."
+        prompt += " Record supplemental checks and their limits within the relevant evidence field."
         item = {"type": "object", "properties": {
-            "criterion": {"type": "string"},
+            identity_key: identity_schema,
             "status": {"type": "string", "enum": ["passed", "failed", "skipped", "unavailable", "unverified"]},
             "evidence": {"type": "string"}},
-            "required": ["criterion", "status", "evidence"], "additionalProperties": False}
+            "required": [identity_key, "status", "evidence"], "additionalProperties": False}
         schema = {"type": "object", "properties": {
             "candidate": {"type": "string", "enum": [state["candidate"]]},
             "verdict": {"type": "string", "enum": ["accepted", "rejected"]},
             "criteria": {"type": "array", "items": item}},
             "required": ["candidate", "verdict", "criteria"], "additionalProperties": False}
+        if ids:
+            schema["properties"]["contract_sha256"] = {"type": "string", "enum": [contract_digest]}
+            schema["required"].append("contract_sha256")
         names = allowed_outcomes(state["contract"])
         if names:
             schema["properties"]["outcome"] = {"type": "object", "properties": {
@@ -582,12 +617,21 @@ def accepted_review(report, state):
     raw = report.read_bytes()
     data = json.loads(raw)
     criteria = data["criteria"]
-    expected = state["contract"]["acceptance"]
+    contract = state["contract"]
     checked(data["candidate"] == state["candidate"] and data["verdict"] == "accepted",
             "Verifier rejected the candidate or reviewed a different revision.")
-    outcome = reviewed_outcome(data, state["contract"])
+    outcome = reviewed_outcome(data, contract)
+    ids = stable_criterion_ids(contract)
+    identity_key = "criterion_id" if ids else "criterion"
+    expected = ids or contract["acceptance"]
+    if ids:
+        checked(data.get("contract_sha256") == frozen_contract_digest(contract),
+                "Verifier reviewed a different frozen contract.")
+        checked(isinstance(criteria, list) and all(
+            isinstance(item, dict) and set(item) == {"criterion_id", "status", "evidence"}
+            and isinstance(item["criterion_id"], str) for item in criteria), "Invalid criterion evidence rows.")
     checked(isinstance(criteria, list) and len(criteria) == len(expected) and
-            {item["criterion"] for item in criteria} == set(expected) and
+            {item[identity_key] for item in criteria} == set(expected) and
             all(item["status"] == "passed" and isinstance(item["evidence"], str) and
                 item["evidence"].strip() for item in criteria), "Incomplete acceptance evidence.")
     return hashlib.sha256(raw).hexdigest(), outcome

@@ -1919,6 +1919,93 @@ class ReviewEvidenceTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Incomplete acceptance evidence"):
                 runner.accepted_review(report, state)
 
+    def test_stable_criterion_ids_pin_schema_and_integration_receipt(self):
+        candidate = "a" * 40
+        text = 'Use the "strict" option.\nRecord the exact result.\nCheck the wrong-file control.'
+        contract = {"id": "candidate-review", "acceptance": [
+            {"id": "startup-file", "criterion": text},
+            {"id": "source-bytes", "criterion": "Verify source bytes including æ."}]}
+        canonical = json.dumps(contract, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        state = {"base": "b" * 40, "candidate": candidate, "contract": contract,
+                 "phase": "awaiting-review"}
+        first = {"criterion_id": "startup-file", "status": "passed", "evidence": "Exact source reopened"}
+        second = {"criterion_id": "source-bytes", "status": "passed", "evidence": "Original bytes matched"}
+        receipt = {"candidate": candidate, "contract_sha256": digest,
+                   "verdict": "accepted", "criteria": [second, first]}
+        with tempfile.TemporaryDirectory() as folder, patch(
+                "runner.git", return_value='developer_instructions = "Review."'):
+            report = Path(folder) / "review.json"
+            legacy = dict(state, contract=dict(contract, acceptance=[
+                row["criterion"] for row in contract["acceptance"]]))
+            report.write_text(json.dumps({"candidate": candidate, "verdict": "accepted", "criteria": [
+                {"criterion": text.splitlines()[0], "status": "passed", "evidence": first["evidence"]},
+                {"criterion": contract["acceptance"][1]["criterion"], "status": "passed",
+                 "evidence": second["evidence"]}]}))
+            with self.assertRaisesRegex(ValueError, "Incomplete acceptance evidence"):
+                runner.accepted_review(report, legacy)
+
+            command = runner.codex_command(state, "verifier", report)
+            schema = json.loads(report.with_suffix(".schema.json").read_text())
+            properties = schema["properties"]
+            item = properties["criteria"]["items"]
+            self.assertIn(json.dumps(contract, indent=2), command[-1])
+            self.assertIn(digest, command[-1])
+            self.assertEqual(properties["candidate"], {"type": "string", "enum": [candidate]})
+            self.assertEqual(properties["contract_sha256"], {"type": "string", "enum": [digest]})
+            self.assertIn("contract_sha256", schema["required"])
+            self.assertNotIn("criterion", item["properties"])
+            self.assertEqual(item["properties"]["criterion_id"],
+                             {"type": "string", "enum": ["startup-file", "source-bytes"]})
+            self.assertIn("criterion_id", item["required"])
+
+            report.write_text(json.dumps(receipt))
+            report_digest = hashlib.sha256(report.read_bytes()).hexdigest()
+            state["attempts"] = [{"role": "verifier", "revision": candidate, "report": str(report),
+                                  "review_sha256": report_digest}]
+            self.assertEqual(runner.verified_review(state), (report_digest, None))
+            amended = dict(contract, acceptance=[
+                dict(contract["acceptance"][0], criterion="Check a different condition."),
+                contract["acceptance"][1]])
+            with self.assertRaises(ValueError):
+                runner.verified_review(dict(state, contract=amended))
+
+            controls = (
+                {"candidate": "c" * 40}, {"contract_sha256": "d" * 64}, {"verdict": "rejected"},
+                {"criteria": [first]}, {"criteria": [first, second, second]}, {"criteria": [first, first]},
+                {"criteria": [first, dict(second, criterion_id="unknown")]},
+                {"criteria": [first, dict(second, criterion=text)]},
+                *({"criteria": [first, dict(second, status=status)]}
+                  for status in ("failed", "skipped", "unavailable", "unverified")),
+                {"criteria": [first, dict(second, evidence=" ")]},
+            )
+            for changes in controls:
+                report.write_text(json.dumps(dict(receipt, **changes)))
+                with self.subTest(changes=changes), self.assertRaises(ValueError):
+                    runner.accepted_review(report, state)
+
+    def test_stable_criterion_ids_reject_malformed_contracts_before_dispatch(self):
+        row = {"id": "startup-file", "criterion": "Check the pinned startup file."}
+        with tempfile.TemporaryDirectory() as folder, patch(
+                "runner.git", return_value='developer_instructions = "Review."'):
+            report = Path(folder) / "review.json"
+            contract = {"id": "fixture", "status": "approved", "depends_on": []}
+            state = {"base": "b" * 40, "candidate": "a" * 40, "contract": contract}
+            with self.assertRaisesRegex(ValueError, "criterion"):
+                runner.codex_command(state, "verifier", report)
+            self.assertFalse(report.with_suffix(".schema.json").exists())
+            for acceptance in (None, [row, "legacy"], [row, row], [dict(row, id="")],
+                               [dict(row, criterion=" ")], [{"criterion": row["criterion"]}],
+                               [dict(row, stage="merged")]):
+                declared = dict(contract, acceptance=acceptance)
+                with self.subTest(acceptance=acceptance):
+                    with patch("runner.git", side_effect=[state["base"], json.dumps([declared])]):
+                        with self.assertRaisesRegex(ValueError, "criterion"):
+                            runner.select(state["base"], {}, {}, [], contract["id"])
+                    with self.assertRaises(ValueError):
+                        runner.codex_command(dict(state, contract=declared), "verifier", report)
+                    self.assertFalse(report.with_suffix(".schema.json").exists())
+
     def test_qualification_review_reads_one_snapshot(self):
         state = {"candidate": "abc", "contract": {"acceptance": ["qualification"],
                  "allowed_outcomes": ["stopped", "qualified"]}}
