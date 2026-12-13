@@ -7577,5 +7577,67 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 3600
+  },
+  {
+    "id": "ship-rust-declaration-runtime",
+    "status": "approved",
+    "depends_on": [
+      "ship-zig-declaration-runtime"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Production Tree-sitter runtime, Rust after Zig (#458)",
+      "observed_gap": "Agents can read Rust lines but cannot discover a named implementation by owner and select it through declaration tools. Some CLI and MCP descriptions also omit Zig.",
+      "developer_benefit": "Distinguish same-name methods in a Rust checkout and cite the current implementation after editing it.",
+      "priority": "Owner directed Rust immediately after Zig. Go remains parked."
+    },
+    "goal": "Deliver Rust declarations through the shared production engine and existing adapters. Make the supported Zig and Rust scope discoverable without widening relationship claims.",
+    "acceptance": [
+      {
+        "id": "shared-rust",
+        "criterion": "Pin a compatible offline Rust grammar. Reuse shared lazy registration, checked spans, rule traversal and cache identity including grammar and rule inputs. Keep Rust syntax exceptions in language-owned rules. Recognize file-level named functions, structs and enums, plus direct methods of simple inherent impls including generic type arguments. Carry the type name as owner without manufacturing an impl declaration. Exclude trait implementations, nested functions, inline module contents and macro-generated items. Preserve Zig and existing operation-specific visibility and unsupported controls including Go."
+      },
+      {
+        "id": "rust-journey",
+        "criterion": "Exercise actual CLI and MCP file and directory outline, exact lookup, exact and ranked search, preparation, selections and current source. Distinguish duplicate method owners, check original UTF-8 bytes and lines, compare uncached and prepared answers, reject stale selection without excerpt after a same-size edit and recover fresh source. Show partial coverage on invalid syntax and bounded omissions. Reopen an independently labelled inherent method from a pinned Astrograph checkout. Keep native evidence active and run locked checks."
+      },
+      {
+        "id": "visible-scope",
+        "criterion": "Update CLI help, MCP descriptions and documentation to describe supported Zig and Rust declarations accurately, preserving schemas and verified relationship limits. Update affected exact description assertions and unsupported-extension fixtures without relaxing them. Include MIT notices for both pinned grammars. The Zig 1.1.2 crate omits its upstream LICENSE at tree-sitter-grammars/tree-sitter-zig revision b670c8df85a1568f498aa5c8cae42f51a90473c0 (Copyright (c) 2024 Amaan Qureshi <amaanq12@gmail.com>). The Rust 0.24.2 crate includes LICENSE. No semantic Rust resolution, production Go, benchmark advantage or release claim."
+      }
+    ],
+    "specs": [
+      "openspec/changes/expand-tree-sitter-languages/proposal.md",
+      "openspec/changes/expand-tree-sitter-languages/design.md",
+      "openspec/changes/expand-tree-sitter-languages/specs/declaration-language-support/spec.md",
+      "openspec/changes/expand-tree-sitter-languages/tasks.md"
+    ],
+    "write_roots": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "LICENSE",
+      "src/file_outline.rs",
+      "src/declarations.rs",
+      "src/declarations/catalogue.rs",
+      "src/declarations/dialect.rs",
+      "src/declarations/engine.rs",
+      "src/declarations/registered.rs",
+      "src/declarations/registered/rust.rs",
+      "src/declarations/registered/rust.scm",
+      "src/declarations/registered/tests.rs",
+      "tests/test_rust_declarations.py",
+      "tests/test_file_outline.py",
+      "tests/test_zig_declarations.py",
+      "rust/tests/worktrees.py",
+      "rust/tests/stdio_contract.py",
+      "README.md",
+      "docs/zig.md",
+      "docs/rust-declarations.md",
+      "src/tools.json",
+      "docs/cli.md",
+      "src/direct_cli.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 3600
   }
 ]
