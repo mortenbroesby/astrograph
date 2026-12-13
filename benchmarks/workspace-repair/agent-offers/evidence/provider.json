@@ -1,0 +1,189 @@
+{
+  "arms": [
+    {
+      "arm": "shell",
+      "capture_failure": null,
+      "live_parity": "unverified",
+      "local_metadata": {
+        "attribution": null,
+        "message_annotations": 6,
+        "remaining_envelope_matches": true,
+        "unknown": [
+          "mcp_attribution"
+        ],
+        "workspace_matches": true
+      },
+      "loopback_requests": [
+        {
+          "method": "GET",
+          "valid": true,
+          "websocket": true
+        },
+        {
+          "method": "GET",
+          "valid": true,
+          "websocket": true
+        },
+        {
+          "method": "POST",
+          "valid": true,
+          "websocket": false
+        }
+      ],
+      "normalized_request_sha256": "f1e53af73f14249725d64ea0929b89b44f4d94b8cfdfd94b39ef7bb2ffd82366",
+      "observation": "native request matches loopback",
+      "provider_metadata": {
+        "attribution": "none",
+        "message_annotations": 6,
+        "remaining_envelope_matches": true,
+        "unknown": [],
+        "workspace_matches": true
+      },
+      "scoring": "blocked",
+      "terminal_error_verified": true,
+      "trace_sha256": "3f9e1712b6257d2cd661d24bce04bef384dab0d5ceb23663c0bbb1a0ce30c08c",
+      "wire_sha256": "145e72d5ca71c546efab5060222abf562188631f43706e0130931092ddd75732"
+    },
+    {
+      "arm": "mcp",
+      "capture_failure": null,
+      "live_parity": "unverified",
+      "local_metadata": {
+        "attribution": null,
+        "message_annotations": 6,
+        "remaining_envelope_matches": true,
+        "unknown": [
+          "mcp_attribution"
+        ],
+        "workspace_matches": true
+      },
+      "loopback_requests": [
+        {
+          "method": "GET",
+          "valid": true,
+          "websocket": true
+        },
+        {
+          "method": "GET",
+          "valid": true,
+          "websocket": true
+        },
+        {
+          "method": "POST",
+          "valid": true,
+          "websocket": false
+        }
+      ],
+      "normalized_request_sha256": "62c2dd206e064926bf251904d5e31de45680a368527bde81c918f0ee6d6c3309",
+      "observation": "native request matches loopback",
+      "provider_metadata": null,
+      "scoring": "blocked",
+      "terminal_error_verified": true,
+      "trace_sha256": "bc7d312bc25483067c5b0f0da264c22474ec1168d21f9121a8b8a581d05fa083",
+      "wire_sha256": "17e1a50dd11b88cd4bfd5f3b98cc6db47823ac65564e38e71cff2738de501c2b"
+    },
+    {
+      "arm": "cli",
+      "capture_failure": null,
+      "live_parity": "unverified",
+      "local_metadata": {
+        "attribution": null,
+        "message_annotations": 6,
+        "remaining_envelope_matches": true,
+        "unknown": [
+          "mcp_attribution"
+        ],
+        "workspace_matches": true
+      },
+      "loopback_requests": [
+        {
+          "method": "GET",
+          "valid": true,
+          "websocket": true
+        },
+        {
+          "method": "GET",
+          "valid": true,
+          "websocket": true
+        },
+        {
+          "method": "POST",
+          "valid": true,
+          "websocket": false
+        }
+      ],
+      "normalized_request_sha256": "5ffff446c29fa8eb0f7955fb1e9e3d45a8dc28a3e894b479280ffdbedce45500",
+      "observation": "native request matches loopback",
+      "provider_metadata": null,
+      "scoring": "blocked",
+      "terminal_error_verified": true,
+      "trace_sha256": "328e5039611a17325a09221179e2d61e3eb15cf7baac7a4b07cf6711d38b4124",
+      "wire_sha256": "7700b44b8601d88b7babbaee6bc81e030d97b3d2fbd519bae95140e9427175c1"
+    },
+    {
+      "arm": "jcm",
+      "capture_failure": null,
+      "live_parity": "unverified",
+      "local_metadata": {
+        "attribution": null,
+        "message_annotations": 6,
+        "remaining_envelope_matches": true,
+        "unknown": [
+          "mcp_attribution"
+        ],
+        "workspace_matches": true
+      },
+      "loopback_requests": [
+        {
+          "method": "GET",
+          "valid": true,
+          "websocket": true
+        },
+        {
+          "method": "GET",
+          "valid": true,
+          "websocket": true
+        },
+        {
+          "method": "POST",
+          "valid": true,
+          "websocket": false
+        }
+      ],
+      "normalized_request_sha256": "4a5ab4c07c0db2f650e1471ec20a46258cb970f42e7e34ed62251a1f8828f7e1",
+      "observation": "native request matches loopback",
+      "provider_metadata": null,
+      "scoring": "blocked",
+      "terminal_error_verified": true,
+      "trace_sha256": "ae72c5ce6d64c7893edf80eff8397632bab6d9126cc35c9656cb729288598764",
+      "wire_sha256": "48fecb3637867b75f3831ab5d8be1be5cc6b928803ff445818c89439846c6cd0"
+    }
+  ],
+  "bundle_sha256": "d53c1c3c94988ba2edcbbf6ea7feaf055c9182f1f1bcfdd77d7ac5ec3f7b44ed",
+  "historical": {
+    "boundary": "live first request parity",
+    "completed_inference_events": 0,
+    "first_request_payload_sha256": "552a8c0e9153c8f09bbb9114bea198ed210eed21bfa62060fbfd94a08631bdca",
+    "native_tool_events": 0,
+    "only_added_metadata": true,
+    "outcome": "stopped",
+    "runtime_and_permissions_match": true,
+    "trace_sha256": "91be803ccdf2fee206b1924aa3da2e5fb2ebdcedfbb941c55da93fbd86042a68",
+    "undispatched_slots": 3,
+    "validated_provider_metadata": {
+      "attribution": "none",
+      "message_annotations": 6,
+      "remaining_envelope_matches": true,
+      "unknown": [],
+      "workspace_matches": true
+    }
+  },
+  "inferences": 0,
+  "live_scoring": "blocked",
+  "model_transport": "assigned loopback endpoint",
+  "provider_requests": 0,
+  "receipts_verified": true,
+  "scored_reservations": 0,
+  "version": 1,
+  "whole_client_network_isolation": "not established"
+}
