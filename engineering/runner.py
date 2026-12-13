@@ -1376,17 +1376,21 @@ def status(folder, registry, state):
     return dict(state, integrated=integrated, abandoned=abandoned, active_claims=claims)
 
 
+def recorded_review_attempt(state):
+    latest = state["attempts"][-1] if state["attempts"] else {}
+    candidate, digest = state.get("candidate"), latest.get("review_sha256")
+    if latest.get("role") == "verifier" and candidate is not None and latest.get("revision") == candidate \
+            and latest.get("outcome") != "review-rejected" and isinstance(digest, str) \
+            and re.fullmatch(r"[0-9a-f]{64}", digest):
+        return latest
+    return None
+
+
 def verified_review(state):
     checked(state["phase"] == "awaiting-review", "Submit a candidate first.")
-    checked(state["attempts"], "Fresh independent verifier session required.")
-    latest = state["attempts"][-1]
-    checked(latest["role"] == "verifier" and latest["revision"] == state["candidate"],
-            "Fresh independent verifier session required.")
-    digest = latest.get("review_sha256")
-    checked(latest.get("outcome") != "review-rejected" and isinstance(digest, str)
-            and re.fullmatch(r"[0-9a-f]{64}", digest),
-            "Fresh independent verifier session required.")
-    return accepted_review(Path(latest["report"]), state, digest)
+    latest = recorded_review_attempt(state)
+    checked(latest is not None, "Fresh independent verifier session required.")
+    return accepted_review(Path(latest["report"]), state, latest["review_sha256"])
 
 
 def check_review_pr(state, number, target):
@@ -1510,10 +1514,10 @@ def diagnose_pr(state, identity, phase, number):
     if phase != "awaiting-review":
         return diagnose_integration(state, number)
     attempt = diagnose_attempt(state, identity, phase, "verifier")
+    if attempt["reason"] in ("pr-required", "review-receipt-unavailable"):
+        return attempt | diagnose_integration(state, number)
     if attempt["reason"] in ("budget-exhausted", "recovered-review-exhausted"):
         return attempt | diagnose_successor(state, number, attempt["reason"])
-    if attempt["reason"] == "pr-required":
-        return attempt | diagnose_integration(state, number)
     return attempt
 
 
@@ -1626,6 +1630,9 @@ def diagnose_attempt(state, identity, phase, requested_role):
                            review=digest)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             budget["missing_review"] = str(exc)
+            if recorded_review_attempt(state) is not None:
+                return budget | guidance("review-receipt-unavailable",
+                                         "restore the recorded verifier report for this candidate and repeat diagnosis")
             budget["recovery"] = diagnose_recovery(state)
     if role == "implementer" and phase == "implementing" and state["attempts"]:
         latest = state["attempts"][-1]

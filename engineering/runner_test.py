@@ -658,6 +658,31 @@ print(json.dumps(reply))
         self.assertEqual(ready["pr_reference"], {"number": 700, "status": "observed"})
         self.assertEqual(ready["evidence"]["pr"], "https://github.com/mortenbroesby/astrograph/pull/700")
         self.assertEqual(ready["evidence"]["review"], accepted["attempts"][-1]["review_sha256"])
+        self.assert_recovery_review_receipt(accepted, 3)
+
+    def assert_recovery_review_receipt(self, state, used):
+        report = Path(state["attempts"][-1]["report"])
+        original = report.read_bytes()
+        for contents, reason in ((b'{}', "integration-blocked"), (None, "remote-or-evidence-unavailable")):
+            if contents is None:
+                report.unlink()
+            else:
+                report.write_bytes(contents)
+            before = self.diagnosis_snapshot()
+            ordinary = self.recovery_view(state, used)
+            self.assertEqual(ordinary["reason"], "review-receipt-unavailable")
+            self.assertEqual(ordinary["remote"], "not queried")
+            self.assertIn("restore the recorded verifier report", ordinary["next_action"])
+            self.assertNotIn("recovery", ordinary)
+            blocked = self.recovery_view(state, used, pr=True)
+            self.assertEqual(blocked["reason"], reason)
+            self.assertEqual(blocked["pr_reference"], {"number": 700, "status": "unconfirmed"})
+            self.assertNotIn("attempt", blocked["next_action"])
+            self.assertNotIn("recovery", blocked)
+            self.assertEqual(self.diagnosis_snapshot(), before)
+        report.write_bytes(original)
+        self.assertEqual(self.recovery_view(state, used)["reason"], "pr-required")
+        self.assertEqual(self.recovery_view(state, used, pr=True)["reason"], "ready-available")
 
     def test_recovery_requires_new_receipts_after_source_change_and_same_bytes_refresh(self):
         initial = self.recovery_fixture()
@@ -683,6 +708,7 @@ print(json.dumps(reply))
         reviewed = self.recovery_review(changed, observations=(source,))
         self.assertEqual(reviewed["attempts"][:2], rejected["attempts"])
         self.assertEqual(self.recovery_view(changed, 2, pr=True)["reason"], "ready-available")
+        self.assert_recovery_review_receipt(reviewed, 2)
         self.assert_recovery_refresh_requires_new_review(changed, source, reviewed)
 
     def assert_recovery_rejection_binding(self, rejected, failure):
