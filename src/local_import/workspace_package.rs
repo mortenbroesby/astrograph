@@ -2,6 +2,7 @@
 
 use crate::{committed_source, search, source_range::ByteSpan};
 use globset::{GlobBuilder, GlobSet, GlobSetBuilder};
+use serde::de::IgnoredAny;
 use serde_json::Value;
 use std::{
     io::ErrorKind,
@@ -23,12 +24,50 @@ pub(crate) struct PackageTarget {
 }
 
 impl PackageTarget {
+    pub(crate) fn repeated_export_span(&self) -> ByteSpan {
+        repeated_export_span(&self.manifest_source).unwrap_or(self.export_span)
+    }
+
     pub(crate) fn still_current(&self, root: &Path) -> bool {
         package_target(root, &self.importer, &self.specifier).as_ref() == Some(self)
     }
 
     pub(crate) fn matches(&self, importer: &Path, specifier: &str) -> bool {
         self.importer == importer && self.specifier == specifier
+    }
+}
+
+// The manifest has already been validated. Track top-level punctuation here
+// and let serde decode each key and skip each complete value.
+fn repeated_export_span(source: &str) -> Option<ByteSpan> {
+    fn trim(source: &str) -> &str {
+        source.trim_start_matches([' ', '\t', '\r', '\n'])
+    }
+
+    let mut rest = trim(trim(source).strip_prefix('{')?);
+    let mut span = None;
+    loop {
+        let mut keys = serde_json::Deserializer::from_str(rest).into_iter::<String>();
+        let key = keys.next()?.ok()?;
+        let value = trim(trim(&rest[keys.byte_offset()..]).strip_prefix(':')?);
+        let mut values = serde_json::Deserializer::from_str(value).into_iter::<IgnoredAny>();
+        values.next()?.ok()?;
+        rest = trim(&value[values.byte_offset()..]);
+
+        if key == "exports" {
+            if span.is_some() || !value.starts_with('{') {
+                return None;
+            }
+            let start = source.len() - value.len();
+            span = Some(ByteSpan::new(
+                start.try_into().ok()?,
+                (start + values.byte_offset()).try_into().ok()?,
+            ));
+        }
+        if rest.starts_with('}') {
+            return span;
+        }
+        rest = trim(rest.strip_prefix(',')?);
     }
 }
 
@@ -342,4 +381,24 @@ pub(crate) fn historical_package_target(
         importer: importer.to_owned(),
         specifier: specifier.to_owned(),
     })
+}
+
+#[cfg(test)]
+mod repeated_evidence_tests {
+    use super::*;
+
+    #[test]
+    fn repeated_span_selects_top_level_bytes_and_rejects_ambiguity() {
+        let source = "{\r\n  \"description\": \"é\",\r\n  \"decoy\": {\"exports\": {\".\": \"./x.js\"}},\r\n  \"ex\\u0070orts\": {\".\": \"./x.js\"},\r\n  \"private\": true\r\n}";
+        let span = repeated_export_span(source).unwrap();
+        let expected = source.rfind("{\".\": \"./x.js\"}").unwrap();
+        assert_eq!(
+            span,
+            ByteSpan::new(
+                expected as u32,
+                (expected + "{\".\": \"./x.js\"}".len()) as u32
+            )
+        );
+        assert!(repeated_export_span(r#"{"exports":{},"ex\u0070orts":{}}"#).is_none());
+    }
 }

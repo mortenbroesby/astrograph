@@ -2,7 +2,7 @@
 use crate::{local_import, search, source_range::ByteSpan as Span, walker};
 use serde_json::{Value, json};
 use std::{
-    collections::{BTreeMap, HashSet},
+    collections::{BTreeMap, HashSet, btree_map::Entry},
     path::{Path, PathBuf},
     rc::Rc,
 };
@@ -67,6 +67,38 @@ struct Target {
     import: Option<Span>,
     package: Option<Rc<local_import::PackageTarget>>,
     snapshot_package: Option<Rc<str>>,
+}
+
+#[derive(Default)]
+struct PackageExportEvidence {
+    checked: BTreeMap<*const local_import::PackageTarget, Option<Span>>,
+    bindings: HashSet<*const Target>,
+}
+
+impl PackageExportEvidence {
+    fn span(
+        &mut self,
+        root: &Path,
+        target: &Rc<Target>,
+        package: &Rc<local_import::PackageTarget>,
+    ) -> Option<Span> {
+        // Targets and packages remain alive in the analyzed files for this lookup.
+        // Named bindings can share one verified package import.
+        let repeated = match self.checked.entry(Rc::as_ptr(package)) {
+            Entry::Occupied(entry) => entry.into_mut(),
+            Entry::Vacant(entry) => {
+                if !package.still_current(root) {
+                    return None;
+                }
+                entry.insert(None)
+            }
+        };
+        Some(if self.bindings.insert(Rc::as_ptr(target)) {
+            package.export_span
+        } else {
+            *repeated.get_or_insert_with(|| package.repeated_export_span())
+        })
+    }
 }
 
 struct ScanBudget {
@@ -573,7 +605,7 @@ fn lookup_mode_with_budget(
         let mut rows = Vec::new();
         let mut bytes = 0;
         let mut truncated = false;
-        let mut checked_package_bindings = HashSet::new();
+        let mut package_evidence = PackageExportEvidence::default();
         'files: for (path, file) in &files {
             for reference in &file.references {
                 let destination = &reference.target;
@@ -599,16 +631,11 @@ fn lookup_mode_with_budget(
                     row["import"] = local_import::endpoint(path, &file.source, span);
                 }
                 if let Some(package) = &destination.package {
-                    if checked_package_bindings.insert(Rc::as_ptr(package))
-                        && !package.still_current(root)
-                    {
+                    let Some(span) = package_evidence.span(root, destination, package) else {
                         return fail("package export changed during reference lookup; retry");
-                    }
-                    row["package_export"] = local_import::endpoint(
-                        &package.manifest,
-                        &package.manifest_source,
-                        package.export_span,
-                    );
+                    };
+                    row["package_export"] =
+                        local_import::endpoint(&package.manifest, &package.manifest_source, span);
                 }
                 bytes += crate::response::outline_row_bytes(&row, true) + 1;
                 if rows.len() >= 1000 || bytes > 512 * 1024 {
@@ -637,7 +664,7 @@ fn lookup_mode_with_budget(
     }
     if outgoing {
         let mut callees = Vec::new();
-        let mut checked_package_bindings = HashSet::new();
+        let mut package_evidence = PackageExportEvidence::default();
         let mut destination_identities = BTreeMap::new();
         let mut terminal_trees = BTreeMap::new();
         let mut site_bytes = 0;
@@ -728,12 +755,11 @@ fn lookup_mode_with_budget(
                             row["selection"] = json!(selection);
                         }
                         if let Some(package) = &destination.package {
-                            if checked_package_bindings.insert(Rc::as_ptr(package))
-                                && !package.still_current(root)
-                            {
+                            let Some(span) = package_evidence.span(root, destination, package)
+                            else {
                                 return fail("package export changed during callee lookup; retry");
-                            }
-                            site_bytes += package.export_span.size() as usize;
+                            };
+                            site_bytes += span.size() as usize;
                             if site_bytes > 256 * 1024 {
                                 return fail(
                                     "callee output exceeds 256 KiB call and package evidence",
@@ -742,7 +768,7 @@ fn lookup_mode_with_budget(
                             row["package_export"] = local_import::endpoint(
                                 &package.manifest,
                                 &package.manifest_source,
-                                package.export_span,
+                                span,
                             );
                         }
                         if let Some(intermediate) = intermediate {
