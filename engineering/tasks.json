@@ -7255,5 +7255,67 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "reuse-workspace-export-evidence",
+    "status": "approved",
+    "depends_on": [
+      "find-verified-workspace-symbol-references",
+      "qualify-workspace-repair-controls"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Follow repeated calls through a verified package export",
+      "observed_gap": "An unrelated description loses all 45 callees and leaves two references at the default MCP budget.",
+      "developer_benefit": "Inspect repeated uses and the active mapping without reconstructing the route or expanding limits.",
+      "priority": "P1 verified relationship delivery under #458 while provider comparison is paused."
+    },
+    "goal": "Recover repeated workspace uses by bounding duplicate manifest evidence in live callees and references.",
+    "acceptance": [
+      {
+        "id": "recover-repeated-callees",
+        "criterion": "On the design baseline return all 45 current calls through CLI and MCP with full first proof and exact repeated exports maps. Preserve single-use output, order, selection identities, uncertainty and existing bounds."
+      },
+      {
+        "id": "deliver-more-references",
+        "criterion": "Return more than two exact complete references in the original default MCP budget. Verify serialized CLI and MCP byte limits, deterministic prefix, count and honest omissions with tight and generous budgets."
+      },
+      {
+        "id": "verify-source-extent",
+        "criterion": "Share span choice on verified source without repeated reads or parsing per use. Check full first proofs per binding, ambiguous fallback, independent nested identical decoy offsets, CRLF, UTF-8, live retarget, stale-target exclusion and unchanged sibling. Prove the tests reject shifted coordinates and document the extent."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "recover-repeated-callees": "candidate",
+        "deliver-more-references": "candidate",
+        "verify-source-extent": "candidate"
+      },
+      "action": {
+        "step": "Run the candidate direct-callees for entry.js::submit#function and find-references for packages/quote/src/retargeted.js calculateQuote against the prepared target/replay-review/repeated-export checkout from design.md. Inspect exact-head hosted adapter tests for mutable cases.",
+        "expected": "All 45 calls and more than two references carry exact current evidence. Each first proof is full and repeated maps match source."
+      },
+      "counterexample": {
+        "step": "Query the stale packages/quote/src/base.js calculateQuote in the same checkout and check the nested decoy coordinates against the independent hosted test.",
+        "expected": "No entry.js use points to the stale declaration. An identical nested map cannot substitute for the active span."
+      }
+    },
+    "specs": [
+      "openspec/changes/reuse-workspace-export-evidence/proposal.md",
+      "openspec/changes/reuse-workspace-export-evidence/design.md",
+      "openspec/changes/reuse-workspace-export-evidence/specs/local-workspace-package-exports/spec.md",
+      "openspec/changes/reuse-workspace-export-evidence/tasks.md",
+      "benchmarks/workspace-repair/controls.py",
+      "openspec/specs/local-workspace-package-exports/spec.md"
+    ],
+    "write_roots": [
+      "Cargo.toml",
+      "src/local_import/workspace_package.rs",
+      "src/call_hierarchy.rs",
+      "specs/architecture/agent-interfaces.md",
+      "tests/test_call_hierarchy.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
