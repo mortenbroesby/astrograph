@@ -33,11 +33,12 @@ def verify():
     started, ended = read(directory / 'reservation.json')['started_ms'], read(directory / 'terminal.json')['ended_ms']
     bundle = directory / 'trace'
     trace = bundle / 'trace.jsonl'
-    require(stock.file_digest(trace) == TRACE_SHA, 'native trace digest')
+    require(not trace.is_symlink() and stock.file_digest(trace) == TRACE_SHA, 'native trace digest')
     events = [parse(line)['payload'] for line in trace.read_bytes().splitlines()]
     first, = find_events(events, 'inference_started')
     require(not any(event['type'].startswith('tool_call_') or event['type'] == 'inference_completed'
-                    or event.get('event_type') == 'turn_completed' for event in events), 'tool or completion event')
+                    or (event.get('event_type') or '').startswith('turn_complet') for event in events),
+            'tool or completion event')
     request = event_payload(bundle, first, 'request_payload', 'inference_request')
     require(stock.file_digest(bundle / first['request_payload']['path']) == FIRST_SHA, 'live request digest')
     try:
