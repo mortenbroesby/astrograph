@@ -8,6 +8,7 @@ import os
 import re
 import select as io_select
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
@@ -1478,13 +1479,26 @@ def local_claim_state(folder, identity):
 
 
 def diagnose_selection(folder, identity, args, integrated, abandoned, active):
-    rows = [row for _, row in selection_rows(args.base, integrated, abandoned, active, args.task)]
+    selected = list(selection_rows(args.base, integrated, abandoned, active, args.task))
+    rows = [row for _, row in selected]
+    approved = [row for task, row in selected if task["status"] == "approved"]
+    by_reason = {}
+    for row in approved:
+        by_reason[row["reason"]] = by_reason.get(row["reason"], 0) + 1
+    counts = {"approved": len(approved), "eligible": by_reason.get("available", 0),
+              "approved_by_reason": by_reason}
     if args.task and not rows:
         rows.append({"id": args.task, "reason": "unknown-task", "next_action": "select a task from the approved base"})
     current = local_claim_state(folder, identity)
-    return {"advisory": True, "base": args.base, "tasks": rows,
-            "workspace_claim": current.get("claim"),
-            "next_action": "resume current claim" if current.get("claim") else "start an available task from a clean linked worktree at base"}
+    result = {"advisory": True, "base": args.base, "tasks": rows, "selection_counts": counts,
+              "workspace_claim": current.get("claim")}
+    if current.get("claim"):
+        result.update(next_action="resume current claim")
+    elif counts["eligible"]:
+        result.update(next_action="start an available task from a clean linked worktree at base")
+    else:
+        result.update(reason="no-eligible-task", next_action="inspect the recorded blockers before selecting a task")
+    return result
 
 
 def guidance(reason, action, **evidence):
@@ -1716,6 +1730,20 @@ def diagnose_exhaustion(state, role, phase):
     return guidance("budget-exhausted", "preserve the failure handoff and request owner authorization for archival")
 
 
+def worktree_availability(path):
+    if not isinstance(path, str) or "\0" in path or not os.path.isabs(path):
+        return "unresolved"
+    try:
+        metadata = os.stat(path)
+    except FileNotFoundError:
+        return "missing"
+    except (OSError, ValueError):
+        return "unresolved"
+    if stat.S_ISDIR(metadata.st_mode) and os.access(path, os.R_OK | os.X_OK):
+        return "present"
+    return "unresolved"
+
+
 def diagnose_workspace(state, identity, phase, role):
     if state.get("reissued_from"):
         return guidance("recovery-evidence-required", "in owning workspace, verify recovery digest and exact-head PR; attempt --role verifier --pr NUMBER")
@@ -1723,6 +1751,12 @@ def diagnose_workspace(state, identity, phase, role):
         return guidance("wrong-phase", "submit candidate before verifier, or revise with failure evidence before implementer")
     # Only assess local source readiness from the owning workspace.
     if identity != state["workspace"]:
+        availability = worktree_availability(state.get("worktree"))
+        if availability != "present":
+            owner = state.get("owner")
+            contact = f"owner {owner}" if owner else "the recorded owner"
+            return guidance("owning-worktree-" + availability,
+                            f"reconcile the recorded worktree with {contact} and preserve the current claim")
         return guidance("owning-workspace-required", "resume in the recorded owning workspace; do not create a replacement claim")
     if git("rev-parse", "--abbrev-ref", "HEAD") != state["branch"]:
         return guidance("branch-changed", "restore the recorded task branch")

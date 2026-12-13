@@ -323,6 +323,8 @@ class RunnerTest(unittest.TestCase):
         result = self.diagnose("--base", self.base, "--task", "unknown")
         self.assertEqual(result["tasks"][0]["reason"], "unknown-task")
         self.assertEqual(result["base"], self.base)
+        self.assertEqual(result["reason"], "no-eligible-task")
+        self.assertEqual(result["selection_counts"], {"approved": 0, "eligible": 0, "approved_by_reason": {}})
         result = self.diagnose("--base", self.base)
         available = next(t for t in result["tasks"] if t["reason"] == "available")
         self.assertEqual(json.loads(self.runner("next", "--base", self.base))["id"], available["id"])
@@ -332,6 +334,73 @@ class RunnerTest(unittest.TestCase):
         self.cwd = self.root
         self.diagnose("--base", self.base)
         self.assertFalse((self.root / ".git/astrograph-engineering").exists())
+
+    def test_idle_selection_pinned_missing_owner_replay(self):
+        # The retained d91f39e8 observation had 162 approved rows and zero eligible,
+        # yet recommended start (idle-counterexample.json, SHA-256 513596fed08efd0dd8bf9df97b86f9a9d6d4a77bd8aff2980775784d9e33d2b0).
+        original = json.loads((self.work / "engineering/tasks.json").read_text())[0]
+        tasks = [dict(original, id=name, depends_on=deps, write_roots=[root], status=status)
+                 for name, deps, root, status in (
+                     ("owner", [], "shared", "approved"),
+                     ("both", ["dependency"], "shared", "approved"),
+                     ("draft", [], "draft", "proposed"))]
+        (self.work / "engineering/tasks.json").write_text(json.dumps(tasks))
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "blocked queue")
+        first = self.call("git", "rev-parse", "HEAD")
+        self.runner("start", "--base", first, "--task", "owner")
+        owner = json.loads(self.runner("status"))
+        idle = Path(self.temp.name) / "idle workspace 'quoted'"
+        self.call("git", "worktree", "add", "-qb", "idle", str(idle), first)
+        self.cwd = idle
+        tasks.append(dict(original, id="available", depends_on=[], write_roots=["free"], status="approved"))
+        (idle / "engineering/tasks.json").write_text(json.dumps(tasks))
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "one available")
+        second = self.call("git", "rev-parse", "HEAD")
+        self.work.rename(Path(self.temp.name) / "missing-owner")
+        installed = Path(self.temp.name) / "installed.py"
+        installed.write_bytes((SOURCE / "engineering/runner.py").read_bytes())
+        old = Path(self.temp.name) / "old.py"
+        old.write_bytes(subprocess.check_output(["git", "show", "43f19568f276f84f3f60812f9eb0caf1af7b09d0:engineering/runner.py"], cwd=SOURCE))
+        launched = Path(self.temp.name) / "external calls 'sentinel'"
+        for name in ("gh", "codex"):
+            sentinel = Path(self.env["PATH"].split(os.pathsep)[0]) / name
+            sentinel.write_text("#!/usr/bin/env python3\nfrom pathlib import Path\n"
+                                f"Path({str(launched)!r}).touch()\nraise SystemExit(1)\n")
+            sentinel.chmod(0o700)
+        def view(program, *args):
+            before = self.diagnosis_snapshot()
+            result = json.loads(self.call(sys.executable, "-I", "-B", str(program), "diagnose", *args))
+            self.assertEqual(self.diagnosis_snapshot(), before)
+            self.assertFalse(launched.exists())
+            return result
+        prior = view(old, "--base", first)
+        self.assertIn("start an available task", prior["next_action"])
+        for _ in range(2):
+            blocked = view(installed, "--base", first)
+            self.assertEqual(blocked["selection_counts"], {"approved": 2, "eligible": 0, "approved_by_reason": {"active-conflict": 2}})
+            self.assertEqual(blocked["reason"], "no-eligible-task")
+            both = blocked["tasks"][1]
+            self.assertEqual(both["dependencies"][0]["dependency"], "dependency")
+            self.assertEqual(both["owners"][0]["claim"], owner["claim"])
+            self.assertEqual(both["owners"][0]["worktree"], owner["worktree"])
+        positive = view(installed, "--base", second)
+        self.assertEqual(positive["selection_counts"]["eligible"], 1)
+        self.assertIn("start an available task", positive["next_action"])
+        for task in ("both", "draft", "unknown"):
+            self.assertEqual(view(installed, "--base", second, "--task", task)["reason"], "no-eligible-task")
+        claim = view(installed, "--claim", owner["claim"])
+        self.assertEqual(claim["reason"], "owning-worktree-missing")
+        for key in ("claim", "id", "owner", "branch", "worktree"):
+            self.assertEqual(claim[key], owner[key])
+        self.assertIn(owner["owner"], claim["next_action"])
+        control = Path(self.temp.name) / "selection-control"
+        self.call("git", "worktree", "add", "-qb", "selection-control", str(control), second)
+        self.cwd = control
+        selected = json.loads(self.call(sys.executable, "-I", "-B", str(installed), "next", "--base", second))
+        self.assertEqual(selected["id"], "available")
+        self.assertFalse(launched.exists())
 
     def test_diagnosis_selection_controls(self):
         original = json.loads((self.work / "engineering/tasks.json").read_text())[0]
@@ -416,6 +485,28 @@ class RunnerTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("No unique matching claim", result.stderr)
         self.assertEqual(self.diagnosis_snapshot(), before)
+
+    def test_missing_worktree_uncertain_path_remains_unresolved(self):
+        file_path = Path(self.temp.name) / "regular file"
+        file_path.write_text("fixture")
+        state = {"workspace": "owner", "worktree": str(self.work), "owner": "alice"}
+        with patch.object(runner.os, "stat", side_effect=PermissionError("denied")):
+            self.assert_worktree_unresolved(state)
+        with patch.object(runner.os, "access", return_value=False):
+            self.assert_worktree_unresolved(state)
+        self.assert_worktree_unresolved(dict(state, worktree=str(file_path)))
+        self.assert_worktree_unresolved(dict(state, worktree=str(file_path / "not a directory")))
+        for path in (None, 0, "", "relative", "/bad\0path"):
+            with self.subTest(path=path), patch.object(runner.os, "stat") as stat_path:
+                self.assert_worktree_unresolved(dict(state, worktree=path))
+                stat_path.assert_not_called()
+
+    def assert_worktree_unresolved(self, state):
+        view = runner.diagnose_workspace(state, "other", "implementing", "implementer")
+        self.assertEqual(view["reason"], "owning-worktree-unresolved")
+        self.assertIn("reconcile", view["next_action"])
+        self.assertIn(state["owner"], view["next_action"])
+        self.assertNotIn("resume", view["next_action"])
 
     def test_diagnosis_resume_controls(self):
         self.runner("start", "--base", self.base)
