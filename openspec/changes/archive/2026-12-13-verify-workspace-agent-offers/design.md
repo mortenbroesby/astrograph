@@ -2,7 +2,7 @@
 
 ## Context
 
-The [workspace repair controls](../../../benchmarks/workspace-repair/README.md) pin one ordinary prompt, the archived synthetic package workspace, and its manifest-only retarget. The [archived complete-request gate](../archive/2026-12-13-verify-complete-benchmark-request/design.md) provides the capture and exact-envelope verification pattern. Its fallback shell profile cannot stand in for the repair arms.
+The [workspace repair controls](../../../../benchmarks/workspace-repair/README.md) pin one ordinary prompt, the archived synthetic package workspace, and its manifest-only retarget. The [archived complete-request gate](../2026-12-13-verify-complete-benchmark-request/design.md) provides the capture and exact-envelope verification pattern. Its fallback shell profile cannot stand in for the repair arms.
 
 The host prototype used the pinned real Terra catalog offline and resolved `gpt-6.1-terra` in `code_mode_only` with a 475,000-token effective window. The first request had no top-level tool offer and carried tools in `input.additional_tools`. With the older study's host disablement, the host probe could not execute. With the host available, the six-tool jCodeMunch menu appeared, but `order(list_repos)` was blocked after indexing under `approval_policy=never`. An isolated prepared-core profile with the full surface offered nineteen jCodeMunch tools and successfully ran `search_text` for `calculateQuote`, returning four source paths.
 

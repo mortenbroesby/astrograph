@@ -44,7 +44,7 @@ The [performance measurement roadmap](../engineering/backlog/238.md#performance-
 
 All four [focused TypeScript attempts](../benchmarks/zustand-heldout/focused-tool-offer/results.md) received both source facts, but ambient instructions invalidated every first request. The smaller offer remains unqualified.
 
-The [workspace controls](../benchmarks/workspace-repair/README.md) now distinguish a correct fix from one that breaks the direct consumer. Next, [verify the four offers](../openspec/changes/verify-workspace-agent-offers/tasks.md) inside the client. Require each arm to run a source lookup before comparing actual repairs, current citations and total effort.
+The [workspace controls](../benchmarks/workspace-repair/README.md) distinguish a correct fix from one that breaks the direct consumer. All four [unscored launches](../benchmarks/workspace-repair/agent-offers/README.md) reached the expected source. The prepared comparator returned stale source at both post-edit checks. Next, [compare ordinary agent repairs](../openspec/changes/compare-workspace-agent-repairs/tasks.md). Verify the patch, direct consumer and exact citations on the edited checkout. Count all attempts and separate invalid launches from product failures.
 
 The installed frontend and prepared C# replays remain useful controls while matched workflow costs are open. [Epic evidence](../openspec/changes/consolidate-tree-sitter-analysis/tasks.md)
 
