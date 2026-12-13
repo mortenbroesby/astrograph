@@ -68,8 +68,8 @@ Contract [`review-replaced-checkout-refusal`](../../../engineering/tasks.json) c
 
   **Blocked on the original private bundle.** The original benchmark owner and delivery coordinator need the dispatch plan, reservation and terminal records, trace payloads, blind grades, runtime and corpus pins. The temporary checkout is gone. On December 13 the owner confirmed there is no known backup and asked to keep fresh verification open. The [historical stop](https://github.com/mortenbroesby/astrograph/pull/679) stands. All four slots remain consumed. Resume only if the original inputs are recovered. Public record checks cannot close this item.
 
-- [ ] 3.4 Reject a substituted digest, missing attempt and unsupported qualification. Verify stopped cannot unlock qualified-only work.
-- [ ] 3.5 Show an invalid request separately from product performance in the disposition. Link the benchmark preflight work in #682.
+- [x] 3.4 Reject a substituted digest, missing attempt and unsupported qualification. Verify stopped cannot unlock qualified-only work.
+- [x] 3.5 Show an invalid request separately from product performance in the disposition. Link the benchmark preflight work in #682.
 
 ## Checkout Refusal Replay
 
@@ -104,9 +104,13 @@ Expect four preserved public slots, the recorded historical stop, clean success,
 
 Keep 3.3 unchecked until the original benchmark evidence owner makes the raw receipts available in place and the coordinator completes private replay. Record any continuing evidence gap separately from this public receipt replay.
 
+**Observed by the delivery coordinator** [#700](https://github.com/mortenbroesby/astrograph/pull/700) integrated `72684118d5f3588ae06aa21eb265d6fd3cee312d` as `39e4cfbbb5838e6b8ce7b2d6fbe2ae183845e7cb`. The [candidate checks](https://github.com/mortenbroesby/astrograph/actions/runs/49149018017) and cold merged replay authenticated the four preserved public slots and the historical stop. The [#682 preflight](https://github.com/mortenbroesby/astrograph/pull/682) implemented in [#684](https://github.com/mortenbroesby/astrograph/pull/684) passed the clean control and rejected the ambient control at `request.input`. The audit rejected a substituted clean request digest, substituted slot digest, missing slot, and unsupported qualification. The controller rejected a claim of qualification and kept work that requires qualification blocked. No reservation or client launch occurred. The archive and ledger remained unchanged. The ordinary product comparison remains unmeasured, and 3.3 stays open for private reauthentication.
+
 ## 4. One delivery through correction
 
 As a delivery owner I can correct a defect without losing the original discussion, ownership or failed evidence.
+
+Contract [`diagnose-same-delivery-recovery`](../../../engineering/tasks.json) covers 4.1–4.2. See the [recovery replay](#recovery-decision-replay).
 
 - [ ] 4.1 Resume a simulated #662 interruption twice and assert exactly one PR and one reservation.
 - [ ] 4.2 Classify malformed reports, missing evidence, environment failure and product failure. Assert the permitted next action and remaining budget for each. Replay the [attempt-limit cases](design.md#recovery-and-attempt-limits) and compare the effect of unchanged inputs, new evidence and changed code before proposing a policy change.
@@ -115,6 +119,14 @@ As a delivery owner I can correct a defect without losing the original discussio
 - [ ] 4.5 Recheck overlapping reservations and original pins atomically. Reject an intervening owner, branch, head or scope change.
 - [ ] 4.6 Replay the approved amendment on one PR. Require fresh exact-head checks and independent review, retaining the old rejection.
 - [ ] 4.7 Simulate a changed product direction and an already merged PR. Require owner escalation and integration reconciliation respectively.
+
+## Recovery Decision Replay
+
+The merged observation belongs to 4.1–4.2.
+
+**Replay owner** Delivery coordinator for `diagnose-same-delivery-recovery`.
+
+Save the claim UUID before integration. After recording the receipt, use the installed reviewed merged controller from a fresh linked workspace and run `diagnose --claim "$CLAIM_UUID"`. Match the bound checklist section and the actual merge SHA. From that revision, repeat the disposable same-PR and recovery decisions, including the identical-input control and one repaired input. Record the observed next actions, role budgets, watchdog limit and unchanged claim and PR history. Keep any failed observation with its next action until the replay passes.
 
 ## 5. Reliable resume for a fresh session
 
