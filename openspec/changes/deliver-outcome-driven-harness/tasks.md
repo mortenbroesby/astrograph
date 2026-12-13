@@ -116,7 +116,7 @@ Contract [`guard-ranked-response-on-public-adapters`](../../../engineering/tasks
 
 - [x] 4.1 Resume a simulated #662 interruption twice and assert exactly one PR and one reservation.
 - [x] 4.2 Classify malformed reports, missing evidence, environment failure and product failure. Assert the permitted next action and remaining budget for each. Replay the [attempt-limit cases](design.md#recovery-and-attempt-limits) and compare the effect of unchanged inputs, new evidence and changed code before proposing a policy change.
-- [ ] 4.3 Reproduce #672 at 1,000 MCP bytes. Reject a patch that drops the fitting hit or fuses separate tokens.
+- [x] 4.3 Reproduce #672 at 1,000 MCP bytes. Reject a patch that drops the fitting hit or fuses separate tokens.
 - [ ] 4.4 Block the renderer write before approval. Review the amendment design and obtain an owner decision on authority before enabling it.
 - [ ] 4.5 Recheck overlapping reservations and original pins atomically. Reject an intervening owner, branch, head or scope change.
 - [ ] 4.6 Replay the approved amendment on one PR. Require fresh exact-head checks and independent review, retaining the old rejection.
@@ -134,7 +134,7 @@ Save the claim UUID before integration. After recording the receipt, use the ins
 
 The first verification lacked a retained linked workspace. The second needed an observed product failure. The [third verification](https://github.com/mortenbroesby/astrograph/pull/704) accepted the same head after a new process reproduced the lost hit on #672. The independently bound historical report led to a reproduction check before revision. This supports correcting the evidence before retrying. It does not determine the ideal attempt count or timeout.
 
-Keep 4.3 open for the adapter regression and 4.4–4.7 open for owner decisions and amendment work.
+The [adapter regression](#ranked-response-regression-replay) follows this diagnosis. Items 4.4–4.7 remain open pending the [owner decision](design.md#amendment-boundary).
 
 ## Ranked Response Regression Replay
 
@@ -144,15 +144,36 @@ The merged replay belongs to 4.3.
 
 Save the actual claim UUID before integration. After integration, use the installed reviewed controller from a fresh linked workspace in the same clone, run `diagnose --claim "$CLAIM_UUID"`, and match the actual merge SHA and this section in the archived receipt. Run `LEXICAL_BINARY="$MERGED_BINARY" python3 -B -m unittest -v tests.test_lexical_excerpt_selection.RegisteredLexicalCases.test_ranked_response_and_token_boundaries` from the exact squash, setting `MERGED_BINARY` to the absolute path of a locked installation. Repeat the same test with the digest-checked historical #672 executable and require the expected adapter assertions to fail. Record the exact result bytes, path, source range, and mismatch if any. Retain all observations and leave 4.3 open until the expected replay passes.
 
+**Observed by the delivery coordinator** [#708](https://github.com/mortenbroesby/astrograph/pull/708) integrated `9a02497fbfe22491af4454ecbbbd64c40fcf56c1` as `192df232aae708659350976f4e91bd000055f885`. The [550 hosted checks](https://github.com/mortenbroesby/astrograph/actions/runs/49159700050) passed without test skips. The first independent verification accepted all three rows. The Mac engineering gate returned nonzero for one skipped non-UTF-8 filename test. The Mac worktree suite skipped another filename case. Both passed on Linux.
+
+Two cold diagnoses matched the bound receipt and left the ledger unchanged. A new locked installation from the squash in a fresh linked workspace reproduced all eight candidate results byte for byte. The [test](../../../tests/test_lexical_excerpt_selection.py) rejected six historical subcases on #672. Both adapters lost the fitting signature and reversed the spaced and fused ranges. The wider overload passed on both builds. Scan and persistent selected-source checks passed.
+
+| Query | CLI / MCP result bytes | Exact merged evidence |
+| --- | --- | --- |
+| adapt at tight limits | 179 / 397 | overload.ts [0,46) |
+| adapt at 4,000 | 740 / 1,556 | overload.ts [46,627) |
+| copy(typeof value, | 187 / 415 | calls.ts [130,180) |
+| copy(typeofvalue, | 313 / 676 | calls.ts [0,170) |
+
+The owner decision for 4.4 concerns a disposable amendment only. Preserve the existing reviewed successor path and the historical rejection. While this decision is open, the coordinator can advance independent local diagnosis without changing authority.
+
 ## 5. Reliable resume for a fresh session
 
 As a new coordinator I can explain which action is still broken and who can safely address it.
+
+The first [contract](../../../engineering/tasks.json), `diagnose-idle-selection`, covers local selection and a missing workspace only. See the [baseline](design.md#idle-selection) and [merged check](#idle-selection-replay). Keep the wider comparisons, explicit holds, pending replays, remote evidence and fresh-session exercise open.
 
 - [ ] 5.1 Extend the existing read-only diagnostics. Compare queue, ledger, worktree and PR fixtures with expected states.
 - [ ] 5.2 Distinguish approved, eligible, held, active, archived, integrated and awaiting replay. Verify a planned task cannot start.
 - [ ] 5.3 Simulate missing paths and unavailable GitHub. Verify the owner remains visible and no lease or file changes.
 - [ ] 5.4 Present two eligible tasks in reverse priority order. Confirm the agent explains the roadmap choice and honors a hold.
 - [ ] 5.5 Give a fresh session only the normal entry point. Check its owner, PR, evidence gap and next action against the fixture.
+
+## Idle Selection Replay
+
+**Replay owner** Delivery coordinator for `diagnose-idle-selection`.
+
+Save the claim UUID before integration. From a fresh linked workspace, use the installed controller from the confirmed squash to run `diagnose --claim UUID`. Check the bound section and merge SHA. Repeat the empty and one-eligible selections and missing-owner-worktree controls from that revision in a disposable clone. Compare selection with a separate `next` control. Check that the ordinary live idle view agrees with the rows available at observation time. Record results here, including missing evidence, unexpected changes and the next action. Live reservations stay untouched.
 
 ## 6. Instructions that guide product work
 

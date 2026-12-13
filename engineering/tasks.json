@@ -6967,6 +6967,66 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "diagnose-idle-selection",
+    "status": "approved",
+    "depends_on": [
+      "guard-ranked-response-on-public-adapters"
+    ],
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Explain what a returning coordinator can act on from an idle workspace",
+      "observed_gap": "The retained common Git evidence astrograph-evidence/deliver-outcome-driven-harness/resume/idle-counterexample.json (SHA-256 513596fed08efd0dd8bf9df97b86f9a9d6d4a77bd8aff2980775784d9e33d2b0) records base d91f39e8606721fe9b7c3a1b157aa561dd4d712a. Its 162 approved rows were 140 integrated, 17 abandoned and 5 active-conflict, with zero eligible tasks, yet diagnosis recommended start. The [deferred #668 record](https://github.com/mortenbroesby/astrograph/pull/668) and [repository backlog](https://github.com/mortenbroesby/astrograph/blob/d91f39e8606721fe9b7c3a1b157aa561dd4d712a/engineering/BACKLOG.md) give the operator context for reconciling its still-active reservation and missing linked worktree with its owner.",
+      "developer_benefit": "A fresh coordinator can tell whether a pinned base offers eligible work, inspect all reasons a requested task is blocked, and find the claim owner when a checkout is missing.",
+      "priority": "First local diagnosis slice of Story 5.1–5.3. Later work covers hold and replay-state presentation, remote reconciliation, prioritization and the wider fresh-session journey."
+    },
+    "goal": "Make the installed controller's local idle advice agree with the eligibility and ownership evidence it already reads.",
+    "acceptance": [
+      {
+        "id": "summarize-pinned-eligibility",
+        "criterion": "Use the existing selection_rows output under ordinary diagnose --base FULL_SHA with optional --task ID. Report selection_counts with approved (pinned rows whose status is approved), eligible (rows whose reason is available), and approved_by_reason for the same filtered or unfiltered scope. Preserve row order, existing reasons, all dependency and active-conflict blockers with their owners, and active local claim precedence. With no available row for an idle workspace, report no-eligible-task and give an action to inspect the recorded blockers. With an available row, retain the existing clean linked worktree guidance. An unknown, proposed or blocked task selected with --task cannot obtain a start recommendation from another row's eligibility."
+      },
+      {
+        "id": "reconcile-missing-worktree",
+        "criterion": "For an active conflict on a recorded missing linked worktree, retain claim UUID, task ID, owner, branch and recorded path in selection. An ordinary cold diagnose --claim UUID shows that the recorded path is missing and directs reconciliation to that owner while keeping the reservation and existing stronger guards. An unreadable or uncertain path stays unresolved. The deferred #668 comparison is context from its repository record; local diagnosis performs no PR lookup and derives no hold, closure, integration or authority from the path or the record."
+      },
+      {
+        "id": "replay-read-only-idle-selection",
+        "criterion": "Cite the retained real 162-approved, zero-eligible observation and use its false start as the first red control in a disposable local clone. Run the normal installed candidate entry point twice from a fresh idle linked workspace with a pinned queue and mixed blockers, including a task with simultaneous dependency and active conflict reasons and a #668-shaped missing worktree claim. Make exactly one task eligible at a second trusted commit and prove diagnosis against the first pin still blocks even with the second queue checked out. Verify the second pin's eligibility and that a filtered blocked or proposed task in that queue still cannot start. Compare the selected ID with ordinary next in a separate disposable control. A failing gh sentinel must receive zero calls during diagnosis. Compare ledger, locks, worktree identities, refs, files and attempt order before and after each diagnosis, and require zero worker launches. Keep selection enforcement and mutation authority as they are."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "summarize-pinned-eligibility": "candidate",
+        "reconcile-missing-worktree": "candidate",
+        "replay-read-only-idle-selection": "candidate"
+      },
+      "action": {
+        "step": "From a fresh linked workspace in a disposable clone, run the reviewed candidate controller's ordinary diagnose --base FULL_SHA against the fixture pin with one available task. Then run diagnose --claim UUID for the existing owner after the fixture's recorded linked worktree is made missing.",
+        "expected": "The positive selection counts one eligible task and offers the ordinary start path. Claim diagnosis retains claim, owner, branch and path and routes the missing-worktree reconciliation to the recorded owner. Read-only snapshots and the gh and worker sentinels remain unchanged."
+      },
+      "counterexample": {
+        "step": "Reproduce the observed idle #668-era start recommendation against a trusted pinned queue with approved but ineligible rows, including a conflict on the still-active missing worktree and a task with both dependency and scope blockers. Query it twice, then query one blocked task while a different task is eligible at the second pin.",
+        "expected": "The old controller recommends start despite zero available rows. The candidate distinguishes approval from eligibility, stops at no-eligible-task, and retains every blocker and owner. Filtering a blocked task does not borrow the other task's availability. Both cases leave all delivery state intact."
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "section": "idle-selection-replay"
+    },
+    "specs": [
+      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/deliver-outcome-driven-harness/design.md",
+      "openspec/changes/deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
+    ],
+    "write_roots": [
+      "engineering/runner.py",
+      "engineering/runner_test.py",
+      "engineering/controller.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "qualify-focused-typescript-tool-offer",
     "status": "superseded",
     "depends_on": [
