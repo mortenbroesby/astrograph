@@ -7310,10 +7310,10 @@
       }
     },
     "specs": [
-      "openspec/changes/verify-workspace-provider-envelope/proposal.md",
-      "openspec/changes/verify-workspace-provider-envelope/design.md",
-      "openspec/changes/verify-workspace-provider-envelope/specs/grounded-journey-comparison/spec.md",
-      "openspec/changes/verify-workspace-provider-envelope/tasks.md",
+      "openspec/changes/archive/2026-12-13-verify-workspace-provider-envelope/proposal.md",
+      "openspec/changes/archive/2026-12-13-verify-workspace-provider-envelope/design.md",
+      "openspec/changes/archive/2026-12-13-verify-workspace-provider-envelope/specs/grounded-journey-comparison/spec.md",
+      "openspec/changes/archive/2026-12-13-verify-workspace-provider-envelope/tasks.md",
       "benchmarks/workspace-repair/pilot/freeze.json",
       "benchmarks/workspace-repair/pilot/result.json",
       "benchmarks/workspace-repair/pilot/verify_stop.py",
@@ -7374,10 +7374,10 @@
       }
     },
     "specs": [
-      "openspec/changes/reuse-workspace-export-evidence/proposal.md",
-      "openspec/changes/reuse-workspace-export-evidence/design.md",
-      "openspec/changes/reuse-workspace-export-evidence/specs/local-workspace-package-exports/spec.md",
-      "openspec/changes/reuse-workspace-export-evidence/tasks.md",
+      "openspec/changes/archive/2026-12-13-reuse-workspace-export-evidence/proposal.md",
+      "openspec/changes/archive/2026-12-13-reuse-workspace-export-evidence/design.md",
+      "openspec/changes/archive/2026-12-13-reuse-workspace-export-evidence/specs/local-workspace-package-exports/spec.md",
+      "openspec/changes/archive/2026-12-13-reuse-workspace-export-evidence/tasks.md",
       "benchmarks/workspace-repair/controls.py",
       "openspec/specs/local-workspace-package-exports/spec.md"
     ],
