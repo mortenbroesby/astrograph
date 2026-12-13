@@ -1,0 +1,52 @@
+{
+  "freeze_sha256": "041889f92f4ec4bf1731590111d73d139cfc127f874d921f80334c9cc9cce781",
+  "observation": {
+    "effective_runtime": {
+      "context_window": 258400,
+      "fallback_model_metadata": true
+    },
+    "inference": 0,
+    "launch": {
+      "budgets": {
+        "context_window": 500000,
+        "deadline_seconds": 15,
+        "max_loopback_requests": 1,
+        "money_limit": null,
+        "token_limit": null
+      },
+      "runtime": {
+        "architecture": "x86_64",
+        "client_sha256": "f86b8cfd3de94dc70763d251da3ff292e94f4a53ad41b81faab3619a7bcb626c",
+        "command_sha256": "f3be5797cf331cd159b06fc32649fb4715fd2bc2c88cb45f8b3ff047e7653986",
+        "environment_sha256": "4fad64a5e3d038cd8cdd943e7a38dd26ff39d13947e9bf8acd4a796f701d78f1",
+        "model": "gpt-6.1-terra",
+        "platform": "Darwin",
+        "transport_sha256": "d95f1b1cafb41a761b1a5bcc343327c0ee819dc83bbdaedfebd2a8d9109ab950",
+        "version": "codex-cli 0.162.1"
+      },
+      "source": {
+        "checkout_revision": "8bfa6d191b04ea01147b44c301adea50e17acb96",
+        "manifest_sha256": "5359b038a013985ba0755110ca32c217301e9bbe37227d9830ab25f01cd8fbee",
+        "sibling_sha256": "0c5dc25e91a87f3cd310be8a7a255e3278ac202fa73339db4b4aecb4120b4228"
+      },
+      "treatment": "native-unprompted"
+    },
+    "loopback_requests": 1,
+    "permissions_sha256": "170e97f47a71bc893a117b91d9e32ccac0b42dd1c6d68388a5584c3f08323145",
+    "probes": {
+      "assigned_read": true,
+      "sibling_denied": true,
+      "write_denied": true
+    },
+    "provider_requests": 0,
+    "request": {
+      "envelope": "c2d8c5f4141a50394404678973d97f8b9f3b7b559b8028efdad178ec239787db",
+      "input": "b949695ff217605fe524a6893a5fb578b6c753a5544d83dbbcfb0182ba8bdf54",
+      "tools": "c3c7df2a869a1cc9892462eb55c88364356d6564ebbaca67cbbf64e4bc12c760"
+    },
+    "request_sha256": "351deae275449685632a87051304d4f3ec1fcef126991502296a84dc6b7eec38",
+    "trace_sha256": "d0abf6fa5f02d2979d34b1bc8e882c31fe5b839e6831d834965ff2434a79fcf5"
+  },
+  "slot": "complete-request-preflight-1",
+  "version": 1
+}
