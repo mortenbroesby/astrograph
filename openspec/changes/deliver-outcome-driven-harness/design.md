@@ -167,6 +167,24 @@ Save those bytes as `overload.ts` (627 bytes) and `calls.ts` (180 bytes). The ov
 
 The common Git directory retains `astrograph-evidence/deliver-outcome-driven-harness/672-674` with 57 locked observations (19 baseline and 38 comparisons). The 444-entry `SHA256SUMS` digest is `3ba1ad88b41dde677df780a4fd6e71d71fa82a5340284c5141ff0bc8e48eba86`. The three-entry `BINARIES.sha256` digest is `a1f05aad8c4326e5ba68f2713c6d25ac397ed7532d24120d48738151f96187c7`. The retained #672 binary at `8045734e50aaa85a61f481fec082cb07cd522f19/install/bin/astrograph` has SHA-256 `f70a6ed8c501af34c7b5787945e46c8a2acebe252dac80aeb40df0566ada2b9c`. Keep the broader Zustand evidence in the archive and use only the two synthetic files in the regression. Scope and authority changes remain in 4.4–4.7.
 
+### Amendment boundary
+
+**Decision pending for 4.4–4.7.** Would the owner allow testing one additional reviewed file on the same claim and open PR in disposable workspaces? Live permission changes require a separate decision after review. Until then, pause the affected correction and use the existing reviewed successor procedure.
+
+The [#672](https://github.com/mortenbroesby/astrograph/pull/672) claim allowed three search and declaration files. [#673](https://github.com/mortenbroesby/astrograph/pull/673) added `src/response.rs` and an acceptance condition for ranked results and separate tokens. A file-only amendment cannot cover that change. Preserve the historical successor. Any isolated comparison must freeze the full behavior before the first attempt and retain the independent retrospective rejection separately from the original history.
+
+The [controller](../../../engineering/runner.py) checks the committed diff on submission. A disposable probe on the #708 host used `codex sandbox -P PROFILE --include-managed-config` with networking disabled and a temporary directory containing only a dummy `src/response.rs`. The built-in `:workspace` profile wrote the file. The `:read-only` profile denied the same write and preserved its bytes. Independent design review confirmed that a voluntary path check could be bypassed by ordinary revision. Require a mandatory boundary before an expanded writer can run. Test the denied write and unchanged file, ledger, attempts and PR alongside an allowed in-scope control.
+
+For an approved pilot, bind the original owner, workspace, branch, claim, PR, base, submitted head, contract digest, acceptance pins, evidence and exact added file to the reviewed decision. Recheck them and overlapping claims under the existing clone and workspace locks. Reject intervening changes, including parent and child reservations. Older readers must recognize the reservation or refuse to operate before any live rollout. Preserve old receipts and counters. Require new independent review and CI on the corrected head. Reconcile a merged PR and escalate changed goals or acceptance to the owner.
+
+### Idle selection
+
+At [d91f39e8](https://github.com/mortenbroesby/astrograph/commit/d91f39e8606721fe9b7c3a1b157aa561dd4d712a), an idle linked workspace ran `diagnose --base FULL_SHA` with writes and networking denied. All 162 approved rows were ineligible. The ledger showed 140 integrated, 17 abandoned and five active conflicts. The top-level action still recommended starting an available task. Three recorded paths were absent. The candidate for [closed #668](https://github.com/mortenbroesby/astrograph/pull/668) matched its active claim and the [backlog](../../../engineering/BACKLOG.md#priority-index) deferred it. Claim diagnosis advised resuming in a directory that no longer existed.
+
+Use the existing pinned selection rows. Count approval separately from eligibility within the requested filter. Preserve a local claim before offering new work. With zero choices, explain the blockers and direct the operator to the owner. Never infer release, closure or integration from an absent path. A path that cannot be inspected remains uncertain. The local view does not query GitHub. Cross-check PR state and holds separately before acting.
+
+Reproduce this with two fixture commits under the same controller. One offers no eligible work and one offers exactly one task. Query the older revision with the newer queue checked out. A proposed or blocked task remains unavailable even when another task can start. Compare the candidate and reviewed predecessor, use a separate disposable selection control and preserve the original evidence. The retained local snapshot is under `astrograph-evidence/deliver-outcome-driven-harness/resume` in the common Git directory. Supply the fixture and read-only replay to the verifier before submission.
+
 ## Risks / Trade-offs
 
 - A permissive parser can hide incomplete evidence. Fail closed on ambiguous rows and retain negative fixtures for each protocol.
