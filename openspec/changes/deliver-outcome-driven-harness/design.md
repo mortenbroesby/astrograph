@@ -79,6 +79,23 @@ A failed replay leaves the item unchecked. Append the owner, merge revision, obs
 
 [Checkout inventory #664](https://github.com/mortenbroesby/astrograph/pull/664) illustrates why the distinction matters. Review covered `e9c4f644`. The [installed replay](../archive/2026-12-12-list-prepared-local-checkouts/tasks.md#installed-delivery-replay) ran on `7ba1f0be`. The historical record predates the new pointer. Pre-merge candidate verification uses disposable integration fixtures. The live controller replay starts after integration, and the next Story 3 delivery pilots the handoff for another task.
 
+### What happened on the checkout review
+
+The local archive for [#662](https://github.com/mortenbroesby/astrograph/pull/662) binds the reviews to `7f6f4fa7cabf629d83e948c1717b83d6e90e0298`. Its first review omitted one required row. The next held the birth-time and real-home checks for lack of independently reproduced evidence and also asked about a future merged build. The final review cited an `unavailable` birth-time artifact and empty corroborating reports. That record leaves probe execution unverified. Preserve the historical rejection. The reviewed successor made the expected unavailable and nonselectable row explicit, including the same-device-and-inode stale creation-time control.
+
+This slice replays physical replacement at the same path, which already has a portable product fixture. A passing result covers that replacement action. The historical held-device-and-inode birth-time result remains evidence for its own environment.
+
+#### How to check the observation
+
+- The verifier role in `.codex/agents/verifier.toml` owns the grading guidance. The existing `accepted_review` in `engineering/runner.py` owns receipt integrity and already refuses non-passing or incomplete rows. Its evidence string does not establish whether an actual product probe ran.
+- Extend the existing installed journey in `CandidateEvidenceAdmissionTest.test_candidate_evidence_action_reads_selected_root_and_refuses_replacement` in `engineering/runner_test.py`. The product edge is already covered by `rust/tests/cache.rs` and uses `src/repository_inventory.rs`. Keep the Rust behavior and the generic receipt schema outside this slice.
+- First red case asks the scoped grader to classify the missing replacement observation when the surrounding artifact only says `unavailable`. The current journey looks up the row and asserts the pair without producing a criterion disposition for missing evidence. Require `unverified` alongside the authentic refusal that earns `passed` and the otherwise identical stale row with `selectable: true` that earns `failed`.
+- Bind identity separately using the existing `candidate_replay` prerequisite for the candidate SHA and installed binary digest. Follow the engineering-task skill's exact candidate, read-only replay and independent counterexample procedure. The implementer prepares the disposable roots and isolated cache. The reviewer reopens prepared inputs and reruns the read-only checked command or independently verifies preserved execution and response bytes as appropriate.
+
+Keep the replay utility specific to prepared checkout inventory. Preserve the command exit and raw output for source and replacement-listing observations in `target/replay-review/checkout-observations.json`. An omitted replacement probe has no observation. The reviewer supplies the intended and sibling roots from the frozen fixture. A usable response contains both rows with the expected identities. An unavailable preflight, omitted observation, unknown root or malformed output leaves the criterion unverified. The negative control concerns selection from the prepared inventory. An explicit path read follows the current filesystem root. Reviewers confirm provenance and reproduce the product observation. The trusted controller reads verifier instructions from the frozen base, so the proposed role guidance is verified as candidate source for this delivery and used by later reviews after integration.
+
+The implementation candidate is accepted on its installed journey, scoped grader and deterministic controls. The following field replay uses the confirmed integrated revision.
+
 ### Route each finding
 
 | Observation | Action | Proof required |

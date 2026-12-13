@@ -6684,6 +6684,83 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "review-replaced-checkout-refusal",
+    "status": "approved",
+    "depends_on": [
+      "controller-resume-merged-replay"
+    ],
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Distinguish observed checkout refusal from a product defect or missing evidence",
+      "observed_gap": "[#662 checkout inventory review](https://github.com/mortenbroesby/astrograph/pull/662) ended with an unverified birth-time control. An unavailable label in the replay record did not establish that the independently required probe had run and produced the expected unavailable, nonselectable inventory row.",
+      "developer_benefit": "An independent reviewer can confirm that a replaced checkout is excluded while still reopening exact current source from a valid checkout.",
+      "priority": "Story 3.1–3.2 after the registered merged-replay handoff."
+    },
+    "goal": "Grade the prepared checkout replacement control from observed candidate behavior and distinguish an unsafe selectable root from an unexecuted or unusable probe.",
+    "acceptance": [
+      {
+        "id": "select-exact-source",
+        "criterion": "Reuse the existing installed checkout inventory journey. Prepare two same-name roots in a private disposable cache, restart the CLI, select the intended root, and verify exact current labeled source, including the path, excerpt and byte range. Retain the selectable sibling as a control. Bind the independent fixture and its evidence to the exact candidate and locked installed binary through the existing candidate replay prerequisites."
+      },
+      {
+        "id": "observe-expected-refusal",
+        "criterion": "Recreate the #662 checkout replacement observation by replacing the selected root at the same path and running the normal inventory command again. Pass the negative criterion only with independent evidence from a successful usable listing of the expected root as unavailable and nonselectable, with the control sibling still selectable. Add a narrow deterministic grader for these observations and reuse it in the existing journey test and read-only review replay. Keep the product inventory logic and the controller receipt protocol unchanged."
+      },
+      {
+        "id": "separate-failed-and-missing-probes",
+        "criterion": "Replay the observed refusal, then change only the replaced row's selectable flag to true and omit the replacement probe in a separate control. Report passed for the observed refusal, failed for the stale checkout observed selectable, and unverified for the absent or unusable probe. A bare unavailable marker, missing root row, failed command or unrelated evidence must receive no passing credit. Document this distinction in the existing verifier role. Run the existing engineering gate and have the independent reviewer repeat the source and inventory reads on separate retained original and replaced fixtures in read-only mode and independently challenge both mutated observations."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "select-exact-source": "candidate",
+        "observe-expected-refusal": "candidate",
+        "separate-failed-and-missing-probes": "candidate"
+      },
+      "action": {
+        "step": "On the locked installed candidate, prepare two same-name checkouts, reopen labeled source from the selected root in a fresh CLI process, replace that root, and observe a fresh list-prepared response.",
+        "expected": "The initial read returns the intended root's exact source. The replacement row is unavailable and nonselectable, the sibling remains selectable, and the negative criterion grades passed from the captured observations."
+      },
+      "counterexample": {
+        "step": "Replay the replacement listing once with the replaced row marked selectable and once with the replacement probe omitted.",
+        "expected": "An observed selectable stale root grades failed. An absent replacement probe grades unverified even if another field contains the word unavailable."
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "section": "checkout-refusal-replay"
+    },
+    "specs": [
+      "openspec/changes/deliver-outcome-driven-harness/design.md",
+      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/deliver-outcome-driven-harness/specs/engineering-coordination/spec.md",
+      "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/tasks.md",
+      "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/baseline.json"
+    ],
+    "write_roots": [
+      "engineering/replay_prepared_checkout.py",
+      "engineering/runner_test.py",
+      ".codex/agents/verifier.toml"
+    ],
+    "prerequisites": {
+      "verifier": {
+        "executables": [
+          "git",
+          "python3"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/replay-review/candidate-install/bin/astrograph"
+        ],
+        "readable_files": [
+          "target/replay-review/checkout-observations.json"
+        ]
+      }
+    },
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "qualify-focused-typescript-tool-offer",
     "status": "superseded",
     "depends_on": [

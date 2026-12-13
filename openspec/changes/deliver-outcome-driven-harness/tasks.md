@@ -33,9 +33,10 @@ Contract [`controller-stage-delivery-evidence`](../../../engineering/tasks.json)
 - [x] 2.1 Recreate the #654 and #660 circular plans and demonstrate rejection before the first charged attempt.
 - [x] 2.2 Show that a locked candidate install is admissible and that incidental mentions of earlier merges do not trigger rejection.
 - [x] 2.3 Reject a plan with no candidate action or no observable counterexample. Demonstrate a valid checkout selection plan.
+
 ## Actual Merged Replay
 
-- [ ] 2.4 Track the actual squash replay in OpenSpec with the owner, revision and expected result. Resume it after interruption.
+- [x] 2.4 Track the actual squash replay in OpenSpec with the owner, revision and expected result. Resume it after interruption.
 
   **Replay owner** The delivery coordinator for `controller-resume-merged-replay`.
 
@@ -48,17 +49,36 @@ Contract [`controller-stage-delivery-evidence`](../../../engineering/tasks.json)
   Expect `reason` to be `integrated` and `merged_replay.status` to be `bound`. Match the reported owner, candidate, PR and full merge SHA to the archived claim and integration receipt. Check that the pointer identifies this `actual-merged-replay` section and that `checklist_revision` matches the archived claim base. Record the observed result with the revision and evidence link.
 
   Leave 2.4 unchecked if the receipt is incomplete, the pointer differs or replay is interrupted. Append the failed observation and next action under this item. Preserve the integration receipt and append the successful observation before checking the item after a retry. The candidate gate uses the disposable replay fixture. This live check starts after integration.
-- [ ] 2.5 Simulate a failed merged replay. Verify integration history survives and the product journey remains open.
+
+  **Observed by the delivery coordinator** After [#693](https://github.com/mortenbroesby/astrograph/pull/693) integrated candidate `e9d98bb2d8b1de462147bf24d425eea9bcb11ec7` as `07117091dfea4c23fab39108534f22a7ec468549`, the controller installed from that squash diagnosed the archived claim from a fresh linked workspace. It returned the archived owner, exact PR, candidate and squash, and `bound` for this section at `7413ec45af5e6f7c44371b9de7e49bc7e3acaec0`. The ledger, receipt and clean workspace were unchanged.
+
+- [x] 2.5 Simulate a failed merged replay. Verify integration history survives and the product journey remains open.
+
+[Candidate tests](https://github.com/mortenbroesby/astrograph/blob/e9d98bb2d8b1de462147bf24d425eea9bcb11ec7/engineering/runner_test.py) and [hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/49141202900) exercise the simulated failure. A missing marker left the item open. The retry read checkout A from the same squash, preserved the failure through archival and left the receipt intact. Independent review repeated the diagnostic from six linked workspaces. This fixture simulates hosting. The live diagnosis above used the actual merge.
 
 ## 3. Correct decisions from negative evidence
 
 As a maintainer I can distinguish expected refusal, a product defect, an invalid run and a valid stopped experiment.
+
+Contract [`review-replaced-checkout-refusal`](../../../engineering/tasks.json) covers 3.1–3.2. See the [historical review](design.md#what-happened-on-the-checkout-review) and [merged check](#checkout-refusal-replay). The coordinator retains 3.3–3.5 for the stopped experiment.
 
 - [ ] 3.1 Replay #662 with a replaced checkout. Verify unavailable and nonselectable passes only when observed.
 - [ ] 3.2 Make the stale checkout selectable and then omit the probe. Require distinct failure and missing-evidence decisions.
 - [ ] 3.3 Replay #677 offline from preserved evidence with zero new reservations. Authenticate every consumed slot and stop rule.
 - [ ] 3.4 Reject a substituted digest, missing attempt and unsupported qualification. Verify stopped cannot unlock qualified-only work.
 - [ ] 3.5 Show an invalid request separately from product performance in the disposition. Link the benchmark preflight work in #682.
+
+## Checkout Refusal Replay
+
+The merged observation belongs to 3.1–3.2.
+
+**Replay owner** Delivery coordinator for `review-replaced-checkout-refusal`.
+
+Before integration, save the actual claim UUID from the owning controller. After integration, use the installed reviewed controller from a fresh linked workspace in the same clone to run `diagnose --claim "$CLAIM_UUID"`. Match the archived candidate and PR, confirm `merged_replay.status` is `bound`, and match the checklist section `checkout-refusal-replay`. Record the full actual `merge_commit` from the receipt.
+
+In a disposable checkout at that exact revision, install the locked Astrograph build. Reopen exact labeled source from the intended member of two same-name checkouts. Replace it at the same path and use a fresh CLI process to observe the unavailable, nonselectable row and selectable sibling. Grade the observed refusal, a selectable-row substitution and an omitted probe as passed, failed and unverified respectively. Retain the installed binary digest and output so a fresh reviewer can reproduce the distinction.
+
+Record the owner, revision, observation and next action under this item. Preserve a failed attempt and leave the item unchecked until the expected replay passes. The integration receipt remains the record of candidate delivery.
 
 ## 4. One delivery through correction
 
