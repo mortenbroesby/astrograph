@@ -112,8 +112,15 @@ def replay_checklist_sections(text):
     fence = ""
     comment = False
     for line in text.splitlines():
-        if comment:
-            comment = "-->" not in line
+        if not fence and (comment or "<!--" in line):
+            pos = 0
+            while True:
+                marker = "-->" if comment else "<!--"
+                index = line.find(marker, pos)
+                if index < 0:
+                    break
+                comment = not comment
+                pos = index + len(marker)
             continue
         marker = re.fullmatch(r" {0,3}(`{3,}|~{3,})(.*)", line)
         if fence:
@@ -123,12 +130,9 @@ def replay_checklist_sections(text):
         if marker:
             fence = marker[1]
             continue
-        if "<!--" in line:
-            comment = "-->" not in line.split("<!--", 1)[1]
-            continue
-        heading = re.fullmatch(r" {0,3}(#{1,6}) ([A-Za-z0-9]+(?: [A-Za-z0-9]+)*) *", line)
+        heading = re.fullmatch(r" {0,3}(#{1,6}) ([A-Za-z0-9]+(?: [A-Za-z0-9]+)*)(?: +(#+))? *", line)
         if heading:
-            yield heading[1], heading[2].lower().replace(" ", "-")
+            yield heading[1] if not heading[3] else "closing-hashes", heading[2].lower().replace(" ", "-")
 
 
 def pinned_merged_replay(contract, base):

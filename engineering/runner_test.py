@@ -181,6 +181,8 @@ class RunnerTest(unittest.TestCase):
             (pointer, task["specs"], "## Different Heading\n"),
             (pointer, task["specs"], original + "\n## Installed replay\n"),
             (pointer, task["specs"], original + "\n ## Installed replay\n"),
+            (pointer, task["specs"], original + "\n## Installed Replay ##\n"),
+            (pointer, task["specs"], "<!-- closed --> <!-- open\n## Installed Replay\n-->\n"),
             (pointer, task["specs"], "### Installed Replay\n\n" + original),
             (pointer, task["specs"], "```markdown\n## Installed Replay\n```\n"),
             (pointer, task["specs"], "<!--\n## Installed Replay\n-->\n"),
