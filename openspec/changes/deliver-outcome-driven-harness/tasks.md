@@ -60,11 +60,14 @@ Contract [`controller-stage-delivery-evidence`](../../../engineering/tasks.json)
 
 As a maintainer I can distinguish expected refusal, a product defect, an invalid run and a valid stopped experiment.
 
-Contract [`review-replaced-checkout-refusal`](../../../engineering/tasks.json) covers 3.1–3.2. See the [historical review](design.md#what-happened-on-the-checkout-review) and [merged check](#checkout-refusal-replay). The coordinator retains 3.3–3.5 for the stopped experiment.
+Contract [`review-replaced-checkout-refusal`](../../../engineering/tasks.json) covers 3.1–3.2. See the [historical review](design.md#what-happened-on-the-checkout-review) and [merged check](#checkout-refusal-replay). Contract [`verify-public-focused-stop-evidence`](../../../engineering/tasks.json) covers 3.4–3.5. See the [public replay](#public-stop-record-replay).
 
-- [ ] 3.1 Replay #662 with a replaced checkout. Verify unavailable and nonselectable passes only when observed.
-- [ ] 3.2 Make the stale checkout selectable and then omit the probe. Require distinct failure and missing-evidence decisions.
+- [x] 3.1 Replay #662 with a replaced checkout. Verify unavailable and nonselectable passes only when observed.
+- [x] 3.2 Make the stale checkout selectable and then omit the probe. Require distinct failure and missing-evidence decisions.
 - [ ] 3.3 Replay #677 offline from preserved evidence with zero new reservations. Authenticate every consumed slot and stop rule.
+
+  **Blocked on the original private bundle.** The original benchmark owner and delivery coordinator need the dispatch plan, reservation and terminal records, trace payloads, blind grades, runtime and corpus pins. The temporary checkout is gone. On December 13 the owner confirmed there is no known backup and asked to keep fresh verification open. The [historical stop](https://github.com/mortenbroesby/astrograph/pull/679) stands. All four slots remain consumed. Resume only if the original inputs are recovered. Public record checks cannot close this item.
+
 - [ ] 3.4 Reject a substituted digest, missing attempt and unsupported qualification. Verify stopped cannot unlock qualified-only work.
 - [ ] 3.5 Show an invalid request separately from product performance in the disposition. Link the benchmark preflight work in #682.
 
@@ -79,6 +82,27 @@ Before integration, save the actual claim UUID from the owning controller. After
 In a disposable checkout at that exact revision, install the locked Astrograph build. Reopen exact labeled source from the intended member of two same-name checkouts. Replace it at the same path and use a fresh CLI process to observe the unavailable, nonselectable row and selectable sibling. Grade the observed refusal, a selectable-row substitution and an omitted probe as passed, failed and unverified respectively. Retain the installed binary digest and output so a fresh reviewer can reproduce the distinction.
 
 Record the owner, revision, observation and next action under this item. Preserve a failed attempt and leave the item unchecked until the expected replay passes. The integration receipt remains the record of candidate delivery.
+
+**Observed by the delivery coordinator** [#696](https://github.com/mortenbroesby/astrograph/pull/696) integrated `95973ebcc1a008e6ca77635f31c2cfd238a00bc9` as `87b60fca3b0060e76dcef46c9afb1923d9cfa647`. The [candidate checks](https://github.com/mortenbroesby/astrograph/actions/runs/49143639249) and fresh merged checkout exercised the inventory journey. The installed squash returned both current marker excerpts at the expected byte ranges. The replaced root was unavailable and nonselectable and the sibling remained selectable. The [grader](../../../engineering/replay_prepared_checkout.py) returned passed, failed and unverified for the actual refusal, selectable substitution and omitted probe. Installed binary SHA-256 `5e5ec61e87e7ebaf0e71bbe2d91950916e542f36feab65ce5aae08610ad6327b`. The merged controller recovered this section and the exact receipt without changing the ledger. The separate historical birth-time probe remains unverified.
+
+## Public Stop Record Replay
+
+The public replay belongs to 3.4–3.5.
+
+**Replay owner** Delivery coordinator for `verify-public-focused-stop-evidence`.
+
+Before integration, save the claim UUID from the owning controller. After integration, use the installed reviewed controller from a fresh linked workspace in the same clone and run `diagnose --claim "$CLAIM_UUID"`. Match the archived candidate and PR, the bound `public-stop-record-replay` checklist section and the actual squash SHA in the integration receipt.
+
+From the actual squash, run the checker's public audit against the immutable #679, #680 and #684 Git records and the focused offline controls.
+
+```sh
+python3 -B benchmarks/zustand-heldout/focused-tool-offer/check_stopped.py --public
+python3 -B -m unittest -k public_stopped tests.test_complete_request_preflight
+```
+
+Expect four preserved public slots, the recorded historical stop, clean success, and ambient rejection at `request.input`. Check the substituted request digest and missing-slot controls. Record the full squash SHA, output and any failed observations. The audit and these controls create zero reservations and launch zero clients.
+
+Keep 3.3 unchecked until the original benchmark evidence owner makes the raw receipts available in place and the coordinator completes private replay. Record any continuing evidence gap separately from this public receipt replay.
 
 ## 4. One delivery through correction
 
