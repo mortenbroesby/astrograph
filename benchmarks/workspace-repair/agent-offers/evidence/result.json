@@ -1,0 +1,202 @@
+{
+  "evidence_sha256": "eb6ccf95c4fdce096590de840c73f351af07c01849d9082c41af18ed283b46de",
+  "freeze_sha256": "5781c62fdf5660841ea3c185088b18f5c44175e64278fbb21e27032127b08606",
+  "observations": {
+    "cli": {
+      "arm": "cli",
+      "cache_byte_delta": null,
+      "first_request": {
+        "envelope": "7e20d8c308f34e0ce45965bf10d0e870482ab248602c9f126a3c038c4a067b26",
+        "input": "5025548443b9bc3105d7230038e89da65e049406896a14a8b43bf0b5b60d1522"
+      },
+      "inference": 0,
+      "inventory_sha256": "6b9a04bf80a501c2f23e72f5a7b412b89401fdb55bea49d3f8dc648a050973b7",
+      "passed": true,
+      "post_edit": {
+        "after-node": {
+          "delivered_result_sha256": "c19f50f8924d4c0c88b137a432185fddd52b3541f4f5c8394d0abc8261bc712d",
+          "edit_to_lookup_ms": 240,
+          "lookup_ms": 72,
+          "paths": [
+            "direct.js",
+            "entry.js",
+            "packages/quote/src/base.js",
+            "packages/quote/src/retargeted.js"
+          ],
+          "status": "current"
+        },
+        "immediate": {
+          "delivered_result_sha256": "8e34f4178726a75d72991f49409cca7dbb5d6e3436d2d9f3d1222166c804f46f",
+          "edit_to_lookup_ms": 0,
+          "lookup_ms": 72,
+          "paths": [
+            "direct.js",
+            "entry.js",
+            "packages/quote/src/base.js",
+            "packages/quote/src/retargeted.js"
+          ],
+          "status": "current"
+        }
+      },
+      "preparation": null,
+      "provider_requests": 0,
+      "refresh_observed_by_ms": 72,
+      "restored": true,
+      "scored_reservations": 0,
+      "tool_count": 7
+    },
+    "jcm": {
+      "arm": "jcm",
+      "cache_byte_delta": 1418,
+      "first_request": {
+        "envelope": "7e20d8c308f34e0ce45965bf10d0e870482ab248602c9f126a3c038c4a067b26",
+        "input": "5025548443b9bc3105d7230038e89da65e049406896a14a8b43bf0b5b60d1522"
+      },
+      "inference": 0,
+      "inventory_sha256": "e51557a901745e51662628f01a0d5ef3745c2f5d2f5ada632844e8418ae2b580",
+      "passed": true,
+      "post_edit": {
+        "after-node": {
+          "delivered_result_sha256": "981c8415cba9b050e60031d35e1df1673aca7a5d8ca7962ec2bf0815abed2355",
+          "edit_to_lookup_ms": 179,
+          "lookup_ms": 19,
+          "paths": [
+            "direct.js",
+            "entry.js",
+            "packages/quote/src/base.js",
+            "packages/quote/src/retargeted.js"
+          ],
+          "status": "stale"
+        },
+        "immediate": {
+          "delivered_result_sha256": "8c410fa131fabf1bc964eea2ea4a4b2b948e76c16a44277a815e70ba1d71a521",
+          "edit_to_lookup_ms": 0,
+          "lookup_ms": 18,
+          "paths": [
+            "direct.js",
+            "entry.js",
+            "packages/quote/src/base.js",
+            "packages/quote/src/retargeted.js"
+          ],
+          "status": "stale"
+        }
+      },
+      "preparation": {
+        "cache_bytes": 221955,
+        "wall_ns": 1008554947
+      },
+      "provider_requests": 0,
+      "refresh_observed_by_ms": null,
+      "restored": true,
+      "scored_reservations": 0,
+      "tool_count": 26
+    },
+    "jcm-six-tool-diagnostic": {
+      "arm": "jcm-six-tool-diagnostic",
+      "cache_byte_delta": 334,
+      "diagnostic": "advertised menu blocked",
+      "first_request": {
+        "envelope": "7e20d8c308f34e0ce45965bf10d0e870482ab248602c9f126a3c038c4a067b26",
+        "input": "5025548443b9bc3105d7230038e89da65e049406896a14a8b43bf0b5b60d1522"
+      },
+      "inference": 0,
+      "inventory_sha256": "c9bf13e8a8927b634a05837266c863c777e35a1de624a5dea3411ff963397f2f",
+      "passed": false,
+      "preparation": {
+        "cache_bytes": 265869,
+        "wall_ns": 866939284
+      },
+      "provider_requests": 0,
+      "scored_reservations": 0,
+      "tool_count": 13
+    },
+    "mcp": {
+      "arm": "mcp",
+      "cache_byte_delta": null,
+      "first_request": {
+        "envelope": "7e20d8c308f34e0ce45965bf10d0e870482ab248602c9f126a3c038c4a067b26",
+        "input": "5025548443b9bc3105d7230038e89da65e049406896a14a8b43bf0b5b60d1522"
+      },
+      "inference": 0,
+      "inventory_sha256": "ffc207889a40a10596cec27aa0109c6eef7e96b313d5bf3dbdcd9800c9645968",
+      "passed": true,
+      "post_edit": {
+        "after-node": {
+          "delivered_result_sha256": "22d0d5abf84f4e17d7ed142cb9e1c55b9f431a472d40a6d67676ec9d035c8d14",
+          "edit_to_lookup_ms": 197,
+          "lookup_ms": 22,
+          "paths": [
+            "direct.js",
+            "entry.js",
+            "packages/quote/src/base.js",
+            "packages/quote/src/retargeted.js"
+          ],
+          "status": "current"
+        },
+        "immediate": {
+          "delivered_result_sha256": "22d0d5abf84f4e17d7ed142cb9e1c55b9f431a472d40a6d67676ec9d035c8d14",
+          "edit_to_lookup_ms": 0,
+          "lookup_ms": 19,
+          "paths": [
+            "direct.js",
+            "entry.js",
+            "packages/quote/src/base.js",
+            "packages/quote/src/retargeted.js"
+          ],
+          "status": "current"
+        }
+      },
+      "preparation": null,
+      "provider_requests": 0,
+      "refresh_observed_by_ms": 19,
+      "restored": true,
+      "scored_reservations": 0,
+      "tool_count": 18
+    },
+    "shell": {
+      "arm": "shell",
+      "cache_byte_delta": null,
+      "first_request": {
+        "envelope": "7e20d8c308f34e0ce45965bf10d0e870482ab248602c9f126a3c038c4a067b26",
+        "input": "5025548443b9bc3105d7230038e89da65e049406896a14a8b43bf0b5b60d1522"
+      },
+      "inference": 0,
+      "inventory_sha256": "6b9a04bf80a501c2f23e72f5a7b412b89401fdb55bea49d3f8dc648a050973b7",
+      "passed": true,
+      "post_edit": {
+        "after-node": {
+          "delivered_result_sha256": "dbec894542b1d25c7d5622c99ee5abd8ebc7b73901a2795513f5a056af651263",
+          "edit_to_lookup_ms": 246,
+          "lookup_ms": 67,
+          "paths": [
+            "direct.js",
+            "entry.js",
+            "packages/quote/src/base.js",
+            "packages/quote/src/retargeted.js"
+          ],
+          "status": "current"
+        },
+        "immediate": {
+          "delivered_result_sha256": "dcc4844a9942677692dc520ffdce15640f476e28b4167137eaf3f83c0fe42f61",
+          "edit_to_lookup_ms": 0,
+          "lookup_ms": 57,
+          "paths": [
+            "direct.js",
+            "entry.js",
+            "packages/quote/src/base.js",
+            "packages/quote/src/retargeted.js"
+          ],
+          "status": "current"
+        }
+      },
+      "preparation": null,
+      "provider_requests": 0,
+      "refresh_observed_by_ms": 57,
+      "restored": true,
+      "scored_reservations": 0,
+      "tool_count": 7
+    }
+  },
+  "passed": true,
+  "version": 1
+}
