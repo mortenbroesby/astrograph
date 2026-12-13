@@ -30,6 +30,8 @@ For each trial, identify where required evidence stopped contributing to the out
 
 Astrograph can now follow a TypeScript handler from its use site to a directly imported declaration. It checks which binding is active, including when a component parameter shadows the import. The remaining cross-file problem is getting from a developer’s question to a complete, cited answer in ordinary Codex. [Use-site navigation](https://github.com/mortenbroesby/astrograph/pull/425) · [Historical binding results](../benchmarks/declaration-trial/oxc-bindings.md)
 
+The proposed [Tree-sitter language expansion epic](implementation/tree-sitter-language-expansion.md) extends current-source navigation to Go and Rust. Grammar availability, verified declarations and semantic relationships have separate acceptance criteria. Execution awaits prioritisation.
+
 ## Grounded traversal and answers epic
 
 Verified direct JS/TS callers and TSX handler pairing are integrated. [Python handler excerpts](https://github.com/mortenbroesby/astrograph/pull/482) use Tree-sitter and passed the pinned FastAPI and edited worktree checks. [Direct range reads](https://github.com/mortenbroesby/astrograph/pull/486) deliver exact current source by checkout, path and inclusive lines through CLI and MCP, with clap for CLI arguments. Recheck each journey after an edit.
