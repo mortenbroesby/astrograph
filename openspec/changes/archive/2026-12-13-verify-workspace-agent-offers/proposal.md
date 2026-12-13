@@ -2,7 +2,7 @@
 
 ## Why
 
-The workspace repair controls establish which edits pass. The archived full-request preflight establishes one stock Codex shell profile. The next qualification for [#225](../../../engineering/backlog/225.md) and [#458](../../../engineering/backlog/458.md) needs direct evidence that all four intended treatments expose the right tools and can reach the same isolated, retargeted workspace.
+The workspace repair controls establish which edits pass. The archived full-request preflight establishes one stock Codex shell profile. The next qualification for [#225](../../../../engineering/backlog/225.md) and [#458](../../../../engineering/backlog/458.md) needs direct evidence that all four intended treatments expose the right tools and can reach the same isolated, retargeted workspace.
 
 ## What Changes
 

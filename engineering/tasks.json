@@ -6972,16 +6972,85 @@
       }
     },
     "specs": [
-      "openspec/changes/verify-workspace-agent-offers/proposal.md",
-      "openspec/changes/verify-workspace-agent-offers/design.md",
-      "openspec/changes/verify-workspace-agent-offers/specs/benchmark-entrypoint/spec.md",
-      "openspec/changes/verify-workspace-agent-offers/tasks.md",
+      "openspec/changes/archive/2026-12-13-verify-workspace-agent-offers/proposal.md",
+      "openspec/changes/archive/2026-12-13-verify-workspace-agent-offers/design.md",
+      "openspec/changes/archive/2026-12-13-verify-workspace-agent-offers/specs/benchmark-entrypoint/spec.md",
+      "openspec/changes/archive/2026-12-13-verify-workspace-agent-offers/tasks.md",
       "benchmarks/workspace-repair/README.md"
     ],
     "write_roots": [
       "benchmarks/complete-request-preflight/compare.py",
       "benchmarks/workspace-repair/agent-offers/",
       "tests/test_workspace_agent_offers.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "compare-workspace-agent-repairs",
+    "status": "approved",
+    "depends_on": [
+      "verify-workspace-agent-offers"
+    ],
+    "allowed_outcomes": [
+      "stopped",
+      "qualified"
+    ],
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Observe the first ordinary repair across a retargeted local workspace export",
+      "observed_gap": "The four-arm unscored preflight verified launch conditions and captured prepared comparator staleness after the edit. The actual repair, current citations, tool use and costs remain unmeasured.",
+      "developer_benefit": "Determine whether ordinary agents repair the implementation used by the public caller and preserve the direct consumer in this bounded workspace.",
+      "priority": "P0 first four-slot package-boundary repair pilot for #225 and #458."
+    },
+    "goal": "Deliver the first one-shot ordinary four-arm workspace repair pilot result or an independently verified infrastructure stop.",
+    "acceptance": [
+      {
+        "id": "freeze-before-dispatch",
+        "criterion": "Independently review the exact ordinary prompt, retargeted source, one-slot-per-arm roster in shell, Astrograph MCP, Astrograph CLI, prepared jCodeMunch core order, and launch and grading pins. Publish the approved freeze in an immutable commit on the implementation PR branch and link that commit and #225 in the PR before any provider dispatch. Preserve the verified #695 conditions including the stock client, gpt-6.1-terra effective catalog, native Code Mode, and isolated prepared core index and watcher. Freeze the common 100-second wall deadline from launch through exit and exact numeric equal enforceable response caps, with their units and enforcement points. Reuse the complete-request loopback preflight freshly for the actual matched launch descriptors. With provider-independent parity checks, verify full instructions, schemas, working offers and permissions across the reviewed transition to live transport and existing login. If a required launch gate fails, retain evidence of the stop before dispatch."
+      },
+      {
+        "id": "one-shot-isolated-dispatch",
+        "criterion": "Only the coordinating owner thread runs the scored command, using the existing authenticated Codex CLI session. Add no paid services or tools. Give each arm a fresh disposable workspace and local state and launch its one frozen slot at most once in order, without retry or replacement. Verify the actual first requests and delivered tool evidence, enforce sandbox isolation from sibling checkouts, hidden checks and credentials, and retain every terminal observation and explicitly undispatched slot. Stop further dispatch when infrastructure, isolation, parity or required evidence is invalid. A valid tool or repair failure stays in the pilot under its assigned arm."
+      },
+      {
+        "id": "blinded-patch-and-citations",
+        "criterion": "Before dispatch freeze independent patch and citation labels and the executable workspace repair controls. Verify OS confinement with denial of network and private source access and execute untrusted edited code only under that confinement in a disposable verifier checkout. Bind patch and answer digests to opaque arm IDs, record the independent grades before unblinding, and check public behavior, quantity matrix, unchanged direct behavior and scope, and exact current source across caller, export, active implementation and direct binding. Label actual edited ranges. In the #225 multiline challenge accept ceiling and equivalent negated floor with complete or precise calculation evidence, reject signature-only claims, and reject nearest rounding even with complete citations. Reject stale or wrong-target source independently of behavior."
+      },
+      {
+        "id": "publish-pilot-disposition",
+        "criterion": "Publish the actual four-arm pilot result or the audited stop on the implementation PR with a link to #225. Independently replay exact private receipts read-only without executing edits, launching clients or contacting a provider. Preserve all reservations, attempts, failures, undispatched slots, preparation and refresh, actual tools and fallbacks, measured elapsed and usage costs, and unknowns. Keep zero-success or incomplete cost ratios undefined and measured_savings false. A complete valid pilot qualifies even when repair or citation outcomes are negative. A stopped result requires evidence of the failed boundary and verified withholding of remaining slots. Harness-only validation is insufficient for a pilot result. Directed use, repeated held-out runs and generalizations require separate work."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "freeze-before-dispatch": "candidate",
+        "one-shot-isolated-dispatch": "candidate",
+        "blinded-patch-and-citations": "candidate",
+        "publish-pilot-disposition": "candidate"
+      },
+      "action": {
+        "step": "On the exact submitted candidate, run its documented read-only pilot replay against the pinned private receipts under target/replay-review/workspace-agent-repair-pilot and verify the immutable freeze commit, chronology and sanitized result linked from the implementation PR.",
+        "expected": "Replay authenticates approval and publication before every dispatched slot, reproduces the four slot identities and their patch, citation, tool and cost verdicts or the verified stopping boundary, and reports qualified or stopped with measured_savings false. No client, patch execution or provider traffic occurs during replay."
+      },
+      "counterexample": {
+        "step": "Run the same read-only replay on the prepared counterexample under target/replay-review/workspace-agent-repair-pilot-negative that presents a signature-only multiline citation as a passing grade against the unchanged oracle and actual patch digest.",
+        "expected": "Replay rejects the forged source verdict, preserves the behavioral grade independently, and makes no provider request or slot reservation."
+      }
+    },
+    "specs": [
+      "openspec/changes/compare-workspace-agent-repairs/proposal.md",
+      "openspec/changes/compare-workspace-agent-repairs/design.md",
+      "openspec/changes/compare-workspace-agent-repairs/specs/grounded-journey-comparison/spec.md",
+      "openspec/changes/compare-workspace-agent-repairs/tasks.md",
+      "benchmarks/workspace-repair/README.md",
+      "benchmarks/workspace-repair/agent-offers/README.md",
+      "specs/implementation/benchmarks.md",
+      "engineering/backlog/225.md"
+    ],
+    "write_roots": [
+      "benchmarks/workspace-repair/pilot/",
+      "tests/test_workspace_agent_repairs.py"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
