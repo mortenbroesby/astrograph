@@ -42,7 +42,7 @@ def normalize(request, started_ms, ended_ms, home):
     """Replace only the pinned client's validated fresh-turn identifiers."""
     data = deepcopy(request)
     require(isinstance(data, dict) and isinstance(data.get('input'), list)
-            and isinstance(data.get('tools'), list), 'request shape')
+            and ('tools' not in data or isinstance(data['tools'], list)), 'request shape')
     meta = data.get('client_metadata')
     require(isinstance(meta, dict) and isinstance(meta.get(TURN_METADATA), str), 'transport metadata')
     turn = parse(meta[TURN_METADATA])
@@ -100,11 +100,21 @@ def normalize(request, started_ms, ended_ms, home):
         else:
             require(isinstance(frame.get('tools'), list) and all(isinstance(tool, dict) for tool in frame['tools']),
                     'additional tools')
+            if 'id' in frame or 'role' in frame:
+                identity = frame.get('id')
+                require(isinstance(identity, str) and re.fullmatch('at_' + UUID, identity)
+                        and identity not in identifiers and frame.get('role') == 'developer',
+                        'additional tools identity')
+                identifiers.add(identity)
+                frame['id'] = '<additional-tools>'
     require(skills_roots == 1, 'disposable skill root')
+    require(bool(data.get('tools')) or any(frame.get('type') == 'additional_tools'
+            and frame.get('id') == '<additional-tools>' and frame.get('tools') for frame in data['input']),
+            'request shape' if 'tools' not in data else 'request tools')
     return data
 
 
 def fingerprints(request, started_ms, ended_ms, home):
     data = normalize(request, started_ms, ended_ms, home)
-    return {**{section: digest(data[section]) for section in SECTIONS},
+    return {**{section: digest(data[section]) for section in SECTIONS if section in data},
             'envelope': digest({key: value for key, value in data.items() if key not in SECTIONS})}
