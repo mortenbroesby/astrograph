@@ -8,8 +8,8 @@ isolated caches and permissions. Freeze the corpus exports and verify
 the physical source fact digests before dispatch. The edit moves source
 coordinates and preserves the behavior being explained.
 
-Reuse the existing [matched launch profile](../../../benchmarks/zustand-heldout/matched/capture.py)
-and [request trace reader](../../../benchmarks/visible_tokens.py).
+Reuse the existing [matched launch profile](../../../../benchmarks/zustand-heldout/matched/capture.py)
+and [request trace reader](../../../../benchmarks/visible_tokens.py).
 The local stock Codex client's Responses Lite offer can appear in
 `input[].additional_tools`. Verify every actual first request against
 the complete frozen offer, including host and MCP schemas. A top-level
