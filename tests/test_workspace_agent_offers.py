@@ -1,7 +1,9 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+import shutil
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -262,14 +264,72 @@ class ProviderEnvelopeBoundary(unittest.TestCase):
         with patch.object(provider.plan, 'read', return_value=manifest), patch.object(
             provider, 'files', return_value={}
         ), patch.object(
+            provider, 'reference_identities', return_value=[{'ids': ['old'], 'ended': 0}]
+        ), patch.object(
             provider, 'arm_report', side_effect=[
-                {'arm': 'shell', 'observation': 'native request matches loopback'},
+                ({'arm': 'shell', 'observation': 'native request matches loopback'},
+                 {'ids': ['shell'], 'started': 1, 'ended': 2}),
                 ValueError('effective permissions'),
-                {'arm': 'cli', 'observation': 'native request matches loopback'},
-                {'arm': 'jcm', 'observation': 'native request matches loopback'},
+                ({'arm': 'cli', 'observation': 'native request matches loopback'},
+                 {'ids': ['cli'], 'started': 3, 'ended': 4}),
+                ({'arm': 'jcm', 'observation': 'native request matches loopback'},
+                 {'ids': ['jcm'], 'started': 5, 'ended': 6}),
             ]
         ):
             result = provider.replay(provider.BUNDLE, {}, {'validated_provider_metadata': {'attribution': 'none'}})
         self.assertFalse(result['receipts_verified'])
         self.assertEqual(result['arms'][1]['capture_failure'], 'effective permissions')
         self.assertEqual(result['live_scoring'], 'blocked')
+
+    def test_relabelled_shell_capture_fails_even_with_rebuilt_manifest_and_new_timestamps(self):
+        earlier = [{'ids': ('baseline-session', 'baseline-turn', 'baseline-call', 'baseline-trace'), 'ended': 5}]
+
+        def accepted_arm(directory, frozen, arm):
+            receipt = provider.plan.read(directory / 'capture.json')
+            self.assertEqual(receipt['arm'], arm)
+            return {'arm': arm, 'observation': 'native request matches loopback'}, receipt['native']
+
+        def seal(directory):
+            manifest = {'version': provider.VERSION, 'arms': list(provider.host.ARMS),
+                        'files': provider.files(directory)}
+            (directory / 'bundle.json').write_text(json.dumps(manifest), encoding='utf-8')
+            return compare.digest(manifest)
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for index, arm in enumerate(provider.host.ARMS, start=1):
+                directory = root / arm
+                directory.mkdir()
+                provider.host.write_json(directory / 'capture.json', {
+                    'arm': arm,
+                    'native': {'ids': [f'{arm}-{kind}' for kind in ('session', 'turn', 'call', 'trace')],
+                               'started': index * 10, 'ended': index * 10 + 3}})
+            historical = {'validated_provider_metadata': {'attribution': 'none'}}
+            original = seal(root)
+            with patch.object(provider, 'reference_identities', return_value=earlier), patch.object(
+                provider, 'arm_report', side_effect=accepted_arm
+            ):
+                self.assertTrue(provider.replay(root, {}, historical)['receipts_verified'])
+                shutil.rmtree(root / 'cli')
+                shutil.copytree(root / 'shell', root / 'cli')
+                clone = root / 'cli/capture.json'
+                receipt = provider.plan.read(clone)
+                receipt['arm'] = 'cli'
+                receipt['native'].update(started=30, ended=33)
+                clone.write_text(json.dumps(receipt), encoding='utf-8')
+                self.assertNotEqual(seal(root), original)
+                with self.assertRaisesRegex(ValueError, 'reused native capture identity'):
+                    provider.replay(root, {}, historical)
+
+    def test_capture_freshness_rejects_each_reused_identity_and_out_of_order_arm(self):
+        past = {'ids': ('old-session', 'old-turn', 'old-call', 'old-trace'), 'ended': 10}
+        first = {'ids': ('session', 'turn', 'call', 'trace'), 'started': 11, 'ended': 15}
+        second = {'ids': ('session-2', 'turn-2', 'call-2', 'trace-2'), 'started': 16, 'ended': 20}
+        provider.check_freshness([first, second], [past])
+        for index, reused in enumerate(past['ids']):
+            changed = list(first['ids'])
+            changed[index] = reused
+            with self.subTest(reused=reused), self.assertRaisesRegex(ValueError, 'reused native capture identity'):
+                provider.check_freshness([first | {'ids': changed}], [past])
+        with self.assertRaisesRegex(ValueError, 'out of order or stale arm capture'):
+            provider.check_freshness([second, first], [past])

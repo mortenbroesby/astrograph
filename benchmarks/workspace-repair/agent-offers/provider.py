@@ -7,6 +7,7 @@ import math
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -18,7 +19,7 @@ BENCHMARKS = HERE.parents[1]
 sys.path[:0] = [str(BENCHMARKS / name) for name in (
     'complete-request-preflight', 'workspace-repair', 'workspace-repair/pilot', 'frontend-lab/grounded-trace-pairs')]
 
-from compare import TURN_METADATA, digest, fingerprints, normalize, parse, require
+from compare import TURN_METADATA, UUID, digest, fingerprints, normalize, parse, require
 import controls
 import host_capture as host
 import plan
@@ -172,10 +173,70 @@ def baseline(frozen, arm):
     return raw
 
 
-def read_events(bundle):
+def read_trace(bundle):
     trace = bundle / 'trace.jsonl'
     require(trace.is_file() and not trace.is_symlink() and not bundle.is_symlink(), 'native trace file')
-    return [parse(line)['payload'] for line in trace.read_bytes().splitlines()]
+    return [parse(line) for line in trace.read_bytes().splitlines()]
+
+
+def read_events(bundle):
+    return [row['payload'] for row in read_trace(bundle)]
+
+
+def capture_identity(bundle, rows, request, started, ended):
+    manifest = plan.read(bundle / 'manifest.json')
+    root, = [row for row in rows if row['payload']['type'] == 'rollout_started']
+    requests = [row for row in rows if row['payload']['type'] == 'inference_started']
+    require(requests, 'missing native requests')
+    session = request['prompt_cache_key']
+    turn = request['client_metadata']['turn_id']
+    calls = [row['payload']['inference_call_id'] for row in requests]
+    trace = manifest['trace_id']
+    times = (started, manifest['started_at_unix_ms'], root['wall_time_unix_ms'],
+             *(row['wall_time_unix_ms'] for row in requests), ended)
+    require(all(type(value) is int for value in times) and times == tuple(sorted(times)),
+            'native trace chronology')
+    identities = (session, turn, trace, *calls)
+    require(all(isinstance(value, str) and re.fullmatch(UUID, value) for value in identities)
+            and len(set(identities)) == len(identities) and type(manifest['schema_version']) is int
+            and manifest['schema_version'] == 1 and manifest['raw_event_log'] == 'trace.jsonl'
+            and manifest['payloads_dir'] == 'payloads' and manifest['root_thread_id'] == session
+            and root['payload']['trace_id'] == trace and root['payload']['root_thread_id'] == session
+            and root['rollout_id'] == manifest['rollout_id']
+            and all(row['rollout_id'] == manifest['rollout_id'] and row['thread_id'] == row['payload']['thread_id'] == session
+                    and row['codex_turn_id'] == row['payload']['codex_turn_id'] == turn for row in requests),
+            'native trace identity')
+    return {'ids': identities, 'started': started, 'ended': ended}
+
+
+def reference_identities(frozen):
+    preflight = Path(frozen['preflight_path'])
+    historical = plan.PILOT / 'slot-1'
+    attempts = [(preflight / arm, plan.read(preflight / arm / 'capture.json')) for arm in host.NAMES]
+    attempts.append((historical, {
+        'started_ms': plan.read(historical / 'reservation.json')['started_ms'],
+        'ended_ms': plan.read(historical / 'terminal.json')['ended_ms'],
+    }))
+    identities = []
+    for directory, window in attempts:
+        bundle = directory / 'trace'
+        rows = read_trace(bundle)
+        first = next(row['payload'] for row in rows if row['payload']['type'] == 'inference_started')
+        request = event_payload(bundle, first, 'request_payload', 'inference_request')
+        identities.append(capture_identity(bundle, rows, request, window['started_ms'], window['ended_ms']))
+    return identities
+
+
+def check_freshness(captures, earlier):
+    seen = {value for identity in earlier for value in identity['ids']}
+    previous_end = max(identity['ended'] for identity in earlier)
+    for identity in captures:
+        incoming = set(identity['ids'])
+        require(not incoming & seen, 'reused native capture identity')
+        seen.update(incoming)
+        require(identity['started'] > previous_end and identity['ended'] >= identity['started'],
+                'out of order or stale arm capture')
+        previous_end = identity['ended']
 
 
 def diagnostic_transport(port):
@@ -276,7 +337,7 @@ def arm_report(directory, frozen, arm):
               'live_parity': 'unverified', 'scoring': 'blocked'}
     if 'port' not in record:
         require(record['failure'], 'missing launch receipt')
-        return result
+        return result, None
     result['loopback_requests'] = record['arrivals']
     port = record['port']
     require(type(port) is int and 0 < port < 65536, 'local port')
@@ -291,13 +352,14 @@ def arm_report(directory, frozen, arm):
     bundle = directory / 'trace'
     if not bundle.is_dir():
         result['observation'] = 'no native request'
-        return result
-    events = read_events(bundle)
+        return result, None
+    traces = read_trace(bundle)
+    events = [row['payload'] for row in traces]
     check_no_inference(events)
     requests = [item for item in events if item['type'] == 'inference_started']
     if not requests or not posts:
         result['observation'] = 'no matched native and wire request'
-        return result
+        return result, None
     require(len(requests) == 1 and (record.get('exit') == 1 or record['failure'] == 'client deadline'),
             'terminal loopback boundary')
     first, request = trace_request(bundle, events, slot, stock.PROVIDER)
@@ -315,7 +377,8 @@ def arm_report(directory, frozen, arm):
     result |= {'observation': 'native request matches loopback', 'terminal_error_verified': record.get('exit') == 1,
                'normalized_request_sha256': request_sha, 'wire_sha256': stock.file_digest(wire_path),
                'trace_sha256': stock.file_digest(bundle / 'trace.jsonl')}
-    return result
+    identity = capture_identity(bundle, traces, request, record['started_ms'], record['ended_ms'])
+    return result, identity
 
 
 def files(directory):
@@ -349,16 +412,19 @@ def replay(directory, frozen, historical=None):
     manifest = plan.read(directory / 'bundle.json')
     require(digest(manifest) == digest({'version': VERSION, 'arms': list(host.ARMS), 'files': files(directory)}),
             'capture bundle changed')
-    rows = []
+    rows, identities = [], []
     for arm in host.ARMS:
         try:
-            row = arm_report(directory / arm, frozen, arm)
+            row, identity = arm_report(directory / arm, frozen, arm)
+            if identity is not None:
+                identities.append(identity)
         except (OSError, ValueError, KeyError, TypeError, IndexError, AssertionError) as error:
             row = {'arm': arm, 'observation': 'capture rejected', 'capture_failure': category(error),
                    'live_parity': 'unverified', 'provider_metadata': None, 'scoring': 'blocked'}
         if arm == 'shell':
             row['provider_metadata'] = historical['validated_provider_metadata']
         rows.append(row)
+    check_freshness(identities, reference_identities(frozen))
     return {'version': VERSION, 'historical': historical, 'arms': rows,
             'bundle_sha256': digest(manifest), 'model_transport': 'assigned loopback endpoint',
             'whole_client_network_isolation': 'not established',
