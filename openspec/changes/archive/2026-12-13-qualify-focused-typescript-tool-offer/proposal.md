@@ -23,7 +23,7 @@ TypeScript on that offer and cite the exact current source.
 ## Impact
 
 This is a product qualification experiment under the existing
-[#458 priority](../../../engineering/backlog/458.md). It can establish
+[#458 priority](../../../../engineering/backlog/458.md). It can establish
 grounding for the pinned investigation under matched direct exposure.
 Broader client routing, default adoption and competitive effectiveness
 need separate evidence.

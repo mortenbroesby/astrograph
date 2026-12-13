@@ -6575,10 +6575,10 @@
       "Qualify only with both focused answers grounded for both material facts, relevant Astrograph evidence actually delivered in both, and no loss of a fact supported by the matched launcher result. Otherwise record stopped and the observed boundary. Publish scoped results including available usage and preserve the existing defaults."
     ],
     "specs": [
-      "openspec/changes/qualify-focused-typescript-tool-offer/proposal.md",
-      "openspec/changes/qualify-focused-typescript-tool-offer/design.md",
-      "openspec/changes/qualify-focused-typescript-tool-offer/tasks.md",
-      "openspec/changes/qualify-focused-typescript-tool-offer/preflight.json"
+      "openspec/changes/archive/2026-12-13-qualify-focused-typescript-tool-offer/proposal.md",
+      "openspec/changes/archive/2026-12-13-qualify-focused-typescript-tool-offer/design.md",
+      "openspec/changes/archive/2026-12-13-qualify-focused-typescript-tool-offer/tasks.md",
+      "openspec/changes/archive/2026-12-13-qualify-focused-typescript-tool-offer/preflight.json"
     ],
     "write_roots": [
       "benchmarks/zustand-heldout/focused-tool-offer/"
@@ -6609,10 +6609,10 @@
       "Independently replay the retained diagnostic native-to-provider deliveries, exact current source oracles and blinded answer-digest grades, including rejection of a wrong-checkout citation. Report the stopped boundary and zero certified successes, preserve launcher defaults, and avoid ordinary grounding, savings or competitive claims from the diagnostic results."
     ],
     "specs": [
-      "openspec/changes/qualify-focused-typescript-tool-offer/proposal.md",
-      "openspec/changes/qualify-focused-typescript-tool-offer/design.md",
-      "openspec/changes/qualify-focused-typescript-tool-offer/tasks.md",
-      "openspec/changes/qualify-focused-typescript-tool-offer/preflight.json"
+      "openspec/changes/archive/2026-12-13-qualify-focused-typescript-tool-offer/proposal.md",
+      "openspec/changes/archive/2026-12-13-qualify-focused-typescript-tool-offer/design.md",
+      "openspec/changes/archive/2026-12-13-qualify-focused-typescript-tool-offer/tasks.md",
+      "openspec/changes/archive/2026-12-13-qualify-focused-typescript-tool-offer/preflight.json"
     ],
     "write_roots": [
       "benchmarks/zustand-heldout/focused-tool-offer/"
