@@ -7749,6 +7749,8 @@
       "src/prepare_index.rs",
       "src/search.rs",
       "src/declarations/engine/",
+      "src/declarations/provider.rs",
+      "src/declarations/registration.rs",
       "src/declarations/projection.rs",
       "src/declarations/registered/javascript.rs",
       "src/declarations/registered/python.rs",
