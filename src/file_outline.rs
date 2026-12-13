@@ -100,7 +100,12 @@ impl Rows<'_> {
 }
 
 fn supported(path: &Path) -> bool {
-    declaration_source_type(path).is_some()
+    // Eligibility depends on the suffix, even if the basename cannot be
+    // represented in responses. Use the catalogue with a synthetic basename;
+    // outline_file still rejects the original non-UTF-8 path before reading it.
+    path.extension().is_some_and(|suffix| {
+        declaration_source_type(&Path::new("source").with_extension(suffix)).is_some()
+    })
 }
 
 fn failure(status: &'static str, reason: &'static str) -> Outline {
@@ -313,5 +318,38 @@ fn outline_file(root: &Path, path: &Path, limit: usize, budget: Option<u32>, mcp
         entries_omitted: omitted,
         budget_truncated: rows.budget_truncated.then_some(true),
         layout_view: false,
+    }
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+    use std::{ffi::OsStr, os::unix::ffi::OsStrExt};
+
+    #[test]
+    fn non_utf8_supported_basenames_reach_partial_outline() {
+        // Synthetic paths also exercise this boundary on volumes which refuse
+        // to create non-UTF-8 filenames (including typical macOS volumes).
+        for suffix in [
+            "ts", "TS", "js", "jsx", "mjs", "cjs", "tsx", "mts", "cts", "py", "cs", "zig",
+        ] {
+            let bytes = [b"bad-\xff.".as_slice(), suffix.as_bytes()].concat();
+            let path = Path::new(OsStr::from_bytes(&bytes));
+            assert!(supported(path), "{path:?}");
+            let result = outline_file(Path::new("."), path, DEFAULT_LIMIT, None, false);
+            assert_eq!(result.status, "unavailable");
+            assert_eq!(result.source_coverage, "partial");
+            assert_eq!(result.reason, Some("source path is not UTF-8"));
+            assert!(result.entries.is_empty());
+        }
+        for bytes in [
+            b"bad-\xff.rs".as_slice(),
+            b"bad-\xff.go",
+            b"bad-\xff.txt",
+            b"bad.ts\xff",
+            b"bad-\xff",
+        ] {
+            assert!(!supported(Path::new(OsStr::from_bytes(bytes))));
+        }
     }
 }

@@ -98,13 +98,18 @@ class ZigDeclarations(unittest.TestCase):
     def test_live_selection_preparation_and_edit(self):
         with Stdio(self.binary, self.root, dict(self.env, ASTROGRAPH_NO_CACHE='1')) as uncached:
             scanned = uncached.result('search_code', dict(query='render', mode='declarations'))['structuredContent']
-        with Stdio(self.binary, self.root, self.env) as server:
+        cold_env = dict(self.env, ASTROGRAPH_CACHE_DIR=str(self.root.parent / 'cold-cache'))
+        with Stdio(self.binary, self.root, cold_env) as server:
             cold = server.result('search_code', dict(query='render', mode='declarations'))['structuredContent']
             self.assertEqual(len(cold['hits']), 2, cold)
             self.assertEqual(cold, scanned)
-            prepared = self.cli('prepare-index')
-            self.assertEqual(prepared['status'], 'complete', prepared)
-            self.assertEqual(prepared['written'] + prepared['reused'], 1)
+        # Cold search warms its cache asynchronously. Prepare an independent
+        # cache before opening its persistent MCP server, with no competing writer.
+        self.assertFalse(Path(self.env['ASTROGRAPH_CACHE_DIR']).exists())
+        prepared = self.cli('prepare-index')
+        self.assertEqual(prepared['status'], 'complete', prepared)
+        self.assertEqual(prepared['written'] + prepared['reused'], 1)
+        with Stdio(self.binary, self.root, self.env) as server:
             self.assertEqual(server.result('search_code', dict(query='render', mode='declarations'))['structuredContent'], cold)
             self.assertEqual(server.call('outline_file', dict(path='sample.zig')),
                              self.cli('outline-file', 'sample.zig'))
