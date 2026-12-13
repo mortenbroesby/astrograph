@@ -20,16 +20,34 @@ The controller accepted all three criteria at `2b292919` and recorded integratio
 - [x] 1.6 Reject a different contract with the same IDs, a different head, blank evidence and every non-passing status.
 - [x] 1.7 Exercise the integration receipt check, legacy qualification and existing gate on the exact candidate. Link independent replay.
 
+The [first live opt-in](https://github.com/mortenbroesby/astrograph/pull/689) passed on its first verifier attempt at `4cfee847`. The three source IDs matched the frozen contract digest and the integration receipt binds squash `ab641b89`. The full journey trial remains open.
+
 ## 2. A review that can actually finish
 
 As an implementer I can tell what must work before merge and which evidence is owed afterward.
 
-Contract [`controller-stage-delivery-evidence`](../../../engineering/tasks.json) covers 2.1–2.3. It builds on the [stable-ID integration](https://github.com/mortenbroesby/astrograph/pull/685). Use the [checkout declaration](design.md#declare-evidence-before-reserving-work) as the positive control. The coordinator owns 2.4–2.5 until a follow-on contract binds the actual merged revision and its replay.
+Contract [`controller-stage-delivery-evidence`](../../../engineering/tasks.json) covers 2.1–2.3. It builds on the [stable-ID integration](https://github.com/mortenbroesby/astrograph/pull/685). Use the [checkout declaration](design.md#declare-evidence-before-reserving-work) as the positive control. Contract `controller-resume-merged-replay` covers 2.4–2.5. See the [replay handoff](design.md#resume-a-merged-replay).
 
-- [ ] 2.1 Recreate the #654 and #660 circular plans and demonstrate rejection before the first charged attempt.
-- [ ] 2.2 Show that a locked candidate install is admissible and that incidental mentions of earlier merges do not trigger rejection.
-- [ ] 2.3 Reject a plan with no candidate action or no observable counterexample. Demonstrate a valid checkout selection plan.
+[Implementation #690](https://github.com/mortenbroesby/astrograph/pull/690) integrated at `855ea159b44430f196c342e2066cfaaf4402ab04`. [Exact-head verification](https://github.com/mortenbroesby/astrograph/actions/runs/49138153587) exercised the historical plans and the replacement control.
+
+- [x] 2.1 Recreate the #654 and #660 circular plans and demonstrate rejection before the first charged attempt.
+- [x] 2.2 Show that a locked candidate install is admissible and that incidental mentions of earlier merges do not trigger rejection.
+- [x] 2.3 Reject a plan with no candidate action or no observable counterexample. Demonstrate a valid checkout selection plan.
+## Actual Merged Replay
+
 - [ ] 2.4 Track the actual squash replay in OpenSpec with the owner, revision and expected result. Resume it after interruption.
+
+  **Replay owner** The delivery coordinator for `controller-resume-merged-replay`.
+
+  Save the full claim UUID from the owning controller's `status` before integration. After `integrate` records the receipt, record its full candidate and `merge_commit` SHAs here. In a fresh linked workspace in the same clone, use that `merge_commit` as `APPROVED_HARNESS` and [install the reviewed merged controller](../../../engineering/controller.md#start-the-trusted-controller). Set `CLAIM_UUID` to the saved actual claim UUID and run the installed controller.
+
+  ```sh
+  python3 -I -B "$control/runner.py" diagnose --claim "$CLAIM_UUID"
+  ```
+
+  Expect `reason` to be `integrated` and `merged_replay.status` to be `bound`. Match the reported owner, candidate, PR and full merge SHA to the archived claim and integration receipt. Check that the pointer identifies this `actual-merged-replay` section and that `checklist_revision` matches the archived claim base. Record the observed result with the revision and evidence link.
+
+  Leave 2.4 unchecked if the receipt is incomplete, the pointer differs or replay is interrupted. Append the failed observation and next action under this item. Preserve the integration receipt and append the successful observation before checking the item after a retry. The candidate gate uses the disposable replay fixture. This live check starts after integration.
 - [ ] 2.5 Simulate a failed merged replay. Verify integration history survives and the product journey remains open.
 
 ## 3. Correct decisions from negative evidence
@@ -47,7 +65,7 @@ As a maintainer I can distinguish expected refusal, a product defect, an invalid
 As a delivery owner I can correct a defect without losing the original discussion, ownership or failed evidence.
 
 - [ ] 4.1 Resume a simulated #662 interruption twice and assert exactly one PR and one reservation.
-- [ ] 4.2 Classify malformed reports, missing evidence, environment failure and product failure. Assert the permitted next action and remaining budget for each.
+- [ ] 4.2 Classify malformed reports, missing evidence, environment failure and product failure. Assert the permitted next action and remaining budget for each. Replay the [attempt-limit cases](design.md#recovery-and-attempt-limits) and compare the effect of unchanged inputs, new evidence and changed code before proposing a policy change.
 - [ ] 4.3 Reproduce #672 at 1,000 MCP bytes. Reject a patch that drops the fitting hit or fuses separate tokens.
 - [ ] 4.4 Block the renderer write before approval. Review the amendment design and obtain an owner decision on authority before enabling it.
 - [ ] 4.5 Recheck overlapping reservations and original pins atomically. Reject an intervening owner, branch, head or scope change.

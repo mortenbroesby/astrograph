@@ -1,6 +1,6 @@
 # Workspace pricing repair controls
 
-The prompt and Astra's labels were frozen at revision `501368a6debf3d8389d3eacddb1464251bbb472d` on Node `v24.13.0`. The runner checks the archived synthetic workspace and prompt against their SHA-256 pins. It observes the original package, changes only line 6 of the manifest in the same workspace, and observes the new public binding. Node traverses the actual local package link. Each repair starts with the retargeted sources and checks the physical file bytes and exact line evidence for the public and direct bindings. [Admitted design](../../openspec/changes/qualify-workspace-repair-controls/design.md)
+The [admission](https://github.com/mortenbroesby/astrograph/pull/687) froze the prompt and Astra’s independent labels derived from revision `501368a6debf3d8389d3eacddb1464251bbb472d` on Node `v24.13.0`. The runner checks the archived synthetic workspace and prompt against their SHA-256 pins. It observes the original package, changes only line 6 of the manifest in the same workspace, and observes the new public binding. Node traverses the actual local package link. Each repair starts with the retargeted sources and checks the physical file bytes and exact line evidence for the public and direct bindings. [Admitted design](../../openspec/changes/archive/2026-12-13-qualify-workspace-repair-controls/design.md)
 
 | Control | Public totals for 0.1, 1.01, 2.5, 4, 9.99 | Direct on 2.5 | Verdict |
 | --- | --- | --- | --- |

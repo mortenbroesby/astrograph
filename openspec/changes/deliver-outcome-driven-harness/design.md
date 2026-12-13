@@ -60,6 +60,25 @@ Give each criterion exactly one source. Selection rejects a declared `actual-squ
 
 Keep older contracts readable. During rollout, a passing legacy selection gives no assurance that a plan declares its proof sources. Require the new declaration in the planning guidance for subsequent staged deliveries once its reader has merged. For the next slice, keep an unchecked replay with a named owner and expected observation in OpenSpec before claiming. On merge, bind it to the actual squash SHA and retain a failed observation and resume action until the replay passes.
 
+### Resume a merged replay
+
+Give the approved task an optional pointer to a section of its pinned OpenSpec checklist. Keep the owner, runnable action, expected observation and history in that one section. The section must exist before reservation.
+
+```json
+{
+  "merged_replay": {
+    "checklist": "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+    "section": "actual-merged-replay"
+  }
+}
+```
+
+The [actual merged replay checklist](tasks.md#actual-merged-replay) is this contract's own post-integration check. Save the claim UUID before integration. After recording the receipt, a fresh coordinator runs `diagnose --claim UUID` from a linked workspace using the controller installed from the actual squash. The advisory binds the checklist section at the archived claim's approved base and reports the exact candidate and squash from its integration receipt. Use the current checklist or its archived copy to see which work remains. When the receipt is incomplete or disagrees, reconcile the original PR before replaying.
+
+A failed replay leaves the item unchecked. Append the owner, merge revision, observed failure and next action. On retry keep the earlier observation and add the successful evidence before checking the item. The original controller integration receipt stays intact. A product defect found during replay needs its own bounded correction.
+
+[Checkout inventory #664](https://github.com/mortenbroesby/astrograph/pull/664) illustrates why the distinction matters. Review covered `e9c4f644`. The [installed replay](../archive/2026-12-12-list-prepared-local-checkouts/tasks.md#installed-delivery-replay) ran on `7ba1f0be`. The historical record predates the new pointer. Pre-merge candidate verification uses disposable integration fixtures. The live controller replay starts after integration, and the next Story 3 delivery pilots the handoff for another task.
+
 ### Route each finding
 
 | Observation | Action | Proof required |
@@ -82,6 +101,23 @@ Use the original PR as delivery identity with repository, branch, claim lineage 
 | [#662](https://github.com/mortenbroesby/astrograph/pull/662) and [#663](https://github.com/mortenbroesby/astrograph/pull/663) | Verify expected rejection on one delivery | Untested stale root marked passed |
 | [#677](https://github.com/mortenbroesby/astrograph/pull/677) and [#678](https://github.com/mortenbroesby/astrograph/pull/678) | Authenticate consumed slots and stop | Invalid request counted as product failure or qualification |
 | [#672](https://github.com/mortenbroesby/astrograph/pull/672) and [#673](https://github.com/mortenbroesby/astrograph/pull/673) | Protect ranked hits under byte limits | Only hit lost at 1,000 MCP bytes despite passing review |
+
+### Recovery and attempt limits
+
+In a December 13 local controller snapshot, 190 claim records contained 557 distinct attempts (role, start second, revision and process group). Include integrated snapshots, abandoned claims and live workspace states. Treat this as a historical sample from one clone. Missing or externally terminated runs may be absent.
+
+| Role | Runs | Median seconds | 95th percentile seconds | Maximum seconds |
+| --- | ---: | ---: | ---: | ---: |
+| Implementation | 270 | 274 | 837 | 1,394 |
+| Verification | 287 | 113 | 284 | 445 |
+
+No recorded attempt timed out. Two implementation attempts exceeded 80% of their own deadline. A watchdog can bound a hang. This sample cannot choose an optimal deadline. Keep the existing limits until a reviewed owner decision changes them.
+
+Among 33 ordinary three-attempt claims with exactly three verifier runs, the final revision and receipt digest matched an integration in 16 cases. Eight of those followed a rejection on the same head, eight followed a changed head. These observations cannot establish what would have happened with another policy.
+
+A later example, [#690](https://github.com/mortenbroesby/astrograph/pull/690), used all three verifier attempts. The first review exposed missing baseline and checkout tests. The second could not verify the installed binary's origin. A clean locked build from 94 checked Git blobs and two retained checkout fixtures let the third reviewer repeat both outcomes on the unchanged second head. The successful review took 67 seconds. Test this case separately from a blind retry with identical evidence.
+
+Replay [#685](https://github.com/mortenbroesby/astrograph/pull/685) with byte-identical scoped files and a changed integration base, [#660](https://github.com/mortenbroesby/astrograph/pull/660) with an impossible requirement and [#684](https://github.com/mortenbroesby/astrograph/pull/684) with missing read-only evidence. Require a concrete changed input before a retry. Preserve every failed attempt and require fresh exact-head verification on refresh. Compare permitted actions and remaining role budgets before changing recovery authority.
 
 ## Risks / Trade-offs
 

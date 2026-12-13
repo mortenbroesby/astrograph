@@ -2,7 +2,7 @@
 
 ## Context
 
-Reuse the [archived synthetic workspace sources](../archive/2026-12-07-verify-local-workspace-package-export/baseline.json) and [installed manifest-retarget replay](../archive/2026-12-12-compare-workspace-package-export-retarget/tasks.md). The public import uses the package export map. Another consumer imports the former destination directly and makes that implementation a genuine regression boundary.
+Reuse the [archived synthetic workspace sources](../2026-12-07-verify-local-workspace-package-export/baseline.json) and [installed manifest-retarget replay](../2026-12-12-compare-workspace-package-export-retarget/tasks.md). The public import uses the package export map. Another consumer imports the former destination directly and makes that implementation a genuine regression boundary.
 
 ## Decisions
 

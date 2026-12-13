@@ -6623,6 +6623,67 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "controller-resume-merged-replay",
+    "status": "approved",
+    "depends_on": [
+      "controller-stage-delivery-evidence"
+    ],
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Resume the outstanding product check after an exact candidate integrates",
+      "observed_gap": "The integrated claim diagnostic suggests selecting another task even when the OpenSpec delivery checklist still owes an installed merged replay. [#664](https://github.com/mortenbroesby/astrograph/pull/664) records both the candidate receipt and the separately installed squash.",
+      "developer_benefit": "Recover the actual merged revision, the checklist entry and its owner after interruption while retaining both the integration receipt and failed replay observations.",
+      "priority": "Story 2.4–2.5 of the outcome-driven harness epic, after candidate evidence admission."
+    },
+    "goal": "Resume an opt-in merged replay from the archived claim and its exact integration receipt.",
+    "acceptance": [
+      {
+        "id": "pin-checklist-section",
+        "criterion": "Allow an optional merged_replay object with checklist and section on the frozen contract. Require checklist to be a repository-relative OpenSpec tasks.md path in that contract's specs and section to be a lowercase hyphen-separated anchor for one unique level-two Markdown heading of plain words in that checklist at the selected base. Reject malformed, missing, ambiguous or unpinned pointers at selection. Document the supported heading format and the resume procedure in engineering/controller.md. Use the existing checklist entry for the replay owner, runnable action, expected result and observations. Keep existing candidate receipt and readiness checks independent of the later replay."
+      },
+      {
+        "id": "resume-from-bound-receipt",
+        "criterion": "From a fresh linked workspace run the normal read-only diagnose --claim UUID against a disposable archived claim. With the archived candidate matching its integration receipt and the receipt carrying a full actual merge SHA, report the archived claim owner, pinned checklist and section, candidate, PR and actual merge SHA as advisory resume evidence. Use the exact archived receipt. Distinguish stale candidate evidence and missing or malformed merge identity and provide no replay command or inferred revision in those cases. Exercise an ordinary integrated claim without the opt-in pointer. Preserve existing claim authority and leave the ledger, Git state and checklist untouched during diagnosis."
+      },
+      {
+        "id": "retain-failed-replay",
+        "criterion": "Through a disposable integration fixture, establish that a candidate-only receipt allows integration before any merged replay artifact exists. Record a failed merged replay against the receipt's SHA in a real disposable OpenSpec checklist with a named owner, expected observation and an unchecked item. Restart from the claim ID, follow the same checklist and bound SHA, then append a passing replay and check off the item while retaining the failure. Compare the integration receipt and registry bytes before and after the replay and repeat diagnosis read-only. Keep checklist status with the operator and use the exact-head engineering gate and independent replay of the bound and unbound controls."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "pin-checklist-section": "candidate",
+        "resume-from-bound-receipt": "candidate",
+        "retain-failed-replay": "candidate"
+      },
+      "action": {
+        "step": "On the controller candidate, diagnose an integrated fixture by claim ID from a second linked workspace and resume the replay through its OpenSpec checklist.",
+        "expected": "The advisory identifies the archived owner, exact receipt merge SHA and pinned checklist section. The checklist preserves a failed observation and a successful retry, and the integration receipt stays byte-identical."
+      },
+      "counterexample": {
+        "step": "Use a disposable receipt with a different candidate, then one missing the actual merge SHA, and repeat diagnosis by claim ID.",
+        "expected": "The advisory identifies the missing binding or stale candidate without supplying a replay command or substituting another revision."
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "section": "actual-merged-replay"
+    },
+    "specs": [
+      "openspec/changes/deliver-outcome-driven-harness/proposal.md",
+      "openspec/changes/deliver-outcome-driven-harness/design.md",
+      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
+    ],
+    "write_roots": [
+      "engineering/runner.py",
+      "engineering/runner_test.py",
+      "engineering/controller.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "qualify-focused-typescript-tool-offer",
     "status": "superseded",
     "depends_on": [
@@ -6771,10 +6832,10 @@
       }
     ],
     "specs": [
-      "openspec/changes/qualify-workspace-repair-controls/proposal.md",
-      "openspec/changes/qualify-workspace-repair-controls/design.md",
-      "openspec/changes/qualify-workspace-repair-controls/specs/benchmark-measurement/spec.md",
-      "openspec/changes/qualify-workspace-repair-controls/tasks.md",
+      "openspec/changes/archive/2026-12-13-qualify-workspace-repair-controls/proposal.md",
+      "openspec/changes/archive/2026-12-13-qualify-workspace-repair-controls/design.md",
+      "openspec/changes/archive/2026-12-13-qualify-workspace-repair-controls/specs/benchmark-measurement/spec.md",
+      "openspec/changes/archive/2026-12-13-qualify-workspace-repair-controls/tasks.md",
       "openspec/changes/archive/2026-12-07-verify-local-workspace-package-export/baseline.json",
       "openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/tasks.md"
     ],
