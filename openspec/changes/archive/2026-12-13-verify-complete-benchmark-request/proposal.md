@@ -2,7 +2,7 @@
 
 ## Why
 
-All four attempts in the [focused TypeScript trial](../archive/2026-12-13-qualify-focused-typescript-tool-offer/tasks.md) matched the frozen tool offers, but ambient Codex instructions invalidated the ordinary prompt in every first request. Verify the complete effective request before committing a one-shot slot so future comparisons under [#225](../../../engineering/backlog/225.md) and [#458](../../../engineering/backlog/458.md) start with the intended treatment.
+All four attempts in the [focused TypeScript trial](../2026-12-13-qualify-focused-typescript-tool-offer/tasks.md) matched the frozen tool offers, but ambient Codex instructions invalidated the ordinary prompt in every first request. Verify the complete effective request before committing a one-shot slot so future comparisons under [#225](../../../../engineering/backlog/225.md) and [#458](../../../../engineering/backlog/458.md) start with the intended treatment.
 
 ## What Changes
 

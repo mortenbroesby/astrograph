@@ -21,6 +21,8 @@ For an experiment, write an acceptance criterion that the verifier can pass for 
 - For mutable tests, prepare exact hosted CI metadata and log in the [controller evidence directory](../../../engineering/controller.md#prepare-review-evidence). Run `attempt --role verifier --pr NUMBER`.
 - For range changes, replay a disposable coordinate-shifted binary and record the failing assertion. For grounded-answer changes, show the scorer rejects a plausible wrong citation. Build or cache evidence alone cannot prove grounding. Preserve supplemental evidence after temporary fixtures are gone.
 
+For private benchmark captures, prepare a read-only replay before the first verifier attempt. Use the ignored evidence directory for permitted, credential-free requests, native traces, independent review chronology and sandbox probe results. Restrict access to the reviewer and owner. Check each published fingerprint against its private input. Exercise rejection without creating files and retain hosted proof for actual filesystem effects. [Why these checks matter](../../../.friction/archived/2026-12-13-incomplete-request-preflight.md)
+
 ## Publication receipt
 
 Pin `publication_issue` in the reviewed contract. Use a comment from that issue and set `comment_id` from its URL. The controller checks the ignored receipt against GitHub before charging verification.

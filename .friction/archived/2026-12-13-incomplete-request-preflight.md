@@ -24,8 +24,10 @@ The preflight checked a subset of the wrapper. Even the later trace check allowe
 
 ## Improvement and validation
 
-Use [the full request check](../../openspec/changes/verify-complete-benchmark-request/tasks.md) before reservation. Replay all three mutations and a matching control. Require zero reservations for every rejection and zero inference for the suite.
+Use [the full request check](../../openspec/changes/archive/2026-12-13-verify-complete-benchmark-request/tasks.md) before reservation. Replay all three mutations and a matching control. Require zero reservations for every rejection and zero inference for the suite.
 
 ## Resolution
 
-Open until independently replayed. Keep the four consumed slots closed.
+[PR #684](https://github.com/mortenbroesby/astrograph/pull/684) merged as `501368a6`. The real ambient control failed before reservation. All 14 tests passed on the merge. The first proposed freeze omitted the effective context and fallback metadata. The reviewer rejected it before validation. Two verifier attempts could not establish the full private capture and sandbox evidence. The third accepted the same candidate after read-only replay joined the private wire requests to their traces and the recorded probes. [Evidence and limitations](../../benchmarks/complete-request-preflight/README.md#retained-observation)
+
+Other arms need fresh observations. The four consumed slots remain closed.
