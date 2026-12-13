@@ -2,6 +2,14 @@
 
 Can an agent follow a retargeted public export, fix fractional pricing and show why the direct consumer still works? The [ordinary prompt and executable controls](../README.md) stay fixed. The [design](../../../openspec/changes/compare-workspace-agent-repairs/design.md) permits one observation per setup. A complete valid roster qualifies even with zero successful repairs. A broken launch or missing required receipt stops subsequent slots. Neither outcome supports a claim of savings.
 
+## Result on 13 December 2026
+
+[The pilot stopped in the shell slot](result.json). The client recorded a first inference request but no completion, tool call, usage receipt or answer. Client elapsed time was 3.579 s after 1.974 s of staging. Token use and charges are unknown. The other three slots were withheld. There were no valid repairs to grade and no comparison of adoption, quality or cost.
+
+The [published freeze](https://github.com/mortenbroesby/astrograph/commit/b9db42ac5f3f79a43a8665bad23b445f020c846b) correctly rejected a provider envelope that the credential-free loopback had never shown. The live request added MCP attribution with status `none`, the current checkout revision and dirty state, and metadata on six messages. All normalized fields common to the requests matched, including the full instructions, user prompt and tool offer. The configured permission profile and effective context matched too. The checkout metadata had appeared only on the second loopback request. The live client included it on the first.
+
+Keep the [original decision](https://github.com/mortenbroesby/astrograph/pull/699). Before another roster, test a strict provider metadata check offline against this stopped launch and altered inputs. Reuse the [earlier transport checks](../../frontend-lab/trace-held-out-controls/qualification_transport.py) for turn identity and timestamps. Require the exact source, checkout, frame kinds and treatment-specific attribution. Reject unknown additions and changes to instructions, skills or tool schemas. The MCP arms still need their own attribution evidence. Keep product defaults unchanged.
+
 ## What counts as a grounded repair
 
 Check the post-edit public route on 2.5 and all five quantities, the direct consumer on 2.5 and the changed files separately. Only the active implementation may change. The agent sees the disposable workspace, never the hidden checks. The grader runs a separate copy under a default-deny macOS sandbox with bounded time and output. It tests denial of private and sibling reads, writes and network access before running the edit.
@@ -35,10 +43,10 @@ p=benchmarks/workspace-repair/pilot
 r=target/replay-review
 d="$r/workspace-agent-repair-pilot"
 python3 -B "$p/pilot.py" replay --pilot "$d" --freeze "$p/freeze.json" \
-  --publication "$d/publication.json" --execution "$r/pilot-execution.json" \
-  --grades "$r/pilot-grades.json"
+  --publication "$d/publication.json"
+python3 -B "$p/verify_stop.py"
 python3 -B "$p/pilot.py" replay --pilot "$d-negative" --freeze "$p/freeze.json" \
   --publication "$d/publication.json"
 ```
 
-The second command must exit 1 with `reviewed grade disagrees with exact evidence`. The trusted multiline control keeps its passing behavior. Only its implementation citation changes to the signature line while the claimed passing verdict stays fixed.
+The stop diagnostic pins both the native trace and the first request payload. It verifies the original rejection before accounting for each additional field. The last command must exit 1 with `reviewed grade disagrees with exact evidence`. The trusted multiline control keeps its passing behavior. Only its implementation citation changes to the signature line while the claimed passing verdict stays fixed.
