@@ -7517,5 +7517,65 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "ship-zig-declaration-runtime",
+    "status": "approved",
+    "depends_on": [],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Production Tree-sitter runtime, Zig first (#458)",
+      "observed_gap": "A .zig file cannot be outlined or reopened through default range reads. Current grammar routing splits dialect selection across file outline, declaration search and preparation.",
+      "developer_benefit": "Find the correct Zig implementation by owner and reopen exact edited bytes from existing tools.",
+      "priority": "Owner directed implementation before broad evaluation. Zig first, Rust next, Go parked."
+    },
+    "goal": "Refactor production declaration routing around an explicit catalogue, local lazy provider and reusable rule-driven traversal. Deliver Zig across existing Astrograph operations. Preserve current dialect-specific extraction and relationship boundaries.",
+    "acceptance": [
+      {
+        "id": "shared-engine",
+        "criterion": "Use a common typed declaration selection for file and directory outline, lookup, search and preparation. Replace implicit Python dispatch within this path. Acquire a compatible pinned Zig grammar offline via shared lazy registration. Implement reusable syntax traversal with declarative name and container rules, language-owned exceptions and checked UTF-8 evidence. Preserve current JS/TS, C# and Python scope and any narrow compatibility bridges needed by existing callers. No separate binary, network downloads at runtime or production Go or Rust declaration support."
+      },
+      {
+        "id": "zig-journey",
+        "criterion": "In the existing CLI and MCP, discover top-level Zig functions and named const-bound struct, enum and union containers with directly declared named functions and correct owner. Exclude locals, tests and unrelated constants. Confirm exact and ranked search, named-file lookup, file and directory outline, default source reads, index preparation and MCP selection through the real adapters. Reopen duplicate method names under different owners at exact original UTF-8 bytes and lines. Exercise a small original fixture first, then retain focused regression coverage."
+      },
+      {
+        "id": "current-evidence",
+        "criterion": "In a live MCP session reject an old selection after a same-size edit with no excerpt, then recover the current declaration. Show cold and prepared results agree and malformed Zig cannot claim complete absence. Include new grammar and rule inputs in cache identity. Preserve bounded ordering, partial coverage and unsupported controls. Run locked Rust checks and hosted native evidence for changed declaration scope."
+      }
+    ],
+    "specs": [
+      "openspec/changes/expand-tree-sitter-languages/proposal.md",
+      "openspec/changes/expand-tree-sitter-languages/design.md",
+      "openspec/changes/expand-tree-sitter-languages/specs/declaration-language-support/spec.md",
+      "openspec/changes/expand-tree-sitter-languages/tasks.md"
+    ],
+    "write_roots": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "src/declarations.rs",
+      "src/declarations/dialect.rs",
+      "src/declarations/catalogue.rs",
+      "src/declarations/engine.rs",
+      "src/declarations/engine/",
+      "src/declarations/registered.rs",
+      "src/declarations/registered/tests.rs",
+      "src/declarations/registered/zig.rs",
+      "src/declarations/registered/zig.scm",
+      "src/file_outline.rs",
+      "src/index.rs",
+      "src/prepare_index.rs",
+      "src/search.rs",
+      "src/source_range.rs",
+      "src/changed_symbols.rs",
+      "src/walker.rs",
+      "tests/test_zig_declarations.py",
+      "tests/test_file_outline.py",
+      "tests/test_directory_outline.py",
+      "docs/zig.md",
+      "README.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 3600
   }
 ]

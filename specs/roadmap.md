@@ -30,7 +30,7 @@ For each trial, identify where required evidence stopped contributing to the out
 
 Astrograph can now follow a TypeScript handler from its use site to a directly imported declaration. It checks which binding is active, including when a component parameter shadows the import. The remaining cross-file problem is getting from a developer’s question to a complete, cited answer in ordinary Codex. [Use-site navigation](https://github.com/mortenbroesby/astrograph/pull/425) · [Historical binding results](../benchmarks/declaration-trial/oxc-bindings.md)
 
-The proposed [Tree-sitter language expansion epic](implementation/tree-sitter-language-expansion.md) extends current-source navigation to Go and Rust. Grammar availability, verified declarations and semantic relationships have separate acceptance criteria. Execution awaits prioritisation.
+The active [Tree-sitter refactor](implementation/tree-sitter-language-expansion.md) starts in the production declaration engine. Deliver Zig first and Rust second. Keep Go parked. Start with a working agent journey and narrow smoke checks, then qualify broader compatibility and cost before promotion. Measure whether an agent can cite the right implementation and verify a change against current checkout bytes.
 
 ## Grounded traversal and answers epic
 

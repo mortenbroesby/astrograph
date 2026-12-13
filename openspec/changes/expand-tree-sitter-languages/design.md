@@ -2,7 +2,7 @@
 
 ## Context
 
-The [epic](../../../specs/implementation/tree-sitter-language-expansion.md) targets a local engine that can grow beyond its original languages. Our reference point is the developer experience of a broad grammar catalogue and consistent symbols. Derive implementation details from the [Tree-sitter traversal API](https://tree-sitter.github.io/tree-sitter/using-parsers/4-walking-trees.html), [query syntax](https://tree-sitter.github.io/tree-sitter/using-parsers/queries/1-syntax.html), pinned grammar node schemas and independent fixtures. Follow [clean-room guidance](../../../.agents/instructions/clean-room.md) in fresh implementation sessions. Do not import another product's source, rule tables, captures or expected output.
+The [epic](../../../specs/implementation/tree-sitter-language-expansion.md) targets a local engine that can grow beyond its original languages. The first increment delivers one complete Zig declaration journey through the production engine. Rust is the second increment and the first reuse of that architecture. Derive implementation details from the [Tree-sitter traversal API](https://tree-sitter.github.io/tree-sitter/using-parsers/4-walking-trees.html), [query syntax](https://tree-sitter.github.io/tree-sitter/using-parsers/queries/1-syntax.html), pinned grammar node schemas and independent fixtures. Follow [clean-room guidance](../../../.agents/instructions/clean-room.md) in fresh implementation sessions. Do not import another product's source, rule tables, captures or expected output.
 
 ## Goals / Non-Goals
 
@@ -34,7 +34,7 @@ Resolve special basenames and compound suffixes before ordinary extensions. Free
 
 Define a bundle as the exact set linked or packaged for an Astrograph release. Start with a static table of approved grammar constructors. A provider resolves only known keys. On first use, acquire the language, check runtime compatibility, compile applicable queries and validate required node kinds, fields and capture names. Reuse immutable registrations. Keep mutable parser and cursor state request-local. Lazy initialisation saves setup work but does not reduce bytes of linked grammars.
 
-Compare three options with identical grammars and extraction rules wherever possible.
+Implement with the pinned linked bundle. Evaluate other suppliers during qualification on identical grammars and extraction rules where possible.
 
 | Option | Test | Decision |
 | --- | --- | --- |
@@ -87,29 +87,29 @@ Reject out-of-bounds or contradictory records before publication. A normalised p
 
 Version the declaration payload and namespace. Hash the grammar and scanner inputs, dialect and mode, rules, projection and validation logic, format version and original source. Retain existing conservative invalidation until a narrower key is proven. Distinguish cached invalid syntax from a miss. Treat corrupt, incompatible or unavailable cache entries as misses. Bound decode and reuse existing safe storage. Confirm lexical caches remain correct when parser acquisition moves.
 
-### 6. Qualify language-specific behaviour
+### 6. Implement Zig, then Rust
 
-**Go.** Start from the [existing query](../../../src/declarations/registered/go.scm). Cover package functions and named types, grouped type specifications, value, pointer and parameterised receiver methods. Attribute the base receiver name from the declaration even if its type occurs later or in another file. This is a syntactic label. A grouped type result spans that member specification, a standalone type includes the type keyword. Skip blank identifiers, local types, anonymous functions and interface signatures. Do not infer build-tag selection or resolve a package graph.
+**Zig.** Recognise top-level named functions and top-level `const` declarations whose initializer is directly a `struct`, `union` or `enum` expression. The type record spans the binding. Recognise named functions directly inside those containers as methods, with the binding name and position identifying the owner. Stop descent into functions, test blocks and excluded nested declarations. Parse the original source bytes. Report malformed files with the existing explicit invalid or incomplete result as appropriate to the operation, and keep an unavailable grammar distinct from a valid empty file. Eligible `.zig` paths must reach file and directory outline, named lookup, exact and ranked search, index preparation and MCP selection via existing entry points.
 
-**Rust.** Cover file-level named functions, structs, enums and methods directly inside inherent impl blocks for simple local type names with optional generic arguments. Retain visibility and modifiers belonging to the item. Exclude leading attributes and docs from the span. Keep two impl blocks distinct by source position. Exclude trait implementations, trait declarations, nested functions, inline module contents, complex self types and macro-generated items from this first slice. Describe syntactic coverage without claiming cfg evaluation. Replace the [unsupported Rust control](../../../tests/test_file_outline.py) with a still-unsupported extension and add a positive Rust test in the same promotion.
+**Rust.** Reuse the production provider, walker and checked records exercised by Zig. Cover file-level named functions, structs, enums and methods directly inside inherent impl blocks for simple local type names with optional generic arguments. Retain visibility and modifiers belonging to the item. Exclude leading attributes and docs from the span. Keep two impl blocks distinct by source position. Exclude trait implementations, trait declarations, nested functions, inline module contents, complex self types and macro-generated items from this first slice. Describe syntactic coverage without claiming cfg evaluation. Replace the [unsupported Rust control](../../../tests/test_file_outline.py) with a still-unsupported extension and add a positive Rust test in the same promotion.
 
-**Later embedded languages.** Require a host-to-child byte mapping, explicit script grammar and independent host-range checks for every returned symbol. Reject unmappable ranges. Test multiple scripts, non-ASCII prefixes and line-ending changes. This is a future decision, outside Go and Rust acceptance.
+**Later embedded languages.** Require a host-to-child byte mapping, explicit script grammar and independent host-range checks for every returned symbol. Reject unmappable ranges. Test multiple scripts, non-ASCII prefixes and line-ending changes. This is a future decision, outside Zig and Rust acceptance.
 
 ## Risks / Trade-offs
 
 - **Regressions hidden by wider discovery.** Freeze old-language-only results and separately label mixed-checkout additions. Compare search order before limiting. Probe tight budgets, omitted matches and duplicate names. A legitimate new match can displace an old one.
-- **New runtime cost.** Before implementation, agree numeric limits with the owner for installed bytes, build time, cold start, peak memory and lookup latency. Pin checkout, toolchain, hardware, cache state, queries and profile. Alternate baseline and candidate runs, report samples, median and p95 with run counts. Separate provider initialisation, parsing, extraction, storage and serialization. Reject gains that lose evidence.
+- **New runtime cost.** Before broad qualification, record the comparison conditions and agree numeric limits with the owner for installed bytes, build time, cold start, peak memory and lookup latency. Pin checkout, toolchain, hardware, cache state, queries and profile. Alternate baseline and candidate runs, report samples, median and p95 with run counts. Separate provider initialisation, parsing, extraction, storage and serialization. Reject gains that lose evidence.
 - **Packaging drift.** Prepare an isolated locked dependency cache, then build and replay without network access. Exercise installed binaries on every supported release target with empty application caches. See the [earlier Cargo cache failure](../../../.friction/active/2026-12-07-isolate-locked-release-cache.md).
 - **Permanent dual paths.** Differential execution belongs in tests. Cut over one language or consumer per reversible PR. Remove each superseded path and temporary comparator once its independent labels pass. Keep the smallest regression fixtures.
 
 ## Migration plan
 
-Follow milestones A–H in the [epic](../../../specs/implementation/tree-sitter-language-expansion.md). Compare an installed predecessor and candidate on isolated caches, then deliberately offer the predecessor cache to the candidate. Verify same-size edits, ignore changes and linked worktrees in one live server. Run [Rust checks](../../../docs/development.md), [source verification](../../../docs/rust-verification.md) and the [selected-source scenario](../../../benchmarks/selected_stdio.py) from each relevant clean head.
+Follow milestones A–D in the [epic](../../../specs/implementation/tree-sitter-language-expansion.md). Start with Zig production code and a compact fixture through public entry points. Run focused build and smoke checks while wiring the first slice. Use the same approach for Rust and the consumer cutovers. After the architecture settles, compare an installed predecessor and candidate on isolated caches, then deliberately offer the predecessor cache to the candidate. Verify same-size edits, ignore changes and linked worktrees in one live server. Run [Rust checks](../../../docs/development.md), [source verification](../../../docs/rust-verification.md) and the [selected-source scenario](../../../benchmarks/selected_stdio.py) at qualification.
 
 Rollback the affected registration and bundle together. Restore the preceding installed binary with its compatible namespace and prove it can ignore newer records. Rebuild derived data on demand without editing source files or deleting unrelated caches. A failed provider trial retains the pinned supplier. A failed language trial leaves that language lexical-only. A changed public scope requires explicit review before resuming.
 
 ## Open questions
 
-- Which release targets and size, latency and memory ceilings apply at the first contract's reviewed base? Freeze these before comparing providers.
-- Can a curated provider preserve local JS/TS grammar variants and the pinned Rust runtime without a second ABI? Resolve in C.
-- Does the walker reduce effort for both Go and Rust while keeping exact evidence and bounded work? Resolve in H with the actual diffs and an independent onboarding exercise.
+- Which release targets and size, latency and memory ceilings apply at qualification? Freeze these before comparing builds.
+- Can a curated provider preserve local JS/TS grammar variants and the pinned Rust runtime without a second ABI? Resolve in D if qualification compares suppliers.
+- Does the walker serve both Zig and Rust while keeping exact evidence and bounded work? Use the actual diffs and independent onboarding exercise in D.

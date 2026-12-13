@@ -2,19 +2,19 @@
 
 **Proposed epic · [Roadmap](../roadmap.md) · [#458](../../engineering/backlog/458.md) · [Design](../../openspec/changes/expand-tree-sitter-languages/design.md) · [Acceptance scenarios](../../openspec/changes/expand-tree-sitter-languages/specs/declaration-language-support/spec.md) · [Delivery checklist](../../openspec/changes/expand-tree-sitter-languages/tasks.md)**
 
-## Architectural decision requested
+## Architecture
 
 Make grammar loading, tree traversal and symbol extraction a shared runtime used by all declaration tools. Replace the current collection of dialect checks, direct parser construction and operation-specific extraction callbacks in stages. Make a reviewed offline grammar bundle and a generic tree walker the default route for onboarding. Keep specialised extraction where independent fixtures show it is needed.
 
-This is a substantial internal migration. Deliver Go and Rust through the new engine to prove it can grow. Adding two more branches to the existing dispatcher would leave the epic unfinished.
+Start the migration with Zig in the production declaration engine. Route Zig through explicit dialect selection, the shared lazy grammar provider and walker, checked symbols and existing operations. Rust follows through the same boundaries and tests whether they are reusable.
 
 ## The developer journey
 
 “Which implementation of Calculate rounds the fee, and does it still round after my edit?”
 
-A checkout contains a TypeScript client, two Go receivers called Preview and Invoice with a Calculate method each, and a Rust reconciliation tool with an Invoice implementation. The agent should be able to do the following.
+A checkout contains a TypeScript client, two Zig containers called Preview and Invoice with a Calculate method each, and a Rust reconciliation tool with an Invoice implementation. The agent should be able to do the following.
 
-1. Search for Calculate. Distinguish the Go candidates by file, owner and span even when they share a file. Explain a truncated result before claiming uniqueness.
+1. Search for Calculate. Distinguish the Zig candidates by file, owner and span even when they share a file. Explain a truncated result before claiming uniqueness.
 2. Open Invoice.Calculate. Cite the exact rounding expression. Outline the Rust file and open its corresponding method by name without assuming a cross-language call edge.
 3. Edit only one worktree. Reject the old selection, reopen current source and explain what changed. The other worktree still shows the original expression.
 
@@ -22,7 +22,7 @@ The acceptance unit is a discoverable declaration that opens at the correct byte
 
 ## What we have to change
 
-The [migration](../../openspec/specs/declaration-language-support/spec.md) established reusable grammar and query pairs. The [Go test](../../src/declarations/registered/tests.rs) already proves simple receiver captures with UTF-8 and CRLF. It bypasses production discovery, preparation, cached search, adapter projection and installed packaging. Those are the gaps this epic closes.
+The [migration](../../openspec/specs/declaration-language-support/spec.md) established reusable grammar and query pairs. The first Zig slice exercises production discovery, preparation, cached search and adapter projection in the existing engine. Later qualification verifies the same path in an installed build.
 
 | Layer | Today | Intended outcome |
 | --- | --- | --- |
@@ -34,24 +34,22 @@ The [migration](../../openspec/specs/declaration-language-support/spec.md) estab
 
 ## Delivery order
 
-Each row is a milestone. Split it into independently verifiable contracts using the [checklist](../../openspec/changes/expand-tree-sitter-languages/tasks.md). Agree the scope and evidence on reviewed main before claiming work. No implementation is authorised by this plan.
+Split these milestones into independently verifiable contracts using the [checklist](../../openspec/changes/expand-tree-sitter-languages/tasks.md). The engineering queue records approved scope and evidence on reviewed main.
 
 | Milestone | Depends on | What ships or is decided | Evidence to advance |
 | --- | --- | --- | --- |
-| A. Freeze the baseline | Existing migration | Original mixed fixture, independent expected results, installed cost baseline and agreed regression limits | Current four language families replay correctly. Go and Rust reproduce the discovery gap. A wrong owner and shifted byte fail the checker. |
-| B. Establish the language catalogue | A | Separate file classification, capability selection and lazy grammar acquisition behind one boundary. Use current dependencies first. | Route every existing dialect and operation against frozen expectations. Prove an unavailable grammar cannot poison another language. |
-| C. Qualify grammar supply | A, B for integration | Compare pinned individual grammars with a curated bundled provider. Select a delivery mechanism or keep the current one. | Installed offline first use, dependency review, native builds and resource comparisons support the choice. A failed pack experiment can close with a decision to retain pinned crates. |
-| D. Build the extraction engine | B | Add a shared cursor walk, per-language rules, optional specialised extraction and one checked symbol representation. | Shadow Python and C# against labels and predecessor. Reject duplicate or invalid spans and remove the shadow path after cutover. |
-| E. Migrate consumers | C decision and D | Move JS/TS and all existing declaration consumers, cache writers and Python parser acquisition. Remove superseded routing. | Split by consumer into reversible PRs. Verify legacy results, budgets, failure states, cache upgrades and unchanged relationship evidence. |
-| F. Deliver Go | E | Promote the existing test grammar through the complete declaration journey. | Real Go checkout and original collision fixtures pass, including grouped declarations, generic receivers and an edit. |
-| G. Deliver Rust | F reviewed | Reuse the same path for a different ownership model. Exercise it on Astrograph itself. | An inherent method is distinguishable from same-named unrelated methods. Macro and trait boundaries are honest. Existing scopes still pass. |
-| H. Qualify expansion | F and G | Publish the verified matrix and a repeatable language contribution procedure. | A fresh contributor can register a test language without changing search, storage or protocol code. A mixed-language agent trial records delivered evidence and citations independently. |
+| A. Implement Zig in the engine | Existing migration | Register the pinned Zig grammar behind the lazy provider, select an explicit Zig dialect, and use the shared walker and checked symbols through existing declaration operations. | A compact fixture exercises file and directory outline, exact lookup and search, ranked search, index preparation and MCP selection. Positive, malformed and excluded cases verify source, ownership and coverage. |
+| B. Implement Rust through the same engine | A | Register Rust and add language-owned rules for file items and inherent methods. Resolve any shared boundary Zig and Rust expose together. | A named inherent method is distinguishable from same-named unrelated methods, and trait and macro boundaries are honest. |
+| C. Complete existing-consumer migration | B | Move remaining declaration consumers and parser acquisition to the shared runtime. Remove superseded routing and preserve existing dialect and operation differences. | Independently labelled legacy evidence, cache upgrade and rollback, failure states and relationship controls pass. |
+| D. Qualify the settled architecture | A–C | Verify installed builds offline, review grammar provenance and resource costs, and publish the supported operation matrix and contribution procedure. | A contributor registers a test language without changing search, storage or protocol code. Full installed, regression and cost checks pass. A mixed-language agent trial records delivered evidence and citations independently. |
 
-The provider boundary and a reproducible offline grammar set are required. Replacing the underlying crate supplier is optional. Go and Rust follow the pinned route if it meets the agreed gates and a pack adds cost or risk. If both routes miss a required gate, keep the registrations test-only and report the failing target or budget.
+Use the pinned linked grammar route for implementation. Compare a curated supplier during qualification if it could reduce maintenance within the same offline and distribution constraints.
+
+Go remains parked until explicitly resumed. The [existing test registration](../../src/declarations/registered/tests.rs) is available if that work restarts.
 
 ## Scope of the first releases
 
-| Operation | Go and Rust target | Evidence outside that target |
+| Operation | Zig and Rust target | Scope boundary |
 | --- | --- | --- |
 | Lexical search and range reads | Preserve current behaviour | Text matches alone cannot establish a declaration |
 | File and directory outline | Source-ordered supported declarations, with owners when applicable | Layout view retains existing file visibility |
@@ -59,6 +57,8 @@ The provider boundary and a reproducible offline grammar set are required. Repla
 | Ranked symbols and prepared index | Same supported scope under cold, warm and edited reads | No new ranking model |
 | MCP selections | Current byte-exact source or stale without an excerpt | No persistent handle across sessions |
 | References, callers, change impact, compiler data | Existing supported routes unchanged | Separate proposal and independent ground truth per language |
+
+Zig starts with file-level named functions, direct file-level `const` bindings to `struct`, `union` and `enum` declarations, and named functions directly inside those containers as methods. Use the binding name as the syntactic owner. Exclude local declarations and test blocks.
 
 Keep JS/TS, Python and C# expansion separate. For example, TypeScript type aliases can be searchable while absent from an outline. Unifying routing must preserve that distinction. Future changes can deliberately extend individual projections.
 
