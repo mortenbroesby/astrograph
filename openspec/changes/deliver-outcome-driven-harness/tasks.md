@@ -24,6 +24,8 @@ The controller accepted all three criteria at `2b292919` and recorded integratio
 
 As an implementer I can tell what must work before merge and which evidence is owed afterward.
 
+Contract [`controller-stage-delivery-evidence`](../../../engineering/tasks.json) covers 2.1–2.3. It builds on the [stable-ID integration](https://github.com/mortenbroesby/astrograph/pull/685). Use the [checkout declaration](design.md#declare-evidence-before-reserving-work) as the positive control. The coordinator owns 2.4–2.5 until a follow-on contract binds the actual merged revision and its replay.
+
 - [ ] 2.1 Recreate the #654 and #660 circular plans and demonstrate rejection before the first charged attempt.
 - [ ] 2.2 Show that a locked candidate install is admissible and that incidental mentions of earlier merges do not trigger rejection.
 - [ ] 2.3 Reject a plan with no candidate action or no observable counterexample. Demonstrate a valid checkout selection plan.

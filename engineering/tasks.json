@@ -6582,6 +6582,47 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "controller-stage-delivery-evidence",
+    "status": "approved",
+    "depends_on": [
+      "controller-stable-criterion-ids"
+    ],
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Admit delivery plans an independent reviewer can finish before merge",
+      "observed_gap": "[#654](https://github.com/mortenbroesby/astrograph/pull/654) and [#660](https://github.com/mortenbroesby/astrograph/pull/660) made pre-merge acceptance depend on replaying an installed future squash.",
+      "developer_benefit": "Find circular acceptance requirements at selection and define an action and counterexample that can be observed on the submitted candidate.",
+      "priority": "Story 2.1–2.3 of the outcome-driven harness epic, after stable criterion IDs."
+    },
+    "goal": "Validate declared candidate proof sources and observable checks before reserving a delivery.",
+    "acceptance": [
+      {
+        "id": "declared-proof-source",
+        "criterion": "For a stable-ID contract, support an optional candidate_evidence object with proof_sources keyed by each frozen criterion ID and action and counterexample objects containing nonblank step and expected strings. Require exact ID coverage and recognize candidate for proof pinned to the exact candidate, including a locked installation, and actual-squash for proof requiring the future merged revision. Reject malformed values, missing or extra sources, and a missing action, counterexample or expected observation. The controller checks structure and whether the declared source can exist before merge. A dishonest candidate declaration paired with merge-dependent prose still requires human review."
+      },
+      {
+        "id": "reject-circular-plans",
+        "criterion": "Recreate the frozen #654 workspace package retarget and #660 prepared checkout inventory acceptance rows from their preserved queue entries. Encode each actual installed squash requirement as actual-squash and show that the pinned controller admits the plans while the revised normal next and start paths reject them before creating a claim or charging an attempt. Name the offending criterion ID and direct the operator to the separately tracked merged replay in OpenSpec."
+      },
+      {
+        "id": "admit-observable-candidate-plan",
+        "criterion": "Admit the matched locked candidate installation with an action that selects the intended checkout and checks its returned source, and a counterexample that replaces the root and expects refusal to select it. Show that incidental references to earlier merges in the criterion text do not affect admission. Preserve selection and receipt behavior for legacy strings and stable-ID contracts that omit candidate_evidence. Run the existing engineering gate and have the independent reviewer repeat a positive and a negative selection on the exact candidate."
+      }
+    ],
+    "specs": [
+      "openspec/changes/deliver-outcome-driven-harness/proposal.md",
+      "openspec/changes/deliver-outcome-driven-harness/design.md",
+      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
+    ],
+    "write_roots": [
+      "engineering/runner.py",
+      "engineering/runner_test.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "qualify-focused-typescript-tool-offer",
     "status": "superseded",
     "depends_on": [
