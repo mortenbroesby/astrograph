@@ -7450,5 +7450,72 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "verify-native-workspace-offers",
+    "status": "approved",
+    "depends_on": [
+      "verify-workspace-provider-envelope",
+      "reuse-workspace-export-evidence"
+    ],
+    "alignment": {
+      "kind": "evaluation",
+      "milestone": "Validate the native workspace launch before measuring real repairs",
+      "observed_gap": "The custom loopback lacks attribution. A built-in local probe supplied it but did not validate all scripted tool exchanges in the frozen order.",
+      "developer_benefit": "Catch invalid coding trials before dispatch and preserve an honest denominator for retargeted package repairs.",
+      "priority": "P0 experimental reliability and workspace coding qualification under #225 and #458."
+    },
+    "goal": "Verify complete built-in provider requests and actual tool handoffs together on the existing workspace task without live usage.",
+    "acceptance": [
+      {
+        "id": "native-handoff",
+        "criterion": "Reuse the existing credential-free workspace offer flow and provider checks. Bind the built-in provider, confined model endpoint, actual request pair, runtime, tools, isolation, source, scripted behavior and edit restoration. Preserve previous replays and all historical decisions."
+      },
+      {
+        "id": "reject-drift",
+        "criterion": "Exercise OpenSpec task 1.2 and reject the changed-attribution negative after wire and trace agreement. Do not ignore variations in complete context, checkout, identities, chronology or tool delivery."
+      },
+      {
+        "id": "prove-offer-disposition",
+        "criterion": "Publish and replay the independently reviewed native reference and fresh validation with per-arm observations, ordered fresh identities, pins and failures, or retain an independently reproducible invalid stop and withhold downstream work. Preserve the separate blocked-menu diagnostic. Zero live requests and reservations. Keep live parity and repair outcomes open."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "native-handoff": "candidate",
+        "reject-drift": "candidate",
+        "prove-offer-disposition": "candidate"
+      },
+      "action": {
+        "step": "Run the documented native read-only comparison from the submitted worktree using target/replay-review/native-workspace-offers and the independently frozen reference. Check the original pilot stop.",
+        "expected": "The sanitized observation or documented infrastructure stop reproduces. The pilot remains stopped, with zero new live inferences and no repair or cost claim."
+      },
+      "counterexample": {
+        "step": "Use the documented altered attribution challenge in target/replay-review/native-workspace-offers-negative and verify the corresponding request in both wire and trace.",
+        "expected": "Replay rejects changed attribution independently of outer hashes and fails before scored use."
+      }
+    },
+    "specs": [
+      "openspec/changes/verify-native-workspace-offers/proposal.md",
+      "openspec/changes/verify-native-workspace-offers/design.md",
+      "openspec/changes/verify-native-workspace-offers/specs/grounded-journey-comparison/spec.md",
+      "openspec/changes/verify-native-workspace-offers/tasks.md",
+      "benchmarks/workspace-repair/agent-offers/evidence/freeze.json",
+      "benchmarks/workspace-repair/agent-offers/evidence/provider.json",
+      "benchmarks/workspace-repair/pilot/result.json",
+      "benchmarks/complete-request-preflight/compare.py"
+    ],
+    "write_roots": [
+      "benchmarks/workspace-repair/agent-offers/host_capture.py",
+      "benchmarks/workspace-repair/agent-offers/offers_replay.py",
+      "benchmarks/workspace-repair/agent-offers/preflight.py",
+      "benchmarks/workspace-repair/agent-offers/provider.py",
+      "benchmarks/workspace-repair/agent-offers/README.md",
+      "benchmarks/workspace-repair/agent-offers/evidence/native-freeze.json",
+      "benchmarks/workspace-repair/agent-offers/evidence/native-result.json",
+      "tests/test_workspace_agent_offers.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
