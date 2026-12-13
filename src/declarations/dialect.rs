@@ -10,6 +10,7 @@ enum Grammar {
     Csharp = 5,
     Python = 6,
     Zig = 7,
+    Rust = 8,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -55,6 +56,18 @@ impl Dialect {
             mode: Mode::Infer,
             definition: false,
         }
+    }
+
+    pub(super) const fn rust() -> Self {
+        Self {
+            grammar: Grammar::Rust,
+            mode: Mode::Infer,
+            definition: false,
+        }
+    }
+
+    pub(crate) fn is_rust(self) -> bool {
+        self.grammar == Grammar::Rust
     }
 
     pub(super) const fn csharp() -> Self {

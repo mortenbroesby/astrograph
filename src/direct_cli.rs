@@ -10,7 +10,7 @@ Usage: astrograph COMMAND [OPTIONS]
   search QUERY                  Search source for keywords or identifiers
   occurrences PATH SYMBOL       List case-sensitive literal matches in one file
   follow-import PATH NAME       Resolve a local TypeScript import by its bound name
-  find-declaration PATH NAME    Find an exact declared name in a literal JS/TS, C# or Python path
+  find-declaration PATH NAME    Find an exact declared name in a literal JS/TS, C#, Python, Zig or Rust path
   find-call-impact TARGET       Find upstream callers within two verified call hops
   compare-change-impact         Compare verified impact for all changed JS/TS functions
   direct-callees SYMBOL         Find verified direct callees of a selected function
@@ -19,10 +19,10 @@ Usage: astrograph COMMAND [OPTIONS]
   changed-symbols PATH          Compare named declarations with HEAD
   find-references PATH NAME     Find verified JS/TS uses or prepared C# references
   find-module-importers PATH    Find verified direct importers of a module or workspace export
-  outline-file PATH             Outline JS/TS, C# or Python declarations and class methods
+  outline-file PATH             Outline JS/TS, C#, Python, Zig or Rust declarations and supported methods
   outline-directory PATH        Browse declarations or layout under a directory (root: .)
   read-source PATH FIRST LAST   Read exact source lines by inclusive range (optional --include GLOB)
-  prepare-index                 Prepare current JavaScript, TypeScript, C# and Python declaration records
+  prepare-index                 Prepare current JavaScript, TypeScript, C#, Python, Zig and Rust declaration records
   reset-index                   Reset reusable records for one current prepared checkout
   list-prepared                 List explicitly prepared local checkout roots
   serve --root ABS              Start the MCP stdio server

@@ -26,8 +26,9 @@ to the original UTF-8 bytes, including CRLF line endings.
 Locals, tests, nested containers, mutable bindings, opaque containers, indirect
 initializers and unrelated constants are excluded. Parsing establishes syntax,
 not type checking, Zig version conformance, imports or relationships. Existing
-JS/TS, C# and Python extraction scopes remain language-specific. Go and Rust
-remain unsupported for declaration discovery.
+JS/TS, C# and Python extraction scopes remain language-specific. Rust now has
+its own [declaration scope](rust-declarations.md). Go remains unsupported for
+declaration discovery.
 
 Malformed Zig produces incomplete evidence rather than a complete zero-row
 answer. Traversal has a finite visit and scope budget; exhausting it also makes
@@ -76,7 +77,7 @@ results must be collected for the committed candidate by the controller.
 - Crate SHA-256: `ab11fc124851b0db4dd5e55983bbd9631192e93238389dcd44521715e5d53e28` (Cargo.lock).
 - Generated parser SHA-256: `5449f98eb876939fcb12be76891ecb0c99b78be3bfe843e140d64c680b66ae63`.
 - Node schema SHA-256: `dd85513d4bf1b5f03fe6404376162b66924ee23c8b6d5a18e20d9360000be4d0`.
-- Licence declared by the crate: MIT; author Amaan Qureshi. The published crate does not include a separate LICENSE file. The [upstream MIT notice](https://github.com/tree-sitter-grammars/tree-sitter-zig/blob/b670c8df85a1568f498aa5c8cae42f51a90473c0/LICENSE) must accompany distribution. Confirm notice packaging before release.
+- Licence declared by the crate: MIT; author Amaan Qureshi. The published crate does not include a separate LICENSE file. The [upstream MIT notice](https://github.com/tree-sitter-grammars/tree-sitter-zig/blob/b670c8df85a1568f498aa5c8cae42f51a90473c0/LICENSE) is included in the repository LICENSE for distribution.
 - ABI: 14, accepted by the pinned Tree-sitter 0.27.2 runtime. No external scanner or local grammar patches. The crate uses edition 2021 and declares no Rust minimum; the locked build is checked with Astrograph's Rust 1.90.0 toolchain.
 - Native build uses the existing `cc` and `tree-sitter-language` dependencies. No extra Tree-sitter runtime, parser generator, external Zig compiler or separate binary is introduced.
 
