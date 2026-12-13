@@ -1807,6 +1807,113 @@ esac
         self.runner("submit", ok=False)
 
 
+class CandidateEvidenceAdmissionTest(unittest.TestCase):
+    def candidate_plan(self):
+        return {
+            "id": "checkout-selection", "status": "approved", "depends_on": [],
+            "write_roots": ["result.txt"],
+            "acceptance": [
+                {"id": "select-root",
+                 "criterion": "Read the selected root on the locked candidate and compare with the earlier merged baseline."},
+                {"id": "stale-root", "criterion": "Refuse to select a replaced checkout identity."},
+            ],
+            "candidate_evidence": {
+                "proof_sources": {"select-root": "candidate", "stale-root": "candidate"},
+                "action": {"step": "Select checkout A and read its marker using the locked candidate",
+                           "expected": "The marker and path both identify checkout A"},
+                "counterexample": {"step": "Replace checkout A at the same path and select the old identity",
+                                   "expected": "The replaced identity is unavailable and cannot be selected"},
+            },
+        }
+
+    def assert_admission(self, contract, rejection=None):
+        base = "a" * 40
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            common = root / ".git"
+            git_dir = common / "worktrees" / "fixture"
+            git_dir.mkdir(parents=True)
+            workspace_states = common / "astrograph-engineering" / "workspaces"
+            git_results = {
+                ("rev-parse", "--show-toplevel"): str(root),
+                ("rev-parse", "--git-common-dir"): str(common),
+                ("rev-parse", "--absolute-git-dir"): str(git_dir),
+                ("rev-parse", base + "^{commit}"): base,
+                ("rev-parse", "HEAD"): base,
+                ("show", base + ":engineering/tasks.json"): json.dumps([contract]),
+                ("status", "--porcelain=v1", "--untracked-files=all"): "",
+                ("symbolic-ref", "--short", "HEAD"): "fixture",
+            }
+            with patch("runner.git", side_effect=lambda *args: git_results[args]):
+                for action in ("next", "start"):
+                    argv = ["runner", action, "--base", base, "--task", contract["id"]]
+                    with self.subTest(action=action), patch.object(sys, "argv", argv), \
+                            contextlib.redirect_stdout(io.StringIO()) as output:
+                        if rejection:
+                            with self.assertRaisesRegex(ValueError, rejection):
+                                runner.main()
+                            self.assertEqual(list(workspace_states.glob("*/state.json")), [])
+                        else:
+                            self.assertEqual(runner.main(), 0)
+                            result = json.loads(output.getvalue())
+                            if action == "next":
+                                self.assertEqual(result, contract)
+                                self.assertEqual(list(workspace_states.glob("*/state.json")), [])
+                            else:
+                                [state_path] = workspace_states.glob("*/state.json")
+                                state = json.loads(state_path.read_text())
+                                self.assertEqual(state["contract"], contract)
+                                self.assertEqual(state["phase"], "implementing")
+                                self.assertEqual(state["attempts"], [])
+
+    def test_candidate_evidence_admission_rejects_historical_circular_plans(self):
+        # These are the frozen acceptance rows preserved by the successors to #654 and #660.
+        original_rows = {
+            654: "Before integration, independently verify the exact locked candidate on both adapters with the "
+                 "prepared replay. Once integrated, repeat the locked installed replay and record it in the existing "
+                 "OpenSpec delivery checklist.",
+            660: "Verify independently on the exact candidate and replay the installed merged build. Keep scoped "
+                 "invalidation, MCP-only inventory and direct GitHub URL intake visible in the existing parity records.",
+        }
+        for pr, criterion in original_rows.items():
+            with self.subTest(pr=pr):
+                task = self.candidate_plan()
+                row = f"installed-replay-{pr}"
+                task["acceptance"][0] = {"id": row, "criterion": criterion}
+                task["candidate_evidence"]["proof_sources"] = {row: "actual-squash", "stale-root": "candidate"}
+                self.assert_admission(task, f"{row}.*actual-squash.*OpenSpec")
+
+    def test_candidate_evidence_admission_preserves_candidate_and_legacy_plans(self):
+        task = self.candidate_plan()
+        self.assert_admission(task)
+        del task["candidate_evidence"]
+        self.assert_admission(task)
+        task["acceptance"] = [row["criterion"] for row in task["acceptance"]]
+        self.assert_admission(task)
+
+    def test_candidate_evidence_admission_rejects_incomplete_declarations(self):
+        task = self.candidate_plan()
+        plan = task["candidate_evidence"]
+        self.assert_admission(dict(task, candidate_evidence=None), "candidate_evidence")
+        legacy = [row["criterion"] for row in task["acceptance"]]
+        self.assert_admission(dict(task, acceptance=legacy), "stable")
+        for key in ("action", "counterexample"):
+            missing = {field: value for field, value in plan.items() if field != key}
+            self.assert_admission(dict(task, candidate_evidence=missing), f"candidate_evidence.*{key}")
+            for value in (None, {}, {"step": "", "expected": "available"},
+                          {"step": "Select checkout A", "expected": " "}):
+                with self.subTest(field=key, value=value):
+                    self.assert_admission(dict(task, candidate_evidence=dict(plan, **{key: value})),
+                                          f"candidate_evidence.*{key}")
+        for sources in ({"select-root": "candidate"},
+                        dict(plan["proof_sources"], extra="candidate"),
+                        {**plan["proof_sources"], "stale-root": "later"},
+                        {**plan["proof_sources"], "stale-root": []}):
+            with self.subTest(sources=sources):
+                self.assert_admission(dict(task, candidate_evidence=dict(plan, proof_sources=sources)),
+                                      "proof_sources")
+
+
 class ReviewEvidenceTest(unittest.TestCase):
     def test_multiple_publication_receipts_are_bound_to_live_unedited_comments(self):
         def receipt(comment):

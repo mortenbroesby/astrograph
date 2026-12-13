@@ -71,6 +71,27 @@ def stable_criterion_ids(contract):
     return ids
 
 
+def validate_candidate_evidence(plan, ids):
+    checked(ids, "candidate_evidence requires stable acceptance criterion IDs.")
+    checked(isinstance(plan, dict) and set(plan) == {"proof_sources", "action", "counterexample"},
+            "candidate_evidence requires proof_sources, action and counterexample.")
+    for kind in ("action", "counterexample"):
+        check = plan[kind]
+        checked(isinstance(check, dict) and set(check) == {"step", "expected"}
+                and all(isinstance(value, str) and value.strip() for value in check.values()),
+                f"candidate_evidence {kind} requires a nonblank step and expected observation.")
+    sources = plan["proof_sources"]
+    checked(isinstance(sources, dict) and set(sources) == set(ids),
+            "candidate_evidence proof_sources must cover exactly the frozen criterion IDs.")
+    for criterion_id in ids:
+        source = sources[criterion_id]
+        checked(source in ("candidate", "actual-squash"),
+                f"candidate_evidence proof_sources has an invalid source for criterion {criterion_id}.")
+        checked(source == "candidate",
+                f"Criterion {criterion_id} declares actual-squash proof, which is unavailable before merge. "
+                "Track the merged replay in the OpenSpec delivery checklist.")
+
+
 def validate_selection_task(task):
     checked(not task.get("required_outcomes"),
             "Encode dependency outcomes in depends_on as task@outcome.")
@@ -81,8 +102,9 @@ def validate_selection_task(task):
                 and parts[1] in ("stopped", "qualified")), "Invalid dependency outcome.")
     allowed_outcomes(task)
     prerequisites(task)
-    if "acceptance" in task:
-        stable_criterion_ids(task)
+    ids = stable_criterion_ids(task) if "acceptance" in task else []
+    if "candidate_evidence" in task:
+        validate_candidate_evidence(task["candidate_evidence"], ids)
 
 
 def selection_rows(base, completed, abandoned, active, requested):
