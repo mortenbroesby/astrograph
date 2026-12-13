@@ -453,6 +453,304 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(self.diagnose("--claim", claim)["reason"], "submission-required")
         self.assertIn("owning workspace", self.diagnose("--claim", claim)["next_action"])
 
+    def recovery_fixture(self, attempt_seconds=1200):
+        contract = dict(id="recovery-fixture", status="approved", depends_on=[], specs=[],
+                        write_roots=["result.txt"], max_attempts=3, attempt_seconds=attempt_seconds,
+                        acceptance=[{"id": name, "criterion": name} for name in ("source", "proof")],
+                        prerequisites={"verifier": {"readable_files": ["target/ready"]}})
+        (self.work / "engineering/tasks.json").write_text(json.dumps([contract]))
+        (self.work / ".gitignore").write_text("target/\n")
+        self.call("git", "add", ".")
+        self.call("git", "commit", "-qm", "freeze recovery contract")
+        self.base = self.call("git", "rev-parse", "HEAD")
+        self.cwd = self.root
+        self.call("git", "merge", "--ff-only", "fixture")
+        self.cwd = self.work
+        self.recovery_launches = Path(self.temp.name) / "recovery-launches"
+        self.recovery_worker_input = Path(self.temp.name) / "verifier-input.json"
+        self.native.write_text(f"#!{sys.executable}\n"
+                               f"launches = {str(self.recovery_launches)!r}\n"
+                               f"worker_input = {str(self.recovery_worker_input)!r}\n" + '''import json, os, sys
+from pathlib import Path
+if sys.argv[1] == "sandbox":
+    args = sys.argv[sys.argv.index("--") + 1:]
+    os.execv(args[0], args)
+role = "verifier" if "--output-schema" in sys.argv else "implementer"
+with open(launches, "a") as log:
+    print(role, file=log)
+if role == "verifier":
+    payload = json.loads(Path(worker_input).read_bytes())
+    for item in payload.pop("observations"):
+        path = Path(item["path"])
+        actual = path.read_text() if path.is_file() else None
+        row = next(row for row in payload["criteria"] if row["criterion_id"] == item["criterion"])
+        row["status"] = "passed" if actual == item["expected"] else item["mismatch"]
+        row["evidence"] = json.dumps({"expected": item["expected"], "actual": actual})
+    payload["verdict"] = "accepted" if all(row["status"] == "passed" for row in payload["criteria"]) else "rejected"
+    Path(sys.argv[sys.argv.index("--output-last-message") + 1]).write_text(json.dumps(payload))
+''')
+        self.native.chmod(0o700)
+        self.recovery_host_file = Path(self.temp.name) / "recovery-700.json"
+        self.env["RECOVERY_HOST_FIXTURE"] = str(self.recovery_host_file)
+        self.recovery_pr = "700"
+        gh = self.native.with_name("gh")
+        gh.write_text(f"#!{sys.executable}\n" + '''import json, os, sys
+from pathlib import Path
+fixture = json.loads(Path(os.environ["RECOVERY_HOST_FIXTURE"]).read_bytes())
+pr, run, jobs = fixture["pr"], fixture["run"], fixture["jobs"]
+args = sys.argv[1:]
+if args == ["api", "repos/mortenbroesby/astrograph"]:
+    reply = {"default_branch": "main"}
+elif args[-1].endswith("/git/ref/heads/main"):
+    reply = {"object": {"sha": fixture["tip"]}}
+elif args[-1].endswith("/pulls/700"):
+    reply = pr
+elif args[:3] == ["pr", "view", "700"]:
+    reply = dict(pr, state="OPEN")
+elif args[:3] == ["pr", "checks", "700"]:
+    reply = [{"bucket": "pass"}]
+elif args[:2] == ["repo", "view"]:
+    print("main")
+    sys.exit(0)
+elif args[-1].endswith("/jobs"):
+    reply = {"jobs": jobs}
+elif "engineering.yml/runs?" in args[-1]:
+    reply = {"workflow_runs": [run]}
+else:
+    sys.exit(99)
+print(json.dumps(reply))
+''')
+        gh.chmod(0o700)
+        started = json.loads(self.runner("start", "--base", self.base))
+        self.recovery_state_path = (self.root / ".git/astrograph-engineering/workspaces"
+                                    / started["workspace"] / "state.json")
+        self.runner("attempt")
+        (self.work / "result.txt").write_text("initial")
+        self.call("git", "add", "result.txt")
+        self.call("git", "commit", "-qm", "candidate source")
+        state = json.loads(self.runner("submit"))
+        (self.work / "target").mkdir(exist_ok=True)
+        self.recovery_host(state)
+        return state
+
+    def recovery_host(self, state, *, ci_head=None):
+        repository = "mortenbroesby/astrograph"
+        candidate = state["candidate"]
+        ci_head = ci_head or candidate
+        number = int(self.recovery_pr)
+        identity = {"number": number, "head": {"sha": candidate, "ref": state["branch"],
+                                              "repo": {"full_name": repository}},
+                    "base": {"ref": "main", "repo": {"full_name": repository}}}
+        url = f"https://github.com/{repository}/pull/{number}"
+        pr = dict(identity, state="open", url=url, html_url=url, headRefOid=candidate,
+                  headRefName=state["branch"], baseRefName="main", isDraft=False, mergeStateStatus="CLEAN")
+        run = dict(id=17, head_sha=ci_head, path=".github/workflows/engineering.yml",
+                   event="pull_request", run_number=1, run_attempt=1, status="completed",
+                   conclusion="success", html_url=f"https://github.com/{repository}/actions/runs/17",
+                   pull_requests=[identity])
+        jobs = [dict(name=name, id=index, head_sha=ci_head, conclusion="success")
+                for index, name in enumerate(("verify", "rust"), 1)]
+        tip = self.call("git", "rev-parse", "main")
+        self.recovery_host_file.write_text(json.dumps(dict(pr=pr, run=run, jobs=jobs, tip=tip)))
+
+    def recovery_review(self, state, ids=("source", "proof"), observations=(), *, ok=True):
+        report = {"candidate": state["candidate"], "contract_sha256": runner.frozen_contract_digest(state["contract"]),
+                  "criteria": [{"criterion_id": name, "status": "passed", "evidence": "fixture"} for name in ids],
+                  "observations": list(observations)}
+        self.recovery_worker_input.write_text(json.dumps(report))
+        self.runner("attempt", "--role", "verifier", "--pr", self.recovery_pr, ok=ok)
+        return json.loads(self.recovery_state_path.read_bytes())
+
+    def recovery_view(self, state, count, kind=None, *, pr=False):
+        args = ["--claim", state["claim"]]
+        if pr:
+            args += ["--pr", self.recovery_pr if pr is True else str(pr)]
+        view = json.loads(self.runner("diagnose", *args))
+        for key in ("claim", "branch", "owner", "candidate"):
+            self.assertEqual(view[key], state[key])
+        self.assertEqual(view["role"], "verifier")
+        self.assertEqual(view["attempts_used"], count)
+        self.assertEqual(view["max_attempts"], 3)
+        self.assertEqual(view["attempts_remaining"], 3 - count)
+        self.assertEqual(view["attempt_seconds"], state["contract"]["attempt_seconds"])
+        if kind is not None:
+            self.assertEqual(view["recovery"]["kind"], kind)
+            self.assertTrue(view["recovery"]["next_check"])
+        return view
+
+    def assert_recovery_fresh_workspace(self, state):
+        sibling = Path(self.temp.name) / "fresh"
+        self.call("git", "worktree", "add", "-qb", "fresh-diagnosis", str(sibling), self.base)
+        self.cwd = sibling
+        before = self.diagnosis_snapshot()
+        ordinary = self.recovery_view(state, 0, "no-verifier-attempt")
+        self.assertEqual(ordinary, self.recovery_view(state, 0, "no-verifier-attempt"))
+        first = self.recovery_view(state, 0, "no-verifier-attempt", pr=True)
+        self.assertEqual(first, self.recovery_view(state, 0, "no-verifier-attempt", pr=True))
+        self.assertEqual(first["reason"], "owning-workspace-required")
+        self.assertEqual(first["pr_reference"], {"number": 700, "status": "unconfirmed"})
+        self.assertEqual(ordinary["reason"], "owning-workspace-required")
+        self.assertEqual(ordinary["pr_reference"], {"status": "unknown"})
+        self.assertEqual(self.diagnosis_snapshot(), before)
+        self.cwd = self.work
+        self.assertEqual(len(state["active_claims"]), 1)
+        self.assertEqual(self.recovery_launches.read_text().splitlines(), ["implementer"])
+
+    def assert_recovery_reopens_previously_checked_pr(self, state):
+        self.assertEqual(state["attempts"][-1]["outcome"], "review-rejected")
+        self.assertEqual(state["verification_ci"], "https://github.com/mortenbroesby/astrograph/actions/runs/17")
+        fresh = Path(self.temp.name) / "after-rejection"
+        self.call("git", "worktree", "add", "--quiet", "--detach", str(fresh), self.base)
+        self.cwd = fresh
+        [reservation] = json.loads(self.runner("status"))["active_claims"]
+        self.assertEqual(reservation["claim"], state["claim"])
+        hosted = json.loads(self.recovery_host_file.read_bytes())
+        self.assertEqual([pr["number"] for pr in hosted["run"]["pull_requests"]], [700])
+        before = self.diagnosis_snapshot()
+        reopened = self.recovery_view(state, 1, "report-incomplete")
+        self.assertEqual(reopened["reason"], "owning-workspace-required")
+        self.assertEqual(reopened["remote"], "not queried")
+        self.assertEqual(reopened["pr_reference"], {"number": 700, "status": "previously-checked"})
+        conflict = self.recovery_view(state, 1, "report-incomplete", pr=701)
+        self.assertEqual(conflict["pr_reference"], reopened["pr_reference"])
+        self.assertEqual(conflict["pr_reference_conflict"], {"number": 701, "status": "unconfirmed"})
+        self.assertEqual(reopened, self.recovery_view(state, 1, "report-incomplete"))
+        self.assertEqual(self.diagnosis_snapshot(), before)
+        self.assertEqual(self.recovery_launches.read_text().splitlines(), ["implementer", "verifier"])
+        self.cwd = self.work
+
+    def test_recovery_reuses_same_pr_and_head_after_restoring_independent_evidence(self):
+        initial = self.recovery_fixture(attempt_seconds=1800)
+        self.assert_recovery_fresh_workspace(initial)
+        self.runner("attempt", "--role", "verifier", "--pr", self.recovery_pr, ok=False)
+        before = self.diagnosis_snapshot()
+        preflight = self.recovery_view(initial, 0, "preflight-failed", pr=True)
+        self.assertIn("prerequisite", preflight["recovery"]["next_check"])
+        self.assertEqual(preflight["recovery"]["observation"]["failed"], [["readable_files", 0]])
+        self.assertEqual(preflight, self.recovery_view(initial, 0, "preflight-failed", pr=True))
+        self.assertEqual(self.diagnosis_snapshot(), before)
+        self.assertEqual(self.recovery_launches.read_text().splitlines(), ["implementer"])
+        (self.work / "target/ready").touch()
+        incomplete = self.recovery_review(initial, ids=("source",), ok=False)
+        self.assert_recovery_reopens_previously_checked_pr(incomplete)
+        omitted = self.recovery_view(initial, 1, "report-incomplete")
+        # Model the #684 replay inputs and #690 build provenance as one independently checked artifact.
+        proof = {"criterion": "proof", "path": "target/replay-proof",
+                 "expected": "retained replay and build provenance", "mismatch": "unverified"}
+        unverified = self.recovery_review(initial, observations=(proof,), ok=False)
+        before = self.diagnosis_snapshot()
+        missing = self.recovery_view(initial, 2, "evidence-unverified", pr=True)
+        self.assertNotEqual(omitted["recovery"]["next_check"], missing["recovery"]["next_check"])
+        self.assertEqual(missing, self.recovery_view(initial, 2, "evidence-unverified", pr=True))
+        self.assertEqual(self.diagnosis_snapshot(), before)
+        self.assertEqual(unverified["attempts"][:2], incomplete["attempts"])
+        (self.work / proof["path"]).write_text(proof["expected"])
+        accepted = self.recovery_review(initial, observations=(proof,))
+        self.assertEqual(accepted["claim"], initial["claim"])
+        self.assertEqual(accepted["attempts"][:3], unverified["attempts"])
+        self.assertEqual([row["revision"] for row in accepted["attempts"][1:]], [initial["candidate"]] * 3)
+        self.assertEqual([row["outcome"] for row in accepted["attempts"][1:]],
+                         ["review-rejected", "review-rejected", "exited"])
+        self.assertEqual(self.recovery_launches.read_text().splitlines(), ["implementer"] + ["verifier"] * 3)
+        ready = self.recovery_view(initial, 3, pr=True)
+        self.assertEqual(ready["reason"], "ready-available")
+        self.assertNotIn("recovery", ready)
+        self.assertEqual(ready["pr_reference"], {"number": 700, "status": "observed"})
+        self.assertEqual(ready["evidence"]["pr"], "https://github.com/mortenbroesby/astrograph/pull/700")
+        self.assertEqual(ready["evidence"]["review"], accepted["attempts"][-1]["review_sha256"])
+
+    def test_recovery_requires_new_receipts_after_source_change_and_same_bytes_refresh(self):
+        initial = self.recovery_fixture()
+        (self.work / "target/ready").touch()
+        source = {"criterion": "source", "path": "result.txt", "expected": "corrected", "mismatch": "failed"}
+        rejected = self.recovery_review(initial, observations=(source,), ok=False)
+        self.assertEqual((self.work / source["path"]).read_text(), "initial")
+        failure = self.recovery_view(initial, 1, "reported-failure", pr=True)
+        self.assertIn("reproduce", failure["recovery"]["next_check"])
+        self.assert_recovery_rejection_binding(rejected, failure)
+        self.runner("revise", "--feedback", "Fixture source independently differs from the expected bytes.")
+        self.runner("attempt")
+        (self.work / source["path"]).write_text(source["expected"])
+        self.call("git", "commit", "-qam", "correct fixture source")
+        changed = json.loads(self.runner("submit"))
+        self.assertEqual(changed["claim"], initial["claim"])
+        self.assertEqual(changed["contract"], initial["contract"])
+        self.recovery_host(changed, ci_head=initial["candidate"])
+        self.runner("ready", self.recovery_pr, ok=False)
+        self.runner("attempt", "--role", "verifier", "--pr", self.recovery_pr, ok=False)
+        self.assertEqual(self.recovery_view(changed, 1, "unresolved", pr=True)["reason"], "attempt-available")
+        self.recovery_host(changed)
+        reviewed = self.recovery_review(changed, observations=(source,))
+        self.assertEqual(reviewed["attempts"][:2], rejected["attempts"])
+        self.assertEqual(self.recovery_view(changed, 2, pr=True)["reason"], "ready-available")
+        self.assert_recovery_refresh_requires_new_review(changed, source, reviewed)
+
+    def assert_recovery_rejection_binding(self, rejected, failure):
+        state_path = self.recovery_state_path
+        saved = state_path.read_bytes()
+        last = rejected["attempts"][-1]
+        report_path = Path(last["report"])
+        raw = report_path.read_bytes()
+        self.assertEqual(last["rejected_report_sha256"], hashlib.sha256(raw).hexdigest())
+        # Report text on disk can change after the controller owns the original bound snapshot.
+        report = json.loads(raw)
+        report["candidate"] = "a" * 40
+        report["contract_sha256"] = "b" * 64
+        report["criteria"][0].update(status="unverified", evidence="A future squash is required.")
+        report_path.write_text(json.dumps(report))
+        self.assertEqual(failure, self.recovery_view(rejected, 1, "reported-failure", pr=True))
+        legacy = json.loads(saved)
+        legacy["attempts"][-1].pop("rejected_review")
+        state_path.write_text(json.dumps(legacy))
+        old = self.recovery_view(rejected, 1, "unresolved", pr=True)
+        self.assertEqual(old, self.recovery_view(rejected, 1, "unresolved", pr=True))
+        checks = []
+        for outcome in ("timeout", "unavailable"):
+            legacy["attempts"][-1]["outcome"] = outcome
+            state_path.write_text(json.dumps(legacy))
+            checks.append(self.recovery_view(rejected, 1, outcome, pr=True)["recovery"]["next_check"])
+        self.assertNotEqual(checks[0], checks[1])
+        # Reconstruct a legacy reservation from before the stage validator rejected circular plans.
+        legacy = json.loads(saved)
+        legacy["contract"]["candidate_evidence"] = {
+            "proof_sources": {"source": "actual-squash", "proof": "candidate"},
+            "action": {"step": "Install the actual squash", "expected": "Prepared checkout inventory"},
+            "counterexample": {"step": "Select an obsolete checkout", "expected": "Refusal"},
+        }
+        state_path.write_text(json.dumps(legacy))
+        conflict = self.recovery_view(rejected, 1, "contract-stage-conflict", pr=True)
+        self.assertIn("contract", conflict["recovery"]["next_check"])
+        report_path.write_bytes(raw)
+        state_path.write_bytes(saved)
+
+    def assert_recovery_refresh_requires_new_review(self, changed, source, reviewed):
+        self.runner("revise", "--feedback", "Refresh to the new integration base and verify its exact head.")
+        self.cwd = self.root
+        self.call("git", "commit", "--allow-empty", "-qm", "advance integration base")
+        tip = self.call("git", "rev-parse", "HEAD")
+        self.cwd = self.work
+        self.call("git", "rebase", "main")
+        self.runner("attempt")
+        self.recovery_host(changed)
+        refreshed = json.loads(self.runner("submit", "--integration-base", tip))
+        self.assertEqual(refreshed["claim"], changed["claim"])
+        self.assertEqual(refreshed["contract"], changed["contract"])
+        self.assertNotEqual(refreshed["candidate"], changed["candidate"])
+        for revision in (changed["candidate"], refreshed["candidate"]):
+            self.assertEqual(self.call("git", "show", f"{revision}:result.txt"), source["expected"])
+        self.recovery_host(refreshed)
+        self.runner("ready", self.recovery_pr, ok=False)
+        stale = self.recovery_view(refreshed, 2, "unresolved")
+        self.assertEqual(stale["pr_reference"], {"status": "unknown"})
+        self.assertEqual(self.recovery_view(refreshed, 2, "unresolved", pr=True)["reason"], "attempt-available")
+        verified = self.recovery_review(refreshed, observations=(source,))
+        self.assertEqual(verified["attempts"][:4], reviewed["attempts"])
+        self.assertNotEqual(reviewed["attempts"][-1]["review_sha256"], verified["attempts"][-1]["review_sha256"])
+        self.assertEqual(self.recovery_launches.read_text().splitlines(), ["implementer", "verifier"] * 3)
+        ready = self.recovery_view(refreshed, 3, pr=True)
+        self.assertEqual(ready["reason"], "ready-available")
+        self.assertEqual(ready["pr_reference"], {"number": 700, "status": "observed"})
+
     def test_diagnosis_submitted_controls(self):
         self.runner("start", "--base", self.base)
         self.native_script("exit 0\n")
@@ -2299,6 +2597,32 @@ class CheckoutRefusalEvidenceTest(unittest.TestCase):
 
 
 class ReviewEvidenceTest(unittest.TestCase):
+    def test_rejected_review_fact_uses_one_bound_snapshot_and_ignores_misleading_prose(self):
+        contract = {"acceptance": [{"id": "source", "criterion": "Read source"},
+                                   {"id": "proof", "criterion": "Verify proof"}]}
+        state = {"candidate": "a" * 40, "contract": contract}
+        source = {"criterion_id": "source", "status": "passed", "evidence": "The future squash failed."}
+        proof = dict(source, criterion_id="proof", status="unverified")
+        bound = {"candidate": state["candidate"], "contract_sha256": runner.frozen_contract_digest(contract),
+                 "verdict": "rejected", "criteria": [source, proof]}
+        for label, payload, kind in (
+            ("omitted", dict(bound, criteria=[source]), "report-incomplete"),
+            ("unverified", bound, "evidence-unverified"),
+            ("mismatched-revision", dict(bound, candidate="b" * 40), None),
+            ("mismatched-contract", dict(bound, contract_sha256="c" * 64), None),
+            ("invalid-status", dict(bound, criteria=[source, dict(proof, status="invented")]), None),
+        ):
+            with self.subTest(case=label):
+                raw = json.dumps(payload).encode()
+                report = Mock()
+                report.read_bytes.side_effect = [raw, b'{}']
+                row = {}
+                runner.record_verifier_report(row, report, state)
+                report.read_bytes.assert_called_once_with()
+                self.assertEqual(row["outcome"], "review-rejected")
+                self.assertEqual(row["rejected_report_sha256"], hashlib.sha256(raw).hexdigest())
+                self.assertEqual(row.get("rejected_review", {}).get("kind"), kind)
+
     def test_multiple_publication_receipts_are_bound_to_live_unedited_comments(self):
         def receipt(comment):
             encoded = json.dumps(comment, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()

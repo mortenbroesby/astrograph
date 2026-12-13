@@ -71,7 +71,7 @@ def stable_criterion_ids(contract):
     return ids
 
 
-def validate_candidate_evidence(plan, ids):
+def candidate_proof_sources(plan, ids):
     checked(ids, "candidate_evidence requires stable acceptance criterion IDs.")
     checked(isinstance(plan, dict) and set(plan) == {"proof_sources", "action", "counterexample"},
             "candidate_evidence requires proof_sources, action and counterexample.")
@@ -87,6 +87,11 @@ def validate_candidate_evidence(plan, ids):
         source = sources[criterion_id]
         checked(source in ("candidate", "actual-squash"),
                 f"candidate_evidence proof_sources has an invalid source for criterion {criterion_id}.")
+    return sources
+
+
+def validate_candidate_evidence(plan, ids):
+    for criterion_id, source in candidate_proof_sources(plan, ids).items():
         checked(source == "candidate",
                 f"Criterion {criterion_id} declares actual-squash proof, which is unavailable before merge. "
                 "Track the merged replay in the OpenSpec delivery checklist.")
@@ -389,7 +394,8 @@ def preflight(path, state, role, lock_fd):
     if reason:
         # Only controller-owned codes and declaration indices, never raw output,
         # paths, environment or input bytes. Keep failures outside attempt history.
-        row = {"role": role, "time": int(time.time()), "reason": reason, "failed": failed}
+        row = {"role": role, "time": int(time.time()), "reason": reason, "failed": failed,
+               "candidate": state.get("candidate"), "attempt_count": len(state.get("attempts", []))}
         state["preflight_failures"] = (state.get("preflight_failures", []) + [row])[-8:]
         save(path, state)
         raise ValueError("Role preflight failed; inspect preflight_failures and the frozen prerequisite indices. "
@@ -667,7 +673,7 @@ def codex_command(state, role, report):
         prompt += " Record supplemental checks and their limits within the relevant evidence field."
         item = {"type": "object", "properties": {
             identity_key: identity_schema,
-            "status": {"type": "string", "enum": ["passed", "failed", "skipped", "unavailable", "unverified"]},
+            "status": {"type": "string", "enum": list(REVIEW_STATUSES)},
             "evidence": {"type": "string"}},
             "required": [identity_key, "status", "evidence"], "additionalProperties": False}
         schema = {"type": "object", "properties": {
@@ -697,9 +703,24 @@ def codex_command(state, role, report):
             "--output-last-message", str(report), prompt]
 
 
-def accepted_review(report, state):
-    raw = report.read_bytes()
-    data = json.loads(raw)
+def accepted_review(report, state, expected_digest=None):
+    return accepted_review_bytes(report.read_bytes(), state, expected_digest)
+
+
+def stable_report_rows(rows):
+    return isinstance(rows, list) and all(
+        isinstance(item, dict) and set(item) == {"criterion_id", "status", "evidence"}
+        and isinstance(item["criterion_id"], str) for item in rows)
+
+
+def accepted_review_bytes(raw, state, expected_digest=None):
+    digest = hashlib.sha256(raw).hexdigest()
+    checked(expected_digest is None or digest == expected_digest, "Fresh independent verifier session required.")
+    try:
+        data = json.loads(raw)
+    except RecursionError:
+        raise ValueError("Invalid verifier report nesting.") from None
+    checked(isinstance(data, dict), "Invalid verifier report object.")
     criteria = data["criteria"]
     contract = state["contract"]
     checked(data["candidate"] == state["candidate"] and data["verdict"] == "accepted",
@@ -711,14 +732,68 @@ def accepted_review(report, state):
     if ids:
         checked(data.get("contract_sha256") == frozen_contract_digest(contract),
                 "Verifier reviewed a different frozen contract.")
-        checked(isinstance(criteria, list) and all(
-            isinstance(item, dict) and set(item) == {"criterion_id", "status", "evidence"}
-            and isinstance(item["criterion_id"], str) for item in criteria), "Invalid criterion evidence rows.")
+        checked(stable_report_rows(criteria), "Invalid criterion evidence rows.")
     checked(isinstance(criteria, list) and len(criteria) == len(expected) and
             {item[identity_key] for item in criteria} == set(expected) and
             all(item["status"] == "passed" and isinstance(item["evidence"], str) and
                 item["evidence"].strip() for item in criteria), "Incomplete acceptance evidence.")
-    return hashlib.sha256(raw).hexdigest(), outcome
+    return digest, outcome
+
+
+REVIEW_STATUSES = ("passed", "failed", "skipped", "unavailable", "unverified")
+
+
+def unique_review_fields(pairs):
+    value = dict(pairs)
+    checked(len(value) == len(pairs), "Duplicate report fields.")
+    return value
+
+
+def rejected_review_facts(raw, state):
+    contract = state["contract"]
+    ids = stable_criterion_ids(contract)
+    report = json.loads(raw, object_pairs_hook=unique_review_fields)
+    expected_fields = {"candidate", "contract_sha256", "verdict", "criteria"}
+    if allowed_outcomes(contract):
+        expected_fields.add("outcome")
+    checked(ids and isinstance(report, dict) and set(report) == expected_fields
+            and report["candidate"] == state["candidate"]
+            and report["contract_sha256"] == frozen_contract_digest(contract),
+            "Unbound rejected report.")
+    reviewed_outcome(report, contract)
+    rows = report["criteria"]
+    checked(stable_report_rows(rows) and all(isinstance(item["evidence"], str)
+            and item["status"] in REVIEW_STATUSES for item in rows), "Invalid rejected report rows.")
+    statuses = sorted({item["status"] for item in rows if item["status"] != "passed"})
+    verdict = report["verdict"]
+    checked(verdict in ("accepted", "rejected") and (verdict == "rejected" or not statuses),
+            "Inconsistent rejected report verdict.")
+    if len(rows) != len(ids) or {item["criterion_id"] for item in rows} != set(ids) \
+            or any(not item["evidence"].strip() for item in rows):
+        return {"kind": "report-incomplete"}
+    if "failed" in statuses:
+        return {"kind": "reported-failure", "statuses": statuses}
+    if statuses:
+        return {"kind": "evidence-unverified", "statuses": statuses}
+    return None
+
+
+def record_verifier_report(row, report, state):
+    raw = None
+    try:
+        raw = report.read_bytes()
+        row["review_sha256"], _ = accepted_review_bytes(raw, state)
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        row.update(outcome="review-rejected", reason=str(exc))
+        if raw is None or len(raw) > 1024 * 1024:
+            return
+        row["rejected_report_sha256"] = hashlib.sha256(raw).hexdigest()
+        try:
+            facts = rejected_review_facts(raw, state)
+        except (ValueError, KeyError, TypeError, RecursionError):
+            return
+        if facts is not None:
+            row["rejected_review"] = facts
 
 
 def github_api(endpoint="", *flags):
@@ -939,10 +1014,7 @@ def execute_attempt(folder, path, state, role, lock_fd):
                 if code:
                     row["diagnostic"] = diagnostic(errors)
                 if role == "verifier" and code == 0:
-                    try:
-                        row["review_sha256"], _ = accepted_review(report, state)
-                    except (ValueError, KeyError, TypeError, OSError) as exc:
-                        row.update(outcome="review-rejected", reason=str(exc))
+                    record_verifier_report(row, report, state)
             except (subprocess.TimeoutExpired, KeyboardInterrupt):
                 with contextlib.suppress(ProcessLookupError):
                     os.killpg(child.pid, signal.SIGKILL)
@@ -1310,9 +1382,11 @@ def verified_review(state):
     latest = state["attempts"][-1]
     checked(latest["role"] == "verifier" and latest["revision"] == state["candidate"],
             "Fresh independent verifier session required.")
-    digest, outcome = accepted_review(Path(latest["report"]), state)
-    checked(latest.get("review_sha256") == digest, "Fresh independent verifier session required.")
-    return digest, outcome
+    digest = latest.get("review_sha256")
+    checked(latest.get("outcome") != "review-rejected" and isinstance(digest, str)
+            and re.fullmatch(r"[0-9a-f]{64}", digest),
+            "Fresh independent verifier session required.")
+    return accepted_review(Path(latest["report"]), state, digest)
 
 
 def check_review_pr(state, number, target):
@@ -1390,6 +1464,8 @@ def diagnose(folder, git_dir, args):
               ("id", "claim", "owner", "worktree", "workspace", "branch", "base", "candidate", "phase")}
     result.update(advisory=True, remote="not queried")
     result.update(diagnose_claim(state, identity, args, integrated))
+    if state.get("claim") and result["reason"] not in ("no-claim", "integrated", "abandoned"):
+        result.update(diagnose_pr_reference(state, args.pr, result["reason"]))
     return result
 
 
@@ -1424,15 +1500,43 @@ def diagnose_claim(state, identity, args, integrated):
         return guidance("integrated", "select another task", evidence=receipt)
     for row in state["attempts"]:
         if row["outcome"] == "interrupted-or-running":
-            return diagnose_interrupted_attempt(row)
-    # Integration can reconcile an exhausted verifier only with its existing exact receipt.
+            return role_attempt_budget(state, row["role"]) | diagnose_interrupted_attempt(row)
     if args.pr is not None:
-        if phase == "awaiting-review":
-            attempt = diagnose_attempt(state, identity, phase, "verifier")
-            if attempt["reason"] in ("budget-exhausted", "recovered-review-exhausted"):
-                return diagnose_successor(state, args.pr, attempt["reason"])
-        return diagnose_integration(state, args.pr)
+        return diagnose_pr(state, identity, phase, args.pr)
     return diagnose_attempt(state, identity, phase, args.role)
+
+
+def diagnose_pr(state, identity, phase, number):
+    if phase != "awaiting-review":
+        return diagnose_integration(state, number)
+    attempt = diagnose_attempt(state, identity, phase, "verifier")
+    if attempt["reason"] in ("budget-exhausted", "recovered-review-exhausted"):
+        return attempt | diagnose_successor(state, number, attempt["reason"])
+    if attempt["reason"] == "pr-required":
+        return attempt | diagnose_integration(state, number)
+    return attempt
+
+
+def previously_checked_pr(state):
+    checked_pr = state.get("checked_pr")
+    candidate = state.get("candidate")
+    if isinstance(checked_pr, dict) and isinstance(candidate, str) and re.fullmatch(r"[0-9a-f]{40}", candidate) \
+            and checked_pr.get("candidate") == candidate:
+        number = checked_pr.get("number")
+        if type(number) is int and number > 0:
+            return {"number": number, "status": "previously-checked"}
+    return {"status": "unknown"}
+
+
+def diagnose_pr_reference(state, requested, reason):
+    previous = previously_checked_pr(state)
+    if requested is None:
+        return {"pr_reference": previous}
+    observed = reason in ("reviewed-successor", "ready-available", "integration-available")
+    explicit = {"number": requested, "status": "observed" if observed else "unconfirmed"}
+    if "number" in previous and previous["number"] != requested:
+        return {"pr_reference": previous, "pr_reference_conflict": explicit}
+    return {"pr_reference": explicit}
 
 
 def diagnose_merged_replay(state, receipt):
@@ -1504,11 +1608,17 @@ def diagnose_integration(state, number):
                        remote="not established", missing=str(exc))
 
 
-def diagnose_attempt(state, identity, phase, requested_role):
-    role = requested_role or ("verifier" if phase == "awaiting-review" else "implementer")
+def role_attempt_budget(state, role):
     count = sum(row["role"] == role for row in state["attempts"])
     limit = 1 if state.get("reissued_from") and role == "verifier" else state["contract"]["max_attempts"]
-    budget = {"role": role, "attempts_used": count, "max_attempts": limit}
+    return {"role": role, "attempts_used": count, "max_attempts": limit,
+            "attempts_remaining": max(0, limit - count),
+            "attempt_seconds": state["contract"].get("attempt_seconds")}
+
+
+def diagnose_attempt(state, identity, phase, requested_role):
+    role = requested_role or ("verifier" if phase == "awaiting-review" else "implementer")
+    budget = role_attempt_budget(state, role)
     if role == "verifier" and phase == "awaiting-review":
         try:
             digest, _ = verified_review(state)
@@ -1516,13 +1626,80 @@ def diagnose_attempt(state, identity, phase, requested_role):
                            review=digest)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             budget["missing_review"] = str(exc)
+            budget["recovery"] = diagnose_recovery(state)
     if role == "implementer" and phase == "implementing" and state["attempts"]:
         latest = state["attempts"][-1]
         if latest["role"] == role and latest.get("exit_code") == 0:
             return budget | guidance("submission-required", "in owning workspace, commit the scoped candidate and submit; submission checks still apply")
-    if count >= limit:
+    if budget["attempts_remaining"] == 0:
         return budget | diagnose_exhaustion(state, role, phase)
     return budget | diagnose_workspace(state, identity, phase, role)
+
+
+def has_future_squash_requirement(contract):
+    if "candidate_evidence" not in contract:
+        return False
+    try:
+        sources = candidate_proof_sources(contract["candidate_evidence"], stable_criterion_ids(contract))
+    except ValueError:
+        return False
+    return "actual-squash" in sources.values()
+
+
+RECOVERY_CHECKS = {
+    "contract-stage-conflict": "route the future-squash requirement to reviewed contract correction",
+    "preflight-failed": "repair the declared prerequisite and repeat its preflight",
+    "no-verifier-attempt": "check declared prerequisites before verification",
+    "timeout": "inspect the recorded deadline and process outcome before retrying",
+    "unavailable": "inspect the launcher outcome and check environment readiness before retrying",
+    "report-incomplete": "correct the required report rows and evidence for the same candidate",
+    "reported-failure": "independently reproduce the reported failure before revision",
+    "evidence-unverified": "restore the missing evidence and verify it against the same candidate before retrying",
+    "unresolved": "inspect the report binding and recorded attempt before retrying",
+}
+
+
+def diagnose_recovery(state):
+    """Use controller-recorded facts for this candidate without reopening failed reports."""
+    candidate = state.get("candidate")
+    if has_future_squash_requirement(state["contract"]):
+        return recovery_check("contract-stage-conflict")
+    preflight = next((row for row in reversed(state.get("preflight_failures", []))
+                      if row.get("role") == "verifier" and row.get("candidate") == candidate
+                      and row.get("attempt_count") == len(state["attempts"])), None)
+    if preflight is not None:
+        return recovery_check("preflight-failed", observation=preflight)
+    attempt = next((row for row in reversed(state["attempts"]) if row.get("role") == "verifier"), None)
+    if attempt is None:
+        return recovery_check("no-verifier-attempt")
+    if attempt.get("revision") != candidate:
+        return recovery_check("unresolved")
+    outcome = attempt.get("outcome")
+    if outcome in ("timeout", "unavailable"):
+        return recovery_check(outcome)
+    if outcome == "review-rejected":
+        return recorded_rejected_review(attempt)
+    return recovery_check("unresolved")
+
+
+def recorded_rejected_review(attempt):
+    facts, digest = attempt.get("rejected_review"), attempt.get("rejected_report_sha256")
+    if not isinstance(facts, dict) or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        return recovery_check("unresolved")
+    kind = facts.get("kind")
+    if kind == "report-incomplete":
+        return recovery_check(kind)
+    statuses = facts.get("statuses")
+    if not isinstance(statuses, list) or not statuses or not all(status in REVIEW_STATUSES[1:] for status in statuses):
+        return recovery_check("unresolved")
+    expected = "reported-failure" if "failed" in statuses else "evidence-unverified"
+    if kind == expected:
+        return recovery_check(kind, statuses=statuses)
+    return recovery_check("unresolved")
+
+
+def recovery_check(kind, **evidence):
+    return dict(kind=kind, next_check=RECOVERY_CHECKS[kind], **evidence)
 
 
 def diagnose_exhaustion(state, role, phase):
@@ -1605,6 +1782,8 @@ def supervise_attempt(args, local, path, state, lock):
         checked(pr["head"]["sha"] == state["candidate"], "PR head differs from candidate.")
         check_review_pr(state, args.pr, pr["base"]["ref"])
         url, binding, verify_job, _ = successful_ci(state["candidate"], args.pr, pr["base"]["ref"])
+        if binding["pr"] > 0:
+            state["checked_pr"] = {"candidate": binding["candidate"], "number": binding["pr"]}
         state["verification_ci"] = url
         inventory = review_inventory(binding, verify_job)
         if inventory:
