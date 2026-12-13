@@ -2,7 +2,7 @@
 
 ## Why
 
-The [installed workspace replay](../archive/2026-12-12-compare-workspace-package-export-retarget/tasks.md) established that a manifest retarget can leave the same-named former implementation visible. The next step for [#225](../../../engineering/backlog/225.md) and [#458](../../../engineering/backlog/458.md) is to establish that a repair scorer accepts equivalent correct edits and catches a convincing edit to the stale target.
+The [installed workspace replay](../2026-12-12-compare-workspace-package-export-retarget/tasks.md) established that a manifest retarget can leave the same-named former implementation visible. The next step for [#225](../../../../engineering/backlog/225.md) and [#458](../../../../engineering/backlog/458.md) is to establish that a repair scorer accepts equivalent correct edits and catches a convincing edit to the stale target.
 
 ## What Changes
 
