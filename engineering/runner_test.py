@@ -2130,6 +2130,8 @@ class CandidateEvidenceAdmissionTest(unittest.TestCase):
                         accept(report, state)
 
     def test_candidate_evidence_action_reads_selected_root_and_refuses_replacement(self):
+        from replay_prepared_checkout import grade_replacement
+
         subprocess.run(["cargo", "build", "--locked"], cwd=SOURCE, check=True)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()
@@ -2150,7 +2152,7 @@ class CandidateEvidenceAdmissionTest(unittest.TestCase):
                 (path / "marker.ts").write_text(f'export const marker = "{label}";\n')
                 self.assertEqual(execute("prepare-index", "--root", path)["inventory"], "recorded")
 
-            current = b'export const marker = "current A";\n'
+            current = 'export const marker = "current Æ";\n'.encode()
             (checkout / "marker.ts").write_bytes(current)
             choices = {row["root"]: row for row in execute("list-prepared")["roots"]}
             self.assertEqual(set(choices), {str(checkout), str(sibling)})
@@ -2163,10 +2165,11 @@ class CandidateEvidenceAdmissionTest(unittest.TestCase):
             checkout.rename(root / "original")
             checkout.mkdir()
             (checkout / "marker.ts").write_text('export const marker = "replacement";\n')
-            choices = {row["root"]: row for row in execute("list-prepared")["roots"]}
-            stale = choices[selected["root"]]
-            self.assertEqual((stale["status"], stale["selectable"]), ("unavailable", False), stale)
-            self.assertTrue(choices[str(sibling)]["selectable"], choices)
+            argv = [str(installed), "list-prepared"]
+            result = subprocess.run(argv, cwd=root, env=env, capture_output=True, timeout=20)
+            observed = {"argv": argv, "exit": result.returncode, "stdout": result.stdout.decode()}
+            self.assertEqual(grade_replacement(observed, binary=str(installed), intended_root=selected["root"],
+                                               sibling_root=str(sibling)), "passed", result)
 
     def test_candidate_evidence_admission_rejects_incomplete_declarations(self):
         task = self.candidate_plan()
@@ -2189,6 +2192,110 @@ class CandidateEvidenceAdmissionTest(unittest.TestCase):
             with self.subTest(sources=sources):
                 self.assert_invalid_declaration(dict(task, candidate_evidence=dict(plan, proof_sources=sources)),
                                                 "proof_sources")
+
+
+class CheckoutRefusalEvidenceTest(unittest.TestCase):
+    def setUp(self):
+        self.binary = "/candidate/bin/astrograph"
+        self.intended = "/fixture/a/checkout"
+        self.sibling = "/fixture/b/checkout"
+        self.rows = [
+            {"root": self.intended, "status": "unavailable", "selectable": False},
+            {"root": self.sibling, "status": "complete", "selectable": True},
+        ]
+
+    def listing(self, rows, **fields):
+        value = dict(status="complete", omitted_at_least=0, roots=rows)
+        return {"argv": [self.binary, "list-prepared"], "exit": 0,
+                "stdout": json.dumps(dict(value, **fields))}
+
+    def grade(self, observed):
+        from replay_prepared_checkout import grade_replacement
+
+        return grade_replacement(observed, binary=self.binary, intended_root=self.intended,
+                                 sibling_root=self.sibling)
+
+    def test_refusal_selectable_and_missing_probes_have_distinct_dispositions(self):
+        from replay_prepared_checkout import grade_capture
+
+        replaced, sibling = self.rows
+        capture = {"observed": {"replacement_listing": self.listing(self.rows)}, "controls": {
+            "mutated_selectable": {"replacement_listing": self.listing([dict(replaced, selectable=True), sibling])},
+            "missing_probe": {"note": "unavailable"},
+        }}
+        self.assertEqual(grade_capture(capture, binary=self.binary, intended_root=self.intended,
+                                       sibling_root=self.sibling),
+                         {"observed": "passed", "mutated_selectable": "failed", "missing_probe": "unverified"})
+
+    def test_selectable_control_must_change_only_the_replaced_flag(self):
+        from replay_prepared_checkout import grade_capture
+
+        replaced, sibling = self.rows
+        capture = {"observed": {"replacement_listing": self.listing(self.rows)}, "controls": {
+            "mutated_selectable": {"replacement_listing": self.listing([
+                dict(replaced, selectable=True), dict(sibling, status="partial")])},
+            "missing_probe": {"note": "unavailable"},
+        }}
+        result = grade_capture(capture, binary=self.binary, intended_root=self.intended,
+                               sibling_root=self.sibling)
+        self.assertEqual(result["mutated_selectable"], "unverified")
+
+    def test_selectable_control_updates_stdout_digest_without_changing_other_metadata(self):
+        from replay_prepared_checkout import grade_capture
+
+        replaced, sibling = self.rows
+
+        def with_digest(rows):
+            record = self.listing(rows)
+            return dict(record, stdout_sha256=hashlib.sha256(record["stdout"].encode()).hexdigest(),
+                        cwd="/fixture", stderr="")
+
+        original = with_digest(self.rows)
+        mutated = with_digest([dict(replaced, selectable=True), sibling])
+
+        def grade(before, after):
+            capture = {"observed": {"replacement_listing": before}, "controls": {
+                "mutated_selectable": {"replacement_listing": after},
+                "missing_probe": {"note": "unavailable"},
+            }}
+            return grade_capture(capture, binary=self.binary, intended_root=self.intended, sibling_root=self.sibling)
+
+        self.assertNotEqual(mutated["stdout_sha256"], original["stdout_sha256"])
+        self.assertEqual(grade(original, mutated),
+                         {"observed": "passed", "mutated_selectable": "failed", "missing_probe": "unverified"})
+        for before, after, observed in (
+            (dict(original, stdout_sha256=mutated["stdout_sha256"]), mutated, "unverified"),
+            (original, dict(mutated, stdout_sha256=original["stdout_sha256"]), "passed"),
+            (original, dict(mutated, stdout_sha256=None), "passed"),
+            (original, {key: value for key, value in mutated.items() if key != "stdout_sha256"}, "passed"),
+            (original, dict(mutated, cwd="/other"), "passed"),
+            (original, dict(mutated, stderr="unrelated diagnostic"), "passed"),
+        ):
+            with self.subTest(before=before, after=after):
+                self.assertEqual(grade(before, after),
+                                 {"observed": observed, "mutated_selectable": "unverified", "missing_probe": "unverified"})
+
+    def test_refusal_requires_successful_usable_listing_for_two_expected_roots(self):
+        replaced, sibling = self.rows
+        observed = self.listing(self.rows)
+        for label, probe in {
+            "nonzero exit": dict(observed, exit=2),
+            "boolean exit": dict(observed, exit=False),
+            "other binary": dict(observed, argv=["/other/bin/astrograph", "list-prepared"]),
+            "other command": dict(observed, argv=[self.binary, "read-source"]),
+            "malformed stdout": dict(observed, stdout="{"),
+            "bare unavailable": dict(observed, stdout='{"status":"unavailable"}'),
+            "omitted results": self.listing(self.rows, omitted_at_least=1),
+            "partial listing": self.listing(self.rows, status="partial"),
+            "absent root": self.listing([sibling]),
+            "ambiguous root": self.listing([replaced, replaced, sibling]),
+            "wrong root": self.listing([dict(replaced, root="/other/checkout"), sibling]),
+            "malformed root": self.listing([None, sibling]),
+            "malformed flag": self.listing([dict(replaced, selectable=0), sibling]),
+            "unavailable sibling": self.listing([replaced, dict(sibling, status="unavailable", selectable=False)]),
+        }.items():
+            with self.subTest(case=label):
+                self.assertEqual(self.grade(probe), "unverified")
 
 
 class ReviewEvidenceTest(unittest.TestCase):
