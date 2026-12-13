@@ -1,10 +1,10 @@
 ## Context
 
-Start with the [workspace repair controls](../../../benchmarks/workspace-repair/controls.py) after retargeting and install the existing link. In entry.js replace the single call expression with 45 copies joined by ` + `. Insert a two-space-indented description property containing 3,000 é characters before exports and convert the package manifest to CRLF. On de232dd8 the 6,173-byte manifest caused the public MCP callee lookup to exceed 256 KiB. Only two references fit in 16,384 bytes. With an empty description all 45 calls and 19 references fit. One padded call succeeded.
+Start with the [workspace repair controls](../../../../benchmarks/workspace-repair/controls.py) after retargeting and install the existing link. In entry.js replace the single call expression with 45 copies joined by ` + `. Insert a two-space-indented description property containing 3,000 é characters before exports and convert the package manifest to CRLF. On de232dd8 the 6,173-byte manifest caused the public MCP callee lookup to exceed 256 KiB. Only two references fit in 16,384 bytes. With an empty description all 45 calls and 19 references fit. One padded call succeeded.
 
 ## Goals / Non-Goals
 
-Restore useful evidence in the same response. Preserve the existing single-call proof, selection identities and the complete current mapping. This synthetic stress case measures delivery. Agent effort, cost and patch success remain open in the [repair comparison](../compare-workspace-agent-repairs/tasks.md).
+Restore useful evidence in the same response. Preserve the existing single-call proof, selection identities and the complete current mapping. This synthetic stress case measures delivery. Agent effort, cost and patch success remain open in the [repair comparison](../../compare-workspace-agent-repairs/tasks.md).
 
 ## Decisions
 

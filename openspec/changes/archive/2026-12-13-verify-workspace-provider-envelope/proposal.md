@@ -2,7 +2,7 @@
 
 ## Why
 
-[The first workspace pilot](../../../benchmarks/workspace-repair/pilot/README.md) consumed a shell slot because the local transport omitted provider metadata. The other three slots never ran. A valid comparison still needs an agent to repair public pricing and justify the change.
+[The first workspace pilot](../../../../benchmarks/workspace-repair/pilot/README.md) consumed a shell slot because the local transport omitted provider metadata. The other three slots never ran. A valid comparison still needs an agent to repair public pricing and justify the change.
 
 ## What Changes
 
