@@ -6637,5 +6637,38 @@
       "candidate": "affbba97bea9213c5191403d9dcc41a68ecd6c9d",
       "pr": 677
     }
+  },
+  {
+    "id": "verify-complete-benchmark-request",
+    "status": "approved",
+    "depends_on": [
+      "verify-focused-typescript-stopped-disposition@stopped"
+    ],
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Verify the effective benchmark request before reserving a scored slot",
+      "observed_gap": "All four focused TypeScript attempts offered the frozen tools but unexpected ambient instructions invalidated the ordinary prompt in every first request.",
+      "developer_benefit": "Detect mismatched instructions, schemas, runtime or isolation before spending a one-shot benchmark slot.",
+      "priority": "Unblock the per-arm preflight prerequisite for future matched developer investigations in #225 and #458."
+    },
+    "goal": "Add one deterministic no-inference preflight and reservation gate for a pinned stock Codex CLI benchmark configuration.",
+    "acceptance": [
+      "Independently review and freeze the expectation before the validating capture. Observe the actual first inference request of a fresh stock Codex CLI at an isolated loopback endpoint. Verify the complete user, system and developer content, including base and ambient instructions and skills, every model-visible schema including additional tools and nested host definitions, and the resolved model and runtime. Show a matching unscored capture with zero provider requests or inference.",
+      "Bind the verdict to the frozen plan and slot, checkout revision and current source identity, treatment, budgets and effective permissions. Under the intended sandbox show assigned source readability and denied sibling access and writes. In the tested reservation path reject missing, incomplete, unverified, stale or mismatched evidence before creating any scored reservation. Exercise the successful gate only with disposable state.",
+      "Demonstrate rejection of ambient AGENTS instructions, skill text appended after the environment frame, a changed developer message and a modified nested host schema with unchanged tool names. Also reject drift in runtime, effective permissions or isolation, checkout revision or bytes, budgets or treatment, and a forged or reused verdict for a different launch.",
+      "Independently replay positive and negative verdicts offline without a client launch or provider traffic, using shareable evidence free of credentials and private instructions, transcripts and source. Document commands, pins and the boundary of the proof. Preserve the four consumed slots, archived evidence and production launcher default."
+    ],
+    "specs": [
+      "openspec/changes/verify-complete-benchmark-request/proposal.md",
+      "openspec/changes/verify-complete-benchmark-request/design.md",
+      "openspec/changes/verify-complete-benchmark-request/specs/benchmark-entrypoint/spec.md",
+      "openspec/changes/verify-complete-benchmark-request/tasks.md"
+    ],
+    "write_roots": [
+      "benchmarks/complete-request-preflight/",
+      "tests/test_complete_request_preflight.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
