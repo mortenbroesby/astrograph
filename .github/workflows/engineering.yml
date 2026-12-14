@@ -146,15 +146,26 @@ jobs:
           rust_arch="$EXPECTED_ARCH"
           if [[ "$rust_arch" = arm64 ]]; then rust_arch=aarch64; fi
           test "$RUST_HOST" = "$rust_arch-apple-darwin"
-          printf 'candidate=%s command="cargo build --locked --release --target %s"\n' "$CANDIDATE" "$RUST_HOST"
-          cargo build --locked --release --target "$RUST_HOST"
+          export CARGO_HOME="$RUNNER_TEMP/cargo-home"
+          mkdir -p "$CARGO_HOME"
+          cargo fetch --locked --target "$RUST_HOST"
+          printf 'candidate=%s command="cargo build --offline --locked --release --target %s"\n' "$CANDIDATE" "$RUST_HOST"
+          sandbox-exec -p '(version 1) (allow default) (deny network*)' \
+            cargo build --offline --locked --release --target "$RUST_HOST"
           binary="target/$RUST_HOST/release/astrograph"
           file "$binary"
           otool -hv "$binary" | tee "$RUNNER_TEMP/native-header.log"
           grep -Eq '[[:space:]]EXECUTE[[:space:]]' "$RUNNER_TEMP/native-header.log"
           test "$(lipo -archs "$binary")" = "$EXPECTED_ARCH"
-          shasum -a 256 "$binary"
+          mkdir -p "$RUNNER_TEMP/installed"
+          install -m 755 "$binary" "$RUNNER_TEMP/installed/astrograph"
+          cmp "$binary" "$RUNNER_TEMP/installed/astrograph"
+          shasum -a 256 "$binary" "$RUNNER_TEMP/installed/astrograph"
           printf 'binary=%s\nhost=%s\n' "$binary" "$RUST_HOST" >> "$GITHUB_OUTPUT"
+      - name: Replay installed declarations without network access
+        run: |
+          sandbox-exec -p '(version 1) (allow default) (deny network*)' \
+            python3 -B rust/tests/installed_declarations.py "$RUNNER_TEMP/installed/astrograph"
       - name: Replay frozen native contract and declaration projections
         shell: bash
         env:

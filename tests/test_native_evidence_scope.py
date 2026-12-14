@@ -56,7 +56,7 @@ class NativeEvidenceScopeTests(unittest.TestCase):
                      'rust/tests/stdio_contract.py', 'tests/test_rust_declarations.py',
                      'tests/test_zig_declarations.py', 'engineering/native_evidence_scope.sh',
                      'tests/test_native_evidence_scope.py', '.github/workflows/engineering.yml',
-                     'rust/tests/declaration_migration_evidence.py'):
+                     'rust/tests/declaration_migration_evidence.py', 'rust/tests/installed_declarations.py'):
             for extra in ([], ['rust/tests/worktrees.py']):
                 with self.subTest(path=path, extra=extra):
                     result, output = self.decision([path, *extra])
