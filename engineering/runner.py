@@ -1,6 +1,7 @@
 """Run one approved engineering contract in a linked worktree (POSIX, Python 3.11+)."""
 import argparse
 import contextlib
+import errno
 import fcntl
 import hashlib
 import json
@@ -970,6 +971,38 @@ def guarded_exec(deadline, lock_fd, command):
     os.execvp(command[0], command)
 
 
+def killed_child_group_is_absent(child):
+    """Confirm the exact child was reaped after SIGKILL and its group is gone."""
+    try:
+        if child.poll() != -signal.SIGKILL:
+            return False
+        for observation in range(2):
+            try:
+                os.killpg(child.pid, 0)
+            except OSError as error:
+                if error.errno == errno.EPERM and observation == 0:
+                    time.sleep(0.001)
+                    continue
+                return error.errno == errno.ESRCH
+            return False
+    except OSError:
+        return False
+    return False
+
+
+def cleanup_after_wait_failure(child, wait_error, started, attempt_seconds):
+    cutoff_reached = isinstance(wait_error, subprocess.TimeoutExpired) and time.monotonic() >= started + attempt_seconds
+    try:
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(child.pid, signal.SIGKILL)
+    except OSError as cleanup_error:
+        if cutoff_reached and cleanup_error.errno == errno.EPERM and killed_child_group_is_absent(child):
+            return "timeout"
+        raise
+    child.wait()
+    return "interrupted" if time.monotonic() - started < attempt_seconds else "timeout"
+
+
 def execute_attempt(folder, path, state, role, lock_fd):
     contract = state["contract"]
     phase = "awaiting-review" if role == "verifier" else "implementing"
@@ -1016,11 +1049,8 @@ def execute_attempt(folder, path, state, role, lock_fd):
                     row["diagnostic"] = diagnostic(errors)
                 if role == "verifier" and code == 0:
                     record_verifier_report(row, report, state)
-            except (subprocess.TimeoutExpired, KeyboardInterrupt):
-                with contextlib.suppress(ProcessLookupError):
-                    os.killpg(child.pid, signal.SIGKILL)
-                child.wait()
-                row["outcome"] = "interrupted" if time.monotonic() - started < contract["attempt_seconds"] else "timeout"
+            except (subprocess.TimeoutExpired, KeyboardInterrupt) as wait_error:
+                row["outcome"] = cleanup_after_wait_failure(child, wait_error, started, contract["attempt_seconds"])
     except OSError as exc:
         row.update(outcome="unavailable", error=exc.strerror)
     finally:
