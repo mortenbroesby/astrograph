@@ -140,7 +140,7 @@ These rows preserve the evidence that informs the active priority view. A stoppe
 
 ## Delivery and recovery · [#167](https://github.com/mortenbroesby/astrograph/issues/167)
 
-- [ ] [Archive historical task contracts](../openspec/changes/archive-task-contracts/proposal.md) while preserving active work, receipt checks and benchmark replay.
+- [x] [Archive historical task contracts](../openspec/changes/archive/2026-12-14-archive-task-contracts/tasks.md) while preserving active work, receipt checks and benchmark replay. [PR #749](https://github.com/mortenbroesby/astrograph/pull/749) verified the split.
 
 - [x] [Deliver the outcome-driven harness epic](../openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md). All 41 checks closed under the [owner-approved exception for 3.3](../openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md#owner-exception-for-33). The original independent review and fresh public replay support the historical stop. [Private replay remains open](#focused-trial-raw-verification).
 

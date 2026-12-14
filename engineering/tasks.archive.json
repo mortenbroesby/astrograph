@@ -8028,5 +8028,62 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
+  },
+  {
+    "id": "archive-task-contracts",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Keep the working queue small while preserving contracts, dependency evidence and historical diagnosis.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Engineering coordination under #167",
+      "observed_gap": "203 rows on 8aa24d5b include 157 integrated and 36 abandoned without integration credit. Six benchmark inputs need their original path.",
+      "developer_benefit": "Find current work and look up a retired approval without restarting it.",
+      "priority": "Owner requested task retirement following the #736 and #737 scheduling conflict."
+    },
+    "specs": [
+      "openspec/changes/archive-task-contracts/specs/engineering-coordination/spec.md"
+    ],
+    "acceptance": [
+      {
+        "id": "partition",
+        "criterion": "From the approved base move exactly 187 historical rows to engineering/tasks.archive.json, leaving in order every other row, including this contract. Preserve JSON values exactly. Archive all except native-baselines, portable-source-cache, rust-dependency-gates, binding-infrastructure-trial, lexical-engine-comparison, extend-offline-benchmark-catalogue, compare-agent-store-fix, check-ordinary-restart-after-exact-focus, qualify-prepared-declaration-lookup, preserve-partial-filtered-search, this task and the six frozen frontend-trace inputs (qualification, evidence-handoff, answer-coverage, ordinary-completion, connecting-source, held-out-controls). No benchmark edits or receipt changes."
+      },
+      {
+        "id": "selection",
+        "criterion": "Only live work may be selected. Explicit diagnosis on a pinned revision must distinguish archive IDs and frozen benchmark inputs from unknown IDs. Preserve selection order, receipt and outcome requirements, and allow historical Git revisions without an archive. Detect duplicate IDs inside either list and across them in automated verification. Keep the standalone controller installable."
+      },
+      {
+        "id": "verification",
+        "criterion": "Exercise partition integrity, archived approvals without receipts, active dependency outcomes, frozen inputs and duplicate IDs with executable tests. Decouple runner tests from historical queue positions. Document a repeatable retirement procedure and evidence checks. Require hosted verify and rust on this exact candidate."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "partition": "candidate",
+        "selection": "candidate",
+        "verification": "candidate"
+      },
+      "action": {
+        "step": "Compare both parsed arrays to the pinned base by ID, equality and order. Inspect the controller, regression tests and hosted verify and rust job results.",
+        "expected": "187 intact archive rows, all other contracts preserved in order, frozen reader inputs intact and both hosted jobs pass."
+      },
+      "counterexample": {
+        "step": "Check an archived approval without its dependency receipt, a wrong outcome, and a duplicate crossing the two lists.",
+        "expected": "No retired work is selectable or credited. Duplicates are rejected."
+      }
+    },
+    "write_roots": [
+      "engineering/tasks.json",
+      "engineering/tasks.archive.json",
+      "engineering/controller.md",
+      "engineering/runner.py",
+      "engineering/runner_test.py",
+      "engineering/checks/test_task_archive.py",
+      "engineering/BACKLOG.md",
+      "openspec/changes/archive-task-contracts/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1500
   }
 ]
