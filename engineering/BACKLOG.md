@@ -140,7 +140,7 @@ These rows preserve the evidence that informs the active priority view. A stoppe
 
 ## Delivery and recovery · [#167](https://github.com/mortenbroesby/astrograph/issues/167)
 
-- [ ] [Deliver the outcome-driven harness epic](../openspec/changes/deliver-outcome-driven-harness/tasks.md).
+- [ ] [Deliver the outcome-driven harness epic](../openspec/changes/deliver-outcome-driven-harness/tasks.md). [39 of 41 checks](../openspec/changes/deliver-outcome-driven-harness/tasks.md#what-changed-for-a-maintainer) passed through [#729](https://github.com/mortenbroesby/astrograph/pull/729). The coordinator still needs the four original #677 records to authenticate the stop before archival. Keep the trial stopped.
 
 The [controller workflow archive](../openspec/changes/archive/2026-12-01-improve-controller-workflow/tasks.md) records the findings from the November 28–December 1 session review and the paired delivery fixtures. The qualification replay integrated in [#376](https://github.com/mortenbroesby/astrograph/pull/376) with the stopped result recorded and measurement blocked. Worker preflight integrated in [#378](https://github.com/mortenbroesby/astrograph/pull/378). Exact write scopes and acceptance pins integrated in [#380](https://github.com/mortenbroesby/astrograph/pull/380). Read-only eligibility and resume diagnostics integrated in [#383](https://github.com/mortenbroesby/astrograph/pull/383).
 
