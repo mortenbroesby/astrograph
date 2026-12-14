@@ -177,11 +177,12 @@ impl ScanBudget {
     }
 }
 
+const SOURCE_SUFFIXES: &[&str] = &["js", "jsx", "mjs", "cjs", "ts", "tsx", "mts", "cts"];
+
 fn source_extension(path: &Path) -> bool {
-    matches!(
-        path.extension().and_then(|ext| ext.to_str()),
-        Some("js" | "jsx" | "mjs" | "cjs" | "ts" | "tsx" | "mts" | "cts")
-    )
+    path.extension()
+        .and_then(|ext| ext.to_str())
+        .is_some_and(|ext| SOURCE_SUFFIXES.contains(&ext))
 }
 
 // JSON source paths must identify the original bytes without lossy replacement.
@@ -189,15 +190,6 @@ fn retain_json_paths(paths: &mut Vec<PathBuf>) -> usize {
     let count = paths.len();
     paths.retain(|path| path.to_str().is_some());
     count - paths.len()
-}
-
-fn typescript_substitutes(path: &Path) -> &'static [&'static str] {
-    match path.extension().and_then(|ext| ext.to_str()) {
-        Some("js" | "jsx") => &["ts", "tsx", "d.ts"],
-        Some("mjs") => &["mts", "d.mts"],
-        Some("cjs") => &["cts", "d.cts"],
-        _ => &[],
-    }
 }
 
 fn import_path(
@@ -212,42 +204,36 @@ fn import_path(
             .contains(&package.path)
             .then(|| (package.path.clone(), false, Some(Rc::new(package))));
     };
+    let eligible = |candidate: &Path| paths.iter().any(|path| path == candidate);
+    let absent = |candidate: &Path| {
+        root.join(candidate)
+            .symlink_metadata()
+            .is_err_and(|err| err.kind() == std::io::ErrorKind::NotFound)
+    };
     if source_extension(&base) {
-        // TypeScript can substitute a typed source for a written JS suffix.
-        if crate::declarations::Dialect::from_path(path)?.is_typescript()
-            && typescript_substitutes(&base).iter().any(|ext| {
-                root.join(base.with_extension(ext))
-                    .symlink_metadata()
-                    .is_ok()
-            })
-        {
+        if !local_import::explicit_target_allowed(path, &base, absent) {
             return None;
         }
-        return paths.contains(&base).then_some((base, false, None));
+        let target = local_import::unique_candidate(root, [base], eligible)?;
+        return Some((target, false, None));
     }
+
+    // Append rather than replace: "./widget.part" may mean "widget.part.ts".
     let append_suffix = |ext: &str| {
         let mut name = base.as_os_str().to_owned();
         name.push(".");
         name.push(ext);
         PathBuf::from(name)
     };
-    if ["d.ts", "d.mts", "d.cts"]
+    if !["d.ts", "d.mts", "d.cts"]
         .iter()
-        .any(|ext| root.join(append_suffix(ext)).symlink_metadata().is_ok())
+        .all(|ext| absent(&append_suffix(ext)))
     {
         return None;
     }
-    let candidates: Vec<_> = ["js", "jsx", "mjs", "cjs", "ts", "tsx", "mts", "cts"]
-        .iter()
-        .map(|ext| append_suffix(ext))
-        .filter(|p| root.join(p).symlink_metadata().is_ok())
-        .collect();
-    let [candidate] = candidates.as_slice() else {
-        return None;
-    };
-    paths
-        .contains(candidate)
-        .then(|| (candidate.clone(), true, None))
+    let candidates = SOURCE_SUFFIXES.iter().copied().map(append_suffix);
+    let target = local_import::unique_candidate(root, candidates, eligible)?;
+    Some((target, true, None))
 }
 
 #[cfg(test)]
@@ -874,6 +860,24 @@ fn lookup_mode_with_budget(
 mod tests {
     use super::*;
     use std::{ffi::OsString, os::unix::ffi::OsStringExt};
+
+    #[test]
+    fn explicit_relative_symlink_is_not_a_destination() -> std::io::Result<()> {
+        let root =
+            std::env::temp_dir().join(format!("astrograph-candidate-link-{}", std::process::id()));
+        std::fs::create_dir(&root)?;
+        std::os::unix::fs::symlink("missing.ts", root.join("link.ts"))?;
+        // Simulate an eligible file replaced by a link after discovery.
+        let result = import_path(
+            &root,
+            Path::new("entry.ts"),
+            "./link.ts",
+            &["link.ts".into()],
+        );
+        std::fs::remove_dir_all(root)?;
+        assert!(result.is_none());
+        Ok(())
+    }
 
     #[test]
     fn copy_only_selectable_escaped_declaration_names() -> Result<(), &'static str> {

@@ -107,22 +107,59 @@ pub(crate) fn resolve_module_file(
     if !config_allows_lookup(root, importer) {
         return None;
     }
-    let candidates = if base.extension().is_some() {
-        vec![base]
+    if base.extension().is_some() {
+        unique_candidate(root, [base], eligible)
     } else {
-        vec![base.with_extension("ts"), base.with_extension("tsx")]
-    };
+        unique_candidate(
+            root,
+            [base.with_extension("ts"), base.with_extension("tsx")],
+            eligible,
+        )
+    }
+}
+
+// Count filesystem entries before filtering. Even an ignored or symlinked
+// sibling prevents proof of a unique destination.
+pub(crate) fn unique_candidate(
+    root: &Path,
+    candidates: impl IntoIterator<Item = PathBuf>,
+    eligible: impl FnOnce(&Path) -> bool,
+) -> Option<PathBuf> {
     let mut destination = None;
     for candidate in candidates {
         match root.join(&candidate).symlink_metadata() {
             Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
-            Ok(_) if destination.is_none() && eligible(&candidate) => {
+            Ok(metadata) if metadata.is_file() && destination.is_none() => {
                 destination = Some(candidate);
             }
             _ => return None,
         }
     }
-    destination
+    destination.filter(|path| eligible(path))
+}
+
+// TypeScript may resolve a written JS suffix to a typed sibling. The caller
+// checks absence against its own live or committed view, including read errors.
+pub(crate) fn explicit_target_allowed(
+    importer: &Path,
+    target: &Path,
+    mut absent: impl FnMut(&Path) -> bool,
+) -> bool {
+    let Some(syntax) = crate::declarations::Dialect::from_path(importer) else {
+        return false;
+    };
+    if !syntax.is_typescript() {
+        return true;
+    }
+    let substitutes: &[&str] = match target.extension().and_then(|ext| ext.to_str()) {
+        Some("js" | "jsx") => &["ts", "tsx", "d.ts"],
+        Some("mjs") => &["mts", "d.mts"],
+        Some("cjs") => &["cts", "d.cts"],
+        _ => &[],
+    };
+    substitutes
+        .iter()
+        .all(|ext| absent(&target.with_extension(ext)))
 }
 
 pub(crate) struct NamedReexport {
