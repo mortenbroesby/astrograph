@@ -1,13 +1,13 @@
 # CLI command reference
 
-Run `astrograph --version` to print the installed version. The commands below are available from npm 2.2.0 on macOS and from a [current source build](development.md). npm 2.1.0 includes `search`, `occurrences` and `follow-import`. npm 2.0.0 supports only `--version` and `serve --root ABS`.
+Run `astrograph --version` to print the installed version. The commands below are available from npm 2.3.0 on macOS and from a [current source build](development.md). npm 2.1.0 includes `search`, `occurrences` and `follow-import`. npm 2.0.0 supports only `--version` and `serve --root ABS`.
 
-Current source builds also support [Zig](zig.md) and [Rust declarations](rust-declarations.md).
+Astrograph 2.3.0 adds support for [Zig](zig.md) and [Rust declarations](rust-declarations.md).
 Rust covers file-level functions, structs, enums and direct inherent methods for
 simple type names with optional generic arguments. Zig covers file-level functions,
 direct const-bound struct/union/enum types and direct methods. Owners distinguish
 same-name methods. Trait impls, nested Rust items and macro-generated items are
-excluded. These declaration operations add no relationship resolution or release claim.
+excluded. These operations identify declarations only. They do not resolve calls or imports in Zig or Rust.
 
 | Command | Arguments and result |
 | --- | --- |
@@ -106,7 +106,7 @@ incomplete coverage when a binding is unavailable, pairing is ambiguous, or the
 response is truncated. Conditional exports, re-export chains and dynamic calls
 are outside this comparison scope.
 
-When tracing a handler, distinguish the module import from the identifier used by the component. For example, a file can import `flip` and also declare a component parameter named `flip`. The CLI command `astrograph follow-import Control.tsx flip` looks up the module import. To check which binding a particular line uses, call the MCP tool on a [current source build](development.md) with the checkout-relative path, name and line, for example `follow_import({"path":"Control.tsx","name":"flip","use_line":3})`. If that line invokes the component parameter, the tool returns `unresolved`. Cite the destination as the handler implementation only when the use-site lookup confirms it.
+When tracing a handler, distinguish the module import from the identifier used by the component. For example, a file can import `flip` and also declare a component parameter named `flip`. The CLI command `astrograph follow-import Control.tsx flip` looks up the module import. To check which binding a particular line uses, call the MCP tool with the checkout-relative path, name and line, for example `follow_import({"path":"Control.tsx","name":"flip","use_line":3})`. If that line invokes the component parameter, the tool returns `unresolved`. Cite the destination as the handler implementation only when the use-site lookup confirms it.
 
 `read-source` returns exact current bytes, including line endings, with their line and byte ranges. An optional `--include GLOB` (MCP: `include`) applies the same checkout-relative scope as lexical search and permits additional text formats; without it, default source eligibility is unchanged. Failed reads return `unresolved` with a reason and metadata. For an eligible read rejected at EOF or the 4,096-byte excerpt limit, `retry_range` gives the longest prefix of complete lines from the requested start. Use the same path, scope and those inclusive line numbers in the next request. For an otherwise valid range rejected by the serialized response budget, `retry_range` instead gives the longest whole-line prefix that fits the same adapter and byte limit, including JSON escaping and metadata. No coordinates are returned when the first complete line cannot fit. Hints use the current source snapshot. CLI and MCP can suggest different end lines because they encode responses differently. EOF and excerpt-limit hints still require the next request to satisfy its serialized budget. MCP `read_source` shares this behavior.
 
