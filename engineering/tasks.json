@@ -631,5 +631,70 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "target-call-impact-traversal",
+    "status": "approved",
+    "depends_on": [],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Verified caller evidence under #458",
+      "observed_gap": "In #735 a filename alone changes whether the only caller appears under pressure.",
+      "developer_benefit": "Find supported consumers before editing and retry expensive searches explicitly.",
+      "priority": "P1 owner request following #735 reproduction."
+    },
+    "goal": "Recover exact callers under irrelevant AST pressure and allow an explicit per-query uncapped visit policy for call impact.",
+    "acceptance": [
+      {
+        "id": "default",
+        "criterion": "Keep the four million visit default. Use checked syntax to avoid redundant work on inert files in impact only. Test visit accounting and order, exact call evidence, aliases and upstream callers. Preserve source revalidation, unresolved relationships, and other operations."
+      },
+      {
+        "id": "policy",
+        "criterion": "Expose --unlimited-ast-visits and MCP boolean unlimited_ast_visits for find-call-impact only. Omitted or false stays bounded. Reject invalid types, describe active limits accurately and document increased work. Keep all independent limits and test partial results and complete routes under a separate limit."
+      },
+      {
+        "id": "pressure",
+        "criterion": "Include a self-checking opt-in rust/tests/call_impact_pressure.py release replay for the small control and both caller orders of the 1602-file #735 fixture. Require exact caller IDs and bytes 68..76 for target(). Exercise real bounded exhaustion, uncapped recovery and persistent MCP reset. Inspect replay assertions before integration. Actual squash execution belongs to merged replay."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "default": "candidate",
+        "policy": "candidate",
+        "pressure": "candidate"
+      },
+      "action": {
+        "step": "Inspect candidate changes and replay assertions with git show HEAD and read exact candidate hosted verify and rust job logs from target/replay-review/jobs.json for routine Rust and CLI/MCP tests.",
+        "expected": "Routine checks pass and the large replay independently checks each order and policy."
+      },
+      "counterexample": {
+        "step": "Check that an alias and a second hop survive filtering and that the replay rejects a missing caller or leaked unlimited policy.",
+        "expected": "Exact routes survive and a later default request still reports exhaustion."
+      }
+    },
+    "specs": [
+      "openspec/changes/target-call-impact-traversal/tasks.md",
+      "openspec/changes/target-call-impact-traversal/specs/verified-call-impact/spec.md",
+      "openspec/specs/verified-call-impact/spec.md"
+    ],
+    "merged_replay": {
+      "checklist": "openspec/changes/target-call-impact-traversal/tasks.md",
+      "section": "merged-replay"
+    },
+    "write_roots": [
+      "src/call_impact.rs",
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/analysis.rs",
+      "src/verified_call_path.rs",
+      "src/direct_cli.rs",
+      "src/tools.json",
+      "tests/test_verified_call_impact.py",
+      "rust/tests/call_impact_pressure.py",
+      "docs/cli.md",
+      "openspec/changes/target-call-impact-traversal/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
