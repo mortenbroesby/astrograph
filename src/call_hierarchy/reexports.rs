@@ -12,7 +12,13 @@ pub(super) fn conflicts<'a>(
     let mut seen = HashSet::new();
     let mut ambiguous = HashSet::new();
     let mut record = |node: tree_sitter::Node<'_>| {
-        if let Some(name) = identifier_name(&source[node.byte_range()])
+        let raw = &source[node.byte_range()];
+        let public = if node.kind() == "string" {
+            crate::declarations::module_specifier(raw)
+        } else {
+            identifier_name(raw)
+        };
+        if let Some(name) = public
             && !seen.insert(name.clone())
         {
             ambiguous.insert(name);
@@ -34,6 +40,16 @@ pub(super) fn conflicts<'a>(
                         pattern_leaves(name).for_each(&mut record);
                     }
                 }
+            }
+        } else if let Some(namespace) = stmt
+            .named_children(&mut stmt.walk())
+            .find(|child| child.kind() == "namespace_export")
+        {
+            if let Some(name) = namespace
+                .named_children(&mut namespace.walk())
+                .find(|child| matches!(child.kind(), "identifier" | "string"))
+            {
+                record(name);
             }
         } else {
             for item in nodes(stmt).filter(|n| n.kind() == "export_specifier") {

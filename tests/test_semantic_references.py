@@ -431,7 +431,9 @@ class SemanticReferencesTests(unittest.TestCase):
                 self.assertEqual([r['path'][0]['call_site']['path'] for r in impact['callers']], expected)
 
             check(['consumer.ts'])
-            for duplicate in (r"export { other as \u0061lias } from './hook'",
+            for duplicate in ("export * as alias from './hook'",
+                              "export { other as 'alias' } from './hook'",
+                              r"export { other as \u0061lias } from './hook'",
                               r"export function \u0061lias() {}",
                               r"export const \u0061lias = () => 1"):
                 barrel.write_text(statement + duplicate)
