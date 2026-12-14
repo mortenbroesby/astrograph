@@ -171,13 +171,21 @@ fn writes(
     Ok(written)
 }
 
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum ImportMode {
+    Live,
+    // These are candidates only. Validate importer configuration before traversal.
+    Impact,
+    Snapshot,
+}
+
 struct SourceFile<'a> {
     root: &'a Path,
     path: &'a Path,
     eligible: &'a [PathBuf],
     source: &'a str,
     reference_name: Option<&'a str>,
-    collect_explicit_imports: bool,
+    imports: ImportMode,
 }
 
 fn add_import(
@@ -226,7 +234,7 @@ fn add_import(
         return Ok(false);
     }
     let mut snapshot_package = None;
-    let (destination, package) = if file.collect_explicit_imports {
+    let (destination, package) = if file.imports == ImportMode::Snapshot {
         // Resolve package placement only if the selected entry calls this binding.
         let destination = if workspace_import {
             snapshot_package = Some(Rc::from(specifier.as_ref()));
@@ -241,7 +249,7 @@ fn add_import(
         };
         (destination, None)
     } else {
-        if !budget.config_allows(file.root, file.path)? {
+        if file.imports != ImportMode::Impact && !budget.config_allows(file.root, file.path)? {
             return Ok(false);
         }
         if workspace_import && budget.package_imports == 64 {
@@ -485,7 +493,7 @@ pub(super) fn analyze_mode(
         outgoing,
         AnalysisOptions {
             reference_selection,
-            collect_explicit_imports: false,
+            imports: ImportMode::Live,
         },
     )
 }
@@ -515,7 +523,7 @@ pub(super) fn analyze_snapshot_with_budget(
         true,
         AnalysisOptions {
             reference_selection: None,
-            collect_explicit_imports: true,
+            imports: ImportMode::Snapshot,
         },
     )?;
     match budget.stopped {
@@ -524,12 +532,12 @@ pub(super) fn analyze_snapshot_with_budget(
     }
 }
 
-struct AnalysisOptions<'a> {
-    reference_selection: Option<(&'a Path, &'a str)>,
-    collect_explicit_imports: bool,
+pub(super) struct AnalysisOptions<'a> {
+    pub(super) reference_selection: Option<(&'a Path, &'a str)>,
+    pub(super) imports: ImportMode,
 }
 
-fn analyze(
+pub(super) fn analyze(
     root: &Path,
     path: &Path,
     paths: &[PathBuf],
@@ -540,7 +548,7 @@ fn analyze(
 ) -> Result<Option<File>, &'static str> {
     let AnalysisOptions {
         reference_selection,
-        collect_explicit_imports,
+        imports,
     } = options;
     let Some(dialect) = Dialect::from_path(path) else {
         return Ok(None);
@@ -578,7 +586,7 @@ fn analyze(
         eligible: paths,
         source: &source,
         reference_name: reference_selection.map(|(_, name)| name),
-        collect_explicit_imports,
+        imports,
     };
     budget.visit(tree_nodes.len())?;
     for &node in &tree_nodes {

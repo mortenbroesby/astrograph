@@ -3,6 +3,10 @@ use crate::{call_hierarchy, response};
 use serde_json::{Value, json};
 use std::path::Path;
 
+pub(crate) const PARTIAL_GUIDANCE: &str = "Search for the symbol with search --include in likely source directories and inspect each binding. Missing rows do not prove absence.";
+pub(crate) const BUDGET_GUIDANCE: &str =
+    "Increase max_result_bytes or use search --include and inspect bindings.";
+
 pub(crate) const LIMITS: &[&str] = &[
     "JS/TS named function bindings; exact lexical reads and writes, excluding declarations, properties and uses of separate alias bindings",
     "Direct relative named imports of directly exported functions and verified literal local workspace exports; no reexports, default/namespace imports, CommonJS or external package resolution",
@@ -44,6 +48,7 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
             crate::compiler_references::lookup(root, symbol, prepared),
             budget,
             mcp,
+            false,
         ));
     }
     if symbol.split_once("::").is_some_and(|(path, _)| {
@@ -54,15 +59,25 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         let unavailable = crate::compiler_references::unavailable(
             "C# references require explicit prepared project evidence",
         );
-        return Ok(bound(unavailable, budget, mcp));
+        return Ok(bound(unavailable, budget, mcp, false));
     }
     let selection = json!({"repo": args["repo"], "symbol_id": args["symbol_id"]});
-    let value = call_hierarchy::reference_lookup(root, &selection)?;
-    Ok(bound(value, budget, mcp))
+    let mut value = call_hierarchy::reference_lookup(root, &selection)?;
+    if value["coverage"] == "partial" {
+        if value["coverage_reason"].is_null() {
+            value["coverage_reason"] = json!(if value["references_omitted"] == true {
+                "reference evidence exceeds retention limits"
+            } else {
+                "some imports or files are unsupported or unavailable"
+            });
+        }
+        value["next_step"] = json!(PARTIAL_GUIDANCE);
+    }
+    Ok(bound(value, budget, mcp, true))
 }
 
 // Count the complete serialized adapter result, including MCP escaping.
-fn bound(mut value: Value, budget: usize, mcp: bool) -> Value {
+fn bound(mut value: Value, budget: usize, mcp: bool, js_ts: bool) -> Value {
     let render = |value: &Value| {
         if mcp {
             json!({"content":[{"type":"text","text":value.to_string()}]})
@@ -78,16 +93,26 @@ fn bound(mut value: Value, budget: usize, mcp: bool) -> Value {
             .as_array_mut()
             .expect("reference rows are an array"),
     );
+    if js_ts && value["coverage_reason"].is_null() {
+        value["coverage_reason"] = json!("reference evidence exceeds result budget");
+    }
     value["coverage"] = json!("partial");
     value["references_omitted"] = json!(true);
     value["budget_truncated"] = json!(true);
     value["reference_count"] = json!(0);
+    if js_ts {
+        value["next_step"] = json!(BUDGET_GUIDANCE);
+    }
     // When the selected declaration or metadata cannot fit, keep the explicit
     // partial result. Do not retain coordinates with a shortened excerpt.
     if render(&value).to_string().len() > budget {
         value = json!({"status":"resolved", "coverage":"partial", "references":[],
             "reference_count":0, "references_omitted":true, "budget_truncated":true,
             "reason":"reference evidence exceeds result budget; retry with a larger max_result_bytes"});
+        if js_ts {
+            value["reason"] = json!("result budget exceeded");
+            value["next_step"] = json!(BUDGET_GUIDANCE);
+        }
     }
     let mut prefix = Vec::new();
     let base = render(&value).to_string().len();

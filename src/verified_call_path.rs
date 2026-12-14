@@ -1,5 +1,6 @@
 //! Request-scoped BFS over the hierarchy's exact live binding evidence.
 // A child module keeps the analyzer's internal spans and snapshots private.
+use super::analysis::{AnalysisOptions, ImportMode};
 use super::*;
 use std::collections::{BTreeSet, VecDeque};
 
@@ -34,7 +35,7 @@ struct Query<'a> {
 }
 
 impl Query<'_> {
-    fn load(&mut self, path: &Path) {
+    fn load(&mut self, path: &Path, imports: ImportMode) {
         if self.files.contains_key(path) || self.unavailable.contains(path) {
             return;
         }
@@ -54,14 +55,17 @@ impl Query<'_> {
             self.budget.stopped = Some("path analysis exceeds 16 MiB source budget");
             return;
         }
-        match analyze_mode(
+        match analysis::analyze(
             self.root,
             path,
             &self.paths,
             source,
             &mut self.budget,
             true,
-            None,
+            AnalysisOptions {
+                reference_selection: None,
+                imports,
+            },
         ) {
             Ok(Some(file)) => {
                 self.files.insert(path.to_owned(), file);
@@ -73,7 +77,7 @@ impl Query<'_> {
         }
     }
 
-    fn selection(&mut self, id: &str) -> Result<Option<Key>, String> {
+    fn selection(&mut self, id: &str, imports: ImportMode) -> Result<Option<Key>, String> {
         let (path, name) = id
             .strip_suffix("#function")
             .and_then(|s| s.split_once("::"))
@@ -87,7 +91,7 @@ impl Query<'_> {
         {
             return Err("invalid path selection".into());
         }
-        self.load(path);
+        self.load(path, imports);
         let Some(file) = self.files.get(path) else {
             return Ok(None);
         };
@@ -216,8 +220,8 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         budget,
         bytes: 0,
     };
-    let start = query.selection(source)?;
-    let end = query.selection(target)?;
+    let start = query.selection(source, ImportMode::Live)?;
+    let end = query.selection(target, ImportMode::Live)?;
     let mut value = if let (Some(start), Some(end)) = (start, end) {
         trace(&mut query, start, end, depth)
     } else {
@@ -285,7 +289,7 @@ fn trace(query: &mut Query<'_>, start: Key, end: Key, max_depth: usize) -> Value
                 depth_limited = true;
                 continue;
             }
-            query.load(&target.path);
+            query.load(&target.path, ImportMode::Live);
             if let Some(reason) = query.budget.stopped {
                 return incomplete(reason);
             }
