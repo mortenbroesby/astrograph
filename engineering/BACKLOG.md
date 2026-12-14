@@ -1,6 +1,6 @@
 # Engineering backlog and handoff
 
-Use the [roadmap](../specs/roadmap.md) for product order and the [task queue](tasks.json) for approved execution. Each ranked record groups verifiable increments. Check a box when its evidence lands and link the PR, test or report. Keep delivery evidence in the repository record. An unchecked item can be planned or blocked.
+Use the [roadmap](../specs/roadmap.md) for product order and the [task queue](tasks.json) for approved execution. Look up retired contracts in the [archive](tasks.archive.json) using the [retirement guide](controller.md#retire-task-contracts). Each ranked record groups verifiable increments. Check a box when its evidence lands and link the PR, test or report. Keep delivery evidence in the repository record. An unchecked item can be planned or blocked.
 
 ## Intake and triage
 
