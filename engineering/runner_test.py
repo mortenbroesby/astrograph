@@ -1,5 +1,6 @@
 """Exercise the shipped runner like a new session in an isolated linked worktree."""
 import contextlib
+import errno
 import fcntl
 import hashlib
 import io
@@ -16,7 +17,7 @@ import tomllib
 import unittest
 import zipfile
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 import runner
 
@@ -2054,6 +2055,131 @@ child.wait()
         self.runner("attempt", ok=False)
         state = json.loads(self.runner("status"))
         self.assertEqual([r["outcome"] for r in state["attempts"]], ["interrupted-or-running"])
+
+    def run_watchdog_cleanup(self, *, cleanup=None, probes=(), child_result=-signal.SIGKILL,
+                             cutoff=101.0, cleanup_finished=101.0, wait_error=None, launch_error=None):
+        state = {"id": "race", "base": "a" * 40, "phase": "implementing",
+                 "contract": {"max_attempts": 3, "attempt_seconds": 1}, "attempts": []}
+        child = Mock(pid=4321)
+        child.__enter__ = Mock(return_value=child)
+        child.__exit__ = Mock(return_value=False)
+        now = 100.0
+
+        def wait(*, timeout=None):
+            nonlocal now
+            if timeout is None:
+                return -signal.SIGKILL
+            now = cutoff
+            raise wait_error or subprocess.TimeoutExpired("worker", timeout)
+
+        child.wait.side_effect = wait
+        if isinstance(child_result, OSError):
+            child.poll.side_effect = child_result
+        else:
+            child.poll.return_value = child_result
+
+        observations = iter(probes)
+
+        def kill_group(_group, sig):
+            nonlocal now
+            if sig == signal.SIGKILL:
+                now = cleanup_finished
+                if cleanup:
+                    raise cleanup
+            else:
+                result = next(observations)
+                if result:
+                    raise OSError(result, "group observation error")
+
+        with patch.object(runner, "preflight", return_value=False), patch.object(
+                runner, "codex_command", return_value=["worker"]), patch.object(
+                runner, "git", return_value="b" * 40), patch.object(runner, "save"), patch.object(
+                runner.subprocess, "Popen", side_effect=launch_error, return_value=child), patch.object(
+                runner.os, "killpg", side_effect=kill_group) as kill, patch.object(
+                runner.time, "monotonic", side_effect=lambda: now), patch.object(runner.time, "sleep") as sleep:
+            with self.assertRaisesRegex(ValueError, "Native attempt did not succeed"):
+                runner.execute_attempt(Path(self.temp.name), Path(self.temp.name) / "state", state, "implementer", 1)
+
+        self.assertEqual(len(state["attempts"]), 1)
+        row = state["attempts"][0]
+        self.assertEqual((row["revision"], row["role"]), ("b" * 40, "implementer"))
+        if launch_error:
+            self.assertNotIn("process_group", row)
+        else:
+            self.assertEqual(row["process_group"], 4321)
+        return row, child, kill, sleep
+
+    def test_watchdog_cleanup_race(self):
+        denied = PermissionError(errno.EPERM, "original cleanup error")
+        for probes in ((errno.ESRCH,), (errno.EPERM, errno.ESRCH)):
+            with self.subTest(probes=probes):
+                row, child, kill, sleep = self.run_watchdog_cleanup(cleanup=denied, probes=probes)
+                self.assertEqual(row["outcome"], "timeout")
+                self.assertNotIn("error", row)
+                self.assertEqual(kill.call_args_list, [call(4321, signal.SIGKILL)] + [call(4321, 0)] * len(probes))
+                child.wait.assert_called_once_with(timeout=1.0)
+                child.poll.assert_called_once_with()
+                self.assertEqual(sleep.call_args_list, [call(0.001)] if len(probes) == 2 else [])
+
+    def test_watchdog_preserves_uncertain_cleanup_error(self):
+        denied = PermissionError(errno.EPERM, "original cleanup error")
+        for probes in ((0,), (errno.EPERM, errno.EPERM), (errno.EPERM, errno.EIO),
+                       (errno.EPERM, 0), (errno.EIO,)):
+            with self.subTest(probes=probes):
+                row, child, kill, sleep = self.run_watchdog_cleanup(cleanup=denied, probes=probes)
+                self.assertEqual((row["outcome"], row["error"]), ("unavailable", denied.strerror))
+                self.assertEqual(kill.call_args_list, [call(4321, signal.SIGKILL)] + [call(4321, 0)] * len(probes))
+                child.wait.assert_called_once_with(timeout=1.0)
+                child.poll.assert_called_once_with()
+                self.assertEqual(sleep.call_args_list, [call(0.001)] if len(probes) == 2 else [])
+
+        for result in (None, OSError(errno.EIO, "unobservable"), 0, -signal.SIGTERM):
+            with self.subTest(child_result=result):
+                row, child, kill, sleep = self.run_watchdog_cleanup(cleanup=denied, child_result=result)
+                self.assertEqual((row["outcome"], row["error"]), ("unavailable", denied.strerror))
+                kill.assert_called_once_with(4321, signal.SIGKILL)
+                child.wait.assert_called_once_with(timeout=1.0)
+                child.poll.assert_called_once_with()
+                sleep.assert_not_called()
+
+    def test_watchdog_requires_elapsed_cutoff_and_cleanup_permission_error(self):
+        for cutoff, error in ((100.5, PermissionError(errno.EPERM, "original cleanup error")),
+                              (101.0, OSError(errno.EIO, "other cleanup error"))):
+            with self.subTest(cutoff=cutoff, error=error):
+                row, child, kill, sleep = self.run_watchdog_cleanup(
+                    cleanup=error, cutoff=cutoff, cleanup_finished=101.1, probes=(errno.ESRCH,))
+                self.assertEqual((row["outcome"], row.get("error")), ("unavailable", error.strerror))
+                kill.assert_called_once_with(4321, signal.SIGKILL)
+                child.wait.assert_called_once_with(timeout=1.0)
+                child.poll.assert_not_called()
+                sleep.assert_not_called()
+
+    def test_watchdog_existing_cleanup_and_launch_paths(self):
+        denied = PermissionError(errno.EPERM, "operation not permitted")
+        gone = ProcessLookupError(errno.ESRCH, "process group absent")
+        for case, options, expected in (
+                ("cleanup", {}, "timeout"),
+                ("gone", {"cleanup": gone}, "timeout"),
+                ("interrupt", {"wait_error": KeyboardInterrupt(), "cutoff": 100.5,
+                               "cleanup_finished": 100.5}, "interrupted"),
+                ("interrupt-denied", {"cleanup": denied, "wait_error": KeyboardInterrupt()}, "unavailable"),
+                ("launch-denied", {"launch_error": denied}, "unavailable")):
+            with self.subTest(case=case):
+                row, child, kill, sleep = self.run_watchdog_cleanup(**options)
+                self.assertEqual(row["outcome"], expected)
+                child.poll.assert_not_called()
+                sleep.assert_not_called()
+                if expected == "unavailable":
+                    self.assertEqual(row["error"], denied.strerror)
+                if case == "launch-denied":
+                    kill.assert_not_called()
+                    child.wait.assert_not_called()
+                else:
+                    kill.assert_called_once_with(4321, signal.SIGKILL)
+                    waits = [call(timeout=1.0)]
+                    if expected != "unavailable":
+                        waits.append(call())
+                    self.assertEqual(child.wait.call_args_list, waits)
 
     def test_watchdog_terminates_over_budget_process(self):
         taskfile = self.work / "engineering/tasks.json"
