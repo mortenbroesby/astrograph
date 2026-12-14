@@ -2,7 +2,7 @@
 
 The original report used 2.3.0 at application revision `eb70e1912`. Its import syntax, project configuration and 532 unresolved relationships have not been independently recovered. The following original fixture isolates two mechanisms without using application code.
 
-Create a Git root with these files. Each semicolon-separated import and function pair below represents two lines separated by LF, with no semicolon in the source.
+Create a Git root with these files. In direct.ts and barrel.ts only, replace the semicolon and following space with LF. Keep each aN/f.ts on one line as shown. End every file with LF.
 
 | Path | Source |
 | --- | --- |
@@ -16,6 +16,20 @@ Create a Git root with these files. Each semicolon-separated import and function
 Omit other.ts at N=0. On npm 2.3.0 and main at `edbbe718b521a834882bdfa99670919c608d9258`, `find-references hook.ts hook` and `find-call-impact hook.ts::hook#function` recover only direct.ts at 0 and 15, then neither consumer at 16 and 17. References report the importer configuration limit. Even at zero, `follow-import barrel.ts hook` and `direct-callees barrel.ts::barrel#function` resolve through index.ts.
 
 CLI and MCP agreed on all 16 queries per build in each canonical checkout. For MCP use `find_references`, `find_call_impact`, `follow_import` and `get_call_hierarchy` with direction `callees` and depth 1. Across disposable roots, only the checkout path and checkout-bound selection differed.
+
+### Forward import control
+
+In a separate root, export named functions `data` from data/data.ts and `cache` from cache.ts returning 1 and 2 respectively. Put `export { data } from './data'` in data/index.ts. Use this hook.ts.
+
+```ts
+import { data } from './data'
+import { cache } from './cache'
+export function hook() { return data() + cache() }
+```
+
+On both builds and adapters, following data was unresolved. Callee lookup found both calls but resolved only cache. Changing the first specifier to `./data/index` resolved the import and both calls. Keeping the original hook and moving cache.ts to cache/cache.ts with a matching named export in cache/index.ts instead left both calls unresolved. These controls reproduce the symptoms without identifying the application's cause.
+
+With the explicit index path, a star export, a second forwarding module or a competing data/data.tsx each left data unresolved. Preserve abstention on ambiguity. Check the original spelling or an authorized sanitized example before attributing the field result to directory lookup.
 
 ## Goals / Non-Goals
 
