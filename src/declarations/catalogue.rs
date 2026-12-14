@@ -68,117 +68,100 @@ use DefinitionSuffix::{Compound, Explicit, None as Plain};
 use Mode::{CommonJs, Esm, Infer};
 use Operation::{ChangedSymbols, Declarations, Javascript, Lexical, PreparedCsharp};
 
-pub(super) static DEFINITIONS: [Definition; 8] = [
+const fn frontend(
+    grammar: Grammar,
+    name: &'static str,
+    suffixes: &'static [Suffix],
+    language: fn() -> Language,
+) -> Definition {
+    let typed = grammar.is_typescript();
     Definition {
-        grammar: Grammar::Js,
-        kinds: &["binding", "class", "function", "method"],
-        name: "JavaScript",
-        suffixes: &[
+        grammar,
+        name,
+        suffixes,
+        language,
+        kinds: if typed {
+            &[
+                "binding",
+                "class",
+                "function",
+                "method",
+                "abstract_method",
+                "continued_class",
+                "continued_function",
+                "method_signature",
+                "signature",
+                "type",
+                "using",
+            ]
+        } else {
+            &["binding", "class", "function", "method"]
+        },
+        operations: if typed {
+            &[Declarations, Javascript, Lexical, ChangedSymbols]
+        } else {
+            &[Declarations, Javascript, Lexical]
+        },
+        queries: if typed {
+            &[
+                include_str!("registered/javascript.scm"),
+                include_str!("registered/typescript.scm"),
+            ]
+        } else {
+            &[include_str!("registered/javascript.scm")]
+        },
+        strategy: Strategy::Javascript,
+        nodes: &[],
+        fields: &[],
+        inputs: if typed {
+            &[
+                include_str!("registered/javascript.rs"),
+                tree_sitter_typescript::GRAMMAR_INPUT_DIGEST,
+            ]
+        } else {
+            &[
+                include_str!("registered/javascript.rs"),
+                tree_sitter_javascript::GRAMMAR_INPUT_DIGEST,
+            ]
+        },
+        cache_digest: OnceLock::new(),
+        registration: OnceLock::new(),
+    }
+}
+
+pub(super) static DEFINITIONS: [Definition; 8] = [
+    frontend(
+        Grammar::Js,
+        "JavaScript",
+        &[
             Suffix::new("js", Infer, Plain),
             Suffix::new("mjs", Esm, Plain),
             Suffix::new("cjs", CommonJs, Plain),
         ],
-        operations: &[Declarations, Javascript, Lexical],
-        language: || tree_sitter_javascript::LANGUAGE.into(),
-        queries: &[include_str!("registered/javascript.scm")],
-        strategy: Strategy::Javascript,
-        nodes: &[],
-        fields: &[],
-        inputs: &[
-            include_str!("registered/javascript.rs"),
-            tree_sitter_javascript::GRAMMAR_INPUT_DIGEST,
-        ],
-        cache_digest: OnceLock::new(),
-        registration: OnceLock::new(),
-    },
-    Definition {
-        grammar: Grammar::Jsx,
-        kinds: &["binding", "class", "function", "method"],
-        name: "JSX",
-        suffixes: &[Suffix::new("jsx", Infer, Plain)],
-        operations: &[Declarations, Javascript, Lexical],
-        language: || tree_sitter_javascript::LANGUAGE.into(),
-        queries: &[include_str!("registered/javascript.scm")],
-        strategy: Strategy::Javascript,
-        nodes: &[],
-        fields: &[],
-        inputs: &[
-            include_str!("registered/javascript.rs"),
-            tree_sitter_javascript::GRAMMAR_INPUT_DIGEST,
-        ],
-        cache_digest: OnceLock::new(),
-        registration: OnceLock::new(),
-    },
-    Definition {
-        grammar: Grammar::Ts,
-        kinds: &[
-            "binding",
-            "class",
-            "function",
-            "method",
-            "abstract_method",
-            "continued_class",
-            "continued_function",
-            "method_signature",
-            "signature",
-            "type",
-            "using",
-        ],
-        name: "TypeScript",
-        suffixes: &[
+        || tree_sitter_javascript::LANGUAGE.into(),
+    ),
+    frontend(
+        Grammar::Jsx,
+        "JSX",
+        &[Suffix::new("jsx", Infer, Plain)],
+        || tree_sitter_javascript::LANGUAGE.into(),
+    ),
+    frontend(
+        Grammar::Ts,
+        "TypeScript",
+        &[
             Suffix::new("ts", Infer, Compound),
             Suffix::new("mts", Esm, Explicit),
             Suffix::new("cts", CommonJs, Explicit),
         ],
-        operations: &[Declarations, Javascript, Lexical, ChangedSymbols],
-        language: || tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into(),
-        queries: &[
-            include_str!("registered/javascript.scm"),
-            include_str!("registered/typescript.scm"),
-        ],
-        strategy: Strategy::Javascript,
-        nodes: &[],
-        fields: &[],
-        inputs: &[
-            include_str!("registered/javascript.rs"),
-            tree_sitter_typescript::GRAMMAR_INPUT_DIGEST,
-        ],
-        cache_digest: OnceLock::new(),
-        registration: OnceLock::new(),
-    },
-    Definition {
-        grammar: Grammar::Tsx,
-        kinds: &[
-            "binding",
-            "class",
-            "function",
-            "method",
-            "abstract_method",
-            "continued_class",
-            "continued_function",
-            "method_signature",
-            "signature",
-            "type",
-            "using",
-        ],
-        name: "TSX",
-        suffixes: &[Suffix::new("tsx", Infer, Plain)],
-        operations: &[Declarations, Javascript, Lexical, ChangedSymbols],
-        language: || tree_sitter_typescript::LANGUAGE_TSX.into(),
-        queries: &[
-            include_str!("registered/javascript.scm"),
-            include_str!("registered/typescript.scm"),
-        ],
-        strategy: Strategy::Javascript,
-        nodes: &[],
-        fields: &[],
-        inputs: &[
-            include_str!("registered/javascript.rs"),
-            tree_sitter_typescript::GRAMMAR_INPUT_DIGEST,
-        ],
-        cache_digest: OnceLock::new(),
-        registration: OnceLock::new(),
-    },
+        || tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into(),
+    ),
+    frontend(
+        Grammar::Tsx,
+        "TSX",
+        &[Suffix::new("tsx", Infer, Plain)],
+        || tree_sitter_typescript::LANGUAGE_TSX.into(),
+    ),
     Definition {
         grammar: Grammar::Csharp,
         kinds: &["class", "method"],

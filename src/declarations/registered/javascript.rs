@@ -6,10 +6,11 @@ use std::rc::Rc;
 use tree_sitter::Node;
 
 use super::super::{
+    Dialect,
     engine::Symbol,
     projection::{Candidate, Presentation},
 };
-use super::{Match, validity::type_operator_rhs_after_newline};
+use super::{Match, Registration, validity::type_operator_rhs_after_newline};
 
 fn module_declaration(node: Node<'_>) -> bool {
     let Some(parent) = node.parent() else {
@@ -263,10 +264,10 @@ fn adapted_identifier(tree: &tree_sitter::Tree, span: &Range<usize>) -> bool {
 /// assignments and treats some ordinary identifiers as keywords. Substitute
 /// equal-width tokens in the proved statement and identifier positions. The
 /// resulting tree's byte offsets still address the input source.
-pub(super) fn repair_typed_using(
+fn repair_typed_using(
     root: Node<'_>,
     source: &str,
-    reparse: impl FnOnce(&str) -> Option<tree_sitter::Tree>,
+    registration: &Registration,
 ) -> Option<tree_sitter::Tree> {
     let mut replacements = Vec::new();
     let mut identifiers = Vec::new();
@@ -370,7 +371,7 @@ pub(super) fn repair_typed_using(
     for (using, _, _) in &labels {
         adapted.replace_range(using.clone(), "us_ng");
     }
-    let tree = reparse(&adapted)?;
+    let tree = registration.parse_strict(&adapted)?;
     (replacements
         .iter()
         .all(|(using, _)| initialized_using(&tree, using))
@@ -386,7 +387,7 @@ pub(super) fn repair_typed_using(
 /// A line-separated new expression can be recovered as a type operator
 /// following a class. Treat only that misparsed keyword as an identifier before
 /// reparsing, and preserve the original source for projections.
-pub(super) fn repair_split_class_operator(root: Node<'_>, source: &str) -> Option<String> {
+fn repair_split_class_operator(root: Node<'_>, source: &str) -> Option<String> {
     let mut repaired: Option<String> = None;
     let mut cursor = root.walk();
     loop {
@@ -860,4 +861,50 @@ fn decoded_code_points(
         emit(value);
     }
     true
+}
+
+fn has_word_joiner_between_tokens(root: Node<'_>, source: &str) -> bool {
+    // The grammars skip U+2060 as trivia. Accept it only inside a single
+    // token, such as a string, comment, or regular expression.
+    source.match_indices('\u{2060}').any(|(start, joiner)| {
+        root.descendant_for_byte_range(start, start + joiner.len())
+            .is_none_or(|token| token.child_count() != 0)
+    })
+}
+
+pub(super) fn parse_checked(
+    registration: &Registration,
+    source: &str,
+    syntax: Dialect,
+    comments: Option<&mut Vec<Range<usize>>>,
+) -> Option<tree_sitter::Tree> {
+    // Treat U+0085 as whitespace for JavaScript-family files. Replace its two
+    // UTF-8 bytes with two ASCII spaces for parsing and project original bytes.
+    let normalized = source
+        .contains('\u{85}')
+        .then(|| source.replace('\u{85}', "  "));
+    let parser_source = normalized.as_deref().unwrap_or(source);
+    let mut tree = registration.parse(parser_source)?;
+    if tree.root_node().has_error() {
+        if !syntax.is_typescript() {
+            return None;
+        }
+        // Both repairs preserve byte offsets. Apply them in order so a file
+        // containing both constructs keeps the class repair on the last parse.
+        let repaired = repair_split_class_operator(tree.root_node(), parser_source);
+        if let Some(adapted) = &repaired {
+            tree = registration.parse(adapted)?;
+        }
+        if tree.root_node().has_error() {
+            let adapted = repaired.as_deref().unwrap_or(parser_source);
+            tree = repair_typed_using(tree.root_node(), adapted, registration)?;
+        }
+    }
+    let root = tree.root_node();
+    if !super::validity::valid(root, source, syntax, comments)
+        || has_word_joiner_between_tokens(root, source)
+    {
+        return None;
+    }
+    Some(tree)
 }

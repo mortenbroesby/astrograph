@@ -7968,5 +7968,59 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
+  },
+  {
+    "id": "share-frontend-grammar-policy",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Keep frontend declaration and comment evidence stable while isolating JavaScript and TypeScript grammar policy from the shared Tree-sitter parser.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Consolidate frontend analysis under #458",
+      "observed_gap": "Four catalogue entries repeat capture and operation policy. The common parser contains JavaScript whitespace rules and TypeScript error repairs.",
+      "developer_benefit": "Keep exact JS and TS search and outline evidence consistent across dialects without applying frontend repairs to other languages.",
+      "priority": "Owner requested cleanup of the existing frontend milestone."
+    },
+    "acceptance": [
+      {
+        "id": "registration",
+        "criterion": "Share JS/JSX and TS/TSX registration policy. Preserve each grammar, suffix, operation, query order and separate cache and registration state. Keep cache inputs sensitive to moved rules."
+      },
+      {
+        "id": "parsing",
+        "criterion": "Dispatch checked parsing through the catalogue strategy. Keep normalization, validation, comment collection and both TypeScript repairs in the frontend adapter. Preserve strict rejection elsewhere and raw syntax parsing for recovery."
+      },
+      {
+        "id": "evidence",
+        "criterion": "Characterize the four dialects with Unicode and CRLF, exact comment byte ranges and malformed input. Check non-frontend isolation. Run cargo test --locked declarations:: before and after refactoring, then the core checks in docs/development.md and the selected source replay."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "registration": "candidate",
+        "parsing": "candidate",
+        "evidence": "candidate"
+      },
+      "action": {
+        "step": "Inspect the catalogue and run cargo test --locked declarations:: on the candidate.",
+        "expected": "All four dialects retain distinct dialect identities, existing grammar mappings and original source offsets."
+      },
+      "counterexample": {
+        "step": "Present invalid syntax to the checked parser and TypeScript-only syntax to JavaScript.",
+        "expected": "Checked parsing rejects both without publishing partial evidence."
+      }
+    },
+    "specs": [
+      "openspec/changes/consolidate-tree-sitter-analysis/design.md"
+    ],
+    "write_roots": [
+      "src/declarations/catalogue.rs",
+      "src/declarations/dialect.rs",
+      "src/declarations/registered.rs",
+      "src/declarations/registered/javascript.rs",
+      "src/declarations/registered/tests.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
   }
 ]

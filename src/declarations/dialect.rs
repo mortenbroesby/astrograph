@@ -13,6 +13,12 @@ pub(super) enum Grammar {
     Rust = 8,
 }
 
+impl Grammar {
+    pub(super) const fn is_typescript(self) -> bool {
+        matches!(self, Self::Ts | Self::Tsx)
+    }
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u8)]
 pub(super) enum Mode {
@@ -91,15 +97,8 @@ impl Dialect {
     pub(crate) fn is_zig(self) -> bool {
         self.grammar == Grammar::Zig
     }
-    pub(crate) fn is_javascript(self) -> bool {
-        matches!(
-            self.grammar,
-            Grammar::Js | Grammar::Jsx | Grammar::Ts | Grammar::Tsx
-        )
-    }
-
     pub(crate) fn is_typescript(self) -> bool {
-        matches!(self.grammar, Grammar::Ts | Grammar::Tsx)
+        self.grammar.is_typescript()
     }
 
     #[cfg(test)]

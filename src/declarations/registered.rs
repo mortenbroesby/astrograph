@@ -129,6 +129,11 @@ impl Registration {
         parser.parse(source, None)
     }
 
+    fn parse_strict(&self, source: &str) -> Option<Tree> {
+        self.parse(source)
+            .filter(|tree| !tree.root_node().has_error())
+    }
+
     fn captures<'query, 'tree>(
         &'query self,
         root: Node<'tree>,
@@ -166,62 +171,18 @@ impl Registration {
     }
 }
 
-fn has_word_joiner_between_tokens(root: Node<'_>, source: &str) -> bool {
-    // The grammars skip U+2060 as trivia. Accept it only inside a single
-    // token, such as a string, comment, or regular expression.
-    source.match_indices('\u{2060}').any(|(start, joiner)| {
-        root.descendant_for_byte_range(start, start + joiner.len())
-            .is_none_or(|token| token.child_count() != 0)
-    })
-}
-
 fn parse_checked(
     registration: &Registration,
     source: &str,
-    syntax: Option<Dialect>,
+    syntax: Dialect,
     comments: Option<&mut Vec<Range<usize>>>,
 ) -> Option<Tree> {
-    let syntax = syntax.filter(|dialect| dialect.is_javascript());
-    // Treat U+0085 as whitespace for JavaScript-family files. Replace its two
-    // UTF-8 bytes with two ASCII spaces for parsing and project original bytes.
-    let normalized =
-        (syntax.is_some() && source.contains('\u{85}')).then(|| source.replace('\u{85}', "  "));
-    let parser_source = normalized.as_deref().unwrap_or(source);
-    let mut tree = registration.parse(parser_source)?;
-    let repaired =
-        if tree.root_node().has_error() && syntax.is_some_and(|mode| mode.is_typescript()) {
-            javascript::repair_split_class_operator(tree.root_node(), parser_source)
-        } else {
-            None
-        };
-    let parser_source = if let Some(repaired) = repaired.as_deref() {
-        tree = registration.parse(repaired)?;
-        repaired
-    } else {
-        parser_source
-    };
-    let tree = if tree.root_node().has_error() {
-        if !syntax.is_some_and(|syntax| syntax.is_typescript()) {
-            return None;
+    match super::catalogue::definition(syntax).strategy {
+        Strategy::Javascript => javascript::parse_checked(registration, source, syntax, comments),
+        Strategy::Python | Strategy::Csharp | Strategy::Walk(_) => {
+            registration.parse_strict(source)
         }
-        // The TS grammar recovers some typed resource declarations as errors.
-        // The repair preserves byte offsets, and excerpts still use the original source.
-        javascript::repair_typed_using(tree.root_node(), parser_source, |adapted| {
-            registration
-                .parse(adapted)
-                .filter(|tree| !tree.root_node().has_error())
-        })?
-    } else {
-        tree
-    };
-    let root = tree.root_node();
-    if syntax.is_some_and(|syntax| {
-        !validity::valid(root, source, syntax, comments)
-            || has_word_joiner_between_tokens(root, source)
-    }) {
-        return None;
     }
-    Some(tree)
 }
 
 pub(super) fn parse_python_syntax(source: &str) -> Option<Tree> {
@@ -243,19 +204,19 @@ pub(super) fn parse_typescript_syntax(source: &str, syntax: Dialect) -> Option<T
 }
 
 pub(super) fn parse_javascript(source: &str, syntax: Dialect) -> Option<Tree> {
-    parse_checked(registration(syntax).ok()?, source, Some(syntax), None)
+    parse_checked(registration(syntax).ok()?, source, syntax, None)
 }
 
 pub(super) fn comment_spans(source: &str, syntax: Dialect) -> Option<Vec<Range<usize>>> {
     let registration = registration(syntax).ok()?;
     let mut comments = Vec::new();
-    parse_checked(registration, source, Some(syntax), Some(&mut comments))?;
+    parse_checked(registration, source, syntax, Some(&mut comments))?;
     Some(comments)
 }
 
 pub(super) fn extract(source: &str, syntax: Dialect, collect: bool) -> Option<Vec<Record<'_>>> {
     let registration = registration(syntax).ok()?;
-    let tree = parse_checked(registration, source, Some(syntax), None)?;
+    let tree = parse_checked(registration, source, syntax, None)?;
     let root = tree.root_node();
     if let Some(rules) = &registration.traversal {
         // Even a raw-name miss must observe walk exhaustion. Otherwise cold

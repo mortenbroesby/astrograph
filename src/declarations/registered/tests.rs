@@ -535,7 +535,7 @@ fn javascript_candidates_keep_actual_types_and_raw_owners_with_outline_visibilit
 class \u0043 { "quoted"() {} \u006d() {} }
 "#;
     let registration = registration(Dialect::ts()).unwrap();
-    let tree = parse_checked(registration, source, Some(Dialect::ts()), None).unwrap();
+    let tree = parse_checked(registration, source, Dialect::ts(), None).unwrap();
     let mut actual = Vec::new();
     let mut owners = javascript::Owners::default();
     registration.captures(tree.root_node(), source, |found| {
@@ -583,4 +583,65 @@ class \u0043 { "quoted"() {} \u006d() {} }
             .collect::<Vec<_>>(),
         [("C", None), ("quoted", Some("C")), ("m", Some("C")),]
     );
+}
+
+#[test]
+fn frontend_checked_evidence_keeps_original_unicode_crlf_bytes() {
+    let source = "// café\r\n\u{85}const value = 1; /* 雪 */\r\n";
+    let second = source.find("/* 雪 */").unwrap();
+    for (extension, typed, jsx) in [
+        ("js", false, false),
+        ("jsx", false, true),
+        ("ts", true, false),
+        ("tsx", true, true),
+    ] {
+        let path = format!("sample.{extension}");
+        let syntax = Dialect::from_path(std::path::Path::new(&path)).unwrap();
+        assert_eq!(
+            comment_spans(source, syntax).unwrap(),
+            [0.."// café".len(), second..second + "/* 雪 */".len()],
+            "{path}"
+        );
+        let declarations = extract(source, syntax, true).unwrap();
+        assert_eq!(declarations.len(), 1);
+        assert_eq!(&source[declarations[0].name.clone()], "value");
+        assert_eq!(&source[declarations[0].span.clone()], "value = 1");
+        assert_eq!(declarations[0].first_line, 2);
+        let invalid = "// comment\r\nconst broken = ;";
+        assert!(extract(invalid, syntax, true).is_none());
+        assert!(comment_spans(invalid, syntax).is_none());
+        assert_eq!(
+            parse_javascript("const value: number = 1;", syntax).is_some(),
+            typed,
+            "{path}"
+        );
+        assert_eq!(
+            parse_javascript("const value = <View />;", syntax).is_some(),
+            jsx,
+            "{path}"
+        );
+    }
+}
+
+#[test]
+fn strict_parsing_rejects_errors_without_frontend_whitespace_normalization() {
+    let python = Dialect::python();
+    assert!(extract("def broken(:\n pass", python, true).is_none());
+    assert!(extract("x = 1;  y = 2", python, true).is_some());
+    assert!(extract("x = 1;\u{85}y = 2", python, true).is_none());
+}
+
+#[test]
+fn typescript_repairs_compose_without_moving_source() {
+    let source =
+        "// 雪\r\nclass Named {} as\r\nnew Next;\r\nusing resource: Resource = open();\r\n";
+    for path in ["sample.ts", "sample.tsx"] {
+        let syntax = Dialect::from_path(std::path::Path::new(path)).unwrap();
+        let declarations = extract(source, syntax, true).unwrap();
+        let names: Vec<_> = declarations
+            .iter()
+            .map(|d| &source[d.name.clone()])
+            .collect();
+        assert_eq!(names, ["Named", "resource"], "{path}");
+    }
 }
