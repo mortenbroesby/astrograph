@@ -8198,6 +8198,66 @@
     "attempt_seconds": 1500
   },
   {
+    "id": "recover-direct-hook-references",
+    "status": "approved",
+    "depends_on": [
+      "find-verified-workspace-symbol-references"
+    ],
+    "goal": "Recover verified direct JS/TS references after unrelated importer directories without raising the scan limits.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Verified relationships under #458",
+      "observed_gap": "In the #735 replay, adding a sixteenth directory importing only other hides a verified hook use.",
+      "developer_benefit": "Locate a real consumer before editing an exported hook.",
+      "priority": "P1 under #458 and #735."
+    },
+    "acceptance": [
+      {
+        "id": "direct",
+        "criterion": "On both CLI and MCP recover the direct.ts use in the design fixture at 0, 15, 16 and 17 unrelated directories. Verify exact source and import paths, lines, byte ranges and excerpts. Keep the existing work limits and deterministic order."
+      },
+      {
+        "id": "binding",
+        "criterion": "Exercise a mixed import with a local alias, a shadowed name and a same-name export in a peer. Verify the selected binding only. A live retarget removes the original use in just the edited worktree. Preserve workspace lookup and caller behavior."
+      },
+      {
+        "id": "bounded",
+        "criterion": "With 17 genuinely relevant importer directories, keep partial coverage and the importer configuration reason. Preserve validation for matching candidates and unsupported forms. Pass hosted Rust checks and the built CLI and MCP worktree suite."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "direct": "candidate",
+        "binding": "candidate",
+        "bounded": "candidate"
+      },
+      "action": {
+        "step": "Inspect the exact-head Rust job and replay the built worktree regression at the four directory counts.",
+        "expected": "The direct consumer retains its exact evidence on both adapters."
+      },
+      "counterexample": {
+        "step": "Retarget the mixed import and inspect the separate 17-candidate case.",
+        "expected": "The edited checkout loses the old use and genuine exhaustion remains partial with its reason."
+      }
+    },
+    "specs": [
+      "openspec/changes/recover-hook-consumers/design.md",
+      "openspec/changes/recover-hook-consumers/specs/semantic-references/spec.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy/analysis.rs",
+      "tests/test_semantic_references.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1500,
+    "supersedes": {
+      "task": "preserve-direct-reference-budget",
+      "claim": "48f95efd844a4cc4b888bfd2857b54f9",
+      "candidate": "f22059cdc68bd427a03d1060ba3e885691cc1b1a",
+      "pr": 739
+    }
+  },
+  {
     "id": "preserve-direct-reference-budget",
     "status": "planned",
     "depends_on": [
