@@ -2591,6 +2591,43 @@ class WorktreeSearchTests(unittest.TestCase):
             self.assertLessEqual(len(json.dumps(shorter, ensure_ascii=False, separators=(",", ":")).encode()),
                                  exact_wire - 1)
 
+    def test_prepared_named_lookup_observes_same_size_edits(self):
+        original = '// café\r\nexport function load() { return "pear"; }\r\n'.encode()
+        edited = original.replace(b'pear', b'plum')
+        cache = self.left.with_name('lookup-cache')
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE='0', ASTROGRAPH_CACHE_DIR=str(cache))
+        for root in (self.left, self.right):
+            (root / 'prepared.ts').write_bytes(original)
+            prepared = subprocess.run([self.binary, 'prepare-index', '--root', root], env=env,
+                                      check=True, capture_output=True, timeout=15)
+            self.assertEqual(json.loads(prepared.stdout)['status'], 'complete')
+
+        def lookup(root, server, source):
+            args = ['find-declaration', 'prepared.ts', 'load', '--root', root]
+            cli = json.loads(subprocess.check_output([self.binary, *args], env=env, timeout=15))
+            self.assertEqual(cli, server.call('find_declaration', {'path': 'prepared.ts', 'name': 'load'}))
+            hit, = cli['hits']
+            excerpt = b'function load() { return "' + (b'pear' if source == original else b'plum') + b'"; }'
+            start = source.index(excerpt)
+            self.assertEqual(hit, dict(path='prepared.ts', start_byte=start, end_byte=start + len(excerpt),
+                                       start_line=2, end_line=2, excerpt=excerpt.decode()))
+
+        with Stdio(self.binary, self.left, env=env) as left, Stdio(self.binary, self.right, env=env) as right:
+            discovery = left.result('search_code', {'query': 'load', 'mode': 'declarations'})['structuredContent']
+            self.assertEqual([hit['path'] for hit in discovery['hits']], ['prepared.ts'])
+            selection = left.result('search_code', {'query': 'load', 'mode': 'selections'})['structuredContent']['hits'][0]
+            lookup(self.left, left, original)
+            lookup(self.right, right, original)
+            path = self.left / 'prepared.ts'
+            before = path.stat()
+            path.write_bytes(edited)
+            os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+            stale = left.call('read_selected', {'handle': selection['handle']})
+            self.assertEqual(stale['status'], 'stale')
+            self.assertNotIn('excerpt', stale)
+            lookup(self.left, left, edited)
+            lookup(self.right, right, original)
+
     def test_javascript_declaration_discovery(self):
         source = b"// caf\xc3\xa9\nexport function renderPreview(flags) {\n  return flags.preview;\n}\n"
         for root in (self.left, self.right):
