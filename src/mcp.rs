@@ -31,11 +31,7 @@ fn compile_include(args: &Value) -> Result<Option<globset::GlobMatcher>, ErrorDa
                 .as_str()
                 .filter(|s| valid_source_argument(s))
                 .ok_or_else(|| invalid("include must be a glob of 1 to 512 characters"))?;
-            globset::GlobBuilder::new(pattern)
-                .literal_separator(true)
-                .build()
-                .map(|glob| glob.compile_matcher())
-                .map_err(|_| invalid("invalid include glob"))
+            search::compile_include(pattern).map_err(|_| invalid("invalid include glob"))
         })
         .transpose()
 }

@@ -39,24 +39,7 @@ pub(crate) fn read(
     if first == 0 || last < first {
         return unresolved("expected a positive, ordered line range");
     }
-    if include.is_some_and(|pattern| !pattern.is_match(path)) {
-        return unresolved("source unavailable");
-    }
-    // Match the default source formats in search. An explicit include selects
-    // additional text formats, but does not bypass the path eligibility check.
-    let supported = path
-        .extension()
-        .and_then(|ext| ext.to_str())
-        .is_some_and(|ext| {
-            [
-                "js", "jsx", "ts", "tsx", "mjs", "cjs", "mts", "cts", "vue", "svelte", "cs", "fs",
-                "fsx", "vb", "razor", "cshtml", "rs", "py", "go", "java", "kt", "kts", "rb", "php",
-                "swift", "c", "h", "cpp", "hpp", "zig",
-            ]
-            .iter()
-            .any(|value| ext.eq_ignore_ascii_case(value))
-        });
-    if (include.is_none() && !supported) || !walker::eligible_path(root, path) {
+    if !search::matches_source_filter(path, include) || !walker::eligible_path(root, path) {
         return unresolved("source unavailable");
     }
     let Some(source) = search::read_source(root, path) else {

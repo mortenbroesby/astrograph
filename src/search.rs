@@ -15,8 +15,31 @@ const SOURCE_EXTENSIONS: &[&str] = &[
     "razor", "cshtml", "rs", "py", "go", "java", "kt", "kts", "rb", "php", "swift", "c", "h",
     "cpp", "hpp", "zig",
 ];
+
 const BLOCK: usize = 12;
 const MAX_FILE: usize = 512 * 1024;
+
+pub(crate) fn compile_include(pattern: &str) -> Result<GlobMatcher, globset::Error> {
+    globset::GlobBuilder::new(pattern)
+        .literal_separator(true)
+        .build()
+        .map(|glob| glob.compile_matcher())
+}
+
+// A glob replaces the default formats. Callers still enforce checkout and ignore rules.
+pub(crate) fn matches_source_filter(path: &Path, include: Option<&GlobMatcher>) -> bool {
+    match include {
+        Some(pattern) => pattern.is_match(path),
+        None => path
+            .extension()
+            .and_then(|ext| ext.to_str())
+            .is_some_and(|ext| {
+                SOURCE_EXTENSIONS
+                    .iter()
+                    .any(|value| ext.eq_ignore_ascii_case(value))
+            }),
+    }
+}
 
 #[cfg(test)]
 thread_local! {
@@ -53,11 +76,15 @@ fn words(text: &str) -> Vec<String> {
     words
 }
 
+fn visible_relative_path(path: &Path) -> bool {
+    !path.as_os_str().is_empty()
+        && path
+            .components()
+            .all(|p| matches!(p, Component::Normal(s) if !s.to_string_lossy().starts_with('.')))
+}
+
 pub(crate) fn read_source(root: &Path, path: &Path) -> Option<String> {
-    if !path
-        .components()
-        .all(|p| matches!(p, Component::Normal(s) if !s.to_string_lossy().starts_with(".")))
-    {
+    if !visible_relative_path(path) {
         return None;
     }
     let file = root.join(path);
@@ -279,18 +306,7 @@ pub(crate) fn occurrences(
     path: &Path,
     limit: usize,
 ) -> io::Result<SearchResult> {
-    let eligible = path
-        .components()
-        .all(|p| matches!(p, Component::Normal(s) if !s.to_string_lossy().starts_with('.')))
-        && path
-            .extension()
-            .and_then(|s| s.to_str())
-            .is_some_and(|ext| {
-                SOURCE_EXTENSIONS
-                    .iter()
-                    .any(|value| ext.eq_ignore_ascii_case(value))
-            });
-    if !eligible || path.as_os_str().is_empty() {
+    if !visible_relative_path(path) || !matches_source_filter(path, None) {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
             "invalid scoped source path",
@@ -1140,18 +1156,7 @@ pub(crate) fn search(
             partial = true;
             continue;
         }
-        let eligible = match include {
-            Some(pattern) => pattern.is_match(path),
-            None => path
-                .extension()
-                .and_then(|ext| ext.to_str())
-                .is_some_and(|ext| {
-                    SOURCE_EXTENSIONS
-                        .iter()
-                        .any(|value| ext.eq_ignore_ascii_case(value))
-                }),
-        };
-        if !eligible {
+        if !matches_source_filter(path, include) {
             continue;
         }
         let read_started = diagnostics.then(std::time::Instant::now);
@@ -1416,6 +1421,22 @@ pub(crate) fn search(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn shared_source_selection_replaces_defaults_with_include() {
+        use super::{compile_include, matches_source_filter};
+        use std::path::Path;
+
+        let scope = compile_include("*.txt").unwrap();
+        for (path, default, scoped) in [
+            ("sample.TsX", true, false),
+            ("sample.txt", false, true),
+            ("nested/sample.txt", false, false),
+        ] {
+            let path = Path::new(path);
+            assert_eq!(matches_source_filter(path, None), default);
+            assert_eq!(matches_source_filter(path, Some(&scope)), scoped);
+        }
+    }
 
     #[test]
     fn exact_call_completes_only_one_overlapping_expression() {
