@@ -24,7 +24,7 @@ current bytes    -> parse -> validate -> walk or specialised extraction
 selection + current checkout    -> verify snapshot -> exact bytes or stale
 ```
 
-[Dialect](../../../src/declarations/dialect.rs) currently combines JS-family grammar, module mode and declaration-file flags. Python appears as an absent dialect in [declarations](../../../src/declarations.rs), [preparation](../../../src/prepare_index.rs) and [file outlines](../../../src/file_outline.rs). [Search](../../../src/search.rs) constructs a separate Python parser. The [registered engine](../../../src/declarations/registered.rs) selects and initialises each grammar explicitly.
+Before migration, Python used an absent dialect and search constructed a separate parser. The [catalogue](../../../src/declarations/catalogue.rs) now registers Python explicitly. The [provider](../../../src/declarations/provider.rs) and [checked projection](../../../src/declarations/projection.rs) separate acquisition from evidence presented to each tool.
 
 Introduce a finite, typed catalogue compiled with the binary. Separate the identity of a language from its parser variant and the requested operation. A registration owns path rules, supported operations, grammar key, extraction strategy, validation, projection policy and cache inputs. Keep the existing JS dialect data as payload. An unsupported path has no registration. Python has an explicit registration. Retain the distinct lexical and declaration casing rules.
 

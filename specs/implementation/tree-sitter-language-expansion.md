@@ -1,12 +1,12 @@
 # Rebuild the Tree-sitter engine for language expansion
 
-**Proposed epic · [Roadmap](../roadmap.md) · [#458](../../engineering/backlog/458.md) · [Design](../../openspec/changes/expand-tree-sitter-languages/design.md) · [Acceptance scenarios](../../openspec/changes/expand-tree-sitter-languages/specs/declaration-language-support/spec.md) · [Delivery checklist](../../openspec/changes/expand-tree-sitter-languages/tasks.md)**
+**Implementation merged, qualification open · [Roadmap](../roadmap.md) · [#458](../../engineering/backlog/458.md) · [Design](../../openspec/changes/expand-tree-sitter-languages/design.md) · [Acceptance scenarios](../../openspec/changes/expand-tree-sitter-languages/specs/declaration-language-support/spec.md) · [Delivery checklist](../../openspec/changes/expand-tree-sitter-languages/tasks.md)**
 
 ## Architecture
 
-Make grammar loading, tree traversal and symbol extraction a shared runtime used by all declaration tools. Replace the current collection of dialect checks, direct parser construction and operation-specific extraction callbacks in stages. Make a reviewed offline grammar bundle and a generic tree walker the default route for onboarding. Keep specialised extraction where independent fixtures show it is needed.
+The production engine selects a typed registration by path and operation, loads linked grammars lazily and checks declarations against original bytes. Zig and Rust share a bounded walker. JavaScript and TypeScript retain specialised extraction and validation. Python and C# retain language-specific queries. All producers use the same checked projection boundary.
 
-Start the migration with Zig in the production declaration engine. Route Zig through explicit dialect selection, the shared lazy grammar provider and walker, checked symbols and existing operations. Rust follows through the same boundaries and tests whether they are reusable.
+See [supported operations and contributor steps](../../docs/declaration-support.md) and [merged evidence and remaining qualification](../../engineering/backlog/458.md#production-language-expansion).
 
 ## The developer journey
 
@@ -20,11 +20,11 @@ A checkout contains a TypeScript client, two Zig containers called Preview and I
 
 The acceptance unit is a discoverable declaration that opens at the correct bytes, survives the edit workflow and stays within the caller's budget. A grammar count cannot tell us whether any of these steps works.
 
-## What we have to change
+## Migration baseline
 
 The [migration](../../openspec/specs/declaration-language-support/spec.md) established reusable grammar and query pairs. The first Zig slice exercises production discovery, preparation, cached search and adapter projection in the existing engine. Later qualification verifies the same path in an installed build.
 
-| Layer | Today | Intended outcome |
+| Layer | Before expansion | Intended outcome |
 | --- | --- | --- |
 | Grammar supply | Individually pinned crates and local JS/TS grammars | One reviewed set available offline on each supported target, with an explicit identity per grammar |
 | Routing | Python checks at several call sites, C# declaration routing and JS-family mode checks | One declaration lookup for a path and operation, retaining dialect-specific semantics |
@@ -47,7 +47,7 @@ Use the pinned linked grammar route for implementation. Compare a curated suppli
 
 Go remains parked until explicitly resumed. The [existing test registration](../../src/declarations/registered/tests.rs) is available if that work restarts.
 
-## Scope of the first releases
+## Scope of the source implementation
 
 | Operation | Zig and Rust target | Scope boundary |
 | --- | --- | --- |
