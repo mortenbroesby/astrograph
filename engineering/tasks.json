@@ -8139,7 +8139,7 @@
   },
   {
     "id": "preserve-direct-reference-budget",
-    "status": "planned",
+    "status": "approved",
     "depends_on": [
       "find-verified-workspace-symbol-references"
     ],
@@ -8186,8 +8186,7 @@
     ],
     "write_roots": [
       "src/call_hierarchy/analysis.rs",
-      "src/call_hierarchy.rs",
-      "rust/tests/worktrees.py"
+      "tests/test_semantic_references.py"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
