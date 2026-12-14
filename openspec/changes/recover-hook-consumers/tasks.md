@@ -1,8 +1,8 @@
 ## 1. Direct references
 
 - [x] 1.1 Replay [the baseline](design.md#context) on npm 2.3.0 and pinned main via CLI and MCP at 0, 15, 16 and 17 directories.
-- [ ] 1.2 Add executable CLI and MCP regressions for the budget boundary. Preserve relevant direct references within existing budgets. Check mixed imports, aliases, shadowing, peer modules and genuine exhaustion.
-- [ ] 1.3 Independently verify the exact candidate and hosted worktree suite. Record the merged result.
+- [x] 1.2 Add executable CLI and MCP regressions for the budget boundary. Preserve relevant direct references within existing budgets. Check mixed imports, aliases, shadowing, peer modules and genuine exhaustion.
+- [x] 1.3 Independent review and [hosted checks](https://github.com/mortenbroesby/astrograph/actions/runs/49341535129) passed for [#739](https://github.com/mortenbroesby/astrograph/pull/739). [Merged replay at a5c05fbe](https://github.com/mortenbroesby/astrograph/issues/735#issuecomment-7707495367) retained the direct use through 17 unrelated directories.
 
 ## 2. Impact and named re-exports
 
@@ -13,5 +13,5 @@
 ## 3. Field evidence
 
 - [ ] 3.1 Recheck search, declaration, range reads and direct imports. Compare exact paths, lines, byte ranges and excerpts on CLI and MCP.
-- [ ] 3.2 Investigate the two unresolved forward calls and barrel separately on authorized source or a sanitized reproduction. Record unknowns and remaining unsupported cases.
+- [x] 3.2 [Sanitized forward controls](design.md#forward-import-control) isolate directory imports, ambiguous targets and unsupported forms. The original import spelling, configuration and cause remain unknown.
 - [ ] 3.3 Publish before and after results and reviewed merge links on #735. Keep unresolved observations open.
