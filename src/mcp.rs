@@ -325,8 +325,7 @@ impl Session {
                             Vec::new()
                         };
                         let retry = (crate::control_source::enabled()
-                            && include.is_some()
-                            && result.hits.is_empty())
+                            && response::filtered_complete_miss(&result, include.is_some()))
                         .then(|| crate::control_source::retry(args));
                         if crate::control_source::enabled() {
                             response::continued_search_result(
