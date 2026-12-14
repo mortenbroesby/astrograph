@@ -8431,5 +8431,66 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
+  },
+  {
+    "id": "qualify-prepared-declaration-lookup",
+    "status": "approved",
+    "depends_on": [
+      "unify-checked-declaration-projections"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Consolidate declaration analysis under #458",
+      "observed_gap": "After preparation, search reads complete records but named lookup always parses the same source again.",
+      "developer_benefit": "Resolve an already discovered name without repeating syntax work or losing current checkout evidence.",
+      "priority": "Owner directed first measured reuse case under #746."
+    },
+    "goal": "Qualify prepared named lookup using existing checked declaration records. Retain the current implementation if equivalent results or cost limits fail.",
+    "acceptance": [
+      {
+        "id": "work",
+        "criterion": "Measure prepare, declaration search, named lookup and source on the same independently labelled bytes before and after. Count parser calls, validation and extraction traversals, reads, source digests, cache hits, full response bytes and latency separately. Require one fewer parse and extraction pass per prepared hit, equal evidence and no added public calls. Record a retain decision if the agreed costs fail or evidence diverges."
+      },
+      {
+        "id": "truth",
+        "criterion": "Use only complete exact projections keyed by current source, dialect, extractor and checkout generation. Preserve registration failures, malformed and partial coverage, missing and ambiguous results, original UTF-8/CRLF spans and owners, budgets and final eligibility and byte recheck. Disabled, corrupt and missing cache must fall back safely. Keep outline semantics and schemas unchanged."
+      },
+      {
+        "id": "replay",
+        "criterion": "Exercise real CLI and persistent MCP through preparation, same-size edits, stale selection and unchanged linked sibling. Include an independent wrong-owner, shifted-byte and stale excerpt challenge. Run locked Rust checks and selected-source replay. Preserve existing native gates."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "work": "candidate",
+        "truth": "candidate",
+        "replay": "candidate"
+      },
+      "action": {
+        "step": "Inspect paired prepared workflows and the public regression on the candidate.",
+        "expected": "The decision follows observed extraction work and matched evidence."
+      },
+      "counterexample": {
+        "step": "Edit one checkout without changing file length and inspect invalid and stale results.",
+        "expected": "No previous bytes or false absence are returned. The sibling still resolves its original owner."
+      }
+    },
+    "specs": [
+      "openspec/changes/consolidate-tree-sitter-analysis/tasks.md",
+      "openspec/changes/consolidate-tree-sitter-analysis/comparison.md",
+      "openspec/changes/expand-tree-sitter-languages/specs/declaration-language-support/spec.md"
+    ],
+    "merged_replay": {
+      "checklist": "openspec/changes/consolidate-tree-sitter-analysis/tasks.md",
+      "section": "prepared-lookup-replay"
+    },
+    "write_roots": [
+      "src/declarations.rs",
+      "src/declarations/registered/tests.rs",
+      "rust/tests/worktrees.py",
+      "openspec/changes/consolidate-tree-sitter-analysis/stories/prepared-lookup.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]

@@ -87,3 +87,7 @@ To repeat the Python source check, run
 The labelled fixture comes from the existing conditional-evidence OpenSpec.
 The focused `python_excerpt_decisions_parse_one_verified_snapshot` Rust
 test checks the operation count without a debugger.
+
+## Prepared lookup replay
+
+- [ ] Astra will replay the installed merge of `qualify-prepared-declaration-lookup` against the [paired workflow](comparison.md#prepared-lookup). Require the recorded reuse decision, exact owner and bytes, unresolved malformed input, rejection of stale source and unchanged sibling evidence. Link the verification and measured costs here before closing #746.
