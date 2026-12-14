@@ -1,8 +1,8 @@
 # CLI command reference
 
-Run `astrograph --version` to print the installed version. The commands below are available from npm 2.3.0 on macOS and from a [current source build](development.md). npm 2.1.0 includes `search`, `occurrences` and `follow-import`. npm 2.0.0 supports only `--version` and `serve --root ABS`.
+Run `astrograph --version` to print the installed version. The commands below are available from npm 2.4.0 on macOS and from a [current source build](development.md). npm 2.1.0 includes `search`, `occurrences` and `follow-import`. npm 2.0.0 supports only `--version` and `serve --root ABS`.
 
-Astrograph 2.3.0 adds support for [Zig](zig.md) and [Rust declarations](rust-declarations.md).
+Astrograph 2.3.0 added support for [Zig](zig.md) and [Rust declarations](rust-declarations.md).
 Rust covers file-level functions, structs, enums and direct inherent methods for
 simple type names with optional generic arguments. Zig covers file-level functions,
 direct const-bound struct/union/enum types and direct methods. Owners distinguish
@@ -24,7 +24,7 @@ excluded. These operations identify declarations only. They do not resolve calls
 | `astrograph trace-call-path SOURCE TARGET` | Trace a shortest verified JS/TS call path between function symbol IDs. |
 | `astrograph compare-call-chain PATH ENTRY` | Compare one verified same-file, relative-import or local workspace export call chain between committed `HEAD` and current bytes, reporting exact added, removed and unambiguous redirected links. |
 | `astrograph changed-symbols PATH` | Compare supported TypeScript and Python functions and direct Python methods in one tracked file between committed `HEAD` and current bytes. Reports exact versioned declaration evidence and bounded omissions. |
-| `astrograph find-references PATH NAME` | Find verified identifier uses of a current named JS/TS function and directly resolved relative named imports. |
+| `astrograph find-references PATH NAME` | Find verified identifier uses of a current named JS/TS function including direct imports and uses through one explicit relative named TypeScript re-export. |
 | `astrograph find-module-importers PATH` | Find bounded direct ESM named import statements resolving relatively or through a verified local workspace export to the current checkout-relative module at `PATH`, including unused bindings and exact import/manifest evidence. |
 | `astrograph outline-file PATH` | Browse declarations in a known JS/TS, C#, Python, Zig or Rust file. |
 | `astrograph outline-directory PATH` | Browse declarations under a directory. Use `.` for the checkout root. |
@@ -131,7 +131,12 @@ literal installed local workspace export also includes exact manifest
 Coverage is `supported_subset` or `partial`, never a claim about all runtime
 uses. `skipped_files`, `unresolved_import_files`, `coverage_reason` and
 `references_omitted` explain incomplete evidence. Unsupported or ambiguous
-selections fail explicitly. Reexports, default/namespace imports, external
+selections fail explicitly. Starting in 2.4.0, a use through one verified explicit
+relative named TypeScript re-export includes the forwarding statement in
+`reexport`. When coverage is partial, check `next_step`. For example, use
+`astrograph search hook --include 'shared/**/*.ts'` to locate additional
+candidates and inspect their bindings. An empty partial result cannot rule out uses.
+Star exports, longer re-export chains, default/namespace imports, external
 package and CommonJS resolution are outside this subset. The query inherits the hierarchy's
 source, AST and import-analysis limits. At most 1000 complete rows are returned
 in path and byte order. The default response budget is 16,384 bytes, with a
@@ -250,9 +255,12 @@ while walking upstream. Each caller retains one shortest complete route.
 
 Every hop includes exact current caller declaration, call site and destination
 declaration. A hop through a verified literal installed local workspace export
-also includes exact `package_export` manifest evidence. Scope is the same
-supported JS/TS named functions, direct identifier calls, immutable aliases,
-direct relative named imports and verified workspace exports as call paths.
+also includes exact `package_export` manifest evidence. Impact supports JS/TS
+named functions, direct identifier calls, immutable aliases, direct relative
+named imports and verified workspace exports. It also follows one explicit
+relative named TypeScript re-export and includes both `import` and `reexport`
+evidence on that hop. Passing a function as a callback can produce a reference
+without establishing a call.
 Unsupported or unavailable relationships make coverage `partial`. A complete
 bounded search reports `supported_subset`, including an empty caller list.
 Shared analysis bounds apply once per request. Source evidence is limited to

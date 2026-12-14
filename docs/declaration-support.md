@@ -1,4 +1,4 @@
-# Declaration support in Astrograph 2.3.0
+# Declaration support in Astrograph 2.4.0
 
 Use [Zig](zig.md) or [Rust](rust-declarations.md) for command examples. The same operations work across the rows below. Start with `astrograph search Calculate --mode declarations`, inspect `source_coverage` and `hits_omitted`, then use `outline-file` for ownership. A name can occur twice in one file. Use the returned path and span to distinguish the matches. In MCP, obtain a selection and call `read_selected` in the same session. If stale, search again before citing the edited source.
 
