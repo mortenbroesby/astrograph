@@ -140,6 +140,8 @@ These rows preserve the evidence that informs the active priority view. A stoppe
 
 ## Delivery and recovery · [#167](https://github.com/mortenbroesby/astrograph/issues/167)
 
+- [ ] [Archive historical task contracts](../openspec/changes/archive-task-contracts/proposal.md) while preserving active work, receipt checks and benchmark replay.
+
 - [x] [Deliver the outcome-driven harness epic](../openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md). All 41 checks closed under the [owner-approved exception for 3.3](../openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md#owner-exception-for-33). The original independent review and fresh public replay support the historical stop. [Private replay remains open](#focused-trial-raw-verification).
 
 The [controller workflow archive](../openspec/changes/archive/2026-12-01-improve-controller-workflow/tasks.md) records the findings from the November 28–December 1 session review and the paired delivery fixtures. The qualification replay integrated in [#376](https://github.com/mortenbroesby/astrograph/pull/376) with the stopped result recorded and measurement blocked. Worker preflight integrated in [#378](https://github.com/mortenbroesby/astrograph/pull/378). Exact write scopes and acceptance pins integrated in [#380](https://github.com/mortenbroesby/astrograph/pull/380). Read-only eligibility and resume diagnostics integrated in [#383](https://github.com/mortenbroesby/astrograph/pull/383).
