@@ -113,7 +113,9 @@ class VerifiedCallImpactTests(unittest.TestCase):
     def cli(self, root, target, **options):
         command = [self.binary, 'find-call-impact', target, '--root', root]
         for key, value in options.items():
-            command += ['--' + key.replace('_', '-'), str(value)]
+            command.append('--' + key.replace('_', '-'))
+            if value is not True:
+                command.append(str(value))
         raw = subprocess.check_output(command, timeout=20)
         if 'max_result_bytes' in options:
             self.assertLessEqual(len(raw.rstrip(b'\n')), options['max_result_bytes'])
@@ -170,6 +172,8 @@ class VerifiedCallImpactTests(unittest.TestCase):
                 value = self.impact(server, root, target)
                 self.assertEqual([r['caller_id'] for r in value['callers']],
                     ['src/checkout.ts::checkout#function', 'src/dispatch.ts::dispatch#function'])
+                retry = self.impact(server, root, target, unlimited_ast_visits=True)
+                self.assertEqual(retry['callers'], value['callers'])
                 checkout = b'function checkout() {\n    if (false) dispatch();\n    return pay();\n}'
                 direct = ('src/checkout.ts', checkout, b'pay()', f'src/{peer}.ts',
                           b'function charge() { return 7; }')
@@ -229,6 +233,14 @@ class VerifiedCallImpactTests(unittest.TestCase):
                         self.assertIn('--include', value['next_step'])
                         self.assertIn('inspect', value['next_step'].lower())
                         self.assertIn('max_result_bytes', value['next_step'])
+            options = dict(repo=str(self.left), symbol_id=target, unlimited_ast_visits=True)
+            unlimited = server.result('find_call_impact', options)
+            budget = encoded(unlimited) - 1
+            limited = server.result('find_call_impact', options | dict(max_result_bytes=budget))
+            self.assertLessEqual(encoded(limited), budget)
+            partial = json.loads(limited['content'][0]['text'])
+            self.assertEqual(partial['coverage'], 'partial')
+            self.assertEqual(partial['callers'], full_value['callers'][:1])
             (self.left / 'bad.ts').write_bytes(b'\xff')
             value = self.impact(server, self.left, target)
             self.assertEqual(value['coverage'], 'partial')
@@ -253,6 +265,23 @@ class VerifiedCallImpactTests(unittest.TestCase):
             self.assertIn('256 KiB', value['reason'])
             row, = value['callers']
             self.check_route(row, self.left, [('main.ts', middle, b'end()', 'main.ts', end)])
+
+    def test_unlimited_visit_policy_is_per_request(self):
+        (self.left / 'main.ts').write_text('function end() {}\n')
+        target = 'main.ts::end#function'
+        with Stdio(self.binary, self.left) as server:
+            base = dict(repo=str(self.left), symbol_id=target)
+            unlimited = self.impact(server, self.left, target, unlimited_ast_visits=True)
+            bounded = self.impact(server, self.left, target)
+            self.assertEqual(bounded, server.call('find_call_impact', base | dict(unlimited_ast_visits=False)))
+            self.assertTrue(any('unlimited AST visits' in limit for limit in unlimited['limits']))
+            self.assertTrue(any('4 million AST visits' in limit for limit in bounded['limits']))
+            for invalid in ('true', 1, None):
+                with self.assertRaises(ValueError):
+                    server.call('find_call_impact', base | dict(unlimited_ast_visits=invalid))
+            for policy in (False, True):
+                minimal = server.call('find_call_impact', base | dict(unlimited_ast_visits=policy, max_result_bytes=320))
+                self.assertIs(minimal['unlimited_ast_visits'], policy)
 
     def test_invalid_arguments_and_recovery(self):
         (self.left / 'main.ts').write_text('function end() {}\nfunction start() { unknown(); }\n')

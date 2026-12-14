@@ -249,6 +249,13 @@ path evidence cannot fit, `budget_truncated` is true and the result is
 MCP `find_call_impact` takes `repo`, `symbol_id`, optional `max_depth` (1–2,
 default 2), and optional `max_result_bytes` (minimum 320, default 16384, hard
 maximum 1 MiB). Both adapters share the live hierarchy analyzer and snapshots.
+
+If the result reports AST visit exhaustion, retry with
+`astrograph find-call-impact 'src/pay.ts::charge#function' --unlimited-ast-visits`
+or set MCP `unlimited_ast_visits` to `true`. This removes the four million visit
+cap for one request and can increase CPU time. Omission or `false` keeps the
+default. File, byte, edge, resolution, depth and response limits still apply.
+
 The target is excluded from its own impact, including cycles. Callers appear in
 breadth-first order. Ties follow caller path, declaration span and call offset
 while walking upstream. Each caller retains one shortest complete route.

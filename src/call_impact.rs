@@ -4,20 +4,18 @@ use super::*;
 #[path = "change_impact.rs"]
 pub(crate) mod change_impact;
 
-const IMPACT_LIMITS: &[&str] = &[
-    "Supported JS/TS named functions, direct identifier calls, immutable aliases, direct relative named imports, one explicit relative TypeScript named re-export and verified literal local workspace exports; no runtime execution proof",
-    "One shortest route per caller, excluding the target; depth 1–2 (default 2); breadth-first order, ties by caller path, declaration span and call offset while walking upstream",
-    "Shared hierarchy bounds: 512 KiB per file, 2000 eligible files, 16 MiB source, 4 million AST visits, 16384 candidate edges, 1 MiB labels, 16 importer config directories, 32768 import directory entries, 64 workspace export lookups",
-    "256 KiB combined route source evidence; default 16384 serialized bytes, hard maximum 1 MiB including MCP escaping; limits omit whole routes",
-    "Exact live snapshots reused per request and rechecked before publication; unsupported or unavailable relationships make coverage partial",
-];
-
 pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, String> {
     let object = args.as_object().ok_or("expected arguments object")?;
-    if object
-        .keys()
-        .any(|k| !["repo", "symbol_id", "max_depth", "max_result_bytes"].contains(&k.as_str()))
-    {
+    if object.keys().any(|k| {
+        ![
+            "repo",
+            "symbol_id",
+            "max_depth",
+            "max_result_bytes",
+            "unlimited_ast_visits",
+        ]
+        .contains(&k.as_str())
+    }) {
         return Err("unknown call impact argument".into());
     }
     let repo = args["repo"]
@@ -40,6 +38,11 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         })
         .transpose()?
         .unwrap_or(2) as usize;
+    let unlimited = args
+        .get("unlimited_ast_visits")
+        .map(|v| v.as_bool().ok_or("unlimited_ast_visits must be a boolean"))
+        .transpose()?
+        .unwrap_or(false);
     let bytes = args
         .get("max_result_bytes")
         .map(|v| {
@@ -57,7 +60,7 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
     let mut value = empty(depth);
     if paths.len() > 2000 {
         partial(&mut value, "impact analysis exceeds 2000 eligible files");
-        return Ok(bound_impact(value, bytes, mcp));
+        return Ok(bound_impact(value, bytes, mcp, unlimited));
     }
     let unrepresentable = retain_json_paths(&mut paths);
     let mut query = Query {
@@ -68,6 +71,9 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         budget: ScanBudget::new(),
         bytes: 0,
     };
+    if unlimited {
+        query.budget.visits = None;
+    }
     query.budget.follow_packages = true;
     query.budget.continue_relative_after_package_cap = true;
     // Resolve the target before unrelated files can consume the shared budget.
@@ -106,12 +112,12 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         partial(&mut value, "source changed during impact lookup; retry");
     }
     value["skipped_non_utf8_paths"] = json!(unrepresentable);
-    Ok(bound_impact(value, bytes, mcp))
+    Ok(bound_impact(value, bytes, mcp, unlimited))
 }
 
 fn empty(depth: usize) -> Value {
     json!({"status":"complete", "coverage":"supported_subset", "max_depth":depth,
-        "callers":[], "limits":IMPACT_LIMITS})
+        "callers":[]})
 }
 
 fn partial(value: &mut Value, reason: &str) {
@@ -423,7 +429,21 @@ fn collect_routes<'a>(
     value
 }
 
-fn bound_impact(mut value: Value, budget: usize, mcp: bool) -> Value {
+fn bound_impact(mut value: Value, budget: usize, mcp: bool, unlimited: bool) -> Value {
+    let visits = if unlimited {
+        "unlimited AST visits"
+    } else {
+        "4 million AST visits"
+    };
+    value["limits"] = json!([
+        "Supported JS/TS named functions, direct identifier calls, immutable aliases, direct relative named imports, one explicit relative TypeScript named re-export and verified literal local workspace exports; no runtime execution proof",
+        "One shortest route per caller, excluding the target; depth 1–2 (default 2); breadth-first order, ties by caller path, declaration span and call offset while walking upstream",
+        format!(
+            "Shared hierarchy bounds: 512 KiB per file, 2000 eligible files, 16 MiB source, {visits}, 16384 candidate edges, 1 MiB labels, 16 importer config directories, 32768 import directory entries, 64 workspace export lookups"
+        ),
+        "256 KiB combined route source evidence; default 16384 serialized bytes, hard maximum 1 MiB including MCP escaping; limits omit whole routes",
+        "Exact live snapshots reused per request and rechecked before publication; unsupported or unavailable relationships make coverage partial",
+    ]);
     let render = |v: &Value| {
         if mcp {
             json!({"content":[{"type":"text","text":v.to_string()}]})
@@ -452,7 +472,8 @@ fn bound_impact(mut value: Value, budget: usize, mcp: bool) -> Value {
         // Minimal bounded envelope still explicitly reports omitted routes.
         return render(
             &json!({"status":"incomplete", "coverage":"partial", "callers":[], "budget_truncated":true,
-            "reason":"impact routes exceed result budget", "next_step":crate::semantic_references::BUDGET_GUIDANCE}),
+            "reason":"impact routes exceed result budget", "next_step":crate::semantic_references::BUDGET_GUIDANCE,
+            "unlimited_ast_visits":unlimited}),
         );
     }
     let mut prefix = Vec::new();

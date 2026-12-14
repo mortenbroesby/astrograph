@@ -309,6 +309,7 @@ def check_contract(binary):
             "repo": {"type": "string", "minLength": 1, "maxLength": 4096},
             "symbol_id": {"type": "string", "minLength": 1, "maxLength": 1024,
                           "description": "relative/path::name#function"},
+            "unlimited_ast_visits": {"type": "boolean", "default": False, "description": "Remove the AST visit limit for this request; this can increase work. Other limits still apply."},
             "max_depth": {"type": "integer", "minimum": 1, "maximum": 2, "default": 2},
             "max_result_bytes": {"type": "integer", "minimum": 320,
                                  "maximum": 4294967295, "default": 16384},

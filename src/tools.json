@@ -489,6 +489,7 @@
           "minLength": 1,
           "maxLength": 4096
         },
+        "unlimited_ast_visits": {"type": "boolean", "default": false, "description": "Remove the AST visit limit for this request; this can increase work. Other limits still apply."},
         "max_depth": {
           "type": "integer",
           "minimum": 1,
