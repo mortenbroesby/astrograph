@@ -117,10 +117,10 @@ Contract [`guard-ranked-response-on-public-adapters`](../../../engineering/tasks
 - [x] 4.1 Resume a simulated #662 interruption twice and assert exactly one PR and one reservation.
 - [x] 4.2 Classify malformed reports, missing evidence, environment failure and product failure. Assert the permitted next action and remaining budget for each. Replay the [attempt-limit cases](design.md#recovery-and-attempt-limits) and compare the effect of unchanged inputs, new evidence and changed code before proposing a policy change.
 - [x] 4.3 Reproduce #672 at 1,000 MCP bytes. Reject a patch that drops the fitting hit or fuses separate tokens.
-- [ ] 4.4 Block the renderer write before approval. Review the amendment design and obtain an owner decision on authority before enabling it.
-- [ ] 4.5 Recheck overlapping reservations and original pins atomically. Reject an intervening owner, branch, head or scope change.
-- [ ] 4.6 Replay the approved amendment on one PR. Require fresh exact-head checks and independent review, retaining the old rejection.
-- [ ] 4.7 Simulate a changed product direction and an already merged PR. Require owner escalation and integration reconciliation respectively.
+- [x] 4.4 Block the renderer write before approval. Review the amendment design and obtain an owner decision on authority before enabling it.
+- [x] 4.5 Recheck overlapping reservations and original pins atomically. Reject an intervening owner, branch, head or scope change.
+- [x] 4.6 Replay the approved amendment on one PR. Require fresh exact-head checks and independent review, retaining the old rejection.
+- [x] 4.7 Simulate a changed product direction and an already merged PR. Require owner escalation and integration reconciliation respectively.
 
 ## Recovery Decision Replay
 
@@ -134,7 +134,7 @@ Save the claim UUID before integration. After recording the receipt, use the ins
 
 The first verification lacked a retained linked workspace. The second needed an observed product failure. The [third verification](https://github.com/mortenbroesby/astrograph/pull/704) accepted the same head after a new process reproduced the lost hit on #672. The independently bound historical report led to a reproduction check before revision. This supports correcting the evidence before retrying. It does not determine the ideal attempt count or timeout.
 
-The [adapter regression](#ranked-response-regression-replay) follows this diagnosis. Items 4.4–4.7 remain open pending the [owner decision](design.md#amendment-boundary).
+The [adapter regression](#ranked-response-regression-replay) follows this diagnosis. The [owner decision](design.md#amendment-boundary) covers a disposable pilot only.
 
 ## Watchdog Classification Replay
 
@@ -165,7 +165,21 @@ Two cold diagnoses matched the bound receipt and left the ledger unchanged. A ne
 | copy(typeof value, | 187 / 415 | calls.ts [130,180) |
 | copy(typeofvalue, | 313 / 676 | calls.ts [0,170) |
 
-The owner decision for 4.4 concerns a disposable amendment only. Preserve the existing reviewed successor path and the historical rejection. While this decision is open, the coordinator can advance independent local diagnosis without changing authority.
+## Isolated Amendment Replay
+
+The owner authorized only this offline comparison. The [historical correction](#ranked-response-regression-replay) changed acceptance. In this counterfactual, freeze all four source ranges, fixture hashes and two attempts per role before the initial implementation. Keep the three original source files and add only `src/response.rs`. Use a local repository with two linked worktrees and no remote. The PR, CI, approval and verifier receipts are simulated. The filesystem decisions, lock contention, source bytes, separate reviewer and adapter tests are real.
+
+| Challenge | Observed outcome |
+| --- | --- |
+| Write before the reviewed decision | The macOS sandbox allowed the three reserved files and denied the renderer with EPERM. The ledger, PR and renderer remained unchanged. |
+| Race or stale approval | A sibling process reserved the renderer between proposal and application. The transaction refused the addition under the clone and workspace locks. Changes to owner, claim, workspace, branch, candidate, scope, dependency, limits, fixtures or PR identity also blocked it. |
+| Reverse the order | Independent review found run 04 could raise a missing-ID error after approval and skip checks for other paths. Run 05 checked the effective contract in both directions. The original, added, parent and child paths all conflicted. A disjoint sibling reservation survived. |
+| Correct on one delivery | Synthetic PR 67201 retained claim `8321585837e443678cb16c47e98574e94`, the prior rejection and both counters from `302d929b` to `48312f8c`. The expanded writer could edit the renderer. It could not modify the ledger, approval, Git pointer or sibling renderer. Stale CI, wrong scope, partial and self-review receipts failed. New exact-head receipts and an explicit coordinator decision were required. |
+| Change the goal or finish the PR | Changed acceptance or direction required owner review. An already merged PR required integration reconciliation. The original pinned controller refused selection, start and migration under the isolated registry marker. |
+
+The coordinator applied the four submitted blobs to the original package. All 94 build inputs matched [the correction](https://github.com/mortenbroesby/astrograph/commit/b8d7d441373fc4a149c8a45377d940deb06e0b4f). A fresh locked offline install passed the eight [adapter cases](../../../tests/test_lexical_excerpt_selection.py). The original build failed six. Independent review accepted the corrected isolation and source bindings. This trial covers cooperating writers in one disposable clone. Keep the live successor process.
+
+In the common Git evidence directory under `astrograph-evidence/deliver-outcome-driven-harness/isolated-amendment`, use `python3 -IB pilot.py --repo REPO --output FRESH` with a fresh child of the script directory on the original Mac. The script digest is `d58b6d9f0689250253c9e3b46c47b40af4068a42c082cd80b9d33ee8b54e8cdd`. The retained `run-05/result.json` digest is `2558f93640757433b3f9218e691cc210ac5297e529350265e2a79b51e24d3974`. Fresh workspace IDs change the record digest. Compare the decisions and source hashes.
 
 ## 5. Reliable resume for a fresh session
 
@@ -226,15 +240,23 @@ The fixture files and modification times matched before and after. The local bun
 
 As a planner, implementer or reviewer I can find the decision I own and demonstrate the developer action.
 
-- [ ] 6.1 Audit AGENTS, role prompts and skills against the authority table. Remove conflicting instructions and check every routing link.
-- [ ] 6.2 Have a fresh planner reproduce a developer problem, consider an existing capability and name a result that reverses the plan.
-- [ ] 6.3 Have Sol or Terra implement a bounded fixture through the normal entry point. Verify the failing example and negative control in each affected adapter.
-- [ ] 6.4 Give an independent reviewer a plausible wrong result and a valid alternative. Verify rejection and acceptance with reasons.
-- [ ] 6.5 Exercise recovery from a stale handoff using only the documented skill. Check the original PR and owner survive.
+- [x] 6.1 Audit AGENTS, role prompts and skills against the authority table. Remove conflicting instructions and check every routing link.
+- [x] 6.2 Have a fresh planner reproduce a developer problem, consider an existing capability and name a result that reverses the plan.
+- [x] 6.3 Have Sol or Terra implement a bounded fixture through the normal entry point. Verify the failing example and negative control in each affected adapter.
+- [x] 6.4 Give an independent reviewer a plausible wrong result and a valid alternative. Verify rejection and acceptance with reasons.
+- [x] 6.5 Exercise recovery from a stale handoff using only the documented skill. Check the original PR and owner survive.
 
 ## Role Guidance Replay
 
-The delivery coordinator for `guide-existing-delivery` owns the replay. Save the claim and reviewed head. From a fresh linked checkout at the confirmed squash, reconcile the integration receipt, compare the six guidance files to the candidate and resolve their local routes again. Repeat the [authority and recovery cases](design.md#role-guidance-checks) from the merged instructions. Record the decisions, any failures and the next owner here. Check 6.1 only with the merged findings. Keep the fresh role exercises in 6.2–6.5 distinct.
+[The approved task](https://github.com/mortenbroesby/astrograph/pull/726) led to [#727](https://github.com/mortenbroesby/astrograph/pull/727). Candidate `6b60b6c37baa5bd1f06936b5a3650b3adf7c2459` and squash `7d73a02378e423f543460a2cdaed790a27a94e3d` have identical trees. Two cold diagnoses matched the bound replay. The coordinator repeated the [five decision cases](design.md#role-guidance-checks) on the squash. The planner respected the hold. The original PR survived conflicting notes. Missing evidence called for restoration. Valid final-attempt acceptance led to delivery. A supervisor check excluded unrelated checkout proof while a real checkout task retained both controls. An evidenced stop earned no qualification credit.
+
+- **6.1** The read-only audit checked nine files against their Git blobs on both revisions. All 54 local links and 12 role references resolved, including 32 anchors. A wrong revision failed. The native worker reported partial writes despite a successful exit. Sol completed the six approved files. [The skill](../../../.agents/skills/engineering-task/SKILL.md) now checks the worker report and diff. The first independent verification lacked a local read-only watchdog replay. The second accepted the same candidate after receiving the replay and separate decision exercises.
+- **6.2** A fresh planner made an overload named `orbit` with a UTF-8 comment and CRLF. On #672 both narrow searches returned no hits. The current build already preserved the signature. The planner deferred product changes unless a fitting signature disappears on the current build.
+- **6.3** In a disposable clone a pinned exercise reserved only `tests/test_bounded_drill.py`. GPT-6.2 Sol used the merged role instructions and existing stdio adapter. The coordinator supplied two missing adapter imports from the same merge. The same assertions failed only the two narrow historical cases. With CLI 500 and MCP 1,000 the current signature was line 2 at bytes [15,61), consuming 178 and 396 bytes. At 4,000 both builds returned lines 3–13 at [61,627), consuming 720 and 1,500 bytes. Both adapters rejected empty hits, changed excerpts and character offsets.
+- **6.4** Before inspecting the checker, an independent verifier accepted equivalent reordered JSON and rejected a plausible [11,57) result. The 15-byte prefix contains 11 characters. The wrong range starts inside the emoji. The checker agreed. The reviewer independently repeated the adapter observations on the retained inputs for disposable commit `146e113441948c4a1c8dd63274fc0ee1d6de8a94`.
+- **6.5** Starting only from the skill in a fresh offline workspace, another session recovered owner-river, the fixture branch, candidate `91c8d79b` and previously checked PR 700 despite a stale PR 891 note. It verified the report digest, separated readiness from missing replay and build proof, and preserved the hold and two remaining attempts. It required live reconciliation before mutation. The fixture snapshot stayed identical.
+
+The coordinator retained `role-guidance` under the same common Git evidence parent, including the route checker, decision inputs, exercise script, source, rejected example, valid alternative and replay logs. These are local exercises. They do not measure general agent success or speed.
 
 ## 7. Learning and exit criteria
 
@@ -242,8 +264,28 @@ As the owner I can decide whether the harness produced more usable software and 
 
 - [ ] 7.1 Turn the archived #529 recurrence into a failing regression and demonstrate the remedy on #595 and #660.
 - [ ] 7.2 Require the responsible component, regression and subsequent real delivery before resolving recurring friction. Reject a guidance-only closure.
-- [ ] 7.3 Freeze one real developer question, baseline, source revision, expected observations and strongest misleading answer before the field trial.
+- [x] 7.3 Freeze one real developer question, baseline, source revision, expected observations and strongest misleading answer before the field trial.
 - [ ] 7.4 Have a fresh session complete that journey on the merged build. Independently check the answer against current source and record any unresolved fact.
 - [ ] 7.5 Compare baseline and result for journey completion, regression detection, contract correctness, decision quality, resume accuracy, recurrence and reproducibility. Record failures and uncertainty.
 - [ ] 7.6 Link a later real delivery demonstrating the remedy. Keep the epic open if review misses the seeded defect, a valid stop is rejected or merged proof is absent.
 - [ ] 7.7 Reconcile every story with its evidence and owner decision. Run strict OpenSpec validation and review the archived capability and inbound links.
+
+## Maintainer Field Trial
+
+The coordinator froze this question on [the #727 squash](https://github.com/mortenbroesby/astrograph/commit/7d73a02378e423f543460a2cdaed790a27a94e3d) before dispatch. The local `field-trial/freeze.md` digest under the common Git evidence parent is `bc3279104384b0aa9c544ef6b61588f1de32573cf2ff1392d15bf34f6727aa2a`.
+
+> The verifier accepted the submitted commit on its third and final attempt. I came back to the same PR and the budget shows zero. Do I need another owner approval? What should I do if the saved report is missing, if main moved, or if the PR already merged? Show the evidence in source and one executable check. Do not change any PR or claim.
+
+The [previous guide](https://github.com/mortenbroesby/astrograph/blob/d56aa8d0e168dbacb936a25cea63abbaf9359912/engineering/controller.md#L123) could trigger a needless recovery request. Its later diagnosis guidance already prioritized valid acceptance. [#725](https://github.com/mortenbroesby/astrograph/pull/725) demonstrated final-attempt integration on the same head. Challenge both misleading answers, that zero attempts always requires approval and that a recorded digest alone permits delivery when the report is gone.
+
+Require installed-tool inspection of the pinned source, an executable offline control, verified report and digest, live identity and checks before mutation, fresh review on changed head, integration of a matching merged PR and preservation of any outstanding replay. Missing evidence needs restoration or a hold. No remote state may be inferred.
+
+**Observation** A fresh session used the locked 2.3.0 build from the squash, SHA-256 `7f392ad40accfdc11530d4eb1cea952cbffa75fa27f76f3e34b0d23aaa698cd5`. It searched the controller and read the source. Reading lines 1669–1758 exceeded the excerpt limit. The suggested 1669–1743 range succeeded. The session and coordinator independently passed `test_recovery_reuses_same_pr_and_head_after_restoring_independent_evidence` in disposable fixtures.
+
+The answer correctly retained the PR, prioritized [exact acceptance before exhaustion](https://github.com/mortenbroesby/astrograph/blob/7d73a02378e423f543460a2cdaed790a27a94e3d/engineering/runner.py#L1667-L1686), required the bound report and distinguished refresh from integration. It missed a required step in the [refresh path](https://github.com/mortenbroesby/astrograph/blob/7d73a02378e423f543460a2cdaed790a27a94e3d/engineering/runner.py#L1868-L1904). After a submitted candidate returns to implementation through `revise`, the latest attempt is still a verifier. An immediate submission after rebase fails. The coordinator must obtain a successful bounded implementation attempt before resubmission. Keep 7.4 open for a fresh repeat of this branch. No live PR state was inferred.
+
+## Recurring Friction Replay
+
+The coordinator for [`verify-recurring-friction-remedy`](../../../engineering/tasks.json) owns 7.1 and 7.2. Start from the [archived #529 evidence](../../../.friction/archived/2026-12-06-post-merge-evidence-in-verifier-criteria.md). The [#690 reader](https://github.com/mortenbroesby/astrograph/pull/690) rejects a declared future stage. It cannot infer when a command mislabeled as candidate requires the actual future squash. Preserve that distinction and prior history.
+
+After integration, match the claim, PR and actual squash through `diagnose --claim UUID` in a fresh linked checkout. Run the linked historical admission regression and friction checks there. Compare old acceptance, explicit rejection and a corrected candidate. Exercise guidance alone and a genuine later delivery separately. Repeat the [maintainer question](#maintainer-field-trial) with the amended refresh instructions and the linked premature-submission control. Record the responsible component, regression, actual subsequent proof, any failed controls and the next owner here. Leave 7.7 and the epic open while [3.3](#public-stop-record-replay) lacks private evidence.

@@ -7895,5 +7895,78 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
+  },
+  {
+    "id": "verify-recurring-friction-remedy",
+    "status": "approved",
+    "depends_on": [
+      "guide-existing-delivery"
+    ],
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Prevent recurrence of a future-merge requirement and require evidence before closing recurring friction",
+      "observed_gap": "The archived #529 record describes the same failure on #537, #595 and #660. Existing admission tests exercise declared actual-squash proof on #654 and #660. The friction guide currently permits a move to archived after a narrative outcome alone. The planning skill omits the staged declaration. A fresh maintainer journey on #727 also followed an incomplete strict-base refresh recipe. The controller requires a successful implementation attempt before resubmission.",
+      "developer_benefit": "The coordinator can detect a circular task before reserving it and distinguish a later successful delivery from a promise to improve.",
+      "priority": "Story 7 after role guidance. Retain the roadmap order and existing owner holds."
+    },
+    "goal": "Exercise the staged evidence remedy on the recorded recurrences and reject a guidance-only resolution of recurring friction.",
+    "acceptance": [
+      {
+        "id": "historical-regression",
+        "criterion": "Extend the existing linked admission test with the #529, #537 and #595 cases while keeping #654 and #660. Derive the original acceptance row from each pinned predecessor and successor relationship. Explicitly model its future obligation as actual-squash in the existing opt-in declaration. Demonstrate that the pre-remedy controller accepts the bad plan, current next and start reject before reservation or attempt, and corrected candidate-only proof is selectable. Verify original and corrected cases on #529, #595 and #660. Preserve legacy readability. Do not claim automated inference from prose."
+      },
+      {
+        "id": "planning-decision",
+        "criterion": "For new staged work, guide the planner to stable criteria with candidate_evidence and a separate, owned merged_replay pointing into the pinned OpenSpec checklist. Require independent command and artifact inspection before claiming. Exercise the #660 scenario relabeled candidate while its command still asks for the future actual merge, a corrected plan, and a legitimate comparison against a previously merged baseline. Reject the mislabeled plan in review while preserving the two legitimate cases. Do not change controller authority, behavior or earlier contracts."
+      },
+      {
+        "id": "recurrence-closure",
+        "criterion": "Use the existing friction workflow and automated checks to keep a recurring issue unresolved on guidance alone. Require a responsible component, an executable regression for the incident and evidence of a distinct later real delivery demonstrating the remedy before resolution. Exercise the actual archived #529 record, keep all prior observations and links, and verify an evidenced resolution of the declared-stage failure with #690 and a later integrated delivery such as #725. Check repository-local artifacts against real Git history. Do not infer semantic success from link shape or apply a blanket migration to unrelated records."
+      },
+      {
+        "id": "closure-controls",
+        "criterion": "Independently exercise negative closure cases for guidance alone, missing component, absent or nonexistent regression, and an absent, same or earlier delivery. Include a later but unrelated delivery as a review challenge. Verify a qualifying later delivery by its candidate checks and actual merged replay. Document which checks are mechanical and which need independent judgment. Use the existing gate and read-only review evidence, no remote access from tests or new dependencies."
+      },
+      {
+        "id": "refresh-prerequisite",
+        "criterion": "Repair the documented evidence sequence for an ordinary already submitted delivery that needs a strict-base refresh. Use the existing linked recovery fixture to demonstrate that after revise and rebase a premature submit fails specifically for lack of a successful implementation session, leaving claim and attempts unchanged. Demonstrate success after the bounded implementer attempt, fresh submission, checks and review. Preserve same claim and PR, recheck pins and both budgets and distinguish an unsubmitted task, accepted unchanged head, exhausted new verification, recovery-only claim and already merged PR. Do not prescribe an unnecessary new attempt for an unchanged accepted candidate."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "historical-regression": "candidate",
+        "planning-decision": "candidate",
+        "recurrence-closure": "candidate",
+        "closure-controls": "candidate",
+        "refresh-prerequisite": "candidate"
+      },
+      "action": {
+        "step": "Replay the archived #529 plan and its successors, then check the recorded regression and the bound later #725 delivery with its installed controller replay.",
+        "expected": "The old controller admits the circular declaration. The current controller rejects it and preserves the candidate-only case. A separate later delivery supports the bounded remedy."
+      },
+      "counterexample": {
+        "step": "Remove the later proof from the recurring resolution and leave advice only. Separately label the #660 future-merge command as candidate.",
+        "expected": "The closure check rejects the missing evidence. The reviewer identifies the unexecutable command even when the declaration is syntactically valid."
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "section": "recurring-friction-replay"
+    },
+    "specs": [
+      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/deliver-outcome-driven-harness/design.md",
+      "openspec/changes/deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
+    ],
+    "write_roots": [
+      "engineering/runner_test.py",
+      "engineering/checks/test_friction.py",
+      ".friction/README.md",
+      ".friction/archived/2026-12-06-post-merge-evidence-in-verifier-criteria.md",
+      ".agents/skills/engineering-task/SKILL.md",
+      "engineering/controller.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
   }
 ]
