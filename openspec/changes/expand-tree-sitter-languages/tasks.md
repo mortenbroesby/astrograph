@@ -37,3 +37,7 @@ See [installed evidence and remaining work](../../../engineering/backlog/458.md#
 - [ ] D.5 Compare installed and compressed size, clean build time, cold start, peak memory, parse counts and cold, warm and edited latency against the tolerances. Separate CLI startup from persistent MCP. Record the grammar supplier decision.
 - [x] D.6 Have an independent contributor exercise another language as a test-only registration. Record files changed, common code edits required and the first failed capability. Reassess the shared walker if reuse is unproven.
 - [ ] D.7 Publish the supported operation matrix, exclusions, contributor instructions and rollback evidence. Recheck installed merged builds and link independent reviews and merged evidence from [#458](../../../engineering/backlog/458.md). Archive after verified completion.
+
+## Offline native replay
+
+- [ ] Astra will replay the installed merge of `qualify-offline-native-declarations` with networking denied, fresh caches and invalid grammar lookalikes. Check exact CLI and MCP source for all linked grammars, malformed input, preparation and reuse. Link both hosted architecture receipts, installed digest and result from [#458](../../../engineering/backlog/458.md#production-language-expansion) before closing D.3.
