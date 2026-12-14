@@ -2,6 +2,54 @@
 use super::*;
 use crate::local_import::use_site::nodes;
 
+// Two spellings can denote the same public name. Reject collisions on
+// both sides of a named forwarding clause, including destructured bindings.
+pub(super) fn conflicts<'a>(
+    root: tree_sitter::Node<'_>,
+    source: &'a str,
+) -> HashSet<std::borrow::Cow<'a, str>> {
+    use crate::local_import::use_site::{identifier_name, pattern_leaves};
+    let mut seen = HashSet::new();
+    let mut ambiguous = HashSet::new();
+    let mut record = |node: tree_sitter::Node<'_>| {
+        if let Some(name) = identifier_name(&source[node.byte_range()])
+            && !seen.insert(name.clone())
+        {
+            ambiguous.insert(name);
+        }
+    };
+    for stmt in root.named_children(&mut root.walk()) {
+        if stmt.kind() != "export_statement"
+            || analysis::token(stmt, "default")
+            || analysis::token(stmt, "type")
+        {
+            continue;
+        }
+        if let Some(decl) = stmt.child_by_field_name("declaration") {
+            if let Some(name) = decl.child_by_field_name("name") {
+                record(name);
+            } else {
+                for child in decl.named_children(&mut decl.walk()) {
+                    if let Some(name) = child.child_by_field_name("name") {
+                        pattern_leaves(name).for_each(&mut record);
+                    }
+                }
+            }
+        } else {
+            for item in nodes(stmt).filter(|n| n.kind() == "export_specifier") {
+                if !analysis::token(item, "type")
+                    && let Some(alias) = item
+                        .child_by_field_name("alias")
+                        .or_else(|| item.child_by_field_name("name"))
+                {
+                    record(alias);
+                }
+            }
+        }
+    }
+    ambiguous
+}
+
 pub(super) struct Hop {
     pub module: Rc<Path>,
     pub span: Span,
@@ -96,7 +144,8 @@ impl Hops {
                     continue;
                 };
                 for candidate in Self::candidates(base) {
-                    let Some(&module) = possible.get(candidate.as_path()) else {
+                    let module = candidate.as_path();
+                    if module != selected && !possible.contains(module) {
                         continue;
                     };
                     if module == importer {
@@ -111,7 +160,16 @@ impl Hops {
                             && let Some(token) = node.child_by_field_name("name")
                             && let Some(imported) = identifier_name(&source[token.byte_range()])
                         {
-                            demand.entry(module).or_default().insert(imported);
+                            if module == selected {
+                                // Keep the existing direct lookup ahead of optional
+                                // forwarding work. The normal scan checks this cached
+                                // decision and reports exhaustion in source order.
+                                if imported == selected_name {
+                                    let _ = budget.config_allows(root, importer);
+                                }
+                            } else if let Some(&key) = possible.get(module) {
+                                demand.entry(key).or_default().insert(imported);
+                            }
                         }
                     }
                 }
@@ -201,21 +259,7 @@ impl Hops {
                         // The forward resolver checks competing declarations across
                         // the module. Charge repeated names against the same budget.
                         budget.visit(source.len())?;
-                        // Raw specifier comparison in the forward resolver cannot
-                        // disambiguate a second spelling using Unicode escapes.
-                        if source.contains('\\')
-                            && nodes(tree.root_node())
-                                .filter(|n| n.kind() == "export_specifier")
-                                .filter_map(|n| {
-                                    n.child_by_field_name("alias")
-                                        .or_else(|| n.child_by_field_name("name"))
-                                })
-                                .map(|n| &source[n.byte_range()])
-                                .any(|raw| {
-                                    raw.contains('\\')
-                                        && local_import::use_site::identifier_name(raw).as_deref()
-                                            == Some(exported)
-                                })
+                        if conflicts(tree.root_node(), source).contains(exported)
                             || !budget.config_allows(root, module)?
                         {
                             unresolved = Some("ambiguous or unsupported named re-export");

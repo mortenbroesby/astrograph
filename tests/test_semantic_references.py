@@ -346,6 +346,14 @@ class SemanticReferencesTests(unittest.TestCase):
             self.assertEqual(value['coverage'], 'partial')
             self.assertIn('configuration budget', value['coverage_reason'])
 
+            (root / 'direct.ts').write_text("import { hook } from './hook'\nfunction direct() { hook() }")
+            mixed = server.call('find_references', dict(repo=str(root), symbol_id='hook.ts::hook#function'))
+            self.assertEqual(mixed, self.cli_refs('hook.ts', 'hook'))
+            self.assertEqual([row['site']['path'] for row in mixed['references']],
+                             [f'a{i:02}/f.ts' for i in range(15)] + ['direct.ts'])
+            self.assertEqual(mixed['coverage'], 'partial')
+            self.assertIn('--include', mixed['next_step'])
+
     def test_renamed_forwarder_tracks_live_bindings_on_both_adapters(self):
         target = 'hook.ts::hook#function'
         statement = b"export { hook as exposed } from './hook'"
@@ -423,8 +431,16 @@ class SemanticReferencesTests(unittest.TestCase):
                 self.assertEqual([r['path'][0]['call_site']['path'] for r in impact['callers']], expected)
 
             check(['consumer.ts'])
-            barrel.write_text(statement + r"export { other as \u0061lias } from './hook'")
-            check([])
+            for duplicate in (r"export { other as \u0061lias } from './hook'",
+                              r"export function \u0061lias() {}",
+                              r"export const \u0061lias = () => 1"):
+                barrel.write_text(statement + duplicate)
+                check([])
+                if 'function' in duplicate:
+                    self.assertEqual(self.cli_refs('index.server.ts', 'alias')['references'], [])
+                    peer = server.call('find_call_impact', dict(repo=str(root),
+                                       symbol_id='index.server.ts::alias#function'))
+                    self.assertEqual(peer['callers'], [])
             user.unlink()
             barrel.write_text(statement + consumer)
             check([])

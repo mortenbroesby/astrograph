@@ -103,6 +103,8 @@ impl PackageExportEvidence {
     }
 }
 
+const CONFIG_LIMIT: &str = "caller analysis exceeds importer configuration budget";
+
 struct ScanBudget {
     visits: usize,
     edges: usize,
@@ -146,7 +148,7 @@ impl ScanBudget {
         self.config_directories_left = self
             .config_directories_left
             .checked_sub(1)
-            .ok_or("caller analysis exceeds importer configuration budget")?;
+            .ok_or(CONFIG_LIMIT)?;
         let allowed = local_import::config_allows_lookup(root, importer);
         self.config_by_directory
             .insert(directory.to_owned(), allowed);
@@ -582,6 +584,12 @@ fn lookup_mode_with_budget(
                 files.insert(path.clone(), file);
             }
             Ok(None) => skipped.push(path.clone()),
+            // A new directory cannot be verified after exhaustion, but other
+            // files may still use already validated importer configurations.
+            Err(CONFIG_LIMIT) if references && path != target_path => {
+                hop_limit = Some(CONFIG_LIMIT);
+                skipped.push(path.clone());
+            }
             Err(reason) => budget.stopped = Some(reason),
         }
         if budget.stopped.is_some() {

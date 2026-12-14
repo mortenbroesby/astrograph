@@ -329,6 +329,15 @@ fn reference_token(node: Node<'_>, index: &BindingIndex<'_, '_>) -> bool {
         "identifier" | "shorthand_property_identifier" | "shorthand_property_identifier_pattern"
     ) && !index.is_declaration(node)
         && node.parent().is_some_and(|parent| {
+            if parent.kind() == "export_specifier" {
+                // A re-export names a binding in the other module. Only the
+                // original name in a local export can be a lexical read.
+                return parent.child_by_field_name("name") == Some(node)
+                    && parent
+                        .parent()
+                        .and_then(|clause| clause.parent())
+                        .is_some_and(|stmt| stmt.child_by_field_name("source").is_none());
+            }
             !matches!(
                 parent.kind(),
                 "import_specifier"
@@ -595,7 +604,16 @@ pub(super) fn analyze(
     let strict = module || has_directive(root_node, &source);
     let mut bindings = HashMap::new();
     let mut functions = Vec::new();
-    let mut unresolved_imports = 0;
+    let conflicts = if (reference_selection.is_some() || imports == ImportMode::Impact)
+        && tree_nodes
+            .iter()
+            .any(|node| node.kind() == "export_specifier")
+    {
+        super::reexports::conflicts(root_node, &source)
+    } else {
+        HashSet::new()
+    };
+    let mut unresolved_imports = usize::from(!conflicts.is_empty());
     let file_path: Rc<Path> = Rc::from(path);
     let source_file = SourceFile {
         root,
@@ -625,6 +643,7 @@ pub(super) fn analyze(
                     || (!written.contains(&node.id())
                         && !has_mapped_parameter(node, strict, &name, &source, &index, budget)?));
             let exported = supported
+                && !conflicts.contains(name.as_ref())
                 && node.parent().is_some_and(|parent| {
                     parent.kind() == "export_statement"
                         && !token(parent, "default")
