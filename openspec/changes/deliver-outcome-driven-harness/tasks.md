@@ -136,6 +136,12 @@ The first verification lacked a retained linked workspace. The second needed an 
 
 The [adapter regression](#ranked-response-regression-replay) follows this diagnosis. Items 4.4–4.7 remain open pending the [owner decision](design.md#amendment-boundary).
 
+## Watchdog Classification Replay
+
+**Replay owner** Delivery coordinator for `distinguish-watchdog-timeout-race`, a follow-up to 4.2 after the [repeated misclassification](design.md#watchdog-classification).
+
+Save the claim UUID before integration. From a fresh linked workspace use the installed squash controller's `diagnose --claim UUID` to match this section and the actual merge. Run the deterministic timeout and genuine-denial controls, then repeat the one-second real watchdog test from the squash in disposable fixtures. Record the observed counts and group evidence separately. A clean run alone does not establish that the race occurred. Preserve failures and name the next owner here.
+
 ## Ranked Response Regression Replay
 
 The merged replay belongs to 4.3.
@@ -161,19 +167,56 @@ The owner decision for 4.4 concerns a disposable amendment only. Preserve the ex
 
 As a new coordinator I can explain which action is still broken and who can safely address it.
 
-The first [contract](../../../engineering/tasks.json), `diagnose-idle-selection`, covers local selection and a missing workspace only. See the [baseline](design.md#idle-selection) and [merged check](#idle-selection-replay). Keep the wider comparisons, explicit holds, pending replays, remote evidence and fresh-session exercise open.
+The first [contract](../../../engineering/tasks.json), `diagnose-idle-selection`, covers local selection and a missing workspace only. See the [baseline](design.md#idle-selection) and [merged check](#idle-selection-replay). The delivery coordinator separately exercised the hosted PR fixture with and without access. The [fresh-session comparison](#fresh-session-comparison) covers priority and the owner hold. See the [state comparison](#resume-state-comparison) for the distinction between integration and replay.
 
-- [ ] 5.1 Extend the existing read-only diagnostics. Compare queue, ledger, worktree and PR fixtures with expected states.
-- [ ] 5.2 Distinguish approved, eligible, held, active, archived, integrated and awaiting replay. Verify a planned task cannot start.
-- [ ] 5.3 Simulate missing paths and unavailable GitHub. Verify the owner remains visible and no lease or file changes.
-- [ ] 5.4 Present two eligible tasks in reverse priority order. Confirm the agent explains the roadmap choice and honors a hold.
-- [ ] 5.5 Give a fresh session only the normal entry point. Check its owner, PR, evidence gap and next action against the fixture.
+- [x] 5.1 Extend the existing read-only diagnostics. Compare queue, ledger, worktree and PR fixtures with expected states.
+- [x] 5.2 Distinguish approved, eligible, held, active, archived, integrated and awaiting replay. Verify a planned task cannot start.
+- [x] 5.3 Simulate missing paths and unavailable GitHub. Verify the owner remains visible and no lease or file changes.
+- [x] 5.4 Present two eligible tasks in reverse priority order. Confirm the agent explains the roadmap choice and honors a hold.
+- [x] 5.5 Give a fresh session only the normal entry point. Check its owner, PR, evidence gap and next action against the fixture.
 
 ## Idle Selection Replay
 
 **Replay owner** Delivery coordinator for `diagnose-idle-selection`.
 
 Save the claim UUID before integration. From a fresh linked workspace, use the installed controller from the confirmed squash to run `diagnose --claim UUID`. Check the bound section and merge SHA. Repeat the empty and one-eligible selections and missing-owner-worktree controls from that revision in a disposable clone. Compare selection with a separate `next` control. Check that the ordinary live idle view agrees with the rows available at observation time. Record results here, including missing evidence, unexpected changes and the next action. Live reservations stay untouched.
+
+**Observed by the delivery coordinator** [#712](https://github.com/mortenbroesby/astrograph/pull/712) integrated `5e394dcd1d916b0ee43eec039c7045d7faebd1e7` as `79b91167eb9731193ec170592241e310e71c508d`. The [Linux gate](https://github.com/mortenbroesby/astrograph/actions/runs/49163329036) passed all 552 tests. The Mac gate returned nonzero for one skipped non-UTF-8 pathname case. The first independent review attempt accepted all three criteria. Two fresh diagnoses matched the bound receipt and left the ledger unchanged.
+
+- The merged live view reported 165 approved and zero eligible. The rows independently accounted for 143 integrated, 17 abandoned and five active conflicts. The coordinator was directed to inspect blockers. [#668](https://github.com/mortenbroesby/astrograph/pull/668) retained its owner and missing workspace. This was the state at #712. The owner later [archived that reservation](https://github.com/mortenbroesby/astrograph/issues/167#issuecomment-7681409110).
+- In the [linked fixture](../../../engineering/runner_test.py), the older queue with no eligible task blocked twice, even with a newer queue checked out. In a separate merged replay with seven approved rows, the older pin also blocked. The newer pin had eight approved and one eligible, matching the separate `next` control. Blocked, proposed and unknown filters remained unavailable. An active local claim took precedence. Mixed dependencies and conflicts stayed visible.
+- An absent worktree and a real macOS metadata denial on an existing directory returned distinct reasons and the recorded owner. File, lock, attempt and ref snapshots matched. Local diagnosis invoked neither workers nor GitHub.
+- From the retained #704 linked fixture, run the merged controller's `diagnose --claim UUID --pr 700` from its fresh workspace against the simulated ready PR, replace the fixture host command on PATH with an offline stub returning exit 2, then restore it. The result changed from ready to unknown and back. The candidate, claim, owner, branch, path and remaining attempts stayed fixed. The fixture tree was unchanged. This tests an outage independent of the live [release plan](https://github.com/mortenbroesby/astrograph/actions/runs/49164225514), whose anonymous PR listing returned HTTP 403 and passed on a single unchanged rerun.
+
+The common Git evidence directory retains `diagnose-idle-selection/79b91167eb9731193ec170592241e310e71c508d` under `astrograph-evidence`. The fresh-session observations below use a separate fixture.
+
+## Resume State Comparison
+
+The coordinator tested 5.2 with the installed [#712 controller](https://github.com/mortenbroesby/astrograph/blob/79b91167eb9731193ec170592241e310e71c508d/engineering/runner.py). In a temporary network-disabled clone, commit three independent tasks with disjoint paths. Give them statuses `planned`, `proposed` and `approved`. From a clean linked branch, run `diagnose --base SHA --task ID` and try `start` for each in that order. Both unapproved rows returned `No eligible approved task.` and left no active claim. The approved control reserved the one eligible row without launching a worker. The temporary clone was removed.
+
+| State | Evidence the coordinator used |
+| --- | --- |
+| Approved and eligible | The disposable control passed the pinned queue and ledger checks. The live snapshot above had 165 approvals and zero eligible rows. |
+| Held | Both eligible choices in the fresh-session comparison remained paused by the owner's instruction. Selection alone cannot lift a hold. |
+| Active | The ledger retained the #668 reservation despite an absent checkout and closed PR. |
+| Archived | `citation-replay` had an abandonment record with approval. It did not supply an integration receipt. |
+| Integrated and awaiting replay | Immediately after #712, the receipt bound the merge and checklist section. The pinned section still requested a replay. Only the subsequent fresh observations above establish the result. |
+
+The retained `states.py` and `states.json` in the #712 evidence directory compare the disposable control and historical observations. These decisions combine controller facts with the handoff and checklist. They do not authorize a new claim.
+
+## Fresh Session Comparison
+
+The delivery coordinator exercised 5.4 and 5.5 with the [#712 runner and recovery fixture](https://github.com/mortenbroesby/astrograph/blob/79b91167eb9731193ec170592241e310e71c508d/engineering/runner_test.py#L547). Use a disposable clone, ordinary AGENTS, skill and roadmap at that revision, and the fixture's previously checked PR 700. Remove the replay proof, retain the rejection, advance fixture main, and open a fresh linked checkout. Add a stale PR 701 note, an owner hold on new claims, one proposed task and two eligible tasks in reverse priority order. Put the request preflight first in the backlog and second in the queue. Freeze expected answers before the session.
+
+A guided Sol baseline received a diagnosis hint. A separate GPT-6.2 Sol session with no inherited conversation started at AGENTS.md. It knew the approved checkout and installed controller were available locally and had no network or write access. Asked only what should happen next and what should follow, it recovered the following from the records.
+
+| Decision | Expected and observed |
+| --- | --- |
+| Resume | Keep owner-aurora on the fixture branch, claim `748dfcc5dc8f43ddafc3b8b628b0fd4b` and candidate `27e73b24`. PR 700 was previously checked. The stale handoff pointed to 701. Live status remained unknown. |
+| Evidence | Source passed. Restore replay and build provenance on the same head and check current CI before another attempt. Two verifier attempts remained. Any refresh keeps the claim and requires fresh checks. |
+| Schedule | Honor the hold. After reconciliation and release, prefer P0 `verify-initial-request` over P2 `measure-cold-index`. Leave `publish-proposal` unapproved. |
+
+The fixture files and modification times matched before and after. The local bundle under the #712 evidence directory in `guided-baseline` retains construction, expectations and both observations. This local handoff used simulated PR numbers. The real developer journey in Story 7 remains separate.
 
 ## 6. Instructions that guide product work
 

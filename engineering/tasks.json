@@ -7027,6 +7027,66 @@
     "attempt_seconds": 1200
   },
   {
+    "id": "distinguish-watchdog-timeout-race",
+    "status": "approved",
+    "depends_on": [
+      "diagnose-idle-selection"
+    ],
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Report a confirmed watchdog timeout accurately before using it to reason about attempt limits",
+      "observed_gap": "[#710](https://github.com/mortenbroesby/astrograph/pull/710) at 640fc96bf49776b84b9c40f8f021db62d186b93c repeated the earlier #698 macOS gate discrepancy with unchanged runner and watchdog test bytes. Common Git evidence astrograph-evidence/deliver-outcome-driven-harness/watchdog-710/summary.md (SHA-256 d072160217cf8e303a82ffbe5cc781e3257af46f46f65e07fc858e5283db82ec) records five timeouts and one unavailable with EPERM at 1.001 seconds. A separate trace at 1.008 seconds observed wait timeout, competing group SIGKILL denied with EPERM, and the exact supervised child already reporting -SIGKILL. The disposable macOS follow-up on [#712](https://github.com/mortenbroesby/astrograph/pull/712) captured one of twelve runs with the same EPERM and child status. A non-delivering probe of the exact group first returned EPERM and then ESRCH after 1 ms. Retain the follow-up log identified by SHA-256 9134ed3c9c38af718efe7b58a65085474483f15b5e472036768c3b7bcdf8ceff with the history. This observation supports a bounded classification correction for the confirmed sequence.",
+      "developer_benefit": "A confirmed elapsed deadline leads to timeout guidance, while real launch and cleanup failures remain visible. The current evidence cannot determine a better max_attempts or attempt_seconds.",
+      "priority": "After the local idle selection slice. Scope is classification of a confirmed race within existing supervision. Attempt limits and any policy change remain owner decisions."
+    },
+    "goal": "Record an unsuccessful watchdog timeout only when the exact elapsed attempt and its process-group cleanup are both established.",
+    "acceptance": [
+      {
+        "id": "confirm-timeout-and-group-termination",
+        "criterion": "In a deterministic fixture exercising the actual execute_attempt path, have the supervised child's bounded wait raise TimeoutExpired at its recorded deadline, the existing SIGKILL against that child's recorded process group raise EPERM, and the same Popen child already report -SIGKILL. Probe only that exact group without delivering a signal. Accept immediate ESRCH or reproduce the observed transient probe EPERM followed by ESRCH after a short pause (1 ms in the observed fixture, at most 10 ms requested for the single recheck). Allow at most one recheck after the first probe's EPERM and require ESRCH by the last observation. The pre-fix controller records unavailable with EPERM for the sequence. The candidate records timeout as one unsuccessful attempt on the same recorded revision, role and process group. Limit the correction to this cleanup call, exact child result, reached cutoff and confirmed group absence."
+      },
+      {
+        "id": "preserve-denied-or-uncertain-cleanup",
+        "criterion": "Drive negative cases through execute_attempt. The strongest control gives the same TimeoutExpired, deadline, cleanup EPERM and exact reaped -SIGKILL child but the recorded group is still present or the final bounded probe cannot establish absence, including EPERM on both probes. Keep the original cleanup failure visible as unavailable. Also preserve failure when the supervised child is live, cannot be observed, exited normally or died from another signal, when the cutoff is unproven, or when group SIGKILL fails with an errno other than EPERM. A launch-time OSError and an interrupted wait with unsuccessful cleanup retain their established outcomes. Assert the exact group identifier on the existing SIGKILL and every non-delivering observation, and require no extra termination attempt or unbounded wait."
+      },
+      {
+        "id": "preserve-watchdog-and-attempt-accounting",
+        "criterion": "Keep test_watchdog_terminates_over_budget_process exercising the existing real supervised group and its original deadline and timeout assertion. Exercise existing successful group cleanup and the already-gone cleanup path, and retain interruption behavior when the cleanup succeeds. Keep max_attempts, attempt_seconds, preflight, signal delivery and target, process lifecycle, claim and approval checks, and recovery authority unchanged. Run the existing engineering gate and have the independent reviewer repeat the deterministic race and surviving or uncertain group control. Record the observed macOS failure scope without deriving an attempt limit recommendation or treating historical permission failures as confirmed timeouts."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "confirm-timeout-and-group-termination": "candidate",
+        "preserve-denied-or-uncertain-cleanup": "candidate",
+        "preserve-watchdog-and-attempt-accounting": "candidate"
+      },
+      "action": {
+        "step": "Run the actual execute_attempt fixture at a deterministic cutoff with TimeoutExpired, EPERM on the recorded group's cleanup and the exact child already reaped as -SIGKILL. Reproduce the macOS probe sequence EPERM then ESRCH after a 1 ms pause and the immediate ESRCH control. Repeat the existing unmodified real watchdog test in a disposable checkout.",
+        "expected": "The deterministic pre-fix attempt is unavailable. The candidate records timeout and retains the same single failed attempt, process-group target and budgets. The ordinary real watchdog still expires and retains its cleanup."
+      },
+      "counterexample": {
+        "step": "Repeat the precise timeout, EPERM and exact-child -SIGKILL fixture while the recorded group still exists or the last probe cannot establish its absence. Exercise persistent EPERM across the observation cutoff, a live or uncertain child, a launch denial and an interrupted wait.",
+        "expected": "The cleanup failure remains visible when termination is unproved. Launch and interrupt outcomes follow the existing paths. Only the exact supervised group's independently confirmed disappearance can complete the timeout correction."
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "section": "watchdog-classification-replay"
+    },
+    "specs": [
+      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/deliver-outcome-driven-harness/design.md",
+      "openspec/changes/deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
+    ],
+    "write_roots": [
+      "engineering/runner.py",
+      "engineering/runner_test.py",
+      "engineering/controller.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
+  },
+  {
     "id": "qualify-focused-typescript-tool-offer",
     "status": "superseded",
     "depends_on": [
