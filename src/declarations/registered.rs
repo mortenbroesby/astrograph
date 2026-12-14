@@ -277,9 +277,10 @@ pub(super) fn extract(source: &str, syntax: Dialect, collect: bool) -> Option<Ve
     let strategy = &super::catalogue::definition(syntax).strategy;
     let mut records = Vec::new();
     let mut valid = true;
+    let mut owners = javascript::Owners::default();
     registration.captures(root, source, |found| {
         let candidate = match strategy {
-            Strategy::Javascript => Some(javascript::candidate(&found, source)),
+            Strategy::Javascript => Some(javascript::candidate(&found, source, &mut owners)),
             Strategy::Csharp => Some(csharp::candidate(&found)),
             Strategy::Python => python::candidate(&found),
             Strategy::Walk(_) => unreachable!("walker handled above"),

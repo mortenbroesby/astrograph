@@ -500,6 +500,36 @@ fn interrupted_walk_cannot_publish_complete_records() {
 }
 
 #[test]
+fn escaped_javascript_owners_share_storage_through_outline_projection() {
+    let source = "// 梨\r\nclass \\u0043 { first() {} second() {} third() {} }\r\n";
+    for path in ["fixture.js", "fixture.jsx", "fixture.ts", "fixture.tsx"] {
+        let syntax = Dialect::from_declaration_path(std::path::Path::new(path)).unwrap();
+        let rows = crate::declarations::outline(source, syntax).unwrap();
+        assert_eq!(rows.len(), 4);
+        assert_eq!(rows[0].name, "C");
+        let parents = rows[1..]
+            .iter()
+            .map(|row| row.parent.as_deref().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(parents, ["C", "C", "C"]);
+        for parent in &parents[1..] {
+            assert!(
+                std::ptr::eq(parents[0], *parent),
+                "{path}: decoded owner copied per method"
+            );
+        }
+        for (row, name) in rows[1..].iter().zip(["first", "second", "third"]) {
+            assert_eq!(row.name, name);
+            assert_eq!(row.kind, "method");
+            assert_eq!(&source[row.span.clone()], format!("{name}() {{}}"));
+        }
+        let exact = extract(source, syntax, true).unwrap();
+        assert_eq!(exact.len(), 4);
+        assert!(exact.iter().all(|record| record.parent.is_none()));
+    }
+}
+
+#[test]
 fn javascript_candidates_keep_actual_types_and_raw_owners_with_outline_visibility() {
     let source = r#"type Alias = string; interface Shape {} enum Choice { One }
 class \u0043 { "quoted"() {} \u006d() {} }
@@ -507,8 +537,9 @@ class \u0043 { "quoted"() {} \u006d() {} }
     let registration = registration(Dialect::ts()).unwrap();
     let tree = parse_checked(registration, source, Some(Dialect::ts()), None).unwrap();
     let mut actual = Vec::new();
+    let mut owners = javascript::Owners::default();
     registration.captures(tree.root_node(), source, |found| {
-        let candidate = javascript::candidate(&found, source);
+        let candidate = javascript::candidate(&found, source, &mut owners);
         actual.push((
             source[candidate.symbol.name.clone()].to_owned(),
             candidate.symbol.kind,

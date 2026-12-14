@@ -1,5 +1,5 @@
 //! One original-byte check before any operation can publish a producer's evidence.
-use std::{borrow::Cow, ops::Range};
+use std::{borrow::Cow, ops::Range, rc::Rc};
 
 use super::{Declaration, engine::Symbol};
 
@@ -7,7 +7,7 @@ pub(super) struct Presentation {
     pub span: Range<usize>,
     // Only exceptional decoded names allocate; ordinary names borrow original bytes.
     pub name: Option<String>,
-    pub parent: Option<String>,
+    pub parent: Option<Rc<str>>,
 }
 
 pub(super) struct Candidate {
@@ -25,8 +25,30 @@ pub(super) struct Record<'s> {
 pub(crate) struct Outline<'s> {
     pub name: Cow<'s, str>,
     pub kind: &'static str,
-    pub parent: Option<Cow<'s, str>>,
+    pub parent: Option<Owner<'s>>,
     pub span: Range<usize>,
+}
+
+pub(crate) enum Owner<'s> {
+    Borrowed(&'s str),
+    Shared(Rc<str>),
+}
+
+impl std::ops::Deref for Owner<'_> {
+    type Target = str;
+
+    fn deref(&self) -> &str {
+        match self {
+            Self::Borrowed(value) => value,
+            Self::Shared(value) => value,
+        }
+    }
+}
+
+impl Owner<'_> {
+    pub fn into_owned(self) -> String {
+        self.to_string()
+    }
 }
 
 impl Candidate {
@@ -97,7 +119,7 @@ impl<'s> Record<'s> {
             parent: self.candidate.symbol.parent.map(|range| {
                 presentation
                     .parent
-                    .map_or_else(|| Cow::Borrowed(&source[range]), Cow::Owned)
+                    .map_or_else(|| Owner::Borrowed(&source[range]), Owner::Shared)
             }),
             span: presentation.span,
         })

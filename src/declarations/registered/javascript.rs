@@ -1,5 +1,7 @@
 use std::borrow::Cow;
+use std::collections::HashMap;
 use std::ops::Range;
+use std::rc::Rc;
 
 use tree_sitter::Node;
 
@@ -608,7 +610,24 @@ fn exact(found: &Match<'_, '_>, source: &str) -> Option<Range<usize>> {
     }
 }
 
-pub(super) fn candidate(found: &Match<'_, '_>, source: &str) -> Candidate {
+// Request-local: source ranges identify owners even when names repeat. Cache
+// borrowed results too, so each owner's spelling is decoded only once.
+#[derive(Default)]
+pub(super) struct Owners(HashMap<Range<usize>, Option<Rc<str>>>);
+
+impl Owners {
+    fn decoded(&mut self, range: Range<usize>, source: &str) -> Option<Rc<str>> {
+        self.0
+            .entry(range.clone())
+            .or_insert_with(|| match decode(&source[range], false) {
+                Cow::Borrowed(_) => None,
+                Cow::Owned(value) => Some(Rc::from(value)),
+            })
+            .clone()
+    }
+}
+
+pub(super) fn candidate(found: &Match<'_, '_>, source: &str, owners: &mut Owners) -> Candidate {
     let outline = outline(found, source);
     let owner = outline
         .as_ref()
@@ -661,7 +680,7 @@ pub(super) fn candidate(found: &Match<'_, '_>, source: &str) -> Candidate {
                 } else {
                     owned(name)
                 },
-                parent: owner.and_then(|owner| owned(decode(&source[owner.byte_range()], false))),
+                parent: owner.and_then(|owner| owners.decoded(owner.byte_range(), source)),
             }
         }),
     }

@@ -946,27 +946,32 @@ class FileOutlineTests(unittest.TestCase):
                 endpoint(row, source, path, 'wrapped', 'function', None, snippet)
 
     def test_long_owners_respect_early_output_bound(self):
-        path = 'owners.py'
         owner = 'Fruit' * 600
-        data = f'class {owner}:\n' + ''.join(f'    def method{i}(self): pass\n' for i in range(60))
-        (self.left / path).write_text(data)
-        with Stdio(self.binary, self.left) as server:
-            for budget in (320, 100000):
-                cli = self.cli(path, max_result_bytes=budget, limit=1000)
-                wire = server.result('outline_file', dict(path=path, max_result_bytes=budget, limit=1000))
-                mcp = json.loads(wire['content'][0]['text'])
-                for value, size in ((cli, encoded(cli)), (mcp, encoded(wire))):
-                    self.assertLessEqual(size, min(budget, 65536))
-                    self.assertEqual(value['entry_count'], 61)
-                    self.assertTrue(value['budget_truncated'])
-                    self.assertEqual(value['source_coverage'], 'partial')
-                    if budget == 320:
-                        self.assertEqual(value['entries'], [])
-                    else:
-                        self.assertEqual(value['entries'][0]['name'], owner)
-                        self.assertEqual([row['name'] for row in value['entries'][1:]],
-                                         [f'method{i}' for i in range(len(value['entries']) - 1)])
-                        self.assertTrue(all(row['parent'] == owner for row in value['entries'][1:]))
+        python = f'class {owner}:\n' + ''.join(f'    def method{i}(self): pass\n' for i in range(60))
+        escaped = r'\u0046ruit' * 600
+        javascript = f'class {escaped} {{\n' + ''.join(f'    method{i}() {{}}\n' for i in range(60)) + '}\n'
+        cases = [('owners.py', python)] + [(f'owners.{ext}', javascript)
+                                          for ext in ('js', 'jsx', 'ts', 'tsx')]
+        for path, data in cases:
+            with self.subTest(path=path):
+                (self.left / path).write_text(data)
+                with Stdio(self.binary, self.left) as server:
+                    for budget in (320, 100000):
+                        cli = self.cli(path, max_result_bytes=budget, limit=1000)
+                        wire = server.result('outline_file', dict(path=path, max_result_bytes=budget, limit=1000))
+                        mcp = json.loads(wire['content'][0]['text'])
+                        for value, size in ((cli, encoded(cli)), (mcp, encoded(wire))):
+                            self.assertLessEqual(size, min(budget, 65536))
+                            self.assertEqual(value['entry_count'], 61)
+                            self.assertTrue(value['budget_truncated'])
+                            self.assertEqual(value['source_coverage'], 'partial')
+                            if budget == 320:
+                                self.assertEqual(value['entries'], [])
+                            else:
+                                self.assertEqual(value['entries'][0]['name'], owner)
+                                self.assertEqual([row['name'] for row in value['entries'][1:]],
+                                                 [f'method{i}' for i in range(len(value['entries']) - 1)])
+                                self.assertTrue(all(row['parent'] == owner for row in value['entries'][1:]))
 
     def test_statuses_bounds_and_recovery(self):
         fixtures = {'empty.ts': b'// empty\n', 'empty.py': b'# empty\n', 'broken.ts': b'function (',
