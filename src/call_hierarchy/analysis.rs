@@ -206,15 +206,18 @@ fn add_import(
     let named: Vec<_> = nodes(node)
         .filter(|child| child.kind() == "import_specifier" && !token(*child, "type"))
         .collect();
-    // A package import of another exported name cannot identify the selected
-    // declaration. Keep unrelated imports from using its workspace budget.
-    if workspace_import
+    // A named import of another exported name cannot identify the selected
+    // declaration. Keep unrelated imports from using its configuration budget.
+    // Workspace lookups already ignore imports without named values. For
+    // relative imports, keep unsupported forms on the existing validation path.
+    if (workspace_import || !named.is_empty())
         && let Some(selected) = file.reference_name
-        && !named.iter().any(|binding| {
+        && named.iter().all(|binding| {
             binding
                 .child_by_field_name("name")
+                .filter(|name| workspace_import || name.kind() == "identifier")
                 .and_then(|name| index.name(name))
-                .is_some_and(|name| name == selected)
+                .map_or(workspace_import, |name| name != selected)
         })
     {
         return Ok(true);
