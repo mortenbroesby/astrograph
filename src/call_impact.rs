@@ -219,7 +219,7 @@ fn validated_routes(query: &mut Query<'_>, selected: &Key, depth: usize) -> Reve
         edges.retain(|edge| {
             let path = &edge.caller.path;
             let target = query.files[path].edges[edge.edge].target.as_ref();
-            if target.is_some_and(|t| t.via_import && t.package.is_none()) {
+            if target.is_some_and(|t| t.via_import) {
                 match query.budget.config_allows(query.root, path) {
                     Ok(true) => {}
                     result => {
@@ -358,13 +358,13 @@ fn bound_impact(mut value: Value, budget: usize, mcp: bool) -> Value {
     );
     partial(&mut value, "complete impact routes exceed response budget");
     value["budget_truncated"] = json!(true);
-    value["next_step"] = json!("Retry with a larger max_result_bytes.");
+    value["next_step"] = json!(crate::semantic_references::BUDGET_GUIDANCE);
     let mut used = render(&value).to_string().len();
     if used > budget {
         // Minimal bounded envelope still explicitly reports omitted routes.
         return render(
             &json!({"status":"incomplete", "coverage":"partial", "callers":[], "budget_truncated":true,
-            "reason":"complete impact routes exceed response budget", "next_step":"Increase max_result_bytes."}),
+            "reason":"impact routes exceed result budget", "next_step":crate::semantic_references::BUDGET_GUIDANCE}),
         );
     }
     let mut prefix = Vec::new();

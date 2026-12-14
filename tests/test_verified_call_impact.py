@@ -59,6 +59,18 @@ class VerifiedCallImpactTests(unittest.TestCase):
             self.assertEqual(self.impact(left, self.left, target)['callers'], [])
             self.assertEqual(self.impact(right, self.right, target)['callers'], value['callers'])
 
+    def test_package_noise_cannot_displace_an_earlier_relative_call(self):
+        (self.left / 'hook.ts').write_text('export function hook() { return 1 }\n')
+        (self.left / 'a.ts').write_text("import { hook } from './hook'\nexport function render() { return hook() }\n")
+        for i in range(16):
+            directory = self.left / f'z{i:02}'
+            directory.mkdir()
+            (directory / 'f.ts').write_text("import { other } from '@example/project/feature'\n")
+        with Stdio(self.binary, self.left) as server:
+            value = self.impact(server, self.left, 'hook.ts::hook#function')
+            self.assertEqual([r['caller_id'] for r in value['callers']], ['a.ts::render#function'])
+            self.assertEqual(value['coverage'], 'partial')
+
     def test_only_relevant_importers_exhaust_the_impact_configuration_budget(self):
         (self.left / 'hook.ts').write_text('export function hook() { return 1 }\n')
         for i in range(17):
@@ -189,6 +201,9 @@ class VerifiedCallImpactTests(unittest.TestCase):
                     if len(value['callers']) < 2:
                         self.assertEqual(value['coverage'], 'partial')
                         self.assertTrue(value['budget_truncated'])
+                        self.assertIn('--include', value['next_step'])
+                        self.assertIn('inspect', value['next_step'].lower())
+                        self.assertIn('max_result_bytes', value['next_step'])
             (self.left / 'bad.ts').write_bytes(b'\xff')
             value = self.impact(server, self.left, target)
             self.assertEqual(value['coverage'], 'partial')

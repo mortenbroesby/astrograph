@@ -249,9 +249,7 @@ fn add_import(
         };
         (destination, None)
     } else {
-        if (file.imports != ImportMode::Impact || workspace_import)
-            && !budget.config_allows(file.root, file.path)?
-        {
+        if file.imports != ImportMode::Impact && !budget.config_allows(file.root, file.path)? {
             return Ok(false);
         }
         if workspace_import && budget.package_imports == 64 {

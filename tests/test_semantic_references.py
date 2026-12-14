@@ -152,6 +152,11 @@ class SemanticReferencesTests(unittest.TestCase):
                 self.assertEqual(cli['references'], full['references'][:len(cli['references'])])
                 if len(value['references']) < len(full['references']):
                     self.assertEqual(value['coverage'], 'partial')
+                for truncated in (value, cli):
+                    if truncated.get('budget_truncated'):
+                        self.assertIn('--include', truncated['next_step'])
+                        self.assertIn('inspect', truncated['next_step'].lower())
+                        self.assertIn('max_result_bytes', truncated['next_step'])
             (self.left / 'broken.ts').write_bytes(b'\xff')
             value = server.call('find_references', args)
             self.assertEqual(value['coverage'], 'partial')
@@ -330,6 +335,7 @@ class SemanticReferencesTests(unittest.TestCase):
             self.assertTrue(full['references_omitted'])
             expected = deepcopy(full)
             expected.update(references=full['references'][:10], reference_count=10, budget_truncated=True)
+            expected['next_step'] = 'Increase max_result_bytes or use search --include and inspect bindings.'
             exact = encoded(dict(content=[dict(type='text', text=json.dumps(expected, ensure_ascii=False, separators=(',', ':')))]))
             for budget, count in ((exact - 1, 9), (exact, 10)):
                 result = server.result('find_references', args | dict(max_result_bytes=budget))
