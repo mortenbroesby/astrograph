@@ -318,12 +318,64 @@ class SemanticReferencesTests(unittest.TestCase):
                 value = server.call('find_references', dict(repo=str(root), symbol_id='hook.ts::hook#function'))
                 self.assertEqual(value, self.cli_refs('hook.ts', 'hook'))
                 check_endpoint(value['source'], root, 'hook.ts', b'function hook() { return 1 }')
-                row, = value['references']
+                self.assertEqual([r['site']['path'] for r in value['references']], ['barrel.ts', 'direct.ts'])
+                forwarded, row = value['references']
+                check_endpoint(forwarded['import'], root, 'barrel.ts', b"import { hook } from './index';")
+                check_endpoint(forwarded['reexport'], root, 'index.ts', b"export { hook } from './hook'")
                 data = (root / 'direct.ts').read_bytes()
                 start = data.index(b'hook()', data.index(b'\n'))
                 self.assertEqual(row['site'], dict(path='direct.ts', start_byte=start, end_byte=start + 4,
                                                    start_line=2, end_line=2, excerpt='hook'))
                 check_endpoint(row['import'], root, 'direct.ts', b"import { hook } from './hook';")
+
+    def test_renamed_forwarder_tracks_live_bindings_on_both_adapters(self):
+        target = 'hook.ts::hook#function'
+        statement = b"export { hook as exposed } from './hook'"
+        imported = b"import { exposed as use } from './index'"
+        consumer = ('// 🍏\r\n'.encode() + imported + b'\r\n'
+                    b'export function render() { return use() }\r\n'
+                    b'function pass() { return [use] }\r\n'
+                    b'function shadow(use) { return use() }\r\n')
+        for root in (self.left, self.right):
+            for file in ('hook.ts', 'peer.ts'):
+                (root / file).write_bytes(b'export function hook() {}\n')
+            (root / 'index.ts').write_bytes(statement)
+            (root / 'link.ts').write_bytes(b"export { hook } from './hook'")
+            (root / 'consumer.ts').write_bytes(consumer)
+
+        def lookup(server, root):
+            args = dict(repo=str(root), symbol_id=target)
+            refs = server.call('find_references', args)
+            self.assertEqual(refs, self.cli_refs('hook.ts', 'hook', root))
+            impact = server.call('find_call_impact', args)
+            self.assertEqual(impact, json.loads(subprocess.check_output(
+                [self.binary, 'find-call-impact', target, '--root', root], timeout=20)))
+            return refs['references'], impact['callers']
+
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            refs, callers = lookup(left, self.left)
+            caller, = callers
+            self.assertEqual(caller['caller_id'], 'consumer.ts::render#function')
+            hop, = caller['path']
+            check_endpoint(hop['call_site'], self.left, 'consumer.ts', b'use()')
+            for row in [*refs, hop]:
+                check_endpoint(row['reexport'], self.left, 'index.ts', statement)
+                check_endpoint(row['import'], self.left, 'consumer.ts', imported)
+            for row, line, snippet in zip(refs, (3, 4), (b'use()', b'use]'), strict=True):
+                start = consumer.index(snippet)
+                self.assertEqual(row['site'], dict(path='consumer.ts', start_byte=start, end_byte=start + 3,
+                                                   start_line=line, end_line=line, excerpt='use'))
+            for replacement in (b'peer', b'link', b'index'):
+                (self.left / 'index.ts').write_bytes(statement.replace(b'./hook', b'./' + replacement))
+                self.assertEqual(lookup(left, self.left), ([], []))
+            (self.left / 'index.ts').write_bytes(b"export * from './hook'")
+            (self.left / 'consumer.ts').write_bytes(consumer.replace(b'exposed', b'hook'))
+            self.assertEqual(lookup(left, self.left), ([], []))
+            (self.left / 'consumer.ts').write_bytes(consumer)
+            (self.left / 'index.ts').write_bytes(statement)
+            (self.left / 'hook.tsx').write_bytes(b'export function hook() {}')
+            self.assertEqual(lookup(left, self.left), ([], []))
+            self.assertEqual(lookup(right, self.right), (refs, callers))
 
     def test_reference_large_result_is_a_complete_row_prefix(self):
         (self.left / 'target.ts').write_bytes(b'export function chosen() {}\n' + b'chosen;\n' * 1100)

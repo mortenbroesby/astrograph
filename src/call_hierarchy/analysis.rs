@@ -1,3 +1,4 @@
+use super::reexports::Hops;
 use super::{
     Caller, Edge, File, Function, Reference, ScanBudget, Target, import_path, source_extension,
 };
@@ -185,6 +186,7 @@ struct SourceFile<'a> {
     eligible: &'a [PathBuf],
     source: &'a str,
     reference_name: Option<&'a str>,
+    hops: Option<&'a Hops>,
     imports: ImportMode,
 }
 
@@ -225,7 +227,13 @@ fn add_import(
                 .child_by_field_name("name")
                 .filter(|name| workspace_import || name.kind() == "identifier")
                 .and_then(|name| index.name(name))
-                .map_or(workspace_import, |name| name != selected)
+                .map_or(workspace_import, |name| {
+                    name != selected
+                        && (workspace_import
+                            || !file
+                                .hops
+                                .is_some_and(|hops| hops.candidate(file.path, &specifier, &name)))
+                })
         })
     {
         return Ok(true);
@@ -288,11 +296,16 @@ fn add_import(
             continue;
         };
         if !written.contains(&binding.id()) {
+            let hop = file
+                .hops
+                .and_then(|hops| hops.get(&destination, &name))
+                .filter(|hop| package.is_none() && hop.path.as_ref() != file.path);
             bindings.insert(
                 binding.id(),
                 Rc::new(Target {
-                    path: Rc::clone(&destination),
-                    name: name.into_owned(),
+                    reexport: hop.map(|h| (Rc::clone(&h.module), h.span)),
+                    path: Rc::clone(hop.map_or(&destination, |h| &h.path)),
+                    name: hop.map_or_else(|| name.into_owned(), |h| h.name.clone()),
                     via_import: true,
                     top_level: false,
                     declaration: None,
@@ -482,7 +495,7 @@ pub(super) fn analyze_mode(
     source: String,
     budget: &mut ScanBudget,
     outgoing: bool,
-    reference_selection: Option<(&Path, &str)>,
+    reference_selection: Option<(&Path, &str, &Hops)>,
 ) -> Result<Option<File>, &'static str> {
     analyze(
         root,
@@ -533,7 +546,7 @@ pub(super) fn analyze_snapshot_with_budget(
 }
 
 pub(super) struct AnalysisOptions<'a> {
-    pub(super) reference_selection: Option<(&'a Path, &'a str)>,
+    pub(super) reference_selection: Option<(&'a Path, &'a str, &'a Hops)>,
     pub(super) imports: ImportMode,
 }
 
@@ -585,7 +598,8 @@ pub(super) fn analyze(
         path,
         eligible: paths,
         source: &source,
-        reference_name: reference_selection.map(|(_, name)| name),
+        reference_name: reference_selection.map(|(_, name, _)| name),
+        hops: reference_selection.map(|(_, _, hops)| hops),
         imports,
     };
     budget.visit(tree_nodes.len())?;
@@ -616,6 +630,7 @@ pub(super) fn analyze(
                 bindings.insert(
                     node.id(),
                     Rc::new(Target {
+                        reexport: None,
                         path: Rc::clone(&file_path),
                         name: name.to_string(),
                         via_import: false,
@@ -646,7 +661,7 @@ pub(super) fn analyze(
 
     let mut references = Vec::new();
     let mut edges = Vec::new();
-    if let Some((selected_path, selection_name)) = reference_selection {
+    if let Some((selected_path, selection_name, _)) = reference_selection {
         let selected_name = if path == selected_path {
             functions
                 .iter()

@@ -58,7 +58,9 @@ struct Caller {
     name: String,
     span: Span,
 }
+#[derive(Clone)]
 struct Target {
+    reexport: Option<(Rc<Path>, Span)>,
     path: Rc<Path>,
     name: String,
     via_import: bool,
@@ -248,6 +250,7 @@ fn analyze(
 }
 
 mod analysis;
+mod reexports;
 use analysis::analyze_mode;
 
 fn repository_matches(root: &Path, repo: &str) -> bool {
@@ -428,14 +431,43 @@ fn lookup_mode_with_budget(
     let mut outgoing_sources = BTreeMap::new();
     let mut reexports = BTreeMap::new();
     let mut reference_name: Option<String> = None;
+    // A consumer can sort before its barrel. Resolve forwarding names from
+    // the same bounded snapshots that will supply all reference endpoints.
+    let mut reference_sources = BTreeMap::new();
+    let mut hop_limit = None;
+    let mut hops = reexports::Hops::default();
+    if references {
+        for path in &paths {
+            if let Some(source) = search::read_source(root, path) {
+                total += source.len();
+                if total > 16 * 1024 * 1024 {
+                    return fail("caller scope exceeds 16 MiB of source");
+                }
+                reference_sources.insert(path.clone(), source);
+            }
+        }
+        match reexports::Hops::build(
+            root,
+            reference_sources.iter().map(|(p, s)| (p, s.as_str())),
+            |_, _, path, original| path == target_path && original == name,
+            &mut budget,
+        ) {
+            Ok(routes) => hops = routes,
+            Err(reason) => hop_limit = Some(reason),
+        }
+    }
     for path in scan_order {
         if outgoing && path != target_path && !outgoing_paths.contains(path.as_path()) {
             continue;
         }
-        let Some(source) = outgoing_sources
-            .remove(path)
-            .or_else(|| search::read_source(root, path))
-        else {
+        let source = if references {
+            reference_sources.remove(path)
+        } else {
+            outgoing_sources
+                .remove(path)
+                .or_else(|| search::read_source(root, path))
+        };
+        let Some(source) = source else {
             skipped.push(path.clone());
             continue;
         };
@@ -445,7 +477,9 @@ fn lookup_mode_with_budget(
         {
             return fail("stale declaration selection; reopen current source evidence");
         }
-        total += source.len();
+        if !references {
+            total += source.len();
+        }
         if total > 16 * 1024 * 1024 {
             return fail("caller scope exceeds 16 MiB of source");
         }
@@ -456,7 +490,11 @@ fn lookup_mode_with_budget(
             source,
             &mut budget,
             outgoing && path == target_path,
-            references.then_some((target_path, reference_name.as_deref().unwrap_or(name))),
+            references.then_some((
+                target_path,
+                reference_name.as_deref().unwrap_or(name),
+                &hops,
+            )),
         ) {
             Ok(Some(file)) => {
                 if references && path == target_path {
@@ -557,6 +595,7 @@ fn lookup_mode_with_budget(
             break;
         }
     }
+    budget.stopped = budget.stopped.or(hop_limit);
     let Some(target_file) = files.get(target_path) else {
         return fail(
             budget
@@ -615,6 +654,16 @@ fn lookup_mode_with_budget(
                         break 'files;
                     }
                     row["import"] = local_import::endpoint(path, &file.source, span);
+                }
+                if let Some((module, span)) = &destination.reexport {
+                    let Some(intermediate) = files.get(module.as_ref()) else {
+                        continue;
+                    };
+                    if span.size() as usize > 256 * 1024 {
+                        truncated = true;
+                        break 'files;
+                    }
+                    row["reexport"] = local_import::endpoint(module, &intermediate.source, *span);
                 }
                 if let Some(package) = &destination.package {
                     let Some(span) = package_evidence.span(root, destination, package) else {

@@ -5,7 +5,7 @@ use super::*;
 pub(crate) mod change_impact;
 
 const IMPACT_LIMITS: &[&str] = &[
-    "Supported JS/TS named functions, direct identifier calls, immutable aliases, direct relative named imports and verified literal local workspace exports; no runtime execution proof",
+    "Supported JS/TS named functions, direct identifier calls, immutable aliases, direct relative named imports, one explicit relative TypeScript named re-export and verified literal local workspace exports; no runtime execution proof",
     "One shortest route per caller, excluding the target; depth 1–2 (default 2); breadth-first order, ties by caller path, declaration span and call offset while walking upstream",
     "Shared hierarchy bounds: 512 KiB per file, 2000 eligible files, 16 MiB source, 4 million AST visits, 16384 candidate edges, 1 MiB labels, 16 importer config directories, 32768 import directory entries, 64 workspace export lookups",
     "256 KiB combined route source evidence; default 16384 serialized bytes, hard maximum 1 MiB including MCP escaping; limits omit whole routes",
@@ -206,10 +206,70 @@ fn reverse_index(
     }
 }
 
+// A second-hop caller may import a different name. At each depth only
+// resolve forwarding statements for an actual call into this frontier.
+fn forward_imports(query: &mut Query<'_>, frontier: &BTreeSet<PathBuf>) {
+    let imports: HashSet<_> = query
+        .files
+        .values()
+        .flat_map(|file| &file.edges)
+        .filter_map(|edge| edge.target.as_deref())
+        .filter(|t| t.via_import && t.package.is_none() && t.reexport.is_none())
+        .map(|t| (t.path.as_ref(), t.name.as_str()))
+        .collect();
+    if imports.is_empty() || frontier.is_empty() {
+        return;
+    }
+    match reexports::Hops::build(
+        query.root,
+        query.files.iter().map(|(p, f)| (p, f.source.as_str())),
+        |module, exported, path, _| {
+            frontier.contains(path) && imports.contains(&(module, exported))
+        },
+        &mut query.budget,
+    ) {
+        Ok(hops) => {
+            for (path, file) in &mut query.files {
+                for edge in &mut file.edges {
+                    let Some(target) = &mut edge.target else {
+                        continue;
+                    };
+                    if target.via_import
+                        && target.package.is_none()
+                        && target.reexport.is_none()
+                        && let Some(hop) = hops.get(&target.path, &target.name)
+                        && hop.path.as_ref() != path
+                    {
+                        let target = Rc::make_mut(target);
+                        target.reexport = Some((Rc::clone(&hop.module), hop.span));
+                        target.path = Rc::clone(&hop.path);
+                        target.name.clone_from(&hop.name);
+                    }
+                }
+            }
+        }
+        Err(reason) => {
+            query.budget.stopped.get_or_insert(reason);
+        }
+    }
+}
+
 // The scan identifies possible bindings. Spend the shared configuration budget
 // only on incoming edges that could be traversed, before accepting their callers.
 fn validated_routes(query: &mut Query<'_>, selected: &Key, depth: usize) -> ReverseIndex {
+    forward_imports(query, &BTreeSet::from([selected.path.clone()]));
     let mut index = reverse_index(query, |_, _| true);
+    if depth > 1
+        && let Some(incoming) = index.incoming.get(selected)
+    {
+        let frontier = incoming
+            .iter()
+            .map(|edge| edge.caller.path.clone())
+            .filter(|path| *path != selected.path)
+            .collect();
+        forward_imports(query, &frontier);
+        index = reverse_index(query, |_, _| true);
+    }
     let mut seen = BTreeSet::from([selected.clone()]);
     let mut queue = VecDeque::from([(selected.clone(), 0)]);
     while let Some((key, level)) = queue.pop_front() {
@@ -305,6 +365,13 @@ fn collect_routes<'a>(
                 if let Some(package) = package {
                     route_bytes += package.export_span.size() as usize;
                 }
+                let forwarded = file.edges[edge_index].target.as_ref().and_then(|target| {
+                    let (module, span) = target.reexport.as_ref()?;
+                    Some((module, *span, target.import?))
+                });
+                if let Some((_, span, import)) = forwarded {
+                    route_bytes += span.size() as usize + import.size() as usize;
+                }
                 if source_bytes + route_bytes > 256 * 1024 {
                     partial(&mut value, "impact source evidence exceeds 256 KiB");
                     value["callers"] = json!(routes);
@@ -313,6 +380,11 @@ fn collect_routes<'a>(
                 let mut hop = json!({"source_id":query.id(source), "destination_id":query.id(destination),
                     "source":query.endpoint(source), "call_site":local_import::endpoint(&source.path, &file.source, call),
                     "destination":query.endpoint(destination)});
+                if let Some((module, span, import)) = forwarded {
+                    hop["import"] = local_import::endpoint(&source.path, &file.source, import);
+                    hop["reexport"] =
+                        local_import::endpoint(module, &query.files[module.as_ref()].source, span);
+                }
                 if let Some(package) = package {
                     package_proofs.insert(std::ptr::from_ref(package), package);
                     hop["package_export"] = local_import::endpoint(
