@@ -16,11 +16,10 @@ pub(crate) struct Declaration {
 // None records incomplete syntax coverage, including on a warm lookup.
 pub(crate) type Declarations = Option<Vec<Declaration>>;
 
-type EmitOutline<'s> = dyn FnMut(&str, &'static str, Option<&str>, std::ops::Range<usize>) + 's;
-
 mod catalogue;
 mod dialect;
 mod engine;
+mod projection;
 mod provider;
 mod registered;
 
@@ -30,6 +29,7 @@ pub(crate) fn include_cache_inputs(hash: &mut blake3::Hasher) {
     hash.update(include_bytes!("declarations/dialect.rs"));
     hash.update(include_bytes!("declarations/catalogue.rs"));
     hash.update(include_bytes!("declarations/engine.rs"));
+    hash.update(include_bytes!("declarations/projection.rs"));
     hash.update(include_bytes!("declarations/provider.rs"));
     hash.update(include_bytes!("declarations/registered.rs"));
     hash.update(include_bytes!("declarations/registered/validity.rs"));
@@ -101,18 +101,31 @@ impl std::fmt::Display for OutlineError {
 }
 
 fn extract_source(source: &str, syntax: Dialect, collect_spans: bool) -> Declarations {
-    registered::extract(source, syntax, collect_spans, None)
+    let records = registered::extract(source, syntax, collect_spans)?;
+    if records.is_empty() {
+        return Some(Vec::new());
+    }
+    let lines = std::iter::once(0)
+        .chain(source.match_indices('\n').map(|(index, _)| index + 1))
+        .collect::<Vec<_>>();
+    let mut declarations = records
+        .iter()
+        .filter_map(|record| record.declaration(&lines))
+        .collect::<Vec<_>>();
+    declarations.sort_by_key(|record| record.span.start);
+    Some(declarations)
 }
 
-pub(crate) fn outline<'s>(
-    source: &'s str,
+pub(crate) fn outline(
+    source: &str,
     syntax: Dialect,
-    emit: &'s mut EmitOutline<'s>,
-) -> Result<(), OutlineError> {
+) -> Result<Vec<projection::Outline<'_>>, OutlineError> {
     provider::ready(syntax).map_err(OutlineError::Unavailable)?;
-    registered::extract(source, syntax, false, Some(emit))
-        .map(|_| ())
-        .ok_or(OutlineError::InvalidSource)
+    let records = registered::extract(source, syntax, true).ok_or(OutlineError::InvalidSource)?;
+    Ok(records
+        .into_iter()
+        .filter_map(|record| record.into_outline())
+        .collect())
 }
 
 pub(crate) fn changed_source_type(path: &Path) -> Option<Dialect> {
@@ -565,21 +578,19 @@ mod tests {
     #[test]
     fn shared_projection_keeps_module_scope_and_lookup_bounds() {
         let source = "declare function ambient(): void;\nexport class C { @mark method() {} \"quoted\"() {} [key]() {} }\nfunction top() { function nested() {} }";
-        let mut rows = Vec::new();
-        let records = registered::extract(
-            source,
-            Dialect::ts(),
-            true,
-            Some(&mut |name, kind, parent, span| {
-                rows.push((
-                    name.to_owned(),
-                    kind,
-                    parent.map(str::to_owned),
-                    source[span].to_owned(),
-                ));
-            }),
-        )
-        .expect("valid fixture");
+        let records = extract_source(source, Dialect::ts(), true).expect("valid fixture");
+        let rows = outline(source, Dialect::ts())
+            .unwrap()
+            .into_iter()
+            .map(|row| {
+                (
+                    row.name.into_owned(),
+                    row.kind,
+                    row.parent.map(|parent| parent.into_owned()),
+                    source[row.span].to_owned(),
+                )
+            })
+            .collect::<Vec<_>>();
         assert_eq!(
             rows,
             vec![

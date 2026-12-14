@@ -207,6 +207,72 @@ class FileOutlineTests(unittest.TestCase):
             self.assertLessEqual(len(raw.rstrip(b'\n')), args['max_result_bytes'])
         return json.loads(raw)
 
+    def assert_labelled_projections(self, path, source, labels):
+        data = source.replace('\n', '\r\n').encode()
+        (self.left / path).write_bytes(data)
+        expected = []
+        for name, kind, owner, snippet in labels:
+            snippet = snippet.replace('\n', '\r\n').encode()
+            start = data.index(snippet, expected[-1]['start_byte'] + 1 if expected else 0)
+            row = dict(path=path, name=name, kind=kind, parent=owner,
+                       start_byte=start, end_byte=start + len(snippet),
+                       start_line=1 + data[:start].count(b'\n'),
+                       end_line=1 + data[:start + len(snippet) - 1].count(b'\n'))
+            endpoint(row, data, path, name, kind, owner, snippet)
+            expected.append(row)
+        with Stdio(self.binary, self.left) as server:
+            for outline in (self.cli(path), server.call('outline_file', dict(path=path))):
+                self.assertEqual(outline['entries'], expected)
+                self.assertEqual(outline['source_coverage'], 'complete')
+            for name in sorted({label[0] for label in labels} | {'hidden', 'field', 'local'}):
+                lookup = json.loads(subprocess.check_output(
+                    [self.binary, 'find-declaration', path, name, '--root', self.left], timeout=15))
+                self.assertEqual(lookup, server.call('find_declaration', dict(path=path, name=name)))
+                rows = [row for row in expected if row['name'] == name]
+                self.assertEqual(lookup['match_count'], len(rows))
+                for hit, row in zip(lookup['hits'], rows, strict=True):
+                    for key in ('path', 'start_byte', 'end_byte', 'start_line', 'end_line'):
+                        self.assertEqual(hit[key], row[key])
+                    self.assertEqual(hit.get('parent'), row['parent'])
+                    self.assertEqual(hit['excerpt'].encode(), data[row['start_byte']:row['end_byte']])
+                if rows:
+                    wrong = dict(rows[0], parent='wrong owner')
+                    with self.assertRaises(AssertionError):
+                        endpoint(wrong, data, path, name, rows[0]['kind'], rows[0]['parent'],
+                                 data[rows[0]['start_byte']:rows[0]['end_byte']])
+
+    def test_python_checked_projections_with_decorators_and_duplicate_owners(self):
+        first = ('class Same:\n    field = 1\n    @decorate\n'
+                 '    async def read(self): return "梨"\n'
+                 '    class Nested:\n        def hidden(self): pass')
+        second = 'class Same:\n    def read(self): return 2'
+        top = 'async def top():\n    def local(): pass\n    return 1'
+        overload = 'def top(value: int): ...'
+        self.assert_labelled_projections('labels.py', '# 梨\n@overload\n' + overload + '\n@decorate\n' + top +
+                                        '\n@decorate\n' + first + '\n' + second + '\n', [
+            ('top', 'function', None, overload),
+            ('top', 'function', None, top),
+            ('Same', 'class', None, first),
+            ('read', 'method', 'Same', 'async def read(self): return "梨"'),
+            ('Same', 'class', None, second),
+            ('read', 'method', 'Same', 'def read(self): return 2'),
+        ])
+
+    def test_csharp_checked_projections_with_nested_classes_and_overloads(self):
+        nested = 'class Nested { public void read() {} }'
+        first = ('class Same { int field; [Mark] public async Task read() {} '
+                 'public void read(int value) {} ' + nested + ' }')
+        second = 'class Same { public void read() { return; } }'
+        self.assert_labelled_projections('labels.cs', '// 梨\n' + first + '\n' + second + '\n', [
+            ('Same', 'class', None, first),
+            ('read', 'method', 'Same', '[Mark] public async Task read() {}'),
+            ('read', 'method', 'Same', 'public void read(int value) {}'),
+            ('Nested', 'class', None, nested),
+            ('read', 'method', 'Nested', 'public void read() {}'),
+            ('Same', 'class', None, second),
+            ('read', 'method', 'Same', 'public void read() { return; }'),
+        ])
+
     def test_update_targets_preserve_outline_coverage(self):
         prefix = '// café 梨 🎛\r\n'.encode()
         anchor = b'function known() {}'
@@ -664,6 +730,9 @@ class FileOutlineTests(unittest.TestCase):
                                      ('missing', 'complete', []))
 
     def test_frozen_shared_declaration_projections(self):
+        # The hosted native entry point must exercise both query-backed migrations.
+        self.test_python_checked_projections_with_decorators_and_duplicate_owners()
+        self.test_csharp_checked_projections_with_nested_classes_and_overloads()
         fixture = json.loads((Path(__file__).resolve().parents[1] /
                               'openspec/changes/share-symbol-declaration-extraction/cases.json').read_text())
         for path, source in fixture['sources'].items():
@@ -877,27 +946,32 @@ class FileOutlineTests(unittest.TestCase):
                 endpoint(row, source, path, 'wrapped', 'function', None, snippet)
 
     def test_long_owners_respect_early_output_bound(self):
-        path = 'owners.py'
         owner = 'Fruit' * 600
-        data = f'class {owner}:\n' + ''.join(f'    def method{i}(self): pass\n' for i in range(60))
-        (self.left / path).write_text(data)
-        with Stdio(self.binary, self.left) as server:
-            for budget in (320, 100000):
-                cli = self.cli(path, max_result_bytes=budget, limit=1000)
-                wire = server.result('outline_file', dict(path=path, max_result_bytes=budget, limit=1000))
-                mcp = json.loads(wire['content'][0]['text'])
-                for value, size in ((cli, encoded(cli)), (mcp, encoded(wire))):
-                    self.assertLessEqual(size, min(budget, 65536))
-                    self.assertEqual(value['entry_count'], 61)
-                    self.assertTrue(value['budget_truncated'])
-                    self.assertEqual(value['source_coverage'], 'partial')
-                    if budget == 320:
-                        self.assertEqual(value['entries'], [])
-                    else:
-                        self.assertEqual(value['entries'][0]['name'], owner)
-                        self.assertEqual([row['name'] for row in value['entries'][1:]],
-                                         [f'method{i}' for i in range(len(value['entries']) - 1)])
-                        self.assertTrue(all(row['parent'] == owner for row in value['entries'][1:]))
+        python = f'class {owner}:\n' + ''.join(f'    def method{i}(self): pass\n' for i in range(60))
+        escaped = r'\u0046ruit' * 600
+        javascript = f'class {escaped} {{\n' + ''.join(f'    method{i}() {{}}\n' for i in range(60)) + '}\n'
+        cases = [('owners.py', python)] + [(f'owners.{ext}', javascript)
+                                          for ext in ('js', 'jsx', 'ts', 'tsx')]
+        for path, data in cases:
+            with self.subTest(path=path):
+                (self.left / path).write_text(data)
+                with Stdio(self.binary, self.left) as server:
+                    for budget in (320, 100000):
+                        cli = self.cli(path, max_result_bytes=budget, limit=1000)
+                        wire = server.result('outline_file', dict(path=path, max_result_bytes=budget, limit=1000))
+                        mcp = json.loads(wire['content'][0]['text'])
+                        for value, size in ((cli, encoded(cli)), (mcp, encoded(wire))):
+                            self.assertLessEqual(size, min(budget, 65536))
+                            self.assertEqual(value['entry_count'], 61)
+                            self.assertTrue(value['budget_truncated'])
+                            self.assertEqual(value['source_coverage'], 'partial')
+                            if budget == 320:
+                                self.assertEqual(value['entries'], [])
+                            else:
+                                self.assertEqual(value['entries'][0]['name'], owner)
+                                self.assertEqual([row['name'] for row in value['entries'][1:]],
+                                                 [f'method{i}' for i in range(len(value['entries']) - 1)])
+                                self.assertTrue(all(row['parent'] == owner for row in value['entries'][1:]))
 
     def test_statuses_bounds_and_recovery(self):
         fixtures = {'empty.ts': b'// empty\n', 'empty.py': b'# empty\n', 'broken.ts': b'function (',

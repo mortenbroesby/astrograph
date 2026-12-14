@@ -190,7 +190,10 @@ pub(super) static DEFINITIONS: [Definition; 8] = [
         strategy: Strategy::Csharp,
         nodes: &[],
         fields: &[],
-        inputs: &[tree_sitter_c_sharp::NODE_TYPES],
+        inputs: &[
+            include_str!("registered/csharp.rs"),
+            tree_sitter_c_sharp::NODE_TYPES,
+        ],
         cache_digest: OnceLock::new(),
         registration: OnceLock::new(),
     },
@@ -205,7 +208,10 @@ pub(super) static DEFINITIONS: [Definition; 8] = [
         strategy: Strategy::Python,
         nodes: &[],
         fields: &[],
-        inputs: &[tree_sitter_python::NODE_TYPES],
+        inputs: &[
+            include_str!("registered/python.rs"),
+            tree_sitter_python::NODE_TYPES,
+        ],
         cache_digest: OnceLock::new(),
         registration: OnceLock::new(),
     },

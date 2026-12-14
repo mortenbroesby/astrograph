@@ -2,34 +2,11 @@
 use std::ops::Range;
 use tree_sitter::{Language, Node};
 
-use super::Declaration;
-
 pub(super) struct Symbol {
     pub name: Range<usize>,
     pub span: Range<usize>,
     pub parent: Option<Range<usize>>,
     pub kind: &'static str,
-}
-
-impl Symbol {
-    pub fn checked(self, source: &str) -> Option<Self> {
-        let valid = |range: &Range<usize>| !range.is_empty() && source.get(range.clone()).is_some();
-        (valid(&self.name)
-            && valid(&self.span)
-            && self.span.start <= self.name.start
-            && self.name.end <= self.span.end
-            && self.parent.as_ref().is_none_or(valid))
-        .then_some(self)
-    }
-
-    pub fn declaration(self, lines: &[usize]) -> Declaration {
-        Declaration {
-            first_line: lines.partition_point(|&offset| offset <= self.span.start),
-            name: self.name,
-            span: self.span,
-            parent: self.parent,
-        }
-    }
 }
 
 pub(super) struct Container<'tree> {
@@ -158,7 +135,7 @@ impl Rules {
                     Action::Container(_) | Action::Scope(_) | Action::FileNamed { .. } => None,
                 };
                 if let Some(candidate) = candidate {
-                    symbols.push(candidate.checked(source)?);
+                    symbols.push(candidate);
                 }
             }
             // Advance the parent before entering a container, then restore it on exit.

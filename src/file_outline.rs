@@ -301,15 +301,25 @@ fn outline_file(root: &Path, path: &Path, limit: usize, budget: Option<u32>, mcp
         budget_truncated: false,
         mcp,
     };
-    let parsed = crate::declarations::outline(&source, syntax, &mut |name, kind, parent, span| {
-        rows.push(name, kind, parent, span.start, span.end);
-    });
-    if let Err(error) = parsed {
-        let status = match error {
-            crate::declarations::OutlineError::Unavailable(_) => "unavailable",
-            crate::declarations::OutlineError::InvalidSource => "invalid",
-        };
-        return failure(status, error.reason());
+    match crate::declarations::outline(&source, syntax) {
+        Ok(entries) => {
+            for entry in entries {
+                rows.push(
+                    &entry.name,
+                    entry.kind,
+                    entry.parent.as_deref(),
+                    entry.span.start,
+                    entry.span.end,
+                );
+            }
+        }
+        Err(error) => {
+            let status = match error {
+                crate::declarations::OutlineError::Unavailable(_) => "unavailable",
+                crate::declarations::OutlineError::InvalidSource => "invalid",
+            };
+            return failure(status, error.reason());
+        }
     }
     let omitted = rows.count > rows.entries.len();
     Outline {

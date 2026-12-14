@@ -582,3 +582,45 @@ fn undelivered_response_does_not_create_index() -> Result<(), Box<dyn std::error
     fs::remove_dir_all(tmp)?;
     Ok(())
 }
+
+#[test]
+fn prepared_csharp_records_preserve_exact_and_ranked_owners()
+-> Result<(), Box<dyn std::error::Error>> {
+    let tmp = std::env::temp_dir().join(format!(
+        "astrograph-csharp-projection-cache-{}",
+        std::process::id()
+    ));
+    let root = tmp.join("repo");
+    let cache = tmp.join("cache");
+    let mut builder = fs::DirBuilder::new();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        builder.mode(0o700);
+    }
+    builder.create(&tmp)?;
+    fs::create_dir(&root)?;
+    fs::write(
+        root.join("labels.cs"),
+        "// 梨\r\nclass First { void read() {} void read(int value) {} }\r\nclass Second { void read() {} }\r\n",
+    )?;
+    let prepared = prepare(&root, &cache)?;
+    assert_eq!(prepared["status"], "complete");
+    for (query, mode) in [("read", "declarations"), ("rea", "symbols")] {
+        let (baseline, _) = search(&root, None, query, mode)?;
+        let (warm, stats) = search(&root, Some(&cache), query, mode)?;
+        assert!(stats.contains("parsed=0 reused=1"), "{stats}");
+        assert_eq!(warm, baseline);
+        let result = &warm["result"]["structuredContent"];
+        assert_eq!(result["source_coverage"], "complete");
+        let owners = result["hits"]
+            .as_array()
+            .ok_or("missing hits")?
+            .iter()
+            .map(|hit| hit["parent"].as_str().ok_or("missing owner"))
+            .collect::<Result<Vec<_>, _>>()?;
+        assert_eq!(owners, ["First", "First", "Second"]);
+    }
+    fs::remove_dir_all(tmp)?;
+    Ok(())
+}

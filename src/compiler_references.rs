@@ -322,17 +322,17 @@ fn reopenable(root: &Path, path: &Path, bytes: &[u8]) -> Option<String> {
 fn declaration_span(path: &Path, source: &str, name: &str) -> Result<Range<usize>, &'static str> {
     let mut matching = None;
     let mut ambiguous = false;
-    declarations::outline(
+    let entries = declarations::outline(
         source,
         declarations::prepared_csharp_source_type(path)
             .ok_or("unsupported C# declaration source")?,
-        &mut |candidate, kind, _, span| {
-            if kind == "method" && candidate == name {
-                ambiguous |= matching.replace(span).is_some();
-            }
-        },
     )
     .map_err(|_| "cannot verify current C# declaration")?;
+    for entry in entries {
+        if entry.kind == "method" && entry.name == name {
+            ambiguous |= matching.replace(entry.span).is_some();
+        }
+    }
     if ambiguous {
         return Err("selected C# declaration is ambiguous");
     }
