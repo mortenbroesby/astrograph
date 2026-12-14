@@ -11,14 +11,27 @@ git show "${APPROVED_HARNESS}:engineering/runner.py" > "$control/runner.py.tmp" 
 python3 -I -B "$control/runner.py" status
 ```
 
+## Delivery records
+
+| Question | Governing record |
+| --- | --- |
+| Which developer action matters next? | [Roadmap](../specs/roadmap.md) and [priority index](BACKLOG.md#priority-index) |
+| What must the action do, including on failure? | [OpenSpec](../openspec/README.md) capability and story |
+| What can this worker change and prove? | [Approved contract](tasks.json) pinned at claim |
+| Who owns the work and what passed verification? | Controller ledger and immutable receipts |
+| What changed and why? | Original delivery PR with head-specific checks and review |
+| What happened after integration? | Linked [OpenSpec replay](#replay-after-integration) and backlog disposition |
+
+Preserve owner holds when ranking or selecting work. When records disagree, leave the affected fact unresolved until it can be checked against its governing record.
+
 ## Coordinate linked worktrees
 
 Use the installed script for each command below. Use a clean linked worktree and separate branch for each live contract. Changing controller versions requires a separately reviewed SHA.
 
 1. Run `status` to check clone-wide ownership. Resume an existing claim. Otherwise use `next --base SHA [--task ID]` to select and `start` with the same arguments to reserve and pin the contract. Selection is advisory.
-2. Run `attempt --role implementer`, commit the scoped result and `submit`. If the submitted head fails CI or review, use `revise --feedback TEXT` with bounded, sanitized evidence and rerun the needed steps.
+2. Run `attempt --role implementer`, commit the scoped result and `submit`. For failed CI or review, [diagnose the blocker](#diagnose-a-blocker) first. Use `revise --feedback TEXT` with bounded, sanitized evidence for a reproduced in-scope defect and rerun the needed steps.
 3. Run the exact-candidate gate and prepare [read-only review evidence](#prepare-review-evidence). After hosted CI passes, use `attempt --role verifier --pr NUMBER`. Record failed local checks.
-4. Complete [candidate review](#review-the-exact-candidate) and mark the PR ready when its prerequisites pass. With accepted exact-head independent verification and all current checks passing, run `ready PR`, then `merge PR` to squash the exact head. After GitHub reports the merge, run `integrate PR`. After interruption check GitHub before retrying.
+4. Complete [candidate review](#review-the-exact-candidate) and mark the PR ready when its prerequisites pass. With accepted exact-head independent verification and all current checks passing, run `ready PR`, then `merge PR` to squash with an exact-head match. After GitHub reports the merge, run `integrate PR`. After interruption check GitHub before retrying.
 
 Use [diagnostics](#diagnose-a-blocker) when the next step is unclear. For a changed base, legacy registry, or exhausted claim, use [migration and refresh](#migrate-or-refresh) or [owner-authorized recovery](#recover-or-archive-a-claim).
 
@@ -27,6 +40,8 @@ Use [diagnostics](#diagnose-a-blocker) when the next step is unclear. For a chan
 Assign a read-only review pass to the implementer or a designated reviewer. Specify the exact candidate SHA, frozen contract and scoped diff in the review prompt. Ask for correctness, regression and security findings with source evidence. Record the reviewed SHA and disposition in the PR. Address actionable findings and repeat the review on a changed head.
 
 The independent verifier still checks every frozen criterion on the same head and supplies the receipt used by the controller. Do not request or wait for external PR code or security reviews. Proceed through the existing GitHub mergeability and exact-head CI checks.
+
+The controller loads worker instructions from the frozen base. Inspect changed role prompts and guidance as candidate source. When reviewing a delivery decision, record the governing record, next action and alternative ruled out.
 
 The conditional native declaration check can be skipped when its scope check passes in the latest verified attempt of the same engineering run. The controller confirms that GitHub reports every required check as passing. Failed, cancelled, pending, or other skipped checks still block delivery.
 
@@ -41,11 +56,21 @@ The conditional native declaration check can be skipped when its scope check pas
 
 Selection diagnosis counts approved and eligible rows at the pinned base, grouped by reason for the requested scope. With no eligible row, inspect its blockers and recorded owners. Claim diagnosis reports a missing worktree separately from an unresolved path. An unreadable, malformed or non-directory path is unresolved. Reconcile either result with the recorded owner and keep the existing reservation.
 
-Diagnostics are advisory and read-only, including on an idle clone. They read GitHub only with `--pr`. Run the reported action from the owning workspace and recorded branch. The action repeats its checks. A present process group signals a wait for the supervisor. Establish its identity separately. Reconcile unresolved process evidence before relaunching. An exhausted budget can still allow integration using an accepted exact-candidate receipt and matching CI.
+Diagnostics are advisory and read-only, including on an idle clone. They read GitHub only with `--pr`. Run the reported action from the owning workspace and recorded branch. The action repeats its checks. A present process group signals a wait for the supervisor. Establish its identity separately. Reconcile unresolved process evidence before relaunching.
+
+Start from the ledger and previously checked original PR. Preserve the owner, claim, branch, PR and attempt history. Check the original PR live before mutation, including when a handoff names a different PR. Leave unavailable live state unresolved. A closed original blocks mutation. Keep the original PR through reconciliation. Reconcile a matching merged original and qualifying receipt through integration, then check the [linked replay](#replay-after-integration). A changed owner or incompatible pin stops the affected action for reconciliation.
 
 For an awaiting-review claim, the advisory keeps the role, attempts used and remaining, and per-attempt runtime limit visible with or without a PR number. Claim-only diagnosis shows a PR as `previously-checked` when verifier supervision checked its hosted evidence for this exact candidate. With no matching record, the reference is `unknown`. A supplied PR reference stays unconfirmed until the existing readiness, integration or successor checks establish the match. If it differs from the previously checked PR, `pr_reference_conflict` shows the supplied number and its check status alongside the recorded reference. An accepted exact-head receipt routes to the existing live checks.
 
-Recovery guidance uses the controller's recorded prerequisites and the exact rejected report snapshot. Correct incomplete report rows, restore missing evidence for the same candidate, or independently reproduce a reported failure before revision. Older unbound reports and ambiguous records remain unresolved. Launcher `unavailable` and `timeout` outcomes identify different observations. A frozen actual-squash requirement belongs in reviewed contract correction. Preserve the branch, PR and attempt history and use the existing owner decisions for any change of scope or authority.
+Use the controller's recorded prerequisites and the exact report snapshot to choose the next action.
+
+- Restore missing replay evidence on the same head. Correct incomplete report rows with independently attributable evidence. Require a concrete changed input for a retry and keep the recorded attempt limits.
+- Correct an independently reproduced in-scope defect on the same delivery. A [strict-base refresh](#migrate-or-refresh) requires fresh exact-head checks even if the scoped files are byte-identical.
+- With original PR identity, the current accepted receipt and matching exact-head CI established, continue candidate review and the existing `ready`, `merge` and `integrate` checks, including after acceptance on the final attempt.
+- An older-head receipt cannot advance a changed head. Restore a missing or altered accepted report from bound evidence or leave it unresolved. Older unbound reports and ambiguous records remain unresolved.
+- A final rejection without a usable receipt goes to the matching reviewed successor or [owner-authorized recovery](#recover-or-archive-a-claim) after diagnosis. Launcher `unavailable` and `timeout` outcomes identify different observations. Route a frozen criterion requiring a future squash to reviewed contract correction.
+
+### Replay after integration
 
 For a delivery with a required merged replay, put an unchecked item with the replay owner, action and expected result in its OpenSpec delivery checklist. Include the repository-relative `tasks.md` path in the frozen `specs` and set `merged_replay.checklist` to that path. Set `merged_replay.section` to the lowercase hyphen-separated anchor of one plain level-two heading such as `## Installed Replay` → `installed-replay`. Use single spaces between ASCII words or numbers, outside fenced blocks and comments.
 
@@ -56,6 +81,8 @@ After integration, use `diagnose --claim UUID` from any linked workspace in the 
 Run contracts concurrently when scopes, dependencies and explicit conflicts permit. Serialize measurements that require a quiet host. Coordinate separate clones and machines through the issue and draft PR before claiming.
 
 A plain `write_roots` path owns one file. A trailing `/` owns its descendants at path boundaries. Equal paths, overlapping subtrees and file/directory collisions conflict. Similar sibling names can coexist. Plain and refreshed submission and recovery use the same path rules. Recovery is limited to previously submitted paths.
+
+Pause affected work when a change needs an unreserved path. Route it for reviewed scope correction and recheck conflicts before writing. Keep the existing owner decisions for changes of scope or authority.
 
 Pin narrow acceptance documents in `specs`. Put mutable scheduling links in alignment context. The selected contract, including that context, stays frozen. Leave broad pins on live claims for owner reconciliation.
 
@@ -98,13 +125,15 @@ Use ignored regular files under `target/replay-review/` in the claimed worktree.
 
 The controller matches CI metadata to the exact PR head, run and verify job. Local logs must match GitHub bytes. Missing or stale CI metadata falls back to the verified CI URL. Baseline job logs may come from an earlier submitted commit between base and candidate. Candidate jobs must come from the verified engineering run. Use the [benchmark replay checks](../benchmarks/README.md) to verify any supplemental provider source or named trial fixtures.
 
+Match evidence to each frozen criterion. For a check that needs writable files or process state outside the verifier sandbox, use the controller-matched hosted gate and confirm from the verified log that the required test ran and passed. Independently inspect the exact candidate and replay the relevant cases that run read-only. Exclude stale or unrelated artifacts from grading. Keep missing required observations unverified and route proof that requires the future squash to the [post-integration checklist](#replay-after-integration).
+
 For chronology, write an object with a `comments` array of one to twelve distinct receipts. Each contains `comment` with `id`, `html_url`, `issue_url`, `body`, `created_at` and `updated_at`, plus `sha256` of canonical UTF-8 comment JSON with sorted keys, preserved Unicode and compact separators. The controller checks the live comments and contracted issue before launch. Compare timestamps with independent generation and dispatch records.
 
 A successful `ready` stores the candidate, PR, base branch and run ID. If GitHub omits the workflow association after a squash, `integrate` can use that exact saved association and still checks the latest run attempt, both jobs, merged head and review. For a merged claim without a saved association, the controller downloads the exact run attempt from GitHub. Both required jobs’ scheduler logs must identify the PR, and its event history must show no manual or automatic retarget. Use `diagnose --pr NUMBER` in the owning worktree, then `integrate NUMBER` when available. Owner-authorized archival remains available if the evidence cannot be established.
 
 ## Qualification outcomes
 
-Freeze `"allowed_outcomes": ["stopped", "qualified"]` or a nonempty subset. Keep qualification and measurement in separate contracts. Verify all frozen criteria, including observations and compliance with the required stop. Changing a live acceptance contract requires reconciliation.
+Freeze `"allowed_outcomes": ["stopped", "qualified"]` or a nonempty subset. Keep qualification and measurement in separate contracts. Accept a contract-permitted stop when all frozen observations and compliance with the stop rule are verified. Withhold qualification and measurement credit for a stop. A missing required observation remains unverified. Changing a live acceptance contract requires reconciliation.
 
 The verifier adds an allowed `name`, nonempty `evidence` and boolean `measured_savings` set to `false`:
 
@@ -120,7 +149,7 @@ Gate comparison with `"depends_on": ["qualification@qualified"]`. A stopped or o
 
 An unresolved attempt blocks relaunch. Check the process and keep the existing claim. Preserve the PR handoff before recovery.
 
-For a submitted claim with a rejected review or exhausted verification budget, ask the owner to approve one fresh verification in the owning chat or the chat coordinating delivery. Include the claim ID, previously submitted SHA, proposed SHA, and SHA-256 of the sanitized `target/replay-review/recovery.txt`. Explain that recovery archives the prior attempts, keeps the workspace's reservation, and permits one new exact-head verifier attempt. Use the chat's human-in-the-loop input when available. Record an explicit approval already given for this recovery.
+After [diagnosis](#diagnose-a-blocker), follow a matching reviewed successor from the owning thread and worktree. When a submitted claim needs recovery and no matching successor covers it, ask the owner to approve one fresh verification in the owning chat or the chat coordinating delivery. Include the claim ID, previously submitted SHA, proposed SHA, and SHA-256 of the sanitized `target/replay-review/recovery.txt`. Explain that recovery archives the prior attempts, keeps the workspace's reservation, and permits one new exact-head verifier attempt. Use the chat's human-in-the-loop input when available. Record an explicit approval already given for this recovery.
 
 When the owner is in a coordinating chat, include authorization to relay the decision to the owning session in the same question. After an affirmative reply, send the owning supervisor the exact recovery values and a reference to the source chat and decision. The supervisor reads the original human reply from the trusted chat history and checks the scope against the live claim and evidence. A proposed option, an agent summary, or a request to merge is insufficient. If the reply is unavailable, the values have changed, or the owner declined, leave the claim on hold. When the original decision matches, the owning supervisor writes the ordinary receipt and runs recovery in its own session. Record the source decision reference in the private handoff.
 

@@ -2,18 +2,18 @@
 
 ## Pick the work
 
-- Follow the [roadmap](specs/roadmap.md) and [priority index](engineering/BACKLOG.md#priority-index). Work one approved [contract](engineering/tasks.json) per linked worktree using the [engineering task skill](.agents/skills/engineering-task/SKILL.md). Load the contract's linked evidence, relevant friction, and affected code.
-- Codex can use the roles in `.codex/agents`. In Copilot, open the same skill and use a fresh read-only verifier.
+- Use the [delivery records](engineering/controller.md#delivery-records) to locate priority, behavior, permission, ownership and evidence. Work one pinned approved contract per linked worktree. Honor owner holds.
+- Follow the [engineering task skill](.agents/skills/engineering-task/SKILL.md). Codex can use the [planner](.codex/agents/planner.toml), [implementer](.codex/agents/implementer.toml) and [verifier](.codex/agents/verifier.toml) for their assigned roles. In Copilot, use the same skill and a fresh read-only verifier.
 - Use [OpenSpec](openspec/README.md) for capability changes. For behavior search use [Semble](.agents/instructions/semble-search.md). For callers and impact use [JCodeMunch](.agents/skills/jcodemunch-routing/SKILL.md). Follow each benchmark's retrieval and indexing protocol.
 - Read the [clean-room instructions](.agents/instructions/clean-room.md) before studying another product or importing external assets, fixtures, or excerpts.
 
 ## Coordinate and deliver
 
-- Check the controller ledger, main and relevant PRs before claiming or resuming. Recheck overlap before opening a PR. Agree on one owner and credit reused work. Confirm with the owner before taking over a stale claim.
-- Keep the goal, claim, worktree and PR through interruptions or new requests unless the owner cancels or replaces them. Record dependencies in the existing handoff. Check the process, ledger and GitHub before retrying.
+- Check the controller ledger, live main and relevant PRs before claiming or resuming. Recheck overlap before opening a PR. Agree on one owner and credit reused work. Confirm with the owner before taking over a stale claim.
+- Check the process and [reconcile the existing delivery](engineering/controller.md#diagnose-a-blocker) before retrying. Keep the goal, claim, worktree and PR through interruptions or new requests unless the owner cancels or replaces them. Record dependencies in the existing handoff.
 - Update the existing record when ownership, evidence, dependencies or decisions change. Give the outcome, evidence link, remaining gap and next owner or resume condition. Contact an affected sibling directly and confirm handoff acceptance on the claim.
-- Update the open PR or create a draft before handoff. Use the [template](.github/pull_request_template.md), validate with `python3 -B engineering/pr_body.py BODY.md`, pass `--body-file BODY.md`, and read back the description after edits.
-- Own the PR through confirmed merge. Resolve feedback and conflicts. Complete [candidate review](engineering/controller.md#review-the-exact-candidate) with the implementer in explicit review mode or a designated reviewer. Mark ready when its prerequisites pass. Squash with `--match-head-commit` after independent verification and all reported checks pass on the exact head. Confirm the merge before selecting work. For experiments, merge supported findings or close with the result.
+- Update the confirmed open delivery PR before handoff. Create a draft for unfinished work once checks establish that the delivery has no PR. Use the [template](.github/pull_request_template.md), validate with `python3 -B engineering/pr_body.py BODY.md`, pass `--body-file BODY.md`, and read back the description after edits.
+- Own the PR through confirmed merge and integration. Resolve feedback and conflicts and follow the [controller delivery sequence](engineering/controller.md#coordinate-linked-worktrees) before selecting work. For experiments, merge supported findings or close with the result.
 - Recover routine delivery interruptions autonomously when the approved direction, scope and verification requirements still apply. Use the reviewed successor handoff for a superseded claim. Involve the owner for a product pivot, a materially different decision, or a consequential addition or removal of complexity.
 - Keep deployment, permissions, irreversible actions and consequential architecture with the owner. Ask for the specific decision and resume the same PR afterward. Record missing evidence and real friction.
 - Put confidence, material assumptions, evidence and the strongest counterexample in the PR. Update that assessment when the candidate or evidence changes. Link it from the handoff.
