@@ -208,7 +208,7 @@ fn reverse_index(
 
 // A second-hop caller may import a different name. At each depth only
 // resolve forwarding statements for an actual call into this frontier.
-fn forward_imports(query: &mut Query<'_>, frontier: &BTreeSet<PathBuf>) {
+fn forward_imports(query: &mut Query<'_>, frontier: &BTreeSet<Key>) {
     let imports: HashSet<_> = query
         .files
         .values()
@@ -220,52 +220,68 @@ fn forward_imports(query: &mut Query<'_>, frontier: &BTreeSet<PathBuf>) {
     if imports.is_empty() || frontier.is_empty() {
         return;
     }
-    match reexports::Hops::build(
+    let modules: HashSet<_> = imports.iter().map(|(path, _)| *path).collect();
+    let names: HashSet<_> = frontier
+        .iter()
+        .map(|key| {
+            let function = query.files[&key.path]
+                .functions
+                .iter()
+                .find(|f| f.span.start == key.start && f.span.end == key.end)
+                .expect("retained frontier function");
+            let name = function.decoded_name.as_deref().unwrap_or_else(|| {
+                function
+                    .spelling
+                    .source_text(&query.files[&key.path].source)
+            });
+            (key.path.as_path(), name)
+        })
+        .collect();
+    let (hops, reason) = reexports::Hops::build(
         query.root,
         query.files.iter().map(|(p, f)| (p, f.source.as_str())),
-        |module, exported, path, _| {
-            frontier.contains(path) && imports.contains(&(module, exported))
+        |module| modules.contains(module),
+        |module, exported, path, name| {
+            imports.contains(&(module, exported)) && names.contains(&(path, name))
         },
         &mut query.budget,
-    ) {
-        Ok(hops) => {
-            for (path, file) in &mut query.files {
-                for edge in &mut file.edges {
-                    let Some(target) = &mut edge.target else {
-                        continue;
-                    };
-                    if target.via_import
-                        && target.package.is_none()
-                        && target.reexport.is_none()
-                        && let Some(hop) = hops.get(&target.path, &target.name)
-                        && hop.path.as_ref() != path
-                    {
-                        let target = Rc::make_mut(target);
-                        target.reexport = Some((Rc::clone(&hop.module), hop.span));
-                        target.path = Rc::clone(&hop.path);
-                        target.name.clone_from(&hop.name);
-                    }
-                }
+    );
+    for (path, file) in &mut query.files {
+        for edge in &mut file.edges {
+            let Some(target) = &mut edge.target else {
+                continue;
+            };
+            if target.via_import
+                && target.package.is_none()
+                && target.reexport.is_none()
+                && let Some(hop) = hops.get(&target.path, &target.name)
+                && hop.module.as_ref() != path
+                && hop.path.as_ref() != path
+            {
+                let target = Rc::make_mut(target);
+                target.reexport = Some((Rc::clone(&hop.module), hop.span));
+                target.path = Rc::clone(&hop.path);
+                target.name.clone_from(&hop.name);
             }
         }
-        Err(reason) => {
-            query.budget.stopped.get_or_insert(reason);
-        }
+    }
+    if let Some(reason) = reason {
+        query.budget.stopped.get_or_insert(reason);
     }
 }
 
 // The scan identifies possible bindings. Spend the shared configuration budget
 // only on incoming edges that could be traversed, before accepting their callers.
 fn validated_routes(query: &mut Query<'_>, selected: &Key, depth: usize) -> ReverseIndex {
-    forward_imports(query, &BTreeSet::from([selected.path.clone()]));
+    forward_imports(query, &BTreeSet::from([selected.clone()]));
     let mut index = reverse_index(query, |_, _| true);
     if depth > 1
         && let Some(incoming) = index.incoming.get(selected)
     {
         let frontier = incoming
             .iter()
-            .map(|edge| edge.caller.path.clone())
-            .filter(|path| *path != selected.path)
+            .map(|edge| edge.caller.clone())
+            .filter(|key| key != selected)
             .collect();
         forward_imports(query, &frontier);
         index = reverse_index(query, |_, _| true);

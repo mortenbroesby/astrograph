@@ -315,6 +315,8 @@ class SemanticReferencesTests(unittest.TestCase):
                     directory = root / f'a{i:02}'
                     directory.mkdir(exist_ok=True)
                     (directory / 'f.ts').write_bytes(b"import { other } from '../other'; export function f() { return other() }\n")
+                for i in range(count):
+                    (root / f'a{i:02}' / 'index.ts').write_bytes(b"export { hook } from '../hook'\n")
                 value = server.call('find_references', dict(repo=str(root), symbol_id='hook.ts::hook#function'))
                 self.assertEqual(value, self.cli_refs('hook.ts', 'hook'))
                 check_endpoint(value['source'], root, 'hook.ts', b'function hook() { return 1 }')
@@ -327,6 +329,22 @@ class SemanticReferencesTests(unittest.TestCase):
                 self.assertEqual(row['site'], dict(path='direct.ts', start_byte=start, end_byte=start + 4,
                                                    start_line=2, end_line=2, excerpt='hook'))
                 check_endpoint(row['import'], root, 'direct.ts', b"import { hook } from './hook';")
+
+    def test_partial_forwarding_keeps_verified_hops(self):
+        root = self.left
+        (root / 'hook.ts').write_text('export function hook() {}\n')
+        for i in range(17):
+            directory = root / f'a{i:02}'
+            directory.mkdir()
+            (directory / 'index.ts').write_text("export { hook } from '../hook'\n")
+            (directory / 'f.ts').write_text("import { hook } from './index'\nexport function f() { hook() }\n")
+        with Stdio(self.binary, root) as server:
+            value = server.call('find_references', dict(repo=str(root), symbol_id='hook.ts::hook#function'))
+            self.assertEqual(value, self.cli_refs('hook.ts', 'hook'))
+            self.assertEqual([row['site']['path'] for row in value['references']],
+                             [f'a{i:02}/f.ts' for i in range(16)])
+            self.assertEqual(value['coverage'], 'partial')
+            self.assertIn('configuration budget', value['coverage_reason'])
 
     def test_renamed_forwarder_tracks_live_bindings_on_both_adapters(self):
         target = 'hook.ts::hook#function'
@@ -376,6 +394,40 @@ class SemanticReferencesTests(unittest.TestCase):
             (self.left / 'hook.tsx').write_bytes(b'export function hook() {}')
             self.assertEqual(lookup(left, self.left), ([], []))
             self.assertEqual(lookup(right, self.right), (refs, callers))
+
+    def test_forwarding_needs_a_unique_noncyclic_binding(self):
+        root = self.left
+        selected = r'h\u006fok'
+        (root / 'hook.ts').write_text(f'export function {selected}() {{}}\nexport function other() {{}}')
+        statement = "export { hook as alias } from './hook'\n"
+        consumer = "import { alias as use } from './index.server'\nexport function render() { use() }\n"
+        barrel = root / 'index.server.ts'
+        barrel.write_text(statement)
+        user = root / 'consumer.ts'
+        user.write_text(consumer)
+        symbol = f'hook.ts::{selected}#function'
+        for i in range(17):
+            directory = root / f'a{i}'
+            directory.mkdir()
+            (directory / 'index.ts').write_text("export { other as exposed } from '../hook'")
+            (directory / 'f.ts').write_text("import { exposed } from './index'\nfunction f() { exposed() }")
+        with Stdio(self.binary, root) as server:
+            def check(expected):
+                args = dict(repo=str(root), symbol_id=symbol)
+                refs = server.call('find_references', args)
+                self.assertEqual(refs, self.cli_refs('hook.ts', selected))
+                impact = server.call('find_call_impact', args)
+                self.assertEqual(impact, json.loads(subprocess.check_output(
+                    [self.binary, 'find-call-impact', symbol, '--root', root], timeout=20)))
+                self.assertEqual([r['site']['path'] for r in refs['references']], expected)
+                self.assertEqual([r['path'][0]['call_site']['path'] for r in impact['callers']], expected)
+
+            check(['consumer.ts'])
+            barrel.write_text(statement + r"export { other as \u0061lias } from './hook'")
+            check([])
+            user.unlink()
+            barrel.write_text(statement + consumer)
+            check([])
 
     def test_reference_large_result_is_a_complete_row_prefix(self):
         (self.left / 'target.ts').write_bytes(b'export function chosen() {}\n' + b'chosen;\n' * 1100)

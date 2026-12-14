@@ -70,6 +70,20 @@ class VerifiedCallImpactTests(unittest.TestCase):
             self.assertEqual(self.impact(left, self.left, target)['callers'], [])
             self.assertEqual(self.impact(right, self.right, target)['callers'], value['callers'])
 
+    def test_unrelated_forwarded_names_in_frontier_file_do_not_consume_budget(self):
+        (self.left / 'hook.ts').write_text('export function hook() {}\nexport function other() {}\n')
+        (self.left / 'index.ts').write_text("export { hook } from './hook'\n")
+        (self.left / 'consumer.ts').write_text("import { hook } from './index'\nexport function render() { hook() }\n")
+        for i in range(17):
+            directory = self.left / f'a{i:02}'
+            directory.mkdir()
+            (directory / 'index.ts').write_text("export { other } from '../hook'\n")
+            (directory / 'f.ts').write_text("import { other } from './index'\nexport function f() { other() }\n")
+        with Stdio(self.binary, self.left) as server:
+            value = self.impact(server, self.left, 'hook.ts::hook#function')
+            self.assertEqual([row['caller_id'] for row in value['callers']],
+                             ['consumer.ts::render#function'])
+
     def test_package_noise_cannot_displace_an_earlier_relative_call(self):
         (self.left / 'hook.ts').write_text('export function hook() { return 1 }\n')
         (self.left / 'a.ts').write_text("import { hook } from './hook'\nexport function render() { return hook() }\n")

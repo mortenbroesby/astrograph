@@ -21,7 +21,7 @@ fn span(node: Node<'_>) -> ByteSpan {
     ByteSpan::new(node.start_byte() as u32, node.end_byte() as u32)
 }
 
-fn token(node: Node<'_>, kind: &str) -> bool {
+pub(super) fn token(node: Node<'_>, kind: &str) -> bool {
     node.children(&mut node.walk())
         .any(|child| !child.is_named() && child.kind() == kind)
 }
@@ -299,7 +299,11 @@ fn add_import(
             let hop = file
                 .hops
                 .and_then(|hops| hops.get(&destination, &name))
-                .filter(|hop| package.is_none() && hop.path.as_ref() != file.path);
+                .filter(|hop| {
+                    package.is_none()
+                        && hop.path.as_ref() != file.path
+                        && hop.module.as_ref() != file.path
+                });
             bindings.insert(
                 binding.id(),
                 Rc::new(Target {
