@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 
 import test_file_outline as outline
@@ -315,15 +316,234 @@ class SemanticReferencesTests(unittest.TestCase):
                     directory = root / f'a{i:02}'
                     directory.mkdir(exist_ok=True)
                     (directory / 'f.ts').write_bytes(b"import { other } from '../other'; export function f() { return other() }\n")
+                for i in range(count):
+                    (root / f'a{i:02}' / 'index.ts').write_bytes(b"export { hook } from '../hook'\n")
                 value = server.call('find_references', dict(repo=str(root), symbol_id='hook.ts::hook#function'))
                 self.assertEqual(value, self.cli_refs('hook.ts', 'hook'))
                 check_endpoint(value['source'], root, 'hook.ts', b'function hook() { return 1 }')
-                row, = value['references']
+                self.assertEqual([r['site']['path'] for r in value['references']], ['barrel.ts', 'direct.ts'])
+                forwarded, row = value['references']
+                check_endpoint(forwarded['import'], root, 'barrel.ts', b"import { hook } from './index';")
+                check_endpoint(forwarded['reexport'], root, 'index.ts', b"export { hook } from './hook'")
                 data = (root / 'direct.ts').read_bytes()
                 start = data.index(b'hook()', data.index(b'\n'))
                 self.assertEqual(row['site'], dict(path='direct.ts', start_byte=start, end_byte=start + 4,
                                                    start_line=2, end_line=2, excerpt='hook'))
                 check_endpoint(row['import'], root, 'direct.ts', b"import { hook } from './hook';")
+
+    def test_frozen_design_fixture_on_both_adapters(self):
+        files = {
+            'hook.ts': b'export function hook() { return 1 }\n',
+            'direct.ts': b"import { hook } from './hook'\nexport function direct() { return hook() }\n",
+            'index.ts': b"export { hook } from './hook'\n",
+            'barrel.ts': b"import { hook } from './index'\nexport function barrel() { return hook() }\n",
+        }
+        target = 'hook.ts::hook#function'
+        for count in (0, 15, 16, 17):
+            with self.subTest(count=count), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp).resolve()
+                subprocess.run(['git', 'init', '-q', str(root)], check=True)
+                for path, data in files.items():
+                    (root / path).write_bytes(data)
+                if count:
+                    (root / 'other.ts').write_bytes(b'export function other() {return 2}\n')
+                for i in range(1, count + 1):
+                    directory = root / f'a{i}'
+                    directory.mkdir()
+                    (directory / 'f.ts').write_bytes(b"import { other } from '../other'; export function f() { return other() }\n")
+                with Stdio(self.binary, root) as server:
+                    args = dict(repo=str(root), symbol_id=target)
+                    refs = server.call('find_references', args)
+                    self.assertEqual(refs, self.cli_refs('hook.ts', 'hook', root))
+                    self.assertEqual([r['site']['path'] for r in refs['references']],
+                                     ['barrel.ts', 'direct.ts'])
+                    impact = server.call('find_call_impact', args)
+                    self.assertEqual(impact, json.loads(subprocess.check_output(
+                        [self.binary, 'find-call-impact', target, '--root', root], timeout=20)))
+                    self.assertEqual([r['caller_id'] for r in impact['callers']],
+                                     ['barrel.ts::barrel#function', 'direct.ts::direct#function'])
+
+                    check_endpoint(refs['source'], root, 'hook.ts', b'function hook() { return 1 }')
+                    for row in refs['references']:
+                        path = row['site']['path']
+                        data = files[path]
+                        start = data.index(b'hook()', data.index(b'\n'))
+                        self.assertEqual(row['site'], dict(path=path, start_byte=start, end_byte=start + 4,
+                                                           start_line=2, end_line=2, excerpt='hook'))
+                        check_endpoint(row['import'], root, path, data.splitlines()[0])
+                        if path == 'barrel.ts':
+                            check_endpoint(row['reexport'], root, 'index.ts', files['index.ts'].rstrip())
+                    for row in impact['callers']:
+                        hop, = row['path']
+                        path = row['caller_id'].split('::')[0]
+                        check_endpoint(hop['source'], root, path, files[path].splitlines()[1].removeprefix(b'export '))
+                        check_endpoint(hop['destination'], root, 'hook.ts', b'function hook() { return 1 }')
+                        check_endpoint(hop['call_site'], root, path, b'hook()')
+                        if path == 'barrel.ts':
+                            check_endpoint(hop['import'], root, path, files[path].splitlines()[0])
+                            check_endpoint(hop['reexport'], root, 'index.ts', files['index.ts'].rstrip())
+
+                    def cli(*command):
+                        return json.loads(subprocess.check_output(
+                            [self.binary, *command, '--root', root], timeout=20))
+
+                    declaration = server.call('find_declaration', dict(path='hook.ts', name='hook'))
+                    self.assertEqual(declaration, cli('find-declaration', 'hook.ts', 'hook'))
+                    hit, = declaration['hits']
+                    check_endpoint(hit, root, 'hook.ts', b'function hook() { return 1 }')
+                    for path, name in (('direct.ts', 'direct'), ('barrel.ts', 'barrel')):
+                        search = server.result('search_code', dict(query='hook', include=path))['structuredContent']
+                        self.assertEqual(search, cli('search', 'hook', '--include', path))
+                        hit, = search['hits']
+                        check_endpoint(hit, root, path, files[path])
+                        opened = server.call('read_source', dict(path=path, start_line=1, end_line=2))
+                        self.assertEqual(opened, cli('read-source', path, '1', '2'))
+                        check_endpoint(opened, root, path, files[path])
+                        forward = server.call('follow_import', dict(path=path, name='hook'))
+                        self.assertEqual(forward, cli('follow-import', path, 'hook'))
+                        self.assertEqual(forward['status'], 'resolved')
+                        check_endpoint(forward['import'], root, path, files[path].splitlines()[0])
+                        check_endpoint(forward['destination'], root, 'hook.ts', b'function hook() { return 1 }')
+                        if path == 'barrel.ts':
+                            check_endpoint(forward['reexport'], root, 'index.ts', files['index.ts'].rstrip())
+                        symbol = f'{path}::{name}#function'
+                        calls = server.call('get_call_hierarchy', dict(repo=str(root), symbol_id=symbol,
+                                                                      direction='callees', depth=1))
+                        self.assertEqual(calls, cli('direct-callees', symbol))
+                        call, = calls['callees']
+                        self.assertEqual(call['status'], 'resolved')
+                        check_endpoint(call['call_site'], root, path, b'hook()')
+                        check_endpoint(call['destination'], root, 'hook.ts', b'function hook() { return 1 }')
+                        if path == 'barrel.ts':
+                            check_endpoint(call['reexport'], root, 'index.ts', files['index.ts'].rstrip())
+
+                    (root / 'peer.ts').write_bytes(files['hook.ts'])
+                    for export in (b"export { hook } from './peer'\n", b"export { hook } from './index'\n"):
+                        (root / 'index.ts').write_bytes(export)
+                        refs = server.call('find_references', args)
+                        self.assertEqual(refs, self.cli_refs('hook.ts', 'hook', root))
+                        self.assertEqual([r['site']['path'] for r in refs['references']], ['direct.ts'])
+                        impact = server.call('find_call_impact', args)
+                        self.assertEqual(impact, cli('find-call-impact', target))
+                        self.assertEqual([r['caller_id'] for r in impact['callers']],
+                                         ['direct.ts::direct#function'])
+
+    def test_partial_forwarding_keeps_verified_hops(self):
+        root = self.left
+        (root / 'hook.ts').write_text('export function hook() {}\n')
+        for i in range(17):
+            directory = root / f'a{i:02}'
+            directory.mkdir()
+            (directory / 'index.ts').write_text("export { hook } from '../hook'\n")
+            (directory / 'f.ts').write_text("import { hook } from './index'\nexport function f() { hook() }\n")
+        with Stdio(self.binary, root) as server:
+            value = server.call('find_references', dict(repo=str(root), symbol_id='hook.ts::hook#function'))
+            self.assertEqual(value, self.cli_refs('hook.ts', 'hook'))
+            self.assertEqual([row['site']['path'] for row in value['references']],
+                             [f'a{i:02}/f.ts' for i in range(16)])
+            self.assertEqual(value['coverage'], 'partial')
+            self.assertIn('configuration budget', value['coverage_reason'])
+
+            (root / 'direct.ts').write_text("import { hook } from './hook'\nfunction direct() { hook() }")
+            mixed = server.call('find_references', dict(repo=str(root), symbol_id='hook.ts::hook#function'))
+            self.assertEqual(mixed, self.cli_refs('hook.ts', 'hook'))
+            self.assertEqual([row['site']['path'] for row in mixed['references']],
+                             [f'a{i:02}/f.ts' for i in range(15)] + ['direct.ts'])
+            self.assertEqual(mixed['coverage'], 'partial')
+            self.assertIn('--include', mixed['next_step'])
+
+    def test_renamed_forwarder_tracks_live_bindings_on_both_adapters(self):
+        target = 'hook.ts::hook#function'
+        statement = b"export { hook as exposed } from './hook'"
+        imported = b"import { exposed as use } from './index'"
+        consumer = ('// 🍏\r\n'.encode() + imported + b'\r\n'
+                    b'export function render() { return use() }\r\n'
+                    b'function pass() { return [use] }\r\n'
+                    b'function shadow(use) { return use() }\r\n')
+        for root in (self.left, self.right):
+            for file in ('hook.ts', 'peer.ts'):
+                (root / file).write_bytes(b'export function hook() {}\n')
+            (root / 'index.ts').write_bytes(statement)
+            (root / 'link.ts').write_bytes(b"export { hook } from './hook'")
+            (root / 'consumer.ts').write_bytes(consumer)
+
+        def lookup(server, root):
+            args = dict(repo=str(root), symbol_id=target)
+            refs = server.call('find_references', args)
+            self.assertEqual(refs, self.cli_refs('hook.ts', 'hook', root))
+            impact = server.call('find_call_impact', args)
+            self.assertEqual(impact, json.loads(subprocess.check_output(
+                [self.binary, 'find-call-impact', target, '--root', root], timeout=20)))
+            return refs['references'], impact['callers']
+
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            refs, callers = lookup(left, self.left)
+            caller, = callers
+            self.assertEqual(caller['caller_id'], 'consumer.ts::render#function')
+            hop, = caller['path']
+            check_endpoint(hop['call_site'], self.left, 'consumer.ts', b'use()')
+            for row in [*refs, hop]:
+                check_endpoint(row['reexport'], self.left, 'index.ts', statement)
+                check_endpoint(row['import'], self.left, 'consumer.ts', imported)
+            for row, line, snippet in zip(refs, (3, 4), (b'use()', b'use]'), strict=True):
+                start = consumer.index(snippet)
+                self.assertEqual(row['site'], dict(path='consumer.ts', start_byte=start, end_byte=start + 3,
+                                                   start_line=line, end_line=line, excerpt='use'))
+            for replacement in (b'peer', b'link', b'index'):
+                (self.left / 'index.ts').write_bytes(statement.replace(b'./hook', b'./' + replacement))
+                self.assertEqual(lookup(left, self.left), ([], []))
+            (self.left / 'index.ts').write_bytes(b"export * from './hook'")
+            (self.left / 'consumer.ts').write_bytes(consumer.replace(b'exposed', b'hook'))
+            self.assertEqual(lookup(left, self.left), ([], []))
+            (self.left / 'consumer.ts').write_bytes(consumer)
+            (self.left / 'index.ts').write_bytes(statement)
+            (self.left / 'hook.tsx').write_bytes(b'export function hook() {}')
+            self.assertEqual(lookup(left, self.left), ([], []))
+            self.assertEqual(lookup(right, self.right), (refs, callers))
+
+    def test_forwarding_needs_a_unique_noncyclic_binding(self):
+        root = self.left
+        selected = r'h\u006fok'
+        (root / 'hook.ts').write_text(f'export function {selected}() {{}}\nexport function other() {{}}')
+        statement = "export { hook as alias } from './hook'\n"
+        consumer = "import { alias as use } from './index.server'\nexport function render() { use() }\n"
+        barrel = root / 'index.server.ts'
+        barrel.write_text(statement)
+        user = root / 'consumer.ts'
+        user.write_text(consumer)
+        symbol = f'hook.ts::{selected}#function'
+        for i in range(17):
+            directory = root / f'a{i}'
+            directory.mkdir()
+            (directory / 'index.ts').write_text("export { other as exposed } from '../hook'")
+            (directory / 'f.ts').write_text("import { exposed } from './index'\nfunction f() { exposed() }")
+        with Stdio(self.binary, root) as server:
+            def check(expected):
+                args = dict(repo=str(root), symbol_id=symbol)
+                refs = server.call('find_references', args)
+                self.assertEqual(refs, self.cli_refs('hook.ts', selected))
+                impact = server.call('find_call_impact', args)
+                self.assertEqual(impact, json.loads(subprocess.check_output(
+                    [self.binary, 'find-call-impact', symbol, '--root', root], timeout=20)))
+                self.assertEqual([r['site']['path'] for r in refs['references']], expected)
+                self.assertEqual([r['path'][0]['call_site']['path'] for r in impact['callers']], expected)
+
+            check(['consumer.ts'])
+            for duplicate in ("export * as alias from './hook'",
+                              "export { other as 'alias' } from './hook'",
+                              r"export { other as \u0061lias } from './hook'",
+                              r"export function \u0061lias() {}",
+                              r"export const \u0061lias = () => 1"):
+                barrel.write_text(statement + duplicate)
+                check([])
+                if 'function' in duplicate:
+                    self.assertEqual(self.cli_refs('index.server.ts', 'alias')['references'], [])
+                    peer = server.call('find_call_impact', dict(repo=str(root),
+                                       symbol_id='index.server.ts::alias#function'))
+                    self.assertEqual(peer['callers'], [])
+            user.unlink()
+            barrel.write_text(statement + consumer)
+            check([])
 
     def test_reference_large_result_is_a_complete_row_prefix(self):
         (self.left / 'target.ts').write_bytes(b'export function chosen() {}\n' + b'chosen;\n' * 1100)

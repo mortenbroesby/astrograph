@@ -8,6 +8,7 @@ import unittest
 
 import test_file_outline as outline
 from test_file_outline import encoded
+from test_codex_launcher import check_endpoint
 import test_verified_call_path as paths
 from selected_stdio import Stdio
 
@@ -40,13 +41,21 @@ class VerifiedCallImpactTests(unittest.TestCase):
                 for i in range(1, count + 1):
                     directory = self.left / f'a{i}'
                     directory.mkdir(exist_ok=True)
-                    (directory / 'f.ts').write_text("import { hook } from '../peer'; export function f() { return hook() }\n")
+                    (directory / 'index.ts').write_text("export { hook } from '../peer'")
+                    (directory / 'f.ts').write_text("import { hook } from './index'; export function f() { return hook() }\n")
                 value = self.impact(left, self.left, target)
                 self.assertEqual([row['caller_id'] for row in value['callers']],
-                                 ['direct.ts::direct#function', 'entry.ts::render#function'], count)
-                self.check_route(value['callers'][0], self.left, [first])
-                self.check_route(value['callers'][1], self.left, [second, first])
-                self.assertEqual(self.impact(left, self.left, target, max_depth=1)['callers'], value['callers'][:1])
+                                 ['barrel.ts::barrel#function', 'direct.ts::direct#function',
+                                  'entry.ts::render#function'], count)
+                barrel, direct_row, entry = value['callers']
+                self.check_route(barrel, self.left, [
+                    ('barrel.ts', b'function barrel() { return hook() }', b'hook()', 'hook.ts', hook)])
+                hop, = barrel['path']
+                check_endpoint(hop['import'], self.left, 'barrel.ts', b"import { hook } from './index'")
+                check_endpoint(hop['reexport'], self.left, 'index.ts', b"export { hook } from './hook'")
+                self.check_route(direct_row, self.left, [first])
+                self.check_route(entry, self.left, [second, first])
+                self.assertEqual(self.impact(left, self.left, target, max_depth=1)['callers'], [barrel, direct_row])
             config = self.left / 'tsconfig.json'
             config.write_text('{"compilerOptions":{"moduleSuffixes":[".native",""]}}')
             blocked = self.impact(left, self.left, target)
@@ -56,8 +65,24 @@ class VerifiedCallImpactTests(unittest.TestCase):
             config.unlink()
             path = self.left / 'direct.ts'
             path.write_bytes(path.read_bytes().replace(b"'./hook'", b"'./peer'"))
+            self.assertEqual(self.impact(left, self.left, target)['callers'], [barrel])
+            (self.left / 'index.ts').write_text("export { hook } from './peer'\n")
             self.assertEqual(self.impact(left, self.left, target)['callers'], [])
             self.assertEqual(self.impact(right, self.right, target)['callers'], value['callers'])
+
+    def test_unrelated_forwarded_names_in_frontier_file_do_not_consume_budget(self):
+        (self.left / 'hook.ts').write_text('export function hook() {}\nexport function other() {}\n')
+        (self.left / 'index.ts').write_text("export { hook } from './hook'\n")
+        (self.left / 'consumer.ts').write_text("import { hook } from './index'\nexport function render() { hook() }\n")
+        for i in range(17):
+            directory = self.left / f'a{i:02}'
+            directory.mkdir()
+            (directory / 'index.ts').write_text("export { other } from '../hook'\n")
+            (directory / 'f.ts').write_text("import { other } from './index'\nexport function f() { other() }\n")
+        with Stdio(self.binary, self.left) as server:
+            value = self.impact(server, self.left, 'hook.ts::hook#function')
+            self.assertEqual([row['caller_id'] for row in value['callers']],
+                             ['consumer.ts::render#function'])
 
     def test_package_noise_cannot_displace_an_earlier_relative_call(self):
         (self.left / 'hook.ts').write_text('export function hook() { return 1 }\n')

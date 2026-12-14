@@ -58,7 +58,9 @@ struct Caller {
     name: String,
     span: Span,
 }
+#[derive(Clone)]
 struct Target {
+    reexport: Option<(Rc<Path>, Span)>,
     path: Rc<Path>,
     name: String,
     via_import: bool,
@@ -100,6 +102,8 @@ impl PackageExportEvidence {
         })
     }
 }
+
+const CONFIG_LIMIT: &str = "caller analysis exceeds importer configuration budget";
 
 struct ScanBudget {
     visits: usize,
@@ -144,7 +148,7 @@ impl ScanBudget {
         self.config_directories_left = self
             .config_directories_left
             .checked_sub(1)
-            .ok_or("caller analysis exceeds importer configuration budget")?;
+            .ok_or(CONFIG_LIMIT)?;
         let allowed = local_import::config_allows_lookup(root, importer);
         self.config_by_directory
             .insert(directory.to_owned(), allowed);
@@ -248,6 +252,7 @@ fn analyze(
 }
 
 mod analysis;
+mod reexports;
 use analysis::analyze_mode;
 
 fn repository_matches(root: &Path, repo: &str) -> bool {
@@ -428,14 +433,36 @@ fn lookup_mode_with_budget(
     let mut outgoing_sources = BTreeMap::new();
     let mut reexports = BTreeMap::new();
     let mut reference_name: Option<String> = None;
+    // A consumer can sort before its barrel. Resolve forwarding names from
+    // the same bounded snapshots that will supply all reference endpoints.
+    let mut reference_sources = BTreeMap::new();
+    let mut hop_limit = None;
+    let mut hops = reexports::Hops::default();
+    if references {
+        for path in &paths {
+            if let Some(source) = search::read_source(root, path) {
+                total += source.len();
+                if total > 16 * 1024 * 1024 {
+                    return fail("caller scope exceeds 16 MiB of source");
+                }
+                reference_sources.insert(path.clone(), source);
+            }
+        }
+        (hops, hop_limit) =
+            reexports::Hops::references(root, &reference_sources, target_path, name, &mut budget);
+    }
     for path in scan_order {
         if outgoing && path != target_path && !outgoing_paths.contains(path.as_path()) {
             continue;
         }
-        let Some(source) = outgoing_sources
-            .remove(path)
-            .or_else(|| search::read_source(root, path))
-        else {
+        let source = if references {
+            reference_sources.remove(path)
+        } else {
+            outgoing_sources
+                .remove(path)
+                .or_else(|| search::read_source(root, path))
+        };
+        let Some(source) = source else {
             skipped.push(path.clone());
             continue;
         };
@@ -445,7 +472,9 @@ fn lookup_mode_with_budget(
         {
             return fail("stale declaration selection; reopen current source evidence");
         }
-        total += source.len();
+        if !references {
+            total += source.len();
+        }
         if total > 16 * 1024 * 1024 {
             return fail("caller scope exceeds 16 MiB of source");
         }
@@ -456,7 +485,11 @@ fn lookup_mode_with_budget(
             source,
             &mut budget,
             outgoing && path == target_path,
-            references.then_some((target_path, reference_name.as_deref().unwrap_or(name))),
+            references.then_some((
+                target_path,
+                reference_name.as_deref().unwrap_or(name),
+                &hops,
+            )),
         ) {
             Ok(Some(file)) => {
                 if references && path == target_path {
@@ -551,12 +584,19 @@ fn lookup_mode_with_budget(
                 files.insert(path.clone(), file);
             }
             Ok(None) => skipped.push(path.clone()),
+            // A new directory cannot be verified after exhaustion, but other
+            // files may still use already validated importer configurations.
+            Err(CONFIG_LIMIT) if references && path != target_path => {
+                hop_limit = Some(CONFIG_LIMIT);
+                skipped.push(path.clone());
+            }
             Err(reason) => budget.stopped = Some(reason),
         }
         if budget.stopped.is_some() {
             break;
         }
     }
+    budget.stopped = budget.stopped.or(hop_limit);
     let Some(target_file) = files.get(target_path) else {
         return fail(
             budget
@@ -615,6 +655,16 @@ fn lookup_mode_with_budget(
                         break 'files;
                     }
                     row["import"] = local_import::endpoint(path, &file.source, span);
+                }
+                if let Some((module, span)) = &destination.reexport {
+                    let Some(intermediate) = files.get(module.as_ref()) else {
+                        continue;
+                    };
+                    if span.size() as usize > 256 * 1024 {
+                        truncated = true;
+                        break 'files;
+                    }
+                    row["reexport"] = local_import::endpoint(module, &intermediate.source, *span);
                 }
                 if let Some(package) = &destination.package {
                     let Some(span) = package_evidence.span(root, destination, package) else {

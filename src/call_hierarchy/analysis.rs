@@ -1,3 +1,4 @@
+use super::reexports::Hops;
 use super::{
     Caller, Edge, File, Function, Reference, ScanBudget, Target, import_path, source_extension,
 };
@@ -20,7 +21,7 @@ fn span(node: Node<'_>) -> ByteSpan {
     ByteSpan::new(node.start_byte() as u32, node.end_byte() as u32)
 }
 
-fn token(node: Node<'_>, kind: &str) -> bool {
+pub(super) fn token(node: Node<'_>, kind: &str) -> bool {
     node.children(&mut node.walk())
         .any(|child| !child.is_named() && child.kind() == kind)
 }
@@ -185,6 +186,7 @@ struct SourceFile<'a> {
     eligible: &'a [PathBuf],
     source: &'a str,
     reference_name: Option<&'a str>,
+    hops: Option<&'a Hops>,
     imports: ImportMode,
 }
 
@@ -225,7 +227,13 @@ fn add_import(
                 .child_by_field_name("name")
                 .filter(|name| workspace_import || name.kind() == "identifier")
                 .and_then(|name| index.name(name))
-                .map_or(workspace_import, |name| name != selected)
+                .map_or(workspace_import, |name| {
+                    name != selected
+                        && (workspace_import
+                            || !file
+                                .hops
+                                .is_some_and(|hops| hops.candidate(file.path, &specifier, &name)))
+                })
         })
     {
         return Ok(true);
@@ -288,11 +296,20 @@ fn add_import(
             continue;
         };
         if !written.contains(&binding.id()) {
+            let hop = file
+                .hops
+                .and_then(|hops| hops.get(&destination, &name))
+                .filter(|hop| {
+                    package.is_none()
+                        && hop.path.as_ref() != file.path
+                        && hop.module.as_ref() != file.path
+                });
             bindings.insert(
                 binding.id(),
                 Rc::new(Target {
-                    path: Rc::clone(&destination),
-                    name: name.into_owned(),
+                    reexport: hop.map(|h| (Rc::clone(&h.module), h.span)),
+                    path: Rc::clone(hop.map_or(&destination, |h| &h.path)),
+                    name: hop.map_or_else(|| name.into_owned(), |h| h.name.clone()),
                     via_import: true,
                     top_level: false,
                     declaration: None,
@@ -312,6 +329,15 @@ fn reference_token(node: Node<'_>, index: &BindingIndex<'_, '_>) -> bool {
         "identifier" | "shorthand_property_identifier" | "shorthand_property_identifier_pattern"
     ) && !index.is_declaration(node)
         && node.parent().is_some_and(|parent| {
+            if parent.kind() == "export_specifier" {
+                // A re-export names a binding in the other module. Only the
+                // original name in a local export can be a lexical read.
+                return parent.child_by_field_name("name") == Some(node)
+                    && parent
+                        .parent()
+                        .and_then(|clause| clause.parent())
+                        .is_some_and(|stmt| stmt.child_by_field_name("source").is_none());
+            }
             !matches!(
                 parent.kind(),
                 "import_specifier"
@@ -482,7 +508,7 @@ pub(super) fn analyze_mode(
     source: String,
     budget: &mut ScanBudget,
     outgoing: bool,
-    reference_selection: Option<(&Path, &str)>,
+    reference_selection: Option<(&Path, &str, &Hops)>,
 ) -> Result<Option<File>, &'static str> {
     analyze(
         root,
@@ -533,7 +559,7 @@ pub(super) fn analyze_snapshot_with_budget(
 }
 
 pub(super) struct AnalysisOptions<'a> {
-    pub(super) reference_selection: Option<(&'a Path, &'a str)>,
+    pub(super) reference_selection: Option<(&'a Path, &'a str, &'a Hops)>,
     pub(super) imports: ImportMode,
 }
 
@@ -578,14 +604,24 @@ pub(super) fn analyze(
     let strict = module || has_directive(root_node, &source);
     let mut bindings = HashMap::new();
     let mut functions = Vec::new();
-    let mut unresolved_imports = 0;
+    let conflicts = if (reference_selection.is_some() || imports == ImportMode::Impact)
+        && tree_nodes
+            .iter()
+            .any(|node| node.kind() == "export_specifier")
+    {
+        super::reexports::conflicts(root_node, &source)
+    } else {
+        HashSet::new()
+    };
+    let mut unresolved_imports = usize::from(!conflicts.is_empty());
     let file_path: Rc<Path> = Rc::from(path);
     let source_file = SourceFile {
         root,
         path,
         eligible: paths,
         source: &source,
-        reference_name: reference_selection.map(|(_, name)| name),
+        reference_name: reference_selection.map(|(_, name, _)| name),
+        hops: reference_selection.map(|(_, _, hops)| hops),
         imports,
     };
     budget.visit(tree_nodes.len())?;
@@ -607,6 +643,7 @@ pub(super) fn analyze(
                     || (!written.contains(&node.id())
                         && !has_mapped_parameter(node, strict, &name, &source, &index, budget)?));
             let exported = supported
+                && !conflicts.contains(name.as_ref())
                 && node.parent().is_some_and(|parent| {
                     parent.kind() == "export_statement"
                         && !token(parent, "default")
@@ -616,6 +653,7 @@ pub(super) fn analyze(
                 bindings.insert(
                     node.id(),
                     Rc::new(Target {
+                        reexport: None,
                         path: Rc::clone(&file_path),
                         name: name.to_string(),
                         via_import: false,
@@ -646,7 +684,7 @@ pub(super) fn analyze(
 
     let mut references = Vec::new();
     let mut edges = Vec::new();
-    if let Some((selected_path, selection_name)) = reference_selection {
+    if let Some((selected_path, selection_name, _)) = reference_selection {
         let selected_name = if path == selected_path {
             functions
                 .iter()
