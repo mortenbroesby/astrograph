@@ -17,17 +17,21 @@ See [Rust implementation and exact-source evidence](https://github.com/mortenbro
 
 ## C. Migrate remaining consumers and retire superseded paths
 
-- [ ] C.1 Move existing grammar constructors behind the lazy provider as their consumers migrate. Preserve per-operation casing, compound suffixes, module modes and declaration-file semantics. Test ambiguous registration rejection, unsupported paths and no grammar load for unrelated lexical requests.
-- [ ] C.2 Adapt existing query captures to checked records. Compare Python and C# separately against the predecessor and independently labelled decorators, nested classes, overloads and excluded fields. Migrate JS, JSX, TS and TSX with their existing repairs, comment ranges, validation and tool visibility.
-- [ ] C.3 Migrate remaining callers and parser consumers. Preserve existing source, range, ranking, budget, selection, excerpt, caller and prepared C# controls.
-- [ ] C.4 Migrate remaining preparation and cache readers and writers together. Exercise predecessor entries, changed rules, corruption, invalid syntax, interruption and rollback. Remove superseded routing, callbacks and temporary comparators once their independent labels pass.
+- [x] C.1 Move existing grammar constructors behind the lazy provider as their consumers migrate. Preserve per-operation casing, compound suffixes, module modes and declaration-file semantics. Test ambiguous registration rejection, unsupported paths and no grammar load for unrelated lexical requests.
+- [x] C.2 Adapt existing query captures to checked records. Compare Python and C# separately against the predecessor and independently labelled decorators, nested classes, overloads and excluded fields. Migrate JS, JSX, TS and TSX with their existing repairs, comment ranges, validation and tool visibility.
+- [x] C.3 Migrate remaining callers and parser consumers. Preserve existing source, range, ranking, budget, selection, excerpt, caller and prepared C# controls.
+- [x] C.4 Migrate remaining preparation and cache readers and writers together. Exercise predecessor entries, changed rules, corruption, invalid syntax, interruption and rollback. Remove superseded routing, callbacks and temporary comparators once their independent labels pass.
+
+See [catalogue #720](https://github.com/mortenbroesby/astrograph/pull/720) and [checked projections #721](https://github.com/mortenbroesby/astrograph/pull/721).
 
 ## D. Qualify the settled architecture
+
+See [installed evidence and remaining work](../../../engineering/backlog/458.md#production-language-expansion) and the [operation matrix, contribution exercise and rollback procedure](../../../docs/declaration-support.md). D.7 remains open for final qualification and archive.
 
 - [ ] D.1 Pin the installed predecessor, targets, lockfile, build profile and labelled source revisions. Agree numeric cost tolerances before the qualification comparison. Reproduce the predecessor's Zig and Rust outline gaps. Prove a wrong owner, shifted byte and stale excerpt fail the checker.
 - [ ] D.2 Inventory pinned grammar licences, notices, generated sources, scanners, ABI, patches, target builds and toolchain constraints. Keep the pinned bundle as the control. If comparing another supplier, record subset selection, duplicate runtimes, transitive dependencies and the first incompatible input.
 - [ ] D.3 Build from an isolated prepared dependency cache. Replay fresh installed binaries offline on release targets with empty user caches and untrusted grammar lookalikes in the checkout. Verify all registrations eagerly in release checks and exercise an incompatible grammar, absent field and invalid query.
-- [ ] D.4 Replay independently scoped Zig, Rust and existing-language cases and the mixed journey under default and constrained budgets, with valid, malformed and interrupted inspection, linked worktrees and edits. Record retrieval, actual client-visible evidence, ordinary agent choices and citation correctness separately.
+- [x] D.4 Replay independently scoped Zig, Rust and existing-language cases and the mixed journey under default and constrained budgets, with valid, malformed and interrupted inspection, linked worktrees and edits. Record retrieval, actual client-visible evidence, ordinary agent choices and citation correctness separately.
 - [ ] D.5 Compare installed and compressed size, clean build time, cold start, peak memory, parse counts and cold, warm and edited latency against the tolerances. Separate CLI startup from persistent MCP. Record the grammar supplier decision.
-- [ ] D.6 Have an independent contributor exercise another language as a test-only registration. Record files changed, common code edits required and the first failed capability. Reassess the shared walker if reuse is unproven.
+- [x] D.6 Have an independent contributor exercise another language as a test-only registration. Record files changed, common code edits required and the first failed capability. Reassess the shared walker if reuse is unproven.
 - [ ] D.7 Publish the supported operation matrix, exclusions, contributor instructions and rollback evidence. Recheck installed merged builds and link independent reviews and merged evidence from [#458](../../../engineering/backlog/458.md). Archive after verified completion.
