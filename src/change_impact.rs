@@ -126,11 +126,9 @@ impl<'a> Version<'a> {
             }
             target.snapshot_package.is_none()
                 && local_import::config_allows_source(importer, &mut observe)
-                && (!crate::declarations::Dialect::from_path(importer)
-                    .is_some_and(|dialect| dialect.is_typescript())
-                    || typescript_substitutes(&target.path)
-                        .iter()
-                        .all(|ext| observe(&target.path.with_extension(ext)) == Ok(None)))
+                && local_import::explicit_target_allowed(importer, &target.path, |path| {
+                    observe(path) == Ok(None)
+                })
         });
         Self {
             query,

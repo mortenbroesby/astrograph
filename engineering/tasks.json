@@ -8079,5 +8079,62 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
+  },
+  {
+    "id": "share-relative-module-candidates",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Share verification of candidate destinations for relative imports and calls while keeping language and operation rules explicit.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Verified frontend navigation under #458",
+      "observed_gap": "Named import browsing and live call analysis separately decide whether a filesystem candidate is unique. Call analysis repeats the eight suffixes and three callers repeat TypeScript substitution checks.",
+      "developer_benefit": "Avoid attributing a call to the wrong sibling when a module is edited, ignored or ambiguous.",
+      "priority": "Owner requested the next JS/TS refactor and comparison with shared Rust declaration traversal."
+    },
+    "acceptance": [
+      {
+        "id": "unique",
+        "criterion": "Use a language-neutral shared check on caller-supplied candidate paths for local import browsing and live call analysis. Return only one existing eligible candidate. Ignore only NotFound. A second candidate, ineligible candidate, symlink competitor or indeterminate metadata must not establish a destination. Avoid collecting candidate vectors or cloning the winner. Keep package resolution, config, discovery and directory budgets intact."
+      },
+      {
+        "id": "policy",
+        "criterion": "Keep suffix policy outside the shared check. Preserve TS/TSX-only extensionless browsing and exact written suffixes there. Give live call enumeration and source-extension filtering a single eight-suffix authority, preserving dotted basenames, declaration competitors and case sensitivity. Share TypeScript substitution policy across live calls, call-chain changes and change impact without mixing live and committed observations. Preserve existing fail-closed behavior and do not infer Rust relationships or add a new public surface."
+      },
+      {
+        "id": "journey",
+        "criterion": "Add a built-binary regression to rust/tests/worktrees.py proving the same relative import and call resolve to exact live source, lose confirmation with a competing ignored sibling, then recover after its removal. Exercise a genuine policy difference between the two consumers and a dotted stem. Require the exact-head hosted Rust job to pass core checks, worktrees including the new case and selected-source replay."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "unique": "candidate",
+        "policy": "candidate",
+        "journey": "candidate"
+      },
+      "action": {
+        "step": "Inspect the scoped diff and the Engineering verification rust job on the candidate. Check python3 -X utf8 rust/tests/worktrees.py target/debug/astrograph -v and python3 benchmarks/selected_stdio.py target/debug/astrograph.",
+        "expected": "The built product identifies only the supported unique destination and sees live edits. Existing Rust, worktree and selected-source cases pass."
+      },
+      "counterexample": {
+        "step": "Inspect the candidate fixture with an ignored second destination and the dot in the module basename.",
+        "expected": "A hidden competitor cannot become a verified edge. Dotted stems keep their existing operation-specific meaning."
+      }
+    },
+    "specs": [
+      "openspec/changes/verify-local-import-step/specs/local-import-evidence/spec.md",
+      "openspec/specs/direct-callees/spec.md",
+      "openspec/specs/module-importers/spec.md",
+      "openspec/specs/call-chain-changes/spec.md"
+    ],
+    "write_roots": [
+      "src/local_import.rs",
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/changes.rs",
+      "src/change_impact.rs",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1500
   }
 ]
