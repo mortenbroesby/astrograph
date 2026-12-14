@@ -52,10 +52,7 @@ fn text<'a>(raw: &'a OsStr, label: &str) -> Result<&'a str, String> {
 fn compile_include(pattern: Option<&OsStr>) -> Result<Option<globset::GlobMatcher>, String> {
     pattern
         .map(|pattern| {
-            globset::GlobBuilder::new(text(pattern, "include")?)
-                .literal_separator(true)
-                .build()
-                .map(|glob| glob.compile_matcher())
+            search::compile_include(text(pattern, "include")?)
                 .map_err(|error| format!("invalid include glob: {error}"))
         })
         .transpose()

@@ -60,6 +60,51 @@ class DirectCliTests(unittest.TestCase):
 
 
 class WorktreeSearchTests(unittest.TestCase):
+    def test_shared_source_selection_journey(self):
+        sources = {'sample.TsX': '// café\r\nneedle default\r\n'.encode(),
+                   'note.txt': '🍐 header\r\nneedle scoped\r\n'.encode()}
+        for path, raw in sources.items():
+            (self.left / path).write_bytes(raw)
+        (self.left / 'nested').mkdir()
+        (self.left / 'nested/note.txt').write_bytes(sources['note.txt'])
+        (self.left / 'ignored.txt').write_bytes(sources['note.txt'])
+        (self.left / '.ignore').write_text('ignored.txt\n')
+
+        def cli(*args):
+            return json.loads(subprocess.check_output(
+                [self.binary, *args, '--root', self.left], timeout=15))
+
+        with Stdio(self.binary, self.left) as server:
+            for path, include in [('sample.TsX', None), ('note.txt', '*.txt')]:
+                options = {} if include is None else {'include': include}
+                flags = [] if include is None else ['--include', include]
+                raw = sources[path]
+                expected = dict(path=path, start_line=1, end_line=2,
+                                start_byte=0, end_byte=len(raw), excerpt=raw.decode())
+                direct = cli('search', 'needle', *flags)['hits']
+                mcp = server.call('search_code', dict(query='needle', **options))
+                for hits in (direct, mcp):
+                    self.assertEqual(hits, [expected])
+                hit = direct[0]
+                args = dict(path=hit['path'], start_line=hit['start_line'],
+                            end_line=hit['end_line'], **options)
+                opened = cli('read-source', path, str(hit['start_line']), str(hit['end_line']), *flags)
+                for result in (opened, server.call('read_source', args)):
+                    self.assertEqual(result, dict(status='current', **expected))
+
+            for path in ('nested/note.txt', 'ignored.txt', 'sample.TsX'):
+                args = dict(path=path, start_line=1, end_line=1, include='*.txt')
+                direct = cli('read-source', path, '1', '1', '--include', '*.txt')
+                for result in (direct, server.call('read_source', args)):
+                    self.assertEqual(result['status'], 'unresolved')
+                    self.assertNotIn('excerpt', result)
+
+            args = dict(query='needle', mode='occurrences')
+            rows = server.call('search_code', dict(path='sample.TsX', **args))
+            self.assertEqual([row['path'] for row in rows], ['sample.TsX'])
+            with self.assertRaisesRegex(ValueError, 'invalid scoped source path'):
+                server.call('search_code', dict(path='note.txt', **args))
+
     def test_installed_workspace_package_export_call_impact(self):
         changes = Path(__file__).resolve().parents[2] / "openspec/changes"
         fixture = changes / "verify-local-workspace-package-export/baseline.json"
