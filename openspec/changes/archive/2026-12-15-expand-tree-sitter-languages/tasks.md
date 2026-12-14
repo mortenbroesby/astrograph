@@ -5,7 +5,7 @@
 - [x] A.3 Wire Zig through existing named lookup, exact and ranked search, file and directory outline, preparation and MCP selection. Use the same records in cached and uncached paths.
 - [x] A.4 Run a focused build and smoke checks from production entry points as the route lands. Use compact labelled fixtures for ownership, source order, independent original-byte spans, malformed syntax, valid empty, excluded items, prepared versus cold, and a stale selection after an edit.
 
-See [Zig implementation and evidence](https://github.com/mortenbroesby/astrograph/pull/716). Installed cross-target qualification remains in D.
+See [Zig implementation and evidence](https://github.com/mortenbroesby/astrograph/pull/716). See D for both installed targets.
 
 ## B. Implement Rust through the same engine
 
@@ -26,18 +26,18 @@ See [catalogue #720](https://github.com/mortenbroesby/astrograph/pull/720) and [
 
 ## D. Qualify the settled architecture
 
-Use the [#746 comparison pins](../consolidate-tree-sitter-analysis/comparison.md#prepared-lookup). Keep D.4 and D.6 evidence and rerun affected controls after any lookup change.
+Use the [#746 comparison pins](../2026-12-15-consolidate-tree-sitter-analysis/comparison.md#prepared-lookup). See [installed costs](../2026-12-15-consolidate-tree-sitter-analysis/comparison.md#installed-resource-evidence), [provenance and compatibility](../../../../specs/implementation/tree-sitter-language-expansion.md#installed-grammar-qualification) and [rollback](../../../../docs/declaration-support.md#upgrade-and-rollback). The D.4 and D.6 evidence remains in force.
 
-See [installed evidence and remaining work](../../../engineering/backlog/458.md#production-language-expansion) and the [operation matrix, contribution exercise and rollback procedure](../../../docs/declaration-support.md). D.7 remains open for final qualification and archive.
+See [installed evidence](../../../../engineering/backlog/458.md#production-language-expansion) and the [operation matrix, contribution exercise and rollback procedure](../../../../docs/declaration-support.md).
 
-- [ ] D.1 Pin the installed predecessor, targets, lockfile, build profile and labelled source revisions. Agree numeric cost tolerances before the qualification comparison. Reproduce the predecessor's Zig and Rust outline gaps. Prove a wrong owner, shifted byte and stale excerpt fail the checker.
-- [ ] D.2 Inventory pinned grammar licences, notices, generated sources, scanners, ABI, patches, target builds and toolchain constraints. Keep the pinned bundle as the control. If comparing another supplier, record subset selection, duplicate runtimes, transitive dependencies and the first incompatible input.
-- [ ] D.3 Build from an isolated prepared dependency cache. Replay fresh installed binaries offline on release targets with empty user caches and untrusted grammar lookalikes in the checkout. Verify all registrations eagerly in release checks and exercise an incompatible grammar, absent field and invalid query.
+- [x] D.1 Pin the installed predecessor, targets, lockfile, build profile and labelled source revisions. Agree numeric cost tolerances before the qualification comparison. Reproduce the predecessor's Zig and Rust outline gaps. Prove a wrong owner, shifted byte and stale excerpt fail the checker.
+- [x] D.2 Inventory pinned grammar licences, notices, generated sources, scanners, ABI, patches, target builds and toolchain constraints. Keep the pinned bundle as the control. If comparing another supplier, record subset selection, duplicate runtimes, transitive dependencies and the first incompatible input.
+- [x] D.3 Build from an isolated prepared dependency cache. Replay fresh installed binaries offline on release targets with empty user caches and untrusted grammar lookalikes in the checkout. Verify all registrations eagerly in release checks and exercise an incompatible grammar, absent field and invalid query.
 - [x] D.4 Replay independently scoped Zig, Rust and existing-language cases and the mixed journey under default and constrained budgets, with valid, malformed and interrupted inspection, linked worktrees and edits. Record retrieval, actual client-visible evidence, ordinary agent choices and citation correctness separately.
-- [ ] D.5 Compare installed and compressed size, clean build time, cold start, peak memory, parse counts and cold, warm and edited latency against the tolerances. Separate CLI startup from persistent MCP. Record the grammar supplier decision.
+- [x] D.5 Compare installed and compressed size, clean build time, cold start, peak memory, parse counts and cold, warm and edited latency against the tolerances. Separate CLI startup from persistent MCP. Record the grammar supplier decision.
 - [x] D.6 Have an independent contributor exercise another language as a test-only registration. Record files changed, common code edits required and the first failed capability. Reassess the shared walker if reuse is unproven.
-- [ ] D.7 Publish the supported operation matrix, exclusions, contributor instructions and rollback evidence. Recheck installed merged builds and link independent reviews and merged evidence from [#458](../../../engineering/backlog/458.md). Archive after verified completion.
+- [x] D.7 Publish the supported operation matrix, exclusions, contributor instructions and rollback evidence. Recheck installed merged builds and link independent reviews and merged evidence from [#458](../../../../engineering/backlog/458.md). Archive after verified completion.
 
 ## Offline native replay
 
-- [ ] Astra will replay the installed merge of `qualify-offline-native-declarations` with networking denied, fresh caches and invalid grammar lookalikes. Check exact CLI and MCP source for all linked grammars, malformed input, preparation and reuse. Link both hosted architecture receipts, installed digest and result from [#458](../../../engineering/backlog/458.md#production-language-expansion) before closing D.3.
+- [x] `qualify-offline-native-declarations` · [Native logs, independent verification and installed squash](../../../../engineering/backlog/458.md#production-language-expansion). Both hosts exercised CLI and persistent MCP offline. Preparation wrote eight records then reused all eight.

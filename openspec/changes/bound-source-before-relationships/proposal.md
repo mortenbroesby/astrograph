@@ -6,7 +6,7 @@ Source ranges attach optional verified relationships before either adapter check
 
 - Apply the adapter's existing encoding and byte budget to the exact source range before optional relationship analysis.
 - Preserve exact source, retry coordinates, eligibility, and the existing verified relationship and omission behavior for fitting ranges.
-- Keep the improvement under [frontend Story 1.4](../consolidate-tree-sitter-analysis/tasks.md), alongside the separate non-UI relationship and JSX draft decisions.
+- Keep the improvement under [frontend Story 1.4](../archive/2026-12-15-consolidate-tree-sitter-analysis/tasks.md), alongside the separate non-UI relationship and JSX draft decisions.
 
 ## Capabilities
 

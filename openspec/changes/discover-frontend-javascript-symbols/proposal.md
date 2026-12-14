@@ -1,6 +1,6 @@
 ## Why
 
-File outlines already locate supported JavaScript definitions. Known-file declaration lookup and checkout symbol search skip those files, so an agent that knows a name still needs to guess its path. This is the next discovery step in [frontend Story 1.3](../consolidate-tree-sitter-analysis/tasks.md).
+File outlines already locate supported JavaScript definitions. Known-file declaration lookup and checkout symbol search skip those files, so an agent that knows a name still needs to guess its path. This is the next discovery step in [frontend Story 1.3](../archive/2026-12-15-consolidate-tree-sitter-analysis/tasks.md).
 
 ## What Changes
 

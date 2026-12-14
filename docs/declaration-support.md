@@ -15,7 +15,7 @@ All rows support file and directory outlines, exact search and named-file lookup
 | Zig | File functions, direct file-level const bindings to structs, unions and enums, and their direct methods. Excludes test blocks and locals. | Declarations only |
 | Rust | File functions, structs, enums and methods in simple named inherent impls including generic types. Excludes trait impls, qualified owners, local functions and macro expansion. | Declarations only |
 
-Plain text search and line reads remain available independently. A shared spelling establishes no call, import or cross-language edge. A parse error, unavailable registration or exhausted walk can leave coverage incomplete. Go remains parked. Java is outside product scope.
+Plain text search and line reads remain available independently. A shared spelling establishes no call, import or cross-language edge. A parse error, unavailable registration or exhausted walk can leave coverage incomplete. A filtered search with partial coverage cannot establish absence. Repair the input, narrow the request or use a scoped range for a large declaration. A complete miss may still offer an unfiltered retry. Go remains parked. Java is outside product scope.
 
 ## Adding a language
 
@@ -30,4 +30,4 @@ An independent contributor tried Java privately on revision `061521c120c17b33688
 
 Reinstall the previous reviewed binary and restart MCP. Reopen current source with fresh selections. Run `prepare-index` against the same checkout and cache, then compare exact excerpts and coverage with `ASTROGRAPH_NO_CACHE=1`. Rebuild disposable rows if necessary. Preserve the checkout and its sibling. Never treat a prepared row as proof of current source.
 
-The [delivery record](../engineering/backlog/458.md#production-language-expansion) links the revisions, installed checks and outstanding qualification work.
+[Installed qualification](../engineering/backlog/458.md#production-language-expansion) used the same cache for 2.2 → 2.4 → 2.2 → 2.4. At rollback, two UTF-8 literals changed in one linked checkout. The final upgrade reused two rows there and all four in the sibling. Each step matched disabled-cache search, named source and both outlines. The earlier binary lacked complete Zig and Rust coverage. New MCP selections reopened the expected TS bytes at each step. The [comparison](../openspec/changes/archive/2026-12-15-consolidate-tree-sitter-analysis/comparison.md#historical-controls-and-disposition) covers damage and stale handles.
