@@ -94,6 +94,9 @@ enum Retrieval {
     },
     FindCallImpact {
         target: String,
+        /// Remove only the AST visit cap for this query. This can increase CPU time.
+        #[arg(long)]
+        unlimited_ast_visits: bool,
         #[arg(long, default_value_t = 2, value_parser = value_parser!(u32).range(1..=2))]
         max_depth: u32,
     },
@@ -262,11 +265,15 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
             let result = declarations::lookup(&root, &path, text(&name, "name")?);
             response::declaration_result(result, budget, false)
         }
-        Retrieval::FindCallImpact { target, max_depth } => {
+        Retrieval::FindCallImpact {
+            target,
+            max_depth,
+            unlimited_ast_visits,
+        } => {
             if limit.is_some() {
                 return Err("--limit does not apply to call impact".into());
             }
-            let mut args = serde_json::json!({"repo":root.to_str(), "symbol_id":target, "max_depth":max_depth});
+            let mut args = serde_json::json!({"repo":root.to_str(), "symbol_id":target, "max_depth":max_depth, "unlimited_ast_visits":unlimited_ast_visits});
             if let Some(budget) = budget {
                 args["max_result_bytes"] = budget.into();
             }

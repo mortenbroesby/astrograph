@@ -563,6 +563,33 @@ pub(super) struct AnalysisOptions<'a> {
     pub(super) imports: ImportMode,
 }
 
+// A checked tree made entirely of these nodes cannot contribute functions,
+// calls, imports or conflicting export specifiers. Any other syntax takes
+// the full binding path. Retain the source even when no edges are possible.
+fn inert_data_node(node: Node<'_>) -> bool {
+    match node.kind() {
+        "program"
+        | "export_clause"
+        | "variable_declarator"
+        | "identifier"
+        | "number"
+        | "string"
+        | "string_fragment"
+        | "true"
+        | "false"
+        | "null"
+        | "array"
+        | "object"
+        | "pair"
+        | "property_identifier" => true,
+        "export_statement" => {
+            node.child_by_field_name("source").is_none() && !token(node, "default")
+        }
+        "lexical_declaration" => token(node, "const"),
+        _ => false,
+    }
+}
+
 pub(super) fn analyze(
     root: &Path,
     path: &Path,
@@ -583,10 +610,21 @@ pub(super) fn analyze(
         return Ok(None);
     };
     let root_node = tree.root_node();
+    let mut inert = imports == ImportMode::Impact && !root_node.has_error();
     let tree_nodes: Vec<_> = nodes(root_node)
         .filter(|node| node.is_named() && !node.is_extra())
+        .inspect(|node| inert = inert && inert_data_node(*node))
         .collect();
     budget.visit(tree_nodes.len())?;
+    if inert {
+        return Ok(Some(File {
+            source,
+            functions: Vec::new(),
+            edges: Vec::new(),
+            references: Vec::new(),
+            unresolved_imports: 0,
+        }));
+    }
     let index = BindingIndex::new(&tree_nodes, &source);
     if tree_nodes
         .iter()
@@ -791,4 +829,49 @@ pub(super) fn analyze(
         references,
         unresolved_imports,
     }))
+}
+
+#[cfg(test)]
+mod impact_visit_tests {
+    use super::*;
+
+    #[test]
+    fn inert_impact_charges_initial_traversal_only() {
+        let source = "export {}; const a=1; const b=2;".to_owned();
+        let tree =
+            declarations::parse_javascript(&source, Dialect::from_path(Path::new("x.ts")).unwrap())
+                .unwrap();
+        let count = nodes(tree.root_node())
+            .filter(|n| n.is_named() && !n.is_extra())
+            .count();
+        let analyze_with = |visits| {
+            let mut budget = ScanBudget {
+                visits,
+                ..ScanBudget::new()
+            };
+            let result = analyze(
+                Path::new("/unused"),
+                Path::new("x.ts"),
+                &[],
+                source.clone(),
+                &mut budget,
+                true,
+                AnalysisOptions {
+                    reference_selection: None,
+                    imports: ImportMode::Impact,
+                },
+            );
+            (result, budget.visits)
+        };
+        let (result, remaining) = analyze_with(Some(count));
+        assert_eq!(remaining, Some(0));
+        let file = result.unwrap().unwrap();
+        assert_eq!(file.source, source);
+        assert!(file.functions.is_empty() && file.edges.is_empty());
+        assert!(matches!(
+            analyze_with(Some(count - 1)).0,
+            Err("caller analysis exceeds AST visit budget")
+        ));
+        assert!(analyze_with(None).0.unwrap().is_some());
+    }
 }

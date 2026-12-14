@@ -106,7 +106,7 @@ impl PackageExportEvidence {
 const CONFIG_LIMIT: &str = "caller analysis exceeds importer configuration budget";
 
 struct ScanBudget {
-    visits: usize,
+    visits: Option<usize>,
     edges: usize,
     label_bytes: usize,
     max_label: usize,
@@ -156,10 +156,11 @@ impl ScanBudget {
     }
 
     fn visit(&mut self, count: usize) -> Result<(), &'static str> {
-        self.visits = self
-            .visits
-            .checked_sub(count)
-            .ok_or("caller analysis exceeds AST visit budget")?;
+        if let Some(left) = &mut self.visits {
+            *left = left
+                .checked_sub(count)
+                .ok_or("caller analysis exceeds AST visit budget")?;
+        }
         Ok(())
     }
 
@@ -294,7 +295,7 @@ fn lookup_mode(root: &Path, args: &Value, references: bool) -> Result<Value, Str
 impl ScanBudget {
     fn new() -> Self {
         Self {
-            visits: 4_000_000,
+            visits: Some(4_000_000),
             edges: 16_384,
             label_bytes: 1024 * 1024,
             max_label: 1024,
@@ -932,7 +933,7 @@ mod tests {
     #[test]
     fn copy_only_selectable_escaped_declaration_names() -> Result<(), &'static str> {
         let mut budget = ScanBudget {
-            visits: 1000,
+            visits: Some(1000),
             edges: 1,
             label_bytes: 1024,
             max_label: 1024,
@@ -972,7 +973,7 @@ mod tests {
     #[test]
     fn retain_only_budgeted_edges_and_share_binding_identity() -> Result<(), &'static str> {
         let mut budget = ScanBudget {
-            visits: 1000,
+            visits: Some(1000),
             edges: 2,
             label_bytes: 6,
             max_label: 3,
@@ -1034,7 +1035,7 @@ mod tests {
         )?;
         let args = json!({"repo": root, "symbol_id":"z.ts::hit#function"});
         let budget = || ScanBudget {
-            visits: 1000,
+            visits: Some(1000),
             edges: 10,
             label_bytes: 20,
             max_label: 3,
@@ -1108,7 +1109,7 @@ mod tests {
             ),
             (
                 ScanBudget {
-                    visits: 1000 - measured.visits,
+                    visits: Some(1000 - measured.visits.unwrap()),
                     ..budget()
                 },
                 "caller analysis exceeds AST visit budget",
@@ -1155,7 +1156,7 @@ mod tests {
             &root,
             &args,
             ScanBudget {
-                visits: 1000,
+                visits: Some(1000),
                 edges: 10,
                 label_bytes: 32,
                 max_label: 16,
@@ -1215,7 +1216,7 @@ fn extensionless_checks_share_a_directory_budget() -> Result<(), Box<dyn std::er
         )?;
         let args = json!({"repo": root, "symbol_id":"a/hit.ts::hit#function"});
         let budget = |directory_entries_left| ScanBudget {
-            visits: 1000,
+            visits: Some(1000),
             edges: 10,
             label_bytes: 64,
             max_label: 16,
