@@ -8136,5 +8136,59 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
+  },
+  {
+    "id": "isolate-native-declaration-replay",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Limit native declaration jobs to relevant inputs and give frozen projections a direct entry point.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Hosted declaration migration verification",
+      "observed_gap": "PR #734 waited through three unallocated Apple Silicon jobs solely because the broad worktree suite also launches a frozen declaration test. The scope misses its nested Rust and Zig suites.",
+      "developer_benefit": "Run unrelated worktree regressions on Linux without queuing native builds while retaining the two native proofs for declaration changes.",
+      "priority": "Owner requested CI scope refinement immediately after #734."
+    },
+    "specs": [
+      "openspec/specs/declaration-migration-verification/spec.md"
+    ],
+    "acceptance": [
+      {
+        "id": "paths",
+        "criterion": "Keep merge-base comparison and exact head checks. Retain all native path triggers except rust/tests/worktrees.py, cover the nested Rust and Zig declaration tests and the scope implementation itself. Keep both native architectures, workflow self-trigger and full Linux worktree coverage."
+      },
+      {
+        "id": "replay",
+        "criterion": "Run the frozen FileOutlineTests.test_frozen_shared_declaration_projections directly against the supplied native binary for both positive and deliberately shifted checks without importing or launching rust/tests/worktrees.py. Preserve the shifted failure assertion and all original evidence checks. Verify both native job logs on this candidate."
+      },
+      {
+        "id": "scope",
+        "criterion": "Exercise the actual scope decision in automated tests with Git diffs for the #734 paths, relevant declaration, verification and mixed changes. Missing or invalid revisions must fail rather than signal a skip. Hosted verify and rust must pass on the candidate."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "paths": "candidate",
+        "replay": "candidate",
+        "scope": "candidate"
+      },
+      "action": {
+        "step": "Inspect the workflow and candidate diff. Check hosted verify test output, rust job and both native logs for the frozen projection and negative shifted replay.",
+        "expected": "Both native jobs run against this head. Ordinary worktree tests remain in the Rust job and the #734 path set no longer selects native jobs."
+      },
+      "counterexample": {
+        "step": "Inspect a mixed diff and isolated changes to the Rust and Zig test files. Inspect the shifted binary rejection.",
+        "expected": "One relevant input triggers both native jobs despite unrelated changes. The shifted executable must fail the same projection check."
+      }
+    },
+    "write_roots": [
+      ".github/workflows/engineering.yml",
+      "engineering/native_evidence_scope.sh",
+      "tests/test_native_evidence_scope.py",
+      "tests/test_file_outline.py",
+      "rust/tests/declaration_migration_evidence.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1500
   }
 ]
