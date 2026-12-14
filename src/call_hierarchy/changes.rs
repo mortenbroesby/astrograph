@@ -124,15 +124,12 @@ impl<'a> Snapshot<'a> {
     ) -> Option<Value> {
         if !local_import::config_allows_resolution(importer, workspace_specifier, |path| {
             self.read(path)
-        }) || crate::declarations::Dialect::from_path(importer)?.is_typescript()
-            && super::typescript_substitutes(target)
-                .iter()
-                .any(|ext| self.read(&target.with_extension(ext)) != Ok(None))
-            || !self.revision.map_or_else(
-                || crate::walker::eligible_path(self.root, target),
-                |revision| committed_source::eligible_at(self.root, revision, target),
-            )
-        {
+        }) || !local_import::explicit_target_allowed(importer, target, |path| {
+            self.read(path) == Ok(None)
+        }) || !self.revision.map_or_else(
+            || crate::walker::eligible_path(self.root, target),
+            |revision| committed_source::eligible_at(self.root, revision, target),
+        ) {
             return None;
         }
         let source = self.read(target).ok()??;

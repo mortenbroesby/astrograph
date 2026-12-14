@@ -1245,6 +1245,56 @@ class WorktreeSearchTests(unittest.TestCase):
             (self.right / path).write_text("# shift\n" + fixture["before"], encoding="utf-8")
             self.assertEqual(right.call("compare_changed_symbols", args)["changes"], [])
 
+    def test_relative_candidates_live_competitor_and_dotted_policy(self):
+        root = self.left
+        entry = root / "entry.ts"
+        (root / ".ignore").write_text("widget.tsx\n")
+
+        def write_target(path, value):
+            body = f"function finish() {{ return {value}; }}"
+            prefix = "// café 🍐\r\nexport ".encode()
+            (root / path).write_bytes(prefix + body.encode() + b"\r\n")
+            return dict(path=path, start_line=2, end_line=2, start_byte=len(prefix),
+                        end_byte=len(prefix) + len(body.encode()), excerpt=body)
+
+        def select(specifier):
+            entry.write_text(f"import {{ finish }} from '{specifier}';\n"
+                             "export function submit() { return finish(); }\n")
+
+        def query(server):
+            imported = server.call("follow_import", dict(path="entry.ts", name="finish"))
+            calls = server.call("get_call_hierarchy", dict(
+                repo=str(root), symbol_id="entry.ts::submit#function", direction="callees"))
+            call, = calls["callees"]
+            return imported, call
+
+        select("./widget")
+        expected = write_target("widget.ts", 7)
+        with Stdio(self.binary, root) as server:
+            for row in query(server):
+                self.assertEqual(row["destination"], expected)
+
+            write_target("widget.tsx", 8)
+            for row in query(server):
+                self.assertEqual(row["status"], "unresolved")
+                self.assertNotIn("destination", row)
+
+            (root / "widget.tsx").unlink()
+            expected = write_target("widget.ts", 9)
+            for row in query(server):
+                self.assertEqual(row["destination"], expected)
+
+            # Browsing uses the written suffix. Calls can append to a dotted stem.
+            select("./widget.part")
+            expected = write_target("widget.part.ts", 5)
+            imported, call = query(server)
+            self.assertEqual(imported["status"], "unresolved")
+            self.assertEqual(call["destination"], expected)
+
+            select("./widget.part.ts")
+            for row in query(server):
+                self.assertEqual(row["destination"], expected)
+
     def test_named_reexport_keeps_versioned_call_evidence(self):
         changes = Path(__file__).resolve().parents[2] / "openspec" / "changes"
         fixture = changes / "follow-explicit-named-reexports" / "baseline.json"
