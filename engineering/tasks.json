@@ -8449,11 +8449,11 @@
     "acceptance": [
       {
         "id": "work",
-        "criterion": "Measure prepare, declaration search, named lookup and source on the same independently labelled bytes before and after. Count parser calls, validation and extraction traversals, reads, source digests, cache hits, full response bytes and latency separately. Require one fewer parse and extraction pass per prepared hit, equal evidence and no added public calls. Record a retain decision if the agreed costs fail or evidence diverges."
+        "criterion": "Measure prepare, declaration search, named lookup and source on the same independently labelled bytes before and after. Count parser calls, validation and extraction traversals, reads, source digests, cache hits, full response bytes and latency separately. Adopt only with equal evidence, no added public calls, one fewer parse and extraction pass per prepared hit and costs within the agreed limits. Otherwise pass this criterion by preserving the original path and documenting the measured failed condition and revisit trigger."
       },
       {
         "id": "truth",
-        "criterion": "Use only complete exact projections keyed by current source, dialect, extractor and checkout generation. Preserve registration failures, malformed and partial coverage, missing and ambiguous results, original UTF-8/CRLF spans and owners, budgets and final eligibility and byte recheck. Disabled, corrupt and missing cache must fall back safely. Keep outline semantics and schemas unchanged."
+        "criterion": "If adopting reuse, consume only complete exact projections keyed by current source, dialect, extractor and checkout generation. For either decision, verify the delivered path. Preserve registration failures, malformed and partial coverage, missing and ambiguous results, original UTF-8/CRLF spans and owners, budgets and final eligibility and byte recheck. Disabled, corrupt and missing cache must fall back safely. Keep outline semantics and schemas unchanged."
       },
       {
         "id": "replay",
