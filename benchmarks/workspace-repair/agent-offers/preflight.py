@@ -17,10 +17,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest='action', required=True)
     capture = actions.add_parser('capture')
+    capture.add_argument('--native', action='store_true')
     for flag in ('scratch', 'workspace-prefix', 'output', 'client', 'catalog', 'astrograph', 'node', 'rg', 'watchfiles'):
         capture.add_argument('--' + flag, type=Path, required=True)
     for name in ('review', 'freeze', 'replay'):
         action = actions.add_parser(name)
+        action.add_argument('--native', action='store_true')
         action.add_argument('--evidence-dir', type=Path, required=True)
         action.add_argument('--catalog', type=Path, required=True)
         if name == 'freeze':
