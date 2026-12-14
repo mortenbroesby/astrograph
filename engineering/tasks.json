@@ -8420,6 +8420,7 @@
       "openspec/changes/recover-hook-consumers/specs/semantic-references/spec.md"
     ],
     "write_roots": [
+      "src/call_hierarchy.rs",
       "src/call_hierarchy/analysis.rs",
       "src/verified_call_path.rs",
       "src/call_impact.rs",
