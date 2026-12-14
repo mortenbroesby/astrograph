@@ -692,7 +692,7 @@
       "tests/test_verified_call_impact.py",
       "rust/tests/call_impact_pressure.py",
       "docs/cli.md",
-      "openspec/changes/target-call-impact-traversal/tasks.md"
+      "rust/tests/stdio_contract.py"
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
