@@ -3,6 +3,8 @@ use crate::{call_hierarchy, response};
 use serde_json::{Value, json};
 use std::path::Path;
 
+pub(crate) const PARTIAL_GUIDANCE: &str = "Search for the symbol with search --include in likely source directories and inspect each binding. Missing rows do not prove absence.";
+
 pub(crate) const LIMITS: &[&str] = &[
     "JS/TS named function bindings; exact lexical reads and writes, excluding declarations, properties and uses of separate alias bindings",
     "Direct relative named imports of directly exported functions and verified literal local workspace exports; no reexports, default/namespace imports, CommonJS or external package resolution",
@@ -57,7 +59,17 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         return Ok(bound(unavailable, budget, mcp));
     }
     let selection = json!({"repo": args["repo"], "symbol_id": args["symbol_id"]});
-    let value = call_hierarchy::reference_lookup(root, &selection)?;
+    let mut value = call_hierarchy::reference_lookup(root, &selection)?;
+    if value["coverage"] == "partial" {
+        if value["coverage_reason"].is_null() {
+            value["coverage_reason"] = json!(if value["references_omitted"] == true {
+                "reference evidence exceeds retention limits"
+            } else {
+                "some imports or files are unsupported or unavailable"
+            });
+        }
+        value["next_step"] = json!(PARTIAL_GUIDANCE);
+    }
     Ok(bound(value, budget, mcp))
 }
 
@@ -78,6 +90,10 @@ fn bound(mut value: Value, budget: usize, mcp: bool) -> Value {
             .as_array_mut()
             .expect("reference rows are an array"),
     );
+    if value.get("coverage_reason").is_some() && value["coverage_reason"].is_null() {
+        value["coverage_reason"] = json!("reference evidence exceeds result budget");
+        value["next_step"] = json!("Increase max_result_bytes.");
+    }
     value["coverage"] = json!("partial");
     value["references_omitted"] = json!(true);
     value["budget_truncated"] = json!(true);

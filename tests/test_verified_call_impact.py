@@ -19,6 +19,60 @@ class VerifiedCallImpactTests(unittest.TestCase):
     check_route = paths.VerifiedCallPathTests.check_route
     linked_fixture = paths.VerifiedCallPathTests.linked_fixture
 
+    def test_two_hop_routes_survive_unrelated_import_directories(self):
+        target = 'hook.ts::hook#function'
+        hook = b'function hook() { return 1 }'
+        direct = b'function direct() { return hook() }'
+        render = b'function render() { return show() }'
+        first = ('direct.ts', direct, b'hook()', 'hook.ts', hook)
+        second = ('entry.ts', render, b'show()', 'direct.ts', direct)
+        for root in (self.left, self.right):
+            (root / 'hook.ts').write_bytes(b'export ' + hook + b'\n')
+            (root / 'peer.ts').write_bytes(b'export ' + hook + b'\n')
+            (root / 'direct.ts').write_bytes(b"import { hook } from './hook'\nexport " + direct + b'\n')
+            (root / 'entry.ts').write_bytes(b"import { direct as show } from './direct'\nexport " + render + b'\n')
+            (root / 'callback.ts').write_text("import { hook } from './hook'\nexport function pass() { return [hook] }\n")
+            (root / 'shadow.ts').write_text("import { hook } from './hook'\nfunction shadow(hook) { return hook() }\n")
+            (root / 'index.ts').write_text("export { hook } from './hook'\n")
+            (root / 'barrel.ts').write_text("import { hook } from './index'\nexport function barrel() { return hook() }\n")
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            for count in (0, 15, 16, 17):
+                for i in range(1, count + 1):
+                    directory = self.left / f'a{i}'
+                    directory.mkdir(exist_ok=True)
+                    (directory / 'f.ts').write_text("import { hook } from '../peer'; export function f() { return hook() }\n")
+                value = self.impact(left, self.left, target)
+                self.assertEqual([row['caller_id'] for row in value['callers']],
+                                 ['direct.ts::direct#function', 'entry.ts::render#function'], count)
+                self.check_route(value['callers'][0], self.left, [first])
+                self.check_route(value['callers'][1], self.left, [second, first])
+                self.assertEqual(self.impact(left, self.left, target, max_depth=1)['callers'], value['callers'][:1])
+            config = self.left / 'tsconfig.json'
+            config.write_text('{"compilerOptions":{"moduleSuffixes":[".native",""]}}')
+            blocked = self.impact(left, self.left, target)
+            self.assertEqual(blocked['callers'], [])
+            self.assertEqual(blocked['coverage'], 'partial')
+            self.assertIn('--include', blocked['next_step'])
+            config.unlink()
+            path = self.left / 'direct.ts'
+            path.write_bytes(path.read_bytes().replace(b"'./hook'", b"'./peer'"))
+            self.assertEqual(self.impact(left, self.left, target)['callers'], [])
+            self.assertEqual(self.impact(right, self.right, target)['callers'], value['callers'])
+
+    def test_only_relevant_importers_exhaust_the_impact_configuration_budget(self):
+        (self.left / 'hook.ts').write_text('export function hook() { return 1 }\n')
+        for i in range(17):
+            directory = self.left / f'a{i:02}'
+            directory.mkdir()
+            (directory / 'f.ts').write_text("import { hook } from '../hook'\nexport function f() { return hook() }\n")
+        with Stdio(self.binary, self.left) as server:
+            value = self.impact(server, self.left, 'hook.ts::hook#function', max_result_bytes=1048576)
+            self.assertEqual([row['caller_id'] for row in value['callers']],
+                             [f'a{i:02}/f.ts::f#function' for i in range(16)])
+            self.assertEqual(value['coverage'], 'partial')
+            self.assertIn('importer configuration budget', value['reason'])
+            self.assertIn('--include', value['next_step'])
+
     def cli(self, root, target, **options):
         command = [self.binary, 'find-call-impact', target, '--root', root]
         for key, value in options.items():

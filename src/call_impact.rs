@@ -72,15 +72,16 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
     query.budget.continue_relative_after_package_cap = true;
     // Resolve the target before unrelated files can consume the shared budget.
     let mut package_proofs = BTreeMap::new();
-    let selected = query.selection(target)?;
+    let selected = query.selection(target, ImportMode::Impact)?;
     if let Some(selected) = selected {
         for path in query.paths.clone() {
-            query.load(&path);
+            query.load(&path, ImportMode::Impact);
             if query.budget.stopped.is_some() {
                 break;
             }
         }
-        value = upstream(&query, selected, depth, &mut package_proofs);
+        let index = validated_routes(&mut query, &selected, depth);
+        value = collect_routes(&query, selected, depth, &index, &mut package_proofs);
     } else {
         partial(
             &mut value,
@@ -205,17 +206,38 @@ fn reverse_index(
     }
 }
 
-fn upstream<'a>(
-    query: &'a Query<'_>,
-    selected: Key,
-    depth: usize,
-    package_proofs: &mut BTreeMap<
-        *const local_import::PackageTarget,
-        &'a local_import::PackageTarget,
-    >,
-) -> Value {
-    let index = reverse_index(query, |_, _| true);
-    collect_routes(query, selected, depth, &index, package_proofs)
+// The scan identifies possible bindings. Spend the shared configuration budget
+// only on incoming edges that could be traversed, before accepting their callers.
+fn validated_routes(query: &mut Query<'_>, selected: &Key, depth: usize) -> ReverseIndex {
+    let mut index = reverse_index(query, |_, _| true);
+    let mut seen = BTreeSet::from([selected.clone()]);
+    let mut queue = VecDeque::from([(selected.clone(), 0)]);
+    while let Some((key, level)) = queue.pop_front() {
+        let Some(edges) = index.incoming.get_mut(&key) else {
+            continue;
+        };
+        edges.retain(|edge| {
+            let path = &edge.caller.path;
+            let target = query.files[path].edges[edge.edge].target.as_ref();
+            if target.is_some_and(|t| t.via_import && t.package.is_none()) {
+                match query.budget.config_allows(query.root, path) {
+                    Ok(true) => {}
+                    result => {
+                        if let Err(reason) = result {
+                            query.budget.stopped.get_or_insert(reason);
+                        }
+                        index.unresolved += 1;
+                        return false;
+                    }
+                }
+            }
+            if level + 1 < depth && seen.insert(edge.caller.clone()) {
+                queue.push_back((edge.caller.clone(), level + 1));
+            }
+            true
+        });
+    }
+    index
 }
 
 fn collect_routes<'a>(
@@ -321,6 +343,9 @@ fn bound_impact(mut value: Value, budget: usize, mcp: bool) -> Value {
             v.clone()
         }
     };
+    if value["coverage"] == "partial" {
+        value["next_step"] = json!(crate::semantic_references::PARTIAL_GUIDANCE);
+    }
     let full = render(&value);
     if full.to_string().len() <= budget {
         return full;
@@ -333,12 +358,13 @@ fn bound_impact(mut value: Value, budget: usize, mcp: bool) -> Value {
     );
     partial(&mut value, "complete impact routes exceed response budget");
     value["budget_truncated"] = json!(true);
+    value["next_step"] = json!("Retry with a larger max_result_bytes.");
     let mut used = render(&value).to_string().len();
     if used > budget {
         // Minimal bounded envelope still explicitly reports omitted routes.
         return render(
             &json!({"status":"incomplete", "coverage":"partial", "callers":[], "budget_truncated":true,
-            "reason":"complete impact routes exceed response budget"}),
+            "reason":"complete impact routes exceed response budget", "next_step":"Increase max_result_bytes."}),
         );
     }
     let mut prefix = Vec::new();

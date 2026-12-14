@@ -286,6 +286,15 @@ class SemanticReferencesTests(unittest.TestCase):
             self.assertEqual(value['coverage'], 'partial')
             self.assertEqual(value['coverage_reason'], 'caller analysis exceeds importer configuration budget')
             self.assertEqual(value['reference_count'], 16)
+            self.assertIn('--include', value['next_step'])
+            for path in self.left.glob('a*/f.ts'):
+                path.write_bytes(b"import { hook } from '../hook';\n")
+            empty = server.call('find_references', dict(repo=str(self.left), symbol_id='hook.ts::hook#function'))
+            self.assertEqual(empty, self.cli_refs('hook.ts', 'hook'))
+            self.assertEqual(empty['references'], [])
+            self.assertEqual(empty['coverage'], 'partial')
+            self.assertIn('configuration budget', empty['coverage_reason'])
+            self.assertIn('--include', empty['next_step'])
 
     def test_design_direct_reference_under_import_pressure(self):
         root = self.left
