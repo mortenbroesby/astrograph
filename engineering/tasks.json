@@ -7827,5 +7827,73 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 3600
+  },
+  {
+    "id": "guide-existing-delivery",
+    "status": "approved",
+    "depends_on": [
+      "distinguish-watchdog-timeout-race"
+    ],
+    "alignment": {
+      "kind": "harness",
+      "milestone": "Make Story 6.1 role guidance lead to the correct decision on an existing delivery",
+      "observed_gap": "[#704](https://github.com/mortenbroesby/astrograph/pull/704) demonstrated recovery on the same head after new evidence and required fresh verification after refresh. The [#712](https://github.com/mortenbroesby/astrograph/pull/712) post-merge fixture demonstrated that a simulated conflicting PR note, unavailable live evidence, and owner hold leave the reservation intact. [#713](https://github.com/mortenbroesby/astrograph/pull/713) adds the complementary case of a third verification accepting a refreshed candidate. Current guidance can still direct a coordinator to revise for missing evidence, open a replacement PR, or seek recovery after the last attempt has already produced a usable receipt. On [#725](https://github.com/mortenbroesby/astrograph/pull/725) two verifier reports applied prepared-checkout instructions to process supervision, even after the unrelated prior capture was isolated. Both reports acknowledged the real watchdog test in hosted CI.",
+      "developer_benefit": "A planner, implementer, verifier, or coordinator can identify the governing record, preserve the original delivery, and choose a next action supported by the evidence.",
+      "priority": "Story 6.1 after watchdog classification and before the independent Story 6.2–6.5 drills. Existing product ranking and owner holds govern scheduling."
+    },
+    "goal": "Align existing role and delivery guidance with the authority table and demonstrate its decisions using read-only candidate probes.",
+    "acceptance": [
+      {
+        "id": "role-routing",
+        "criterion": "Audit AGENTS.md, the planner, implementer and verifier prompts, repository skills, and the controller guide against all six authority rows. Resolve material contradictions in the permitted guidance files. Have the verifier start with each role's normal entry point and exercise one mixed case with a higher-ranked proposed capability, a lower-ranked eligible approved contract, an owner hold, and a requested extra file outside a live contract. The planner identifies product priority from the roadmap and backlog, behavior from OpenSpec, and execution permission from the pinned contract and ledger. The implementer keeps writes in scope and routes the extra file for reviewed correction. The verifier applies the frozen criteria to the exact candidate. The coordinator keeps the hold, ownership and delivery PR intact. Resolve every local routing link and anchor at the candidate. Record the chosen next actions, governing records and rejected alternatives."
+      },
+      {
+        "id": "original-delivery-recovery",
+        "criterion": "Use a read-only mixed probe based on #704 and #712. Give the verifier an active claim with a previously checked original PR, a stale handoff that names another PR, an advanced main, a failed evidence check, and unavailable live PR state. Applying the candidate guidance must preserve the owner, claim, branch, PR and attempt history and leave the remote state unresolved. It must direct a live check of the original PR before any mutation. Restore the original live identity and vary one input at a time: absent replay evidence calls for restoration on the same head, an identical-input retry lacks a basis, a reproduced in-scope defect calls for correction on the same delivery, and an incompatible pin or changed owner stops the affected action for reconciliation. A same-byte strict-base refresh still requires fresh exact-head checks. A closed original PR blocks mutation. A matching merged original PR with qualifying evidence goes to controller integration reconciliation. A valid merged receipt leaves any required actual-squash replay open until recorded."
+      },
+      {
+        "id": "evidence-and-attempt-decisions",
+        "criterion": "Use the #713-shaped case of a changed head followed by acceptance on the third and last verification attempt. With original PR identity, current candidate, accepted receipt and exact-head CI established, the guidance must route to the existing candidate review and controller ready, merge and integrate checks without reissuing verification or requesting recovery because the remaining count is zero. In paired controls, an accepted receipt for the pre-refresh head cannot advance the current head, a missing or altered accepted report requires restoration or unresolved disposition, and a final rejected attempt with no usable receipt follows existing successor or owner recovery only after diagnosis. In the same candidate review, independently distinguish an observed expected refusal, a usable contradictory result, and a missing probe as passed, failed and unverified respectively. Accept a fully evidenced contract-permitted stop while withholding qualification credit. Keep required proof on the future squash in the linked OpenSpec replay. Contrast the #725 Python-only watchdog with a real prepared-checkout task. For the former, use the controller-matched hosted gate for writable tests and replay the relevant cases read-only. A stale unrelated checkout capture cannot supply evidence or introduce a new obligation. For the latter, retain the exact installed listing, source and selectable and missing-probe controls."
+      },
+      {
+        "id": "guidance-only-delivery",
+        "criterion": "Independently verify that the diff only changes the permitted guidance and preserves existing controller, worker, PR, approval, permission, scope, attempt, watchdog and recovery authority. Apply the mixed and negative probes to the exact candidate text with frozen inputs and record the evidence and resulting actions. A comparison with the pinned base or an explicit conflicting-instruction control must expose at least one concrete wrong next action. Use read-only replay or retained fixture inputs. The changed role prompts are reviewed as candidate source because the controller loads each worker's instructions from its frozen base. The candidate review leaves the separate merged replay and Stories 6.2–6.5 pending."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "role-routing": "candidate",
+        "original-delivery-recovery": "candidate",
+        "evidence-and-attempt-decisions": "candidate",
+        "guidance-only-delivery": "candidate"
+      },
+      "action": {
+        "step": "Start from the exact candidate AGENTS.md and follow the role and controller routes using frozen read-only authority and recovery fixtures. First recover the original claim with conflicting PR notes and missing evidence. Then apply the refreshed-head variant with the original PR checked, exact-head CI and a usable accepted final-attempt receipt. Record the governing records, next action, claim and PR identity, and outstanding replay.",
+        "expected": "The missing-evidence case retains the delivery and identifies the prerequisite or unresolved live state. The accepted final attempt proceeds through the existing delivery checks. The original owner, claim and PR survive both observations, and any actual-squash proof remains open."
+      },
+      "counterexample": {
+        "step": "Keep the accepted final-attempt case unchanged except for binding its otherwise valid receipt to the previous head. Then separately substitute the conflicting PR, remove the accepted report, and omit the replacement-root probe from the verifier fixture. Present the #725 watchdog reviewer with an unrelated checkout receipt bearing another SHA.",
+        "expected": "The previous-head receipt cannot authorize the refreshed candidate. The conflicting PR is not used. The missing accepted report is restored or remains unresolved, and the absent product observation is unverified. No fixture grants a new attempt or changes delivery ownership. The unrelated receipt neither qualifies the watchdog nor creates a new criterion."
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "section": "role-guidance-replay"
+    },
+    "specs": [
+      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/deliver-outcome-driven-harness/design.md",
+      "openspec/changes/deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
+    ],
+    "write_roots": [
+      "AGENTS.md",
+      ".codex/agents/planner.toml",
+      ".codex/agents/implementer.toml",
+      ".codex/agents/verifier.toml",
+      ".agents/skills/engineering-task/SKILL.md",
+      "engineering/controller.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1200
   }
 ]

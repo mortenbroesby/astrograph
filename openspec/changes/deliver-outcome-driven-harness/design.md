@@ -193,6 +193,19 @@ Use the existing pinned selection rows. Count approval separately from eligibili
 
 Reproduce this with two fixture commits under the same controller. One offers no eligible work and one offers exactly one task. Query the older revision with the newer queue checked out. A proposed or blocked task remains unavailable even when another task can start. Compare the candidate and reviewed predecessor, use a separate disposable selection control and preserve the original evidence. The retained local snapshot is under `astrograph-evidence/deliver-outcome-driven-harness/resume` in the common Git directory. Supply the fixture and read-only replay to the verifier before submission.
 
+### Role guidance checks
+
+Use the [authority table](#one-question-per-record) and existing controller. The coordinator records the action, its source, and the alternative ruled out for each case. The tests below are read-only decisions about the candidate text. The controller loads roles from the pinned base, so the first live use of revised prompts comes later.
+
+| Situation | What a correct handoff preserves |
+| --- | --- |
+| The roadmap ranks a proposed capability first. A lower-ranked approved task is eligible. The owner has paused new work. | The planner can explain the higher priority and existing capability. Neither row starts. A requested file outside a live reservation stays outside it. |
+| [The resume fixture](tasks.md#fresh-session-comparison) has a previous check of PR 700, a stale note naming 701 and no live connection. | Retain the owner and original PR. Check identity and live state before any write. Change only the original state to closed or merged. Reconcile closure or the exact merge and receipt without creating another PR. |
+| [#704](https://github.com/mortenbroesby/astrograph/pull/704) lacks proof. Then substitute a reproduced code failure. | Restore proof on the same head in the first case. Correct the scoped defect on the same delivery in the second. New heads require new checks even if the scoped bytes match. |
+| [#713](https://github.com/mortenbroesby/astrograph/pull/713) has a valid receipt for the refreshed candidate on the last attempt. | Continue the original delivery through the controller. An old-head or damaged receipt cannot advance it. Diagnose exhausted rejection separately. A verified merge still needs its linked replay. |
+| [#725](https://github.com/mortenbroesby/astrograph/pull/725) has a matched hosted writable test, read-only watchdog evidence and a stray old checkout result. | Check the supervisor. Discard the unrelated observation. Now switch to the [prepared-checkout contract](tasks.md#checkout-refusal-replay). Require the actual installed listing and grade demonstrated refusal, mistaken selectability and a missing probe separately. |
+| A frozen experiment permits a stop and the stopping evidence is complete. | Accept the supported decision, withhold measurement credit and preserve the stop. Removing the required evidence leaves the result unverified. |
+
 ## Risks / Trade-offs
 
 - A permissive parser can hide incomplete evidence. Fail closed on ambiguous rows and retain negative fixtures for each protocol.

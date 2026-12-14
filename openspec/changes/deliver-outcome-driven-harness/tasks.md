@@ -140,7 +140,11 @@ The [adapter regression](#ranked-response-regression-replay) follows this diagno
 
 **Replay owner** Delivery coordinator for `distinguish-watchdog-timeout-race`, a follow-up to 4.2 after the [repeated misclassification](design.md#watchdog-classification).
 
-Save the claim UUID before integration. From a fresh linked workspace use the installed squash controller's `diagnose --claim UUID` to match this section and the actual merge. Run the deterministic timeout and genuine-denial controls, then repeat the one-second real watchdog test from the squash in disposable fixtures. Record the observed counts and group evidence separately. A clean run alone does not establish that the race occurred. Preserve failures and name the next owner here.
+[PR #725](https://github.com/mortenbroesby/astrograph/pull/725) integrated candidate `576d6fea80834c84f9715d1206f11f4cdeb7775a` at `02408bc374c5823f70acbb4f3d83ac207c5c6cca`. The [Linux job](https://github.com/mortenbroesby/astrograph/actions/runs/49229405044/job/151449526689) passed 573 tests without skips. The local Mac gate exited 1 for the non-UTF-8 filename skip. Two cold diagnoses of claim `616f99eacb2e4d08adbcced4f18b8d05` matched this section and the integration receipt without changing the ledger.
+
+The [supervisor tests](../../../engineering/runner_test.py) cover an early wait that crosses the cutoff during cleanup, a surviving group and unknown cleanup. In a fresh linked checkout of the squash, all 19 modeled observations agreed with the candidate after normalizing the fixture report directory. Only two outcomes changed from the pre-fix baseline. After the elapsed wait, denied cleanup and exact child exit by SIGKILL, either immediate group absence or absence after one 1 ms pause produced one unsuccessful timeout. Persistent denial or a surviving group retained the original cleanup error. Six real one-second watchdog tests on the squash recorded six timeouts in 1.002–1.005 seconds. These runs cannot establish the race frequency. Historical outcomes and attempt limits stand.
+
+The first two verifier reports passed the race and uncertainty checks. They left accounting unverified and applied prepared-checkout guidance to a Python supervisor. The second explicitly lacked a local read-only real process replay. The third accepted the same commit with a real isolated watchdog, the hosted log, a fresh disposable run and separate locked checkout evidence. The coordinator retained the reports and replays under `astrograph-evidence/distinguish-watchdog-timeout-race/02408bc374c5823f70acbb4f3d83ac207c5c6cca` in the common Git directory. Story 6.1 owns the routing problem.
 
 ## Ranked Response Regression Replay
 
@@ -227,6 +231,10 @@ As a planner, implementer or reviewer I can find the decision I own and demonstr
 - [ ] 6.3 Have Sol or Terra implement a bounded fixture through the normal entry point. Verify the failing example and negative control in each affected adapter.
 - [ ] 6.4 Give an independent reviewer a plausible wrong result and a valid alternative. Verify rejection and acceptance with reasons.
 - [ ] 6.5 Exercise recovery from a stale handoff using only the documented skill. Check the original PR and owner survive.
+
+## Role Guidance Replay
+
+The delivery coordinator for `guide-existing-delivery` owns the replay. Save the claim and reviewed head. From a fresh linked checkout at the confirmed squash, reconcile the integration receipt, compare the six guidance files to the candidate and resolve their local routes again. Repeat the [authority and recovery cases](design.md#role-guidance-checks) from the merged instructions. Record the decisions, any failures and the next owner here. Check 6.1 only with the merged findings. Keep the fresh role exercises in 6.2–6.5 distinct.
 
 ## 7. Learning and exit criteria
 
