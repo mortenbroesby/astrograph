@@ -1,6 +1,6 @@
 ## Context
 
-The [earlier workflow](../archive/2026-12-01-improve-controller-workflow/tasks.md) established isolation, preflight, exact scopes and diagnostics. Keep those guarantees. At main `85be0002`, 150 of 171 contracts said approved. This clone's ledger showed 129 of those integrated, 17 archived and four active. Approval describes permission to execute. The queue alone cannot answer what to resume.
+The [earlier workflow](../2026-12-01-improve-controller-workflow/tasks.md) established isolation, preflight, exact scopes and diagnostics. Keep those guarantees. At main `85be0002`, 150 of 171 contracts said approved. This clone's ledger showed 129 of those integrated, 17 archived and four active. Approval describes permission to execute. The queue alone cannot answer what to resume.
 
 ## Goals / Non-Goals
 
@@ -62,7 +62,7 @@ Keep older contracts readable. During rollout, a passing legacy selection gives 
 
 ### Resume a merged replay
 
-Give the approved task an optional pointer to a section of its pinned OpenSpec checklist. Keep the owner, runnable action, expected observation and history in that one section. The section must exist before reservation.
+Give the approved task an optional pointer to a section of its pinned OpenSpec checklist. Keep the owner, runnable action, expected observation and history in that one section. The section must exist before reservation. The example preserves #693's original path at its pinned revision.
 
 ```json
 {
@@ -77,7 +77,7 @@ The [actual merged replay checklist](tasks.md#actual-merged-replay) is this cont
 
 A failed replay leaves the item unchecked. Append the owner, merge revision, observed failure and next action. On retry keep the earlier observation and add the successful evidence before checking the item. The original controller integration receipt stays intact. A product defect found during replay needs its own bounded correction.
 
-[Checkout inventory #664](https://github.com/mortenbroesby/astrograph/pull/664) illustrates why the distinction matters. Review covered `e9c4f644`. The [installed replay](../archive/2026-12-12-list-prepared-local-checkouts/tasks.md#installed-delivery-replay) ran on `7ba1f0be`. The historical record predates the new pointer. Pre-merge candidate verification uses disposable integration fixtures. The live controller replay starts after integration, and the next Story 3 delivery pilots the handoff for another task.
+[Checkout inventory #664](https://github.com/mortenbroesby/astrograph/pull/664) illustrates why the distinction matters. Review covered `e9c4f644`. The [installed replay](../2026-12-12-list-prepared-local-checkouts/tasks.md#installed-delivery-replay) ran on `7ba1f0be`. The historical record predates the new pointer. The candidate verification for the pointer used disposable integration fixtures. The [live replay](tasks.md#actual-merged-replay) started after integration, and the [Story 3 delivery](tasks.md#checkout-refusal-replay) exercised the handoff on another task.
 
 ### What happened on the checkout review
 
@@ -101,13 +101,13 @@ The implementation candidate is accepted on its installed journey, scoped grader
 | Observation | Action | Proof required |
 | --- | --- | --- |
 | Candidate loses a ranked hit | Revise on the same PR within scope | Failing fixture, corrected adapters, fresh exact-head checks |
-| Additional file or acceptance change needed | Pause affected work for reviewed amendment | Original and new pins, scope diff, owner decision where material, conflict recheck |
+| Additional file or acceptance change needed | Pause affected work for reviewed successor | Original and new pins, scope diff, owner decision where material, conflict recheck |
 | Receipt malformed | Preserve rejection and request corrected reporting within budget | Same frozen inputs, complete independently attributable evidence |
 | Valid stop rule met | Accept the documented stop | All required observations, no qualified credit |
 | Environment cannot run the check | Diagnose prerequisite or evidence gap | Successful probe and actual replay before credit |
 | Product direction changes | Return to owner | Recorded decision and linked successor when needed |
 
-Use the original PR as delivery identity with repository, branch, claim lineage and head history. Re-read GitHub before retrying. Invalidate affected evidence on amendment and always repeat exact-head verification on code changes. A closed or merged PR, mismatched owner, moving head or conflicting reservation blocks mutation. Until amendment support is reviewed, use existing recovery and successor procedures. Never manufacture a fresh budget by relabeling a failed review.
+Use the original PR as delivery identity with repository, branch, claim lineage and head history. Re-read GitHub before retrying. Repeat exact-head verification on code changes. A closed or merged PR, mismatched owner, moving head or conflicting reservation blocks mutation. Use the existing recovery and reviewed successor procedures for live claims. The amendment experiment was isolated. Preserve failed reviews and their attempt history.
 
 ## Historical acceptance suite
 
@@ -150,7 +150,7 @@ The recovery action depends on the classification. A worker that reached the cut
 
 ### Ranked response regression
 
-Use `RegisteredLexicalCases.test_ranked_response_and_token_boundaries` in [the lexical adapter suite](../../../tests/test_lexical_excerpt_selection.py). This suite already accepts an installed binary through `LEXICAL_BINARY` and checks source ranges on both public adapters. The closed [#668](https://github.com/mortenbroesby/astrograph/pull/668) still reserves the worktree suite. The [#672 replay](https://github.com/mortenbroesby/astrograph/pull/672) lost the sole overload at 1,000 MCP result bytes. The locked baseline and [#674 correction](https://github.com/mortenbroesby/astrograph/pull/674) retain its signature. At 4,000 bytes #674 returns the exact implementation and completes the spaced call only. Test both developer adapters, counting CLI JSON bytes without its final newline and the MCP JSON result without its JSON-RPC envelope.
+Use `RegisteredLexicalCases.test_ranked_response_and_token_boundaries` in [the lexical adapter suite](../../../../tests/test_lexical_excerpt_selection.py). This suite accepts an installed binary through `LEXICAL_BINARY` and checks source ranges on both public adapters. At the time, the closed [#668](https://github.com/mortenbroesby/astrograph/pull/668) still reserved the worktree suite. The [#672 replay](https://github.com/mortenbroesby/astrograph/pull/672) lost the sole overload at 1,000 MCP result bytes. The locked baseline and [#674 correction](https://github.com/mortenbroesby/astrograph/pull/674) retain its signature. At 4,000 bytes #674 returns the exact implementation and completes the spaced call only. Test both developer adapters, counting CLI JSON bytes without its final newline and the MCP JSON result without its JSON-RPC envelope.
 
 The code below reconstructs the exact synthetic bytes as ASCII with LF line endings and a final LF. Use an empty disposable scan root for each file.
 
@@ -181,13 +181,13 @@ The common Git directory retains `astrograph-evidence/deliver-outcome-driven-har
 
 The [#672](https://github.com/mortenbroesby/astrograph/pull/672) claim allowed three search and declaration files. [#673](https://github.com/mortenbroesby/astrograph/pull/673) added `src/response.rs` and an acceptance condition for ranked results and separate tokens. A file-only amendment cannot cover that change. Preserve the historical successor. Any isolated comparison must freeze the full behavior before the first attempt and retain the independent retrospective rejection separately from the original history.
 
-The [controller](../../../engineering/runner.py) checks the committed diff on submission. A disposable probe on the #708 host used `codex sandbox -P PROFILE --include-managed-config` with networking disabled and a temporary directory containing only a dummy `src/response.rs`. The built-in `:workspace` profile wrote the file. The `:read-only` profile denied the same write and preserved its bytes. Independent design review confirmed that a voluntary path check could be bypassed by ordinary revision. Require a mandatory boundary before an expanded writer can run. Test the denied write and unchanged file, ledger, attempts and PR alongside an allowed in-scope control.
+The [controller](../../../../engineering/runner.py) checks the committed diff on submission. A disposable probe on the #708 host used `codex sandbox -P PROFILE --include-managed-config` with networking disabled and a temporary directory containing only a dummy `src/response.rs`. The built-in `:workspace` profile wrote the file. The `:read-only` profile denied the same write and preserved its bytes. Independent design review confirmed that a voluntary path check could be bypassed by ordinary revision. Require a mandatory boundary before an expanded writer can run. Test the denied write and unchanged file, ledger, attempts and PR alongside an allowed in-scope control.
 
 In the isolated pilot, bind the original owner, workspace, branch, claim, PR, base, submitted head, contract digest, acceptance pins, evidence and exact added file to the reviewed decision. Recheck them and overlapping claims under the existing clone and workspace locks. Reject intervening changes, including parent and child reservations. Older readers must recognize the reservation or refuse to operate before any live rollout. Preserve old receipts and counters. Require new independent review and CI on the corrected head. Reconcile a merged PR and escalate changed goals or acceptance to the owner.
 
 ### Idle selection
 
-At [d91f39e8](https://github.com/mortenbroesby/astrograph/commit/d91f39e8606721fe9b7c3a1b157aa561dd4d712a), an idle linked workspace ran `diagnose --base FULL_SHA` with writes and networking denied. All 162 approved rows were ineligible. The ledger showed 140 integrated, 17 abandoned and five active conflicts. The top-level action still recommended starting an available task. Three recorded paths were absent. The candidate for [closed #668](https://github.com/mortenbroesby/astrograph/pull/668) matched its active claim and the [backlog](../../../engineering/BACKLOG.md#priority-index) deferred it. Claim diagnosis advised resuming in a directory that no longer existed.
+At [d91f39e8](https://github.com/mortenbroesby/astrograph/commit/d91f39e8606721fe9b7c3a1b157aa561dd4d712a), an idle linked workspace ran `diagnose --base FULL_SHA` with writes and networking denied. All 162 approved rows were ineligible. The ledger showed 140 integrated, 17 abandoned and five active conflicts. The top-level action still recommended starting an available task. Three recorded paths were absent. The candidate for [closed #668](https://github.com/mortenbroesby/astrograph/pull/668) matched its active claim and the [backlog](../../../../engineering/BACKLOG.md#priority-index) deferred it. Claim diagnosis advised resuming in a directory that no longer existed.
 
 Use the existing pinned selection rows. Count approval separately from eligibility within the requested filter. Preserve a local claim before offering new work. With zero choices, explain the blockers and direct the operator to the owner. Never infer release, closure or integration from an absent path. A path that cannot be inspected remains uncertain. The local view does not query GitHub. Cross-check PR state and holds separately before acting.
 
@@ -209,10 +209,10 @@ Use the [authority table](#one-question-per-record) and existing controller. The
 ## Risks / Trade-offs
 
 - A permissive parser can hide incomplete evidence. Fail closed on ambiguous rows and retain negative fixtures for each protocol.
-- A broader amendment path can undermine isolation. Require independent approval, atomic reservation checks and explicit owner authorization for changes to authority. Keep existing recovery available until proven.
+- A broader amendment path can undermine isolation. The owner authorized an isolated experiment. Live claims use reviewed successors. Changes to that authority would need explicit owner authorization, independent approval and verified reservation checks.
 - A local ledger can be incomplete. Compare with GitHub and current worktrees. Missing paths never authorize reassignment.
 - A successful simulation can hide a poor user experience. Require an independent fresh-session journey on merged code and one subsequent real delivery before archive.
 
 ## Migration and rollback
 
-Promote stories in checklist order, one reviewed contract per worktree. Each promotion names its story, acceptance inputs, counterexample, scope and predecessor evidence. Record any changed goal or removed condition in a reviewed proposal delta with the owner's decision. A blocked story stays open. Do not silently substitute another metric. Roll out opt-in readers before writers. On failure suspend new-format claims, retain their pinned reader and receipts, and keep legacy claims on their trusted base. Never downgrade a structured receipt to obtain a pass.
+The epic promoted one reviewed contract at a time, with its acceptance, counterexample, scope and predecessor evidence. Opt-in readers preceded writers. The [closeout](tasks.md#epic-closeout) records the explicit evidence exception for 3.3 and preserves the raw obligation in the backlog. If a reader fails, suspend new-format claims, retain their pinned reader and receipts, and keep legacy claims on their trusted base. Preserve the structured receipt protocol.

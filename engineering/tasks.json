@@ -6569,10 +6569,10 @@
       "Exercise the legacy string prompt, schema and receipt path unchanged, including exact quoted and multiline criteria and qualification outcomes. Run the existing engineering gate and independently replay a positive and a negative case on the exact candidate. Keep post-merge product evidence and other epic stages outside this contract."
     ],
     "specs": [
-      "openspec/changes/deliver-outcome-driven-harness/proposal.md",
-      "openspec/changes/deliver-outcome-driven-harness/design.md",
-      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
-      "openspec/changes/deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/proposal.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/design.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
     ],
     "write_roots": [
       "engineering/runner.py",
@@ -6610,10 +6610,10 @@
       }
     ],
     "specs": [
-      "openspec/changes/deliver-outcome-driven-harness/proposal.md",
-      "openspec/changes/deliver-outcome-driven-harness/design.md",
-      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
-      "openspec/changes/deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/proposal.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/design.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
     ],
     "write_roots": [
       "engineering/runner.py",
@@ -6666,14 +6666,14 @@
       }
     },
     "merged_replay": {
-      "checklist": "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "checklist": "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
       "section": "actual-merged-replay"
     },
     "specs": [
-      "openspec/changes/deliver-outcome-driven-harness/proposal.md",
-      "openspec/changes/deliver-outcome-driven-harness/design.md",
-      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
-      "openspec/changes/deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/proposal.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/design.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
     ],
     "write_roots": [
       "engineering/runner.py",
@@ -6727,13 +6727,13 @@
       }
     },
     "merged_replay": {
-      "checklist": "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "checklist": "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
       "section": "checkout-refusal-replay"
     },
     "specs": [
-      "openspec/changes/deliver-outcome-driven-harness/design.md",
-      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
-      "openspec/changes/deliver-outcome-driven-harness/specs/engineering-coordination/spec.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/design.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/specs/engineering-coordination/spec.md",
       "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/tasks.md",
       "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/baseline.json"
     ],
@@ -6806,12 +6806,12 @@
       }
     },
     "merged_replay": {
-      "checklist": "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "checklist": "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
       "section": "public-stop-record-replay"
     },
     "specs": [
-      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
-      "openspec/changes/deliver-outcome-driven-harness/specs/engineering-coordination/spec.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/specs/engineering-coordination/spec.md",
       "openspec/changes/archive/2026-12-13-qualify-focused-typescript-tool-offer/tasks.md",
       "openspec/changes/archive/2026-12-13-verify-complete-benchmark-request/tasks.md"
     ],
@@ -6875,13 +6875,13 @@
       }
     },
     "merged_replay": {
-      "checklist": "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "checklist": "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
       "section": "recovery-decision-replay"
     },
     "specs": [
-      "openspec/changes/deliver-outcome-driven-harness/design.md",
-      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
-      "openspec/changes/deliver-outcome-driven-harness/specs/engineering-coordination/spec.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/design.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/specs/engineering-coordination/spec.md",
       "openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/tasks.md",
       "openspec/changes/archive/2026-12-13-verify-complete-benchmark-request/tasks.md"
     ],
@@ -6938,12 +6938,12 @@
       }
     },
     "merged_replay": {
-      "checklist": "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "checklist": "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
       "section": "ranked-response-regression-replay"
     },
     "specs": [
-      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
-      "openspec/changes/deliver-outcome-driven-harness/design.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/design.md",
       "openspec/changes/archive/2026-12-13-complete-typescript-excerpt-evidence/tasks.md",
       "openspec/changes/archive/2026-12-13-complete-typescript-excerpt-evidence/baseline.json",
       "openspec/changes/archive/2026-12-13-complete-typescript-excerpt-evidence/specs/typescript-excerpt-evidence/spec.md"
@@ -7010,13 +7010,13 @@
       }
     },
     "merged_replay": {
-      "checklist": "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "checklist": "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
       "section": "idle-selection-replay"
     },
     "specs": [
-      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
-      "openspec/changes/deliver-outcome-driven-harness/design.md",
-      "openspec/changes/deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/design.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
     ],
     "write_roots": [
       "engineering/runner.py",
@@ -7070,13 +7070,13 @@
       }
     },
     "merged_replay": {
-      "checklist": "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "checklist": "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
       "section": "watchdog-classification-replay"
     },
     "specs": [
-      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
-      "openspec/changes/deliver-outcome-driven-harness/design.md",
-      "openspec/changes/deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/design.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
     ],
     "write_roots": [
       "engineering/runner.py",
@@ -7877,13 +7877,13 @@
       }
     },
     "merged_replay": {
-      "checklist": "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "checklist": "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
       "section": "role-guidance-replay"
     },
     "specs": [
-      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
-      "openspec/changes/deliver-outcome-driven-harness/design.md",
-      "openspec/changes/deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/design.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
     ],
     "write_roots": [
       "AGENTS.md",
@@ -7950,13 +7950,13 @@
       }
     },
     "merged_replay": {
-      "checklist": "openspec/changes/deliver-outcome-driven-harness/tasks.md",
+      "checklist": "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
       "section": "recurring-friction-replay"
     },
     "specs": [
-      "openspec/changes/deliver-outcome-driven-harness/tasks.md",
-      "openspec/changes/deliver-outcome-driven-harness/design.md",
-      "openspec/changes/deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/design.md",
+      "openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/specs/engineering-coordination/spec.md"
     ],
     "write_roots": [
       "engineering/runner_test.py",

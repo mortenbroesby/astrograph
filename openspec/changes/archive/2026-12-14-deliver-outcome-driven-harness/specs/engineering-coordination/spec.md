@@ -16,12 +16,17 @@ The controller SHALL accept opt-in candidate criteria by stable ID bound to the 
 
 ### Requirement: Evidence available at the designated stage
 
-New delivery plans SHALL distinguish proof on the candidate from replay on the actual merge. Admission SHALL require a testable developer action and counterexample. Completion SHALL require all applicable stages.
+New staged delivery plans SHALL distinguish candidate proof from replay on the actual merge. For plans that opt into `candidate_evidence`, the controller SHALL require a proof source for each stable criterion and a testable action and counterexample. Independent review SHALL check the actual commands and artifacts, including mislabeled declarations and legacy prose. Completion SHALL require all applicable stages.
 
 #### Scenario: Future artifact
 
-- **WHEN** candidate acceptance requires installing the future squash
-- **THEN** admission identifies the circular dependency before charging an attempt and requires a separately tracked merged replay
+- **WHEN** an opt-in plan declares `actual-squash` as a candidate proof source
+- **THEN** admission rejects the declaration before reservation or attempt and directs the planner to track the obligation as a separate merged replay
+
+#### Scenario: Command needs a future artifact
+
+- **WHEN** a command labeled `candidate` or described in a legacy plan requires the actual future squash
+- **THEN** independent review identifies the unavailable proof and requires contract correction through the applicable reviewed process
 
 #### Scenario: Merge succeeds and replay fails
 
@@ -44,17 +49,17 @@ Reviewers SHALL distinguish observed product behavior, evidence availability and
 
 ### Requirement: Continuous delivery across corrections
 
-The coordinator SHALL resume the same delivery for in-scope corrections and reviewed compatible amendments. The controller SHALL preserve prior evidence and enforce ownership, budget, scope, independent review and exact-head checks.
+The coordinator SHALL resume the same delivery for in-scope corrections. A live claim that needs changed scope or acceptance SHALL use reviewed contract reconciliation through the existing successor process. The isolated amendment experiment grants no live amendment authority. The controller SHALL preserve prior evidence and enforce ownership, budget, scope, independent review and exact-head checks.
 
 #### Scenario: Additional renderer required
 
 - **WHEN** a bounded search fix loses a fitting hit and requires a file outside the claim
-- **THEN** block the extra write pending reviewed scope and conflict checks, then verify the corrected head against both old and new cases
+- **THEN** block the extra write, use a reviewed successor that accounts for scope and conflicts, and verify the corrected head against both old and new cases
 
 #### Scenario: Concurrent change
 
-- **WHEN** another session changes the head, owner or reservation during amendment
-- **THEN** refuse the stale operation without replacing the claim or opening another PR
+- **WHEN** another session changes the head, owner or reservation during reconciliation
+- **THEN** re-establish the current delivery state before making a change and preserve the original claim and PR history
 
 ### Requirement: Recoverable journey and durable learning
 
