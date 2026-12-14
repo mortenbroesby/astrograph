@@ -224,6 +224,93 @@ class SemanticReferencesTests(unittest.TestCase):
                                   for row in value['references']],
                                  [('z-selected.ts', 'needed'), ('zz-importer.ts', 'local')])
 
+    def test_workspace_imports_without_named_values_keep_reference_coverage(self):
+        (self.left / 'target.ts').write_text('export function chosen() {}\n')
+        (self.left / 'use.ts').write_text(
+            "import value from '@example/project/default';\n"
+            "import * as ns from '@example/project/namespace';\n"
+            "import { type Foo } from '@example/project/types';\n")
+        with Stdio(self.binary, self.left) as server:
+            value = server.call('find_references', dict(repo=str(self.left), symbol_id='target.ts::chosen#function'))
+            self.assertEqual(value, self.cli_refs())
+            self.assertEqual(value['coverage'], 'supported_subset')
+            self.assertEqual(value['unresolved_import_files'], [])
+
+    def test_direct_reference_survives_unrelated_importer_directories(self):
+        for root in (self.left, self.right):
+            (root / 'hook.ts').write_bytes(b'export function hook() { return 1 }\nexport function other() {}\n')
+            (root / 'other.ts').write_bytes(b'export function other() { return 2 }\n')
+            (root / 'peer.ts').write_bytes(b'export function hook() { return 3 }\nexport function other() {}\n')
+            (root / 'peer-use.ts').write_bytes(b"import { hook } from './peer';\nhook();\n")
+            (root / 'direct.ts').write_bytes(
+                b"import { other, hook as local } from './hook';\n"
+                b'export function direct() { return local() }\n'
+                b'function shadow(local: () => void) { return local() }\n')
+        for count in (0, 15, 16, 17):
+            for root in (self.left, self.right):
+                for i in range(count):
+                    directory = root / f'a{i:02}'
+                    directory.mkdir(exist_ok=True)
+                    (directory / 'f.ts').write_bytes(
+                        b"import { other } from '../other'; export function f() { return other() }\n")
+            with Stdio(self.binary, self.left) as server:
+                value = server.call('find_references', dict(repo=str(self.left), symbol_id='hook.ts::hook#function'))
+                self.assertEqual(value, self.cli_refs('hook.ts', 'hook'))
+                self.assertEqual([(r['site']['path'], r['site']['excerpt']) for r in value['references']],
+                                 [('direct.ts', 'local')], f'direct reference at {count} directories')
+                check_endpoint(value['source'], self.left, 'hook.ts', b'function hook() { return 1 }')
+                row, = value['references']
+                data = (self.left / 'direct.ts').read_bytes()
+                start = data.index(b'local()', data.index(b'\n'))
+                self.assertEqual(row['site'], dict(path='direct.ts', start_byte=start, end_byte=start + 5,
+                                                   start_line=2, end_line=2, excerpt='local'))
+                check_endpoint(row['import'], self.left, 'direct.ts',
+                               b"import { other, hook as local } from './hook';")
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            path = self.left / 'direct.ts'
+            path.write_bytes(path.read_bytes().replace(b"'./hook'", b"'./peer'"))
+            for server, root, expected in ((left, self.left, 0), (right, self.right, 1)):
+                value = server.call('find_references', dict(repo=str(root), symbol_id='hook.ts::hook#function'))
+                self.assertEqual(value, self.cli_refs('hook.ts', 'hook', root=root))
+                self.assertEqual(value['reference_count'], expected)
+
+    def test_relevant_importer_directories_remain_bounded(self):
+        (self.left / 'hook.ts').write_bytes(b'export function hook() { return 1 }\n')
+        for i in range(17):
+            directory = self.left / f'a{i:02}'
+            directory.mkdir()
+            (directory / 'f.ts').write_bytes(b"import { hook } from '../hook';\nhook();\n")
+        with Stdio(self.binary, self.left) as server:
+            value = server.call('find_references', dict(repo=str(self.left), symbol_id='hook.ts::hook#function'))
+            self.assertEqual(value, self.cli_refs('hook.ts', 'hook'))
+            self.assertEqual(value['coverage'], 'partial')
+            self.assertEqual(value['coverage_reason'], 'caller analysis exceeds importer configuration budget')
+            self.assertEqual(value['reference_count'], 16)
+
+    def test_design_direct_reference_under_import_pressure(self):
+        root = self.left
+        (root / 'hook.ts').write_bytes(b'export function hook() { return 1 }\n')
+        (root / 'direct.ts').write_bytes(b"import { hook } from './hook';\nexport function direct() { return hook() }\n")
+        (root / 'index.ts').write_bytes(b"export { hook } from './hook'\n")
+        (root / 'barrel.ts').write_bytes(b"import { hook } from './index';\nexport function barrel() { return hook() }\n")
+        with Stdio(self.binary, root) as server:
+            for count in (0, 15, 16, 17):
+                if count:
+                    (root / 'other.ts').write_bytes(b'export function other() {return 2}\n')
+                for i in range(count):
+                    directory = root / f'a{i:02}'
+                    directory.mkdir(exist_ok=True)
+                    (directory / 'f.ts').write_bytes(b"import { other } from '../other'; export function f() { return other() }\n")
+                value = server.call('find_references', dict(repo=str(root), symbol_id='hook.ts::hook#function'))
+                self.assertEqual(value, self.cli_refs('hook.ts', 'hook'))
+                check_endpoint(value['source'], root, 'hook.ts', b'function hook() { return 1 }')
+                row, = value['references']
+                data = (root / 'direct.ts').read_bytes()
+                start = data.index(b'hook()', data.index(b'\n'))
+                self.assertEqual(row['site'], dict(path='direct.ts', start_byte=start, end_byte=start + 4,
+                                                   start_line=2, end_line=2, excerpt='hook'))
+                check_endpoint(row['import'], root, 'direct.ts', b"import { hook } from './hook';")
+
     def test_reference_large_result_is_a_complete_row_prefix(self):
         (self.left / 'target.ts').write_bytes(b'export function chosen() {}\n' + b'chosen;\n' * 1100)
         with Stdio(self.binary, self.left) as server:
