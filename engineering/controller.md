@@ -89,7 +89,12 @@ Pin narrow acceptance documents in `specs`. Put mutable scheduling links in alig
 ## Migrate or refresh
 
 - Migrate an idle legacy registry before starting work. Agree the reviewed controller SHA with active owners and finish or reconcile live legacy work with its installed controller. Once quiescent, run `migrate` and compare the integrated and abandoned receipts before and after.
-- When main advances, fetch and rebase onto its reviewed tip. Rerun the gate and use `submit --integration-base SHA` with the full SHA. Fetch any newer default tip needed for proof. The controller checks the default-branch history and frozen contract and acceptance files at the integration base, candidate and observed tip. Changed pins need reconciliation. The new head needs fresh review and CI. Plain `submit` uses the claim base.
+
+Diagnose from the owning worktree before changing a submitted delivery. Keep its claim and original PR. If the accepted head and its checks still qualify, continue to `ready` and `merge` on that head, including after the final verifier attempt. If the PR already merged, reconcile through integration and any linked replay. Route recovery-only claims and deliveries that would need a new verification beyond the remaining budget through [diagnosis and recovery](#recover-or-archive-a-claim). An unsubmitted task follows the ordinary implementation and submission sequence.
+
+For an ordinary submitted delivery that needs a strict-base refresh, check the frozen contract and acceptance pins against reviewed main. Check the remaining implementer and verifier budgets before revising. Run `revise --feedback TEXT` at the submitted head, then rebase onto the reviewed tip. Submission requires the latest attempt to be a successful implementation session. If the latest attempt was a verifier, run a bounded `attempt --role implementer` and inspect the worker's report and scoped writes before resubmitting.
+
+Run the gate on the clean refreshed head and use `submit --integration-base SHA` with the full reviewed base SHA. Fetch any newer default tip needed for proof. The controller checks default-branch history and frozen pins at the integration base, candidate and observed tip. Reconcile changed pins. Update the original PR and obtain fresh exact-head checks and independent review. Plain `submit` uses the claim base.
 
 ## Declare mechanical launch prerequisites
 

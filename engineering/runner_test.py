@@ -848,11 +848,21 @@ print(json.dumps(reply))
         tip = self.call("git", "rev-parse", "HEAD")
         self.cwd = self.work
         self.call("git", "rebase", "main")
-        self.runner("attempt")
         self.recovery_host(changed)
+        before = self.recovery_state_path.read_bytes()
+        launches = self.recovery_launches.read_bytes()
+        premature = subprocess.run([sys.executable, "engineering/runner.py", "submit",
+                                    "--integration-base", tip], cwd=self.work, env=self.env,
+                                   capture_output=True, text=True, timeout=20)
+        self.assertNotEqual(premature.returncode, 0)
+        self.assertIn("A successful implementation session is required", premature.stderr)
+        self.assertEqual(self.recovery_state_path.read_bytes(), before)
+        self.assertEqual(self.recovery_launches.read_bytes(), launches)
+        self.runner("attempt", "--role", "implementer")
         refreshed = json.loads(self.runner("submit", "--integration-base", tip))
         self.assertEqual(refreshed["claim"], changed["claim"])
         self.assertEqual(refreshed["contract"], changed["contract"])
+        self.assertEqual(refreshed["integration_base"], tip)
         self.assertNotEqual(refreshed["candidate"], changed["candidate"])
         for revision in (changed["candidate"], refreshed["candidate"]):
             self.assertEqual(self.call("git", "show", f"{revision}:result.txt"), source["expected"])
@@ -2565,20 +2575,25 @@ class CandidateEvidenceAdmissionTest(unittest.TestCase):
 
     def test_candidate_evidence_admission_rejects_historical_circular_plans(self):
         # Replay the frozen acceptance text preserved by each successor on the approved base.
-        original = json.loads(subprocess.check_output([
+        contracts = json.loads(subprocess.check_output([
             "git", "show", f"{self.BASELINE}:engineering/tasks.json"], cwd=SOURCE))
-        for pr in (654, 660):
-            prior = next(task["supersedes"]["task"] for task in original
-                         if task.get("supersedes", {}).get("pr") == pr)
-            criterion = next(task["acceptance"][-1] for task in original if task["id"] == prior)
+        by_id = {task["id"]: task for task in contracts}
+        for pr in (529, 537, 595, 654, 660):
             with self.subTest(pr=pr):
+                successor = next(task for task in contracts if task.get("supersedes", {}).get("pr") == pr)
+                prior = by_id[successor["supersedes"]["task"]]
                 task = self.candidate_plan()
-                task["id"] = prior
+                task["id"] = prior["id"]
                 row = f"installed-replay-{pr}"
-                task["acceptance"][0] = {"id": row, "criterion": criterion}
+                task["acceptance"][0] = {"id": row, "criterion": prior["acceptance"][-1]}
                 task["candidate_evidence"]["proof_sources"] = {row: "actual-squash", "stale-root": "candidate"}
                 self.assert_linked_admission(task, baseline=True)
                 self.assert_linked_admission(task, rejection=f"{row}.*actual-squash.*OpenSpec")
+                if pr in (529, 595, 660):
+                    task["id"] = successor["id"]
+                    task["acceptance"][0]["criterion"] = successor["acceptance"][-1]
+                    task["candidate_evidence"]["proof_sources"][row] = "candidate"
+                    self.assert_linked_admission(task)
 
     def assert_linked_admission(self, contract, *, baseline=False, rejection=None):
         with tempfile.TemporaryDirectory() as temporary:
