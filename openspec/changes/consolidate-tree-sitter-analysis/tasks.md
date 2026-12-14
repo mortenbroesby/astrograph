@@ -91,3 +91,7 @@ test checks the operation count without a debugger.
 ## Prepared lookup replay
 
 - [ ] Astra will replay the installed merge of `qualify-prepared-declaration-lookup` against the [paired workflow](comparison.md#prepared-lookup). Require the recorded reuse decision, exact owner and bytes, unresolved malformed input, rejection of stale source and unchanged sibling evidence. Link the verification and measured costs here before closing #746.
+
+## Filtered coverage replay
+
+- [ ] Astra will replay the installed merge of `preserve-partial-filtered-search` on a filtered oversized method, malformed source, live repair and genuine miss. Require honest coverage in both MCP response forms and preserve the bounded complete-miss retry. Recheck the [Catalog method](stories/dotnet-project-binding.md) when its excerpt does not fit.

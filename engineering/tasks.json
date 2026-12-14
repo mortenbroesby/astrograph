@@ -8492,5 +8492,64 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "preserve-partial-filtered-search",
+    "status": "approved",
+    "depends_on": [
+      "unify-checked-declaration-projections"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Consolidate declaration analysis under #458",
+      "observed_gap": "On eShop, MapCatalogApi is 5606 bytes. Filtered selection omits it at the 4096-byte excerpt cap and reports partial coverage, then says there were no matches. Malformed files produce the same contradiction.",
+      "developer_benefit": "An agent can distinguish a proved filtered miss from an omitted or unverified declaration before broadening search.",
+      "priority": "P1 correction after the first measured reuse decision in #746."
+    },
+    "goal": "Make the existing filtered retry guidance truthful for incomplete MCP searches. Preserve complete-miss help and bounded evidence.",
+    "acceptance": [
+      {
+        "id": "coverage",
+        "criterion": "Reproduce a filtered exact name and selection over an original C# method larger than MAX_EXCERPT and a malformed source. Require partial coverage with no claim of absence in text or structured actions, including ASTROGRAPH_CONTROL_SOURCE=1. Preserve existing exact counts, omissions, current bytes, and available hits."
+      },
+      {
+        "id": "retry",
+        "criterion": "Keep complete filtered misses helpful, with the original query and limits on an enabled retry and no include. Preserve unfiltered responses. Use one decision for ordinary and opt-in help where feasible. No new operations, schema changes, parsing, or loss of source evidence."
+      },
+      {
+        "id": "adapters",
+        "criterion": "Test the built MCP entry point under default and tight result budgets, before and after preparation, including correction of the malformed source in one live server. Confirm CLI coverage and ordinary matches remain intact. Run affected Rust and worktree checks and selected-source replay."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "coverage": "candidate",
+        "retry": "candidate",
+        "adapters": "candidate"
+      },
+      "action": {
+        "step": "Inspect built-server results for oversized and malformed declarations on the exact candidate.",
+        "expected": "Neither default content nor optional continuations imply absence on partial coverage."
+      },
+      "counterexample": {
+        "step": "Repeat after repair and on a complete scoped miss at 320 and 4000 bytes.",
+        "expected": "The repaired match is available at sufficient budget. A genuine miss keeps its retry where it fits."
+      }
+    },
+    "specs": [
+      "openspec/specs/search-source-coverage/spec.md",
+      "openspec/changes/consolidate-tree-sitter-analysis/tasks.md"
+    ],
+    "merged_replay": {
+      "checklist": "openspec/changes/consolidate-tree-sitter-analysis/tasks.md",
+      "section": "filtered-coverage-replay"
+    },
+    "write_roots": [
+      "src/response.rs",
+      "src/mcp.rs",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
