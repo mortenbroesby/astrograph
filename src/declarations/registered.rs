@@ -4,13 +4,18 @@ use tree_sitter::{Language, Node, Parser, Query, QueryCursor, StreamingIterator,
 
 #[cfg(test)]
 use super::provider::FAIL_ZIG;
-use super::{Declarations, Dialect, EmitOutline};
+use super::{
+    Dialect,
+    projection::{Candidate, Record},
+};
 use super::{
     catalogue::{Definition, Strategy},
     provider::{Cause, acquire as registration},
 };
 
+mod csharp;
 mod javascript;
+mod python;
 pub(super) mod rust;
 #[cfg(test)]
 mod tests;
@@ -248,145 +253,44 @@ pub(super) fn comment_spans(source: &str, syntax: Dialect) -> Option<Vec<Range<u
     Some(comments)
 }
 
-pub(super) fn extract(
-    source: &str,
-    syntax: Dialect,
-    collect_spans: bool,
-    mut emit: Option<&mut EmitOutline<'_>>,
-) -> Declarations {
+pub(super) fn extract(source: &str, syntax: Dialect, collect: bool) -> Option<Vec<Record<'_>>> {
     let registration = registration(syntax).ok()?;
     let tree = parse_checked(registration, source, Some(syntax), None)?;
     let root = tree.root_node();
     if let Some(rules) = &registration.traversal {
+        // Even a raw-name miss must observe walk exhaustion. Otherwise cold
+        // searches claim complete absence while prepared searches report partial.
         let symbols = rules.walk(root, source)?;
-        let lines = std::iter::once(0)
-            .chain(source.match_indices('\n').map(|(index, _)| index + 1))
-            .collect::<Vec<_>>();
         let mut records = Vec::new();
         for symbol in symbols {
-            if let Some(emit) = &mut emit {
-                emit(
-                    &source[symbol.name.clone()],
-                    symbol.kind,
-                    symbol.parent.clone().map(|range| &source[range]),
-                    symbol.span.clone(),
-                );
-            }
-            if collect_spans {
-                records.push(symbol.declaration(&lines));
+            let record = Candidate::shared(symbol).checked(source)?;
+            if collect {
+                records.push(record);
             }
         }
         return Some(records);
     }
+    // Query-backed exact misses need only syntax validation.
+    if !collect {
+        return Some(Vec::new());
+    }
+    let strategy = &super::catalogue::definition(syntax).strategy;
     let mut records = Vec::new();
-    if !collect_spans && emit.is_none() {
-        return Some(records);
-    }
-    let line_starts = collect_spans.then(|| {
-        std::iter::once(0)
-            .chain(source.match_indices('\n').map(|(index, _)| index + 1))
-            .collect::<Vec<_>>()
-    });
-    let valid = std::cell::Cell::new(true);
-    let mut record = |name, span: Range<usize>, parent| {
-        let symbol = super::engine::Symbol {
-            name,
-            span,
-            parent,
-            kind: "declaration",
-        };
-        if let Some(symbol) = symbol.checked(source) {
-            if let Some(lines) = &line_starts {
-                records.push(symbol.declaration(lines));
-            }
-        } else {
-            valid.set(false);
-        }
-    };
+    let mut valid = true;
     registration.captures(root, source, |found| {
-        // Preserve legacy presentation decoding and distinct exact/outline spans,
-        // while checking every published range against the original snapshot.
-        let mut checked_emit = |name: &str, kind, parent: Option<&str>, span| {
-            let symbol = super::engine::Symbol {
-                name: found.name.byte_range(),
-                span,
-                parent: None,
-                kind,
-            };
-            if let Some(symbol) = symbol.checked(source) {
-                if let Some(emit) = &mut emit {
-                    emit(name, kind, parent, symbol.span);
-                }
-            } else {
-                valid.set(false);
-            }
+        let candidate = match strategy {
+            Strategy::Javascript => Some(javascript::candidate(&found, source)),
+            Strategy::Csharp => Some(csharp::candidate(&found)),
+            Strategy::Python => python::candidate(&found),
+            Strategy::Walk(_) => unreachable!("walker handled above"),
         };
-        if matches!(
-            super::catalogue::definition(syntax).strategy,
-            Strategy::Csharp
-        ) {
-            let name = found.name.byte_range();
-            let parent = found.owner.map(|owner| owner.byte_range());
-            checked_emit(
-                &source[name.clone()],
-                found.kind,
-                parent.clone().map(|range| &source[range]),
-                found.node.byte_range(),
-            );
-            if collect_spans {
-                record(name, found.node.byte_range(), parent);
+        if let Some(candidate) = candidate {
+            if let Some(record) = candidate.checked(source) {
+                records.push(record);
+            } else {
+                valid = false;
             }
-        } else if matches!(
-            super::catalogue::definition(syntax).strategy,
-            Strategy::Javascript
-        ) {
-            javascript::outline(&found, source, &mut checked_emit);
-            if collect_spans && let Some(span) = javascript::exact(&found, source) {
-                record(found.name.byte_range(), span, None);
-            }
-        } else if matches!(
-            super::catalogue::definition(syntax).strategy,
-            Strategy::Python
-        ) && let Some((kind, owner)) = python_projection(&found)
-        {
-            let name = found.name.byte_range();
-            let span = found.node.byte_range();
-            let parent = owner.map(|owner| owner.byte_range());
-            checked_emit(
-                &source[name.clone()],
-                kind,
-                parent.clone().map(|range| &source[range]),
-                span.clone(),
-            );
-            record(name, span, parent);
         }
     });
-    records.sort_by_key(|record| record.span.start);
-    valid.get().then_some(records)
-}
-
-fn python_projection<'tree>(
-    found: &Match<'tree, '_>,
-) -> Option<(&'static str, Option<Node<'tree>>)> {
-    fn parent(node: Node<'_>) -> Option<Node<'_>> {
-        let parent = node.parent()?;
-        if parent.kind() == "decorated_definition" {
-            parent.parent()
-        } else {
-            Some(parent)
-        }
-    }
-    let container = parent(found.node)?;
-    match (found.kind, container.kind()) {
-        ("class", "module") => Some(("class", None)),
-        ("function", "module") => Some(("function", None)),
-        ("method", "block") => {
-            let class = container.parent()?;
-            if class.kind() != "class_definition" || parent(class)?.kind() != "module" {
-                return None;
-            }
-            Some(("method", Some(found.owner?)))
-        }
-        _ => None,
-    }
+    valid.then_some(records)
 }

@@ -28,19 +28,19 @@ impl<'a> Snapshot<'a> {
             declarations::changed_source_type(path).ok_or("unsupported changed-symbol source")?;
         let python = dialect.is_python();
         let mut symbols: BTreeMap<_, Vec<_>> = BTreeMap::new();
-        declarations::outline(source, dialect, &mut |name, kind, owner, span| {
+        for entry in declarations::outline(source, dialect).map_err(|error| error.to_string())? {
+            let (name, kind, owner, span) = (entry.name, entry.kind, entry.parent, entry.span);
             if kind == "function" || (python && kind == "method") {
                 symbols
                     .entry(Symbol {
                         name: name.into(),
-                        owner: owner.map(str::to_owned),
+                        owner: owner.map(|name| name.into_owned()),
                         kind,
                     })
                     .or_default()
                     .push(span);
             }
-        })
-        .map_err(|error| error.to_string())?;
+        }
         Ok(Self {
             source,
             identity: local_import::source_identity(root, path, source),

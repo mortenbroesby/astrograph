@@ -1,4 +1,5 @@
 use super::*;
+use crate::declarations::extract_source as extract;
 
 struct PrivateTestDir(std::path::PathBuf);
 
@@ -81,7 +82,7 @@ fn validate_registered_grammars_and_reject_an_invalid_query() {
         filenames.map(|path| Dialect::from_declaration_path(std::path::Path::new(path)).unwrap());
     for syntax in dialects {
         assert!(registration(syntax).is_ok());
-        assert_eq!(extract("", syntax, false, None).unwrap().len(), 0);
+        assert_eq!(extract("", syntax, false).unwrap().len(), 0);
     }
     assert!(Registration::new(tree_sitter_go::LANGUAGE.into(), "(unknown_node) @name").is_err());
 }
@@ -119,7 +120,7 @@ fn csharp_classes_and_direct_methods_keep_owners_and_spans() {
     let syntax = Dialect::from_declaration_path(std::path::Path::new("CatalogApi.cs")).unwrap();
     let source =
         "class First { void GetAllItems() { } }\nclass Second { void GetAllItems() { } }\n";
-    let records = extract(source, syntax, true, None).unwrap();
+    let records = extract(source, syntax, true).unwrap();
     let found = records
         .iter()
         .map(|record| {
@@ -148,13 +149,13 @@ fn csharp_classes_and_direct_methods_keep_owners_and_spans() {
         ("GetAllItems", Some("Second"), "void GetAllItems() { }")
     );
     let nested = "class Outer { class Inner { void Read() {} } }";
-    let records = extract(nested, syntax, true, None).unwrap();
+    let records = extract(nested, syntax, true).unwrap();
     assert_eq!(&nested[records[1].name.clone()], "Inner");
     let method = &records[2];
     assert_eq!(&nested[method.name.clone()], "Read");
     assert_eq!(&nested[method.parent.clone().unwrap()], "Inner");
 
-    assert!(extract("class Broken { void GetAllItems( { }", syntax, true, None).is_none());
+    assert!(extract("class Broken { void GetAllItems( { }", syntax, true).is_none());
 }
 
 #[test]
@@ -254,14 +255,15 @@ fn walker_rejects_bad_rules_and_contradictory_utf8_evidence() {
         (10..15, 0..source.len() + 1, None),
         (10..15, 0..source.len(), Some(4..5)),
         (10..10, 0..source.len(), None),
+        (11..16, 8..source.len(), Some(11..16)), // A declaration cannot own itself.
     ] {
         assert!(
-            Symbol {
+            crate::declarations::projection::Candidate::shared(Symbol {
                 name,
                 span,
                 parent,
                 kind: "function"
-            }
+            })
             .checked(source)
             .is_none()
         );
@@ -281,7 +283,7 @@ comptime { const Hidden = struct { fn no() void {} }; }
 const Opaque = opaque { fn no() void {} };
 extern fn external() void;
 "#;
-    let records = extract(source, Dialect::zig(), true, None).unwrap();
+    let records = extract(source, Dialect::zig(), true).unwrap();
     let names = records
         .iter()
         .map(|record| &source[record.name.clone()])
@@ -314,16 +316,19 @@ macro_rules! make { () => { fn generated() {} }; }
 make!();
 "#;
     let syntax = Dialect::rust();
-    let mut outline = Vec::new();
-    let records = extract(
-        source,
-        syntax,
-        true,
-        Some(&mut |name, kind, owner, span| {
-            outline.push((name.to_owned(), kind, owner.map(str::to_owned), span));
-        }),
-    )
-    .unwrap();
+    let records = extract(source, syntax, true).unwrap();
+    let outline = crate::declarations::outline(source, syntax)
+        .unwrap()
+        .into_iter()
+        .map(|row| {
+            (
+                row.name.into_owned(),
+                row.kind,
+                row.parent.map(|parent| parent.into_owned()),
+                row.span,
+            )
+        })
+        .collect::<Vec<_>>();
     let labels = [
         (
             "launch",
@@ -363,7 +368,7 @@ make!();
             )
         );
     }
-    assert!(extract("fn broken( {", syntax, true, None).is_none());
+    assert!(extract("fn broken( {", syntax, true).is_none());
 }
 
 #[test]
@@ -428,15 +433,15 @@ fn unavailable_registration_is_not_invalid_source() {
         assert_eq!(result.hits.len(), 1);
         assert_eq!(result.hits[0].path, std::path::Path::new("healthy.rs"));
     }
-    assert!(extract("", Dialect::zig(), true, None).is_none());
-    assert_eq!(extract("", Dialect::rust(), true, None).unwrap().len(), 0);
+    assert!(extract("", Dialect::zig(), true).is_none());
+    assert_eq!(extract("", Dialect::rust(), true).unwrap().len(), 0);
     FAIL_ZIG.set(false);
     let repaired =
         crate::file_outline::outline(root, std::path::Path::new("source.zig"), 100, None, false);
     assert_eq!(repaired.status, "resolved");
     assert_eq!(repaired.entries.len(), 1);
-    assert!(extract("fn broken(", Dialect::zig(), true, None).is_none());
-    assert_eq!(extract("", Dialect::zig(), true, None).unwrap().len(), 0);
+    assert!(extract("fn broken(", Dialect::zig(), true).is_none());
+    assert_eq!(extract("", Dialect::zig(), true).unwrap().len(), 0);
 }
 
 #[test]
@@ -449,4 +454,102 @@ fn unrelated_lexical_request_does_not_acquire_a_grammar() {
     let result = crate::search::search(root, "needle", 10, None, &mut warmup).unwrap();
     assert_eq!(result.hits.len(), 1);
     super::super::provider::LOADS.with_borrow(|loads| assert!(loads.is_empty()));
+}
+
+#[test]
+fn checked_projections_reject_invalid_operation_spans_before_publication() {
+    use crate::declarations::{engine::Symbol, projection::Candidate};
+    let source = "// 梨\r\nclass Owner { method() {} }";
+    let name = source.find("method").unwrap();
+    let owner = source.find("Owner").unwrap();
+    let candidate = || {
+        Candidate::shared(Symbol {
+            name: name..name + "method".len(),
+            span: name..source.len() - 2,
+            parent: Some(owner..owner + "Owner".len()),
+            kind: "method",
+        })
+    };
+    let row = candidate().checked(source).unwrap().into_outline().unwrap();
+    assert_eq!(
+        (row.name.as_ref(), row.kind, row.parent.as_deref()),
+        ("method", "method", Some("Owner"))
+    );
+    assert_eq!(&source[row.span], "method() {}");
+    let mut invalid = candidate();
+    invalid.exact = Some(name + 1..source.len() - 2);
+    assert!(invalid.checked(source).is_none());
+    let mut invalid = candidate();
+    invalid.outline.as_mut().unwrap().span.start = name + 1;
+    assert!(invalid.checked(source).is_none());
+    let mut invalid = candidate();
+    invalid.symbol.parent = Some(4..5); // Splits the original multibyte character.
+    assert!(invalid.checked(source).is_none());
+}
+
+#[test]
+fn interrupted_walk_cannot_publish_complete_records() {
+    // Inside the public file-size limit, but beyond the walker's visit budget.
+    // Even exact misses must agree with prepared and ranked coverage.
+    let source = "//x\n".repeat(100_001);
+    for syntax in [Dialect::zig(), Dialect::rust()] {
+        assert!(extract(&source, syntax, false).is_none());
+        assert!(extract(&source, syntax, true).is_none());
+        assert!(crate::declarations::outline(&source, syntax).is_err());
+    }
+}
+
+#[test]
+fn javascript_candidates_keep_actual_types_and_raw_owners_with_outline_visibility() {
+    let source = r#"type Alias = string; interface Shape {} enum Choice { One }
+class \u0043 { "quoted"() {} \u006d() {} }
+"#;
+    let registration = registration(Dialect::ts()).unwrap();
+    let tree = parse_checked(registration, source, Some(Dialect::ts()), None).unwrap();
+    let mut actual = Vec::new();
+    registration.captures(tree.root_node(), source, |found| {
+        let candidate = javascript::candidate(&found, source);
+        actual.push((
+            source[candidate.symbol.name.clone()].to_owned(),
+            candidate.symbol.kind,
+            candidate
+                .symbol
+                .parent
+                .as_ref()
+                .map(|range| source[range.clone()].to_owned()),
+            candidate.exact.is_some(),
+            candidate.outline.is_some(),
+        ));
+        assert!(candidate.checked(source).is_some());
+    });
+    assert_eq!(
+        actual,
+        [
+            ("Alias".into(), "type_alias", None, true, false),
+            ("Shape".into(), "interface", None, true, false),
+            ("Choice".into(), "enum", None, true, false),
+            (r"\u0043".into(), "class", None, true, true),
+            (
+                "\"quoted\"".into(),
+                "method",
+                Some(r"\u0043".into()),
+                false,
+                true
+            ),
+            (
+                r"\u006d".into(),
+                "method",
+                Some(r"\u0043".into()),
+                true,
+                true
+            ),
+        ]
+    );
+    let rows = crate::declarations::outline(source, Dialect::ts()).unwrap();
+    assert_eq!(
+        rows.iter()
+            .map(|row| (row.name.as_ref(), row.parent.as_deref()))
+            .collect::<Vec<_>>(),
+        [("C", None), ("quoted", Some("C")), ("m", Some("C")),]
+    );
 }

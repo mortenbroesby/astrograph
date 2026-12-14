@@ -3,7 +3,11 @@ use std::ops::Range;
 
 use tree_sitter::Node;
 
-use super::{EmitOutline, Match, validity::type_operator_rhs_after_newline};
+use super::super::{
+    engine::Symbol,
+    projection::{Candidate, Presentation},
+};
+use super::{Match, validity::type_operator_rhs_after_newline};
 
 fn module_declaration(node: Node<'_>) -> bool {
     let Some(parent) = node.parent() else {
@@ -525,7 +529,10 @@ fn method_start(node: Node<'_>) -> usize {
     start
 }
 
-pub(super) fn outline(found: &Match<'_, '_>, source: &str, emit: &mut EmitOutline<'_>) {
+fn outline<'tree>(
+    found: &Match<'tree, '_>,
+    source: &str,
+) -> Option<(&'static str, Option<Node<'tree>>, Range<usize>)> {
     let node = found.node;
     let (kind, owner, span) = match found.kind {
         "function" | "signature" if module_declaration(ambient(node)) => {
@@ -557,9 +564,7 @@ pub(super) fn outline(found: &Match<'_, '_>, source: &str, emit: &mut EmitOutlin
             ("function", None, found.name.start_byte()..node.end_byte())
         }
         "method" | "method_signature" | "abstract_method" => {
-            let Some(owner) = method_owner(node, source) else {
-                return;
-            };
+            let owner = method_owner(node, source)?;
             let end = if found.kind == "method" {
                 node.end_byte()
             } else {
@@ -567,19 +572,12 @@ pub(super) fn outline(found: &Match<'_, '_>, source: &str, emit: &mut EmitOutlin
             };
             ("method", Some(owner), method_start(node)..end)
         }
-        _ => return,
+        _ => return None,
     };
-    let raw = &source[found.name.byte_range()];
-    let name = match found.name.kind() {
-        "string" => decode(&raw[1..raw.len() - 1], true),
-        "private_property_identifier" => Cow::Borrowed(raw),
-        _ => decode(raw, false),
-    };
-    let owner = owner.map(|name| decode(&source[name.byte_range()], false));
-    emit(&name, kind, owner.as_deref(), span);
+    Some((kind, owner, span))
 }
 
-pub(super) fn exact(found: &Match<'_, '_>, source: &str) -> Option<Range<usize>> {
+fn exact(found: &Match<'_, '_>, source: &str) -> Option<Range<usize>> {
     let node = found.node;
     match found.kind {
         "function" | "signature" | "class" | "type" | "binding" => Some(node.byte_range()),
@@ -607,6 +605,65 @@ pub(super) fn exact(found: &Match<'_, '_>, source: &str) -> Option<Range<usize>>
             Some(start..end)
         }
         _ => None,
+    }
+}
+
+pub(super) fn candidate(found: &Match<'_, '_>, source: &str) -> Candidate {
+    let outline = outline(found, source);
+    let owner = outline
+        .as_ref()
+        .and_then(|(_, owner, _)| *owner)
+        .or_else(|| {
+            let body = found.node.parent()?;
+            (body.kind() == "class_body")
+                .then(|| body.parent()?.child_by_field_name("name"))
+                .flatten()
+        });
+    let kind = match found.kind {
+        "class" | "continued_class" => "class",
+        "function" | "continued_function" | "signature" => "function",
+        "method" | "method_signature" | "abstract_method" => "method",
+        "type" => match found.node.kind() {
+            "interface_declaration" => "interface",
+            "type_alias_declaration" => "type_alias",
+            "enum_declaration" => "enum",
+            _ => unreachable!("registered type capture node"),
+        },
+        "using" | "binding" => "binding",
+        _ => unreachable!("registered JS capture kind"),
+    };
+    Candidate {
+        symbol: Symbol {
+            name: found.name.byte_range(),
+            span: found.node.byte_range(),
+            parent: owner.map(|owner| owner.byte_range()),
+            kind: outline.as_ref().map_or(kind, |(kind, _, _)| *kind),
+        },
+        exact: exact(found, source),
+        // JS exact results historically omit owners, even for outlined methods.
+        exact_owner: false,
+        outline: outline.map(|(_, _, span)| {
+            let raw = &source[found.name.byte_range()];
+            let name = match found.name.kind() {
+                "string" => decode(&raw[1..raw.len() - 1], true),
+                "private_property_identifier" => Cow::Borrowed(raw),
+                _ => decode(raw, false),
+            };
+            let owned = |name| match name {
+                Cow::Owned(value) => Some(value),
+                Cow::Borrowed(_) => None,
+            };
+            Presentation {
+                span,
+                // Quoted names also need presentation even when they have no escapes.
+                name: if found.name.kind() == "string" {
+                    Some(name.into_owned())
+                } else {
+                    owned(name)
+                },
+                parent: owner.and_then(|owner| owned(decode(&source[owner.byte_range()], false))),
+            }
+        }),
     }
 }
 
