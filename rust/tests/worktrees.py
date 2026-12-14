@@ -2690,6 +2690,71 @@ class WorktreeSearchTests(unittest.TestCase):
             with closing(sqlite3.connect(ordered_cache / "declarations-v1.sqlite3")) as connection:
                 self.assertEqual(connection.execute("SELECT count(*) FROM declarations").fetchone(), (1,))
 
+    def test_filtered_partial_search_never_claims_absence(self):
+        large = self.left / "large.cs"
+        large.write_text("class Catalog { void MapCatalogApi() {" + " " * 5600 + "} }")
+        broken = self.left / "broken.cs"
+        broken.write_text("class Broken { void RepairMe( { }")
+        for name, path in (("MapCatalogApi", "large.cs"), ("RepairMe", "broken.cs")):
+            cli = json.loads(subprocess.check_output([
+                self.binary, "search", name, "--mode", "declarations", "--include", path,
+                "--root", self.left], timeout=15))
+            self.assertEqual(cli["source_coverage"], "partial")
+            self.assertEqual(cli["hits"], [])
+        for control in (False, True):
+            cache = self.left.with_name(f"filtered-cache-{control}")
+            env = dict(os.environ, ASTROGRAPH_NO_CACHE="0", ASTROGRAPH_CACHE_DIR=str(cache))
+            env.pop("ASTROGRAPH_CONTROL_SOURCE", None)
+            if control:
+                env["ASTROGRAPH_CONTROL_SOURCE"] = "1"
+            with Stdio(self.binary, self.left, env=env) as server:
+                for prepared in (False, True):
+                    if prepared:
+                        subprocess.run([self.binary, "prepare-index", "--root", self.left],
+                                       env=env, check=True, capture_output=True, timeout=15)
+                    for name, path in (("MapCatalogApi", "large.cs"), ("RepairMe", "broken.cs")):
+                        for mode in ("declarations", "selections"):
+                            for budget in (None, 320, 4000):
+                                args = dict(query=name, mode=mode, include=path, limit=3)
+                                if budget is not None:
+                                    args["max_result_bytes"] = budget
+                                result = server.result("search_code", args)
+                                self.assertEqual(result["structuredContent"]["source_coverage"], "partial", result)
+                                self.assertNotIn("no matches", json.dumps(result).lower())
+                                self.assertNotIn("continuations", result["structuredContent"])
+                                if budget:
+                                    self.assertLessEqual(len(json.dumps(result, ensure_ascii=False, separators=(',', ':')).encode()), budget)
+                small = self.left / "small.cs"
+                small.write_text("class Small { void MapCatalogApi() {} }")
+                mixed = server.result("search_code", dict(query="MapCatalogApi", mode="declarations", include="*.cs"))
+                self.assertEqual(mixed["structuredContent"]["source_coverage"], "partial")
+                self.assertTrue(mixed["structuredContent"]["hits_omitted"])
+                hit, = mixed["structuredContent"]["hits"]
+                self.assertEqual(hit["path"], "small.cs")
+                self.assertEqual(small.read_bytes()[hit["start_byte"]:hit["end_byte"]], hit["excerpt"].encode())
+                small.unlink()
+                broken.write_text("class Broken { void RepairMe() {} }")
+                repaired = server.result("search_code", dict(query="RepairMe", mode="declarations", include="broken.cs"))
+                self.assertEqual(repaired["structuredContent"]["source_coverage"], "complete")
+                hit, = repaired["structuredContent"]["hits"]
+                raw = broken.read_bytes()
+                self.assertEqual(raw[hit["start_byte"]:hit["end_byte"]], hit["excerpt"].encode())
+                unfiltered = server.result("search_code", dict(query="Absent", mode="declarations"))
+                self.assertNotIn("omit include", json.dumps(unfiltered))
+                for budget in (320, 4000):
+                    miss = server.result("search_code", dict(query="Absent", mode="declarations", include="broken.cs", limit=3, max_result_bytes=budget))
+                    self.assertEqual(miss["structuredContent"]["source_coverage"], "complete")
+                    self.assertEqual(miss["structuredContent"]["match_count"], 0)
+                    if budget == 4000:
+                        self.assertIn("omit include", json.dumps(miss))
+                        if control:
+                            action, = miss["structuredContent"]["continuations"]
+                            self.assertEqual(action["call"]["arguments"]["query"], "Absent")
+                            self.assertEqual(action["call"]["arguments"]["limit"], 3)
+                            self.assertEqual(action["call"]["arguments"]["max_result_bytes"], budget)
+                            self.assertNotIn("include", action["call"]["arguments"])
+            broken.write_text("class Broken { void RepairMe( { }")
+
     def test_declaration_limits_and_read_denial(self):
         def both(server, path):
             mcp = server.call("find_declaration", dict(path=path, name="load"))

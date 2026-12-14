@@ -178,6 +178,10 @@ pub(super) fn search_result(
     continued_search_result(search, max_bytes, store, format, filtered, &[], None)
 }
 
+pub(super) fn filtered_complete_miss(search: &SearchResult, filtered: bool) -> bool {
+    filtered && !search.partial && search.hits.is_empty()
+}
+
 pub(super) fn continued_search_result(
     search: SearchResult,
     max_bytes: Option<u32>,
@@ -187,7 +191,7 @@ pub(super) fn continued_search_result(
     continuations: &[Vec<Value>],
     retry: Option<&Value>,
 ) -> Value {
-    let suggest_retry = filtered && search.hits.is_empty();
+    let suggest_retry = filtered_complete_miss(&search, filtered);
     let partial = search.partial;
     bounded_hits(search, max_bytes, Some(store), |rows, metadata| {
         let render = |text: String, field: &str, hits: Value| {
