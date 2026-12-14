@@ -6,7 +6,7 @@ A developer should be able to follow one problem from a failing action to verifi
 
 - Make the developer action, observable result and strongest counterexample the starting point for each delivery. Require independent proof on the candidate and separate proof after integration.
 - Bind evidence to stable criteria. Distinguish broken software, incomplete evidence, broken contracts, infrastructure failures and valid negative experiments.
-- Preserve one delivery across corrections and reviewed amendments. Show ownership, eligibility and the next unresolved product question on resume.
+- Preserve delivery continuity across in-scope corrections and reviewed successors. Show ownership, eligibility and the next unresolved product question on resume.
 - Teach planning, implementation, review and recovery through the existing instructions and skills. Require regressions and subsequent field evidence before closing recurring friction.
 - Measure success by usable outcomes and decision quality. A smaller PR count, lower token use or a green controller alone cannot close this epic.
 
@@ -22,4 +22,4 @@ None.
 
 ## Impact
 
-Affects the engineering queue, trusted Python controller, gate, role prompts, skills and OpenSpec delivery records. Preserve existing receipts, permissions, independent review, CI, owner holds and product priorities. The [story checklist](tasks.md) defines the sequence. Only its first contract enters the queue with this proposal. Changes to autonomy, recovery authority or material scope require explicit owner decisions before promotion.
+The epic changed the engineering queue, trusted Python controller, gate, role prompts, skills and OpenSpec delivery records. Existing receipts, permissions, independent review, CI, owner holds and product priorities governed delivery. The [story checklist](tasks.md) records the approved sequence and the [closeout](tasks.md#epic-closeout) records the evidence and owner decisions. Changes to autonomy, recovery authority or material scope still require explicit owner decisions.

@@ -8,4 +8,4 @@ The approved paths describe task scope. They do not predict the worker sandbox�
 
 For a subsequent guidance task, compare the actual modified files and role decisions with the pinned contract before submission. Keep the issue open until a regression catches a successful but incomplete worker and a later delivery demonstrates the remedy.
 
-[Delivery and worker report summary](https://github.com/mortenbroesby/astrograph/pull/727) · [Decision exercise](../../openspec/changes/deliver-outcome-driven-harness/tasks.md#role-guidance-replay)
+[Delivery and worker report summary](https://github.com/mortenbroesby/astrograph/pull/727) · [Decision exercise](../../openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md#role-guidance-replay)

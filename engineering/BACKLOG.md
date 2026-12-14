@@ -140,7 +140,7 @@ These rows preserve the evidence that informs the active priority view. A stoppe
 
 ## Delivery and recovery · [#167](https://github.com/mortenbroesby/astrograph/issues/167)
 
-- [ ] [Deliver the outcome-driven harness epic](../openspec/changes/deliver-outcome-driven-harness/tasks.md). [39 of 41 checks](../openspec/changes/deliver-outcome-driven-harness/tasks.md#what-changed-for-a-maintainer) passed through [#729](https://github.com/mortenbroesby/astrograph/pull/729). The coordinator still needs the four original #677 records to authenticate the stop before archival. Keep the trial stopped.
+- [x] [Deliver the outcome-driven harness epic](../openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md). All 41 checks closed under the [owner-approved exception for 3.3](../openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md#owner-exception-for-33). The original independent review and fresh public replay support the historical stop. [Private replay remains open](#focused-trial-raw-verification).
 
 The [controller workflow archive](../openspec/changes/archive/2026-12-01-improve-controller-workflow/tasks.md) records the findings from the November 28–December 1 session review and the paired delivery fixtures. The qualification replay integrated in [#376](https://github.com/mortenbroesby/astrograph/pull/376) with the stopped result recorded and measurement blocked. Worker preflight integrated in [#378](https://github.com/mortenbroesby/astrograph/pull/378). Exact write scopes and acceptance pins integrated in [#380](https://github.com/mortenbroesby/astrograph/pull/380). Read-only eligibility and resume diagnostics integrated in [#383](https://github.com/mortenbroesby/astrograph/pull/383).
 
@@ -152,6 +152,12 @@ The [controller workflow archive](../openspec/changes/archive/2026-12-01-improve
 - [x] Compared missing or invalid Rust CI evidence before and after [PR #172](https://github.com/mortenbroesby/astrograph/pull/172). The earlier controller accepted four invalid cases. The updated controller rejected all four. During #220 it also refused readiness while the new CI run was pending. Running the same command after all checks passed succeeded. [Before-and-after evidence](SESSION.md#post-cli-reconciliation-at-144b5f2a)
 
 - [ ] Authenticate a contract-pinned publication on an ordinary offline verifier’s first attempt and reject stale or mismatched receipts before charging the attempt. [Controller evidence](../openspec/changes/verify-publication-receipts/design.md) · [#279](https://github.com/mortenbroesby/astrograph/issues/279)
+
+### Focused trial raw verification
+
+- [ ] The benchmark evidence owner and delivery coordinator still need to reauthenticate the four original [#677](https://github.com/mortenbroesby/astrograph/pull/677) attempts. Resume only if the original private plan, frozen inputs, full traces, terminal and grading records are recovered. Verify the plan against the [published digest](../benchmarks/zustand-heldout/focused-tool-offer/freeze.json), then run the [read-only replay](../benchmarks/zustand-heldout/focused-tool-offer/results.md#read-only-replay) in place. Record the four authenticated slots, the wrapper failure and zero new reservations or launches. A missing or mismatched input keeps this item open.
+
+The [#679 review](https://github.com/mortenbroesby/astrograph/pull/679) and [public audit](../openspec/changes/archive/2026-12-14-deliver-outcome-driven-harness/tasks.md#public-stop-record-replay) preserve the stopped decision. All four slots remain consumed. No replacement trials, qualification, savings or product performance claim follow from archival.
 
 ## Product scope · [#173](https://github.com/mortenbroesby/astrograph/issues/173)
 
