@@ -31,6 +31,22 @@ On both builds and adapters, following data was unresolved. Callee lookup found 
 
 With the explicit index path, a star export, a second forwarding module or a competing data/data.tsx each left data unresolved. Preserve abstention on ambiguity. Check the original spelling or an authorized sanitized example before attributing the field result to directory lookup.
 
+### Two-hop impact control
+
+Add these files to the first fixture. Write one statement per line with LF endings.
+
+```ts
+// entry.ts
+import { direct as show } from './direct'
+export function render() { return show() }
+
+// callback.ts
+import { hook } from './hook'
+export function pass() { return [hook] }
+```
+
+On [a5c05fbe](https://github.com/mortenbroesby/astrograph/commit/a5c05fbe5318265627f0e73a415a4e288515fa80), CLI and MCP both found direct and render at 0 and 15 unrelated directories. At 16 and 17 they returned no callers and reported importer configuration exhaustion. References retained the direct and callback uses at all four counts. At depth one, only direct should be reachable along this route. The separate barrel consumer needs the next contract.
+
 ## Goals / Non-Goals
 
 Recover source-backed consumers on both adapters. Preserve the difference between an identifier read and execution evidence. Avoid claims about dynamic dispatch, arbitrary barrels, full TypeScript resolution or repository-wide absence.

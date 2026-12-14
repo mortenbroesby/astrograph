@@ -8311,5 +8311,124 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
+  },
+  {
+    "id": "recover-hook-caller-routes",
+    "status": "approved",
+    "depends_on": [
+      "recover-direct-hook-references"
+    ],
+    "goal": "Find direct and second-hop callers despite unrelated imports and explain partial results.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Verified hook consumers under #458 and #735",
+      "observed_gap": "The two-hop control loses both verified callers at 16 unrelated directories even after #739.",
+      "developer_benefit": "Find direct and second-hop callers despite unrelated imports and explain partial results.",
+      "priority": "P1 follow-up to the merged direct reference fix in #739."
+    },
+    "acceptance": [
+      {
+        "id": "routes",
+        "criterion": "On CLI and MCP run the two-hop control at 0, 15, 16 and 17 unrelated directories. Find direct at depth one and also render at depth two through its renamed import. Verify route order, paths, lines, byte spans and excerpts from current bytes. Exclude callback reads, shadows, same-name peers and retargeted imports. Keep linked checkouts isolated."
+      },
+      {
+        "id": "bounds",
+        "criterion": "Keep existing shared scan, configuration, file, edge, response and source limits. Validate every reported edge against its importer configuration, ambiguity and current source. Reject a disallowed tsconfig even under pressure. Preserve workspace package verification, reference identity, call paths and change impact. No per-caller checkout rescans."
+      },
+      {
+        "id": "partial",
+        "criterion": "Exercise 17 genuinely relevant importer directories with sufficient output space. Retain verified evidence within the 16-directory cap and return partial coverage with the limiting reason on both adapters. Give an actionable scoped source search or inspection step for partial JS/TS references and impact, including empty results. Respect compact response budgets and avoid claiming exhaustive absence. Pass hosted Rust, worktree and gate tests."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "routes": "candidate",
+        "bounds": "candidate",
+        "partial": "candidate"
+      },
+      "action": {
+        "step": "Inspect the exact-head hosted CLI and MCP two-hop regression, including route endpoints after a linked edit.",
+        "expected": "Both depths recover the expected verified calls. A callback remains a reference only."
+      },
+      "counterexample": {
+        "step": "Inspect the disallowed configuration and 17 relevant directory cases on the same head.",
+        "expected": "No prohibited edge is published and exhaustion stays explicit with a next step."
+      }
+    },
+    "specs": [
+      "openspec/changes/recover-hook-consumers/design.md",
+      "openspec/changes/recover-hook-consumers/specs/verified-call-impact/spec.md",
+      "openspec/changes/recover-hook-consumers/specs/semantic-references/spec.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy/analysis.rs",
+      "src/verified_call_path.rs",
+      "src/call_impact.rs",
+      "src/semantic_references.rs",
+      "tests/test_verified_call_impact.py",
+      "tests/test_semantic_references.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1500
+  },
+  {
+    "id": "verify-reverse-hook-reexports",
+    "status": "approved",
+    "depends_on": [
+      "recover-hook-caller-routes"
+    ],
+    "goal": "Find references and callers through one verified explicit relative named re-export.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Verified hook consumers under #458 and #735",
+      "observed_gap": "The forward lookup resolves the explicit index hop while reverse discovery misses that consumer.",
+      "developer_benefit": "Find references and callers through one verified explicit relative named re-export.",
+      "priority": "P1 follow-up to the merged direct reference fix in #739."
+    },
+    "acceptance": [
+      {
+        "id": "identity",
+        "criterion": "On CLI and MCP recover both direct and barrel consumers from the design fixture at 0, 15, 16 and 17 unrelated directories in references and impact. Follow a renamed export and local alias to the correct declaration. Verify exact current import, re-export, use and call evidence against independent fixture bytes. Preserve differently named second-hop routes and distinguish callback reads from calls."
+      },
+      {
+        "id": "negative",
+        "criterion": "Retarget an index export to a same-name peer in one linked checkout and reject stale use and caller evidence there only. Reject shadowed, ambiguous, unsupported multi-hop, star, cyclic and configuration-disallowed edges. Use existing forward semantics and source freshness checks. Preserve partial reasons and bounded guidance."
+      },
+      {
+        "id": "compatibility",
+        "criterion": "Keep shared resource and response caps, ignore rules and deterministic order. Exercise CLI and MCP scoped search, declaration, range reads, direct imports and direct callees on the fixture. Verify exact paths, lines, bytes and excerpts. Pass hosted Rust, worktree and gate checks. Keep unresolved application-specific cases explicit."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "identity": "candidate",
+        "negative": "candidate",
+        "compatibility": "candidate"
+      },
+      "action": {
+        "step": "Inspect the exact-head hosted regression for the explicit hop and alias on both adapters.",
+        "expected": "Each consumer opens the expected current source. Callback-only reads add no callers."
+      },
+      "counterexample": {
+        "step": "Inspect live retarget, ambiguity and cyclic export cases.",
+        "expected": "No stale, ambiguous or unsupported route is reported."
+      }
+    },
+    "specs": [
+      "openspec/changes/recover-hook-consumers/design.md",
+      "openspec/changes/recover-hook-consumers/specs/verified-call-impact/spec.md",
+      "openspec/changes/recover-hook-consumers/specs/semantic-references/spec.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy/analysis.rs",
+      "src/verified_call_path.rs",
+      "src/call_impact.rs",
+      "src/semantic_references.rs",
+      "tests/test_verified_call_impact.py",
+      "tests/test_semantic_references.py",
+      "src/call_hierarchy/reexports.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1500
   }
 ]
