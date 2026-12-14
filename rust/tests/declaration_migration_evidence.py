@@ -403,7 +403,7 @@ def replay_shift(repo, revision, candidate, scratch, target, host):
     assert outline(shifted, scratch / "source", sample) == shifted_expected
 
     test_id = f"FileOutlineTests.{METHOD}"
-    args = [sys.executable, "-B", "rust/tests/worktrees.py"]
+    args = [sys.executable, "-B", "tests/test_file_outline.py", "--binary"]
     result = subprocess.run([*args, shifted, test_id, "-v"], cwd=repo,
                             capture_output=True, text=True, timeout=90)
     print(result.stdout + result.stderr, flush=True)
