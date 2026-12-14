@@ -8241,8 +8241,8 @@
       }
     },
     "specs": [
-      "openspec/changes/recover-hook-consumers/design.md",
-      "openspec/changes/recover-hook-consumers/specs/semantic-references/spec.md"
+      "openspec/changes/archive/2026-12-14-recover-hook-consumers/design.md",
+      "openspec/changes/archive/2026-12-14-recover-hook-consumers/specs/semantic-references/spec.md"
     ],
     "write_roots": [
       "src/call_hierarchy/analysis.rs",
@@ -8301,8 +8301,8 @@
       }
     },
     "specs": [
-      "openspec/changes/recover-hook-consumers/design.md",
-      "openspec/changes/recover-hook-consumers/specs/semantic-references/spec.md"
+      "openspec/changes/archive/2026-12-14-recover-hook-consumers/design.md",
+      "openspec/changes/archive/2026-12-14-recover-hook-consumers/specs/semantic-references/spec.md"
     ],
     "write_roots": [
       "src/call_hierarchy/analysis.rs",
@@ -8356,9 +8356,9 @@
       }
     },
     "specs": [
-      "openspec/changes/recover-hook-consumers/design.md",
-      "openspec/changes/recover-hook-consumers/specs/verified-call-impact/spec.md",
-      "openspec/changes/recover-hook-consumers/specs/semantic-references/spec.md"
+      "openspec/changes/archive/2026-12-14-recover-hook-consumers/design.md",
+      "openspec/changes/archive/2026-12-14-recover-hook-consumers/specs/verified-call-impact/spec.md",
+      "openspec/changes/archive/2026-12-14-recover-hook-consumers/specs/semantic-references/spec.md"
     ],
     "write_roots": [
       "src/call_hierarchy/analysis.rs",
@@ -8415,9 +8415,9 @@
       }
     },
     "specs": [
-      "openspec/changes/recover-hook-consumers/design.md",
-      "openspec/changes/recover-hook-consumers/specs/verified-call-impact/spec.md",
-      "openspec/changes/recover-hook-consumers/specs/semantic-references/spec.md"
+      "openspec/changes/archive/2026-12-14-recover-hook-consumers/design.md",
+      "openspec/changes/archive/2026-12-14-recover-hook-consumers/specs/verified-call-impact/spec.md",
+      "openspec/changes/archive/2026-12-14-recover-hook-consumers/specs/semantic-references/spec.md"
     ],
     "write_roots": [
       "src/call_hierarchy.rs",

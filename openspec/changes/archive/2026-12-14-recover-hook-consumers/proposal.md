@@ -17,4 +17,4 @@ In [#735](https://github.com/mortenbroesby/astrograph/issues/735), a developer c
 
 ## Impact
 
-CLI and MCP share local JS/TS binding analysis. Keep the current resource limits, source validation and operation names. No new index or dependency. This work belongs to [verified relationships](../../../engineering/backlog/458.md#hook-consumers).
+CLI and MCP share local JS/TS binding analysis. Keep the current resource limits, source validation and operation names. No new index or dependency. This work belongs to [verified relationships](../../../../engineering/backlog/458.md#hook-consumers).
