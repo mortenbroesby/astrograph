@@ -175,13 +175,19 @@ def pinned_merged_replay(contract, base):
     return pointer
 
 
+# These authenticated benchmark readers require the original queue path.
+FROZEN_INPUTS = frozenset("frontend-trace-" + suffix for suffix in (
+    "qualification", "evidence-handoff", "answer-coverage", "ordinary-completion",
+    "connecting-source", "held-out-controls"))
+
+
 def selection_rows(base, completed, abandoned, active, requested):
     checked(base and re.fullmatch(r"[0-9a-f]{40}", base), "Pass the full approved contract commit with --base.")
     checked(git("rev-parse", base + "^{commit}") == base, "Invalid contract revision.")
     tasks = json.loads(git("show", base + ":engineering/tasks.json"))
     for task in tasks:
         validate_selection_task(task)
-        if requested not in (None, task["id"]):
+        if requested not in (None, task["id"]) or task["id"] in FROZEN_INPUTS:
             continue
         row = {"id": task["id"], "reason": "available", "next_action": "start", "base": base}
         if task["id"] in completed:
@@ -1508,6 +1514,21 @@ def local_claim_state(folder, identity):
     return read_state(folder / "workspaces" / identity / "state.json") if identity else {}
 
 
+def historical_task(base, name, integrated, abandoned):
+    # Only explicit diagnosis reads history. Older revisions have no archive.
+    path = "engineering/tasks.archive.json"
+    if name in FROZEN_INPUTS:
+        path = "engineering/tasks.json"
+    if git("ls-tree", base, "--", path):
+        for task in json.loads(git("show", f"{base}:{path}")):
+            if task["id"] == name:
+                return {"id": name, "base": base, "path": path,
+                        "reason": "frozen-input" if name in FROZEN_INPUTS else "archived-task",
+                        "evidence": integrated.get(name) or abandoned.get(name),
+                        "next_action": "inspect the historical contract or select another task"}
+    return {"id": name, "reason": "unknown-task", "next_action": "select a task from the approved base"}
+
+
 def diagnose_selection(folder, identity, args, integrated, abandoned, active):
     selected = list(selection_rows(args.base, integrated, abandoned, active, args.task))
     rows = [row for _, row in selected]
@@ -1518,7 +1539,7 @@ def diagnose_selection(folder, identity, args, integrated, abandoned, active):
     counts = {"approved": len(approved), "eligible": by_reason.get("available", 0),
               "approved_by_reason": by_reason}
     if args.task and not rows:
-        rows.append({"id": args.task, "reason": "unknown-task", "next_action": "select a task from the approved base"})
+        rows.append(historical_task(args.base, args.task, integrated, abandoned))
     current = local_claim_state(folder, identity)
     result = {"advisory": True, "base": args.base, "tasks": rows, "selection_counts": counts,
               "workspace_claim": current.get("claim")}

@@ -92,9 +92,15 @@ class RunnerTest(unittest.TestCase):
         self.call("git", "config", "user.email", "fixture@example.invalid")
         shutil.copytree(SOURCE / "engineering", self.root / "engineering")
         shutil.copytree(SOURCE / ".codex", self.root / ".codex")
-        tasks = json.loads((self.root / "engineering/tasks.json").read_text())
+        # Fixed named fixtures keep these controller tests independent of queue order.
+        queue = json.loads((self.root / "engineering/tasks.json").read_text())
+        archive = json.loads((self.root / "engineering/tasks.archive.json").read_text())
+        records = {task["id"]: task for task in queue + archive}
+        tasks = [records[name] for name in ("citation-replay", "native-baselines", "native-cli-retrieval-trial")]
+        (self.root / "engineering/tasks.json").write_text(json.dumps(tasks))
+        (self.root / "engineering/tasks.archive.json").unlink()
         checklists = set()
-        for task in tasks:
+        for task in queue:
             if task["status"] == "approved" and "merged_replay" in task:
                 name = task["merged_replay"]["checklist"]
                 self.assertIn(name, task["specs"])
@@ -317,6 +323,38 @@ class RunnerTest(unittest.TestCase):
         view = self.diagnose("--claim", claim)
         self.assertEqual(view["next_action"], "select another task")
         self.assertNotIn("merged_replay", view)
+
+    def test_diagnosis_on_pinned_archive_revision(self):
+        taskfile = self.work / "engineering/tasks.json"
+        self.assertEqual(self.diagnose("--base", self.base, "--task", "retired")["tasks"][0]["reason"],
+                         "unknown-task")
+        template = json.loads(taskfile.read_text())[0]
+        retired = dict(template, id="retired", depends_on=[])
+        frozen = dict(template, id="frontend-trace-qualification", depends_on=[])
+        live = dict(template, id="live", depends_on=["retired@qualified"])
+        taskfile.write_text(json.dumps([frozen, live]))
+        (self.work / "engineering/tasks.archive.json").write_text(json.dumps([retired]))
+        self.call("git", "add", "engineering/tasks.json", "engineering/tasks.archive.json")
+        self.call("git", "commit", "-qm", "retirement fixture")
+        base = self.call("git", "rev-parse", "HEAD")
+        # Observe the pinned trees even when neither file is present in the checkout.
+        taskfile.unlink()
+        (self.work / "engineering/tasks.archive.json").unlink()
+        for name, reason in (("retired", "archived-task"), (frozen["id"], "frozen-input"),
+                             ("live", "missing-dependency"), ("unknown", "unknown-task")):
+            with self.subTest(name=name):
+                self.assertEqual(self.diagnose("--base", base, "--task", name)["tasks"][0]["reason"], reason)
+                self.runner("next", "--base", base, "--task", name, ok=False)
+
+        result = self.diagnose("--base", base)
+        self.assertEqual([row["id"] for row in result["tasks"]], ["live"])
+        with patch.object(runner, "git", side_effect=lambda *args: base if args[0] == "rev-parse"
+                          else json.dumps([frozen, live])):
+            stopped = {"retired": {"outcome": "stopped"}}
+            qualified = {"retired": {"outcome": "qualified"}}
+            with self.assertRaisesRegex(ValueError, "No eligible"):
+                runner.select(base, stopped, {}, [], None)
+            self.assertEqual(runner.select(base, qualified, {}, [], None), live)
 
     def test_diagnosis_idle_selection(self):
         # Previously the operator only received the generic rejection from next.

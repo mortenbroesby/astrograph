@@ -24,6 +24,19 @@ python3 -I -B "$control/runner.py" status
 
 Preserve owner holds when ranking or selecting work. When records disagree, leave the affected fact unresolved until it can be checked against its governing record.
 
+## Retire task contracts
+
+At cleanup, compare the [queue](tasks.json) with controller receipts, active reservations, owner holds and open replay checklists. Keep unresolved obligations in the queue. Approval alone never establishes completion. Preserve the six frozen Frontend Lab inputs at their original path because their readers authenticate their own source. The controller excludes these inputs from selection.
+
+Move a reviewed batch of original records to the end of [the archive](tasks.archive.json) in queue order. Leave existing history and retained records unchanged. Keep new approvals separate from retirement. Run the following from the repository root with the full pre-retirement commit SHA in `BASE`.
+
+```sh
+PYTHONPATH=engineering BASE="${BASE:?set the base SHA}" python3 -B -m unittest discover -s engineering/checks -p test_task_archive.py
+python3 -B -m unittest discover -s engineering -p runner_test.py
+```
+
+Recheck live claims and the base before merging. Use the installed controller's `diagnose --base SHA --task ID` to distinguish a retired task, a frozen input and an unknown ID. The returned path belongs to the pinned revision. Dependencies still need integration receipts and any required outcome. An archive entry grants no credit.
+
 ## Coordinate linked worktrees
 
 Use the installed script for each command below. Use a clean linked worktree and separate branch for each live contract. Changing controller versions requires a separately reviewed SHA.
