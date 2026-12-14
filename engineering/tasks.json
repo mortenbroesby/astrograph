@@ -8022,5 +8022,62 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1200
+  },
+  {
+    "id": "share-text-source-selection",
+    "status": "approved",
+    "depends_on": [
+      "open-scoped-frontend-text"
+    ],
+    "goal": "Use one source selection rule so that a lexical hit can be opened under the same include, and keep scoped occurrences aligned with default source formats.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Consolidate frontend retrieval under #458",
+      "observed_gap": "Search and range reads duplicate the default format list. Occurrences repeats the predicate. CLI and MCP compile the same glob separately.",
+      "developer_benefit": "Keep search and read_source in agreement when source formats change.",
+      "priority": "Owner requested the next refactor after #732."
+    },
+    "acceptance": [
+      {
+        "id": "selection",
+        "criterion": "Use one default extension list and shared selection predicate for lexical search, occurrences and range reads. Preserve all 30 case-insensitive extensions, explicit includes replacing the default filter and default-only occurrences. Keep path validation, ignore and file checks, coverage, ranking, budgets and syntax-specific operation scopes intact."
+      },
+      {
+        "id": "glob",
+        "criterion": "Compile include globs with one literal-separator implementation shared by CLI and MCP. Preserve each adapter's input validation and errors. Avoid a new abstraction layer or dependency."
+      },
+      {
+        "id": "journey",
+        "criterion": "Add a built-binary worktree regression covering search and range agreement through CLI and MCP on mixed-case source, a scoped text file with Unicode and CRLF, and exclusions for scope mismatch and ignored files. Exercise scoped occurrences on the default format and refusal of unsupported text. Reuse existing fixtures where practical. The candidate hosted Rust job must pass the core checks, worktree suite including the new case, and selected-source replay."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "selection": "candidate",
+        "glob": "candidate",
+        "journey": "candidate"
+      },
+      "action": {
+        "step": "Inspect the candidate diff and the exact-head Engineering verification rust job, including python3 -X utf8 rust/tests/worktrees.py target/debug/astrograph -v and python3 benchmarks/selected_stdio.py target/debug/astrograph.",
+        "expected": "Search and range agree on default and scoped file selection and retain exact bytes. The hosted rust job passes."
+      },
+      "counterexample": {
+        "step": "Inspect the hosted product fixture for a nested path with a nonrecursive include and an ignored matching file.",
+        "expected": "Neither file is exposed through a mismatched or ineligible range request."
+      }
+    },
+    "specs": [
+      "openspec/changes/open-scoped-frontend-text/specs/source-range/spec.md",
+      "openspec/changes/open-scoped-frontend-text/design.md"
+    ],
+    "write_roots": [
+      "src/search.rs",
+      "src/source_range.rs",
+      "src/direct_cli.rs",
+      "src/mcp.rs",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1500
   }
 ]
