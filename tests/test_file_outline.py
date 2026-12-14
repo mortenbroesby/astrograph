@@ -1022,4 +1022,9 @@ class FileOutlineTests(unittest.TestCase):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--binary']:
+        if len(sys.argv) < 3 or not Path(sys.argv[2]).is_file():
+            raise SystemExit('--binary requires an existing executable')
+        FileOutlineTests.binary = Path(sys.argv[2]).resolve(strict=True)
+        del sys.argv[1:3]
     unittest.main()
