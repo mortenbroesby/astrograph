@@ -12,34 +12,37 @@ class NativeEvidenceScopeTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.repo = Path(self.tmp.name)
+        root = Path(self.tmp.name).resolve()
+        self.repo = root / 'repo'
+        self.repo.mkdir()
+        self.output = root / 'output'
+        # An enclosing Git hook may export its own checkout and index.
+        self.env = dict(PATH=os.environ['PATH'], HOME=str(root), GIT_CONFIG_NOSYSTEM='1')
         self.git('init', '-q', '--template=')
-        self.git('config', 'core.hooksPath', os.devnull)
-        self.git('config', 'commit.gpgSign', 'false')
+        self.assertEqual(self.git('rev-parse', '--show-toplevel'), str(self.repo))
         self.git('config', 'user.email', 'test@example.com')
         self.git('config', 'user.name', 'Test')
         self.git('commit', '--allow-empty', '-qm', 'base')
         self.base = self.git('rev-parse', 'HEAD')
 
     def git(self, *args):
-        return subprocess.check_output(['git', *args], cwd=self.repo, text=True).strip()
+        return subprocess.check_output(['git', *args], cwd=self.repo, env=self.env, text=True).strip()
 
     def decision(self, paths, base=None, candidate=None):
-        self.git('reset', '--hard', '-q', self.base)
-        self.git('clean', '-fdq')
+        parent = self.git('rev-parse', 'HEAD')
+        self.output.unlink(missing_ok=True)
         for path in paths:
             file = self.repo / path
             file.parent.mkdir(parents=True, exist_ok=True)
-            file.write_text('change\n')
+            file.write_text(parent)
         if paths:
             self.git('add', '.')
             self.git('commit', '-qm', 'change')
         head = self.git('rev-parse', 'HEAD')
-        output = self.repo / 'output'
         result = subprocess.run(['bash', str(SCRIPT)], cwd=self.repo, text=True, capture_output=True,
-                                env=dict(os.environ, BASE=base or self.base,
-                                         CANDIDATE=candidate or head, GITHUB_OUTPUT=str(output)))
-        return result, output.read_text() if output.exists() else ''
+                                env=dict(self.env, BASE=base or parent,
+                                         CANDIDATE=candidate or head, GITHUB_OUTPUT=str(self.output)))
+        return result, self.output.read_text() if self.output.exists() else ''
 
     def test_worktree_only_change_from_734_skips_native(self):
         result, output = self.decision(['engineering/tasks.json', 'rust/tests/worktrees.py',
@@ -75,12 +78,12 @@ class NativeEvidenceScopeTests(unittest.TestCase):
 
     def test_missing_revisions_fail(self):
         for missing in ('BASE', 'CANDIDATE'):
-            env = dict(os.environ, BASE=self.base, CANDIDATE=self.base,
-                       GITHUB_OUTPUT=str(self.repo / 'output'))
+            env = dict(self.env, BASE=self.base, CANDIDATE=self.base,
+                       GITHUB_OUTPUT=str(self.output))
             del env[missing]
             result = subprocess.run(['bash', str(SCRIPT)], cwd=self.repo, env=env, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
-            self.assertFalse((self.repo / 'output').exists())
+            self.assertFalse(self.output.exists())
 
     def test_invalid_revisions_fail(self):
         for base, candidate in (('invalid-base', None), (None, 'invalid-head')):
