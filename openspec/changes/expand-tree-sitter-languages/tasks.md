@@ -26,6 +26,8 @@ See [catalogue #720](https://github.com/mortenbroesby/astrograph/pull/720) and [
 
 ## D. Qualify the settled architecture
 
+Use the [#746 comparison pins](../consolidate-tree-sitter-analysis/comparison.md#prepared-lookup). Keep D.4 and D.6 evidence and rerun affected controls after any lookup change.
+
 See [installed evidence and remaining work](../../../engineering/backlog/458.md#production-language-expansion) and the [operation matrix, contribution exercise and rollback procedure](../../../docs/declaration-support.md). D.7 remains open for final qualification and archive.
 
 - [ ] D.1 Pin the installed predecessor, targets, lockfile, build profile and labelled source revisions. Agree numeric cost tolerances before the qualification comparison. Reproduce the predecessor's Zig and Rust outline gaps. Prove a wrong owner, shifted byte and stale excerpt fail the checker.

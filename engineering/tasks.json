@@ -8431,5 +8431,125 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1500
+  },
+  {
+    "id": "qualify-prepared-declaration-lookup",
+    "status": "approved",
+    "depends_on": [
+      "unify-checked-declaration-projections"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Consolidate declaration analysis under #458",
+      "observed_gap": "After preparation, search reads complete records but named lookup always parses the same source again.",
+      "developer_benefit": "Resolve an already discovered name without repeating syntax work or losing current checkout evidence.",
+      "priority": "Owner directed first measured reuse case under #746."
+    },
+    "goal": "Qualify prepared named lookup using existing checked declaration records. Retain the current implementation if equivalent results or cost limits fail.",
+    "acceptance": [
+      {
+        "id": "work",
+        "criterion": "Measure prepare, declaration search, named lookup and source on the same independently labelled bytes before and after. Count parser calls, validation and extraction traversals, reads, source digests, cache hits, full response bytes and latency separately. Adopt only with equal evidence, no added public calls, one fewer parse and extraction pass per prepared hit and costs within the agreed limits. Otherwise pass this criterion by preserving the original path and documenting the measured failed condition and revisit trigger."
+      },
+      {
+        "id": "truth",
+        "criterion": "If adopting reuse, consume only complete exact projections keyed by current source, dialect, extractor and checkout generation. For either decision, verify the delivered path. Preserve registration failures, malformed and partial coverage, missing and ambiguous results, original UTF-8/CRLF spans and owners, budgets and final eligibility and byte recheck. Disabled, corrupt and missing cache must fall back safely. Keep outline semantics and schemas unchanged."
+      },
+      {
+        "id": "replay",
+        "criterion": "Exercise real CLI and persistent MCP through preparation, same-size edits, stale selection and unchanged linked sibling. Include an independent wrong-owner, shifted-byte and stale excerpt challenge. Run locked Rust checks and selected-source replay. Preserve existing native gates."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "work": "candidate",
+        "truth": "candidate",
+        "replay": "candidate"
+      },
+      "action": {
+        "step": "Inspect paired prepared workflows and the public regression on the candidate.",
+        "expected": "The decision follows observed extraction work and matched evidence."
+      },
+      "counterexample": {
+        "step": "Edit one checkout without changing file length and inspect invalid and stale results.",
+        "expected": "No previous bytes or false absence are returned. The sibling still resolves its original owner."
+      }
+    },
+    "specs": [
+      "openspec/changes/consolidate-tree-sitter-analysis/tasks.md",
+      "openspec/changes/consolidate-tree-sitter-analysis/comparison.md",
+      "openspec/changes/expand-tree-sitter-languages/specs/declaration-language-support/spec.md"
+    ],
+    "merged_replay": {
+      "checklist": "openspec/changes/consolidate-tree-sitter-analysis/tasks.md",
+      "section": "prepared-lookup-replay"
+    },
+    "write_roots": [
+      "src/declarations.rs",
+      "src/declarations/registered/tests.rs",
+      "rust/tests/worktrees.py",
+      "openspec/changes/consolidate-tree-sitter-analysis/stories/prepared-lookup.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "preserve-partial-filtered-search",
+    "status": "approved",
+    "depends_on": [
+      "unify-checked-declaration-projections"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Consolidate declaration analysis under #458",
+      "observed_gap": "On eShop, MapCatalogApi is 5606 bytes. Filtered selection omits it at the 4096-byte excerpt cap and reports partial coverage, then says there were no matches. Malformed files produce the same contradiction.",
+      "developer_benefit": "An agent can distinguish a proved filtered miss from an omitted or unverified declaration before broadening search.",
+      "priority": "P1 correction after the first measured reuse decision in #746."
+    },
+    "goal": "Make the existing filtered retry guidance truthful for incomplete MCP searches. Preserve complete-miss help and bounded evidence.",
+    "acceptance": [
+      {
+        "id": "coverage",
+        "criterion": "Reproduce a filtered exact name and selection over an original C# method larger than MAX_EXCERPT and a malformed source. Require partial coverage with no claim of absence in text or structured actions, including ASTROGRAPH_CONTROL_SOURCE=1. Preserve existing exact counts, omissions, current bytes, and available hits."
+      },
+      {
+        "id": "retry",
+        "criterion": "Keep complete filtered misses helpful, with the original query and limits on an enabled retry and no include. Preserve unfiltered responses. Use one decision for ordinary and opt-in help where feasible. No new operations, schema changes, parsing, or loss of source evidence."
+      },
+      {
+        "id": "adapters",
+        "criterion": "Test the built MCP entry point under default and tight result budgets, before and after preparation, including correction of the malformed source in one live server. Confirm CLI coverage and ordinary matches remain intact. Run affected Rust and worktree checks and selected-source replay."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "coverage": "candidate",
+        "retry": "candidate",
+        "adapters": "candidate"
+      },
+      "action": {
+        "step": "Inspect built-server results for oversized and malformed declarations on the exact candidate.",
+        "expected": "Neither default content nor optional continuations imply absence on partial coverage."
+      },
+      "counterexample": {
+        "step": "Repeat after repair and on a complete scoped miss at 320 and 4000 bytes.",
+        "expected": "The repaired match is available at sufficient budget. A genuine miss keeps its retry where it fits."
+      }
+    },
+    "specs": [
+      "openspec/specs/search-source-coverage/spec.md",
+      "openspec/changes/consolidate-tree-sitter-analysis/tasks.md"
+    ],
+    "merged_replay": {
+      "checklist": "openspec/changes/consolidate-tree-sitter-analysis/tasks.md",
+      "section": "filtered-coverage-replay"
+    },
+    "write_roots": [
+      "src/response.rs",
+      "src/mcp.rs",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
