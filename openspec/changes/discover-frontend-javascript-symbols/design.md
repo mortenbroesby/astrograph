@@ -1,6 +1,6 @@
 ## Context
 
-The [pinned Astrograph baseline](baseline.json) records the original export and a renamed definition shifted to later lines in the same JavaScript file. Both file outlines report the expected coordinates, while known-file lookup returns unsupported coverage and both checkout-wide symbol modes return zero rows through CLI and MCP. The regression will add a separate path move. The [epic comparison](../consolidate-tree-sitter-analysis/comparison.md) records the initial jCodeMunch observation and tracks qualification of the edited comparison.
+The [pinned Astrograph baseline](baseline.json) records the original export and a renamed definition shifted to later lines in the same JavaScript file. Both file outlines report the expected coordinates, while known-file lookup returns unsupported coverage and both checkout-wide symbol modes return zero rows through CLI and MCP. The regression will add a separate path move. The [epic comparison](../archive/2026-12-15-consolidate-tree-sitter-analysis/comparison.md) records the initial jCodeMunch observation and tracks qualification of the edited comparison.
 
 ## Decisions
 

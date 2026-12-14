@@ -50,7 +50,7 @@ Each cell gives baseline / trial. The trial ran first on even-numbered pairs.
 
 ## Where the handoff helps
 
-In the [Restart controls](../../../../benchmarks/frontend-lab/trace-held-out-controls), useFlight in demos/lunar-lander/use-flight.ts covers lines 20–117 and bytes [454,3863). Preparation wrote 328 records and left six unprepared. Scoped declaration search reused one and returned 3,683 CLI bytes. Named CLI lookup returned 3,703 bytes on both builds with the same count reduction. Seven separate server pairs showed median prepared lookup of 6.952 vs 5.293 ms for this 3,864-byte file. This single benefit cannot justify a file-size policy.
+In the [Restart controls](../../../../../benchmarks/frontend-lab/trace-held-out-controls), useFlight in demos/lunar-lander/use-flight.ts covers lines 20–117 and bytes [454,3863). Preparation wrote 328 records and left six unprepared. Scoped declaration search reused one and returned 3,683 CLI bytes. Named CLI lookup returned 3,703 bytes on both builds with the same count reduction. Seven separate server pairs showed median prepared lookup of 6.952 vs 5.293 ms for this 3,864-byte file. This single benefit cannot justify a file-size policy.
 
 At 4,000 result bytes MCP direct search omitted the sole Restart excerpt with explicit truncation. Selections then read_selected delivered current bytes in 427 + 3,836 wire bytes. A known file and name needed only 3,901 bytes in one call. Four small method hits fit in 1,573 direct bytes versus 1,165 + 268 for discovery and one reopened hit. At 320 both searches omitted the hits. Keep both workflows. The exact declaration cache lacks outline kinds and presentation names. Outline still performs its own extraction. No schema expansion or migration is warranted.
 

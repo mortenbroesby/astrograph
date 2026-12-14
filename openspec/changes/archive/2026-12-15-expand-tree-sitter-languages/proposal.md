@@ -4,11 +4,11 @@ A developer tracing a service from a TypeScript client into Zig or Rust cannot y
 
 ## What changes
 
-- [Plan the epic](../../../specs/implementation/tree-sitter-language-expansion.md) around one mixed-checkout journey. Extend [#458](../../../engineering/backlog/458.md) after the [declaration migration](../../specs/declaration-language-support/spec.md).
+- [Plan the epic](../../../../specs/implementation/tree-sitter-language-expansion.md) around one mixed-checkout journey. Extend [#458](../../../../engineering/backlog/458.md) after the [declaration migration](../../../specs/declaration-language-support/spec.md).
 - Implement Zig first in the production engine. Use explicit dialect identity, a lazy grammar provider, a shared tree walker and checked symbols through the existing declaration operations. Begin with file-level named functions, direct const-bound struct, union and enum declarations and their direct named functions as methods.
 - Implement Rust next through the same engine. Migrate remaining consumers and retire superseded routes while preserving existing JS/TS, Python and C# scopes. Qualify the settled architecture for installed use, regressions and cost.
 - Go is parked until explicitly resumed.
-- Keep later language promotions and relationship analysis separately reviewable. The first approved [contract](../../../engineering/tasks.json), `ship-zig-declaration-runtime`, covers production Zig only.
+- Keep later language promotions and relationship analysis separately reviewable. The first approved [contract](../../../../engineering/tasks.json), `ship-zig-declaration-runtime`, covers production Zig only.
 
 ## Capabilities
 

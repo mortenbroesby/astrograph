@@ -1,6 +1,6 @@
 # Rebuild the Tree-sitter engine for language expansion
 
-**Implementation merged, qualification open · [Roadmap](../roadmap.md) · [#458](../../engineering/backlog/458.md) · [Design](../../openspec/changes/expand-tree-sitter-languages/design.md) · [Acceptance scenarios](../../openspec/changes/expand-tree-sitter-languages/specs/declaration-language-support/spec.md) · [Delivery checklist](../../openspec/changes/expand-tree-sitter-languages/tasks.md)**
+**Implementation and installed qualification complete · [Roadmap](../roadmap.md) · [#458](../../engineering/backlog/458.md) · [Design](../../openspec/changes/archive/2026-12-15-expand-tree-sitter-languages/design.md) · [Acceptance scenarios](../../openspec/changes/archive/2026-12-15-expand-tree-sitter-languages/specs/declaration-language-support/spec.md) · [Delivery checklist](../../openspec/changes/archive/2026-12-15-expand-tree-sitter-languages/tasks.md)**
 
 ## Architecture
 
@@ -34,7 +34,7 @@ The [migration](../../openspec/specs/declaration-language-support/spec.md) estab
 
 ## Delivery order
 
-Split these milestones into independently verifiable contracts using the [checklist](../../openspec/changes/expand-tree-sitter-languages/tasks.md). The engineering queue records approved scope and evidence on reviewed main.
+Split these milestones into independently verifiable contracts using the [checklist](../../openspec/changes/archive/2026-12-15-expand-tree-sitter-languages/tasks.md). The engineering queue records approved scope and evidence on reviewed main.
 
 | Milestone | Depends on | What ships or is decided | Evidence to advance |
 | --- | --- | --- | --- |
@@ -73,3 +73,22 @@ Consider richer fields, constants or type projections in existing languages if t
 The planning owner maintains [#458](../../engineering/backlog/458.md). The implementation owner for each approved contract records its pinned inputs, measurements, limitations and reversal decision on the PR. An independent verifier replays the public operations against separately labelled source. Update the checklist with merged evidence and name the next unresolved gate. The release owner separately decides dependency, packaging and publication changes.
 
 Record three outcomes separately. A merged extractor establishes source behaviour. An installed replay establishes distribution behaviour. An ordinary agent session establishes whether an agent discovered and used that evidence. Report unsupported and failed cases in each outcome.
+
+## Installed grammar qualification
+
+Keep the linked bundle. [Cargo.lock](../../Cargo.lock) pins one runtime (0.27.2) with tree-sitter-language 0.1.9. Registry archives are checksum-locked. Build with Rust 1.90.0, a C11 compiler and archiver. Each production parser ships generated C. The [pinned generator and inputs](../../src/declarations/registered/grammars/README.md) cover the patched flattened JS and TS grammars, their scanners, headers, generated sources and upstream notices. From that directory, `shasum -a 256 -c SHA256SUMS` verified 25 entries. Regeneration uses CLI 0.25.10 and stays outside installation.
+
+| Parser | Version | ABI | External scanner | Source |
+| --- | --- | ---: | --- | --- |
+| JavaScript and JSX | 0.25.0 | 15 | yes | patched local package |
+| TypeScript and TSX | 0.23.2 | 14 | yes | two local parser variants |
+| Rust | 0.24.2 | 15 | yes | registry |
+| Zig | 1.1.2 | 14 | no | registry |
+| Python | 0.25.0 | 15 | yes | registry |
+| C# | 0.23.5 | 15 | yes | registry |
+
+The [distribution notices](../../LICENSE) include the MIT texts for the runtime, language bridge and each parser. Zig declares MIT but its crate omitted the notice. [#745](https://github.com/mortenbroesby/astrograph/pull/745) supplied the missing notices. Go remains test-only. No alternative supplier demonstrated preservation of the patched dialects or lower maintenance here. Reopen only with a pinned subset, dependency and duplicate runtime inventory, first incompatible case and offline results on both targets.
+
+The [registration tests](../../src/declarations/registered/tests.rs) eagerly validate the full set and reject an absent field and invalid query. For an independent runtime failure, export af383427 to a fresh target and change only LANGUAGE_VERSION in the generated JavaScript parser from 15 to 16. Verify the rebuilt object path before running prepare-index on one JS, one TS and one Markdown file. The incompatible registration was unavailable, preparation wrote only TS and reported one unprepared file. TS outline and the scoped text read stayed current. Restoring the original executable reused TS and wrote one JS record. No failure row survived.
+
+The [operation matrix and contributor exercise](../../docs/declaration-support.md) apply unchanged to the language boundaries. The test-only Java 0.23.5 counterexample reproduced with an unmodified engine.rs (SHA-256 1e116199947e6572bb3a4a3b01ded9c6498e613d4dde55cf3dce4e5c868b4b5e). In a mixed source, retain the method owned by Cabin and reject the ownerless method at the language's member-only rule. No shared traversal change or Java dependency is warranted.

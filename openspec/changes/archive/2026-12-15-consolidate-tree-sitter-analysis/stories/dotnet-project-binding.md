@@ -1,6 +1,6 @@
 # Verify the eShop Catalog route destination
 
-From the checkout's startup call at `src/Catalog.API/Program.cs:26`, identify and open the declaration that registers the catalog routes. The eShop revision is already pinned in the [discovery evidence](../../archive/2026-12-10-discover-dotnet-csharp-symbols/baseline.json). The declaration is at `src/Catalog.API/Apis/CatalogApi.cs:13`. The binding depends on the namespace import at `src/Catalog.API/GlobalUsings.cs:3`.
+From the checkout's startup call at `src/Catalog.API/Program.cs:26`, identify and open the declaration that registers the catalog routes. The eShop revision is already pinned in the [discovery evidence](../../2026-12-10-discover-dotnet-csharp-symbols/baseline.json). The declaration is at `src/Catalog.API/Apis/CatalogApi.cs:13`. The binding depends on the namespace import at `src/Catalog.API/GlobalUsings.cs:3`.
 
 ## Observed baseline
 

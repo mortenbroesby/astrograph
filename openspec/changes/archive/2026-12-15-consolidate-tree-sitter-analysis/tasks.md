@@ -8,15 +8,15 @@
 
 ### Story 1.2 — Search and open frontend text
 
-- [x] Reproduce the current mismatch where lexical search can select an unlisted text file with an explicit include, while a range read rejects its extension. [Scoped text story](../open-scoped-frontend-text/tasks.md)
+- [x] Reproduce the current mismatch where lexical search can select an unlisted text file with an explicit include, while a range read rejects its extension. [Scoped text story](../../open-scoped-frontend-text/tasks.md)
 - [x] Give a bounded supported path from search result to exact current source for a frontend configuration or documentation file such as JSON or Markdown. Specify default and explicit scope behavior.
 - [x] Verify edited bytes, UTF-8/CRLF coordinates, response bounds, ignored paths, non-text inputs and linked-checkout isolation. Confirm the plain-text path requires zero Tree-sitter parses. Merge and replay.
 
-[Merged implementation and installed replay](../open-scoped-frontend-text/tasks.md)
+[Merged implementation and installed replay](../../open-scoped-frontend-text/tasks.md)
 
 ### Story 1.3 — Carry JS and TS search or outline selections to exact source
 
-[JavaScript discovery acceptance](../discover-frontend-javascript-symbols/tasks.md)
+[JavaScript discovery acceptance](../../discover-frontend-javascript-symbols/tasks.md)
 
 - [x] Pin the same discovery and source-opening task in a TypeScript module and a JavaScript module. Check JS exact and ranked symbol lookup against the existing outline coverage.
 - [x] Carry each result unchanged into the exact source read in CLI and MCP. After a rename or move, confirm that a stale selection is rejected and a fresh selection opens the new source.
@@ -24,7 +24,7 @@
 
 ### Story 1.4 — Continue into verified relationships
 
-[Budget-first source range acceptance](../bound-source-before-relationships/tasks.md)
+[Budget-first source range acceptance](../../bound-source-before-relationships/tasks.md)
 
 - [x] Follow the selected source to a verified destination in both a UI and a non-UI workflow. Keep ordinary source reads useful on their own.
 - [x] Test moved imports, ambiguous bindings and unavailable evidence under the same response cap.
@@ -35,15 +35,15 @@
 
 ### Story 2.1 — Discover and open code in a representative .NET solution
 
-- [x] Pin a representative C# solution and a real developer question. [eShop revision, file digests and evidence coordinates](../archive/2026-12-10-discover-dotnet-csharp-symbols/baseline.json)
+- [x] Pin a representative C# solution and a real developer question. [eShop revision, file digests and evidence coordinates](../2026-12-10-discover-dotnet-csharp-symbols/baseline.json)
 - [x] Verify discovery, symbol or file selection, exact source opening and edit freshness through CLI and MCP.
-- [x] Implement and merge [C# declaration discovery](../archive/2026-12-10-discover-dotnet-csharp-symbols/tasks.md) with regression evidence.
+- [x] Implement and merge [C# declaration discovery](../2026-12-10-discover-dotnet-csharp-symbols/tasks.md) with regression evidence.
 
 ### Story 2.2 — Investigate a change across files
 
 - [x] Establish an independent compiler baseline and a same-source jCodeMunch reference. [eShop Catalog route binding](stories/dotnet-project-binding.md)
 
-- [x] Verify one practically useful relationship or impact path across the chosen solution. Distinguish verified and unresolved destinations. [Prepared C# references](../archive/2026-12-11-serve-prepared-csharp-references/tasks.md)
+- [x] Verify one practically useful relationship or impact path across the chosen solution. Distinguish verified and unresolved destinations. [Prepared C# references](../2026-12-11-serve-prepared-csharp-references/tasks.md)
 - [x] Exercise an edit, unrelated same-name declaration and linked-checkout isolation. Preserve the frontend regressions.
 - [x] Merge and replay the installed solution workflow before closing the .NET milestone.
 
@@ -51,10 +51,10 @@
 
 - [x] Pin upstream architecture documentation and map the two retrieval paths.
 - [x] Observe the initial JavaScript symbol and text handoff gaps on a shared original fixture.
-- [ ] Compare the same cold, unchanged and edited workflows under equivalent response budgets. Record the observed bytes and locations and each tool's refresh operation.
+- [x] [Compare the same frontend and Catalog actions](comparison.md#equivalent-questions-and-different-evidence) under the same budgets through edits and refresh.
 - [x] Record local operation counts and independently verify the three shipped refactor changes.
-- [ ] Record decisions and revisit conditions for the remaining comparison candidates in the existing parity inventory.
-- [ ] Confirm the [epic exit criteria](comparison.md#evidence-required-to-finish-the-epic) after the frontend and .NET replays.
+- [x] Record candidate decisions and revisit conditions in the [parity inventory](../../../../engineering/backlog/174.md#feature-set-parity).
+- [x] Confirm the [exit criteria](comparison.md#evidence-required-to-finish-the-epic). Both milestones shipped. The installed comparison and verified coverage correction complete the remaining actions. Broader agent claims stay separate.
 
 ## 4. Optional follow-up
 
@@ -90,8 +90,8 @@ test checks the operation count without a debugger.
 
 ## Prepared lookup replay
 
-- [ ] Astra will replay the installed merge of `qualify-prepared-declaration-lookup` against the [paired workflow](comparison.md#prepared-lookup). Require the recorded reuse decision, exact owner and bytes, unresolved malformed input, rejection of stale source and unchanged sibling evidence. Link the verification and measured costs here before closing #746.
+- [x] `qualify-prepared-declaration-lookup` · [Installed 3dd6b1bd, review and measured retain decision](comparison.md#historical-controls-and-disposition). The owner, source, syntax failure and linked edit controls passed.
 
 ## Filtered coverage replay
 
-- [ ] Astra will replay the installed merge of `preserve-partial-filtered-search` on a filtered oversized method, malformed source, live repair and genuine miss. Require honest coverage in both MCP response forms and preserve the bounded complete-miss retry. Recheck the [Catalog method](stories/dotnet-project-binding.md) when its excerpt does not fit.
+- [x] `preserve-partial-filtered-search` · [Installed 3d1fd337 and independent review](comparison.md#current-source-qualification-for-746). The filtered oversized Catalog method, malformed source, live repair, genuine miss and bounded retries agreed across both MCP forms.
