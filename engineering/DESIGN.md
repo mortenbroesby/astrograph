@@ -48,7 +48,7 @@ The owner approves vision, consequential design and authorization. Planning conv
 
 | When | Required evidence |
 | --- | --- |
-| Every candidate | Clean exact SHA, scoped diff, git diff --check, test discovery including runner recovery and intentional failure cases, independent spec/architecture/security review, draft PR and CI checkout of its head SHA. CI has read-only contents, no credentials persisted, concurrency cancellation and a five-minute limit. |
+| Every candidate | Clean exact SHA, scoped diff, git diff --check, test discovery including runner recovery and intentional failure cases, independent spec/architecture/security review, draft PR and CI checkout of its head SHA. CI has read-only contents, no credentials persisted and concurrency cancellation. The verify job has a ten-minute limit for the full gate. |
 | Verification changes | Base-owned path classification and separate review of acceptance, fixtures, tests, runner, role policies and CI. Bootstrapping the verifier is a trust decision. A passing candidate-owned workflow alone cannot attest its own integrity. Required checks, protected workflows and reviewer enforcement need owner authorization. |
 | Stage 0 | Pinned inputs, independent labels, deterministic replay, wrong citation rejection, native-client outcomes, fallback/retry cost where observable. Unavailable client usage counters stay unknown. |
 | Stage 1 onward | Pin Rust toolchain. Require cargo fmt --check, clippy with warnings denied, build, unit/integration tests and source identity, stale-handle and worktree isolation fixtures. Test signatures, exact bytes, partial coverage and reproducible benchmark reports at the API boundary. |
