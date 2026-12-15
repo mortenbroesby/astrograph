@@ -451,5 +451,57 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "verify-prepared-method-rediscovery",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Protect current method rediscovery across sessions and linked checkouts before measuring shared relationship indexing.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Story 1.4 of indexed relationship discovery under #735 and R1 of #174",
+      "observed_gap": "The public prepared lookup control edits a unique function. The Parcel comparison found correct results for same-name methods but that outcome lacks a regression test.",
+      "developer_benefit": "An agent that saves an edit can reopen the correct method while its sibling still reads the original.",
+      "priority": "P1 current-source control before R4. Do not change runtime behavior or claim automatic owner resolution."
+    },
+    "acceptance": [
+      {
+        "id": "fresh",
+        "criterion": "Add WorktreeSearchTests.test_prepared_method_rediscovery in rust/tests/worktrees.py. Use the paired Parcel fixtures with CRLF and UTF-8. Prepare linked roots in one private store and save the Envelope MeasureParcel selection. Edit blå to grå in only one root, preserving size and nanosecond mtime. Require stale refusal without an excerpt for the original selection."
+      },
+      {
+        "id": "isolation",
+        "criterion": "Require new CLI declaration search and MCP selection discovery plus read_selected to match independent bytes [37,87) and lines 3–5 in Parcel.ts for the warm process and after restart. Check the original sibling. Reject a same-name decoy, stale bytes and false complete coverage for malformed input. Require partial source coverage through both interfaces after adding a broken trailing class."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "fresh": "candidate",
+        "isolation": "candidate"
+      },
+      "action": {
+        "step": "Check the controller-matched hosted Rust log for the new regression and the prepared named lookup test. Inspect their public CLI and MCP paths and byte comparisons.",
+        "expected": "Both controls pass. The original handle refuses and fresh discoveries cite the current bytes only in the edited checkout."
+      },
+      "counterexample": {
+        "step": "Check whether substituting the original method, a namesake, or a full-coverage response on broken syntax could satisfy the assertions.",
+        "expected": "Independent fixture expectations reject each substitution even with the timestamp restored."
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/index-verified-relationships/tasks.md",
+      "section": "prepared-method-replay"
+    },
+    "specs": [
+      "openspec/changes/index-verified-relationships/tasks.md",
+      "openspec/specs/local-index/spec.md",
+      "comparisons/jcodemunch/indexing.md",
+      "openspec/changes/archive/2026-12-15-consolidate-tree-sitter-analysis/comparison.md"
+    ],
+    "write_roots": [
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
