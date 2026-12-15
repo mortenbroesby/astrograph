@@ -22,7 +22,12 @@
 
 ## Concurrent preparation replay
 
-- [ ] The #735 indexing owner will run `cargo build --release --locked` and `python3 -B rust/tests/worktrees.py target/release/astrograph WorktreeSearchTests.test_concurrent_index_preparation -v` on the integrated squash. Repeat three and six simultaneous explicit preparations against three linked Frontend Lab roots using fresh isolated stores. Require 328 writes in total per cold round, 328 written plus reused per client, six known gaps per client and recorded inventory for all three roots. Confirm a restored-time edit remains private and recovery after interruption needs no manual cleanup. Record the SHA and counts here. This slice addresses declaration preparation only. Keep the broader relationship, fairness and retention controls open.
+- [x] Replayed [#783](https://github.com/mortenbroesby/astrograph/pull/783) on integrated squash `3ff5e1b0947248d1633fc558d831830a37dfd313`. Ran `cargo build --release --locked` and `python3 -B rust/tests/worktrees.py target/release/astrograph WorktreeSearchTests.test_concurrent_index_preparation -v`. The test passed.
+- [x] Started three and then six simultaneous `prepare-index` clients across three linked [Frontend Lab](../../../comparisons/jcodemunch/frontend-lab.md) roots at `1f7ac856af8054cdc1fedd9a9d54637fb2415771`, with a fresh shared store per round. Each round wrote 328 records in total. Every client accounted for 328 written plus reused, reported six unprepared files and recorded inventory. All three roots were selectable.
+- [x] In each round, renaming `focusKey` to `focusNow` with restored mtime wrote one record. Only the edited root returned the new declaration at line 18. Reverting reused 328. In a separate cold run, killing the writer left 12 reusable records. The next client wrote 316 and both siblings reused all 328 without cleanup.
+
+This covers declaration preparation. Stories 1.6 and 2.6 remain open for concurrent reads, fairness, reset and relationship publication.
+
 
 ## 3. Find relevant consumers before validating directories
 
