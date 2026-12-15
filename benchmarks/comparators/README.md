@@ -1,5 +1,9 @@
 # Directed comparator evidence
 
+For a worked example of checking current worktree bytes after an edit, run the separate [Parcel refresh check](parcel-refresh.md).
+
+## Zustand replay
+
 From the Astrograph checkout run these commands with Python 3.11 or later. Replay reads the retained artifacts and authenticated Git objects, uses the existing Zustand oracle and emits the grades without starting either tool or contacting a provider.
 
 ```sh
