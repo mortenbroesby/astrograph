@@ -11,6 +11,12 @@ pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
             json!({"status":"unavailable","source_coverage":"partial","reason":"cache disabled","reused":0,"written":0,"unprepared":0}),
         );
     }
+    let Some(_coordination) = index::declaration_writer(root, std::time::Duration::from_secs(3))
+    else {
+        return Ok(
+            json!({"status":"unavailable","source_coverage":"partial","reason":"preparation coordination unavailable","reused":0,"written":0,"unprepared":0}),
+        );
+    };
     let setup = || {
         let captured = repository_inventory::capture(root);
         let generation = match &captured {

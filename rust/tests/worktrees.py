@@ -3496,6 +3496,103 @@ class WorktreeSearchTests(unittest.TestCase):
             self.assertEqual(span, expected[hit["path"]])
             self.assertEqual(hit["excerpt"].encode(), span)
 
+    def test_concurrent_index_preparation(self):
+        from threading import Barrier
+
+        third = self.left.with_name("third")
+        git(self.left, "worktree", "add", "--detach", str(third), "HEAD")
+        roots = (self.left, self.right, third)
+        for root in roots:
+            for i in range(24):
+                (root / f"item{i}.ts").write_bytes(f'export function price{i}() {{ return "pear"; }}\n'.encode())
+
+        for clients in (3, 6):
+            cache = self.left.with_name(f"parallel-cache-{clients}")
+            env = dict(os.environ, ASTROGRAPH_NO_CACHE="0", ASTROGRAPH_CACHE_DIR=str(cache))
+            barrier = Barrier(clients)
+
+            def cli(*args):
+                return json.loads(subprocess.check_output([self.binary, *args], env=env, timeout=15))
+
+            def prepare(i):
+                barrier.wait(timeout=10)
+                return cli("prepare-index", "--root", roots[i % len(roots)])
+
+            with ThreadPoolExecutor(max_workers=clients) as pool:
+                results = list(pool.map(prepare, range(clients)))
+            for result in results:
+                self.assertEqual(result["status"], "complete", result)
+                self.assertEqual((result["inventory"], result["unprepared"]), ("recorded", 0))
+                self.assertEqual(result["written"] + result["reused"], 24)
+            self.assertEqual(sum(result["written"] for result in results), 24)
+            listed = cli("list-prepared")["roots"]
+            self.assertCountEqual([row["root"] for row in listed if row["selectable"]], list(map(str, roots)))
+
+            path = self.right / "item0.ts"
+            original = path.read_bytes()
+            before = path.stat()
+            path.write_bytes(original.replace(b"pear", b"plum"))
+            os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+            after = path.stat()
+            self.assertEqual((before.st_size, before.st_mtime_ns), (after.st_size, after.st_mtime_ns))
+            edited = cli("prepare-index", "--root", self.right)
+            self.assertEqual((edited["written"], edited["reused"], edited["inventory"]), (1, 23, "recorded"))
+            for root in roots:
+                hit, = cli("search", "price0", "--mode", "declarations", "--root", root)["hits"]
+                expected = b'function price0() { return "plum"; }' if root == self.right else original[7:-1]
+                self.assertEqual((hit["path"], hit["start_line"], hit["end_line"]), ("item0.ts", 1, 1))
+                self.assertEqual(hit["excerpt"].encode(), expected)
+                self.assertEqual((root / "item0.ts").read_bytes()[hit["start_byte"]:hit["end_byte"]], expected)
+            path.write_bytes(original)
+
+    @unittest.skipUnless(os.name == "posix", "requires advisory locks")
+    def test_preparation_lock_timeout_and_recovery(self):
+        cache = self.left.with_name("locked-cache")
+        cache.mkdir()
+        source = b"function price() { return 4 }"
+        (self.left / "item.ts").write_bytes(source)
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE="0", ASTROGRAPH_CACHE_DIR=str(cache))
+
+        def prepare():
+            return json.loads(subprocess.check_output(
+                [self.binary, "prepare-index", "--root", self.left], env=env, timeout=10))
+
+        holder = """import fcntl, sys
+with open(sys.argv[1], 'w') as lock:
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    print('locked', flush=True)
+    sys.stdin.readline()
+"""
+        with subprocess.Popen([sys.executable, "-c", holder, cache / "prepare.lock"],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as child:
+            try:
+                self.assertEqual(child.stdout.readline().strip(), "locked")
+                self.assertEqual(prepare()["status"], "unavailable")
+                self.assert_indexed_scan(self.left, cache, {"item.ts": source})
+                self.assertFalse((cache / "declarations-v1.sqlite3").exists())
+            finally:
+                child.kill()
+                child.communicate(timeout=10)
+        self.assertEqual(prepare()["status"], "complete")
+
+    @unittest.skipUnless(os.name == "posix", "requires a named pipe")
+    def test_preparation_rejects_unsafe_lock(self):
+        cache = self.left.with_name("unsafe-cache")
+        cache.mkdir()
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE="0", ASTROGRAPH_CACHE_DIR=str(cache))
+        lock = cache / "prepare.lock"
+        target = self.left / "item.ts"
+        target.write_bytes(b"function price() { return 4 }")
+        lock.symlink_to(target)
+        for kind in ("symlink", "fifo"):
+            if kind == "fifo":
+                lock.unlink()
+                os.mkfifo(lock)
+            result = json.loads(subprocess.check_output(
+                [self.binary, "prepare-index", "--root", self.left], env=env, timeout=5))
+            self.assertEqual(result["status"], "unavailable", kind)
+        self.assertEqual(target.read_bytes(), b"function price() { return 4 }")
+
     def test_explicit_declaration_index_preparation(self):
         cache = self.left.with_name("prepared-cache")
         env = dict(os.environ, ASTROGRAPH_NO_CACHE="0", ASTROGRAPH_CACHE_DIR=str(cache),
