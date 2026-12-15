@@ -21,6 +21,10 @@ As a developer tracing a hook, I want relevant imports and their upstream caller
 - [ ] 2.2 Extend structural facts into a reverse candidate index. Traverse from the selected identity one depth at a time with deterministic ties and cycle handling.
 - [ ] 2.3 Verify the same exact routes for depth one and two, decoys, duplicate names and package imports. Record any remaining partial reasons and merged replay.
 
+## Targeted replay
+
+- [ ] The #735 targeted traversal owner will run `cargo build --release --locked` and `python3 -B rust/tests/call_impact_pressure.py target/release/astrograph` on the integrated squash. Record the SHA, direct and upstream evidence, coverage and reasons for both orders, unlimited retry and earlier controls here. Keep story 3 open for remaining resolution work.
+
 ## 3 Demand driven resolution
 
 As a reviewer, I need a verified route and an honest account of what could not be checked.
