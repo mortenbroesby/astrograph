@@ -7,7 +7,10 @@ use crate::{
     declarations::{self, Dialect},
     local_import::{
         self,
-        use_site::{BindingIndex, assignment_target, nodes, pattern_leaves, wrapped_expression},
+        use_site::{
+            BindingIndex, assignment_target, identifier_name, nodes, pattern_leaves,
+            wrapped_expression,
+        },
     },
 };
 use std::{
@@ -31,7 +34,10 @@ fn kind(node: Node<'_>, expected: &str) -> bool {
         .is_some_and(|kind| kind.kind() == expected)
 }
 
-fn direct_eval(node: Node<'_>, index: &BindingIndex<'_, '_>) -> bool {
+pub(super) fn dynamic_scope(node: Node<'_>, source: &str) -> bool {
+    if node.kind() == "with_statement" {
+        return true;
+    }
     if node.kind() != "call_expression" {
         return false;
     }
@@ -41,7 +47,12 @@ fn direct_eval(node: Node<'_>, index: &BindingIndex<'_, '_>) -> bool {
     while let Some(inner) = wrapped_expression(callee) {
         callee = inner;
     }
-    callee.kind() == "identifier" && index.name(callee).as_deref() == Some("eval")
+    callee.kind() == "identifier"
+        && source
+            .get(callee.byte_range())
+            .and_then(identifier_name)
+            .as_deref()
+            == Some("eval")
 }
 
 fn has_directive(scope: Node<'_>, source: &str) -> bool {
@@ -177,8 +188,6 @@ pub(super) enum ImportMode {
     Live,
     // These are candidates only. Validate importer configuration before traversal.
     Impact,
-    // Initial scan only. Defer providers until an edge needs their declarations.
-    ImpactDiscovery,
     Snapshot,
 }
 
@@ -262,9 +271,17 @@ fn add_import(
         if file.imports != ImportMode::Impact && !budget.config_allows(file.root, file.path)? {
             return Ok(false);
         }
-        if workspace_import && budget.package_imports == 64 {
+        if workspace_import
+            && (budget.package_imports == super::PACKAGE_IMPORT_LIMIT
+                || budget
+                    .impact_package_cutoff
+                    .as_ref()
+                    .is_some_and(|(path, offset)| {
+                        (file.path, node.start_byte()) >= (path.as_path(), *offset)
+                    }))
+        {
             // Impact can still verify relative edges when workspace lookup is capped.
-            if budget.continue_relative_after_package_cap {
+            if file.imports == ImportMode::Impact {
                 return Ok(false);
             }
             return Err("caller analysis exceeds 64 local package imports");
@@ -585,43 +602,12 @@ pub(super) fn analyze(
         return Ok(None);
     };
     let root_node = tree.root_node();
-    // Even without calls, imports or conflicting exports can affect coverage.
-    // Normalize discovery before passing the import policy to binding analysis.
-    let mut call_free = imports == ImportMode::ImpactDiscovery && !root_node.has_error();
-    let imports = match imports {
-        ImportMode::ImpactDiscovery => ImportMode::Impact,
-        mode => mode,
-    };
     let tree_nodes: Vec<_> = nodes(root_node)
         .filter(|node| node.is_named() && !node.is_extra())
-        .inspect(|node| {
-            if call_free
-                && (matches!(
-                    node.kind(),
-                    "call_expression" | "import_statement" | "export_specifier" | "with_statement"
-                ) || node.kind() == "export_statement"
-                    && node.child_by_field_name("source").is_some())
-            {
-                call_free = false;
-            }
-        })
         .collect();
     budget.visit(tree_nodes.len())?;
-    if call_free {
-        return Ok(Some(File {
-            deferred: true,
-            source,
-            functions: Vec::new(),
-            edges: Vec::new(),
-            references: Vec::new(),
-            unresolved_imports: 0,
-        }));
-    }
     let index = BindingIndex::new(&tree_nodes, &source);
-    if tree_nodes
-        .iter()
-        .any(|&node| node.kind() == "with_statement" || direct_eval(node, &index))
-    {
+    if tree_nodes.iter().any(|&node| dynamic_scope(node, &source)) {
         return Ok(None);
     }
     budget.visit(tree_nodes.len())?;
@@ -822,50 +808,4 @@ pub(super) fn analyze(
         references,
         unresolved_imports,
     }))
-}
-
-#[cfg(test)]
-mod impact_visit_tests {
-    use super::*;
-
-    #[test]
-    fn call_free_typed_impact_charges_initial_traversal_only() {
-        let source = "export {}; const a: number=1; const b=2;".to_owned();
-        let tree =
-            declarations::parse_javascript(&source, Dialect::from_path(Path::new("x.ts")).unwrap())
-                .unwrap();
-        let count = nodes(tree.root_node())
-            .filter(|n| n.is_named() && !n.is_extra())
-            .count();
-        let analyze_with = |visits| {
-            let mut budget = ScanBudget {
-                visits,
-                ..ScanBudget::new()
-            };
-            let result = analyze(
-                Path::new("/unused"),
-                Path::new("x.ts"),
-                &[],
-                source.clone(),
-                &mut budget,
-                true,
-                AnalysisOptions {
-                    reference_selection: None,
-                    imports: ImportMode::ImpactDiscovery,
-                },
-            );
-            (result, budget.visits)
-        };
-        let (result, remaining) = analyze_with(Some(count));
-        assert_eq!(remaining, Some(0));
-        let file = result.unwrap().unwrap();
-        assert!(file.deferred);
-        assert_eq!(file.source, source);
-        assert!(file.functions.is_empty() && file.edges.is_empty());
-        assert!(matches!(
-            analyze_with(Some(count - 1)).0,
-            Err("caller analysis exceeds AST visit budget")
-        ));
-        assert!(analyze_with(None).0.unwrap().is_some());
-    }
 }

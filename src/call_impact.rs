@@ -1,6 +1,9 @@
 //! Reverse BFS over a single request's bounded hierarchy scan and snapshots.
 use super::*;
 
+#[path = "call_impact/frontier.rs"]
+mod frontier;
+
 #[path = "change_impact.rs"]
 pub(crate) mod change_impact;
 
@@ -75,17 +78,10 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         query.budget.visits = None;
     }
     query.budget.follow_packages = true;
-    query.budget.continue_relative_after_package_cap = true;
     // Resolve the target before unrelated files can consume the shared budget.
     let mut package_proofs = BTreeMap::new();
     let selected = query.selection(target, ImportMode::Impact)?;
     if let Some(selected) = selected {
-        for path in query.paths.clone() {
-            query.load(&path, ImportMode::ImpactDiscovery);
-            if query.budget.stopped.is_some() {
-                break;
-            }
-        }
         let index = validated_routes(&mut query, &selected, depth);
         value = collect_routes(&query, selected, depth, &index, &mut package_proofs);
     } else {
@@ -212,6 +208,25 @@ fn reverse_index(
     }
 }
 
+fn frontier_names<'a>(
+    files: &'a BTreeMap<PathBuf, File>,
+    frontier: &'a BTreeSet<Key>,
+) -> impl Iterator<Item = (&'a Path, &'a str)> {
+    frontier.iter().map(|key| {
+        let file = &files[&key.path];
+        let function = file
+            .functions
+            .iter()
+            .find(|f| f.span.start == key.start && f.span.end == key.end)
+            .expect("retained frontier function");
+        let name = function
+            .decoded_name
+            .as_deref()
+            .unwrap_or_else(|| function.spelling.source_text(&file.source));
+        (key.path.as_path(), name)
+    })
+}
+
 // A second-hop caller may import a different name. At each depth only
 // resolve forwarding statements for an actual call into this frontier.
 fn forward_imports(query: &mut Query<'_>, frontier: &BTreeSet<Key>) {
@@ -227,26 +242,11 @@ fn forward_imports(query: &mut Query<'_>, frontier: &BTreeSet<Key>) {
         return;
     }
     let modules: HashSet<_> = imports.iter().map(|(path, _)| *path).collect();
-    let names: HashSet<_> = frontier
-        .iter()
-        .map(|key| {
-            let function = query.files[&key.path]
-                .functions
-                .iter()
-                .find(|f| f.span.start == key.start && f.span.end == key.end)
-                .expect("retained frontier function");
-            let name = function.decoded_name.as_deref().unwrap_or_else(|| {
-                function
-                    .spelling
-                    .source_text(&query.files[&key.path].source)
-            });
-            (key.path.as_path(), name)
-        })
-        .collect();
+    let names: HashSet<_> = frontier_names(&query.files, frontier).collect();
     let (hops, reason) = reexports::Hops::build(
         query.root,
         query.files.iter().map(|(p, f)| (p, f.source.as_str())),
-        |module| modules.contains(module),
+        |module| modules.contains(module) && !query.files[module].deferred,
         |module, exported, path, name| {
             imports.contains(&(module, exported)) && names.contains(&(path, name))
         },
@@ -306,20 +306,31 @@ fn materialize_destinations(query: &mut Query<'_>) {
 // The scan identifies possible bindings. Spend the shared configuration budget
 // only on incoming edges that could be traversed, before accepting their callers.
 fn validated_routes(query: &mut Query<'_>, selected: &Key, depth: usize) -> ReverseIndex {
-    forward_imports(query, &BTreeSet::from([selected.clone()]));
-    materialize_destinations(query);
-    let mut index = reverse_index(query, |_, _| true);
-    if depth > 1
-        && let Some(incoming) = index.incoming.get(selected)
-    {
-        let frontier = incoming
+    let mut candidates = frontier::Candidates::discover(query);
+    let mut frontier = BTreeSet::from([selected.clone()]);
+    for level in 0..depth {
+        if let Err(reason) = candidates.expand(query, &frontier) {
+            query.budget.stopped.get_or_insert(reason);
+            break;
+        }
+        forward_imports(query, &frontier);
+        if level + 1 == depth {
+            break;
+        }
+        let incoming = reverse_index(query, |_, _| true).incoming;
+        frontier = frontier
             .iter()
+            .flat_map(|key| incoming.get(key).into_iter().flatten())
             .map(|edge| edge.caller.clone())
             .filter(|key| key != selected)
             .collect();
-        forward_imports(query, &frontier);
-        index = reverse_index(query, |_, _| true);
+        if frontier.is_empty() {
+            break;
+        }
     }
+    candidates.finish(query);
+    materialize_destinations(query);
+    let mut index = reverse_index(query, |_, _| true);
     let mut seen = BTreeSet::from([selected.clone()]);
     let mut queue = VecDeque::from([(selected.clone(), 0)]);
     while let Some((key, level)) = queue.pop_front() {

@@ -36,26 +36,32 @@ struct Query<'a> {
 
 impl Query<'_> {
     fn load(&mut self, path: &Path, imports: ImportMode) {
+        if let Some(source) = self.read_snapshot(path) {
+            self.analyze_source(path, source, imports);
+        }
+    }
+
+    fn read_snapshot(&mut self, path: &Path) -> Option<String> {
         if self.files.contains_key(path) || self.unavailable.contains(path) {
-            return;
+            return None;
         }
         if self.budget.stopped.is_some() {
-            return;
+            return None;
         }
         if !self.paths.iter().any(|p| p == path) {
             self.unavailable.insert(path.to_owned());
-            return;
+            return None;
         }
         let Some(source) = search::read_source(self.root, path) else {
             self.unavailable.insert(path.to_owned());
-            return;
+            return None;
         };
         self.bytes += source.len();
         if self.bytes > 16 * 1024 * 1024 {
             self.budget.stopped = Some("path analysis exceeds 16 MiB source budget");
-            return;
+            return None;
         }
-        self.analyze_source(path, source, imports);
+        Some(source)
     }
 
     fn analyze_source(&mut self, path: &Path, source: String, imports: ImportMode) {
