@@ -62,3 +62,11 @@ Query `target.ts::target#function` at default depth in CLI and one persistent MC
 | Noise last | Partial, visits exhausted | Both original routes |
 
 Every observation reported zero unresolved relationships. Require both exact routes regardless of noise order. Verify coverage independently and keep partial status if verification remains incomplete. The 1,602-file exhaustion control must continue to test a real cutoff as traversal evolves.
+
+### Targeted traversal acceptance
+
+Use the four-file control above as the independent source of expected caller identities, import and forwarding sites, declaration spans and call offsets. For both noise prefixes and both creation orders, require the direct route at depth one and both routes at depth two on CLI and persistent MCP. At depth two the caller IDs in order are `middle.ts::middle#function`, then `entry.ts::entry#function`. A supported named forwarding step consumes no additional call depth. Prove a wrong same-name destination cannot satisfy the oracle.
+
+Build a request-local reverse index of potential consumers from checked syntax. At each depth, schedule possible incoming bindings for the selected declaration or its upstream callers before disconnected work. Preserve unresolved accounting and independently verify every route with existing source, configuration, package and binding checks. A candidate is never proof. Charge discovery, expansion and additional syntax passes within the existing limits. Keep memory bounded by the request and do not retain all syntax trees or add a persistent cache. Do not select by filenames, raw target spelling or a global import-first ordering.
+
+The scheduling test must distinguish target-connected candidates from unrelated modules that also import and call functions. Include cycles, same-name decoys, workspace packages and deterministic shortest routes. Keep genuine exhaustion visible when disconnected work is unfinished. The unlimited retry must recover complete coverage for the supported mixed control. Preserve the story 1 cases and the independent file limit. If improved ordering recovers a caller before the old cutoff, check the exact verified rows and partial reason instead of requiring an omitted caller. Keep the 532-relationship field question separate.
