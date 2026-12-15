@@ -1,10 +1,48 @@
 # Clean-room development
 
-Use this guide when learning behavior for an independent implementation, selecting benchmark inputs, or adding material to tests, releases or documentation. A developer may use Astrograph on their own checkout. Permission to index that checkout locally is separate from permission to publish its source, excerpts, cached results or transcripts.
+## What can I look at?
+
+**Study the product from the outside.** For example, give an installed
+tool a repository you wrote, edit a method and ask for it again. You can
+check the returned bytes against your file. If the tool returns the old
+method, you have evidence of a stale answer. You still don't know why.
+
+| Use | Leave out |
+| --- | --- |
+| Published specifications, public documentation, papers and permitted conformance cases | Another implementation's source, private tests, bundled files and internal data |
+| Your own or permitted inputs, documented commands and visible results | Reading the other tool's index, tracing its process, inspecting traffic or decompiling it |
+| Your own account of what happened, with enough detail to repeat it | Copied interfaces, code, assets, raw captures and guesses presented as findings |
+
+This is the default for independent implementation. It applies through the
+shell, editor and other agents too. The rule cannot restrict their permissions.
+Give each session only the access it needs. If a step would require looking
+inside the other product, leave that question open and record why. If you
+already saw excluded material, keep it out of the handoff and use a fresh
+implementation session with only the permitted evidence.
+
+The boundary applies to the product under study. You can inspect Astrograph
+and the authorized test checkout. Permission to index a checkout locally
+doesn't grant permission to publish its source, excerpts, caches or transcripts.
+
+## What do I pass on?
+
+For proprietary products, use [separate observer and implementer sessions](#observing-a-proprietary-product) from the start.
+Record the question, product version, permitted inputs, action, result and
+remaining unknowns in the existing task. Link the public reference and a
+reproducible check. Write the requirement in the developer's words. Keep
+the raw evidence private and exclude secrets and personal data. Use the
+[definition of done](../../specs/implementation/benchmarks.md#when-is-a-behavior-verified)
+to decide which claims the evidence supports.
+
+For example, “In the [Parcel check](../../benchmarks/comparators/parcel-refresh.md),
+jCodeMunch 1.108.501 returned the previous body after incremental indexing
+when we made a same-size edit and restored the timestamp. For Astrograph, require the current
+body or an explicit refusal. The cause is unknown.” A refusal protects the
+developer from stale evidence but leaves the retrieval unfinished.
 
 ## Implementing behavior
 
-Work from published specifications, conformance suites, public documentation, papers and independently written descriptions of observable behavior. Cite the edition and relevant sections in the design or PR so a reviewer can reproduce the decision. For an independent implementation, keep other implementations’ source and remembered proprietary internals out of the design. Write original code, labels, translations, examples and visuals. Choose or draw assets independently of reference screenshots.
+Cite the edition and relevant sections of your public sources in the design or PR so a reviewer can reproduce the decision. Keep remembered proprietary internals out of the design. Write original code, labels, translations, examples and visuals. Choose or draw assets independently of reference screenshots.
 
 Continue to evaluate established libraries as dependencies under the repository’s normal dependency review. In clean-room work, keep GPL, LGPL and AGPL implementation source outside the research and implementation inputs. A separately invoked tool can generate an eligible fixture or check output. Keep that tool outside the linked or distributed product for this workflow.
 
@@ -24,4 +62,4 @@ For example, a linked-worktree benchmark may record the upstream commit, paths a
 
 If origin or permission is unclear, leave the material out, substitute an original example, or ask the owner about the specific intended use. If material already landed, identify the affected fixture and derived outputs and correct them together. Handle sensitive content privately.
 
-Adapted for Astrograph from [Craft’s clean-room standard](https://github.com/storytold/craft-contrib/blob/0f2dcc3308931aaeaf4869521ffaed69f1a2a051/standards/clean-room.md).
+The outside-only boundary follows [Craft Anything’s clean-room description](https://github.com/storytold/craft-anything/blob/d7eb8884efb6ffda552cbd171697ef12753a65de/README.md#clean-room-or-deep). Astrograph has no switch to include internal material in an independent implementation. The provenance rules are adapted from [Craft’s clean-room standard](https://github.com/storytold/craft-contrib/blob/0f2dcc3308931aaeaf4869521ffaed69f1a2a051/standards/clean-room.md).
