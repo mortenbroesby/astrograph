@@ -20,6 +20,41 @@ class VerifiedCallImpactTests(unittest.TestCase):
     check_route = paths.VerifiedCallPathTests.check_route
     linked_fixture = paths.VerifiedCallPathTests.linked_fixture
 
+    def test_deferred_provider_resolves_and_missing_edge_remains_partial(self):
+        target = 'target.ts::target#function'
+        (self.left / 'target.ts').write_text('export function target() {}\n')
+        (self.left / 'caller.ts').write_text("import { target } from './target'\nexport function caller() { target() }\n")
+        with Stdio(self.binary, self.left) as server:
+            for provider, importer in (('a-provider.ts', 'z-use.ts'), ('z-provider.ts', 'a-use.ts')):
+                (self.left / provider).write_text('export function helper(x: number) { return x + 1 }\n')
+                (self.left / importer).write_text(f"import {{ helper }} from './{provider[:-3]}'\nfunction use() {{ helper(1) }}\n")
+                value = self.impact(server, self.left, target)
+                self.assertEqual((value['status'], value['unresolved_relationships']), ('complete', 0))
+                self.assertEqual([r['caller_id'] for r in value['callers']], ['caller.ts::caller#function'])
+                (self.left / provider).write_text('export function helper() {}\nexport function helper() {}\n')
+                ambiguous = self.impact(server, self.left, target)
+                self.assertEqual(ambiguous['coverage'], 'partial')
+                self.assertGreater(ambiguous['unresolved_relationships'], 0)
+                (self.left / provider).unlink()
+                value = self.impact(server, self.left, target)
+                self.assertEqual(value['coverage'], 'partial')
+                self.assertGreater(value['unresolved_relationships'], 0)
+                (self.left / importer).unlink()
+
+    def test_call_free_discovery_keeps_unsupported_sources_partial(self):
+        target = 'target.js::target#function'
+        (self.left / 'target.js').write_text('function target() {}\nfunction caller() { target() }\n')
+        other = self.left / 'other.js'
+        with Stdio(self.binary, self.left) as server:
+            for source in ('with (context) { value = 1 }', 'function invalid( {', 'eval(code)'):
+                with self.subTest(source=source):
+                    other.write_text(source)
+                    value = self.impact(server, self.left, target)
+                    self.assertEqual(value['coverage'], 'partial')
+                    self.assertEqual([r['caller_id'] for r in value['callers']], ['target.js::caller#function'])
+            other.write_text('function valid() { return 1 }')
+            self.assertEqual(self.impact(server, self.left, target)['status'], 'complete')
+
     def test_two_hop_routes_survive_unrelated_import_directories(self):
         target = 'hook.ts::hook#function'
         hook = b'function hook() { return 1 }'

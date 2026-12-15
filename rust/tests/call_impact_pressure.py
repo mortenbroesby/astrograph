@@ -63,9 +63,27 @@ def run(binary, root):
         verify('1602 early', EARLY)
         (root / EARLY).rename(root / LATE)
 
-        # Real function declarations require binding analysis without adding calls.
+        # Frozen controls from design.md, each with independent filename order.
         for path in noise:
-            path.write_text(data + 'function local() {}\n')
+            path.unlink()
+        for label, count, contents, stem in (
+            ('plain', 650, 'export {};\n' + ''.join(f'const a{i}=0;\n' for i in range(420)), 'noise'),
+            ('typed', 650, 'export {};\nconst a0: number=0;\n' + ''.join(f'const a{i}=0;\n' for i in range(1, 420)), 'noise'),
+            ('utilities', 1100, ''.join(f'export function plus{i}(x: number) {{ return x + {i}; }}\n' for i in range(70)), 'utils'),
+        ):
+            paths = [root / f'0000-{stem}-{i:04}.ts' for i in range(count)]
+            for path in paths:
+                path.write_text(contents)
+            verify(f'{label} late', LATE)
+            (root / LATE).rename(root / EARLY)
+            verify(f'{label} early', EARLY)
+            (root / EARLY).rename(root / LATE)
+            for path in paths:
+                path.unlink()
+
+        # Genuine relationship work requires binding and call verification.
+        for path in noise:
+            path.write_text(data + 'function local() {}\nfunction uses() { local(); }\n')
         check_exhausted(cli())
         check_exhausted(mcp())
         check_caller(cli('--unlimited-ast-visits'), LATE)

@@ -55,6 +55,10 @@ impl Query<'_> {
             self.budget.stopped = Some("path analysis exceeds 16 MiB source budget");
             return;
         }
+        self.analyze_source(path, source, imports);
+    }
+
+    fn analyze_source(&mut self, path: &Path, source: String, imports: ImportMode) {
         match analysis::analyze(
             self.root,
             path,

@@ -38,6 +38,7 @@ impl Function {
     }
 }
 struct File {
+    deferred: bool,
     source: String,
     functions: Vec<Function>,
     edges: Vec<Edge>,
