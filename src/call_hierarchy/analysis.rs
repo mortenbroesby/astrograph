@@ -7,7 +7,10 @@ use crate::{
     declarations::{self, Dialect},
     local_import::{
         self,
-        use_site::{BindingIndex, assignment_target, nodes, pattern_leaves, wrapped_expression},
+        use_site::{
+            BindingIndex, assignment_target, identifier_name, nodes, pattern_leaves,
+            wrapped_expression,
+        },
     },
 };
 use std::{
@@ -31,7 +34,10 @@ fn kind(node: Node<'_>, expected: &str) -> bool {
         .is_some_and(|kind| kind.kind() == expected)
 }
 
-fn direct_eval(node: Node<'_>, index: &BindingIndex<'_, '_>) -> bool {
+pub(super) fn dynamic_scope(node: Node<'_>, source: &str) -> bool {
+    if node.kind() == "with_statement" {
+        return true;
+    }
     if node.kind() != "call_expression" {
         return false;
     }
@@ -41,7 +47,12 @@ fn direct_eval(node: Node<'_>, index: &BindingIndex<'_, '_>) -> bool {
     while let Some(inner) = wrapped_expression(callee) {
         callee = inner;
     }
-    callee.kind() == "identifier" && index.name(callee).as_deref() == Some("eval")
+    callee.kind() == "identifier"
+        && source
+            .get(callee.byte_range())
+            .and_then(identifier_name)
+            .as_deref()
+            == Some("eval")
 }
 
 fn has_directive(scope: Node<'_>, source: &str) -> bool {
@@ -596,10 +607,7 @@ pub(super) fn analyze(
         .collect();
     budget.visit(tree_nodes.len())?;
     let index = BindingIndex::new(&tree_nodes, &source);
-    if tree_nodes
-        .iter()
-        .any(|&node| node.kind() == "with_statement" || direct_eval(node, &index))
-    {
+    if tree_nodes.iter().any(|&node| dynamic_scope(node, &source)) {
         return Ok(None);
     }
     budget.visit(tree_nodes.len())?;

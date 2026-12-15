@@ -82,10 +82,16 @@ impl Candidates {
         };
         let root = tree.root_node();
         let mut needs_proof = root.has_error();
+        let mut statements = Vec::new();
         for node in nodes(root).filter(|n| n.is_named() && !n.is_extra()) {
             budget.visit(1)?;
+            // Reject the whole file before reserving package lookups, even
+            // when the dynamic scope appears after the imports.
+            if analysis::dynamic_scope(node, source) {
+                return Ok(false);
+            }
             let forwarding = match node.kind() {
-                "call_expression" | "with_statement" | "export_specifier" => {
+                "call_expression" | "export_specifier" => {
                     needs_proof = true;
                     continue;
                 }
@@ -94,6 +100,10 @@ impl Candidates {
                 _ => continue,
             };
             needs_proof = true;
+            statements.push((node, forwarding));
+        }
+        for (node, forwarding) in statements {
+            budget.visit(1)?;
             // Keep the file in the accounting pass. Only value bindings
             // can justify prioritizing it for a call.
             if analysis::token(node, "type") {
@@ -323,6 +333,13 @@ mod tests {
         };
         let selected = "import { selected } from 'pkg/sub';";
         index.scan(0, &paths, selected, true, &mut budget).unwrap();
+        let rejected = "import { a } from 'pkg/sub'; import { b } from 'pkg/sub'; eval(code)";
+        assert_eq!(
+            index.scan(1, &paths, rejected, false, &mut budget),
+            Ok(false)
+        );
+        assert!(index.packages.is_empty());
+        assert!(budget.impact_package_cutoff.is_none());
         let prefix = "import { type T } from 'pkg/sub'; import { a, b } from 'pkg/sub'; ";
         let source = format!("{prefix}import {{ late }} from 'pkg/sub';");
         index.scan(1, &paths, &source, false, &mut budget).unwrap();
