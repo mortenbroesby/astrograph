@@ -68,9 +68,10 @@ routes. They do not measure billed tokens, agent success or speed superiority.
 
 - In 38 paired histories per tool, every original, unchanged, reopened and
   sibling check returned the original method. The sibling was first queried
-  after the edit using the same product cache namespace as initial preparation.
-  This tests isolation on opening the sibling. It does not test two concurrent
-  writers.
+  after the edit. The two checkouts shared isolated cache storage but used
+  distinct checkout identities. Astrograph used a separate root and
+  jCodeMunch returned a distinct repository ID. This tests isolation on
+  opening the sibling. Concurrent writers remain untested.
 - After incremental refresh, both tools found the moved method twice and
   omitted the deleted path twice while retaining the C# control. A bounded
   search alone cannot prove global absence.
