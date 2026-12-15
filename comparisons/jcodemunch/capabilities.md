@@ -51,7 +51,7 @@ The [earlier evidence record](studies.md) includes historical decisions and thei
 
 | Developer task | Astrograph evidence | Scope or open question |
 | --- | --- | --- |
-| <a id="c18"></a>[C18 · Declaration ranking](functionality.md#c18) | [Documented](../../docs/retrieval.md) | Compare exact, whole-word and prefix results. Semantic or fuzzy ranking equivalence remains unassessed. [Earlier evidence](studies.md#source) |
+| <a id="c18"></a>[C18 · Declaration ranking](functionality.md#c18) | [Documented](../../docs/retrieval.md) | See [rank cutoffs and same-name alternatives](ranking.md). Semantic or fuzzy ranking equivalence remains unassessed. [Earlier evidence](studies.md#source) |
 | <a id="c20"></a>[C20 · Text lookup](functionality.md#c20) | [Documented](../../docs/cli.md) | Check literal matches and omissions. Regular expressions and provider-assisted retrieval require separate evidence. [Earlier evidence](studies.md#source) |
 | <a id="c25"></a>[C25 · Column metadata](functionality.md#c25) | Unassessed | Can a model column be distinguished from a variable with identical spelling? |
 | <a id="c71"></a>[C71 · Syntax patterns](functionality.md#c71) | Unassessed | Can the user distinguish an invalid predicate from a valid empty scan? |
