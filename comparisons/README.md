@@ -4,7 +4,7 @@
 
 | Product | Evidence | Start here |
 | --- | --- | --- |
-| [jCodeMunch](jcodemunch/README.md) | MCP 1.108.501 · 15 December 2026 | [Tool lookup](jcodemunch/tools.md) · [91 actions](jcodemunch/functionality.md) · [Astrograph assessment](jcodemunch/assessment.md) |
+| [jCodeMunch](jcodemunch/README.md) | MCP 1.108.501 inventory · [1.108.542 indexing](jcodemunch/indexing.md) · 15 December 2026 | [Tool lookup](jcodemunch/tools.md) · [91 actions](jcodemunch/functionality.md) · [Astrograph assessment](jcodemunch/assessment.md) |
 
 [Earlier comparisons and measurements](jcodemunch/studies.md) · [Cross-product research on Astrograph, Aider, Semble and SigMap](retrieval.md)
 
@@ -26,3 +26,5 @@ A useful proposal can say “J5 needs the current binding across a re-export. Se
 Preserve old observations with their edition. Correct factual errors explicitly. Research the other product again only when a specific decision depends on an untested behavior, a changed release or conflicting evidence. A new Astrograph revision alone requires no competitor investigation.
 
 Keep public documentation links, original scenarios and independent observations here. Keep study captures, response dumps, account details, vendor code and private notes outside the repository. Follow [clean-room guidance](../.agents/instructions/clean-room.md). Use [benchmarks](../benchmarks/) for measured experiments and [retrieval research](retrieval.md) for broader design lessons. Link evidence once instead of maintaining competing scores.
+
+Use the [investigation template](investigation-template.md) to record a new action and its next decision.
