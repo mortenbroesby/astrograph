@@ -39,7 +39,8 @@ even when the last response contains the right source.
 | 8,192 | 3 / 3 / 3 | 0 / 5 / 6 | 0 / 5 / 6 |
 | 16,384 | 6 / 6 / 6 | 0 / 5 / 6 | 0 / 5 / 6 |
 
-At three calls the tested broad routes reach citation parity from 4 KiB.
+With three calls, Astrograph selections and jCodeMunch search plus reads
+reach citation parity from 4 KiB. Broad direct needs 16 KiB for all six.
 At 2 KiB both products complete solo and neither completes large. Only
 Astrograph completes short, wide, pair and held on these routes. The
 reserved case confirms the wide prediction. A product-wide lead remains
@@ -51,6 +52,10 @@ unresolved. Other retrieval routes could change the result, and the
 ### Challenge the route
 
 Supplemental checks repeated twice, outside the primary scores.
+Costs below are incremental. The single-path filters followed broad
+retrieval in the same sessions. In a separate pair session the glob
+followed the east and west requests. These figures do not establish
+fresh-session costs. Add prior calls when replaying the whole sequence.
 
 - **Known paths change the task.** Filter discovery to west using
   `include` or `file_pattern`. Direct versus comparator search plus source
