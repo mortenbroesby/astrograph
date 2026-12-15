@@ -4,7 +4,7 @@
 
 | Product | Evidence | Start here |
 | --- | --- | --- |
-| [jCodeMunch](jcodemunch/README.md) | MCP 1.108.501 inventory · [1.108.542 indexing](jcodemunch/indexing.md) · [1.108.543 ranking](jcodemunch/ranking.md), [budgets](jcodemunch/budgets.md) and [relationships](jcodemunch/relationships.md) · 15 December 2026 | [Tool lookup](jcodemunch/tools.md) · [91 actions](jcodemunch/functionality.md) · [Astrograph assessment](jcodemunch/assessment.md) |
+| [jCodeMunch](jcodemunch/README.md) | MCP 1.108.501 inventory · [1.108.542 indexing](jcodemunch/indexing.md) · [1.108.543 ranking](jcodemunch/ranking.md), [budgets](jcodemunch/budgets.md), [relationships](jcodemunch/relationships.md) and [languages](jcodemunch/languages.md) · 15 December 2026 | [Tool lookup](jcodemunch/tools.md) · [91 actions](jcodemunch/functionality.md) · [Astrograph assessment](jcodemunch/assessment.md) |
 
 [Earlier comparisons and measurements](jcodemunch/studies.md) · [Cross-product research on Astrograph, Aider, Semble and SigMap](retrieval.md)
 

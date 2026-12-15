@@ -8,6 +8,12 @@ See the [capability comparison](capabilities.md) for all 91 actions and [design 
 
 See [earlier studies](studies.md) for other revisions, installed replays and prior decisions. Keep their results separate from this baseline.
 
+**15 December 2026 follow-up.** The [Area 6 replay](languages.md) with
+jCodeMunch 1.108.543 recovered both owners on all eight shared suffixes.
+Vue symbol retrieval still needed a file read. Keep Astrograph's language
+boundaries and test ownership separately from grammar acceptance.
+Comparative contributor effort remains unknown.
+
 ## Decision worksheet
 
 Each status applies to the specific Astrograph task at this revision. It is not a parity verdict. The owner can record a decision after evaluating the remaining gap.
