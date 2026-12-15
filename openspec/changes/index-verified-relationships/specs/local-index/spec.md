@@ -29,3 +29,19 @@ Relationship reuse SHALL validate current membership, contents, dialect, extract
 
 - **WHEN** reset races a writer or a record loses a candidate, is stale or exceeds decoding limits
 - **THEN** the old generation cannot be republished and retrieval recomputes, retries or reports an explicit gap without a false negative presented as complete
+
+### Requirement: Coordinate concurrent local clients
+
+Independent clients SHALL reuse compatible immutable facts across worktrees while keeping membership, source verification, resolution, generation and session handles scoped to the requesting checkout or process. Background preparation SHALL coordinate competing publication without requiring foreground queries to wait for a repository build. Each explicit preparation SHALL report its own verified reuse, writes, gaps and inventory status.
+
+#### Scenario: Three agents open related worktrees
+
+- **WHEN** three or more clients prepare related worktrees together and only one checkout has an edited consumer
+- **THEN** shared unchanged records are reusable and each client sees only its own current sites and destinations
+- **AND** a concurrent writer cannot turn a missed record or an unregistered checkout into a claim of complete preparation
+
+#### Scenario: The publishing client exits or stalls
+
+- **WHEN** the publishing client stops during preparation while others query and prepare
+- **THEN** queries retain bounded live fallback and another preparer can resume from committed records without manual cleanup
+- **AND** incomplete writes and obsolete generations cannot supply verified evidence

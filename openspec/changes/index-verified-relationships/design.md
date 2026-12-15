@@ -17,6 +17,8 @@ Pay for structural extraction once and reuse it across processes. Deliver curren
 
 ### Store file facts, resolve against the current checkout
 
+The [worktree investigation](worktree-reuse.md) tests what already survives a checkout change, the cost of reusing syntax spans and an omission that a content key alone cannot detect. Start with shared objects and a live per-checkout view. A watcher or daemon remains a separate benchmark decision.
+
 Extend the existing SQLite store and generation mechanism. Use a typed, versioned record per dialect and content digest. Derive compact byte spans and kinds for declarations, reads, writes, call expressions, local aliases, scopes, import/export names and specifiers, forwarding, unsupported constructs and anonymous boundaries. Preserve uncertainty when extraction cannot prove absence. Store neither excerpts nor final edges, absolute dependency locations or process handles. Resolve relative paths and packages only after associating a record with its current file. Include grammar, extraction rules, format and checkout generation in compatibility checks. Keep policy-sensitive resolution out of the content key.
 
 Start with in-memory reverse postings built from current records. Measure decode and assembly separately. A persisted reverse graph adds deletion and relocation hazards and is justified only if the measured assembly cost blocks the gate. A long-running watcher misses edits across restarts. A higher global budget still repeats the same work. Reuse rusqlite and Tree-sitter before considering another dependency.
