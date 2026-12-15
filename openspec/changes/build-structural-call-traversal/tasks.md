@@ -59,6 +59,10 @@ As a refactoring developer, I want consistent source identities across reference
 - [ ] 4.2 Move direct callers and callees to shared structural discovery and proof primitives. Verify path and change-impact behavior independently.
 - [ ] 4.3 Migrate references, retain non-call uses and remove redundant scans after differential CLI and MCP tests. Document each operation's partial semantics and replay on main.
 
+## Relationship replay
+
+- [ ] The #735 shared traversal owner will run `cargo build --release --locked` and `python3 -B rust/tests/worktrees.py target/release/astrograph SemanticReferencesTests.test_shared_relationships VerifiedCallPathTests.test_linked_cycle_retarget_and_negative_evidence WorktreeSearchTests.test_multi_file_change_impact` on the integrated squash. Confirm the linked labels, retarget isolation, path and change behavior and repeat the impact pressure suite. Record the SHA and coverage here before story 5.
+
 ## 5 Real checkout qualification
 
 As a maintainer, I want evidence that the change improves actual refactoring decisions.
