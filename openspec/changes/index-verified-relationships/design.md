@@ -35,6 +35,10 @@ Start with in-memory reverse postings built from current records. Measure decode
 
 Extend the existing CLI preparation and inventory lifecycle with a separate relationship summary. Reuse current root isolation, permissions, private external directory and disabled-cache semantics. Report eligible, reused, written and unprepared counts with reasons. Count only committed writes. Separate declaration and relationship limits. Bound transactions and reject obsolete generation publication after reset. A cancelled run may retain individually verified records but cannot publish a complete snapshot. Automatic filling follows the existing after-delivery rule. Explicit preparation is an opportunity to front-load work. No new required query parameter or second public query implementation.
 
+### Retention across sessions
+
+Use the [automatic cleanup policy and pressure controls](retention.md) for all disposable record families. Protect active dependencies across clients, rank inactive data by demand and age, and reclaim space in bounded batches. Preserve checkout identity and reset barriers independently of residency.
+
 ### Workspace and callback semantics
 
 For a declared dependency and a unique local workspace member, prove the exact literal export, package identity and target under the active root. Distinguish source workspace evidence from installed resolution. Reject an incompatible or competing package, ambiguous membership, unsupported configuration, a nearer conflicting installation, escape or stale link. Preserve unresolved evidence for conditions, patterns and external packages outside the supported subset. Do not assume a runtime loader accepts TypeScript. Qualify .ts and .tsx independently.

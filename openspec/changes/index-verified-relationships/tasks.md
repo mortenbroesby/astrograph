@@ -7,6 +7,7 @@
 - [ ] 1.5 Replay the [worktree sequence](worktree-reuse.md) and separate parsing from live reads and proof. Include duplicated paths, branch switch, untracked additions and a revert. Measure concurrent clients and idle cost. Respect the [R4 and R5 gates](../../../engineering/backlog/174.md#retrieval-roadmap) for shared storage. Require repeated work above the frozen margin on both Frontend Lab and .NET before extending it.
 - [ ] 1.6 Automate the [three- and six-client controls](worktree-reuse.md#three-or-more-agents) with shared and isolated caches. Freeze one writer, uncoordinated starts and coordinated starts. Check simultaneous MCP reads and explicit preparation, contention, registration gaps, duplicate parses, interrupted writers and per-client time to current evidence.
 - [ ] 1.7 Reproduce the [four architecture alternatives](../../../comparisons/worktree-indexing.md) with pinned and moving main, branch divergence, duplicate edits, deletes, merge and revert. Compare equal current answers and measure retained storage and maintenance, including the cost of reconstructing live membership.
+- [ ] 1.8 Replay the [retention controls](retention.md) with a fake clock and shared worktrees. Freeze pressure thresholds, grace, per-pass costs and acceptable refill cost. Record active misses, cold returns and actual disk growth separately.
 
 ## 2. Pay once for syntax
 
@@ -17,6 +18,7 @@
 - [ ] 2.5 Verify compatible linked worktrees reuse every valid unchanged record, rebuild only one changed file and reuse the original on revert. Require different local destinations for identical importers where appropriate. Test generation isolation after reset and prove a dropped warmup cannot hide a use.
 - [ ] 2.6 Coordinate bounded publication across processes. Test three and six agents on shared and divergent checkouts. Require the single-writer reuse baseline after convergence, per-root registration, bounded foreground fallback, no starvation under repeated batches, recovery after writer death and no stale publication after reset. Compare against serialization before considering a daemon.
 - [ ] 2.7 Compare batched reconstruction and parent-derived reverse lookups under the same concurrent workload. Test owner swaps, manifest-only edits, branch movement, reset during publication, pruning with active readers and a missing parent. Record a retain or reject decision separately for overlays and any coordinator.
+- [ ] 2.8 Implement automatic pressure-based reclamation and bounded diagnostics. Verify six clients, shared ancestors, quiet readers, clock changes, stopped writers, an interrupted cleaner, disabled caching, generation resets and automatic refill. Demonstrate bounded physical usage or safe deferral and eventual recovery after protection ends.
 
 ## 3. Find relevant consumers before validating directories
 

@@ -45,3 +45,31 @@ Independent clients SHALL reuse compatible immutable facts across worktrees whil
 - **WHEN** the publishing client stops during preparation while others query and prepare
 - **THEN** queries retain bounded live fallback and another preparer can resume from committed records without manual cleanup
 - **AND** incomplete writes and obsolete generations cannot supply verified evidence
+
+### Requirement: Reclaim disposable index data automatically
+
+The local index SHALL enforce a finite default storage budget through bounded automatic maintenance without requiring a developer cleanup command. It SHALL preserve active reader and writer dependencies across clients, prefer older unused data under pressure, and SHALL NOT discard valid records solely due to elapsed time. It SHALL preserve checkout registrations and reset isolation. Evicted records SHALL be recoverable from current source.
+
+#### Scenario: An old worktree remains active
+
+- **WHEN** a quiet worktree and a newer sibling share objects while other agents create storage pressure
+- **THEN** cleanup protects all active dependencies including required ancestors and reclaims eligible inactive data first
+- **AND** closing one agent cannot release another agent's protection
+
+#### Scenario: Every candidate is protected
+
+- **WHEN** the target cannot be reached safely
+- **THEN** maintenance limits new cache growth, reports deferred work and preserves live queries
+- **AND** maintenance resumes automatically when eligible space becomes available
+
+#### Scenario: Reopen after automatic eviction
+
+- **WHEN** a client reopens a registered checkout after its inactive records were reclaimed
+- **THEN** the checkout remains identifiable and the client can recover exact current evidence without a manual reset
+- **AND** bounded diagnostics distinguish a known cleanup from a reset and separate reusable space from disk space returned
+
+#### Scenario: Interrupted or disabled maintenance
+
+- **WHEN** a cleaner exits during reclamation or caching is disabled
+- **THEN** interrupted work cannot invalidate committed live evidence or revive an obsolete generation
+- **AND** a disabled client performs no cache maintenance
