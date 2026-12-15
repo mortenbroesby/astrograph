@@ -40,3 +40,25 @@ Deliver the stories in [checklist order](tasks.md). Each slice has a separate re
 ## Open Questions
 
 Which real checkout and queries can be published with independent labels? What percentage of remaining visits comes from unrelated calls after provider deferral? Measure before choosing a longer-lived index.
+
+## Mixed call control
+
+Story 2 starts with an observed omission on the story 1 squash `fbf921d79694c8d6697075cd926ae0ba60196805`. Use the following four LF-terminated TypeScript modules, with no blank lines inside a file.
+
+| Path | Lines in order |
+| --- | --- |
+| `target.ts` | `export function target() {}` |
+| `barrel.ts` | `export { target as perform } from './target'` |
+| `middle.ts` | `import { perform as run } from './barrel'` then `export function middle() { run() }` |
+| `entry.ts` | `import { middle } from './middle'` then `export function entry() { middle() }` |
+
+Query `target.ts::target#function` at default depth in CLI and one persistent MCP process. Add 600 files named `0000-noise-NNNN.ts`, numbered 0000 through 0599. Each contains `export {};\n`, then `const aI=0;\n` for I from 0 through 599, then `function local() {}\nfunction uses() { local(); }\n`. Repeat with unlimited visits, then rename just the noise prefix to `zzzz-` and retry at default settings.
+
+| Observation on both surfaces | Coverage | Exact call excerpts in upstream order |
+| --- | --- | --- |
+| Four files | Complete supported subset | `run()` and `middle() → run()` |
+| Noise first | Partial, visits exhausted | No rows |
+| Noise first, unlimited | Complete supported subset | Both original routes |
+| Noise last | Partial, visits exhausted | Both original routes |
+
+Every observation reported zero unresolved relationships. Require both exact routes regardless of noise order. Verify coverage independently and keep partial status if verification remains incomplete. The 1,602-file exhaustion control must continue to test a real cutoff as traversal evolves.
