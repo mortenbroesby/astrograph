@@ -70,3 +70,26 @@ Use the four-file control above as the independent source of expected caller ide
 Build a request-local reverse index of potential consumers from checked syntax. At each depth, schedule possible incoming bindings for the selected declaration or its upstream callers before disconnected work. Preserve unresolved accounting and independently verify every route with existing source, configuration, package and binding checks. A candidate is never proof. Charge discovery, expansion and additional syntax passes within the existing limits. Keep memory bounded by the request and do not retain all syntax trees or add a persistent cache. Do not select by filenames, raw target spelling or a global import-first ordering.
 
 The scheduling test must distinguish target-connected candidates from unrelated modules that also import and call functions. Include cycles, same-name decoys, workspace packages and deterministic shortest routes. Keep genuine exhaustion visible when disconnected work is unfinished. The unlimited retry must recover complete coverage for the supported mixed control. Preserve the story 1 cases and the independent file limit. If improved ordering recovers a caller before the old cutoff, check the exact verified rows and partial reason instead of requiring an omitted caller. Keep the 532-relationship field question separate.
+
+## Resolution controls
+
+Measure work per default depth-two `find-call-impact target.ts::target#function` request, without a time threshold. Use fresh CLI processes and compare JSON with persistent MCP. Build release binaries with Rust 1.90.0 on macOS x86_64. Repeat each case twice. Use the four mixed-control modules without noise as the connected case. For the second case add the following disconnected files (UTF-8, LF after each line).
+
+| Path | Lines in order |
+| --- | --- |
+| `provider.ts` | `export function helper() {}` |
+| `calls.ts` | `import { helper } from './provider'` then `export function work() { helper(); helper() }` |
+| `missing.ts` | `import { absent } from './missing-provider'` |
+| `unusedNN.ts` | `import { helper as valueI } from './provider'` then `export const n = I` for decimal I from 0 to 39, NN padded to two digits |
+
+In disposable source copies, print one stderr marker with the relative path at each call analyzer `BindingIndex::new`, `search::read_source` entry (including publication rechecks), `import_path` entry and actual destination declaration search in the impact reverse index. The last marker uses the caller path and counts a search even if it finds no match. Count neither structural hints nor cache hits as searches. Do not ship probes. Keep all four measurements separate. Module lookups count import resolution attempts, not filesystem operations.
+
+For the third case repeat the second with the exact line in `provider.ts` duplicated. Both calls now have an ambiguous destination. Each must still count as unresolved even if the failed lookup is reused.
+
+| Baseline at `70aaa79b7c3bb281d4ce17a3b12113dfd7cc998d` | Files | Binding passes | Source reads | Module lookups | Destination searches | Unresolved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Connected | 4 | 4 | 8 | 2 | 3 | 0 |
+| With disconnected files | 47 | 47 | 94 | 44 | 5 | 1 |
+| With ambiguous provider | 47 | 47 | 94 | 44 | 5 | 3 |
+
+Two runs agreed and matched uninstrumented CLI JSON. Require unchanged results including both exact routes and complete, partial, partial coverage respectively. Require zero binding passes for the 40 unused files and fewer disconnected passes overall. Allow at most one binding pass per path and no additional reads or module lookups. Search once for each destination, including ambiguous results. Expect two searches on the connected case and three on each extended case. Retain the checked source for publication and discard cached proof after each request. These counts describe the fixtures only.
