@@ -8,6 +8,7 @@
 
 | I want to… | Start here |
 | --- | --- |
+| Recover the current method after a save, restart or timestamp-preserving edit | [Area 1 results and roadmap · 1.108.542](indexing.md) |
 | Check real-project references, calls and callback misses | [Frontend Lab comparison](frontend-lab.md) |
 | Check earlier experiments, prior decisions or different comparator versions | [Earlier comparisons](studies.md) |
 | Find the nearest Astrograph operation or identify missing evidence | [Capability comparison](capabilities.md) |

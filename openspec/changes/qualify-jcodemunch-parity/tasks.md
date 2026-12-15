@@ -1,8 +1,12 @@
 ## 1. Indexing and invalidation
 
-- [ ] 1.1 Reconcile the Parcel and #746 receipts with the [design](design.md). Freeze versions, advertised tools, provider-free settings, disabled AI summaries, network policy, isolated checkout and cache roots, fixture hashes, predictions, independent labels, numeric limits and unseen controls before new runs.
-- [ ] 1.2 Exercise empty, prepared new-process and persistent unchanged states. Pair normal and restored-time edits with immediate reads, delayed ordinary reads with a predeclared wait, restart alone, incremental refresh, restart after refresh and forced rebuild in separate histories. Check the unchanged sibling, rename, delete and malformed input.
-- [ ] 1.3 Independently replay the first correct current answer and total recovery work. Challenge stale bytes labelled fresh and a sibling substitution. Record the verdict and any gap.
+- [x] 1.1 Reconcile the Parcel and #746 receipts with the [design](design.md). Freeze versions, advertised tools, provider-free settings, disabled AI summaries, network policy, isolated checkout and cache roots, fixture hashes, predictions, independent labels, numeric limits and unseen controls before new runs.
+- [x] 1.2 Exercise empty, prepared new-process and persistent unchanged states. Pair normal and restored-time edits with immediate reads, delayed ordinary reads with a predeclared wait, restart alone, incremental refresh, restart after refresh and forced rebuild in separate histories. Check the unchanged sibling, rename, delete and malformed input.
+- [x] 1.3 Independently replay the first correct current answer and total recovery work. Challenge stale bytes labelled fresh and a sibling substitution. Record the verdict and any gap.
+
+[Area 1 evidence and roadmap](../../../comparisons/jcodemunch/indexing.md) ·
+[Measured attempts](../../../comparisons/jcodemunch/indexing-attempts.md) ·
+[Template for subsequent investigations](../../../comparisons/investigation-template.md)
 
 ## 2. Symbol identity and relocation
 
