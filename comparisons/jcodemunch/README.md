@@ -8,6 +8,7 @@
 
 | I want to… | Start here |
 | --- | --- |
+| Verify where a call goes after an import changes | [Area 5 · relationship evidence](relationships.md) |
 | Choose excerpts or selections under a call and byte limit | [Area 4 · context budgets](budgets.md) |
 | Find a missing implementation or distinguish tied names | [Area 3 · ranking and ambiguity](ranking.md) |
 | Recover a moved method or reject an old selection | [Area 2 · identity and relocation](identity.md) |
@@ -49,7 +50,7 @@ Use the [ordered investigations](../../openspec/changes/qualify-jcodemunch-parit
 | 2. Symbol identity and relocation | [S2](scenarios.md#s2), [S5](scenarios.md#s5) | [Copies and decoys](identity.md) |
 | 3. Search ranking and ambiguity | [S1](scenarios.md#s1), [S2](scenarios.md#s2) | [Ranked evidence and alternatives](ranking.md) |
 | 4. Context selection and budgets | [N4](scenarios.md#n4) | [Complete citation costs and omissions](budgets.md) |
-| 5. Relationship verification | [S3](scenarios.md#s3) | Retargeting, unknown targets and independent checks of each edge |
+| 5. Relationship verification | [S3](scenarios.md#s3) | [Current edges, retargeting and compiler controls](relationships.md) |
 | 6. Language extensibility | [N2](scenarios.md#n2) | Original language registration and maintenance effort |
 
 ## Read differences by their effect on a developer
