@@ -1,0 +1,41 @@
+# jCodeMunch · developer reference
+
+**Question to keep asking:** What evidence would let the agent make the correct change, even if the first search result looks convincing?
+
+[Feature catalog](functionality.md) · [Cases to replay](scenarios.md) · [Astrograph assessment](assessment.md) · [Evidence and limits](sources.md)
+
+## Choose a task
+
+| Developer question | Study | Astrograph journey |
+| --- | --- | --- |
+| Which of two declarations is mine? | [S2 · duplicate names](scenarios.md#s2) | J1 · exact definition |
+| Does the answer reflect my last edit? | [S5 · freshness](scenarios.md#s5) | J2 · saved edit |
+| Am I in the right branch? | [N1 · isolation](scenarios.md#n1) | J3 · worktree isolation |
+| What needs changing if I rename this? | [R1 · refactoring](scenarios.md#r1) | J4 · refactor discovery |
+| Who calls this through an alias? | [S3 · relationships](scenarios.md#s3) | J5 · cross-file evidence |
+| Can I trust a negative result? | [S1 · omissions](scenarios.md#s1) | J6 · partial answers |
+| Can an outline lead me to the actual body? | [N2 · language boundaries](scenarios.md#n2) | J1 and J6 |
+| Is the retrieved context sufficient? | [N4 · evidence budget](scenarios.md#n4) | J5 and J6 |
+
+## Where the six parity investigations start
+
+Use the [ordered investigations](../../openspec/changes/qualify-jcodemunch-parity/tasks.md) and their [decision rules](../../openspec/changes/qualify-jcodemunch-parity/design.md) for [backlog #174](../../engineering/backlog/174.md). These examples are development inputs. They do not establish parity, a lead or a release commitment.
+
+| Investigation | Reuse | Still needs independent evidence |
+| --- | --- | --- |
+| 1. Indexing and invalidation | [S5](scenarios.md#s5) | Delayed reads, restart alone and separate recovery histories |
+| 2. Symbol identity and relocation | [S2](scenarios.md#s2), [S5](scenarios.md#s5) | Copies and a decoy at the old location |
+| 3. Search ranking and ambiguity | [S1](scenarios.md#s1), [S2](scenarios.md#s2) | Frozen queries, unseen repositories and valid alternatives |
+| 4. Context selection and budgets | [N4](scenarios.md#n4) | Equal budgets and the cost of follow-up reads |
+| 5. Relationship verification | [S3](scenarios.md#s3) | Retargeting, unknown targets and independent checks of each edge |
+| 6. Language extensibility | [N2](scenarios.md#n2) | Original language registration and maintenance effort |
+
+## A worked example
+
+Checkout calls a local name, **price**. Two modules each declare **quote**. One returns 17 and the other 41. Finding both names is useful. Choosing the first result is a guess. To justify 17, the agent needs the import binding, the call and the selected implementation. After editing the value to 29, yesterday’s correct answer becomes a regression.
+
+That single example connects [search](functionality.md#c18), [callers](functionality.md#c48), [source retrieval](functionality.md#c16) and [context selection](functionality.md#c76). It gives four ways to test a proposed change without installing jCodeMunch.
+
+## What stays fixed
+
+The [catalog](functionality.md) and [observations](scenarios.md) describe MCP 1.108.501. Their IDs belong to this study. Keep them stable when reorganizing topics. The [assessment](assessment.md) is the place to add newer Astrograph results and links to decisions. No capability is automatically a backlog item.

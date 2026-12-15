@@ -1,0 +1,22 @@
+# Product comparisons
+
+**Can an agent explain unfamiliar behavior, cite the current checkout and verify a change within budget?** Use that question to evaluate ideas from other products. The product goal lives in the [roadmap](../specs/roadmap.md). The tests of success live in the [acceptance journeys](../specs/implementation/acceptance.md).
+
+| Product | Evidence | Start here |
+| --- | --- | --- |
+| [jCodeMunch](jcodemunch/README.md) | MCP 1.108.501 · 15 December 2026 | [91 actions](jcodemunch/functionality.md) · [Astrograph assessment](jcodemunch/assessment.md) |
+
+## Use this during development
+
+1. Start with a developer question. Find the nearest workflow and its stable comparison IDs.
+2. Read the recorded behavior and its limits. Take the smallest original example that distinguishes a correct answer from a convincing wrong answer.
+3. Check current Astrograph behavior against that example. Record the revision, evidence and remaining uncertainty in the assessment or link to a benchmark that already records them.
+4. If the gap matters, follow the normal proposal and planning process. Reference the scenario and acceptance journey. Keep priority and work status in the existing engineering records.
+
+A useful proposal can say “J5 needs the current binding across a re-export. See jCodeMunch C48 and case S3. Reject the same-named sibling.” A feature name alone does not establish a product requirement.
+
+## Keep the record useful
+
+Preserve old observations with their edition. Correct factual errors explicitly. Research the other product again only when a specific decision depends on an untested behavior, a changed release or conflicting evidence. A new Astrograph revision alone requires no competitor investigation.
+
+Keep public documentation links, original examples and independent observations here. Keep study captures, response dumps, account details, vendor code and private notes outside the repository. Follow [clean-room guidance](../.agents/instructions/clean-room.md). Use [benchmarks](../benchmarks/) for measured experiments and [retrieval research](../specs/architecture/retrieval-research.md) for broader design lessons. Link evidence once instead of maintaining competing scores.

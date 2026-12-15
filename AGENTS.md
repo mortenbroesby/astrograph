@@ -5,6 +5,7 @@
 - Use the [delivery records](engineering/controller.md#delivery-records) to locate priority, behavior, permission, ownership and evidence. Work one pinned approved contract per linked worktree. Honor owner holds.
 - Follow the [engineering task skill](.agents/skills/engineering-task/SKILL.md). Codex can use the [planner](.codex/agents/planner.toml), [implementer](.codex/agents/implementer.toml) and [verifier](.codex/agents/verifier.toml) for their assigned roles. In Copilot, use the same skill and a fresh read-only verifier.
 - Use [OpenSpec](openspec/README.md) for capability changes. For behavior search use [Semble](.agents/instructions/semble-search.md). For callers and impact use [JCodeMunch](.agents/skills/jcodemunch-routing/SKILL.md). Follow each benchmark's retrieval and indexing protocol.
+- For competitor questions, start with the [comparison library](comparisons/README.md). Reuse versioned observations and original cases. Reinvestigate only a specific gap or a changed claim, or when the benchmark protocol requires a new run.
 - Read the [clean-room instructions](.agents/instructions/clean-room.md) before studying another product or importing external assets, fixtures, or excerpts.
 
 ## Coordinate and deliver
