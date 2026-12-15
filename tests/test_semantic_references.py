@@ -34,6 +34,72 @@ class SemanticReferencesTests(unittest.TestCase):
             self.assertLessEqual(len(raw.rstrip(b'\n')), args['max_result_bytes'])
         return json.loads(raw)
 
+    def test_shared_relationships(self):
+        for root in (self.left, self.right):
+            (root / 'target.ts').write_bytes(
+                b'export function chosen() { return loop() }\nfunction loop() { return chosen() }\n')
+            (root / 'decoy1.ts').write_bytes(b'export function chosen() { return 7 }\n')
+            (root / 'other.ts').write_bytes(
+                b"import { chosen as run } from './decoy1'\nfunction wrong() { run() }\n")
+            (root / 'use.ts').write_bytes(
+                "// café 梨\r\nimport { chosen as run } from './target'\r\n"
+                "export function direct() { run() }\r\nexport function callback() { schedule(run) }\r\n"
+                "const alias = run\r\nexport function via() { alias() }\r\n"
+                "export function shadow(run: () => void) { run() }\r\n".encode())
+
+        def check(server, root, module):
+            def site(path, start, text):
+                data = (root / path).read_bytes()
+                end = start + len(text.encode())
+                self.assertEqual(data[start:end], text.encode())
+                line = 1 + data[:start].count(b'\n')
+                return dict(path=path, start_byte=start, end_byte=end, start_line=line,
+                            end_line=line, excerpt=text)
+
+            chosen = site('target.ts', 7, 'function chosen() { return loop() }')
+            imported = module == 'target'
+            dest = chosen if imported else site('decoy1.ts', 7, 'function chosen() { return 7 }')
+            args = dict(repo=str(root), symbol_id='target.ts::chosen#function')
+            callers = server.call('get_call_hierarchy', args)
+            refs = server.call('find_references', args)
+            self.assertEqual(refs, self.cli_refs(root=root))
+            self.assertEqual(refs['source'], chosen)
+            self.assertEqual((callers['coverage'], refs['coverage']), ('supported_subset',) * 2)
+            expected = [('target.ts::loop#function', [site('target.ts', 68, 'chosen()')])]
+            uses = [dict(kind='local', site=site('target.ts', 68, 'chosen'))]
+            if imported:
+                expected += [('use.ts::direct#function', [site('use.ts', 83, 'run()')]),
+                             ('use.ts::via#function', [site('use.ts', 181, 'alias()')])]
+                statement = site('use.ts', 14, "import { chosen as run } from './target'")
+                uses += [{'kind': 'imported', 'site': site('use.ts', start, 'run'), 'import': statement}
+                         for start in (83, 130, 152)]
+            self.assertEqual([(r['id'], r['call_sites']) for r in callers['callers']], expected)
+            self.assertEqual(refs['references'], uses)
+
+            for path, name, start, call, destination in (
+                    ('use.ts', 'direct', 83, 'run()', dest),
+                    ('use.ts', 'via', 181, 'alias()', dest),
+                    ('use.ts', 'callback', 121, 'schedule(run)', None),
+                    ('use.ts', 'shadow', 234, 'run()', None),
+                    ('target.ts', 'chosen', 34, 'loop()', site('target.ts', 43, 'function loop() { return chosen() }')),
+                    ('target.ts', 'loop', 68, 'chosen()', chosen)):
+                symbol = f'{path}::{name}#function'
+                result = server.call('get_call_hierarchy', dict(repo=str(root), symbol_id=symbol, direction='callees'))
+                self.assertEqual(result, json.loads(subprocess.check_output(
+                    [self.binary, 'direct-callees', symbol, '--root', root], timeout=20)))
+                row, = result['callees']
+                self.assertEqual(row['call_site'], site(path, start, call))
+                self.assertEqual(row['status'], 'resolved' if destination else 'unresolved')
+                self.assertEqual(row.get('destination'), destination)
+
+        with Stdio(self.binary, self.left) as left, Stdio(self.binary, self.right) as right:
+            check(left, self.left, 'target')
+            check(right, self.right, 'target')
+            use = self.left / 'use.ts'
+            use.write_bytes(use.read_bytes().replace(b'./target', b'./decoy1'))
+            check(left, self.left, 'decoy1')
+            check(right, self.right, 'target')
+
     def fixture(self):
         # Labels fixed before implementation: chosen at target line 3 is local;
         # local at use lines 3 and 4 is imported; use line 5 is shadowed;

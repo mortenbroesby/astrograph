@@ -83,31 +83,22 @@ impl Candidates {
             return Ok(false);
         };
         let root = tree.root_node();
-        let mut needs_proof = root.has_error();
-        let mut has_imports = false;
+        let mut facts = structure::Facts::default();
         let mut statements = Vec::new();
         for node in nodes(root).filter(|n| n.is_named() && !n.is_extra()) {
             budget.visit(1)?;
             // Reject the whole file before reserving package lookups, even
             // when the dynamic scope appears after the imports.
-            if analysis::dynamic_scope(node, source) {
+            if !facts.observe(node, source) {
                 return Ok(false);
             }
-            let forwarding = match node.kind() {
-                "call_expression" | "export_specifier" => {
-                    needs_proof = true;
-                    continue;
+            match node.kind() {
+                "import_statement" => statements.push((node, false)),
+                "export_statement" if node.child_by_field_name("source").is_some() => {
+                    statements.push((node, true))
                 }
-                "import_statement" => false,
-                "export_statement" if node.child_by_field_name("source").is_some() => true,
-                _ => continue,
-            };
-            if forwarding {
-                needs_proof = true;
-            } else {
-                has_imports = true;
+                _ => {}
             }
-            statements.push((node, forwarding));
         }
         for (node, forwarding) in statements {
             budget.visit(1)?;
@@ -125,7 +116,7 @@ impl Candidates {
             };
             let providers: Vec<_> = if let Some(base) = local_import::target_path(path, &specifier)
             {
-                let candidates = import_candidates(base)
+                let candidates = import_candidates(base, SOURCE_SUFFIXES)
                     .filter_map(|candidate| paths.binary_search(&candidate).ok())
                     .collect::<Vec<_>>();
                 if candidates.is_empty() {
@@ -185,9 +176,9 @@ impl Candidates {
                 }
             }
         }
-        if needs_proof {
+        if root.has_error() || facts.calls || facts.exports || facts.forwarding {
             self.pending.insert(id);
-        } else if has_imports && !selected {
+        } else if facts.imports && !selected {
             self.accounting.insert(id);
         }
         Ok(true)
@@ -263,7 +254,7 @@ impl Candidates {
                 break;
             }
             if self.pending.remove(&id) {
-                analyze(query, id, ImportMode::Impact);
+                analyze(query, id, Demand::Calls);
             }
         }
         Ok(())
@@ -275,7 +266,7 @@ impl Candidates {
             if query.budget.stopped.is_some() {
                 break;
             }
-            analyze(query, id, ImportMode::Impact);
+            analyze(query, id, Demand::Calls);
         }
         // A call-free importer can itself provide a declaration. Resolve those
         // providers first, then validate imports only in the remaining files.
@@ -285,7 +276,7 @@ impl Candidates {
                 break;
             }
             if query.files[&query.paths[id]].deferred {
-                analyze(query, id, ImportMode::ImpactAccounting);
+                analyze(query, id, Demand::Imports);
             }
         }
     }
@@ -307,10 +298,10 @@ fn matches_name(hint: &Hint, source: &str, wanted: &BTreeSet<&str>) -> bool {
         .is_some_and(|name| wanted.contains(name.as_ref()))
 }
 
-fn analyze(query: &mut Query<'_>, id: usize, imports: ImportMode) {
+fn analyze(query: &mut Query<'_>, id: usize, demand: Demand<'_>) {
     let path = query.paths[id].clone();
     let source = query.files[&path].source.clone();
-    query.analyze_source(&path, source, imports);
+    query.analyze_source(&path, source, ImportMode::Impact, demand);
 }
 
 #[cfg(test)]

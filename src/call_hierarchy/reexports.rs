@@ -90,21 +90,7 @@ impl Hops {
         let Some(base) = local_import::target_path(importer, specifier) else {
             return false;
         };
-        Self::candidates(base).any(|path| self.get(&path, name).is_some())
-    }
-
-    // Mirror import_path for the consumer, including dotted stems. This only
-    // collects possible modules. Normal resolution still proves uniqueness.
-    fn candidates(base: PathBuf) -> impl Iterator<Item = PathBuf> {
-        let explicit = source_extension(&base);
-        ["", ".ts", ".tsx"]
-            .into_iter()
-            .filter(move |s| s.is_empty() == explicit)
-            .map(move |suffix| {
-                let mut path = base.as_os_str().to_owned();
-                path.push(suffix);
-                PathBuf::from(path)
-            })
+        import_candidates(base, &["ts", "tsx"]).any(|path| self.get(&path, name).is_some())
     }
 
     pub fn references(
@@ -159,7 +145,7 @@ impl Hops {
                 else {
                     continue;
                 };
-                for candidate in Self::candidates(base) {
+                for candidate in import_candidates(base, &["ts", "tsx"]) {
                     let module = candidate.as_path();
                     if module != selected && !possible.contains(module) {
                         continue;
