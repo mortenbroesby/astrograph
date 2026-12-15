@@ -1,0 +1,36 @@
+## 1. Indexing and invalidation
+
+- [ ] 1.1 Reconcile the Parcel and #746 receipts with the [design](design.md). Freeze versions, advertised tools, provider-free settings, disabled AI summaries, network policy, isolated checkout and cache roots, fixture hashes, predictions, independent labels, numeric limits and unseen controls before new runs.
+- [ ] 1.2 Exercise empty, prepared new-process and persistent unchanged states. Pair normal and restored-time edits with immediate reads, delayed ordinary reads with a predeclared wait, restart alone, incremental refresh, restart after refresh and forced rebuild in separate histories. Check the unchanged sibling, rename, delete and malformed input.
+- [ ] 1.3 Independently replay the first correct current answer and total recovery work. Challenge stale bytes labelled fresh and a sibling substitution. Record the verdict and any gap.
+
+## 2. Symbol identity and relocation
+
+- [ ] 2.1 Freeze the move, rename, copy, deletion and old-span decoy cases. Label owner, path and exact UTF-8/CRLF ranges on each side.
+- [ ] 2.2 Verify stale-handle behavior and rediscovery separately. Reject a silent rebind and record calls to correct recovery, evidence and verdict.
+
+## 3. Search ranking and ambiguity
+
+- [ ] 3.1 Pin matched queries, valid alternatives and genuinely ambiguous cases. Separate development and unseen repositories before tuning.
+- [ ] 3.2 Grade ranks one, three and five, required excerpts and ambiguity. Reject a correct path with the wrong declaration. Record misses and verdict.
+
+## 4. Context selection and response budgets
+
+- [ ] 4.1 Freeze required citations, byte and call ceilings and boundary cases. Compare direct excerpts with discovery and selected reads.
+- [ ] 4.2 Check exact serialized sizes, follow-ups, omitted evidence and budget refusals. Challenge a truncated answer and record the verdict at each limit.
+
+## 5. Relationship discovery and verification
+
+- [ ] 5.1 Label caller, site and active destination before and after retargeting. Include unrelated same-name references and unknown targets.
+- [ ] 5.2 Verify edges independently and charge preparation separately for compiler evidence. Reject old destinations and record coverage, limitations and verdict.
+
+## 6. Language registration and extensibility
+
+- [ ] 6.1 Freeze a shared-language operation matrix and a test-only contributor exercise. Identify which public extension steps are genuinely comparable.
+- [ ] 6.2 Check ownership, exact and outline differences, unsupported states, unaffected languages, offline grammar evidence and rollback. Record public outcomes separately from observed contributor effort.
+
+## 7. Review and close
+
+- [ ] 7.1 Apply the same preflight and independent review to every area in order. Link each finding, failed attempt and counterexample. Confirm proposed leads on unseen inputs. Record blockers and resume conditions without awarding unearned credit.
+- [ ] 7.2 Update #174 with each action's verdict, keep or change decision and reversal test. Route demonstrated gaps through bounded contracts. Require public regressions, independent exact-head checks, integration and installed replay before crediting a fix.
+- [ ] 7.3 Verify the final handoff against all six areas. Keep unresolved requirements open and archive only after the investigation obligations are met.
