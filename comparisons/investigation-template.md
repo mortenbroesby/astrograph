@@ -36,7 +36,7 @@ observation. Say what can be reused and what changed. Follow the
 
 Link the replay and reviewer. Include setup, waits, errors and failed attempts.
 Challenge the scorer with a false positive and a valid alternative. Keep raw
-captures private. Apply the [decision rules](../openspec/changes/qualify-jcodemunch-parity/design.md#decide-per-action)
+captures private. Apply the [decision rules](../openspec/changes/archive/2026-12-15-qualify-jcodemunch-parity/design.md#decide-per-action)
 per action. Distinguish the verified observation, whether the developer
 finished, and the decision for Astrograph. Name the result that reopens it.
 

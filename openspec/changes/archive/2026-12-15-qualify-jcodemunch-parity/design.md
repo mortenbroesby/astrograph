@@ -1,8 +1,8 @@
 ## Context
 
-Start from the [capability comparison](../../../comparisons/jcodemunch/capabilities.md),
-the [installed comparison for #746](../archive/2026-12-15-consolidate-tree-sitter-analysis/comparison.md#current-source-qualification-for-746)
-and [Parcel refresh](../../../benchmarks/comparators/parcel-refresh.md).
+Start from the [capability comparison](../../../../comparisons/jcodemunch/capabilities.md),
+the [installed comparison for #746](../2026-12-15-consolidate-tree-sitter-analysis/comparison.md#current-source-qualification-for-746)
+and [Parcel refresh](../../../../benchmarks/comparators/parcel-refresh.md).
 Those observations concern jCodeMunch 1.108.501. Use its
 [public specification](https://github.com/jgravelle/jcodemunch-mcp/blob/b7fba3774bfae290f34534c1df118239262c84a6/SPEC.md)
 for historical replay. Before new trials freeze a published release,
@@ -24,8 +24,8 @@ adoption, billing or productivity from directed calls.
 
 ### Study from outside
 
-Follow the [clean-room boundary](../../../.agents/instructions/clean-room.md)
-and [completion rules](../../../specs/implementation/benchmarks.md#when-is-a-behavior-verified).
+Follow the [clean-room boundary](../../../../.agents/instructions/clean-room.md)
+and [completion rules](../../../../specs/implementation/benchmarks.md#when-is-a-behavior-verified).
 Resume from the existing record. Before observing, freeze the question,
 prediction, falsifier, permitted public operations, checkout, edits, exact
 answers and valid alternatives, exclusions and budget. Use original or
@@ -94,7 +94,7 @@ if it loses required evidence or exceeds a protected ceiling.
    discovery recovers the moved declaration. A silent rebind disproves safety.
    Check rename, deletion, ambiguous copies, UTF-8 and CRLF spans independently.
 3. **Search ranking and ambiguity.** Can a developer locate the active
-   implementation with a short query? Reuse [matched lookup](../../../benchmarks/jcodemunch-matched/implementation-lookup.md).
+   implementation with a short query? Reuse [matched lookup](../../../../benchmarks/jcodemunch-matched/implementation-lookup.md).
    Predict the correct declaration and excerpt survive same-name distractors.
    Grade top one, three and five separately. A right file with a missing
    declaration fails. Require explicit ambiguity where no unique answer exists.
@@ -106,14 +106,14 @@ if it loses required evidence or exceeds a protected ceiling.
 5. **Relationship discovery and verification.** Which caller reaches the
    active destination after a retarget? Predict the old edge disappears and
    the new call site and destination are both cited. Reuse the
-   [caller controls](../qualify-direct-caller-parity/proposal.md), a decoy
+   [caller controls](../../qualify-direct-caller-parity/proposal.md), a decoy
    property and an unresolved edge. Coordinate with [#773](https://github.com/mortenbroesby/astrograph/pull/773)
    for Frontend Lab callback and workspace labels. That work owns indexed
    relationship implementation. Keep textual candidates, verified links
    and separately prepared C# compiler evidence distinct.
 6. **Language registration and extensibility.** Can a contributor add one
    declaration form without changing unrelated operations? Predict a bounded
-   Astrograph change preserves the [operation matrix](../../../docs/declaration-support.md).
+   Astrograph change preserves the [operation matrix](../../../../docs/declaration-support.md).
    Use a disposable test-only case and check eligibility, owner, outline,
    unsupported routes, grammar provenance and rollback. Compare public
    outcomes for shared languages. Compare extension effort only if both
