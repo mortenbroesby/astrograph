@@ -33,13 +33,23 @@ The small control and both orders of the 1,602-file, plain, typed and utilities 
 
 As a reviewer, I need a verified route and an honest account of what could not be checked.
 
-- [ ] 3.1 Measure binding passes, source reads and resolver lookups on connected and disconnected modules. Pin denominators and pre-change results.
-- [ ] 3.2 Resolve each necessary binding and destination once per snapshot. Preserve unsupported import and global unresolved accounting, package proofs, proof bounds and currentness.
-- [ ] 3.3 Test exact and exceeded limits, ambiguous exports, shadowing, stale sources, persistent edits and package retargeting. Require fewer unrelated binding passes with unchanged evidence and publish the merged comparison.
+- [x] 3.1 Measure binding passes, source reads and resolver lookups on connected and disconnected modules. Pin denominators and pre-change results.
+- [x] 3.2 Resolve each necessary binding and destination once per snapshot. Preserve unsupported import and global unresolved accounting, package proofs, proof bounds and currentness.
+- [x] 3.3 Test exact and exceeded limits, ambiguous exports, shadowing, stale sources, persistent edits and package retargeting. Require fewer unrelated binding passes with unchanged evidence and publish the merged comparison.
 
 ## Resolution replay
 
-- [ ] The #735 resolution owner will rebuild the integrated squash with the same work probes and compare all three resolution controls twice against the frozen baseline. Run `cargo build --release --locked` and `python3 -B rust/tests/call_impact_pressure.py target/release/astrograph` without probes. Record the SHA, before and after counts, route evidence, coverage and independent limits here before story 4.
+- [x] The #735 resolution owner repeated the [resolution controls](design.md#resolution-controls) on [the integrated squash](https://github.com/mortenbroesby/astrograph/commit/9663ec33e5e85e8b9b7d6c25ddeb41e39c670b89) from [#766](https://github.com/mortenbroesby/astrograph/pull/766). Two runs of each case agreed. The uninstrumented release matched reviewed head `e87646a6` with SHA-256 `4365cba8c03ba3b6e6190c3ddf780c68226d3e3f27835651dd58d065389d827c`. Independent rebuilds matched the baseline and candidate probe binaries and the uninstrumented candidate byte for byte.
+
+| Per default request, `70aaa79b` → `9663ec33` | Binding passes | Source reads | Module lookups | Destination searches | Unresolved |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Connected, 4 files | 4 → 4 | 8 → 8 | 2 → 2 | 3 → 2 | 0 → 0 |
+| Disconnected imports, 47 files | 47 → 6 | 94 → 94 | 44 → 44 | 5 → 3 | 1 → 1 |
+| Ambiguous provider, 47 files | 47 → 6 | 94 → 94 | 44 → 44 | 5 → 3 | 3 → 3 |
+
+The 40 unused modules and one missing import required no binding pass. The missing import still counted once. Both calls to the ambiguous provider counted separately despite sharing one failed search. CLI JSON matched the baseline byte for byte and persistent MCP returned the same evidence. The connected case completed and both extended cases reported partial coverage. These are operation counts on the three fixtures.
+
+The uninstrumented `cargo build --release --locked` and `python3 -B rust/tests/call_impact_pressure.py target/release/astrograph` replay retained `run()` at [69, 74) and the upstream `middle()` at [60, 68) in all four mixed orders. Both depths reported partial coverage on visit exhaustion and unlimited retries completed. The small, 1,602-file, plain, typed and utilities controls passed, as did genuine exhaustion, default restoration and the 2,001-file limit. [Hosted tests](https://github.com/mortenbroesby/astrograph/actions/runs/49557650629/attempts/2) covered persistent edits, package retargeting and visit boundaries.
 
 ## 4 Shared relationship operations
 
