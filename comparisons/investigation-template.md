@@ -42,13 +42,22 @@ finished, and the decision for Astrograph. Name the result that reopens it.
 
 ## Roadmap and handoff
 
-| Horizon | What decision can we make? | Evidence required to finish |
-| --- | --- | --- |
-| Short · now | Smallest useful action based on the observed gap | Public regression or reproducible workflow |
-| Medium · next | Test the largest remaining uncertainty | Matched comparison and stop threshold |
-| Long · conditional | Larger change only if the previous test warrants it | Independent verification, integration and installed replay |
+Give each backlog item a stable ID and link to it from the evidence.
+Use the [retrieval roadmap](../engineering/backlog/174.md#retrieval-roadmap)
+as an example. For each item record the following.
 
-For each row identify the owner, dependencies and what to retain if the
-test fails. Mark the task done or blocked in its existing record. Leave
-the next reader one concrete first step and a warning about misleading
-evidence. A completed investigation can recommend keeping the product as is.
+- **Problem and owner.** Classify a confirmed defect, missing developer
+  action, protection gap or untested hypothesis. Identify the affected
+  subsystem. State the expected and actual result.
+- **Reproduction and recovery.** Give a minimal fixture, edit, public
+  commands and wrong answer. Show how to retrieve the right evidence today
+  or say that no route worked. Link the responsible code when established.
+- **Correction and exit test.** Name the smallest change worth trying,
+  the negative control, measurable threshold, compatibility checks and
+  what to keep if the change fails.
+
+Schedule immediate regressions and workarounds first. Tie medium-term
+changes to a reproduced failure or measured waste. Give every longer-term
+proposal a prerequisite and cancellation condition. A horizon without
+evidence can stay empty. Keep the next task and remaining owner decisions
+in the existing backlog. A roadmap entry alone never counts as a fix.

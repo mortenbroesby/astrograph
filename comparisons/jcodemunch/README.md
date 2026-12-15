@@ -8,6 +8,7 @@
 
 | I want to… | Start here |
 | --- | --- |
+| Recover a moved method or reject an old selection | [Area 2 · identity and relocation](identity.md) |
 | Recover the current method after a save, restart or timestamp-preserving edit | [Area 1 results and roadmap · 1.108.542](indexing.md) |
 | Check real-project references, calls and callback misses | [Frontend Lab comparison](frontend-lab.md) |
 | Check earlier experiments, prior decisions or different comparator versions | [Earlier comparisons](studies.md) |
