@@ -1,6 +1,6 @@
 //! Request-scoped BFS over the hierarchy's exact live binding evidence.
 // A child module keeps the analyzer's internal spans and snapshots private.
-use super::analysis::{AnalysisOptions, ImportMode};
+use super::analysis::ImportMode;
 use super::*;
 use std::collections::{BTreeSet, VecDeque};
 
@@ -37,7 +37,7 @@ struct Query<'a> {
 impl Query<'_> {
     fn load(&mut self, path: &Path, imports: ImportMode) {
         if let Some(source) = self.read_snapshot(path) {
-            self.analyze_source(path, source, imports);
+            self.analyze_source(path, source, imports, Demand::Calls);
         }
     }
 
@@ -64,18 +64,21 @@ impl Query<'_> {
         Some(source)
     }
 
-    fn analyze_source(&mut self, path: &Path, source: String, imports: ImportMode) {
+    fn analyze_source(
+        &mut self,
+        path: &Path,
+        source: String,
+        imports: ImportMode,
+        demand: Demand<'_>,
+    ) {
         match analysis::analyze(
             self.root,
             path,
             &self.paths,
             source,
             &mut self.budget,
-            true,
-            AnalysisOptions {
-                reference_selection: None,
-                imports,
-            },
+            demand,
+            imports,
         ) {
             Ok(Some(file)) => {
                 self.files.insert(path.to_owned(), file);
@@ -147,9 +150,7 @@ impl Query<'_> {
     }
 
     fn current(&self) -> bool {
-        self.files.iter().all(|(path, file)| {
-            search::read_source(self.root, path).as_deref() == Some(&file.source)
-        })
+        sources_current(self.root, &self.files)
     }
 }
 

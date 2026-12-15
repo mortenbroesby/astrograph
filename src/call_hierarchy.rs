@@ -45,6 +45,26 @@ struct File {
     references: Vec<Reference>,
     unresolved_imports: usize,
 }
+impl File {
+    fn unique_destination(&self, declaration: Option<Span>, name: &str) -> Option<&Function> {
+        let mut matches = self.functions.iter().filter(|f| {
+            f.supported
+                && match declaration {
+                    Some(span) => f.span == span,
+                    None => f.exported && f.has_name(&self.source, name),
+                }
+        });
+        let first = matches.next()?;
+        matches.next().is_none().then_some(first)
+    }
+}
+
+fn sources_current(root: &Path, files: &BTreeMap<PathBuf, File>) -> bool {
+    files
+        .iter()
+        .all(|(path, file)| search::read_source(root, path).as_deref() == Some(&file.source))
+}
+
 struct Reference {
     site: Span,
     target: Rc<Target>,
@@ -199,11 +219,14 @@ fn retain_json_paths(paths: &mut Vec<PathBuf>) -> usize {
     count - paths.len()
 }
 
-fn import_candidates(base: PathBuf) -> impl Iterator<Item = PathBuf> {
+fn import_candidates(
+    base: PathBuf,
+    suffixes: &'static [&'static str],
+) -> impl Iterator<Item = PathBuf> {
     let explicit = source_extension(&base);
     std::iter::once("")
         .filter(move |_| explicit)
-        .chain(SOURCE_SUFFIXES.iter().copied().filter(move |_| !explicit))
+        .chain(suffixes.iter().copied().filter(move |_| !explicit))
         .map(move |ext| {
             let mut path = base.as_os_str().to_owned();
             if !ext.is_empty() {
@@ -253,7 +276,7 @@ fn import_path(
     {
         return None;
     }
-    let candidates = import_candidates(base);
+    let candidates = import_candidates(base, SOURCE_SUFFIXES);
     let target = local_import::unique_candidate(root, candidates, eligible)?;
     Some((target, true, None))
 }
@@ -266,12 +289,21 @@ fn analyze(
     source: String,
     budget: &mut ScanBudget,
 ) -> Result<Option<File>, &'static str> {
-    analyze_mode(root, path, paths, source, budget, false, None)
+    analysis::analyze(
+        root,
+        path,
+        paths,
+        source,
+        budget,
+        Demand::Callers { selected: true },
+        analysis::ImportMode::Live,
+    )
 }
 
 mod analysis;
 mod reexports;
-use analysis::analyze_mode;
+mod structure;
+use structure::Demand;
 
 fn repository_matches(root: &Path, repo: &str) -> bool {
     if Path::new(repo).is_absolute() {
@@ -496,18 +528,29 @@ fn lookup_mode_with_budget(
         if total > 16 * 1024 * 1024 {
             return fail("caller scope exceeds 16 MiB of source");
         }
-        match analyze_mode(
+        let demand = if references {
+            Demand::References(
+                target_path,
+                reference_name.as_deref().unwrap_or(name),
+                &hops,
+            )
+        } else if !outgoing {
+            Demand::Callers {
+                selected: path == target_path,
+            }
+        } else if path == target_path {
+            Demand::Calls
+        } else {
+            Demand::Destination
+        };
+        match analysis::analyze(
             root,
             path,
             &paths,
             source,
             &mut budget,
-            outgoing && path == target_path,
-            references.then_some((
-                target_path,
-                reference_name.as_deref().unwrap_or(name),
-                &hops,
-            )),
+            demand,
+            analysis::ImportMode::Live,
         ) {
             Ok(Some(file)) => {
                 if references && path == target_path {
@@ -699,10 +742,8 @@ fn lookup_mode_with_budget(
                 rows.push(row);
             }
         }
-        for (path, file) in &files {
-            if search::read_source(root, path).as_deref() != Some(&file.source) {
-                return fail("source changed during reference lookup; retry");
-            }
+        if !sources_current(root, &files) {
+            return fail("source changed during reference lookup; retry");
         }
         return Ok(json!({
             "status": "resolved", "symbol": {"id": symbol_id, "name": name, "file": target_path},
@@ -776,18 +817,9 @@ fn lookup_mode_with_budget(
                     } else {
                         None
                     };
-                    let matches: Vec<_> = file
-                        .functions
-                        .iter()
-                        .filter(|function| {
-                            if let Some(span) = destination.declaration {
-                                function.span == span
-                            } else {
-                                function.exported && function.has_name(&file.source, final_name)
-                            }
-                        })
-                        .collect();
-                    if let [function] = matches.as_slice() {
+                    if let Some(function) =
+                        file.unique_destination(destination.declaration, final_name)
+                    {
                         row["status"] = json!("resolved");
                         row.as_object_mut()
                             .expect("row is an object")
@@ -833,10 +865,8 @@ fn lookup_mode_with_budget(
             }
             callees.push(row);
         }
-        for (path, file) in &files {
-            if search::read_source(root, path).as_deref() != Some(&file.source) {
-                return fail("source changed during callee lookup; retry");
-            }
+        if !sources_current(root, &files) {
+            return fail("source changed during callee lookup; retry");
         }
         let mut value = json!({
             "symbol": {"id": symbol_id, "name": name, "file": target_path},
@@ -900,10 +930,8 @@ fn lookup_mode_with_budget(
             }
         }
     }
-    for (path, file) in &files {
-        if search::read_source(root, path).as_deref() != Some(&file.source) {
-            return fail("source changed during caller lookup; retry");
-        }
+    if !sources_current(root, &files) {
+        return fail("source changed during caller lookup; retry");
     }
     let callers: Vec<_> = callers.into_values().collect();
     let mut value = json!({"symbol":{"id":symbol_id,"name":name,"file":target_path,
@@ -1035,6 +1063,57 @@ mod tests {
         assert_eq!(budget.edges, 1);
         assert!(budget.retain_edge("one").is_err());
         assert_eq!(budget.edges, 1);
+        Ok(())
+    }
+
+    #[test]
+    fn shared_relationship_work_follows_the_requested_direction()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let root = std::env::temp_dir().join(format!("astrograph-shared-{}", std::process::id()));
+        std::fs::create_dir(&root)?;
+        let root = root.canonicalize()?;
+        std::fs::write(root.join("target.ts"), "export function chosen() {}\n")?;
+        std::fs::write(
+            root.join("z-use.ts"),
+            "import { chosen } from './target'\nexport function use() { chosen() }\n",
+        )?;
+        let data = (0..100)
+            .map(|i| format!("const x{i}={i};\n"))
+            .collect::<String>();
+        std::fs::write(root.join("a.ts"), &data)?;
+        let target = json!({"repo": root, "symbol_id":"target.ts::chosen#function"});
+        // Enough to check the data module twice, but not to build unrelated
+        // bindings and scan its call sites as well.
+        for (references, count) in [(false, "caller_count"), (true, "reference_count")] {
+            let budget = ScanBudget {
+                visits: Some(1050),
+                ..ScanBudget::new()
+            };
+            let result = lookup_mode_with_budget(&root, &target, budget, references)?;
+            assert_eq!(result["coverage"], "supported_subset", "{result}");
+            assert_eq!(result[count], 1);
+        }
+        // Only use()'s call belongs in this one-edge query. Calls in the
+        // destination's other functions cannot spend that edge budget.
+        std::fs::write(
+            root.join("target.ts"),
+            "export function chosen() {}\nfunction unrelated() { chosen(); chosen() }\n",
+        )?;
+        let args = json!({"repo":root,"symbol_id":"z-use.ts::use#function","direction":"callees"});
+        let result = lookup_with_budget(
+            &root,
+            &args,
+            ScanBudget {
+                edges: 1,
+                ..ScanBudget::new()
+            },
+        )?;
+        assert_eq!(result["coverage"], "supported_subset", "{result}");
+        assert_eq!(
+            result["callees"][0]["destination"]["excerpt"],
+            "function chosen() {}"
+        );
+        std::fs::remove_dir_all(root)?;
         Ok(())
     }
 

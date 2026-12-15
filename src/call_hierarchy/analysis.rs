@@ -1,4 +1,5 @@
 use super::reexports::Hops;
+use super::structure::{Demand, Facts};
 use super::{
     Caller, Edge, File, Function, Reference, ScanBudget, Target, import_path, source_extension,
 };
@@ -188,8 +189,6 @@ pub(super) enum ImportMode {
     Live,
     // These are candidates only. Validate importer configuration before traversal.
     Impact,
-    // No calls or requested declarations remain. Still validate imports.
-    ImpactAccounting,
     Snapshot,
 }
 
@@ -534,29 +533,6 @@ fn call_role(call: Node<'_>) -> &'static str {
     }
 }
 
-pub(super) fn analyze_mode(
-    root: &Path,
-    path: &Path,
-    paths: &[PathBuf],
-    source: String,
-    budget: &mut ScanBudget,
-    outgoing: bool,
-    reference_selection: Option<(&Path, &str, &Hops)>,
-) -> Result<Option<File>, &'static str> {
-    analyze(
-        root,
-        path,
-        paths,
-        source,
-        budget,
-        outgoing,
-        AnalysisOptions {
-            reference_selection,
-            imports: ImportMode::Live,
-        },
-    )
-}
-
 pub(super) fn analyze_snapshot(
     root: &Path,
     path: &Path,
@@ -579,21 +555,13 @@ pub(super) fn analyze_snapshot_with_budget(
         &[],
         source,
         budget,
-        true,
-        AnalysisOptions {
-            reference_selection: None,
-            imports: ImportMode::Snapshot,
-        },
+        Demand::Calls,
+        ImportMode::Snapshot,
     )?;
     match budget.stopped {
         Some(reason) => Err(reason),
         None => Ok(result),
     }
-}
-
-pub(super) struct AnalysisOptions<'a> {
-    pub(super) reference_selection: Option<(&'a Path, &'a str, &'a Hops)>,
-    pub(super) imports: ImportMode,
 }
 
 pub(super) fn analyze(
@@ -602,13 +570,13 @@ pub(super) fn analyze(
     paths: &[PathBuf],
     source: String,
     budget: &mut ScanBudget,
-    outgoing: bool,
-    options: AnalysisOptions<'_>,
+    demand: Demand<'_>,
+    imports: ImportMode,
 ) -> Result<Option<File>, &'static str> {
-    let AnalysisOptions {
-        reference_selection,
-        imports,
-    } = options;
+    let reference_selection = match demand {
+        Demand::References(path, name, hops) => Some((path, name, hops)),
+        _ => None,
+    };
     let Some(dialect) = Dialect::from_path(path) else {
         return Ok(None);
     };
@@ -620,28 +588,18 @@ pub(super) fn analyze(
         .filter(|node| node.is_named() && !node.is_extra())
         .collect();
     budget.visit(tree_nodes.len())?;
-    let accounting = imports == ImportMode::ImpactAccounting;
-    let imports = if accounting {
-        ImportMode::Impact
-    } else {
-        imports
-    };
-    let mut needs_bindings = !accounting || root_node.has_error();
+    let mut facts = Facts::default();
     for &node in &tree_nodes {
-        if dynamic_scope(node, &source) {
+        if !facts.observe(node, &source) {
             return Ok(None);
         }
-        needs_bindings |= node.kind() == "call_expression";
     }
-    let conflicts = if (reference_selection.is_some() || imports == ImportMode::Impact)
-        && tree_nodes
-            .iter()
-            .any(|node| node.kind() == "export_specifier")
-    {
-        super::reexports::conflicts(root_node, &source)
-    } else {
-        HashSet::new()
-    };
+    let conflicts =
+        if (reference_selection.is_some() || imports == ImportMode::Impact) && facts.exports {
+            super::reexports::conflicts(root_node, &source)
+        } else {
+            HashSet::new()
+        };
     let mut unresolved_imports = usize::from(!conflicts.is_empty());
     let source_file = SourceFile {
         root,
@@ -652,13 +610,16 @@ pub(super) fn analyze(
         hops: reference_selection.map(|(_, _, hops)| hops),
         imports,
     };
-    // Import validation and export conflicts affect global coverage even in
-    // call-free modules that no caller needs as a destination.
-    if !needs_bindings {
-        budget.visit(tree_nodes.len())?;
-        for &node in &tree_nodes {
-            if node.kind() == "import_statement" && !add_import(node, &source_file, None, budget)? {
-                unresolved_imports += 1;
+    // Keep conflict and import accounting even when there can be no result.
+    if !root_node.has_error() && !facts.needs_bindings(demand, path) {
+        if facts.imports {
+            budget.visit(tree_nodes.len())?;
+            for &node in &tree_nodes {
+                if node.kind() == "import_statement"
+                    && !add_import(node, &source_file, None, budget)?
+                {
+                    unresolved_imports += 1;
+                }
             }
         }
         return Ok(Some(File {
@@ -797,7 +758,7 @@ pub(super) fn analyze(
             }
         }
         references.sort_by_key(|reference| reference.site.start);
-    } else {
+    } else if !matches!(demand, Demand::Destination) {
         budget.stopped = propagate_aliases(&tree_nodes, &index, &written, &mut bindings, budget)
             .and_then(|()| budget.visit(tree_nodes.len()))
             .err();
@@ -830,7 +791,7 @@ pub(super) fn analyze(
             } else {
                 None
             };
-            if target.is_none() && !outgoing {
+            if target.is_none() && !matches!(demand, Demand::Calls) {
                 continue;
             }
             let result = caller(node, &source, &index, budget).and_then(|found| {
@@ -885,11 +846,8 @@ mod tests {
                 &paths,
                 source.into(),
                 &mut budget,
-                true,
-                AnalysisOptions {
-                    reference_selection: None,
-                    imports: ImportMode::ImpactAccounting,
-                },
+                Demand::Imports,
+                ImportMode::Impact,
             )
         };
         let limit = 2 * count + paths.len();

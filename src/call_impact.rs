@@ -182,18 +182,9 @@ fn index_with_destinations(
             let resolved = destinations
                 .entry((Rc::clone(&target.path), selector))
                 .or_insert_with(|| {
-                    let mut matches = destination.functions.iter().filter(|f| {
-                        f.supported
-                            && if let Some(span) = target.declaration {
-                                f.span == span
-                            } else {
-                                f.exported && f.has_name(&destination.source, &target.name)
-                            }
-                    });
-                    match (matches.next(), matches.next()) {
-                        (Some(function), None) => Some(function.span),
-                        _ => None,
-                    }
+                    destination
+                        .unique_destination(target.declaration, &target.name)
+                        .map(|f| f.span)
                 });
             let Some(span) = *resolved else {
                 unresolved += 1;
@@ -331,7 +322,7 @@ fn materialize_destinations(query: &mut Query<'_>) {
         }
         // Keep the original snapshot for currentness checks if analysis fails.
         let source = query.files[path.as_ref()].source.clone();
-        query.analyze_source(&path, source, ImportMode::Impact);
+        query.analyze_source(&path, source, ImportMode::Impact, Demand::Calls);
     }
 }
 
