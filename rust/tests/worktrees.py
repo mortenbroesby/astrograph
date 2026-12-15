@@ -2591,6 +2591,119 @@ class WorktreeSearchTests(unittest.TestCase):
             self.assertLessEqual(len(json.dumps(shorter, ensure_ascii=False, separators=(",", ":")).encode()),
                                  exact_wire - 1)
 
+    def test_prepared_method_rediscovery(self):
+        # Paired Parcel inputs. Byte offsets include UTF-8 and CRLF.
+        fixtures = {
+            'Parcel.ts': (
+                '// åbning 🚲\n'
+                'class Envelope {\n'
+                '  MeasureParcel(): string {\n'
+                '    return "blå";\n'
+                '  }\n'
+                '}\n'
+                'class Crate {\n'
+                '  MeasureParcel(): string {\n'
+                '    return "gul";\n'
+                '  }\n'
+                '}\n'
+            ),
+            'Parcel.cs': (
+                '// vægt 📦\n'
+                'class Satchel {\n'
+                '    public string MeasureParcel() {\n'
+                '        return "rød";\n'
+                '    }\n'
+                '}\n'
+                'class Pallet {\n'
+                '    public string MeasureParcel() {\n'
+                '        return "grøn";\n'
+                '    }\n'
+                '}\n'
+            ),
+            'parcel.rs': (
+                '// rute 🚲\n'
+                'struct Bundle;\n'
+                'impl Bundle {\n'
+                '    fn capacity(&self) -> u8 { 4 }\n'
+                '}\n'
+                'fn load() { fn local() {} }\n'
+            ),
+            'parcel.zig': (
+                '// fragt 📦\n'
+                'const Tray = struct {\n'
+                '    fn capacity() u8 { return 7; }\n'
+                '};\n'
+                'fn load() void {}\n'
+                'test "excluded" {}\n'
+            ),
+        }
+        sources = {name: text.replace('\n', '\r\n').encode() for name, text in fixtures.items()}
+        original = sources['Parcel.ts']
+        edited = original.replace('blå'.encode(), 'grå'.encode())
+        expected_original = 'MeasureParcel(): string {\r\n    return "blå";\r\n  }'.encode()
+        expected_edited = 'MeasureParcel(): string {\r\n    return "grå";\r\n  }'.encode()
+        self.assertEqual(original[37:87], expected_original)
+        self.assertEqual(edited[37:87], expected_edited)
+        cache = self.left.with_name('method-cache')
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE='0', ASTROGRAPH_CACHE_DIR=str(cache))
+        for root in (self.left, self.right):
+            for name, source in sources.items():
+                (root / name).write_bytes(source)
+            result = subprocess.check_output([self.binary, 'prepare-index', '--root', root], env=env, timeout=15)
+            self.assertEqual(json.loads(result)['status'], 'complete')
+
+        def discovery(server):
+            return server.result('search_code', {'query': 'MeasureParcel', 'mode': 'selections',
+                                                 'limit': 5})['structuredContent']
+
+        def chosen(rows):
+            matches = [row for row in rows if row['path'] == 'Parcel.ts' and row['start_line'] == 3]
+            self.assertEqual(len(matches), 1)
+            return matches[0]
+
+        def declarations(root):
+            return json.loads(subprocess.check_output([
+                self.binary, 'search', 'MeasureParcel', '--mode', 'declarations', '--limit', '5',
+                '--root', root], env=env, timeout=15))
+
+        def check(root, server, excerpt):
+            direct = declarations(root)
+            selections = discovery(server)
+            self.assertEqual(direct['source_coverage'], 'complete')
+            self.assertEqual(selections['source_coverage'], 'complete')
+            expected = dict(path='Parcel.ts', start_byte=37, end_byte=87,
+                            start_line=3, end_line=5, excerpt=excerpt.decode())
+            self.assertEqual(chosen(direct['hits']), expected)
+            selected = chosen(selections['hits'])
+            self.assertEqual((selected['start_byte'], selected['end_byte'], selected['end_line']), (37, 87, 5))
+            self.assertEqual(server.call('read_selected', {'handle': selected['handle']}),
+                             dict(status='current', **expected))
+            self.assertEqual((root / 'Parcel.ts').read_bytes()[37:87], excerpt)
+            return selected
+
+        with Stdio(self.binary, self.left, env=env) as left, Stdio(self.binary, self.right, env=env) as right:
+            selection = check(self.left, left, expected_original)
+            check(self.right, right, expected_original)
+            path = self.left / 'Parcel.ts'
+            before = path.stat()
+            path.write_bytes(edited)
+            os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+            self.assertEqual((path.stat().st_size, path.stat().st_mtime_ns),
+                             (before.st_size, before.st_mtime_ns))
+            stale = left.call('read_selected', {'handle': selection['handle']})
+            self.assertEqual(stale['status'], 'stale')
+            self.assertNotIn('excerpt', stale)
+            check(self.left, left, expected_edited)
+            check(self.right, right, expected_original)
+
+        with Stdio(self.binary, self.left, env=env) as left, Stdio(self.binary, self.right, env=env) as right:
+            check(self.left, left, expected_edited)
+            check(self.right, right, expected_original)
+            path.write_bytes(edited + b'class Broken {\r\n')
+            self.assertEqual(declarations(self.left)['source_coverage'], 'partial')
+            self.assertEqual(discovery(left)['source_coverage'], 'partial')
+            check(self.right, right, expected_original)
+
     def test_prepared_named_lookup_observes_same_size_edits(self):
         original = '// café\r\nexport function load() { return "pear"; }\r\n'.encode()
         edited = original.replace(b'pear', b'plum')
