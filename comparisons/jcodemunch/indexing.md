@@ -90,11 +90,15 @@ routes. They do not measure billed tokens, agent success or speed superiority.
 
 ## Roadmap
 
-| Horizon and owner | Next action | Finish or stop |
-| --- | --- | --- |
-| Short · retrieval maintainers | Keep the current read path. Use the direct command above when the excerpt fits. Add a public regression for restored timestamps with an unchanged linked checkout and a same-name decoy. | Require exact current bytes, correct owner, unchanged sibling and explicit partial coverage on invalid syntax. Reopen live verification on any stale answer. |
-| Medium · benchmark maintainers | Repeat the direct and selected routes on the existing Frontend Lab and .NET stories. Charge preparation, schema, changed-file reads and every retry. Separate compiler preparation. | Freeze limits first. Identify the first repeated operation whose removal improves total work at equal evidence. If no such operation survives both stories, retain current preparation. |
-| Long · index maintainers, conditional on medium results | If repeated work dominates, trial bounded reuse in the existing content-keyed store. Coordinate with [indexed relationships](../../openspec/changes/index-verified-relationships/design.md) before extending storage. | Require held-out benefit, current-source verification, checkout isolation, interruption, upgrade and rollback controls, independent review and installed replay. Drop the change on regression. |
+The [retrieval backlog](../../engineering/backlog/174.md#retrieval-roadmap)
+tracks R1, R4 and R5 with owners, reproduction steps and exit criteria.
+Start by protecting the restored-time edit in a public regression. Next,
+measure how many follow-up queries pay back preparation on real projects.
+Only expand reuse if the measured cost warrants it.
+
+The direct one-call result assumes a known occurrence. When the developer
+knows only a TypeScript class and method, [Area 2](identity.md) shows why
+matching bytes and an old range can identify the wrong class.
 
 The short-term regression is the next delivery. These results alone justify
 neither a watcher nor a new cache format. The [prior lookup decision](../../openspec/changes/archive/2026-12-15-consolidate-tree-sitter-analysis/comparison.md#current-source-qualification-for-746)

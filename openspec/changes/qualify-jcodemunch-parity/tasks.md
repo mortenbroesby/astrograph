@@ -10,8 +10,12 @@
 
 ## 2. Symbol identity and relocation
 
-- [ ] 2.1 Freeze the move, rename, copy, deletion and old-span decoy cases. Label owner, path and exact UTF-8/CRLF ranges on each side.
-- [ ] 2.2 Verify stale-handle behavior and rediscovery separately. Reject a silent rebind and record calls to correct recovery, evidence and verdict.
+- [x] 2.1 Freeze the move, rename, copy, deletion and old-span decoy cases. Label owner, path and exact UTF-8/CRLF ranges on each side.
+- [x] 2.2 Verify stale-handle behavior and rediscovery separately. Reject a silent rebind and record calls to correct recovery, evidence and verdict.
+
+[Area 2 evidence](../../../comparisons/jcodemunch/identity.md) ·
+[Measured attempts](../../../comparisons/jcodemunch/identity-attempts.md) ·
+[Retrieval roadmap](../../../engineering/backlog/174.md#retrieval-roadmap)
 
 ## 3. Search ranking and ambiguity
 
