@@ -260,9 +260,17 @@ fn add_import(
         if file.imports != ImportMode::Impact && !budget.config_allows(file.root, file.path)? {
             return Ok(false);
         }
-        if workspace_import && budget.package_imports == 64 {
+        if workspace_import
+            && (budget.package_imports == super::PACKAGE_IMPORT_LIMIT
+                || budget
+                    .impact_package_cutoff
+                    .as_ref()
+                    .is_some_and(|(path, offset)| {
+                        (file.path, node.start_byte()) >= (path.as_path(), *offset)
+                    }))
+        {
             // Impact can still verify relative edges when workspace lookup is capped.
-            if budget.continue_relative_after_package_cap {
+            if file.imports == ImportMode::Impact {
                 return Ok(false);
             }
             return Err("caller analysis exceeds 64 local package imports");

@@ -18,6 +18,7 @@ type Names<'a> = BTreeMap<usize, BTreeSet<&'a str>>;
 pub(super) struct Candidates {
     incoming: Vec<Vec<Hint>>,
     packages: Vec<Hint>,
+    package_statements: usize,
     pending: BTreeSet<usize>,
 }
 
@@ -26,6 +27,7 @@ impl Candidates {
         Self {
             incoming: (0..count).map(|_| Vec::new()).collect(),
             packages: Vec::new(),
+            package_statements: 0,
             pending: BTreeSet::new(),
         }
     }
@@ -40,7 +42,9 @@ impl Candidates {
             // The already verified target can itself forward a second-hop
             // declaration. Index its snapshot too, without rebinding it.
             if let Some(file) = query.files.get(&path) {
-                if let Err(reason) = index.scan(id, &query.paths, &file.source, &mut query.budget) {
+                if let Err(reason) =
+                    index.scan(id, &query.paths, &file.source, true, &mut query.budget)
+                {
                     query.budget.stopped = Some(reason);
                 }
                 index.pending.remove(&id);
@@ -49,7 +53,7 @@ impl Candidates {
             let Some(source) = query.read_snapshot(&path) else {
                 continue;
             };
-            match index.scan(id, &query.paths, &source, &mut query.budget) {
+            match index.scan(id, &query.paths, &source, false, &mut query.budget) {
                 Ok(true) => {
                     query.files.insert(path, deferred(source));
                 }
@@ -67,6 +71,7 @@ impl Candidates {
         id: usize,
         paths: &[PathBuf],
         source: &str,
+        selected: bool,
         budget: &mut ScanBudget,
     ) -> Result<bool, &'static str> {
         let path = &paths[id];
@@ -110,7 +115,10 @@ impl Candidates {
                     continue;
                 }
                 candidates
-            } else if !forwarding && local_import::supported_package_subpath(&specifier) {
+            } else if !selected
+                && !forwarding
+                && local_import::supported_package_subpath(&specifier)
+            {
                 Vec::new()
             } else {
                 continue;
@@ -120,6 +128,7 @@ impl Candidates {
             } else {
                 "import_specifier"
             };
+            let mut first_binding = true;
             for item in nodes(node).filter(|n| n.is_named() && !n.is_extra()) {
                 budget.visit(1)?;
                 if item.kind() != kind || analysis::token(item, "type") {
@@ -138,6 +147,20 @@ impl Candidates {
                         .then(|| span(item.child_by_field_name("alias").unwrap_or(name))),
                 };
                 if providers.is_empty() {
+                    // Freeze the lookup window in source order before priority
+                    // work can reach a later file (even via a relative edge).
+                    // Selection has already spent its own package lookups.
+                    if first_binding {
+                        if self.package_statements + budget.package_imports >= PACKAGE_IMPORT_LIMIT
+                        {
+                            budget
+                                .impact_package_cutoff
+                                .get_or_insert_with(|| (path.clone(), node.start_byte()));
+                            break;
+                        }
+                        self.package_statements += 1;
+                        first_binding = false;
+                    }
                     self.packages.push(hint);
                 }
                 for &provider in &providers {
@@ -278,16 +301,37 @@ mod tests {
             visits: Some(count),
             ..ScanBudget::new()
         };
-        assert_eq!(index.scan(0, &paths, source, &mut budget), Ok(true));
+        assert_eq!(index.scan(0, &paths, source, false, &mut budget), Ok(true));
         assert_eq!(budget.visits, Some(0));
         assert!(index.pending.is_empty());
         budget.visits = Some(count - 1);
         assert_eq!(
-            index.scan(0, &paths, source, &mut budget),
+            index.scan(0, &paths, source, false, &mut budget),
             Err("caller analysis exceeds AST visit budget")
         );
         budget.visits = None;
-        assert_eq!(index.scan(0, &paths, source, &mut budget), Ok(true));
+        assert_eq!(index.scan(0, &paths, source, false, &mut budget), Ok(true));
+    }
+
+    #[test]
+    fn package_priority_counts_statements_after_selection() {
+        let paths = ["a.ts", "b.ts"].map(PathBuf::from);
+        let mut index = Candidates::new(paths.len());
+        let mut budget = ScanBudget {
+            package_imports: PACKAGE_IMPORT_LIMIT - 1,
+            ..ScanBudget::new()
+        };
+        let selected = "import { selected } from 'pkg/sub';";
+        index.scan(0, &paths, selected, true, &mut budget).unwrap();
+        let prefix = "import { type T } from 'pkg/sub'; import { a, b } from 'pkg/sub'; ";
+        let source = format!("{prefix}import {{ late }} from 'pkg/sub';");
+        index.scan(1, &paths, &source, false, &mut budget).unwrap();
+        assert_eq!(index.packages.len(), 2);
+        assert_eq!(
+            budget.impact_package_cutoff,
+            Some((paths[1].clone(), prefix.len()))
+        );
+        assert_eq!(budget.package_imports, PACKAGE_IMPORT_LIMIT - 1);
     }
 
     #[test]
@@ -312,7 +356,7 @@ mod tests {
         let mut index = Candidates::new(paths.len());
         let mut budget = ScanBudget::new();
         for (id, source) in sources.iter().enumerate() {
-            assert_eq!(index.scan(id, &paths, source, &mut budget), Ok(true));
+            assert_eq!(index.scan(id, &paths, source, false, &mut budget), Ok(true));
         }
         let files = paths
             .iter()

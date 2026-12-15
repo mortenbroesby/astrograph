@@ -78,7 +78,6 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         query.budget.visits = None;
     }
     query.budget.follow_packages = true;
-    query.budget.continue_relative_after_package_cap = true;
     // Resolve the target before unrelated files can consume the shared budget.
     let mut package_proofs = BTreeMap::new();
     let selected = query.selection(target, ImportMode::Impact)?;

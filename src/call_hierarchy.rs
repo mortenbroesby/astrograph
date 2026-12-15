@@ -104,6 +104,7 @@ impl PackageExportEvidence {
     }
 }
 
+const PACKAGE_IMPORT_LIMIT: usize = 64;
 const CONFIG_LIMIT: &str = "caller analysis exceeds importer configuration budget";
 
 struct ScanBudget {
@@ -119,7 +120,7 @@ struct ScanBudget {
     stopped: Option<&'static str>,
     follow_packages: bool,
     package_imports: usize,
-    continue_relative_after_package_cap: bool,
+    impact_package_cutoff: Option<(PathBuf, usize)>,
 }
 
 impl ScanBudget {
@@ -322,7 +323,7 @@ impl ScanBudget {
             stopped: None,
             follow_packages: false,
             package_imports: 0,
-            continue_relative_after_package_cap: false,
+            impact_package_cutoff: None,
         }
     }
 }
@@ -960,7 +961,7 @@ mod tests {
             stopped: None,
             follow_packages: false,
             package_imports: 0,
-            continue_relative_after_package_cap: false,
+            impact_package_cutoff: None,
         };
         let source = format!(
             "function plain() {{}} function {}() {{}} function {}() {{}}",
@@ -1000,7 +1001,7 @@ mod tests {
             stopped: None,
             follow_packages: false,
             package_imports: 0,
-            continue_relative_after_package_cap: false,
+            impact_package_cutoff: None,
         };
         let file = analyze(
             Path::new("/unused"),
@@ -1062,7 +1063,7 @@ mod tests {
             stopped: None,
             follow_packages: false,
             package_imports: 0,
-            continue_relative_after_package_cap: false,
+            impact_package_cutoff: None,
         };
         let complete = lookup_with_budget(&root, &args, budget())?;
         assert_eq!(complete["coverage"], "supported_subset");
@@ -1183,7 +1184,7 @@ mod tests {
                 stopped: None,
                 follow_packages: false,
                 package_imports: 0,
-                continue_relative_after_package_cap: false,
+                impact_package_cutoff: None,
             },
         )?;
         assert_eq!(partial["coverage"], "partial");
@@ -1243,7 +1244,7 @@ fn extensionless_checks_share_a_directory_budget() -> Result<(), Box<dyn std::er
             stopped: None,
             follow_packages: false,
             package_imports: 0,
-            continue_relative_after_package_cap: false,
+            impact_package_cutoff: None,
         };
         // Charge every entry once for this destination, including the ignored
         // non-source entry, and retain only completed uniqueness decisions.
