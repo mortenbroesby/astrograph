@@ -1,0 +1,33 @@
+## 1. Reproduce the developer's missing evidence
+
+- [ ] 1.1 Freeze the [five Frontend Lab questions](baseline.md), full tree, labels, tool and binary identities before candidate work. Verify all fourteen uses by bytes, eight production sites, six test sites and separate named, nested and value-only controls. Reject a grader that accepts imports, swapped owners or incomplete citations.
+- [ ] 1.2 Automate the preparation, twelve-file, link, relative-import and 15/16/17-directory interventions. Reproduce each independent failure on the pinned build through public adapters and retain private raw receipts.
+- [ ] 1.3 Instrument discovery, hashing, decoding, syntax extraction, proofs, reporting and disk writes in a benchmark build. Verify instrumented and release replies match. Freeze resource ceilings and the timing protocol before tuning.
+
+## 2. Pay once for syntax
+
+- [ ] 2.1 Extract bounded dialect-aware facts through the existing Tree-sitter passes. Compare spans, unknown constructs, aliases and forwarding with live analysis. Demonstrate that no shared declaration or lexical behavior changes.
+- [ ] 2.2 Extend preparation and inventory with separately checked relationship accounting. Test initial writes, unchanged reuse, cross-process hits, one edited file, cancellation, oversized inputs, disabled storage and unwritable storage.
+- [ ] 2.3 Exercise same-size edits with restored timestamps, checkout replacement, ignore changes, concurrent reset, eviction, corrupt records and forged omissions. Require live recovery or explicit uncertainty and no sibling contamination.
+
+## 3. Find relevant consumers before validating directories
+
+- [ ] 3.1 Use one planner for live and prepared facts across hierarchy, references and impact. Verify order independence with more than sixteen unrelated directories importing another export and true partial results with excess relevant directories.
+- [ ] 3.2 Measure an unchanged restart with zero structural re-extraction of valid prepared records and zero binding passes in proven unrelated modules. Check selected evidence against the live oracle and count fallback work separately.
+- [ ] 3.3 Replay the 1,602-file fixture, mixed orders, true exhaustion, tiny responses, verified paths, outgoing destinations and change impact. Check uncapped impact still obeys file, byte, configuration and edge limits.
+
+## 4. Resolve the real workspace
+
+- [ ] 4.1 Verify literal .ts and .tsx exports in source-only and installed workspaces. Reject competing packages, unsupported conditions, unsafe links, ambiguous paths and stale configuration through retarget and restart tests.
+- [ ] 4.2 Share workspace proof across references, incoming and outgoing calls and impact. Recover both missing focusKey identifiers and all fourteen use lines with zero unrelated references. Keep calls inside anonymous callbacks separate from named edges.
+
+## 5. Show invocation sites inside callbacks
+
+- [ ] 5.1 Add anonymous boundary and optional lexical context to typed site evidence. Check argument, JSX, object property, nested callback, shadowing, value-only and alias cases. Verify no invented named edge or impact route.
+- [ ] 5.2 Verify all fourteen invocation sites on Frontend Lab, including the six test uses. Preserve the three independently confirmed direct named sites. Verify CLI and MCP where available, exact response bounds and explicit omissions.
+
+## 6. Decide whether to retain the refactor
+
+- [ ] 6.1 Repeat on the integrated release with isolated storage, at least three counterbalanced runs, new and persistent clients, and an edit between warm queries. Compare live, prepared, prior release, pinned baseline and separately invoked JCodeMunch. Record cold setup, warm median and p95, peak RSS, disk, work counters, missing and false sites, unresolved scope and unsupported comparisons.
+- [ ] 6.2 On matched evidence require identical verified live and prepared sites, no spurious edges, and lower median warm time per operation plus lower total time including setup over three five-symbol sweeps versus the same build live. Report break-even and the remaining gap to JCodeMunch. Freeze sample size and noise handling in 1.3. If any gate fails, record a revise decision and the measured bottleneck.
+- [ ] 6.3 Publish permitted aggregate results, independent review and merged replay. Reconcile the original structural qualification checklist separately. Keep the #735 field question open without its own source evidence.
