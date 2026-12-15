@@ -17,13 +17,17 @@ The small control and both filename orders of the 1,602-file, plain, typed and u
 
 As a developer tracing a hook, I want relevant imports and their upstream callers examined before disconnected call graphs.
 
-- [ ] 2.1 Automate the [failing mixed checkout](design.md#mixed-call-control) with unrelated real calls, a renamed import, a named re-export and an upstream caller with no target spelling. Permute filenames and discovery order.
-- [ ] 2.2 Extend structural facts into a reverse candidate index. Traverse from the selected identity one depth at a time with deterministic ties and cycle handling.
-- [ ] 2.3 Verify the same exact routes for depth one and two, decoys, duplicate names and package imports. Record any remaining partial reasons and merged replay.
+- [x] 2.1 Automate the [failing mixed checkout](design.md#mixed-call-control) with unrelated real calls, a renamed import, a named re-export and an upstream caller with no target spelling. Permute filenames and discovery order.
+- [x] 2.2 Extend structural facts into a reverse candidate index. Traverse from the selected identity one depth at a time with deterministic ties and cycle handling.
+- [x] 2.3 Verify the same exact routes for depth one and two, decoys, duplicate names and package imports. Record any remaining partial reasons and merged replay.
 
 ## Targeted replay
 
-- [ ] The #735 targeted traversal owner will run `cargo build --release --locked` and `python3 -B rust/tests/call_impact_pressure.py target/release/astrograph` on the integrated squash. Record the SHA, direct and upstream evidence, coverage and reasons for both orders, unlimited retry and earlier controls here. Keep story 3 open for remaining resolution work.
+- [x] The #735 delivery owner ran `cargo build --release --locked` and `python3 -B rust/tests/call_impact_pressure.py target/release/astrograph` on [the integrated squash](https://github.com/mortenbroesby/astrograph/commit/b3b4defd3b7c52a6c49b69b6ac72867681c379da) from [#763](https://github.com/mortenbroesby/astrograph/pull/763). The release executable matched reviewed head `99690fdf` with SHA-256 `99282b64e35f0ebafb01ff6c6de263f4bfda36bc10f490be76b54fcc0aa30afb`.
+
+CLI and persistent MCP agreed on all four 604-file combinations of noise prefix (`0000`, `zzzz`) and creation order (forward, reverse). At depth one, `middle.ts::middle#function` called the target through the renamed import and barrel at `run()` bytes [69, 74). Depth two added `entry.ts::entry#function` at `middle()` bytes [60, 68) followed by the same direct hop. Both depths reported partial coverage because the remaining analysis exhausted AST visits. Unlimited visits completed with zero unresolved relationships and the next default MCP call restored the bounded result.
+
+The small control and both orders of the 1,602-file, plain, typed and utilities fixtures retained complete supported coverage and `target()` at [68, 76). Under genuine call pressure the default retained that caller with partial coverage. Unlimited visits completed, omitted and false options restored the default, and 2,001 files still exceeded the file limit. [Hosted checks](https://github.com/mortenbroesby/astrograph/actions/runs/49497512908) and independent review passed. These controls do not establish completeness on the original field checkout.
 
 ## 3 Demand driven resolution
 
