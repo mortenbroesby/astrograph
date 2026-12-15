@@ -2,11 +2,7 @@
 
 Keep the shipped lexical scorer. The most useful next search experiment is choosing the right span inside a file Astrograph already found. For direct callers, invest in verifying the binding at the call site. The evidence below measures distinct parts of a developer journey.
 
-## What jCodeMunch documents
-
-The [whitepaper, §§3.4–3.5 and 9](https://github.com/jgravelle/jcodemunch-mcp/blob/836e4f2acc254431211455c5d98cc9248e5702fe/jcodemunch_whitepaper.pdf) describes an earlier, 12-tool system. It indexes declarations and retrieves a selected symbol by byte range. Its symbol search favors names and signatures, with smaller contributions from descriptions. Its headline token comparison uses coarse file reads as the baseline. It does not measure Astrograph or the cost of a complete cited answer.
-
-The [technical manual, chapters 1–3 and 6](https://github.com/jgravelle/jcodemunch-mcp/blob/836e4f2acc254431211455c5d98cc9248e5702fe/UNDER_THE_HOOD.md) describes a later ranked-context operation. It combines lexical relevance over symbols, import-graph centrality, exact-name matches and optional embedding similarity. It also describes repository-specific tuning from retrieval history and optional compiler and runtime evidence. A task asking “which code should I read?” can benefit from combining these signals. A task asking “does this function call my target?” needs evidence of the relationship. Our comparator was version 1.108.473; the manual is pinned separately. We did not reproduce every documented channel.
+See the [comparison record](../../comparisons/jcodemunch/studies.md#lookup) for the publisher’s ranking claims, comparator edition and limits of the baseline.
 
 ## Controlled lexical comparison
 

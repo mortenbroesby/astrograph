@@ -15,7 +15,7 @@ Both workflows receive human-selected search terms. Astrograph receives the decl
 
 The earlier TypeScript implementation used tiktoken with cl100k_base for exact counts and tokenx for approximate counts. Its seven-case trial found 17.75% mean absolute percentage error and 41.18% worst-case error for tokenx. Both gpt-tokenizer and js-tiktoken agreed on all seven cases. The project kept tiktoken after considering latency, memory and package size. Using the same vocabulary gives us a historical reference. Counting the actual returned text is inexpensive in an offline benchmark. [Original tokenizer study](https://github.com/mortenbroesby/astrograph/blob/2da8774/docs/reviews/tokenizer-estimator-research-2026-07-22.md)
 
-JCodeMunch calibrates language-specific estimates on deterministic chunks of pinned repositories. Its scripts count the same chunks locally with cl100k and through Anthropic's counting endpoint, subtract request overhead, and publish language ratios when at least two repositories support them. Another script checks 15 lookups against the whole-file alternative and counts the responses served. That calibration answers a provider-estimation question. For Astrograph's Codex workflow we can measure tool output offline and record provider-reported usage separately when available. [Calibration and lookup scripts](https://github.com/jgravelle/jcodemunch-mcp/tree/42935709115e8b74b0b5f33164360785912c79e4/benchmarks/savings_tokenizer)
+See the [comparison of cost measures](../../comparisons/jcodemunch/studies.md#measurement) for the distinction between estimated usage and measured session cost.
 
 | Known lookup | Whole-file tokens | Targeted shell tokens | Astrograph JSON tokens |
 | --- | ---: | ---: | ---: |

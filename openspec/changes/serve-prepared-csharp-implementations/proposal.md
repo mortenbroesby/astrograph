@@ -6,9 +6,7 @@ declarations. Existing Astrograph compiler evidence resolves method
 references. It has no interface implementation operation.
 
 The sealed Catalog.API preparation includes the relationship from
-CatalogAI to ICatalogAI and exact definition spans for both. In the
-same tracked source, jCodeMunch 1.108.501 found CatalogAI as its
-implementation candidate. [Pinned labels and observations](baseline.json)
+CatalogAI to ICatalogAI and exact definition spans for both. See the [comparison](../../../comparisons/jcodemunch/studies.md#source) and [pinned labels](baseline.json) for the corresponding public lookup.
 
 ## What changes
 

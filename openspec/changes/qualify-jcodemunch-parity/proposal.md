@@ -2,7 +2,7 @@
 
 Can a developer finish the same investigation with Astrograph as with
 jCodeMunch, and where can Astrograph give a more reliable answer or require
-less work? The [feature inventory](../../../engineering/backlog/174.md#feature-set-parity)
+less work? The [feature inventory](../../../comparisons/jcodemunch/capabilities.md)
 lists operations. It cannot answer that question by itself. For instance,
 an indexed excerpt can be internally consistent and still describe yesterday's
 checkout.
