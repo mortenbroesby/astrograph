@@ -14,6 +14,10 @@ Vue symbol retrieval still needed a file read. Keep Astrograph's language
 boundaries and test ownership separately from grammar acceptance.
 Comparative contributor effort remains unknown.
 
+For the subsequent six-area review, see the [decisions by action](../../engineering/backlog/174.md#decisions-from-the-six-investigations)
+and [delivery sequence](../../engineering/backlog/174.md#delivery-sequence).
+The worksheet below retains its historical versions and scope.
+
 ## Decision worksheet
 
 Each status applies to the specific Astrograph task at this revision. It is not a parity verdict. The owner can record a decision after evaluating the remaining gap.

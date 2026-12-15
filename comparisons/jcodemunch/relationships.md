@@ -47,7 +47,7 @@ the caller, call site, active binding and body for a complete citation.
 
 | Action | Astrograph | jCodeMunch | Decision |
 | --- | --- | --- | --- |
-| Identify direct callers with a site and correct destination in a one-hop view | 3/3 in all five observations | 1/3 with a call line, plus one text candidate | Astrograph ahead on these edges, including the reserved second edit |
+| Identify direct callers with a site and correct destination in a one-hop view | 3/3 in all five observations | 1/3 with a call line, plus one text candidate | [One-hop lead confirmed on a second fixture](#independent-one-hop-confirmation) |
 | Cite all three chains from public responses on prepared and explicitly refreshed states | 3/3 by combining impact and references | 3/3 by inspecting the files | Parity for logical source evidence |
 | Cite current chains immediately after either edit | 3/3 | 2/3 using file evidence | The edited binding requires recovery on the comparator route |
 | Repeat with a known changed path and explicit refresh allowed | Already current | 3/3 after targeted reread within the cap | Parity for the recovered task |
@@ -186,6 +186,56 @@ billing or agent outcome claim.
   MCP requests and three CLI preparations per history (75,910 bytes).
   jCodeMunch used 65 MCP requests (44,038/44,037 bytes). These totals span
   five observations and include different amounts of source evidence.
+
+## Independent one-hop confirmation
+
+The second shipping edit reused the original checkout. Before accepting
+a lead, freeze a new freight fixture with different directories, names,
+values and import lengths. Predict all three correct caller, site and
+destination triples for Astrograph and at least one missing triple for
+jCodeMunch at every observation. Withdraw the lead on a contradictory
+run, false verified edge or failed control. Reuse the pinned versions,
+protocol and budgets above, including the separate source audit.
+
+Generate the eight original files from the table in order, preserving
+CRLF, replacing the first line with `// æ`, and changing the following.
+
+- Move the two definitions to `rates/north.ts` and `rates/south.ts`.
+  Replace quote with weigh throughout and 17 and 41 with 53 and 89.
+- Put the callers in `app/yard.ts`, `app/dock.ts` and `app/bridge.ts`,
+  naming each function after its file. Yard and dock import from
+  `../rates/north.ts`. Dock aliases weigh as tally. Bridge imports from
+  `../gate.ts`, which re-exports from `./rates/north.ts`.
+- Use `other.ts` with other and scale in place of note and box, then
+  `choose.ts` with choose in place of invoke. Change north to south in
+  dock, then in gate. With the same digest recipe the three prefixes
+  are `442e49a83ce4c021`, `a0da025c83f9f346` and `4e8f116522c6825f`.
+
+Independent Node execution in yard, dock, bridge order returned
+53/53/53, 53/89/53 and 53/89/89. All 54 altered answers failed grading.
+In both repetitions Astrograph returned **3/3** with correct line 3
+sites and current destinations. Coverage remained partial. jCodeMunch
+returned **1/3** with a site. Dock was a text candidate without a call
+line and still pointed north immediately after its edit. Bridge was
+absent even after refresh. Neither view assigned a fixed edge to other
+or choose. This confirms the one-hop lead on these two fixtures only.
+
+| Stage | Astrograph hierarchy / audit bytes | jCodeMunch hierarchy / audit bytes | Astrograph audit ms | jCodeMunch audit ms |
+| --- | ---: | ---: | ---: | ---: |
+| Original | 5,342 / 11,482 | 3,073 / 6,798 | 66.3 / 67.1 | 2628.6 / 2244.7 |
+| Dock edit | 5,343 / 11,487 | 3,268 / 6,996 | 26.6 / 55.0 | 184.5 / 214.3 |
+| Dock refreshed | 5,343 / 11,487 | 3,582 / 7,310 | 33.9 / 52.6 | 236.8 / 205.7 |
+| Gate edit | 5,343 / 11,487 | 3,274 / 7,002 | 31.3 / 46.4 | 190.3 / 222.8 |
+| Gate refreshed | 5,343 / 11,487 | 3,274 / 7,002 | 29.9 / 29.6 | 225.2 / 216.5 |
+
+The hierarchy costs two or three calls respectively. Each audit total
+includes that work in twelve calls. Add initialization and listing
+(18,336 / 5,883 bytes) and preparation (112 / 1,360 bytes). Subsequent
+preparations cost 112 each versus 897 then 908. The comparator file
+audit returned the previous dock or gate line immediately after each
+save. Each refreshed audit supplied all current logical lines. Combining
+the stale audit, indexing and full retry would take 25 calls, outside
+the 16-call cap. The shorter shipping recovery was not rerun here.
 
 ## Compiler evidence is a separate task
 

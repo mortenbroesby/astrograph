@@ -75,7 +75,7 @@ Keep estimated provider usage, offline counts of returned text and provider-repo
 
 ## Prior decisions from the installed 1.108.501 comparison
 
-These historical decisions from [#746](../../openspec/changes/archive/2026-12-15-consolidate-tree-sitter-analysis/comparison.md) apply to the tested actions. They do not decide the remaining [six investigations](../../openspec/changes/qualify-jcodemunch-parity/tasks.md).
+These historical decisions from [#746](../../openspec/changes/archive/2026-12-15-consolidate-tree-sitter-analysis/comparison.md) apply to the tested actions. For subsequent results see the [six completed investigations](../../openspec/changes/archive/2026-12-15-qualify-jcodemunch-parity/tasks.md).
 
 - Keep content-keyed preparation and discovery. Unchanged preparation reused four of four records. Retain fresh named lookup because edited latency failed twice. Reopen if digest and checked access costs fall within the agreed limits.
 - Keep the [registered declaration matrix](../../docs/declaration-support.md) and separate outline projection. Require a demonstrated repeated outline cost, equivalent decoded names and kinds, migration and rollback before widening storage.

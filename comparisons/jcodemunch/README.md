@@ -41,9 +41,9 @@ For instance, [call traversal](functionality.md#c48) distinguishes direct caller
 | Can an outline lead me to the actual body? | [N2 · language boundaries](scenarios.md#n2) | J1 and J6 |
 | Is the retrieved context sufficient? | [N4 · evidence budget](scenarios.md#n4) | J5 and J6 |
 
-## Where the six parity investigations start
+## Results of the six investigations
 
-Use the [ordered investigations](../../openspec/changes/qualify-jcodemunch-parity/tasks.md) and their [decision rules](../../openspec/changes/qualify-jcodemunch-parity/design.md) for [backlog #174](../../engineering/backlog/174.md). These examples are development inputs. They do not establish parity, a lead or a release commitment.
+Use the [ordered investigations](../../openspec/changes/archive/2026-12-15-qualify-jcodemunch-parity/tasks.md) and their [decision rules](../../openspec/changes/archive/2026-12-15-qualify-jcodemunch-parity/design.md) with the [delivery sequence and stop conditions](../../engineering/backlog/174.md#delivery-sequence). Each verdict applies only to its tested action, versions and limits.
 
 | Investigation | Reuse | Evidence or remaining question |
 | --- | --- | --- |
