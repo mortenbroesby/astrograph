@@ -55,13 +55,19 @@ The uninstrumented `cargo build --release --locked` and `python3 -B rust/tests/c
 
 As a refactoring developer, I want consistent source identities across references, callers and callees.
 
-- [ ] 4.1 Capture separate expected edges and byte spans for calls, callback-only references, aliases, local shadowing, cycles and same-name symbols across linked worktrees.
-- [ ] 4.2 Move direct callers and callees to shared structural discovery and proof primitives. Verify path and change-impact behavior independently.
-- [ ] 4.3 Migrate references, retain non-call uses and remove redundant scans after differential CLI and MCP tests. Document each operation's partial semantics and replay on main.
+- [x] 4.1 Capture separate expected edges and byte spans for calls, callback-only references, aliases, local shadowing, cycles and same-name symbols across linked worktrees.
+- [x] 4.2 Move direct callers and callees to shared structural discovery and proof primitives. Verify path and change-impact behavior independently.
+- [x] 4.3 Migrate references, retain non-call uses and remove redundant scans after differential CLI and MCP tests. Document each operation's partial semantics and replay on main.
 
 ## Relationship replay
 
-- [ ] The #735 shared traversal owner will run `cargo build --release --locked` and `python3 -B rust/tests/worktrees.py target/release/astrograph SemanticReferencesTests.test_shared_relationships VerifiedCallPathTests.test_linked_cycle_retarget_and_negative_evidence WorktreeSearchTests.test_multi_file_change_impact` on the integrated squash. Confirm the linked labels, retarget isolation, path and change behavior and repeat the impact pressure suite. Record the SHA and coverage here before story 5.
+- [x] Ran `cargo build --release --locked` on [the integrated squash](https://github.com/mortenbroesby/astrograph/commit/51e6840ae73e3687ca63ab3624b297ab46215ccd) from [#769](https://github.com/mortenbroesby/astrograph/pull/769). Release SHA-256 was `7d9eced43ec662cce2542edf3f5a4fdb05676a5bbd0a6cc3aefd68f994801e30`.
+
+Run `python3 -B rust/tests/worktrees.py target/release/astrograph SemanticReferencesTests.test_shared_relationships VerifiedCallPathTests.test_linked_cycle_retarget_and_negative_evidence WorktreeSearchTests.test_multi_file_change_impact`. All three passed. The [relationship controls](design.md#relationship-controls) returned three calls and four references before retargeting. The edited checkout retained only the local call and reference. The other checkout kept its original evidence. Across linked checkouts and persistent edits, 100 complete JSON comparisons matched the story 3 release.
+
+With 650 unrelated modules of 600 constants each alongside a target and importer, the story 3 release exhausted AST visits and lost both results. The integrated build returned one caller and one reference with supported-subset coverage. Adding 16,385 unrelated calls in the destination preserved the resolved callee without exhausting candidate edges.
+
+Run `python3 -B rust/tests/call_impact_pressure.py target/release/astrograph`. CLI and MCP returned the exact call at [68, 76) in the small control and both filename orders of the 1,602-file, plain, typed and utility fixtures. All four mixed orders retained the expected routes with partial coverage at the default AST limit. Uncapped retries recovered the exhausted control, the next MCP request restored defaults and 2,001 files remained partial on both surfaces.
 
 ## 5 Real checkout qualification
 
