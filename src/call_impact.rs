@@ -81,7 +81,7 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
     let selected = query.selection(target, ImportMode::Impact)?;
     if let Some(selected) = selected {
         for path in query.paths.clone() {
-            query.load(&path, ImportMode::Impact);
+            query.load(&path, ImportMode::ImpactDiscovery);
             if query.budget.stopped.is_some() {
                 break;
             }
@@ -276,10 +276,38 @@ fn forward_imports(query: &mut Query<'_>, frontier: &BTreeSet<Key>) {
     }
 }
 
+// A file without calls can still supply an imported declaration. Check all
+// requested destinations so unrelated valid edges do not inflate unresolved
+// counts. Forwarding only redirects to the already analyzed frontier.
+fn materialize_destinations(query: &mut Query<'_>) {
+    let destinations: BTreeSet<_> = query
+        .files
+        .values()
+        .flat_map(|file| &file.edges)
+        .filter_map(|edge| edge.target.as_ref())
+        .filter(|target| {
+            query
+                .files
+                .get(target.path.as_ref())
+                .is_some_and(|file| file.deferred)
+        })
+        .map(|target| Rc::clone(&target.path))
+        .collect();
+    for path in destinations {
+        if query.budget.stopped.is_some() {
+            break;
+        }
+        // Keep the original snapshot for currentness checks if analysis fails.
+        let source = query.files[path.as_ref()].source.clone();
+        query.analyze_source(&path, source, ImportMode::Impact);
+    }
+}
+
 // The scan identifies possible bindings. Spend the shared configuration budget
 // only on incoming edges that could be traversed, before accepting their callers.
 fn validated_routes(query: &mut Query<'_>, selected: &Key, depth: usize) -> ReverseIndex {
     forward_imports(query, &BTreeSet::from([selected.clone()]));
+    materialize_destinations(query);
     let mut index = reverse_index(query, |_, _| true);
     if depth > 1
         && let Some(incoming) = index.incoming.get(selected)

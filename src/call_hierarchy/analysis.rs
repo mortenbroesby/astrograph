@@ -177,6 +177,8 @@ pub(super) enum ImportMode {
     Live,
     // These are candidates only. Validate importer configuration before traversal.
     Impact,
+    // Initial scan only. Defer providers until an edge needs their declarations.
+    ImpactDiscovery,
     Snapshot,
 }
 
@@ -563,33 +565,6 @@ pub(super) struct AnalysisOptions<'a> {
     pub(super) imports: ImportMode,
 }
 
-// A checked tree made entirely of these nodes cannot contribute functions,
-// calls, imports or conflicting export specifiers. Any other syntax takes
-// the full binding path. Retain the source even when no edges are possible.
-fn inert_data_node(node: Node<'_>) -> bool {
-    match node.kind() {
-        "program"
-        | "export_clause"
-        | "variable_declarator"
-        | "identifier"
-        | "number"
-        | "string"
-        | "string_fragment"
-        | "true"
-        | "false"
-        | "null"
-        | "array"
-        | "object"
-        | "pair"
-        | "property_identifier" => true,
-        "export_statement" => {
-            node.child_by_field_name("source").is_none() && !token(node, "default")
-        }
-        "lexical_declaration" => token(node, "const"),
-        _ => false,
-    }
-}
-
 pub(super) fn analyze(
     root: &Path,
     path: &Path,
@@ -610,14 +585,31 @@ pub(super) fn analyze(
         return Ok(None);
     };
     let root_node = tree.root_node();
-    let mut inert = imports == ImportMode::Impact && !root_node.has_error();
+    // Even without calls, imports or conflicting exports can affect coverage.
+    // Normalize discovery before passing the import policy to binding analysis.
+    let mut call_free = imports == ImportMode::ImpactDiscovery && !root_node.has_error();
+    let imports = match imports {
+        ImportMode::ImpactDiscovery => ImportMode::Impact,
+        mode => mode,
+    };
     let tree_nodes: Vec<_> = nodes(root_node)
         .filter(|node| node.is_named() && !node.is_extra())
-        .inspect(|node| inert = inert && inert_data_node(*node))
+        .inspect(|node| {
+            if call_free
+                && (matches!(
+                    node.kind(),
+                    "call_expression" | "import_statement" | "export_specifier" | "with_statement"
+                ) || node.kind() == "export_statement"
+                    && node.child_by_field_name("source").is_some())
+            {
+                call_free = false;
+            }
+        })
         .collect();
     budget.visit(tree_nodes.len())?;
-    if inert {
+    if call_free {
         return Ok(Some(File {
+            deferred: true,
             source,
             functions: Vec::new(),
             edges: Vec::new(),
@@ -823,6 +815,7 @@ pub(super) fn analyze(
         }
     }
     Ok(Some(File {
+        deferred: false,
         source,
         functions,
         edges,
@@ -836,8 +829,8 @@ mod impact_visit_tests {
     use super::*;
 
     #[test]
-    fn inert_impact_charges_initial_traversal_only() {
-        let source = "export {}; const a=1; const b=2;".to_owned();
+    fn call_free_typed_impact_charges_initial_traversal_only() {
+        let source = "export {}; const a: number=1; const b=2;".to_owned();
         let tree =
             declarations::parse_javascript(&source, Dialect::from_path(Path::new("x.ts")).unwrap())
                 .unwrap();
@@ -858,7 +851,7 @@ mod impact_visit_tests {
                 true,
                 AnalysisOptions {
                     reference_selection: None,
-                    imports: ImportMode::Impact,
+                    imports: ImportMode::ImpactDiscovery,
                 },
             );
             (result, budget.visits)
@@ -866,6 +859,7 @@ mod impact_visit_tests {
         let (result, remaining) = analyze_with(Some(count));
         assert_eq!(remaining, Some(0));
         let file = result.unwrap().unwrap();
+        assert!(file.deferred);
         assert_eq!(file.source, source);
         assert!(file.functions.is_empty() && file.edges.is_empty());
         assert!(matches!(
