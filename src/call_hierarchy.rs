@@ -198,6 +198,21 @@ fn retain_json_paths(paths: &mut Vec<PathBuf>) -> usize {
     count - paths.len()
 }
 
+fn import_candidates(base: PathBuf) -> impl Iterator<Item = PathBuf> {
+    let explicit = source_extension(&base);
+    std::iter::once("")
+        .filter(move |_| explicit)
+        .chain(SOURCE_SUFFIXES.iter().copied().filter(move |_| !explicit))
+        .map(move |ext| {
+            let mut path = base.as_os_str().to_owned();
+            if !ext.is_empty() {
+                path.push(".");
+                path.push(ext);
+            }
+            PathBuf::from(path)
+        })
+}
+
 fn import_path(
     root: &Path,
     path: &Path,
@@ -237,7 +252,7 @@ fn import_path(
     {
         return None;
     }
-    let candidates = SOURCE_SUFFIXES.iter().copied().map(append_suffix);
+    let candidates = import_candidates(base);
     let target = local_import::unique_candidate(root, candidates, eligible)?;
     Some((target, true, None))
 }

@@ -15,6 +15,10 @@ LATE, EARLY = 'caller.ts', '0000-caller.ts'
 def check_caller(value, filename):
     assert (value['status'], value['coverage'], value['unresolved_relationships']) == (
         'complete', 'supported_subset', 0), value
+    check_route(value, filename)
+
+
+def check_route(value, filename):
     row, = value['callers']
     hop, = row['path']
     assert row['caller_id'] == hop['source_id'] == f'{filename}::caller#function'
@@ -30,8 +34,8 @@ def check_caller(value, filename):
 
 
 def check_exhausted(value):
-    assert (value['status'], value['coverage'], value['callers']) == (
-        'incomplete', 'partial', []), value
+    assert (value['status'], value['coverage']) == ('incomplete', 'partial'), value
+    check_route(value, LATE)
     assert 'AST visit budget' in value['reason'], value
 
 
@@ -100,6 +104,70 @@ def run(binary, root):
         print('2001 files remain partial on both surfaces')
 
 
+
+def mixed_routes(binary, root):
+    sources = {
+        'target.ts': 'export function target() {}\n',
+        'barrel.ts': "export { target as perform } from './target'\n",
+        'middle.ts': "import { perform as run } from './barrel'\nexport function middle() { run() }\n",
+        'entry.ts': "import { middle } from './middle'\nexport function entry() { middle() }\n",
+    }
+    noise = ('export {};\n' + ''.join(f'const a{i}=0;\n' for i in range(600))
+             + 'function local() {}\nfunction uses() { local(); }\n')
+
+    def endpoint(path, text):
+        start = sources[path].index(text)
+        line = sources[path][:start].count('\n') + 1
+        return dict(path=path, start_byte=start, end_byte=start + len(text),
+                    excerpt=text, start_line=line, end_line=line)
+
+    middle = 'middle.ts::middle#function'
+    entry = 'entry.ts::entry#function'
+    direct = dict(source_id=middle, destination_id=TARGET,
+                  source=endpoint('middle.ts', 'function middle() { run() }'),
+                  destination=endpoint('target.ts', 'function target() {}'),
+                  call_site=endpoint('middle.ts', 'run()'),
+                  reexport=endpoint('barrel.ts', sources['barrel.ts'].strip()))
+    direct['import'] = endpoint('middle.ts', sources['middle.ts'].splitlines()[0])
+    upstream = dict(source_id=entry, destination_id=middle, destination=direct['source'],
+                    source=endpoint('entry.ts', 'function entry() { middle() }'),
+                    call_site=endpoint('entry.ts', 'middle()'))
+    expected = [dict(caller_id=middle, status='verified', hop_count=1, path=[direct]),
+                dict(caller_id=entry, status='verified', hop_count=2, path=[upstream, direct])]
+
+    def verify(server, depth, unlimited=False):
+        args = dict(repo=str(root), symbol_id=TARGET, max_depth=depth, unlimited_ast_visits=unlimited)
+        result = server.call('find_call_impact', args)
+        command = [binary, 'find-call-impact', TARGET, '--root', root, '--max-depth', str(depth)]
+        if unlimited:
+            command.append('--unlimited-ast-visits')
+        assert result == json.loads(subprocess.check_output(command, timeout=600))
+        assert result['callers'] == expected[:depth], result
+        if result['coverage'] == 'partial':
+            assert not unlimited and result['status'] == 'incomplete' and 'AST visit budget' in result['reason'], result
+        else:
+            assert (result['status'], result['coverage'], result['unresolved_relationships']) == (
+                'complete', 'supported_subset', 0), result
+        return result
+
+    with Stdio(binary, root) as server:
+        for prefix in ('0000', 'zzzz'):
+            files = sources | {f'{prefix}-noise-{i:04}.ts': noise for i in range(600)}
+            for reverse in (False, True):
+                for name in sorted(files, reverse=reverse):
+                    (root / name).write_text(files[name])
+                one = verify(server, 1)
+                two = verify(server, 2)
+                verify(server, 2, True)
+                assert server.call('find_call_impact', dict(repo=str(root), symbol_id=TARGET)) == two
+                print('mixed', prefix, 'reverse' if reverse else 'forward',
+                      one['status'], two['status'], two.get('reason'), flush=True)
+                for name in files:
+                    (root / name).unlink()
+
+
 if __name__ == '__main__':
+    with tempfile.TemporaryDirectory(prefix='impact-mixed-') as tmp:
+        mixed_routes(Path(sys.argv[1]).resolve(strict=True), Path(tmp).resolve())
     with tempfile.TemporaryDirectory(prefix='impact-pressure-') as tmp:
         run(Path(sys.argv[1]).resolve(strict=True), Path(tmp).resolve())

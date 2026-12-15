@@ -228,6 +228,66 @@ class VerifiedCallImpactTests(unittest.TestCase):
             self.assertEqual(self.impact(left, self.left, 'src/alternate.ts::charge#function')['callers'], [])
             self.assertEqual(len(self.impact(right, self.right, 'src/alternate.ts::charge#function')['callers']), 2)
 
+    def test_disconnected_imports_cannot_displace_forwarded_routes(self):
+        target = 'target.ts::target#function'
+        for name in ('target', 'decoy'):
+            (self.left / f'{name}.ts').write_text('export function target() {}\n')
+        (self.left / 'barrel.ts').write_text("export { target as perform } from './target'\n")
+        (self.left / 'middle.ts').write_text(
+            "import { perform as run } from './barrel'\nexport function middle() { run() }\n")
+        (self.left / 'entry.ts').write_text(
+            "import { middle } from './middle'\nexport function entry() { middle() }\n")
+        with Stdio(self.binary, self.left) as server:
+            control = self.impact(server, self.left, target)
+            self.assertEqual([r['caller_id'] for r in control['callers']],
+                             ['middle.ts::middle#function', 'entry.ts::entry#function'])
+            # Both noise modules import and call a same-name function. Loading
+            # imports first in path order would exhaust the shared edge cap.
+            for i in range(2):
+                (self.left / f'00{i}.ts').write_text(
+                    "import { target } from './decoy'\nfunction noise() {" + 'target();' * 8300 + '}\n')
+            for depth in (1, 2):
+                value = self.impact(server, self.left, target, max_depth=depth)
+                self.assertEqual(value['coverage'], 'partial')
+                self.assertIn('budget', value['reason'])
+                self.assertEqual(value['callers'], control['callers'][:depth])
+
+            (self.left / 'target.ts').write_text('export function target() {}\nexport function other() {}\n')
+            for i in range(2):
+                (self.left / f'00{i}.ts').write_text(
+                    "import { other as target } from './target'\nfunction noise() {" + 'target();' * 8300 + '}\n')
+            same_module = self.impact(server, self.left, target)
+            self.assertEqual(same_module['coverage'], 'partial')
+            self.assertEqual(same_module['callers'], control['callers'])
+
+    def test_unsupported_forwarder_cannot_supply_a_route(self):
+        target = 'target.ts::target#function'
+        (self.left / 'target.ts').write_text('export function target() {}\n')
+        (self.left / 'middle.ts').write_text(
+            "import { perform as run } from './barrel'\nexport function middle() { run() }\n")
+        barrel = self.left / 'barrel.ts'
+        forwarding = "export { target as perform } from './target'\n"
+        with Stdio(self.binary, self.left) as server:
+            barrel.write_text('eval(code);\n' + forwarding)
+            blocked = self.impact(server, self.left, target)
+            self.assertEqual(blocked['coverage'], 'partial')
+            self.assertEqual(blocked['callers'], [])
+            barrel.write_text(forwarding)
+            self.assertEqual(len(self.impact(server, self.left, target)['callers']), 1)
+
+    def test_selected_module_can_forward_the_second_hop(self):
+        (self.left / 'target.ts').write_text(
+            "export function target() {}\nexport { middle as perform } from './middle'\n")
+        (self.left / 'middle.ts').write_text(
+            "import { target } from './target'\nexport function middle() { target() }\n")
+        (self.left / 'entry.ts').write_text(
+            "import { perform } from './target'\nfunction entry() { perform() }\n")
+        with Stdio(self.binary, self.left) as server:
+            value = self.impact(server, self.left, 'target.ts::target#function')
+            self.assertEqual([r['caller_id'] for r in value['callers']],
+                             ['middle.ts::middle#function', 'entry.ts::entry#function'])
+            self.assertEqual(value['callers'][1]['path'][0]['reexport']['path'], 'target.ts')
+
     def test_shortest_ties_and_order(self):
         for root, names in [(self.left, ('z', 'a')), (self.right, ('a', 'z'))]:
             for name in names:
