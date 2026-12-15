@@ -7,10 +7,17 @@ The 91 actions were advertised by this configuration. Six discovery controls ove
 ## Pinned publisher documents
 
 - [Capability overview](https://github.com/jgravelle/jcodemunch-mcp/blob/b7fba3774bfae290f34534c1df118239262c84a6/CAPABILITIES.md)
+- [Technical specification](https://github.com/jgravelle/jcodemunch-mcp/blob/b7fba3774bfae290f34534c1df118239262c84a6/SPEC.md) for public behavior, defaults and result interpretation.
 - [Tool reference](https://github.com/jgravelle/jcodemunch-mcp/blob/b7fba3774bfae290f34534c1df118239262c84a6/USER_GUIDE.md#6-tool-reference)
 - [Configuration](https://github.com/jgravelle/jcodemunch-mcp/blob/b7fba3774bfae290f34534c1df118239262c84a6/CONFIGURATION.md)
 - [Language matrix](https://github.com/jgravelle/jcodemunch-mcp/blob/b7fba3774bfae290f34534c1df118239262c84a6/LANGUAGE_SUPPORT.md)
 - [Raw release history](https://raw.githubusercontent.com/jgravelle/jcodemunch-mcp/b7fba3774bfae290f34534c1df118239262c84a6/CHANGELOG.md) if a large file does not render. Use the linked line number.
+
+## How to interpret an entry
+
+The [lookup](tools.md) uses public names as citations so readers can identify an operation without reproducing its interface. Each action links to the study ID assigned to its discovery record. The observed catalog supplied purposes, required inputs and change flags. The links alongside each result provide publisher context. Some are historical introductions or broad overview passages. They do not independently establish every option in the installed edition.
+
+Descriptions of scoring, selection, defaults and fallback behavior report the publisher’s account. No attempt was made to recover unpublished logic from output values. A successful response establishes only the particular outcome described. A proposed check can extend beyond what was run. Use the [scenarios](scenarios.md) for the actual conditions and counterexamples.
 
 ## Boundaries
 

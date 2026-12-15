@@ -4,7 +4,7 @@
 
 | Product | Evidence | Start here |
 | --- | --- | --- |
-| [jCodeMunch](jcodemunch/README.md) | MCP 1.108.501 · 15 December 2026 | [91 actions](jcodemunch/functionality.md) · [Astrograph assessment](jcodemunch/assessment.md) |
+| [jCodeMunch](jcodemunch/README.md) | MCP 1.108.501 · 15 December 2026 | [Tool lookup](jcodemunch/tools.md) · [91 actions](jcodemunch/functionality.md) · [Astrograph assessment](jcodemunch/assessment.md) |
 
 ## Use this during development
 

@@ -2,7 +2,13 @@
 
 **Question to keep asking:** What evidence would let the agent make the correct change, even if the first search result looks convincing?
 
-[Feature catalog](functionality.md) · [Behavioral scenarios](scenarios.md) · [Astrograph assessment](assessment.md) · [Evidence and limits](sources.md)
+[Tool lookup](tools.md) · [Feature catalog](functionality.md) · [Behavioral scenarios](scenarios.md) · [Astrograph assessment](assessment.md) · [Evidence and limits](sources.md)
+
+## Look up a tool
+
+Use the [alphabetical index](tools.md) for a name seen in an agent session. Use the [workflow catalog](functionality.md) for a developer need. Each entry describes what to supply, how the tool selects or groups results, what the study actually established and how to check the result independently.
+
+For instance, [call traversal](functionality.md#c48) distinguishes direct callers from callers reached through another function. [Reference checking](functionality.md#c24) can still find an import when traversal misses a call. The [comparison table](tools.md#choices) covers six common points of confusion.
 
 ## Choose a task
 
