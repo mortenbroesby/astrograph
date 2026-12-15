@@ -28,8 +28,11 @@
 
 ## 4. Context selection and response budgets
 
-- [ ] 4.1 Freeze required citations, byte and call ceilings and boundary cases. Compare direct excerpts with discovery and selected reads.
-- [ ] 4.2 Check exact serialized sizes, follow-ups, omitted evidence and budget refusals. Challenge a truncated answer and record the verdict at each limit.
+- [x] 4.1 Freeze required citations, byte and call ceilings and boundary cases. Compare direct excerpts with discovery and selected reads.
+- [x] 4.2 Check exact serialized sizes, follow-ups, omitted evidence and budget refusals. Challenge a truncated answer and record the verdict at each limit.
+
+[Area 4 findings and replay](../../../comparisons/jcodemunch/budgets.md) ·
+[Context roadmap](../../../engineering/backlog/174.md#context-roadmap)
 
 ## 5. Relationship discovery and verification
 
