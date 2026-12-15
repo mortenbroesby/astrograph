@@ -4,6 +4,16 @@
 
 [Tool lookup](tools.md) · [Feature catalog](functionality.md) · [Behavioral scenarios](scenarios.md) · [Astrograph assessment](assessment.md) · [Evidence and limits](sources.md)
 
+## Use the comparison during development
+
+| I want to… | Start here |
+| --- | --- |
+| Find the nearest Astrograph operation or identify missing evidence | [Capability comparison](capabilities.md) |
+| Follow a question from first lookup to a supported answer | [Five workflows](workflows.md) |
+| Understand selection, ranking, relationships and limits | [How to interpret a result](behavior.md) |
+| Resolve two apparently inconsistent reports | [When results disagree](limitations.md) |
+| Challenge a proposed feature with a counterexample | [Design questions](principles.md) |
+
 ## Look up a tool
 
 Use the [alphabetical index](tools.md) for a name seen in an agent session. Use the [workflow catalog](functionality.md) for a developer need. Each entry describes what to supply, how the tool selects or groups results, what the study actually established and how to check the result independently.

@@ -4,6 +4,8 @@
 
 This is a directed replay on original examples. It covers selected questions. No decision has been made to adopt a capability. For the other catalog items, absence of an assessment means **unassessed**.
 
+See the [capability comparison](capabilities.md) for all 91 actions and [design questions](principles.md) for challenges to a proposal.
+
 ## Decision worksheet
 
 Each status applies to the specific Astrograph task at this revision. It is not a parity verdict. The owner can record a decision after evaluating the remaining gap.
