@@ -89,6 +89,11 @@ impl Candidates {
                 _ => continue,
             };
             needs_proof = true;
+            // Keep the file in the accounting pass. Only value bindings
+            // can justify prioritizing it for a call.
+            if analysis::token(node, "type") {
+                continue;
+            }
             let Some(specifier) = node
                 .child_by_field_name("source")
                 .and_then(|n| source.get(n.byte_range()))
@@ -117,7 +122,7 @@ impl Candidates {
             };
             for item in nodes(node).filter(|n| n.is_named() && !n.is_extra()) {
                 budget.visit(1)?;
-                if item.kind() != kind {
+                if item.kind() != kind || analysis::token(item, "type") {
                     continue;
                 }
                 let Some(name) = item.child_by_field_name("name") else {

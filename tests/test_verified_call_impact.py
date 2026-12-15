@@ -260,6 +260,15 @@ class VerifiedCallImpactTests(unittest.TestCase):
             self.assertEqual(same_module['coverage'], 'partial')
             self.assertEqual(same_module['callers'], control['callers'])
 
+            # Neither type-only syntax can supply a value binding.
+            for i, clause in enumerate(('type { target }', '{ type target }')):
+                (self.left / f'00{i}.ts').write_text(
+                    f"import {clause} from './target'\nfunction local() {{}}\nfunction noise() {{" +
+                    'local();' * 8300 + '}\n')
+            type_only = self.impact(server, self.left, target)
+            self.assertEqual(type_only['coverage'], 'partial')
+            self.assertEqual(type_only['callers'], control['callers'])
+
     def test_unsupported_forwarder_cannot_supply_a_route(self):
         target = 'target.ts::target#function'
         (self.left / 'target.ts').write_text('export function target() {}\n')
