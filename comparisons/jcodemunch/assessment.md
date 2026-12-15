@@ -71,4 +71,4 @@ The jCodeMunch name search selected the overload implementation. Astrograph offe
 
 Add a dated entry only when a decision-relevant result changes. Include the journey, comparison ID, original case, exact Astrograph revision, expected user outcome, observed evidence, strongest contrary example and link to the test or benchmark. Label the outcome **met**, **partial**, **unmet** or **unassessed**. Record any owner decision separately as **adopt**, **adapt**, **design independently**, **defer** or **reject**, with a reason and a reopening condition.
 
-For relative cost or agent success use the [repository benchmark protocol](../../specs/implementation/benchmarks.md). The older [matched lookup study](../../benchmarks/jcodemunch-matched/) study used a different comparator version. Do not combine its numbers with this snapshot.
+For relative cost or agent success use the [repository benchmark protocol](../../specs/implementation/benchmarks.md). The older [matched lookup study](../../benchmarks/jcodemunch-matched/) used a different comparator version. Do not combine its numbers with this snapshot.

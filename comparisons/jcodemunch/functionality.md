@@ -112,13 +112,13 @@ Turn a broad question into candidate files, declarations and follow-up reads.
 
 Start from a hosted repository and make its code searchable without preparing a local checkout yourself.
 
-**Inputs and scope** — Supply a GitHub repository address and choose a revision where supported. Remote access and an explicit write decision precede any usable local search.
+**Inputs and scope** — Supply a GitHub repository address. Choose incremental reuse, extra exclusions and whether to generate summaries. Remote access and an explicit write decision precede any usable local search.
 
 **How to read the result** — The publisher describes a reusable snapshot with file and declaration counts. A repeat can skip unchanged material. Optional summaries add another dependency.
 
 **Permission only** — External repository ingestion requires an explicit change request. [Publisher · User guide · L678](https://github.com/jgravelle/jcodemunch-mcp/blob/b7fba3774bfae290f34534c1df118239262c84a6/USER_GUIDE.md?plain=1#L678) · [Technical specification · L82](https://github.com/jgravelle/jcodemunch-mcp/blob/b7fba3774bfae290f34534c1df118239262c84a6/SPEC.md?plain=1#L82)
 
-**Practical check** — Record the requested branch and the revision actually indexed. A successful registration alone cannot answer a question about local uncommitted changes.
+**Practical check** — Check which branch and revision were actually indexed. A successful registration alone cannot answer a question about local uncommitted changes.
 
 <a id="c02"></a>
 
@@ -348,9 +348,9 @@ Recover surrounding imports, signatures or code omitted from a symbol excerpt.
 
 Look for named declarations and narrow ambiguous candidates by location or kind.
 
-**Inputs and scope** — Give a name fragment or descriptive query. Restrict by declaration kind, language or file pattern when the project contains namesakes.
+**Inputs and scope** — Give a name fragment or descriptive query. Restrict by declaration kind, language, decorator or file pattern when the project contains namesakes.
 
-**How to read the result** — The specification describes BM25 text relevance over declaration information. Optional centrality favors influential matches. A combined order uses both. Fuzzy recovery uses character triples and edit distance. Semantic ranking requires a provider and can blend with lexical results or replace them. The documented default uses lexical ranking with fuzzy and semantic modes off. The guide to the contract describes a 200-character limit on standard signatures.
+**How to read the result** — The specification describes BM25 text relevance over declaration information. Optional centrality favors influential matches. A combined order uses both. Fuzzy recovery uses character triples and edit distance. Semantic ranking requires a provider and can blend with lexical results or replace them. The documented default uses lexical ranking with fuzzy and semantic modes off. The specification caps standard signatures at 200 characters. For empty or weak results, the guide describes additional evidence about the unsuccessful search.
 
 **Observed** — Partial and mixed-case searches found duplicate declarations. [Publisher · User guide · L709](https://github.com/jgravelle/jcodemunch-mcp/blob/b7fba3774bfae290f34534c1df118239262c84a6/USER_GUIDE.md?plain=1#L709) · [Technical specification · L391](https://github.com/jgravelle/jcodemunch-mcp/blob/b7fba3774bfae290f34534c1df118239262c84a6/SPEC.md?plain=1#L391)
 
@@ -362,7 +362,7 @@ Look for named declarations and narrow ambiguous candidates by location or kind.
 
 Locate strings, comments and other occurrences that have no declaration of their own.
 
-**Inputs and scope** — Choose indexed text, a literal or supported pattern and the desired path scope. Set a result limit and surrounding lines according to the question.
+**Inputs and scope** — Choose indexed text, a literal or regular expression and the desired path scope. Set a result limit and surrounding lines according to the question.
 
 **How to read the result** — Matches are grouped under files with locations and optional context. One file can contain many hits. A capped page can contain fewer displayed matches than the reported total. Strings and comments are eligible.
 
@@ -586,7 +586,7 @@ Choose known symbols and request their supporting context together.
 
 **Inputs and scope** — Start with known declarations and decide how much room to give their source and imported context.
 
-**How to read the result** — The publisher describes a budget report identifying included and excluded items. Selection can favor frequently imported material, reserve the primary item first or use signatures alone. The same selection can therefore yield different evidence.
+**How to read the result** — The specification describes combining source with imports, deduplicating dependencies and optionally including callers. The optional budget report identifies included and excluded items. Selection can favor frequently imported material, reserve the primary item first or use signatures alone. The same selection can therefore yield different evidence.
 
 **Observed** — A bundle for one selected symbol contained the domestic price. [Publisher · User guide · L701](https://github.com/jgravelle/jcodemunch-mcp/blob/b7fba3774bfae290f34534c1df118239262c84a6/USER_GUIDE.md?plain=1#L701) · [Technical specification · L342](https://github.com/jgravelle/jcodemunch-mcp/blob/b7fba3774bfae290f34534c1df118239262c84a6/SPEC.md?plain=1#L342)
 
@@ -898,7 +898,7 @@ Identify which dimensions changed between two assessments and which cannot be co
 
 **Inputs and scope** — Supply the component measurements from two project health reports in chronological order.
 
-**How to read the result** — This compares supplied reports without rescanning the project. Individual dimensions can move in opposite directions while the composite appears stable. A change of grade requires grades on both sides.
+**How to read the result** — This compares supplied reports without rescanning the project. Individual dimensions can move in opposite directions while the composite appears stable. A change of grade requires grades on both sides. The release note lists improvements and regressions only for movements exceeding three points. A smaller difference can still appear in the individual measurements.
 
 **Observed** — Comparing a health report with itself supplied per-dimension changes. [Publisher · Release notes · L33123](https://github.com/jgravelle/jcodemunch-mcp/blob/b7fba3774bfae290f34534c1df118239262c84a6/CHANGELOG.md?plain=1#L33123)
 
@@ -1298,9 +1298,9 @@ Inspect the amount of work performed and the service’s own usage estimates.
 
 Break response times down by operation to decide where to investigate latency.
 
-**Inputs and scope** — Choose an observation period with repeated operations, separating successful, failed and cold requests when possible.
+**Inputs and scope** — The default period is the current session. Longer windows require recorded telemetry. Restrict the report to one operation or compare the slowest operations, with 20 entries by default.
 
-**How to read the result** — Per-operation reports distinguish median latency, slow-tail latency, worst cases, errors and cache outcomes. A fast aggregate can hide an expensive action or frequent early failures.
+**How to read the result** — The slowest list uses the 95th percentile. Per-operation reports distinguish median latency, slow-tail latency, worst cases, errors and cache outcomes. A fast aggregate can hide an expensive action or frequent early failures.
 
 **Observed** — Performance reporting separated operations and their observed timings. [Publisher · User guide · L753](https://github.com/jgravelle/jcodemunch-mcp/blob/b7fba3774bfae290f34534c1df118239262c84a6/USER_GUIDE.md?plain=1#L753) · [Technical specification · L702](https://github.com/jgravelle/jcodemunch-mcp/blob/b7fba3774bfae290f34534c1df118239262c84a6/SPEC.md?plain=1#L702)
 
