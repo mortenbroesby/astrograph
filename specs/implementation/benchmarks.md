@@ -2,6 +2,49 @@
 
 Run the baseline before choosing a parser, storage engine or model. Maintain two suites. A deterministic replay measures retrieval against labeled source evidence. A client study first asks Codex CLI to answer the labeled questions with citations. A hit in the replay is useful even when the client study shows the agent could not turn it into an answer.
 
+## When is a behavior verified?
+
+Use this checklist for directed comparisons where a developer needs evidence
+about a tool's behavior. See the [edited-source example](../../benchmarks/comparators/parcel-refresh.md)
+for a runnable check and the distinction between indexed and current source.
+
+1. **State the claim before the run.** Name the developer action, checkout,
+   required facts, allowed alternatives, refusals, recovery steps and budget.
+   Write down a plausible result that would overturn the recommendation.
+2. **Separate observation from implementation.** Follow the
+   [clean-room rules](../../.agents/instructions/clean-room.md). Pin the public
+   reference and installed version separately. Record fixture rights and limit
+   actual tool access. Keep raw captures private. Hand off only the conditions,
+   observable behavior, unknowns and independently written requirements.
+3. **Establish truth independently.** Label source bytes, coordinates, owners
+   and exclusions before grading. Bind each result to its checkout and edit.
+   A tool's confidence or freshness label is itself an observation.
+4. **Control the sequence.** Start isolated. Record requests, complete replies,
+   failures, preparation, waits and follow-ups through the first correct answer.
+   Change one condition at a time. Separate ordinary use from forced recovery.
+5. **Try to fool the check.** Accept a known correct answer and valid alternatives.
+   Reject a plausible decoy, stale bytes, wrong checkout and shifted span.
+   Missing required evidence stays unverified. A false pass invalidates the check.
+6. **Repeat and review.** For a deterministic pilot repeat each condition in
+   at least two fresh environments. Retain failures. Have a second reader check
+   the labels, sequence and counterexamples. Resolve contradictions or narrow
+   the claim. Use unseen cases before generalizing.
+7. **Record three verdicts.** Can a reviewer confirm the observation? Did the
+   developer get every required fact within budget? Does Astrograph need a
+   change? A reproducible stale result can pass the first and fail the second.
+   Adopt only for a demonstrated gap or measured saving at equal quality.
+   Otherwise retain or name the missing test. A product fix still needs a
+   public regression, independent review, exact-head CI and installed replay
+   after integration.
+
+This adapts the separation of hypotheses, findings and open questions in
+[Craft Anything's investigation tools](https://github.com/storytold/craft-anything/blob/d7eb8884efb6ffda552cbd171697ef12753a65de/docs/tools.md).
+Its [tool restrictions](https://github.com/storytold/craft-anything/blob/d7eb8884efb6ffda552cbd171697ef12753a65de/README.md#clean-room-or-deep)
+do not establish the permissions of the surrounding session. Its
+[validation report](https://github.com/storytold/craft-anything/blob/d7eb8884efb6ffda552cbd171697ef12753a65de/docs/STATUS.md#L974-L995)
+allows readiness with outstanding comparisons. Here an unresolved required
+fact blocks the corresponding claim.
+
 ## Version the questions and answers
 
 Start with a tiny hand-verifiable TypeScript fixture and the original Astrograph checkout pinned at 2da8774. Add an unrelated permissively licensed repository before tuning ranking. Record corpus commit, local edit patch, prompt, acceptable paths and byte ranges, alternative valid evidence sets, expected answer facts and reasons to abstain. Review labels manually against source. Split tuning and held-out tasks by repository or feature before running comparisons.
