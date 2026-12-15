@@ -93,3 +93,23 @@ For the third case repeat the second with the exact line in `provider.ts` duplic
 | With ambiguous provider | 47 | 47 | 94 | 44 | 5 | 3 |
 
 Two runs agreed and matched uninstrumented CLI JSON. Require unchanged results including both exact routes and complete, partial, partial coverage respectively. Require zero binding passes for the 40 unused files and fewer disconnected passes overall. Allow at most one binding pass per path and no additional reads or module lookups. Search once for each destination, including ambiguous results. Expect two searches on the connected case and three on each extended case. Retain the checked source for publication and discard cached proof after each request. These counts describe the fixtures only.
+
+## Relationship controls
+
+Baseline observed on `fe6bb56ef71577e5ba9d6a7f0c51915a5ce44eac` with the unchanged story 3 executable. Use UTF-8 with a final newline, LF except for CRLF in `use.ts`. Create both linked checkouts with identical bytes.
+
+| Path | Lines in order |
+| --- | --- |
+| `target.ts` | `export function chosen() { return loop() }` then `function loop() { return chosen() }` |
+| `decoy1.ts` | `export function chosen() { return 7 }` |
+| `other.ts` | `import { chosen as run } from './decoy1'` then `function wrong() { run() }` |
+| `use.ts` | `// café 梨`, `import { chosen as run } from './target'`, `export function direct() { run() }`, `export function callback() { schedule(run) }`, `const alias = run`, `export function via() { alias() }`, `export function shadow(run: () => void) { run() }` |
+
+For `target.ts::chosen#function`, check the following half-open byte ranges, paths and source excerpts. Compare direct callees and references on CLI and persistent MCP. Incoming hierarchy is MCP-only.
+
+- Incoming calls in order are `loop` calling `chosen()` in target [68, 76), then `direct` calling `run()` in use [83, 88) and `via` calling `alias()` in use [181, 188).
+- References are the local identifier at [68, 74) and imported identifiers in use at [83, 86), [130, 133) and [152, 155). The latter two are a callback argument and alias initializer. The alias invocation is a call through the binding.
+- Direct callees of direct and via resolve to target [7, 42). The callback and shadow functions have unresolved call expressions [121, 134) and [234, 239), respectively. The cycle from chosen to loop at [34, 40) reaches [43, 78) and returns to chosen at [68, 76).
+- Retarget just the left use import to `./decoy1`. Only the local incoming call and local reference remain for chosen. Both imported calls now resolve to the peer. Keep the right checkout unchanged.
+
+Callers and callees report supported-subset coverage with skipped paths separately and partial coverage for stopped scans. Unresolved callee sites retain their own status. References also mark omissions, skipped files, unrepresentable paths and unresolved imports partial. Impact preserves verified whole routes with explicit gaps. A source change during verification requires a retry.
