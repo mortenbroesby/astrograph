@@ -8,6 +8,7 @@
 
 | I want to… | Start here |
 | --- | --- |
+| Find a missing implementation or distinguish tied names | [Area 3 · ranking and ambiguity](ranking.md) |
 | Recover a moved method or reject an old selection | [Area 2 · identity and relocation](identity.md) |
 | Recover the current method after a save, restart or timestamp-preserving edit | [Area 1 results and roadmap · 1.108.542](indexing.md) |
 | Check real-project references, calls and callback misses | [Frontend Lab comparison](frontend-lab.md) |
@@ -41,11 +42,11 @@ For instance, [call traversal](functionality.md#c48) distinguishes direct caller
 
 Use the [ordered investigations](../../openspec/changes/qualify-jcodemunch-parity/tasks.md) and their [decision rules](../../openspec/changes/qualify-jcodemunch-parity/design.md) for [backlog #174](../../engineering/backlog/174.md). These examples are development inputs. They do not establish parity, a lead or a release commitment.
 
-| Investigation | Reuse | Still needs independent evidence |
+| Investigation | Reuse | Evidence or remaining question |
 | --- | --- | --- |
-| 1. Indexing and invalidation | [S5](scenarios.md#s5) | Delayed reads, restart alone and separate recovery histories |
-| 2. Symbol identity and relocation | [S2](scenarios.md#s2), [S5](scenarios.md#s5) | Copies and a decoy at the old location |
-| 3. Search ranking and ambiguity | [S1](scenarios.md#s1), [S2](scenarios.md#s2) | Frozen queries, unseen repositories and valid alternatives |
+| 1. Indexing and invalidation | [S5](scenarios.md#s5) | [Refresh histories](indexing.md) |
+| 2. Symbol identity and relocation | [S2](scenarios.md#s2), [S5](scenarios.md#s5) | [Copies and decoys](identity.md) |
+| 3. Search ranking and ambiguity | [S1](scenarios.md#s1), [S2](scenarios.md#s2) | [Ranked evidence and alternatives](ranking.md) |
 | 4. Context selection and budgets | [N4](scenarios.md#n4) | Equal budgets and the cost of follow-up reads |
 | 5. Relationship verification | [S3](scenarios.md#s3) | Retargeting, unknown targets and independent checks of each edge |
 | 6. Language extensibility | [N2](scenarios.md#n2) | Original language registration and maintenance effort |

@@ -19,8 +19,12 @@
 
 ## 3. Search ranking and ambiguity
 
-- [ ] 3.1 Pin matched queries, valid alternatives and genuinely ambiguous cases. Separate development and unseen repositories before tuning.
-- [ ] 3.2 Grade ranks one, three and five, required excerpts and ambiguity. Reject a correct path with the wrong declaration. Record misses and verdict.
+- [x] 3.1 Pin matched queries, valid alternatives and genuinely ambiguous cases. Separate development and unseen repositories before tuning.
+- [x] 3.2 Grade ranks one, three and five, required excerpts and ambiguity. Reject a correct path with the wrong declaration. Record misses and verdict.
+
+[Area 3 findings](../../../comparisons/jcodemunch/ranking.md) ·
+[Measured attempts](../../../comparisons/jcodemunch/ranking-attempts.md) ·
+[Search roadmap](../../../engineering/backlog/174.md#search-roadmap)
 
 ## 4. Context selection and response budgets
 
