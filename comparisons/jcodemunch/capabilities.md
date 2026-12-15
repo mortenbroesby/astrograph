@@ -42,9 +42,9 @@ The [earlier evidence record](studies.md) includes historical decisions and thei
 | --- | --- | --- |
 | <a id="c21"></a>[C21 · Project survey](functionality.md#c21) | [Documented](../../docs/cli.md) | A root outline can locate declarations. Language distributions and centrality rankings remain unassessed. |
 | <a id="c14"></a>[C14 · Tree browsing](functionality.md#c14) | [Earlier study](studies.md#source) | The layout view lists immediate files and subtrees. A declaration outline addresses a different question. |
-| <a id="c15"></a>[C15 · File outline](functionality.md#c15) | [Replay](assessment.md) | The Vue outline was unsupported. A range read still answered the implementation question. [Earlier evidence](studies.md#source) |
+| <a id="c15"></a>[C15 · File outline](functionality.md#c15) | [Replay](assessment.md) | The Vue outline was unsupported. [Shared suffixes and Vue recovery on 1.108.543](languages.md). A range read still answered the implementation question. [Earlier evidence](studies.md#source) |
 | <a id="c74"></a>[C74 · Project map](functionality.md#c74) | [Documented](../../docs/cli.md) | A directory outline provides orientation. Ranking the whole project within a token allowance remains unassessed. |
-| <a id="c16"></a>[C16 · Selected source](functionality.md#c16) | [Replay](assessment.md) | Small TypeScript, Python and Rust bodies were recoverable. See [retained selections and owner swaps](identity.md) on 1.108.542. See [1.108.543 citation costs and invisible eviction](budgets.md). Modifier boundaries remain separate. [Earlier evidence](studies.md#source) |
+| <a id="c16"></a>[C16 · Selected source](functionality.md#c16) | [Replay](assessment.md) | Small TypeScript, Python and Rust bodies were recoverable. See [retained selections and owner swaps](identity.md) on 1.108.542. See [1.108.543 citation costs and invisible eviction](budgets.md). See [Zig visibility and Rust trait boundaries](languages.md#results-by-action). [Earlier evidence](studies.md#source) |
 | <a id="c17"></a>[C17 · Line reading](functionality.md#c17) | [Replay](assessment.md) | Range reads recovered the overload contract and Vue implementation. Verify current coordinates after movement. [Exact fit and refusal](budgets.md#challenge-the-route). [Earlier evidence](studies.md#source) |
 
 ## Search and filtering

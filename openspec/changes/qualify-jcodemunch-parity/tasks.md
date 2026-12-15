@@ -44,8 +44,11 @@
 
 ## 6. Language registration and extensibility
 
-- [ ] 6.1 Freeze a shared-language operation matrix and a test-only contributor exercise. Identify which public extension steps are genuinely comparable.
-- [ ] 6.2 Check ownership, exact and outline differences, unsupported states, unaffected languages, offline grammar evidence and rollback. Record public outcomes separately from observed contributor effort.
+- [x] 6.1 Freeze a shared-language operation matrix and a test-only contributor exercise. Identify which public extension steps are genuinely comparable.
+- [x] 6.2 Check ownership, exact and outline differences, unsupported states, unaffected languages, offline grammar evidence and rollback. Record public outcomes separately from observed contributor effort.
+
+[Area 6 findings and replay](../../../comparisons/jcodemunch/languages.md) ·
+[Language roadmap](../../../engineering/backlog/174.md#language-roadmap)
 
 ## 7. Review and close
 

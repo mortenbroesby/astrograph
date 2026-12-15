@@ -17,6 +17,13 @@ All rows support file and directory outlines, exact search and named-file lookup
 
 Plain text search and line reads remain available independently. A shared spelling establishes no call, import or cross-language edge. A parse error, unavailable registration or exhausted walk can leave coverage incomplete. A filtered search with partial coverage cannot establish absence. Repair the input, narrow the request or use a scoped range for a large declaration. A complete miss may still offer an unfiltered retry. Go remains parked. Java is outside product scope.
 
+An empty selection list with complete coverage can mean no file was
+eligible for declaration search. For a known file, try
+`astrograph outline-file fare.java` to check support. To recover the
+first three lines of a text file, use
+`astrograph read-source fare.java 1 3 --include fare.java`.
+An explicit include can make text readable without enabling a grammar.
+
 ## Adding a language
 
 1. Pin the grammar and lockfile. Check its licence, notices, generated sources, scanner, ABI and supported builds against the linked runtime. Use the published node schema and original labelled fixtures.
@@ -25,6 +32,12 @@ Plain text search and line reads remain available independently. A shared spelli
 4. Exercise both adapters with independent UTF-8 and CRLF labels. Include same-name owners, excluded and malformed inputs, a bounded miss, a stale selection and a sibling checkout. Run [the Rust checks](development.md), install with `cargo install --path . --locked --offline --root "$prefix"` using a prepared dependency cache, and supply the resulting binary as `ASTROGRAPH_BINARY` to the [Zig](../tests/test_zig_declarations.py) and [Rust](../tests/test_rust_declarations.py) suites. Repeat with the new cases. Verify cold, prepared, edited and rolled-back reads.
 
 An independent contributor tried Java privately on revision `061521c120c17b33688e83194bc7da62037a630e` with tree-sitter-java 0.23.5. The change touched the manifest and lock, dialect, catalogue, module registration, two language rule files and a fixture. The existing walker, storage and adapters handled direct methods and stale selections. A negative case exposed a limit. The grammar accepted a method outside a class and the named rule emitted it with no owner. Require a member-only guard before considering that scope. No Java files or feature shipped.
+
+Check language-specific membership even after a successful parse.
+In the [constructor exercise](../comparisons/jcodemunch/languages.md#contributor-exercise)
+the parser accepted a constructor named Deck inside Cabin. A parent alone
+would have admitted it. Test the wrong owner, missing owner and two
+legitimate overloads before exposing a new member form.
 
 ## Upgrade and rollback
 
