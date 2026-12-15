@@ -8395,5 +8395,74 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "prioritize-impact-frontier",
+    "status": "approved",
+    "depends_on": [
+      "defer-call-free-impact-analysis"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Verified caller evidence under #458",
+      "observed_gap": "On #760 the 604-file control loses both caller routes when unrelated calls sort first.",
+      "developer_benefit": "Inspect supported upstream callers even if unrelated work exhausts the request.",
+      "priority": "P1 story 2 of structural traversal under #735."
+    },
+    "goal": "Deliver targeted traversal for find-call-impact only. Prioritize a checked reverse candidate frontier before disconnected calls. Verify routes with the existing live analyzer and preserve truthful partial coverage.",
+    "acceptance": [
+      {
+        "id": "frontier",
+        "criterion": "Implement story 2 per design.md Targeted traversal acceptance. Derive a bounded request-local reverse candidate index from checked syntax. Schedule target-connected candidates by depth, including renamed imports, named forwarding and the upstream caller lacking the target spelling. Distinguish unrelated imports. Charge additional work without increasing caps. Preserve order, identity, snapshots, unresolved accounting, package and config validation, cycles, and behavior of other queries."
+      },
+      {
+        "id": "proof",
+        "criterion": "Add routine Rust and CLI/MCP checks for targeting versus unrelated imports, depth, deterministic routes, negative same-name decoys and genuine partial reporting. Preserve workspace package, alias, ambiguity, freshness and story 1 tests. Inspect exact-head hosted rust and verify logs and the candidate diff."
+      },
+      {
+        "id": "mixed",
+        "criterion": "Extend rust/tests/call_impact_pressure.py with the exact 604-file mixed control, both prefixes and forward/reverse creation. Require exact whole direct and two-hop routes at respective depths through CLI and persistent MCP. Check independent source byte labels, honest partial reasons on exhaustion, unlimited completion and reset. Keep all earlier controls with valid exhaustion assertions. Independently replay immutable candidate inputs before merge."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "frontier": "candidate",
+        "proof": "candidate",
+        "mixed": "candidate"
+      },
+      "action": {
+        "step": "Inspect git diff against integration base and controller-matched rust and verify job logs. Check target/replay-review/result.json against candidate and release binary digest, verify prepared inputs and run python3 -B target/replay-review/mixed_readonly.py.",
+        "expected": "Both prefixes retain the exact routes at both depths. Remaining incomplete work has truthful coverage."
+      },
+      "counterexample": {
+        "step": "Inspect disconnected import scheduling and decoy controls. Check the prepared replay rejects a missing second hop or a wrong destination and compare default with an unlimited retry.",
+        "expected": "No decoy route, missing evidence fails, no silent claim of complete coverage on exhaustion."
+      }
+    },
+    "specs": [
+      "openspec/changes/build-structural-call-traversal/tasks.md",
+      "openspec/changes/build-structural-call-traversal/design.md",
+      "openspec/changes/build-structural-call-traversal/specs/verified-call-impact/spec.md",
+      "openspec/changes/build-structural-call-traversal/specs/relationship-traversal/spec.md",
+      "openspec/specs/verified-call-impact/spec.md"
+    ],
+    "merged_replay": {
+      "checklist": "openspec/changes/build-structural-call-traversal/tasks.md",
+      "section": "targeted-replay"
+    },
+    "write_roots": [
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/analysis.rs",
+      "src/call_hierarchy/structure.rs",
+      "src/call_hierarchy/reexports.rs",
+      "src/verified_call_path.rs",
+      "src/call_impact.rs",
+      "src/call_impact/frontier.rs",
+      "src/change_impact.rs",
+      "tests/test_verified_call_impact.py",
+      "rust/tests/call_impact_pressure.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
