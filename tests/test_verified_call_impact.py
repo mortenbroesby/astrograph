@@ -41,6 +41,35 @@ class VerifiedCallImpactTests(unittest.TestCase):
                 self.assertGreater(value['unresolved_relationships'], 0)
                 (self.left / importer).unlink()
 
+    def test_disconnected_imports_and_repeated_destinations_follow_edits(self):
+        target = 'target.ts::target#function'
+        (self.left / 'target.ts').write_text('export function target() {}\n')
+        (self.left / 'caller.ts').write_text(
+            "import { target } from './target'\nexport function caller() { target() }\n")
+        provider = self.left / 'provider.ts'
+        helper = 'export function helper() {}\n'
+        provider.write_text(helper)
+        (self.left / 'use.ts').write_text(
+            "import { helper } from './provider'\nfunction work() { helper(); helper() }\n")
+        unused = self.left / 'unused.ts'
+        with Stdio(self.binary, self.left) as server:
+            complete = self.impact(server, self.left, target)
+            self.assertEqual(complete['coverage'], 'supported_subset')
+            self.assertEqual([r['caller_id'] for r in complete['callers']], ['caller.ts::caller#function'])
+            # A provider with its own unused import still needs binding proof.
+            provider.write_text("import { n } from './unused'\n" + helper)
+            unused.write_text("import { target } from './target'\nexport const n = 1\n")
+            self.assertEqual(self.impact(server, self.left, target), complete)
+            for declarations, module, count in (
+                    (1, 'missing', 1), (2, 'missing', 3), (2, 'provider', 2), (1, 'provider', 0)):
+                with self.subTest(declarations=declarations, module=module):
+                    provider.write_text(helper * declarations)
+                    unused.write_text(f"import {{ helper }} from './{module}'\nexport const n = 1\n")
+                    value = self.impact(server, self.left, target)
+                    self.assertEqual(value['callers'], complete['callers'])
+                    self.assertEqual(value['coverage'], 'partial' if count else 'supported_subset')
+                    self.assertEqual(value['unresolved_relationships'], count)
+
     def test_call_free_discovery_keeps_unsupported_sources_partial(self):
         target = 'target.js::target#function'
         (self.left / 'target.js').write_text('function target() {}\nfunction caller() { target() }\n')

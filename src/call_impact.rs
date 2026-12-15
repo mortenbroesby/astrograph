@@ -134,9 +134,24 @@ struct ReverseIndex {
     unresolved: usize,
 }
 
-fn reverse_index(
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+enum Selector {
+    Local(Span),
+    Export(String),
+}
+
+// The checkout is fixed for one request. Forwarding can change an edge's
+// destination, so key by the resolved module and selector, never by the edge.
+type Destinations = BTreeMap<(Rc<Path>, Selector), Option<Span>>;
+
+fn reverse_index(query: &Query<'_>, allows: impl FnMut(&Path, &Target) -> bool) -> ReverseIndex {
+    index_with_destinations(query, allows, &mut Destinations::new())
+}
+
+fn index_with_destinations(
     query: &Query<'_>,
     mut allows: impl FnMut(&Path, &Target) -> bool,
+    destinations: &mut Destinations,
 ) -> ReverseIndex {
     let mut incoming: BTreeMap<Key, Vec<Incoming>> = BTreeMap::new();
     let mut unresolved = 0;
@@ -155,15 +170,32 @@ fn reverse_index(
                 unresolved += 1;
                 continue;
             };
-            let mut matches = destination.functions.iter().filter(|f| {
-                f.supported
-                    && if let Some(span) = target.declaration {
-                        f.span == span
-                    } else {
-                        f.exported && f.has_name(&destination.source, &target.name)
+            // Deferred providers may still be materialized before the final
+            // pass. Only a checked snapshot can supply a stable negative.
+            if destination.deferred {
+                unresolved += 1;
+                continue;
+            }
+            let selector = target
+                .declaration
+                .map_or_else(|| Selector::Export(target.name.clone()), Selector::Local);
+            let resolved = destinations
+                .entry((Rc::clone(&target.path), selector))
+                .or_insert_with(|| {
+                    let mut matches = destination.functions.iter().filter(|f| {
+                        f.supported
+                            && if let Some(span) = target.declaration {
+                                f.span == span
+                            } else {
+                                f.exported && f.has_name(&destination.source, &target.name)
+                            }
+                    });
+                    match (matches.next(), matches.next()) {
+                        (Some(function), None) => Some(function.span),
+                        _ => None,
                     }
-            });
-            let (Some(function), None) = (matches.next(), matches.next()) else {
+                });
+            let Some(span) = *resolved else {
                 unresolved += 1;
                 continue;
             };
@@ -177,8 +209,8 @@ fn reverse_index(
             }
             let key = Key {
                 path: target.path.as_ref().to_owned(),
-                start: function.span.start,
-                end: function.span.end,
+                start: span.start,
+                end: span.end,
             };
             incoming.entry(key).or_default().push(Incoming {
                 caller: Key {
@@ -306,6 +338,7 @@ fn materialize_destinations(query: &mut Query<'_>) {
 // The scan identifies possible bindings. Spend the shared configuration budget
 // only on incoming edges that could be traversed, before accepting their callers.
 fn validated_routes(query: &mut Query<'_>, selected: &Key, depth: usize) -> ReverseIndex {
+    let mut destinations = Destinations::new();
     let mut candidates = frontier::Candidates::discover(query);
     let mut frontier = BTreeSet::from([selected.clone()]);
     for level in 0..depth {
@@ -317,7 +350,7 @@ fn validated_routes(query: &mut Query<'_>, selected: &Key, depth: usize) -> Reve
         if level + 1 == depth {
             break;
         }
-        let incoming = reverse_index(query, |_, _| true).incoming;
+        let incoming = index_with_destinations(query, |_, _| true, &mut destinations).incoming;
         frontier = frontier
             .iter()
             .flat_map(|key| incoming.get(key).into_iter().flatten())
@@ -329,8 +362,7 @@ fn validated_routes(query: &mut Query<'_>, selected: &Key, depth: usize) -> Reve
         }
     }
     candidates.finish(query);
-    materialize_destinations(query);
-    let mut index = reverse_index(query, |_, _| true);
+    let mut index = index_with_destinations(query, |_, _| true, &mut destinations);
     let mut seen = BTreeSet::from([selected.clone()]);
     let mut queue = VecDeque::from([(selected.clone(), 0)]);
     while let Some((key, level)) = queue.pop_front() {

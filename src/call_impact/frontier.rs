@@ -20,6 +20,7 @@ pub(super) struct Candidates {
     packages: Vec<Hint>,
     package_statements: usize,
     pending: BTreeSet<usize>,
+    accounting: BTreeSet<usize>,
 }
 
 impl Candidates {
@@ -29,6 +30,7 @@ impl Candidates {
             packages: Vec::new(),
             package_statements: 0,
             pending: BTreeSet::new(),
+            accounting: BTreeSet::new(),
         }
     }
 
@@ -82,6 +84,7 @@ impl Candidates {
         };
         let root = tree.root_node();
         let mut needs_proof = root.has_error();
+        let mut has_imports = false;
         let mut statements = Vec::new();
         for node in nodes(root).filter(|n| n.is_named() && !n.is_extra()) {
             budget.visit(1)?;
@@ -99,7 +102,11 @@ impl Candidates {
                 "export_statement" if node.child_by_field_name("source").is_some() => true,
                 _ => continue,
             };
-            needs_proof = true;
+            if forwarding {
+                needs_proof = true;
+            } else {
+                has_imports = true;
+            }
             statements.push((node, forwarding));
         }
         for (node, forwarding) in statements {
@@ -180,6 +187,8 @@ impl Candidates {
         }
         if needs_proof {
             self.pending.insert(id);
+        } else if has_imports && !selected {
+            self.accounting.insert(id);
         }
         Ok(true)
     }
@@ -254,7 +263,7 @@ impl Candidates {
                 break;
             }
             if self.pending.remove(&id) {
-                analyze(query, id);
+                analyze(query, id, ImportMode::Impact);
             }
         }
         Ok(())
@@ -266,7 +275,18 @@ impl Candidates {
             if query.budget.stopped.is_some() {
                 break;
             }
-            analyze(query, id);
+            analyze(query, id, ImportMode::Impact);
+        }
+        // A call-free importer can itself provide a declaration. Resolve those
+        // providers first, then validate imports only in the remaining files.
+        materialize_destinations(query);
+        for id in self.accounting {
+            if query.budget.stopped.is_some() {
+                break;
+            }
+            if query.files[&query.paths[id]].deferred {
+                analyze(query, id, ImportMode::ImpactAccounting);
+            }
         }
     }
 }
@@ -287,10 +307,10 @@ fn matches_name(hint: &Hint, source: &str, wanted: &BTreeSet<&str>) -> bool {
         .is_some_and(|name| wanted.contains(name.as_ref()))
 }
 
-fn analyze(query: &mut Query<'_>, id: usize) {
+fn analyze(query: &mut Query<'_>, id: usize, imports: ImportMode) {
     let path = query.paths[id].clone();
     let source = query.files[&path].source.clone();
-    query.analyze_source(&path, source, ImportMode::Impact);
+    query.analyze_source(&path, source, imports);
 }
 
 #[cfg(test)]

@@ -188,6 +188,8 @@ pub(super) enum ImportMode {
     Live,
     // These are candidates only. Validate importer configuration before traversal.
     Impact,
+    // No calls or requested declarations remain. Still validate imports.
+    ImpactAccounting,
     Snapshot,
 }
 
@@ -201,12 +203,16 @@ struct SourceFile<'a> {
     imports: ImportMode,
 }
 
+struct ImportBindings<'a, 'tree, 'src> {
+    index: &'a BindingIndex<'tree, 'src>,
+    written: &'a HashSet<usize>,
+    bindings: &'a mut HashMap<usize, Rc<Target>>,
+}
+
 fn add_import(
     node: Node<'_>,
     file: &SourceFile<'_>,
-    index: &BindingIndex<'_, '_>,
-    written: &HashSet<usize>,
-    bindings: &mut HashMap<usize, Rc<Target>>,
+    output: Option<ImportBindings<'_, '_, '_>>,
     budget: &mut ScanBudget,
 ) -> Result<bool, &'static str> {
     if token(node, "type") {
@@ -237,7 +243,7 @@ fn add_import(
             binding
                 .child_by_field_name("name")
                 .filter(|name| workspace_import || name.kind() == "identifier")
-                .and_then(|name| index.name(name))
+                .and_then(|name| file.source.get(name.byte_range()).and_then(identifier_name))
                 .map_or(workspace_import, |name| {
                     name != selected
                         && (workspace_import
@@ -302,6 +308,14 @@ fn add_import(
             budget.visit(package.manifest_source.len())?;
         }
         (destination, package)
+    };
+    let Some(ImportBindings {
+        index,
+        written,
+        bindings,
+    }) = output
+    else {
+        return Ok(true);
     };
     let destination: Rc<Path> = Rc::from(destination);
     for binding in named {
@@ -606,20 +620,19 @@ pub(super) fn analyze(
         .filter(|node| node.is_named() && !node.is_extra())
         .collect();
     budget.visit(tree_nodes.len())?;
-    let index = BindingIndex::new(&tree_nodes, &source);
-    if tree_nodes.iter().any(|&node| dynamic_scope(node, &source)) {
-        return Ok(None);
+    let accounting = imports == ImportMode::ImpactAccounting;
+    let imports = if accounting {
+        ImportMode::Impact
+    } else {
+        imports
+    };
+    let mut needs_bindings = !accounting || root_node.has_error();
+    for &node in &tree_nodes {
+        if dynamic_scope(node, &source) {
+            return Ok(None);
+        }
+        needs_bindings |= node.kind() == "call_expression";
     }
-    budget.visit(tree_nodes.len())?;
-    let written = writes(&tree_nodes, &index, budget)?;
-    let module = dialect.is_module()
-        || (!dialect.is_commonjs()
-            && root_node
-                .named_children(&mut root_node.walk())
-                .any(|node| matches!(node.kind(), "import_statement" | "export_statement")));
-    let strict = module || has_directive(root_node, &source);
-    let mut bindings = HashMap::new();
-    let mut functions = Vec::new();
     let conflicts = if (reference_selection.is_some() || imports == ImportMode::Impact)
         && tree_nodes
             .iter()
@@ -630,7 +643,6 @@ pub(super) fn analyze(
         HashSet::new()
     };
     let mut unresolved_imports = usize::from(!conflicts.is_empty());
-    let file_path: Rc<Path> = Rc::from(path);
     let source_file = SourceFile {
         root,
         path,
@@ -640,6 +652,36 @@ pub(super) fn analyze(
         hops: reference_selection.map(|(_, _, hops)| hops),
         imports,
     };
+    // Import validation and export conflicts affect global coverage even in
+    // call-free modules that no caller needs as a destination.
+    if !needs_bindings {
+        budget.visit(tree_nodes.len())?;
+        for &node in &tree_nodes {
+            if node.kind() == "import_statement" && !add_import(node, &source_file, None, budget)? {
+                unresolved_imports += 1;
+            }
+        }
+        return Ok(Some(File {
+            deferred: false,
+            source,
+            functions: Vec::new(),
+            edges: Vec::new(),
+            references: Vec::new(),
+            unresolved_imports,
+        }));
+    }
+    let file_path: Rc<Path> = Rc::from(path);
+    let index = BindingIndex::new(&tree_nodes, &source);
+    budget.visit(tree_nodes.len())?;
+    let written = writes(&tree_nodes, &index, budget)?;
+    let module = dialect.is_module()
+        || (!dialect.is_commonjs()
+            && root_node
+                .named_children(&mut root_node.walk())
+                .any(|node| matches!(node.kind(), "import_statement" | "export_statement")));
+    let strict = module || has_directive(root_node, &source);
+    let mut bindings = HashMap::new();
+    let mut functions = Vec::new();
     budget.visit(tree_nodes.len())?;
     for &node in &tree_nodes {
         if matches!(
@@ -692,7 +734,16 @@ pub(super) fn analyze(
             });
         }
         if node.kind() == "import_statement"
-            && !add_import(node, &source_file, &index, &written, &mut bindings, budget)?
+            && !add_import(
+                node,
+                &source_file,
+                Some(ImportBindings {
+                    index: &index,
+                    written: &written,
+                    bindings: &mut bindings,
+                }),
+                budget,
+            )?
         {
             unresolved_imports += 1;
         }
@@ -808,4 +859,46 @@ pub(super) fn analyze(
         references,
         unresolved_imports,
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn impact_import_accounting_has_an_exact_visit_bound() {
+        let path = Path::new("unused.ts");
+        let paths = [path.to_owned()];
+        let source = "import { absent } from './missing'; export function value() { return 42; }";
+        let tree =
+            declarations::parse_javascript(source, Dialect::from_path(path).unwrap()).unwrap();
+        let count = nodes(tree.root_node())
+            .filter(|n| n.is_named() && !n.is_extra())
+            .count();
+        let analyze_at = |visits| {
+            let mut budget = ScanBudget {
+                visits: Some(visits),
+                ..ScanBudget::new()
+            };
+            analyze(
+                Path::new("."),
+                path,
+                &paths,
+                source.into(),
+                &mut budget,
+                true,
+                AnalysisOptions {
+                    reference_selection: None,
+                    imports: ImportMode::ImpactAccounting,
+                },
+            )
+        };
+        let limit = 2 * count + paths.len();
+        let file = analyze_at(limit).unwrap().unwrap();
+        assert_eq!(file.unresolved_imports, 1);
+        assert!(file.edges.is_empty() && file.functions.is_empty());
+        assert!(matches!(
+            analyze_at(limit - 1),
+            Err("caller analysis exceeds AST visit budget")
+        ));
+    }
 }
