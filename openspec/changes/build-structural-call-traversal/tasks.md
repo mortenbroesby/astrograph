@@ -37,6 +37,10 @@ As a reviewer, I need a verified route and an honest account of what could not b
 - [ ] 3.2 Resolve each necessary binding and destination once per snapshot. Preserve unsupported import and global unresolved accounting, package proofs, proof bounds and currentness.
 - [ ] 3.3 Test exact and exceeded limits, ambiguous exports, shadowing, stale sources, persistent edits and package retargeting. Require fewer unrelated binding passes with unchanged evidence and publish the merged comparison.
 
+## Resolution replay
+
+- [ ] The #735 resolution owner will rebuild the integrated squash with the same work probes and compare all three resolution controls twice against the frozen baseline. Run `cargo build --release --locked` and `python3 -B rust/tests/call_impact_pressure.py target/release/astrograph` without probes. Record the SHA, before and after counts, route evidence, coverage and independent limits here before story 4.
+
 ## 4 Shared relationship operations
 
 As a refactoring developer, I want consistent source identities across references, callers and callees.

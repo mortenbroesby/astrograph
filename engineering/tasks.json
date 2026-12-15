@@ -451,5 +451,72 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "resolve-impact-on-demand",
+    "status": "approved",
+    "depends_on": [
+      "prioritize-impact-frontier"
+    ],
+    "alignment": {
+      "kind": "product",
+      "milestone": "Verified caller evidence under #458",
+      "observed_gap": "Story 2 still binds disconnected import-only files and rescans the same destination declarations at successive depths.",
+      "developer_benefit": "Spend the bounded search on proving actual calls while retaining unresolved relationships and exact live evidence.",
+      "priority": "P1 story 3 of structural traversal under #735."
+    },
+    "goal": "Deliver story 3 for find-call-impact. Avoid unnecessary binding work and repeated destination searches within one checked snapshot while preserving global unresolved accounting, limits, and live proof.",
+    "acceptance": [
+      {
+        "id": "work",
+        "criterion": "Use the design's resolution controls. Compare two runs of all three cases on both revisions with the same probes. Require no binding passes for the 40 unused modules, fewer disconnected binding passes, at most one binding pass per path, one declaration search per materialized destination identity (including negative results), no extra source reads or module lookups and unchanged exact JSON."
+      },
+      {
+        "id": "proof",
+        "criterion": "Avoid binding work for call-free disconnected imports while preserving import and conflict accounting. Keep required providers, calls, configuration, package and source revalidation, proof limits, order and all independent budgets. Keep all reuse local to the request and do not change the behavior of other operations."
+      },
+      {
+        "id": "tests",
+        "criterion": "Add focused regressions including a work bound, repeated calls to an ambiguous provider and persistent edits. Check exact and exceeded limits, ambiguous and shadowed names, unsupported imports, stale sources and package retargeting through new or existing tests. Inspect matched hosted verify and rust logs and replay the default CLI and persistent MCP controls on the candidate."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "work": "candidate",
+        "proof": "candidate",
+        "tests": "candidate"
+      },
+      "action": {
+        "step": "Inspect git diff and controller-matched verify and rust logs. Run python3 -B target/replay-review/compare.py. Check the prepared release binaries, source probe diff, fixture bytes, hashes and both observations against design.md Resolution controls.",
+        "expected": "Both routes and all unresolved counts match. Repeated observations meet the binding, destination, module and source bounds."
+      },
+      "counterexample": {
+        "step": "Inspect the negative controls for missing imports and ambiguous destinations. Check that the comparator rejects dropped unresolved evidence and repeated binding work.",
+        "expected": "Missing and ambiguous relationships remain visible and invalid observations fail the comparator."
+      }
+    },
+    "specs": [
+      "openspec/changes/build-structural-call-traversal/tasks.md",
+      "openspec/changes/build-structural-call-traversal/design.md",
+      "openspec/changes/build-structural-call-traversal/specs/verified-call-impact/spec.md",
+      "openspec/changes/build-structural-call-traversal/specs/relationship-traversal/spec.md",
+      "openspec/specs/verified-call-impact/spec.md"
+    ],
+    "merged_replay": {
+      "checklist": "openspec/changes/build-structural-call-traversal/tasks.md",
+      "section": "resolution-replay"
+    },
+    "write_roots": [
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/analysis.rs",
+      "src/call_hierarchy/reexports.rs",
+      "src/verified_call_path.rs",
+      "src/call_impact.rs",
+      "src/call_impact/frontier.rs",
+      "tests/test_verified_call_impact.py",
+      "rust/tests/call_impact_pressure.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
