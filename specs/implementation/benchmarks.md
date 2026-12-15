@@ -4,46 +4,67 @@ Run the baseline before choosing a parser, storage engine or model. Maintain two
 
 ## When is a behavior verified?
 
-Use this checklist for directed comparisons where a developer needs evidence
-about a tool's behavior. See the [edited-source example](../../benchmarks/comparators/parcel-refresh.md)
-for a runnable check and the distinction between indexed and current source.
+**Done means a second reader can repeat the check and tell which answer
+the evidence supports.** A repeatable failure can settle the question.
+If a required check is missing, leave the claim open.
 
-1. **State the claim before the run.** Name the developer action, checkout,
-   required facts, allowed alternatives, refusals, recovery steps and budget.
-   Write down a plausible result that would overturn the recommendation.
-2. **Separate observation from implementation.** Follow the
-   [clean-room rules](../../.agents/instructions/clean-room.md). Pin the public
-   reference and installed version separately. Record fixture rights and limit
-   actual tool access. Keep raw captures private. Hand off only the conditions,
-   observable behavior, unknowns and independently written requirements.
-3. **Establish truth independently.** Label source bytes, coordinates, owners
-   and exclusions before grading. Bind each result to its checkout and edit.
-   A tool's confidence or freshness label is itself an observation.
-4. **Control the sequence.** Start isolated. Record requests, complete replies,
-   failures, preparation, waits and follow-ups through the first correct answer.
-   Change one condition at a time. Separate ordinary use from forced recovery.
-5. **Try to fool the check.** Accept a known correct answer and valid alternatives.
-   Reject a plausible decoy, stale bytes, wrong checkout and shifted span.
-   Missing required evidence stays unverified. A false pass invalidates the check.
-6. **Repeat and review.** For a deterministic pilot repeat each condition in
-   at least two fresh environments. Retain failures. Have a second reader check
-   the labels, sequence and counterexamples. Resolve contradictions or narrow
-   the claim. Use unseen cases before generalizing.
-7. **Record three verdicts.** Can a reviewer confirm the observation? Did the
-   developer get every required fact within budget? Does Astrograph need a
-   change? A reproducible stale result can pass the first and fail the second.
-   Adopt only for a demonstrated gap or measured saving at equal quality.
-   Otherwise retain or name the missing test. A product fix still needs a
-   public regression, independent review, exact-head CI and installed replay
-   after integration.
+### Study the question
 
-This adapts the separation of hypotheses, findings and open questions in
-[Craft Anything's investigation tools](https://github.com/storytold/craft-anything/blob/d7eb8884efb6ffda552cbd171697ef12753a65de/docs/tools.md).
-Its [tool restrictions](https://github.com/storytold/craft-anything/blob/d7eb8884efb6ffda552cbd171697ef12753a65de/README.md#clean-room-or-deep)
-do not establish the permissions of the surrounding session. Its
-[validation report](https://github.com/storytold/craft-anything/blob/d7eb8884efb6ffda552cbd171697ef12753a65de/docs/STATUS.md#L974-L995)
-allows readiness with outstanding comparisons. Here an unresolved required
-fact blocks the corresponding claim.
+Read the existing task and handoff first. Pick up where the last run stopped.
+For a new question, write a short brief in that record before running either
+tool. Who needs the answer? What will they do, in which checkout? What
+facts, alternatives and refusals count, and within what budget? List the
+permitted inputs and actions under the [clean-room rules](../../.agents/instructions/clean-room.md).
+Pin the public reference and installed version separately.
+
+Write down a prediction and what would disprove it. For example, “After
+incremental indexing the method matches the edit. The original bytes would
+disprove that, even if the tool reports the result as fresh.”
+
+### Build the check
+
+Label the path, owner, coordinates, exact bytes and exclusions from the
+fixture before looking at either answer. Bind each reply to the checkout
+and edit that produced it. Try a correct answer and the allowed alternatives.
+Then try a same-name decoy, stale bytes, a sibling checkout, a shifted span
+and missing evidence. If a wrong answer passes, fix the check and regrade.
+
+### Check what happened
+
+Start isolated and vary one condition at a time. Keep private records of
+requests, complete replies, failures, preparation, waits and follow-ups to
+the first correct answer. Report ordinary use and forced recovery separately.
+For deterministic pilots run each condition in at least two fresh environments.
+Have a second reader check the labels, sequence and counterexamples.
+Resolve disagreements or narrow the finding. Test unseen cases before
+generalizing.
+
+As evidence arrives, mark each prediction supported, refuted or still open.
+Link every finding to the check that establishes it. Keep explanations you
+haven't tested separate from observations.
+
+### Decide what is done
+
+Answer all three questions in the existing record. The
+[Parcel result](../../benchmarks/comparators/parcel-refresh.md#results-and-decision)
+shows why the answers can differ.
+
+| Question | When can you say yes? | Parcel example |
+| --- | --- | --- |
+| Is the observation verified? | A reviewer reproduced the result and checked the evidence against the independent labels. | Yes. After restoring the timestamp, both incremental runs returned the original method. |
+| Did the developer finish the action? | Every required fact is correct, current and within budget. A safe refusal leaves retrieval incomplete. | No at that step. A separate full rebuild recovered the edit. |
+| Should Astrograph change? | The check exposes a gap in Astrograph or measures a saving at equal quality within agreed limits. | Retain live verification. All checked Astrograph excerpts matched the file. |
+
+Before handing off, mark each step done or blocked with a reason. Give the
+next reader the evidence, what remains unknown, the next check and any
+misleading result to watch for. If the answer is settled, state what would
+reopen it. A product change is complete only after a public regression test,
+independent review, exact-head CI, integration and installed replay.
+
+This adapts [Craft Anything’s investigation and handoff guide](https://github.com/storytold/craft-anything/blob/d7eb8884efb6ffda552cbd171697ef12753a65de/crates/setup/src/skill.md#L41-L57).
+Its [validation report](https://github.com/storytold/craft-anything/blob/d7eb8884efb6ffda552cbd171697ef12753a65de/docs/STATUS.md#L974-L995)
+allows a usable build with outstanding comparisons. For Astrograph, report
+each unverified behavior explicitly even when the build works.
 
 ## Version the questions and answers
 
