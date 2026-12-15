@@ -22,7 +22,9 @@
 
 ## Prepared method replay
 
-- [ ] For [R1](../../../engineering/backlog/174.md#retrieval-roadmap), the #735 indexing owner will run `cargo build --release --locked` and `python3 -B rust/tests/worktrees.py target/release/astrograph WorktreeSearchTests.test_prepared_method_rediscovery -v` on the integrated squash. Record the SHA and verify the edited Envelope method at bytes [37,87) in a warm session and after restart, the unchanged sibling, stale refusal and partial coverage on malformed input. In a disposable test copy substitute the original method for the edited expectation and require failure at the byte comparison. Leave owner swaps and the two-project cost study open.
+- [x] Replayed [#788](https://github.com/mortenbroesby/astrograph/pull/788) at `a99216793099e31894af592a78bd029a0e4f5b3f`. Ran `cargo build --release --locked` and `python3 -B rust/tests/worktrees.py target/release/astrograph WorktreeSearchTests.test_prepared_method_rediscovery -v`. The old selection refused without an excerpt. CLI and MCP returned the edited Envelope method at bytes [37,87) while warm and after restart, and the original in the sibling. Malformed input stayed partial. Two disposable copies substituted the original expectation separately after the save and restart. Both failed at the CLI excerpt comparison.
+- [x] [R4 measured setup and edits on both projects](../../../benchmarks/local-index/prepared-edits.md). Retain preparation once for repeated declaration queries. Leave 1.4 open for owner changes and 1.5 open for the relationship workload. Repeated reads alone do not qualify wider storage.
+
 
 ## Concurrent preparation replay
 
