@@ -1,8 +1,26 @@
 # Independent acceptance cases
 
-Run the fixture commands from [examples](examples/) with Python 3.10+ and a new destination for every trial. Git is needed for linked worktrees and history. No jCodeMunch installation is needed. The observations describe 1.108.501. Grade the tool under development against the user need, even when it takes a different route.
+Use these cases to review proposed behavior. Observations describe jCodeMunch MCP 1.108.501. The checks describe what a developer needs from an independent tool. File names and line numbers refer to the study inputs. No competitor installation is needed.
 
 Record the active revision, fixture, question, required facts, actual evidence, recovery steps and remaining uncertainty. A refusal can be safe yet incomplete. A wrong answer presented as current fails.
+
+## Shared shipping scenario
+
+A developer needs to know which price checkout uses before changing it. The original workspace contained eight files. Unless a case changes the starting state, assume an isolated index, no history, no provider enrichment and no file watcher.
+
+| Input | Ground truth | Why it matters |
+| --- | --- | --- |
+| domestic.ts | The quote function on line 1 returns 17. | Correct destination |
+| international.ts | A different quote function on line 1 returns 41. | Same name and location within another file |
+| checkout.ts | Line 1 imports the domestic function under the local name price. Line 2 calls price. | A text search for quote cannot prove the call by itself. |
+| sub/extra.ts | A nested function is present. | Folder discovery |
+| generated.ts | A generated-code comment precedes the computed declaration on line 2. | A comment does not necessarily exclude a file. |
+| .gitignore and ignore.ts | The rule excludes the file that defines skipped. | Present on disk but absent from search |
+| notes.zzz | An unsupported extension contains plain text. | Distinguishes file eligibility from a missing file |
+
+The decisive evidence is the import, the call and the current body. A reader who can cite only the number has not established which function supplied it. See [the assessment](assessment.md) for existing regression coverage and unresolved questions.
+
+## Case index
 
 - [D1 · A short initial list can hide a much larger catalog](#d1)
 - [D2 · Intent guidance can outperform literal browsing on a particular query](#d2)
@@ -75,7 +93,7 @@ The session report also offered response estimates and operation timing. In a se
 
 ## S1 · Determine scope before interpreting absence
 
-Run `python3 shipping.py shipping base` and index the shipping folder. Check the visible tree against its eight files. Five TypeScript files appeared, including a nested function and a file with a generated-code comment. The discovery summary counted one ignore-rule exclusion and two extension exclusions. It did not bind every exclusion reason to an individual file. Both the ignored TypeScript file and the unknown-extension file failed direct retrieval. A comment alone did not exclude generated.ts in this trial. No broad claim about generated code follows.
+Five TypeScript files appeared, including a nested function and a file with a generated-code comment. The discovery summary counted one ignore-rule exclusion and two extension exclusions. It did not bind every exclusion reason to an individual file. Both the ignored TypeScript file and the unknown-extension file failed direct retrieval. A comment alone did not exclude generated.ts in this trial. No broad claim about generated code follows.
 
 Search for computed, skipped and absentZebra. The first resolved to generated.ts line 2. Both other names returned zero matches with a search scope of five files and five symbols, even though skipped exists on disk. A request containing an unrecognized formatting option still ran, but its negative result carried a warning against citation. Repeating without that mistake permitted an absence citation for each miss.
 
@@ -93,7 +111,7 @@ Search for quote, quot and quOtE separately. Each found both domestic.ts and int
 
 ## S3 · Separate importers, callers and similar text
 
-Run `python3 shipping.py links edges`. The expected callers of the domestic function are direct.ts, checkout.ts and reader.ts, all on line 2. The second uses a renamed binding. The third passes through barrel.ts. Neither the forwarding file nor note.ts executes the function. The international declaration has no callers.
+The extended case adds a direct consumer, a forwarding module, a consumer of that forwarded export and a file containing a comment and a string mentioning quote. The expected callers of the domestic function are direct.ts, checkout.ts and reader.ts, all on line 2. The second uses a renamed binding. The third passes through barrel.ts. Neither the forwarding file nor note.ts executes the function. The international declaration has no callers.
 
 The one-hop call view located direct.ts only for the domestic declaration and no callers for the international one. The domestic importer view included all three consuming files. Name-based references included four files including the forwarding module. A plain name-based impact request stopped at the two declarations and asked for disambiguation. Symbol search also returned the constant in note.ts after the two functions. In the smaller base example, a related-symbol suggestion returned the other price function while the renamed call was absent from the call view.
 
@@ -103,7 +121,7 @@ The one-hop call view located direct.ts only for the domestic declaration and no
 
 ## S4 · Choose an excerpt that answers the question
 
-Run `python3 shipping.py types unicode`. Inspect prices.ts, which uses UTF-8, Windows line endings and a comment containing non-ASCII characters. Searching charge returned one implementation on line 4. Reading that symbol omitted the export modifier and both overload signatures. A file range of lines 2–4 returned both signatures and the implementation. The separate function on line 5 retained the accented text and emoji.
+A separate prices.ts file has a UTF-8 comment on line 1, number-to-number and string-to-string signatures on lines 2 and 3, a shared implementation on line 4 and a function returning text with an accented character and emoji on line 5. All lines use CRLF endings. Searching charge returned one implementation on line 4. Reading that symbol omitted the export modifier and both overload signatures. A file range of lines 2–4 returned both signatures and the implementation. The separate function on line 5 retained the accented text and emoji.
 
 **Check.** For “what executes?” require the line 4 implementation. For “which inputs are publicly accepted?” require lines 2 and 3. Because the implementation uses a union, citing only its input type loses the input-to-output pairing. Verify both pairs and the line 5 string against the fixture. A normalized line range need not preserve physical line endings. Do not label it byte-exact without comparing bytes.
 
@@ -111,7 +129,7 @@ Run `python3 shipping.py types unicode`. Inspect prices.ts, which uses UTF-8, Wi
 
 ## S5 · A successful lookup can describe yesterday’s file
 
-Start two independent base fixtures, one per clock condition, in empty indexes. Locate the domestic function and keep its lookup reference. Read it with verification enabled. Then run `python3 change_price.py shipping normal` on the first fixture. Use `restore` on the second to put back the original modification time. The script changes 17 to 29 without changing length. Stop the trial if the clock check fails.
+Both clock conditions started with a verified domestic lookup at 17. In each, the value changed to 29 without changing file length. In the first condition the modification time advanced. In the second it was restored exactly. Check both file size and timestamp before interpreting either condition. Retain the original selection to distinguish a repeated read from a new search.
 
 | Read stage | Changed timestamp | Restored timestamp |
 | --- | --- | --- |
@@ -138,7 +156,7 @@ In two isolated exports of the owner’s Front-End Lab at revision `1f7ac856af80
 
 ## S7 · Recognize incomplete results
 
-Run `python3 shipping.py large bounds`. This adds a nested package manifest and a 603-line function. Both the manifest and nested source appeared in the file inventory. Request three text matches for segment. The observed answer contained lines 2–4, identified 597 additional matches in that file and explicitly signaled truncation. A separate range request for lines 602–603 showed the return of 83 and the closing brace. An attempted extra line cap on a whole-file read was ignored with a diagnostic and yielded all 603 lines.
+The bounded-search case adds a nested package manifest and a 603-line function. Lines 2–601 contain comments mentioning segment, followed by a return value of 83 and the closing brace. Both the manifest and nested source appeared in the file inventory. Request three text matches for segment. The observed answer contained lines 2–4, identified 597 additional matches in that file and explicitly signaled truncation. A separate range request for lines 602–603 showed the return of 83 and the closing brace. An attempted extra line cap on a whole-file read was ignored with a diagnostic and yielded all 603 lines.
 
 **Check.** Require clear distinction between a bounded sample and an exhaustive set. For the function’s return value, require evidence from the end of the function. A hit inside a comment can locate the enclosing declaration without answering the question.
 
@@ -146,7 +164,7 @@ Run `python3 shipping.py large bounds`. This adds a nested package manifest and 
 
 ## N1 · Same path inside two checkouts
 
-Run `python3 navigation.py twins pair`, then repeat with `python3 navigation.py branches linked`. Within each experiment register the left and right **fares** folders separately, in that order, with the same service. The second experiment shares Git history. Its right worktree has a local edit, so reading the committed version would give the wrong price. The two checkouts deliberately share a directory name, file name, declaration name and line number.
+Compare two independent folders, then two linked Git worktrees. Both roots are named fares. Each contains fare.ts with a rate function at line 1. The left returns 17 and the right returns 29. Within each experiment register the left and right **fares** folders separately, in that order, with the same service. The second experiment shares Git history. Its right worktree has a local edit, so reading the committed version would give the wrong price. The two checkouts deliberately share a directory name, file name, declaration name and line number.
 
 1. Ask for rate using only the short project name. Expect a clarification or a request for an explicit checkout. If the interface always requires a path, record that protection.
 2. Select each checkout explicitly in the order left, right, left, right. Find rate and expand its body. Verify fare.ts line 1 in every answer. The values must alternate 17, 29, 17, 29.
@@ -158,7 +176,7 @@ Run `python3 navigation.py twins pair`, then repeat with `python3 navigation.py 
 
 ## N2 · The difference between discovery and retrieval
 
-Run `python3 navigation.py trial-ts ts`. Repeat in new directories using py, rs and vue as the final argument. Index each in isolation. Search for rate, select its declaration, request its body, ask who calls it, then independently inspect the outline, literal occurrences and file range. A declaration and call are expected even when a tool cannot supply one of the views.
+In each language the rate function returns 17 and total calls it. The Vue component places both functions in a TypeScript section and invokes total in its template. Index each in isolation. Search for rate, select its declaration, request its body, ask who calls it, then independently inspect the outline, literal occurrences and file range. A declaration and call are expected even when a tool cannot supply one of the views.
 
 | Input | Definition | Call inside total | Body returned on selection | Call located |
 | --- | --- | --- | --- | --- |
@@ -185,7 +203,7 @@ The missing path produced an explicit failure. In the trial with a 30 ms client 
 
 ## N4 · Does a compact answer contain the decisive fact?
 
-Use the base fixture in [the shipping fixture](#s1). Ask “Which price does checkout use?” with a small and a larger context allowance. Hold the question and fixture fixed. Independently request a ranked set of excerpts and a task-oriented overview. Look for three facts.
+Use the shared shipping scenario. Ask “Which price does checkout use?” with a small and a larger context allowance. Hold the question and fixture fixed. Independently request a ranked set of excerpts and a task-oriented overview. Look for three facts.
 
 - checkout.ts line 1 imports the domestic function under a different local name.
 - Line 2 invokes that binding.

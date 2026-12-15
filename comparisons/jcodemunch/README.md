@@ -2,7 +2,7 @@
 
 **Question to keep asking:** What evidence would let the agent make the correct change, even if the first search result looks convincing?
 
-[Feature catalog](functionality.md) · [Cases to replay](scenarios.md) · [Astrograph assessment](assessment.md) · [Evidence and limits](sources.md)
+[Feature catalog](functionality.md) · [Behavioral scenarios](scenarios.md) · [Astrograph assessment](assessment.md) · [Evidence and limits](sources.md)
 
 ## Choose a task
 
@@ -30,7 +30,17 @@ Use the [ordered investigations](../../openspec/changes/qualify-jcodemunch-parit
 | 5. Relationship verification | [S3](scenarios.md#s3) | Retargeting, unknown targets and independent checks of each edge |
 | 6. Language extensibility | [N2](scenarios.md#n2) | Original language registration and maintenance effort |
 
-## A worked example
+## Read differences by their effect on a developer
+
+| What looks like a gap | What to establish before proposing work |
+| --- | --- |
+| The other product has more search controls. | Can a developer isolate the right declaration with fewer unverified assumptions? Compare [C18](functionality.md#c18) with [C88](functionality.md#c88). |
+| One tool returns more references. | Are the extra locations true consumers, forwarding modules or textual mentions? Separate [C23](functionality.md#c23) from [C48](functionality.md#c48). |
+| A tool supplies a short briefing. | Can the reader justify the answer without another source read? Compare [C26](functionality.md#c26), [C76](functionality.md#c76) and [C77](functionality.md#c77). |
+| A language appears on a support list. | Check file discovery, outline, exact body and callers independently. [N2](scenarios.md#n2) shows why. |
+| A risk report recommends a change. | Which measured inputs were available? An unconfigured rule or missing runtime history can explain an empty report. See [R4](scenarios.md#r4). |
+
+## One question across four features
 
 Checkout calls a local name, **price**. Two modules each declare **quote**. One returns 17 and the other 41. Finding both names is useful. Choosing the first result is a guess. To justify 17, the agent needs the import binding, the call and the selected implementation. After editing the value to 29, yesterday’s correct answer becomes a regression.
 

@@ -50,15 +50,22 @@ The jCodeMunch name search selected the overload implementation. Astrograph offe
 
 **Development check.** Ask separately for the public contract and the executing body. Preserve checkout identity through every follow-up. Different output shapes can both supply sufficient evidence.
 
-## Replay the bounded Astrograph checks
+## Where to verify a proposed change
 
-From the repository root, with Git, Python 3.10+ and a trusted Astrograph executable, run
+| Decision | Existing Astrograph evidence | Boundary |
+| --- | --- | --- |
+| Trust an edited declaration | [Parcel refresh](../../benchmarks/comparators/parcel-refresh.md) and [prepared lookup checks](../../rust/tests/worktrees.py) | Same-size and restored-time edits are covered. A delayed read and a restart without any refresh are separate questions. |
+| Trust the selected checkout | [Linked worktree tests](../../rust/tests/worktrees.py) | Distinct roots with independent edits do not establish behavior after moving a root. |
+| Use a relationship to guide an edit | [Verified call impact](../../tests/test_verified_call_impact.py) and [semantic references](../../tests/test_semantic_references.py) | A reference can be a use without being a call. Inspect the active destination after retargeting. |
+| Extend a language | [Declaration support](../../docs/declaration-support.md) and [outline checks](../../tests/test_file_outline.py) | An outline does not establish exact source recovery, caller support or contributor effort. |
+| Compare lookup quality | [Matched lookup evidence](../../benchmarks/jcodemunch-matched/README.md) | Different edition and query set. Ranking evidence alone does not establish full-session cost. |
 
-```sh
-python3 -B comparisons/jcodemunch/examples/check.py /absolute/path/to/astrograph
-```
+## How to decide whether to pursue a difference
 
-The check creates disposable folders and a temporary cache. It does not run jCodeMunch. It checks bytes, call and reference sites, ambiguity, freshness on fresh reads and checkout isolation. Negative-control coverage and Vue support are reported separately. A failure on a future revision deserves investigation. A deliberately improved contract may warrant updating the expectation.
+- **Protect an existing strength.** A compact response loses its value if it silently cites an obsolete price. Keep the current-source check when changing ranking or caching.
+- **Investigate a user-visible gap.** For Vue, verify whether a developer can recover the right body after an edit and how many follow-up reads it takes. A longer list of supported extensions alone cannot answer this.
+- **Accept another route when it supplies the same facts.** An overload picker and an explicit range read can both answer the type question if the reader can identify each contract.
+- **Leave an unknown open.** A proposed efficiency improvement needs matched tasks with the same required citations. Neither response bytes nor a tool’s savings estimate establish provider cost.
 
 ## Record a new assessment
 

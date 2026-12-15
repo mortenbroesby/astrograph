@@ -9,7 +9,7 @@
 ## Use this during development
 
 1. Start with a developer question. Find the nearest workflow and its stable comparison IDs.
-2. Read the recorded behavior and its limits. Take the smallest original example that distinguishes a correct answer from a convincing wrong answer.
+2. Read the recorded behavior and its limits. Choose the smallest scenario that distinguishes a correct answer from a convincing wrong answer.
 3. Check current Astrograph behavior against that example. Record the revision, evidence and remaining uncertainty in the assessment or link to a benchmark that already records them.
 4. If the gap matters, follow the normal proposal and planning process. Reference the scenario and acceptance journey. Keep priority and work status in the existing engineering records.
 
@@ -19,4 +19,4 @@ A useful proposal can say “J5 needs the current binding across a re-export. Se
 
 Preserve old observations with their edition. Correct factual errors explicitly. Research the other product again only when a specific decision depends on an untested behavior, a changed release or conflicting evidence. A new Astrograph revision alone requires no competitor investigation.
 
-Keep public documentation links, original examples and independent observations here. Keep study captures, response dumps, account details, vendor code and private notes outside the repository. Follow [clean-room guidance](../.agents/instructions/clean-room.md). Use [benchmarks](../benchmarks/) for measured experiments and [retrieval research](../specs/architecture/retrieval-research.md) for broader design lessons. Link evidence once instead of maintaining competing scores.
+Keep public documentation links, original scenarios and independent observations here. Keep study captures, response dumps, account details, vendor code and private notes outside the repository. Follow [clean-room guidance](../.agents/instructions/clean-room.md). Use [benchmarks](../benchmarks/) for measured experiments and [retrieval research](../specs/architecture/retrieval-research.md) for broader design lessons. Link evidence once instead of maintaining competing scores.
