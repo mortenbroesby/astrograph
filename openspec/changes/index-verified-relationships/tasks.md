@@ -20,6 +20,10 @@
 - [ ] 2.7 Compare batched reconstruction and parent-derived reverse lookups under the same concurrent workload. Test owner swaps, manifest-only edits, branch movement, reset during publication, pruning with active readers and a missing parent. Record a retain or reject decision separately for overlays and any coordinator.
 - [ ] 2.8 Implement automatic pressure-based reclamation and bounded diagnostics. Verify six clients, shared ancestors, quiet readers, clock changes, stopped writers, an interrupted cleaner, disabled caching, generation resets and automatic refill. Demonstrate bounded physical usage or safe deferral and eventual recovery after protection ends.
 
+## Concurrent preparation replay
+
+- [ ] The #735 indexing owner will run `cargo build --release --locked` and `python3 -B rust/tests/worktrees.py target/release/astrograph WorktreeSearchTests.test_concurrent_index_preparation -v` on the integrated squash. Repeat three and six simultaneous explicit preparations against three linked Frontend Lab roots using fresh isolated stores. Require 328 writes in total per cold round, 328 written plus reused per client, six known gaps per client and recorded inventory for all three roots. Confirm a restored-time edit remains private and recovery after interruption needs no manual cleanup. Record the SHA and counts here. This slice addresses declaration preparation only. Keep the broader relationship, fairness and retention controls open.
+
 ## 3. Find relevant consumers before validating directories
 
 - [ ] 3.1 Use one planner for live and prepared facts across hierarchy, references and impact. Verify order independence with more than sixteen unrelated directories importing another export and true partial results with excess relevant directories.
