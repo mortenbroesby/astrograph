@@ -17,7 +17,7 @@ Pay for structural extraction once and reuse it across processes. Deliver curren
 
 ### Store file facts, resolve against the current checkout
 
-The [worktree investigation](worktree-reuse.md) tests what already survives a checkout change, the cost of reusing syntax spans and an omission that a content key alone cannot detect. Start with shared objects and a live per-checkout view. A watcher or daemon remains a separate benchmark decision.
+The [worktree investigation](worktree-reuse.md) tests what already survives a checkout change, the cost of reusing syntax spans and an omission that a content key alone cannot detect. Compare [shared objects, main inheritance and parent-derived lookups](../../../comparisons/worktree-indexing.md) against isolated caches. Treat the choice of a coordinator as a separate question. A watcher or daemon remains a separate benchmark decision.
 
 Extend the existing SQLite store and generation mechanism. Use a typed, versioned record per dialect and content digest. Derive compact byte spans and kinds for declarations, reads, writes, call expressions, local aliases, scopes, import/export names and specifiers, forwarding, unsupported constructs and anonymous boundaries. Preserve uncertainty when extraction cannot prove absence. Store neither excerpts nor final edges, absolute dependency locations or process handles. Resolve relative paths and packages only after associating a record with its current file. Include grammar, extraction rules, format and checkout generation in compatibility checks. Keep policy-sensitive resolution out of the content key.
 

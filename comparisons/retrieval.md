@@ -1,6 +1,6 @@
 # Retrieval comparisons and design questions
 
-[Product comparisons](README.md) · [Benchmark protocol](../specs/implementation/benchmarks.md)
+[Product comparisons](README.md) · [Git, Scion and multi-agent worktree indexing](worktree-indexing.md) · [Benchmark protocol](../specs/implementation/benchmarks.md)
 
 These earlier research notes provide hypotheses for evaluation. Check the [dated evidence](jcodemunch/studies.md) before treating an earlier product limitation as current.
 
