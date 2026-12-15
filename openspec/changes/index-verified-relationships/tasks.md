@@ -20,6 +20,10 @@
 - [ ] 2.7 Compare batched reconstruction and parent-derived reverse lookups under the same concurrent workload. Test owner swaps, manifest-only edits, branch movement, reset during publication, pruning with active readers and a missing parent. Record a retain or reject decision separately for overlays and any coordinator.
 - [ ] 2.8 Implement automatic pressure-based reclamation and bounded diagnostics. Verify six clients, shared ancestors, quiet readers, clock changes, stopped writers, an interrupted cleaner, disabled caching, generation resets and automatic refill. Demonstrate bounded physical usage or safe deferral and eventual recovery after protection ends.
 
+## Prepared method replay
+
+- [ ] For [R1](../../../engineering/backlog/174.md#retrieval-roadmap), the #735 indexing owner will run `cargo build --release --locked` and `python3 -B rust/tests/worktrees.py target/release/astrograph WorktreeSearchTests.test_prepared_method_rediscovery -v` on the integrated squash. Record the SHA and verify the edited Envelope method at bytes [37,87) in a warm session and after restart, the unchanged sibling, stale refusal and partial coverage on malformed input. In a disposable test copy substitute the original method for the edited expectation and require failure at the byte comparison. Leave owner swaps and the two-project cost study open.
+
 ## Concurrent preparation replay
 
 - [x] Replayed [#783](https://github.com/mortenbroesby/astrograph/pull/783) on integrated squash `3ff5e1b0947248d1633fc558d831830a37dfd313`. Ran `cargo build --release --locked` and `python3 -B rust/tests/worktrees.py target/release/astrograph WorktreeSearchTests.test_concurrent_index_preparation -v`. The test passed.
