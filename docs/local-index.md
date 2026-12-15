@@ -17,4 +17,15 @@ A cold declaration lookup parses live supported files to establish syntax covera
 
 `astrograph reset-index --root ABSOLUTE_WORKTREE` advances only that current registration's cache generation. It preserves sibling registrations and shared records. Run `prepare-index` afterward to rebuild declarations. The first lexical search rebuilds its records from current source. Missing, replaced, disabled, or unavailable selections return an explicit status without changing sibling scopes. Searches scan live source when the active cache scope cannot be read safely.
 
+Concurrent `prepare-index` commands sharing a cache take turns writing
+declarations and registering checkouts. Each waits up to three seconds for
+the writer. If the lock stays busy, the command reports `unavailable`.
+The operating system releases the lock on process exit. Leave `prepare.lock`
+in place while clients are running. Its presence does not indicate a busy cache.
+
+Live searches do not wait for the writer. Background declaration warmup
+skips its batch if a writer is busy. Scheduling does not guarantee fairness.
+Other SQLite clients, permissions or storage errors can still leave
+preparation partial or prevent checkout registration.
+
 [Codex-to-Copilot handoff measurements](../benchmarks/local-index/client-journey/README.md)

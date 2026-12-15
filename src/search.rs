@@ -227,11 +227,19 @@ impl Warmup {
             .name("index-warmup".into())
             .spawn(move || {
                 // Each flushed search has one mode and one bounded batch.
+                let _writer;
                 let index = match sources.first() {
                     Some(PendingSource::Lexical(_)) => {
                         crate::index::Index::lexical(&root, true, generation)
                     }
                     Some(PendingSource::Declaration { .. } | PendingSource::Extracted { .. }) => {
+                        // A speculative batch must yield immediately to an active writer.
+                        let Some(writer) =
+                            crate::index::declaration_writer(&root, std::time::Duration::ZERO)
+                        else {
+                            return;
+                        };
+                        _writer = writer;
                         crate::index::Index::declarations(&root, true, generation)
                     }
                     None => return,

@@ -98,6 +98,37 @@ fn cache_directory(root: Option<&Path>, write: bool) -> Option<PathBuf> {
     Some(resolved)
 }
 
+// Keep the descriptor open through publication. Never unlink the lock file:
+// another process may already be waiting on the same inode.
+pub(crate) fn declaration_writer(root: &Path, wait: Duration) -> Option<fs::File> {
+    let dir = cache_directory(Some(root), true)?;
+    let mut options = fs::OpenOptions::new();
+    options.write(true).create(true).truncate(false);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        // A FIFO can block open itself, before we get to the lock deadline.
+        options
+            .mode(0o600)
+            .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
+    }
+    let file = options.open(dir.join("prepare.lock")).ok()?;
+    if !file.metadata().ok()?.is_file() {
+        return None;
+    }
+    let start = std::time::Instant::now();
+    loop {
+        match file.try_lock() {
+            Ok(()) => return Some(file),
+            Err(fs::TryLockError::WouldBlock) => {
+                let left = wait.checked_sub(start.elapsed())?;
+                std::thread::sleep(left.min(Duration::from_millis(20)));
+            }
+            Err(fs::TryLockError::Error(_)) => return None,
+        }
+    }
+}
+
 const INVENTORY_FILE: &str = "inventory-v1.sqlite3";
 
 pub(crate) fn register_inventory(root: &Path) -> Option<Connection> {
