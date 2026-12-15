@@ -36,8 +36,11 @@
 
 ## 5. Relationship discovery and verification
 
-- [ ] 5.1 Label caller, site and active destination before and after retargeting. Include unrelated same-name references and unknown targets.
-- [ ] 5.2 Verify edges independently and charge preparation separately for compiler evidence. Reject old destinations and record coverage, limitations and verdict.
+- [x] 5.1 Label caller, site and active destination before and after retargeting. Include unrelated same-name references and unknown targets.
+- [x] 5.2 Verify edges independently and charge preparation separately for compiler evidence. Reject old destinations and record coverage, limitations and verdict.
+
+[Area 5 findings and replay](../../../comparisons/jcodemunch/relationships.md) ·
+[Relationship roadmap](../../../engineering/backlog/174.md#relationship-roadmap)
 
 ## 6. Language registration and extensibility
 
