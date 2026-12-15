@@ -1,6 +1,6 @@
 ## Context
 
-The [Frontend Lab probes](baseline.md) isolate four costs and gaps. Each needs its own test.
+The [Frontend Lab probes](../../../comparisons/jcodemunch/frontend-lab.md) isolate four costs and gaps. Each needs its own test.
 
 | Path today | Consequence | Change |
 |---|---|---|

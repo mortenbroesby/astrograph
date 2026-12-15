@@ -1,6 +1,6 @@
 ## Why
 
-A developer changing a shared Frontend Lab function needs to see every supported use, including invocations inside callbacks, without waiting for another full syntax scan on each follow-up. Preparing 328 declaration records left the same two missing references, the same three reported caller sites out of fourteen invocations and roughly half a second per warm hierarchy request in a [bounded comparison](baseline.md).
+A developer changing a shared Frontend Lab function needs to see every supported use, including invocations inside callbacks, without waiting for another full syntax scan on each follow-up. Preparing 328 declaration records left the same two missing references, the same three reported caller sites out of fourteen invocations and roughly half a second per warm hierarchy request in a [bounded comparison](../../../comparisons/jcodemunch/frontend-lab.md).
 
 ## What Changes
 

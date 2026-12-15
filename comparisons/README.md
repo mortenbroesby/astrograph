@@ -6,6 +6,12 @@
 | --- | --- | --- |
 | [jCodeMunch](jcodemunch/README.md) | MCP 1.108.501 · 15 December 2026 | [Tool lookup](jcodemunch/tools.md) · [91 actions](jcodemunch/functionality.md) · [Astrograph assessment](jcodemunch/assessment.md) |
 
+[Earlier comparisons and measurements](jcodemunch/studies.md) · [Cross-product research on Astrograph, Aider, Semble and SigMap](retrieval.md)
+
+## Where to update a finding
+
+Keep the comparison here. Add a task or change its evidence link in the [capability matrix](jcodemunch/capabilities.md). Record the dated conclusion and its limits in the [assessment](jcodemunch/assessment.md). Link to original measurements and reproduction instructions in benchmarks. Backlog items and proposals track decisions, priority and delivery work. Link them to the relevant comparison instead of copying a second inventory.
+
 ## Use this during development
 
 1. Start with a developer question. Find the nearest workflow and its stable comparison IDs.
@@ -19,4 +25,4 @@ A useful proposal can say “J5 needs the current binding across a re-export. Se
 
 Preserve old observations with their edition. Correct factual errors explicitly. Research the other product again only when a specific decision depends on an untested behavior, a changed release or conflicting evidence. A new Astrograph revision alone requires no competitor investigation.
 
-Keep public documentation links, original scenarios and independent observations here. Keep study captures, response dumps, account details, vendor code and private notes outside the repository. Follow [clean-room guidance](../.agents/instructions/clean-room.md). Use [benchmarks](../benchmarks/) for measured experiments and [retrieval research](../specs/architecture/retrieval-research.md) for broader design lessons. Link evidence once instead of maintaining competing scores.
+Keep public documentation links, original scenarios and independent observations here. Keep study captures, response dumps, account details, vendor code and private notes outside the repository. Follow [clean-room guidance](../.agents/instructions/clean-room.md). Use [benchmarks](../benchmarks/) for measured experiments and [retrieval research](retrieval.md) for broader design lessons. Link evidence once instead of maintaining competing scores.

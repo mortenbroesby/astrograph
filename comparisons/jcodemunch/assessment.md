@@ -6,6 +6,8 @@ This is a directed replay on original examples. It covers selected questions. No
 
 See the [capability comparison](capabilities.md) for all 91 actions and [design questions](principles.md) for challenges to a proposal.
 
+See [earlier studies](studies.md) for other revisions, installed replays and prior decisions. Keep their results separate from this baseline.
+
 ## Decision worksheet
 
 Each status applies to the specific Astrograph task at this revision. It is not a parity verdict. The owner can record a decision after evaluating the remaining gap.

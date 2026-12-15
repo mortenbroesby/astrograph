@@ -5,10 +5,11 @@
 Choose a developer task below. Each row links to one jCodeMunch 1.108.501 action. The middle column identifies the strongest Astrograph evidence used **for this question**. Read the last column before drawing a conclusion.
 
 - **Replay** links to the [directed assessment](assessment.md) of Astrograph 2.4.0 at be51a2c5. The comparison covers only the stated outcome, including unsuccessful results.
-- **Documented** links to a related Astrograph operation in the [documentation baseline](https://github.com/mortenbroesby/astrograph/tree/5d39509cdd9860dee10627d8f42d5f595c8cbf0f/docs). These local links follow later documentation updates. Check the revision before relying on them. A related operation may solve only one part of the task.
+- **Documented** links to a related Astrograph operation in the [documentation baseline](https://github.com/mortenbroesby/astrograph/tree/5d39509cdd9860dee10627d8f42d5f595c8cbf0f/docs). These local links follow later documentation updates. Check the revision before relying on them. A related operation may solve only one part of the task. Where several studies apply, the last column links to additional evidence.
+- **Earlier study** links to a separate comparison or installed qualification. Check its revision and conditions before using it.
 - **Unassessed** gives the question a future comparison would have to answer. It says nothing about whether the capability exists or whether Astrograph should offer it.
 
-For a new result, record the exact revision and scenario in the [assessment](assessment.md) and link the relevant row to that evidence. Keep the original competitor entry intact. Avoid counting rows as a parity score. Several tasks can share one Astrograph operation.
+The [earlier evidence record](studies.md) includes historical decisions and their reopening conditions. For a new result, record the exact revision and scenario in the [assessment](assessment.md) and link the relevant row to that evidence. Keep the original competitor entry intact. Avoid counting rows as a parity score. Several tasks can share one Astrograph operation.
 
 ## Getting started
 
@@ -24,15 +25,15 @@ For a new result, record the exact revision and scenario in the [assessment](ass
 
 | Developer task | Astrograph evidence | Scope or open question |
 | --- | --- | --- |
-| <a id="c01"></a>[C01 · Remote intake](functionality.md#c01) | Unassessed | Which revision is searchable before a local checkout exists? |
-| <a id="c02"></a>[C02 · Local preparation](functionality.md#c02) | [Documented](../../docs/local-index.md) | Live discovery works before preparation. Check exclusions, partial walks and confirmed writes separately. |
+| <a id="c01"></a>[C01 · Remote intake](functionality.md#c01) | [Earlier study](studies.md#roots) | Connected Express intake succeeded. Astrograph used a local checkout of the same revision. Direct URL intake was deferred. |
+| <a id="c02"></a>[C02 · Local preparation](functionality.md#c02) | [Documented](../../docs/local-index.md) | Live discovery works before preparation. Check exclusions, partial walks and confirmed writes separately. [Earlier evidence](studies.md#roots) |
 | <a id="c03"></a>[C03 · Description enrichment](functionality.md#c03) | Unassessed | Can missing descriptions be added without altering source identity? |
-| <a id="c04"></a>[C04 · Edited source](functionality.md#c04) | [Replay](assessment.md) | Fresh lookup recovered 29. A dedicated single-file refresh and reuse of a retained selection remain separate questions. |
+| <a id="c04"></a>[C04 · Edited source](functionality.md#c04) | [Replay](assessment.md) | Fresh lookup recovered 29. A dedicated single-file refresh and reuse of a retained selection remain separate questions. [Earlier evidence](studies.md#roots) |
 | <a id="c05"></a>[C05 · Installed dependency](functionality.md#c05) | Unassessed | Can two consumers resolve different installed versions of the same package? |
-| <a id="c11"></a>[C11 · Prepared inventory](functionality.md#c11) | [Documented](../../docs/local-index.md) | Explicit preparations register roots. Partial, unavailable and omitted entries need separate interpretation. |
+| <a id="c11"></a>[C11 · Prepared inventory](functionality.md#c11) | [Documented](../../docs/local-index.md) | Explicit preparations register roots. Partial, unavailable and omitted entries need separate interpretation. [Earlier evidence](studies.md#roots) |
 | <a id="c12"></a>[C12 · Background monitoring](functionality.md#c12) | Unassessed | Can a user distinguish a running service from completed refresh of this particular checkout? |
 | <a id="c13"></a>[C13 · Checkout selection](functionality.md#c13) | [Replay](assessment.md) | Explicit roots kept the two prices separate. Automatic discovery from a nested directory was outside the replay. |
-| <a id="c19"></a>[C19 · Index reset](functionality.md#c19) | [Documented](../../docs/local-index.md) | Reset advances the selected registration’s generation. Check sibling survival and whether the root remains listed before comparing deletion. |
+| <a id="c19"></a>[C19 · Index reset](functionality.md#c19) | [Documented](../../docs/local-index.md) | Reset advances the selected registration’s generation. Check sibling survival and whether the root remains listed before comparing deletion. [Earlier evidence](studies.md#roots) |
 | <a id="c79"></a>[C79 · Vector preparation](functionality.md#c79) | Unassessed | Can the user verify which declarations and model a preparation covered? |
 
 ## Browsing and reading
@@ -40,18 +41,18 @@ For a new result, record the exact revision and scenario in the [assessment](ass
 | Developer task | Astrograph evidence | Scope or open question |
 | --- | --- | --- |
 | <a id="c21"></a>[C21 · Project survey](functionality.md#c21) | [Documented](../../docs/cli.md) | A root outline can locate declarations. Language distributions and centrality rankings remain unassessed. |
-| <a id="c14"></a>[C14 · Tree browsing](functionality.md#c14) | [Documented](../../docs/cli.md) | Directory outlines expose declarations. Coverage of empty directories and files without declarations needs a separate inventory check. |
-| <a id="c15"></a>[C15 · File outline](functionality.md#c15) | [Replay](assessment.md) | The Vue outline was unsupported. A range read still answered the implementation question. |
+| <a id="c14"></a>[C14 · Tree browsing](functionality.md#c14) | [Earlier study](studies.md#source) | The layout view lists immediate files and subtrees. A declaration outline addresses a different question. |
+| <a id="c15"></a>[C15 · File outline](functionality.md#c15) | [Replay](assessment.md) | The Vue outline was unsupported. A range read still answered the implementation question. [Earlier evidence](studies.md#source) |
 | <a id="c74"></a>[C74 · Project map](functionality.md#c74) | [Documented](../../docs/cli.md) | A directory outline provides orientation. Ranking the whole project within a token allowance remains unassessed. |
-| <a id="c16"></a>[C16 · Selected source](functionality.md#c16) | [Replay](assessment.md) | Small TypeScript, Python and Rust bodies were recoverable. Check modifier boundaries and retained selections separately. |
-| <a id="c17"></a>[C17 · Line reading](functionality.md#c17) | [Replay](assessment.md) | Range reads recovered the overload contract and Vue implementation. Verify current coordinates after movement. |
+| <a id="c16"></a>[C16 · Selected source](functionality.md#c16) | [Replay](assessment.md) | Small TypeScript, Python and Rust bodies were recoverable. Check modifier boundaries and retained selections separately. [Earlier evidence](studies.md#source) |
+| <a id="c17"></a>[C17 · Line reading](functionality.md#c17) | [Replay](assessment.md) | Range reads recovered the overload contract and Vue implementation. Verify current coordinates after movement. [Earlier evidence](studies.md#source) |
 
 ## Search and filtering
 
 | Developer task | Astrograph evidence | Scope or open question |
 | --- | --- | --- |
-| <a id="c18"></a>[C18 · Declaration ranking](functionality.md#c18) | [Documented](../../docs/retrieval.md) | Compare exact, whole-word and prefix results. Semantic or fuzzy ranking equivalence remains unassessed. |
-| <a id="c20"></a>[C20 · Text lookup](functionality.md#c20) | [Documented](../../docs/cli.md) | Check literal matches and omissions. Regular expressions and provider-assisted retrieval require separate evidence. |
+| <a id="c18"></a>[C18 · Declaration ranking](functionality.md#c18) | [Documented](../../docs/retrieval.md) | Compare exact, whole-word and prefix results. Semantic or fuzzy ranking equivalence remains unassessed. [Earlier evidence](studies.md#source) |
+| <a id="c20"></a>[C20 · Text lookup](functionality.md#c20) | [Documented](../../docs/cli.md) | Check literal matches and omissions. Regular expressions and provider-assisted retrieval require separate evidence. [Earlier evidence](studies.md#source) |
 | <a id="c25"></a>[C25 · Column metadata](functionality.md#c25) | Unassessed | Can a model column be distinguished from a variable with identical spelling? |
 | <a id="c71"></a>[C71 · Syntax patterns](functionality.md#c71) | Unassessed | Can the user distinguish an invalid predicate from a valid empty scan? |
 | <a id="c88"></a>[C88 · Combined filters](functionality.md#c88) | [Documented](../../docs/retrieval.md) | Path restrictions narrow declaration search. Intersections with churn and impact remain unassessed. |
@@ -62,15 +63,15 @@ For a new result, record the exact revision and scenario in the [assessment](ass
 
 | Developer task | Astrograph evidence | Scope or open question |
 | --- | --- | --- |
-| <a id="c22"></a>[C22 · Module consumers](functionality.md#c22) | [Documented](../../docs/retrieval.md) | Direct named imports can include unused bindings. Verify forwarded consumers separately. |
-| <a id="c23"></a>[C23 · Bound references](functionality.md#c23) | [Documented](../../docs/retrieval.md) | Supported named re-exports can lead to uses. A binding without a use needs an importer check. |
-| <a id="c24"></a>[C24 · Combined use check](functionality.md#c24) | [Documented](../../docs/retrieval.md) | Compare verified references with text matches manually. Their union includes incidental mentions. |
+| <a id="c22"></a>[C22 · Module consumers](functionality.md#c22) | [Documented](../../docs/retrieval.md) | Direct named imports can include unused bindings. Verify forwarded consumers separately. [Earlier evidence](studies.md#edges) |
+| <a id="c23"></a>[C23 · Bound references](functionality.md#c23) | [Documented](../../docs/retrieval.md) | Supported named re-exports can lead to uses. A binding without a use needs an importer check. [Earlier evidence](studies.md#source) · [Frontend Lab](frontend-lab.md) |
+| <a id="c24"></a>[C24 · Combined use check](functionality.md#c24) | [Documented](../../docs/retrieval.md) | Compare verified references with text matches manually. Their union includes incidental mentions. [Earlier evidence](studies.md#edges) · [Frontend Lab](frontend-lab.md) |
 | <a id="c42"></a>[C42 · File dependencies](functionality.md#c42) | [Documented](../../docs/cli.md) | Module importer lookup covers incoming edges for supported imports. Whole-graph traversal remains unassessed. |
 | <a id="c44"></a>[C44 · Type hierarchy](functionality.md#c44) | Unassessed | Can inherited and overridden members be assigned to the right declaring type? |
-| <a id="c47"></a>[C47 · Change reach](functionality.md#c47) | [Documented](../../docs/retrieval.md) | Change impact reports supported caller routes at bounded depth. A general risk score remains unassessed. |
-| <a id="c48"></a>[C48 · Call traversal](functionality.md#c48) | [Replay](assessment.md) | One-hop impact found direct, aliased and forwarded calls. The unused namesake still had incomplete coverage. |
-| <a id="c49"></a>[C49 · Impact preview](functionality.md#c49) | [Documented](../../docs/retrieval.md) | Compare changed routes on each side. Hypothetical deletion before any edit is a separate question. |
-| <a id="c58"></a>[C58 · Implementations](functionality.md#c58) | Unassessed | Can an explicitly implemented contract be distinguished from a shape match? |
+| <a id="c47"></a>[C47 · Change reach](functionality.md#c47) | [Documented](../../docs/retrieval.md) | Change impact reports supported caller routes at bounded depth. A general risk score remains unassessed. [Earlier evidence](studies.md#edges) |
+| <a id="c48"></a>[C48 · Call traversal](functionality.md#c48) | [Replay](assessment.md) | One-hop impact found direct, aliased and forwarded calls. The unused namesake still had incomplete coverage. [Earlier evidence](studies.md#express) · [Frontend Lab](frontend-lab.md) |
+| <a id="c49"></a>[C49 · Impact preview](functionality.md#c49) | [Documented](../../docs/retrieval.md) | Compare changed routes on each side. Hypothetical deletion before any edit is a separate question. [Earlier evidence](studies.md#edges) |
+| <a id="c58"></a>[C58 · Implementations](functionality.md#c58) | [Earlier study](studies.md#source) | Prepared C# reference checks do not qualify interface implementation lookup. That work was deferred. |
 
 ## Context and handoff
 
@@ -99,13 +100,13 @@ For a new result, record the exact revision and scenario in the [assessment](ass
 
 | Developer task | Astrograph evidence | Scope or open question |
 | --- | --- | --- |
-| <a id="c43"></a>[C43 · Snapshot differences](functionality.md#c43) | [Documented](../../docs/retrieval.md) | Changed functions compare a committed baseline with live bytes. Two arbitrary indexed projects need different evidence. |
+| <a id="c43"></a>[C43 · Snapshot differences](functionality.md#c43) | [Documented](../../docs/retrieval.md) | Changed functions compare a committed baseline with live bytes. Two arbitrary indexed projects need different evidence. [Earlier evidence](studies.md#edges) |
 | <a id="c50"></a>[C50 · Authorship history](functionality.md#c50) | Unassessed | Does the earliest cited revision introduce the function or merely its containing file? |
 | <a id="c51"></a>[C51 · Review risk](functionality.md#c51) | [Documented](../../docs/retrieval.md) | Changed paths and caller evidence can inform a review. They establish no composite risk grade. |
 | <a id="c63"></a>[C63 · Change frequency](functionality.md#c63) | Unassessed | Can unrelated edits elsewhere in a file inflate the function’s reported churn? |
 | <a id="c64"></a>[C64 · Durable changes](functionality.md#c64) | Unassessed | Are recent changes given a sufficient follow-up interval to observe rework? |
 | <a id="c65"></a>[C65 · Migration correspondence](functionality.md#c65) | Unassessed | Can a renamed equivalent and a same-name behavioral change be distinguished? |
-| <a id="c78"></a>[C78 · Revision changes](functionality.md#c78) | [Documented](../../docs/retrieval.md) | Compare local committed and current functions. Arbitrary revision pairs and rename inference require independent checks. |
+| <a id="c78"></a>[C78 · Revision changes](functionality.md#c78) | [Documented](../../docs/retrieval.md) | Compare local committed and current functions. Arbitrary revision pairs and rename inference require independent checks. [Earlier evidence](studies.md#edges) |
 
 ## Design and maintainability
 
@@ -142,14 +143,14 @@ For a new result, record the exact revision and scenario in the [assessment](ass
 | <a id="c08"></a>[C08 · Frequent execution](functionality.md#c08) | Unassessed | Can a frequent cheap operation be distinguished from an infrequent slow one? |
 | <a id="c09"></a>[C09 · Inactive paths](functionality.md#c09) | Unassessed | Does an empty collection window suppress unsupported claims of inactivity? |
 | <a id="c10"></a>[C10 · Redaction accounting](functionality.md#c10) | Unassessed | Can the reader audit synthetic match counts without disclosing original values? |
-| <a id="c83"></a>[C83 · Application paths](functionality.md#c83) | [Documented](../../docs/cli.md) | A verified path connects selected functions. Automatic discovery of external entry points remains unassessed. |
+| <a id="c83"></a>[C83 · Application paths](functionality.md#c83) | [Documented](../../docs/cli.md) | A verified path connects selected functions. Automatic discovery of external entry points remains unassessed. [Earlier evidence](studies.md#edges) |
 | <a id="c84"></a>[C84 · Endpoint impact](functionality.md#c84) | Unassessed | Can two HTTP methods on the same path be mapped to distinct handlers? |
 
 ## Projects and workspaces
 
 | Developer task | Astrograph evidence | Scope or open question |
 | --- | --- | --- |
-| <a id="c80"></a>[C80 · Package dependencies](functionality.md#c80) | [Documented](../../docs/retrieval.md) | A local export can establish a concrete cross-package edge. It cannot certify the entire project graph. |
+| <a id="c80"></a>[C80 · Package dependencies](functionality.md#c80) | [Documented](../../docs/retrieval.md) | A local export can establish a concrete cross-package edge. It cannot certify the entire project graph. [Earlier evidence](studies.md#edges) |
 | <a id="c81"></a>[C81 · Shared contracts](functionality.md#c81) | Unassessed | Can an intentional shared API be distinguished from accidental name overlap? |
 | <a id="c86"></a>[C86 · Infrastructure](functionality.md#c86) | Unassessed | Can project-specific configuration be distinguished from inherited defaults? |
 | <a id="c87"></a>[C87 · Workspace membership](functionality.md#c87) | [Documented](../../docs/retrieval.md) | An export binding establishes one resolution. A complete inventory of workspace members needs a separate check. |

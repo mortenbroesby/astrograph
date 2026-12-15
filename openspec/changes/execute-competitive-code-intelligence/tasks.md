@@ -96,7 +96,7 @@ As a developer who knows which file matters, I can see its functions, classes an
 
 - [x] 8.1 Outline a known JS/TS or Python file with current names, class ownership and coordinates in bounded source order.
 - [x] 8.2 Open the correct declaration from the pinned Frontend Lab and FastAPI outlines. Verify an edited checkout and reject a swapped same-name method owner.
-- [x] 8.3 Verify explicit partial and unavailable results and installed Codex discovery. Record the merged result in the [capability inventory](../../../engineering/backlog/458.md#capability-assessment).
+- [x] 8.3 Verify explicit partial and unavailable results and installed Codex discovery. Record the merged result in the [capability inventory](../../../comparisons/jcodemunch/capabilities.md).
 
 [Merged outline evidence](../archive/2026-12-06-outline-known-source-file/tasks.md)
 

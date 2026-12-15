@@ -1,0 +1,76 @@
+# Earlier comparisons and their limits
+
+[Capability comparison](capabilities.md) · [Directed assessment](assessment.md) · [Study provenance](sources.md)
+
+This is the comparison record carried forward from [#174](../../engineering/backlog/174.md) and [#458](../../engineering/backlog/458.md). Use the headings to distinguish experiments with different products, revisions and grading rules. The links preserve the original measurements and reproduction procedures. No study was rerun for this consolidation.
+
+<a id="lookup"></a>
+
+## Implementation lookup · 1.108.473
+
+The [15-query replay](../../benchmarks/jcodemunch-matched/implementation-lookup.md) used JavaScript, Python and Go. A labelled file appeared for 14 questions. Returning the decisive lines was harder. The [ranking experiment](https://github.com/mortenbroesby/astrograph/pull/442) raised Astrograph’s top-three exact answers from four to six, retaining all four original hits. jCodeMunch returned five matches from three expanded symbols. In a separate depth-five run both reached six of fifteen, on different questions. Expanding two additional symbols changed the comparator budget. The published top-three totals of 5,619 and 16,716 response tokens cannot establish cost per grounded answer.
+
+FastAPI middleware moved to first place. The handler excerpt still began after the definitions. Two of three held-out TypeScript cases remained successful. The [passage study](../../benchmarks/jcodemunch-matched/algorithm-investigation.md) explains why changing file order alone could not repair this failure. Subsequent excerpt improvements belong to separate revisions, described under [source recovery](#source).
+
+The earlier [whitepaper](https://github.com/jgravelle/jcodemunch-mcp/blob/836e4f2acc254431211455c5d98cc9248e5702fe/jcodemunch_whitepaper.pdf) describes 12 tools, selection by name and signature, and byte-range retrieval. Its coarse file-reading baseline differs from targeted search. The [later publisher manual](https://github.com/jgravelle/jcodemunch-mcp/blob/836e4f2acc254431211455c5d98cc9248e5702fe/UNDER_THE_HOOD.md) discusses lexical, graph and optional semantic ranking, historical tuning and optional evidence channels. These descriptions do not establish which options ran in the replay. The [companion Vue study](https://github.com/jgravelle/jcodemunch-mcp/blob/42935709115e8b74b0b5f33164360785912c79e4/benchmarks/whitepaper.md) reported an individual-export F1 decline from 93.3% to 64.1% despite lower cost. Its accounting included repeated chunks. Compare equivalent retrieval steps and count actual responses once. Check the actual binding before crediting a selected definition.
+
+<a id="express"></a>
+
+## Express caller diagnostic · 1.108.473
+
+For the local stringify declaration in [the pinned Express file](https://github.com/expressjs/express/blob/1faf228935aa0a13111f92c28ee795be64ce3f0f/lib/response.js#L271), a one-level incoming request reported four callers using name evidence. Only lines 271 and 314 invoked the selected function. Lines 69 and 872 used the JSON property. The then-current Astrograph occurrence search also found all four textual locations. This diagnostic was separate from the 15 lookup questions.
+
+The [single-file probe](../../benchmarks/jcodemunch-matched/direct_call_probe.rs) resolved the two matching calls. After line 271 changed to a property call and a shadowing parameter was introduced, only line 314 remained. This limited probe did not qualify aliases, dynamic dispatch, cross-file behavior or a public adapter. See [subsequent caller evidence](#edges) and [S3](scenarios.md#s3) for the opposite failure, a missing caller.
+
+<a id="product"></a>
+
+## Product evidence by task
+
+The earlier inventory used the [1.108.473 guide](https://github.com/jgravelle/jcodemunch-mcp/blob/dbaf2df562c866248f80ba4bd03377e89130f78f/USER_GUIDE.md). Its frontend records included installed replays through ffebb754. Each linked delivery has its own revision. Check the [MCP inventory](../../src/tools.json) and [CLI entry points](../../src/direct_cli.rs) for the checkout under review. Optional embeddings, hotspots and session dashboards were deferred in that milestone. The [current matrix](capabilities.md) organizes questions by the 1.108.501 catalog.
+
+<a id="roots"></a>
+
+### Intake and freshness
+
+- **Remote intake.** In a separate connected trial jCodeMunch 1.108.501 indexed the public Express URL. With a user-managed checkout at the same revision, Astrograph CLI and MCP returned the exact [first line](https://github.com/expressjs/express/blob/43fca52d28a422c8be48fd489cbd4f2d6152bab6/lib/response.js#L1). Direct URL intake was deferred. The offline study’s [C01](functionality.md#c01) refusal covered permission only. Neither trial establishes equivalence of setup cost.
+- **Preparation.** The [lifecycle study](../../benchmarks/local-index/lifecycle/README.md) and [rename replay](../../openspec/changes/archive/2026-12-06-checkout-symbol-search/tasks.md) distinguish warm and uncached lookups. Fresh processes reused validated [JavaScript](../../openspec/changes/discover-frontend-javascript-symbols/tasks.md) and [Python](../../openspec/changes/archive/2026-12-07-reuse-python-declaration-cache/tasks.md) records. [Explicit preparation](../../openspec/changes/archive/2026-12-07-prepare-local-declaration-index/tasks.md), [listing and selection](../../openspec/changes/archive/2026-12-12-list-prepared-local-checkouts/tasks.md) and [scoped invalidation](../../openspec/changes/archive/2026-12-12-reset-prepared-checkout-cache/tasks.md) cover different actions. Reset preserved sibling reuse and fenced delayed publication. A prepared-root CLI inventory does not establish MCP-native enumeration.
+- **Recovery.** In the [Parcel check](../../benchmarks/comparators/parcel-refresh.md) with 1.108.501, immediate reads returned old content in both timestamp conditions. Incremental refresh recovered the changed-time case. The restored-time case required a full rebuild in the tested sequence. The later restart followed incremental indexing. It cannot isolate restart alone.
+- **Background updates.** The [workspace offer trials](../../benchmarks/workspace-repair/agent-offers/README.md) saw stale prepared results at both checkpoints in one run. Another saw current data on the lookup started 361 ms after editing. The six-control offer encountered approval friction. These are configuration-specific observations, not a latency guarantee.
+
+<a id="source"></a>
+
+### Discovery and source recovery
+
+- **Layout and declarations.** The [layout replay](../../openspec/changes/archive/2026-12-07-outline-repository-layout/tasks.md) covers immediate visible files and subtrees. [File](../../openspec/changes/archive/2026-12-06-outline-known-source-file/tasks.md) and [directory outlines](../../openspec/changes/archive/2026-12-06-outline-source-directory/tasks.md) cover declaration locations. The [JavaScript](../../openspec/changes/discover-frontend-javascript-symbols/tasks.md), [TypeScript](../../openspec/changes/archive/2026-12-06-checkout-symbol-search/tasks.md), [Python](../../openspec/changes/archive/2026-12-06-python-symbol-search/tasks.md) and [ranked discovery](../../openspec/changes/archive/2026-12-07-rank-symbol-names/tasks.md) checks document exact and partial names, owners and omissions. Check the [language matrix](../../docs/declaration-support.md) before extending a result to another operation.
+- **Excerpts.** [Adapter agreement](../../benchmarks/native-cli-trial/README.md) on literal occurrences does not guarantee a useful passage. The [FastAPI fix](https://github.com/mortenbroesby/astrograph/pull/482) recovered the complete handler. The subsequent [within-file selector](../../openspec/changes/archive/2026-12-06-select-complete-search-evidence/tasks.md) recovered six of seven frozen labels. [Frontend excerpt work](../../openspec/changes/archive/2026-12-13-complete-typescript-excerpt-evidence/tasks.md) recovered two TypeScript gaps under bounded output. [Python reuse](../../openspec/changes/archive/2026-12-15-consolidate-tree-sitter-analysis/tasks.md#installed-python-replay) reduced two parses to one in the tested two-selector path while preserving source.
+- **Read limits.** [Scoped text](../../openspec/changes/open-scoped-frontend-text/tasks.md) and the [bounded range replay](../../openspec/changes/bound-source-before-relationships/tasks.md) verified recovery and retry through edits. The named JSX gap remained open in that trial. [The focused offer trial](../../openspec/changes/archive/2026-12-13-qualify-focused-typescript-tool-offer/tasks.md) stopped after all four requests included unexpected instructions. An authenticated offer alone does not establish ordinary agent success.
+- **C# comparison.** The [installed handler replay](../../openspec/changes/archive/2026-12-10-discover-dotnet-csharp-symbols/tasks.md) distinguished linked worktrees. jCodeMunch 1.108.501 retrieved the same handler bytes and reopened three of four labelled ranges. In the [eShop reference replay](../../openspec/changes/archive/2026-12-11-serve-prepared-csharp-references/tasks.md), prepared Astrograph evidence located the startup call and its removal after an import edit. The comparator selected a different file for that lookup. [Implementation lookup](../../openspec/changes/serve-prepared-csharp-implementations/tasks.md) was deferred with evidence in [closed PR #668](https://github.com/mortenbroesby/astrograph/pull/668). In the [pinned interface case](../../openspec/changes/serve-prepared-csharp-implementations/baseline.json), jCodeMunch 1.108.501 identified CatalogAI as an implementation candidate for ICatalogAI. These observations concern a selected project and preparation.
+
+<a id="edges"></a>
+
+### Relationships and revision changes
+
+- **Identity.** [Selected use sites](https://github.com/mortenbroesby/astrograph/pull/425) and [direct callers](https://github.com/mortenbroesby/astrograph/pull/468) cover specific JS/TS forms, including immutable aliases and relative named imports. [Launcher evidence](https://github.com/mortenbroesby/astrograph/pull/476#issuecomment-7444970355) checks the merged delivery. [Exact member selection](../../openspec/changes/archive/2026-12-06-select-exact-callee-declaration/tasks.md) handles namesakes and rejects stale or wrong-checkout evidence. Dynamic dispatch remains outside that claim.
+- **Continuing a route.** [Direct callees](https://github.com/mortenbroesby/astrograph/pull/493), [CLI discovery](../../openspec/changes/archive/2026-12-10-expose-verified-cli-callees/tasks.md) and [continuation](../../openspec/changes/archive/2026-12-10-continue-from-verified-callee-destination/tasks.md) preserve the selected destination and earlier call evidence. [References](../../openspec/changes/archive/2026-12-06-find-verified-symbol-references/tasks.md) can include callback and value uses. [Module importers](../../openspec/changes/archive/2026-12-07-find-verified-module-importers/tasks.md) include unused named bindings. [Call paths](../../openspec/changes/archive/2026-12-06-trace-verified-call-path/tasks.md) and [reverse impact](../../openspec/changes/archive/2026-12-06-find-bounded-call-impact/tasks.md) require actual edges.
+- **Workspace exports.** Check the manifest separately for [importers](../../openspec/changes/archive/2026-12-10-find-verified-workspace-module-importers/tasks.md), [uses](../../openspec/changes/archive/2026-12-10-find-verified-workspace-symbol-references/tasks.md) and [reverse impact](../../openspec/changes/archive/2026-12-10-find-verified-workspace-call-impact/tasks.md). One successful route cannot qualify all workspace members.
+- **Versions.** The [edit-chain pilot](https://github.com/mortenbroesby/astrograph/pull/454) separated added, removed and redirected edges from mere line shifts. The [same-file chain](../../openspec/changes/archive/2026-12-07-compare-verified-call-chain/tasks.md), [changed functions](../../openspec/changes/archive/2026-12-07-compare-changed-symbols/tasks.md), [relative import redirect](../../openspec/changes/archive/2026-12-12-compare-direct-cross-file-call-redirect/tasks.md), [workspace redirect](../../openspec/changes/archive/2026-12-12-compare-workspace-package-export-retarget/tasks.md) and [multi-file impact](../../openspec/changes/archive/2026-12-12-compare-multi-file-change-impact/tasks.md) replays have different scopes. Removed routes require evidence from the original version. Wider transitive comparisons need their own checks.
+
+<a id="agents"></a>
+
+### Agent outcomes
+
+The [Restart handler replay](../../openspec/changes/archive/2026-12-10-retain-exact-handler-member-with-optional-focus/tasks.md) located the active command in both checkouts with the focus call present. In [four agent attempts](../../benchmarks/frontend-lab/control-source-continuation/limit-recovery.md), ordinary and directed Restart answers each cited three of six facts. Bass reached five of five and four of five respectively. A scripted read can succeed while the final explanation remains incomplete.
+
+The [five Frontend Lab relationship questions](frontend-lab.md) cover a separate 566-file export. They distinguish verified uses from text and import matches. The [36-attempt frontend trial](../../benchmarks/frontend-lab/grounded-trace-pairs/results.md) recorded zero fully grounded answers in every arm, including nine separately scheduled jCodeMunch attempts. Cost per successful answer is undefined. In the [store repair trial](../../benchmarks/store-fix/README.md) all six completed attempts passed the independent checks, yet neither offered server received an observed call. Neither study establishes a retrieval advantage.
+
+<a id="decisions"></a>
+
+## Prior decisions from the installed 1.108.501 comparison
+
+These historical decisions from [#746](../../openspec/changes/archive/2026-12-15-consolidate-tree-sitter-analysis/comparison.md) apply to the tested actions. They do not decide the remaining [six investigations](../../openspec/changes/qualify-jcodemunch-parity/tasks.md).
+
+- Keep content-keyed preparation and discovery. Unchanged preparation reused four of four records. Retain fresh named lookup because edited latency failed twice. Reopen if digest and checked access costs fall within the agreed limits.
+- Keep the [registered declaration matrix](../../docs/declaration-support.md) and separate outline projection. Require a demonstrated repeated outline cost, equivalent decoded names and kinds, migration and rollback before widening storage.
+- Keep direct excerpts when they fit and selections for bounded choice. An extra read costs another call. Keep scoped text and current-byte checks. Reconsider additional context only for a labelled action that cannot finish at the present budget.
+- Adopt [truthful filtered retries](https://github.com/mortenbroesby/astrograph/pull/750). Preserve explicit refresh and stale refusal. Reopen automatic refresh only with evidence of a current-source failure or excess paid work across linked edits.
+- Keep request-local caller and Python reuse. Preserve verified frontend edges and separately prepared C# evidence. Require an independently labelled missed edge before expanding traversal. A smaller tool list alone cannot justify changing the interface.

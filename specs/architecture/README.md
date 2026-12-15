@@ -37,4 +37,4 @@ Use these boundaries to diagnose failures. Check which evidence the engine could
 
 Dependency direction runs from adapters through retrieval to immutable source records. Language analysis has no knowledge of MCP. SQLite population runs after response delivery. Live checkout membership and source bytes determine eligibility for reuse. Worktree and edit isolation passed. The owner chose default indexing after reviewing the mixed timing results. An explicit scan-only mode remains available. The local semantic trial deferred vector retrieval. A watcher or shared daemon requires its own benchmark decision. [Client handoff](../../benchmarks/local-index/client-journey/README.md) · [Semantic trial](../../benchmarks/semantic-trial/README.md)
 
-[Research behind the design](retrieval-research.md) · [Runtime invariants](../implementation/README.md)
+[Research behind the design](../../comparisons/retrieval.md) · [Runtime invariants](../implementation/README.md)

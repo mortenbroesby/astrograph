@@ -1,6 +1,6 @@
 ## Context
 
-Start from [#174](../../../engineering/backlog/174.md#feature-set-parity),
+Start from the [capability comparison](../../../comparisons/jcodemunch/capabilities.md),
 the [installed comparison for #746](../archive/2026-12-15-consolidate-tree-sitter-analysis/comparison.md#current-source-qualification-for-746)
 and [Parcel refresh](../../../benchmarks/comparators/parcel-refresh.md).
 Those observations concern jCodeMunch 1.108.501. Use its
