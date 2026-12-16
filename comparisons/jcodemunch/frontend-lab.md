@@ -42,3 +42,40 @@ First sweep / warm median over five / ten requests per operation, including repl
 4. **Hold callback shape constant.** Export target and other from base.ts. Each of N early sibling directories imports and calls other from a named function. A final z/use.ts imports and calls target from use. At N = 0 and 15 all three queries found the site. At 16 and 17 hierarchy alone returned zero and hit the configuration limit. References and impact kept the site. This is a separate reproducible omission.
 
 Only labels and aggregate observations are recorded here. Keep raw replies and caches private. The original #735 checkout and its unresolved population remain unverified.
+
+## Relationship baseline before shared indexing
+
+**All three Astrograph builds missed the same two references.** Preparing declarations twice left the result unchanged. Changing only two import specifiers recovered both references, but neither caller analysis added a named edge. Preserve these as separate tests of discovery, configuration limits and callback handling.
+
+Replay the [five questions](#five-questions) with Python 3.14.4 on Intel macOS against tree `48cf57078af22a87803f92059ccc4e4478211380`. Verify every path and blob with [full_corpus.py](../../benchmarks/full_corpus.py). For each row below, start a new stdio server with its own export and private cache, except that the prepared row reuses the full row’s checkout and cache after server exit. Use `path::name#function` for `find_references`, incoming `get_call_hierarchy` at depth one and `find_call_impact` at maximum depth one. Run the [interventions](#interventions-on-51e6840a) independently.
+
+| Checkout | References | Named hierarchy sites | One-hop impact sites | Hierarchy configuration stops |
+| --- | ---: | ---: | ---: | ---: |
+| Full export with empty Git repository | 12 | 3 | 3 | 5 |
+| Same export after two preparations | 12 | 3 | 3 | 5 |
+| Twelve files | 12 | 3 | 3 | 0 |
+| Full export with workspace link | 12 | 3 | 3 | 5 |
+| Full export with relative imports | 14 | 3 | 3 | 5 |
+
+Each initial preparation wrote 328 records. Its repeat reused 328. Six files remained unprepared both times. All 15 responses on the original export and all 15 after preparation reported partial coverage in each build.
+
+Two smaller tests distinguish the failures.
+
+- With zero or 15 earlier directories, all three tools found the single named call. At 16 and 17, only hierarchy lost it and reported a configuration limit. A missing caller under this limit cannot establish absence.
+- Import the same function into a second file. Call it in a named function, invoke it inside an anonymous arrow passed to `map` in another function and return the function value in a third. References reported all three uses. Hierarchy and impact reported only the first call. The nested invocation is missing. The returned value should never add a call edge.
+
+### Check the evidence
+
+Freeze the question labels and the input-derived identifier spans before running the three controls. At each labeled line require one occurrence of the selected identifier immediately followed by an opening parenthesis. Score the eight production and six test sites by symbol, path, inclusive lines, half-open byte range and exact excerpt. Adjust offsets from the edited source in the relative-import control. Check target and caller identities separately. Require all expected replies even when no sites were returned.
+
+The private grader rejected 14 alterations of the current run. They covered missing and duplicated replies, an import counted as a use, a changed symbol, path or line, a truncated identifier, omitted and duplicate sites, swapped hierarchy and impact owners, a shortened destination, a value presented as a call and a hidden budget stop. This grader freezes observed behavior for comparison. An improvement requires reviewing the specific changed sites against source.
+
+Each build produced 92 records from the public adapters. The private receipt digest covers the 89 intervention and preparation records followed by the three callback-control records in JSON Lines order. The current product source at `3a3eb215` was unchanged from `cafd3294`. No new comparator or timing result is claimed.
+
+| Build | Binary SHA-256 | Receipt SHA-256 |
+| --- | --- | --- |
+| npm 2.4.0 | `3442e797f82b40ac0997508fa17cfc7db1a538cb77e277b139dd2c70c7cdd27d` | `c6d0368fdd67c2327932e38727c967640ba7e4c52fa26c9d6b7b5959b7a24695` |
+| `51e6840a` | `7d9eced43ec662cce2542edf3f5a4fdb05676a5bbd0a6cc3aefd68f994801e30` | `e5fe5a8a9244267d29d2559ee061b6bcd232780a127fe862ac1e87007db256b5` |
+| `cafd3294` | `ea089f2d164db06098193b863ef31a0502f36810743d71ddb86749d7850ee9dd` | `3638fdb4b8c57eddc22c8e0e14b00155dad2263e2deccf705e8633cb3d4e07ae` |
+
+Private automation SHA-256 prefixes are `879d045b32f89835` for interventions, `350f8fb392c6d4dd` for callback controls, `caff259bfe7f4563` for the span manifest, `81a1fc329f036297` for the grader and `503119445e1c8fe7` for negative controls.
