@@ -322,3 +322,40 @@ class ParcelB {
 Open an MCP session per checkout. Match CLI and MCP outlines, declaration search and selected reads for both methods. Check parents and half-open byte ranges [26, 46) and [70, 90). Exchange just the two class names in one checkout and restore its timestamp. Both old handles must become stale without excerpts, even though the methods have identical bytes at their old offsets. Verify both new parents, method bytes and line numbers. Check the original sibling again. Repeat after restarting both sessions. Replace the final closing brace with a space, restore the timestamp and require partial coverage in both outline and search before and after restart. Revert and verify both trees again.
 
 A, the candidate and the rebuilt squash passed. A deliberately unchanged owner expectation failed on the first edited method. In a separate history alternate the two committed versions four times with Git switch, restoring the timestamp after each switch. Synchronize both agents before reading, reopen both sessions between switches and check handles on both sides. Only handles in the switched checkout went stale. These public probes establish current ownership for this fixture. They exercised the existing product without a shared relationship store.
+
+## Should explicit preparation collect import facts for both agents?
+
+**Defer the extra worker.** On [Frontend Lab](../../comparisons/jcodemunch/frontend-lab.md#five-questions), both agents had a first answer in 986 ms including preparation, down from 1,487 ms on the public release. The worker saved 16.04% overall against that release. But collecting facts during preparation saved only 5.35% overall against sharing after the first response. Both private alternatives missed a decision threshold. Keep the public session table while investigating the cost of the repeated queries.
+
+### Two linked checkouts and one restart
+
+Verify all 566 files at tree `48cf57078af22a87803f92059ccc4e4478211380`. Use a detached checkout A and a linked branch B. Give each arm a fresh private cache and one preparation on A. Start two MCP sessions together. Ask both the five reference questions in order, synchronizing before each pair. Redirect B’s import in `gallery/demo-kit/focus.test.ts` from `./focus.ts` to `./focuz.ts` with unchanged length and timestamp. Run the second sweep in both continuing sessions. Stop B, revert the edit, restart B and run the third sweep with A still open. Include preparation, startup, paired requests and shutdown. Exclude fixture creation, the two edits and grading.
+
+- **P** uses the [ordinary release](#merged-prepared-method-span-replay) at `03c9f9e8`.
+- **S** uses the private [two-slot snapshot](snapshot-reset.md) after a successful response flush. Both agents start cold and can publish. Restarted B can load the winner.
+- **F** also collects records from checked Tree-sitter trees when staging new declarations. Use the existing reference scan with an empty selection and no forwarding hops. Admit only complete, resolution-independent exclusions. Charge the saved visit counts on reuse. Publish only after successful inventory registration and a generation recheck. This prototype does not backfill an already warm declaration cache.
+
+Run S and F from the same private binary within each series. The first series collects serially. The second hands trees and source to one worker through a one-item blocking queue and joins before command exit. It also enables the same package consideration during collection as a reference request. Both produced identical serialized record bodies and sibling answers on the pinned export. This does not isolate a worker effect on other inputs. Each private arm uses a harness-provided key, private directory and two 96 KiB slots. The public release does not share these records.
+
+Use the six orders PSF, SFP, FPS, PFS, FSP and SPF on one Intel Mac. Require identical replies, at least 15% and 50 ms paired median total savings with five wins, no first-ready regression above both 10% and 20 ms, and at most 10% paired median peak reader RSS growth. Compare each alternative with P and require F to justify the extra work separately against S. Limit requests and preparation to 30 seconds and each child to 512 MiB.
+
+| Series and arm | Setup ms | Both first replies including setup ms | Restarted B first reply ms | Total ms | Paired savings vs P | Paired savings vs S |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Serial P | 493 | 1,486 | 921 | 5,651 | — | — |
+| Serial S | 502 | 1,485 | 343 | 5,284 | 6.57% | — |
+| Serial F | 900 | 1,255 | 344 | 4,816 | 15.03% | 7.80% |
+| Worker P | 492 | 1,487 | 931 | 5,757 | — | — |
+| Worker S | 493 | 1,486 | 353 | 5,100 | 11.27% | — |
+| Worker F | 627 | 986 | 354 | 4,848 | 16.04% | 5.35% |
+
+Every total-time comparison won six pairs. Times are medians per arm. In the worker series F saved a paired 927 ms versus P and 273 ms versus S. The second sweep on edited inputs was 5.34% slower than P and 13.53% slower than S by paired median. Reader CPU fell from 9.60 to 8.03 seconds against P, while preparation CPU rose from 0.46 to 0.88 seconds. Peak reader RSS remained below 21 MiB. Median peak preparation RSS rose from 17.02 to 18.74 MiB. Final allocated cache space increased from 484 to 560 KiB. These are final samples, not peak disk bounds.
+
+In a separate instrumented serial preparation, building local bindings accounted for about 290 ms of 372 ms inside the measured scan stages. Exclude instrumentation from the timing comparison. The serialized records and five subsequent sibling answers matched the serial binary.
+
+### Can a private checkout hide a new use?
+
+All 1,080 timed responses matched across builds and arms, including edited and restored evidence. Verify current source slices, line numbers and labelled sites. All responses remained partial. The [two missing workspace uses](../../comparisons/jcodemunch/frontend-lab.md#five-questions) remain missing. Both F processes reused 323 records on the first query from 327 published in 73,307 bytes. S reused none on either first query. Restarted B used a shared snapshot in both private arms.
+
+In each private build separately, remove, truncate or damage the snapshot, then try the wrong key. Check original, edited and restored controls against public replies. Add an untracked `gallery/demo-kit/peer-only.ts` importing and calling focusKey on B while publication is blocked. Require the new site only on B at line 2, bytes [72, 80). Commit it, switch away and back, reset B, reprepare, restart, delete and restore the file. All nine pairs matched P. The first query after reset used zero old records on B while A reused 323. These tests do not establish safe key distribution, resistance to a writer holding the key or automatic reclamation.
+
+Private release SHA-256 values were `f16a0738e16ea641a6746701d7500463895dc589b3bcdc366d9a891cbbb85688` for serial and `3a8eb75d0e0ed0de07807da8283b9f1750b261354bc4c09a37fa3596f446b6d4` for the worker. Both series used Rust 1.90.0 and locked release builds.
