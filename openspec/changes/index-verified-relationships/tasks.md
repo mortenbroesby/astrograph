@@ -22,6 +22,15 @@
 - [ ] 2.7 Compare batched reconstruction and parent-derived reverse lookups under the same concurrent workload. Test owner swaps, manifest-only edits, branch movement, reset during publication, pruning with active readers and a missing parent. Record a retain or reject decision separately for overlays and any coordinator.
 - [ ] 2.8 Implement automatic pressure-based reclamation and bounded diagnostics. Verify six clients, shared ancestors, quiet readers, clock changes, stopped writers, an interrupted cleaner, disabled caching, generation resets and automatic refill. Demonstrate bounded physical usage or safe deferral and eventual recovery after protection ends.
 
+## Batch preparation replay
+
+The coordinator owns candidate evidence and merged replay for `batch-declaration-preparation` under 2.6. Keep the existing shared declaration store. Fairness, reset and relationship publication remain open.
+
+- [ ] Before submission run the Rust rollback and bounds tests and the public preparation regressions with three and six clients. Force a write failure inside a group. In a disposable copy remove transaction atomicity and require the rollback test to fail. Check duplicate accounting, blocked commits, live lookup, retry and killed writer recovery.
+- [ ] Before verification compare locked base and candidate releases over six alternating pairs on each project using [bounded preparation writes](../../../benchmarks/local-index/prepared-edits.md#bounded-preparation-writes). Keep all pairs. Require identical preparation results and raw replies including the untouched sibling. Require paired median total savings of at least 15% and 20 ms, at least five wins and at most 25% paired median peak RSS growth on each project. Reject any operation over 30 seconds or process RSS or final store over 1 GiB.
+- [ ] Save revisions, binary digests, individual timings, CPU, RSS, disk, reply hashes, failure probes and negative control in ignored `target/batch-preparation/results.md`. Bind the exact release and candidate to the [controller receipt](../../../engineering/controller.md#declare-mechanical-launch-prerequisites).
+- [ ] After integration verify the reviewed tree, rebuild and repeat the public regressions, recovery and six pairs on both projects against the original base. Publish aggregates and retain only if the same gates pass. Otherwise record the failure and revise or revert.
+
 ## Impact session replay
 
 The coordinator owns the release comparison and merged replay for `reuse-impact-session-syntax`. Scope is the initial scheduling scan in one MCP session. The broader preparation, relationship and storage gates stay open.
