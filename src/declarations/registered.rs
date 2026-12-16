@@ -215,8 +215,18 @@ pub(super) fn comment_spans(source: &str, syntax: Dialect) -> Option<Vec<Range<u
 }
 
 pub(super) fn extract(source: &str, syntax: Dialect, collect: bool) -> Option<Vec<Record<'_>>> {
+    extract_observed(source, syntax, collect, |_| {})
+}
+
+pub(super) fn extract_observed(
+    source: &str,
+    syntax: Dialect,
+    collect: bool,
+    observe: impl FnOnce(&Tree),
+) -> Option<Vec<Record<'_>>> {
     let registration = registration(syntax).ok()?;
     let tree = parse_checked(registration, source, syntax, None)?;
+    observe(&tree);
     let root = tree.root_node();
     if let Some(rules) = &registration.traversal {
         // Even a raw-name miss must observe walk exhaustion. Otherwise cold

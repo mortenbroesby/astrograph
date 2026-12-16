@@ -101,7 +101,15 @@ impl std::fmt::Display for OutlineError {
 }
 
 fn extract_source(source: &str, syntax: Dialect, collect_spans: bool) -> Declarations {
-    let records = registered::extract(source, syntax, collect_spans)?;
+    extract_observed(source, syntax, collect_spans, |_| {})
+}
+fn extract_observed(
+    source: &str,
+    syntax: Dialect,
+    collect_spans: bool,
+    observe: impl FnOnce(&tree_sitter::Tree),
+) -> Declarations {
+    let records = registered::extract_observed(source, syntax, collect_spans, observe)?;
     if records.is_empty() {
         return Some(Vec::new());
     }
@@ -254,6 +262,7 @@ pub(crate) fn prepare_record(
     index: &crate::index::Index,
     source: &str,
     syntax: Dialect,
+    observe: impl FnOnce(&tree_sitter::Tree),
 ) -> PrepareRecord {
     if provider::ready(syntax).is_err() {
         return PrepareRecord::Unprepared;
@@ -262,7 +271,7 @@ pub(crate) fn prepare_record(
     match index.read::<Declarations>(&key) {
         Some(Some(_)) => PrepareRecord::Reused,
         Some(None) => PrepareRecord::Unprepared,
-        None => match extract_source(source, syntax, true) {
+        None => match extract_observed(source, syntax, true, observe) {
             Some(records) if index.write_checked(&key, &records) => PrepareRecord::Written,
             _ => PrepareRecord::Unprepared,
         },

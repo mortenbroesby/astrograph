@@ -4,6 +4,7 @@ use crate::{declarations::Dialect, local_import::use_site::identifier_name};
 use std::{collections::HashMap, sync::Arc};
 use tree_sitter::Node;
 
+pub(crate) mod shared;
 type Key = ([u8; 4], blake3::Hash);
 const MAX_FILES: usize = 1024;
 const MAX_IMPORT_BYTES: usize = 256 * 1024;
@@ -12,6 +13,12 @@ const MAX_RECORD: usize = 16 * 1024;
 
 #[derive(Default)]
 pub(crate) struct Session {
+    scope: Option<(
+        crate::repository_inventory::PreparedRoot,
+        Option<blake3::Hash>,
+    )>,
+    pin: Option<shared::Pin>,
+    pub(super) shared_hits: usize,
     records: HashMap<Key, Record>,
     import_records: HashMap<Key, Arc<[ImportStatement]>>,
     import_bytes: usize,
@@ -22,7 +29,10 @@ pub(crate) struct Session {
     hits: usize,
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 struct Record {
+    #[serde(skip)]
+    shared: bool,
     names: Box<[Box<str>]>,
     visits: usize,
     unresolved: usize,
@@ -102,6 +112,7 @@ impl Session {
             {
                 self.hits += 1;
             }
+            self.shared_hits += usize::from(record.shared);
             return Probe::Hit(record.unresolved);
         }
         if self.records.len() >= MAX_FILES || self.bytes >= MAX_PAYLOAD {
@@ -151,6 +162,7 @@ impl Admission<'_> {
         self.session.records.insert(
             self.key,
             Record {
+                shared: false,
                 names: names.into_boxed_slice(),
                 visits: self.before - after,
                 unresolved,

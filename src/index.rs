@@ -38,7 +38,7 @@ fn configured_cache_directory() -> Option<PathBuf> {
     (path.is_absolute() && !path.components().any(|c| c == Component::ParentDir)).then_some(path)
 }
 
-fn cache_directory(root: Option<&Path>, write: bool) -> Option<PathBuf> {
+pub(crate) fn cache_directory(root: Option<&Path>, write: bool) -> Option<PathBuf> {
     if !enabled() {
         return None;
     }
@@ -362,10 +362,11 @@ impl Index {
         &mut self,
         source: &str,
         syntax: crate::declarations::Dialect,
+        observe: impl FnOnce(&tree_sitter::Tree),
     ) -> Result<Option<PreparedRow>, ()> {
         use crate::declarations::{PrepareRecord, prepare_record};
         self.staged = Some(std::cell::Cell::new(None));
-        let result = prepare_record(self, source, syntax);
+        let result = prepare_record(self, source, syntax, observe);
         let row = self.staged.take().and_then(std::cell::Cell::into_inner);
         match (result, row) {
             (PrepareRecord::Written, Some(row)) => Ok(Some(row)),
