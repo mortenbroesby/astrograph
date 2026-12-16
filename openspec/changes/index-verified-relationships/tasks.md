@@ -22,6 +22,10 @@
 - [ ] 2.7 Compare batched reconstruction and parent-derived reverse lookups under the same concurrent workload. Test owner swaps, manifest-only edits, branch movement, reset during publication, pruning with active readers and a missing parent. Record a retain or reject decision separately for overlays and any coordinator.
 - [ ] 2.8 Implement automatic pressure-based reclamation and bounded diagnostics. Verify six clients, shared ancestors, quiet readers, clock changes, stopped writers, an interrupted cleaner, disabled caching, generation resets and automatic refill. Demonstrate bounded physical usage or safe deferral and eventual recovery after protection ends.
 
+## Retention experiment
+
+[Six-reader declaration trials](../../../benchmarks/local-index/retention.md) cover part of 1.8. Both histories kept all known active keys. Foreground searches added records outside the prepared sets. Compare dependency tracking with conservative deferral before selecting production limits or enabling 2.8.
+
 ## Reader contention replay
 
 The coordinator owns evidence and merged replay for `recover-declaration-writer` under 1.6 and 2.6. Scope is explicit declaration preparation. Keep the broader relationship and fairness work open.
