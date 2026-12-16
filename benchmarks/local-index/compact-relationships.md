@@ -217,3 +217,41 @@ Read each cell as median paired elapsed savings, median milliseconds saved and w
 Against ordinary lookup, three clients saved 12.65% (6/6) and six saved 13.87% (5/6). Median paired peak child RSS fell in all four comparisons against ordinary. All 402 measured candidate replies across the three series matched their paired responses and decoded controls. Ten separate Frontend Lab `slideDelta` reference replies matched the ordinary release and frozen control.
 
 On a disposable copy, 18 paired checks included reordered, duplicate, missing and noncanonical manifest entries. Seven returned prepared evidence and eleven returned unavailable. A separate diagnostic build paused after capturing the path stamp, immediately before or after the bounded read. Both unchanged controls succeeded and all ten interventions described above returned unavailable. The timing excludes compiler setup. Neither this result nor the [session experiments](coordination.md) establishes that the same reusable relationship work exceeds the threshold on both projects.
+
+## Can a second agent inherit import analysis?
+
+**Retain the session table. Keep the cross-process version experimental.** On Frontend Lab, a second agent's first reference lookup fell from 882 to 306 ms. With both sessions kept open, total savings were 13.85%, below the 15% requirement. When both agents restarted once, sharing saved 20.90%. Keep the [cross-project gate](../../engineering/backlog/174.md#retrieval-roadmap) in place. The [prepared C# measurements](#prepared-compiler-references) identify a different cost.
+
+### What crossed the worktree boundary
+
+A private Rust release based on `552627f3` reused the [merged exclusion table](#merged-reference-replay). After the first successful response flush, save just the dialect, content digest, decoded import names, unresolved count and charged visit count. Sort the records, authenticate the serialized bytes with keyed BLAKE3, sync a temporary file and publish with a create-only hard link. Two publishers can race. Only one file wins. Read at most 512 KiB plus one byte on the first eligible probe. A missing, oversized or invalid file falls back to live analysis. Keep all session admission limits. The resulting immutable file held 323 records in 72,379 bytes.
+
+Each process still discovers current files and reads its own checkout. Only a matching digest and dialect can rule out a file under the existing scan budget. Resolve possible references live. The benchmark supplied a trusted temporary directory and a random key per trial shared only by its children. The key derivation context identified this experimental build. This does not solve key distribution, compromised writers, generation resets, crash cleanup or reclamation. No production format or background service changed.
+
+### Staggered handoff
+
+On one Intel Mac, use two linked roots at Frontend Lab tree `48cf57078af22a87803f92059ccc4e4478211380`. Ask the [five reference questions](../../comparisons/jcodemunch/frontend-lab.md#five-questions) in order, first on the original root and then on the peer for each question. On the peer redirect the import in `gallery/demo-kit/focus.test.ts` from `./focus.ts` to `./focuz.ts` with the original size and modification time. After five rounds restore the peer and repeat `focusKey` on both. Use normal caching and a private home per process. All arms start empty.
+
+P keeps both public MCP sessions open. S keeps both experimental sessions open. R and F restart the public and experimental processes respectively on every request. Use PSRF, SFRP, RFPS, FRSP, PRSF and FSRP in order. Charge key creation, process startup, initialization, all twelve queries, publication and exit. Exclude fixture edits and grading. Require at least 15% and 20 ms paired median savings and five wins in six for both matched comparisons. Reject first-response increases above both 10% and 20 ms, paired median peak RSS growth above 25% or any process reaching 512 MiB.
+
+| Comparison | Median total A → B | Paired savings | Wins | First peer reply A → B |
+| --- | ---: | ---: | ---: | ---: |
+| Persistent P → S | 3,957 → 3,425 ms | 13.85% | 6/6 | 882 → 306 ms |
+| Restart every call R → F | 10,288 → 4,008 ms | 60.96% | 6/6 | 882 → 312 ms |
+| Persistent P → restart F | 3,957 → 4,008 ms | −1.32% | 1/6 | 882 → 312 ms |
+
+Neither matched comparison regressed first delivery or median peak memory. A fresh process with a shared file still lost to an ordinary continuing session in five of six pairs.
+
+### Two simultaneous agents with one restart each
+
+In a separate follow-up, start both roots at a barrier for each round. Close both sessions after the third question, reopen before the fourth and close after the sixth. Compare public A with experimental B in AB BA BA AB AB BA order. Include setup and sum each round from earliest start through last response or required exit. Use the same thresholds and measure slowest delivery for the first round. Neither first request inherited records. Each trial published once and both restarted processes loaded the file. The first round cost 953 → 961 ms and the restart round 960 → 346 ms. Totals were 2,908 → 2,296 ms with six wins and 595 ms paired median savings. Paired median peak RSS fell 2.79%. This follow-up does not replace the staggered test.
+
+All 288 staggered and 144 simultaneous responses matched the ordinary controls byte for byte, including local source excerpts, lines and ranges. All remained partial. The same two workspace sites for `focusKey` remain missing. Fifteen additional comparisons covered creation, inheritance, wrong key, disabled storage, changed bytes, truncation, oversize, removed import names with the original tag, restored-time edit, sibling isolation, branch changes, duplicate untracked importer, deletion and revert. No held-out project was used.
+
+| Private artifact | SHA-256 |
+| --- | --- |
+| Public release from #832 | `ea089f2d164db06098193b863ef31a0502f36810743d71ddb86749d7850ee9dd` |
+| Experimental release | `b77492caccee7c1688e5f3429495346847ab8957f2e341b3daf7de8e9f219dd4` |
+| Staggered series including control | `fe14a3b34e98215297702408a5d1db6d6a6ad466184e27de5898b7edabea5b38` |
+| Additional controls | `15af71570cdb97674706045b0556075be3943ea06296f818c9c6c75a2d6530e3` |
+| Concurrent restart series | `8f3ee55b27a3d1b431a40e64915798c5bb984df8810a266526ea66339abb0d3f` |
