@@ -32,10 +32,12 @@ The [coordination experiments](../../../benchmarks/local-index/coordination.md) 
 
 The coordinator owns candidate evidence and merged replay for `batch-declaration-warmup` under 1.8, 2.6 and 2.8. Keep automatic cleanup disabled.
 
-- [ ] Before submission run Rust boundary, rollback and retry tests and public refill, restart, isolation, cache reset, interruption, lexical and concurrent preparation regressions. Confirm a disposable build without transaction atomicity fails the rollback test.
-- [ ] Before verification compare locked base and candidate releases using the [refill protocol](../../../benchmarks/local-index/reader-priority.md#can-a-returning-agent-refill-the-store) including all single-client, contention, disabled, warm and three- and six-client checks. Require every cell to pass without trimming.
-- [ ] Save revisions, release digests, fixture identities, individual timings, counts, reply hashes, failure probes and mutation evidence in ignored `target/declaration-refill/results.md`. Bind the exact release and candidate to the [controller receipt](../../../engineering/controller.md#declare-mechanical-launch-prerequisites).
-- [ ] Verify the integrated tree, rebuild the squash, repeat public regressions and repeat the comparison against the same base. Publish aggregates and retain only if the same gates pass. Otherwise revise or revert.
+- [x] Before submission run Rust boundary, rollback and retry tests and public refill, restart, isolation, cache reset, interruption, lexical and concurrent preparation regressions. Confirm a disposable build without transaction atomicity fails the rollback test.
+- [x] Before verification compare locked base and candidate releases using the [refill protocol](../../../benchmarks/local-index/reader-priority.md#can-a-returning-agent-refill-the-store) including all single-client, contention, disabled, warm and three- and six-client checks. Require every cell to pass without trimming.
+- [x] Save revisions, release digests, fixture identities, individual timings, counts, reply hashes, failure probes and mutation evidence in ignored `target/declaration-refill/results.md`. Bind the exact release and candidate to the [controller receipt](../../../engineering/controller.md#declare-mechanical-launch-prerequisites).
+- [x] Verify the integrated tree, rebuild the squash, repeat public regressions and repeat the comparison against the same base. Publish aggregates and retain only if the same gates pass. Otherwise revise or revert.
+
+[Merged replay of #822](../../../benchmarks/local-index/reader-priority.md#merged-declaration-refill-replay) retained grouped writes and a bounded retry. All twelve comparisons passed. Concurrent returns can still leave gaps. Keep 1.8, 2.6 and 2.8 open for pressure, fairness and lifecycle checks.
 
 ## Reader contention replay
 
