@@ -89,6 +89,8 @@ All 162 timed replies shared one raw hash and matched the decoded baseline. The 
 
 Transfer binary SHA-256 `f22afca55de04a56d634c65d337c82f03af5837fd414502092c31d0d69091b36`.
 
+The [simultaneous startup and restart comparison](coordination.md) tests ready records, brief waits and a single snapshot published after delivery. No variant passed at both sizes.
+
 ## Do worktrees benefit from sharing changes beyond main?
 
 Replay the [Frontend Lab histories](../../comparisons/worktree-indexing.md#four-alternatives-on-real-history) with the transfer binary above. Ask for validateName impact on main and two linked feature checkouts. Redirect one call in the first feature checkout with a same-size edit, query it, advance main, query the unchanged second checkout, then revert and query the first. Each step opens fresh processes. Compare three cumulative sets of valid records against the same executable with reuse disabled. Rebuild membership, binding and proof every time.
