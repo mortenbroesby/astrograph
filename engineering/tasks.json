@@ -525,5 +525,61 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "verify-retrieval-evidence",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Protect source citations against identical methods under different owners and excerpts that omit the implementation action.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "R2 and R7 public retrieval regressions under #174",
+      "observed_gap": "The Parcel owner swap leaves identical bytes at the wrong location. Express and Gin middleware searches stop before the action.",
+      "developer_benefit": "Recover the intended method or statement with existing public tools and reject plausible but insufficient results.",
+      "priority": "P1 evidence controls before R3 or R8. Test only. No production changes."
+    },
+    "acceptance": [
+      {
+        "id": "owner",
+        "criterion": "Add RetrievalEvidenceTests.test_owner_recovery to rust/tests/retrieval_evidence.py and register the class with the existing rust/tests/worktrees.py executable runner. Use Stdio and original UTF-8 CRLF Parcel.ts. First read and verify a current Envelope.MeasureParcel selection at [37,87), swap the classes as in identity.md and require stale without excerpt. For selections and declarations join outline_file by path and exact span when owner is missing. Verify current path, lines 8–10, bytes [112,162) and exact excerpt against independent labels. Reject the identical Impostor at [37,87). Exercise the copy case requiring both Copy.ts and Parcel.ts. Allow at most three selection recovery calls after stale on the single file, including the final read."
+      },
+      {
+        "id": "passage",
+        "criterion": "Add RetrievalEvidenceTests.test_passage_recovery in the same module. Use public lexical search_code for middleware at limit five on small original JavaScript and Go fixtures with an action just after a 12-line boundary, a shifted boundary and unrelated following code. Verify exact UTF-8 bytes and line and byte spans. Use read_source for the next six lines when clipped. Challenge the check with a right-path excerpt missing the action and an unrelated block. Reject shifted byte coordinates even when line labels match. Accept an exact alternative. Avoid requiring future search to miss. Do not copy upstream sources."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "owner": "candidate",
+        "passage": "candidate"
+      },
+      "action": {
+        "step": "Inspect the controller-matched hosted Rust log for both named RetrievalEvidenceTests and trace the public operations to the independent fixture labels.",
+        "expected": "Both tests pass through the executable worktree suite. Owner and passage verdicts remain independently observable."
+      },
+      "counterexample": {
+        "step": "Check whether choosing the first identical body, dropping a copy, accepting only a path, or returning a shifted byte span would pass. Check an equivalent exact answer.",
+        "expected": "The controls reject each wrong observation and allow a valid alternative."
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/verify-retrieval-evidence/tasks.md",
+      "section": "merged-replay"
+    },
+    "specs": [
+      "openspec/changes/verify-retrieval-evidence/tasks.md",
+      "openspec/changes/verify-retrieval-evidence/design.md",
+      "openspec/changes/verify-retrieval-evidence/specs/benchmark-measurement/spec.md",
+      "openspec/specs/selected-source/spec.md",
+      "openspec/specs/source-range/spec.md",
+      "comparisons/jcodemunch/identity.md",
+      "comparisons/jcodemunch/ranking.md"
+    ],
+    "write_roots": [
+      "rust/tests/retrieval_evidence.py",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
