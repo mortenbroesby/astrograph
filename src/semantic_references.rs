@@ -16,6 +16,15 @@ pub(crate) const LIMITS: &[&str] = &[
 ];
 
 pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, String> {
+    lookup_with_session(root, args, mcp, None)
+}
+
+pub(crate) fn lookup_with_session(
+    root: &Path,
+    args: &Value,
+    mcp: bool,
+    session: Option<&mut call_hierarchy::exclusions::Session>,
+) -> Result<Value, String> {
     let object = args.as_object().ok_or("expected arguments object")?;
     if object
         .keys()
@@ -62,7 +71,7 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
         return Ok(bound(unavailable, budget, mcp, false));
     }
     let selection = json!({"repo": args["repo"], "symbol_id": args["symbol_id"]});
-    let mut value = call_hierarchy::reference_lookup(root, &selection)?;
+    let mut value = call_hierarchy::reference_lookup(root, &selection, session)?;
     if value["coverage"] == "partial" {
         if value["coverage_reason"].is_null() {
             value["coverage_reason"] = json!(if value["references_omitted"] == true {

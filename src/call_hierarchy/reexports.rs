@@ -77,6 +77,10 @@ pub(super) struct Hop {
 pub(super) struct Hops(BTreeMap<PathBuf, BTreeMap<String, Hop>>);
 
 impl Hops {
+    pub(super) fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
     pub fn get(&self, module: &Path, name: &str) -> Option<&Hop> {
         self.0.get(module)?.get(name)
     }

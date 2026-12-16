@@ -1,0 +1,245 @@
+//! An unchanged importer can rule out a reference, never prove one.
+use super::ScanBudget;
+use crate::{declarations::Dialect, local_import::use_site::identifier_name};
+use std::collections::HashMap;
+use tree_sitter::Node;
+
+type Key = ([u8; 4], blake3::Hash);
+const MAX_FILES: usize = 1024;
+const MAX_PAYLOAD: usize = 512 * 1024;
+const MAX_RECORD: usize = 16 * 1024;
+
+#[derive(Default)]
+pub(crate) struct Session {
+    records: HashMap<Key, Record>,
+    bytes: usize,
+    #[cfg(test)]
+    hits: usize,
+}
+
+struct Record {
+    names: Box<[Box<str>]>,
+    visits: usize,
+    unresolved: usize,
+}
+
+pub(super) enum Probe<'a> {
+    Hit(usize),
+    Miss(Admission<'a>),
+    Bypass,
+}
+
+pub(super) struct Admission<'a> {
+    session: &'a mut Session,
+    key: Key,
+    before: usize,
+}
+
+impl Session {
+    pub(super) fn probe(
+        &mut self,
+        dialect: Dialect,
+        source: &str,
+        name: &str,
+        budget: &mut ScanBudget,
+    ) -> Probe<'_> {
+        let Some(left) = budget.visits else {
+            return Probe::Bypass;
+        };
+        let key = (dialect.key_bytes(), blake3::hash(source.as_bytes()));
+        if let Some(record) = self.records.get(&key) {
+            // On exhaustion retain the exact partial scan and its failure order.
+            if record.names.iter().any(|n| n.as_ref() == name) || record.visits > left {
+                return Probe::Bypass;
+            }
+            budget.visits = Some(left - record.visits);
+            #[cfg(test)]
+            {
+                self.hits += 1;
+            }
+            return Probe::Hit(record.unresolved);
+        }
+        if self.records.len() >= MAX_FILES || self.bytes >= MAX_PAYLOAD {
+            return Probe::Bypass;
+        }
+        Probe::Miss(Admission {
+            session: self,
+            key,
+            before: left,
+        })
+    }
+}
+
+impl Admission<'_> {
+    // All named imports must be disjoint, even if the spelling is escaped.
+    // Unknown forms stay live. Fixed-size keys and headers are bounded by MAX_FILES.
+    pub(super) fn finish(
+        self,
+        budget: &ScanBudget,
+        unresolved: usize,
+        source: &str,
+        nodes: &[Node<'_>],
+    ) {
+        let Some(after) = budget.visits else { return };
+        if budget.stopped.is_some() {
+            return;
+        }
+        let mut bytes = 0;
+        let mut names = Vec::new();
+        for node in nodes.iter().filter(|n| n.kind() == "import_specifier") {
+            let Some(token) = node.child_by_field_name("name") else {
+                return;
+            };
+            if token.kind() != "identifier" || token.byte_range().len() > MAX_RECORD {
+                return;
+            }
+            let Some(name) = identifier_name(&source[token.byte_range()]) else {
+                return;
+            };
+            bytes += size_of::<Box<str>>() + name.len();
+            if bytes > MAX_RECORD || self.session.bytes + bytes > MAX_PAYLOAD {
+                return;
+            }
+            names.push(Box::<str>::from(name.as_ref()));
+        }
+        self.session.bytes += bytes;
+        self.session.records.insert(
+            self.key,
+            Record {
+                names: names.into_boxed_slice(),
+                visits: self.before - after,
+                unresolved,
+            },
+        );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::call_hierarchy::{ScanBudget, lookup_mode_with_budget};
+    use serde_json::json;
+    use std::fs;
+
+    #[test]
+    fn reference_session_reuse() -> Result<(), Box<dyn std::error::Error>> {
+        let root =
+            std::env::temp_dir().join(format!("astrograph-exclusions-{}", std::process::id()));
+        fs::create_dir(&root)?;
+        let root = root.canonicalize()?;
+        fs::write(
+            root.join("core.ts"),
+            "export function alpha() {}\nexport function bravo() {}\nexport function gamma() {}",
+        )?;
+        let source = r"import { \u0061lpha as test } from './core'; test();";
+        let importer = root.join("read.ts");
+        fs::write(&importer, source)?;
+        let run = |name: &str, session: Option<&mut Session>, visits| {
+            let args = json!({"repo":root,"symbol_id":format!("core.ts::{name}#function")});
+            lookup_mode_with_budget(
+                &root,
+                &args,
+                ScanBudget {
+                    visits,
+                    ..ScanBudget::new()
+                },
+                true,
+                session,
+            )
+        };
+        let mut cache = Session::default();
+        let full = Some(4000000);
+        run("bravo", Some(&mut cache), full)?;
+        assert_eq!(cache.hits, 0);
+        run("gamma", Some(&mut cache), full)?;
+        assert_eq!(
+            cache.hits, 1,
+            "unchanged unrelated importer should skip binding"
+        );
+        assert_eq!(run("alpha", Some(&mut cache), full)?["reference_count"], 1);
+        assert_eq!(cache.hits, 1);
+        fs::write(&importer, source.replace(r"\u0061lpha", r"\u0062ravo"))?;
+        assert_eq!(run("bravo", Some(&mut cache), full)?["reference_count"], 1);
+        assert_eq!(cache.hits, 1);
+        fs::remove_file(&importer)?;
+        fs::write(root.join("read.js"), source)?;
+        run("bravo", Some(&mut cache), full)?;
+        assert_eq!(cache.hits, 1);
+        let mut fresh = Session::default();
+        run("bravo", Some(&mut fresh), full)?;
+        assert_eq!(fresh.hits, 0);
+        // A default import remains unresolved even when a named import cannot match.
+        fs::write(
+            root.join("default.ts"),
+            "import other from './core'; other();",
+        )?;
+        let expected = run("gamma", Some(&mut cache), full)?;
+        assert_eq!(expected["coverage"], "partial");
+        assert_eq!(expected["unresolved_import_files"], json!(["default.ts"]));
+        let hits = cache.hits;
+        assert_eq!(run("gamma", Some(&mut cache), None)?, expected);
+        assert_eq!(cache.hits, hits);
+        let mut low = 0;
+        let mut high = 512;
+        while low + 1 < high {
+            let mid = (low + high) / 2;
+            if run("gamma", None, Some(mid)).as_ref() == Ok(&expected) {
+                high = mid
+            } else {
+                low = mid
+            }
+        }
+        let short = run("gamma", None, Some(low));
+        assert_ne!(short.as_ref(), Ok(&expected));
+        assert_eq!(run("gamma", Some(&mut cache), Some(low)), short);
+        assert_eq!(run("gamma", Some(&mut cache), Some(high))?, expected);
+        assert!(cache.hits > hits);
+        // An unchanged importer can now reach a different selection via a new barrel.
+        fs::write(
+            root.join("through.ts"),
+            "import { alias } from './link'; alias();",
+        )?;
+        run("gamma", Some(&mut cache), full)?;
+        fs::write(
+            root.join("link.ts"),
+            "export { gamma as alias } from './core';",
+        )?;
+        let forwarded = run("gamma", None, full)?;
+        assert_eq!(forwarded["reference_count"], 1);
+        assert_eq!(run("gamma", Some(&mut cache), full)?, forwarded);
+        fs::remove_dir_all(root)?;
+        Ok(())
+    }
+    #[test]
+    fn reference_session_pressure() {
+        let dialect = Dialect::from_path(std::path::Path::new("x.ts")).unwrap();
+        let mut cache = Session::default();
+        let mut budget = ScanBudget::new();
+        for i in 0..MAX_FILES {
+            let src = format!("const x = {i}");
+            let Probe::Miss(slot) = cache.probe(dialect, &src, "missing", &mut budget) else {
+                panic!("expected space")
+            };
+            slot.finish(&budget, 0, &src, &[]);
+        }
+        assert!(matches!(
+            cache.probe(dialect, "extra", "missing", &mut budget),
+            Probe::Bypass
+        ));
+        assert!(matches!(
+            cache.probe(dialect, "const x = 0", "missing", &mut budget),
+            Probe::Hit(0)
+        ));
+        let mut cache = Session::default();
+        let src = "import { unrelated } from './core'";
+        let tree = crate::declarations::parse_javascript(src, dialect).unwrap();
+        let nodes: Vec<_> = crate::local_import::use_site::nodes(tree.root_node()).collect();
+        cache.bytes = MAX_PAYLOAD - 1;
+        let Probe::Miss(slot) = cache.probe(dialect, src, "missing", &mut budget) else {
+            panic!("expected miss")
+        };
+        slot.finish(&budget, 0, src, &nodes);
+        assert!(cache.records.is_empty());
+        assert_eq!(cache.bytes, MAX_PAYLOAD - 1);
+    }
+}

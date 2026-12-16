@@ -9,6 +9,7 @@ use std::{
 
 #[derive(Default)]
 struct Session {
+    references: crate::call_hierarchy::exclusions::Session,
     impact: crate::call_hierarchy::verified_call_path::call_impact::Session,
     store: selection::Store,
     warmup: search::Warmup,
@@ -60,8 +61,13 @@ impl Session {
                 .map_err(|message| ErrorData::invalid_params(message, None))?,
             "compare_changed_symbols" => crate::changed_symbols::lookup(root, args, true)
                 .map_err(|message| ErrorData::invalid_params(message, None))?,
-            "find_references" => crate::semantic_references::lookup(root, args, true)
-                .map_err(|message| ErrorData::invalid_params(message, None))?,
+            "find_references" => crate::semantic_references::lookup_with_session(
+                root,
+                args,
+                true,
+                crate::index::enabled().then_some(&mut self.references),
+            )
+            .map_err(|message| ErrorData::invalid_params(message, None))?,
             "find_module_importers" => crate::module_importers::lookup(root, args, true)
                 .map_err(|message| ErrorData::invalid_params(message, None))?,
             "get_call_hierarchy" => {
