@@ -59,7 +59,7 @@ Two diagnostic pairs per project matched on all 88 replies. Median milliseconds 
 | Project | Discovery | Path and metadata | Read and UTF-8 | Key | SQLite | Other | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Frontend Lab | 4.66 | 21.08 | 9.63 | 0.95 | 13.34 | 1.64 | 52.33 |
-| eShop | 13.90 | 40.08 | 16.20 | 1.28 | 18.75 | 2.18 | 92.40 |
+| eShop | 13.90 | 40.08 | 16.20 | 1.27 | 18.75 | 2.18 | 92.40 |
 
 Warm requests still read 335 and 568 inputs including the excerpt, with 334 and 567 cache hits. To isolate causes, time a separate release without instrumentation. O uses original behavior, Q caches the SQLite statement per connection, F tests macOS no-symlink opens with descriptor path checks and canonical fallback, X combines Q and F. Run OQFX, XFQO, QXOF, FOXQ, FQXO, OXQF. All 528 replies matched.
 
