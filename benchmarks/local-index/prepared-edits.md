@@ -84,3 +84,22 @@ B won six of six blocks per project. U lost 0.27% and 2.16% on paired medians. O
 The three and six client worktree regression passed. With a reader blocking commit, all 19 inputs including one duplicate stayed unprepared. Retry wrote 18 and reused one. After expanding to 501 paths and killing the writer with 34 distinct rows committed, restart wrote 466 and reused 35. SQLite integrity passed. This checks restart between groups. Require an independent rollback check within a group before shipping. A busy database can lose a whole group of cache writes, so test partial reporting and live fallback explicitly.
 
 Use the [candidate and merged replay checklist](../../openspec/changes/index-verified-relationships/tasks.md#batch-preparation-replay) before retaining this optimization.
+
+## Merged preparation replay
+
+**Retain grouped publication for explicit declaration preparation.** [PR #800](https://github.com/mortenbroesby/astrograph/pull/800) preserved the extractor fingerprint. A first draft changed it and rewrote 19 unchanged inputs. On the final release, preparing those inputs with the base, candidate and base again produced 19 writes, then 19 reuses on both transitions.
+
+Compare locked releases from `fb5e1d77138d5c4b851bc0fe33f30ca827835c80` and independently verified `2773b08d76ea627305620414d763f1f7801a887f`. Repeat against the same base after integration at `cdd1f8fab8ec7d76840929f57f7ee15e93f39fe0`. The reviewed and merged trees matched. The rebuilt binary matched SHA-256 `4555afe8c425d3f019a6550cea244698515f3ac6984072b40140b17308874449`. Each series used six alternating pairs per project, starting with the base, and the same prepare-once route and checks above. Each matched all 264 raw replies and the independent source labels. Every pair favored batching for total time.
+
+| Series | Project | Setup ms, base → new | Total ms, base → new | Paired total saving | Paired peak RSS change |
+|---|---|---:|---:|---:|---:|
+| Candidate | Frontend Lab | 903 → 487 | 1,481 → 1,064 | 27.9% | +0.5% |
+| Candidate | eShop | 1,314 → 595 | 2,315 → 1,582 | 31.6% | −0.5% |
+| Merged | Frontend Lab | 922 → 486 | 1,498 → 1,067 | 28.7% | +0.4% |
+| Merged | eShop | 1,322 → 623 | 2,318 → 1,609 | 30.9% | +1.4% |
+
+The merged paired median savings were 428 and 710 ms. Median CPU seconds fell from 1.32 to 1.03 and 2.15 to 1.66. Median final store sizes stayed at 484 and 324 KiB respectively. The last eight queries were 1.1% slower on Frontend Lab and 1.3% faster on eShop. This does not establish a warm-query benefit. Recompute the earlier live crossover before applying it to this release.
+
+Separate three and six client checks on the full projects used three linked roots. Both releases registered all roots and wrote each unique row once per group. Frontend Lab wrote 328 and left six inputs unprepared. eShop wrote 561, covering 565 inputs with duplicates, and left two unprepared. Scheduling order varied. This checked concurrency correctness without timing it.
+
+[Hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/49703070276) passed on Linux and both Mac architectures. Linux exercised both filename cases skipped locally. Forcing a second insert failure preserved the earlier committed group and rolled back the failed group. Removing the transaction exposed two rows instead of one. The merged release passed eight preparation and recovery regressions. With a reader blocking commit, all 19 inputs stayed unprepared and live lookup returned the correct excerpt. Restart after killing the writer recovered all 501 paths. Fairness, reset races and durable relationship publication remain open.
