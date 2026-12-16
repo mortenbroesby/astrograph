@@ -50,3 +50,22 @@ All three comparisons matched all 648 replies each. In the last comparison every
 On a separate 64-file fixture, hold a SQLite read transaction on each database in turn. Release it after observing the first retry. Both paths recovered. Sustained contention left all 64 declaration paths unprepared or the inventory unavailable, respectively. Stop the writer at a retry, reset or replace the root, then resume. Neither obsolete registration became selectable. After reset the next preparation rewrote all 64 rows. A killed writer allowed a replacement to finish. A rejected third insert still rolled back its group. These probes test registration and accounting. Earlier-generation data can still occupy disk. Fair scheduling and reclamation need separate checks.
 
 See the [acceptance and replay checks](../../openspec/changes/index-verified-relationships/tasks.md#reader-contention-replay).
+
+## Merged reader contention replay
+
+**Retain bounded writer retries.** [PR #803](https://github.com/mortenbroesby/astrograph/pull/803) passed independent review and [hosted checks](https://github.com/mortenbroesby/astrograph/actions/runs/49714044521) on Linux, Apple Silicon and Intel Mac. Compare `9a242389f1070946c0515b0c2b739d24c5c90f9b` against `89911893fc748b07589be30bde61a0707bb59826`. Repeat on the integrated squash `5ae213e5a016ec8732d54a778b594dd5099f30b9` against the same base. The reviewed and merged trees matched. The locally installed candidate and rebuilt release both had SHA-256 `81fb0184d4e4151b49406c2196433933744a36e5ffaf9b76c8b688179c6145cf`.
+
+In each series, alternate six base and new writer pairs per project and client count using the concurrent route above. All MCP readers use the base executable to isolate the writer change. Authenticate the full Frontend Lab tree against its pinned commit and eShop against its archive digest. Each series returned 648 matching answers including exact source spans, the restored-time edit, sibling and revert. Each series had 24 of 24 base preparations with extra gaps. All 24 new preparations registered the writer root as selectable and matched the single-writer prepared and unprepared totals.
+
+Paired median changes include startup in the first round and shutdown in the total. Positive values mean slower. The reliability gate limits regression to 10% in each cell. It does not require faster search.
+
+| Project | Clients | Candidate first | Candidate total | Merged first | Merged total |
+|---|---:|---:|---:|---:|---:|
+| Frontend Lab | 3 | +1.99% | −27.18% | +2.09% | −6.20% |
+| Frontend Lab | 6 | −1.45% | −14.93% | −0.83% | −12.88% |
+| eShop | 3 | +1.90% | −14.11% | −0.45% | −16.60% |
+| eShop | 6 | +2.73% | −18.74% | −3.06% | −19.91% |
+
+Both releases passed ten focused worktree checks and the separate held-reader probes. On macOS, observe journal activity while holding a read transaction, then release the reader after 7 ms. For the inventory probe, prepare declarations in advance so no declaration writes are needed. Both databases recovered. Disabling retries in a disposable build failed the transient inventory and declaration assertions separately. Sustained contention still produced an unavailable registration or 64 unprepared paths. Killing the writer allowed recovery. Reset or replacement prevented stale registration.
+
+A fresh listing from the installed candidate marked a replaced root unavailable and nonselectable while its linked sibling stayed selectable. The [replacement grader](../../engineering/replay_prepared_checkout.py) rejected a changed selectable flag and treated a missing listing as unverified. Linux exercised both filename cases skipped on the local Mac. The reader timing varies between series. These results establish recovery on the sampled declaration workloads. They leave writer fairness and durable relationship publication open.
