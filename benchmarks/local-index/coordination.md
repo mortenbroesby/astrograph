@@ -96,3 +96,90 @@ SHA-256 values identify the original local artifacts. The experimental binaries 
 | Four-round plan | `039bf7430830cb6605fc5ccf36a611099f7a1ef83b44fe3fa660b9f53166ad38` |
 | Four-round trials | `58e464f7e47a56466408401c6f534393c59672cda52d68f64b91e56d9bd49fff` |
 | Duplicate path controls | `171243cdcc52addc69ab6ac74dbc27394d89a8adf1352dcb05eff8f081ab3584` |
+
+## Does losing a producer strand the other worktrees?
+
+**Reject per-file coordination for this workload.** The specific record held by the dead producer recovered in all 18 histories. At six agents the shared set was still incomplete after the first two waves in every history. Even a complete set could fail to reach the clients.
+
+### Separate ownership from transport
+
+At `c0ea787e` rebuild the private queue client with the same per-file protocol C. Use the [same Frontend Lab question and three clean linked roots](#workload-and-accounting). Compare each surviving client's raw answer to the ordinary merged release on that checkout and reopen every endpoint. Build a serial reference by querying all three roots. It contains 327 distinct keys and 207,937 bytes of payload. At every observation, drain closed connections for at most three seconds, check for stranded requests and compare every retained key and payload against that reference.
+
+Start a producer on the first checkout. Stop it at lookup 50 after verifying that 49 records are ready. Send its miss response while the process remains suspended and owns the reservation. Require termination by SIGKILL without a delivered answer. Test three orders in three rotating blocks at each group size.
+
+- **Before** kills the producer before launching a full replacement wave.
+- **During** kills it when the first competing request arrives for the reserved key.
+- **After** keeps it stopped until all other agents have answered. A follower published the reserved key before termination in all six such histories.
+
+During and after use two or five followers starting on the other checkouts. After this first wave start two further full groups, then two individual clients. Use fresh processes and homes throughout. Preserve the same coordinator within a history. Require all 327 records after wave one and all clients to reuse all 327 in wave two. A full store and a complete transfer are separate observations.
+
+| Agents | Full store after wave 1 | After wave 2 | After wave 3 | After first lone client | Complete transfers in wave 2 |
+|---|---:|---:|---:|---:|---:|
+| 3 | 5/9 | 9/9 | 9/9 | 9/9 | 15/27 |
+| 6 | 0/9 | 0/9 | 2/9 | 9/9 | 0/54 |
+
+At six agents the first wave left 116–196 records. All 48 surviving first-wave clients reported at least 80 ms of cumulative transfer time. The client checks this allowance before another lookup, so an individual transfer can take it past the limit. The second lone client reused the entire set in every history. All 267 surviving answers matched. No dead producer retained a reservation after disconnection.
+
+### Can a complete store still miss?
+
+Remove the producer entirely. Preload a fresh coordinator with the first 49 entries from the ordered serial reference or with all 327. Repeat three blocks per size and seed. Run two full waves with new processes and then one lone client. With 49 records, six-agent groups left 136–149 after the first wave and 196–280 after the second. A lone client completed each set. With all 327 available from the outset, three-agent clients reused all records on 18/18 group requests. Six-agent clients achieved that on only 8/36. The other 28 reported at least 80 ms of transfer time. All 120 answers still matched. A crash is unnecessary to reproduce the loss of reuse.
+
+Pack the identical records into one sorted, checksummed transfer and repeat those controls through a Unix socket and a file. The compact batches used 33,064 bytes for 49 records and 197,833 bytes for 327. Both arms inherited exactly the available records on every request. All 240 replies matched. This separates the benefit of transferring a batch from the choice of transport. It does not show a speed advantage or justify a service. With only 49 available, every restart still added the same 278 records locally and left the seed unchanged.
+
+| Private recovery evidence | SHA-256 |
+|---|---|
+| Merged release | `74b551f09eb5c81ea6a12ce561f86e8a8dc0d473f985aa33fcb23ad10e1c0105` |
+| Per-file client | `b71fe2d07c425f485ff6fb4ad78d24ce67d4485f5b598977d3ceb25d799eb106` |
+| Batch client | `2fa0bc5291d545b39926949b412b1c54a60e350c5ad21c2d0f70a00197ef1e87` |
+| Interrupted histories | `a0905ed39944d7f1aabb531c616b19cc977a496723b4f210a79465bd03a0e7a7` |
+| Per-file controls | `ee288202e0a4ff86e51ae3a6914937e8914c7252923f551c5688e5f0d54bedc0` |
+| Batch controls | `0eb9ca8032cfa02f1c19814a295fa3673c9df2d8ddac917e1224d81940baf84a` |
+
+## Can new sessions recover what the base lacks?
+
+Keep the starting file immutable. In a private Rust build, load additional scheduling facts from a second file bound to the BLAKE3 digest of the starting batch. Key individual records by dialect and current source hash. Each checkout still determines membership, import destinations and proof locally. This models one part of the [worktree design](../../comparisons/worktree-indexing.md#candidate-local-design-and-rejection-criteria). The harness chooses the files. There is no product cache, durable worktree pointer or verified registration protocol in this experiment.
+
+After successful delivery, skip publication if the session has no new keys. Otherwise try a nonblocking file lock, reread the current additions, merge by key, sync a temporary file and rename it. Reject an output over 1 MiB or 1,024 entries. Losing the lock drops that publication. The independent starting and additional files each have limits. This supplies no bound across all worktrees or old versions.
+
+### What should be private?
+
+Start with the same 49 records, then use six waves of fresh agents. Read the original, restart, redirect the import in checkout two, apply the identical redirect in checkout three, revert both and repeat. Restore modification times after each same-size edit. Keep the first checkout clean. Check against ordinary answers and current endpoint bytes at three and six agents. The redirected importer must lose its caller and report partial coverage.
+
+| Policy | First restart hits per agent | Hits on first redirect by that checkout | Hits when another checkout repeats the edit | Extra bytes retained after revert |
+|---|---:|---:|---:|---:|
+| Immutable seed alone | 49 | 49 | 49 | 0 |
+| Additional file per checkout | 327 | 326 | 326 | 498,590 |
+| Shared additional file | 327 | 326 | 327 | 166,878 |
+
+All 162 replies matched. The starting 33,064 bytes stayed unchanged. The private additions ended at 164,834, 166,878 and 166,878 bytes. The shared file saved one extraction per new client on the repeated edit. Both policies with additions reused 327 records after revert. A content key can survive the change even when its old caller result is no longer valid.
+
+### Challenge the shared file
+
+At each size, hold the writer lock. Every agent used 49 records and still returned the correct answer. Then suspend publication with a FIFO in place of the temporary file. After receiving a correct answer, read 512 bytes and confirm the worker holds the lock. Kill the worker, verify the lock releases and leave those bytes in a regular temporary file. A fresh wave rebuilt the 278 additions. The next wave inherited all 327 records per client.
+
+Truncation and removal each triggered reconstruction of the same additional bytes. Switching the base to 48 entries refused the earlier additions. Restoring the original base recovered the original file. Simultaneous distinct redirects in the second and third checkouts added both keys in the observed wave. The next two waves and the revert reused 327 records per client. These cases do not prove fairness, safety against forged syntax or recovery after a machine crash. A trusted temporary directory and cooperative processes are assumptions.
+
+### How much missing work justifies another file?
+
+Use the same private release for both modes. Within each pair, start with the same pre-encoded seed. Enable or omit the shared additional file. Compare the 49-entry and 327-entry cases separately. Charge directory setup, writing the seed, all six waves, edits, raw comparison, endpoint checks, publication, shutdown and disposal. Exclude creating linked checkouts, generating starting records and acquiring independent answers. This measures the cost of **returning to an existing base**. It cannot establish the break-even point for constructing one.
+
+A and B start with 49 entries, C and D with 327. B and D enable additions. Run ABCD, DCBA, BADC, CDAB, ACBD and DBCA with alternating group sizes. Keep all six paired observations per comparison. Apply the 15%, 20 ms and five-win thresholds to the incomplete case. Guard the complete case against more than 10% median paired elapsed regression. For both, allow at most 10% regression to earliest delivery and first wave completion, and 25% growth in peak child RSS. Bound clients at 30 seconds and 512 MiB each. Positive percentages below mean savings, including for CPU (driver and children). Times are arm medians. Differences are medians of paired observations.
+
+| Initial records | Agents | Seed only, s | With additions, s | Total savings | Paired ms saved | Wins | CPU savings | Peak RSS growth |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 49 | 3 | 9.715 | 7.993 | 17.51% | 1,706 | 6/6 | 17.77% | 1.49% |
+| 49 | 6 | 17.991 | 14.398 | 20.72% | 3,734 | 6/6 | 18.87% | 1.57% |
+| 327 | 3 | 7.609 | 7.591 | 0.61% | 39 | 3/6 | −0.01% | −0.07% |
+| 327 | 6 | 13.822 | 13.790 | 1.31% | 186 | 5/6 | 0.16% | 0.25% |
+
+All 1,296 replies matched their controls. The largest paired median regressions were 0.13% or less for earliest delivery and 0.91% or less for the first wave. The first request on a complete seed had no additional data to inherit, so avoid attributing variation there to reuse. Both starting states ended at 199,942 total file bytes with additions enabled. From 49 entries each history published 331,712 bytes across two replacements. Starting complete required only one 2,109-byte addition. Unchanged restarts and reverts published nothing. Publication bytes measure serialized writes, excluding filesystem overhead. The functional checks compared seed bytes directly. Timed runs retained final file sizes and publication counters, without saving a final seed digest.
+
+**Keep batched recovery as a candidate for incomplete bases.** The extra file passed the incomplete-base threshold at both group sizes. A complete base plus one repeated edit yielded little additional benefit. The experiment does not justify writing a shared file for each edit or enabling production storage. Keep the existing session cache. Before extending the design, compare the cost of creating a complete base with incremental repair, include repeated changes and reclamation, and apply the [R5 gate](../../engineering/backlog/174.md#retrieval-roadmap). This one partial Frontend Lab question supplies no .NET or held-out result.
+
+| Private evidence | SHA-256 |
+|---|---|
+| Rust release with optional additions | `51402a05f145afbfbd101f5263ee4034ddf1017b94a580cae968699c5b1ab56a` |
+| Checkout comparison | `63797b8a459eb128502b62a77eaa1acbce5993a663f87e78e8cbef8e5a1c9a4b` |
+| Failure controls | `020d6c501d334d9e09cadc8093faa6dd63416d650f2234c146bc2d3b02996ad9` |
+| Timing plan | `d592b88282bae38b92d21b004c930febd7252019e33d14726adcbe036463091a` |
+| Timed histories | `eada47ee80610b92f4a3c485e4f9218b9bef6d37c10d7e7ceca477fbd0893962` |
