@@ -110,6 +110,8 @@ struct Batch {
     rows: Vec<index::PreparedRow>,
     bytes: usize,
     duplicates: usize,
+    // Shared across flushes for this preparation only.
+    slept_ms: u64,
 }
 
 impl Batch {
@@ -125,7 +127,7 @@ impl Batch {
         if self.rows.is_empty() {
             return;
         }
-        if db.write_preparation_batch(&self.rows) {
+        if db.write_preparation_batch(&self.rows, &mut self.slept_ms) {
             counts.written += self.rows.len();
             counts.reused += self.duplicates;
         } else {

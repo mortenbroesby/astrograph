@@ -3760,6 +3760,72 @@ class WorktreeSearchTests(unittest.TestCase):
         self.assertEqual((retried["status"], retried["written"], retried["reused"], retried["unprepared"]),
                          ("complete", 18, 1, 0))
 
+    def test_inventory_reader_contention(self):
+        cache = self.left.with_name("inventory-reader-cache")
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE="0", ASTROGRAPH_CACHE_DIR=str(cache))
+        command = [self.binary, "prepare-index", "--root", self.left]
+
+        def cli(*args):
+            return json.loads(subprocess.check_output([self.binary, *args], env=env, timeout=15))
+
+        def prepare():
+            return cli(*command[1:])
+
+        def during_registration(reader, release):
+            # A new content key proves the writer captured its generation and
+            # identity before we change either. Keep the inventory locked until then.
+            with closing(sqlite3.connect(cache / "declarations-v1.sqlite3")) as records:
+                def count():
+                    return records.execute("SELECT count(*) FROM declarations").fetchone()[0]
+
+                before = count()
+                (self.left / "item.ts").write_text(f"export function price() {{ return {before}; }}\n")
+                with subprocess.Popen(command, env=env, stdout=subprocess.PIPE) as process:
+                    try:
+                        deadline = time.monotonic() + 10
+                        while count() == before:
+                            self.assertIsNone(process.poll())
+                            self.assertLess(time.monotonic(), deadline)
+                            time.sleep(0.001)
+                        release()
+                        reader.commit()
+                        output, _ = process.communicate(timeout=15)
+                    finally:
+                        if process.poll() is None:
+                            process.kill()
+                    self.assertEqual(process.returncode, 0)
+                    return json.loads(output)
+
+        def hold_reader():
+            inventory.execute("BEGIN")
+            inventory.execute("SELECT count(*) FROM prepared_roots").fetchone()
+
+        self.assertEqual(prepare()["inventory"], "recorded")
+        with closing(sqlite3.connect(cache / "inventory-v1.sqlite3")) as inventory:
+            hold_reader()
+            blocked = prepare()
+            self.assertEqual((blocked["status"], blocked["inventory"]), ("complete", "unavailable"))
+            recovered = during_registration(inventory, lambda: None)
+            self.assertEqual((recovered["written"], recovered["inventory"]), (1, "recorded"))
+
+            self.assertEqual(cli("reset-index", "--root", self.left)["status"], "reset")
+            inventory.execute("BEGIN IMMEDIATE")
+            inventory.execute("UPDATE checkout_generations SET sequence = sequence + 1 WHERE root = ?",
+                              (str(self.left),))
+            stale = during_registration(inventory, lambda: None)
+            self.assertEqual(stale["inventory"], "unavailable")
+            root, = cli("list-prepared")["roots"]
+            self.assertEqual((root["status"], root["written"], root["reused"]), ("partial", 0, 0))
+
+            def replace():
+                self.left.rename(self.left.with_name("old-inventory-root"))
+                self.left.mkdir()
+
+            hold_reader()
+            replaced = during_registration(inventory, replace)
+            self.assertEqual(replaced["inventory"], "unavailable")
+            self.assertFalse(any(row["selectable"] for row in cli("list-prepared")["roots"]))
+
     def test_concurrent_index_preparation(self):
         from threading import Barrier
 
