@@ -151,43 +151,41 @@ pub(crate) fn capture(path: &Path) -> Option<PreparedRoot> {
 }
 
 pub(crate) fn record(captured: &PreparedRoot, preparation: Preparation) -> bool {
+    index::retry_busy(7, &mut 0, 63, || record_once(captured, preparation))
+}
+
+fn record_once(captured: &PreparedRoot, preparation: Preparation) -> rusqlite::Result<bool> {
     let root = Path::new(&captured.root);
     if capture(root).as_ref() != Some(captured) {
-        return false;
+        return Ok(false);
     }
     // Persist the original identity even when the path changes after this
     // check. A subsequent listing will then mark the old preparation unavailable.
-    let Some(mut db) = index::register_inventory(root) else {
-        return false;
+    let Some(mut db) = index::register_inventory(root)? else {
+        return Ok(false);
     };
-    let Ok(tx) = db.transaction_with_behavior(TransactionBehavior::Immediate) else {
-        return false;
-    };
-    if sequence(&tx, captured).ok() != Some(preparation.generation.sequence)
+    let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    if sequence(&tx, captured)? != preparation.generation.sequence
         || capture(root).as_ref() != Some(captured)
     {
-        return false;
+        return Ok(false);
     }
-    if tx
-        .execute(
-            "INSERT OR REPLACE INTO prepared_roots
+    tx.execute(
+        "INSERT OR REPLACE INTO prepared_roots
          (root, identity, status, source_coverage, reused, written, unprepared)
          VALUES (?, ?, ?, ?, ?, ?, ?)",
-            params![
-                captured.root,
-                captured.identity,
-                preparation.status,
-                preparation.source_coverage,
-                preparation.reused as i64,
-                preparation.written as i64,
-                preparation.unprepared as i64,
-            ],
-        )
-        .is_err()
-    {
-        return false;
-    }
-    tx.commit().is_ok()
+        params![
+            captured.root,
+            captured.identity,
+            preparation.status,
+            preparation.source_coverage,
+            preparation.reused as i64,
+            preparation.written as i64,
+            preparation.unprepared as i64,
+        ],
+    )?;
+    tx.commit()?;
+    Ok(true)
 }
 
 pub(crate) fn reset(root: &Path) -> Value {

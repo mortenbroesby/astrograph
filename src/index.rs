@@ -131,8 +131,10 @@ pub(crate) fn declaration_writer(root: &Path, wait: Duration) -> Option<fs::File
 
 const INVENTORY_FILE: &str = "inventory-v1.sqlite3";
 
-pub(crate) fn register_inventory(root: &Path) -> Option<Connection> {
-    let dir = cache_directory(Some(root), true)?;
+pub(crate) fn register_inventory(root: &Path) -> rusqlite::Result<Option<Connection>> {
+    let Some(dir) = cache_directory(Some(root), true) else {
+        return Ok(None);
+    };
     let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_CREATE;
     let db = open_inventory_at(&dir, flags)?;
     db.execute_batch(
@@ -140,9 +142,8 @@ pub(crate) fn register_inventory(root: &Path) -> Option<Connection> {
          (root TEXT PRIMARY KEY, identity TEXT NOT NULL, status TEXT NOT NULL,
           source_coverage TEXT NOT NULL, reused INTEGER NOT NULL,
           written INTEGER NOT NULL, unprepared INTEGER NOT NULL) WITHOUT ROWID;",
-    )
-    .ok()?;
-    Some(db)
+    )?;
+    Ok(Some(db))
 }
 
 pub(crate) fn read_inventory() -> Result<Option<Connection>, ()> {
@@ -167,7 +168,7 @@ pub(crate) fn read_checkout_inventory(root: &Path) -> Result<Option<Connection>,
 
 pub(crate) fn update_inventory(root: &Path) -> Option<Connection> {
     let dir = cache_directory(Some(root), false)?;
-    open_inventory_at(&dir, OpenFlags::SQLITE_OPEN_READ_WRITE)
+    open_inventory_at(&dir, OpenFlags::SQLITE_OPEN_READ_WRITE).ok()
 }
 
 fn read_inventory_at(dir: &Path) -> Result<Option<Connection>, ()> {
@@ -179,17 +180,16 @@ fn read_inventory_at(dir: &Path) -> Result<Option<Connection>, ()> {
     }
     open_inventory_at(dir, OpenFlags::SQLITE_OPEN_READ_ONLY)
         .map(Some)
-        .ok_or(())
+        .map_err(|_| ())
 }
 
-fn open_inventory_at(dir: &Path, flags: OpenFlags) -> Option<Connection> {
+fn open_inventory_at(dir: &Path, flags: OpenFlags) -> rusqlite::Result<Connection> {
     let db = Connection::open_with_flags(
         dir.join(INVENTORY_FILE),
         flags | OpenFlags::SQLITE_OPEN_NOFOLLOW,
-    )
-    .ok()?;
-    db.busy_timeout(Duration::ZERO).ok()?;
-    Some(db)
+    )?;
+    db.busy_timeout(Duration::ZERO)?;
+    Ok(db)
 }
 
 pub(crate) struct PreparedRow {
@@ -309,11 +309,21 @@ impl Index {
         serde_json::from_slice(&payload).ok()
     }
 
-    pub(crate) fn write_preparation_batch(&self, rows: &[PreparedRow]) -> bool {
-        let Ok(tx) = self.db.unchecked_transaction() else {
-            return false;
-        };
-        rows.iter().all(|row| self.insert(&tx, row)) && tx.commit().is_ok()
+    pub(crate) fn write_preparation_batch(&self, rows: &[PreparedRow], sleep_ms: &mut u64) -> bool {
+        retry_busy(32, sleep_ms, 512, || {
+            let Ok(tx) = self.db.unchecked_transaction() else {
+                return Ok(false);
+            };
+            if !rows.iter().all(|row| self.insert(&tx, row)) {
+                return Ok(false);
+            }
+            // Only a busy commit is retryable. Drop rolls back before we wait.
+            match tx.commit() {
+                Ok(()) => Ok(true),
+                Err(error) if self.db.is_autocommit() => Err(error),
+                Err(_) => Ok(false),
+            }
+        })
     }
 
     pub(crate) fn write<T: Serialize>(&self, key: &blake3::Hash, records: &T) {
@@ -366,9 +376,56 @@ impl Index {
     }
 }
 
+// The operation owns its transaction, so it ends before any retry pause.
+pub(crate) fn retry_busy(
+    retries: u32,
+    slept_ms: &mut u64,
+    limit_ms: u64,
+    mut operation: impl FnMut() -> rusqlite::Result<bool>,
+) -> bool {
+    for attempt in 0..=retries {
+        match operation() {
+            Ok(done) => return done,
+            Err(error)
+                if error.sqlite_error_code() == Some(rusqlite::ErrorCode::DatabaseBusy)
+                    && attempt < retries
+                    && *slept_ms < limit_ms =>
+            {
+                let pause = (1 << attempt.min(4)).min(limit_ms - *slept_ms);
+                *slept_ms += pause;
+                std::thread::sleep(Duration::from_millis(pause));
+            }
+            Err(_) => return false,
+        }
+    }
+    false
+}
+
 #[cfg(test)]
 mod preparation_batch_tests {
     use super::*;
+
+    #[test]
+    fn preparation_recovers_only_from_busy() {
+        let mut calls = 0;
+        let mut slept = 0;
+        assert!(retry_busy(7, &mut slept, 63, || {
+            calls += 1;
+            if calls == 1 {
+                Err(rusqlite::Error::SqliteFailure(
+                    rusqlite::ffi::Error::new(rusqlite::ffi::SQLITE_BUSY),
+                    None,
+                ))
+            } else {
+                Ok(true)
+            }
+        }));
+        assert_eq!((calls, slept), (2, 1));
+        assert!(!retry_busy(7, &mut slept, 63, || Err(
+            rusqlite::Error::InvalidQuery
+        )));
+        assert_eq!(slept, 1);
+    }
 
     #[test]
     fn preparation_batch_rollback() {
@@ -384,13 +441,56 @@ mod preparation_batch_tests {
         };
         let key = |n: u8| blake3::hash(&[n]);
         let row = |n| PreparedRow::new(key(n), &n).unwrap();
-        assert!(index.write_preparation_batch(&[row(0)]));
-        assert!(!index.write_preparation_batch(&[row(1), row(2)]));
+        assert!(index.write_preparation_batch(&[row(0)], &mut 0));
+        let mut sleep_ms = 0;
+        assert!(!index.write_preparation_batch(&[row(1), row(2)], &mut sleep_ms));
+        assert_eq!(sleep_ms, 0);
         let count: i64 = index
             .db
             .query_row("SELECT count(*) FROM declarations", [], |r| r.get(0))
             .unwrap();
         assert_eq!(count, 1);
         assert_eq!(index.read::<u8>(&key(0)), Some(0));
+    }
+
+    #[test]
+    fn preparation_busy_budget_is_bounded_and_rolls_back() {
+        let path = std::env::temp_dir().join(format!(
+            "astrograph-busy-bound-{}.sqlite",
+            std::process::id()
+        ));
+        std::fs::File::create_new(&path).unwrap();
+        let db = Connection::open(&path).unwrap();
+        db.busy_timeout(Duration::ZERO).unwrap();
+        db.execute_batch("CREATE TABLE declarations (key BLOB PRIMARY KEY, payload BLOB NOT NULL, checksum BLOB NOT NULL) WITHOUT ROWID;").unwrap();
+        let reader = Connection::open(&path).unwrap();
+        reader
+            .execute_batch("BEGIN; SELECT * FROM declarations;")
+            .unwrap();
+        let index = Index {
+            db,
+            namespace: blake3::Hasher::new(),
+            lexical: false,
+            staged: None,
+        };
+        let row = || PreparedRow::new(blake3::hash(b"busy"), &1).unwrap();
+        let mut sleep_ms = 0;
+        assert!(!index.write_preparation_batch(&[row()], &mut sleep_ms));
+        assert_eq!(sleep_ms, 463);
+        assert!(!index.write_preparation_batch(&[row()], &mut sleep_ms));
+        assert_eq!(sleep_ms, 512);
+        reader.execute_batch("ROLLBACK").unwrap();
+        assert_eq!(
+            index
+                .db
+                .query_row("SELECT count(*) FROM declarations", [], |r| r
+                    .get::<_, i64>(0))
+                .unwrap(),
+            0
+        );
+        assert!(index.write_preparation_batch(&[row()], &mut sleep_ms));
+        drop(index);
+        drop(reader);
+        let _ = std::fs::remove_file(path);
     }
 }
