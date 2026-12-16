@@ -348,7 +348,7 @@ Use the six orders PSF, SFP, FPS, PFS, FSP and SPF on one Intel Mac. Require ide
 | Worker S | 493 | 1,486 | 353 | 5,100 | 11.27% | — |
 | Worker F | 627 | 986 | 354 | 4,848 | 16.04% | 5.35% |
 
-Every total-time comparison won six pairs. Times are medians per arm. In the worker series F saved a paired 927 ms versus P and 273 ms versus S. The second sweep on edited inputs was 5.34% slower than P and 13.53% slower than S by paired median. Reader CPU fell from 9.60 to 8.03 seconds against P, while preparation CPU rose from 0.46 to 0.88 seconds. Peak reader RSS remained below 21 MiB. Median peak preparation RSS rose from 17.02 to 18.74 MiB. Final allocated cache space increased from 484 to 560 KiB. These are final samples, not peak disk bounds.
+Every total-time comparison won six pairs. Times are medians per arm. In the worker series F saved a paired 927 ms versus P and 273 ms versus S. The second sweep on edited inputs was 5.34% slower than P and 13.53% slower than S by paired median. Reader CPU fell from 9.60 to 8.03 seconds against P, while preparation CPU rose from 463 to 875 ms. Peak reader RSS remained below 21 MiB. Median peak preparation RSS rose from 17.02 to 18.74 MiB. Final allocated cache space increased from 484 to 560 KiB. These are final samples, not peak disk bounds.
 
 In a separate instrumented serial preparation, building local bindings accounted for about 290 ms of 372 ms inside the measured scan stages. Exclude instrumentation from the timing comparison. The serialized records and five subsequent sibling answers matched the serial binary.
 
