@@ -9,6 +9,7 @@ use std::{
 
 #[derive(Default)]
 struct Session {
+    impact: crate::call_hierarchy::verified_call_path::call_impact::Session,
     store: selection::Store,
     warmup: search::Warmup,
     stdio_error: Option<io::Error>,
@@ -41,8 +42,13 @@ impl Session {
         let Session { store, warmup, .. } = self;
         Ok(match name {
             "find_call_impact" => {
-                crate::call_hierarchy::verified_call_path::call_impact::lookup(root, args, true)
-                    .map_err(|message| ErrorData::invalid_params(message, None))?
+                crate::call_hierarchy::verified_call_path::call_impact::lookup_with_session(
+                    root,
+                    args,
+                    true,
+                    crate::index::enabled().then_some(&mut self.impact),
+                )
+                .map_err(|message| ErrorData::invalid_params(message, None))?
             }
             "compare_change_impact" => crate::change_impact::lookup(root, args, true)
                 .map_err(|message| ErrorData::invalid_params(message, None))?,

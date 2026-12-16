@@ -1,7 +1,8 @@
 //! Request-local scheduling hints. Only full binding analysis can prove an edge.
+use super::syntax::charge;
 use super::*;
 use crate::declarations::{self, Dialect};
-use crate::local_import::use_site::{identifier_name, nodes};
+use crate::local_import::use_site::identifier_name;
 
 // Store spans in the checked snapshot instead of copying identifier strings.
 // The original import name identifies a possible destination. A forwarder
@@ -34,7 +35,10 @@ impl Candidates {
         }
     }
 
-    pub(super) fn discover(query: &mut Query<'_>) -> Self {
+    pub(super) fn discover(
+        query: &mut Query<'_>,
+        mut session: Option<&mut syntax::Session>,
+    ) -> Self {
         let mut index = Self::new(query.paths.len());
         for id in 0..query.paths.len() {
             if query.budget.stopped.is_some() {
@@ -44,9 +48,14 @@ impl Candidates {
             // The already verified target can itself forward a second-hop
             // declaration. Index its snapshot too, without rebinding it.
             if let Some(file) = query.files.get(&path) {
-                if let Err(reason) =
-                    index.scan(id, &query.paths, &file.source, true, &mut query.budget)
-                {
+                if let Err(reason) = index.scan(
+                    id,
+                    &query.paths,
+                    &file.source,
+                    true,
+                    &mut query.budget,
+                    session.as_deref_mut(),
+                ) {
                     query.budget.stopped = Some(reason);
                 }
                 index.pending.remove(&id);
@@ -55,7 +64,14 @@ impl Candidates {
             let Some(source) = query.read_snapshot(&path) else {
                 continue;
             };
-            match index.scan(id, &query.paths, &source, false, &mut query.budget) {
+            match index.scan(
+                id,
+                &query.paths,
+                &source,
+                false,
+                &mut query.budget,
+                session.as_deref_mut(),
+            ) {
                 Ok(true) => {
                     query.files.insert(path, deferred(source));
                 }
@@ -75,42 +91,21 @@ impl Candidates {
         source: &str,
         selected: bool,
         budget: &mut ScanBudget,
+        session: Option<&mut syntax::Session>,
     ) -> Result<bool, &'static str> {
         let path = &paths[id];
-        let Some(tree) = Dialect::from_path(path)
-            .and_then(|dialect| declarations::parse_javascript(source, dialect))
-        else {
+        let Some(dialect) = Dialect::from_path(path) else {
             return Ok(false);
         };
-        let root = tree.root_node();
-        let mut facts = structure::Facts::default();
-        let mut statements = Vec::new();
-        for node in nodes(root).filter(|n| n.is_named() && !n.is_extra()) {
+        let Some(record) = syntax::read(dialect, source, budget, session)? else {
+            return Ok(false);
+        };
+        for statement in &record.statements {
             budget.visit(1)?;
-            // Reject the whole file before reserving package lookups, even
-            // when the dynamic scope appears after the imports.
-            if !facts.observe(node, source) {
-                return Ok(false);
-            }
-            match node.kind() {
-                "import_statement" => statements.push((node, false)),
-                "export_statement" if node.child_by_field_name("source").is_some() => {
-                    statements.push((node, true))
-                }
-                _ => {}
-            }
-        }
-        for (node, forwarding) in statements {
-            budget.visit(1)?;
-            // Keep the file in the accounting pass. Only value bindings
-            // can justify prioritizing it for a call.
-            if analysis::token(node, "type") {
-                continue;
-            }
-            let Some(specifier) = node
-                .child_by_field_name("source")
-                .and_then(|n| source.get(n.byte_range()))
-                .and_then(declarations::module_specifier)
+            let forwarding = statement.forwarding;
+            let Some(specifier) = statement
+                .specifier
+                .and_then(|s| declarations::module_specifier(s.source_text(source)))
             else {
                 continue;
             };
@@ -131,28 +126,16 @@ impl Candidates {
             } else {
                 continue;
             };
-            let kind = if forwarding {
-                "export_specifier"
-            } else {
-                "import_specifier"
-            };
             let mut first_binding = true;
-            for item in nodes(node).filter(|n| n.is_named() && !n.is_extra()) {
-                budget.visit(1)?;
-                if item.kind() != kind || analysis::token(item, "type") {
-                    continue;
-                }
-                let Some(name) = item.child_by_field_name("name") else {
-                    continue;
-                };
-                let span = |n: tree_sitter::Node<'_>| {
-                    Span::new(n.start_byte() as u32, n.end_byte() as u32)
-                };
+            let mut charged = 0;
+            let mut cutoff = false;
+            for &(position, original, forwarded) in &statement.bindings {
+                charge(budget, position - charged)?;
+                charged = position;
                 let hint = Hint {
                     consumer: id,
-                    original: span(name),
-                    forwarded: forwarding
-                        .then(|| span(item.child_by_field_name("alias").unwrap_or(name))),
+                    original,
+                    forwarded,
                 };
                 if providers.is_empty() {
                     // Freeze the lookup window in source order before priority
@@ -163,7 +146,8 @@ impl Candidates {
                         {
                             budget
                                 .impact_package_cutoff
-                                .get_or_insert_with(|| (path.clone(), node.start_byte()));
+                                .get_or_insert_with(|| (path.clone(), statement.start));
+                            cutoff = true;
                             break;
                         }
                         self.package_statements += 1;
@@ -175,10 +159,13 @@ impl Candidates {
                     self.incoming[provider].push(hint);
                 }
             }
+            if !cutoff {
+                charge(budget, statement.visits - charged)?;
+            }
         }
-        if root.has_error() || facts.calls || facts.exports || facts.forwarding {
+        if record.pending {
             self.pending.insert(id);
-        } else if facts.imports && !selected {
+        } else if record.imports && !selected {
             self.accounting.insert(id);
         }
         Ok(true)
@@ -307,6 +294,73 @@ fn analyze(query: &mut Query<'_>, id: usize, demand: Demand<'_>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::local_import::use_site::nodes;
+
+    #[test]
+    fn impact_session_reuse() {
+        let paths = ["a/client.ts", "a/lib.ts", "b/client.ts", "b/lib.ts"].map(PathBuf::from);
+        let source = "import { run } from './lib';";
+        let scan = |id, text: &str, session: &mut syntax::Session| {
+            let mut index = Candidates::new(paths.len());
+            let mut budget = ScanBudget::new();
+            assert!(
+                index
+                    .scan(id, &paths, text, false, &mut budget, Some(session))
+                    .unwrap()
+            );
+            index.incoming.iter().map(Vec::len).collect::<Vec<_>>()
+        };
+        let mut session = syntax::Session::default();
+        assert_eq!(scan(0, source, &mut session), [0, 1, 0, 0]);
+        assert_eq!(scan(2, source, &mut session), [0, 0, 0, 1]);
+        assert_eq!(session.hits, 1);
+        assert_eq!(
+            scan(0, &source.replace("./lib", "./alt"), &mut session),
+            [0; 4]
+        );
+        assert_eq!(session.hits, 1);
+        let mut fresh = syntax::Session::default();
+        assert_eq!(scan(0, source, &mut fresh), [0, 1, 0, 0]);
+        assert_eq!(fresh.hits, 0);
+    }
+
+    #[test]
+    fn impact_session_preserves_visit_cutoffs() {
+        let paths = ["a.ts", "lib.ts"].map(PathBuf::from);
+        let source = "import { skip } from './absent'; export { f as g, h } from './lib';";
+        let tree =
+            declarations::parse_javascript(source, Dialect::from_path(&paths[0]).unwrap()).unwrap();
+        let named = |n: &tree_sitter::Node<'_>| n.is_named() && !n.is_extra();
+        let initial = nodes(tree.root_node()).filter(named).count();
+        let export = tree.root_node().named_child(1).unwrap();
+        let mut positions = Vec::new();
+        let mut total = initial + 2; // The absent provider costs only the statement visit.
+        for node in nodes(export).filter(named) {
+            total += 1;
+            if node.kind() == "export_specifier" {
+                positions.push(total);
+            }
+        }
+        assert_eq!(positions.len(), 2);
+        let mut warm = syntax::Session::default();
+        for left in (0..=total + 1).rev() {
+            for cache in [None, Some(&mut warm)] {
+                let mut index = Candidates::new(2);
+                let mut budget = ScanBudget {
+                    visits: Some(left),
+                    ..ScanBudget::new()
+                };
+                let result = index.scan(0, &paths, source, false, &mut budget, cache);
+                assert_eq!(result.is_ok(), left >= total);
+                assert_eq!(budget.visits, Some(left.saturating_sub(total)));
+                assert_eq!(
+                    index.incoming[1].len(),
+                    positions.iter().filter(|&&p| p <= left).count()
+                );
+            }
+        }
+        assert_eq!(warm.hits, total + 1);
+    }
 
     #[test]
     fn call_free_typed_impact_charges_initial_traversal_only() {
@@ -322,16 +376,22 @@ mod tests {
             visits: Some(count),
             ..ScanBudget::new()
         };
-        assert_eq!(index.scan(0, &paths, source, false, &mut budget), Ok(true));
+        assert_eq!(
+            index.scan(0, &paths, source, false, &mut budget, None),
+            Ok(true)
+        );
         assert_eq!(budget.visits, Some(0));
         assert!(index.pending.is_empty());
         budget.visits = Some(count - 1);
         assert_eq!(
-            index.scan(0, &paths, source, false, &mut budget),
+            index.scan(0, &paths, source, false, &mut budget, None),
             Err("caller analysis exceeds AST visit budget")
         );
         budget.visits = None;
-        assert_eq!(index.scan(0, &paths, source, false, &mut budget), Ok(true));
+        assert_eq!(
+            index.scan(0, &paths, source, false, &mut budget, None),
+            Ok(true)
+        );
     }
 
     #[test]
@@ -343,17 +403,21 @@ mod tests {
             ..ScanBudget::new()
         };
         let selected = "import { selected } from 'pkg/sub';";
-        index.scan(0, &paths, selected, true, &mut budget).unwrap();
+        index
+            .scan(0, &paths, selected, true, &mut budget, None)
+            .unwrap();
         let rejected = "import { a } from 'pkg/sub'; import { b } from 'pkg/sub'; eval(code)";
         assert_eq!(
-            index.scan(1, &paths, rejected, false, &mut budget),
+            index.scan(1, &paths, rejected, false, &mut budget, None),
             Ok(false)
         );
         assert!(index.packages.is_empty());
         assert!(budget.impact_package_cutoff.is_none());
         let prefix = "import { type T } from 'pkg/sub'; import { a, b } from 'pkg/sub'; ";
         let source = format!("{prefix}import {{ late }} from 'pkg/sub';");
-        index.scan(1, &paths, &source, false, &mut budget).unwrap();
+        index
+            .scan(1, &paths, &source, false, &mut budget, None)
+            .unwrap();
         assert_eq!(index.packages.len(), 2);
         assert_eq!(
             budget.impact_package_cutoff,
@@ -384,7 +448,10 @@ mod tests {
         let mut index = Candidates::new(paths.len());
         let mut budget = ScanBudget::new();
         for (id, source) in sources.iter().enumerate() {
-            assert_eq!(index.scan(id, &paths, source, false, &mut budget), Ok(true));
+            assert_eq!(
+                index.scan(id, &paths, source, false, &mut budget, None),
+                Ok(true)
+            );
         }
         let files = paths
             .iter()
