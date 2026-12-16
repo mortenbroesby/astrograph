@@ -59,3 +59,37 @@ Across the four builds, all 266 captured impact replies matched the controls, in
 | Ordinary release | `74b551f09eb5c81ea6a12ce561f86e8a8dc0d473f985aa33fcb23ad10e1c0105` |
 | Manifest of four experimental binaries | `89426021113f9145a32dfffa11830d8ac3f108570d7587b67cf70f1b00e6d701` |
 | Manifest of eleven raw histories | `9ac9765365bf58606de2ab277de2cc7ffe02b46713c096e340899d16d2869470` |
+
+## Does ordinary preparation keep writing after reset?
+
+**Retain the explicit preparation guard in [#829](https://github.com/mortenbroesby/astrograph/pull/829).** The shipped declaration index already refused obsolete registration. An older process could still spend time preparing the rest of the discarded generation. The fix checks the captured checkout before each nonempty batch. On observing a newer generation it stops reading sources, reports pending and remaining eligible files as unprepared and skips registration. Unavailable evidence alone does not establish a reset. Keep the final identity and generation check at registration.
+
+Use the three linked Frontend Lab roots above. Prepare all three, reset the first, start preparing it again and watch the declaration table. After observing the first new rows, stop the process, confirm suspension and reset that checkout again. While it is still suspended, count committed rows. In separate stores resume twice and kill once. Check the count after exit before running other preparations.
+
+| Release | Rows while stopped | Rows after resume, each run | After kill |
+| --- | ---: | ---: | ---: |
+| [Original control](https://github.com/mortenbroesby/astrograph/pull/827) | 344 | 656 | 344 |
+| Candidate `7be9cd6c` | 344 | 344 | 344 |
+| Integrated `e4385e75` | 344 | 344 | 344 |
+
+The initial shared records account for 328 rows. Both fixed builds reported 16 writes, zero reuses, 318 unprepared files, partial coverage and unavailable registration on each resume. Reset inventory counters stayed zero. The sibling reused 328 records. Fresh preparation of the reset root wrote 328 and reused none, then the warm repeat reused 328. All 15 impact replies per build matched current controls across groups of three and six agents. A disposable mutation disabling the comparison failed the deterministic regression with 33 writes, one reuse and complete coverage.
+
+### Ordinary cost
+
+Compare each locked release to `7b214447` on one Intel Mac using the [original project inputs](prepared-edits.md) without edits. Use six pairs per project in AB BA BA AB AB BA order. A is the base. Give each arm a fresh private store and time cold then warm CLI preparation through exit. Positive paired median changes mean slower. Reject increases exceeding both 10% and 20 ms per cell.
+
+| Project | Preparation | Candidate change | Integrated change |
+| --- | --- | ---: | ---: |
+| Frontend Lab | Cold | +3.03 ms (+0.62%) | +0.68 ms (+0.14%) |
+| Frontend Lab | Warm | −0.68 ms (−0.64%) | −2.37 ms (−2.20%) |
+| eShop | Cold | −13.63 ms (−2.17%) | −7.86 ms (−1.20%) |
+| eShop | Warm | +3.84 ms (+2.32%) | −3.43 ms (−2.04%) |
+
+Registration and accounting matched in every pair. Both projects retained partial coverage with six and two unprepared paths respectively. The integrated tree and rebuilt release matched the reviewed candidate. The benefit is avoiding obsolete work. These small timing differences do not establish an ordinary preparation speedup. A reset can overlap an admitted group and an unreadable inventory can delay detection. Background writes, earlier committed records and automatic cleanup remain separate.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Base release | `74b551f09eb5c81ea6a12ce561f86e8a8dc0d473f985aa33fcb23ad10e1c0105` |
+| Candidate and integrated release | `e9ed885e0f6e9e96d720b90f4314faa900da5fab40f66f31bb975211896240a6` |
+| Integrated reset histories | `a658659f96f79927949a15e60cca8d87d9b30e8e0f33b833353e3b3f7193b9e1` |
+| Integrated preparation pairs | `dd4baaacffd5e8a7fe4d91486f0839f09979fc4d81dfacb28969444518654b75` |
