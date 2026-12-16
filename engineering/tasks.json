@@ -475,7 +475,7 @@
       },
       {
         "id": "mixed",
-        "criterion": "Pass the existing three and six client, retry, interruption and restored-time public regressions. Meet the pinned reader contention replay thresholds for both projects and widths with exact source evidence and confirmed root registration."
+        "criterion": "Pass the existing three and six client, retry, interruption and restored-time public regressions. Meet the pinned reader contention replay thresholds for both projects and widths with exact source evidence, confirmed root registration and sole-writer prepared (written plus reused) and unprepared totals."
       }
     ],
     "candidate_evidence": {
