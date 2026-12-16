@@ -88,3 +88,35 @@ All 162 timed replies shared one raw hash and matched the decoded baseline. The 
 **Keep testing opportunistic reuse.** Compared with B, C won all six blocks at each size. At three it saved 337 ms (13.76%), below the 15% floor. At six it saved 694 ms (18.72%) with 0.75% paired peak RSS growth, passing this staggered case. Test reading a ready snapshot with live fallback on a miss. The timed groups were clean. Edits were correctness checks only. This experiment does not measure asynchronous publication, maintenance or daemon overhead.
 
 Transfer binary SHA-256 `f22afca55de04a56d634c65d337c82f03af5837fd414502092c31d0d69091b36`.
+
+## Do worktrees benefit from sharing changes beyond main?
+
+Replay the [Frontend Lab histories](../../comparisons/worktree-indexing.md#four-alternatives-on-real-history) with the transfer binary above. Ask for validateName impact on main and two linked feature checkouts. Redirect one call in the first feature checkout with a same-size edit, query it, advance main, query the unchanged second checkout, then revert and query the first. Each step opens fresh processes. Compare three cumulative sets of valid records against the same executable with reuse disabled. Rebuild membership, binding and proof every time.
+
+| History | Separate per checkout | Inherit original main, then private | Share all matching content |
+| --- | ---: | ---: | ---: |
+| Merge 7d515a0 from its two parents | 533 | 209 | 182 |
+| Same parents, advance main to 1f7ac856 | 741 | 417 | 401 |
+| Keep main at 1f7ac856, features ten commits behind | 970 | 386 | 357 |
+
+These are extraction counts. All 63 comparisons matched the 21 controls in raw reply hash and decoded result. The edit removed the caller and the sibling and revert retained it. Sharing identical feature inputs avoided 14 or 29 extractions on the second feature checkout. This supports sharing syntax beyond a pinned base. It gives no timing or maintenance advantage to a particular representation of checkout paths.
+
+## Should a session also retain reverse lookup entries?
+
+**Rebuild the lookup from compact records.** At [6009d985](https://github.com/mortenbroesby/astrograph/commit/6009d9854606027f1604cfd040982aeb6823a6f7), test a second private optimization on the same host and full export. Keep the prior scan's local provider indices, incoming hints and traversal cost per consumer. Check the root, ordered path roster, current syntax record identity, selection state and available visits before reuse. Recompute package-sensitive work and all binding proofs. Reassemble entries in source order. This tests one in-memory predecessor per client. It makes no claim about persisted joins.
+
+Use one binary for both routes. B rebuilds from batched facts. D also retains reverse lookup entries. Run six pairs alternating BD and DB at each client count, alternating which count goes first. Each route starts a separate producer asking for playbackHint, syncs its snapshot and exits. Start one or two persistent clients in each of three linked checkouts. Each asks the five questions once, then playbackHint after the same-length restored-time import redirect in one checkout and again after restoration. Include producer, pin checks, client startup, edits, answer checks and shutdown. Exclude fixture creation, driver startup and the separate unmodified release oracle. Apply the ten-query thresholds per group size.
+
+| Agents | B median elapsed | D median elapsed | Paired median saving | D wins | Paired peak RSS growth |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 | 9.633 s | 9.767 s | −1.47% | 2/6 | 0.44% |
+| 6 | 17.159 s | 17.228 s | −0.81% | 3/6 | 0.65% |
+
+All 756 client replies and 24 producer replies matched the ordinary release in raw hash and decoded result. Separate diagnostics observed 243 reused contributions on each of four warm questions. A manifest-only redirect changed the package caller while preserving the relative caller. The budget sweep included unresolved imports after review identified excess charges for skipped providers. The corrected build passed the sweep, pressure suite and three- and six-client branch histories. The small timing differences give no evidence of a material saving. Keep the simpler reconstruction and leave shared storage and cleanup qualification open.
+
+Ordinary and experimental release SHA-256 hashes for this comparison follow in order.
+
+```text
+2832881b3248a4b348c5d90d5f0a34d989760f5dd9f5a5aa01a7c882fff30ca6
+90d4cc67e516ca29234bf72faf25e07a626be56af1fea0202fe051f60a4d1060
+```
