@@ -148,11 +148,11 @@ f84af61778b4e764c6d48d82552586b753e086970e95c1d49ae3bb94eee127ab
 
 ## Excluding unrelated imports
 
-Advance a bounded MCP session trial for JS/TS `find_references`. The first answer still needs live analysis. On later questions, an unchanged file can often rule itself out before lexical binding. This is separate from sharing records between processes or worktrees.
+The private experiment supported a bounded MCP session trial for JS/TS `find_references`. The first answer still needs live analysis. On later questions, an unchanged file can often rule itself out before lexical binding. This is separate from sharing records between processes or worktrees.
 
-The private prototype on 07fe5207 read current source and keyed records by BLAKE3 digest with a dialect check. It remembered decoded imported names, unresolved import counts and AST visit costs only after a successful scan without live import resolution or returned references. It bypassed the selected file, possible name matches, active forwarding routes and insufficient visit budgets. A hit charged the original visits. Admission stopped at 1,024 entries or an estimated 512 KiB. The prototype used thread-local state and forced its own admissions even when ordinary caching was disabled. The implementation must instead own and bound allocations in the MCP session and honor the cache switch.
+The private prototype on 07fe5207 read current source and keyed records by BLAKE3 digest with a dialect check. It remembered decoded imported names, unresolved import counts and AST visit costs only after a successful scan without live import resolution or returned references. It bypassed the selected file, possible name matches, active forwarding routes and insufficient visit budgets. A hit charged the original visits. Admission stopped at 1,024 entries or an estimated 512 KiB. The prototype used thread-local state and forced its own admissions even when ordinary caching was disabled. The merged implementation owns its bounded table in the MCP session and honors the cache switch.
 
-On one Intel Mac, verify the [full Frontend Lab export and labels](../../comparisons/jcodemunch/frontend-lab.md#five-questions). Ask the five questions in table order twice in one fresh MCP process per arm using default reference limits, private homes and no installation. Compare ordinary A with prototype B in AB BA BA AB AB BA order after a separate traced pair. Include initialization, requests and exit. The ordinary release used the unchanged product from #803. Hashes of the two release binaries start with `81fb0184d4e4` and `16a827240e00`.
+On one Intel Mac, we verified the [full Frontend Lab export and labels](../../comparisons/jcodemunch/frontend-lab.md#five-questions). We asked the five questions in table order twice in one fresh MCP process per arm using default reference limits, private homes and no installation. We compared ordinary A with prototype B in AB BA BA AB AB BA order after a separate traced pair. Times include initialization, requests and exit. The ordinary release used the unchanged product from #803. Hashes of the two release binaries start with `81fb0184d4e4` and `16a827240e00`.
 
 | Ordinary cache setting | Median A / B session | Median paired savings | Wins | Median paired peak RSS change |
 | --- | ---: | ---: | ---: | ---: |
@@ -161,4 +161,17 @@ On one Intel Mac, verify the [full Frontend Lab export and labels](../../compari
 
 With normal caching the first response including startup regressed 0.35% by paired median. The remaining nine improved 72.7%. All 120 timed candidate replies matched ordinary bytes and decoded controls. Every question remained partial. Twelve of fourteen labeled sites were returned, still missing the two workspace uses of `focusKey`. Faster exclusion gives no coverage credit.
 
-Separate linked-worktree checks matched ordinary replies across alias edits with restored timestamps, branch switches, a duplicate untracked importer and deletion, an added and redirected barrel, malformed syntax, recovery, restart and the unchanged sibling. Keep the [release and negative controls](../../openspec/changes/index-verified-relationships/tasks.md#reference-session-replay) open. This trial establishes neither safe cross-process persistence nor a benefit on prepared C# references.
+Separate linked-worktree checks matched ordinary replies across alias edits with restored timestamps, branch switches, a duplicate untracked importer and deletion, an added and redirected barrel, malformed syntax, recovery, restart and the unchanged sibling. The [release and negative controls](../../openspec/changes/index-verified-relationships/tasks.md#reference-session-replay) applied separately to the product implementation. This trial establishes neither safe cross-process persistence nor a benefit on prepared C# references.
+
+### Merged reference replay
+
+Retain the session optimization from [#810](https://github.com/mortenbroesby/astrograph/pull/810) for repeated questions. Both locked release builds, reviewed `67d57b37` and merged `f6c667b7`, produced the same binary (SHA-256 prefix `b355bc8da19f2dcd`). Compare each with `82c843a1` (`81fb0184d4e4151b`) using the six paired orders above, normal caching and the same Intel Mac. Each session includes initialization and shutdown.
+
+| Release | Median baseline / candidate | Median paired savings | Wins | Median paired peak RSS change |
+| --- | ---: | ---: | ---: | ---: |
+| Reviewed | 8,029 / 2,848 ms | 64.48% | 6/6 | +0.10% |
+| Merged | 7,967 / 2,829 ms | 64.45% | 6/6 | −0.11% |
+
+In the merged replay the first request including startup cost 9 ms more by paired median. The following nine saved 5,144 ms together. Both series reproduced all 60 baseline replies each, including exact source endpoints and partial coverage. The same two workspace sites remain missing.
+
+The [hosted tests](https://github.com/mortenbroesby/astrograph/actions/runs/49730250728/job/153194403986) covered changed bytes, dialect separation, lookup cutoffs, capacity and a linked sibling. The rebuilt release passed the linked-worktree test again. A disposable build that rejected every admission failed the expected hit assertion. A separate trace of three eligible lookups saw one admission and two hits with caching enabled and zero probes with it disabled. Current source discovery and live resolution remain required. This result gives no credit toward cross-process sharing, automatic cleanup or prepared C# acceleration.
