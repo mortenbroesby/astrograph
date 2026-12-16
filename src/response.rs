@@ -99,10 +99,13 @@ fn bounded_hits(
     mut store: Option<&mut crate::selection::Store>,
     render: impl Fn(&[Value], &Value) -> Value,
 ) -> Value {
+    // Size real handles now, but retain only those in the final ranked prefix.
+    let mut pending = Vec::new();
     let mut rows: Vec<_> = search
         .hits
         .into_iter()
-        .map(|mut hit| {
+        .enumerate()
+        .map(|(index, mut hit)| {
             let mut row = search_row(&hit);
             if let Some(parent) = search
                 .declaration_parents
@@ -112,7 +115,9 @@ fn bounded_hits(
                 row["parent"] = json!(parent);
             }
             if let (Some(store), Some(snapshot)) = (store.as_deref_mut(), hit.snapshot.take()) {
-                row["handle"] = json!(store.remember(&hit, snapshot));
+                let entry = store.prepare(&hit, snapshot);
+                row["handle"] = json!(entry.0);
+                pending.push((index, entry));
             } else {
                 row["excerpt"] = json!(hit.text);
             }
@@ -155,6 +160,13 @@ fn bounded_hits(
             result = improved;
         } else {
             rows[index] = original;
+        }
+    }
+    if let Some(store) = store {
+        for (index, entry) in pending {
+            if rows.get(index).and_then(|row| row.get("handle")).is_some() {
+                store.commit(entry);
+            }
         }
     }
     result
