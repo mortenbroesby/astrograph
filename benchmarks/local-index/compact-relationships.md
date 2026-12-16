@@ -202,3 +202,18 @@ For each concurrency level, release the clients together, alternating the two ro
 Both variants rejected same-size restored-time changes outside the selected source, missing and additional files, symlinks, wrong roots, stale external inputs and corrupted compiler evidence on disposable copies. An instrumented handle build paused before opening or after reading `README.md`. At both points a same-size edit, same-byte replacement, symlink, FIFO or new file withheld the answer. Unchanged controls succeeded.
 
 Rejecting the answer does not prevent opening a replacement special file before confirming its type. Preserve the pre-open regular-file check, descriptor validation and final live checks. No change was adopted. Linux behavior, independent compiler setup and a held-out checkout remain unqualified.
+
+### Is checking manifest membership the expensive part?
+
+**Keep the current verifier.** At `02a3fbb5`, repeat the same protocol with a private release (`b0762023fc04`) that combines stamp reuse with a Rust `HashMap` for detecting duplicate manifest paths and removing encountered paths. Source lookup and reference ordering still use ordered maps. The pre-open file check, descriptor validation, live digests and final stamps remain in place. The ordinary and stamp binaries above have unchanged source and build inputs in Git across these revisions.
+
+| Paired comparison | Original | Edited |
+| --- | ---: | ---: |
+| Combined vs ordinary | 14.9905% · 184 ms · 6/6 | 16.0926% · 190 ms · 6/6 |
+| Combined vs stamp reuse alone | 1.22% · 13 ms · 5/6 | 4.20% · 44 ms · 6/6 |
+
+Read each cell as median paired elapsed savings, median milliseconds saved and wins. The extra change had to save time and win at least five pairs on each root. It did, but the combination fell just below the 15% threshold on the original checkout before rounding. Six pairs cannot distinguish such a small gap reliably. The decision follows the threshold set before timing. Retain the finding that membership alone contributed little on these receipts.
+
+Against ordinary lookup, three clients saved 12.65% (6/6) and six saved 13.87% (5/6). Median paired peak child RSS fell in all four comparisons against ordinary. All 402 measured candidate replies across the three series matched their paired responses and decoded controls. Ten separate Frontend Lab `slideDelta` reference replies matched the ordinary release and frozen control.
+
+On a disposable copy, 18 paired checks included reordered, duplicate, missing and noncanonical manifest entries. Seven returned prepared evidence and eleven returned unavailable. A separate diagnostic build paused after capturing the path stamp, immediately before or after the bounded read. Both unchanged controls succeeded and all ten interventions described above returned unavailable. The timing excludes compiler setup. Neither this result nor the [session experiments](coordination.md) establishes that the same reusable relationship work exceeds the threshold on both projects.
