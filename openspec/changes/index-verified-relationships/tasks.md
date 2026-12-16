@@ -1,5 +1,7 @@
 ## 1. Reproduce the developer's missing evidence
 
+[Scheduling scan results](../../../benchmarks/local-index/compact-relationships.md) cover part of 1.3–1.5. Cross-process sharing, full cost attribution and the broader source checks remain open.
+
 - [ ] 1.1 Freeze the [five Frontend Lab questions](../../../comparisons/jcodemunch/frontend-lab.md), full tree, labels, tool and binary identities before candidate work. Verify all fourteen uses by bytes, eight production sites, six test sites and separate named, nested and value-only controls. Reject a grader that accepts imports, swapped owners or incomplete citations.
 - [ ] 1.2 Automate the preparation, twelve-file, link, relative-import and 15/16/17-directory interventions. Reproduce each independent failure on the pinned build through public adapters and retain private raw receipts.
 - [ ] 1.3 Instrument discovery, hashing, decoding, syntax extraction, proofs, reporting and disk writes in a benchmark build. Verify instrumented and release replies match. Freeze resource ceilings and the timing protocol before tuning.
