@@ -1,7 +1,7 @@
 ## Why
 
 An agent can lose a current declaration while searching for another one.
-[Area 4](../../../comparisons/jcodemunch/budgets.md#invisible-results)
+[Area 4](../../../../comparisons/jcodemunch/budgets.md#invisible-results)
 reproduced this after 32 searches that returned no handles.
 
 ## What Changes
