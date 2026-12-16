@@ -55,3 +55,39 @@ The first series saved 5.1% on Frontend Lab and cost 3.3% on eShop. It attempted
 The second variant won all six pairs on both projects. Paired median peak RSS changes were −1.1% and +0.6% respectively. Both series matched all 264 raw controls each, including partial coverage. Neither qualified on total time. The later requests alone would have given the wrong decision. The second series did not repeat the concurrent pressure matrix.
 
 **Decision.** Keep generation-scoped memory reuse as a lead for reader isolation. Do not expand shared storage on this evidence. The test did not isolate the cost of durable relationship extraction or verify a production cleanup policy. Saturation within a generation, hostile or replaced storage, diagnostic delivery, physical recovery and cross-store limits remain open. The next comparison needs to measure relationship work directly on both projects before using the held-out checkout.
+
+## What happens when every reader slot is busy?
+
+**Keep individual reader protection for further trials.** A process-wide shared lock made extra readers fast but stopped unrelated cleanup. Growing the slot pool on demand let cleanup proceed. It still left a reader beyond the limit unprotected and missed a shutdown bound. Neither prototype qualifies for production.
+
+At `3ac63f56` use the [single pass on close](automatic-pressure.md) with a prefilled disposable declaration store, 3,574 records and 792 occupied pages. The eight slots belong to eight separate MCP processes querying the same original Frontend Lab view. Then start three or six extra processes at a barrier. Three use the third Frontend Lab view and the original and third eShop views. Six use all six views. Each asks twice and exits. Check raw replies against frozen controls and reopen the labeled excerpt in its own root. Check the retained payloads and checksums separately.
+
+Two private releases each compare A (eight slots, live fallback when full) with B under the same binary. Use six blocks AB BA BA AB AB BA with alternating group sizes, fresh stores and private homes. Charge first launch through last exit of the extra group, excluding the existing readers' setup and shutdown. Include validation, additional slot creation and any maintenance by the group. Require no lost active records, no warm reparsing and at least 15% and 20 ms median paired savings with five wins in six per size. These results apply to the artificial saturation case only.
+
+| B policy | Extra clients | Median group ms A → B | Paired savings | Wins | Rows removed by B across six bursts |
+|---|---:|---:|---:|---:|---:|
+| Shared lock | 3 | 1,105 → 402 | 63.67% | 6 | 0 |
+| Shared lock | 6 | 2,008 → 658 | 66.90% | 6 | 0 |
+| Individual slots | 3 | 1,067 → 364 | 65.47% | 6 | 384 |
+| Individual slots | 6 | 1,937 → 645 | 66.69% | 6 | 384 |
+
+Each B reused all 108 additional queries. Each A reparsed 50,052 files across those queries despite a warm store. All answers matched. The test drivers checked raw equality in memory and saved timing and parse logs.
+
+### Does a quiet reader block cleanup?
+
+- **Shared lock** (`dbf5cf25b77e`). When full, keep a shared gate and a private 4 KiB Bloom filter until the next successful slot acquisition or process exit. After the eight readers left, three maintenance attempts still made no progress while a ninth reader was idle. A new request transferred its filter to a free slot, after which cleanup reached the lower target without losing that reader's records. Killing it also released the lock. A normal exit without a slot lost the recency information. Same-day pressure then removed 110 required Frontend Lab keys or 155 eShop keys in separate trials.
+- **Individual slots** (`22a8f2ba9141`). Create lock and state files on demand up to 16 pairs under the shared gate. Start from zero pairs. After eight readers leave, suspend two additional readers on the third views with SIGSTOP. On fake day 32, 17 ordinary closes removed 1,088 rows and reached 588 occupied pages. Both resumed warm. In a separate same-day history both views survived normal closure. After abrupt termination and aging to day 32, 110 and 155 keys were reclaimable. A truncated first state file caused live fallback and deferred deletion. The harness restored it before retesting.
+
+### What does the seventeenth reader lose?
+
+With all six views already represented among 16 owners, a seventeenth eShop client parsed 567 paths twice. Once a slot opened, it reused all 567. The 16 one-day state files totaled 131,728 logical bytes.
+
+Challenge that result with 16 owners on just the original Frontend Lab root. The seventeenth reader alone needs the third eShop view. It answers live and remains open. Free one slot and apply pressure before its next request. Even on day one, 155 required keys were gone. It had to parse 156 paths and reused 411. A separate admitted ninth reader on that view could close and return fully warm under pressure on day one or two. On day 32 it also parsed 156 paths. Keys and paths count different things. A live answer after refused admission carries no promise of cache protection.
+
+### How long does closing take?
+
+With six clients and no preexisting readers, repeat six pairs using the individual-slot binary. All 144 queries reused warm data. Median paired group time increased 0.20%, within 10%. The maximum observed close increased from 20.62 to **36.32 ms**, missing the 30 ms limit. The slowest process logged only 0.23 ms in its unsuccessful maintenance attempt. Close includes closing stdin, waiting for exit and reading stderr.
+
+In a separate six-pair diagnostic, observe the same processes with both Python's timed wait and macOS kqueue exit notifications. Seven of 72 timed waits including stderr ran more than 5 ms past the observed exit. The two closes over 30 ms measured 44.13 and 31.08 ms, with exit notifications at 25.39 and 11.53 ms respectively. Thread scheduling affects both observations. This cannot explain the earlier outlier conclusively or change its result. Separate exit and client-observed latency in future trials.
+
+These are cooperative clients using one trusted private directory per history. Sixteen is an experimental ceiling. Occupied pages exclude free pages and side files. Safe replacement, recovery of damaged metadata, total physical limits and visible deferral remain open.
