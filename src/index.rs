@@ -192,10 +192,33 @@ fn open_inventory_at(dir: &Path, flags: OpenFlags) -> Option<Connection> {
     Some(db)
 }
 
+pub(crate) struct PreparedRow {
+    pub(crate) key: blake3::Hash,
+    payload: Vec<u8>,
+    checksum: blake3::Hash,
+}
+
+impl PreparedRow {
+    pub(crate) fn new<T: Serialize>(key: blake3::Hash, records: &T) -> Option<Self> {
+        let payload = serde_json::to_vec(records).ok()?;
+        let checksum = blake3::keyed_hash(key.as_bytes(), &payload);
+        Some(Self {
+            key,
+            payload,
+            checksum,
+        })
+    }
+
+    pub(crate) fn len(&self) -> usize {
+        self.payload.len()
+    }
+}
+
 pub(crate) struct Index {
     db: Connection,
     namespace: blake3::Hasher,
     lexical: bool,
+    staged: Option<std::cell::Cell<Option<PreparedRow>>>,
 }
 
 impl Index {
@@ -253,6 +276,7 @@ impl Index {
             db,
             namespace,
             lexical,
+            staged: None,
         })
     }
 
@@ -285,28 +309,88 @@ impl Index {
         serde_json::from_slice(&payload).ok()
     }
 
+    pub(crate) fn write_preparation_batch(&self, rows: &[PreparedRow]) -> bool {
+        let Ok(tx) = self.db.unchecked_transaction() else {
+            return false;
+        };
+        rows.iter().all(|row| self.insert(&tx, row)) && tx.commit().is_ok()
+    }
+
     pub(crate) fn write<T: Serialize>(&self, key: &blake3::Hash, records: &T) {
         self.write_checked(key, records);
     }
 
     pub(crate) fn write_checked<T: Serialize>(&self, key: &blake3::Hash, records: &T) -> bool {
-        let Ok(payload) = serde_json::to_vec(records) else {
+        let Some(row) = PreparedRow::new(*key, records) else {
             return false;
         };
-        let checksum = blake3::keyed_hash(key.as_bytes(), &payload);
-        self.db
-            .execute(
-                if self.lexical {
-                    "INSERT OR REPLACE INTO passages(key,payload,checksum) VALUES(?,?,?)"
-                } else {
-                    "INSERT OR REPLACE INTO declarations(key,payload,checksum) VALUES(?,?,?)"
-                },
-                params![
-                    key.as_bytes().as_slice(),
-                    payload,
-                    checksum.as_bytes().as_slice()
-                ],
-            )
-            .is_ok_and(|rows| rows == 1)
+        if let Some(slot) = &self.staged {
+            slot.set(Some(row));
+            return true;
+        }
+        self.insert(&self.db, &row)
+    }
+
+    // The extractor is part of the cache fingerprint. Capture its single write
+    // for the batch without changing extraction or opening a transaction here.
+    pub(crate) fn stage_declaration(
+        &mut self,
+        source: &str,
+        syntax: crate::declarations::Dialect,
+    ) -> Result<Option<PreparedRow>, ()> {
+        use crate::declarations::{PrepareRecord, prepare_record};
+        self.staged = Some(std::cell::Cell::new(None));
+        let result = prepare_record(self, source, syntax);
+        let row = self.staged.take().and_then(std::cell::Cell::into_inner);
+        match (result, row) {
+            (PrepareRecord::Written, Some(row)) => Ok(Some(row)),
+            (PrepareRecord::Reused, None) => Ok(None),
+            _ => Err(()),
+        }
+    }
+
+    fn insert(&self, db: &Connection, row: &PreparedRow) -> bool {
+        db.execute(
+            if self.lexical {
+                "INSERT OR REPLACE INTO passages(key,payload,checksum) VALUES(?,?,?)"
+            } else {
+                "INSERT OR REPLACE INTO declarations(key,payload,checksum) VALUES(?,?,?)"
+            },
+            params![
+                row.key.as_bytes().as_slice(),
+                row.payload,
+                row.checksum.as_bytes().as_slice()
+            ],
+        )
+        .is_ok_and(|rows| rows == 1)
+    }
+}
+
+#[cfg(test)]
+mod preparation_batch_tests {
+    use super::*;
+
+    #[test]
+    fn preparation_batch_rollback() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch("CREATE TABLE declarations (key BLOB PRIMARY KEY, payload BLOB NOT NULL, checksum BLOB NOT NULL) WITHOUT ROWID;
+            CREATE TRIGGER reject_second BEFORE INSERT ON declarations
+            WHEN NEW.payload = X'32' BEGIN SELECT RAISE(FAIL, 'reject'); END;").unwrap();
+        let index = Index {
+            db,
+            namespace: blake3::Hasher::new(),
+            lexical: false,
+            staged: None,
+        };
+        let key = |n: u8| blake3::hash(&[n]);
+        let row = |n| PreparedRow::new(key(n), &n).unwrap();
+        assert!(index.write_preparation_batch(&[row(0)]));
+        assert!(!index.write_preparation_batch(&[row(1), row(2)]));
+        let count: i64 = index
+            .db
+            .query_row("SELECT count(*) FROM declarations", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(count, 1);
+        assert_eq!(index.read::<u8>(&key(0)), Some(0));
     }
 }
