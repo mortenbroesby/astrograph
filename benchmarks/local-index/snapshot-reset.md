@@ -93,3 +93,47 @@ Registration and accounting matched in every pair. Both projects retained partia
 | Candidate and integrated release | `e9ed885e0f6e9e96d720b90f4314faa900da5fab40f66f31bb975211896240a6` |
 | Integrated reset histories | `a658659f96f79927949a15e60cca8d87d9b30e8e0f33b833353e3b3f7193b9e1` |
 | Integrated preparation pairs | `dd4baaacffd5e8a7fe4d91486f0839f09979fc4d81dfacb28969444518654b75` |
+
+## Does background refill stop after reset?
+
+**Retain the worker checks** from [#832](https://github.com/mortenbroesby/astrograph/pull/832). The merged tree at `cafd3294` matched `02d85950` and the rebuilt locked releases were byte-identical. Both workers check the captured checkout generation before opening writable storage and every 16 entries. Declaration groups also check before publication. A group already admitted can finish. Earlier rows remain on disk.
+
+### Interrupted refill
+
+Prepare three linked Frontend Lab roots in a private store. For lexical trials warm the shared store first. Reset the first checkout, request `slideDelta` through MCP, then suspend the server after delivery and observable writes. Confirm suspension before resetting that checkout again or resetting a sibling. Count rows while stopped and again after resume and shutdown. Require at most 16 additional rows for each readable target reset and continued refill for the sibling control.
+
+| Release | Added declaration rows | Added lexical rows | Sibling reset, declaration / lexical | Locked lexical counts | Exact replies |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Base `9148d7f4` | 318, 318 | 329, 306 | 318 / 332 | 2 | 86 |
+| Candidate | 0, 0 | 11, 10 | 318 / 329 | 1 | 82 |
+| Integrated | 0, 0 | 11, 5 | 318 / 326 | 3 | 90 |
+
+Each history checks the interrupted reply, a sibling, a fresh restart and a warm repeat against current source spans and an ordinary release response. Only readable counts contribute to the bound and receive additional waves of three and six agents. Reset inventory counters stayed clear. A disposable build disabling the guard wrote an obsolete row before the first group and failed the regression.
+
+On two additional candidate runs, holding a declaration reader through journal creation and resetting before release left the count at 344 through shutdown. Fresh searches reached 678. When an exclusive inventory lock hid the reset, both declaration trials added 318 rows each. Both candidate lexical counts were unreadable while stopped. Repeating that control on the identical integrated binary produced one more unreadable count, then 323 and 330 additional lexical rows (336 to 659 and 336 to 666). The 16-entry bound depends on readable generation evidence. A failed inventory read alone cannot establish that the work is obsolete.
+
+### Search cost including refill
+
+Use the [original inputs](prepared-edits.md) on one Intel Mac with `slideDelta` and `GetItemsByIds`, limit five, declarations and default lexical modes. Compare each release to the base in six pairs per row in AB BA BA AB AB BA order. Each arm starts with private empty storage, followed by a warm repeat in a fresh process. Measure from launch through first reply and through exit. All 96 replies per series matched with current excerpts. Editing search.rs rotates the lexical fingerprint. These trials exclude migration of an existing cache.
+
+Paired median changes below show milliseconds and percentages. Positive is slower. Reject a cell when both 20 ms and 10% are exceeded.
+
+| Project | Mode | Cache | Candidate reply | Candidate exit | Integrated reply | Integrated exit |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| Frontend Lab | declarations | cold | +2.62 (+0.85%) | -8.15 (-1.06%) | +5.22 (+1.71%) | +25.23 (+3.63%) |
+| Frontend Lab | declarations | warm | -1.32 (-1.28%) | -2.43 (-2.25%) | +0.51 (+0.51%) | +0.51 (+0.51%) |
+| Frontend Lab | lexical | cold | +0.63 (+0.81%) | -23.68 (-3.05%) | -4.60 (-5.49%) | +4.59 (+0.61%) |
+| Frontend Lab | lexical | warm | -2.15 (-2.11%) | -1.85 (-1.79%) | +0.00 (+0.00%) | +0.14 (+0.15%) |
+| eShop | declarations | cold | -0.14 (-0.04%) | +3.78 (+0.46%) | -0.59 (-0.15%) | +1.23 (+0.15%) |
+| eShop | declarations | warm | +0.90 (+0.63%) | +0.91 (+0.64%) | +0.38 (+0.27%) | -0.33 (-0.23%) |
+| eShop | lexical | cold | +3.85 (+3.23%) | +106.60 (+8.93%) | -0.88 (-0.70%) | -36.61 (-3.09%) |
+| eShop | lexical | warm | -3.42 (-2.14%) | -3.29 (-2.04%) | +0.22 (+0.15%) | -0.04 (-0.03%) |
+
+All cells passed. The cold eShop lexical exit increase did not recur on the same rebuilt binary. These measurements support reducing obsolete writes, with no reliable ordinary speedup. They leave automatic reclamation, writer fairness and broader shared storage open.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Base release | `e9ed885e0f6e9e96d720b90f4314faa900da5fab40f66f31bb975211896240a6` |
+| Candidate and integrated release | `ea089f2d164db06098193b863ef31a0502f36810743d71ddb86749d7850ee9dd` |
+| Integrated reset histories | `d2bbbd8c3fe73045607678de250b35324239b1ba6469d447d696b7bfd795e99a` |
+| Integrated search pairs | `31bfe484ced81e1bd0e2e60e5a62b458b4f028105d54d01073bffc4b986e573f` |
