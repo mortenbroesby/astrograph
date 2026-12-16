@@ -183,3 +183,83 @@ All 1,296 replies matched their controls. The largest paired median regressions 
 | Failure controls | `020d6c501d334d9e09cadc8093faa6dd63416d650f2234c146bc2d3b02996ad9` |
 | Timing plan | `d592b88282bae38b92d21b004c930febd7252019e33d14726adcbe036463091a` |
 | Timed histories | `eada47ee80610b92f4a3c485e4f9218b9bef6d37c10d7e7ceca477fbd0893962` |
+
+## What if agents pay to build and retire snapshots?
+
+The [additional-file trial](#how-much-missing-work-justifies-another-file) started from encoded data. At `2612681b` start empty. Compare up-front preparation with publication after an answer on the same linked Frontend Lab roots and impact question. Use the same ordinary release as the recovery trial. Keep the experiment in a private directory on one Intel Mac.
+
+### What gets stored?
+
+The private Rust build stores compact scheduling records keyed by dialect and source hash. It discovers current files and verifies source in each checkout. An experimental preparation command runs the bounded syntax pass directly, without resolving a target or producing a caller answer. The other publication path runs only after a response flush. Both write a sorted, checksummed file through a temporary file, sync and rename. The first successful publisher for a version wins. Each file contains only records used in that pass. No path, answer or binding proof is inherited.
+
+An absent version can read its predecessor under a shared lock. Publication copies the required records into a self-contained snapshot. Retiring a parent cannot invalidate an existing child. The tradeoff is repeated storage of unchanged syntax. The harness selects among eight fixed version names and supplies a predecessor and a fake day. These names do not establish repository identity, checkout generation, compatibility across builds or live membership.
+
+### How are readers protected?
+
+Each session keeps its own shared lock on the selected version. A nonblocking writer lock serializes publication, demand updates and cleanup. After three snapshots accumulate, try to return to two. At hard capacity, attempt to reclaim one before admitting a fourth. On close, release the reader lock and try one cleanup pass. Prefer the least recently used eligible version, breaking ties by version number. Require an exclusive pin and at least two days since recorded demand. Advance the clock monotonically. Age alone never starts eviction.
+
+Limit the record table to 1,024 entries and 1 MiB of variable data, individual records to 64 KiB and each serialized snapshot to 256 KiB. Three ready files and one scratch file allow at most 1 MiB of serialized snapshots in this fixture. Metadata, allocation granularity and transient encoding memory are separate. A failed lock attempt permits live answers and may drop a write. The prototype reports publication, deferral and eviction to the driver.
+
+### Can a quiet session return safely?
+
+- Open six clients in pairs across three versions. Stop one owner, advance to day 32 and request another version. The write deferred. Killing that owner left the other pin intact. Closing the remaining owner made the original snapshot reclaimable and allowed a later write.
+- In the first build, a reader used its snapshot again on day 32. Only the first delivery had updated demand. Closing the second reader of that version immediately evicted it. After updating demand on each delivered impact scan, the returning pair kept the snapshot through day 33. A fourth write deferred. Closing the other old pair reclaimed their version and the write succeeded on retry.
+- At capacity, a clock rollback and a one-day advance both preserved the three snapshots. On the second day cleanup could reclaim space. With two snapshots, advancing from day 5 to 45 left both intact.
+- Stop a publisher after writing its temporary file. Another client still answered correctly and skipped publication. Kill the writer. The next enabled writer removed the abandoned scratch file and published successfully. Disabled caching produced no files.
+
+The first driver tried to inspect a temporary timestamp during rename. The corrected driver waits for a publication trace before inspecting open clients. At three protected snapshots the revised control observed 593,542 logical bytes and 622,592 allocated bytes. After the last pin on the first version closed, those figures fell to 395,708 and 421,888. These are sampled file sizes and allocated blocks, excluding directory overhead.
+
+### What does a complete history cost?
+
+Use three agents, one per checkout, then six, two per checkout. Start with empty stores and private homes. Synchronize clients before each request and require all to start before the earliest reply. Compare four strategies.
+
+| Arm | Process lifetime and preparation |
+| --- | --- |
+| L | Restart the ordinary release for every query. |
+| P | Keep one ordinary MCP process per agent through six queries. |
+| U | Prepare on the first checkout before each new version. Restart each client for every query. |
+| F | Restart each client for every query. Allow publication after delivery without waiting for a preparation command. |
+
+Start clean. In the second checkout redirect the relative import in `demos/canvas-tv/index.tsx` from `./navigation` to `./navigatiox`, preserving size and modification time. Propagate that edit to the other two checkouts. Revert the first, then the remaining two. Repeat unchanged. Assign versions 0, 1 and 2 to successive pairs of waves on days 0, 3 and 6. Each version starts with three identical checkouts. The previous version is the only parent candidate, even on revert.
+
+Run all four arms in each block, alternating which agent count starts. Keep all six orders (LPUF, FUPL, UFLP, PLFU, FLPU, UPLF). Charge temporary storage setup, edits, preparation, foreground work, reply and endpoint checks, publication, shutdown, storage sampling and disposal. Exclude fixture creation, independent control acquisition and final scoring. Measure CPU across the driver and its children and maximum RSS for any single child.
+
+Require byte equality with current controls, versions 1 and 2 remaining, operations within 30 seconds, child RSS below 512 MiB and paired median peak RSS growth at most 25%. At each size require paired median total savings of at least 15% and 20 ms with five wins in six. For a default, also limit paired median regressions in earliest reply and first complete wave to 10% each. Compare restart strategies against L and separately against P.
+
+### Which costs amortize?
+
+All 1,296 replies in 48 histories matched their controls, including the distinction between clean and edited answers. Every U and F history wrote 593,494 bytes across three snapshots, evicted version 0 once and finished with versions 1 and 2. Between waves the largest sampled store was 395,692 logical bytes and 417,792 allocated bytes. The protected-reader control above shows why these samples understate peak occupancy.
+
+Times below are medians in seconds. Savings are medians of paired differences or percentages against L. Positive values mean less time. The first reply includes any preparation before launch.
+
+| Agents | Arm | Total | First reply | Total saved | First reply saved | First wave saved | CPU saved |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 | L | 10.255 | 1.590 | — | — | — | — |
+| 3 | P | 7.575 | 1.649 | 25.52% | 0.17% | −0.03% | 26.02% |
+| 3 | U | 8.013 | 1.570 | 21.49% | −1.32% | −0.89% | 25.68% |
+| 3 | F | 8.087 | 1.671 | 21.72% | −3.34% | −2.52% | 21.82% |
+| 6 | L | 18.849 | 3.037 | — | — | — | — |
+| 6 | P | 13.590 | 2.999 | 28.64% | 0.13% | 0.14% | 27.53% |
+| 6 | U | 14.488 | 2.596 | 23.00% | 12.79% | 12.71% | 26.90% |
+| 6 | F | 14.624 | 3.021 | 23.40% | −0.71% | −1.15% | 22.84% |
+
+Both snapshot strategies beat L in all six pairs at each size. U saved 2,193 and 4,355 ms at three and six agents respectively. F saved 2,238 and 4,427 ms. Both reached 15% cumulative median savings by wave three at three agents and wave two at six. Peak child RSS stayed below 20 MiB and paired median growth against L stayed below 1.5% for both. The three preparation commands together cost 626 and 639 ms. U beat F on total time in only three and two pairs, despite delivering the first six-agent answer 12.60% sooner by paired median.
+
+**Keep continuing sessions where possible.** P won every total-time pair against both snapshot strategies. U took 6.32% and 7.32% longer than P, F took 6.71% and 6.97% longer. Keep batched snapshots as a candidate for agents that must restart. These results establish no general requirement to prepare first.
+
+### Why revise the lifecycle?
+
+- **Revert missed reusable work.** At the start of version 2 every F client reused 326 of 327 records. Version 0 still held the original syntax, but clients consulted only version 1. U moved that work into preparation. Test content-based selection across retained versions, charging discovery and validation, before claiming reuse on revert.
+- **A busy writer erased the grace period.** U logged 5 and 42 deferred publication attempts, F logged 12 and 55, across the three- and six-agent blocks respectively. A deferred attempt can skip a demand update even when the file already exists. In a separate control, read version 0 on day 32, close it and publish version 2. Version 0 survived when the read recorded demand. Holding the writer lock during the same read let the next pressure pass evict version 0 immediately after release. Active pins worked, recent use after close remains unreliable.
+- **Damage blocked refill.** Two reads of a truncated snapshot returned correct answers with zero inherited records. The 70-byte file remained. Copying valid bytes under the wrong version also yielded zero hits. Publication skipped both existing destinations. Removing the mismatched file allowed automatic refill and 327 hits on the following request. A broken response pipe published no snapshot. Unavailable storage still allowed a current answer.
+
+Reject this cleanup policy for production. Require reliable demand recording or conservative deferral during contention and automatic repair that respects other readers. The checksum detects accidental damage only. These trusted-directory tests cover one partial Frontend Lab question and synthetic version transitions. Keep generation ownership, reset, wider language coverage, the .NET comparison and held-out qualification open.
+
+| Private artifact | SHA-256 |
+| --- | --- |
+| First delivery-only controls | `631d147c51dda7698ce23625fce34d18bc86b147a44e36a3eeb8f2c49b7d998f` |
+| Revised controls | `3ca967cc92a0c5528ba83eb636077b8607eeea43754d271e722cb06296d09a94` |
+| Revised executable | `fb269cb54dc38469f34e8c24ee9c14b7e8781eb081f07d708da59bd3c9507685` |
+| Timing plan | `4d8fdd55fdd69262f02b188e55a0adfb42c57657ba2766dbfc7a946869c3870c` |
+| Histories | `aa14a28548c7adf173b8190592fd8eb5a056716b1fd5151fc771817d287e088e` |
+| Damage and contention controls | `6ce19878f23b34d32546e551a3418d03e5b9834334de80b79826a28599ef87f1` |
