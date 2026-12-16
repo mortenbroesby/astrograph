@@ -6,8 +6,8 @@ A name, handle or plausible body from another file earns no credit.
 
 **Decision.** Keep both routes. Ask for excerpts when one call matters.
 Use selections when several irrelevant bodies are long and there is room
-for the reads. Scope first if the paths are already known. Fix the eviction
-of useful handles by invisible results before considering a new option.
+for the reads. Scope first if the paths are already known. The [R11 replay](#invisible-results)
+records the subsequent eviction fix.
 
 ## Complete answers
 
@@ -121,11 +121,16 @@ at 32. Fresh discovery and a new read recovered identical bytes.
 Including the original search, 32 probes, three checks and recovery,
 this cost 38 calls and 8,934 bytes (170/152 ms). Rediscovery and read
 alone added 366 + 262 bytes after the 97-byte stale reply.
-[Response construction](../../src/response.rs) calls `remember` before
-trimming the suffix. The [store](../../src/selection.rs) evicts at 32.
-This is avoidable eviction. The stale refusal itself is safe and the
-[contract](../../openspec/specs/selected-source/spec.md) guarantees no
-minimum lifetime. See [R11–R13](../../engineering/backlog/174.md#context-roadmap).
+At the tested revision, [response construction](https://github.com/mortenbroesby/astrograph/blob/b9d36d9c024c733ea13b3a3b8b0e90d30190343b/src/response.rs)
+called `remember` before trimming the suffix. The store evicted at 32.
+The stale refusal was safe. The [contract at that revision](https://github.com/mortenbroesby/astrograph/blob/b9d36d9c024c733ea13b3a3b8b0e90d30190343b/openspec/specs/selected-source/spec.md)
+guaranteed no minimum lifetime.
+
+[R11 installed replay](../../openspec/changes/archive/2026-12-16-retain-visible-selections/tasks.md#merged-replay)
+confirmed the fix on `d0613d95`. Only the last 32 returned handles count
+toward [session retention](../../openspec/specs/selected-source/spec.md).
+The timings and recovery costs above describe the original build.
+See [R11–R13](../../engineering/backlog/174.md#context-roadmap).
 
 ## Repeat the investigation
 
