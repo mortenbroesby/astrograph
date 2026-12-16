@@ -8842,5 +8842,76 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "batch-declaration-preparation",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Reduce explicit declaration preparation time by committing bounded groups of records in the existing SQLite store.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Story 2.6 of index-verified-relationships for #735",
+      "observed_gap": "Per-record commits dominated cold preparation. Bounded transactions saved about 30% including ten answers on Frontend Lab and eShop.",
+      "developer_benefit": "Spend less time preparing a checkout while concurrent agents retain accurate coverage and live fallback.",
+      "priority": "P1 measured preparation cost. Shared storage expansion remains gated by #174 R5."
+    },
+    "acceptance": [
+      {
+        "id": "bounds",
+        "criterion": "Group only explicit declaration preparation writes. Flush at 16 unique keys or before exceeding 512 KiB serialized payload, handling an oversized row alone. Parse, serialize and checksum outside transactions. Preserve generation, writer coordination, schema, cache keys, durability, search writes and public interfaces. Test count and byte boundaries."
+      },
+      {
+        "id": "rollback",
+        "criterion": "Add a Rust test named preparation_batch_rollback forcing a later insert to fail. Require no committed prefix in that group and preserve earlier committed groups. Count writes and pending duplicate reuse only after commit. On failure report affected paths unprepared and partial."
+      },
+      {
+        "id": "current",
+        "criterion": "Add WorktreeSearchTests.test_preparation_batch_retry covering a reader blocking commit, duplicates, partial inventory, exact current live answer and successful retry. Pass existing three and six client and restored-time regressions, killed writer recovery and the pinned setup-inclusive comparison on both projects."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "bounds": "candidate",
+        "rollback": "candidate",
+        "current": "candidate"
+      },
+      "action": {
+        "step": "Inspect the exact hosted Rust log, scoped source and target/batch-preparation/results.md for boundary, rollback, retry and timing evidence.",
+        "expected": "Both projects clear the frozen thresholds with identical evidence. Counts reflect committed rows under contention."
+      },
+      "counterexample": {
+        "step": "Inspect the no-transaction mutation in target/batch-preparation/results.md and trace duplicate and rollback paths.",
+        "expected": "The rollback assertion fails on a visible prefix. Failed groups cannot be reported as prepared."
+      }
+    },
+    "prerequisites": {
+      "verifier": {
+        "readable_files": [
+          "target/batch-preparation/results.md"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/release/astrograph"
+        ]
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/index-verified-relationships/tasks.md",
+      "section": "batch-preparation-replay"
+    },
+    "specs": [
+      "openspec/changes/index-verified-relationships/tasks.md",
+      "openspec/changes/index-verified-relationships/design.md",
+      "openspec/changes/index-verified-relationships/specs/relationship-discovery/spec.md",
+      "benchmarks/local-index/prepared-edits.md"
+    ],
+    "write_roots": [
+      "src/prepare_index.rs",
+      "src/declarations.rs",
+      "src/index.rs",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]

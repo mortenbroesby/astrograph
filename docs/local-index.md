@@ -25,6 +25,12 @@ the writer. If the lock stays busy, the command reports `unavailable`.
 The operating system releases the lock on process exit. Leave `prepare.lock`
 in place while clients are running. Its presence does not indicate a busy cache.
 
+Explicit preparation commits up to 16 distinct records together, with a
+512 KiB serialized payload limit per group. Larger records commit alone.
+If a commit fails, every affected path counts as `unprepared`, including
+duplicates. Rerunning preparation can reuse earlier committed groups.
+See the [preparation measurements](../benchmarks/local-index/prepared-edits.md#merged-preparation-replay).
+
 Live searches do not wait for the writer. Background declaration warmup
 skips its batch if a writer is busy. Scheduling does not guarantee fairness.
 Other SQLite clients, permissions or storage errors can still leave
