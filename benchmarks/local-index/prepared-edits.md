@@ -2,6 +2,8 @@
 
 **Keep the prepared session open.** On these two declaration lookups, a second explicit preparation after the edit made the first answer slower in all twelve pairs. It never paid back within eight further requests. Starting from scratch, live lookup was fastest for a single edit and answer. Preparing once paid back for repeated queries.
 
+For the [merged grouped writer](#when-does-preparation-pay-off-after-batching), the first sustained saving came at one additional lookup on Frontend Lab and two on eShop. The original measurements below describe the earlier writer.
+
 ## Evidence
 
 Medians in milliseconds on the integrated [#788 release](https://github.com/mortenbroesby/astrograph/commit/a99216793099e31894af592a78bd029a0e4f5b3f). Each row has six trials per route. The first column of times starts at the save, including any refresh. The next three include startup, any initial preparation, original lookup and all requests through the indicated edited answer. The last also includes shutdown.
@@ -98,8 +100,23 @@ Compare locked releases from `fb5e1d77138d5c4b851bc0fe33f30ca827835c80` and inde
 | Merged | Frontend Lab | 922 → 486 | 1,498 → 1,067 | 28.7% | +0.4% |
 | Merged | eShop | 1,322 → 623 | 2,318 → 1,609 | 30.9% | +1.4% |
 
-The merged paired median savings were 428 and 710 ms. Median CPU seconds fell from 1.32 to 1.03 and 2.15 to 1.66. Median final store sizes stayed at 484 and 324 KiB respectively. The last eight queries were 1.1% slower on Frontend Lab and 1.3% faster on eShop. This does not establish a warm-query benefit. Recompute the earlier live crossover before applying it to this release.
+The merged paired median savings were 428 and 710 ms. Median CPU seconds fell from 1.32 to 1.03 and 2.15 to 1.66. Median final store sizes stayed at 484 and 324 KiB respectively. The last eight queries were 1.1% slower on Frontend Lab and 1.3% faster on eShop. This does not establish a warm-query benefit. The separate live comparison below measures the new crossover.
 
 Separate three and six client checks on the full projects used three linked roots. Both releases registered all roots and wrote each unique row once per group. Frontend Lab wrote 328 and left six inputs unprepared. eShop wrote 561, covering 565 inputs with duplicates, and left two unprepared. Scheduling order varied. This checked concurrency correctness without timing it.
 
 [Hosted verification](https://github.com/mortenbroesby/astrograph/actions/runs/49703070276) passed on Linux and both Mac architectures. Linux exercised both filename cases skipped locally. Forcing a second insert failure preserved the earlier committed group and rolled back the failed group. Removing the transaction exposed two rows instead of one. The merged release passed eight preparation and recovery regressions. With a reader blocking commit, all 19 inputs stayed unprepared and live lookup returned the correct excerpt. Restart after killing the writer recovered all 501 paths. Fairness, reset races and durable relationship publication remain open.
+
+### When does preparation pay off after batching?
+
+Repeat the original three-route protocol on the merged #800 binary, including all six orders, original lookup, restored-time edit, sibling and exit. All 396 replies matched the original release byte for byte. Median cumulative milliseconds include preparation and startup. Follow-ups are identical lookups after the first edited answer.
+
+| Project and route | First edited answer | +1 | +2 | +4 | +8 | With exit |
+|---|---:|---:|---:|---:|---:|---:|
+| Frontend Lab live | 576 | 832 | 1,102 | 1,637 | 2,666 | 2,667 |
+| Prepare again | 756 | 805 | 860 | 965 | 1,167 | 1,169 |
+| Prepare once | 648 | 699 | 753 | 857 | 1,064 | 1,065 |
+| eShop live | 723 | 1,056 | 1,393 | 2,082 | 3,415 | 3,419 |
+| Prepare again | 1,013 | 1,107 | 1,195 | 1,373 | 1,740 | 1,744 |
+| Prepare once | 849 | 942 | 1,034 | 1,214 | 1,581 | 1,584 |
+
+Preparing once first cleared the sustained margin over live at **one follow-up on Frontend Lab** (16.4%, six wins) and **two on eShop** (25.8%, six wins). The first eShop follow-up saved 11.5%, below the 15% threshold. Live lookup still had the lowest median through the first edited answer. Preparing again lost to continuing at every sampled checkpoint in all twelve pairs. These thresholds apply to the two repeated declaration queries only.
