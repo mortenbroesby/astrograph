@@ -13,7 +13,7 @@
 
 ## 2. Pay once for syntax
 
-The [coordination experiments](../../../benchmarks/local-index/coordination.md) cover part of 2.4, 2.6 and 2.7. Keep independent startup. Six-agent recovery after writer death and setup-inclusive gains remain unproven.
+The [coordination experiments](../../../benchmarks/local-index/coordination.md) cover part of 2.4, 2.6 and 2.7. Keep independent startup. Across [four rounds of edits](../../../benchmarks/local-index/coordination.md#should-agents-keep-their-mcp-sessions-open), keeping sessions open beat restarting with a snapshot. The file helped when restarts were unavoidable. Six-agent recovery after writer death and durable sharing remain open.
 
 - [ ] 2.1 Extract bounded dialect-aware facts through the existing Tree-sitter passes. Compare spans, unknown constructs, aliases and forwarding with live analysis. Demonstrate that no shared declaration or lexical behavior changes.
 - [ ] 2.2 Extend preparation and inventory with separately checked relationship accounting. Test initial writes, unchanged reuse, cross-process hits, one edited file, cancellation, oversized inputs, disabled storage and unwritable storage.
