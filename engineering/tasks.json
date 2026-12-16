@@ -451,5 +451,75 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "reuse-reference-import-spans",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Avoid reparsing unchanged import statements during repeated JavaScript and TypeScript reference questions in an enabled MCP session.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Story 2.1 of index-verified-relationships under #735",
+      "observed_gap": "Forwarding discovery can parse every importing source before reference exclusions help. A two-agent Frontend Lab trial saved 40.20% with session spans.",
+      "developer_benefit": "Ask repeated questions after editing without relying on previous checkout resolution or stale membership.",
+      "priority": "P1 bounded session reuse before evaluating proactive publication again."
+    },
+    "acceptance": [
+      {
+        "id": "syntax",
+        "criterion": "Keep an in-memory table scoped to the existing enabled MCP reference session. Key only by dialect and current source digest. Retain compact top-level import token spans and visit information only, no source strings, paths, trees, bindings, resolved targets, names or answers. Limit to 1024 files, 16 KiB per record and 256 KiB variable payload, accounting for owned capacities. Skip invalid syntax and fall back live on excess. No new dependencies, storage or public API."
+      },
+      {
+        "id": "current",
+        "criterion": "Keep CLI and disabled lookups live. Preserve current discovery, byte validation, configuration and module decisions, named and type-only import rules, alias and escape handling, forwarding conflicts, ordering, exact selection evidence, limits and coverage. Preserve all original node visit charges, including punctuation, exhaustion order and prior configuration checks. Keep the separate impact traversal unchanged."
+      },
+      {
+        "id": "proof",
+        "criterion": "Add a Rust regression named reference_import_span_reuse proving a real hit, misses on source and dialect change and independent fresh sessions. Test admission bounds, budget boundaries and live resolution across changed providers. Pass the public controls and frozen release comparison under Reference import span replay."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "syntax": "candidate",
+        "current": "candidate",
+        "proof": "candidate"
+      },
+      "action": {
+        "step": "Inspect the scoped code, exact-head hosted Rust logs and target/import-spans/results.md. Run the supplied read-only replay with verified Frontend Lab inputs and check the recorded timing and response pairs.",
+        "expected": "The hit test passes, current replies match and total time clears the frozen gate without excess first-answer or reader memory cost."
+      },
+      "counterexample": {
+        "step": "Check the forced-miss failure and challenge identical importer bytes with different forwarding destinations, changed source, malformed syntax and limited visits.",
+        "expected": "Forcing misses fails the hit assertion. Fresh and cached lookups agree on endpoints and refusals under changes and exhaustion."
+      }
+    },
+    "prerequisites": {
+      "verifier": {
+        "readable_files": [
+          "target/import-spans/results.md"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/release/astrograph"
+        ]
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/index-verified-relationships/tasks.md",
+      "section": "reference-import-span-replay"
+    },
+    "specs": [
+      "openspec/changes/index-verified-relationships/tasks.md",
+      "openspec/changes/index-verified-relationships/design.md",
+      "openspec/changes/index-verified-relationships/specs/relationship-discovery/spec.md",
+      "benchmarks/local-index/compact-relationships.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/reexports.rs",
+      "src/call_hierarchy/exclusions.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]

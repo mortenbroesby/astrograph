@@ -359,3 +359,38 @@ All 1,080 timed responses matched across builds and arms, including edited and r
 In each private build separately, remove, truncate or damage the snapshot, then try the wrong key. Check original, edited and restored controls against public replies. Add an untracked `gallery/demo-kit/peer-only.ts` importing and calling focusKey on B while publication is blocked. Require the new site only on B at line 2, bytes [72, 80). Commit it, switch away and back, reset B, reprepare, restart, delete and restore the file. All nine pairs matched P. The first query after reset used zero old records on B while A reused 323. These tests do not establish safe key distribution, resistance to a writer holding the key or automatic reclamation.
 
 Private release SHA-256 values were `f16a0738e16ea641a6746701d7500463895dc589b3bcdc366d9a891cbbb85688` for serial and `3a8eb75d0e0ed0de07807da8283b9f1750b261354bc4c09a37fa3596f446b6d4` for the worker. Both series used Rust 1.90.0 and locked release builds.
+
+## What still repeats during a warm reference search?
+
+**Trial a bounded session table for import spans. Revisit proactive collection on that baseline.** The [two-agent preparation trial](#should-explicit-preparation-collect-import-facts-for-both-agents) left a second parse in [forwarding discovery](../../src/call_hierarchy/reexports.rs). If a source might forward the selected name, this pass parses files containing `import` to find demand for possible providers. It runs before the existing reference exclusion table can help.
+
+In a private build on `17d4d8f2`, keep only top-level import specifier ranges, named value binding ranges, their visit positions and statement visit counts. Key by dialect and digest of current bytes. Bound admission to 1,024 files, 16 KiB per record and 256 KiB variable payload. Recompute target paths, membership, configuration, selected names and forwarding decisions every time. The impact scheduler uses a different traversal. Reference discovery charges all nodes including punctuation only when a possible provider is relevant.
+
+### Session comparison
+
+Use the preceding [two-worktree protocol](#two-linked-checkouts-and-one-restart) with the public binary P and the private session build D. Run PD DP DP PD PD DP. All times below are medians in milliseconds. Savings are medians of paired differences expressed as a percentage of the earlier arm.
+
+| Arm | Preparation | Both first replies including setup | Edited sweep | Restarted B first reply | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Public | 533 | 1,539 | 1,239 | 923 | 5,671 |
+| Session spans | 503 | 1,496 | 367 | 901 | 3,444 |
+
+D saved **40.20% overall** and 70.36% on the edited sweep, winning all six pairs on both measures. The first pair of replies including preparation saved just 1.24%. Peak reader RSS rose 0.73% by paired median. The fresh B process still parsed 322 candidate imports across five questions, with 894 hits and 298 retained records occupying 49,328 bytes of payload in the first pair. Keep the restart cost visible.
+
+The two arms matched on all 360 timed replies. Both preserved the two missing workspace uses and partial coverage. In separate public controls, same-source importers followed different destinations across linked roots after switching a forwarding statement and reverting. Alias, escaped name, type-only import, broken syntax, recovery and disabled-cache cases matched the release. The disabled sessions admitted nothing. Repeat the [untracked file and branch sequence](#can-a-private-checkout-hide-a-new-use) against the release. Local span reuse did not hide the added consumer.
+
+### Does the faster session change the preparation decision?
+
+Yes for further testing. Repeat the preceding six three-arm orders with D as the baseline, then add the session table to both private alternatives. The same two-slot snapshot shares exclusions only. Each session still builds its own forwarding table. Keep the 15% and 50 ms total margin, five wins and the same first-answer and reader memory limits.
+
+| Arm with session spans | Preparation | Both first replies including setup | Edited sweep | Restarted B first reply | Total | Paired savings vs D |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| D alone | 494 | 1,488 | 368 | 899 | 3,505 | — |
+| Publish after response | 491 | 1,484 | 366 | 324 | 2,795 | 20.23% |
+| Collect during preparation | 622 | 984 | 369 | 324 | 2,317 | 33.36% |
+
+Collecting during preparation now saved **17.72% and 489 ms** over post-response sharing, with six wins. The absolute advantage now clears the relative threshold because repeated work is cheaper. It also cost 127 ms more median setup than D and increased paired peak writer RSS by 10.42%. Paired reader RSS fell 0.21% versus D. Final allocated cache space rose from 484 to 560 KiB. All 540 timed replies matched the earlier public sequence. The damage check initially rejected an extra empty-session diagnostic. After accounting for that line the unchanged binary passed the damage and branch controls.
+
+Keep persistent publication experimental. This history includes a restart and an empty declaration store. It does not cover key ownership, warm backfill, automatic reclamation or other projects. The [earlier deferral](#should-explicit-preparation-collect-import-facts-for-both-agents) still applies to the shipping baseline. Measure the combined design again after reviewing and replaying the session change.
+
+Private Intel Mac SHA-256 digests were `42240c79ee509187454bb15bf7753b41f45998c732576d1a71a9ffc0006aa218` for D and `df429dc54785eba2f621dc7236602bcb3d07a34399d538557f3f742f9a479bba` for the combined binary.
