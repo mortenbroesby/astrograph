@@ -4,16 +4,16 @@ On 2026-12-16 an offline installation of `82c843a179eb9bc3835fc0bd3071ae5cbb51a9
 reproduced both gaps. Intel macOS binary SHA-256
 `5ce2e1071d70bd82acb121973a95ebb655af7dbe6ad29750b56762310030c126`.
 
-- [R2 swap and copy](../../../comparisons/jcodemunch/identity.md#reproduce-the-hard-case).
+- [R2 swap and copy](../../../../comparisons/jcodemunch/identity.md#reproduce-the-hard-case).
   Both search modes returned unowned hits at 37 and 112 after the swap.
   The old handle refused. Joining the outline by path and exact span
   recovered Envelope only at 112. With two unchanged copies both paths
   qualified at 37. After stale refusal, selection recovery took search,
   outline and read. Direct declarations took search and outline.
-- [R7 framework replay](../../../comparisons/jcodemunch/ranking.md#recover-a-missing-passage).
-  In each [pinned checkout](../../../benchmarks/jcodemunch-matched/README.md)
+- [R7 framework replay](../../../../comparisons/jcodemunch/ranking.md#recover-a-missing-passage).
+  In each [pinned checkout](../../../../benchmarks/jcodemunch-matched/README.md)
   search for `middleware` in lexical mode with limit five. No returned hit
-  contained any [accepted action](../../../benchmarks/jcodemunch-matched/anchors.json)
+  contained any [accepted action](../../../../benchmarks/jcodemunch-matched/anchors.json)
   for that question. Express rank four ended at 480 and Gin rank one at 312.
   Reading the following six lines recovered 483 and 313 respectively.
 
