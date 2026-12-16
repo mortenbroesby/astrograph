@@ -185,7 +185,7 @@ All eight interference checks passed with 912 exact answers per arm including re
 
 At `83bf7022` the first series passed, including 63 missing keys versus 159 for ordinary writes after full eShop loss with six agents. The first driver checked data in memory and saved only post-restart stores. Independent verification required stronger evidence. A full repeat preserved every raw answer and copied each database after shutdown before the restart, outside the timed interval. All 2,064 replies matched. The six-agent eShop comparison failed with **62 missing keys versus 35**, with the same counts for restart parses. The prior code stopped retrying entirely once the worker spent 8 ms. A regression test reproduced the missing retry. The timing trials do not isolate its contribution.
 
-The revised candidate `86c813a6` passed all twelve comparisons. Paired single-client savings for partial and full loss were 20.30% and 24.19% on Frontend Lab and 21.87% and 27.96% on eShop. With six agents after full loss, the revised release left 15 keys missing versus 264 on Frontend Lab and 184 versus 399 on eShop. Independent verification checked the inputs, driver hashes, raw answers, source bytes, exit and restart stores and recalculated the gates.
+The revised candidate `86c813a6` passed all twelve comparisons. Paired single-client savings for partial and full loss were 20.30% and 24.19% on Frontend Lab and 21.87% and 27.95% on eShop. With six agents after full loss, the revised release left 15 keys missing versus 264 on Frontend Lab and 184 versus 399 on eShop. Independent verification checked the inputs, driver hashes, raw answers, source bytes, exit and restart stores and recalculated the gates.
 
 ### What survived the merge?
 
