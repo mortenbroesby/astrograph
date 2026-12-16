@@ -2,7 +2,7 @@
 
 A correct path and matching text can still point at the wrong method.
 A relevant file can omit the statement the developer asked about.
-[Backlog #174](../../../engineering/backlog/174.md#delivery-sequence)
+[Backlog #174](../../../../engineering/backlog/174.md#delivery-sequence)
 puts both checks ahead of changes to owner metadata or passage selection.
 
 ## What Changes
