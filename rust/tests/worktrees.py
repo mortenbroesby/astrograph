@@ -173,6 +173,62 @@ class WorktreeSearchTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'invalid scoped source path'):
                 server.call('search_code', dict(path='note.txt', **args))
 
+    def test_impact_session_current(self):
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE="0")
+        original = "// café\r\nimport { run } from './west';\r\nexport function start() { run(); }\r\n".encode()
+        redirect = original.replace(b'./west', b'./east')
+        for root in (self.left, self.right):
+            for name in ('west', 'east'):
+                (root / f'{name}.ts').write_text(f"export function run() {{ return '{name}'; }}\n")
+            (root / 'client.ts').write_bytes(original)
+            (root / 'second.ts').write_bytes(original)
+
+        def verify(server, root, owner):
+            for name in ('west', 'east'):
+                target = f'{name}.ts::run#function'
+                result = json.loads(server.result('find_call_impact', {
+                    'repo': str(root), 'symbol_id': target,
+                })['content'][0]['text'])
+                fresh = json.loads(subprocess.check_output(
+                    [self.binary, 'find-call-impact', target, '--root', root], timeout=15))
+                self.assertEqual(result, fresh)
+                self.assertEqual(result['coverage'], 'partial' if owner is None else 'supported_subset')
+                expected = ['client.ts::start#function'] if name == owner else []
+                if name == 'west':
+                    expected.append('second.ts::start#function')
+                self.assertEqual([row['caller_id'] for row in result['callers']], expected)
+                for row in result['callers']:
+                    hop, = row['path']
+                    self.assertEqual(hop['destination_id'], target)
+                    caller = row['caller_id'].split('::')[0]
+                    for key, path, text in (
+                        ('source', caller, 'function start() { run(); }'),
+                        ('call_site', caller, 'run()'),
+                        ('destination', f'{name}.ts', f"function run() {{ return '{name}'; }}"),
+                    ):
+                        span = hop[key]
+                        raw = (root / path).read_bytes()
+                        start = raw.index(text.encode())
+                        line = 1 + raw[:start].count(b'\n')
+                        self.assertEqual((span['path'], span['excerpt'], span['start_byte'], span['end_byte']),
+                                         (path, text, start, start + len(text.encode())))
+                        self.assertEqual((span['start_line'], span['end_line']), (line, line))
+
+        path = self.right / 'client.ts'
+        before = path.stat()
+        with Stdio(self.binary, self.left, env) as left, Stdio(self.binary, self.right, env) as right:
+            verify(left, self.left, 'west')
+            verify(right, self.right, 'west')
+            for content, owner in ((redirect, 'east'), (b'import {', None), (original, 'west')):
+                path.write_bytes(content)
+                os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+                self.assertEqual(path.stat().st_mtime_ns, before.st_mtime_ns)
+                verify(right, self.right, owner)
+                verify(left, self.left, 'west')
+        for disabled in ('0', '1'):
+            with Stdio(self.binary, self.right, dict(env, ASTROGRAPH_NO_CACHE=disabled)) as restarted:
+                verify(restarted, self.right, 'west')
+
     def test_installed_workspace_package_export_call_impact(self):
         changes = Path(__file__).resolve().parents[2] / "openspec/changes"
         fixture = changes / "verify-local-workspace-package-export/baseline.json"

@@ -3,11 +3,23 @@ use super::*;
 
 #[path = "call_impact/frontier.rs"]
 mod frontier;
+#[path = "call_impact/syntax.rs"]
+mod syntax;
+pub(crate) use syntax::Session;
 
 #[path = "change_impact.rs"]
 pub(crate) mod change_impact;
 
 pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, String> {
+    lookup_with_session(root, args, mcp, None)
+}
+
+pub(crate) fn lookup_with_session(
+    root: &Path,
+    args: &Value,
+    mcp: bool,
+    session: Option<&mut Session>,
+) -> Result<Value, String> {
     let object = args.as_object().ok_or("expected arguments object")?;
     if object.keys().any(|k| {
         ![
@@ -82,7 +94,7 @@ pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, Stri
     let mut package_proofs = BTreeMap::new();
     let selected = query.selection(target, ImportMode::Impact)?;
     if let Some(selected) = selected {
-        let index = validated_routes(&mut query, &selected, depth);
+        let index = validated_routes(&mut query, &selected, depth, session);
         value = collect_routes(&query, selected, depth, &index, &mut package_proofs);
     } else {
         partial(
@@ -328,9 +340,14 @@ fn materialize_destinations(query: &mut Query<'_>) {
 
 // The scan identifies possible bindings. Spend the shared configuration budget
 // only on incoming edges that could be traversed, before accepting their callers.
-fn validated_routes(query: &mut Query<'_>, selected: &Key, depth: usize) -> ReverseIndex {
+fn validated_routes(
+    query: &mut Query<'_>,
+    selected: &Key,
+    depth: usize,
+    session: Option<&mut Session>,
+) -> ReverseIndex {
     let mut destinations = Destinations::new();
-    let mut candidates = frontier::Candidates::discover(query);
+    let mut candidates = frontier::Candidates::discover(query, session);
     let mut frontier = BTreeSet::from([selected.clone()]);
     for level in 0..depth {
         if let Err(reason) = candidates.expand(query, &frontier) {
