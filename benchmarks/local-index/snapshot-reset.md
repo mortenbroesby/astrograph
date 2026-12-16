@@ -137,3 +137,65 @@ All cells passed. The cold eShop lexical exit increase did not recur on the same
 | Candidate and integrated release | `ea089f2d164db06098193b863ef31a0502f36810743d71ddb86749d7850ee9dd` |
 | Integrated reset histories | `d2bbbd8c3fe73045607678de250b35324239b1ba6469d447d696b7bfd795e99a` |
 | Integrated search pairs | `31bfe484ced81e1bd0e2e60e5a62b458b4f028105d54d01073bffc4b986e573f` |
+
+## Can two worktrees share a fixed snapshot budget?
+
+**Protect the slot before opening its data file. Prefer reclaiming the resetting checkout's previous generation over evicting an unrelated snapshot.** Keep both choices experimental. In a private build, locking the data file after opening it let a suspended reader hold 88 KiB invisible to a directory scan. Across five further resets, simple recency also displaced a quiet sibling's reusable snapshot.
+
+### Scope and limits
+
+Start with the [reference handoff experiment](compact-relationships.md#can-a-second-agent-inherit-import-analysis) on `41353661`, one Intel Mac and the same two linked Frontend Lab roots. Use a private shared inventory, a trusted snapshot directory and a random key supplied by the harness. Run real `prepare-index` and `reset-index` commands in the pressure tests. Generation zero can share a snapshot. Later generations require the requesting checkout's inventory namespace. Recheck identity and generation per request. A changed scope clears the session table. Unavailable inventory forces live resolution. Reset and publication cooperate on the [checkout lock](#separate-visibility-from-publication).
+
+Limit the entire experimental reference store to two snapshots of at most 96 KiB each, one temporary write up to 96 KiB, a one-byte last-use hint and empty lock files. Set a 320 KiB test ceiling for allocated regular files, including open unlinked data. Measure allocated blocks in 512-byte units. Exclude directory metadata, ordinary databases and their journals. This stress limit is specific to these snapshots. It is not a recommendation for total index size.
+
+After response delivery, try the store gate once. Remove any abandoned temporary write. Touch a retained snapshot or try at most one replacement. Stage, sync, recheck scope and rename. Skip publication on contention and retry on a subsequent eligible answer. Use process-held shared locks until session exit or a scope change. Replacement needs exclusive access. File timestamps have no role in eviction or freshness.
+
+### What gets displaced?
+
+Fill the shared snapshot, reset the sibling and fill its private snapshot. Close both clients. Reset and refill the sibling five more times. Then return to the original checkout.
+
+- **Last use alone.** The second sibling reset replaced the shared snapshot. The original checkout had to reconstruct all 323 records on return.
+- **Prefer the obsolete generation.** Authenticate an additional 32-byte checkout identity digest for private snapshots. When the same checkout publishes a new generation, prefer its prior private slot. Keep the shared snapshot intact. Returning to the original root reused all 323 records.
+- **Hold the old private generation open.** With both slots occupied, the revised policy deferred all five writes instead of displacing the shared file. Killing the holder released its pin. The next eligible search published and the following fresh client reused all 323 records.
+
+### Count open files as well as visible files
+
+Add 85 distinct untracked TypeScript modules on both roots. Each snapshot now contains 408 records in 86,701 bytes, occupying 88 KiB. Pause a real reader just after opening the private data file. Confirm suspension and record the open inode and allocated blocks. Reset and refill that checkout, then reset again and attempt publication with a pause after sync. Count the suspended descriptor separately only if its inode has disappeared from the directory.
+
+| Lock placement | After first replacement attempt | During second attempt | After recovery |
+| --- | ---: | ---: | ---: |
+| On the data file after open | 268 KiB | 356 KiB | 180 KiB |
+| On a permanent slot lock before open | 180 KiB | 180 KiB | 180 KiB |
+
+With the late lock, two visible snapshots and a pending write accounted for 268 KiB including the hint. The reader still held the replaced file, exceeding the ceiling by 36 KiB. With the permanent lock, both replacements deferred. Terminate the interrupted processes and retry. Each build refilled automatically, then both roots reused 408 records. The deliberately interrupted reader made no completed-answer claim.
+
+### Recovery and cost
+
+On the permanent-lock build, stop a reader and reset the sibling eight times. The reader's snapshot retained the same inode and bytes, and resuming it reused all 323 records. Holding both slots forced live fallback for a fresh probe. Killing one holder allowed a refill. Killing the writer after sync left a pending file that the next publisher cleared. Advancing the generation instead while the writer was stopped prevented the stale rename. Changing file timestamps backwards and forwards did not trigger eviction. An exclusive inventory transaction forced live fallback. Disabled caching created no snapshot files.
+
+The pressure, closed-session and identity controls retained 93 observations matching the ordinary `focusKey` response for each source state, including the restored-time edit. Both private roots advanced independently through five generations. Moving one linked checkout and adding a new one at its old path did not reuse the previous private generation. The largest sampled regular-file allocation in these three series was 220 KiB during staged publication.
+
+Repeat the [two-agent restart protocol](compact-relationships.md#two-simultaneous-agents-with-one-restart-each) from an empty store. Compare public A with the permanent-lock build B in AB BA BA AB AB BA order. Include the original private single-file build C before each odd pair and after each even pair. Charge startup, publication and exit. The pressure histories above are separate from these timing trials. All 216 timed answers matched the same partial controls.
+
+| Median elapsed | Public A | Permanent locks B | Original prototype C |
+| --- | ---: | ---: | ---: |
+| First round | 1,274 ms | 1,193 ms | 1,166 ms |
+| Restart round | 1,258 ms | 420 ms | 449 ms |
+| Six rounds | 3,780 ms | 2,746 ms | 2,780 ms |
+
+B saved a paired median 23.03% and 857 ms against A with six wins. First-round time and peak process RSS did not regress by paired median. This passes the original restart thresholds. Against C, B saved 0.73% with three wins. There is no demonstrated speed advantage over the original prototype. The [long-lived session result](compact-relationships.md#staggered-handoff) and .NET gate remain open.
+
+These are private, cooperating processes on one host. The last-use hint provides no time-based grace period. A stopped publisher can defer unrelated maintenance. The tests do not establish fairness, protection from uncooperative filesystem changes, a production key lifecycle or a bound on the rest of the cache. Keep automatic cleanup off pending those decisions.
+
+| Private artifact | SHA-256 |
+| --- | --- |
+| Recency build | `5951145af797820054a4f06ce463cf14ec4e76d2da890b98a6e2979d41daddfc` |
+| Identity preference build | `1e6475a93a180cc1f48cf2bc2988167d03f504c684df8e9a9d5c4264ac09284d` |
+| Late-lock pause build | `b89f85b3661859ac992a31ad9cc551905c2b84f90be499065575542d7676052b` |
+| Permanent-lock build | `2fcb1f90be65ab118b03f46a05e87caac797c1100028bdbd4217109353a08c32` |
+| Late-lock race | `97095801ab38721370ba55d4e3efcd1414e8fd2c2d53881a9708bb6a833eea88` |
+| Permanent-lock race | `d0540c39ba4fb95a9d713c8556a5693c9c885aa930ef75871b6cf8c0de595576` |
+| Pressure and recovery | `42db2bc9599ec0ec7f3e13d41d3894cce48e7a502c4804760894bf8b5797b343` |
+| Closed sessions | `f07a718a86845291bf324df38357e77cc751aa50fa399b4b4b8eea3ff9b3d444` |
+| Identity changes | `423023c8cc143fb4cdb19b14e079d325b249e881b9e1b558575a1beb2edb389a` |
+| Restart timing | `5303a62a6dc6c91ba4b403a141c948005dc22b27e5f57d067a7184b9c316de10` |
