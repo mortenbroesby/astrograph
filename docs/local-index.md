@@ -2,6 +2,8 @@
 
 Start the Astrograph MCP server with `serve --root ABSOLUTE_WORKTREE`. Codex and Copilot automatically share a lazy SQLite cache across sessions. Each process discovers its own live files and verifies excerpts before returning them. No target repository configuration file or indexing command is required once the client is connected.
 
+For repeated JavaScript or TypeScript `find_call_impact` queries, keep the same MCP session open. It reuses syntax from the initial scan when the dialect and current file bytes match. It checks paths, imports and call evidence on every request. This memory is private to the session and expires on exit. The oldest records leave first under pressure. The limits are 1,024 entries, 64 KiB per record and 1 MiB of record data plus table overhead. Set `ASTROGRAPH_NO_CACHE=1` to bypass reuse. [See the measured costs](../benchmarks/local-index/compact-relationships.md#merged-session-replay).
+
 | Platform | Default directory |
 |---|---|
 | macOS | `~/Library/Caches/astrograph` |
