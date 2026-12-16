@@ -284,3 +284,41 @@ On disposable copies M matched A across 18 input and artifact cases and nine mor
 | H | `3fd34d454098c49f7ec191f13e2f570ec0707d2cb34df533b93e593395293f74` |
 | W | `fc0635cf0103f2bcc55f0b7cb73da19b40a3f602acc2992eb8bb3bed3e803e53` |
 | M | `02d80143c15522e907ee785fb7b0f9514406eff14aaee8c5b20ede9d8387b70b` |
+
+### Merged prepared method span replay
+
+**Retain [#839](https://github.com/mortenbroesby/astrograph/pull/839) for repeated prepared C# questions.** On the merged release, two agents on separate eShop checkouts finished in 371 ms versus 449 ms for the prior release. Each agent asked three questions. They shared no method cache. The gain includes cheaper input checks and manifest membership. The [isolated syntax trial](#can-one-verified-method-span-survive-a-repeat-question) attributed only about 6% to reuse of one span. Keep cross-process relationship storage gated.
+
+Compare the locked release of `cc0cd242` (A above) against `e31576c9` and independently against the rebuilt squash `03c9f9e8`. Both newer revisions have tree `670ac1bd4678a2b8bfd4c8e99480ff7714ebfb3f`. Both binaries have SHA-256 `750107187977c4c61ccbd842c6b169674af63496cb724b5c0245f2075683aac8`. Use Rust 1.90.0 and `cargo build --locked --offline --release` on Intel macOS.
+
+Repeat the [two-checkout protocol](#what-can-an-existing-preparation-save) with the [predeclared limits](../../openspec/changes/index-verified-relationships/tasks.md#prepared-method-span-replay). Charge startup through exit with both compiler preparations already present. Alternate AB BA BA AB AB BA after one discarded warmup pair per single-session checkout. Use those six orders without warmup for simultaneous clients. Report median times for each arm and the median of paired savings separately.
+
+| Workload | Candidate savings | Merged replay A / merged ms | Merged savings | Wins | Peak RSS change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original, ten calls | 21.15% | 1,242 / 976 | 21.44% | 6/6 | −3.69% |
+| Edited, ten calls | 22.02% | 1,189 / 932 | 21.52% | 6/6 | −4.35% |
+| Two agents | 18.03% | 449 / 371 | 16.84% | 5/6 | −0.69% |
+| Three agents | 19.29% | 595 / 498 | 16.96% | 6/6 | +0.93% |
+| Six agents | 18.47% | 1,111 / 901 | 18.59% | 5/6 | +0.27% |
+
+Both comparisons matched 318 paid responses per arm byte for byte, comprising 120 sequential and 198 simultaneous replies. Peak child RSS stayed below 27 MiB on the new builds. The original returned the prepared site on line 26. The edited response stayed partial with no returned sites. Ten additional Frontend Lab slideDelta replies per build matched A. These checks do not establish completeness, compiler setup savings or performance on an unseen project.
+
+Run `cargo test --locked --bin astrograph compiler_references`. In separate candidate copies force the digest comparison to miss, then omit the name length and bytes from the digest. The first mutation recorded zero hits instead of one. The second returned the same range for different methods. CLI and MCP refused stale evidence. Enabled and disabled sessions preserved the controls for method changes, duplicate definitions, artifact corruption and recovery. The independent verifier required live trials after two incomplete evidence reviews. With the pinned sources and existing compiler receipts available read-only, the verifier measured 21.26% and 21.82% single-session savings and six two-agent wins.
+
+### When a method keeps its bytes but changes owners
+
+For [story 1.4](../../openspec/changes/index-verified-relationships/tasks.md), repeat the public [prepared method regression](../../rust/tests/worktrees.py#L2780) and challenge owner identity separately. In two linked, prepared Git worktrees with shared cache storage, create `sample.ts` with these lines, CRLF and a final newline.
+
+```ts
+// æ
+class ParcelA {
+  size() { return 1; }
+}
+class ParcelB {
+  size() { return 2; }
+}
+```
+
+Open an MCP session per checkout. Match CLI and MCP outlines, declaration search and selected reads for both methods. Check parents and half-open byte ranges [26, 46) and [70, 90). Exchange just the two class names in one checkout and restore its timestamp. Both old handles must become stale without excerpts, even though the methods have identical bytes at their old offsets. Verify both new parents, method bytes and line numbers. Check the original sibling again. Repeat after restarting both sessions. Replace the final closing brace with a space, restore the timestamp and require partial coverage in both outline and search before and after restart. Revert and verify both trees again.
+
+A, the candidate and the rebuilt squash passed. A deliberately unchanged owner expectation failed on the first edited method. In a separate history alternate the two committed versions four times with Git switch, restoring the timestamp after each switch. Synchronize both agents before reading, reopen both sessions between switches and check handles on both sides. Only handles in the switched checkout went stale. These public probes establish current ownership for this fixture. They exercised the existing product without a shared relationship store.
