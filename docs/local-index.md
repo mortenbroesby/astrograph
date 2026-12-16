@@ -4,6 +4,8 @@ Start the Astrograph MCP server with `serve --root ABSOLUTE_WORKTREE`. Codex and
 
 For repeated JavaScript or TypeScript `find_call_impact` queries, keep the same MCP session open. It reuses syntax from the initial scan when the dialect and current file bytes match. It checks paths, imports and call evidence on every request. This memory is private to the session and expires on exit. The oldest records leave first under pressure. The limits are 1,024 entries, 64 KiB per record and 1 MiB of record data plus table overhead. Set `ASTROGRAPH_NO_CACHE=1` to bypass reuse. [See the measured costs](../benchmarks/local-index/compact-relationships.md#merged-session-replay).
 
+For JavaScript and TypeScript `find_references`, the same MCP session can skip binding unchanged files whose imports rule out the requested name. It still reads current bytes. The selected file, possible matches and active re-export routes receive live analysis. This separate session table stops admitting records at 1,024 entries or 512 KiB of variable data, with a 16 KiB limit per record. It expires on exit and also honors `ASTROGRAPH_NO_CACHE=1`. [Repeated queries benefited](../benchmarks/local-index/compact-relationships.md#merged-reference-replay) while the first lookup was slightly slower.
+
 | Platform | Default directory |
 |---|---|
 | macOS | `~/Library/Caches/astrograph` |

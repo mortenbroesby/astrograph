@@ -8985,5 +8985,79 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "reuse-reference-session-syntax",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Skip repeated JS/TS binding work for files whose current imported names exclude the selected function during find_references in one MCP session.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Story 2.1 of index-verified-relationships for #735",
+      "observed_gap": "On Frontend Lab the private exclusion trial saved 64.5% across ten reference questions with normal caching. Live analysis built bindings even for unrelated imports.",
+      "developer_benefit": "Follow successive reference targets in a worktree while still detecting changes in source, forwarding and packages.",
+      "priority": "P1 measured repeated work. Keep shared storage gated under #174 R5."
+    },
+    "acceptance": [
+      {
+        "id": "reuse",
+        "criterion": "Add a Rust test named reference_session_reuse proving reuse across different targets and misses on changed bytes, changed dialect and a fresh session. Bound entries and all variable allocations. Test pressure and disabled caching. Use a private MCP session keyed by current source digest and dialect. No thread globals, trees, source snapshots, paths, resolved edges, answers, disk, dependencies or API changes."
+      },
+      {
+        "id": "current",
+        "criterion": "Add WorktreeSearchTests.test_reference_session_current comparing persistent MCP and fresh CLI answers including exact spans, order and coverage across same-length restored-time edits, an unchanged sibling, malformed input, recovery and restart. Exercise unchanged importers with a new or redirected re-export and changed package or configuration. Keep selection, discovery, resolution and publication live."
+      },
+      {
+        "id": "limits",
+        "criterion": "Compare cold and warm AST visit budgets at exact and just-exhausted cutoffs. Preserve partial coverage, unresolved imports, forwarding, escaped names and package accounting. Never exclude the selected file. Fall back to live analysis whenever exclusion is uncertain. Keep CLI, disabled caching and prepared C# paths independent. Pass the pinned release comparison."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "reuse": "candidate",
+        "current": "candidate",
+        "limits": "candidate"
+      },
+      "action": {
+        "step": "Check the exact hosted Rust test log and scoped source for reference_session_reuse and test_reference_session_current. Inspect target/reference-session/results.md from the coordinator for the paired release session checks defined in the pinned checklist.",
+        "expected": "Current CLI and MCP evidence agrees across edits. Measured reuse demonstrates bounded admission and reaches the frozen time and memory thresholds."
+      },
+      "counterexample": {
+        "step": "Check the forced-miss negative control in target/reference-session/results.md. Trace the tests for removed or redirected imports, exhausted visits and identical bytes under different roots.",
+        "expected": "Disabling admission breaks the reuse assertion. A stale provider, skipped visit or shared destination fails a public or focused assertion."
+      }
+    },
+    "prerequisites": {
+      "verifier": {
+        "readable_files": [
+          "target/reference-session/results.md"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/release/astrograph"
+        ]
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/index-verified-relationships/tasks.md",
+      "section": "reference-session-replay"
+    },
+    "specs": [
+      "openspec/changes/index-verified-relationships/tasks.md",
+      "openspec/changes/index-verified-relationships/design.md",
+      "openspec/changes/index-verified-relationships/specs/relationship-discovery/spec.md",
+      "benchmarks/local-index/compact-relationships.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/analysis.rs",
+      "src/call_hierarchy/reexports.rs",
+      "src/call_hierarchy/exclusions.rs",
+      "src/semantic_references.rs",
+      "src/mcp.rs",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
