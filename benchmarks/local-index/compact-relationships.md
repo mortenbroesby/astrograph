@@ -175,3 +175,28 @@ Retain the session optimization from [#810](https://github.com/mortenbroesby/ast
 In the merged replay the first request including startup cost 9 ms more by paired median. The following nine saved 5,144 ms together. Both series reproduced all 60 baseline replies each, including exact source endpoints and partial coverage. The same two workspace sites remain missing.
 
 The [hosted tests](https://github.com/mortenbroesby/astrograph/actions/runs/49730250728/job/153194403986) covered changed bytes, dialect separation, lookup cutoffs, capacity and a linked sibling. The rebuilt release passed the linked-worktree test again. A disposable build that rejected every admission failed the expected hit assertion. A separate trace of three eligible lookups saw one admission and two hits with caching enabled and zero probes with it disabled. Current source discovery and live resolution remain required. This result gives no credit toward cross-process sharing, automatic cleanup or prepared C# acceleration.
+
+## Prepared compiler references
+
+Keep the current live verifier. The [Frontend Lab result](#merged-reference-replay) depends on avoiding unrelated binding work. In a separate [C# timing probe](https://github.com/mortenbroesby/astrograph/pull/808), Tree-sitter parsing accounted for 4.2–4.4% of repeated lookup time. Verifying sources and build inputs took 69–73%. A syntax cache alone would leave that work in place.
+
+### What can an existing preparation save?
+
+Use the [Catalog.API preparation protocol](../../openspec/changes/archive/2026-12-15-consolidate-tree-sitter-analysis/stories/dotnet-project-binding.md) and `MapCatalogApi` in `src/Catalog.API/Apis/CatalogApi.cs`. On Intel macOS, each existing eShop receipt covered 1,111 files and no external inputs. The two manifests differ in `GlobalUsings.cs` and a workflow file. Compare each root only against its own ordinary control. The original reports one prepared reference in `Program.cs` line 26. The edited answer remains partial with zero returned. It cannot prove absence.
+
+Two private builds at `1249544f` retained discovery, bounded reads, content digests and final metadata checks. **Reuse the stamp** passed the initial path metadata to the reader instead of looking it up twice and preallocated up to 32 KiB per read. **Use the handle** also replaced the initial regular-file path stamp for checkout files with metadata from the opened descriptor and checked the read length. Both kept the Unix no-follow and nonblocking flags. Release SHA-256 prefixes were `b355bc8da19f` for ordinary, `68c92301b957` for stamp and `20e181ac9f9f` for handle.
+
+| Private change | Original | Edited | Three clients | Six clients |
+| --- | ---: | ---: | ---: | ---: |
+| Reuse the stamp | 15.10% (5/6) | 14.43% (6/6) | 13.6% (6/6) | 19.43% (5/6) |
+| Use the handle | 22.72% (5/6) | 27.63% (6/6) | 13.11% (4/6) | 20.42% (5/6) |
+
+Cells show median paired elapsed savings and wins. For each change, compare ordinary A with variant B in AB BA BA AB AB BA order. For single clients, discard one warmup pair per checkout. Start a fresh MCP process with private home and normal caching per arm. Issue ten successive requests, including launch and shutdown in totals. Require at least 15% and 20 ms median paired savings, five wins and at most 25% median peak RSS growth on **each** root. The stamp variant missed the edited threshold.
+
+For each concurrency level, release the clients together, alternating the two roots by client and pair. Pipeline three requests per process and time first launch through last exit. Require five wins and no median regression. These are simultaneous readers of two existing preparations. The handle variant missed the three-client win count. All 282 measured candidate responses per variant matched baseline bytes and decoded controls. Every process stayed below 27 MiB peak RSS. The original compiler setup logs sum to roughly 230 and 187 seconds respectively. Those historical costs are excluded from the table. These results cannot qualify a preparation-inclusive benefit or shared storage.
+
+### Why keep the pre-open check?
+
+Both variants rejected same-size restored-time changes outside the selected source, missing and additional files, symlinks, wrong roots, stale external inputs and corrupted compiler evidence on disposable copies. An instrumented handle build paused before opening or after reading `README.md`. At both points a same-size edit, same-byte replacement, symlink, FIFO or new file withheld the answer. Unchanged controls succeeded.
+
+Rejecting the answer does not prevent opening a replacement special file before confirming its type. Preserve the pre-open regular-file check, descriptor validation and final live checks. No change was adopted. Linux behavior, independent compiler setup and a held-out checkout remain unqualified.
