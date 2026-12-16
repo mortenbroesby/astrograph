@@ -24,7 +24,7 @@
 
 ## Retention experiment
 
-[Six-reader declaration trials](../../../benchmarks/local-index/retention.md) cover part of 1.8. Both histories kept all known active keys. Foreground searches added records outside the prepared sets. [Tracking actual reader keys](../../../benchmarks/local-index/active-readers.md) protected both projects but periodic cleanup forced reparsing. [Automatic pressure trials](../../../benchmarks/local-index/automatic-pressure.md) recovered capacity at session close. Retain per-reader demand tracking for investigation. Keep 1.8 and 2.8 open for long-lived sessions, real storage budgets, races and diagnostics.
+[Six-reader declaration trials](../../../benchmarks/local-index/retention.md) cover part of 1.8. Both histories kept all known active keys. Foreground searches added records outside the prepared sets. [Tracking actual reader keys](../../../benchmarks/local-index/active-readers.md) protected both projects but periodic cleanup forced reparsing. [Automatic pressure trials](../../../benchmarks/local-index/automatic-pressure.md) recovered capacity at session close. [Continuous traffic](../../../benchmarks/local-index/reader-priority.md) kept warm declaration readers productive with a bounded memory cache but missed the setup-inclusive performance gate. Keep 1.8 and 2.8 open for saturation, real storage budgets, races and diagnostics.
 
 ## Reader contention replay
 
