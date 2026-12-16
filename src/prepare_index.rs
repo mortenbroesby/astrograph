@@ -34,33 +34,41 @@ pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
     let (paths, mut partial) = walker::discover_bounded(root, MAX_ENTRIES)
         .map_err(|error| format!("preparing declaration index: {error}"))?;
     let mut bytes = 0;
-    let mut reused = 0;
-    let mut written = 0;
-    let mut unprepared = 0;
+    let mut counts = Counts::default();
+    let mut batch = Batch::default();
     for path in paths {
         let Some(syntax) = declarations::declaration_source_type(&path) else {
             continue;
         };
         let Some(source) = search::read_source(root, &path) else {
-            partial = true;
-            unprepared += 1;
+            counts.unprepared += 1;
             continue;
         };
         if bytes + source.len() > MAX_BYTES {
-            partial = true;
-            unprepared += 1;
+            counts.unprepared += 1;
             continue;
         }
         bytes += source.len();
-        match declarations::prepare_record(&db, &source, syntax) {
-            declarations::PrepareRecord::Reused => reused += 1,
-            declarations::PrepareRecord::Written => written += 1,
-            declarations::PrepareRecord::Unprepared => {
-                partial = true;
-                unprepared += 1;
+        match declarations::prepare_record(&db, &source, syntax, &batch.rows) {
+            declarations::PrepareRecord::Reused => counts.reused += 1,
+            declarations::PrepareRecord::Duplicate => batch.duplicates += 1,
+            declarations::PrepareRecord::Pending(row) => {
+                if should_flush(batch.rows.len(), batch.bytes, row.len()) {
+                    batch.flush(&db, &mut counts);
+                }
+                batch.bytes += row.len();
+                batch.rows.push(row);
             }
+            declarations::PrepareRecord::Unprepared => counts.unprepared += 1,
         }
     }
+    batch.flush(&db, &mut counts);
+    let Counts {
+        written,
+        reused,
+        unprepared,
+    } = counts;
+    partial |= unprepared != 0;
     let preparation = repository_inventory::Preparation {
         status: if partial { "partial" } else { "complete" },
         source_coverage: if partial { "partial" } else { "complete" },
@@ -80,4 +88,54 @@ pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
         "unprepared": unprepared,
         "inventory": if registered { "recorded" } else { "unavailable" },
     }))
+}
+
+#[derive(Default)]
+struct Counts {
+    written: usize,
+    reused: usize,
+    unprepared: usize,
+}
+
+#[derive(Default)]
+struct Batch {
+    rows: Vec<index::PreparedRow>,
+    bytes: usize,
+    duplicates: usize,
+}
+
+impl Batch {
+    fn flush(&mut self, db: &index::Index, counts: &mut Counts) {
+        if self.rows.is_empty() {
+            return;
+        }
+        if db.write_preparation_batch(&self.rows) {
+            counts.written += self.rows.len();
+            counts.reused += self.duplicates;
+        } else {
+            counts.unprepared += self.rows.len() + self.duplicates;
+        }
+        self.rows.clear();
+        self.bytes = 0;
+        self.duplicates = 0;
+    }
+}
+
+fn should_flush(count: usize, bytes: usize, next: usize) -> bool {
+    count > 0 && (count >= 16 || bytes.saturating_add(next) > 512 * 1024)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::should_flush;
+
+    #[test]
+    fn preparation_batch_bounds() {
+        assert!(!should_flush(15, 0, 1));
+        assert!(should_flush(16, 0, 1));
+        assert!(!should_flush(1, 512 * 1024 - 1, 1));
+        assert!(should_flush(1, 512 * 1024, 1));
+        assert!(!should_flush(0, 0, 512 * 1024 + 1));
+        assert!(should_flush(1, 512 * 1024 + 1, 1));
+    }
 }

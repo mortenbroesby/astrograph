@@ -3733,6 +3733,33 @@ class WorktreeSearchTests(unittest.TestCase):
             self.assertEqual(span, expected[hit["path"]])
             self.assertEqual(hit["excerpt"].encode(), span)
 
+    def test_preparation_batch_retry(self):
+        cache = self.left.with_name("batch-retry-cache")
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE="0", ASTROGRAPH_CACHE_DIR=str(cache))
+
+        def cli(*args):
+            return json.loads(subprocess.check_output([self.binary, *args], env=env, timeout=15))
+
+        cli("prepare-index", "--root", self.left)
+        for i in range(18):
+            (self.left / f"item{i}.ts").write_text(f'export function price{i}() {{ return "pear"; }}\n')
+        (self.left / "duplicate.ts").write_bytes((self.left / "item0.ts").read_bytes())
+        with closing(sqlite3.connect(cache / "declarations-v1.sqlite3")) as reader:
+            reader.execute("BEGIN")
+            reader.execute("SELECT count(*) FROM declarations").fetchone()
+            failed = cli("prepare-index", "--root", self.left)
+            self.assertEqual((failed["status"], failed["source_coverage"], failed["written"], failed["reused"], failed["unprepared"]),
+                             ("partial", "partial", 0, 0, 19))
+            inventory, = cli("list-prepared")["roots"]
+            self.assertEqual((inventory["status"], inventory["source_coverage"], inventory["unprepared"]),
+                             ("partial", "partial", 19))
+            hit, = cli("search", "price1", "--mode", "declarations", "--root", self.left)["hits"]
+            self.assertEqual((hit["path"], hit["excerpt"]), ("item1.ts", 'function price1() { return "pear"; }'))
+            self.assertEqual((self.left / hit["path"]).read_bytes()[hit["start_byte"]:hit["end_byte"]], hit["excerpt"].encode())
+        retried = cli("prepare-index", "--root", self.left)
+        self.assertEqual((retried["status"], retried["written"], retried["reused"], retried["unprepared"]),
+                         ("complete", 18, 1, 0))
+
     def test_concurrent_index_preparation(self):
         from threading import Barrier
 
