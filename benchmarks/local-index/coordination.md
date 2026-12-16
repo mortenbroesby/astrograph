@@ -42,7 +42,7 @@ Run ABED, BDAE, DEBA, EADB and the reverse sequence of blocks, alternating group
 | 6 | D | 0.36% | 0.58% | 28.87% | 13.22% | 846 | 8 | 14.58% |
 | 6 | E | 0.90% | 1.88% | 26.92% | 11.77% | 764 | 8 | 13.38% |
 
-D first showed positive median savings at wave two with three agents and wave one with six. E was positive from wave one at both sizes. All restart rows won eight times. Compared directly with D, E saved 5.05% overall at three and cost 0.79% at six. Longer histories remain unmeasured.
+D first showed positive median savings at wave two with three agents and wave one with six. E was positive from wave one at both sizes. All restart rows won eight times. Compared directly with D, E saved 5.05% overall at three and cost 0.79% at six. The [four-round follow-up](#should-agents-keep-their-mcp-sessions-open) also includes agents that stay connected.
 
 ## Failure and isolation checks
 
@@ -51,6 +51,34 @@ D first showed positive median savings at wave two with three agents and wave on
 - Killing a producer on probe 50 left 49 ready records. Surviving replies matched. The initial six-agent check failed to establish all 327 records including the abandoned key after one follow-up. The diagnostic rerun reached that state at both sizes by the first follow-up. Keep bounded recovery open.
 - D skipped a held lock and ignored a partial file. E recovered from an interrupted upload. Both fell back locally for truncated, checksum-damaged and over-limit seeds. Damaged seeds remained in place. Disabling caching suppressed transfer traces. Closing the output pipe before delivery produced a broken pipe and zero published bytes for both.
 - These trials cover ephemeral state only. Explicit preparation, CLI exit, reset races, fairness, durable recovery, maintenance, pruning and untrusted input validation remain open. Keep the .NET and held-out gates in [the delivery plan](../../openspec/changes/index-verified-relationships/tasks.md).
+
+## Should agents keep their MCP sessions open?
+
+**Yes, when the same agents continue working.** Across four rounds of edits and restarts, the existing session cache beat the private snapshot in 11 of 12 paired histories. Where restarts are unavoidable, the file becomes worth investigating over a longer lifetime. The two-wave comparison above still stands.
+
+At `b5e4965c` use the same production and prototype binaries, roots, question, fresh controls and resource limits. A restarts all ordinary clients each round. D restarts them with one immutable file as above. P keeps each ordinary MCP client alive, bound to its original checkout. Start each round at a barrier. Record cumulative wall time through the following steps.
+
+1. Query three clean checkouts.
+2. Redirect the import in one checkout from `./navigation` to `./navigatiox`, preserving size and modification time. Query all three.
+3. Apply the same edit in a second checkout. Query all three again.
+4. Revert both edits, query again, close all processes and dispose of the temporary state.
+
+Include writes, verification and setup. Intermediate measurements leave retained resources open and exclude later shutdown. There is no developer think time. Run ADP, DPA, PAD, PDA, DAP, APD, alternating group sizes. Require five of six wins, at least 15% and 20 ms paired median total savings at both sizes, at most 10% regression on earliest delivery and first round and at most 25% growth in peak child RSS. Compare D against P separately before preferring a snapshot for continuing agents.
+
+| Agents | Arm | Through 1 | Through 2 | Through 3 | Total savings | Total ms saved | CPU savings | Peak child RSS growth |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 3 | D | 3.15% | 16.03% | 19.80% | 20.76% | 1,378 | 20.74% | 1.06% |
+| 3 | P | −0.36% | 15.70% | 20.43% | 23.17% | 1,529 | 23.87% | 5.26% |
+| 6 | D | −0.26% | 13.66% | 17.90% | 20.12% | 2,453 | 20.43% | 0.98% |
+| 6 | P | −0.57% | 16.02% | 21.37% | 23.88% | 2,938 | 24.37% | 4.19% |
+
+All percentages are medians of paired changes against A. Its median totals were 6.760 and 12.193 seconds. D and P both won all six comparisons from round two onward at each size. P crossed the savings threshold at round two for both sizes. D needed round three for six agents. Earliest delivery regressed by at most 2.68% on paired medians. Against P directly, D took 4.31% longer at three and 4.95% longer at six. This compares whole lifetimes, including process startup and shutdown. It cannot isolate the cost of reading a snapshot.
+
+All 648 timed replies matched the corresponding fresh control. The redirected checkout returned partial coverage with no callers. D reused 326 records and added one locally on every edited restart, including the identical edit in the second checkout. The seed stayed at 327 records. Clean and reverted readers reused all 327. Sharing private edits would need a separate test.
+
+For 72 separate D and P replies, we added two untracked copies of `index.tsx` to one worktree, one beside the target and one in a subdirectory with its own byte-identical `navigation.ts`. Only the adjacent copy added a caller to the original target. Deleting that copy removed its caller while the other copy remained. Removing the subdirectory's files restored the original reply. Siblings stayed unchanged.
+
+Keep session reuse. A snapshot is still experimental. This history covers one partial JS/TS question, a trusted temporary directory and a single generation. It does not qualify durable sharing, idle memory cost, cleanup, .NET or the held-out workload.
 
 ## Private evidence identities
 
@@ -65,3 +93,6 @@ SHA-256 values identify the original local artifacts. The experimental binaries 
 | Queue trials | `32348cbf0226fd5dea03f39486ae741225a0aa40555acb109441be4ca415e7a0` |
 | Batch plan | `1645ea7da3448613871bde4769b65b62f917ffa2b41283875ca8264f180eb476` |
 | Batch trials | `dc1a7e7691b0aba465198a4a6cdd3c531fba715a7c8cc583fab75562105b2a17` |
+| Four-round plan | `039bf7430830cb6605fc5ccf36a611099f7a1ef83b44fe3fa660b9f53166ad38` |
+| Four-round trials | `58e464f7e47a56466408401c6f534393c59672cda52d68f64b91e56d9bd49fff` |
+| Duplicate path controls | `171243cdcc52addc69ab6ac74dbc27394d89a8adf1352dcb05eff8f081ab3584` |
