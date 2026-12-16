@@ -111,7 +111,7 @@ Start a producer on the first checkout. Stop it at lookup 50 after verifying tha
 - **During** kills it when the first competing request arrives for the reserved key.
 - **After** keeps it stopped until all other agents have answered. A follower published the reserved key before termination in all six such histories.
 
-During and after use two or five followers starting on the other checkouts. After this first wave start two further full groups, then two individual clients. Use fresh processes and homes throughout. Preserve the same coordinator within a history. Require all 327 records after wave one and all clients to reuse all 327 in wave two. A full store and a complete transfer are separate observations.
+During and after use two or five followers. Start on checkouts two and three, then cycle through one, two and three for the five-follower case. After this first wave start two further full groups, then two individual clients. Use fresh processes and homes throughout. Preserve the same coordinator within a history. Require all 327 records after wave one and all clients to reuse all 327 in wave two. A full store and a complete transfer are separate observations.
 
 | Agents | Full store after wave 1 | After wave 2 | After wave 3 | After first lone client | Complete transfers in wave 2 |
 |---|---:|---:|---:|---:|---:|
@@ -167,7 +167,7 @@ A and B start with 49 entries, C and D with 327. B and D enable additions. Run A
 
 | Initial records | Agents | Seed only, s | With additions, s | Total savings | Paired ms saved | Wins | CPU savings | Peak RSS growth |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 49 | 3 | 9.715 | 7.993 | 17.51% | 1,706 | 6/6 | 17.77% | 1.49% |
+| 49 | 3 | 9.715 | 7.992 | 17.51% | 1,706 | 6/6 | 17.77% | 1.49% |
 | 49 | 6 | 17.991 | 14.398 | 20.72% | 3,734 | 6/6 | 18.87% | 1.57% |
 | 327 | 3 | 7.609 | 7.591 | 0.61% | 39 | 3/6 | −0.01% | −0.07% |
 | 327 | 6 | 13.822 | 13.790 | 1.31% | 186 | 5/6 | 0.16% | 0.25% |
