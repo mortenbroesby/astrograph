@@ -263,3 +263,69 @@ Reject this cleanup policy for production. Require reliable demand recording or 
 | Timing plan | `4d8fdd55fdd69262f02b188e55a0adfb42c57657ba2766dbfc7a946869c3870c` |
 | Histories | `aa14a28548c7adf173b8190592fd8eb5a056716b1fd5151fc771817d287e088e` |
 | Damage and contention controls | `6ce19878f23b34d32546e551a3418d03e5b9834334de80b79826a28599ef87f1` |
+
+## Which snapshot should a returning worktree use?
+
+The [lifecycle experiment](#why-revise-the-lifecycle) rebuilt an unchanged file on revert. Test three selection rules in one private release at `49c39d0c`. Keep the same Frontend Lab tree, three linked roots, impact question, per-client temporary homes, record limits and pressure policy. Only source bytes and dialect establish a syntax hit. Each checkout discovers its own files and verifies its own evidence.
+
+| Rule | Starting snapshot when version 2 is absent | On missing content |
+| --- | --- | --- |
+| P | Immediate predecessor, version 1 | Parse locally. |
+| H | Same as P | Once per process, try each other retained snapshot by ascending version under a shared pin. Add distinct records within the session limits without displacing existing entries. |
+| G | Run `git rev-parse HEAD` in each root and consult a prepared commit-to-version map. Fall back to P for an unknown commit. | Parse locally. |
+
+### Can a commit predict local edits?
+
+Prepare version 0 from the original tree on day 0. On day 3 prepare version 1 from a private commit redirecting `./navigation` to `./navigatiox`. On day 6, put the first two roots at the original commit. Apply the redirect only to the second, preserving size and modification time. Put the third at the edited commit and restore the original importer without moving HEAD. The first and third must give the same answer and the second must lose its caller.
+
+| Rule | Original | Original with redirect | Edited with local revert |
+| --- | ---: | ---: | ---: |
+| P | 326 | 327 | 326 |
+| H | 327 | 327 | 327 |
+| G | 327 | 326 | 326 |
+
+These are reused records per client out of 327, with two clients per checkout. All replies matched current controls. G selected the wrong variant for four clients. Checking current bytes preserved the answer. H recovered both variants while both snapshots existed.
+
+On clean roots, six H clients each reused all 327 records with version 1 missing or truncated. Truncating version 0 instead left 326 hits. Removing both left zero. A reader pin on version 0 kept it alive through publication and pressure retired version 1 instead. No damaged snapshot contributed records.
+
+### How much time does selection save?
+
+Compare a clean return to the original commit after the one-import change and after a synthetic broad change. The latter also appends a newline to each tracked JS, JSX, TS and TSX file. Copy the two ready snapshots into a fresh store before each wave. Alternate three and six agents first across six blocks (PHG, GHP, HGP, PGH, GPH, HPG).
+
+Measure from dispatch through selection, client startup, response checks, publication, shutdown, pressure and file sampling. Exclude fixture construction, checkout, map construction, initial preparation, ordinary control acquisition and test teardown. Charge the Git subprocess to elapsed time. RSS measures the largest Astrograph child. Compare against P with paired median savings of at least 15% and 20 ms, five wins in six, earliest response regression at most 10% and RSS growth at most 25%. Require both sizes on both workloads for general adoption.
+
+All 324 timed replies matched. Peak RSS stayed below 20 MiB and individual MCP operations below four seconds. Version 0 retired and versions 1 and 2 remained in all 72 waves. Preparing the original and changed snapshots once took 423 and 99 ms for the narrow fixture and 413 and 383 ms for the broad one. These setup observations are outside the paired comparison.
+
+| Revert | Agents | Median wave ms P / H / G | H savings vs P | H wins | G savings vs P | G wins |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| One import | 3 | 1,303 / 1,316 / 1,377 | 1.87% (24 ms) | 4/6 | −2.61% (−34 ms) | 2/6 |
+| One import | 6 | 2,242 / 2,241 / 2,645 | 0.13% (3 ms) | 4/6 | −15.36% (−367 ms) | 0/6 |
+| 324 files | 3 | 1,790 / 1,331 / 1,339 | 25.30% (451 ms) | 6/6 | 26.13% (463 ms) | 6/6 |
+| 324 files | 6 | 3,044 / 2,347 / 2,345 | 20.41% (602 ms) | 6/6 | 23.50% (710 ms) | 6/6 |
+
+Savings are medians of paired differences and ratios, so their signs can differ from comparisons of separate medians. P reused 326 records after the narrow edit and 11 after the broad edit. H and G reused all 327 on every clean revert. H read an additional 197,834 bytes per client either way. G spent a median 35–65 ms per client selecting a parent across the four cells. On the narrow six-agent case its earliest reply regressed 14.11%. On the broad case both alternatives improved earliest reply by over 20% at both sizes. Paired median RSS growth against P stayed below 2%.
+
+**Reject a Git subprocess per request and unconditional scanning of history on the first miss as general defaults.** The broad stress case supports exploring content lookup when many records would otherwise need parsing. This trial does not locate a crossover or establish how frequently those changes occur.
+
+### Does the first publisher decide what survives?
+
+Force the original or redirected checkout to publish version 2 first. Keep an active pin on version 0 or leave it unpinned. Compare snapshot payloads excluding checksum and version byte. Run six H clients against the three divergent roots, close any pin, then restart all six.
+
+Version 2 duplicated the first publisher's variant. Without a pin, version 1 survived alongside it. When the redirected checkout published first, four clients each missed the original record in both waves. With the pin, version 0 survived instead. When the original checkout published first, two clients each missed the redirect in both waves. The other two combinations had no misses. Every reply remained current.
+
+In a separate untimed build, let the version 2 publisher finish collecting available records after delivery if H had not already done so. Try encoding the union within the existing 256 KiB output limit. If too large, encode only records used in the current pass. Across all four combinations the resulting file contained exactly the 328 distinct original and edited records, including both variants, in 199,878 bytes. All 48 subsequent requests reused 327 records each. No additional binding or path evidence was stored.
+
+The broad union needed 388,600 bytes in memory before rejection. The 197,834-byte fallback payload matched the original records. Alternating the second root between commits four times gave all 327 hits on 24 requests because both versions remained available separately. This fallback can still lose a variant under different pressure.
+
+**Keep bounded merging as a candidate.** Test the cost of collecting unused records, admission under sustained edits and safe reclamation across resets. These controls covered 191 untimed replies in addition to the timed series, all checked against the ordinary release. They used trusted directories, two known commits, synthetic version IDs and one partial answer. The Git map supplied by the harness omits the cost of maintaining it. Shared storage still needs the cross-project gate.
+
+| Private artifact | SHA-256 |
+| --- | --- |
+| Selection plan | `9051a2819fc0534eae3aa8c3aa52dfe8fce734014c062ec50e79ff51439dd2c5` |
+| Selection executable | `f70747eb91e055e5b211288a1545fe2f6b8eeeb1262782029e856da58bd451b0` |
+| Timing | `6a8f29608e2e22bc9df294a583fff4943380366470def019782fd6fc16bbb1dc` |
+| Damage and divergent roots | `6ab1d0ef95e0011307f57c1525871cfd9500cca0a639da2be3bd7e6d562268e9` |
+| Forced publication order | `c0eaba6e9235870e09e0c796af9f28582ac1c4ceb774ac5a955b7996ab7fcb31` |
+| Merge executable | `7781b6f86319281a332915d104b5325a17c01dc3d9a96fbeac842bbd91e9326b` |
+| Merged variants | `7c2ce05dca5abd2057891d26c8ad3014bc5bad90ac444d02338da9330ca28a79` |
+| Oversize fallback | `2a779bae7866589196d2e2990bdad54cd6f5c4079da688ce8f1432075276e1f3` |
