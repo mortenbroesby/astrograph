@@ -20,6 +20,7 @@ pub(crate) struct Session {
     pin: Option<shared::Pin>,
     pub(super) shared_hits: usize,
     records: HashMap<Key, Record>,
+    preparing: bool,
     import_records: HashMap<Key, Arc<[ImportStatement]>>,
     import_bytes: usize,
     #[cfg(test)]
@@ -56,6 +57,39 @@ pub(super) struct ImportStatement {
     pub names: Box<[(usize, super::Span)]>,
 }
 
+// A signed record still needs structurally valid byte ranges and replay positions.
+fn valid_imports(source: &str, records: &[ImportStatement]) -> bool {
+    let limit = ScanBudget::new().visits.unwrap_or(usize::MAX);
+    let mut end = 0;
+    for item in records {
+        let span = item.source;
+        if item.visits == 0
+            || item.visits > limit
+            || span.start < end
+            || span.end <= span.start
+            || source.get(span.start as usize..span.end as usize).is_none()
+        {
+            return false;
+        }
+        let mut previous = 0;
+        for &(position, name) in &item.names {
+            if position <= previous
+                || position > item.visits
+                || name.start < end
+                || name.end <= name.start
+                || name.end > span.start
+                || source.get(name.start as usize..name.end as usize).is_none()
+            {
+                return false;
+            }
+            end = name.end;
+            previous = position;
+        }
+        end = span.end;
+    }
+    true
+}
+
 impl Session {
     pub(super) fn import_spans(
         &mut self,
@@ -64,6 +98,9 @@ impl Session {
     ) -> Option<Arc<[ImportStatement]>> {
         let key = (dialect.key_bytes(), blake3::hash(source.as_bytes()));
         if let Some(record) = self.import_records.get(&key) {
+            if !valid_imports(source, record) {
+                return super::reexports::collect_import_spans(dialect, source);
+            }
             #[cfg(test)]
             {
                 self.import_hits += 1;
@@ -71,7 +108,12 @@ impl Session {
             return Some(record.clone());
         }
         let record = super::reexports::collect_import_spans(dialect, source)?;
-        let bytes = std::mem::size_of_val(&*record)
+        self.retain_imports(key, &record);
+        Some(record)
+    }
+
+    fn retain_imports(&mut self, key: Key, record: &Arc<[ImportStatement]>) {
+        let bytes = std::mem::size_of_val(&**record)
             + record
                 .iter()
                 .map(|s| std::mem::size_of_val(&*s.names))
@@ -83,7 +125,6 @@ impl Session {
             self.import_bytes += bytes;
             self.import_records.insert(key, record.clone());
         }
-        Some(record)
     }
 
     #[cfg(test)]
@@ -157,6 +198,14 @@ impl Admission<'_> {
                 return;
             }
             names.push(Box::<str>::from(name.as_ref()));
+        }
+        if self.session.preparing
+            && source.contains("import")
+            && let Some(&root) = nodes.first()
+            && root.parent().is_none()
+            && let Some(spans) = super::reexports::checked_import_spans(root)
+        {
+            self.session.retain_imports(self.key, &spans);
         }
         self.session.bytes += bytes;
         self.session.records.insert(

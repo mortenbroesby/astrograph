@@ -46,7 +46,35 @@ const SLOTS: [&CStr; 2] = [c"0", c"1"];
 const PINS: [&CStr; 2] = [c"pin0", c"pin1"];
 const LIMIT: usize = 96 * 1024;
 type Digest = [u8; 32];
-type Row = ([u8; 4], Digest, Record);
+// Source offsets only. Import candidates and binding evidence stay checkout-local.
+type PackedImport = (u32, u32, usize, Vec<(usize, u32, u32)>);
+type Row = ([u8; 4], String, Record, Option<Vec<PackedImport>>);
+
+fn pack(statement: &super::ImportStatement) -> PackedImport {
+    let names = statement
+        .names
+        .iter()
+        .map(|(n, span)| (*n, span.start, span.end))
+        .collect();
+    (
+        statement.source.start,
+        statement.source.end,
+        statement.visits,
+        names,
+    )
+}
+
+fn unpack((start, end, visits, tokens): PackedImport) -> super::ImportStatement {
+    use crate::source_range::ByteSpan;
+    super::ImportStatement {
+        source: ByteSpan::new(start, end),
+        visits,
+        names: tokens
+            .into_iter()
+            .map(|(n, a, b)| (n, ByteSpan::new(a, b)))
+            .collect(),
+    }
+}
 
 pub(super) struct Pin {
     _guard: File,
@@ -75,8 +103,9 @@ impl Store {
         let dir = auth::cache(&cache, write)?;
         let secret = auth::key(root, &cache, write)?;
         let mut h = blake3::Hasher::new_keyed(&secret);
-        h.update(b"astrograph/reference-exclusions/v1");
+        h.update(b"astrograph/reference-exclusions/v2");
         h.update(include_bytes!("../../../Cargo.lock"));
+        h.update(include_bytes!("shared.rs"));
         h.update(include_bytes!("../analysis.rs"));
         h.update(include_bytes!("../exclusions.rs"));
         h.update(include_bytes!("../structure.rs"));
@@ -137,7 +166,11 @@ impl Store {
             return None;
         }
         let mut session = Session::default();
-        for (dialect, hash, mut record) in rows {
+        for (dialect, hex, mut record, imports) in rows {
+            let hash = blake3::Hash::from_hex(hex).ok()?;
+            if let Some(spans) = imports {
+                session.retain_imports((dialect, hash), &spans.into_iter().map(unpack).collect());
+            }
             record.shared = true;
             let size = record
                 .names
@@ -147,10 +180,7 @@ impl Store {
             session.bytes += size;
             if size > MAX_RECORD
                 || session.bytes > MAX_PAYLOAD
-                || session
-                    .records
-                    .insert((dialect, hash.into()), record)
-                    .is_some()
+                || session.records.insert((dialect, hash), record).is_some()
             {
                 return None;
             }
@@ -220,29 +250,49 @@ impl Store {
             })
             .collect();
         rows.sort_by_key(|(rank, row)| (*rank, row.0, row.1));
-        let mut bytes = Vec::with_capacity(LIMIT);
-        bytes.resize(32, 0);
-        bytes.extend_from_slice(&self.namespace);
-        bytes.extend_from_slice(&self.owner);
-        bytes.push(b'[');
+        // Reserve every admitted exclusion before spending space on optional offsets.
+        let mut room = LIMIT - 98; // tag, scope, owner and enclosing array
+        let mut admitted = Vec::new();
         let mut written = 0;
-        for (rank, row) in rows {
-            let next = serde_json::to_vec(&row).ok()?;
-            if bytes.len() + next.len() + usize::from(bytes.len() > 97) + 1 > LIMIT {
+        for (rank, (dialect, digest, record)) in rows {
+            let hash = blake3::Hash::from(digest);
+            let basic = serde_json::to_vec(&(dialect, hash.to_hex().as_str(), record, ())).ok()?;
+            let required = basic.len() + usize::from(!admitted.is_empty());
+            if required > room {
                 if rank == 0 {
                     return None;
                 }
                 evicted |= rank == 2;
                 continue;
             }
-            if bytes.len() > 97 {
-                bytes.push(b',')
-            }
-            bytes.extend_from_slice(&next);
+            room -= required;
+            admitted.push(((dialect, hash), basic));
             written += usize::from(rank == 1);
         }
         if written == 0 {
             return None;
+        }
+        let mut bytes = Vec::with_capacity(LIMIT);
+        bytes.resize(32, 0);
+        bytes.extend_from_slice(&self.namespace);
+        bytes.extend_from_slice(&self.owner);
+        bytes.push(b'[');
+        for (i, (key, basic)) in admitted.into_iter().enumerate() {
+            if i > 0 {
+                bytes.push(b',');
+            }
+            if let Some(items) = data.session.import_records.get(&key) {
+                let row = data.session.records.get(&key)?;
+                let spans = items.iter().map(pack).collect::<Vec<_>>();
+                let full =
+                    serde_json::to_vec(&(key.0, key.1.to_hex().as_str(), row, spans)).ok()?;
+                if full.len() <= basic.len() + room {
+                    room = room + basic.len() - full.len();
+                    bytes.extend_from_slice(&full);
+                    continue;
+                }
+            }
+            bytes.extend_from_slice(&basic);
         }
         bytes.push(b']');
         let tag = blake3::keyed_hash(&self.key, &bytes[32..]);
@@ -312,6 +362,7 @@ impl Collected {
         let (slot, mut session) = slot.map(|(i, s)| (Some(i), s)).unwrap_or_default();
         let previous: HashSet<Key> = session.records.keys().copied().collect();
         let initial = previous.len();
+        session.preparing = true;
         let mut seen = HashSet::new();
         let mut reused = 0;
         let mut duplicates = 0;
