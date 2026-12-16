@@ -145,3 +145,20 @@ Base and merged SHA-256 hashes follow in order.
 2832881b3248a4b348c5d90d5f0a34d989760f5dd9f5a5aa01a7c882fff30ca6
 f84af61778b4e764c6d48d82552586b753e086970e95c1d49ae3bb94eee127ab
 ```
+
+## Excluding unrelated imports
+
+Advance a bounded MCP session trial for JS/TS `find_references`. The first answer still needs live analysis. On later questions, an unchanged file can often rule itself out before lexical binding. This is separate from sharing records between processes or worktrees.
+
+The private prototype on 07fe5207 read current source and keyed records by BLAKE3 digest with a dialect check. It remembered decoded imported names, unresolved import counts and AST visit costs only after a successful scan without live import resolution or returned references. It bypassed the selected file, possible name matches, active forwarding routes and insufficient visit budgets. A hit charged the original visits. Admission stopped at 1,024 entries or an estimated 512 KiB. The prototype used thread-local state and forced its own admissions even when ordinary caching was disabled. The implementation must instead own and bound allocations in the MCP session and honor the cache switch.
+
+On one Intel Mac, verify the [full Frontend Lab export and labels](../../comparisons/jcodemunch/frontend-lab.md#five-questions). Ask the five questions in table order twice in one fresh MCP process per arm using default reference limits, private homes and no installation. Compare ordinary A with prototype B in AB BA BA AB AB BA order after a separate traced pair. Include initialization, requests and exit. The ordinary release used the unchanged product from #803. Hashes of the two release binaries start with `81fb0184d4e4` and `16a827240e00`.
+
+| Ordinary cache setting | Median A / B session | Median paired savings | Wins | Median paired peak RSS change |
+| --- | ---: | ---: | ---: | ---: |
+| Disabled, prototype forced | 7,991 / 2,866 ms | 64.1% | 6/6 | +0.38% |
+| Enabled | 8,010 / 2,842 ms | 64.5% | 6/6 | −0.40% |
+
+With normal caching the first response including startup regressed 0.35% by paired median. The remaining nine improved 72.7%. All 120 timed candidate replies matched ordinary bytes and decoded controls. Every question remained partial. Twelve of fourteen labeled sites were returned, still missing the two workspace uses of `focusKey`. Faster exclusion gives no coverage credit.
+
+Separate linked-worktree checks matched ordinary replies across alias edits with restored timestamps, branch switches, a duplicate untracked importer and deletion, an added and redirected barrel, malformed syntax, recovery, restart and the unchanged sibling. Keep the [release and negative controls](../../openspec/changes/index-verified-relationships/tasks.md#reference-session-replay) open. This trial establishes neither safe cross-process persistence nor a benefit on prepared C# references.
