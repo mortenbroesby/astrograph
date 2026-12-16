@@ -45,3 +45,42 @@ Use Rust 1.90.0, `cargo build --release --locked` on Intel macOS 13.7.8, Python 
 - Commit each full tree and add a detached sibling. Start each route from original bytes with a fresh private home and store. L disables caching, P prepares before startup and after saving, S prepares only before startup. Use all six orders LPS, PSL, SLP, SPL, PLS, LSP, alternating project order starting with Frontend Lab. Run sequentially. OS page cache is uncontrolled.
 - Initialize one stdio MCP session per route and request `search_code` in declarations mode by exact name with limit five. Preserve file size and restore nanosecond mtime on save. Check the original, first edited answer and 1, 2, 4 and 8 additional identical queries. Check every intervening reply too. Then open the untouched sibling with the same cache. Require one hit with the labelled path, lines, byte range and live excerpt. Reject the old excerpt at all 324 edited positions. Require equal results across routes including coverage.
 - Sum elapsed operation times, excluding fixture writes, grading and the separate sibling check. Reject operations over 30 seconds, peak process RSS over 1 GiB or a final store over 1 GiB. Store size was checked after shutdown, so peak disk usage is unknown. Repeated identical lookups favor reuse. Reopen this decision if a different edit mix or measured relationship workload reverses the margin.
+
+## What still costs time?
+
+**Test bounded writes in explicit preparation.** A private prototype cut the total time for preparing and answering ten questions by about 30% on both projects. Nearly all the gain came before the first question. This leaves [R5](../../engineering/backlog/174.md#retrieval-roadmap) open. No experiment here measures reuse of durable relationship facts.
+
+At `c2e22c8f894bd515b5bc60d8344b30f883adb9af` use the same two exports, labels and prepare-once route above. Locked Rust 1.90 release on Intel macOS 13.7.8. Each run has an empty private cache, an original query, a same-size edit with restored modification time, nine edited queries, then a separate original query in a linked sibling. Charge preparation, MCP initialization, ten active queries and exit. Exclude fixture setup, grading, the edit and sibling control. File system caches were uncontrolled. Compare within each block, alternating project order. Require identical raw replies against the unmodified release and independently check paths, lines, byte spans, excerpt hashes and C# owner. Keep partial coverage visible.
+
+### Warm declaration search
+
+Two diagnostic pairs per project matched on all 88 replies. Median milliseconds across the last eight calls of each instrumented run follow. Medians need not sum. SQLite includes checksum and decoding.
+
+| Project | Discovery | Path and metadata | Read and UTF-8 | Key | SQLite | Other | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Frontend Lab | 4.66 | 21.08 | 9.63 | 0.95 | 13.34 | 1.64 | 52.33 |
+| eShop | 13.90 | 40.08 | 16.20 | 1.27 | 18.75 | 2.18 | 92.40 |
+
+Warm requests still read 335 and 568 inputs including the excerpt, with 334 and 567 cache hits. To isolate causes, time a separate release without instrumentation. O uses original behavior, Q caches the SQLite statement per connection, F tests macOS no-symlink opens with descriptor path checks and canonical fallback, X combines Q and F. Run OQFX, XFQO, QXOF, FOXQ, FQXO, OXQF. All 528 replies matched.
+
+| Project | O total ms | Q saving | F saving | X saving |
+|---|---:|---:|---:|---:|
+| Frontend Lab | 1,503 | 4.26% | 14.14% | 16.25% |
+| eShop | 2,333 | 5.68% | 18.33% | 21.31% |
+
+Neither isolated change reached the 15% paired total threshold on both projects. The combination was exploratory. Keep existing portable path checks. Faster file validation provides no evidence that storing more facts pays off.
+
+### Bounded preparation writes
+
+Compare O (unmodified autocommit), U (one explicit transaction per record) and B (up to 16 distinct records per transaction). Run OUB, UBO, BOU, BUO, OBU, UOB. B flushes before exceeding 512 KiB of serialized payload and handles a larger record alone. Parse, serialize and checksum outside the transaction. Count duplicates as reuse only after commit. Keep the existing writer lock and generation. No changes to search writes, schema or durability settings.
+
+| Project | Setup O / U / B ms | Total O / U / B ms | Paired B saving | Last eight O / B ms |
+|---|---:|---:|---:|---:|
+| Frontend Lab | 921 / 919 / 478 | 1,505 / 1,515 / 1,056 | 449 ms (29.91%) | 415 / 411 |
+| eShop | 1,265 / 1,322 / 594 | 2,275 / 2,309 / 1,584 | 686 ms (30.25%) | 731 / 730 |
+
+B won six of six blocks per project. U lost 0.27% and 2.16% on paired medians. O to B median CPU seconds fell from 1.33 to 1.03 and 2.13 to 1.64. Median paired peak RSS changed by −0.23% and +0.99%. Median final store sizes were 484 to 484 KiB and 324 to 332 KiB. All 396 replies and preparation results matched, including six and two unprepared inputs. Release SHA-256 prefixes were `f84af61778b4` (O) and `fcca4644f842` (U and B).
+
+The three and six client worktree regression passed. With a reader blocking commit, all 19 inputs including one duplicate stayed unprepared. Retry wrote 18 and reused one. After expanding to 501 paths and killing the writer with 34 distinct rows committed, restart wrote 466 and reused 35. SQLite integrity passed. This checks restart between groups. Require an independent rollback check within a group before shipping. A busy database can lose a whole group of cache writes, so test partial reporting and live fallback explicitly.
+
+Use the [candidate and merged replay checklist](../../openspec/changes/index-verified-relationships/tasks.md#batch-preparation-replay) before retaining this optimization.
