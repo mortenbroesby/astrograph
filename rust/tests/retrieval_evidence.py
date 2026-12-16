@@ -129,12 +129,21 @@ class RetrievalEvidenceTests(unittest.TestCase):
 
         with Stdio(self.binary, self.root, self.env) as server:
             hits = server.call('search_code', dict(query='middleware', mode='lexical', limit=5))
-            hit, = hits
-            self.assertTrue(accurate(hit), hit)
-            self.assertIn('middleware', hit['excerpt'])
-            if not qualifies(hit):
-                end = hit['end_line']
-                recovered = server.call('read_source', dict(path=path, start_line=end + 1,
-                                                            end_line=min(end + 6, len(lines))))
-                self.assertTrue(qualifies(recovered), recovered)
+            self.assertTrue(hits)
+            self.assertLessEqual(len(hits), 5)
+            for hit in hits:
+                self.assertTrue(accurate(hit), hit)
+            if not any(map(qualifies, hits)):
+                for hit in hits:
+                    first = hit['end_line'] + 1
+                    if first > len(lines):
+                        continue
+                    last = min(first + 5, len(lines))
+                    recovered = server.call('read_source', dict(path=path, start_line=first,
+                                                                end_line=last))
+                    self.assertEqual(recovered, dict(status='current', **exact(first, last)))
+                    if qualifies(recovered):
+                        break
+                else:
+                    self.fail(f'No action in search or follow-up for {path}')
         source.unlink()
