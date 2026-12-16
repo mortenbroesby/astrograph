@@ -127,3 +127,52 @@ A synthetic update lock alone leaves the cleanup gate available. Stopping an act
 With six extra owners already using the six files, a seventh shared the first owner's file. Even after the seventh exited and the clock advanced to day 32, the first owner's lock kept the entire combined set live. Cleanup removed 1,088 other rows but no required eShop keys from that closed view. After the last owner left, one more close cleared all six active filters. This demonstrates release of the filters, without measuring subsequent physical reclamation.
 
 **Decision.** Keep reservation before use and fresh ownership checks for further experiments. Shared filters cannot release an individual reader's contribution while another owner remains. Reject them as a complete solution to saturation. A busy reader can still bypass the cache, an interrupted request can stall maintenance and returning clients can encounter repeated misses. These tests establish no production capacity, cross-store limit or power-loss guarantee.
+
+## Can a returning agent refill the store?
+
+The [saturation probes](#what-breaks-under-contention) left missing records on return. Isolate that cost at `d42b7ce8` on an Intel Mac. Keep the cleaner off. Start each history with the same 3,574 declarations from the [active set](active-readers.md#derive-the-active-set) including all six views. In a private copy, sort the third checkout's required keys by raw bytes and delete every third starting at zero, or delete all its keys. Frontend Lab has 334 keys. eShop has 563 for 567 paths.
+
+Launch a fresh MCP process with index statistics enabled. Ask for `slideDelta` or `GetItemsByIds` four times immediately using `search_code` in declarations mode with limit five. Compare every raw reply with the frozen control and check its path and excerpt against source bytes. Include initialization and shutdown through worker join. Check all surviving rows against the seed, including checksums. Separately restart for one more checked answer and read parse counts. The driver checks raw replies and exit state in memory. Saved stores include the restart.
+
+On the ordinary release, removing 112 Frontend Lab keys produced 112, 159, 22 and 10 parsed paths in one pilot. Removing 188 eShop keys produced 190, 252, 31 and 22. Inserting 800 ms between requests left zero parses after the first request on both projects. An immediate repeat can compete with the previous request's background writes.
+
+### Compare publication policies
+
+Each trial pairs ordinary release `b355bc8da19f` (A) with a private release (B). Binary identifiers are SHA-256 prefixes. Run AB BA BA AB AB BA, reversing project and loss order on alternate blocks. Keep all pairs. For each cell require median paired savings of at least 15% and 20 ms, five wins, at most 10% median paired first-reply regression, fewer total parsed paths on calls two through four, and no increase in total exit gaps or restart parses. Require exact answers and retained data throughout.
+
+1. **Group** (`127fcafaae8f`) stages declaration rows outside transactions. Commit up to 16 rows or 512 KiB of serialized payload together, allowing a larger row alone. Skip failed groups. A separate instrumented build recorded 406 busy SQLite reads and 13 busy group commits in 12 histories. All 12 eventually refilled. These events cannot explain the timing difference by themselves.
+2. **Group and retry** (`f5bdeaca97b7`) retries a busy commit once after rollback, with at most 8 ms of requested sleep across a worker. It holds the writer lock during sleep. Foreground reads and writer acquisition still have zero wait. Both prototypes leave explicit preparation policy and declaration keys unchanged. Editing `search.rs` rotates the lexical fingerprint. These trials measure declarations only.
+
+| Trial | Project | Keys removed | Savings | Paired ms saved | Wins / 6 | Repeat parses A → B | Exit gaps A → B |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Group | Frontend Lab | 112 | 14.29% | 74.54 | 5 | 1,103 → 591 | 2 → 0 |
+| Group | Frontend Lab | 334 | 21.04% | 217.39 | 6 | 3,523 → 2,256 | 54 → 0 |
+| Group | eShop | 188 | 18.49% | 141.30 | 6 | 1,766 → 476 | 1 → 0 |
+| Group | eShop | 563 | 27.61% | 389.27 | 6 | 5,714 → 3,051 | 132 → 0 |
+| Group and retry | Frontend Lab | 112 | 15.92% | 80.67 | 5 | 1,099 → 443 | 5 → 0 |
+| Group and retry | Frontend Lab | 334 | 24.92% | 257.49 | 5 | 3,496 → 2,059 | 54 → 0 |
+| Group and retry | eShop | 188 | 22.91% | 172.49 | 6 | 1,809 → 217 | 0 → 0 |
+| Group and retry | eShop | 563 | 27.78% | 391.57 | 6 | 5,511 → 2,806 | 99 → 0 |
+
+Grouping alone missed the Frontend Lab partial-loss gate. The second trial passed all four single-client cells with at most 1.85% first-reply regression. Restart parses matched exit gaps in aggregate per cell. Each trial checked 120 answers per arm. The trials compare each policy against ordinary writes and cannot isolate the benefit of retry.
+
+Separately hold the writer lock or a SQLite read transaction through shutdown, disable caching, or start fully warm. Each control left the starting declarations unchanged. An unrestricted process then restored every missing row. With the transaction held, shutdown after the answer took up to 135.4 ms on the retry build. The sleep allowance bounds deliberate delays only.
+
+### What changes with concurrent agents?
+
+Use the second trial's binary pair, stores and query sequence. Release three or six clients from a barrier against **one checkout and one store** per history. Alternate the order of the eight cells by reversing the project, loss and client order together between blocks. Keep the same six paired blocks and check one independent restart per history. Require exact answers and retained data, no increase in cumulative exit gaps or restart parses, and at most 10% median paired regression in each timing per cell. Measure elapsed time from barrier release through last exit and take the maximum client launch-to-first-reply time in each history. Negative changes mean faster.
+
+| Project | Removed | Agents | Last exit | Slowest first reply | Exit gaps A → B | Restart parses A → B |
+|---|---:|---:|---:|---:|---:|---:|
+| Frontend Lab | 112 | 3 | −27.46% | −9.27% | 3 → 0 | 3 → 0 |
+| Frontend Lab | 112 | 6 | −13.10% | +3.87% | 6 → 0 | 6 → 0 |
+| Frontend Lab | 334 | 3 | −22.56% | −3.50% | 48 → 0 | 48 → 0 |
+| Frontend Lab | 334 | 6 | −18.78% | +3.30% | 157 → 0 | 157 → 0 |
+| eShop | 188 | 3 | −23.91% | −3.64% | 5 → 0 | 5 → 0 |
+| eShop | 188 | 6 | −17.91% | −1.11% | 51 → 0 | 52 → 0 |
+| eShop | 563 | 3 | −36.50% | −0.49% | 38 → 0 | 38 → 0 |
+| eShop | 563 | 6 | −21.98% | +0.95% | 184 → 112 | 186 → 112 |
+
+All eight interference checks passed with 912 exact answers per arm including restarts. After full eShop loss with six agents the private candidate still left 14, 88 and 10 keys absent in three histories. Duplicate paths can increase restart parses beyond missing keys.
+
+**Advance grouped publication with bounded retry to a product test.** Preserve live fallback. A successful answer cannot guarantee a complete store. Recheck the exact implementation and its interaction with explicit preparation before retention. This experiment excludes divergent roots, the cost of cleanup itself and any expansion to relationship storage.

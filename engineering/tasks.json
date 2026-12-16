@@ -451,5 +451,75 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "batch-declaration-warmup",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Restore missing declaration records faster after a lookup while keeping foreground reads independent.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Stories 1.8, 2.6 and 2.8 of index-verified-relationships for #735",
+      "observed_gap": "Returning agents reparse paths while individual background commits contend with the next lookup.",
+      "developer_benefit": "Reduce repeated work after cache loss without requiring explicit intervention.",
+      "priority": "P1 measured declaration refill cost. Keep automatic cleanup off and respect #174 R5."
+    },
+    "acceptance": [
+      {
+        "id": "bounds",
+        "criterion": "Batch only background declaration writes. Stage both deferred and extracted rows outside transactions. Test 16 rows and 512 KiB serialized payload boundaries, oversized rows alone, final partial groups and duplicate keys. Preserve worker limits, generation guards, zero-wait acquisition and reads, declaration keys, explicit preparation, lexical behavior and public interfaces. Account for lexical fingerprint rotation."
+      },
+      {
+        "id": "rollback",
+        "criterion": "Reuse the preparation transaction helper. Test warmup_batch_rollback with a late failed insert and no committed prefix. Test one retry per group only on busy commit after confirmed rollback, at most 8 ms requested sleep per worker across groups, no insert or nonbusy retry, recovery after release and unchanged explicit retry limits."
+      },
+      {
+        "id": "current",
+        "criterion": "Add WorktreeSearchTests.test_declaration_warmup_refill covering a held reader, successful refill, restart, exact restored-time edit, sibling isolation and disabled storage. Check simultaneous explicit preparation, interrupted worker, generation replacement and lexical warmup. Pass all single and concurrent gates in the linked refill protocol on both projects."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "bounds": "candidate",
+        "rollback": "candidate",
+        "current": "candidate"
+      },
+      "action": {
+        "step": "Inspect exact hosted Rust checks, scoped changes and target/declaration-refill/results.md against the pinned refill protocol.",
+        "expected": "All four single-client and eight concurrent cells pass. Current answers and surviving records match the controls under contention."
+      },
+      "counterexample": {
+        "step": "Inspect a disposable mutation omitting group atomicity in target/declaration-refill/results.md and trace the budget across groups.",
+        "expected": "The rollback test detects a visible prefix. Retries cannot restart the sleep budget per group."
+      }
+    },
+    "prerequisites": {
+      "verifier": {
+        "readable_files": [
+          "target/declaration-refill/results.md"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/release/astrograph"
+        ]
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/index-verified-relationships/tasks.md",
+      "section": "declaration-refill-replay"
+    },
+    "specs": [
+      "openspec/changes/index-verified-relationships/tasks.md",
+      "openspec/changes/index-verified-relationships/design.md",
+      "openspec/changes/index-verified-relationships/specs/relationship-discovery/spec.md",
+      "benchmarks/local-index/reader-priority.md"
+    ],
+    "write_roots": [
+      "src/index.rs",
+      "src/search.rs",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
