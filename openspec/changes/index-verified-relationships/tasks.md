@@ -22,6 +22,15 @@
 - [ ] 2.7 Compare batched reconstruction and parent-derived reverse lookups under the same concurrent workload. Test owner swaps, manifest-only edits, branch movement, reset during publication, pruning with active readers and a missing parent. Record a retain or reject decision separately for overlays and any coordinator.
 - [ ] 2.8 Implement automatic pressure-based reclamation and bounded diagnostics. Verify six clients, shared ancestors, quiet readers, clock changes, stopped writers, an interrupted cleaner, disabled caching, generation resets and automatic refill. Demonstrate bounded physical usage or safe deferral and eventual recovery after protection ends.
 
+## Reader contention replay
+
+The coordinator owns evidence and merged replay for `recover-declaration-writer` under 1.6 and 2.6. Scope is explicit declaration preparation. Keep the broader relationship and fairness work open.
+
+- [ ] Before submission run focused Rust tests and public contention, interrupted writer, three and six client, rollback and restored-time regressions. Block each database separately. Require bounded failure with accurate counts under sustained contention and recovery after release. In a disposable build disable retries and demonstrate a failing recovery assertion. Check generation reset and identity replacement during retry.
+- [ ] Before independent verification repeat the [concurrent writer comparison](../../../benchmarks/local-index/mixed-preparation.md#can-the-writer-recover-without-blocking-readers) on locked base and exact candidate releases. Use the same base readers on both sides, three and six clients on both full projects, six alternating pairs per cell. Require all 648 replies to match, every candidate registration selectable, single-writer prepared (written plus reused) and unprepared path counts with the split allowed to vary, fewer preparation failures overall and at most 10% paired median increase in first-round and total times per cell. Keep all pairs and resource limits. Stop and revise on failure.
+- [ ] Retain revision and release hashes, raw timings, counts, reply hashes, read-only scoring, both authenticated fixtures and failure controls in ignored `target/reader-contention/`. Summarize in `results.md` there and bind the candidate binary in the controller replay receipt.
+- [ ] Verify the integrated tree, rebuild the squash, repeat the public regressions and comparison against the same base. Retain only after the same checks pass. Publish aggregate results and reconcile the task separately.
+
 ## Batch preparation replay
 
 The coordinator owns candidate evidence and merged replay for `batch-declaration-preparation` under 2.6. Keep the existing shared declaration store. Fairness, reset and relationship publication remain open.
@@ -55,7 +64,7 @@ The coordinator owns the release comparison and merged replay for `reuse-impact-
 - [x] Started three and then six simultaneous `prepare-index` clients across three linked [Frontend Lab](../../../comparisons/jcodemunch/frontend-lab.md) roots at `1f7ac856af8054cdc1fedd9a9d54637fb2415771`, with a fresh shared store per round. Each round wrote 328 records in total. Every client accounted for 328 written plus reused, reported six unprepared files and recorded inventory. All three roots were selectable.
 - [x] In each round, renaming `focusKey` to `focusNow` with restored mtime wrote one record. Only the edited root returned the new declaration at line 18. Reverting reused 328. In a separate cold run, killing the writer left 12 reusable records. The next client wrote 316 and both siblings reused all 328 without cleanup.
 
-This covers declaration preparation. Stories 1.6 and 2.6 remain open for concurrent reads, fairness, reset and relationship publication.
+This covers declaration preparation. The [mixed reader comparison](../../../benchmarks/local-index/mixed-preparation.md) extends the declaration controls. Fairness, reset races and relationship publication remain open.
 
 
 ## 3. Find relevant consumers before validating directories

@@ -451,5 +451,77 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "recover-declaration-writer",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Recover bounded explicit declaration publication and checkout registration when simultaneous readers briefly block SQLite commits.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Stories 1.6 and 2.6 of index-verified-relationships for #735",
+      "observed_gap": "Simultaneous MCP reads left extra declaration gaps in all 24 mixed trials. The separate inventory could also fail to register a prepared root.",
+      "developer_benefit": "Start agents during preparation and retain current reads and reusable committed records without requiring a daemon.",
+      "priority": "P1 measured multi-agent reliability. Keep #174 R5 conditional."
+    },
+    "acceptance": [
+      {
+        "id": "bounded",
+        "criterion": "Retry only SQLITE_BUSY on explicit declaration commit after rollback and inventory operation after dropping the transaction. Use capped exponential pauses from 1 to 16 ms. Limit to 32 retries per declaration group and 512 ms requested sleep across the command for groups, plus seven inventory retries totaling at most 63 ms. No wait inside a transaction, on readers or warmup, on reset or on other errors. Add Rust tests for retry limits and non-busy failures. Preserve cache fingerprints, locking, output, schema and atomic group accounting."
+      },
+      {
+        "id": "identity",
+        "criterion": "Recheck checkout identity and generation on every inventory attempt. Test obsolete registration refusal after reset and replacement. Test transient reader recovery and bounded sustained contention on both databases, accurate partial results, rollback and retry without double counting. Keep fail-closed behavior on unsafe storage and stale roots."
+      },
+      {
+        "id": "mixed",
+        "criterion": "Pass the existing three and six client, retry, interruption and restored-time public regressions. Meet the pinned reader contention replay thresholds for both projects and widths with exact source evidence, confirmed root registration and sole-writer prepared (written plus reused) and unprepared totals."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "bounded": "candidate",
+        "identity": "candidate",
+        "mixed": "candidate"
+      },
+      "action": {
+        "step": "Inspect exact hosted Rust logs, scoped source and target/reader-contention/results.md. Replay the authenticated retained comparison read-only and check the contention tests.",
+        "expected": "Busy-only retries meet the limits. Both projects keep exact answers and preparation accounting through concurrent reads."
+      },
+      "counterexample": {
+        "step": "Inspect the disabled retry mutation and the held reader, reset, replacement and rollback probes in target/reader-contention/results.md.",
+        "expected": "Removing retries fails transient recovery. Sustained contention remains bounded and obsolete roots do not register."
+      }
+    },
+    "prerequisites": {
+      "verifier": {
+        "readable_files": [
+          "target/reader-contention/results.md"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/release/astrograph"
+        ]
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/index-verified-relationships/tasks.md",
+      "section": "reader-contention-replay"
+    },
+    "specs": [
+      "openspec/changes/index-verified-relationships/tasks.md",
+      "openspec/changes/index-verified-relationships/design.md",
+      "openspec/changes/index-verified-relationships/specs/relationship-discovery/spec.md",
+      "benchmarks/local-index/mixed-preparation.md",
+      "benchmarks/local-index/prepared-edits.md"
+    ],
+    "write_roots": [
+      "src/prepare_index.rs",
+      "src/repository_inventory.rs",
+      "src/index.rs",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
