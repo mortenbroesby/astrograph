@@ -1,6 +1,6 @@
 ## 1. Reproduce the developer's missing evidence
 
-[Scheduling scan results](../../../benchmarks/local-index/compact-relationships.md) cover part of 1.3–1.5. Cross-process sharing, full cost attribution and the broader source checks remain open.
+[Scheduling scan results](../../../benchmarks/local-index/compact-relationships.md) cover part of 1.3–1.5. The [branch and lookup trials](../../../benchmarks/local-index/compact-relationships.md#do-worktrees-benefit-from-sharing-changes-beyond-main) cover part of 1.7 and 2.7. Full cost attribution, durable sharing and lifecycle checks remain open.
 
 - [ ] 1.1 Freeze the [five Frontend Lab questions](../../../comparisons/jcodemunch/frontend-lab.md), full tree, labels, tool and binary identities before candidate work. Verify all fourteen uses by bytes, eight production sites, six test sites and separate named, nested and value-only controls. Reject a grader that accepts imports, swapped owners or incomplete citations.
 - [ ] 1.2 Automate the preparation, twelve-file, link, relative-import and 15/16/17-directory interventions. Reproduce each independent failure on the pinned build through public adapters and retain private raw receipts.
@@ -21,6 +21,14 @@
 - [ ] 2.6 Coordinate bounded publication across processes. Test three and six agents on shared and divergent checkouts. Require the single-writer reuse baseline after convergence, per-root registration, bounded foreground fallback, no starvation under repeated batches, recovery after writer death and no stale publication after reset. Compare against serialization before considering a daemon.
 - [ ] 2.7 Compare batched reconstruction and parent-derived reverse lookups under the same concurrent workload. Test owner swaps, manifest-only edits, branch movement, reset during publication, pruning with active readers and a missing parent. Record a retain or reject decision separately for overlays and any coordinator.
 - [ ] 2.8 Implement automatic pressure-based reclamation and bounded diagnostics. Verify six clients, shared ancestors, quiet readers, clock changes, stopped writers, an interrupted cleaner, disabled caching, generation resets and automatic refill. Demonstrate bounded physical usage or safe deferral and eventual recovery after protection ends.
+
+## Impact session replay
+
+The coordinator owns the release comparison and merged replay for `reuse-impact-session-syntax`. Scope is the initial scheduling scan in one MCP session. The broader preparation, relationship and storage gates stay open.
+
+- [ ] Before submission, run the focused Rust and public worktree regressions. In a disposable copy force all admissions to miss. Require the focused reuse assertion to fail. Record the mutation and failing assertion.
+- [ ] Before verification, build the locked release on the exact candidate and its base. Set `ASTROGRAPH_NO_CACHE=0` for pressure and timing. Run `python3 -B rust/tests/call_impact_pressure.py target/release/astrograph`. Compare six alternating base/candidate pairs using the [ten-query workload](../../../benchmarks/local-index/compact-relationships.md#ten-queries-in-one-session), fresh private homes and normal caching on both sides. Match every raw reply and decoded baseline including coverage. Include startup and exit. Require paired median savings of at least 15% and 20 ms, five wins and at most 25% median paired peak RSS growth. Keep the 30-second per-call and 512 MiB per-process limits. Record SHAs, binary digests, individual times, reply hashes, memory, checks and negative control in ignored `target/impact-session/results.md`. Bind the exact candidate and release SHA-256 in the [controller receipt](../../../engineering/controller.md#declare-mechanical-launch-prerequisites). Reject or revise on failure.
+- [ ] After integration, verify the reviewed tree, rebuild the merged release and repeat the public regression, pressure test and comparison against the same base. Retain the change only with exact evidence and a repeated benefit. Publish permitted aggregates, record any reversal and reconcile the task separately.
 
 ## Prepared method replay
 
