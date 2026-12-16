@@ -120,3 +120,28 @@ Ordinary and experimental release SHA-256 hashes for this comparison follow in o
 2832881b3248a4b348c5d90d5f0a34d989760f5dd9f5a5aa01a7c882fff30ca6
 90d4cc67e516ca29234bf72faf25e07a626be56af1fea0202fe051f60a4d1060
 ```
+
+## Merged session replay
+
+**Retain session syntax reuse for repeated queries.** [#797](https://github.com/mortenbroesby/astrograph/pull/797) implements the initial scheduling scan in [one charged walk](../../src/call_impact/syntax.rs). The session stores compact syntax only. A matching record still incurs the original logical visit costs. Each lookup rebuilds provider choices and verifies current evidence. A different process starts empty.
+
+On the same host, run the ten-query workload above with normal caching enabled, a fresh home and cache directory per server. Alternate base first and candidate first for six pairs. Compare the locked releases of [0ab52f55](https://github.com/mortenbroesby/astrograph/commit/0ab52f55d7d4caf8378d80d3e1ac5a2cc763d2f8) and [93ef226c](https://github.com/mortenbroesby/astrograph/commit/93ef226c8fd50b3be2f301886c2a2a7f1ca18590) including startup and shutdown. Keep the thresholds above. Rebuilding the squash reproduced the reviewed binary byte for byte.
+
+| Median | Base | Merged | Paired change |
+| --- | ---: | ---: | ---: |
+| First response | 1,087 ms | 1,096 ms | 1.24% slower |
+| Next nine | 9,272 ms | 6,917 ms | 25.84% faster |
+| Session | 10,362 ms | 8,011 ms | 22.88% faster |
+| CPU | 10.22 s | 7.89 s | 22.87% lower |
+| Peak RSS | 19,765,248 bytes | 20,789,248 bytes | 5.77% higher |
+
+The merged build won all six pairs and saved a paired median 2,372 ms. All 120 replies matched their raw hashes and decoded expectations. The earlier candidate series saved 23.00%. A repeat retaining private raw captures for independent review saved 23.14%. Keep these series separate. Running the same baseline on both sides saved only 0.10% and failed the gate.
+
+Forcing every admission to miss in a disposable copy failed the reuse assertion with zero hits instead of one. Cargo initially reused that negative test artifact on return. A forced rebuild passed. The [hosted Rust suite](https://github.com/mortenbroesby/astrograph/actions/runs/49692323572/job/153068865482) confirmed the positive control. The local engineering gate failed on a macOS non-UTF-8 filename skip. The [Linux job](https://github.com/mortenbroesby/astrograph/actions/runs/49692323572/job/153068865641) passed that case.
+
+Base and merged SHA-256 hashes follow in order.
+
+```text
+2832881b3248a4b348c5d90d5f0a34d989760f5dd9f5a5aa01a7c882fff30ca6
+f84af61778b4e764c6d48d82552586b753e086970e95c1d49ae3bb94eee127ab
+```
