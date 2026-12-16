@@ -199,3 +199,66 @@ These are private, cooperating processes on one host. The last-use hint provides
 | Closed sessions | `f07a718a86845291bf324df38357e77cc751aa50fa399b4b4b8eea3ff9b3d444` |
 | Identity changes | `423023c8cc143fb4cdb19b14e079d325b249e881b9e1b558575a1beb2edb389a` |
 | Restart timing | `5303a62a6dc6c91ba4b403a141c948005dc22b27e5f57d067a7184b9c316de10` |
+
+## What grows when a worktree resets repeatedly?
+
+**Reusing a checkout’s storage for identical content cut settled allocation by 71% after six resets on both projects.** Keep this as a candidate for handling repeated resets. It cannot bound the store as distinct content or checkout identities accumulate. Automatic eviction remains off.
+
+The [snapshot budget](#can-two-worktrees-share-a-fixed-snapshot-budget) excludes the existing declaration and lexical databases. Measure those separately on the public release from [#832](https://github.com/mortenbroesby/astrograph/pull/832) and a private locked Rust release based on `745071b4`. No relationship snapshots were enabled here. The public release includes the generation in the key after reset. Every reset strands another copy of unchanged records.
+
+### Two linked checkouts
+
+Use the [prepared-edit projects](prepared-edits.md) on one Intel Mac. Start each build and project with an empty private cache shared by two worktrees at identical HEADs. Query `slideDelta` on Frontend Lab and `GetItemsByIds` on eShop. At each step run `prepare-index`, declaration and default lexical `search_code` in the original root, then in its peer. Repeat both peer searches and list prepared roots. Use a fresh process for each operation.
+
+Run once, then reset only the peer before each of six identical repetitions. On reset seven, first replace `return 0;` with `return 7;` in the TypeScript method or `List of ids` with `List af ids` in the C# source. Restore the modification time. Revert with the same timestamp and run again without a reset. Require identical responses and work counts between builds, a cold peer after reset, warm rereads, a warm untouched sibling and at least 50% less settled allocation after six resets on each project.
+
+| Allocated KiB | Initial | Reset 1 | Reset 2 | Reset 6 | Edit and reset | Revert | Largest sample |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Frontend Lab public | 2,056 | 4,088 | 6,120 | 14,280 | 16,276 | 16,284 | 16,304 |
+| Frontend Lab private | 2,056 | 4,104 | 4,136 | 4,136 | 4,136 | 4,136 | 4,212 |
+| eShop public | 2,500 | 5,012 | 7,544 | 17,556 | 20,036 | 20,064 | 20,088 |
+| eShop private | 2,524 | 5,044 | 5,088 | 5,088 | 5,088 | 5,088 | 5,160 |
+
+Sum allocated blocks across visible cache files including inventory, locks and SQLite journals. Sample about every two milliseconds during each step. Peaks are lower bounds and exclude directory metadata and open unlinked files. Check each database with SQLite quick_check after each step.
+
+All 108 private replies matched the public control. Check declaration paths, inclusive line ranges, byte endpoints and excerpt digests against the corresponding source bytes. Both roots remained selectable. After each reset the peer wrote 328 or 561 declaration records and scanned 334 or 625 files respectively. The immediate repeat and unchanged sibling needed no parsing or scans. Reverting required one declaration write and one lexical scan on each project.
+
+### Who can overwrite a row?
+
+Leave generation zero in the existing shared tables. For positive generations use a separate table per database. Key by checkout root, identity, extractor and source content. Include dialect for declarations. Require the exact requested generation in the read predicate and bind it to the payload checksum. Advance a row in place only if its stored generation is at most the writer’s generation. This still requires a cold refill after reset.
+
+- Adding a column only to the table creation statement lost all hits when reopening public databases. Separate tables preserved shared hits and the digests of the original rows across two resets. Previously stranded keys remain on disk.
+- Relabeling generation one as two without updating checksums yielded zero hits. Replaying all 1,851 older bindings directly through the guarded SQL replaced zero current rows. Removing the guard admitted all 1,851. Current reads rejected those rows and refilled them.
+- Changing one generation to 99,999 blocked repair on three consecutive lookups in each project and mode. The revised build checks for a checksum inconsistent with the newly derived record at that higher generation, verifies current inventory identity and generation, then conditionally replaces only the observed generation and checksum. All four cases required one live lookup followed by two warm hits. This tests accidental damage to a single field. Checksums provide no protection against forgery.
+- Pause the old background process after observing its first committed rows. Reset the same peer again and query it before resuming the process. Both lexical writers held the database write lock. In the two declaration runs a write transaction was obtainable, but only 16 old rows remained when the process resumed. No run published the new generation while stopped. All replies were current. After resumption the sibling stayed warm, the peer needed a full live pass, then its repeat was warm. The SQL replay above tests conflicting writes separately. These schedules do not establish progress while a writer is stopped.
+
+### How much time does replacement cost?
+
+Run six pairs per project in AB BA BA AB AB BA order with new cache directories. A is the public release and B includes conditional repair. Charge process startup and exit, preparation and first lexical lookup in the original root, preparation of the peer, two reset–prepare–lookup cycles there, then warm preparation and lookup. Reject a paired median slowdown above both 10% and 20 ms on any of the four stages or the complete sequence. Charge the peer's first preparation only to the total.
+
+The public-store reopening check overlapped the start of the first Frontend Lab pair. Preserve every pair and repeat the entire comparison separately under the same limits.
+
+| Series and project | Median public / private total, ms | Paired total change | Cold | Reset 1 | Reset 2 | Warm |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First, Frontend Lab | 4,175 / 3,961 | -6.6% | -0.5% | -6.2% | -6.9% | -0.5% |
+| First, eShop | 7,044 / 5,862 | -9.0% | -1.3% | -2.2% | -25.8% | -2.2% |
+| Repeat, Frontend Lab | 3,868 / 3,694 | -5.3% | -3.5% | -5.7% | -9.0% | +1.5% |
+| Repeat, eShop | 6,257 / 5,940 | -3.8% | -0.4% | -2.2% | -12.2% | -2.2% |
+
+All 192 timed lexical replies matched and both series met the slowdown limits. Treat this as a storage result. A production decision still needs a policy for stranded keys, inventory loss and stale writers, plus a budget across distinct content and identities. Leave the [shared relationship gate](../../engineering/backlog/174.md#retrieval-roadmap) unchanged.
+
+| Private trial artifact | SHA-256 |
+| --- | --- |
+| Public release | `ea089f2d164db06098193b863ef31a0502f36810743d71ddb86749d7850ee9dd` |
+| Column experiment | `cd7dd99cc7146d40876a3df6ad52abbb3d5ef7d5f1d87bb1cb90c66c45028297` |
+| Separate table before repair | `c7c0fc78d06f9271225d6b438422a07024bf754713d716e1854ba4604baf6ff3` |
+| Conditional repair | `d1c1bc74dcf54519ac8849367e27198019f509da530a2db548fd3e92cbad0d80` |
+| Public lifecycle | `f55193c68e04a31f6df8b324c5eb50692b931403c9d9167960a3b127d7018b94` |
+| Private lifecycle | `76061c85a599ecb3c9ceadc9e86ad21a7d70b724faec24c857761906cf3ed914` |
+| Public store reopen | `8d47bace740b000ad4d317038c97b264bebc51bc6981750c3193d01c50bbd885` |
+| SQL replay | `adb8616185f15541a58b04f1df96c22c86721bc1b721b1dff50e400899c08c89` |
+| Damaged generation before repair | `bb5117d08bae98a23ebbf303f2323ea38a093b5e34a0d936f608f4e0680abf9c` |
+| Damaged generation after repair | `2902a8f4651cf241f6cf40178394385a9b2519394ba89b3b396c79b453775712` |
+| Stopped processes | `823df1b426c140ec5c4129f4c03b66b6dc31b69a41b8fd178a3ed4ce043b2ff2` |
+| First timing series | `39371cd585f92e1631917c9156766aa0f7d96c3c112cde390c6c879f19a4fa58` |
+| Isolated repeat | `014454fec756b7f81a79dedfcd87adfcddbe68eb0a46d8e910bf8f5aa5cd45e5` |
