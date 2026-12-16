@@ -176,3 +176,41 @@ Use the second trial's binary pair, stores and query sequence. Release three or 
 All eight interference checks passed with 912 exact answers per arm including restarts. After full eShop loss with six agents the private candidate still left 14, 88 and 10 keys absent in three histories. Duplicate paths can increase restart parses beyond missing keys.
 
 **Advance grouped publication with bounded retry to a product test.** Preserve live fallback. A successful answer cannot guarantee a complete store. Recheck the exact implementation and its interaction with explicit preparation before retention. This experiment excludes divergent roots, the cost of cleanup itself and any expansion to relationship storage.
+
+## Merged declaration refill replay
+
+**Retain bounded background writes in [#822](https://github.com/mortenbroesby/astrograph/pull/822).** After a worker has requested 8 ms of sleep, it can still yield once and retry a rolled-back busy commit for each later group. A failed insert or a different commit error ends that group's attempt. Explicit preparation retains its own retry limits. This improves recovery from missing declaration rows. Automatic cleanup remains disabled.
+
+### Why keep the retry after the sleep budget runs out?
+
+At `83bf7022` the first series passed, including 63 missing keys versus 159 for ordinary writes after full eShop loss with six agents. The first driver checked data in memory and saved only post-restart stores. Independent verification required stronger evidence. A full repeat preserved every raw answer and copied each database after shutdown before the restart, outside the timed interval. All 2,064 replies matched. The six-agent eShop comparison failed with **62 missing keys versus 35**, with the same counts for restart parses. The prior code stopped retrying entirely once the worker spent 8 ms. A regression test reproduced the missing retry. The timing trials do not isolate its contribution.
+
+The revised candidate `86c813a6` passed all twelve comparisons. Paired single-client savings for partial and full loss were 20.30% and 24.19% on Frontend Lab and 21.87% and 27.96% on eShop. With six agents after full loss, the revised release left 15 keys missing versus 264 on Frontend Lab and 184 versus 399 on eShop. Independent verification checked the inputs, driver hashes, raw answers, source bytes, exit and restart stores and recalculated the gates.
+
+### What survived the merge?
+
+Rebuild `1047a77d` from the merged tree with Cargo locked and offline. Its Intel Mac release matched the reviewed executable byte for byte (`74b551f09eb5`). Repeat the [single-client](#compare-publication-policies) and [concurrent](#what-changes-with-concurrent-agents) protocols against `31245a9a` (`b355bc8da19f`). Keep all pairs. The merged replay checked 2,064 raw answers across 144 histories including restarts and verified all surviving records and checksums before and after restart.
+
+| Project | Removed | Paired savings | Paired ms saved | First reply change | Repeat parses A → B | Exit gaps A → B |
+|---|---:|---:|---:|---:|---:|---:|
+| Frontend Lab | 112 | 19.69% | 106.72 | −0.03% | 1,203 → 508 | 4 → 0 |
+| Frontend Lab | 334 | 26.43% | 279.89 | +0.03% | 3,653 → 2,081 | 127 → 0 |
+| eShop | 188 | 21.95% | 169.33 | +4.02% | 1,945 → 404 | 1 → 0 |
+| eShop | 563 | 27.76% | 391.61 | −0.46% | 5,957 → 3,184 | 215 → 0 |
+
+All 24 single-client pairs finished faster on the merged build. Restart parse totals matched exit gap totals per cell. For the concurrent controls, negative changes mean faster.
+
+| Project | Removed | Agents | Last exit | Slowest first reply | Exit gaps A → B | Restart parses A → B |
+|---|---:|---:|---:|---:|---:|---:|
+| Frontend Lab | 112 | 3 | −28.55% | +0.63% | 26 → 0 | 26 → 0 |
+| Frontend Lab | 112 | 6 | −9.26% | −3.07% | 48 → 27 | 48 → 27 |
+| Frontend Lab | 334 | 3 | −26.74% | −3.43% | 66 → 17 | 66 → 17 |
+| Frontend Lab | 334 | 6 | −19.33% | +2.91% | 407 → 33 | 407 → 33 |
+| eShop | 188 | 3 | −26.93% | +7.55% | 3 → 0 | 3 → 0 |
+| eShop | 188 | 6 | −11.62% | −6.89% | 25 → 16 | 25 → 16 |
+| eShop | 563 | 3 | −28.21% | +0.83% | 38 → 15 | 39 → 15 |
+| eShop | 563 | 6 | −25.86% | −1.44% | 246 → 34 | 248 → 34 |
+
+Across six pairs per cell, remaining gaps varied substantially. A slower first answer remains possible. Holding a read transaction delayed merged shutdown after the answer by up to 188.29 ms. The writer lock stays held during retries. Keep live fallback and measure tail latency under actual pressure before enabling cleanup.
+
+The merged worker recovered after termination. Pause a Frontend Lab writer holding the lock and start explicit preparation. Resuming the writer preserved partial coverage with 328 reused and six unprepared paths. Resetting while stopped required 334 new parses on the next search and zero on the following one. The public worktree suite, native stdio and selected-source checks passed with one filesystem-dependent skip in the worktree suite. The [hosted checks](https://github.com/mortenbroesby/astrograph/actions/runs/49786639490) covered both Mac architectures. The timing comparison used one Intel Mac.
