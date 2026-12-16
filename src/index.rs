@@ -310,7 +310,22 @@ impl Index {
     }
 
     pub(crate) fn write_preparation_batch(&self, rows: &[PreparedRow], sleep_ms: &mut u64) -> bool {
-        retry_busy(32, sleep_ms, 512, || {
+        self.write_batch(rows, sleep_ms, 32, 512, false)
+    }
+
+    pub(crate) fn write_warmup_batch(&self, rows: &[PreparedRow], sleep_ms: &mut u64) -> bool {
+        self.write_batch(rows, sleep_ms, 1, 8, true)
+    }
+
+    fn write_batch(
+        &self,
+        rows: &[PreparedRow],
+        sleep_ms: &mut u64,
+        retries: u32,
+        limit: u64,
+        yield_when_exhausted: bool,
+    ) -> bool {
+        retry_busy_policy(retries, sleep_ms, limit, yield_when_exhausted, || {
             let Ok(tx) = self.db.unchecked_transaction() else {
                 return Ok(false);
             };
@@ -359,6 +374,16 @@ impl Index {
         }
     }
 
+    pub(crate) fn stage_warmup(
+        &mut self,
+        source: &str,
+        syntax: crate::declarations::Dialect,
+    ) -> Option<PreparedRow> {
+        self.staged = Some(std::cell::Cell::new(None));
+        crate::declarations::populate(self, source, syntax);
+        self.staged.take().and_then(std::cell::Cell::into_inner)
+    }
+
     fn insert(&self, db: &Connection, row: &PreparedRow) -> bool {
         db.execute(
             if self.lexical {
@@ -381,6 +406,16 @@ pub(crate) fn retry_busy(
     retries: u32,
     slept_ms: &mut u64,
     limit_ms: u64,
+    operation: impl FnMut() -> rusqlite::Result<bool>,
+) -> bool {
+    retry_busy_policy(retries, slept_ms, limit_ms, false, operation)
+}
+
+fn retry_busy_policy(
+    retries: u32,
+    slept_ms: &mut u64,
+    limit_ms: u64,
+    yield_when_exhausted: bool,
     mut operation: impl FnMut() -> rusqlite::Result<bool>,
 ) -> bool {
     for attempt in 0..=retries {
@@ -389,11 +424,15 @@ pub(crate) fn retry_busy(
             Err(error)
                 if error.sqlite_error_code() == Some(rusqlite::ErrorCode::DatabaseBusy)
                     && attempt < retries
-                    && *slept_ms < limit_ms =>
+                    && (*slept_ms < limit_ms || yield_when_exhausted) =>
             {
-                let pause = (1 << attempt.min(4)).min(limit_ms - *slept_ms);
+                let pause = (1 << attempt.min(4)).min(limit_ms.saturating_sub(*slept_ms));
                 *slept_ms += pause;
-                std::thread::sleep(Duration::from_millis(pause));
+                if pause == 0 {
+                    std::thread::yield_now();
+                } else {
+                    std::thread::sleep(Duration::from_millis(pause));
+                }
             }
             Err(_) => return false,
         }
@@ -404,6 +443,99 @@ pub(crate) fn retry_busy(
 #[cfg(test)]
 mod preparation_batch_tests {
     use super::*;
+
+    #[test]
+    fn warmup_retries_after_sleep_budget_exhaustion() {
+        let mut slept = 8;
+        let mut calls = 0;
+        assert!(retry_busy_policy(1, &mut slept, 8, true, || {
+            calls += 1;
+            if calls == 1 {
+                Err(rusqlite::Error::SqliteFailure(
+                    rusqlite::ffi::Error::new(rusqlite::ffi::SQLITE_BUSY),
+                    None,
+                ))
+            } else {
+                Ok(true)
+            }
+        }));
+        assert_eq!((calls, slept), (2, 8));
+        for result in [Ok(false), Err(rusqlite::Error::InvalidQuery)] {
+            let mut calls = 0;
+            assert!(!retry_busy_policy(1, &mut slept, 8, true, || {
+                calls += 1;
+                match &result {
+                    Ok(value) => Ok(*value),
+                    Err(_) => Err(rusqlite::Error::InvalidQuery),
+                }
+            }));
+            assert_eq!(calls, 1);
+        }
+    }
+
+    #[test]
+    fn warmup_batch_rollback() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch("CREATE TABLE declarations (key BLOB PRIMARY KEY, payload BLOB NOT NULL, checksum BLOB NOT NULL) WITHOUT ROWID;
+            CREATE TRIGGER reject_second BEFORE INSERT ON declarations
+            WHEN NEW.payload = X'32' BEGIN SELECT RAISE(FAIL, 'reject'); END;").unwrap();
+        let index = Index {
+            db,
+            namespace: blake3::Hasher::new(),
+            lexical: false,
+            staged: None,
+        };
+        let row = |n| PreparedRow::new(blake3::hash(&[n]), &n).unwrap();
+        assert!(!index.write_warmup_batch(&[row(1), row(2)], &mut 0));
+        let count: i64 = index
+            .db
+            .query_row("SELECT count(*) FROM declarations", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(count, 0);
+    }
+
+    #[test]
+    fn warmup_busy_budget_and_recovery() {
+        let path = std::env::temp_dir().join(format!(
+            "astrograph-warmup-busy-{}.sqlite",
+            std::process::id()
+        ));
+        std::fs::File::create_new(&path).unwrap();
+        let db = Connection::open(&path).unwrap();
+        db.busy_timeout(Duration::ZERO).unwrap();
+        db.execute_batch("CREATE TABLE declarations (key BLOB PRIMARY KEY, payload BLOB NOT NULL, checksum BLOB NOT NULL) WITHOUT ROWID;").unwrap();
+        let reader = Connection::open(&path).unwrap();
+        reader
+            .execute_batch("BEGIN; SELECT * FROM declarations;")
+            .unwrap();
+        let index = Index {
+            db,
+            namespace: blake3::Hasher::new(),
+            lexical: false,
+            staged: None,
+        };
+        let row = || PreparedRow::new(blake3::hash(b"busy"), &1).unwrap();
+        let mut slept = 0;
+        for expected in 1..=8 {
+            assert!(!index.write_warmup_batch(&[row()], &mut slept));
+            assert_eq!(slept, expected);
+        }
+        assert!(!index.write_warmup_batch(&[row()], &mut slept));
+        assert_eq!(slept, 8);
+        reader.execute_batch("ROLLBACK").unwrap();
+        assert_eq!(
+            index
+                .db
+                .query_row("SELECT count(*) FROM declarations", [], |r| r
+                    .get::<_, i64>(0))
+                .unwrap(),
+            0
+        );
+        assert!(index.write_warmup_batch(&[row()], &mut slept));
+        drop(index);
+        drop(reader);
+        std::fs::remove_file(path).unwrap();
+    }
 
     #[test]
     fn preparation_recovers_only_from_busy() {
