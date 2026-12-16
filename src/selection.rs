@@ -6,7 +6,7 @@ use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-struct Selection {
+pub(crate) struct Selection {
     path: PathBuf,
     bytes: Range<usize>,
     source: Arc<str>,
@@ -22,15 +22,12 @@ pub(crate) struct Store {
 }
 
 impl Store {
-    pub(crate) fn remember(&mut self, hit: &search::Hit, source: Arc<str>) -> String {
+    pub(crate) fn prepare(&mut self, hit: &search::Hit, source: Arc<str>) -> (String, Selection) {
         // A process-local key makes handles from other sessions independent.
         let handle = format!("{:016x}-{:x}", self.key.hash_one(self.next), self.next);
         self.next = self.next.wrapping_add(1);
-        if self.entries.len() == 32 {
-            self.entries.pop_front();
-        }
-        self.entries.push_back((
-            handle.clone(),
+        (
+            handle,
             Selection {
                 path: hit.path.clone(),
                 bytes: hit.bytes.clone(),
@@ -38,8 +35,14 @@ impl Store {
                 last: hit.last,
                 source,
             },
-        ));
-        handle
+        )
+    }
+
+    pub(crate) fn commit(&mut self, entry: (String, Selection)) {
+        if self.entries.len() == 32 {
+            self.entries.pop_front();
+        }
+        self.entries.push_back(entry);
     }
 
     pub(crate) fn read(&self, root: &Path, handle: &str) -> io::Result<Read> {

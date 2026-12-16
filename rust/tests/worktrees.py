@@ -60,6 +60,69 @@ class DirectCliTests(unittest.TestCase):
 
 
 class WorktreeSearchTests(unittest.TestCase):
+    def test_selection_retention(self):
+        west = '// ø\r\nfunction quoteTotal() {\r\n  return "blå-west";\r\n}\r\n'.encode()
+        east = '// ø\r\nfunction quoteTotal() {\r\n  return "blå-east";\r\n}\r\n'.encode()
+        (self.left / 'west.ts').write_bytes(west)
+        (self.left / 'east.ts').write_bytes(east)
+        args = dict(query='quoteTotal', mode='selections')
+
+        def size(result):
+            return len(json.dumps(result, ensure_ascii=False, separators=(',', ':')).encode())
+
+        def select(server, path):
+            row, = server.call('search_code', dict(args, include=path))
+            return row['handle']
+
+        def read(server, handle):
+            return server.call('read_selected', {'handle': handle})
+
+        # Match the counter position in fresh sessions so the pair spans f to 10.
+        def boundary(**limits):
+            with Stdio(self.binary, self.left) as session:
+                for _ in range(15):
+                    select(session, 'east.ts')
+                return session.result('search_code', dict(args, **limits))
+
+        total = size(boundary())
+        exact = boundary(max_result_bytes=total)
+        short = boundary(max_result_bytes=total - 1)
+        self.assertEqual(size(exact), total)
+        pair = exact['structuredContent']['hits']
+        self.assertEqual([row['path'] for row in pair], ['east.ts', 'west.ts'])
+        self.assertEqual(len(pair[1]['handle']), len(pair[0]['handle']) + 1)
+        self.assertFalse(exact['structuredContent'].get('budget_truncated'))
+        self.assertEqual([r['path'] for r in short['structuredContent']['hits']], ['east.ts'])
+        self.assertTrue(short['structuredContent']['budget_truncated'])
+        self.assertLessEqual(size(short), total - 1)
+
+        with Stdio(self.binary, self.left) as server:
+            original = select(server, 'west.ts')
+            for _ in range(32):
+                result = server.result('search_code', dict(args, include='east.ts', max_result_bytes=320))
+                self.assertLessEqual(size(result), 320)
+                self.assertEqual(result['structuredContent']['hits'], [])
+                self.assertTrue(result['structuredContent']['budget_truncated'])
+            saved = read(server, original)
+            self.assertEqual(saved['status'], 'current')
+            self.assertEqual(saved['path'], 'west.ts')
+            self.assertEqual(saved['excerpt'].encode(), west[7:-2])
+
+            for _ in range(30):
+                select(server, 'east.ts')
+            partial = server.result('search_code', dict(args, max_result_bytes=total - 1))
+            self.assertTrue(partial['structuredContent']['budget_truncated'])
+            row, = partial['structuredContent']['hits']
+            self.assertEqual(row['path'], 'east.ts')
+            self.assertEqual(read(server, row['handle'])['excerpt'].encode(), east[7:-2])
+            self.assertEqual(read(server, original), saved)
+            latest = select(server, 'east.ts')
+            self.assertEqual(read(server, original), {'status': 'stale'})
+            with Stdio(self.binary, self.left) as other:
+                self.assertEqual(read(other, latest), {'status': 'stale'})
+            (self.left / 'east.ts').write_bytes(east.replace(b'east', b'edit'))
+            self.assertEqual(read(server, latest), {'status': 'stale'})
+
     def test_shared_source_selection_journey(self):
         sources = {'sample.TsX': '// café\r\nneedle default\r\n'.encode(),
                    'note.txt': '🍐 header\r\nneedle scoped\r\n'.encode()}
