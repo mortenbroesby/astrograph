@@ -24,7 +24,7 @@
 
 ## Retention experiment
 
-[Six-reader declaration trials](../../../benchmarks/local-index/retention.md) cover part of 1.8. Both histories kept all known active keys. Foreground searches added records outside the prepared sets. Compare dependency tracking with conservative deferral before selecting production limits or enabling 2.8.
+[Six-reader declaration trials](../../../benchmarks/local-index/retention.md) cover part of 1.8. Both histories kept all known active keys. Foreground searches added records outside the prepared sets. [Tracking actual reader keys](../../../benchmarks/local-index/active-readers.md) protected both projects but periodic cleanup forced reparsing. Test bounded admission and recovery between bursts before selecting production limits or enabling 2.8.
 
 ## Reader contention replay
 
