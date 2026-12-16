@@ -110,7 +110,7 @@ Prepare three linked Frontend Lab roots in a private store. For lexical trials w
 
 Each history checks the interrupted reply, a sibling, a fresh restart and a warm repeat against current source spans and an ordinary release response. Only readable counts contribute to the bound and receive additional waves of three and six agents. Reset inventory counters stayed clear. A disposable build disabling the guard wrote an obsolete row before the first group and failed the regression.
 
-On two additional candidate runs, holding a declaration reader through journal creation and resetting before release left the count at 344 through shutdown. Fresh searches reached 678. When an exclusive inventory lock hid the reset, both workers continued past one group in both trials. The 16-entry bound depends on readable generation evidence. A failed inventory read alone cannot establish that the work is obsolete.
+On two additional candidate runs, holding a declaration reader through journal creation and resetting before release left the count at 344 through shutdown. Fresh searches reached 678. When an exclusive inventory lock hid the reset, both declaration trials added 318 rows each. Both candidate lexical counts were unreadable while stopped. Repeating that control on the identical integrated binary produced one more unreadable count, then 323 and 330 additional lexical rows (336 to 659 and 336 to 666). The 16-entry bound depends on readable generation evidence. A failed inventory read alone cannot establish that the work is obsolete.
 
 ### Search cost including refill
 
