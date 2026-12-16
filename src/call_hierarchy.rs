@@ -338,7 +338,18 @@ pub(crate) fn reference_lookup(
     args: &Value,
     session: Option<&mut exclusions::Session>,
 ) -> Result<Value, String> {
-    lookup_mode_with_budget(root, args, ScanBudget::new(), true, session)
+    if !crate::index::enabled() {
+        return lookup_mode_with_budget(root, args, ScanBudget::new(), true, None);
+    }
+    let mut local = exclusions::Session::default();
+    let cache = session.unwrap_or(&mut local);
+    cache.refresh(root);
+    cache.shared_hits = 0;
+    let result = lookup_mode_with_budget(root, args, ScanBudget::new(), true, Some(cache));
+    if std::env::var_os("ASTROGRAPH_INDEX_STATS").as_deref() == Some(std::ffi::OsStr::new("1")) {
+        eprintln!("astrograph references shared_hits={}", cache.shared_hits);
+    }
+    result
 }
 
 impl ScanBudget {
@@ -554,7 +565,7 @@ fn lookup_mode_with_budget(
             root,
             path,
             &paths,
-            source,
+            (source, None),
             &mut budget,
             (demand, analysis::ImportMode::Live),
             session.as_deref_mut(),

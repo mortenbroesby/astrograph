@@ -202,6 +202,34 @@ fn record_once(captured: &PreparedRoot, preparation: Preparation) -> rusqlite::R
     Ok(true)
 }
 
+impl PreparedRoot {
+    pub(crate) fn owner_tag(&self) -> [u8; 32] {
+        let mut h = blake3::Hasher::new();
+        h.update(self.root.as_bytes());
+        h.update(&[0]);
+        h.update(self.identity.as_bytes());
+        *h.finalize().as_bytes()
+    }
+
+    // Serialize the final rename with reset. No parsing or file writes inside the transaction.
+    pub(crate) fn publish(
+        &self,
+        generation: Generation,
+        rename: impl FnOnce() -> Option<()>,
+    ) -> Option<()> {
+        let root = Path::new(&self.root);
+        let mut db = index::update_inventory(root)?;
+        let tx = db
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .ok()?;
+        if sequence(&tx, self).ok()? != generation.sequence || capture(root).as_ref() != Some(self)
+        {
+            return None;
+        }
+        rename()?;
+        tx.commit().ok()
+    }
+}
 pub(crate) fn reset(root: &Path) -> Value {
     if !index::enabled() {
         return json!({"status":"unavailable","reason":"cache disabled"});

@@ -16,13 +16,13 @@ fn run_with_batch_hook(
 ) -> Result<serde_json::Value, String> {
     if !index::enabled() {
         return Ok(
-            json!({"status":"unavailable","source_coverage":"partial","reason":"cache disabled","reused":0,"written":0,"unprepared":0}),
+            json!({"status":"unavailable","source_coverage":"partial","relationships":{"status":"unavailable"},"reason":"cache disabled","reused":0,"written":0,"unprepared":0}),
         );
     }
     let Some(_coordination) = index::declaration_writer(root, std::time::Duration::from_secs(3))
     else {
         return Ok(
-            json!({"status":"unavailable","source_coverage":"partial","reason":"preparation coordination unavailable","reused":0,"written":0,"unprepared":0}),
+            json!({"status":"unavailable","source_coverage":"partial","relationships":{"status":"unavailable"},"reason":"preparation coordination unavailable","reused":0,"written":0,"unprepared":0}),
         );
     };
     let setup = || {
@@ -36,20 +36,33 @@ fn run_with_batch_hook(
     };
     let Some((captured, generation, mut db)) = setup() else {
         return Ok(
-            json!({"status":"unavailable","source_coverage":"partial","reason":"checkout or cache scope unavailable","reused":0,"written":0,"unprepared":0}),
+            json!({"status":"unavailable","source_coverage":"partial","relationships":{"status":"unavailable"},"reason":"checkout or cache scope unavailable","reused":0,"written":0,"unprepared":0}),
         );
     };
     let (paths, mut partial) = walker::discover_bounded(root, MAX_ENTRIES)
         .map_err(|error| format!("preparing declaration index: {error}"))?;
+    let clipped = partial;
     let mut bytes = 0;
     let mut counts = Counts::default();
     let mut batch = Batch::default();
+    let mut relationships = crate::call_hierarchy::exclusions::shared::Preparation::default();
     let mut paths = paths.into_iter();
     let mut superseded = false;
     for path in paths.by_ref() {
         let Some(syntax) = declarations::declaration_source_type(&path) else {
             continue;
         };
+        let js = declarations::Dialect::from_path(&path) == Some(syntax);
+        if js {
+            if relationships.inputs == 0 {
+                relationships = crate::call_hierarchy::exclusions::shared::Preparation::new(
+                    root,
+                    captured.as_ref(),
+                    generation,
+                );
+            }
+            relationships.inputs += 1;
+        }
         let Some(source) = search::read_source(root, &path) else {
             counts.unprepared += 1;
             continue;
@@ -61,10 +74,22 @@ fn run_with_batch_hook(
         bytes += source.len();
         let key = db.declaration_key(syntax, &source);
         if batch.rows.iter().any(|row| row.key == key) {
+            if js {
+                relationships.inputs -= 1;
+            }
             batch.duplicates += 1;
             continue;
         }
-        match db.stage_declaration(&source, syntax) {
+        let mut checked = None;
+        let staged = db.stage_declaration(&source, syntax, |tree| {
+            if js && relationships.active() {
+                checked = Some(tree.clone());
+            }
+        });
+        if js && staged.is_ok() {
+            relationships.submit(path, syntax, source, checked);
+        }
+        match staged {
             Ok(None) => counts.reused += 1,
             Ok(Some(row)) => {
                 if batch.would_overflow(row.len()) {
@@ -95,9 +120,13 @@ fn run_with_batch_hook(
         superseded = batch.flush(&db, &mut counts, &captured, generation);
     }
     if superseded {
-        counts.unprepared += paths
-            .filter(|path| declarations::declaration_source_type(path).is_some())
-            .count();
+        for path in paths {
+            if declarations::declaration_source_type(&path).is_some() {
+                counts.unprepared += 1;
+                relationships.inputs +=
+                    usize::from(declarations::Dialect::from_path(&path).is_some());
+            }
+        }
         partial = true;
     }
     let Counts {
@@ -119,6 +148,7 @@ fn run_with_batch_hook(
             .as_ref()
             .is_some_and(|root| repository_inventory::record(root, preparation));
     Ok(json!({
+        "relationships":relationships.finish(registered,clipped,captured.as_ref(),generation),
         "status": preparation.status,
         "source_coverage": preparation.source_coverage,
         "reused": reused,
@@ -230,6 +260,8 @@ mod tests {
             assert_eq!(result["written"], 16);
             assert_eq!(result["reused"], 0);
             assert_eq!(result["unprepared"], 18);
+            assert_eq!(result["relationships"]["written"], 0);
+            assert_eq!(result["relationships"]["unprepared"], 33);
 
             let final_root = root.parent().unwrap().join("final");
             std::fs::create_dir(&final_root).unwrap();
@@ -334,6 +366,7 @@ mod tests {
         let result = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "prepare_index::tests::reset_between_batches_stops_and_accounts_for_pending_duplicates_and_tail", "--nocapture"])
             .env(CHILD, &dir)
+            .env("HOME", &dir)
             .env("ASTROGRAPH_NO_CACHE", "0")
             .env("ASTROGRAPH_CACHE_DIR", dir.join("cache"))
             .output().unwrap();
@@ -383,4 +416,57 @@ mod tests {
         assert!(batch.full());
         assert!(!Batch::default().would_overflow(MAX_PAYLOAD + 1));
     }
+}
+
+#[cfg(all(test, unix))]
+#[test]
+fn shared_reference_preparation() {
+    use std::{fs, process::Command};
+    const CHILD: &str = "ASTROGRAPH_TEST_RELATIONSHIPS";
+    if let Some(home) = std::env::var_os(CHILD) {
+        let home = Path::new(&home).canonicalize().unwrap();
+        let a = home.join("a");
+        let b = home.join("b");
+        for root in [&a, &b] {
+            fs::create_dir(root).unwrap();
+            fs::write(root.join("base.ts"), "export function alpha() {}").unwrap();
+            fs::write(
+                root.join("read.ts"),
+                "import { alpha } from './base'; alpha();",
+            )
+            .unwrap();
+        }
+        let prepare = |root: &Path| run(root).unwrap()["relationships"].clone();
+        assert_eq!(prepare(&a)["written"], 2);
+        assert_eq!(prepare(&b)["reused"], 2);
+        fs::write(
+            b.join("read.ts"),
+            "import { bravo } from './base'; bravo();",
+        )
+        .unwrap();
+        let delta = prepare(&b);
+        assert_eq!(delta["written"], 1);
+        assert_eq!(delta["reused"], 1);
+        assert_eq!(prepare(&a)["reused"], 2);
+        assert_eq!(repository_inventory::reset(&b)["status"], "reset");
+        assert_eq!(prepare(&b)["written"], 2);
+        assert_eq!(prepare(&a)["reused"], 2);
+        return;
+    }
+    let dir = std::env::temp_dir().join(format!(
+        "astrograph-prepare-relationships-{}",
+        std::process::id()
+    ));
+    fs::create_dir(&dir).unwrap();
+    let status = Command::new(std::env::current_exe().unwrap())
+        .arg("prepare_index::shared_reference_preparation")
+        .arg("--exact")
+        .env(CHILD, &dir)
+        .env("HOME", &dir)
+        .env("ASTROGRAPH_NO_CACHE", "0")
+        .env("ASTROGRAPH_CACHE_DIR", dir.join("cache"))
+        .status()
+        .unwrap();
+    fs::remove_dir_all(dir).unwrap();
+    assert!(status.success());
 }

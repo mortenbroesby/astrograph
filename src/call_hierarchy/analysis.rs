@@ -577,14 +577,22 @@ pub(super) fn analyze(
     demand: Demand<'_>,
     imports: ImportMode,
 ) -> Result<Option<File>, &'static str> {
-    scan(root, path, paths, source, budget, (demand, imports), None)
+    scan(
+        root,
+        path,
+        paths,
+        (source, None),
+        budget,
+        (demand, imports),
+        None,
+    )
 }
 
 pub(super) fn scan(
     root: &Path,
     path: &Path,
     paths: &[PathBuf],
-    source: String,
+    (source, checked): (String, Option<tree_sitter::Tree>),
     budget: &mut ScanBudget,
     (demand, imports): (Demand<'_>, ImportMode),
     session: Option<&mut Session>,
@@ -617,7 +625,7 @@ pub(super) fn scan(
         }
         _ => None,
     };
-    let Some(tree) = declarations::parse_javascript(&source, dialect) else {
+    let Some(tree) = checked.or_else(|| declarations::parse_javascript(&source, dialect)) else {
         return Ok(None);
     };
     let root_node = tree.root_node();
