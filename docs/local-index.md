@@ -27,9 +27,13 @@ in place while clients are running. Its presence does not indicate a busy cache.
 
 Explicit preparation commits up to 16 distinct records together, with a
 512 KiB serialized payload limit per group. Larger records commit alone.
-If a commit fails, every affected path counts as `unprepared`, including
+If a reader briefly blocks a commit, explicit preparation retries after
+rollback. It requests up to 512 ms of sleep across declaration groups
+and up to 63 ms separately for registration. These limits exclude I/O
+and scheduling. Registration rechecks checkout identity and reset generation.
+If a group still fails, every affected path counts as `unprepared`, including
 duplicates. Rerunning preparation can reuse earlier committed groups.
-See the [preparation measurements](../benchmarks/local-index/prepared-edits.md#merged-preparation-replay).
+See the [preparation measurements](../benchmarks/local-index/prepared-edits.md#merged-preparation-replay) and [concurrent reader results](../benchmarks/local-index/mixed-preparation.md#merged-reader-contention-replay).
 
 Live searches do not wait for the writer. Background declaration warmup
 skips its batch if a writer is busy. Scheduling does not guarantee fairness.
