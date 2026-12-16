@@ -317,7 +317,13 @@ In a separate untimed build, let the version 2 publisher finish collecting avail
 
 The broad union needed 388,600 bytes in memory before rejection. The 197,834-byte fallback payload matched the original records. Alternating the second root between commits four times gave all 327 hits on 24 requests because both versions remained available separately. This fallback can still lose a variant under different pressure.
 
-**Keep bounded merging as a candidate.** Test the cost of collecting unused records, admission under sustained edits and safe reclamation across resets. These controls covered 191 untimed replies in addition to the timed series, all checked against the ordinary release. They used trusted directories, two known commits, synthetic version IDs and one partial answer. The Git map supplied by the harness omits the cost of maintaining it. Shared storage still needs the cross-project gate.
+### Does merging pay for itself?
+
+The controls above covered 191 untimed replies in addition to the 324 timed selection replies. In a separate comparison, force the redirected publisher to win without a pin. This lost the original record for four of six followers. Compare the original H build (O) with the merge build (M) in six pairs per group size (OM, MO, MO, OM, OM, MO), alternating which size goes first. Start with both snapshots ready. Charge the publisher through exit and two successive waves of fresh mixed-root followers, including validation and pressure. Exclude store copying, priming, independent controls and teardown. Apply the same performance thresholds to these totals.
+
+All 240 additional replies matched. M restored every missing record and increased the published snapshot from 197,826 to 199,878 bytes. At three followers the paired median saving was 0.61% (19.9 ms, four wins). At six it was 0.35% (16.3 ms, three wins). Median publisher time through exit was 844 vs 833 ms at three and 850 vs 847 ms at six (O vs M). Earliest delivery improved by less than 0.5% and paired median peak RSS grew by less than 1% at both sizes.
+
+**Reject automatic merging for this single-edit case.** Preventing repeated parsing did little for elapsed time even when the publication order favored merging. Sustained edits, overflow and safe reclamation across resets remain unqualified. They used trusted directories, two known commits, synthetic version IDs and one partial answer. The Git map supplied by the harness omits the cost of maintaining it. Shared storage still needs the cross-project gate.
 
 | Private artifact | SHA-256 |
 | --- | --- |
@@ -329,3 +335,5 @@ The broad union needed 388,600 bytes in memory before rejection. The 197,834-byt
 | Merge executable | `7781b6f86319281a332915d104b5325a17c01dc3d9a96fbeac842bbd91e9326b` |
 | Merged variants | `7c2ce05dca5abd2057891d26c8ad3014bc5bad90ac444d02338da9330ca28a79` |
 | Oversize fallback | `2a779bae7866589196d2e2990bdad54cd6f5c4079da688ce8f1432075276e1f3` |
+| Merge timing plan | `d2bcaa011686e3daea033d6470f994c2a4a3118165c5e5425a10244f50ff0087` |
+| Merge timing | `80063ea8d5c9b4656030a2458ab7ad6d3e5d0963c45cc551ac947c840f275ad2` |
