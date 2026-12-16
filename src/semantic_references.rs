@@ -16,7 +16,7 @@ pub(crate) const LIMITS: &[&str] = &[
 ];
 
 pub(crate) fn lookup(root: &Path, args: &Value, mcp: bool) -> Result<Value, String> {
-    lookup_with_session(root, args, mcp, None)
+    lookup_with_session(root, args, mcp, None, None)
 }
 
 pub(crate) fn lookup_with_session(
@@ -24,6 +24,7 @@ pub(crate) fn lookup_with_session(
     args: &Value,
     mcp: bool,
     session: Option<&mut call_hierarchy::exclusions::Session>,
+    method_session: Option<&mut crate::compiler_references::MethodSession>,
 ) -> Result<Value, String> {
     let object = args.as_object().ok_or("expected arguments object")?;
     if object
@@ -54,7 +55,7 @@ pub(crate) fn lookup_with_session(
         .transpose()?;
     if let Some(prepared) = prepared {
         return Ok(bound(
-            crate::compiler_references::lookup(root, symbol, prepared),
+            crate::compiler_references::lookup_with_session(root, symbol, prepared, method_session),
             budget,
             mcp,
             false,

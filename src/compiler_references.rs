@@ -5,7 +5,7 @@ use scip::types::{Document, Index, Occurrence, PositionEncoding, descriptor::Suf
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, HashMap},
     fs,
     io::Read,
     ops::Range,
@@ -90,6 +90,14 @@ fn relative(value: &str) -> Option<&Path> {
 
 fn bounded(path: &Path, capacity: u64) -> Result<Vec<u8>, &'static str> {
     let metadata = fs::symlink_metadata(path).map_err(|_| "prepared input is unavailable")?;
+    bounded_with_metadata(path, capacity, &metadata)
+}
+
+fn bounded_with_metadata(
+    path: &Path,
+    capacity: u64,
+    metadata: &fs::Metadata,
+) -> Result<Vec<u8>, &'static str> {
     if !metadata.is_file() || metadata.len() > capacity {
         return Err("prepared input exceeds limits or is not a regular file");
     }
@@ -110,7 +118,7 @@ fn bounded(path: &Path, capacity: u64) -> Result<Vec<u8>, &'static str> {
     {
         return Err("prepared input is not a regular file");
     }
-    let mut bytes = Vec::new();
+    let mut bytes = Vec::with_capacity(metadata.len().min(32 * 1024) as usize);
     stream
         .take(capacity + 1)
         .read_to_end(&mut bytes)
@@ -164,7 +172,7 @@ fn verify_sources(
     manifest: &[InputFile],
     external: &[InputFile],
 ) -> Result<Snapshot, &'static str> {
-    let mut listed = BTreeMap::new();
+    let mut listed = HashMap::new();
     if manifest.len().saturating_add(external.len()) > MAX_FILES {
         return Err("preparation exceeds source file limit");
     }
@@ -186,8 +194,9 @@ fn verify_sources(
         {
             return Err("invalid external build input path");
         }
-        stamps.push((path.to_owned(), stamp(path)?));
-        let bytes = bounded(path, remaining)?;
+        let metadata = stamp(path)?;
+        let bytes = bounded_with_metadata(path, remaining, &metadata)?;
+        stamps.push((path.to_owned(), metadata));
         remaining -= bytes.len() as u64;
         if blake3::hash(&bytes).to_hex().as_str() != input.blake3 {
             return Err("prepared external build input is stale");
@@ -205,10 +214,15 @@ fn verify_sources(
         let kind = entry
             .file_type()
             .ok_or("cannot identify prepared source entry")?;
-        if entry.depth() != 0 {
-            stamps.push((entry.path().to_owned(), stamp(entry.path())?));
-        }
+        let metadata = if entry.depth() != 0 {
+            Some(stamp(entry.path())?)
+        } else {
+            None
+        };
         if kind.is_dir() {
+            if let Some(metadata) = metadata {
+                stamps.push((entry.path().to_owned(), metadata));
+            }
             continue;
         }
         let path = entry
@@ -221,7 +235,9 @@ fn verify_sources(
         if !kind.is_file() {
             return Err("prepared source is not a regular file");
         }
-        let bytes = bounded(entry.path(), remaining)?;
+        let metadata = metadata.ok_or("cannot inspect prepared checkout")?;
+        let bytes = bounded_with_metadata(entry.path(), remaining, &metadata)?;
+        stamps.push((entry.path().to_owned(), metadata));
         remaining -= bytes.len() as u64;
         if blake3::hash(&bytes).to_hex().as_str() != expected {
             return Err("prepared source input is stale");
@@ -339,11 +355,58 @@ fn declaration_span(path: &Path, source: &str, name: &str) -> Result<Range<usize
     matching.ok_or("selected C# declaration is unavailable")
 }
 
-pub(crate) fn lookup(root: &Path, symbol: &str, preparation_path: &str) -> Value {
-    retrieve(root, symbol, preparation_path).unwrap_or_else(unavailable)
+#[derive(Default)]
+pub(crate) struct MethodSession {
+    entry: Option<(blake3::Hash, Range<usize>)>,
+    #[cfg(test)]
+    hits: usize,
 }
 
-fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, &'static str> {
+impl MethodSession {
+    fn span(
+        &mut self,
+        path: &Path,
+        source: &str,
+        name: &str,
+    ) -> Result<Range<usize>, &'static str> {
+        let dialect = declarations::prepared_csharp_source_type(path)
+            .ok_or("unsupported C# declaration source")?;
+        let mut hasher = blake3::Hasher::new();
+        hasher.update(&dialect.key_bytes());
+        hasher.update(&(name.len() as u64).to_le_bytes());
+        hasher.update(name.as_bytes());
+        hasher.update(source.as_bytes());
+        let key = hasher.finalize();
+        if let Some((saved, span)) = &self.entry
+            && *saved == key
+        {
+            #[cfg(test)]
+            {
+                self.hits += 1;
+            }
+            return Ok(span.clone());
+        }
+        let span = declaration_span(path, source, name)?;
+        self.entry = Some((key, span.clone()));
+        Ok(span)
+    }
+}
+
+pub(crate) fn lookup_with_session(
+    root: &Path,
+    symbol: &str,
+    preparation_path: &str,
+    session: Option<&mut MethodSession>,
+) -> Value {
+    retrieve(root, symbol, preparation_path, session).unwrap_or_else(unavailable)
+}
+
+fn retrieve(
+    root: &Path,
+    symbol: &str,
+    preparation_path: &str,
+    session: Option<&mut MethodSession>,
+) -> Result<Value, &'static str> {
     let (selected, name) = symbol
         .strip_suffix("#function")
         .and_then(|id| id.split_once("::"))
@@ -419,7 +482,10 @@ fn retrieve(root: &Path, symbol: &str, preparation_path: &str) -> Result<Value, 
     let source = reopenable(&root, selected_path, bytes)
         .ok_or("selected source is not currently reopenable")?;
     let lines = line_starts(&source);
-    let declaration = declaration_span(selected_path, &source, name)?;
+    let declaration = match session {
+        Some(session) => session.span(selected_path, &source, name)?,
+        None => declaration_span(selected_path, &source, name)?,
+    };
     let mut documents = BTreeMap::new();
     for document in &index.documents {
         let path = relative(&document.relative_path).ok_or("invalid SCIP document path")?;
@@ -535,6 +601,35 @@ mod tests {
     }
 
     #[test]
+    fn prepared_method_session_reuse() {
+        let path = Path::new("C.cs");
+        let source = "class C { void M() {} void Other() {} }";
+        let mut session = MethodSession::default();
+        let first = session.span(path, source, "M").unwrap();
+        assert_eq!(session.hits, 0);
+        assert_eq!(session.span(path, source, "M").unwrap(), first);
+        assert_eq!(session.hits, 1);
+
+        let mut fresh = MethodSession::default();
+        assert_eq!(fresh.span(path, source, "M").unwrap(), first);
+        assert_eq!(fresh.hits, 0);
+
+        let other = session.span(path, source, "Other").unwrap();
+        assert_ne!(other, first);
+        let shifted = session.span(path, &format!(" {source}"), "Other").unwrap();
+        assert_eq!(shifted, other.start + 1..other.end + 1);
+        assert_eq!(
+            session.span(
+                path,
+                "class C { void Other() {} void Other(int x) {} }",
+                "Other"
+            ),
+            Err("selected C# declaration is ambiguous")
+        );
+        assert_eq!(session.hits, 1);
+    }
+
+    #[test]
     fn current_compiler_reference_requires_exact_snapshot_and_utf16_bytes() {
         let area = std::env::temp_dir().join(format!(
             "astrograph-compiler-{}-{}",
@@ -618,8 +713,46 @@ mod tests {
             "build_inputs":[{"path":external,"blake3":blake3::hash(b"<Project/>").to_hex().as_str()}]});
         let prep = area.join("prepared.json");
         fs::write(&prep, record.to_string()).unwrap();
-        let lookup = || super::lookup(&root, "Catalog.cs::M#function", prep.to_str().unwrap());
+        let lookup = || {
+            super::lookup_with_session(
+                &root,
+                "Catalog.cs::M#function",
+                prep.to_str().unwrap(),
+                None,
+            )
+        };
         let current = lookup();
+        let mut session = MethodSession::default();
+        let cached_lookup = |session: &mut MethodSession| {
+            super::lookup_with_session(
+                &root,
+                "Catalog.cs::M#function",
+                prep.to_str().unwrap(),
+                Some(session),
+            )
+        };
+        assert_eq!(cached_lookup(&mut session), current);
+        assert_eq!(cached_lookup(&mut session), current);
+        assert_eq!(session.hits, 1);
+        fs::write(root.join("Directory.Build.props"), "<Project />").unwrap();
+        assert_eq!(
+            cached_lookup(&mut session)["reason"],
+            "prepared source input is stale"
+        );
+        fs::write(root.join("Directory.Build.props"), "<Project/>").unwrap();
+        fs::write(&external, "<Project >").unwrap();
+        assert_eq!(
+            cached_lookup(&mut session)["reason"],
+            "prepared external build input is stale"
+        );
+        fs::write(&external, "<Project/>").unwrap();
+        fs::write(area.join("project.scip"), b"corrupt").unwrap();
+        assert_eq!(
+            cached_lookup(&mut session)["reason"],
+            "compiler evidence digest mismatch"
+        );
+        fs::write(area.join("project.scip"), &scip).unwrap();
+        assert_eq!(cached_lookup(&mut session), current);
         let site = &current["references"][0]["site"];
         assert_eq!(site["path"], "Program.cs", "{current}");
         assert_eq!(site["start_byte"], samples[1].1.find("M()").unwrap());
