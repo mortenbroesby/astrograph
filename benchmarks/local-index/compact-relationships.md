@@ -1,0 +1,59 @@
+# Which relationship work is worth reusing?
+
+On [Frontend Lab](../../comparisons/jcodemunch/frontend-lab.md), keep testing compact syntax records for repeated impact queries. Reject whole parse trees for the measured single-request workload. Neither experiment changes the shipped index. The workloads differ, so compare each candidate only with its own control.
+
+## A single request
+
+At f11f6718, tracing 45 release-equivalent answers found 656–657 Tree-sitter calls on 333 distinct grammar registration and content pairs per impact request. References made 333–639 calls on 333 pairs. Caller hierarchy made 200–201 with no repeats. This counts opportunities, not time saved.
+
+In a private locked release build, hold at most 384 trees per thread and 1 MiB of aggregate parser input, checking exact bytes on a digest and registration match. Registration addresses only have meaning within a process. For each operation run three passes over the five symbols, alternating candidate order within pairs. Start and stop a fresh MCP server per request with disk caching disabled. All 45 paired raw reply hashes matched and all 90 decoded answers matched the prior baseline.
+
+| Operation | Median paired wall saving including exit | Faster pairs | Median paired peak RSS increase |
+| --- | ---: | ---: | ---: |
+| References | 10.8% | 12/15 | 121% |
+| Callers | −3.6% | 0/15 | 89% |
+| Impact | 10.9% | 15/15 | 118% |
+
+Require at least 15% and 20 ms saved, 12 wins and at most 25% memory growth per operation. All failed. A limit on input bytes did little to bound tree memory. This measures the whole process without a cache hit counter.
+
+## Ten queries in one session
+
+At [95eaa9c2](https://github.com/mortenbroesby/astrograph/commit/95eaa9c2aa9b874aee6f8104189198c190a64194), change only the [initial scheduling scan](../../src/call_impact/frontier.rs) in a private source export. Run on Intel macOS 13.7.8 with Rust 1.90.0, locked release builds and disk caching disabled. Use the full 566-file export at Frontend Lab revision `1f7ac856af8054cdc1fedd9a9d54637fb2415771`.
+
+- **L** uses the ordinary release.
+- **B** extracts and applies a compact record each time. It holds flags, visit costs, statement offsets and byte ranges for module specifiers and import or forwarding names.
+- **M** also keeps valid records on the server thread by dialect and BLAKE3 of current bytes. Discovery, path resolution, binding and proof stay live. A hit grants no additional traversal budget. Each process starts empty.
+
+The experiment caps admission at 1,024 entries and an estimated 64 KiB per record. It has no eviction policy. The 327 admitted records accounted for about 206 KB of estimated capacity before map and allocator overhead. This sample cannot establish a production memory bound.
+
+Run six blocks in order LBM, BML, MLB, MBL, BLM, LMB. Each letter starts a fresh stdio server. Ask `find_call_impact` at depth one for focusKey, createWalkthrough, subtitleNavigation, validateName and playbackHint, then repeat in order. Include initialization in the first answer and exit in the total. Exclude grading. Require at least 15% and 20 ms median paired total savings against L, five wins and at most 25% median paired peak RSS growth. Both experiments set limits of 30 seconds per call and 512 MiB per process.
+
+| Median per route | First (ms) | Next nine (ms) | Total (ms) | CPU (s) | Peak RSS (bytes) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| L | 1,097 | 9,375 | 10,480 | 10.33 | 19,818,496 |
+| B | 1,103 | 9,333 | 10,448 | 10.30 | 19,847,168 |
+| M | 1,096 | 6,918 | 8,030 | 7.91 | 21,047,296 |
+
+M won all six blocks against both controls. Within pairs it saved a median 2,444 ms (23.33%) against L and 2,441 ms (23.37%) against B. Peak RSS grew 6.52% against L. First answers split 3/6 with 0.41% median savings. The next nine saved 26.11%. All 180 answers matched corresponding reply hashes and decoded baseline results. Coverage stayed partial with the same three named caller sites. There was no recall gain.
+
+Ordinary and experimental SHA-256 respectively:
+
+```text
+c2b3a6dfecf5f6e615c103bc27cde30c18fc2305d54bfc65afa9551f99077098
+ccf1c0a4cd0d4b30fec8863d6947ad88fc8fe27d738f956ad399f959da252026
+```
+
+## What follows another agent?
+
+Run three persistent clients, then six, evenly distributed over three linked checkouts. Query playbackHint concurrently within each round. Compare with a fresh ordinary server per root per round. Make changes between rounds.
+
+1. Start clean. Each client extracts 327 valid records. Six invalid inputs stay live.
+2. Redirect the second checkout's canvas-tv navigation import with a same-size edit and restore its timestamp. Only its clients extract one new record and reuse 326.
+3. Commit that edit on a new branch. Apply identical bytes privately in the third checkout. Its clients each extract the change again.
+4. Switch the second checkout back to the original revision and break syntax in the third. The third reuses 326 records and has seven invalid inputs.
+5. Return the second to the edited branch and restore the third.
+6. Restore all three. Every client reuses 327 records.
+
+All 54 replies matched the 36 live controls. The edited or broken importer lost its caller, and the unchanged sibling retained its original result. Separate probes covered cold restart, identical importer and barrel bytes with different local providers, redirects, addition, deletion and restoration. A focused sweep compared remaining budgets 0–99 against the live walker. The impact pressure suite also passed.
+
+Six cold clients still performed 1,962 extractions. Next test a pinned immutable set of records against independent sessions, charging creation, loading, verification and private edits. Keep current membership and resolved edges local. The rounds do not cover mutation during a query, interrupted publication or reader-safe cleanup. This JavaScript and TypeScript result cannot satisfy the [.NET and shared storage gates](../../engineering/backlog/174.md#retrieval-roadmap) or held-out qualification.

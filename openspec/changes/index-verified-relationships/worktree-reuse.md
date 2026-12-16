@@ -2,6 +2,8 @@
 
 **Recommendation for stories 1 and 2.** Share immutable syntax by content. Build each checkout's view from current paths and bytes. Try collecting facts while a parse is already in memory, then use the existing writer after the response. Measure whether an independent background service still buys enough to justify operating it.
 
+The [compact record experiment](../../../benchmarks/local-index/compact-relationships.md) saved 23% over ten impact queries in one process. Six cold clients still extracted identical records independently. Measure the cost of sharing a pinned base next.
+
 ## What already runs
 
 [Each MCP client](../../../specs/architecture/README.md) starts a local process for one root. [The session](../../../src/mcp.rs) owns a [bounded warmup worker](../../../src/search.rs). After a successful flush, that worker can populate lexical or declaration records. It skips work when busy. The [CLI](../../../src/direct_cli.rs) waits for its worker before exiting. Neither is an always-on service watching the repository. Include that CLI wait in the user's elapsed time.
