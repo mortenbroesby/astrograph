@@ -118,8 +118,13 @@ class WorktreeSearchTests(unittest.TestCase):
             self.assertEqual(read(server, original), saved)
             latest = select(server, 'east.ts')
             self.assertEqual(read(server, original), {'status': 'stale'})
+            current = read(server, latest)
+            self.assertEqual(current['status'], 'current')
+            self.assertEqual(current['path'], 'east.ts')
+            self.assertEqual(current['excerpt'].encode(), east[7:-2])
             with Stdio(self.binary, self.left) as other:
                 self.assertEqual(read(other, latest), {'status': 'stale'})
+            self.assertEqual(read(server, latest), current)
             (self.left / 'east.ts').write_bytes(east.replace(b'east', b'edit'))
             self.assertEqual(read(server, latest), {'status': 'stale'})
 
