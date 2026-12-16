@@ -102,6 +102,10 @@ pub(crate) fn generation_for(captured: &PreparedRoot) -> Option<Generation> {
     })
 }
 
+pub(crate) fn superseded(captured: &PreparedRoot, original: Generation) -> bool {
+    generation_for(captured).is_some_and(|current| current.sequence > original.sequence)
+}
+
 fn metadata_identity(metadata: &fs::Metadata) -> Option<String> {
     // Inodes can be reused after deletion. If the filesystem cannot supply
     // creation time, leave the checkout unregistered rather than guess.

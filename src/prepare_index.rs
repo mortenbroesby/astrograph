@@ -7,6 +7,13 @@ const MAX_ENTRIES: usize = 4096;
 const MAX_BYTES: usize = 8 * 1024 * 1024;
 
 pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
+    run_with_batch_hook(root, |_| {})
+}
+
+fn run_with_batch_hook(
+    root: &Path,
+    mut before_batch: impl FnMut(bool),
+) -> Result<serde_json::Value, String> {
     if !index::enabled() {
         return Ok(
             json!({"status":"unavailable","source_coverage":"partial","reason":"cache disabled","reused":0,"written":0,"unprepared":0}),
@@ -37,7 +44,9 @@ pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
     let mut bytes = 0;
     let mut counts = Counts::default();
     let mut batch = Batch::default();
-    for path in paths {
+    let mut paths = paths.into_iter();
+    let mut superseded = false;
+    for path in paths.by_ref() {
         let Some(syntax) = declarations::declaration_source_type(&path) else {
             continue;
         };
@@ -59,18 +68,38 @@ pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
             Ok(None) => counts.reused += 1,
             Ok(Some(row)) => {
                 if batch.would_overflow(row.len()) {
-                    batch.flush(&db, &mut counts);
+                    before_batch(true);
+                    if batch.flush(&db, &mut counts, &captured, generation) {
+                        counts.unprepared += 1;
+                        superseded = true;
+                        break;
+                    }
                 }
                 batch.bytes += row.len();
                 batch.rows.push(row);
                 if batch.full() {
-                    batch.flush(&db, &mut counts);
+                    before_batch(false);
+                    if batch.flush(&db, &mut counts, &captured, generation) {
+                        superseded = true;
+                        break;
+                    }
                 }
             }
             Err(()) => counts.unprepared += 1,
         }
     }
-    batch.flush(&db, &mut counts);
+    if !superseded {
+        if !batch.rows.is_empty() {
+            before_batch(false);
+        }
+        superseded = batch.flush(&db, &mut counts, &captured, generation);
+    }
+    if superseded {
+        counts.unprepared += paths
+            .filter(|path| declarations::declaration_source_type(path).is_some())
+            .count();
+        partial = true;
+    }
     let Counts {
         written,
         reused,
@@ -85,9 +114,10 @@ pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
         unprepared,
         generation,
     };
-    let registered = captured
-        .as_ref()
-        .is_some_and(|root| repository_inventory::record(root, preparation));
+    let registered = !superseded
+        && captured
+            .as_ref()
+            .is_some_and(|root| repository_inventory::record(root, preparation));
     Ok(json!({
         "status": preparation.status,
         "source_coverage": preparation.source_coverage,
@@ -123,9 +153,34 @@ impl Batch {
         self.rows.len() >= 16 || self.bytes >= MAX_PAYLOAD
     }
 
-    fn flush(&mut self, db: &index::Index, counts: &mut Counts) {
+    fn discard_if_superseded(&mut self, superseded: bool, counts: &mut Counts) -> bool {
+        if superseded && !self.rows.is_empty() {
+            counts.unprepared += self.rows.len() + self.duplicates;
+            self.rows.clear();
+            self.bytes = 0;
+            self.duplicates = 0;
+            return true;
+        }
+        false
+    }
+
+    fn flush(
+        &mut self,
+        db: &index::Index,
+        counts: &mut Counts,
+        captured: &Option<repository_inventory::PreparedRoot>,
+        generation: repository_inventory::Generation,
+    ) -> bool {
         if self.rows.is_empty() {
-            return;
+            return false;
+        }
+        if self.discard_if_superseded(
+            captured
+                .as_ref()
+                .is_some_and(|root| repository_inventory::superseded(root, generation)),
+            counts,
+        ) {
+            return true;
         }
         if db.write_preparation_batch(&self.rows, &mut self.slept_ms) {
             counts.written += self.rows.len();
@@ -136,12 +191,176 @@ impl Batch {
         self.rows.clear();
         self.bytes = 0;
         self.duplicates = 0;
+        false
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reset_between_batches_stops_and_accounts_for_pending_duplicates_and_tail() {
+        const CHILD: &str = "ASTROGRAPH_TEST_PREPARATION_CHILD";
+        if let Some(dir) = std::env::var_os(CHILD) {
+            let root = std::path::PathBuf::from(dir).join("checkout");
+            std::fs::create_dir(&root).unwrap();
+            let root = root.canonicalize().unwrap();
+            assert_eq!(run(&root).unwrap()["inventory"], "recorded");
+            for i in 0..34 {
+                let content = if i == 18 { 17 } else { i };
+                std::fs::write(
+                    root.join(format!("{i:02}.ts")),
+                    format!("export function f{content}() {{ return {content}; }}\n"),
+                )
+                .unwrap();
+            }
+            let mut batches = 0;
+            let result = run_with_batch_hook(&root, |_| {
+                batches += 1;
+                if batches == 2 {
+                    assert_eq!(repository_inventory::reset(&root)["status"], "reset");
+                }
+            })
+            .unwrap();
+            assert_eq!(batches, 2, "{result}");
+            assert_eq!(result["status"], "partial");
+            assert_eq!(result["source_coverage"], "partial");
+            assert_eq!(result["inventory"], "unavailable");
+            assert_eq!(result["written"], 16);
+            assert_eq!(result["reused"], 0);
+            assert_eq!(result["unprepared"], 18);
+
+            let final_root = root.parent().unwrap().join("final");
+            std::fs::create_dir(&final_root).unwrap();
+            assert_eq!(run(&final_root).unwrap()["inventory"], "recorded");
+            for i in 0..20 {
+                std::fs::write(
+                    final_root.join(format!("{i:02}.ts")),
+                    format!("export function final{i}() {{ return {i}; }}\n"),
+                )
+                .unwrap();
+            }
+            let mut batches = 0;
+            let result = run_with_batch_hook(&final_root, |_| {
+                batches += 1;
+                if batches == 2 {
+                    assert_eq!(repository_inventory::reset(&final_root)["status"], "reset");
+                }
+            })
+            .unwrap();
+            assert_eq!(batches, 2);
+            assert_eq!(
+                (result["written"].as_u64(), result["unprepared"].as_u64()),
+                (Some(16), Some(4))
+            );
+            assert_eq!(result["inventory"], "unavailable");
+
+            let sibling = root.parent().unwrap().join("sibling");
+            std::fs::create_dir(&sibling).unwrap();
+            assert_eq!(run(&sibling).unwrap()["inventory"], "recorded");
+            let unchanged = root.parent().unwrap().join("unchanged");
+            std::fs::create_dir(&unchanged).unwrap();
+            for i in 0..20 {
+                std::fs::write(
+                    unchanged.join(format!("{i:02}.ts")),
+                    format!("export function unchanged{i}() {{ return {i}; }}\n"),
+                )
+                .unwrap();
+            }
+            let mut batches = 0;
+            let result = run_with_batch_hook(&unchanged, |_| {
+                batches += 1;
+                if batches == 2 {
+                    assert_eq!(repository_inventory::reset(&sibling)["status"], "reset");
+                }
+            })
+            .unwrap();
+            assert_eq!(batches, 2);
+            assert_eq!(
+                (result["written"].as_u64(), result["unprepared"].as_u64()),
+                (Some(20), Some(0))
+            );
+            assert_eq!(result["inventory"], "recorded");
+
+            let overflow = root.parent().unwrap().join("overflow");
+            std::fs::create_dir(&overflow).unwrap();
+            assert_eq!(run(&overflow).unwrap()["inventory"], "recorded");
+            for i in 0..8 {
+                let mut source = String::new();
+                for j in 0..1000 {
+                    source.push_str(&format!("export function large_{i}_{j}_abcdefghijklmnopqrstuvwxyz() {{ return {j}; }}\n"));
+                }
+                std::fs::write(overflow.join(format!("{i:02}.ts")), source).unwrap();
+            }
+            let mut saw_overflow = false;
+            let result = run_with_batch_hook(&overflow, |is_overflow| {
+                saw_overflow = is_overflow;
+                assert_eq!(repository_inventory::reset(&overflow)["status"], "reset");
+            })
+            .unwrap();
+            assert!(saw_overflow);
+            assert_eq!(result["written"], 0);
+            assert_eq!(result["unprepared"], 8);
+            assert_eq!(result["inventory"], "unavailable");
+
+            let unavailable = root.parent().unwrap().join("unavailable");
+            std::fs::create_dir(&unavailable).unwrap();
+            assert_eq!(run(&unavailable).unwrap()["inventory"], "recorded");
+            std::fs::write(
+                unavailable.join("item.ts"),
+                "export function unavailable() {}\n",
+            )
+            .unwrap();
+            let inventory = root.parent().unwrap().join("cache/inventory-v1.sqlite3");
+            let saved = inventory.with_extension("saved");
+            let result = run_with_batch_hook(&unavailable, |_| {
+                std::fs::rename(&inventory, &saved).unwrap();
+                std::fs::create_dir(&inventory).unwrap();
+            })
+            .unwrap();
+            std::fs::remove_dir(&inventory).unwrap();
+            std::fs::rename(&saved, &inventory).unwrap();
+            assert_eq!(result["written"], 1);
+            assert_eq!(result["unprepared"], 0);
+            assert_eq!(result["inventory"], "unavailable");
+            return;
+        }
+        let dir = std::env::temp_dir().join(format!(
+            "astrograph-preparation-reset-{}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&dir).unwrap();
+        let result = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "prepare_index::tests::reset_between_batches_stops_and_accounts_for_pending_duplicates_and_tail", "--nocapture"])
+            .env(CHILD, &dir)
+            .env("ASTROGRAPH_NO_CACHE", "0")
+            .env("ASTROGRAPH_CACHE_DIR", dir.join("cache"))
+            .output().unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(
+            result.status.success(),
+            "{}\n{}",
+            String::from_utf8_lossy(&result.stdout),
+            String::from_utf8_lossy(&result.stderr)
+        );
+    }
+
+    #[test]
+    fn superseded_batch_counts_pending_rows_as_unprepared() {
+        let mut batch = Batch::default();
+        batch
+            .rows
+            .push(index::PreparedRow::new(blake3::hash(b"one"), &1).unwrap());
+        batch.duplicates = 2;
+        let mut counts = Counts::default();
+        assert!(batch.discard_if_superseded(true, &mut counts));
+        assert_eq!(
+            (counts.written, counts.reused, counts.unprepared),
+            (0, 0, 3)
+        );
+        assert!(batch.rows.is_empty());
+    }
 
     #[test]
     fn preparation_batch_bounds() {
