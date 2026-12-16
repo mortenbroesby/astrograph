@@ -71,7 +71,12 @@ pub(super) fn collect_import_spans(
     source: &str,
 ) -> Option<std::sync::Arc<[exclusions::ImportStatement]>> {
     let tree = crate::declarations::parse_javascript(source, dialect)?;
-    let root = tree.root_node();
+    checked_import_spans(tree.root_node())
+}
+
+pub(super) fn checked_import_spans(
+    root: tree_sitter::Node<'_>,
+) -> Option<std::sync::Arc<[exclusions::ImportStatement]>> {
     let mut statements = Vec::new();
     for statement in root.named_children(&mut root.walk()) {
         if statement.kind() != "import_statement" || analysis::token(statement, "type") {
