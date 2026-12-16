@@ -33,27 +33,37 @@ const CREATE_GENERATIONS: &str = "CREATE TABLE IF NOT EXISTS checkout_generation
      ) WITHOUT ROWID";
 
 pub(crate) fn generation(root: &Path) -> Option<Generation> {
-    let path = root.canonicalize().ok()?;
-    let Some(key) = inventory_key(&path) else {
-        return Some(Generation::default());
+    generation_with_root(root).0
+}
+
+pub(crate) fn generation_with_root(root: &Path) -> (Option<Generation>, Option<PreparedRoot>) {
+    let generation = |root: &Path| -> Option<(Generation, Option<PreparedRoot>)> {
+        let path = root.canonicalize().ok()?;
+        let Some(key) = inventory_key(&path) else {
+            return Some((Generation::default(), None));
+        };
+        if let Some(captured) = capture(&path) {
+            return generation_for(&captured).map(|generation| (generation, Some(captured)));
+        }
+        // A readable checkout can lack reliable Git or creation-time metadata.
+        // Shared reuse is safe only when this path has no prior scoped reset.
+        let Some(db) = index::read_checkout_inventory(&path).ok()? else {
+            return Some((Generation::default(), None));
+        };
+        let lookup = db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM checkout_generations WHERE root = ?)",
+            [key],
+            |row| row.get::<_, bool>(0),
+        );
+        match lookup {
+            Ok(false) => Some((Generation::default(), None)),
+            Err(_) if !has_generation_table(&db).ok()? => Some((Generation::default(), None)),
+            _ => None,
+        }
     };
-    if let Some(captured) = capture(&path) {
-        return generation_for(&captured);
-    }
-    // A readable checkout can lack reliable Git or creation-time metadata.
-    // Shared reuse is safe only when this path has no prior scoped reset.
-    let Some(db) = index::read_checkout_inventory(&path).ok()? else {
-        return Some(Generation::default());
-    };
-    let lookup = db.query_row(
-        "SELECT EXISTS(SELECT 1 FROM checkout_generations WHERE root = ?)",
-        [key],
-        |row| row.get::<_, bool>(0),
-    );
-    match lookup {
-        Ok(false) => Some(Generation::default()),
-        Err(_) if !has_generation_table(&db).ok()? => Some(Generation::default()),
-        _ => None,
+    match generation(root) {
+        Some((generation, captured)) => (Some(generation), captured),
+        None => (None, None),
     }
 }
 

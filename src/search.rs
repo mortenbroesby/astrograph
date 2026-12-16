@@ -187,34 +187,184 @@ struct WarmupBatch {
 }
 
 impl WarmupBatch {
-    fn flush(&mut self, write: &mut impl FnMut(&[crate::index::PreparedRow])) {
+    fn flush(&mut self, write: &mut impl FnMut(&[crate::index::PreparedRow]) -> bool) -> bool {
         if !self.rows.is_empty() {
-            write(&self.rows);
+            if !write(&self.rows) {
+                return false;
+            }
             self.rows.clear();
             self.bytes = 0;
         }
+        true
     }
 
     fn push(
         &mut self,
         row: crate::index::PreparedRow,
-        write: &mut impl FnMut(&[crate::index::PreparedRow]),
-    ) {
+        write: &mut impl FnMut(&[crate::index::PreparedRow]) -> bool,
+    ) -> bool {
         const LIMIT: usize = 512 * 1024;
-        if !self.rows.is_empty() && self.bytes + row.len() > LIMIT {
-            self.flush(write);
+        if !self.rows.is_empty() && self.bytes + row.len() > LIMIT && !self.flush(write) {
+            return false;
         }
         self.bytes += row.len();
         self.rows.push(row);
         if self.rows.len() == 16 || self.bytes >= LIMIT {
-            self.flush(write);
+            return self.flush(write);
+        }
+        true
+    }
+}
+
+fn run_warmup_entries<T>(
+    sources: impl IntoIterator<Item = T>,
+    superseded: &mut impl FnMut() -> bool,
+    mut process: impl FnMut(T, &mut dyn FnMut() -> bool) -> bool,
+) -> bool {
+    for (offset, entry) in sources.into_iter().enumerate() {
+        if offset % 16 == 0 && superseded() {
+            return false;
+        }
+        if !process(entry, superseded) {
+            return false;
         }
     }
+    true
 }
 
 #[cfg(test)]
 mod warmup_batch_tests {
     use super::*;
+
+    #[test]
+    fn reset_before_worker_write_and_sibling_control() {
+        const CHILD: &str = "ASTROGRAPH_TEST_WARMUP_RESET_CHILD";
+        if let Some(dir) = std::env::var_os(CHILD) {
+            let dir = PathBuf::from(dir);
+            let cache = dir.join("cache");
+            for lexical in [true, false] {
+                let root = dir.join(if lexical { "lexical" } else { "declarations" });
+                let sibling = dir.join(if lexical {
+                    "lexical-sibling"
+                } else {
+                    "declarations-sibling"
+                });
+                std::fs::create_dir(&root).unwrap();
+                std::fs::create_dir(&sibling).unwrap();
+                assert_eq!(
+                    crate::prepare_index::run(&root).unwrap()["inventory"],
+                    "recorded"
+                );
+                assert_eq!(
+                    crate::prepare_index::run(&sibling).unwrap()["inventory"],
+                    "recorded"
+                );
+                let file = cache.join(if lexical {
+                    "lexical-v1.sqlite3"
+                } else {
+                    "declarations-v1.sqlite3"
+                });
+                let table = if lexical { "passages" } else { "declarations" };
+                let count = || -> i64 {
+                    if !file.exists() {
+                        return 0;
+                    }
+                    let db = rusqlite::Connection::open(&file).unwrap();
+                    db.query_row(&format!("SELECT count(*) FROM {table}"), [], |row| {
+                        row.get(0)
+                    })
+                    .unwrap()
+                };
+                let make = || {
+                    let mut warmup = Warmup::default();
+                    assert!(warmup.capture_generation(&root).is_some());
+                    let source = "export function reset_example() { return 12345; }".to_owned();
+                    warmup.retain(source.len(), || {
+                        if lexical {
+                            PendingSource::Lexical(source)
+                        } else {
+                            PendingSource::Declaration {
+                                source,
+                                syntax: crate::declarations::Dialect::from_path(Path::new(
+                                    "example.ts",
+                                ))
+                                .unwrap(),
+                            }
+                        }
+                    });
+                    warmup
+                };
+                let before = count();
+                let mut obsolete = make();
+                assert_eq!(crate::repository_inventory::reset(&root)["status"], "reset");
+                obsolete.after_flush(&root);
+                obsolete.finish();
+                assert_eq!(count(), before, "obsolete worker wrote rows");
+                let mut current = make();
+                assert_eq!(
+                    crate::repository_inventory::reset(&sibling)["status"],
+                    "reset"
+                );
+                current.after_flush(&root);
+                current.finish();
+                assert_eq!(count(), before + 1, "sibling reset cancelled the worker");
+            }
+            return;
+        }
+        let dir =
+            std::env::temp_dir().join(format!("astrograph-warmup-reset-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let result = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "search::warmup_batch_tests::reset_before_worker_write_and_sibling_control",
+                "--nocapture",
+            ])
+            .env(CHILD, &dir)
+            .env("ASTROGRAPH_NO_CACHE", "0")
+            .env("ASTROGRAPH_CACHE_DIR", dir.join("cache"))
+            .output()
+            .unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(
+            result.status.success(),
+            "{}\n{}",
+            String::from_utf8_lossy(&result.stdout),
+            String::from_utf8_lossy(&result.stderr)
+        );
+    }
+
+    #[test]
+    fn lexical_refill_stops_at_next_group_and_before_first_write() {
+        use std::cell::Cell;
+        for (reset_after, expected) in [(0, 0), (1, 16), (16, 16), (17, 32), (100, 40)] {
+            let written = Cell::new(0);
+            let complete =
+                run_warmup_entries(0..40, &mut || written.get() >= reset_after, |_, _| {
+                    written.set(written.get() + 1);
+                    true
+                });
+            assert_eq!(written.get(), expected);
+            assert_eq!(complete, reset_after == 100);
+        }
+    }
+
+    #[test]
+    fn cancellation_discards_tail_and_overflow() {
+        let key = blake3::hash(b"row");
+        let row = |size| crate::index::PreparedRow::new(key, &"x".repeat(size)).unwrap();
+        let mut batch = WarmupBatch::default();
+        assert!(batch.push(row(4), &mut |_| true));
+        let mut attempts = 0;
+        assert!(!batch.push(row(512 * 1024), &mut |_| {
+            attempts += 1;
+            false
+        }));
+        assert_eq!(attempts, 1);
+        assert_eq!(batch.rows.len(), 1);
+        assert!(!batch.flush(&mut |_| false));
+        assert_eq!(batch.rows.len(), 1);
+    }
 
     #[test]
     fn groups_bound_rows_and_serialized_bytes() {
@@ -224,6 +374,7 @@ mod warmup_batch_tests {
         let mut groups = Vec::new();
         let mut record = |rows: &[crate::index::PreparedRow]| {
             groups.push((rows.len(), rows.iter().map(|r| r.len()).sum::<usize>()));
+            true
         };
         for _ in 0..17 {
             batch.push(row(2), &mut record);
@@ -258,6 +409,7 @@ pub(crate) struct Warmup {
     bytes: usize,
     worker: Option<std::thread::JoinHandle<()>>,
     generation: Option<crate::repository_inventory::Generation>,
+    captured_root: Option<crate::repository_inventory::PreparedRoot>,
 }
 
 impl Warmup {
@@ -266,7 +418,8 @@ impl Warmup {
         root: &Path,
     ) -> Option<crate::repository_inventory::Generation> {
         if self.sources.is_empty() {
-            self.generation = crate::repository_inventory::generation(root);
+            (self.generation, self.captured_root) =
+                crate::repository_inventory::generation_with_root(root);
         }
         self.generation
     }
@@ -294,10 +447,20 @@ impl Warmup {
         let Some(generation) = self.generation.take() else {
             return;
         };
+        let captured_root = self.captured_root.take();
         let root = root.to_owned();
         self.worker = std::thread::Builder::new()
             .name("index-warmup".into())
             .spawn(move || {
+                // Check before opening a writable index, which can create its schema.
+                let mut superseded = || {
+                    captured_root.as_ref().is_some_and(|captured| {
+                        crate::repository_inventory::superseded(captured, generation)
+                    })
+                };
+                if superseded() {
+                    return;
+                }
                 // Each flushed search has one mode and one bounded batch.
                 let _writer;
                 let index = match sources.first() {
@@ -319,7 +482,7 @@ impl Warmup {
                 let Some(mut index) = index else { return };
                 let mut batch = WarmupBatch::default();
                 let mut slept_ms = 0;
-                for entry in sources {
+                if !run_warmup_entries(sources, &mut superseded, |entry, superseded| {
                     let row = match entry {
                         PendingSource::Lexical(source) => {
                             let key = index.key(&source);
@@ -338,14 +501,27 @@ impl Warmup {
                             index.stage_warmup(&source, syntax)
                         }
                     };
-                    if let Some(row) = row {
-                        batch.push(row, &mut |rows| {
+                    if let Some(row) = row
+                        && !batch.push(row, &mut |rows| {
+                            if superseded() {
+                                return false;
+                            }
                             index.write_warmup_batch(rows, &mut slept_ms);
-                        });
+                            true
+                        })
+                    {
+                        return false;
                     }
+                    true
+                }) {
+                    return;
                 }
                 batch.flush(&mut |rows| {
+                    if superseded() {
+                        return false;
+                    }
                     index.write_warmup_batch(rows, &mut slept_ms);
+                    true
                 });
             })
             .ok();
