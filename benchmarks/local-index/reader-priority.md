@@ -91,3 +91,39 @@ With six clients and no preexisting readers, repeat six pairs using the individu
 In a separate six-pair diagnostic, observe the same processes with both Python's timed wait and macOS kqueue exit notifications. Seven of 72 timed waits including stderr ran more than 5 ms past the observed exit. The two closes over 30 ms measured 44.13 and 31.08 ms, with exit notifications at 25.39 and 11.53 ms respectively. Thread scheduling affects both observations. This cannot explain the earlier outlier conclusively or change its result. Separate exit and client-observed latency in future trials.
 
 These are cooperative clients using one trusted private directory per history. Sixteen is an experimental ceiling. Occupied pages exclude free pages and side files. Safe replacement, recovery of damaged metadata, total physical limits and visible deferral remain open.
+
+## Can extra readers share protection?
+
+**Reserve an update before admitting a reader.** When every private slot is in use, a shared record can protect additional readers. A single lifetime lock for the entire group keeps unrelated keys alive. Even with separate locks, more readers than update files can produce the same problem on a smaller scale. Keep automatic cleanup experimental.
+
+### Saturation protocol
+
+Repeat the [reader saturation trial](#what-happens-when-every-reader-slot-is-busy) at `3529a365` with **16** existing owners on the original Frontend Lab view. Each private release toggles between live fallback at capacity and its own alternative. Start three or six extra clients at a barrier. Keep the same roots, two lookups per client, six paired blocks, payload checks and resource limits. Charge extra client startup through last exit. Repeat the six-client control without prior owners. A maximum 30 ms observed close applies to the ordinary control. Report the saturated tail separately.
+
+The prototypes combine 4 KiB Bloom filters by setting every bit present in either input. A lock records whether a group still has live readers. Dated filters retain recent demand separately. All experiments use a trusted temporary directory, one cache location per process and prefilled declarations. The six-file limit below is a test parameter.
+
+| Prototype and release SHA-256 prefix | Three extra | Six extra | Ordinary six, paired change in elapsed time | Ordinary maximum close |
+|---|---:|---:|---:|---:|
+| Merge after lookup `05e110144292` | 64.88% | 68.04% | +0.15% | 20.76 ms |
+| Reserve before lookup `73003b3283e4` | 63.62% | 69.10% | −2.42% | 18.57 ms |
+| Separate lifetime locks `61268f46b433` | 64.84% | 67.87% | +0.23% | 17.59 ms |
+| Rewrite on first use `f5a456262e70` | 65.30% | 67.25% | +1.20% | 10.82 ms |
+
+The extra-client columns are median paired elapsed savings against each binary's own fallback. All eight comparisons won six of six pairs. Each prototype reused all 108 additional queries and preserved the required payloads. In the last release the paired savings were 691 and 1,352 ms. These comparisons do not rank the prototypes against one another. The highest observed close for six additional readers reached 40.99 ms with separate lifetime locks and 23.25 ms after the rewrite change. The latter's ordinary fallback control also had a 34.95 ms outlier. Retain the [timing caveat](#how-long-does-closing-take).
+
+### What breaks under contention?
+
+1. **Merge after lookup.** A synthetic lock prevented an eShop reader from saving its filter. The reader retained the shared gate until retry or exit. Three cleanup attempts stalled. A retry preserved its keys, but a normal exit without retry lost 185 keys under same-day pressure.
+2. **Reserve before lookup.** Try up to six update files without waiting. Holding one update lock no longer caused that loss. Holding all six forced live fallback. A refused Frontend Lab reader still held the group lock. On day 32 it lost 123 of its own keys and kept every key of an unrelated, closed eShop reader. Closing the refused reader before pressure allowed 128 eShop keys to be reclaimed. Immediate retry after releasing all six reservations parsed one path once and zero on a repeat. One overlapping cleanup attempt also deferred. The isolation probes allowed pending work to settle. They cannot promise immediate reuse.
+3. **Separate lifetime locks.** Acquire a lock only for a reserved file. Prefer an existing lease, then a vacant file, then a shared one. The refused reader now lost 110 keys and allowed 155 eShop keys to be reclaimed. An admitted reader kept all its keys while cleanup removed 185 eShop keys. Refill took multiple queries. In three histories a fresh eShop process still parsed 19–25 paths after two return queries. Another process against a copy of each resulting store reused all 567.
+4. **Replace stale ownership.** Hold the reader's first update lock and repeat the same lookup. It takes the now-vacant second file. An early return on unchanged keys left the previous owner's active filter byte-identical. Day-32 pressure reclaimed zero eShop keys. Always writing the filter when a reader first acquires an idle file restored reclamation of 185 keys while the active reader stayed warm.
+
+### Where does protection still fail?
+
+Repeat the lifecycle probes after the rewrite change. Two suspended readers kept all required keys while 17 closes removed 1,088 rows. Separate clean exits preserved both views through day two. Killing both readers and advancing to day 32 allowed 110 and 155 keys to be reclaimed.
+
+A synthetic update lock alone leaves the cleanup gate available. Stopping an actual process mid-request held both locks. A second reader answered from warm records, but three cleanup attempts deferred. Killing the stopped process let the next pass remove 64 rows. This distinguishes a suspended in-flight request from an idle session between requests.
+
+With six extra owners already using the six files, a seventh shared the first owner's file. Even after the seventh exited and the clock advanced to day 32, the first owner's lock kept the entire combined set live. Cleanup removed 1,088 other rows but no required eShop keys from that closed view. After the last owner left, one more close cleared all six active filters. This demonstrates release of the filters, without measuring subsequent physical reclamation.
+
+**Decision.** Keep reservation before use and fresh ownership checks for further experiments. Shared filters cannot release an individual reader's contribution while another owner remains. Reject them as a complete solution to saturation. A busy reader can still bypass the cache, an interrupted request can stall maintenance and returning clients can encounter repeated misses. These tests establish no production capacity, cross-store limit or power-loss guarantee.
