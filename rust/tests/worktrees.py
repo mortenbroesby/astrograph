@@ -173,6 +173,68 @@ class WorktreeSearchTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'invalid scoped source path'):
                 server.call('search_code', dict(path='note.txt', **args))
 
+    def test_reference_session_current(self):
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE="0")
+        original = "// café\r\nimport { bravo as use } from './core';\r\nuse();\r\n".encode()
+        redirect = original.replace(b'bravo', b'alpha')
+        for root in (self.left, self.right):
+            (root / 'core.ts').write_text('export function alpha() {}\nexport function bravo() {}\n')
+            (root / 'client.ts').write_bytes(original)
+            (root / 'second.ts').write_bytes(original)
+
+        def verify(server, root, name, paths, partial=False):
+            args = dict(repo=str(root), symbol_id=f'core.ts::{name}#function')
+            data = json.loads(server.result('find_references', args)['content'][0]['text'])
+            fresh = json.loads(subprocess.check_output(
+                [self.binary, 'find-references', 'core.ts', name, '--root', root], timeout=15))
+            self.assertEqual(data, fresh)
+            self.assertEqual(data['coverage'], 'partial' if partial else 'supported_subset')
+            sites = [row['site'] for row in data['references']]
+            self.assertEqual([site['path'] for site in sites], paths)
+            self.assertEqual(data['source']['path'], 'core.ts')
+            for span in [data['source'], *sites]:
+                raw = (root / span['path']).read_bytes()
+                text = f'function {name}() {{}}' if span['path'] == 'core.ts' else 'use'
+                start = raw.index(text.encode()) if span['path'] == 'core.ts' else raw.rindex(b'use()')
+                line = raw[:start].count(b'\n') + 1
+                self.assertEqual((span['start_byte'], span['end_byte'], span['excerpt']),
+                                 (start, start + len(text), text))
+                self.assertEqual((span['start_line'], span['end_line']), (line, line))
+
+        client = self.right / 'client.ts'
+        before = client.stat()
+        with Stdio(self.binary, self.left, env) as left, Stdio(self.binary, self.right, env) as right:
+            for server, root in ((left, self.left), (right, self.right)):
+                verify(server, root, 'alpha', [])
+                verify(server, root, 'alpha', [])
+                verify(server, root, 'bravo', ['client.ts', 'second.ts'])
+            client.write_bytes(redirect)
+            os.utime(client, ns=(before.st_atime_ns, before.st_mtime_ns))
+            self.assertEqual(client.stat().st_mtime_ns, before.st_mtime_ns)
+            verify(right, self.right, 'alpha', ['client.ts'])
+            verify(right, self.right, 'bravo', ['second.ts'])
+            verify(left, self.left, 'alpha', [])
+            client.write_bytes(b'import {')
+            verify(right, self.right, 'alpha', [], partial=True)
+            client.write_bytes(redirect)
+            verify(right, self.right, 'alpha', ['client.ts'])
+            config = self.right / 'tsconfig.json'
+            config.write_text('{')
+            verify(right, self.right, 'alpha', [], partial=True)
+            config.unlink()
+            verify(right, self.right, 'alpha', ['client.ts'])
+            client.write_bytes(original.replace(b'bravo', b'alias').replace(b'./core', b'./link'))
+            verify(right, self.right, 'alpha', [])
+            link = self.right / 'link.ts'
+            link.write_text("export { alpha as alias } from './core';")
+            verify(right, self.right, 'alpha', ['client.ts'])
+            link.write_text("export { bravo as alias } from './core';")
+            verify(right, self.right, 'alpha', [])
+            verify(right, self.right, 'bravo', ['client.ts', 'second.ts'])
+        for disabled in ('0', '1'):
+            with Stdio(self.binary, self.right, dict(env, ASTROGRAPH_NO_CACHE=disabled)) as restarted:
+                verify(restarted, self.right, 'bravo', ['client.ts', 'second.ts'])
+
     def test_impact_session_current(self):
         env = dict(os.environ, ASTROGRAPH_NO_CACHE="0")
         original = "// café\r\nimport { run } from './west';\r\nexport function start() { run(); }\r\n".encode()

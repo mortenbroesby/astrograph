@@ -1,3 +1,4 @@
+use super::exclusions::{Probe, Session};
 use super::reexports::Hops;
 use super::structure::{Demand, Facts};
 use super::{
@@ -200,6 +201,7 @@ struct SourceFile<'a> {
     reference_name: Option<&'a str>,
     hops: Option<&'a Hops>,
     imports: ImportMode,
+    consulted_resolution: bool,
 }
 
 struct ImportBindings<'a, 'tree, 'src> {
@@ -210,7 +212,7 @@ struct ImportBindings<'a, 'tree, 'src> {
 
 fn add_import(
     node: Node<'_>,
-    file: &SourceFile<'_>,
+    file: &mut SourceFile<'_>,
     output: Option<ImportBindings<'_, '_, '_>>,
     budget: &mut ScanBudget,
 ) -> Result<bool, &'static str> {
@@ -257,6 +259,8 @@ fn add_import(
     if named.is_empty() {
         return Ok(false);
     }
+    // A configuration or resolver decision depends on more than these bytes.
+    file.consulted_resolution = true;
     let mut snapshot_package = None;
     let (destination, package) = if file.imports == ImportMode::Snapshot {
         // Resolve package placement only if the selected entry calls this binding.
@@ -573,12 +577,45 @@ pub(super) fn analyze(
     demand: Demand<'_>,
     imports: ImportMode,
 ) -> Result<Option<File>, &'static str> {
+    scan(root, path, paths, source, budget, (demand, imports), None)
+}
+
+pub(super) fn scan(
+    root: &Path,
+    path: &Path,
+    paths: &[PathBuf],
+    source: String,
+    budget: &mut ScanBudget,
+    (demand, imports): (Demand<'_>, ImportMode),
+    session: Option<&mut Session>,
+) -> Result<Option<File>, &'static str> {
     let reference_selection = match demand {
         Demand::References(path, name, hops) => Some((path, name, hops)),
         _ => None,
     };
     let Some(dialect) = Dialect::from_path(path) else {
         return Ok(None);
+    };
+    let admission = match (session, reference_selection) {
+        (Some(cache), Some((target, name, hops)))
+            if target != path && hops.is_empty() && imports == ImportMode::Live =>
+        {
+            match cache.probe(dialect, &source, name, budget) {
+                Probe::Hit(unresolved_imports) => {
+                    return Ok(Some(File {
+                        deferred: false,
+                        source,
+                        functions: Vec::new(),
+                        edges: Vec::new(),
+                        references: Vec::new(),
+                        unresolved_imports,
+                    }));
+                }
+                Probe::Miss(slot) => Some(slot),
+                Probe::Bypass => None,
+            }
+        }
+        _ => None,
     };
     let Some(tree) = declarations::parse_javascript(&source, dialect) else {
         return Ok(None);
@@ -601,7 +638,8 @@ pub(super) fn analyze(
             HashSet::new()
         };
     let mut unresolved_imports = usize::from(!conflicts.is_empty());
-    let source_file = SourceFile {
+    let mut source_file = SourceFile {
+        consulted_resolution: false,
         root,
         path,
         eligible: paths,
@@ -616,11 +654,16 @@ pub(super) fn analyze(
             budget.visit(tree_nodes.len())?;
             for &node in &tree_nodes {
                 if node.kind() == "import_statement"
-                    && !add_import(node, &source_file, None, budget)?
+                    && !add_import(node, &mut source_file, None, budget)?
                 {
                     unresolved_imports += 1;
                 }
             }
+        }
+        if let Some(slot) = admission
+            && !source_file.consulted_resolution
+        {
+            slot.finish(budget, unresolved_imports, &source, &tree_nodes);
         }
         return Ok(Some(File {
             deferred: false,
@@ -697,7 +740,7 @@ pub(super) fn analyze(
         if node.kind() == "import_statement"
             && !add_import(
                 node,
-                &source_file,
+                &mut source_file,
                 Some(ImportBindings {
                     index: &index,
                     written: &written,
@@ -811,6 +854,13 @@ pub(super) fn analyze(
                 break;
             }
         }
+    }
+    if let Some(slot) = admission
+        && !root_node.has_error()
+        && !source_file.consulted_resolution
+        && references.is_empty()
+    {
+        slot.finish(budget, unresolved_imports, &source, &tree_nodes);
     }
     Ok(Some(File {
         deferred: false,

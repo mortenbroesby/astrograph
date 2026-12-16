@@ -301,6 +301,7 @@ fn analyze(
 }
 
 mod analysis;
+pub(crate) mod exclusions;
 mod reexports;
 mod structure;
 use structure::Demand;
@@ -329,16 +330,15 @@ fn repository_matches(root: &Path, repo: &str) -> bool {
 }
 
 pub(crate) fn lookup(root: &Path, args: &Value) -> Result<Value, String> {
-    lookup_mode(root, args, false)
+    lookup_mode_with_budget(root, args, ScanBudget::new(), false, None)
 }
 
-pub(crate) fn reference_lookup(root: &Path, args: &Value) -> Result<Value, String> {
-    lookup_mode(root, args, true)
-}
-
-fn lookup_mode(root: &Path, args: &Value, references: bool) -> Result<Value, String> {
-    let budget = ScanBudget::new();
-    lookup_mode_with_budget(root, args, budget, references)
+pub(crate) fn reference_lookup(
+    root: &Path,
+    args: &Value,
+    session: Option<&mut exclusions::Session>,
+) -> Result<Value, String> {
+    lookup_mode_with_budget(root, args, ScanBudget::new(), true, session)
 }
 
 impl ScanBudget {
@@ -362,7 +362,7 @@ impl ScanBudget {
 
 #[cfg(test)]
 fn lookup_with_budget(root: &Path, args: &Value, budget: ScanBudget) -> Result<Value, String> {
-    lookup_mode_with_budget(root, args, budget, false)
+    lookup_mode_with_budget(root, args, budget, false, None)
 }
 
 fn exact_selection(suffix: &str) -> Option<(Span, &str)> {
@@ -409,6 +409,7 @@ fn lookup_mode_with_budget(
     args: &Value,
     mut budget: ScanBudget,
     references: bool,
+    mut session: Option<&mut exclusions::Session>,
 ) -> Result<Value, String> {
     let fail = |message: &str| Err(message.to_owned());
     let Some(object) = args.as_object() else {
@@ -543,14 +544,14 @@ fn lookup_mode_with_budget(
         } else {
             Demand::Destination
         };
-        match analysis::analyze(
+        match analysis::scan(
             root,
             path,
             &paths,
             source,
             &mut budget,
-            demand,
-            analysis::ImportMode::Live,
+            (demand, analysis::ImportMode::Live),
+            session.as_deref_mut(),
         ) {
             Ok(Some(file)) => {
                 if references && path == target_path {
@@ -1089,7 +1090,7 @@ mod tests {
                 visits: Some(1050),
                 ..ScanBudget::new()
             };
-            let result = lookup_mode_with_budget(&root, &target, budget, references)?;
+            let result = lookup_mode_with_budget(&root, &target, budget, references, None)?;
             assert_eq!(result["coverage"], "supported_subset", "{result}");
             assert_eq!(result[count], 1);
         }
