@@ -4125,6 +4125,39 @@ with open(sys.argv[1], 'w') as lock:
         self.assertEqual(rows[previous_key], (previous_payload, previous_checksum))
         self.assertEqual(len(rows), 2)
 
+    def test_declaration_warmup_refill(self):
+        cache = self.left.with_name("refill-cache")
+        cache.mkdir()
+        path = self.left / "item.ts"
+        original = b"function price() { return 1 }"
+        sibling = original.replace(b"1", b"3")
+        path.write_bytes(original)
+        (self.right / path.name).write_bytes(sibling)
+        args = dict(mode="declarations")
+        control = search_results(self.binary, self.left, "price", [5], cache=cache, **args)
+        db = cache / "declarations-v1.sqlite3"
+        with sqlite3.connect(db) as conn:
+            conn.execute("DELETE FROM declarations")
+        with sqlite3.connect(db) as reader:
+            reader.execute("BEGIN")
+            reader.execute("SELECT * FROM declarations").fetchall()
+            self.assertEqual(search_results(self.binary, self.left, "price", [5], cache=cache, **args), control)
+            self.assertEqual(reader.execute("SELECT count(*) FROM declarations").fetchone()[0], 0)
+        with sqlite3.connect(db) as conn:
+            self.assertEqual(conn.execute("SELECT count(*) FROM declarations").fetchone()[0], 0)
+        self.assertEqual(search_results(self.binary, self.left, "price", [5], cache=cache, **args), control)
+        with sqlite3.connect(db) as conn:
+            self.assertGreater(conn.execute("SELECT count(*) FROM declarations").fetchone()[0], 0)
+        self.assertEqual(search_results(self.binary, self.left, "price", [5], cache=cache, **args), control)
+        stamp = path.stat()
+        edited = original.replace(b"1", b"2")
+        path.write_bytes(edited)
+        os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+        self.assert_indexed_scan(self.left, cache, {path.name: edited})
+        self.assert_indexed_scan(self.right, cache, {path.name: sibling})
+        self.assertEqual(search_results(self.binary, self.left, "price", [5], **args),
+                         search_results(self.binary, self.left, "price", [5], cache=cache, **args))
+
     def test_incremental_declarations_in_concurrent_worktrees(self):
         cache = self.left.with_name("cache")
         cache.mkdir()

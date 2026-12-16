@@ -181,6 +181,73 @@ pub(crate) enum PendingSource {
 }
 
 #[derive(Default)]
+struct WarmupBatch {
+    rows: Vec<crate::index::PreparedRow>,
+    bytes: usize,
+}
+
+impl WarmupBatch {
+    fn flush(&mut self, write: &mut impl FnMut(&[crate::index::PreparedRow])) {
+        if !self.rows.is_empty() {
+            write(&self.rows);
+            self.rows.clear();
+            self.bytes = 0;
+        }
+    }
+
+    fn push(
+        &mut self,
+        row: crate::index::PreparedRow,
+        write: &mut impl FnMut(&[crate::index::PreparedRow]),
+    ) {
+        const LIMIT: usize = 512 * 1024;
+        if !self.rows.is_empty() && self.bytes + row.len() > LIMIT {
+            self.flush(write);
+        }
+        self.bytes += row.len();
+        self.rows.push(row);
+        if self.rows.len() == 16 || self.bytes >= LIMIT {
+            self.flush(write);
+        }
+    }
+}
+
+#[cfg(test)]
+mod warmup_batch_tests {
+    use super::*;
+
+    #[test]
+    fn groups_bound_rows_and_serialized_bytes() {
+        let key = blake3::hash(b"duplicate");
+        let row = |size: usize| crate::index::PreparedRow::new(key, &"x".repeat(size - 2)).unwrap();
+        let mut batch = WarmupBatch::default();
+        let mut groups = Vec::new();
+        let mut record = |rows: &[crate::index::PreparedRow]| {
+            groups.push((rows.len(), rows.iter().map(|r| r.len()).sum::<usize>()));
+        };
+        for _ in 0..17 {
+            batch.push(row(2), &mut record);
+        }
+        batch.flush(&mut record);
+        batch.push(row(512 * 1024 - 2), &mut record);
+        batch.push(row(2), &mut record);
+        batch.push(row(512 * 1024 + 1), &mut record);
+        batch.push(row(3), &mut record);
+        batch.flush(&mut record);
+        assert_eq!(
+            groups,
+            vec![
+                (16, 32),
+                (1, 2),
+                (2, 512 * 1024),
+                (1, 512 * 1024 + 1),
+                (1, 3)
+            ]
+        );
+    }
+}
+
+#[derive(Default)]
 pub(crate) struct Warmup {
     sources: Vec<PendingSource>,
     bytes: usize,
@@ -244,25 +311,37 @@ impl Warmup {
                     }
                     None => return,
                 };
-                let Some(index) = index else { return };
+                let Some(mut index) = index else { return };
+                let mut batch = WarmupBatch::default();
+                let mut slept_ms = 0;
                 for entry in sources {
-                    match entry {
+                    let row = match entry {
                         PendingSource::Lexical(source) => {
                             let key = index.key(&source);
                             index.write(&key, &FilePostings::build(&source));
+                            None
                         }
                         PendingSource::Extracted {
                             source,
                             syntax,
                             records,
-                        } => {
-                            index.write(&index.declaration_key(syntax, &source), &records);
-                        }
+                        } => crate::index::PreparedRow::new(
+                            index.declaration_key(syntax, &source),
+                            &records,
+                        ),
                         PendingSource::Declaration { source, syntax } => {
-                            crate::declarations::populate(&index, &source, syntax);
+                            index.stage_warmup(&source, syntax)
                         }
+                    };
+                    if let Some(row) = row {
+                        batch.push(row, &mut |rows| {
+                            index.write_warmup_batch(rows, &mut slept_ms);
+                        });
                     }
                 }
+                batch.flush(&mut |rows| {
+                    index.write_warmup_batch(rows, &mut slept_ms);
+                });
             })
             .ok();
     }
