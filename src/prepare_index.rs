@@ -2,6 +2,7 @@ use crate::{declarations, index, repository_inventory, search, walker};
 use serde_json::json;
 use std::path::Path;
 
+const MAX_PAYLOAD: usize = 512 * 1024;
 const MAX_ENTRIES: usize = 4096;
 const MAX_BYTES: usize = 8 * 1024 * 1024;
 
@@ -26,7 +27,7 @@ pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
         let db = index::Index::declarations(root, true, generation)?;
         Some((captured, generation, db))
     };
-    let Some((captured, generation, db)) = setup() else {
+    let Some((captured, generation, mut db)) = setup() else {
         return Ok(
             json!({"status":"unavailable","source_coverage":"partial","reason":"checkout or cache scope unavailable","reused":0,"written":0,"unprepared":0}),
         );
@@ -49,17 +50,24 @@ pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
             continue;
         }
         bytes += source.len();
-        match declarations::prepare_record(&db, &source, syntax, &batch.rows) {
-            declarations::PrepareRecord::Reused => counts.reused += 1,
-            declarations::PrepareRecord::Duplicate => batch.duplicates += 1,
-            declarations::PrepareRecord::Pending(row) => {
-                if should_flush(batch.rows.len(), batch.bytes, row.len()) {
+        let key = db.declaration_key(syntax, &source);
+        if batch.rows.iter().any(|row| row.key == key) {
+            batch.duplicates += 1;
+            continue;
+        }
+        match db.stage_declaration(&source, syntax) {
+            Ok(None) => counts.reused += 1,
+            Ok(Some(row)) => {
+                if batch.would_overflow(row.len()) {
                     batch.flush(&db, &mut counts);
                 }
                 batch.bytes += row.len();
                 batch.rows.push(row);
+                if batch.full() {
+                    batch.flush(&db, &mut counts);
+                }
             }
-            declarations::PrepareRecord::Unprepared => counts.unprepared += 1,
+            Err(()) => counts.unprepared += 1,
         }
     }
     batch.flush(&db, &mut counts);
@@ -105,6 +113,14 @@ struct Batch {
 }
 
 impl Batch {
+    fn would_overflow(&self, next: usize) -> bool {
+        !self.rows.is_empty() && self.bytes + next > MAX_PAYLOAD
+    }
+
+    fn full(&self) -> bool {
+        self.rows.len() >= 16 || self.bytes >= MAX_PAYLOAD
+    }
+
     fn flush(&mut self, db: &index::Index, counts: &mut Counts) {
         if self.rows.is_empty() {
             return;
@@ -121,21 +137,29 @@ impl Batch {
     }
 }
 
-fn should_flush(count: usize, bytes: usize, next: usize) -> bool {
-    count > 0 && (count >= 16 || bytes.saturating_add(next) > 512 * 1024)
-}
-
 #[cfg(test)]
 mod tests {
-    use super::should_flush;
+    use super::*;
 
     #[test]
     fn preparation_batch_bounds() {
-        assert!(!should_flush(15, 0, 1));
-        assert!(should_flush(16, 0, 1));
-        assert!(!should_flush(1, 512 * 1024 - 1, 1));
-        assert!(should_flush(1, 512 * 1024, 1));
-        assert!(!should_flush(0, 0, 512 * 1024 + 1));
-        assert!(should_flush(1, 512 * 1024 + 1, 1));
+        let mut batch = Batch::default();
+        for n in 0..16 {
+            assert!(!batch.full());
+            batch
+                .rows
+                .push(index::PreparedRow::new(blake3::hash(&[n]), &n).unwrap());
+        }
+        assert!(batch.full());
+        batch.rows.truncate(1);
+        batch.bytes = MAX_PAYLOAD - 1;
+        assert!(!batch.would_overflow(1));
+        assert!(batch.would_overflow(2));
+        assert!(!batch.full());
+        batch.bytes += 1;
+        assert!(batch.full());
+        batch.bytes += 1;
+        assert!(batch.full());
+        assert!(!Batch::default().would_overflow(MAX_PAYLOAD + 1));
     }
 }

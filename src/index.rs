@@ -218,6 +218,7 @@ pub(crate) struct Index {
     db: Connection,
     namespace: blake3::Hasher,
     lexical: bool,
+    staged: Option<std::cell::Cell<Option<PreparedRow>>>,
 }
 
 impl Index {
@@ -275,6 +276,7 @@ impl Index {
             db,
             namespace,
             lexical,
+            staged: None,
         })
     }
 
@@ -315,8 +317,35 @@ impl Index {
     }
 
     pub(crate) fn write<T: Serialize>(&self, key: &blake3::Hash, records: &T) {
-        if let Some(row) = PreparedRow::new(*key, records) {
-            self.insert(&self.db, &row);
+        self.write_checked(key, records);
+    }
+
+    pub(crate) fn write_checked<T: Serialize>(&self, key: &blake3::Hash, records: &T) -> bool {
+        let Some(row) = PreparedRow::new(*key, records) else {
+            return false;
+        };
+        if let Some(slot) = &self.staged {
+            slot.set(Some(row));
+            return true;
+        }
+        self.insert(&self.db, &row)
+    }
+
+    // The extractor is part of the cache fingerprint. Capture its single write
+    // for the batch without changing extraction or opening a transaction here.
+    pub(crate) fn stage_declaration(
+        &mut self,
+        source: &str,
+        syntax: crate::declarations::Dialect,
+    ) -> Result<Option<PreparedRow>, ()> {
+        use crate::declarations::{PrepareRecord, prepare_record};
+        self.staged = Some(std::cell::Cell::new(None));
+        let result = prepare_record(self, source, syntax);
+        let row = self.staged.take().and_then(std::cell::Cell::into_inner);
+        match (result, row) {
+            (PrepareRecord::Written, Some(row)) => Ok(Some(row)),
+            (PrepareRecord::Reused, None) => Ok(None),
+            _ => Err(()),
         }
     }
 
@@ -351,6 +380,7 @@ mod preparation_batch_tests {
             db,
             namespace: blake3::Hasher::new(),
             lexical: false,
+            staged: None,
         };
         let key = |n: u8| blake3::hash(&[n]);
         let row = |n| PreparedRow::new(key(n), &n).unwrap();

@@ -246,8 +246,7 @@ pub(crate) fn populate(index: &crate::index::Index, source: &str, syntax: Dialec
 
 pub(crate) enum PrepareRecord {
     Reused,
-    Pending(crate::index::PreparedRow),
-    Duplicate,
+    Written,
     Unprepared,
 }
 
@@ -255,21 +254,18 @@ pub(crate) fn prepare_record(
     index: &crate::index::Index,
     source: &str,
     syntax: Dialect,
-    pending: &[crate::index::PreparedRow],
 ) -> PrepareRecord {
     if provider::ready(syntax).is_err() {
         return PrepareRecord::Unprepared;
     }
     let key = index.declaration_key(syntax, source);
-    if pending.iter().any(|row| row.key == key) {
-        return PrepareRecord::Duplicate;
-    }
     match index.read::<Declarations>(&key) {
         Some(Some(_)) => PrepareRecord::Reused,
         Some(None) => PrepareRecord::Unprepared,
-        None => extract_source(source, syntax, true)
-            .and_then(|records| crate::index::PreparedRow::new(key, &records))
-            .map_or(PrepareRecord::Unprepared, PrepareRecord::Pending),
+        None => match extract_source(source, syntax, true) {
+            Some(records) if index.write_checked(&key, &records) => PrepareRecord::Written,
+            _ => PrepareRecord::Unprepared,
+        },
     }
 }
 
