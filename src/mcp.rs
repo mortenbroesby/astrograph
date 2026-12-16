@@ -10,6 +10,7 @@ use std::{
 #[derive(Default)]
 struct Session {
     references: crate::call_hierarchy::exclusions::Session,
+    methods: crate::compiler_references::MethodSession,
     impact: crate::call_hierarchy::verified_call_path::call_impact::Session,
     store: selection::Store,
     warmup: search::Warmup,
@@ -66,6 +67,7 @@ impl Session {
                 args,
                 true,
                 crate::index::enabled().then_some(&mut self.references),
+                crate::index::enabled().then_some(&mut self.methods),
             )
             .map_err(|message| ErrorData::invalid_params(message, None))?,
             "find_module_importers" => crate::module_importers::lookup(root, args, true)
