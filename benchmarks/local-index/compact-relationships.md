@@ -36,7 +36,7 @@ Run six blocks in order LBM, BML, MLB, MBL, BLM, LMB. Each letter starts a fresh
 
 M won all six blocks against both controls. Within pairs it saved a median 2,444 ms (23.33%) against L and 2,441 ms (23.37%) against B. Peak RSS grew 6.52% against L. First answers split 3/6 with 0.41% median savings. The next nine saved 26.11%. All 180 answers matched corresponding reply hashes and decoded baseline results. Coverage stayed partial with the same three named caller sites. There was no recall gain.
 
-Ordinary and experimental SHA-256 respectively:
+The ordinary and experimental SHA-256 hashes follow in that order.
 
 ```text
 c2b3a6dfecf5f6e615c103bc27cde30c18fc2305d54bfc65afa9551f99077098
@@ -56,4 +56,35 @@ Run three persistent clients, then six, evenly distributed over three linked che
 
 All 54 replies matched the 36 live controls. The edited or broken importer lost its caller, and the unchanged sibling retained its original result. Separate probes covered cold restart, identical importer and barrel bytes with different local providers, redirects, addition, deletion and restoration. A focused sweep compared remaining budgets 0–99 against the live walker. The impact pressure suite also passed.
 
-Six cold clients still performed 1,962 extractions. Next test a pinned immutable set of records against independent sessions, charging creation, loading, verification and private edits. Keep current membership and resolved edges local. The rounds do not cover mutation during a query, interrupted publication or reader-safe cleanup. This JavaScript and TypeScript result cannot satisfy the [.NET and shared storage gates](../../engineering/backlog/174.md#retrieval-roadmap) or held-out qualification.
+Six cold clients still performed 1,962 extractions. This motivates testing transfer between processes. Keep current membership and resolved edges local. The rounds do not cover mutation during a query, interrupted publication or reader-safe cleanup. This JavaScript and TypeScript result cannot satisfy the [.NET and shared storage gates](../../engineering/backlog/174.md#retrieval-roadmap) or held-out qualification.
+
+## Can new agents inherit the first agent's work?
+
+Test a private transfer on the same export with one experimental binary across all three routes. A producer serializes valid records in key order as JSON, writes a new file and syncs it before answering. The harness delivers a BLAKE3 digest separately to each follower, which checks at most 1 MiB plus one overflow byte before decoding. This assumes a trusted producer and pin. It cannot establish trust in an arbitrary local cache.
+
+The 202,052-byte snapshot supplied 327 records to every new reader. Missing, truncated, oversized and valid JSON with one record removed all caused live reconstruction of 327 records with the same answer. Repeat the six rounds above with a separate seed before each group. Each client reads the same snapshot independently. No private changes flow back to the file.
+
+For timing, ask each agent for playbackHint once. Place one or two agents in each linked checkout. Include the producer among the measured agents. Compare three launch orders.
+
+- **A** starts all agents concurrently from empty memory.
+- **B** waits for one agent to finish, then starts the rest concurrently from empty memory.
+- **C** uses B's order with snapshot transfer.
+
+Use ABC, BCA, CAB, CBA, BAC, ACB for each group size, alternating group size order. Measure elapsed time from dispatch to last exit including setup, transfer and answer checks, summed server CPU and the largest individual peak RSS. Exclude fixture and driver setup. Apply the ten-query timing thresholds separately per group size against B for staggered reuse and against A for requiring a wait.
+
+| Agents | Route | Median elapsed (s) | Median summed CPU (s) | Median maximum RSS (bytes) |
+| ---: | --- | ---: | ---: | ---: |
+| 3 | A | 1.794 | 4.56 | 19,161,088 |
+| 3 | B | 2.467 | 3.61 | 19,197,952 |
+| 3 | C | 2.125 | 2.98 | 19,331,072 |
+| 6 | A | 3.082 | 10.20 | 19,138,560 |
+| 6 | B | 3.762 | 9.58 | 19,230,720 |
+| 6 | C | 3.016 | 7.35 | 19,361,792 |
+
+All 162 timed replies shared one raw hash and matched the decoded baseline. The separate inherited histories matched all 54 answers against 36 fresh controls. Every reader started with zero extractions. Only clients seeing new valid bytes extracted a record. The altered checkout reused the original on revert.
+
+**Reject a mandatory wait.** Compared with A, C cost a paired median 353 ms (20.35%) at three agents and saved only 18 ms (0.59%) at six, winning one and four blocks respectively. Summed CPU fell by 35% and 28%, which did not translate into the required latency benefit.
+
+**Keep testing opportunistic reuse.** Compared with B, C won all six blocks at each size. At three it saved 337 ms (13.76%), below the 15% floor. At six it saved 694 ms (18.72%) with 0.75% paired peak RSS growth, passing this staggered case. Test reading a ready snapshot with live fallback on a miss. The timed groups were clean. Edits were correctness checks only. This experiment does not measure asynchronous publication, maintenance or daemon overhead.
+
+Transfer binary SHA-256 `f22afca55de04a56d634c65d337c82f03af5837fd414502092c31d0d69091b36`.

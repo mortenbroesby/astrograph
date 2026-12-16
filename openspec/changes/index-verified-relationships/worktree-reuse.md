@@ -2,7 +2,7 @@
 
 **Recommendation for stories 1 and 2.** Share immutable syntax by content. Build each checkout's view from current paths and bytes. Try collecting facts while a parse is already in memory, then use the existing writer after the response. Measure whether an independent background service still buys enough to justify operating it.
 
-The [compact record experiment](../../../benchmarks/local-index/compact-relationships.md) saved 23% over ten impact queries in one process. Six cold clients still extracted identical records independently. Measure the cost of sharing a pinned base next.
+The [compact record experiment](../../../benchmarks/local-index/compact-relationships.md) saved 23% over ten impact queries in one process. Six cold clients still extracted identical records independently. A pinned base helped six staggered agents. For simultaneous starts, let readers proceed immediately on a miss.
 
 ## What already runs
 
