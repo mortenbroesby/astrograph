@@ -255,3 +255,32 @@ All 288 staggered and 144 simultaneous responses matched the ordinary controls b
 | Staggered series including control | `fe14a3b34e98215297702408a5d1db6d6a6ad466184e27de5898b7edabea5b38` |
 | Additional controls | `15af71570cdb97674706045b0556075be3943ea06296f818c9c6c75a2d6530e3` |
 | Concurrent restart series | `8f3ee55b27a3d1b431a40e64915798c5bb984df8810a266526ea66339abb0d3f` |
+
+## Can one verified method span survive a repeat question?
+
+**Trial a single session-local span for prepared C# references. Keep the existing checkout walker.** In private releases on `83543ef1`, the combined change saved 21% on each eShop root. Only about 6% came from avoiding repeated syntax extraction relative to the input optimization alone. This does not qualify shared storage under [R5](../../engineering/backlog/174.md#retrieval-roadmap).
+
+Use the [prepared compiler reference protocol](#what-can-an-existing-preparation-save) with the same two independent receipts, source controls and Intel Mac. Compare each variant against the public [#832](https://github.com/mortenbroesby/astrograph/pull/832) release A and independently against a same-revision rebuild H of the [membership trial](#is-checking-manifest-membership-the-expensive-part). H reuses the initial path metadata, caps initial allocation at 32 KiB and uses a hash map for manifest membership. Keep the pre-open type check, descriptor validation, live digests and final stamps in every build.
+
+- W replaces H’s walker with a stack of indexes into the captured directory stamps. Recheck each directory before listing it. Against A it saved 15.85% on the original and 14.91% on the edited root. Against H it lost 1.60% and 0.05% with one and two wins. Reject W. In a separate instrumented W build, file reads including open and descriptor checks took about 30% of lookup time, initial entry stamps 12–13%, final stamps 10–11% and Tree-sitter parsing 5%. All 22 profiled answers matched W and A.
+- M keeps H’s walker. Only for cache-enabled MCP requests, remember one successful unique declaration range under a BLAKE3 digest of dialect, length-delimited method name and verified current source bytes. Repeat all compiler binding, coverage and source checks. Keep CLI lookups live.
+
+Require the original 15%, 20 ms, five wins and memory limits against A. For the added change require positive paired median savings and at least five wins against H per root. Apply the full margin separately against H before attributing a material gain to syntax reuse alone. Six paid pairs per cell include startup and exit, excluding production of the existing compiler receipts.
+
+| Ten requests | Median baseline / M | Paired median saving | Wins |
+| --- | ---: | ---: | ---: |
+| A, original | 1,238 / 976 ms | 21.41% · 265 ms | 6/6 |
+| A, edited | 1,179 / 930 ms | 21.14% · 249 ms | 6/6 |
+| H, original | 1,037 / 981 ms | 5.93% · 61 ms | 6/6 |
+| H, edited | 989 / 925 ms | 6.21% · 61 ms | 6/6 |
+
+For two simultaneous readers, one per checkout, M saved 16.33% against A with five wins. Three and six clients saved 18.12% and 17.79% with six wins each. Peak child RSS stayed below 27 MiB for M. Each of W and M matched all 438 paid responses across both single-client comparisons and the three concurrency levels. Ten additional Frontend Lab `slideDelta` reference replies per variant matched A. This is a correctness control only.
+
+On disposable copies M matched A across 18 input and artifact cases and nine more membership checks including the 16,000-entry boundary. Pausing an instrumented M before and after the read preserved both unchanged controls and withheld all ten changed results. A separate ten-request session alternated method names, damaged the artifact, changed source with restored time, updated the manifest digest for a renamed or duplicate method and restored the original. The synthetic manifest edits test refusal only. The ordinary, M, traced and cache-disabled traced runs returned identical answers. The enabled trace saw five misses and three hits. Two requests stopped before syntax lookup. With caching disabled all eight eligible requests bypassed reuse.
+
+| Release | SHA-256 |
+| --- | --- |
+| A | `ea089f2d164db06098193b863ef31a0502f36810743d71ddb86749d7850ee9dd` |
+| H | `3fd34d454098c49f7ec191f13e2f570ec0707d2cb34df533b93e593395293f74` |
+| W | `fc0635cf0103f2bcc55f0b7cb73da19b40a3f602acc2992eb8bb3bed3e803e53` |
+| M | `02d80143c15522e907ee785fb7b0f9514406eff14aaee8c5b20ede9d8387b70b` |
