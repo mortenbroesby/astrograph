@@ -310,11 +310,11 @@ impl Index {
     }
 
     pub(crate) fn write_preparation_batch(&self, rows: &[PreparedRow], sleep_ms: &mut u64) -> bool {
-        self.write_batch(rows, sleep_ms, 32, 512)
+        self.write_batch(rows, sleep_ms, 32, 512, false)
     }
 
     pub(crate) fn write_warmup_batch(&self, rows: &[PreparedRow], sleep_ms: &mut u64) -> bool {
-        self.write_batch(rows, sleep_ms, 1, 8)
+        self.write_batch(rows, sleep_ms, 1, 8, true)
     }
 
     fn write_batch(
@@ -323,8 +323,9 @@ impl Index {
         sleep_ms: &mut u64,
         retries: u32,
         limit: u64,
+        yield_when_exhausted: bool,
     ) -> bool {
-        retry_busy(retries, sleep_ms, limit, || {
+        retry_busy_policy(retries, sleep_ms, limit, yield_when_exhausted, || {
             let Ok(tx) = self.db.unchecked_transaction() else {
                 return Ok(false);
             };
@@ -405,6 +406,16 @@ pub(crate) fn retry_busy(
     retries: u32,
     slept_ms: &mut u64,
     limit_ms: u64,
+    operation: impl FnMut() -> rusqlite::Result<bool>,
+) -> bool {
+    retry_busy_policy(retries, slept_ms, limit_ms, false, operation)
+}
+
+fn retry_busy_policy(
+    retries: u32,
+    slept_ms: &mut u64,
+    limit_ms: u64,
+    yield_when_exhausted: bool,
     mut operation: impl FnMut() -> rusqlite::Result<bool>,
 ) -> bool {
     for attempt in 0..=retries {
@@ -413,11 +424,15 @@ pub(crate) fn retry_busy(
             Err(error)
                 if error.sqlite_error_code() == Some(rusqlite::ErrorCode::DatabaseBusy)
                     && attempt < retries
-                    && *slept_ms < limit_ms =>
+                    && (*slept_ms < limit_ms || yield_when_exhausted) =>
             {
-                let pause = (1 << attempt.min(4)).min(limit_ms - *slept_ms);
+                let pause = (1 << attempt.min(4)).min(limit_ms.saturating_sub(*slept_ms));
                 *slept_ms += pause;
-                std::thread::sleep(Duration::from_millis(pause));
+                if pause == 0 {
+                    std::thread::yield_now();
+                } else {
+                    std::thread::sleep(Duration::from_millis(pause));
+                }
             }
             Err(_) => return false,
         }
@@ -428,6 +443,35 @@ pub(crate) fn retry_busy(
 #[cfg(test)]
 mod preparation_batch_tests {
     use super::*;
+
+    #[test]
+    fn warmup_retries_after_sleep_budget_exhaustion() {
+        let mut slept = 8;
+        let mut calls = 0;
+        assert!(retry_busy_policy(1, &mut slept, 8, true, || {
+            calls += 1;
+            if calls == 1 {
+                Err(rusqlite::Error::SqliteFailure(
+                    rusqlite::ffi::Error::new(rusqlite::ffi::SQLITE_BUSY),
+                    None,
+                ))
+            } else {
+                Ok(true)
+            }
+        }));
+        assert_eq!((calls, slept), (2, 8));
+        for result in [Ok(false), Err(rusqlite::Error::InvalidQuery)] {
+            let mut calls = 0;
+            assert!(!retry_busy_policy(1, &mut slept, 8, true, || {
+                calls += 1;
+                match &result {
+                    Ok(value) => Ok(*value),
+                    Err(_) => Err(rusqlite::Error::InvalidQuery),
+                }
+            }));
+            assert_eq!(calls, 1);
+        }
+    }
 
     #[test]
     fn warmup_batch_rollback() {

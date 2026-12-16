@@ -234,6 +234,9 @@ mod warmup_batch_tests {
         batch.push(row(512 * 1024 + 1), &mut record);
         batch.push(row(3), &mut record);
         batch.flush(&mut record);
+        batch.push(row(512 * 1024 - 1), &mut record);
+        batch.push(row(2), &mut record);
+        batch.flush(&mut record);
         assert_eq!(
             groups,
             vec![
@@ -241,7 +244,9 @@ mod warmup_batch_tests {
                 (1, 2),
                 (2, 512 * 1024),
                 (1, 512 * 1024 + 1),
-                (1, 3)
+                (1, 3),
+                (1, 512 * 1024 - 1),
+                (1, 2)
             ]
         );
     }
