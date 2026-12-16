@@ -1,17 +1,22 @@
 //! An unchanged importer can rule out a reference, never prove one.
 use super::ScanBudget;
 use crate::{declarations::Dialect, local_import::use_site::identifier_name};
-use std::collections::HashMap;
+use std::{collections::HashMap, sync::Arc};
 use tree_sitter::Node;
 
 type Key = ([u8; 4], blake3::Hash);
 const MAX_FILES: usize = 1024;
+const MAX_IMPORT_BYTES: usize = 256 * 1024;
 const MAX_PAYLOAD: usize = 512 * 1024;
 const MAX_RECORD: usize = 16 * 1024;
 
 #[derive(Default)]
 pub(crate) struct Session {
     records: HashMap<Key, Record>,
+    import_records: HashMap<Key, Arc<[ImportStatement]>>,
+    import_bytes: usize,
+    #[cfg(test)]
+    import_hits: usize,
     bytes: usize,
     #[cfg(test)]
     hits: usize,
@@ -35,7 +40,47 @@ pub(super) struct Admission<'a> {
     before: usize,
 }
 
+pub(super) struct ImportStatement {
+    pub source: super::Span,
+    pub visits: usize,
+    pub names: Box<[(usize, super::Span)]>,
+}
+
 impl Session {
+    pub(super) fn import_spans(
+        &mut self,
+        dialect: Dialect,
+        source: &str,
+    ) -> Option<Arc<[ImportStatement]>> {
+        let key = (dialect.key_bytes(), blake3::hash(source.as_bytes()));
+        if let Some(record) = self.import_records.get(&key) {
+            #[cfg(test)]
+            {
+                self.import_hits += 1;
+            }
+            return Some(record.clone());
+        }
+        let record = super::reexports::collect_import_spans(dialect, source)?;
+        let bytes = std::mem::size_of_val(&*record)
+            + record
+                .iter()
+                .map(|s| std::mem::size_of_val(&*s.names))
+                .sum::<usize>();
+        if self.import_records.len() < MAX_FILES
+            && bytes <= MAX_RECORD
+            && self.import_bytes + bytes <= MAX_IMPORT_BYTES
+        {
+            self.import_bytes += bytes;
+            self.import_records.insert(key, record.clone());
+        }
+        Some(record)
+    }
+
+    #[cfg(test)]
+    pub(super) fn import_span_hits(&self) -> usize {
+        self.import_hits
+    }
+
     pub(super) fn probe(
         &mut self,
         dialect: Dialect,
@@ -207,9 +252,63 @@ mod tests {
         let forwarded = run("gamma", None, full)?;
         assert_eq!(forwarded["reference_count"], 1);
         assert_eq!(run("gamma", Some(&mut cache), full)?, forwarded);
+        assert_eq!(run("gamma", Some(&mut cache), full)?, forwarded);
+        assert!(cache.import_hits > 0);
+        for visits in 0..180 {
+            assert_eq!(
+                run("gamma", Some(&mut cache), Some(visits)),
+                run("gamma", None, Some(visits)),
+                "visits={visits}"
+            );
+        }
+        fs::write(
+            root.join("link.ts"),
+            "export { alpha as alias } from './core';",
+        )?;
+        assert_eq!(
+            run("gamma", Some(&mut cache), full)?,
+            run("gamma", None, full)?
+        );
         fs::remove_dir_all(root)?;
         Ok(())
     }
+    #[test]
+    fn import_span_admission_bounds() {
+        let dialect = Dialect::from_path(std::path::Path::new("x.ts")).unwrap();
+        let mut cache = Session::default();
+        let oversized = format!(
+            "import {{ {} }} from './x';",
+            (0..2000)
+                .map(|i| format!("name{i}"))
+                .collect::<Vec<_>>()
+                .join(",")
+        );
+        assert!(cache.import_spans(dialect, &oversized).is_some());
+        assert!(cache.import_records.is_empty());
+        let source = "import { x } from './x';";
+        cache.import_spans(dialect, source).unwrap();
+        let size = cache.import_bytes;
+        assert!(size > 0);
+        cache.import_bytes = MAX_IMPORT_BYTES - size;
+        cache
+            .import_spans(dialect, "import { y } from './x';")
+            .unwrap();
+        assert_eq!(cache.import_bytes, MAX_IMPORT_BYTES);
+        cache
+            .import_spans(dialect, "import { z } from './x';")
+            .unwrap();
+        assert_eq!(cache.import_records.len(), 2);
+
+        let mut cache = Session::default();
+        for i in 0..1100 {
+            let source = format!("import {{ x }} from './x'; // {i}");
+            assert!(cache.import_spans(dialect, &source).is_some());
+        }
+        assert!(cache.import_records.len() <= MAX_FILES);
+        assert!(cache.import_bytes <= 256 * 1024);
+        assert_eq!(cache.import_records.len(), MAX_FILES);
+    }
+
     #[test]
     fn reference_session_pressure() {
         let dialect = Dialect::from_path(std::path::Path::new("x.ts")).unwrap();

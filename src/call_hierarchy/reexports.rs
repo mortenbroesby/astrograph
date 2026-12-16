@@ -66,6 +66,47 @@ pub(super) fn conflicts<'a>(
     ambiguous
 }
 
+pub(super) fn collect_import_spans(
+    dialect: crate::declarations::Dialect,
+    source: &str,
+) -> Option<std::sync::Arc<[exclusions::ImportStatement]>> {
+    let tree = crate::declarations::parse_javascript(source, dialect)?;
+    let root = tree.root_node();
+    let mut statements = Vec::new();
+    for statement in root.named_children(&mut root.walk()) {
+        if statement.kind() != "import_statement" || analysis::token(statement, "type") {
+            continue;
+        }
+        let Some(token) = statement.child_by_field_name("source") else {
+            continue;
+        };
+        let span = |node: tree_sitter::Node<'_>| {
+            Some(Span::new(
+                node.start_byte().try_into().ok()?,
+                node.end_byte().try_into().ok()?,
+            ))
+        };
+        let source_span = span(token)?;
+        let mut names = Vec::new();
+        let mut visits = 0;
+        for node in nodes(statement) {
+            visits += 1;
+            if node.kind() == "import_specifier"
+                && !analysis::token(node, "type")
+                && let Some(token) = node.child_by_field_name("name")
+            {
+                names.push((visits, span(token)?));
+            }
+        }
+        statements.push(exclusions::ImportStatement {
+            source: source_span,
+            visits,
+            names: names.into_boxed_slice(),
+        });
+    }
+    Some(statements.into())
+}
+
 pub(super) struct Hop {
     pub module: Rc<Path>,
     pub span: Span,
@@ -103,8 +144,9 @@ impl Hops {
         selected: &Path,
         name: &str,
         budget: &mut ScanBudget,
+        mut session: Option<&mut exclusions::Session>,
     ) -> (Self, Option<&'static str>) {
-        use crate::declarations::{Dialect, parse_javascript};
+        use crate::declarations::Dialect;
         use crate::local_import::use_site::identifier_name;
 
         let decoded = identifier_name(name);
@@ -129,23 +171,18 @@ impl Hops {
             if !source.contains("import") {
                 continue;
             }
-            let Some(tree) = Dialect::from_path(importer).and_then(|d| parse_javascript(source, d))
-            else {
+            let Some(dialect) = Dialect::from_path(importer) else {
                 continue;
             };
-            for statement in tree
-                .root_node()
-                .named_children(&mut tree.root_node().walk())
-            {
-                if statement.kind() != "import_statement" || analysis::token(statement, "type") {
-                    continue;
-                }
-                let Some(base) = statement
-                    .child_by_field_name("source")
-                    .and_then(|token| {
-                        crate::declarations::module_specifier(&source[token.byte_range()])
-                    })
-                    .and_then(|spec| local_import::target_path(importer, &spec))
+            let records = match session.as_deref_mut() {
+                Some(cache) => cache.import_spans(dialect, source),
+                None => collect_import_spans(dialect, source),
+            };
+            let Some(records) = records else { continue };
+            for statement in records.iter() {
+                let Some(base) =
+                    crate::declarations::module_specifier(statement.source.source_text(source))
+                        .and_then(|spec| local_import::target_path(importer, &spec))
                 else {
                     continue;
                 };
@@ -157,19 +194,17 @@ impl Hops {
                     if module == importer {
                         continue;
                     }
-                    for node in nodes(statement) {
+                    // Replay node visits in source order so an exhausted scan consumes
+                    // its last visit and preserves earlier configuration lookups.
+                    let mut names = statement.names.iter().peekable();
+                    for position in 1..=statement.visits {
                         if let Err(reason) = budget.visit(1) {
                             return (Self::default(), Some(reason));
                         }
-                        if node.kind() == "import_specifier"
-                            && !analysis::token(node, "type")
-                            && let Some(token) = node.child_by_field_name("name")
-                            && let Some(imported) = identifier_name(&source[token.byte_range()])
+                        if let Some((_, token)) = names.next_if(|(at, _)| *at == position)
+                            && let Some(imported) = identifier_name(token.source_text(source))
                         {
                             if module == selected {
-                                // Keep the existing direct lookup ahead of optional
-                                // forwarding work. The normal scan checks this cached
-                                // decision and reports exhaustion in source order.
                                 if imported == selected_name {
                                     let _ = budget.config_allows(root, importer);
                                 }
@@ -322,5 +357,61 @@ impl Hops {
             Ok(())
         })();
         (result, outcome.err().or(unresolved))
+    }
+}
+
+#[cfg(test)]
+mod import_span_tests {
+    use super::*;
+
+    #[test]
+    fn reference_import_span_exhaustion_consumes_remaining_visits() {
+        let sources = BTreeMap::from([(
+            PathBuf::from("read.ts"),
+            "import { value } from './provider'; export const v = value;".to_owned(),
+        )]);
+        let mut session = exclusions::Session::default();
+        for cached in [false, true, true] {
+            let mut budget = ScanBudget {
+                visits: Some(1),
+                ..ScanBudget::new()
+            };
+            let (_, reason) = Hops::references(
+                Path::new("."),
+                &sources,
+                Path::new("provider.ts"),
+                "value",
+                &mut budget,
+                cached.then_some(&mut session),
+            );
+            assert_eq!(reason, Some("caller analysis exceeds AST visit budget"));
+            assert_eq!(budget.visits, Some(0));
+        }
+    }
+
+    #[test]
+    fn reference_import_span_reuse() {
+        let mut session = exclusions::Session::default();
+        let source = "import { value } from './provider';";
+        let dialect = crate::declarations::Dialect::from_path(Path::new("a.ts")).unwrap();
+        assert!(session.import_spans(dialect, source).is_some());
+        assert!(session.import_spans(dialect, source).is_some());
+        assert_eq!(session.import_span_hits(), 1);
+        assert!(
+            session
+                .import_spans(dialect, "import { other } from './provider';")
+                .is_some()
+        );
+        let javascript = crate::declarations::Dialect::from_path(Path::new("a.js")).unwrap();
+        assert!(session.import_spans(javascript, source).is_some());
+        assert_eq!(session.import_span_hits(), 1);
+        let mut fresh = exclusions::Session::default();
+        assert!(fresh.import_spans(dialect, source).is_some());
+        assert_eq!(fresh.import_span_hits(), 0);
+        assert!(
+            session
+                .import_spans(dialect, "import { broken from")
+                .is_none()
+        );
     }
 }

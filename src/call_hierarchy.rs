@@ -499,8 +499,14 @@ fn lookup_mode_with_budget(
                 reference_sources.insert(path.clone(), source);
             }
         }
-        (hops, hop_limit) =
-            reexports::Hops::references(root, &reference_sources, target_path, name, &mut budget);
+        (hops, hop_limit) = reexports::Hops::references(
+            root,
+            &reference_sources,
+            target_path,
+            name,
+            &mut budget,
+            session.as_deref_mut(),
+        );
     }
     for path in scan_order {
         if outgoing && path != target_path && !outgoing_paths.contains(path.as_path()) {
