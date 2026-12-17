@@ -2,7 +2,6 @@ use crate::{declarations, index, repository_inventory, search, walker};
 use serde_json::json;
 use std::path::Path;
 
-const MAX_PAYLOAD: usize = 512 * 1024;
 pub(crate) const MAX_ENTRIES: usize = 4096;
 const MAX_BYTES: usize = 8 * 1024 * 1024;
 
@@ -74,7 +73,7 @@ fn run_with_batch_hook(
         }
         bytes += source.len();
         let key = db.declaration_key(syntax, &source);
-        if batch.rows.iter().any(|row| row.key == key) {
+        if batch.rows.as_slice().iter().any(|row| row.key == key) {
             if js {
                 relationships.inputs -= 1;
             }
@@ -93,7 +92,7 @@ fn run_with_batch_hook(
         match staged {
             Ok(None) => counts.reused += 1,
             Ok(Some(row)) => {
-                if batch.would_overflow(row.len()) {
+                if batch.rows.would_overflow(&row) {
                     before_batch(true);
                     if batch.flush(&db, &mut counts, &captured, generation) {
                         counts.unprepared += 1;
@@ -101,9 +100,8 @@ fn run_with_batch_hook(
                         break;
                     }
                 }
-                batch.bytes += row.len();
                 batch.rows.push(row);
-                if batch.full() {
+                if batch.rows.full() {
                     before_batch(false);
                     if batch.flush(&db, &mut counts, &captured, generation) {
                         superseded = true;
@@ -115,7 +113,7 @@ fn run_with_batch_hook(
         }
     }
     if !superseded {
-        if !batch.rows.is_empty() {
+        if !batch.rows.as_slice().is_empty() {
             before_batch(false);
         }
         superseded = batch.flush(&db, &mut counts, &captured, generation);
@@ -173,27 +171,17 @@ struct Counts {
 
 #[derive(Default)]
 struct Batch {
-    rows: Vec<index::PreparedRow>,
-    bytes: usize,
+    rows: index::PreparedRows,
     duplicates: usize,
     // Shared across flushes for this preparation only.
     slept_ms: u64,
 }
 
 impl Batch {
-    fn would_overflow(&self, next: usize) -> bool {
-        !self.rows.is_empty() && self.bytes + next > MAX_PAYLOAD
-    }
-
-    fn full(&self) -> bool {
-        self.rows.len() >= 16 || self.bytes >= MAX_PAYLOAD
-    }
-
     fn discard_if_superseded(&mut self, superseded: bool, counts: &mut Counts) -> bool {
-        if superseded && !self.rows.is_empty() {
-            counts.unprepared += self.rows.len() + self.duplicates;
+        if superseded && !self.rows.as_slice().is_empty() {
+            counts.unprepared += self.rows.as_slice().len() + self.duplicates;
             self.rows.clear();
-            self.bytes = 0;
             self.duplicates = 0;
             return true;
         }
@@ -207,7 +195,7 @@ impl Batch {
         captured: &Option<repository_inventory::PreparedRoot>,
         generation: repository_inventory::Generation,
     ) -> bool {
-        if self.rows.is_empty() {
+        if self.rows.as_slice().is_empty() {
             return false;
         }
         if self.discard_if_superseded(
@@ -218,14 +206,13 @@ impl Batch {
         ) {
             return true;
         }
-        if db.write_preparation_batch(&self.rows, &mut self.slept_ms) {
-            counts.written += self.rows.len();
+        if db.write_preparation_batch(self.rows.as_slice(), &mut self.slept_ms) {
+            counts.written += self.rows.as_slice().len();
             counts.reused += self.duplicates;
         } else {
-            counts.unprepared += self.rows.len() + self.duplicates;
+            counts.unprepared += self.rows.as_slice().len() + self.duplicates;
         }
         self.rows.clear();
-        self.bytes = 0;
         self.duplicates = 0;
         false
     }
@@ -421,29 +408,25 @@ mod tests {
             (counts.written, counts.reused, counts.unprepared),
             (0, 0, 3)
         );
-        assert!(batch.rows.is_empty());
+        assert!(batch.rows.as_slice().is_empty());
     }
 
     #[test]
     fn preparation_batch_bounds() {
         let mut batch = Batch::default();
-        for n in 0..16 {
-            assert!(!batch.full());
-            batch
-                .rows
-                .push(index::PreparedRow::new(blake3::hash(&[n]), &n).unwrap());
+        let row = |size: usize| {
+            index::PreparedRow::new(blake3::hash(b"row"), &"x".repeat(size - 2)).unwrap()
+        };
+        assert!(!batch.rows.would_overflow(&row(512 * 1024 + 1)));
+        batch.rows.push(row(512 * 1024 - 1));
+        assert!(batch.rows.would_overflow(&row(2)));
+        assert!(!batch.rows.full());
+        batch.rows.clear();
+        for _ in 0..16 {
+            assert!(!batch.rows.full());
+            batch.rows.push(row(2));
         }
-        assert!(batch.full());
-        batch.rows.truncate(1);
-        batch.bytes = MAX_PAYLOAD - 1;
-        assert!(!batch.would_overflow(1));
-        assert!(batch.would_overflow(2));
-        assert!(!batch.full());
-        batch.bytes += 1;
-        assert!(batch.full());
-        batch.bytes += 1;
-        assert!(batch.full());
-        assert!(!Batch::default().would_overflow(MAX_PAYLOAD + 1));
+        assert!(batch.rows.full());
     }
 }
 
