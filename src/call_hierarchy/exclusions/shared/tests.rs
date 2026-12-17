@@ -30,14 +30,78 @@ fn shared_snapshot_recovery() {
     fs::write(root.join("a.ts"), src).unwrap();
     fs::write(root.join("b.ts"), src).unwrap();
     let prepare = || run(&root).unwrap()["relationships"].clone();
+    let syntax = Dialect::from_path(Path::new("a.ts")).unwrap();
+    let mut late = Session::default();
+    late.refresh(&root);
+    assert!(late.pin.is_none());
+    let mut budget = ScanBudget::new();
+    let private = "import { local } from './checkout'; local();";
+    for text in [src, private] {
+        let tree = crate::declarations::parse_javascript(text, syntax).unwrap();
+        let nodes: Vec<_> = crate::local_import::use_site::nodes(tree.root_node()).collect();
+        let super::super::Probe::Miss(slot) = late.probe(syntax, text, "missing", &mut budget)
+        else {
+            panic!("expected private miss");
+        };
+        slot.finish(&budget, 0, text, &nodes);
+        late.import_spans(syntax, text).unwrap();
+    }
+    let mut growing = Session::default();
+    growing.refresh(&root);
+    growing.import_spans(syntax, private).unwrap();
+    let mut limited = Session::default();
+    limited.refresh(&root);
+    limited.import_spans(syntax, private).unwrap();
+    limited.bytes = MAX_PAYLOAD - 1;
+    limited.import_bytes = super::super::MAX_IMPORT_BYTES - 1;
+    let local_bytes = late.bytes;
+    let local_import_bytes = late.import_bytes;
     assert_eq!(prepare()["written"], 1);
+    // A transient writer lock must not erase the private view or suppress a retry.
+    let captured = repository_inventory::capture(&root).unwrap();
+    let store = Store::new(&root, &captured, Generation::default(), false).unwrap();
+    let (_, writer, _) = store.destination().unwrap();
+    late.refresh(&root);
+    assert!(late.pin.is_none());
+    assert_eq!(late.records.len(), 2);
+    drop(writer);
+    late.refresh(&root);
+    assert_eq!(late.records.len(), 2);
+    assert_eq!(late.bytes, local_bytes);
+    assert_eq!(late.import_bytes, local_import_bytes);
+    assert!(matches!(
+        late.probe(syntax, src, "missing", &mut budget),
+        super::super::Probe::Hit(_)
+    ));
+    assert_eq!(
+        late.shared_hits, 0,
+        "private hit must not be credited as shared"
+    );
+    late.import_spans(syntax, private).unwrap();
+    assert_eq!(late.import_span_hits(), 1);
+    limited.refresh(&root);
+    assert!(limited.records.is_empty());
+    assert_eq!(limited.import_records.len(), 1);
+    assert_eq!(limited.bytes, MAX_PAYLOAD - 1);
+    assert_eq!(limited.import_bytes, super::super::MAX_IMPORT_BYTES - 1);
+    growing.refresh(&root);
+    assert!(matches!(
+        growing.probe(syntax, src, "missing", &mut budget),
+        super::super::Probe::Hit(_)
+    ));
+    assert_eq!(growing.shared_hits, 1);
+    for text in [src, private] {
+        growing.import_spans(syntax, text).unwrap();
+    }
+    assert_eq!(growing.import_span_hits(), 2);
+    assert_eq!(growing.import_bytes, local_import_bytes);
+    assert!(growing.pin.is_some());
     let load = || {
         let mut session = Session::default();
         session.refresh(&root);
         session
     };
     let mut reader = load();
-    let syntax = Dialect::from_path(Path::new("a.ts")).unwrap();
     let spans = reader.import_spans(syntax, src).unwrap();
     assert_eq!(reader.import_span_hits(), 1);
     let live = crate::call_hierarchy::reexports::collect_import_spans(syntax, src).unwrap();
@@ -125,7 +189,21 @@ fn shared_snapshot_recovery() {
     assert_eq!(prepare()["deferred"], true);
     assert_eq!(fs::read(file()).unwrap(), prior);
     drop(reader);
+    assert_eq!(prepare()["deferred"], true);
+    drop(growing);
+    // Duplicate-only and capacity-limited readers did not adopt anything.
+    // They cannot prevent a sibling from publishing a useful change.
     assert_eq!(prepare()["written"], 1);
+    assert!(late.pin.is_none() && limited.pin.is_none());
+    late.refresh(&root);
+    assert!(late.pin.is_some());
+    assert!(matches!(
+        late.probe(syntax, "export const b = 1;", "missing", &mut budget),
+        super::super::Probe::Hit(_)
+    ));
+    assert_eq!(late.shared_hits, 1);
+    drop(late);
+    drop(limited);
     let snapshot = file();
     let bytes = fs::read(&snapshot).unwrap();
     let mut forged = bytes[..96].to_vec();
