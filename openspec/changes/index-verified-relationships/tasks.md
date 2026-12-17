@@ -245,3 +245,11 @@ For `reclaim-redundant-reference-snapshots` under 2.8, prefer reclaiming an inac
 Retain [#864](https://github.com/mortenbroesby/astrograph/pull/864) at `b8faad44c915a8c5b83e192c086dd8044c04acc3`. The rebuilt release matched the reviewed binary. On two linked Frontend Lab roots the reset reclaimed the inactive seed even when its reader queried last. The sibling kept 323 shared hits and reused all 327 records without rewriting the expansion. Across six wins, paired median total savings were 51.7% including preparation, reset and process exit. Peak reader RSS fell 14.7%. The first query median rose from 133 to 137 ms. The returning query fell from 864 to 121 ms. Savings against pre-offset and post-response controls were 18.4% and 34.4%.
 
 All 48 reset answers, 540 feature replies, 18 independent reset checks, 20 edit checks, 34 historical holdouts and 40 installed answers matched. Corruption of either slot preserved the valid one. Interruption and retry preserved the expansion. Both pins forced deferral until release. A seed pin alone still permits eviction of the inactive expansion. This resolves the redundant-copy case under 2.8. Wider pressure-based cleanup remains open.
+
+## Recreated reset scopes
+
+For `refresh-recreated-reset-scopes` under 2.6, preserve explicit reset semantics when inventory is rebuilt.
+
+- [ ] Before submission, compare locked parent and candidate releases on two linked Frontend Lab worktrees at `1f7ac856`. Prepare both, reset and refill the peer, remove only the disposable inventory, register both again and repeat reset one. Require 328 declaration and 327 relationship writes and 334 lexical scans on the candidate after both resets. Verify warm repeats, sibling reuse and exact slideDelta results including a restored-timestamp edit and revert.
+- [ ] Before verification, check hosted regressions, equal-number stale publication and damaged inventory controls, plus independent review of the exact candidate and release replay.
+- [ ] After integration, the coordinator checks tree identity, rebuilds and repeats the Frontend Lab comparison, then records the result here and retires only this task.
