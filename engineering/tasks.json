@@ -646,5 +646,64 @@
       "candidate": "a8009c3193d5c90ae8fd78ee18e119fe3feaa6b2",
       "pr": 908
     }
+  },
+  {
+    "id": "isolate-cache-child-tests",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Make isolated cache tests fail when a child filter silently runs zero tests and share their fixture setup.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Native cache regression coverage under #229",
+      "observed_gap": "Rust 1.90 exits successfully on an unmatched --exact filter. Preparation and inventory tests accept status alone.",
+      "developer_benefit": "Trust cache isolation and recovery checks after renames.",
+      "priority": "Owner-approved maintenance following shared snapshot delivery."
+    },
+    "acceptance": [
+      {
+        "id": "proof",
+        "criterion": "Add a regression using real libtest children. Reject an unmatched exact name despite exit zero, reject a failing child and accept a completed matching child. Require explicit evidence from this invocation without depending on human output."
+      },
+      {
+        "id": "reuse",
+        "criterion": "Share test-only process setup across ordinary isolated snapshot, warmup, lexical lock, preparation and recreated inventory tests. Use tempfile as a dev dependency with parent-owned cleanup, isolated HOME and cache and useful failure diagnostics. Preserve assertions, process death and special recovery modes. Do not change runtime behavior."
+      },
+      {
+        "id": "checks",
+        "criterion": "Check dependency features, license, advisories and Rust 1.90 compatibility. Run locked Rust tests, formatting and all-target Clippy. Report measured diff and remaining exceptions."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "proof": "candidate",
+        "reuse": "candidate",
+        "checks": "candidate"
+      },
+      "action": {
+        "step": "Inspect scoped diff, dependency review and exact-head hosted rust job for cargo test --locked.",
+        "expected": "Child controls and original cache scenarios execute and pass without production edits."
+      },
+      "counterexample": {
+        "step": "Trace the wrong-name control through the same success check as migrated parents.",
+        "expected": "Accepting child status alone fails the regression even though libtest exits zero."
+      }
+    },
+    "specs": [
+      "engineering/backlog/229.md",
+      "docs/local-index.md"
+    ],
+    "write_roots": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "src/main.rs",
+      "src/test_cache.rs",
+      "src/call_hierarchy/exclusions/shared/tests.rs",
+      "src/search.rs",
+      "src/index.rs",
+      "src/prepare_index.rs",
+      "src/repository_inventory.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
