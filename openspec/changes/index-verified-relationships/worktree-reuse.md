@@ -1,6 +1,6 @@
 # What should follow a developer into another worktree?
 
-**Recommendation for stories 1 and 2.** Share immutable syntax by content. Build each checkout's view from current paths and bytes. Try collecting facts while a parse is already in memory, then use the existing writer after the response. Measure whether an independent background service still buys enough to justify operating it.
+**Recommendation for stories 1 and 2.** Share immutable syntax by content. Build each checkout's view from current paths and bytes. Collect JS/TS relationship facts during explicit preparation and keep ordinary reference requests free of speculative publication.
 
 The [compact record experiment](../../../benchmarks/local-index/compact-relationships.md) saved 23% over ten impact queries in one process. Six cold clients still extracted identical records independently. A pinned base helped six staggered agents. For simultaneous starts, let readers proceed immediately on a miss.
 
@@ -8,7 +8,7 @@ The [compact record experiment](../../../benchmarks/local-index/compact-relation
 
 [Each MCP client](../../../specs/architecture/README.md) starts a local process for one root. [The session](../../../src/mcp.rs) owns a [bounded warmup worker](../../../src/search.rs). After a successful flush, that worker can populate lexical or declaration records. It skips work when busy. The [CLI](../../../src/direct_cli.rs) waits for its worker before exiting. Neither is an always-on service watching the repository. Include that CLI wait in the user's elapsed time.
 
-The [SQLite cache](../../../src/index.rs) already keys records by source bytes and analysis inputs. [Generation zero](../../../src/repository_inventory.rs) permits sharing across compatible checkouts. A reset introduces an isolated namespace for that checkout. [Preparation](../../../src/prepare_index.rs) currently fills declaration records. The [Frontend Lab comparison](../../../comparisons/jcodemunch/frontend-lab.md) isolates the remaining relationship work. The newer [current-source investigation](../../../comparisons/jcodemunch/indexing.md) makes restored timestamps and an unchanged linked checkout required controls. The [relocation case](../../../comparisons/jcodemunch/identity.md) also rules out trusting an unchanged body as proof of owner identity. Keep the two comparator versions and tasks separate. These probes cannot satisfy the [R4 and R5 gates](../../../engineering/backlog/174.md#retrieval-roadmap) for extending shared storage.
+The [SQLite cache](../../../src/index.rs) already keys records by source bytes and analysis inputs. [Generation zero](../../../src/repository_inventory.rs) permits sharing across compatible checkouts. A reset introduces an isolated namespace for that checkout. [Preparation](../../../src/prepare_index.rs) fills declaration records and separately reports JS/TS relationship reuse, writes and gaps. The [Frontend Lab comparison](../../../comparisons/jcodemunch/frontend-lab.md) isolates the remaining relationship work. The newer [current-source investigation](../../../comparisons/jcodemunch/indexing.md) makes restored timestamps and an unchanged linked checkout required controls. The [relocation case](../../../comparisons/jcodemunch/identity.md) also rules out trusting an unchanged body as proof of owner identity. Keep the two comparator versions and tasks separate. These probes cannot satisfy the [R4 and R5 gates](../../../engineering/backlog/174.md#retrieval-roadmap) for extending shared storage.
 
 ## A worktree experiment
 
@@ -25,6 +25,18 @@ The product probe used the 51e6840a release build. Product source was unchanged 
 | Check left again | 328 | 0 | 6 |
 
 Before restoring, declaration search for focusNow returned the changed location only on the right. Coverage remained partial. This one history demonstrates declaration reuse. It does not establish full membership, worktree startup speed or relationship correctness.
+
+## What repeats after preparation?
+
+**Keep the second source read.** On [445ff68f](https://github.com/mortenbroesby/astrograph/tree/445ff68f2b99a8ac2b435619d23e2df6b07d9d7f), the first prepared focusKey request skipped 323 file analyses and reused 298 import span records. It still read 333 files twice. The final pass checks whether the evidence is current. The first preparation handed 327 checked trees to relationship capture. B reused all 327 facts. Parser calls across A, B, the edited B and the reverted B were 334, 6, 7 and 6.
+
+Use the [five Frontend Lab questions](../../../comparisons/jcodemunch/frontend-lab.md) at 1f7ac856. Freeze the 30-second operation and 512 MiB process ceilings and keep existing extraction and storage bounds. In a separate release build, subtract nested timer intervals on each thread. Across the first ten prepared requests, median exclusive time per request was 56.3 ms for reads including revalidation, 10.8 for scan and binding proof, 10.3 for parsing, 5.1 for discovery, 2.3 for imports, 1.4 for hashing, 0.6 for syntax collection and 0.2 for reporting. Cold A spent 19 ms on record lookup and decoding and 99 ms on batch and snapshot writes. Worker and foreground times overlap.
+
+**Two-client crossover.** In three alternating pairs, compare the ordinary release with caching disabled against one preparation followed by the same concurrent requests. Ask the five questions, retarget B's focus.test.ts import without changing its size or timestamp, ask focusKey, restart B after reverting and ask again. Include process exits. Preparation paid back on the first paired question in all three trials. Median first pair fell from 1.289 to 0.968 seconds and total from 8.239 to 1.666 seconds. The prepared home occupied 598,016 bytes. These diagnostic trials supplement the [six-pair publication comparison](../../../comparisons/worktree-indexing.md#when-to-publish).
+
+**Isolation.** The seven declaration counts above repeated exactly. In a separate 14-round journey, disabled, prepared and instrumented clients matched all 28 replies per arm. Add identical untracked imports with different local owners, commit, switch away and back, delete, restore, reset B and restart it. Only B gained the extra use at bytes [72, 80). Across 1.2 idle seconds per arm, neither client's CPU time changed at 10 ms resolution and allocated storage stayed flat.
+
+**Dialect boundaries.** Use identical named imports across JS, JSX, MJS, CJS, TS, TSX, MTS and CTS, plus an alias through a barrel. Retarget the barrel in B with the timestamp restored. B returned nine, eight and nine sites through edit and revert. A kept nine. Both the malformed and eval inputs stayed visibly skipped. All 72 reference, declaration and lexical replies matched across live, prepared, unavailable-key and instrumented runs, including multibyte CRLF spans. With and without relationship storage, the release produced identical declaration and lexical row hashes covering keys, payloads and checksums.
 
 ## How much work might be avoidable?
 
