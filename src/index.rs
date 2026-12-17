@@ -218,6 +218,38 @@ impl PreparedRow {
     }
 }
 
+#[derive(Default)]
+pub(crate) struct PreparedRows {
+    rows: Vec<PreparedRow>,
+    bytes: usize,
+}
+
+impl PreparedRows {
+    const MAX_PAYLOAD: usize = 512 * 1024;
+
+    pub(crate) fn as_slice(&self) -> &[PreparedRow] {
+        &self.rows
+    }
+
+    pub(crate) fn would_overflow(&self, row: &PreparedRow) -> bool {
+        !self.rows.is_empty() && self.bytes + row.len() > Self::MAX_PAYLOAD
+    }
+
+    pub(crate) fn push(&mut self, row: PreparedRow) {
+        self.bytes += row.len();
+        self.rows.push(row);
+    }
+
+    pub(crate) fn full(&self) -> bool {
+        self.rows.len() >= 16 || self.bytes >= Self::MAX_PAYLOAD
+    }
+
+    pub(crate) fn clear(&mut self) {
+        self.rows.clear();
+        self.bytes = 0;
+    }
+}
+
 mod retention;
 pub(crate) use retention::recycle;
 
@@ -490,6 +522,18 @@ fn retry_busy_policy(
 #[cfg(test)]
 mod preparation_batch_tests {
     use super::*;
+
+    #[test]
+    fn prepared_row_bounds_exact_fit_and_overflow() {
+        let row =
+            |size: usize| PreparedRow::new(blake3::hash(b"row"), &"x".repeat(size - 2)).unwrap();
+        let mut rows = PreparedRows::default();
+        rows.push(row(512 * 1024 - 2));
+        assert!(!rows.would_overflow(&row(2)));
+        assert!(rows.would_overflow(&row(3)));
+        rows.push(row(2));
+        assert!(rows.full());
+    }
 
     #[test]
     fn lexical_process_death_and_private_refill_recover() {

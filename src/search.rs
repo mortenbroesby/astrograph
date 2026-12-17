@@ -182,18 +182,16 @@ pub(crate) enum PendingSource {
 
 #[derive(Default)]
 struct WarmupBatch {
-    rows: Vec<crate::index::PreparedRow>,
-    bytes: usize,
+    rows: crate::index::PreparedRows,
 }
 
 impl WarmupBatch {
     fn flush(&mut self, write: &mut impl FnMut(&[crate::index::PreparedRow]) -> bool) -> bool {
-        if !self.rows.is_empty() {
-            if !write(&self.rows) {
+        if !self.rows.as_slice().is_empty() {
+            if !write(self.rows.as_slice()) {
                 return false;
             }
             self.rows.clear();
-            self.bytes = 0;
         }
         true
     }
@@ -203,13 +201,11 @@ impl WarmupBatch {
         row: crate::index::PreparedRow,
         write: &mut impl FnMut(&[crate::index::PreparedRow]) -> bool,
     ) -> bool {
-        const LIMIT: usize = 512 * 1024;
-        if !self.rows.is_empty() && self.bytes + row.len() > LIMIT && !self.flush(write) {
+        if self.rows.would_overflow(&row) && !self.flush(write) {
             return false;
         }
-        self.bytes += row.len();
         self.rows.push(row);
-        if self.rows.len() == 16 || self.bytes >= LIMIT {
+        if self.rows.full() {
             return self.flush(write);
         }
         true
@@ -417,9 +413,10 @@ mod warmup_batch_tests {
             false
         }));
         assert_eq!(attempts, 1);
-        assert_eq!(batch.rows.len(), 1);
+        assert_eq!(batch.rows.as_slice().len(), 1);
+        assert_eq!(batch.rows.as_slice()[0].len(), row(4).len());
         assert!(!batch.flush(&mut |_| false));
-        assert_eq!(batch.rows.len(), 1);
+        assert_eq!(batch.rows.as_slice().len(), 1);
     }
 
     #[test]
