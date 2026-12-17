@@ -202,6 +202,8 @@ Retain [#852](https://github.com/mortenbroesby/astrograph/pull/852) at `cd28477b
 
 For `record-prepared-relationship-counts` under 2.2, let another agent inspect the outcome of explicit preparation. A historical receipt cannot prove residency or source coverage.
 
-- [ ] Before submission, replay two linked Frontend Lab roots on the parent and candidate. Check separate cold and warm counts, a restored-time edit during a reader pin, repair after release, fresh current answers, reset isolation and whole-row omission.
-- [ ] Before verification, retain the exact release receipt, captures and read-only replay in ignored `target/relationship-inventory/results.md`. Verify interrupted or missing reports, stale generation rejection, invalid stored data and a replaced root through hosted tests.
-- [ ] After integration, the coordinator checks the reviewed tree, rebuilds and repeats the linked-root replay. Record the result here and retire only this task on success.
+- [x] Before submission, replay two linked Frontend Lab roots on the parent and candidate. Check separate cold and warm counts, a restored-time edit during a reader pin, repair after release, fresh current answers, reset isolation and whole-row omission.
+- [x] Before verification, retain the exact release receipt, captures and read-only replay in ignored `target/relationship-inventory/results.md`. Verify interrupted or missing reports, stale generation rejection, invalid stored data and a replaced root through hosted tests.
+- [x] After integration, the coordinator checks the reviewed tree, rebuilds and repeats the linked-root replay. Record the result here and retire only this task on success.
+
+Retain [#855](https://github.com/mortenbroesby/astrograph/pull/855) at `445a7b6d69cac48c5c12f62935eddc847cd545fc`. The rebuilt release matched the reviewed binary. On two linked Frontend Lab roots the fresh inventory reported 327 relationship writes, then 327 reuses on the sibling. Its edit during an active read reported one declaration write and deferred relationship publication. The next preparation recorded one new relationship after release. Reset cleared only that checkout’s report. Seven stages preserved declaration results and ten MCP replies matched live evidence. A missing report is null and a small byte budget can omit the entire row.
