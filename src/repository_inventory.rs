@@ -21,7 +21,7 @@ pub(crate) struct Preparation {
     pub generation: Generation,
 }
 
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) struct Generation {
     sequence: i64,
     pub(crate) namespace: Option<blake3::Hash>,
@@ -32,7 +32,7 @@ const CREATE_RECEIPTS: &str = "CREATE TABLE IF NOT EXISTS relationship_receipts 
      ) WITHOUT ROWID";
 
 const CREATE_GENERATIONS: &str = "CREATE TABLE IF NOT EXISTS checkout_generations (
-        root TEXT NOT NULL, identity TEXT NOT NULL, sequence INTEGER NOT NULL,
+        root TEXT NOT NULL, identity TEXT NOT NULL, sequence INTEGER NOT NULL, scope BLOB,
         PRIMARY KEY(root, identity)
      ) WITHOUT ROWID";
 
@@ -78,46 +78,55 @@ fn has_generation_table(db: &rusqlite::Connection) -> rusqlite::Result<bool> {
     )
 }
 
-fn sequence(db: &rusqlite::Connection, root: &PreparedRoot) -> rusqlite::Result<i64> {
-    let value = db
-        .query_row(
-            "SELECT sequence FROM checkout_generations WHERE root = ? AND identity = ?",
-            params![root.root, root.identity],
-            |row| row.get::<_, i64>(0),
-        )
-        .optional();
-    match value {
-        Ok(value) => Ok(value.unwrap_or(0)),
-        Err(_) if !has_generation_table(db)? => Ok(0),
-        Err(error) => Err(error),
+fn generation_in(db: &rusqlite::Connection, root: &PreparedRoot) -> rusqlite::Result<Generation> {
+    // Read the optional scope and counter from the same statement, even if a
+    // concurrent reset adds the scope column to an existing inventory.
+    let mut statement =
+        match db.prepare("SELECT * FROM checkout_generations WHERE root = ? AND identity = ?") {
+            Ok(statement) => statement,
+            Err(_) if !has_generation_table(db)? => return Ok(Generation::default()),
+            Err(error) => return Err(error),
+        };
+    let mut rows = statement.query(params![root.root, root.identity])?;
+    let Some(row) = rows.next()? else {
+        return Ok(Generation::default());
+    };
+    let sequence: i64 = row.get("sequence")?;
+    if sequence <= 0 {
+        return Err(rusqlite::Error::InvalidQuery);
     }
+    let mut hash = blake3::Hasher::new();
+    hash.update(b"astrograph/checkout-generation/v1");
+    hash.update(&(root.root.len() as u64).to_le_bytes());
+    hash.update(root.root.as_bytes());
+    hash.update(root.identity.as_bytes());
+    hash.update(&sequence.to_le_bytes());
+    // Existing private rows keep their namespace until the next reset.
+    if let Ok(index) = row.as_ref().column_index("scope")
+        && let Some(scope) = row.get::<_, Option<[u8; 32]>>(index)?
+    {
+        hash.update(&scope);
+    }
+    Ok(Generation {
+        sequence,
+        namespace: Some(hash.finalize()),
+    })
 }
 
 pub(crate) fn generation_for(captured: &PreparedRoot) -> Option<Generation> {
     let Some(db) = index::read_checkout_inventory(Path::new(&captured.root)).ok()? else {
         return Some(Generation::default());
     };
-    let sequence = sequence(&db, captured).ok()?;
-    if sequence < 0 {
-        return None;
-    }
-    let namespace = (sequence != 0).then(|| {
-        let mut hash = blake3::Hasher::new();
-        hash.update(b"astrograph/checkout-generation/v1");
-        hash.update(&(captured.root.len() as u64).to_le_bytes());
-        hash.update(captured.root.as_bytes());
-        hash.update(captured.identity.as_bytes());
-        hash.update(&sequence.to_le_bytes());
-        hash.finalize()
-    });
-    Some(Generation {
-        sequence,
-        namespace,
-    })
+    generation_in(&db, captured).ok()
 }
 
 pub(crate) fn superseded(captured: &PreparedRoot, original: Generation) -> bool {
-    generation_for(captured).is_some_and(|current| current.sequence > original.sequence)
+    match generation_for(captured) {
+        Some(current) => current != original,
+        // A private writer needs proof that its reset still owns this scope.
+        // Shared content-addressed batches can finish without registration.
+        None => original.namespace.is_some(),
+    }
 }
 
 fn metadata_identity(metadata: &fs::Metadata) -> Option<String> {
@@ -183,7 +192,7 @@ fn record_once(captured: &PreparedRoot, preparation: Preparation) -> rusqlite::R
         return Ok(false);
     };
     let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    if sequence(&tx, captured)? != preparation.generation.sequence
+    if generation_in(&tx, captured)? != preparation.generation
         || capture(root).as_ref() != Some(captured)
     {
         return Ok(false);
@@ -249,7 +258,7 @@ pub(crate) fn record_relationships(
     let Ok(tx) = db.transaction_with_behavior(TransactionBehavior::Immediate) else {
         return;
     };
-    if sequence(&tx, captured).ok() != Some(generation.sequence)
+    if generation_in(&tx, captured).ok() != Some(generation)
         || capture(root).as_ref() != Some(captured)
     {
         return;
@@ -284,8 +293,7 @@ impl PreparedRoot {
         let tx = db
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .ok()?;
-        if sequence(&tx, self).ok()? != generation.sequence || capture(root).as_ref() != Some(self)
-        {
+        if generation_in(&tx, self).ok()? != generation || capture(root).as_ref() != Some(self) {
             return None;
         }
         rename()?;
@@ -320,10 +328,9 @@ pub(crate) fn reset(root: &Path) -> Value {
     if identity != captured.identity {
         return json!({"status":"stale","reason":"checkout identity changed"});
     }
-    let Some(next) = sequence(&tx, &captured)
+    let Some(next) = generation_in(&tx, &captured)
         .ok()
-        .filter(|value| *value >= 0)
-        .and_then(|value| value.checked_add(1))
+        .and_then(|generation| generation.sequence.checked_add(1))
     else {
         return json!({"status":"unavailable","reason":"cache generation unavailable"});
     };
@@ -332,14 +339,17 @@ pub(crate) fn reset(root: &Path) -> Value {
     }
     let reset = || -> rusqlite::Result<usize> {
         tx.execute_batch(CREATE_GENERATIONS)?;
+        if !tx.column_exists(None, "checkout_generations", "scope")? {
+            tx.execute_batch("ALTER TABLE checkout_generations ADD COLUMN scope BLOB")?;
+        }
         tx.execute_batch(CREATE_RECEIPTS)?;
         tx.execute(
             "DELETE FROM relationship_receipts WHERE root = ?",
             [&captured.root],
         )?;
         tx.execute(
-            "INSERT INTO checkout_generations (root, identity, sequence) VALUES (?, ?, ?)
-             ON CONFLICT(root, identity) DO UPDATE SET sequence=excluded.sequence",
+            "INSERT INTO checkout_generations (root, identity, sequence, scope) VALUES (?, ?, ?, randomblob(32))
+             ON CONFLICT(root, identity) DO UPDATE SET sequence=excluded.sequence, scope=excluded.scope",
             params![captured.root, captured.identity, next],
         )?;
         tx.execute(
@@ -460,6 +470,100 @@ pub(crate) fn list(budget: Option<u32>) -> Value {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
+
+    #[test]
+    fn recreated_inventory_rejects_old_writers() {
+        const CHILD: &str = "ASTROGRAPH_TEST_RECREATED_INVENTORY";
+        let Some(home) = std::env::var_os(CHILD) else {
+            let dir =
+                std::env::temp_dir().join(format!("astrograph-recreated-{}", std::process::id()));
+            fs::create_dir(&dir).unwrap();
+            let result = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "repository_inventory::tests::recreated_inventory_rejects_old_writers",
+                    "--nocapture",
+                ])
+                .env(CHILD, &dir)
+                .env("HOME", &dir)
+                .env("ASTROGRAPH_NO_CACHE", "0")
+                .env("ASTROGRAPH_CACHE_DIR", dir.join("cache"))
+                .output()
+                .unwrap();
+            fs::remove_dir_all(&dir).unwrap();
+            assert!(
+                result.status.success(),
+                "{}",
+                String::from_utf8_lossy(&result.stderr)
+            );
+            return;
+        };
+        let dir = Path::new(&home);
+        let root = dir.join("checkout");
+        fs::create_dir(&root).unwrap();
+        let root = root.canonicalize().unwrap();
+        let captured = capture(&root).unwrap();
+        let prepare = || {
+            assert_eq!(
+                crate::prepare_index::run(&root).unwrap()["inventory"],
+                "recorded"
+            );
+            assert_eq!(reset(&root)["generation"], 1);
+            generation_for(&captured).unwrap()
+        };
+        let prior = prepare();
+        fs::remove_file(dir.join("cache/inventory-v1.sqlite3")).unwrap();
+        let current = prepare();
+        assert!(superseded(&captured, prior));
+        assert!(!superseded(&captured, current));
+        assert!(captured.publish(prior, || panic!("stale rename")).is_none());
+        assert!(captured.publish(current, || Some(())).is_some());
+        assert!(!record(
+            &captured,
+            Preparation {
+                status: "complete",
+                source_coverage: "complete",
+                reused: 1,
+                written: 0,
+                unprepared: 0,
+                generation: prior
+            }
+        ));
+        let receipt = crate::prepare_index::run(&root).unwrap()["relationships"].clone();
+        assert!(receipt.is_object());
+        record_relationships(&captured, prior, &Value::Null);
+        assert_eq!(list(None)["roots"][0]["relationships"], receipt);
+        let db = index::update_inventory(&root).unwrap();
+        db.execute("UPDATE checkout_generations SET scope = X'00'", [])
+            .unwrap();
+        assert!(superseded(&captured, current));
+        assert!(
+            captured
+                .publish(current, || panic!("damaged scope"))
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn equal_sequence_scopes_and_legacy_rows_are_distinct() -> rusqlite::Result<()> {
+        let db = rusqlite::Connection::open_in_memory()?;
+        let root = PreparedRoot {
+            root: "/checkout".into(),
+            identity: "identity".into(),
+        };
+        db.execute_batch("CREATE TABLE checkout_generations (root TEXT, identity TEXT, sequence INTEGER, PRIMARY KEY(root, identity)); INSERT INTO checkout_generations VALUES ('/checkout', 'identity', 1);")?;
+        let legacy = generation_in(&db, &root)?;
+        assert!(legacy.namespace.is_some());
+        db.execute_batch("ALTER TABLE checkout_generations ADD COLUMN scope BLOB; UPDATE checkout_generations SET scope = randomblob(32)")?;
+        let first = generation_in(&db, &root)?;
+        db.execute_batch("UPDATE checkout_generations SET scope = randomblob(32)")?;
+        let second = generation_in(&db, &root)?;
+        assert!(first != legacy && first != second);
+        assert_eq!(first.sequence, second.sequence);
+        db.execute_batch("UPDATE checkout_generations SET scope = X'00'")?;
+        assert!(generation_in(&db, &root).is_err());
+        Ok(())
+    }
 
     #[test]
     fn unix_identity_includes_creation_time() -> std::io::Result<()> {

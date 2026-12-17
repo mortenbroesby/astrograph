@@ -3822,6 +3822,31 @@ class WorktreeSearchTests(unittest.TestCase):
         self.assertEqual((retried["status"], retried["written"], retried["reused"], retried["unprepared"]),
                          ("complete", 18, 1, 0))
 
+    def test_reset_after_inventory_recreation_rebuilds(self):
+        cache = self.left.with_name("recreated-inventory-cache")
+        env = dict(os.environ, ASTROGRAPH_NO_CACHE="0", ASTROGRAPH_CACHE_DIR=str(cache))
+
+        def cli(*args):
+            return json.loads(subprocess.check_output([self.binary, *args], env=env, timeout=15))
+
+        (self.left / "reset-scope.ts").write_text('export function resetScope() { return 1; }\n')
+        def prepare():
+            return cli("prepare-index", "--root", self.left)
+
+        prepare()
+        self.assertEqual(cli("reset-index", "--root", self.left)["generation"], 1)
+        first = prepare()
+        self.assertGreater(first["written"], 0)
+        (cache / "inventory-v1.sqlite3").unlink()
+        prepare()
+        self.assertEqual(cli("reset-index", "--root", self.left)["generation"], 1)
+        second = prepare()
+        self.assertEqual(second["written"], first["written"])
+        self.assertEqual(second["reused"], 0)
+        warm = prepare()
+        self.assertEqual(warm["written"], 0)
+        self.assertEqual(warm["reused"], second["written"])
+
     def test_inventory_reader_contention(self):
         cache = self.left.with_name("inventory-reader-cache")
         env = dict(os.environ, ASTROGRAPH_NO_CACHE="0", ASTROGRAPH_CACHE_DIR=str(cache))
