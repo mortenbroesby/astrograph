@@ -453,63 +453,6 @@
     "attempt_seconds": 1800
   },
   {
-    "id": "resolve-typescript-overload-bindings",
-    "status": "approved",
-    "depends_on": [],
-    "goal": "Resolve one TypeScript overload binding across exact declaration, references and caller impact for #891.",
-    "alignment": {
-      "kind": "product",
-      "milestone": "Verified TypeScript change impact, #891",
-      "observed_gap": "Overload signatures invalidate a unique implementation binding.",
-      "developer_benefit": "Follow a known TypeScript function to its callers without guessing among signatures.",
-      "priority": "P1 owner-requested overload correction."
-    },
-    "acceptance": [
-      {
-        "id": "selection",
-        "criterion": "Resolve a contiguous top-level TypeScript overload group with matching export form and one implementation. Return exact current implementation evidence and retain all outline signatures. Preserve search excerpt bounds."
-      },
-      {
-        "id": "edges",
-        "criterion": "For separate local and direct named import fixtures assert CLI and MCP show the single call reference and its verified caller once with exact evidence. Never count signatures as reads."
-      },
-      {
-        "id": "safety",
-        "criterion": "Keep independent same-name scopes ambiguous. Reject missing or competing implementations and inconsistent export groups. Preserve shadowing, writes, source freshness and coverage safeguards. No new imports, budget changes or type dispatch."
-      }
-    ],
-    "candidate_evidence": {
-      "proof_sources": {
-        "selection": "candidate",
-        "edges": "candidate",
-        "safety": "candidate"
-      },
-      "action": {
-        "step": "Build with cargo build --locked and run python3 -X utf8 rust/tests/worktrees.py target/debug/astrograph -v OverloadTests on the candidate.",
-        "expected": "Local and imported fixture calls each resolve once to the implementation with exact source evidence."
-      },
-      "counterexample": {
-        "step": "Inspect and replay the two-scope negative in OverloadTests with two independent callers.",
-        "expected": "No unique target or combined caller or reference set."
-      }
-    },
-    "specs": [
-      "openspec/changes/resolve-typescript-overload-bindings/tasks.md",
-      "openspec/changes/resolve-typescript-overload-bindings/design.md"
-    ],
-    "write_roots": [
-      "src/declarations.rs",
-      "src/declarations/overloads.rs",
-      "src/local_import/use_site.rs",
-      "src/call_hierarchy/reexports.rs",
-      "src/search.rs",
-      "tests/test_overloads.py",
-      "rust/tests/worktrees.py"
-    ],
-    "max_attempts": 3,
-    "attempt_seconds": 1800
-  },
-  {
     "id": "share-index-row-bounds",
     "status": "approved",
     "depends_on": [],
