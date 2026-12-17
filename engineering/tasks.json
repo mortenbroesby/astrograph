@@ -555,5 +555,57 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "stage-reference-facts-once",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Remove duplicate serialized records and duplicate record decoding from Overflow staging in shared.rs while preserving admission and snapshot bytes.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "index-verified-relationships story 2, #886, #894",
+      "observed_gap": "After #889 each staged miss with ready spans stores a record and another copy inside a full snapshot row. Admission decodes both to recover offsets.",
+      "developer_benefit": "Keep current JS/TS reference facts reusable under pressure while avoiding redundant temporary data and decoding.",
+      "priority": "Owner-requested post-release cleanup supporting verified JS/TS references."
+    },
+    "acceptance": [
+      {
+        "id": "storage",
+        "criterion": "Stage the serialized record once and keep only packed import offsets for ready spans. Recover the record once during admission. Preserve encode and pack_snapshot bytes, key ordering, Store lifecycle and dependencies."
+      },
+      {
+        "id": "safety",
+        "criterion": "Charge the original serialized record plus full encoded row length under LIMIT. Preserve newest-first offset displacement, basic facts first, history replacement, import and payload limits, exact missing length, retry path and digest-checked refill."
+      },
+      {
+        "id": "boundary",
+        "criterion": "Cover exact fit and one byte short against serde_json record length plus encode length for escaped names and mixed-width dialect bytes. Force a third basic record to displace only the newer of two ready offsets. Verify released charge, surviving offsets and missing length and path after admission. Run cargo test --locked call_hierarchy::exclusions::shared."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "storage": "candidate",
+        "safety": "candidate",
+        "boundary": "candidate"
+      },
+      "action": {
+        "step": "Review the scoped candidate diff and hosted rust job log for cargo test --locked on the PR head.",
+        "expected": "New staging tests and existing priority, overflow, pin and recovery tests pass. No changes to publication or Store."
+      },
+      "counterexample": {
+        "step": "Check the short budget and two-ready-row displacement assertions against charging only offsets or displacing the oldest first.",
+        "expected": "The short budget defers offsets and only the newer ready row loses its spans. Either incorrect implementation fails an assertion."
+      }
+    },
+    "specs": [
+      "openspec/changes/index-verified-relationships/tasks.md",
+      "docs/local-index.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy/exclusions/shared.rs",
+      "src/call_hierarchy/exclusions/shared/tests.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
