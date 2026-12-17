@@ -22,6 +22,7 @@ pub(crate) struct Session {
     records: HashMap<Key, Record>,
     preparing: bool,
     import_records: HashMap<Key, Arc<[ImportStatement]>>,
+    missing: HashMap<Key, usize>,
     import_bytes: usize,
     #[cfg(test)]
     import_hits: usize,
@@ -124,6 +125,14 @@ impl Session {
         {
             self.import_bytes += bytes;
             self.import_records.insert(key, record.clone());
+        } else if self.preparing
+            && bytes <= MAX_RECORD
+            && let Some(exclusion) = self.records.get(&key)
+            && let Ok(row) = shared::encode(key, exclusion, record)
+        {
+            // The aggregate limit can be reached before snapshot admission.
+            // Keep only the retry cost of individually eligible statements.
+            self.missing.insert(key, row.len());
         }
     }
 
@@ -199,14 +208,6 @@ impl Admission<'_> {
             }
             names.push(Box::<str>::from(name.as_ref()));
         }
-        if self.session.preparing
-            && source.contains("import")
-            && let Some(&root) = nodes.first()
-            && root.parent().is_none()
-            && let Some(spans) = super::reexports::checked_import_spans(root)
-        {
-            self.session.retain_imports(self.key, &spans);
-        }
         self.session.bytes += bytes;
         self.session.records.insert(
             self.key,
@@ -217,6 +218,14 @@ impl Admission<'_> {
                 unresolved,
             },
         );
+        if self.session.preparing
+            && source.contains("import")
+            && let Some(&root) = nodes.first()
+            && root.parent().is_none()
+            && let Some(spans) = super::reexports::checked_import_spans(root)
+        {
+            self.session.retain_imports(self.key, &spans);
+        }
     }
 }
 
