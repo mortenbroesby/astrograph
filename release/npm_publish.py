@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 with (ROOT / "Cargo.toml").open("rb") as manifest:
     VERSION = tomllib.load(manifest)["package"]["version"]
 # Update this to the verified npm latest when preparing each release.
-PREVIOUS_LATEST = "2.3.0"
+PREVIOUS_LATEST = "2.4.0"
 REGISTRY = "https://registry.npmjs.org/"
 RUNNERS = {"darwin-arm64": "macos-15", "darwin-x64": "macos-15-intel"}
 
