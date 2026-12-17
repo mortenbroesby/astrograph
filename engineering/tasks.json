@@ -451,5 +451,41 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "resolve-typescript-workspace-exports",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Recover verified TypeScript workspace consumers on the public JS/TS relationship paths.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "#886 stories 4.1 and 4.2",
+      "observed_gap": "Frontend Lab misses both Canvas TV focusKey identifiers live and after preparation.",
+      "developer_benefit": "Find affected workspace consumers before editing a shared function.",
+      "priority": "Owner-selected #735 follow-up for a single JS/TS agent."
+    },
+    "acceptance": [
+      "Resolve unique declared literal .ts and .tsx workspace subpaths from source and verified installations. Distinguish the proof and reject conflicts, unsafe paths, conditions and stale targets.",
+      "Exercise CLI and MCP references, callers, callees and impact with retargeting and restart controls. Keep anonymous sites out of named edges and preserve existing JavaScript behavior.",
+      "Replay the five pinned Frontend Lab questions live and after preparation. Require all 14 exact references without extras."
+    ],
+    "specs": [
+      "openspec/changes/index-verified-relationships/tasks.md",
+      "openspec/changes/index-verified-relationships/specs/semantic-references/spec.md",
+      "comparisons/jcodemunch/frontend-lab.md"
+    ],
+    "write_roots": [
+      "src/local_import/workspace_package.rs",
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/analysis.rs",
+      "src/call_impact.rs",
+      "src/semantic_references.rs",
+      "tests/test_semantic_references.py",
+      "tests/test_call_hierarchy.py",
+      "docs/",
+      "openspec/changes/index-verified-relationships/tasks.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 3600
   }
 ]
