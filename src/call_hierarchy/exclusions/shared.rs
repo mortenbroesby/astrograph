@@ -45,6 +45,7 @@ mod auth {
 const SLOTS: [&CStr; 2] = [c"0", c"1"];
 const PINS: [&CStr; 2] = [c"pin0", c"pin1"];
 const LIMIT: usize = 96 * 1024;
+const HEADER_BYTES: usize = 32 * 3; // Authentication tag, namespace and owner.
 type Digest = [u8; 32];
 // Source offsets only. Import candidates and binding evidence stay checkout-local.
 type PackedImport = (u32, u32, usize, Vec<(usize, u32, u32)>);
@@ -152,7 +153,7 @@ impl Store {
         let file = auth::open(&self.dir, SLOTS[i as usize], false)?;
         let mut bytes = Vec::new();
         file.take(LIMIT as u64 + 1).read_to_end(&mut bytes).ok()?;
-        if !(96..=LIMIT).contains(&bytes.len())
+        if !(HEADER_BYTES..=LIMIT).contains(&bytes.len())
             || blake3::keyed_hash(&self.key, &bytes[32..]).as_bytes() != &bytes[..32]
         {
             return None;
@@ -165,7 +166,7 @@ impl Store {
         if bytes[32..64] != self.namespace {
             return None;
         }
-        let rows: Vec<Row> = serde_json::from_slice(&bytes[96..]).ok()?;
+        let rows: Vec<Row> = serde_json::from_slice(&bytes[HEADER_BYTES..]).ok()?;
         if rows.len() > MAX_FILES {
             return None;
         }
@@ -228,7 +229,11 @@ impl Store {
                     shared_slots += 1;
                     2
                 }
-                Some(bytes) if self.namespace != [0; 32] && bytes[64..96] == self.owner => 0,
+                Some(bytes)
+                    if self.namespace != [0; 32] && bytes[64..HEADER_BYTES] == self.owner =>
+                {
+                    0
+                }
                 None => 1,
                 _ => 2,
             };
@@ -264,7 +269,7 @@ impl Store {
         // checkout deferred, including edits to one of two identical files.
         let _seed = self.pin(1, false)?;
         let bytes = self.read(1)?;
-        if bytes[32..64] != self.namespace || bytes[64..96] == self.owner {
+        if bytes[32..64] != self.namespace || bytes[64..HEADER_BYTES] == self.owner {
             return None;
         }
         let lock = self.pin(0, true)?;
@@ -280,92 +285,13 @@ impl Store {
         let (i, _pin, replaced) = self
             .destination(data.slot)
             .or_else(|| self.expansion(data))?;
-        let mut evicted = replaced || data.history_dropped;
-        // Reserve room for current hits first. Keep previous versions for reverts
-        // whenever space permits. A large row must not discard an entire publication.
-        let mut rows: Vec<_> = data
-            .session
-            .records
-            .iter()
-            .map(|(key, r)| {
-                let rank = if !data.seen.contains(key) {
-                    2
-                } else {
-                    usize::from(!data.previous.contains(key))
-                };
-                (rank, (key.0, *key.1.as_bytes(), r))
-            })
-            .collect();
-        rows.sort_by_key(|(rank, row)| (*rank, row.0, row.1));
-        let split = rows.partition_point(|(rank, _)| *rank < 2);
-        // Charge a comma for each row, except the first one.
-        let mut room = LIMIT - 97;
-        let mut admitted = Vec::new();
-        let mut written = 0;
-        let mut deferred = false;
-        let mut restored = false;
-        for group in [&rows[..split], &rows[split..]] {
-            let mut offsets = Vec::new();
-            for &(rank, (dialect, digest, record)) in group {
-                let key = (dialect, blake3::Hash::from(digest));
-                let full = data
-                    .session
-                    .import_records
-                    .get(&key)
-                    .map(|items| encode(key, record, items))
-                    .transpose()
-                    .ok()?;
-                let needed = full
-                    .as_ref()
-                    .map(Vec::len)
-                    .or_else(|| data.session.missing.get(&key).copied())
-                    .unwrap_or_default();
-                let basic = serde_json::to_vec(&(
-                    dialect,
-                    key.1.to_hex().as_str(),
-                    record,
-                    (needed != 0).then_some(needed),
-                ))
-                .ok()?;
-                if basic.len() >= room {
-                    if rank == 0 {
-                        return None;
-                    }
-                    evicted |= rank == 2;
-                    continue;
-                }
-                room -= basic.len() + 1;
-                if needed != 0 {
-                    offsets.push((admitted.len(), key, needed, full));
-                }
-                admitted.push(basic);
-                written += usize::from(rank == 1);
-            }
-            // Keep ready spans before paying to reconstruct omissions. History
-            // gets only the space left after the current working set.
-            offsets.sort_by_key(|(_, _, _, full)| full.is_none());
-            for (index, key, needed, full) in offsets {
-                let available = room + admitted[index].len();
-                let current = data.seen.contains(&key);
-                if needed <= available {
-                    let row = match full {
-                        Some(row) => row,
-                        None if current => {
-                            // Abandon publication if the source changed during
-                            // repair. Keep the prior snapshot for a later retry.
-                            restored = true;
-                            data.refill(key, needed)?
-                        }
-                        None => continue,
-                    };
-                    admitted[index] = row;
-                    room = available - needed;
-                    continue;
-                }
-                evicted |= !current && full.is_some();
-                deferred |= current;
-            }
-        }
+        let Admission {
+            rows: admitted,
+            written,
+            evicted,
+            deferred,
+            restored,
+        } = pack_snapshot(data, LIMIT, replaced)?;
         // The extra slot is for a complete extension, never for a partial
         // replacement that drops a record or loses prepared offsets.
         if data.slot == Some(1) && i == 0 && (evicted || deferred || written != data.added) {
@@ -401,6 +327,118 @@ impl Store {
         Self::touch(&self.dir, i);
         Some((written, evicted, deferred))
     }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Priority {
+    CurrentHit,
+    CurrentAddition,
+    History,
+}
+
+struct Admission {
+    rows: Vec<Vec<u8>>,
+    written: usize,
+    evicted: bool,
+    deferred: bool,
+    restored: bool,
+}
+
+fn pack_snapshot(data: &Collected, limit: usize, replaced: bool) -> Option<Admission> {
+    let mut evicted = replaced || data.history_dropped;
+    // Reserve room for current hits first. Keep previous versions for reverts
+    // whenever space permits. A large row must not discard an entire publication.
+    let mut rows: Vec<_> = data
+        .session
+        .records
+        .iter()
+        .map(|(key, r)| {
+            let rank = if !data.seen.contains(key) {
+                Priority::History
+            } else if data.previous.contains(key) {
+                Priority::CurrentHit
+            } else {
+                Priority::CurrentAddition
+            };
+            (rank, *key, r)
+        })
+        .collect();
+    rows.sort_by_key(|(rank, key, _)| (*rank, key.0, *key.1.as_bytes()));
+    let split = rows.partition_point(|(rank, _, _)| *rank != Priority::History);
+    // Each row pays for a comma. The first row pays for '[' instead.
+    let mut room = limit.checked_sub(HEADER_BYTES + 1)?; // Reserve ']'.
+    let mut admitted = Vec::new();
+    let mut written = 0;
+    let mut deferred = false;
+    let mut restored = false;
+    for group in [&rows[..split], &rows[split..]] {
+        let mut offsets = Vec::new();
+        for &(rank, key, record) in group {
+            let full = data
+                .session
+                .import_records
+                .get(&key)
+                .map(|items| encode(key, record, items))
+                .transpose()
+                .ok()?;
+            let needed = full
+                .as_ref()
+                .map(Vec::len)
+                .or_else(|| data.session.missing.get(&key).copied())
+                .unwrap_or_default();
+            let basic = serde_json::to_vec(&(
+                key.0,
+                key.1.to_hex().as_str(),
+                record,
+                (needed != 0).then_some(needed),
+            ))
+            .ok()?;
+            if basic.len() >= room {
+                if rank == Priority::CurrentHit {
+                    return None;
+                }
+                evicted |= rank == Priority::History;
+                continue;
+            }
+            room -= basic.len() + 1;
+            if needed != 0 {
+                offsets.push((admitted.len(), key, needed, full));
+            }
+            admitted.push(basic);
+            written += usize::from(rank == Priority::CurrentAddition);
+        }
+        // Keep ready spans before paying to reconstruct omissions. History
+        // gets only the space left after the current working set.
+        offsets.sort_by_key(|(_, _, _, full)| full.is_none());
+        for (index, key, needed, full) in offsets {
+            let available = room + admitted[index].len();
+            let current = data.seen.contains(&key);
+            if needed <= available {
+                let row = match full {
+                    Some(row) => row,
+                    None if current => {
+                        // Abandon publication if the source changed during
+                        // repair. Keep the prior snapshot for a later retry.
+                        restored = true;
+                        data.refill(key, needed)?
+                    }
+                    None => continue,
+                };
+                admitted[index] = row;
+                room = available - needed;
+                continue;
+            }
+            evicted |= !current && full.is_some();
+            deferred |= current;
+        }
+    }
+    Some(Admission {
+        rows: admitted,
+        written,
+        evicted,
+        deferred,
+        restored,
+    })
 }
 
 impl Record {

@@ -832,3 +832,60 @@ fn staged_offsets_do_not_displace_current_facts() {
     assert_eq!(report["unprepared"], 0);
     assert_eq!(prepare()["reused"], 256);
 }
+
+#[test]
+fn packed_snapshot_exact_fit_and_one_byte_short() {
+    let Some(home) = isolated_home("packed_snapshot_exact_fit_and_one_byte_short").unwrap() else {
+        return;
+    };
+    let root = home.join("root");
+    fs::create_dir(&root).unwrap();
+    crate::prepare_index::run(&root).unwrap();
+    let (generation, captured) = repository_inventory::generation_with_root(&root);
+    let store = Store::new(&root, &captured.unwrap(), generation.unwrap(), true).unwrap();
+    let hit = (*b"test", blake3::hash(b"hit"));
+    let addition = (*b"test", blake3::hash(b"addition"));
+    let record = || Record {
+        shared: false,
+        names: Box::new([]),
+        visits: 1,
+        unresolved: 0,
+    };
+    let mut session = Session::default();
+    session.records.insert(hit, record());
+    session.records.insert(addition, record());
+    let data = Collected {
+        root,
+        retry: HashMap::new(),
+        session,
+        store,
+        reused: 1,
+        added: 1,
+        duplicates: 0,
+        slot: None,
+        seen: [hit, addition].into_iter().collect(),
+        previous: [hit].into_iter().collect(),
+        history_dropped: false,
+    };
+    let row = |key: Key| {
+        serde_json::to_vec(&(
+            key.0,
+            key.1.to_hex().as_str(),
+            &data.session.records[&key],
+            Option::<usize>::None,
+        ))
+        .unwrap()
+    };
+    let hit = row(hit);
+    let addition = row(addition);
+    // Measure the wire format independently of the packing algorithm.
+    let hit_only = 96 + b"[]".len() + hit.len();
+    let budget = hit_only + b",".len() + addition.len();
+    let exact = pack_snapshot(&data, budget, false).unwrap();
+    assert_eq!(exact.rows, [hit.clone(), addition]);
+    assert_eq!(exact.written, 1);
+    let short = pack_snapshot(&data, budget - 1, false).unwrap();
+    assert_eq!(short.rows, [hit]);
+    assert_eq!(short.written, 0);
+    assert!(pack_snapshot(&data, hit_only - 1, false).is_none());
+}
