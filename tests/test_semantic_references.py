@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -314,6 +315,72 @@ class SemanticReferencesTests(unittest.TestCase):
                 repo=str(root), symbol_id='kit/hook.ts::hook#function'))
             self.assertEqual([row['name'] for row in callers['callers']], ['real', 'local'])
             self.assertEqual(callers['coverage'], 'supported_subset')
+
+    # The hosted Rust job builds the PR head and already exercises this public
+    # corpus. Local runs remain offline and can supply the pinned Git objects.
+    if os.environ.get('GITHUB_JOB') == 'rust' or os.environ.get('ASTROGRAPH_FRONTEND_LAB_REPO'):
+        def test_frontend_lab_workspace_references_live_and_prepared(self):
+            import full_corpus
+
+            questions = Path(full_corpus.__file__).parent / 'frontend-lab/questions.json'
+            label = json.loads(questions.read_text())[0]
+            self.assertEqual(label['revision'], '1f7ac856af8054cdc1fedd9a9d54637fb2415771')
+            kit = 'gallery/demo-kit/'
+            tv = 'demos/canvas-tv/'
+            gen = 'turbo/generators/'
+            labels = [
+                (kit + 'focus.ts', 'focusKey', [
+                    (tv + 'remote-pad.tsx', 15), (tv + 'use-presentation-handoff.ts', 35),
+                    (kit + 'focus.test.ts', 7)]),
+                (kit + 'walkthrough.ts', 'createWalkthrough', [
+                    (kit + 'use-walkthrough.ts', 17),
+                    *((kit + 'walkthrough.test.ts', n) for n in (8, 32, 72, 99, 121))]),
+                (tv + 'navigation.ts', 'subtitleNavigation', [(tv + 'navigation.ts', 34)]),
+                (gen + 'create-demo.mjs', 'validateName', [
+                    (gen + 'config.js', 12), (gen + 'create-demo.mjs', 36)]),
+                (tv + 'navigation.ts', 'playbackHint', [
+                    (tv + 'index.tsx', 183), (tv + 'phone-remote.tsx', 55)]),
+            ]
+            with tempfile.TemporaryDirectory() as tmp:
+                run = Path(tmp).resolve()
+                if local := os.environ.get('ASTROGRAPH_FRONTEND_LAB_REPO'):
+                    repo = Path(local).resolve()
+                else:
+                    repo = run / 'repo'
+                    subprocess.run(['git', 'init', '-q', repo], check=True)
+                    subprocess.run(['git', '-C', repo, 'fetch', '-q', '--depth=1',
+                                    'https://github.com/mortenbroesby/frontend-lab.git',
+                                    label['revision']], check=True, timeout=60)
+                root = full_corpus.extract_corpus(label, run, repo)
+                env = dict(os.environ, HOME=str(run), ASTROGRAPH_CACHE_DIR=str(run / 'cache'),
+                           ASTROGRAPH_INDEX_STATS='1', ASTROGRAPH_NO_CACHE='1')
+                for mode in ('live', 'prepared'):
+                    if mode == 'prepared':
+                        env['ASTROGRAPH_NO_CACHE'] = '0'
+                        receipt = subprocess.check_output(
+                            [self.binary, 'prepare-index', '--root', root], env=env, timeout=90)
+                        self.assertGreater(json.loads(receipt)['relationships']['written'], 0)
+                    for path, name, expected in labels:
+                        with self.subTest(mode=mode, symbol=name):
+                            reply = subprocess.run(
+                                [self.binary, 'find-references', path, name, '--root', root],
+                                check=True, capture_output=True, env=env, timeout=60)
+                            if mode == 'prepared':
+                                self.assertRegex(reply.stderr, rb'shared_hits=[1-9][0-9]*')
+                            sites = [row['site'] for row in json.loads(reply.stdout)['references']]
+                            self.assertCountEqual([(s['path'], s['start_line']) for s in sites],
+                                                  expected)
+                            for site in sites:
+                                data = (root / site['path']).read_bytes()
+                                lines = data.splitlines(keepends=True)
+                                line = site['start_line']
+                                matches = list(re.finditer(
+                                    rb'\b' + re.escape(name.encode()) + rb'\s*\(', lines[line - 1]))
+                                self.assertEqual(len(matches), 1)
+                                start = sum(map(len, lines[:line - 1])) + matches[0].start()
+                                self.assertEqual(site, dict(path=site['path'], start_byte=start,
+                                    end_byte=start + len(name.encode()), start_line=line,
+                                    end_line=line, excerpt=name))
 
     def test_literal_typescript_workspace_consumers(self):
         root = self.left
