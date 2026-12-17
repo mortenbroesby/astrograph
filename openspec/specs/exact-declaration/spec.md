@@ -87,3 +87,19 @@ Ranked search SHALL return exact current declaration source and coordinates, wit
 - **GIVEN** a selected definition moves or changes name in one linked checkout
 - **WHEN** a caller repeats a ranked query on each checkout
 - **THEN** each result reflects its current definition and respects the same row and byte budget
+
+### Requirement: Select a TypeScript overload implementation
+
+The CLI and MCP SHALL resolve one implementation with its exact current source coordinates and preserve each signature in the file outline for contiguous top-level TypeScript overload signatures followed by a single implementation with the same name and matching named-export or local form.
+
+#### Scenario: Local or directly imported call
+
+- **GIVEN** two exported signatures and one matching implementation with a single direct call locally or via a relative named import
+- **WHEN** an agent selects the function by file and name
+- **THEN** the lookup resolves the implementation once and the outline retains the signatures
+
+#### Scenario: Separate bindings
+
+- **GIVEN** two scopes each containing an independent implementation with the same name
+- **WHEN** the agent selects only the file and name
+- **THEN** the result does not select a unique implementation or combine evidence across bindings
