@@ -186,11 +186,7 @@ impl Store {
                 None => {}
             }
             record.shared = true;
-            let size = record
-                .names
-                .iter()
-                .map(|name| size_of::<Box<str>>() + name.len())
-                .sum::<usize>();
+            let size = record.payload_bytes();
             session.bytes += size;
             if size > MAX_RECORD
                 || session.bytes > MAX_PAYLOAD
@@ -365,7 +361,42 @@ impl Store {
     }
 }
 
+impl Record {
+    fn payload_bytes(&self) -> usize {
+        self.names
+            .iter()
+            .map(|name| size_of::<Box<str>>() + name.len())
+            .sum()
+    }
+}
+
 impl Session {
+    fn adopt(&mut self, loaded: Self) {
+        let before = self.records.len() + self.import_records.len();
+        for (key, record) in loaded.records {
+            if self.records.len() >= MAX_FILES {
+                break;
+            }
+            if self.records.contains_key(&key) {
+                continue;
+            }
+            let size = record.payload_bytes();
+            if self.bytes + size <= MAX_PAYLOAD {
+                self.bytes += size;
+                self.records.insert(key, record);
+            }
+        }
+        for (key, spans) in loaded.import_records {
+            if !self.import_records.contains_key(&key) {
+                self.retain_imports(key, &spans);
+            }
+        }
+        // A duplicate-only or full session has no dependency on this slot.
+        if self.records.len() + self.import_records.len() > before {
+            self.pin = loaded.pin;
+        }
+    }
+
     pub(in crate::call_hierarchy) fn refresh(&mut self, root: &Path) {
         let (Some(generation), Some(captured)) = repository_inventory::generation_with_root(root)
         else {
@@ -373,18 +404,25 @@ impl Session {
             return;
         };
         let scope = (captured, generation.namespace);
-        if self.scope.as_ref() == Some(&scope) {
-            if let Some(pin) = &self.pin {
-                Store::touch(&pin.dir, pin.index);
-            }
+        if self.scope.as_ref() != Some(&scope) {
+            *self = Self::default();
+        } else if let Some(pin) = &self.pin {
+            Store::touch(&pin.dir, pin.index);
             return;
         }
-        *self = Self::default();
+        // A sibling may have published while this session was serving live
+        // requests. Retry unpinned misses without erasing checkout-local work.
         if let Some(store) = Store::new(root, &scope.0, generation, false) {
             for i in 0..2 {
                 if let Some(loaded) = store.load(i) {
-                    *self = loaded;
-                    Store::touch(&store.dir, i);
+                    if self.records.is_empty() && self.import_records.is_empty() {
+                        *self = loaded;
+                    } else {
+                        self.adopt(loaded);
+                    }
+                    if self.pin.is_some() {
+                        Store::touch(&store.dir, i);
+                    }
                     break;
                 }
             }
