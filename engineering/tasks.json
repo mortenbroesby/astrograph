@@ -560,5 +560,57 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "simplify-snapshot-slot-selection",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Simplify snapshot destination and expansion selection in Store without changing which slot can be published.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "index-verified-relationships story 2, #895 under #886",
+      "observed_gap": "After #889 the writer still combines numeric eviction ranks, boolean lock modes and tuple fields across slot selection and publication.",
+      "developer_benefit": "Maintain worktree reference reuse without overwriting pinned views or spilling a reset into an unrelated snapshot.",
+      "priority": "Owner-requested indexing cleanup after #890."
+    },
+    "acceptance": [
+      {
+        "id": "selection",
+        "criterion": "Use named slot preferences and an exclusively pinned destination shared by ordinary writes and expansion. Preserve vacancy order, same-namespace source checks, protected reset predecessors, unauthenticated slots, reader preference for shared slot zero and recency fallback. Preserve the existing order of tied candidates."
+      },
+      {
+        "id": "publication",
+        "criterion": "Preserve sibling-only complete growth into vacant slot zero, seed validation and pin lifetime, replacement accounting, unchanged suppression, authentication and atomic generation-checked commit. Leave pack_snapshot, Overflow, format and limits unchanged."
+      },
+      {
+        "id": "pins",
+        "criterion": "Exercise refusal of a mismatched source, reader and second writer exclusion while a destination is held, and successful reuse on drop. Preserve shared snapshot recovery, divergent expansion and reset tests. Use hosted cargo test --locked for writable Rust checks."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "selection": "candidate",
+        "publication": "candidate",
+        "pins": "candidate"
+      },
+      "action": {
+        "step": "Compare the scoped diff against its parent and inspect the hosted Rust job log for cargo test --locked and the shared tests.",
+        "expected": "The original selection and publication rules hold and the shared recovery, expansion and reset tests pass."
+      },
+      "counterexample": {
+        "step": "Inspect the negative assertions with a mismatched source and a second writer while the selected destination remains alive.",
+        "expected": "Neither can acquire a destination. Dropping the first writer releases the lock for a valid source."
+      }
+    },
+    "specs": [
+      "openspec/changes/index-verified-relationships/tasks.md",
+      "docs/local-index.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy/exclusions/shared.rs",
+      "src/call_hierarchy/exclusions/shared/tests.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
