@@ -9853,5 +9853,77 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "extend-pinned-reference-snapshots",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Let explicit JS/TS preparation finish an expanded shared working set while another agent holds the smaller snapshot.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Story 2.6 of index-verified-relationships under #735",
+      "observed_gap": "On Frontend Lab a reader pinning 17 records blocked three consecutive attempts to add 310 more despite a vacant slot. Fresh readers got 15 shared hits until the first agent exited. A private trial using the spare slot saved 64.85% across six pairs.",
+      "developer_benefit": "An agent can prepare the rest of a checkout without asking a sibling to restart or release a working session.",
+      "priority": "P1 JS/TS relationship reuse under the owner-approved independent gate."
+    },
+    "acceptance": [
+      {
+        "id": "expand",
+        "criterion": "Use the vacant slot for a strict expansion of the pinned shared JS/TS snapshot. Preserve the seed bytes and its reader. Prefer the expanded snapshot for new readers and writers regardless of last access. Retain two 96 KiB slots, existing authentication, generation checks and atomic publication. No new format, scheduler or dependencies."
+      },
+      {
+        "id": "protect",
+        "criterion": "Keep deferral for incompatible or full slots, replacement edits, capacity pressure and blocked publication. Never displace a protected view. Preserve live fallback, reset isolation, truthful accounting and reuse on repeat. Test reader release, competing pins, reset and failed publication."
+      },
+      {
+        "id": "proof",
+        "criterion": "Pass both pre-integration checks under Pinned snapshot expansion. Verify exact releases, independent edits, interruption, rollback, the established JS/TS comparisons and the two-agent expansion gate."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "expand": "candidate",
+        "protect": "candidate",
+        "proof": "candidate"
+      },
+      "action": {
+        "step": "Inspect the scoped diff and hosted Rust results. Run the read-only replay in target/pinned-expansion/results.md. Check both timing gates, first and repeated hits, capacity, isolation and live controls.",
+        "expected": "The sibling adds 310 records and reuses all 327 on repeat while the original reader stays open."
+      },
+      "counterexample": {
+        "step": "Challenge a pin on each slot, an obsolete generation, interrupted publication, a replacement edit or a last-access hint favoring the smaller seed.",
+        "expected": "No protected bytes change. No stale evidence, inflated counts or lost expansion on ordinary repeat."
+      }
+    },
+    "prerequisites": {
+      "verifier": {
+        "readable_files": [
+          "target/pinned-expansion/results.md"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/release/astrograph"
+        ]
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/index-verified-relationships/tasks.md",
+      "section": "pinned-snapshot-expansion"
+    },
+    "specs": [
+      "openspec/changes/index-verified-relationships/tasks.md",
+      "openspec/changes/index-verified-relationships/design.md",
+      "openspec/changes/index-verified-relationships/specs/relationship-discovery/spec.md",
+      "benchmarks/local-index/compact-relationships.md",
+      "openspec/changes/index-verified-relationships/specs/local-index/spec.md",
+      "openspec/changes/index-verified-relationships/retention.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy/exclusions/shared.rs",
+      "src/call_hierarchy/exclusions/shared/tests.rs",
+      "docs/local-index.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
