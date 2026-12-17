@@ -31,6 +31,7 @@ fn run_with_batch_hook(
             Some(captured) => repository_inventory::generation_for(captured),
             None => repository_inventory::generation(root),
         }?;
+        let _ = index::recycle(root, generation);
         let db = index::Index::declarations(root, true, generation)?;
         Some((captured, generation, db))
     };

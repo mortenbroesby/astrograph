@@ -218,10 +218,14 @@ impl PreparedRow {
     }
 }
 
+mod retention;
+pub(crate) use retention::recycle;
+
 pub(crate) struct Index {
     db: Connection,
     // Declared after db so SQLite closes before the coordination lock is released.
     _writer: Option<fs::File>,
+    private: Option<([u8; 64], fs::File)>,
     namespace: blake3::Hasher,
     lexical: bool,
     staged: Option<std::cell::Cell<Option<PreparedRow>>>,
@@ -238,6 +242,13 @@ impl Index {
 
     fn connect(root: &Path, lexical: bool, write: bool, generation: Generation) -> Option<Self> {
         let dir = cache_directory(Some(root), write)?;
+        let private = if let Some(tag) = generation.private {
+            let guard = retention::pin(&dir, write)?;
+            guard.try_lock_shared().ok()?;
+            Some((tag, guard))
+        } else {
+            None
+        };
         let writer = if lexical && write {
             // Refuse aliases of prepare.lock or other files without interfering
             // with their owners. Recheck the opened descriptor after creation.
@@ -301,6 +312,7 @@ impl Index {
         Some(Self {
             db,
             _writer: writer,
+            private,
             namespace,
             lexical,
             staged: None,
@@ -325,10 +337,17 @@ impl Index {
         hash.finalize()
     }
 
+    fn storage_key<'a>(&self, key: &'a blake3::Hash) -> std::borrow::Cow<'a, [u8]> {
+        match &self.private {
+            Some((tag, _)) => [tag.as_slice(), key.as_bytes().as_slice()].concat().into(),
+            None => key.as_bytes().as_slice().into(),
+        }
+    }
+
     pub(crate) fn read<T: DeserializeOwned>(&self, key: &blake3::Hash) -> Option<T> {
         let (payload, sum): (Vec<u8>, Vec<u8>) = self.db.query_row(
             if self.lexical { "SELECT payload, checksum FROM passages WHERE key=? AND length(payload)<=16777216" } else { "SELECT payload, checksum FROM declarations WHERE key=? AND length(payload)<=16777216" },
-            [key.as_bytes().as_slice()], |row| Ok((row.get(0)?, row.get(1)?)),
+            [self.storage_key(key).as_ref()], |row| Ok((row.get(0)?, row.get(1)?)),
         ).ok()?;
         if sum != blake3::keyed_hash(key.as_bytes(), &payload).as_bytes() {
             return None;
@@ -420,7 +439,7 @@ impl Index {
                 "INSERT OR REPLACE INTO declarations(key,payload,checksum) VALUES(?,?,?)"
             },
             params![
-                row.key.as_bytes().as_slice(),
+                self.storage_key(&row.key).as_ref(),
                 row.payload,
                 row.checksum.as_bytes().as_slice()
             ],
@@ -711,6 +730,7 @@ mod preparation_batch_tests {
         let index = Index {
             db,
             _writer: None,
+            private: None,
             namespace: blake3::Hasher::new(),
             lexical: false,
             staged: None,
@@ -741,6 +761,7 @@ mod preparation_batch_tests {
         let index = Index {
             db,
             _writer: None,
+            private: None,
             namespace: blake3::Hasher::new(),
             lexical: false,
             staged: None,
@@ -799,6 +820,7 @@ mod preparation_batch_tests {
         let index = Index {
             db,
             _writer: None,
+            private: None,
             namespace: blake3::Hasher::new(),
             lexical: false,
             staged: None,
@@ -834,6 +856,7 @@ mod preparation_batch_tests {
         let index = Index {
             db,
             _writer: None,
+            private: None,
             namespace: blake3::Hasher::new(),
             lexical: false,
             staged: None,
