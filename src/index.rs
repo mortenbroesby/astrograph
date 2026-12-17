@@ -102,6 +102,10 @@ pub(crate) fn cache_directory(root: Option<&Path>, write: bool) -> Option<PathBu
 // another process may already be waiting on the same inode.
 pub(crate) fn declaration_writer(root: &Path, wait: Duration) -> Option<fs::File> {
     let dir = cache_directory(Some(root), true)?;
+    writer_lock(&dir, "prepare.lock", wait)
+}
+
+fn writer_lock(dir: &Path, name: &str, wait: Duration) -> Option<fs::File> {
     let mut options = fs::OpenOptions::new();
     options.write(true).create(true).truncate(false);
     #[cfg(unix)]
@@ -112,7 +116,7 @@ pub(crate) fn declaration_writer(root: &Path, wait: Duration) -> Option<fs::File
             .mode(0o600)
             .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
     }
-    let file = options.open(dir.join("prepare.lock")).ok()?;
+    let file = options.open(dir.join(name)).ok()?;
     if !file.metadata().ok()?.is_file() {
         return None;
     }
@@ -216,6 +220,8 @@ impl PreparedRow {
 
 pub(crate) struct Index {
     db: Connection,
+    // Declared after db so SQLite closes before the coordination lock is released.
+    _writer: Option<fs::File>,
     namespace: blake3::Hasher,
     lexical: bool,
     staged: Option<std::cell::Cell<Option<PreparedRow>>>,
@@ -232,6 +238,26 @@ impl Index {
 
     fn connect(root: &Path, lexical: bool, write: bool, generation: Generation) -> Option<Self> {
         let dir = cache_directory(Some(root), write)?;
+        let writer = if lexical && write {
+            // Refuse aliases of prepare.lock or other files without interfering
+            // with their owners. Recheck the opened descriptor after creation.
+            #[cfg(unix)]
+            if dir
+                .join("lexical.lock")
+                .symlink_metadata()
+                .is_ok_and(|m| m.nlink() != 1)
+            {
+                return None;
+            }
+            let file = writer_lock(&dir, "lexical.lock", Duration::ZERO)?;
+            #[cfg(unix)]
+            if file.metadata().ok()?.nlink() != 1 {
+                return None;
+            }
+            Some(file)
+        } else {
+            None
+        };
         let flags = if write {
             OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_CREATE
         } else {
@@ -274,6 +300,7 @@ impl Index {
         }
         Some(Self {
             db,
+            _writer: writer,
             namespace,
             lexical,
             staged: None,
@@ -446,6 +473,59 @@ mod preparation_batch_tests {
     use super::*;
 
     #[test]
+    fn lexical_writer_excludes_another_writer_but_not_readers() {
+        const CHILD: &str = "ASTROGRAPH_TEST_LEXICAL_LOCK_CHILD";
+        if let Some(dir) = std::env::var_os(CHILD) {
+            let root = PathBuf::from(dir).join("root");
+            fs::create_dir(&root).unwrap();
+            crate::prepare_index::run(&root).unwrap();
+            let generation = crate::repository_inventory::generation_with_root(&root)
+                .0
+                .unwrap();
+            let cache = cache_directory(Some(&root), true).unwrap();
+            let held = writer_lock(&cache, "lexical.lock", Duration::ZERO).unwrap();
+            assert!(Index::lexical(&root, true, generation).is_none());
+            assert!(!cache.join("lexical-v1.sqlite3").exists());
+            drop(held);
+            let writer = Index::lexical(&root, true, generation).unwrap();
+            assert!(Index::lexical(&root, true, generation).is_none());
+            assert!(Index::lexical(&root, false, generation).is_some());
+            assert!(declaration_writer(&root, Duration::ZERO).is_some());
+            drop(writer);
+            assert!(Index::lexical(&root, true, generation).is_some());
+            #[cfg(unix)]
+            {
+                let lock = cache.join("lexical.lock");
+                fs::remove_file(&lock).unwrap();
+                fs::hard_link(cache.join("prepare.lock"), &lock).unwrap();
+                assert!(Index::lexical(&root, true, generation).is_none());
+                assert!(declaration_writer(&root, Duration::ZERO).is_some());
+                assert!(Index::lexical(&root, false, generation).is_some());
+                fs::remove_file(&lock).unwrap();
+                std::os::unix::fs::symlink(root.join("missing"), &lock).unwrap();
+                assert!(Index::lexical(&root, true, generation).is_none());
+                assert!(Index::lexical(&root, false, generation).is_some());
+            }
+            return;
+        }
+        let dir =
+            std::env::temp_dir().join(format!("astrograph-lexical-lock-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .arg("--exact")
+            .arg("index::preparation_batch_tests::lexical_writer_excludes_another_writer_but_not_readers")
+            .env(CHILD, &dir).env("HOME", &dir).env("ASTROGRAPH_NO_CACHE", "0")
+            .env("ASTROGRAPH_CACHE_DIR", dir.join("cache")).output().unwrap();
+        fs::remove_dir_all(&dir).unwrap();
+        assert!(
+            output.status.success() && String::from_utf8_lossy(&output.stdout).contains("1 passed"),
+            "{}\n{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+
+    #[test]
     fn warmup_retries_after_sleep_budget_exhaustion() {
         let mut slept = 8;
         let mut calls = 0;
@@ -482,6 +562,7 @@ mod preparation_batch_tests {
             WHEN NEW.payload = X'32' BEGIN SELECT RAISE(FAIL, 'reject'); END;").unwrap();
         let index = Index {
             db,
+            _writer: None,
             namespace: blake3::Hasher::new(),
             lexical: false,
             staged: None,
@@ -511,6 +592,7 @@ mod preparation_batch_tests {
             .unwrap();
         let index = Index {
             db,
+            _writer: None,
             namespace: blake3::Hasher::new(),
             lexical: false,
             staged: None,
@@ -568,6 +650,7 @@ mod preparation_batch_tests {
             WHEN NEW.payload = X'32' BEGIN SELECT RAISE(FAIL, 'reject'); END;").unwrap();
         let index = Index {
             db,
+            _writer: None,
             namespace: blake3::Hasher::new(),
             lexical: false,
             staged: None,
@@ -602,6 +685,7 @@ mod preparation_batch_tests {
             .unwrap();
         let index = Index {
             db,
+            _writer: None,
             namespace: blake3::Hasher::new(),
             lexical: false,
             staged: None,
