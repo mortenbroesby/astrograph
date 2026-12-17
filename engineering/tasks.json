@@ -451,5 +451,79 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "record-prepared-relationship-counts",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Show the last explicit relationship preparation result per checkout in list-prepared, separate from declaration counts.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Story 2.2 of index-verified-relationships under #735",
+      "observed_gap": "On two linked Frontend Lab roots the second preparation wrote one changed declaration while a reader deferred the relationship update. A new process saw only the declaration write.",
+      "developer_benefit": "An agent can tell whether a sibling actually prepared relationship facts or needs a later retry.",
+      "priority": "P1 JS/TS relationship reuse under the owner-approved independent gate."
+    },
+    "acceptance": [
+      {
+        "id": "report",
+        "criterion": "Expose a nested relationships result in list-prepared matching the last registered prepare-index status, reused, written, unprepared, deferred and evicted values. Preserve declaration counts, selection, root order and whole-row byte limits. Document historical scope, missing reports and live verification."
+      },
+      {
+        "id": "isolate",
+        "criterion": "Do not mix receipts across roots, reset, replacement or interrupted registration. Missing or invalid receipts must not imply success. Bound and validate stored values on read. Prevent stale updates after reset and keep listing read-only. Preserve registration, generation isolation and fallback for disabled or unavailable storage. No new dependencies or changes to query semantics."
+      },
+      {
+        "id": "proof",
+        "criterion": "Pass the pre-integration Relationship inventory checklist. Include fresh-process regression tests, exact-head hosted Rust evidence and a two-worktree Frontend Lab replay."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "report": "candidate",
+        "isolate": "candidate",
+        "proof": "candidate"
+      },
+      "action": {
+        "step": "Inspect the scoped diff and hosted Rust evidence. Run target/relationship-inventory/results.md read-only replay. Check independent per-root counts across cold, warm, deferred and repaired preparations.",
+        "expected": "Fresh listings reflect the matching historical counters and preserve current checkout selection and budgets."
+      },
+      "counterexample": {
+        "step": "Challenge a delayed update after reset, replaced root, malformed or missing receipt and a budget too small for a row.",
+        "expected": "No stale success, substituted root or partial row. Live retrieval remains independent."
+      }
+    },
+    "prerequisites": {
+      "verifier": {
+        "readable_files": [
+          "target/relationship-inventory/results.md"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/release/astrograph"
+        ]
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/index-verified-relationships/tasks.md",
+      "section": "relationship-inventory"
+    },
+    "specs": [
+      "openspec/changes/index-verified-relationships/tasks.md",
+      "openspec/changes/index-verified-relationships/design.md",
+      "openspec/changes/index-verified-relationships/specs/relationship-discovery/spec.md",
+      "benchmarks/local-index/compact-relationships.md",
+      "openspec/changes/index-verified-relationships/specs/local-index/spec.md",
+      "openspec/changes/index-verified-relationships/retention.md"
+    ],
+    "write_roots": [
+      "src/prepare_index.rs",
+      "src/repository_inventory.rs",
+      "src/index.rs",
+      "rust/tests/cache.rs",
+      "docs/local-index.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]

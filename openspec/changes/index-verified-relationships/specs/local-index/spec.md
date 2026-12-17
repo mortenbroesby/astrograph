@@ -16,6 +16,12 @@ The existing preparation command SHALL prepare bounded JS/TS relationship facts 
 - **THEN** no uncommitted record is counted as prepared and incomplete preparation cannot certify absence
 - **AND** live retrieval remains available with its own limits
 
+#### Scenario: Another agent inspects preparation
+
+- **WHEN** a fresh process lists an explicitly prepared checkout
+- **THEN** the inventory reports the last recorded relationship result separately from declaration counts, including deferred work and eviction
+- **AND** an absent, interrupted or invalid report is distinguishable from success, and reset or replacement cannot present the previous result as current
+
 ### Requirement: Revalidate membership and facts
 
 Relationship reuse SHALL validate current membership, contents, dialect, extraction version, root and generation. It SHALL repair or bypass untrusted records and SHALL reject response evidence made stale during a request.
