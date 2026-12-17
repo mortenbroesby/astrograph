@@ -473,6 +473,154 @@ mod preparation_batch_tests {
     use super::*;
 
     #[test]
+    fn lexical_process_death_and_private_refill_recover() {
+        const MODE: &str = "ASTROGRAPH_TEST_REFILL_MODE";
+        if let Some(mode) = env::var_os(MODE) {
+            let dir = PathBuf::from(env::var_os("ASTROGRAPH_TEST_REFILL_DIR").unwrap());
+            let root = dir.join(env::var_os("ASTROGRAPH_TEST_REFILL_ROOT").unwrap());
+            if mode == "setup" {
+                let spawn = |mode: &str, root: &str| {
+                    std::process::Command::new(env::current_exe().unwrap())
+                        .arg("--exact").arg("index::preparation_batch_tests::lexical_process_death_and_private_refill_recover")
+                        .env(MODE, mode).env("ASTROGRAPH_TEST_REFILL_ROOT", root)
+                        .spawn().unwrap()
+                };
+                let wait_for = |path: &Path| {
+                    let deadline = std::time::Instant::now() + Duration::from_secs(10);
+                    while !path.exists() {
+                        assert!(
+                            std::time::Instant::now() < deadline,
+                            "timed out waiting for {}",
+                            path.display()
+                        );
+                        std::thread::sleep(Duration::from_millis(5));
+                    }
+                };
+                for name in ["a", "b"] {
+                    let root = dir.join(name);
+                    fs::create_dir(&root).unwrap();
+                    fs::write(root.join("source.ts"), "export const refillneedle = 42;\n").unwrap();
+                    crate::prepare_index::run(&root).unwrap();
+                    assert_eq!(crate::repository_inventory::reset(&root)["status"], "reset");
+                }
+                let a = dir.join("a");
+                let b = dir.join("b");
+                let ga = crate::repository_inventory::generation(&a).unwrap();
+                let gb = crate::repository_inventory::generation(&b).unwrap();
+                assert!(
+                    ga.namespace.is_some()
+                        && gb.namespace.is_some()
+                        && ga.namespace != gb.namespace
+                );
+                let mut holder = spawn("hold", "a");
+                wait_for(&dir.join("held"));
+                assert!(Index::lexical(&a, true, ga).is_none());
+                holder.kill().unwrap();
+                holder.wait().unwrap();
+                let writer = Index::lexical(&a, true, ga).expect("OS releases killed writer lock");
+                drop(writer);
+
+                // A SQLite reader prevents commit even though the lexical lock is free.
+                let reader = Connection::open(dir.join("cache/lexical-v1.sqlite3")).unwrap();
+                reader
+                    .execute_batch("BEGIN; SELECT * FROM passages;")
+                    .unwrap();
+                let search = |root: &Path| {
+                    let mut warmup = crate::search::Warmup::default();
+                    let hits = crate::search::search(root, "refillneedle", 10, None, &mut warmup)
+                        .unwrap()
+                        .hits;
+                    assert_eq!(hits.len(), 1);
+                    assert!(hits[0].text.contains("refillneedle"));
+                    warmup.after_flush(root);
+                    warmup.finish();
+                };
+                search(&a);
+                assert_eq!(
+                    reader
+                        .query_row("SELECT count(*) FROM passages", [], |r| r.get::<_, i64>(0))
+                        .unwrap(),
+                    0
+                );
+                reader.execute_batch("ROLLBACK").unwrap();
+                drop(reader);
+                let source = fs::read_to_string(a.join("source.ts")).unwrap();
+                let complete = |root: &Path, generation| {
+                    Index::lexical(root, false, generation).is_some_and(|index| {
+                        index
+                            .read::<serde_json::Value>(&index.key(&source))
+                            .is_some()
+                    })
+                };
+                for _ in 0..3 {
+                    for name in ["go", "ready-one", "ready-two"] {
+                        let _ = fs::remove_file(dir.join(name));
+                    }
+                    let mut one = spawn("one", "a");
+                    let mut two = spawn("two", "b");
+                    wait_for(&dir.join("ready-one"));
+                    wait_for(&dir.join("ready-two"));
+                    fs::write(dir.join("go"), b"go").unwrap();
+                    assert!(one.wait().unwrap().success());
+                    assert!(two.wait().unwrap().success());
+                    if complete(&a, ga) && complete(&b, gb) {
+                        break;
+                    }
+                }
+                assert!(
+                    complete(&a, ga) && complete(&b, gb),
+                    "private scopes did not converge within three rounds"
+                );
+                return;
+            }
+            let generation = crate::repository_inventory::generation(&root).unwrap();
+            if mode == "hold" {
+                let _writer = Index::lexical(&root, true, generation).unwrap();
+                fs::write(dir.join("held"), b"ready").unwrap();
+                std::thread::sleep(Duration::from_secs(10));
+                panic!("writer was not killed before the deadline");
+            }
+            fs::write(
+                dir.join(format!("ready-{}", mode.to_string_lossy())),
+                b"ready",
+            )
+            .unwrap();
+            let deadline = std::time::Instant::now() + Duration::from_secs(10);
+            while !dir.join("go").exists() {
+                assert!(
+                    std::time::Instant::now() < deadline,
+                    "start barrier timed out"
+                );
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            let mut warmup = crate::search::Warmup::default();
+            let result =
+                crate::search::search(&root, "refillneedle", 10, None, &mut warmup).unwrap();
+            assert_eq!(result.hits.len(), 1);
+            assert!(result.hits[0].text.contains("refillneedle"));
+            warmup.after_flush(&root);
+            warmup.finish();
+            return;
+        }
+        let dir =
+            env::temp_dir().join(format!("astrograph-refill-recovery-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let dir = dir.canonicalize().unwrap();
+        let child = |mode: &str, root: &str| {
+            std::process::Command::new(env::current_exe().unwrap())
+                .arg("--exact").arg("index::preparation_batch_tests::lexical_process_death_and_private_refill_recover")
+                .env(MODE, mode).env("ASTROGRAPH_TEST_REFILL_DIR", &dir)
+                .env("ASTROGRAPH_TEST_REFILL_ROOT", root).env("HOME", &dir)
+                .env("ASTROGRAPH_NO_CACHE", "0").env("ASTROGRAPH_CACHE_DIR", dir.join("cache"))
+                .spawn().unwrap()
+        };
+        // Isolate environment-dependent setup as well as both writers from the test harness.
+        let mut setup = child("setup", "a");
+        assert!(setup.wait().unwrap().success());
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
     fn lexical_writer_excludes_another_writer_but_not_readers() {
         const CHILD: &str = "ASTROGRAPH_TEST_LEXICAL_LOCK_CHILD";
         if let Some(dir) = std::env::var_os(CHILD) {
