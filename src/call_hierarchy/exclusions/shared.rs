@@ -592,7 +592,7 @@ struct Staged {
     path: PathBuf,
     record: Vec<u8>,
     needed: Option<usize>,
-    full: Option<Vec<u8>>,
+    offsets: Option<Vec<u8>>,
 }
 
 impl Overflow {
@@ -606,34 +606,57 @@ impl Overflow {
         let Some(record) = single.records.get(&key) else {
             return;
         };
-        let full = single
-            .import_records
-            .get(&key)
-            .and_then(|items| encode(key, record, items).ok());
-        let needed = full.as_ref().map(Vec::len);
+        self.stage(
+            key,
+            path,
+            record,
+            single.import_records.get(&key).map(AsRef::as_ref),
+            LIMIT,
+        );
+    }
+
+    fn stage(
+        &mut self,
+        key: Key,
+        path: PathBuf,
+        record: &Record,
+        items: Option<&[super::ImportStatement]>,
+        limit: usize,
+    ) {
         let Ok(record) = serde_json::to_vec(record) else {
             return;
         };
         // Make room for basic facts first. A displaced offset can use the
         // existing digest-checked refill if the final publication has space.
-        while self.bytes + record.len() > LIMIT {
+        while self.bytes + record.len() > limit {
             let Some(i) = self.ready.pop() else { return };
-            if let Some(bytes) = self.rows[i].full.take() {
-                self.bytes -= bytes.len();
-            }
+            let displaced = &mut self.rows[i];
+            displaced.offsets = None;
+            self.bytes -= displaced.needed.expect("ready offsets have a row charge");
         }
         self.bytes += record.len();
-        let full = full.filter(|bytes| self.bytes + bytes.len() <= LIMIT);
-        if let Some(bytes) = &full {
+        let mut needed = None;
+        let offsets = items.and_then(|items| {
+            let key_bytes = serde_json::to_vec(&(key.0, key.1.to_hex().as_str())).ok()?;
+            let packed: Vec<_> = items.iter().map(pack).collect();
+            let bytes = serde_json::to_vec(&packed).ok()?;
+            // Charge the same compact JSON row as encode: the key tuple's
+            // brackets enclose all four fields, with two more commas.
+            let charge = key_bytes.len() + record.len() + bytes.len() + 2;
+            needed = Some(charge);
+            if self.bytes + charge > limit {
+                return None;
+            }
             self.ready.push(self.rows.len());
-            self.bytes += bytes.len();
-        }
+            self.bytes += charge;
+            Some(bytes)
+        });
         self.rows.push(Staged {
             key,
             path,
             record,
             needed,
-            full,
+            offsets,
         });
     }
 
@@ -655,7 +678,7 @@ impl Overflow {
             path,
             record,
             needed,
-            full,
+            offsets,
         } in self.rows
         {
             let Some(&old) = unused.last() else { break };
@@ -672,8 +695,8 @@ impl Overflow {
             session.bytes += size;
             session.records.insert(key, record);
             if let Some(needed) = needed {
-                if let Some((_, _, _, Some(Offsets::Ready(items)))) =
-                    full.and_then(|bytes| serde_json::from_slice::<Row>(&bytes).ok())
+                if let Some(items) = offsets
+                    .and_then(|bytes| serde_json::from_slice::<Vec<PackedImport>>(&bytes).ok())
                 {
                     session.retain_imports(key, &items.into_iter().map(unpack).collect());
                 }
