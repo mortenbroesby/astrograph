@@ -277,9 +277,10 @@ impl Store {
         generation: Generation,
         data: &Collected,
     ) -> Option<(usize, bool, bool)> {
-        let (i, _pin, mut evicted) = self
+        let (i, _pin, replaced) = self
             .destination(data.slot)
             .or_else(|| self.expansion(data))?;
+        let mut evicted = replaced || data.history_dropped;
         // Reserve room for current hits first. Keep previous versions for reverts
         // whenever space permits. A large row must not discard an entire publication.
         let mut rows: Vec<_> = data
@@ -412,6 +413,20 @@ impl Record {
 }
 
 impl Session {
+    fn discard_history(&mut self, key: Key) {
+        if let Some(record) = self.records.remove(&key) {
+            self.bytes -= record.payload_bytes();
+        }
+        if let Some(spans) = self.import_records.remove(&key) {
+            self.import_bytes -= std::mem::size_of_val(&*spans)
+                + spans
+                    .iter()
+                    .map(|s| std::mem::size_of_val(&*s.names))
+                    .sum::<usize>();
+        }
+        self.missing.remove(&key);
+    }
+
     fn adopt(&mut self, loaded: Self) {
         let before = self.records.len() + self.import_records.len();
         for (key, record) in loaded.records {
@@ -498,7 +513,117 @@ struct Collected {
     slot: Option<u8>,
     seen: HashSet<Key>,
     previous: HashSet<Key>,
+    history_dropped: bool,
 }
+// A later input may still use any prior record. Stage only independently
+// admitted misses in the snapshot encoding until membership is known.
+#[derive(Default)]
+struct Overflow {
+    rows: Vec<Staged>,
+    ready: Vec<usize>,
+    bytes: usize,
+}
+
+struct Staged {
+    key: Key,
+    path: PathBuf,
+    record: Vec<u8>,
+    needed: Option<usize>,
+    full: Option<Vec<u8>>,
+}
+
+impl Overflow {
+    fn capture(&mut self, root: &Path, input: Input, hops: &reexports::Hops) {
+        let key = input.key;
+        let mut single = Session {
+            preparing: true,
+            ..Session::default()
+        };
+        let path = Collected::scan(root, input, &mut single, hops);
+        let Some(record) = single.records.get(&key) else {
+            return;
+        };
+        let full = single
+            .import_records
+            .get(&key)
+            .and_then(|items| encode(key, record, items).ok());
+        let needed = full.as_ref().map(Vec::len);
+        let Ok(record) = serde_json::to_vec(record) else {
+            return;
+        };
+        // Make room for basic facts first. A displaced offset can use the
+        // existing digest-checked refill if the final publication has space.
+        while self.bytes + record.len() > LIMIT {
+            let Some(i) = self.ready.pop() else { return };
+            if let Some(bytes) = self.rows[i].full.take() {
+                self.bytes -= bytes.len();
+            }
+        }
+        self.bytes += record.len();
+        let full = full.filter(|bytes| self.bytes + bytes.len() <= LIMIT);
+        if let Some(bytes) = &full {
+            self.ready.push(self.rows.len());
+            self.bytes += bytes.len();
+        }
+        self.rows.push(Staged {
+            key,
+            path,
+            record,
+            needed,
+            full,
+        });
+    }
+
+    fn admit(
+        self,
+        session: &mut Session,
+        previous: &HashSet<Key>,
+        seen: &HashSet<Key>,
+        retry: &mut HashMap<Key, PathBuf>,
+    ) -> bool {
+        if self.rows.is_empty() {
+            return false;
+        }
+        let mut unused: Vec<_> = previous.difference(seen).copied().collect();
+        unused.sort_unstable_by_key(|key| (key.0, *key.1.as_bytes()));
+        let mut dropped = false;
+        for Staged {
+            key,
+            path,
+            record,
+            needed,
+            full,
+        } in self.rows
+        {
+            let Some(&old) = unused.last() else { break };
+            let Ok(record) = serde_json::from_slice::<Record>(&record) else {
+                continue;
+            };
+            let size = record.payload_bytes();
+            if session.bytes + size > MAX_PAYLOAD + session.records[&old].payload_bytes() {
+                continue;
+            }
+            unused.pop();
+            session.discard_history(old);
+            dropped = true;
+            session.bytes += size;
+            session.records.insert(key, record);
+            if let Some(needed) = needed {
+                if let Some((_, _, _, Some(Offsets::Ready(items)))) =
+                    full.and_then(|bytes| serde_json::from_slice::<Row>(&bytes).ok())
+                {
+                    session.retain_imports(key, &items.into_iter().map(unpack).collect());
+                }
+                if !session.import_records.contains_key(&key) {
+                    session.missing.insert(key, needed);
+                    retry.insert(key, path);
+                }
+            }
+        }
+        dropped
+    }
+}
+
 impl Collected {
     fn refill(&self, key: Key, needed: usize) -> Option<Vec<u8>> {
         let path = self.retry.get(&key)?;
@@ -512,11 +637,29 @@ impl Collected {
         (row.len() == needed).then_some(row)
     }
 
+    fn scan(root: &Path, input: Input, session: &mut Session, hops: &reexports::Hops) -> PathBuf {
+        // Empty selection cannot match an identifier. Admission still requires
+        // the normal source-only proof and rejects consulted resolution.
+        let mut budget = ScanBudget::new();
+        budget.follow_packages = true;
+        let demand = structure::Demand::References(Path::new(""), "", hops);
+        let _ = analysis::scan(
+            root,
+            &input.path,
+            &[],
+            (input.source, input.tree),
+            &mut budget,
+            (demand, analysis::ImportMode::Live),
+            Some(session),
+        );
+        input.path
+    }
+
     fn run(store: Store, root: &Path, rx: mpsc::Receiver<Input>) -> Self {
         let slot = (0..2).find_map(|i| Some((i, store.load(i)?)));
         let (slot, mut session) = slot.map(|(i, s)| (Some(i), s)).unwrap_or_default();
         let previous: HashSet<Key> = session.records.keys().copied().collect();
-        let initial = previous.len();
+        let mut overflow = Overflow::default();
         session.preparing = true;
         let mut seen = HashSet::new();
         let mut retry = HashMap::new();
@@ -535,25 +678,22 @@ impl Collected {
                 reused += 1;
                 continue;
             }
-            // Empty selection cannot match an identifier. Admission still requires
-            // the normal source-only proof and rejects consulted resolution.
-            let mut budget = ScanBudget::new();
-            budget.follow_packages = true;
-            let demand = structure::Demand::References(Path::new(""), "", &hops);
-            let _ = analysis::scan(
-                root,
-                &input.path,
-                &[],
-                (input.source, input.tree),
-                &mut budget,
-                (demand, analysis::ImportMode::Live),
-                Some(&mut session),
-            );
-            if session.missing.contains_key(&input.key) {
-                retry.insert(input.key, input.path);
+            if session.records.len() < MAX_FILES {
+                let key = input.key;
+                let path = Self::scan(root, input, &mut session, &hops);
+                if session.missing.contains_key(&key) {
+                    retry.insert(key, path);
+                }
+            } else if reused + overflow.rows.len() < previous.len() {
+                overflow.capture(root, input, &hops);
             }
         }
-        let added = session.records.len() - initial;
+        let history_dropped = overflow.admit(&mut session, &previous, &seen, &mut retry);
+        let added = session
+            .records
+            .keys()
+            .filter(|key| !previous.contains(key))
+            .count();
         Self {
             root: root.to_owned(),
             retry,
@@ -564,6 +704,7 @@ impl Collected {
             duplicates,
             seen,
             previous,
+            history_dropped,
             slot,
         }
     }
