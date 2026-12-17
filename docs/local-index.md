@@ -48,8 +48,10 @@ declaration workers commit up to 16 records or 512 KiB at a time. Larger
 records commit alone. If a group fails, the worker can still save later
 groups. A future search reads current source and retries missing records.
 
-Background declaration warmup
-skips its batch if a writer is busy. Scheduling does not guarantee fairness.
+Background declaration and lexical warmup independently skip their batches
+if the corresponding writer is busy. The operating system releases each lock
+on process exit. Leave `lexical.lock` and `prepare.lock` in place while clients
+are running. Scheduling does not guarantee fairness.
 Other SQLite clients, permissions or storage errors can still leave
 preparation partial or prevent checkout registration.
 

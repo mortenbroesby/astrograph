@@ -102,6 +102,10 @@ pub(crate) fn cache_directory(root: Option<&Path>, write: bool) -> Option<PathBu
 // another process may already be waiting on the same inode.
 pub(crate) fn declaration_writer(root: &Path, wait: Duration) -> Option<fs::File> {
     let dir = cache_directory(Some(root), true)?;
+    writer_lock(&dir, "prepare.lock", wait)
+}
+
+fn writer_lock(dir: &Path, name: &str, wait: Duration) -> Option<fs::File> {
     let mut options = fs::OpenOptions::new();
     options.write(true).create(true).truncate(false);
     #[cfg(unix)]
@@ -112,7 +116,7 @@ pub(crate) fn declaration_writer(root: &Path, wait: Duration) -> Option<fs::File
             .mode(0o600)
             .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
     }
-    let file = options.open(dir.join("prepare.lock")).ok()?;
+    let file = options.open(dir.join(name)).ok()?;
     if !file.metadata().ok()?.is_file() {
         return None;
     }
@@ -216,6 +220,8 @@ impl PreparedRow {
 
 pub(crate) struct Index {
     db: Connection,
+    // Declared after db so SQLite closes before the coordination lock is released.
+    _writer: Option<fs::File>,
     namespace: blake3::Hasher,
     lexical: bool,
     staged: Option<std::cell::Cell<Option<PreparedRow>>>,
@@ -232,6 +238,26 @@ impl Index {
 
     fn connect(root: &Path, lexical: bool, write: bool, generation: Generation) -> Option<Self> {
         let dir = cache_directory(Some(root), write)?;
+        let writer = if lexical && write {
+            // Refuse aliases of prepare.lock or other files without interfering
+            // with their owners. Recheck the opened descriptor after creation.
+            #[cfg(unix)]
+            if dir
+                .join("lexical.lock")
+                .symlink_metadata()
+                .is_ok_and(|m| m.nlink() != 1)
+            {
+                return None;
+            }
+            let file = writer_lock(&dir, "lexical.lock", Duration::ZERO)?;
+            #[cfg(unix)]
+            if file.metadata().ok()?.nlink() != 1 {
+                return None;
+            }
+            Some(file)
+        } else {
+            None
+        };
         let flags = if write {
             OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_CREATE
         } else {
@@ -274,6 +300,7 @@ impl Index {
         }
         Some(Self {
             db,
+            _writer: writer,
             namespace,
             lexical,
             staged: None,
@@ -446,6 +473,207 @@ mod preparation_batch_tests {
     use super::*;
 
     #[test]
+    fn lexical_process_death_and_private_refill_recover() {
+        const MODE: &str = "ASTROGRAPH_TEST_REFILL_MODE";
+        if let Some(mode) = env::var_os(MODE) {
+            let dir = PathBuf::from(env::var_os("ASTROGRAPH_TEST_REFILL_DIR").unwrap());
+            let root = dir.join(env::var_os("ASTROGRAPH_TEST_REFILL_ROOT").unwrap());
+            if mode == "setup" {
+                let spawn = |mode: &str, root: &str| {
+                    std::process::Command::new(env::current_exe().unwrap())
+                        .arg("--exact").arg("index::preparation_batch_tests::lexical_process_death_and_private_refill_recover")
+                        .env(MODE, mode).env("ASTROGRAPH_TEST_REFILL_ROOT", root)
+                        .spawn().unwrap()
+                };
+                let wait_for = |path: &Path| {
+                    let deadline = std::time::Instant::now() + Duration::from_secs(10);
+                    while !path.exists() {
+                        assert!(
+                            std::time::Instant::now() < deadline,
+                            "timed out waiting for {}",
+                            path.display()
+                        );
+                        std::thread::sleep(Duration::from_millis(5));
+                    }
+                };
+                for name in ["a", "b"] {
+                    let root = dir.join(name);
+                    fs::create_dir(&root).unwrap();
+                    fs::write(root.join("source.ts"), "export const refillneedle = 42;\n").unwrap();
+                    crate::prepare_index::run(&root).unwrap();
+                    assert_eq!(crate::repository_inventory::reset(&root)["status"], "reset");
+                }
+                let a = dir.join("a");
+                let b = dir.join("b");
+                let ga = crate::repository_inventory::generation(&a).unwrap();
+                let gb = crate::repository_inventory::generation(&b).unwrap();
+                assert!(
+                    ga.namespace.is_some()
+                        && gb.namespace.is_some()
+                        && ga.namespace != gb.namespace
+                );
+                let mut holder = spawn("hold", "a");
+                wait_for(&dir.join("held"));
+                assert!(Index::lexical(&a, true, ga).is_none());
+                holder.kill().unwrap();
+                holder.wait().unwrap();
+                let writer = Index::lexical(&a, true, ga).expect("OS releases killed writer lock");
+                drop(writer);
+
+                // A SQLite reader prevents commit even though the lexical lock is free.
+                let reader = Connection::open(dir.join("cache/lexical-v1.sqlite3")).unwrap();
+                reader
+                    .execute_batch("BEGIN; SELECT * FROM passages;")
+                    .unwrap();
+                let search = |root: &Path| {
+                    let mut warmup = crate::search::Warmup::default();
+                    let hits = crate::search::search(root, "refillneedle", 10, None, &mut warmup)
+                        .unwrap()
+                        .hits;
+                    assert_eq!(hits.len(), 1);
+                    assert!(hits[0].text.contains("refillneedle"));
+                    warmup.after_flush(root);
+                    warmup.finish();
+                };
+                search(&a);
+                assert_eq!(
+                    reader
+                        .query_row("SELECT count(*) FROM passages", [], |r| r.get::<_, i64>(0))
+                        .unwrap(),
+                    0
+                );
+                reader.execute_batch("ROLLBACK").unwrap();
+                drop(reader);
+                let source = fs::read_to_string(a.join("source.ts")).unwrap();
+                let complete = |root: &Path, generation| {
+                    Index::lexical(root, false, generation).is_some_and(|index| {
+                        index
+                            .read::<serde_json::Value>(&index.key(&source))
+                            .is_some()
+                    })
+                };
+                for _ in 0..3 {
+                    for name in ["go", "ready-one", "ready-two"] {
+                        let _ = fs::remove_file(dir.join(name));
+                    }
+                    let mut one = spawn("one", "a");
+                    let mut two = spawn("two", "b");
+                    wait_for(&dir.join("ready-one"));
+                    wait_for(&dir.join("ready-two"));
+                    fs::write(dir.join("go"), b"go").unwrap();
+                    assert!(one.wait().unwrap().success());
+                    assert!(two.wait().unwrap().success());
+                    if complete(&a, ga) && complete(&b, gb) {
+                        break;
+                    }
+                }
+                assert!(
+                    complete(&a, ga) && complete(&b, gb),
+                    "private scopes did not converge within three rounds"
+                );
+                return;
+            }
+            let generation = crate::repository_inventory::generation(&root).unwrap();
+            if mode == "hold" {
+                let _writer = Index::lexical(&root, true, generation).unwrap();
+                fs::write(dir.join("held"), b"ready").unwrap();
+                std::thread::sleep(Duration::from_secs(10));
+                panic!("writer was not killed before the deadline");
+            }
+            fs::write(
+                dir.join(format!("ready-{}", mode.to_string_lossy())),
+                b"ready",
+            )
+            .unwrap();
+            let deadline = std::time::Instant::now() + Duration::from_secs(10);
+            while !dir.join("go").exists() {
+                assert!(
+                    std::time::Instant::now() < deadline,
+                    "start barrier timed out"
+                );
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            let mut warmup = crate::search::Warmup::default();
+            let result =
+                crate::search::search(&root, "refillneedle", 10, None, &mut warmup).unwrap();
+            assert_eq!(result.hits.len(), 1);
+            assert!(result.hits[0].text.contains("refillneedle"));
+            warmup.after_flush(&root);
+            warmup.finish();
+            return;
+        }
+        let dir =
+            env::temp_dir().join(format!("astrograph-refill-recovery-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let dir = dir.canonicalize().unwrap();
+        let child = |mode: &str, root: &str| {
+            std::process::Command::new(env::current_exe().unwrap())
+                .arg("--exact").arg("index::preparation_batch_tests::lexical_process_death_and_private_refill_recover")
+                .env(MODE, mode).env("ASTROGRAPH_TEST_REFILL_DIR", &dir)
+                .env("ASTROGRAPH_TEST_REFILL_ROOT", root).env("HOME", &dir)
+                .env("ASTROGRAPH_NO_CACHE", "0").env("ASTROGRAPH_CACHE_DIR", dir.join("cache"))
+                .spawn().unwrap()
+        };
+        // Isolate environment-dependent setup as well as both writers from the test harness.
+        let mut setup = child("setup", "a");
+        assert!(setup.wait().unwrap().success());
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn lexical_writer_excludes_another_writer_but_not_readers() {
+        const CHILD: &str = "ASTROGRAPH_TEST_LEXICAL_LOCK_CHILD";
+        if let Some(dir) = std::env::var_os(CHILD) {
+            let root = PathBuf::from(dir).join("root");
+            fs::create_dir(&root).unwrap();
+            crate::prepare_index::run(&root).unwrap();
+            let generation = crate::repository_inventory::generation_with_root(&root)
+                .0
+                .unwrap();
+            let cache = cache_directory(Some(&root), true).unwrap();
+            let held = writer_lock(&cache, "lexical.lock", Duration::ZERO).unwrap();
+            assert!(Index::lexical(&root, true, generation).is_none());
+            assert!(!cache.join("lexical-v1.sqlite3").exists());
+            drop(held);
+            let writer = Index::lexical(&root, true, generation).unwrap();
+            assert!(Index::lexical(&root, true, generation).is_none());
+            assert!(Index::lexical(&root, false, generation).is_some());
+            assert!(declaration_writer(&root, Duration::ZERO).is_some());
+            drop(writer);
+            assert!(Index::lexical(&root, true, generation).is_some());
+            #[cfg(unix)]
+            {
+                let lock = cache.join("lexical.lock");
+                fs::remove_file(&lock).unwrap();
+                fs::hard_link(cache.join("prepare.lock"), &lock).unwrap();
+                assert!(Index::lexical(&root, true, generation).is_none());
+                assert!(declaration_writer(&root, Duration::ZERO).is_some());
+                assert!(Index::lexical(&root, false, generation).is_some());
+                fs::remove_file(&lock).unwrap();
+                std::os::unix::fs::symlink(root.join("missing"), &lock).unwrap();
+                assert!(Index::lexical(&root, true, generation).is_none());
+                assert!(Index::lexical(&root, false, generation).is_some());
+            }
+            return;
+        }
+        let dir =
+            std::env::temp_dir().join(format!("astrograph-lexical-lock-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .arg("--exact")
+            .arg("index::preparation_batch_tests::lexical_writer_excludes_another_writer_but_not_readers")
+            .env(CHILD, &dir).env("HOME", &dir).env("ASTROGRAPH_NO_CACHE", "0")
+            .env("ASTROGRAPH_CACHE_DIR", dir.join("cache")).output().unwrap();
+        fs::remove_dir_all(&dir).unwrap();
+        assert!(
+            output.status.success() && String::from_utf8_lossy(&output.stdout).contains("1 passed"),
+            "{}\n{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+
+    #[test]
     fn warmup_retries_after_sleep_budget_exhaustion() {
         let mut slept = 8;
         let mut calls = 0;
@@ -482,6 +710,7 @@ mod preparation_batch_tests {
             WHEN NEW.payload = X'32' BEGIN SELECT RAISE(FAIL, 'reject'); END;").unwrap();
         let index = Index {
             db,
+            _writer: None,
             namespace: blake3::Hasher::new(),
             lexical: false,
             staged: None,
@@ -511,6 +740,7 @@ mod preparation_batch_tests {
             .unwrap();
         let index = Index {
             db,
+            _writer: None,
             namespace: blake3::Hasher::new(),
             lexical: false,
             staged: None,
@@ -568,6 +798,7 @@ mod preparation_batch_tests {
             WHEN NEW.payload = X'32' BEGIN SELECT RAISE(FAIL, 'reject'); END;").unwrap();
         let index = Index {
             db,
+            _writer: None,
             namespace: blake3::Hasher::new(),
             lexical: false,
             staged: None,
@@ -602,6 +833,7 @@ mod preparation_batch_tests {
             .unwrap();
         let index = Index {
             db,
+            _writer: None,
             namespace: blake3::Hasher::new(),
             lexical: false,
             staged: None,
