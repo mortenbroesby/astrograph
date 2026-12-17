@@ -695,3 +695,140 @@ fn cross_checkout_import_spans(home: &Path) -> Result<(), Box<dyn std::error::Er
     );
     Ok(())
 }
+
+#[test]
+fn current_facts_take_priority_over_unused_history() {
+    let Some(home) = isolated_home("current_facts_take_priority_over_unused_history").unwrap()
+    else {
+        return;
+    };
+    let root = home.join("root");
+    fs::create_dir(&root).unwrap();
+    for i in 0..798 {
+        fs::write(
+            root.join(format!("f{i:04}.ts")),
+            format!("export const f{i} = 1;\n"),
+        )
+        .unwrap();
+    }
+    let prepare = || crate::prepare_index::run(&root).unwrap()["relationships"].clone();
+    assert_eq!(prepare()["written"], 798);
+    for i in 0..600 {
+        fs::write(
+            root.join(format!("f{i:04}.ts")),
+            format!("export const replacement{i} = 2;\n"),
+        )
+        .unwrap();
+    }
+    fs::copy(root.join("f0000.ts"), root.join("duplicate.ts")).unwrap();
+    let result = prepare();
+    assert_eq!(result["reused"], 198);
+    assert_eq!(result["written"], 600);
+    assert_eq!(result["unprepared"], 0);
+    assert_eq!(prepare()["reused"], 798);
+}
+
+#[test]
+fn current_hits_survive_late_inputs_at_capacity() {
+    let Some(home) = isolated_home("current_hits_survive_late_inputs_at_capacity").unwrap() else {
+        return;
+    };
+    let root = home.join("root");
+    fs::create_dir(&root).unwrap();
+    let prepare = || crate::prepare_index::run(&root).unwrap()["relationships"].clone();
+    for i in 0..400 {
+        fs::write(
+            root.join(format!("z{i}.ts")),
+            format!("export const z{i} = 1;\n"),
+        )
+        .unwrap();
+    }
+    assert_eq!(prepare()["written"], 400);
+    for i in 0..MAX_FILES {
+        fs::write(
+            root.join(format!("a{i:04}.ts")),
+            format!("export const a{i} = 2;\n"),
+        )
+        .unwrap();
+    }
+    let report = prepare();
+    assert_eq!(report["reused"], 400);
+    assert_eq!(report["evicted"], false);
+    assert_eq!(report["status"], "partial");
+    assert_eq!(report["deferred"], true);
+    assert_eq!(prepare()["written"], 0);
+}
+
+#[test]
+fn unsupported_overflow_does_not_hide_the_last_eligible_fact() {
+    let Some(home) =
+        isolated_home("unsupported_overflow_does_not_hide_the_last_eligible_fact").unwrap()
+    else {
+        return;
+    };
+    let root = home.join("root");
+    fs::create_dir(&root).unwrap();
+    let prepare = || crate::prepare_index::run(&root).unwrap()["relationships"].clone();
+    for i in 0..400 {
+        fs::write(
+            root.join(format!("f{i}.ts")),
+            format!("export const f{i} = 1;"),
+        )
+        .unwrap();
+    }
+    assert_eq!(prepare()["written"], 400);
+    for i in 0..624 {
+        fs::write(
+            root.join(format!("f{i}.ts")),
+            format!("export const f{i} = 2;"),
+        )
+        .unwrap();
+    }
+    for i in 0..400 {
+        fs::write(
+            root.join(format!("u{i}.ts")),
+            format!("import {{ 'foo' as foo }} from './dep'; // {i}"),
+        )
+        .unwrap();
+    }
+    fs::write(root.join("z.ts"), "export const finalValue = 2;").unwrap();
+    let report = prepare();
+    assert_eq!(report["written"], 625);
+    assert_eq!(report["unprepared"], 400);
+    assert_eq!(prepare()["reused"], 625);
+}
+
+#[test]
+fn staged_offsets_do_not_displace_current_facts() {
+    let Some(home) = isolated_home("staged_offsets_do_not_displace_current_facts").unwrap() else {
+        return;
+    };
+    let root = home.join("root");
+    fs::create_dir(&root).unwrap();
+    let prepare = || crate::prepare_index::run(&root).unwrap()["relationships"].clone();
+    for i in 0..798 {
+        fs::write(
+            root.join(format!("f{i}.ts")),
+            format!("export const f{i} = 1;"),
+        )
+        .unwrap();
+    }
+    assert_eq!(prepare()["written"], 798);
+    for i in 0..798 {
+        let path = root.join(format!("f{i}.ts"));
+        if i < 226 {
+            fs::write(path, format!("export const f{i} = 2;")).unwrap();
+        } else {
+            fs::remove_file(path).unwrap();
+        }
+    }
+    let imports = "import './dep';\n".repeat(450);
+    for i in 0..30 {
+        fs::write(root.join(format!("z{i}.ts")), format!("// {i}\n{imports}")).unwrap();
+    }
+    let report = prepare();
+    assert_eq!(report["written"], 256);
+    assert_eq!(report["deferred"], true);
+    assert_eq!(report["unprepared"], 0);
+    assert_eq!(prepare()["reused"], 256);
+}
