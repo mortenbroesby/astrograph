@@ -24,6 +24,31 @@ fn isolated_home(test: &str) -> std::io::Result<Option<PathBuf>> {
 }
 
 #[test]
+fn destination_excludes_other_pins_until_drop() {
+    let Some(home) = isolated_home("destination_excludes_other_pins_until_drop").unwrap() else {
+        return;
+    };
+    let root = home.join("root");
+    fs::create_dir(&root).unwrap();
+    fs::write(root.join("a.ts"), "export const a = 1;").unwrap();
+    assert_eq!(
+        crate::prepare_index::run(&root).unwrap()["relationships"]["written"],
+        1
+    );
+    let captured = repository_inventory::capture(&root).unwrap();
+    let store = Store::new(&root, &captured, Generation::default(), false).unwrap();
+    assert!(store.destination(Some(0)).is_none());
+    let destination = store.destination(Some(1)).unwrap();
+    assert_eq!(destination.index, 1);
+    assert!(!destination.replaced);
+    assert!(store.load(1).is_none());
+    assert!(store.destination(Some(1)).is_none());
+    drop(destination);
+    assert!(store.load(1).is_some());
+    assert!(store.destination(Some(1)).is_some());
+}
+
+#[test]
 fn reset_reclaims_inactive_seed_before_expansion() {
     let Some(home) = isolated_home("reset_reclaims_inactive_seed_before_expansion").unwrap() else {
         return;
@@ -53,16 +78,16 @@ fn reset_reclaims_inactive_seed_before_expansion() {
     damaged[0] ^= 1;
     fs::write(dir.join("0"), damaged).unwrap();
     Store::touch(&store.dir, 0);
-    assert_eq!(store.destination(None).unwrap().0, 0);
+    assert_eq!(store.destination(None).unwrap().index, 0);
     fs::write(dir.join("0"), &expanded).unwrap();
-    assert_eq!(store.destination(None).unwrap().0, 1);
+    assert_eq!(store.destination(None).unwrap().index, 1);
     Store::touch(&store.dir, 1);
-    let seed_pin = store.pin(1, false).unwrap();
-    assert_eq!(store.destination(None).unwrap().0, 0);
-    let expanded_pin = store.pin(0, false).unwrap();
+    let seed_pin = store.pin_reader(1).unwrap();
+    assert_eq!(store.destination(None).unwrap().index, 0);
+    let expanded_pin = store.pin_reader(0).unwrap();
     assert!(store.destination(None).is_none());
     drop(seed_pin);
-    assert_eq!(store.destination(None).unwrap().0, 1);
+    assert_eq!(store.destination(None).unwrap().index, 1);
     drop(expanded_pin);
     assert_eq!(prepare(&root)["evicted"], true);
     assert_eq!(fs::read(dir.join("0")).unwrap(), expanded);
@@ -236,7 +261,7 @@ fn shared_snapshot_recovery() {
     // A transient writer lock must not erase the private view or suppress a retry.
     let captured = repository_inventory::capture(&root).unwrap();
     let store = Store::new(&root, &captured, Generation::default(), false).unwrap();
-    let (_, writer, _) = store.destination(Some(1)).unwrap();
+    let writer = store.destination(Some(1)).unwrap();
     late.refresh(&root);
     assert!(late.pin.is_none());
     assert_eq!(late.records.len(), 2);

@@ -97,6 +97,19 @@ struct Store {
     owner: Digest,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum SlotPreference {
+    Predecessor,
+    Unauthenticated,
+    Other,
+}
+
+struct Destination {
+    index: u8,
+    _guard: File,
+    replaced: bool,
+}
+
 impl Store {
     fn new(
         root: &Path,
@@ -140,15 +153,23 @@ impl Store {
             owner: captured.owner_tag(),
         })
     }
-    fn pin(&self, i: u8, writer: bool) -> Option<File> {
-        let guard = auth::open(&self.dir, PINS[i as usize], writer)?;
-        if writer {
-            guard.try_lock().ok()?
-        } else {
-            guard.try_lock_shared().ok()?
-        }
+
+    fn pin_reader(&self, index: u8) -> Option<File> {
+        let guard = auth::open(&self.dir, PINS[index as usize], false)?;
+        guard.try_lock_shared().ok()?;
         Some(guard)
     }
+
+    fn exclusive_destination(&self, index: u8, replaced: bool) -> Option<Destination> {
+        let guard = auth::open(&self.dir, PINS[index as usize], true)?;
+        guard.try_lock().ok()?;
+        Some(Destination {
+            index,
+            _guard: guard,
+            replaced,
+        })
+    }
+
     fn read(&self, i: u8) -> Option<Vec<u8>> {
         let file = auth::open(&self.dir, SLOTS[i as usize], false)?;
         let mut bytes = Vec::new();
@@ -161,7 +182,7 @@ impl Store {
         Some(bytes)
     }
     fn load(&self, i: u8) -> Option<Session> {
-        let pin = self.pin(i, false)?;
+        let pin = self.pin_reader(i)?;
         let bytes = self.read(i)?;
         if bytes[32..64] != self.namespace {
             return None;
@@ -206,7 +227,7 @@ impl Store {
         }
     }
 
-    fn destination(&self, source: Option<u8>) -> Option<(u8, File, bool)> {
+    fn destination(&self, source: Option<u8>) -> Option<Destination> {
         let mut last = [0];
         if let Some(mut f) = auth::open(&self.dir, c"last", false) {
             let _ = f.read_exact(&mut last);
@@ -217,31 +238,34 @@ impl Store {
         let mut shared_slots = 0;
         for i in [0, 1] {
             let exists = auth::exists(&self.dir, SLOTS[i as usize])?;
-            let rank = match self.read(i) {
+            let preference = match self.read(i) {
                 Some(bytes) if bytes[32..64] == self.namespace => {
                     // Never overwrite a snapshot we could not pin and load.
                     if source != Some(i) {
                         return None;
                     }
-                    return Some((i, self.pin(i, true)?, false));
+                    return self.exclusive_destination(i, false);
                 }
                 Some(bytes) if bytes[32..64] == [0; 32] => {
                     shared_slots += 1;
-                    2
+                    SlotPreference::Other
                 }
                 Some(bytes)
                     if self.namespace != [0; 32] && bytes[64..HEADER_BYTES] == self.owner =>
                 {
-                    0
+                    SlotPreference::Predecessor
                 }
-                None => 1,
-                _ => 2,
+                None => SlotPreference::Unauthenticated,
+                _ => SlotPreference::Other,
             };
-            choices.push((rank, i, exists));
+            choices.push((preference, i, exists));
         }
         // Do not spill a reset into an unrelated slot while its predecessor is pinned.
-        if choices.iter().any(|c| c.0 == 0) {
-            choices.retain(|c| c.0 == 0 || !c.2);
+        if choices
+            .iter()
+            .any(|&(rank, ..)| rank == SlotPreference::Predecessor)
+        {
+            choices.retain(|&(rank, _, exists)| rank == SlotPreference::Predecessor || !exists);
         }
         // With two authenticated shared slots, readers always open slot 0
         // first. A late touch by a seed reader must not evict that expansion.
@@ -251,10 +275,10 @@ impl Store {
             .sort_by_key(|&(rank, i, exists)| (rank, if exists { i == preferred } else { i == 0 }));
         choices
             .into_iter()
-            .find_map(|(_, i, exists)| Some((i, self.pin(i, true)?, exists)))
+            .find_map(|(_, i, exists)| self.exclusive_destination(i, exists))
     }
 
-    fn expansion(&self, data: &Collected) -> Option<(u8, File, bool)> {
+    fn expansion(&self, data: &Collected) -> Option<Destination> {
         if self.namespace != [0; 32]
             || data.slot != Some(1)
             || data.added == 0
@@ -267,13 +291,13 @@ impl Store {
         }
         // Only a sibling can extend a shared seed. Keep changes by its own
         // checkout deferred, including edits to one of two identical files.
-        let _seed = self.pin(1, false)?;
+        let _seed = self.pin_reader(1)?;
         let bytes = self.read(1)?;
         if bytes[32..64] != self.namespace || bytes[64..HEADER_BYTES] == self.owner {
             return None;
         }
-        let lock = self.pin(0, true)?;
-        (!auth::exists(&self.dir, SLOTS[0])?).then_some((0, lock, false))
+        let destination = self.exclusive_destination(0, false)?;
+        (!auth::exists(&self.dir, SLOTS[0])?).then_some(destination)
     }
 
     fn publish(
@@ -282,16 +306,17 @@ impl Store {
         generation: Generation,
         data: &Collected,
     ) -> Option<(usize, bool, bool)> {
-        let (i, _pin, replaced) = self
+        let destination = self
             .destination(data.slot)
             .or_else(|| self.expansion(data))?;
+        let i = destination.index;
         let Admission {
             rows: admitted,
             written,
             evicted,
             deferred,
             restored,
-        } = pack_snapshot(data, LIMIT, replaced)?;
+        } = pack_snapshot(data, LIMIT, destination.replaced)?;
         // The extra slot is for a complete extension, never for a partial
         // replacement that drops a record or loses prepared offsets.
         if data.slot == Some(1) && i == 0 && (evicted || deferred || written != data.added) {
