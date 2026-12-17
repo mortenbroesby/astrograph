@@ -451,5 +451,76 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "coordinate-lexical-refill",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Coordinate speculative lexical writers across worktrees so simultaneous cold starts do not leave missing batches or an empty schema.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Story 2.6 of index-verified-relationships under #735",
+      "observed_gap": "Ten of twenty simultaneous Frontend Lab starts left incomplete lexical data after both workers exited, including one missing table. All answers were current.",
+      "developer_benefit": "Two agents returning to identical sources can reuse the complete lexical index without a repair search.",
+      "priority": "P1 JS/TS relationship reuse under the owner-approved independent gate."
+    },
+    "acceptance": [
+      {
+        "id": "coordinate",
+        "criterion": "Reuse the existing nonblocking writer lock pattern independently for the lexical database, before schema creation through writer close. Keep reads, declaration preparation, reset and unrelated caches independent. No extra waits, fingerprint change, schema change, daemon or eviction."
+      },
+      {
+        "id": "recover",
+        "criterion": "Cover held and released writer, busy or unsafe lock paths, OS release after process death, restart, current answers during changes and eventual convergence of private worktrees. Retain the existing batch and retry bounds."
+      },
+      {
+        "id": "proof",
+        "criterion": "Pass both pre-integration checks under Concurrent lexical refill, including locked releases and independent replay."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "coordinate": "candidate",
+        "recover": "candidate",
+        "proof": "candidate"
+      },
+      "action": {
+        "step": "Inspect the diff and hosted tests. Run the read-only replay in target/lexical-race/results.md. Check concurrent starts, current replies, recovery and release identity.",
+        "expected": "Both agents receive current responses. The complete shared cache is reusable on first restart."
+      },
+      "counterexample": {
+        "step": "Hold a writer through another search, reset one checkout or force two concurrent private scopes.",
+        "expected": "Readers and declaration preparation still work and the private scopes converge after contention."
+      }
+    },
+    "prerequisites": {
+      "verifier": {
+        "readable_files": [
+          "target/lexical-race/results.md"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/release/astrograph"
+        ]
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/index-verified-relationships/tasks.md",
+      "section": "concurrent-lexical-refill"
+    },
+    "specs": [
+      "openspec/changes/index-verified-relationships/tasks.md",
+      "openspec/changes/index-verified-relationships/design.md",
+      "openspec/changes/index-verified-relationships/specs/relationship-discovery/spec.md",
+      "benchmarks/local-index/compact-relationships.md",
+      "openspec/changes/index-verified-relationships/specs/local-index/spec.md",
+      "openspec/changes/index-verified-relationships/retention.md"
+    ],
+    "write_roots": [
+      "src/index.rs",
+      "docs/local-index.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]

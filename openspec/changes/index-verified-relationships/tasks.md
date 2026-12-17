@@ -265,3 +265,11 @@ For `batch-lexical-refill` under 2.6, reuse the bounded writer after lexical sea
 - [x] After integration, the coordinator compares trees, rebuilds and repeats both checks on the merged release. Record the decision here and retire only this task on success.
 
 Retain [#870](https://github.com/mortenbroesby/astrograph/pull/870) at `17d56ce6d5ea23da4dfd99e0dac448772c0de1cd`. The merged release matched the reviewed binary. Both series won all six pairs and matched all 48 timed replies each. Paired median savings were 61.6% before integration and 31.0% on replay. Merged total medians fell from 4.90 to 3.38 seconds. Cold first answers took 77 and 78 ms. All stage limits passed. Simultaneous writers can miss records during contention. After repair both clients reused all 334. The failed group rolled back, later groups committed and retry restored every record. Upgrading changes the lexical fingerprint and incurs a cold refill. Automatic cleanup remains separate.
+
+## Concurrent lexical refill
+
+For `coordinate-lexical-refill` under 2.6, let one speculative lexical writer finish without competing with another writer to the same database.
+
+- [ ] Before submission, compare locked parent and candidate releases on two linked Frontend Lab roots at `1f7ac856`. Run 20 paired simultaneous starts per build alternating absent database and empty schema, alternating build order. Query slideDelta in lexical mode. Require all current responses, 334 committed records before repair and 334 hits on first restart for every candidate pair. Reject median paired first-answer or total through restart regressions above both 10% and 20 ms.
+- [ ] Before verification, check two private reset scopes converge within three rounds, held writer, unsafe path, kill and restart, independent reads and declaration preparation, busy SQLite, rollback, restored-time edit, revert and disabled-cache results. Verify hosted tests, locked builds and independent replay.
+- [ ] After integration, the coordinator compares trees, rebuilds and repeats both checks on the merged release. Record the decision here and retire only this task on success.
