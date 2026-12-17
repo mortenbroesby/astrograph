@@ -103,3 +103,19 @@ Both adapters SHALL return current identifier evidence for a use through one ver
 - **WHEN** the developer queries the original binding
 - **THEN** the callback use is returned with verifiable import and re-export evidence
 - **AND** retargeting the export to another declaration removes that use from the original result
+
+### Requirement: Select an overloaded TypeScript binding
+
+The CLI and MCP SHALL select the implementation as binding owner and exclude declaration tokens from references for contiguous top-level TypeScript overload signatures followed by a single implementation with the same name and matching named-export or local form.
+
+#### Scenario: Local or directly imported call
+
+- **GIVEN** two exported signatures and one matching implementation with a single direct call locally or via a relative named import
+- **WHEN** an agent selects the function by file and name
+- **THEN** the sole call identifier is returned once with exact current source evidence
+
+#### Scenario: Separate bindings
+
+- **GIVEN** two scopes each containing an independent implementation with the same name
+- **WHEN** the agent selects only the file and name
+- **THEN** the result does not select a unique implementation or combine evidence across bindings

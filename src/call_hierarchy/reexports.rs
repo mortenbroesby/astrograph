@@ -10,6 +10,7 @@ pub(super) fn conflicts<'a>(
 ) -> HashSet<std::borrow::Cow<'a, str>> {
     use crate::local_import::use_site::{identifier_name, pattern_leaves};
     let mut seen = HashSet::new();
+    let mut signatures = None;
     let mut ambiguous = HashSet::new();
     let mut record = |node: tree_sitter::Node<'_>| {
         let raw = &source[node.byte_range()];
@@ -33,6 +34,15 @@ pub(super) fn conflicts<'a>(
         }
         if let Some(decl) = stmt.child_by_field_name("declaration") {
             if let Some(name) = decl.child_by_field_name("name") {
+                if decl.kind() == "function_signature"
+                    && signatures
+                        .get_or_insert_with(|| {
+                            crate::declarations::overloads::signatures(root, source)
+                        })
+                        .contains(&name.start_byte())
+                {
+                    continue;
+                }
                 record(name);
             } else {
                 for child in decl.named_children(&mut decl.walk()) {
