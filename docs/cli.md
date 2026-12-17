@@ -136,7 +136,8 @@ Neither proves a runtime loader can execute TypeScript. The importer must be
 the root package or a workspace member with a `dependencies` entry of `*` or
 `workspace:*`. The root workspace array can list literal directories and
 trailing `/*` patterns (128 patterns and 128 expanded directory entries).
-The package name must be unique and the subpath must export a literal
+A same-name optional dependency prevents verification. The package name
+must be unique and the subpath must export a literal
 `.ts` or `.tsx` source file. Conditional exports, competing installations
 and unsafe links leave the import unresolved.
 

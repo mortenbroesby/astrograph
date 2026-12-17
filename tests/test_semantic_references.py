@@ -296,6 +296,25 @@ class SemanticReferencesTests(unittest.TestCase):
                                   for row in value['references']],
                                  [('z-selected.ts', 'needed'), ('zz-importer.ts', 'local')])
 
+    def test_unrelated_package_imports_leave_caller_budget_for_local_edges(self):
+        root = self.left
+        (root / 'package.json').write_text('{"workspaces":["kit"],"dependencies":{"kit":"*"}}')
+        (root / 'kit').mkdir()
+        (root / 'kit/package.json').write_text(
+            '{"name":"kit","exports":{"./hook":"./hook.ts"}}')
+        (root / 'kit/hook.ts').write_text('export function hook() {}')
+        (root / 'a.ts').write_text(''.join(
+            f"import {{x{i}}} from 'external/noise{i}'; function other{i}() {{x{i}()}}\n"
+            for i in range(65)))
+        (root / 'z.ts').write_text(
+            "import {hook as run} from 'kit/hook'; export function real() {run()}\n"
+            "import {hook} from './kit/hook'; export function local() {hook()}\n")
+        with Stdio(self.binary, root) as server:
+            callers = server.call('get_call_hierarchy', dict(
+                repo=str(root), symbol_id='kit/hook.ts::hook#function'))
+            self.assertEqual([row['name'] for row in callers['callers']], ['real', 'local'])
+            self.assertEqual(callers['coverage'], 'supported_subset')
+
     def test_literal_typescript_workspace_consumers(self):
         root = self.left
         kit = root / 'packages/kit'
@@ -378,6 +397,9 @@ class SemanticReferencesTests(unittest.TestCase):
             verify(server, 'tsx', None)
             export('./focus.tsx')
             owner.write_text('{"name":"app"}')
+            verify(server, 'tsx', None)
+            owner.write_text(json.dumps(dict(json.loads(dependency),
+                                             optionalDependencies={'@lab/kit': '2.0.0'})))
             verify(server, 'tsx', None)
             owner.write_text(dependency)
             export('../kit/focus.tsx')

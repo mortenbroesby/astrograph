@@ -139,6 +139,7 @@ struct ScanBudget {
     directory_entries_left: usize,
     stopped: Option<&'static str>,
     follow_packages: bool,
+    incoming_package_name: Option<String>,
     package_imports: usize,
     impact_package_cutoff: Option<(PathBuf, usize)>,
 }
@@ -365,6 +366,7 @@ impl ScanBudget {
             directory_entries_left: 32_768,
             stopped: None,
             follow_packages: false,
+            incoming_package_name: None,
             package_imports: 0,
             impact_package_cutoff: None,
         }
@@ -468,18 +470,21 @@ fn lookup_mode_with_budget(
         Some(selection)
     };
     let target_path = Path::new(relative);
-    budget.follow_packages = outgoing
-        || references
-        || (matches!(
-            target_path.extension().and_then(|ext| ext.to_str()),
-            Some("ts" | "tsx")
-        ) && root.join("package.json").is_file());
     if !target_path
         .components()
         .all(|c| matches!(c, std::path::Component::Normal(_)))
         || name.is_empty()
     {
         return fail("invalid caller selection");
+    }
+    budget.follow_packages = outgoing
+        || references
+        || (matches!(
+            target_path.extension().and_then(|ext| ext.to_str()),
+            Some("ts" | "tsx")
+        ) && local_import::PackageTarget::has_workspaces(root));
+    if !outgoing && !references && budget.follow_packages {
+        budget.incoming_package_name = Some(name.to_owned());
     }
     let mut paths = walker::discover(root).map_err(|e| format!("discover caller sources: {e}"))?;
     paths.retain(|p| source_extension(p));
@@ -576,12 +581,15 @@ fn lookup_mode_with_budget(
             session.as_deref_mut(),
         ) {
             Ok(Some(file)) => {
-                if references && path == target_path {
+                if (references || budget.incoming_package_name.is_some()) && path == target_path {
                     reference_name = file
                         .functions
                         .iter()
                         .find(|function| function.has_name(&file.source, name))
                         .and_then(|function| function.decoded_name.clone());
+                    if !references && reference_name.is_some() {
+                        budget.incoming_package_name = reference_name.take();
+                    }
                 }
                 if outgoing && path == target_path {
                     let mut matches = file.functions.iter().filter(|function| {
@@ -1018,6 +1026,7 @@ mod tests {
             directory_entries_left: 32_768,
             stopped: None,
             follow_packages: false,
+            incoming_package_name: None,
             package_imports: 0,
             impact_package_cutoff: None,
         };
@@ -1058,6 +1067,7 @@ mod tests {
             directory_entries_left: 32_768,
             stopped: None,
             follow_packages: false,
+            incoming_package_name: None,
             package_imports: 0,
             impact_package_cutoff: None,
         };
@@ -1171,6 +1181,7 @@ mod tests {
             directory_entries_left: 32_768,
             stopped: None,
             follow_packages: false,
+            incoming_package_name: None,
             package_imports: 0,
             impact_package_cutoff: None,
         };
@@ -1292,6 +1303,7 @@ mod tests {
                 directory_entries_left: 32_768,
                 stopped: None,
                 follow_packages: false,
+                incoming_package_name: None,
                 package_imports: 0,
                 impact_package_cutoff: None,
             },
@@ -1352,6 +1364,7 @@ fn extensionless_checks_share_a_directory_budget() -> Result<(), Box<dyn std::er
             directory_entries_left,
             stopped: None,
             follow_packages: false,
+            incoming_package_name: None,
             package_imports: 0,
             impact_package_cutoff: None,
         };

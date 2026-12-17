@@ -25,6 +25,11 @@ pub(crate) struct PackageTarget {
 }
 
 impl PackageTarget {
+    pub(crate) fn has_workspaces(root: &Path) -> bool {
+        read_manifest(root, Path::new("package.json"))
+            .is_some_and(|(_, value)| value.get("workspaces").is_some_and(Value::is_array))
+    }
+
     pub(crate) fn evidence(&self, span: ByteSpan) -> Value {
         let mut endpoint = super::endpoint(&self.manifest, &self.manifest_source, span);
         if matches!(
@@ -291,7 +296,11 @@ pub(crate) fn package_target(
         .and_then(Value::as_str);
     let owner_dir = scope.parent()?;
     let declared = (owner_dir.as_os_str().is_empty() || patterns.is_match(owner_dir))
-        && matches!(dependency, Some("*" | "workspace:*"));
+        && matches!(dependency, Some("*" | "workspace:*"))
+        && owner.get("optionalDependencies").is_none_or(|deps| {
+            deps.as_object()
+                .is_some_and(|deps| !deps.contains_key(name))
+        });
     let package = match &installed {
         Some(dir) => dir.strip_prefix(root).ok()?.to_owned(),
         None if declared => source_member(root, &root_manifest, name)?,
