@@ -25,6 +25,7 @@ pub(crate) struct Preparation {
 pub(crate) struct Generation {
     sequence: i64,
     pub(crate) namespace: Option<blake3::Hash>,
+    pub(crate) private: Option<[u8; 64]>,
 }
 
 const CREATE_RECEIPTS: &str = "CREATE TABLE IF NOT EXISTS relationship_receipts (
@@ -107,9 +108,14 @@ fn generation_in(db: &rusqlite::Connection, root: &PreparedRoot) -> rusqlite::Re
     {
         hash.update(&scope);
     }
+    let digest = hash.finalize();
+    let mut tag = [0; 64];
+    tag[..32].copy_from_slice(&root.owner_tag());
+    tag[32..].copy_from_slice(digest.as_bytes());
     Ok(Generation {
         sequence,
-        namespace: Some(hash.finalize()),
+        namespace: Some(digest),
+        private: Some(tag),
     })
 }
 

@@ -27,6 +27,19 @@ Each row's `relationships` is the six-field result of the last registered explic
 
 `astrograph reset-index --root ABSOLUTE_WORKTREE` advances only that current registration's cache generation. Each successful reset creates a fresh private scope, including after inventory recreation. It preserves sibling registrations and shared records. Run `prepare-index` afterward to rebuild declarations. The first lexical search rebuilds its records from current source. Missing, replaced, disabled, or unavailable selections return an explicit status without changing sibling scopes. Searches scan live source when the active cache scope cannot be read safely.
 
+After a reset, `prepare-index` automatically recycles space from older private
+declaration and lexical records for that checkout. Shared records, other
+checkouts, the current generation and older untagged records stay intact.
+SQLite reuses freed pages, so the files can keep their previous size.
+
+Private readers and writers hold a shared lock while their database is open.
+Cleanup skips a busy lock and retries on a later preparation. Missing or unsafe
+storage can cause a live scan. Cleanup admits new batches for up to 50 ms
+across both stores. A transaction already underway can finish later. Each
+store allows up to eight transactions and 16 MiB of payload per preparation.
+Each transaction covers up to 512 rows and 2 MiB, allowing one larger row
+within the store limit.
+
 Concurrent `prepare-index` commands sharing a cache take turns writing
 declarations and registering checkouts. Each waits up to three seconds for
 the writer. If the lock stays busy, the command reports `unavailable`.
