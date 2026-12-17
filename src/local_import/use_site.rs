@@ -447,6 +447,7 @@ impl<'tree, 'src> BindingIndex<'tree, 'src> {
             ambiguous_namespaces: std::collections::HashSet::new(),
         };
         let mut namespaces = HashMap::new();
+        let mut signatures = None;
         // Preorder guarantees that the parent's nearest scopes are known.
         // Compute both scope modes once rather than walking ancestors per declaration.
         let mut scopes = HashMap::new();
@@ -490,6 +491,17 @@ impl<'tree, 'src> BindingIndex<'tree, 'src> {
                     continue;
                 };
                 index.declarations.insert(leaf.id());
+                // Signatures remain declaration tokens, never lexical reads.
+                if node.kind() == "function_signature"
+                    && scope.kind() == "program"
+                    && signatures
+                        .get_or_insert_with(|| {
+                            crate::declarations::overloads::signatures(scope, source)
+                        })
+                        .contains(&leaf.start_byte())
+                {
+                    continue;
+                }
                 index.declaration_scopes.insert(node.id(), scope.id());
                 index
                     .owners
