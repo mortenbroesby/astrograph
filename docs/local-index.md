@@ -23,6 +23,8 @@ Use `astrograph list-prepared` in a fresh process to list the canonical roots ex
 
 A cold declaration lookup parses live supported files to establish syntax coverage. The bounded worker can reuse spans already extracted for that answer and fills other missing records after delivery. JavaScript, TypeScript, C# and Python declaration records are content- and parser-identity keyed, so fresh CLI and MCP sessions can reuse unchanged evidence. Each server accepts up to 8 MiB or 4,096 files per batch. A normal shutdown waits for accepted work. Later sessions can use committed rows after interruption. Set `ASTROGRAPH_INDEX_STATS=1` for foreground parse, scan and reuse counts on stderr. To clear all derived records, close the clients and remove the database files in the dedicated cache directory.
 
+Each row's `relationships` is the six-field result of the last registered explicit preparation for that checkout, separate from the declaration counts. A missing, interrupted, invalidated or unreadable receipt is `null`. Reset clears the receipt. This historical result does not guarantee current cache residency or source coverage. Queries still check current files and resolve relationships live.
+
 `astrograph reset-index --root ABSOLUTE_WORKTREE` advances only that current registration's cache generation. It preserves sibling registrations and shared records. Run `prepare-index` afterward to rebuild declarations. The first lexical search rebuilds its records from current source. Missing, replaced, disabled, or unavailable selections return an explicit status without changing sibling scopes. Searches scan live source when the active cache scope cannot be read safely.
 
 Concurrent `prepare-index` commands sharing a cache take turns writing

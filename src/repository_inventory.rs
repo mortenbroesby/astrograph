@@ -27,6 +27,10 @@ pub(crate) struct Generation {
     pub(crate) namespace: Option<blake3::Hash>,
 }
 
+const CREATE_RECEIPTS: &str = "CREATE TABLE IF NOT EXISTS relationship_receipts (
+        root TEXT PRIMARY KEY, identity TEXT NOT NULL, receipt TEXT NOT NULL
+     ) WITHOUT ROWID";
+
 const CREATE_GENERATIONS: &str = "CREATE TABLE IF NOT EXISTS checkout_generations (
         root TEXT NOT NULL, identity TEXT NOT NULL, sequence INTEGER NOT NULL,
         PRIMARY KEY(root, identity)
@@ -184,6 +188,11 @@ fn record_once(captured: &PreparedRoot, preparation: Preparation) -> rusqlite::R
     {
         return Ok(false);
     }
+    tx.execute_batch(CREATE_RECEIPTS)?;
+    tx.execute(
+        "DELETE FROM relationship_receipts WHERE root = ?",
+        [&captured.root],
+    )?;
     tx.execute(
         "INSERT OR REPLACE INTO prepared_roots
          (root, identity, status, source_coverage, reused, written, unprepared)
@@ -200,6 +209,59 @@ fn record_once(captured: &PreparedRoot, preparation: Preparation) -> rusqlite::R
     )?;
     tx.commit()?;
     Ok(true)
+}
+
+// A typed decode rejects duplicate fields, including conflicting statuses.
+#[derive(serde::Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+struct RelationshipReceipt {
+    status: String,
+    reused: u16,
+    written: u16,
+    unprepared: u16,
+    deferred: bool,
+    evicted: bool,
+}
+
+impl RelationshipReceipt {
+    fn valid(&self) -> bool {
+        let total =
+            usize::from(self.reused) + usize::from(self.written) + usize::from(self.unprepared);
+        total <= crate::prepare_index::MAX_ENTRIES
+            && match self.status.as_str() {
+                "complete" => self.unprepared == 0,
+                "partial" => true,
+                "unavailable" => self.reused == 0 && self.written == 0,
+                _ => false,
+            }
+    }
+}
+
+pub(crate) fn record_relationships(
+    captured: &PreparedRoot,
+    generation: Generation,
+    receipt: &Value,
+) {
+    let root = Path::new(&captured.root);
+    let Some(mut db) = index::update_inventory(root) else {
+        return;
+    };
+    let Ok(tx) = db.transaction_with_behavior(TransactionBehavior::Immediate) else {
+        return;
+    };
+    if sequence(&tx, captured).ok() != Some(generation.sequence)
+        || capture(root).as_ref() != Some(captured)
+    {
+        return;
+    }
+    let result = tx.execute(
+        "INSERT OR REPLACE INTO relationship_receipts (root, identity, receipt)
+         SELECT root, identity, ?3 FROM prepared_roots WHERE root=?1 AND identity=?2",
+        params![captured.root, captured.identity, receipt.to_string()],
+    );
+    if matches!(result, Ok(1)) {
+        let _ = tx.commit();
+    }
 }
 
 impl PreparedRoot {
@@ -270,6 +332,11 @@ pub(crate) fn reset(root: &Path) -> Value {
     }
     let reset = || -> rusqlite::Result<usize> {
         tx.execute_batch(CREATE_GENERATIONS)?;
+        tx.execute_batch(CREATE_RECEIPTS)?;
+        tx.execute(
+            "DELETE FROM relationship_receipts WHERE root = ?",
+            [&captured.root],
+        )?;
         tx.execute(
             "INSERT INTO checkout_generations (root, identity, sequence) VALUES (?, ?, ?)
              ON CONFLICT(root, identity) DO UPDATE SET sequence=excluded.sequence",
@@ -332,6 +399,13 @@ pub(crate) fn list(budget: Option<u32>) -> Value {
     let Some(rows) = rows else {
         return unavailable("cache storage unavailable");
     };
+    // Older inventories can lack receipts. Never create tables while listing.
+    let mut receipts = db
+        .prepare(
+            "SELECT CASE WHEN length(CAST(receipt AS BLOB)) <= 256 THEN receipt END
+         FROM relationship_receipts WHERE root=? AND identity=?",
+        )
+        .ok();
     let mut roots = Vec::new();
     let mut total = 0usize;
     // Reserve room for the longest status and omission count. Each additional
@@ -349,7 +423,22 @@ pub(crate) fn list(budget: Option<u32>) -> Value {
         let (root, stored_identity, recorded_status, coverage, reused, written, unprepared) = row;
         let available = capture(Path::new(&root))
             .is_some_and(|current| current.root == root && current.identity == stored_identity);
+        let receipt = receipts
+            .as_mut()
+            .filter(|_| available)
+            .and_then(|statement| {
+                statement
+                    .query_row(params![root, stored_identity], |row| {
+                        row.get::<_, String>(0)
+                    })
+                    .ok()
+            })
+            // Serde also accepts positional arrays for structs.
+            .filter(|raw| raw.trim_start().starts_with('{'))
+            .and_then(|raw| serde_json::from_str::<RelationshipReceipt>(&raw).ok())
+            .filter(RelationshipReceipt::valid);
         let row = json!({
+            "relationships": receipt,
             "root": root,
             "status": if available { recorded_status } else { "unavailable".to_owned() },
             "source_coverage": if available { coverage.as_str() } else { "partial" },

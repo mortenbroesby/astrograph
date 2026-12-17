@@ -249,9 +249,30 @@ fn lists_a_prepared_checkout_after_a_fresh_process() -> Result<(), Box<dyn std::
 
     let prepared = prepare(&root, &cache)?;
     assert_eq!(prepared["status"], "complete");
+    let fresh = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+        .args(["list-prepared"])
+        .env("ASTROGRAPH_NO_CACHE", "0")
+        .env("ASTROGRAPH_CACHE_DIR", &cache)
+        .output()?;
+    assert!(fresh.status.success());
+    let fresh: Value = serde_json::from_slice(&fresh.stdout)?;
+    assert_eq!(
+        fresh["roots"][0]["relationships"],
+        prepared["relationships"]
+    );
     fs::write(root.join("another.ts"), "export const total = 5;\n")?;
-    let listed = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+    let small = Command::new(env!("CARGO_BIN_EXE_astrograph"))
         .args(["list-prepared", "--max-result-bytes", "320"])
+        .env("ASTROGRAPH_NO_CACHE", "0")
+        .env("ASTROGRAPH_CACHE_DIR", &cache)
+        .output()?;
+    assert!(small.status.success());
+    assert!(small.stdout.trim_ascii_end().len() <= 320);
+    let small: Value = serde_json::from_slice(&small.stdout)?;
+    assert_eq!(small["roots"], json!([]));
+    assert_eq!(small["omitted_at_least"], 1);
+    let listed = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+        .args(["list-prepared", "--max-result-bytes", "512"])
         .current_dir(&tmp)
         .env("ASTROGRAPH_NO_CACHE", "0")
         .env("ASTROGRAPH_CACHE_DIR", &cache)
@@ -261,7 +282,7 @@ fn lists_a_prepared_checkout_after_a_fresh_process() -> Result<(), Box<dyn std::
         "{}",
         String::from_utf8_lossy(&listed.stderr)
     );
-    assert!(listed.stdout.trim_ascii_end().len() <= 320);
+    assert!(listed.stdout.trim_ascii_end().len() <= 512);
     let listed: Value = serde_json::from_slice(&listed.stdout)?;
     assert_eq!(listed["status"], "complete");
     assert_eq!(listed["roots"][0]["selectable"], true);
@@ -298,6 +319,7 @@ fn lists_a_prepared_checkout_after_a_fresh_process() -> Result<(), Box<dyn std::
     );
     let missing: Value = serde_json::from_slice(&missing.stdout)?;
     assert_eq!(missing["roots"][0]["status"], "unavailable");
+    assert!(missing["roots"][0]["relationships"].is_null());
 
     fs::create_dir(&root)?;
     fs::write(root.join("replacement.ts"), "export const novel = 1;\n")?;
@@ -319,6 +341,61 @@ fn lists_a_prepared_checkout_after_a_fresh_process() -> Result<(), Box<dyn std::
     assert_eq!(disabled["status"], "unavailable");
     assert_eq!(disabled["reason"], "cache disabled");
 
+    fs::remove_dir_all(tmp)?;
+    Ok(())
+}
+
+#[test]
+fn relationship_receipts_are_isolated_and_fail_closed() -> Result<(), Box<dyn std::error::Error>> {
+    let tmp = std::env::temp_dir().join(format!("astrograph-receipts-{}", std::process::id()));
+    let left = tmp.join("left");
+    let right = tmp.join("right");
+    let cache = tmp.join("cache");
+    fs::create_dir_all(&left)?;
+    fs::create_dir_all(&right)?;
+    fs::create_dir(&cache)?;
+    fs::write(left.join("a.ts"), "export const a = 1;\n")?;
+    fs::write(right.join("b.ts"), "export const b = 2;\n")?;
+    let first = prepare(&left, &cache)?;
+    let second = prepare(&right, &cache)?;
+    let list = || -> Result<Value, Box<dyn std::error::Error>> {
+        let output = Command::new(env!("CARGO_BIN_EXE_astrograph"))
+            .arg("list-prepared")
+            .env("ASTROGRAPH_NO_CACHE", "0")
+            .env("ASTROGRAPH_CACHE_DIR", &cache)
+            .output()?;
+        assert!(output.status.success());
+        Ok(serde_json::from_slice(&output.stdout)?)
+    };
+    let listed = list()?;
+    assert_eq!(listed["roots"][0]["relationships"], first["relationships"]);
+    assert_eq!(listed["roots"][1]["relationships"], second["relationships"]);
+    let db = rusqlite::Connection::open(cache.join("inventory-v1.sqlite3"))?;
+    for damaged in [
+        json!({"status":"complete","reused":-1,"written":0,"unprepared":0,"deferred":false,"evicted":false}).to_string(),
+        json!({"status":"complete","reused":0,"written":0,"unprepared":1,"deferred":false,"evicted":false}).to_string(),
+        json!({"status":"partial","reused":4000,"written":1000,"unprepared":0,"deferred":false,"evicted":false}).to_string(),
+        "x".repeat(4096),
+        json!(["complete",0,0,0,false,false]).to_string(),
+        r#"{"status":"unavailable","status":"complete","reused":0,"written":0,"unprepared":0,"deferred":false,"evicted":false}"#.to_owned(),
+    ] {
+        db.execute(
+            "UPDATE relationship_receipts SET receipt = ? WHERE root = ?",
+            rusqlite::params![damaged, left.canonicalize()?.to_str().unwrap()],
+        )?;
+        let listed = list()?;
+        assert!(listed["roots"][0]["relationships"].is_null());
+        assert_eq!(listed["roots"][1]["relationships"], second["relationships"]);
+    }
+    prepare(&left, &cache)?;
+    fs::rename(&left, tmp.join("old-left"))?;
+    fs::create_dir(&left)?;
+    let replaced = list()?;
+    assert_eq!(replaced["roots"][0]["selectable"], false);
+    assert!(replaced["roots"][0]["relationships"].is_null());
+    assert_eq!(reset(&right, &cache, true)?["status"], "reset");
+    assert!(list()?["roots"][1]["relationships"].is_null());
+    drop(db);
     fs::remove_dir_all(tmp)?;
     Ok(())
 }
