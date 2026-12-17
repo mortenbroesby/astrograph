@@ -607,5 +607,44 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "verify-typescript-workspace-export-consumers",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Recover verified TypeScript workspace consumers on the public JS/TS relationship paths.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "#886 stories 4.1 and 4.2",
+      "observed_gap": "Frontend Lab misses both Canvas TV focusKey identifiers live and after preparation.",
+      "developer_benefit": "Find affected workspace consumers before editing a shared function.",
+      "priority": "Owner-approved #899 successor for #886 and #735. Reuse the reviewed six-file patch from #908 on current main."
+    },
+    "acceptance": [
+      "Resolve unique declared literal .ts and .tsx workspace subpaths from source and verified installations. Distinguish the proof and reject conflicts, unsafe paths, conditions and stale targets.",
+      "Exercise CLI and MCP references, callers, callees and impact with retargeting and restart controls. Keep anonymous sites out of named edges and preserve existing JavaScript behavior.",
+      "Replay the five pinned Frontend Lab questions live and after preparation. Require all 14 exact references without extras."
+    ],
+    "specs": [
+      "openspec/changes/index-verified-relationships/tasks.md",
+      "openspec/changes/index-verified-relationships/specs/semantic-references/spec.md",
+      "comparisons/jcodemunch/frontend-lab.md"
+    ],
+    "write_roots": [
+      "docs/cli.md",
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/analysis.rs",
+      "src/call_impact.rs",
+      "src/local_import/workspace_package.rs",
+      "tests/test_semantic_references.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 3600,
+    "supersedes": {
+      "task": "resolve-typescript-workspace-exports",
+      "claim": "5338e4f7dd9246c5b76f91aad7ccb209",
+      "candidate": "a8009c3193d5c90ae8fd78ee18e119fe3feaa6b2",
+      "pr": 908
+    }
   }
 ]
