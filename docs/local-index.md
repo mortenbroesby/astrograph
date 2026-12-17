@@ -43,7 +43,12 @@ If a group still fails, every affected path counts as `unprepared`, including
 duplicates. Rerunning preparation can reuse earlier committed groups.
 See the [preparation measurements](../benchmarks/local-index/prepared-edits.md#merged-preparation-replay) and [concurrent reader results](../benchmarks/local-index/mixed-preparation.md#merged-reader-contention-replay).
 
-Live searches do not wait for the writer. Background declaration warmup
+Live searches return their answers before background refill. Lexical and
+declaration workers commit up to 16 records or 512 KiB at a time. Larger
+records commit alone. If a group fails, the worker can still save later
+groups. A future search reads current source and retries missing records.
+
+Background declaration warmup
 skips its batch if a writer is busy. Scheduling does not guarantee fairness.
 Other SQLite clients, permissions or storage errors can still leave
 preparation partial or prevent checkout registration.
