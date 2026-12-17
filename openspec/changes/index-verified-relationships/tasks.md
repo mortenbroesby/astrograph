@@ -255,3 +255,11 @@ For `refresh-recreated-reset-scopes` under 2.6, preserve explicit reset semantic
 - [x] After integration, the coordinator checks tree identity, rebuilds and repeats the Frontend Lab comparison, then records the result here and retires only this task.
 
 Retain [#867](https://github.com/mortenbroesby/astrograph/pull/867) at `77e74cf93ef3086211d79f36b16266aaad130c24`. The rebuilt release matched the reviewed binary. After inventory loss, repeating reset one rebuilt 328 declarations, 327 relationship records and 334 lexical records on Frontend Lab. The parent reused every record. All 28 answers matched across the two linked roots, including the restored-timestamp edit and revert. Tests rejected stale writes and damaged private scopes. This fixes reset isolation under 2.6. It does not reclaim old rows.
+
+## Lexical refill batches
+
+For `batch-lexical-refill` under 2.6, reuse the bounded writer after lexical search. Keep automatic SQLite cleanup separate.
+
+- [ ] Before submission, compare locked parent and candidate releases on two linked Frontend Lab roots at `1f7ac856` in AB BA BA AB AB BA order. Use the [reset timing sequence](../../../benchmarks/local-index/snapshot-reset.md#how-much-time-does-replacement-cost) with slideDelta, including process exit. Require exact replies, at least four total wins and 10% paired median total savings. Reject a paired median regression exceeding both 10% and 20 ms on any stage or time to first answer.
+- [ ] Before verification, check two simultaneous clients, warm restart, same-size restored-time edit and revert, disabled and busy stores, reset cancellation and a failed insert with recovery. Require current results and convergence after contention clears. Verify the hosted regressions, locked build identities and independent replay.
+- [ ] After integration, the coordinator compares trees, rebuilds and repeats both checks on the merged release. Record the decision here and retire only this task on success.
