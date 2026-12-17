@@ -3,7 +3,7 @@ use serde_json::json;
 use std::path::Path;
 
 const MAX_PAYLOAD: usize = 512 * 1024;
-const MAX_ENTRIES: usize = 4096;
+pub(crate) const MAX_ENTRIES: usize = 4096;
 const MAX_BYTES: usize = 8 * 1024 * 1024;
 
 pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
@@ -147,8 +147,13 @@ fn run_with_batch_hook(
         && captured
             .as_ref()
             .is_some_and(|root| repository_inventory::record(root, preparation));
+    let relationship_result =
+        relationships.finish(registered, clipped, captured.as_ref(), generation);
+    if registered && let Some(root) = captured.as_ref() {
+        repository_inventory::record_relationships(root, generation, &relationship_result);
+    }
     Ok(json!({
-        "relationships":relationships.finish(registered,clipped,captured.as_ref(),generation),
+        "relationships":relationship_result,
         "status": preparation.status,
         "source_coverage": preparation.source_coverage,
         "reused": reused,
@@ -236,7 +241,28 @@ mod tests {
             let root = std::path::PathBuf::from(dir).join("checkout");
             std::fs::create_dir(&root).unwrap();
             let root = root.canonicalize().unwrap();
-            assert_eq!(run(&root).unwrap()["inventory"], "recorded");
+            let initial = run(&root).unwrap();
+            assert_eq!(initial["inventory"], "recorded");
+            let receipt = &initial["relationships"];
+            let listed = || repository_inventory::list(None)["roots"][0]["relationships"].clone();
+            assert_eq!(&listed(), receipt);
+            let captured = repository_inventory::capture(&root).unwrap();
+            let generation = repository_inventory::generation_for(&captured).unwrap();
+            // Simulate exit after registration but before relationship publication.
+            assert!(repository_inventory::record(
+                &captured,
+                repository_inventory::Preparation {
+                    status: "complete",
+                    source_coverage: "complete",
+                    reused: 0,
+                    written: 0,
+                    unprepared: 0,
+                    generation,
+                }
+            ));
+            assert!(listed().is_null());
+            repository_inventory::record_relationships(&captured, generation, receipt);
+            assert_eq!(&listed(), receipt);
             for i in 0..34 {
                 let content = if i == 18 { 17 } else { i };
                 std::fs::write(
@@ -254,6 +280,8 @@ mod tests {
             })
             .unwrap();
             assert_eq!(batches, 2, "{result}");
+            repository_inventory::record_relationships(&captured, generation, receipt);
+            assert!(listed().is_null());
             assert_eq!(result["status"], "partial");
             assert_eq!(result["source_coverage"], "partial");
             assert_eq!(result["inventory"], "unavailable");
