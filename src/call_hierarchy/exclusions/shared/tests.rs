@@ -2,25 +2,76 @@ use super::*;
 use std::fs;
 use std::os::unix::fs::{PermissionsExt, symlink};
 
+fn isolated_home(test: &str) -> std::io::Result<Option<PathBuf>> {
+    const CHILD: &str = "ASTROGRAPH_TEST_SNAPSHOT_CHILD";
+    if let Some(dir) = std::env::var_os(CHILD) {
+        return PathBuf::from(dir).canonicalize().map(Some);
+    }
+    let dir = std::env::temp_dir().join(format!("astrograph-{test}-{}", std::process::id()));
+    fs::create_dir(&dir)?;
+    let status = std::process::Command::new(std::env::current_exe()?)
+        .arg(format!("call_hierarchy::exclusions::shared::tests::{test}"))
+        .arg("--exact")
+        .env(CHILD, &dir)
+        .env("HOME", &dir)
+        .env("ASTROGRAPH_NO_CACHE", "0")
+        .env("ASTROGRAPH_CACHE_DIR", dir.join("cache"))
+        .status()?;
+    let ran = dir.join("cache").is_dir();
+    fs::remove_dir_all(dir)?;
+    assert!(status.success() && ran);
+    Ok(None)
+}
+
+#[test]
+fn pinned_snapshot_expands_into_vacant_slot() {
+    let Some(home) = isolated_home("pinned_snapshot_expands_into_vacant_slot").unwrap() else {
+        return;
+    };
+    let root = home.join("seed");
+    let sibling = home.join("expanded");
+    for path in [&root, &sibling] {
+        fs::create_dir(path).unwrap();
+        fs::write(path.join("a.ts"), "export const a = 1;").unwrap();
+    }
+    let prepare = |path: &Path| crate::prepare_index::run(path).unwrap()["relationships"].clone();
+    assert_eq!(prepare(&root)["written"], 1);
+    let load = |path: &Path| {
+        let mut reader = Session::default();
+        reader.refresh(path);
+        reader
+    };
+    let mut reader = load(&root);
+    let dir = home.join("cache/references-v1");
+    let snapshots = || SLOTS.map(|name| fs::read(dir.join(name.to_str().unwrap())).ok());
+    let seed = snapshots();
+    assert_eq!(seed.iter().flatten().count(), 1);
+    fs::write(sibling.join("a.ts"), "export const a = 2;").unwrap();
+    assert_eq!(prepare(&sibling)["deferred"], true);
+    assert_eq!(snapshots(), seed);
+    fs::write(sibling.join("a.ts"), "export const a = 1;").unwrap();
+    fs::write(sibling.join("b.ts"), "export const b = 2;").unwrap();
+    assert_eq!(prepare(&sibling)["written"], 1);
+    reader.refresh(&root);
+    assert_eq!(reader.records.len(), 1);
+    let fresh = load(&sibling);
+    assert_eq!(fresh.records.len(), 2);
+    let expanded = snapshots();
+    let pin = reader.pin.as_ref().unwrap().index as usize;
+    assert_eq!(expanded[pin], seed[pin]);
+    assert_eq!(prepare(&sibling)["reused"], 2);
+    fs::write(sibling.join("b.ts"), "export const b = 3;").unwrap();
+    assert_eq!(prepare(&sibling)["deferred"], true);
+    assert_eq!(snapshots(), expanded);
+    drop(fresh);
+    assert_eq!(prepare(&sibling)["written"], 1);
+    assert_eq!(snapshots()[pin], seed[pin]);
+    assert_eq!(prepare(&sibling)["reused"], 2);
+}
+
 #[test]
 fn shared_snapshot_recovery() {
-    const CHILD: &str = "ASTROGRAPH_TEST_SNAPSHOT_CHILD";
-    let home = if let Some(dir) = std::env::var_os(CHILD) {
-        PathBuf::from(dir).canonicalize().unwrap()
-    } else {
-        let dir = std::env::temp_dir().join(format!("astrograph-snapshot-{}", std::process::id()));
-        fs::create_dir(&dir).unwrap();
-        let status = std::process::Command::new(std::env::current_exe().unwrap())
-            .arg("call_hierarchy::exclusions::shared::tests::shared_snapshot_recovery")
-            .arg("--exact")
-            .env(CHILD, &dir)
-            .env("HOME", &dir)
-            .env("ASTROGRAPH_NO_CACHE", "0")
-            .env("ASTROGRAPH_CACHE_DIR", dir.join("cache"))
-            .status()
-            .unwrap();
-        fs::remove_dir_all(dir).unwrap();
-        assert!(status.success());
+    let Some(home) = isolated_home("shared_snapshot_recovery").unwrap() else {
         return;
     };
     use crate::prepare_index::run;
@@ -60,7 +111,7 @@ fn shared_snapshot_recovery() {
     // A transient writer lock must not erase the private view or suppress a retry.
     let captured = repository_inventory::capture(&root).unwrap();
     let store = Store::new(&root, &captured, Generation::default(), false).unwrap();
-    let (_, writer, _) = store.destination().unwrap();
+    let (_, writer, _) = store.destination(Some(1)).unwrap();
     late.refresh(&root);
     assert!(late.pin.is_none());
     assert_eq!(late.records.len(), 2);
