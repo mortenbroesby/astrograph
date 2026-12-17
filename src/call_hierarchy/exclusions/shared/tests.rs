@@ -135,7 +135,13 @@ fn shared_snapshot_recovery() {
     // A producer error may give a malformed span valid authentication.
     for bad_visit in [false, true] {
         let mut damaged: Vec<Row> = serde_json::from_slice(&bytes[96..]).unwrap();
-        let data = damaged.iter_mut().find_map(|r| r.3.as_mut()).unwrap();
+        let data = damaged
+            .iter_mut()
+            .find_map(|r| match &mut r.3 {
+                Some(Offsets::Ready(v)) => Some(v),
+                _ => None,
+            })
+            .unwrap();
         if bad_visit {
             data[0].3[0].0 = 0;
         } else {
@@ -222,11 +228,50 @@ fn shared_snapshot_recovery() {
     let count = pressure["written"].as_u64().unwrap();
     assert!(count > 0 && count < 112);
     assert_eq!(pressure["unprepared"], 112 - count);
+    let snapshots = || [0, 1].map(|i| blake3::hash(&fs::read(dir.join(i.to_string())).unwrap()));
+    let saturated = snapshots();
     assert_eq!(prepare()["reused"], count);
+    assert_eq!(snapshots(), saturated);
     let pressured = load();
     assert_eq!(pressured.records.len(), count as usize);
     assert!(pressured.import_records.len() < count as usize - 1);
+    // Keep one cached exclusion whose offsets did not fit. No new
+    // exclusion is available to trigger publication after shrinking.
+    let mut survivor = None;
+    for i in 0..110 {
+        let path = root.join(format!("more{i}.ts"));
+        let source = fs::read_to_string(&path).unwrap();
+        let key = (syntax.key_bytes(), blake3::hash(source.as_bytes()));
+        if survivor.is_none()
+            && pressured.records.contains_key(&key)
+            && !pressured.import_records.contains_key(&key)
+        {
+            survivor = Some(source);
+        } else {
+            fs::remove_file(path).unwrap();
+        }
+    }
+    let source = survivor.unwrap();
+    let before = snapshots();
+    assert_eq!(prepare()["deferred"], true);
+    assert_eq!(snapshots(), before);
     drop(pressured);
+    let repaired = prepare();
+    assert_eq!(repaired["written"], 0);
+    assert_eq!(repaired["deferred"], false);
+    let after = snapshots();
+    assert_ne!(before, after);
+    let mut fresh = load();
+    let actual = fresh.import_spans(syntax, &source).unwrap();
+    assert_eq!(fresh.import_span_hits(), 1);
+    let live = reexports::collect_import_spans(syntax, &source).unwrap();
+    assert_eq!(
+        actual.iter().map(pack).collect::<Vec<_>>(),
+        live.iter().map(pack).collect::<Vec<_>>()
+    );
+    drop(fresh);
+    assert_eq!(prepare()["deferred"], false);
+    assert_eq!(snapshots(), after);
     for i in 0..2 {
         assert!(dir.join(i.to_string()).metadata().unwrap().len() <= LIMIT as u64);
     }
@@ -235,7 +280,54 @@ fn shared_snapshot_recovery() {
     assert!(Store::new(&dir, &captured, Generation::default(), true).is_none());
     assert_eq!(fs::read(dir.join("pending")).unwrap(), b"owned by checkout");
     fs::remove_dir_all(&dir).unwrap();
+    memory_pressure_recovery(&home, syntax).unwrap();
     cross_checkout_import_spans(&home).unwrap();
+}
+
+fn memory_pressure_recovery(
+    home: &Path,
+    syntax: Dialect,
+) -> Result<(), Box<dyn std::error::Error>> {
+    // Even the last file has an eligible record. The aggregate memory
+    // budget runs out before the on-disk admission pass sees it.
+    let root = home.join("many-imports");
+    fs::create_dir(&root)?;
+    let statements = "import './dep';\n".repeat(450);
+    let paths = (0..30)
+        .map(|i| {
+            let path = root.join(format!("many{i:02}.ts"));
+            fs::write(&path, format!("// {i}\n{statements}"))?;
+            Ok(path)
+        })
+        .collect::<std::io::Result<Vec<_>>>()?;
+    let prepare = || crate::prepare_index::run(&root).map(|v| v["relationships"].clone());
+    assert_eq!(prepare()?["written"], paths.len());
+    let mut snapshot = Session::default();
+    snapshot.refresh(&root);
+    for path in &paths {
+        let key = (syntax.key_bytes(), blake3::hash(&fs::read(path)?));
+        assert!(snapshot.import_records.contains_key(&key) || snapshot.missing.contains_key(&key));
+    }
+    drop(snapshot);
+    let (last, remove) = paths.split_last().ok_or("no files")?;
+    let source = fs::read_to_string(last)?;
+    for path in remove {
+        fs::remove_file(path)?;
+    }
+    let result = prepare()?;
+    assert_eq!(result["reused"], 1);
+    assert_eq!(result["deferred"], false);
+    let mut reader = Session::default();
+    reader.refresh(&root);
+    assert_eq!(
+        reader
+            .import_spans(syntax, &source)
+            .ok_or("no imports")?
+            .len(),
+        450
+    );
+    assert_eq!(reader.import_span_hits(), 1);
+    Ok(())
 }
 
 fn cross_checkout_import_spans(home: &Path) -> Result<(), Box<dyn std::error::Error>> {

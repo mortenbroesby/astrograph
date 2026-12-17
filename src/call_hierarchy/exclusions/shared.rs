@@ -9,7 +9,7 @@ use crate::{
 };
 use serde_json::{Value, json};
 use std::{
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     ffi::CStr,
     fs::File,
     io::{Read, Write},
@@ -48,7 +48,15 @@ const LIMIT: usize = 96 * 1024;
 type Digest = [u8; 32];
 // Source offsets only. Import candidates and binding evidence stay checkout-local.
 type PackedImport = (u32, u32, usize, Vec<(usize, u32, u32)>);
-type Row = ([u8; 4], String, Record, Option<Vec<PackedImport>>);
+// A number replaces the offsets only if they were omitted for space.
+// A null entry has no eligible offsets and should never trigger a retry.
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+enum Offsets {
+    Ready(Vec<PackedImport>),
+    Deferred(usize),
+}
+type Row = ([u8; 4], String, Record, Option<Offsets>);
 
 fn pack(statement: &super::ImportStatement) -> PackedImport {
     let names = statement
@@ -103,7 +111,7 @@ impl Store {
         let dir = auth::cache(&cache, write)?;
         let secret = auth::key(root, &cache, write)?;
         let mut h = blake3::Hasher::new_keyed(&secret);
-        h.update(b"astrograph/reference-exclusions/v2");
+        h.update(b"astrograph/reference-exclusions/v3");
         h.update(include_bytes!("../../../Cargo.lock"));
         h.update(include_bytes!("shared.rs"));
         h.update(include_bytes!("../analysis.rs"));
@@ -168,8 +176,14 @@ impl Store {
         let mut session = Session::default();
         for (dialect, hex, mut record, imports) in rows {
             let hash = blake3::Hash::from_hex(hex).ok()?;
-            if let Some(spans) = imports {
-                session.retain_imports((dialect, hash), &spans.into_iter().map(unpack).collect());
+            match imports {
+                Some(Offsets::Ready(spans)) => session
+                    .retain_imports((dialect, hash), &spans.into_iter().map(unpack).collect()),
+                Some(Offsets::Deferred(n @ 1..=LIMIT)) => {
+                    session.missing.insert((dialect, hash), n);
+                }
+                Some(Offsets::Deferred(_)) => return None,
+                None => {}
             }
             record.shared = true;
             let size = record
@@ -232,7 +246,7 @@ impl Store {
         captured: &PreparedRoot,
         generation: Generation,
         data: &Collected,
-    ) -> Option<(usize, bool)> {
+    ) -> Option<(usize, bool, bool)> {
         let (i, _pin, mut evicted) = self.destination()?;
         // Reserve room for current hits first. Keep previous versions for reverts
         // whenever space permits. A large row must not discard an entire publication.
@@ -250,26 +264,76 @@ impl Store {
             })
             .collect();
         rows.sort_by_key(|(rank, row)| (*rank, row.0, row.1));
-        // Reserve every admitted exclusion before spending space on optional offsets.
-        let mut room = LIMIT - 98; // tag, scope, owner and enclosing array
+        let split = rows.partition_point(|(rank, _)| *rank < 2);
+        // Charge a comma for each row, except the first one.
+        let mut room = LIMIT - 97;
         let mut admitted = Vec::new();
         let mut written = 0;
-        for (rank, (dialect, digest, record)) in rows {
-            let hash = blake3::Hash::from(digest);
-            let basic = serde_json::to_vec(&(dialect, hash.to_hex().as_str(), record, ())).ok()?;
-            let required = basic.len() + usize::from(!admitted.is_empty());
-            if required > room {
-                if rank == 0 {
-                    return None;
+        let mut deferred = false;
+        let mut restored = false;
+        for group in [&rows[..split], &rows[split..]] {
+            let mut offsets = Vec::new();
+            for &(rank, (dialect, digest, record)) in group {
+                let key = (dialect, blake3::Hash::from(digest));
+                let full = data
+                    .session
+                    .import_records
+                    .get(&key)
+                    .map(|items| encode(key, record, items))
+                    .transpose()
+                    .ok()?;
+                let needed = full
+                    .as_ref()
+                    .map(Vec::len)
+                    .or_else(|| data.session.missing.get(&key).copied())
+                    .unwrap_or_default();
+                let basic = serde_json::to_vec(&(
+                    dialect,
+                    key.1.to_hex().as_str(),
+                    record,
+                    (needed != 0).then_some(needed),
+                ))
+                .ok()?;
+                if basic.len() >= room {
+                    if rank == 0 {
+                        return None;
+                    }
+                    evicted |= rank == 2;
+                    continue;
                 }
-                evicted |= rank == 2;
-                continue;
+                room -= basic.len() + 1;
+                if needed != 0 {
+                    offsets.push((admitted.len(), key, needed, full));
+                }
+                admitted.push(basic);
+                written += usize::from(rank == 1);
             }
-            room -= required;
-            admitted.push(((dialect, hash), basic));
-            written += usize::from(rank == 1);
+            // Keep ready spans before paying to reconstruct omissions. History
+            // gets only the space left after the current working set.
+            offsets.sort_by_key(|(_, _, _, full)| full.is_none());
+            for (index, key, needed, full) in offsets {
+                let available = room + admitted[index].len();
+                let current = data.seen.contains(&key);
+                if needed <= available {
+                    let row = match full {
+                        Some(row) => row,
+                        None if current => {
+                            // Abandon publication if the source changed during
+                            // repair. Keep the prior snapshot for a later retry.
+                            restored = true;
+                            data.refill(key, needed)?
+                        }
+                        None => continue,
+                    };
+                    admitted[index] = row;
+                    room = available - needed;
+                    continue;
+                }
+                evicted |= !current && full.is_some();
+                deferred |= current;
+            }
         }
-        if written == 0 {
+        if written == 0 && !restored {
             return None;
         }
         let mut bytes = Vec::with_capacity(LIMIT);
@@ -277,22 +341,11 @@ impl Store {
         bytes.extend_from_slice(&self.namespace);
         bytes.extend_from_slice(&self.owner);
         bytes.push(b'[');
-        for (i, (key, basic)) in admitted.into_iter().enumerate() {
+        for (i, row) in admitted.into_iter().enumerate() {
             if i > 0 {
                 bytes.push(b',');
             }
-            if let Some(items) = data.session.import_records.get(&key) {
-                let row = data.session.records.get(&key)?;
-                let spans = items.iter().map(pack).collect::<Vec<_>>();
-                let full =
-                    serde_json::to_vec(&(key.0, key.1.to_hex().as_str(), row, spans)).ok()?;
-                if full.len() <= basic.len() + room {
-                    room = room + basic.len() - full.len();
-                    bytes.extend_from_slice(&full);
-                    continue;
-                }
-            }
-            bytes.extend_from_slice(&basic);
+            bytes.extend_from_slice(&row);
         }
         bytes.push(b']');
         let tag = blake3::keyed_hash(&self.key, &bytes[32..]);
@@ -308,7 +361,7 @@ impl Store {
             return None;
         }
         Self::touch(&self.dir, i);
-        Some((written, evicted))
+        Some((written, evicted, deferred))
     }
 }
 
@@ -346,7 +399,18 @@ struct Input {
     tree: Option<tree_sitter::Tree>,
     key: Key,
 }
+pub(super) fn encode(
+    key: Key,
+    record: &Record,
+    items: &[super::ImportStatement],
+) -> serde_json::Result<Vec<u8>> {
+    let spans = items.iter().map(pack).collect::<Vec<_>>();
+    serde_json::to_vec(&(key.0, key.1.to_hex().as_str(), record, spans))
+}
+
 struct Collected {
+    root: PathBuf,
+    retry: HashMap<Key, PathBuf>,
     session: Session,
     store: Store,
     reused: usize,
@@ -357,6 +421,18 @@ struct Collected {
     previous: HashSet<Key>,
 }
 impl Collected {
+    fn refill(&self, key: Key, needed: usize) -> Option<Vec<u8>> {
+        let path = self.retry.get(&key)?;
+        let dialect = Dialect::from_path(path)?;
+        let source = crate::search::read_source(&self.root, path)?;
+        if (dialect.key_bytes(), blake3::hash(source.as_bytes())) != key {
+            return None;
+        }
+        let spans = reexports::collect_import_spans(dialect, &source)?;
+        let row = encode(key, self.session.records.get(&key)?, &spans).ok()?;
+        (row.len() == needed).then_some(row)
+    }
+
     fn run(store: Store, root: &Path, rx: mpsc::Receiver<Input>) -> Self {
         let slot = (0..2).find_map(|i| Some((i, store.load(i)?)));
         let (slot, mut session) = slot.map(|(i, s)| (Some(i), s)).unwrap_or_default();
@@ -364,6 +440,7 @@ impl Collected {
         let initial = previous.len();
         session.preparing = true;
         let mut seen = HashSet::new();
+        let mut retry = HashMap::new();
         let mut reused = 0;
         let mut duplicates = 0;
         let hops = reexports::Hops::default();
@@ -373,6 +450,9 @@ impl Collected {
                 continue;
             }
             if session.records.contains_key(&input.key) {
+                if session.missing.contains_key(&input.key) {
+                    retry.insert(input.key, input.path);
+                }
                 reused += 1;
                 continue;
             }
@@ -390,9 +470,14 @@ impl Collected {
                 (demand, analysis::ImportMode::Live),
                 Some(&mut session),
             );
+            if session.missing.contains_key(&input.key) {
+                retry.insert(input.key, input.path);
+            }
         }
         let added = session.records.len() - initial;
         Self {
+            root: root.to_owned(),
+            retry,
             store,
             session,
             reused,
@@ -471,12 +556,13 @@ impl Preparation {
             gaps -= data.duplicates;
             if let Some(root) = captured.filter(|_| registered) {
                 reused = data.reused;
-                if data.added > 0 {
+                deferred = !data.retry.is_empty();
+                if data.added > 0 || (deferred && !data.previous.is_subset(&data.seen)) {
                     drop(data.session.pin.take());
                     match data.store.publish(root, generation, &data) {
-                        Some((count, replaced)) => {
+                        Some((count, replaced, pending)) => {
                             written = count;
-                            deferred = count < data.added;
+                            deferred = pending || count < data.added;
                             evicted = replaced
                         }
                         None => deferred = true,
