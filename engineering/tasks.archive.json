@@ -9997,5 +9997,77 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "refresh-recreated-reset-scopes",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Ensure reset-index rebuilds private records even when inventory recovery repeats an earlier generation number.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Story 2.6 of index-verified-relationships under #735",
+      "observed_gap": "After losing inventory and registering again on Frontend Lab, reset 1 reused all 328 declarations, 334 lexical records and 327 relationship records from an earlier reset 1.",
+      "developer_benefit": "An explicit reset reliably rebuilds the selected checkout after inventory loss, without flushing sibling data.",
+      "priority": "P1 JS/TS relationship reuse under the owner-approved independent gate."
+    },
+    "acceptance": [
+      {
+        "id": "rebuild",
+        "criterion": "Give each successful reset a fresh private scope in the existing inventory transaction, retaining the public sequence, checkout identity, unreset sharing and sibling isolation. Recover existing inventories without silently treating private rows as shared. No new service, storage location or eviction."
+      },
+      {
+        "id": "guard",
+        "criterion": "Check full scope identity when detecting supersession, registering results, writing receipts and publishing snapshots. Reject stale work even at equal sequence. Keep unavailable or malformed inventory safe. Test inventory recreation, warm repeat, current-source evidence and old writer rejection."
+      },
+      {
+        "id": "proof",
+        "criterion": "Pass both pre-integration checks under Recreated reset scopes with locked binaries and public regressions."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "rebuild": "candidate",
+        "guard": "candidate",
+        "proof": "candidate"
+      },
+      "action": {
+        "step": "Inspect scoped diff, hosted Rust tests and read-only replay in target/reset-loss/results.md.",
+        "expected": "Reset rebuilds all three stores after inventory loss, then the checkout warms and siblings retain shared data."
+      },
+      "counterexample": {
+        "step": "Repeat generation one after inventory recreation, then try to publish prior work or reuse stale source after a same-size edit.",
+        "expected": "Old work cannot publish under the new scope. Responses reflect current bytes."
+      }
+    },
+    "prerequisites": {
+      "verifier": {
+        "readable_files": [
+          "target/reset-loss/results.md"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/release/astrograph"
+        ]
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/index-verified-relationships/tasks.md",
+      "section": "recreated-reset-scopes"
+    },
+    "specs": [
+      "openspec/changes/index-verified-relationships/tasks.md",
+      "openspec/changes/index-verified-relationships/design.md",
+      "openspec/changes/index-verified-relationships/specs/relationship-discovery/spec.md",
+      "benchmarks/local-index/compact-relationships.md",
+      "openspec/changes/index-verified-relationships/specs/local-index/spec.md",
+      "openspec/changes/index-verified-relationships/retention.md"
+    ],
+    "write_roots": [
+      "src/repository_inventory.rs",
+      "rust/tests/worktrees.py",
+      "docs/local-index.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
