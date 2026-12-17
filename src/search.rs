@@ -1287,13 +1287,7 @@ fn typescript_overload_implementation(
     {
         statement = statement.parent()?;
     }
-    fn declaration(node: tree_sitter::Node<'_>) -> Option<tree_sitter::Node<'_>> {
-        if node.kind() == "export_statement" {
-            node.child_by_field_name("declaration")
-        } else {
-            Some(node)
-        }
-    }
+    use crate::declarations::overloads::declaration;
     let has_name = |node: tree_sitter::Node<'_>| {
         node.child_by_field_name("name")
             .is_some_and(|name| source.get(name.byte_range()) == Some(query))

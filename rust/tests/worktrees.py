@@ -4558,6 +4558,7 @@ sys.stdin.readline()
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
 from retrieval_evidence import RetrievalEvidenceTests
+from test_overloads import OverloadTests
 from test_file_outline import FileOutlineTests
 from test_directory_outline import DirectoryOutlineTests
 from test_semantic_references import SemanticReferencesTests
@@ -4566,6 +4567,7 @@ from test_verified_call_impact import VerifiedCallImpactTests
 
 if __name__ == "__main__":
     RetrievalEvidenceTests.binary = Path(sys.argv[1]).resolve()
+    OverloadTests.binary = Path(sys.argv[1]).resolve()
     FileOutlineTests.binary = Path(sys.argv[1]).resolve()
     DirectoryOutlineTests.binary = FileOutlineTests.binary
     SemanticReferencesTests.binary = FileOutlineTests.binary

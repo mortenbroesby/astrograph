@@ -19,6 +19,7 @@ pub(crate) type Declarations = Option<Vec<Declaration>>;
 mod catalogue;
 mod dialect;
 mod engine;
+pub(crate) mod overloads;
 mod projection;
 mod provider;
 mod registered;
@@ -192,7 +193,12 @@ pub(crate) fn lookup(root: &Path, path: &Path, name: &str) -> Lookup {
         return unresolved("declaration registration unavailable");
     }
     // Always parse, even for an absent name: invalid syntax cannot prove a miss.
-    let Some(records) = extract_source(&source, syntax, true) else {
+    let mut signatures = std::collections::HashSet::new();
+    let Some(records) = extract_observed(&source, syntax, true, |tree| {
+        if syntax.is_typescript() && !syntax.is_typescript_definition() {
+            signatures = overloads::signatures(tree.root_node(), &source);
+        }
+    }) else {
         return unresolved("unparsable declaration source");
     };
     let mut result = Lookup {
@@ -205,7 +211,7 @@ pub(crate) fn lookup(root: &Path, path: &Path, name: &str) -> Lookup {
     };
     let mut count = 0;
     for record in records {
-        if source.get(record.name) != Some(name) {
+        if signatures.contains(&record.name.start) || source.get(record.name) != Some(name) {
             continue;
         }
         count += 1;
