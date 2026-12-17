@@ -13,7 +13,7 @@ pub(crate) mod verified_call_path;
 
 const LIMITS: &[&str] = &[
     "Unwritten JS/TS named function bindings (excluding shared parameters with mapped arguments); named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
-    "Direct relative named imports of directly exported functions; callees can follow one explicit relative TypeScript named re-export or a verified literal local workspace export; no default or namespace imports",
+    "Direct relative named imports of directly exported functions; verified literal local workspace exports; callees can follow one explicit relative TypeScript named re-export; no default or namespace imports",
     "Deferred instance-field values have no supported named caller; namespace members are not module exports; explicit JS imports from TypeScript with competing typed sources and extensionless imports with competing declaration files are unresolved",
     "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
     "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
@@ -433,7 +433,6 @@ fn lookup_mode_with_budget(
         return fail("unknown caller argument");
     }
     let outgoing = args.get("direction").is_some_and(|v| v == "callees");
-    budget.follow_packages = outgoing || references;
     if args
         .get("direction")
         .is_some_and(|v| v != "callers" && v != "callees")
@@ -469,6 +468,12 @@ fn lookup_mode_with_budget(
         Some(selection)
     };
     let target_path = Path::new(relative);
+    budget.follow_packages = outgoing
+        || references
+        || (matches!(
+            target_path.extension().and_then(|ext| ext.to_str()),
+            Some("ts" | "tsx")
+        ) && root.join("package.json").is_file());
     if !target_path
         .components()
         .all(|c| matches!(c, std::path::Component::Normal(_)))
@@ -596,6 +601,7 @@ fn lookup_mode_with_budget(
                             outgoing_paths.insert(Rc::clone(&target.path));
                             let module = target.path.as_ref();
                             if !target.via_import
+                                || target.package.is_some()
                                 || !matches!(
                                     module.extension().and_then(|ext| ext.to_str()),
                                     Some("ts" | "tsx")
@@ -749,8 +755,7 @@ fn lookup_mode_with_budget(
                     let Some(span) = package_evidence.span(root, destination, package) else {
                         return fail("package export changed during reference lookup; retry");
                     };
-                    row["package_export"] =
-                        local_import::endpoint(&package.manifest, &package.manifest_source, span);
+                    row["package_export"] = package.evidence(span);
                 }
                 bytes += crate::response::outline_row_bytes(&row, true) + 1;
                 if rows.len() >= 1000 || bytes > 512 * 1024 {
@@ -869,11 +874,7 @@ fn lookup_mode_with_budget(
                                     "callee output exceeds 256 KiB call and package evidence",
                                 );
                             }
-                            row["package_export"] = local_import::endpoint(
-                                &package.manifest,
-                                &package.manifest_source,
-                                span,
-                            );
+                            row["package_export"] = package.evidence(span);
                         }
                         if let Some(intermediate) = intermediate {
                             row["reexport"] = intermediate;
@@ -907,6 +908,7 @@ fn lookup_mode_with_budget(
         }
         return Ok(value);
     }
+    let mut package_evidence = PackageExportEvidence::default();
     let mut callers = BTreeMap::<(PathBuf, u32), Value>::new();
     let mut site_count = 0;
     let mut site_bytes = 0;
@@ -931,7 +933,17 @@ fn lookup_mode_with_budget(
                     "caller output exceeds 1000 call sites or 256 KiB call expression bytes",
                 );
             }
-            let site = local_import::endpoint(path, &file.source, edge.call);
+            let mut site = local_import::endpoint(path, &file.source, edge.call);
+            if let Some(package) = &destination.package {
+                let Some(span) = package_evidence.span(root, destination, package) else {
+                    return fail("package export changed during caller lookup; retry");
+                };
+                site_bytes += span.size() as usize;
+                if site_bytes > 256 * 1024 {
+                    return fail("caller output exceeds 256 KiB call and package evidence");
+                }
+                site["package_export"] = package.evidence(span);
+            }
             let caller = callers.entry((path.clone(), edge.caller.span.start)).or_insert_with(|| {
                 json!({"id":format!("{}::{}#function",path.display(),edge.caller.name),
                     "name":edge.caller.name,"file":path,"line":file.source[..edge.caller.span.start as usize].bytes().filter(|b| *b == b'\n').count() + 1,

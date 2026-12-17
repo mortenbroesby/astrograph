@@ -296,6 +296,110 @@ class SemanticReferencesTests(unittest.TestCase):
                                   for row in value['references']],
                                  [('z-selected.ts', 'needed'), ('zz-importer.ts', 'local')])
 
+    def test_literal_typescript_workspace_consumers(self):
+        root = self.left
+        kit = root / 'packages/kit'
+        app = root / 'app'
+        kit.mkdir(parents=True)
+        app.mkdir()
+        (root / 'package.json').write_text('{"workspaces":["app","packages/*"]}')
+        owner = app / 'package.json'
+        dependency = '{"name":"app","dependencies":{"@lab/kit":"*"}}'
+        owner.write_text(dependency)
+        manifest = kit / 'package.json'
+
+        def export(target):
+            manifest.write_text(json.dumps(dict(name='@lab/kit', version='1.0.0',
+                                                exports={'./focus': target})))
+
+        for ext in ('ts', 'tsx'):
+            (kit / f'focus.{ext}').write_text('export function focusKey() {}\n')
+        (app / 'use.ts').write_bytes(
+            "import { focusKey } from '@lab/kit/focus'\r\n"
+            "export function use() { /* café */ focusKey() }\r\n"
+            "queueMicrotask(() => focusKey())\r\n".encode())
+        link = root / 'node_modules/@lab/kit'
+        link.parent.mkdir(parents=True)
+        export('./focus.ts')
+        subprocess.run([self.binary, 'prepare-index', '--root', root],
+                       check=True, stdout=subprocess.DEVNULL)
+
+        def verify(server, ext, proof):
+            path = f'packages/kit/focus.{ext}'
+            args = dict(repo=str(root), symbol_id=path + '::focusKey#function')
+            refs = server.call('find_references', args)
+            self.assertEqual(refs, self.cli_refs(path, 'focusKey'))
+            rows = refs['references']
+            self.assertEqual([row['site']['start_line'] for row in rows], [2, 3] if proof else [])
+            for row in rows:
+                site = row['site']
+                self.assertEqual(site['path'], 'app/use.ts')
+                source = (root / site['path']).read_bytes()
+                self.assertEqual(source[site['start_byte']:site['end_byte']], b'focusKey')
+                self.assertEqual(row['package_export']['resolution'], proof)
+            callers = server.call('get_call_hierarchy', args)
+            self.assertEqual([c['name'] for c in callers['callers']], ['use'] if proof else [])
+            impact = server.call('find_call_impact', args)
+            self.assertEqual([c['caller_id'] for c in impact['callers']],
+                             ['app/use.ts::use#function'] if proof else [])
+            outgoing = server.call('get_call_hierarchy', dict(
+                repo=str(root), symbol_id='app/use.ts::use#function', direction='callees'))
+            if proof:
+                self.assertEqual(outgoing['callees'][0]['package_export']['resolution'], proof)
+                self.assertEqual(callers['callers'][0]['call_sites'][0]['package_export']['resolution'],
+                                 proof)
+                self.assertEqual(impact['callers'][0]['path'][0]['package_export']['resolution'],
+                                 proof)
+                self.assertEqual(outgoing, json.loads(subprocess.check_output(
+                    [self.binary, 'direct-callees', 'app/use.ts::use#function', '--root', root])))
+                self.assertEqual(impact, json.loads(subprocess.check_output(
+                    [self.binary, 'find-call-impact', args['symbol_id'], '--root', root])))
+            elif ext == 'tsx':
+                self.assertEqual(refs['coverage'], 'partial')
+                self.assertIn('app/use.ts', refs['unresolved_import_files'])
+                self.assertEqual(outgoing['callees'][0]['status'], 'unresolved')
+            else:
+                # The import was verified against the new .tsx destination.
+                self.assertEqual(refs['coverage'], 'supported_subset')
+
+        with Stdio(self.binary, root) as server:
+            verify(server, 'ts', 'source_workspace')
+            link.symlink_to(kit, target_is_directory=True)
+            verify(server, 'ts', 'installed_workspace')
+            export('./focus.tsx')
+            verify(server, 'ts', None)
+            verify(server, 'tsx', 'installed_workspace')
+        with Stdio(self.binary, root) as server:
+            verify(server, 'ts', None)
+            verify(server, 'tsx', 'installed_workspace')
+            link.unlink()
+            verify(server, 'tsx', 'source_workspace')
+            export({'import': './focus.tsx'})
+            verify(server, 'tsx', None)
+            export('./focus.tsx')
+            owner.write_text('{"name":"app"}')
+            verify(server, 'tsx', None)
+            owner.write_text(dependency)
+            export('../kit/focus.tsx')
+            verify(server, 'tsx', None)
+            export('./focus.tsx')
+            link.symlink_to(kit, target_is_directory=True)
+            closer = app / 'node_modules/@lab/kit'
+            closer.mkdir(parents=True)
+            verify(server, 'tsx', None)
+            closer.rmdir()
+            link.unlink()
+            link.mkdir()
+            verify(server, 'tsx', None)
+            link.rmdir()
+            link.symlink_to(self.right, target_is_directory=True)
+            verify(server, 'tsx', None)
+            link.unlink()
+            duplicate = kit.with_name('duplicate')
+            duplicate.mkdir()
+            (duplicate / 'package.json').write_bytes(manifest.read_bytes())
+            verify(server, 'tsx', None)
+
     def test_workspace_imports_without_named_values_keep_reference_coverage(self):
         (self.left / 'target.ts').write_text('export function chosen() {}\n')
         (self.left / 'use.ts').write_text(

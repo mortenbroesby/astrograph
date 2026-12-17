@@ -1,4 +1,4 @@
-//! Verified literal exports of installed packages belonging to this checkout.
+//! Verified literal exports of packages belonging to this checkout.
 
 use crate::{committed_source, search, source_range::ByteSpan};
 use globset::{GlobBuilder, GlobSet, GlobSetBuilder};
@@ -19,11 +19,27 @@ pub(crate) struct PackageTarget {
     pub manifest: PathBuf,
     pub manifest_source: String,
     pub export_span: ByteSpan,
+    installed: bool,
     importer: PathBuf,
     specifier: String,
 }
 
 impl PackageTarget {
+    pub(crate) fn evidence(&self, span: ByteSpan) -> Value {
+        let mut endpoint = super::endpoint(&self.manifest, &self.manifest_source, span);
+        if matches!(
+            self.path.extension().and_then(|e| e.to_str()),
+            Some("ts" | "tsx")
+        ) {
+            endpoint["resolution"] = Value::from(if self.installed {
+                "installed_workspace"
+            } else {
+                "source_workspace"
+            });
+        }
+        endpoint
+    }
+
     pub(crate) fn repeated_export_span(&self) -> ByteSpan {
         repeated_export_span(&self.manifest_source).unwrap_or(self.export_span)
     }
@@ -139,26 +155,31 @@ fn package_scope(root: &Path, directory: &Path) -> Result<Option<PathBuf>, ()> {
     Err(())
 }
 
-fn installed_link(root: &Path, directory: &Path, name: &str) -> Option<PathBuf> {
+fn installed_link(root: &Path, directory: &Path, name: &str) -> Result<Option<PathBuf>, ()> {
     for parent in directory.ancestors().take(MAX_ANCESTORS) {
         let modules = root.join(parent).join("node_modules");
-        if !real_directory(&modules).ok()? {
+        if !real_directory(&modules)? {
             continue;
         }
         if let Some((scope, _)) = name.split_once('/')
-            && !real_directory(&modules.join(scope)).ok()?
+            && !real_directory(&modules.join(scope))?
         {
             continue;
         }
         let link = modules.join(name);
         match link.symlink_metadata() {
-            Ok(metadata) if metadata.is_symlink() => return link.canonicalize().ok(),
-            Ok(_) => return None,
+            Ok(metadata) if metadata.is_symlink() => {
+                return link.canonicalize().map(Some).map_err(|_| ());
+            }
+            Ok(_) => return Err(()),
             Err(error) if error.kind() == ErrorKind::NotFound => {}
-            Err(_) => return None,
+            Err(_) => return Err(()),
         }
     }
-    None
+    if directory.ancestors().count() > MAX_ANCESTORS {
+        return Err(());
+    }
+    Ok(None)
 }
 
 fn workspace_patterns(value: &Value) -> Option<GlobSet> {
@@ -187,6 +208,68 @@ fn workspace_patterns(value: &Value) -> Option<GlobSet> {
     patterns.build().ok()
 }
 
+// Enumerate only literal members and a single trailing /*. An unsupported
+// pattern could hide another member with the same name, so abandon the proof.
+fn source_member(root: &Path, workspace: &Value, name: &str) -> Option<PathBuf> {
+    let mut members = std::collections::BTreeSet::new();
+    let mut remaining = MAX_WORKSPACE_MEMBERS;
+    for pattern in workspace.get("workspaces")?.as_array()? {
+        let pattern = pattern.as_str()?;
+        let pattern = pattern.strip_prefix("./").unwrap_or(pattern);
+        let prefix = pattern.strip_suffix("/*");
+        let directory = prefix.unwrap_or(pattern);
+        if directory.split('/').any(|part| {
+            part.is_empty()
+                || part.starts_with('.')
+                || part == "node_modules"
+                || part.contains(['*', '?', '[', ']', '{', '}'])
+        }) {
+            return None;
+        }
+        let base = root.join(directory);
+        if base.canonicalize().ok()? != base || !real_directory(&base).ok()? {
+            return None;
+        }
+        if prefix.is_some() {
+            for entry in base.read_dir().ok()? {
+                remaining = remaining.checked_sub(1)?;
+                let entry = entry.ok()?;
+                let kind = entry.file_type().ok()?;
+                if kind.is_symlink() {
+                    return None;
+                }
+                if kind.is_dir() {
+                    if entry.file_name() == "node_modules" {
+                        return None;
+                    }
+                    members.insert(Path::new(directory).join(entry.file_name()));
+                }
+            }
+        } else {
+            members.insert(PathBuf::from(directory));
+        }
+    }
+    let mut found = None;
+    for member in members {
+        let manifest = member.join("package.json");
+        if root
+            .join(&manifest)
+            .symlink_metadata()
+            .is_err_and(|e| e.kind() == ErrorKind::NotFound)
+        {
+            continue;
+        }
+        let (_, value) = read_manifest(root, &manifest)?;
+        if value.get("name").and_then(Value::as_str) == Some(name) {
+            if found.is_some() {
+                return None;
+            }
+            found = Some(member);
+        }
+    }
+    found
+}
+
 pub(crate) fn package_target(
     root: &Path,
     importer: &Path,
@@ -194,16 +277,27 @@ pub(crate) fn package_target(
 ) -> Option<PackageTarget> {
     let (name, subpath) = package_parts(specifier)?;
     let parent = importer.parent()?;
-    if let Some(scope) = package_scope(root, parent).ok()? {
-        let (_, owner) = read_manifest(root, &scope)?;
-        if owner.get("name").and_then(Value::as_str) == Some(name) {
-            return None;
-        }
+    let scope = package_scope(root, parent).ok()??;
+    let (_, owner) = read_manifest(root, &scope)?;
+    if owner.get("name").and_then(Value::as_str) == Some(name) {
+        return None;
     }
-    let package_dir = installed_link(root, parent, name)?;
-    let package = package_dir.strip_prefix(root).ok()?;
+    let installed = installed_link(root, parent, name).ok()?;
     let (_, root_manifest) = read_manifest(root, Path::new("package.json"))?;
-    if package.as_os_str().is_empty() || !workspace_patterns(&root_manifest)?.is_match(package) {
+    let patterns = workspace_patterns(&root_manifest)?;
+    let dependency = owner
+        .get("dependencies")
+        .and_then(|deps| deps.get(name))
+        .and_then(Value::as_str);
+    let owner_dir = scope.parent()?;
+    let declared = (owner_dir.as_os_str().is_empty() || patterns.is_match(owner_dir))
+        && matches!(dependency, Some("*" | "workspace:*"));
+    let package = match &installed {
+        Some(dir) => dir.strip_prefix(root).ok()?.to_owned(),
+        None if declared => source_member(root, &root_manifest, name)?,
+        None => return None,
+    };
+    if package.as_os_str().is_empty() || !patterns.is_match(&package) {
         return None;
     }
     let manifest = package.join("package.json");
@@ -212,15 +306,23 @@ pub(crate) fn package_target(
         return None;
     }
     let target = export_target(&value, subpath)?;
-    let path = package.join(target);
+    let path = package.join(&target);
     let joined = root.join(&path);
     if joined.canonicalize().ok()? != joined || !joined.symlink_metadata().ok()?.is_file() {
         return None;
     }
     match path.extension().and_then(|ext| ext.to_str()) {
-        Some("mjs") => {}
+        Some("ts" | "tsx")
+            if declared
+                && !target.ends_with(".d.ts")
+                && (installed.is_none()
+                    || source_member(root, &root_manifest, name)? == package)
+                && package_scope(root, path.parent()?).ok()?.as_deref()
+                    == Some(manifest.as_path()) => {}
+        Some("mjs") if installed.is_some() => {}
         Some("js")
-            if value.get("type").and_then(Value::as_str) == Some("module")
+            if installed.is_some()
+                && value.get("type").and_then(Value::as_str) == Some("module")
                 && package_scope(root, path.parent()?).ok()?.as_deref()
                     == Some(manifest.as_path()) => {}
         _ => return None,
@@ -231,6 +333,7 @@ pub(crate) fn package_target(
         manifest,
         manifest_source,
         export_span,
+        installed: installed.is_some(),
         importer: importer.to_owned(),
         specifier: specifier.to_owned(),
     })
@@ -329,7 +432,7 @@ pub(crate) fn historical_package_target(
     current: &PackageTarget,
 ) -> Option<PackageTarget> {
     let (name, subpath) = package_parts(specifier)?;
-    if !current.matches(importer, specifier) {
+    if !current.installed || !current.matches(importer, specifier) {
         return None;
     }
     let importer_directory = importer.parent()?;
@@ -375,6 +478,7 @@ pub(crate) fn historical_package_target(
     let export_span = ByteSpan::new(0, manifest_source.trim_end().len().try_into().ok()?);
     Some(PackageTarget {
         path,
+        installed: true,
         manifest: current.manifest.clone(),
         manifest_source,
         export_span,
