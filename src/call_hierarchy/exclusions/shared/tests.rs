@@ -859,6 +859,85 @@ fn staged_offsets_do_not_displace_current_facts() {
 }
 
 #[test]
+fn staged_record_charge_and_newest_offset_displacement() {
+    use crate::source_range::ByteSpan;
+
+    let record = Record {
+        shared: false,
+        names: vec!["quoted\"\\名".into()].into_boxed_slice(),
+        visits: 1,
+        unresolved: 0,
+    };
+    let spans = [super::super::ImportStatement {
+        source: ByteSpan::new(1, 8),
+        visits: 1,
+        names: vec![(0, ByteSpan::new(2, 5))].into_boxed_slice(),
+    }];
+    let keys = [
+        (*b"\0\x7f\x80\xff", blake3::hash(b"one")),
+        (*b"test", blake3::hash(b"two")),
+        (*b"last", blake3::hash(b"three")),
+    ];
+    let record_len = serde_json::to_vec(&record).unwrap().len();
+    let [first, second] = [keys[0], keys[1]].map(|key| encode(key, &record, &spans).unwrap().len());
+    let mut short = Overflow::default();
+    short.stage(
+        keys[0],
+        "one.ts".into(),
+        &record,
+        Some(&spans),
+        record_len + first - 1,
+    );
+    assert_eq!(short.bytes, record_len);
+    assert!(short.rows[0].offsets.is_none());
+    assert_eq!(short.rows[0].needed, Some(first));
+
+    let limit = 2 * record_len + first + second;
+    let mut staged = Overflow::default();
+    staged.stage(keys[0], "one.ts".into(), &record, Some(&spans), limit);
+    staged.stage(keys[1], "two.ts".into(), &record, Some(&spans), limit);
+    assert_eq!(staged.bytes, limit);
+    assert!(staged.rows[1].offsets.is_some());
+    staged.stage(keys[2], "three.ts".into(), &record, None, limit);
+    assert_eq!(staged.bytes, 3 * record_len + first);
+    assert_eq!(
+        staged.rows[0].offsets.as_ref(),
+        Some(&serde_json::to_vec(&[pack(&spans[0])]).unwrap())
+    );
+    assert!(staged.rows[1].offsets.is_none());
+    let old: Vec<_> = (0..3).map(|i| (*b"old!", blake3::hash(&[i]))).collect();
+    let mut session = Session::default();
+    for key in &old {
+        session.records.insert(
+            *key,
+            Record {
+                shared: false,
+                names: Box::new([]),
+                visits: 1,
+                unresolved: 0,
+            },
+        );
+    }
+    let mut retry = HashMap::new();
+    assert!(staged.admit(
+        &mut session,
+        &old.into_iter().collect(),
+        &HashSet::new(),
+        &mut retry
+    ));
+    assert!(session.import_records.contains_key(&keys[0]));
+    assert_eq!(
+        session.import_records[&keys[0]]
+            .iter()
+            .map(pack)
+            .collect::<Vec<_>>(),
+        spans.iter().map(pack).collect::<Vec<_>>()
+    );
+    assert_eq!(session.missing.get(&keys[1]), Some(&second));
+    assert_eq!(retry.get(&keys[1]), Some(&PathBuf::from("two.ts")));
+}
+
+#[test]
 fn packed_snapshot_exact_fit_and_one_byte_short() {
     let Some(home) = isolated_home("packed_snapshot_exact_fit_and_one_byte_short").unwrap() else {
         return;
