@@ -187,3 +187,11 @@ For `prepare-reference-import-spans`, keep resolution live. On two linked Fronte
 - [x] Before submission, compare locked releases using the [JS/TS gate](#javascript-and-typescript-relationship-gate) and the six orders above. P is the current parent, S the same frozen #845 post-response control and F the candidate. Verify 566 blobs, 540 replies, edits, moves, recovery, offline installed upgrade and rollback. Freeze a new independent edit and pressure history before implementation.
 - [x] Before verification, keep credential-free build provenance, raw evidence, exact-head Rust logs and read-only replay instructions in ignored `target/prepared-spans/results.md`. Require current answers and both performance margins.
 - [x] After integration, the coordinator checks the reviewed tree, rebuilds and repeats the same comparisons and controls. Retain and retire only this task on repeated success. Record any reversal.
+
+## Deferred import recovery
+
+For `refill-deferred-import-spans` under 2.8, restore capacity omissions during ordinary explicit preparation. Keep the two 96 KiB slots and live resolution. No new scheduler or cleanup service.
+
+- [ ] Before submission, add 36 temporary long imports on Frontend Lab, repeat under pressure, remove them and prepare from the sibling with a reader pinned and again after release. Require unchanged protected bytes, all 960 original offsets restored, stable repeat and identical answers. Compare with the failing parent including setup and repair time.
+- [ ] Before verification, repeat the [JS/TS gate](#javascript-and-typescript-relationship-gate) against the frozen [#849](https://github.com/mortenbroesby/astrograph/pull/849) controls with its independent holdout, interrupted publication and offline rollback. Keep read-only evidence and hosted Rust results in ignored `target/refill-spans/results.md`.
+- [ ] After integration, the coordinator verifies tree and rebuilt binary, repeats the pressure and linked checkout controls, records the decision here and retires only this task on success.

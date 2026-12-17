@@ -451,5 +451,78 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "refill-deferred-import-spans",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Restore missing prepared JS/TS import offsets on explicit preparation after temporary pressure subsides.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Story 2.8 of index-verified-relationships under #735 and R5",
+      "observed_gap": "After temporary imports disappeared on Frontend Lab, three successful preparations reused all 327 current exclusions but 209 keys still lacked their offsets.",
+      "developer_benefit": "Let the second agent recover prepared syntax without clearing its index or disturbing an active reader.",
+      "priority": "P1 JS/TS relationship reuse under the owner-approved independent gate."
+    },
+    "acceptance": [
+      {
+        "id": "recover",
+        "criterion": "Remember capacity omissions separately from unsupported syntax. After pressure subsides, restore fitting offsets during explicit preparation even if every current exclusion hits. Keep current exclusions first, retain history in spare space, report deferred and evicted accurately and never count an offset repair as a new exclusion. No repeated parsing or rewrites under unchanged pressure."
+      },
+      {
+        "id": "safe",
+        "criterion": "Keep authenticated bounded storage, generation guards and nonblocking pins. Reconstruct only from matching current source and dialect. Never persist paths or bindings. Verify fresh hits after release, pin deferral, unchanged saturation, restored timestamps, reset and corruption. Preserve live fallback and existing interfaces."
+      },
+      {
+        "id": "proof",
+        "criterion": "Pass the pre-integration Deferred import recovery checklist. This repairs retention of the qualified #849 feature. Preserve its JS/TS gate against the frozen controls and check the pressure case directly against current main."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "recover": "candidate",
+        "safe": "candidate",
+        "proof": "candidate"
+      },
+      "action": {
+        "step": "Inspect the product diff and hosted Rust evidence. Run the read-only replay in target/refill-spans/results.md. Check pin recovery and Frontend Lab parity.",
+        "expected": "Cold and warm evidence, two-agent answers, resource gates, safe storage and recovery meet the checklist."
+      },
+      "counterexample": {
+        "step": "Challenge a same-size edit or pinned slot during pressure relief. A failed refill must not yield stale evidence or invalidate active readers.",
+        "expected": "No stale, cross-checkout or falsely complete result and no lost active dependency."
+      }
+    },
+    "prerequisites": {
+      "verifier": {
+        "readable_files": [
+          "target/refill-spans/results.md"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/release/astrograph"
+        ]
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/index-verified-relationships/tasks.md",
+      "section": "deferred-import-recovery"
+    },
+    "specs": [
+      "openspec/changes/index-verified-relationships/tasks.md",
+      "openspec/changes/index-verified-relationships/design.md",
+      "openspec/changes/index-verified-relationships/specs/relationship-discovery/spec.md",
+      "benchmarks/local-index/compact-relationships.md",
+      "openspec/changes/index-verified-relationships/specs/local-index/spec.md",
+      "openspec/changes/index-verified-relationships/retention.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy/exclusions.rs",
+      "src/call_hierarchy/exclusions/shared.rs",
+      "src/call_hierarchy/exclusions/shared/tests.rs",
+      "docs/local-index.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
