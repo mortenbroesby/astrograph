@@ -451,5 +451,57 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "separate-reference-snapshot-admission",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Separate snapshot admission from publication in src/call_hierarchy/exclusions/shared.rs. Preserve observable behavior.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "index-verified-relationships story 2, #886",
+      "observed_gap": "After #878 and #881 Store::publish interleaves numeric priority, span repair, byte accounting and authenticated filesystem publication.",
+      "developer_benefit": "Keep current references reusable after worktree switches without risking silent loss while modifying cache policy.",
+      "priority": "Owner-requested post-release cleanup supporting verified JS/TS references."
+    },
+    "acceptance": [
+      {
+        "id": "policy",
+        "criterion": "Use named priority classes for current hits, current additions and history. Move deterministic row packing and deferred span repair out of Store::publish. Keep key order, ready spans first within each group, and current rows and spans before history. Preserve all limits and serialized bytes."
+      },
+      {
+        "id": "safety",
+        "criterion": "Preserve exclusive pins across selection and commit, complete expansion checks, unchanged snapshot suppression, failure on stale repair, authentication, atomic publication and exact written, evicted and deferred receipts. No new dependencies, features or changes to the store format."
+      },
+      {
+        "id": "boundary",
+        "criterion": "Add a focused exact-fit and one-byte-short regression for packed snapshot admission. Run cargo test --locked call_hierarchy::exclusions::shared and keep existing recovery, divergent sibling and overflow tests passing."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "policy": "candidate",
+        "safety": "candidate",
+        "boundary": "candidate"
+      },
+      "action": {
+        "step": "Inspect the scoped diff and hosted Rust job log for cargo test --locked including shared snapshot tests.",
+        "expected": "Boundary and existing current priority, overflow, pin and recovery tests pass. Publication holds the pin and uses the original authenticated bytes."
+      },
+      "counterexample": {
+        "step": "Trace the one-byte-short case and check the boundary assertion would reject an extra admitted row or dropped current hit.",
+        "expected": "The exact-fit row fits and the shorter budget never overcommits or silently loses a required current hit."
+      }
+    },
+    "specs": [
+      "openspec/changes/index-verified-relationships/tasks.md",
+      "docs/local-index.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy/exclusions/shared.rs",
+      "src/call_hierarchy/exclusions/shared/tests.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
