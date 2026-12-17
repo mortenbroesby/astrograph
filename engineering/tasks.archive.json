@@ -9925,5 +9925,77 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "reclaim-redundant-reference-snapshots",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Reclaim the superseded JS/TS seed before its expansion when a reset needs space, while respecting both readers.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Story 2.8 of index-verified-relationships under #735",
+      "observed_gap": "After two Frontend Lab readers exited, a last touch by the smaller view caused a reset to evict the expanded snapshot. The sibling saw 15 instead of 323 shared hits and rebuilt 310 records.",
+      "developer_benefit": "Resetting one worktree leaves the other ready for use without a surprise rebuild when the inactive seed can be reclaimed.",
+      "priority": "P1 JS/TS relationship reuse under the owner-approved independent gate."
+    },
+    "acceptance": [
+      {
+        "id": "reclaim",
+        "criterion": "When both authenticated slots are shared and a reset needs space, reclaim the inactive superseded seed before the preferred expansion regardless of recent use or timestamps. Preserve prior recency behavior for unrelated snapshots. Keep two 96 KiB slots and the existing authentication, generation and publication protocol."
+      },
+      {
+        "id": "protect",
+        "criterion": "Never overwrite a pinned slot. Respect a pin on either slot or both. Preserve bounded deferral, accurate eviction counts, fallback on invalid snapshots, automatic refill after release and isolation after interrupted publication. Test the regression and negative controls."
+      },
+      {
+        "id": "proof",
+        "criterion": "Pass both pre-integration checks under Superseded snapshot reclamation. Verify exact releases, independent edits, interruption, rollback, the established JS/TS comparisons and the two-agent reset gate."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "reclaim": "candidate",
+        "protect": "candidate",
+        "proof": "candidate"
+      },
+      "action": {
+        "step": "Inspect the scoped diff and hosted Rust results. Run the read-only replay in target/seed-reclamation/results.md. Check reset, paired timings, fresh hits, protected slots and recovery.",
+        "expected": "Reset A can reclaim the inactive seed after the last touch by A. B sees 323 shared hits and reuses all 327 records."
+      },
+      "counterexample": {
+        "step": "Challenge last access, a damaged slot, competing pins, unrelated generations or interrupted replacement.",
+        "expected": "No protected bytes change. No stale evidence, inflated counts or loss of the preferred expansion when the seed is available."
+      }
+    },
+    "prerequisites": {
+      "verifier": {
+        "readable_files": [
+          "target/seed-reclamation/results.md"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/release/astrograph"
+        ]
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/index-verified-relationships/tasks.md",
+      "section": "superseded-snapshot-reclamation"
+    },
+    "specs": [
+      "openspec/changes/index-verified-relationships/tasks.md",
+      "openspec/changes/index-verified-relationships/design.md",
+      "openspec/changes/index-verified-relationships/specs/relationship-discovery/spec.md",
+      "benchmarks/local-index/compact-relationships.md",
+      "openspec/changes/index-verified-relationships/specs/local-index/spec.md",
+      "openspec/changes/index-verified-relationships/retention.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy/exclusions/shared.rs",
+      "src/call_hierarchy/exclusions/shared/tests.rs",
+      "docs/local-index.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
