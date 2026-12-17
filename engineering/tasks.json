@@ -646,5 +646,61 @@
       "candidate": "a8009c3193d5c90ae8fd78ee18e119fe3feaa6b2",
       "pr": 908
     }
+  },
+  {
+    "id": "verify-dotted-relative-imports",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Follow a dotted TypeScript module stem to its unique declaration and identify the direct and forwarded callers for #896.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Verified TypeScript change impact, #891",
+      "observed_gap": "The local resolver and forwarding filter treat .service as a file extension while direct caller resolution can append .ts.",
+      "developer_benefit": "Find both affected functions before changing a shared TypeScript function.",
+      "priority": "P1 owner-requested relative import regression under #891. Independent of workspace exports."
+    },
+    "acceptance": [
+      {
+        "id": "navigation",
+        "criterion": "On public synthetic fixtures compare ./hook, ./hook.service and ./hook.service.ts. CLI and MCP follow-import must identify the exact function from both the direct import and one explicit named re-export, with intermediate evidence only for the forwarded route."
+      },
+      {
+        "id": "edges",
+        "criterion": "On both adapters require references status resolved, impact status complete, coverage supported_subset for both, exact current identifier sites in direct.ts and barrel.ts, and exactly the direct and barrel callers with verified call sites, final destination and intermediate re-export where applicable."
+      },
+      {
+        "id": "safety",
+        "criterion": "Reject an inferred dotted target with competing .ts and .tsx siblings or a symlink target. Do not retain a stale verified route after a competing file appears. Preserve existing explicit-source behavior, config checks and coverage limits. No workspace, overload, indexing or budget changes."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "navigation": "candidate",
+        "edges": "candidate",
+        "safety": "candidate"
+      },
+      "action": {
+        "step": "Run cargo build --locked then python3 -X utf8 rust/tests/worktrees.py target/debug/astrograph -v DottedImportTests on the candidate.",
+        "expected": "For all three spellings both adapters resolve both routes and return exactly two use sites and two callers with current evidence."
+      },
+      "counterexample": {
+        "step": "Replay the same DottedImportTests suite and inspect the competing sibling and symlink cases, including adding a sibling during the same MCP session.",
+        "expected": "Neither direct nor forwarded inferred imports yield a verified destination, reference or caller through those ambiguous or unsafe paths."
+      }
+    },
+    "specs": [
+      "engineering/backlog/891.md",
+      "openspec/specs/explicit-named-reexports/spec.md",
+      "openspec/specs/semantic-references/spec.md",
+      "openspec/specs/verified-call-impact/spec.md"
+    ],
+    "write_roots": [
+      "src/local_import.rs",
+      "src/call_hierarchy/reexports.rs",
+      "tests/test_dotted_imports.py",
+      "rust/tests/worktrees.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
