@@ -275,6 +275,22 @@ fn source_member(root: &Path, workspace: &Value, name: &str) -> Option<PathBuf> 
     found
 }
 
+fn config_allows_export(root: &Path, importer: &Path, specifier: &str) -> bool {
+    // Without a tsconfig, the declared workspace can still establish a source binding.
+    let mut has_config = false;
+    let allowed = super::config_allows_resolution(importer, Some(specifier), |path| {
+        match root.join(path).symlink_metadata() {
+            Err(error) if error.kind() == ErrorKind::NotFound => Ok(None),
+            metadata => {
+                has_config = true;
+                metadata.map_err(|_| ())?;
+                search::read_source(root, path).map(Some).ok_or(())
+            }
+        }
+    });
+    !has_config || allowed
+}
+
 pub(crate) fn package_target(
     root: &Path,
     importer: &Path,
@@ -323,6 +339,7 @@ pub(crate) fn package_target(
     match path.extension().and_then(|ext| ext.to_str()) {
         Some("ts" | "tsx")
             if declared
+                && config_allows_export(root, importer, specifier)
                 && !target.ends_with(".d.ts")
                 && (installed.is_none()
                     || source_member(root, &root_manifest, name)? == package)

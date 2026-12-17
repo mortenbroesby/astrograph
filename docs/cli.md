@@ -139,7 +139,9 @@ trailing `/*` patterns (128 patterns and 128 expanded directory entries).
 A same-name optional dependency prevents verification. The package name
 must be unique and the subpath must export a literal
 `.ts` or `.tsx` source file. Conditional exports, competing installations
-and unsafe links leave the import unresolved.
+and unsafe links leave the import unresolved. When a TypeScript importer has
+a tsconfig, it must use bundler resolution (explicitly or via `module: preserve`).
+Matching `paths` aliases, `baseUrl` or disabled package exports prevent verification.
 
 Coverage is `supported_subset` or `partial`, never a claim about all runtime
 uses. `skipped_files`, `unresolved_import_files`, `coverage_reason` and

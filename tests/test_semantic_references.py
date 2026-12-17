@@ -458,7 +458,23 @@ class SemanticReferencesTests(unittest.TestCase):
         with Stdio(self.binary, root) as server:
             verify(server, 'ts', None)
             verify(server, 'tsx', 'installed_workspace')
+            (app / 'decoy.ts').write_text('export function focusKey() {}\n')
+            config = app / 'tsconfig.json'
+
+            def configure(**options):
+                config.write_text(json.dumps(dict(compilerOptions=dict(
+                    moduleResolution='bundler', **options))))
+
+            configure(paths={'@lab/kit/focus': ['./decoy.ts']})
+            verify(server, 'tsx', None)
+            configure(paths={'@lab/other/*': ['./decoy.ts']})
+            verify(server, 'tsx', 'installed_workspace')
             link.unlink()
+            configure(paths={'@lab/*': ['./decoy.ts']})
+            verify(server, 'tsx', None)
+            configure(resolvePackageJsonExports=False)
+            verify(server, 'tsx', None)
+            configure()
             verify(server, 'tsx', 'source_workspace')
             export({'import': './focus.tsx'})
             verify(server, 'tsx', None)
