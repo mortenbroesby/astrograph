@@ -25,7 +25,7 @@ A cold declaration lookup parses live supported files to establish syntax covera
 
 Each row's `relationships` is the six-field result of the last registered explicit preparation for that checkout, separate from the declaration counts. A missing, interrupted, invalidated or unreadable receipt is `null`. Reset clears the receipt. This historical result does not guarantee current cache residency or source coverage. Queries still check current files and resolve relationships live.
 
-`astrograph reset-index --root ABSOLUTE_WORKTREE` advances only that current registration's cache generation. It preserves sibling registrations and shared records. Run `prepare-index` afterward to rebuild declarations. The first lexical search rebuilds its records from current source. Missing, replaced, disabled, or unavailable selections return an explicit status without changing sibling scopes. Searches scan live source when the active cache scope cannot be read safely.
+`astrograph reset-index --root ABSOLUTE_WORKTREE` advances only that current registration's cache generation. Each successful reset creates a fresh private scope, including after inventory recreation. It preserves sibling registrations and shared records. Run `prepare-index` afterward to rebuild declarations. The first lexical search rebuilds its records from current source. Missing, replaced, disabled, or unavailable selections return an explicit status without changing sibling scopes. Searches scan live source when the active cache scope cannot be read safely.
 
 Concurrent `prepare-index` commands sharing a cache take turns writing
 declarations and registering checkouts. Each waits up to three seconds for
