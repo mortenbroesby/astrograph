@@ -197,3 +197,11 @@ For `refill-deferred-import-spans` under 2.8, restore capacity omissions during 
 - [x] After integration, the coordinator verifies tree and rebuilt binary, repeats the pressure and linked checkout controls, records the decision here and retires only this task on success.
 
 Retain [#852](https://github.com/mortenbroesby/astrograph/pull/852) at `cd28477b1ba500167a0eef5f101829fcb121ebd1`. The rebuilt release matched the reviewed binary. After reader release all 960 original statements matched by key and offset, while the parent still lacked offsets for 209 keys. The next preparation preserved the snapshot. All 540 replies and 34 held-out pairs matched. The feature retained 16.62% paired savings against the frozen pre-offset baseline and 33.59% against post-response reuse. Recovery costs an extra preparation pass over fitting omissions. Broader retention remains open.
+
+## Relationship inventory
+
+For `record-prepared-relationship-counts` under 2.2, let another agent inspect the outcome of explicit preparation. A historical receipt cannot prove residency or source coverage.
+
+- [ ] Before submission, replay two linked Frontend Lab roots on the parent and candidate. Check separate cold and warm counts, a restored-time edit during a reader pin, repair after release, fresh current answers, reset isolation and whole-row omission.
+- [ ] Before verification, retain the exact release receipt, captures and read-only replay in ignored `target/relationship-inventory/results.md`. Verify interrupted or missing reports, stale generation rejection, invalid stored data and a replaced root through hosted tests.
+- [ ] After integration, the coordinator checks the reviewed tree, rebuilds and repeats the linked-root replay. Record the result here and retire only this task on success.
