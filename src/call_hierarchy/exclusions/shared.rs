@@ -213,6 +213,7 @@ impl Store {
         // A vacant store starts in slot 1. Readers and writers both prefer
         // slot 0, so touching a pinned seed cannot hide its expansion.
         let mut choices = Vec::new();
+        let mut shared_slots = 0;
         for i in [0, 1] {
             let exists = auth::exists(&self.dir, SLOTS[i as usize])?;
             let rank = match self.read(i) {
@@ -223,13 +224,11 @@ impl Store {
                     }
                     return Some((i, self.pin(i, true)?, false));
                 }
-                Some(bytes)
-                    if self.namespace != [0; 32]
-                        && bytes[32..64] != [0; 32]
-                        && bytes[64..96] == self.owner =>
-                {
-                    0
+                Some(bytes) if bytes[32..64] == [0; 32] => {
+                    shared_slots += 1;
+                    2
                 }
+                Some(bytes) if self.namespace != [0; 32] && bytes[64..96] == self.owner => 0,
                 None => 1,
                 _ => 2,
             };
@@ -239,9 +238,12 @@ impl Store {
         if choices.iter().any(|c| c.0 == 0) {
             choices.retain(|c| c.0 == 0 || !c.2);
         }
-        choices.sort_by_key(|&(rank, i, exists)| {
-            (rank, if exists { i == last[0] & 1 } else { i == 0 })
-        });
+        // With two authenticated shared slots, readers always open slot 0
+        // first. A late touch by a seed reader must not evict that expansion.
+        // The exclusive pin below still decides which slots can be reclaimed.
+        let preferred = if shared_slots == 2 { 0 } else { last[0] & 1 };
+        choices
+            .sort_by_key(|&(rank, i, exists)| (rank, if exists { i == preferred } else { i == 0 }));
         choices
             .into_iter()
             .find_map(|(_, i, exists)| Some((i, self.pin(i, true)?, exists)))

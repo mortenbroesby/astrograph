@@ -24,6 +24,52 @@ fn isolated_home(test: &str) -> std::io::Result<Option<PathBuf>> {
 }
 
 #[test]
+fn reset_reclaims_inactive_seed_before_expansion() {
+    let Some(home) = isolated_home("reset_reclaims_inactive_seed_before_expansion").unwrap() else {
+        return;
+    };
+    let root = home.join("seed");
+    let sibling = home.join("expanded");
+    for path in [&root, &sibling] {
+        fs::create_dir(path).unwrap();
+        fs::write(path.join("a.ts"), "export const a = 1;").unwrap();
+    }
+    let prepare = |path: &Path| crate::prepare_index::run(path).unwrap()["relationships"].clone();
+    assert_eq!(prepare(&root)["written"], 1);
+    let mut reader = Session::default();
+    reader.refresh(&root);
+    fs::write(sibling.join("b.ts"), "export const b = 2;").unwrap();
+    assert_eq!(prepare(&sibling)["written"], 1);
+    let dir = home.join("cache/references-v1");
+    let expanded = fs::read(dir.join("0")).unwrap();
+    reader.refresh(&root); // Last touch favors the smaller view.
+    drop(reader);
+    assert_eq!(repository_inventory::reset(&root)["status"], "reset");
+    let (generation, captured) = repository_inventory::generation_with_root(&root);
+    let store = Store::new(&root, &captured.unwrap(), generation.unwrap(), false).unwrap();
+    // An unauthenticated header must not protect the expansion. Check both
+    // recency hints before asking the real writer to reclaim the seed.
+    let mut damaged = expanded.clone();
+    damaged[0] ^= 1;
+    fs::write(dir.join("0"), damaged).unwrap();
+    Store::touch(&store.dir, 0);
+    assert_eq!(store.destination(None).unwrap().0, 0);
+    fs::write(dir.join("0"), &expanded).unwrap();
+    assert_eq!(store.destination(None).unwrap().0, 1);
+    Store::touch(&store.dir, 1);
+    let seed_pin = store.pin(1, false).unwrap();
+    assert_eq!(store.destination(None).unwrap().0, 0);
+    let expanded_pin = store.pin(0, false).unwrap();
+    assert!(store.destination(None).is_none());
+    drop(seed_pin);
+    assert_eq!(store.destination(None).unwrap().0, 1);
+    drop(expanded_pin);
+    assert_eq!(prepare(&root)["evicted"], true);
+    assert_eq!(fs::read(dir.join("0")).unwrap(), expanded);
+    assert_eq!(prepare(&sibling)["reused"], 2);
+}
+
+#[test]
 fn pinned_snapshot_expands_into_vacant_slot() {
     let Some(home) = isolated_home("pinned_snapshot_expands_into_vacant_slot").unwrap() else {
         return;
