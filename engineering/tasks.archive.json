@@ -10069,5 +10069,76 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "batch-lexical-refill",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Refill lexical search records after delivery through the existing bounded batch writer instead of committing each file separately.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Story 2.6 of index-verified-relationships under #735",
+      "observed_gap": "A fresh Frontend Lab lexical search issues 334 separate background inserts. A private trial using the declaration batch writer cut the paired reset and refill sequence by 53.8%.",
+      "developer_benefit": "Agents can restart and refill the index faster without delaying the first answer or changing search results.",
+      "priority": "P1 JS/TS relationship reuse under the owner-approved independent gate."
+    },
+    "acceptance": [
+      {
+        "id": "refill",
+        "criterion": "Use the existing warmup batch and retry policy for lexical misses after successful delivery. Preserve the 16-record and 512 KiB boundaries, isolated single oversized rows, cancellation, tail flush and current source semantics. Keep the existing key derivation and record format. No schema, cleanup or public API change."
+      },
+      {
+        "id": "guard",
+        "criterion": "Test the real lexical worker with an injected insert failure. Roll back the failing group, continue later groups and recover on retry. Protect reset and sibling behavior. Retain fallback on busy, disabled and unavailable storage."
+      },
+      {
+        "id": "proof",
+        "criterion": "Pass both pre-integration checks under Lexical refill batches, including independently verified locked builds, paired timings and exact answer replay."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "refill": "candidate",
+        "guard": "candidate",
+        "proof": "candidate"
+      },
+      "action": {
+        "step": "Inspect the scoped diff and hosted Rust tests. Run the read-only replay in target/lexical-refill/results.md. Check locked releases, counters, timings, concurrency and live excerpts.",
+        "expected": "Cold lexical refill uses grouped transactions, improves total time and preserves current answers."
+      },
+      "counterexample": {
+        "step": "Challenge a mid-group failure, two concurrent writers, reset or same-size edit.",
+        "expected": "No partial failed group, stale result or permanent refill gap."
+      }
+    },
+    "prerequisites": {
+      "verifier": {
+        "readable_files": [
+          "target/lexical-refill/results.md"
+        ],
+        "candidate_replay": [
+          "target/replay-review/result.json",
+          "target/release/astrograph"
+        ]
+      }
+    },
+    "merged_replay": {
+      "checklist": "openspec/changes/index-verified-relationships/tasks.md",
+      "section": "lexical-refill-batches"
+    },
+    "specs": [
+      "openspec/changes/index-verified-relationships/tasks.md",
+      "openspec/changes/index-verified-relationships/design.md",
+      "openspec/changes/index-verified-relationships/specs/relationship-discovery/spec.md",
+      "benchmarks/local-index/compact-relationships.md",
+      "openspec/changes/index-verified-relationships/specs/local-index/spec.md",
+      "openspec/changes/index-verified-relationships/retention.md"
+    ],
+    "write_roots": [
+      "src/search.rs",
+      "docs/local-index.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
