@@ -508,5 +508,57 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "share-index-row-bounds",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Share prepared row storage and admission bounds across declaration refill, lexical refill and explicit preparation while keeping each caller in control of flushing.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Local indexing cleanup under #886, tracked in #898.",
+      "observed_gap": "WarmupBatch and preparation Batch independently maintain a vector, encoded byte count, two thresholds and clear logic for the same PreparedRow.",
+      "developer_benefit": "Keep live search refill and explicit preparation consistent when a record crosses a batch boundary.",
+      "priority": "Owner-requested behavior-preserving cleanup before snapshot lifecycle and fact storage."
+    },
+    "acceptance": [
+      {
+        "id": "bounds",
+        "criterion": "Use one bounded row accumulator for both warmup modes and explicit preparation. Preserve insertion order, preflush only for a nonempty group that would exceed 512 KiB, flush on 16 rows or at least 512 KiB after insertion, allow oversized singletons and flush a final partial group. Keep source limits and cancellation cadence independent."
+      },
+      {
+        "id": "policy",
+        "criterion": "Keep caller-specific flush timing, stop signals, independent writer locks, retry and sleep budgets, rollback and generation checks. A cancelled preflush cannot admit the next row. A failed storage group must not prevent later groups. Preserve preparation duplicate, written, reused, unprepared and reset tail accounting. Leave relationships, snapshots, formats, public behavior and dependencies unchanged."
+      },
+      {
+        "id": "regression",
+        "criterion": "Retain or strengthen boundary assertions for exact fit, overflow, oversized rows, row limit, tail and cancellation. Keep warmup_batch_tests, preparation_batch_bounds, rollback, busy recovery and reset accounting tests passing. Exercise byte accounting with real prepared rows."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "bounds": "candidate",
+        "policy": "candidate",
+        "regression": "candidate"
+      },
+      "action": {
+        "step": "Inspect the scoped diff and hosted Rust test log for both consumers, including warmup_batch_tests and reset_between_batches_stops_and_accounts_for_pending_duplicates_and_tail.",
+        "expected": "Both callers share row bounds and byte accounting. Independent failure handling, busy recovery and reset tests pass."
+      },
+      "counterexample": {
+        "step": "Trace exact fit versus one byte over and the cancelled overflow preflush. Check the tests would fail on early flush at equality or insertion after cancellation.",
+        "expected": "Exact fit writes a single group. Overflow separates groups. A cancelled preflush retains the old warmup group without the incoming row."
+      }
+    },
+    "specs": [
+      "docs/local-index.md"
+    ],
+    "write_roots": [
+      "src/index.rs",
+      "src/prepare_index.rs",
+      "src/search.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
