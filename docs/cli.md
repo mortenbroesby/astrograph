@@ -1,6 +1,6 @@
 # CLI command reference
 
-Run `astrograph --version` to print the installed version. The commands below are available from npm 2.4.0 on macOS and from a [current source build](development.md). npm 2.1.0 includes `search`, `occurrences` and `follow-import`. npm 2.0.0 supports only `--version` and `serve --root ABS`.
+Run `astrograph --version` to print the installed version. The commands below are available from npm 2.5.0 on macOS and from a [current source build](development.md). npm 2.1.0 includes `search`, `occurrences` and `follow-import`. npm 2.0.0 supports only `--version` and `serve --root ABS`.
 
 Astrograph 2.3.0 added support for [Zig](zig.md) and [Rust declarations](rust-declarations.md).
 Rust covers file-level functions, structs, enums and direct inherent methods for
