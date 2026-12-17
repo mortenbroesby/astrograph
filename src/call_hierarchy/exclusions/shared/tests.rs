@@ -116,6 +116,85 @@ fn pinned_snapshot_expands_into_vacant_slot() {
 }
 
 #[test]
+fn pinned_snapshot_expands_divergent_sibling() {
+    let Some(home) = isolated_home("pinned_snapshot_expands_divergent_sibling").unwrap() else {
+        return;
+    };
+    let root = home.join("seed");
+    let sibling = home.join("expanded");
+    let original = "import { x } from './east'; export const a = x;";
+    let changed = "import { x } from './west'; export const a = x;";
+    for path in [&root, &sibling] {
+        fs::create_dir(path).unwrap();
+        fs::write(path.join("a.ts"), original).unwrap();
+        fs::write(path.join("shared.ts"), "export const shared = 1;").unwrap();
+    }
+    let prepare = |path: &Path| crate::prepare_index::run(path).unwrap()["relationships"].clone();
+    assert_eq!(prepare(&root)["written"], 2);
+    let load = |path: &Path| {
+        let mut reader = Session::default();
+        reader.refresh(path);
+        reader
+    };
+    let mut reader = load(&root);
+    let dir = home.join("cache/references-v1");
+    let snapshots = || SLOTS.map(|name| fs::read(dir.join(name.to_str().unwrap())).ok());
+    let seed = snapshots();
+    let importer = sibling.join("a.ts");
+    let stamp = importer.metadata().unwrap().modified().unwrap();
+    let edit = |source: &str| {
+        fs::write(&importer, source).unwrap();
+        fs::File::open(&importer)
+            .unwrap()
+            .set_modified(stamp)
+            .unwrap();
+        assert_eq!(importer.metadata().unwrap().modified().unwrap(), stamp);
+    };
+    edit(changed);
+    fs::write(sibling.join("copy.ts"), changed).unwrap();
+    // An overlapping replacement without growth and a larger disjoint set
+    // must not consume the spare slot.
+    assert_eq!(prepare(&sibling)["deferred"], true);
+    fs::write(sibling.join("shared.ts"), "export const other = 1;").unwrap();
+    fs::write(sibling.join("b.ts"), "export const b = 2;").unwrap();
+    assert_eq!(prepare(&sibling)["deferred"], true);
+    assert_eq!(snapshots(), seed);
+    fs::write(sibling.join("shared.ts"), "export const shared = 1;").unwrap();
+    assert_eq!(prepare(&sibling)["written"], 2);
+    reader.refresh(&root);
+    assert_eq!(reader.records.len(), 2);
+    let fresh = load(&sibling);
+    assert_eq!(fresh.records.len(), 4);
+    assert!(
+        reader
+            .import_records
+            .values()
+            .any(|items| !items.is_empty())
+    );
+    assert!(
+        reader
+            .import_records
+            .keys()
+            .all(|key| fresh.import_records.contains_key(key))
+    );
+    let expanded = snapshots();
+    let pin = reader.pin.as_ref().unwrap().index as usize;
+    assert_eq!(expanded[pin], seed[pin]);
+    assert_eq!(prepare(&sibling)["reused"], 3);
+    fs::remove_file(sibling.join("copy.ts")).unwrap();
+    edit(original);
+    assert_eq!(prepare(&sibling)["reused"], 3);
+    edit(changed);
+    fs::write(sibling.join("b.ts"), "export const b = 3;").unwrap();
+    assert_eq!(prepare(&sibling)["deferred"], true);
+    assert_eq!(snapshots(), expanded);
+    drop(fresh);
+    assert_eq!(prepare(&sibling)["written"], 1);
+    assert_eq!(snapshots()[pin], seed[pin]);
+    assert_eq!(prepare(&sibling)["reused"], 3);
+}
+
+#[test]
 fn shared_snapshot_recovery() {
     let Some(home) = isolated_home("shared_snapshot_recovery").unwrap() else {
         return;

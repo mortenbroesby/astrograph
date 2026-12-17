@@ -253,7 +253,10 @@ impl Store {
         if self.namespace != [0; 32]
             || data.slot != Some(1)
             || data.added == 0
-            || !data.previous.is_subset(&data.seen)
+            // Count distinct admitted facts. Unknown inputs and duplicate
+            // paths cannot turn a replacement into a larger working set.
+            || data.reused == 0
+            || data.reused + data.added <= data.previous.len()
         {
             return None;
         }
