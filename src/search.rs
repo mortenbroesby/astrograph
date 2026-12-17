@@ -236,11 +236,89 @@ fn run_warmup_entries<T>(
 mod warmup_batch_tests {
     use super::*;
 
+    fn isolated_cache(test: &str, run: impl FnOnce(PathBuf)) {
+        const CHILD: &str = "ASTROGRAPH_TEST_WARMUP_CHILD";
+        if let Some(dir) = std::env::var_os(CHILD) {
+            run(PathBuf::from(dir));
+            return;
+        }
+        let dir = std::env::temp_dir().join(format!("astrograph-{test}-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let result = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                &format!("search::warmup_batch_tests::{test}"),
+                "--nocapture",
+            ])
+            .env(CHILD, &dir)
+            .env("HOME", &dir)
+            .env("ASTROGRAPH_NO_CACHE", "0")
+            .env("ASTROGRAPH_CACHE_DIR", dir.join("cache"))
+            .output()
+            .unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(
+            result.status.success() && String::from_utf8_lossy(&result.stdout).contains("1 passed"),
+            "{}\n{}",
+            String::from_utf8_lossy(&result.stdout),
+            String::from_utf8_lossy(&result.stderr)
+        );
+    }
+
+    #[test]
+    fn lexical_worker_rolls_back_failed_group_and_recovers() {
+        isolated_cache(
+            "lexical_worker_rolls_back_failed_group_and_recovers",
+            |dir| {
+                let root = dir.join("root");
+                std::fs::create_dir(&root).unwrap();
+                crate::prepare_index::run(&root).unwrap();
+                let generation = crate::repository_inventory::generation_with_root(&root)
+                    .0
+                    .unwrap();
+                let index = crate::index::Index::lexical(&root, true, generation).unwrap();
+                let sources: Vec<_> = (0..33)
+                    .map(|i| format!("export const value{i} = {i};"))
+                    .collect();
+                let rejected = index.key(&sources[5]).to_hex().to_string();
+                drop(index);
+                let db = rusqlite::Connection::open(dir.join("cache/lexical-v1.sqlite3")).unwrap();
+                db.execute_batch(&format!(
+                    "CREATE TRIGGER reject_row BEFORE INSERT ON passages
+                 WHEN NEW.key = X'{rejected}' BEGIN SELECT RAISE(FAIL, 'injected'); END;"
+                ))
+                .unwrap();
+                let run = || {
+                    let mut warmup = Warmup::default();
+                    assert!(warmup.capture_generation(&root).is_some());
+                    for source in &sources {
+                        warmup.retain(source.len(), || PendingSource::Lexical(source.clone()));
+                    }
+                    warmup.after_flush(&root);
+                    warmup.finish();
+                };
+                run();
+                let count = || {
+                    db.query_row("SELECT count(*) FROM passages", [], |row| {
+                        row.get::<_, i64>(0)
+                    })
+                    .unwrap()
+                };
+                assert_eq!(
+                    count(),
+                    17,
+                    "failed group must roll back while later groups continue"
+                );
+                db.execute_batch("DROP TRIGGER reject_row").unwrap();
+                run();
+                assert_eq!(count(), 33, "a later refill must recover the failed group");
+            },
+        );
+    }
+
     #[test]
     fn reset_before_worker_write_and_sibling_control() {
-        const CHILD: &str = "ASTROGRAPH_TEST_WARMUP_RESET_CHILD";
-        if let Some(dir) = std::env::var_os(CHILD) {
-            let dir = PathBuf::from(dir);
+        isolated_cache("reset_before_worker_write_and_sibling_control", |dir| {
             let cache = dir.join("cache");
             for lexical in [true, false] {
                 let root = dir.join(if lexical { "lexical" } else { "declarations" });
@@ -309,29 +387,7 @@ mod warmup_batch_tests {
                 current.finish();
                 assert_eq!(count(), before + 1, "sibling reset cancelled the worker");
             }
-            return;
-        }
-        let dir =
-            std::env::temp_dir().join(format!("astrograph-warmup-reset-{}", std::process::id()));
-        std::fs::create_dir(&dir).unwrap();
-        let result = std::process::Command::new(std::env::current_exe().unwrap())
-            .args([
-                "--exact",
-                "search::warmup_batch_tests::reset_before_worker_write_and_sibling_control",
-                "--nocapture",
-            ])
-            .env(CHILD, &dir)
-            .env("ASTROGRAPH_NO_CACHE", "0")
-            .env("ASTROGRAPH_CACHE_DIR", dir.join("cache"))
-            .output()
-            .unwrap();
-        std::fs::remove_dir_all(&dir).unwrap();
-        assert!(
-            result.status.success(),
-            "{}\n{}",
-            String::from_utf8_lossy(&result.stdout),
-            String::from_utf8_lossy(&result.stderr)
-        );
+        });
     }
 
     #[test]
@@ -486,8 +542,7 @@ impl Warmup {
                     let row = match entry {
                         PendingSource::Lexical(source) => {
                             let key = index.key(&source);
-                            index.write(&key, &FilePostings::build(&source));
-                            None
+                            crate::index::PreparedRow::new(key, &FilePostings::build(&source))
                         }
                         PendingSource::Extracted {
                             source,
