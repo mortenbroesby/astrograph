@@ -132,15 +132,11 @@ impl Store {
             .namespace
             .map(|v| *v.as_bytes())
             .unwrap_or_default();
-        let owner = generation
-            .namespace
-            .map(|_| captured.owner_tag())
-            .unwrap_or_default();
         Some(Self {
             dir,
             key: *h.finalize().as_bytes(),
             namespace,
-            owner,
+            owner: captured.owner_tag(),
         })
     }
     fn pin(&self, i: u8, writer: bool) -> Option<File> {
@@ -209,19 +205,31 @@ impl Store {
         }
     }
 
-    fn destination(&self) -> Option<(u8, File, bool)> {
+    fn destination(&self, source: Option<u8>) -> Option<(u8, File, bool)> {
         let mut last = [0];
         if let Some(mut f) = auth::open(&self.dir, c"last", false) {
             let _ = f.read_exact(&mut last);
         }
+        // A vacant store starts in slot 1. Readers and writers both prefer
+        // slot 0, so touching a pinned seed cannot hide its expansion.
         let mut choices = Vec::new();
-        for i in [1 - (last[0] & 1), last[0] & 1] {
+        for i in [0, 1] {
             let exists = auth::exists(&self.dir, SLOTS[i as usize])?;
             let rank = match self.read(i) {
                 Some(bytes) if bytes[32..64] == self.namespace => {
+                    // Never overwrite a snapshot we could not pin and load.
+                    if source != Some(i) {
+                        return None;
+                    }
                     return Some((i, self.pin(i, true)?, false));
                 }
-                Some(bytes) if self.owner != [0; 32] && bytes[64..96] == self.owner => 0,
+                Some(bytes)
+                    if self.namespace != [0; 32]
+                        && bytes[32..64] != [0; 32]
+                        && bytes[64..96] == self.owner =>
+                {
+                    0
+                }
                 None => 1,
                 _ => 2,
             };
@@ -231,10 +239,31 @@ impl Store {
         if choices.iter().any(|c| c.0 == 0) {
             choices.retain(|c| c.0 == 0 || !c.2);
         }
-        choices.sort_by_key(|c| c.0);
+        choices.sort_by_key(|&(rank, i, exists)| {
+            (rank, if exists { i == last[0] & 1 } else { i == 0 })
+        });
         choices
             .into_iter()
             .find_map(|(_, i, exists)| Some((i, self.pin(i, true)?, exists)))
+    }
+
+    fn expansion(&self, data: &Collected) -> Option<(u8, File, bool)> {
+        if self.namespace != [0; 32]
+            || data.slot != Some(1)
+            || data.added == 0
+            || !data.previous.is_subset(&data.seen)
+        {
+            return None;
+        }
+        // Only a sibling can extend a shared seed. Keep changes by its own
+        // checkout deferred, including edits to one of two identical files.
+        let _seed = self.pin(1, false)?;
+        let bytes = self.read(1)?;
+        if bytes[32..64] != self.namespace || bytes[64..96] == self.owner {
+            return None;
+        }
+        let lock = self.pin(0, true)?;
+        (!auth::exists(&self.dir, SLOTS[0])?).then_some((0, lock, false))
     }
 
     fn publish(
@@ -243,7 +272,9 @@ impl Store {
         generation: Generation,
         data: &Collected,
     ) -> Option<(usize, bool, bool)> {
-        let (i, _pin, mut evicted) = self.destination()?;
+        let (i, _pin, mut evicted) = self
+            .destination(data.slot)
+            .or_else(|| self.expansion(data))?;
         // Reserve room for current hits first. Keep previous versions for reverts
         // whenever space permits. A large row must not discard an entire publication.
         let mut rows: Vec<_> = data
@@ -328,6 +359,11 @@ impl Store {
                 evicted |= !current && full.is_some();
                 deferred |= current;
             }
+        }
+        // The extra slot is for a complete extension, never for a partial
+        // replacement that drops a record or loses prepared offsets.
+        if data.slot == Some(1) && i == 0 && (evicted || deferred || written != data.added) {
+            return None;
         }
         if written == 0 && !restored {
             return None;
