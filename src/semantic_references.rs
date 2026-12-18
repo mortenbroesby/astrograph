@@ -11,7 +11,7 @@ pub(crate) const LIMITS: &[&str] = &[
     "JS/TS named function bindings; exact lexical reads and writes, excluding declarations, properties and uses of separate alias bindings",
     "Direct relative named imports, one explicit relative TypeScript named re-export and verified literal local workspace exports; no default/namespace imports, CommonJS or external package resolution",
     "Unsupported, invalid and eval/with-containing files are skipped; no runtime execution proof",
-    "Ignore rules and live source checks; 512 KiB per file, 2000 eligible files, 16 MiB total source; shared hierarchy AST, import and candidate budgets",
+    "Ignore rules and live source checks; 512 KiB per file, 2000 eligible files, 16 MiB total source; shared 16 million AST visits and hierarchy import and candidate budgets",
     "At most 1000 complete rows and 512 KiB retained serialized row bytes; byte limits return a deterministic path/source-ordered prefix with partial coverage",
 ];
 
@@ -97,6 +97,12 @@ fn bound(mut value: Value, budget: usize, mcp: bool, js_ts: bool) -> Value {
     };
     if render(&value).to_string().len() <= budget {
         return render(&value);
+    }
+    if js_ts {
+        call_hierarchy::coverage::omit_examples(&mut value);
+        if render(&value).to_string().len() <= budget {
+            return render(&value);
+        }
     }
     let rows = std::mem::take(
         value["references"]

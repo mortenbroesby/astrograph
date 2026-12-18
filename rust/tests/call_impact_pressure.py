@@ -1,4 +1,4 @@
-"""Opt-in release replay of the exact #735 checkout and a real visit cutoff."""
+"""Opt-in release replay of the exact #735 checkout and relationship-heavy queries."""
 import json
 from pathlib import Path
 import subprocess
@@ -12,7 +12,9 @@ TARGET = 'target.ts::target#function'
 LATE, EARLY = 'caller.ts', '0000-caller.ts'
 
 
-def check_caller(value, filename):
+def check_caller(value, filename, unlimited=False):
+    policy = 'unlimited AST visits' if unlimited else '16 million AST visits'
+    assert policy in ' '.join(value['limits']), value
     assert (value['status'], value['coverage'], value['unresolved_relationships']) == (
         'complete', 'supported_subset', 0), value
     check_route(value, filename)
@@ -31,12 +33,6 @@ def check_route(value, filename):
         span = hop[key]
         assert (span['path'], span['start_byte'], span['end_byte'], span['excerpt']) == (
             path, start, end, text), span
-
-
-def check_exhausted(value):
-    assert (value['status'], value['coverage']) == ('incomplete', 'partial'), value
-    check_route(value, LATE)
-    assert 'AST visit budget' in value['reason'], value
 
 
 def run(binary, root):
@@ -88,13 +84,13 @@ def run(binary, root):
         # Genuine relationship work requires binding and call verification.
         for path in noise:
             path.write_text(data + 'function local() {}\nfunction uses() { local(); }\n')
-        check_exhausted(cli())
-        check_exhausted(mcp())
-        check_caller(cli('--unlimited-ast-visits'), LATE)
-        check_caller(mcp(unlimited_ast_visits=True), LATE)
-        check_exhausted(mcp())
-        check_exhausted(mcp(unlimited_ast_visits=False))
-        print('CLI and MCP exhausted, recovered, MCP defaults restored', flush=True)
+        check_caller(cli(), LATE)
+        check_caller(mcp(), LATE)
+        check_caller(cli('--unlimited-ast-visits'), LATE, unlimited=True)
+        check_caller(mcp(unlimited_ast_visits=True), LATE, unlimited=True)
+        check_caller(mcp(), LATE)
+        check_caller(mcp(unlimited_ast_visits=False), LATE)
+        print('CLI and MCP completed, explicit retry preserved, MCP defaults restored', flush=True)
 
         for i in range(399):
             (root / f'extra{i}.ts').write_text('export {};\n')

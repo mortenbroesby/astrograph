@@ -567,7 +567,7 @@ export function outer() {
             bounded = self.impact(server, self.left, target)
             self.assertEqual(bounded, server.call('find_call_impact', base | dict(unlimited_ast_visits=False)))
             self.assertTrue(any('unlimited AST visits' in limit for limit in unlimited['limits']))
-            self.assertTrue(any('4 million AST visits' in limit for limit in bounded['limits']))
+            self.assertTrue(any('16 million AST visits' in limit for limit in bounded['limits']))
             for invalid in ('true', 1, None):
                 with self.assertRaises(ValueError):
                     server.call('find_call_impact', base | dict(unlimited_ast_visits=invalid))

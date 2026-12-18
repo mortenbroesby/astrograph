@@ -380,6 +380,10 @@ class CallerTests(unittest.TestCase):
         importer.write_text(source)
         selected = 'chosen.ts::chosen#function'
         self.assertEqual(consume(self.request(selected))['direct_caller_count'], 1)
+        importer.write_text(source + "eval('1');\n")
+        skipped = consume(self.request(selected))
+        self.assertEqual(skipped['coverage'], 'partial')
+        self.assertIn('eval-wrapper.ts', skipped['skipped_files'])
         # These wrappers preserve the runtime identifier reference.
         for callee in ('(eval)', 'eval!', '(eval as any)',
                        '(eval satisfies any)', '(<any>eval)',
@@ -690,7 +694,8 @@ class CallerTests(unittest.TestCase):
         competitor = folder / 'm000.json'
         competitor.write_text('{}')
         refreshed = consume(self.request(selected))
-        self.assertEqual(refreshed['coverage'], 'supported_subset')
+        self.assertEqual(refreshed['coverage'], 'partial')
+        self.assertIn(importer.name, refreshed['unresolved_import_files'])
         self.assertEqual([c['name'] for c in refreshed['callers']], ['kept'])
         exact(refreshed['callers'][0]['call_sites'][0], self.root)
         competitor.unlink()
@@ -720,7 +725,7 @@ class CallerTests(unittest.TestCase):
         (self.root / 'broken.js').write_bytes(b'function (')
         (self.root / 'undecodable.ts').write_bytes(b'\xff')
         value = consume(self.request())
-        self.assertEqual(value['coverage'], 'supported_subset')
+        self.assertEqual(value['coverage'], 'partial')
         self.assertEqual(set(value['skipped_files']), {'broken.js', 'undecodable.ts'})
         self.assertTrue(value['limits'])
         self.assertEqual(value['direct_caller_count'], 3)
