@@ -702,5 +702,60 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "separate-hierarchy-lookup-stages",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Separate request validation, bounded source scanning, target resolution and three mode-specific result builders in lookup_mode_with_budget while preserving the public Rust binary behavior. Keep the existing entry points for callers, callees and references.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Verified calls and semantic references under #886",
+      "observed_gap": "The 580-line lookup in src/call_hierarchy.rs mixes shared scan policy and three different result policies. Changes to callback evidence and callee selection have to pass through the same function.",
+      "developer_benefit": "Make coverage limits, exact selections and freshness independently reviewable when extending JS/TS navigation.",
+      "priority": "Owner-requested structural refactor of the shared lookup behind CLI and MCP."
+    },
+    "acceptance": [
+      {
+        "id": "structure",
+        "criterion": "Make lookup_mode_with_budget a short coordinator. Parse once into a typed request with an explicit mode, scan once into owned results, resolve one borrowed target, dispatch to distinct caller, callee and reference builders. Keep the shared scan independent of JSON output and the builders independent of discovery. Avoid cloning source maps or reparsing to cross stages. Keep existing API, tests and dependencies."
+      },
+      {
+        "id": "scope",
+        "criterion": "Preserve validation order and messages, exact digest selections only for callees, target-first traversal, forwarding prepass and shared budget accounting, cache lifetime, stopped and skipped coverage, ambiguous target rejection, freshness checks and all byte limits. Keep direct, package, forwarded and anonymous evidence and deterministic order unchanged."
+      },
+      {
+        "id": "parity",
+        "criterion": "Keep cargo test --locked and the hosted product gate green including hierarchy, references, verified path and impact. Check a public synthetic fixture in all three modes against the base binary, including a rejected selection. No new capability or response fields."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "structure": "candidate",
+        "scope": "candidate",
+        "parity": "candidate"
+      },
+      "action": {
+        "step": "Inspect the candidate diff and exact-head rust and verify logs. Build the pinned base and candidate with cargo build --locked in separate clean checkouts. In one temporary root with .git, a.ts exporting function work and b.ts importing work and invoking it inside exported function run, use tests/test_call_hierarchy.py Client with serve --root ROOT for MCP get_call_hierarchy (repo absolute ROOT, symbol_id a.ts::work#function, implicit callers). Run CLI direct-callees b.ts::run#function and find-references a.ts work with --root ROOT.",
+        "expected": "Both binaries report identical MCP result and CLI JSON and exit status, including current source, exact sites and coverage. Existing CLI and MCP assertions pass."
+      },
+      "counterexample": {
+        "step": "Append function outer() { function work() {} } to a.ts and repeat the MCP callers request in the same session for each binary. Inspect tests/test_call_hierarchy.py for ambiguous selection and excessive call-site controls.",
+        "expected": "Both reject the ambiguous target with the same error. A first-match selection or silent truncation would fail the existing controls."
+      }
+    },
+    "specs": [
+      "openspec/specs/semantic-references/spec.md",
+      "openspec/specs/verified-call-path/spec.md",
+      "openspec/specs/verified-call-impact/spec.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/lookup.rs",
+      "src/call_hierarchy/scan.rs",
+      "src/call_hierarchy/results.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
