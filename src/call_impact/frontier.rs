@@ -275,7 +275,6 @@ fn deferred(source: String) -> File {
         source,
         functions: Vec::new(),
         edges: Vec::new(),
-        callbacks: Vec::new(),
         references: Vec::new(),
         unresolved_imports: 0,
     }

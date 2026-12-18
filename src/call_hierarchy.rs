@@ -42,7 +42,6 @@ struct File {
     source: String,
     functions: Vec<Function>,
     edges: Vec<Edge>,
-    callbacks: Vec<callbacks::Site>,
     references: Vec<Reference>,
     unresolved_imports: usize,
 }
@@ -131,6 +130,7 @@ const CONFIG_LIMIT: &str = "caller analysis exceeds importer configuration budge
 struct ScanBudget {
     visits: Option<usize>,
     edges: usize,
+    callbacks: callbacks::Candidates,
     label_bytes: usize,
     max_label: usize,
     config_by_directory: BTreeMap<PathBuf, bool>,
@@ -200,6 +200,11 @@ impl ScanBudget {
             .label_bytes
             .checked_sub(name.len())
             .ok_or("caller analysis exceeds retained label budget")?;
+        // Named edges have priority within the shared candidate cap.
+        if self.callbacks.sites.len() > edges {
+            self.callbacks.sites.pop();
+            self.callbacks.omitted = true;
+        }
         self.edges = edges;
         self.label_bytes = label_bytes;
         Ok(())
@@ -369,6 +374,7 @@ impl ScanBudget {
             stopped: None,
             follow_packages: false,
             incoming_name: None,
+            callbacks: callbacks::Candidates::default(),
             package_imports: 0,
             impact_package_cutoff: None,
         }
@@ -1035,6 +1041,7 @@ mod tests {
             stopped: None,
             follow_packages: false,
             incoming_name: None,
+            callbacks: callbacks::Candidates::default(),
             package_imports: 0,
             impact_package_cutoff: None,
         };
@@ -1076,6 +1083,7 @@ mod tests {
             stopped: None,
             follow_packages: false,
             incoming_name: None,
+            callbacks: callbacks::Candidates::default(),
             package_imports: 0,
             impact_package_cutoff: None,
         };
@@ -1187,6 +1195,7 @@ mod tests {
             stopped: None,
             follow_packages: false,
             incoming_name: None,
+            callbacks: callbacks::Candidates::default(),
             package_imports: 0,
             impact_package_cutoff: None,
         };
@@ -1307,6 +1316,7 @@ mod tests {
                 stopped: None,
                 follow_packages: false,
                 incoming_name: None,
+                callbacks: callbacks::Candidates::default(),
                 package_imports: 0,
                 impact_package_cutoff: None,
             },
@@ -1364,6 +1374,7 @@ fn extensionless_checks_share_a_directory_budget() -> Result<(), Box<dyn std::er
             stopped: None,
             follow_packages: false,
             incoming_name: None,
+            callbacks: callbacks::Candidates::default(),
             package_imports: 0,
             impact_package_cutoff: None,
         };

@@ -322,15 +322,21 @@ fn frontier_names<'a>(
 // A second-hop caller may import a different name. At each depth only
 // resolve forwarding statements for an actual call into this frontier.
 fn forward_imports(query: &mut Query<'_>, frontier: &BTreeSet<Key>) {
+    if frontier.is_empty() {
+        return;
+    }
+    let mut callbacks = std::mem::take(&mut query.budget.callbacks);
     let imports: HashSet<_> = query
         .files
         .values()
         .flat_map(|file| &file.edges)
         .filter_map(|edge| edge.target.as_deref())
+        .chain(callbacks.sites.iter().map(|site| site.target.as_ref()))
         .filter(|t| t.via_import && t.package.is_none() && t.reexport.is_none())
         .map(|t| (t.path.as_ref(), t.name.as_str()))
         .collect();
-    if imports.is_empty() || frontier.is_empty() {
+    if imports.is_empty() {
+        query.budget.callbacks = callbacks;
         return;
     }
     let modules: HashSet<_> = imports.iter().map(|(path, _)| *path).collect();
@@ -344,25 +350,30 @@ fn forward_imports(query: &mut Query<'_>, frontier: &BTreeSet<Key>) {
         },
         &mut query.budget,
     );
-    for (path, file) in &mut query.files {
-        for edge in &mut file.edges {
-            let Some(target) = &mut edge.target else {
-                continue;
-            };
-            if target.via_import
-                && target.package.is_none()
-                && target.reexport.is_none()
-                && let Some(hop) = hops.get(&target.path, &target.name)
-                && hop.module.as_ref() != path
-                && hop.path.as_ref() != path
-            {
-                let target = Rc::make_mut(target);
-                target.reexport = Some((Rc::clone(&hop.module), hop.span));
-                target.path = Rc::clone(&hop.path);
-                target.name.clone_from(&hop.name);
-            }
+    let named = query.files.iter_mut().flat_map(|(path, file)| {
+        file.edges
+            .iter_mut()
+            .filter_map(move |edge| Some((path.as_path(), edge.target.as_mut()?)))
+    });
+    let anonymous = callbacks
+        .sites
+        .iter_mut()
+        .map(|site| (site.importer.as_ref(), &mut site.target));
+    for (path, target) in named.chain(anonymous) {
+        if target.via_import
+            && target.package.is_none()
+            && target.reexport.is_none()
+            && let Some(hop) = hops.get(&target.path, &target.name)
+            && hop.module.as_ref() != path
+            && hop.path.as_ref() != path
+        {
+            let target = Rc::make_mut(target);
+            target.reexport = Some((Rc::clone(&hop.module), hop.span));
+            target.path = Rc::clone(&hop.path);
+            target.name.clone_from(&hop.name);
         }
     }
+    query.budget.callbacks = callbacks;
     if let Some(reason) = reason {
         query.budget.stopped.get_or_insert(reason);
     }
@@ -643,9 +654,15 @@ fn bound_impact(mut value: Value, budget: usize, mcp: bool, unlimited: bool) -> 
         }
         if value["anonymous_sites_omitted"] == true {
             compact["anonymous_sites_omitted"] = json!(true);
-            compact["next_step"] = json!("Inspect with search --include.");
-            if render(&compact).to_string().len() > budget {
-                compact["next_step"] = json!("Inspect.");
+            // Keep the cause and an actionable command even at the 320-byte
+            // minimum. Only the redundant wording around the cause can shrink.
+            compact["next_step"] = json!("search --include");
+            if render(&compact).to_string().len() > budget
+                && let Some(cause) = value["reason"]
+                    .as_str()
+                    .and_then(|r| r.strip_prefix("caller analysis exceeds "))
+            {
+                compact["reason"] = json!(cause);
             }
         }
         return render(&compact);
@@ -682,7 +699,12 @@ mod diagnostics_tests {
 
     #[test]
     fn compact_callback_omission_preserves_stopped_phase() {
-        for reason in [CONFIG_LIMIT, "caller analysis exceeds AST visit budget"] {
+        for reason in [
+            CONFIG_LIMIT,
+            "caller analysis exceeds AST visit budget",
+            "path analysis exceeds 16 MiB source budget",
+            "caller label exceeds analysis length limit",
+        ] {
             let mut value = empty(1);
             partial(&mut value, reason);
             value["stopped_at"] = json!("callers");
@@ -691,7 +713,13 @@ mod diagnostics_tests {
             assert!(rendered.to_string().len() <= 320);
             let decoded: Value =
                 serde_json::from_str(rendered["content"][0]["text"].as_str().unwrap()).unwrap();
-            assert_eq!(decoded["reason"], reason);
+            assert!(reason.ends_with(decoded["reason"].as_str().unwrap()));
+            assert!(
+                decoded["next_step"]
+                    .as_str()
+                    .unwrap()
+                    .contains("search --include")
+            );
             assert_eq!(decoded["stopped_at"], "callers");
             assert_eq!(decoded["anonymous_sites_omitted"], true);
         }

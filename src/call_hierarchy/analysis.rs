@@ -630,7 +630,6 @@ pub(super) fn scan(
                         source,
                         functions: Vec::new(),
                         edges: Vec::new(),
-                        callbacks: Vec::new(),
                         references: Vec::new(),
                         unresolved_imports,
                     }));
@@ -694,7 +693,6 @@ pub(super) fn scan(
             source,
             functions: Vec::new(),
             edges: Vec::new(),
-            callbacks: Vec::new(),
             references: Vec::new(),
             unresolved_imports,
         }));
@@ -780,7 +778,6 @@ pub(super) fn scan(
 
     let mut references = Vec::new();
     let mut edges = Vec::new();
-    let mut callbacks = Vec::new();
     if let Some((selected_path, selection_name, _)) = reference_selection {
         let selected_name = if path == selected_path {
             functions
@@ -876,8 +873,12 @@ pub(super) fn scan(
                     && let Some(target) = target
                     && (matches!(demand, Demand::Callers { .. }) || imports == ImportMode::Impact)
                 {
-                    budget.retain_edge("")?;
-                    callbacks.push(super::callbacks::Site {
+                    if budget.callbacks.sites.len() >= budget.edges {
+                        budget.callbacks.omitted = true;
+                        return Ok(());
+                    }
+                    budget.callbacks.sites.push(super::callbacks::Site {
+                        importer: Rc::clone(&file_path),
                         boundary,
                         call: span(node),
                         target: Rc::clone(target),
@@ -903,7 +904,6 @@ pub(super) fn scan(
         source,
         functions,
         edges,
-        callbacks,
         references,
         unresolved_imports,
     }))

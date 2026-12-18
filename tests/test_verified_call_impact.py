@@ -244,6 +244,44 @@ export function outer() {
             self.assertEqual(server.call('get_call_hierarchy', args)['anonymous_sites'], [])
             self.assertEqual(self.impact(server, root, target)['anonymous_sites'], [])
 
+    def test_callback_pressure_preserves_named_edges(self):
+        target = 'target.ts::hook#function'
+        (self.left / 'target.ts').write_text(
+            'export function hook() {}\nfunction unrelated() {}\n'
+            'const o = { handler: () => {' + 'unrelated();' * 16384 +
+            '} }\nexport function real() { hook() }')
+        with Stdio(self.binary, self.left) as server:
+            hierarchy = server.call('get_call_hierarchy', dict(repo=str(self.left), symbol_id=target))
+            impact = self.impact(server, self.left, target)
+            self.assertEqual([r['name'] for r in hierarchy['callers']], ['real'])
+            self.assertEqual([r['caller_id'] for r in impact['callers']], ['target.ts::real#function'])
+            for result in (hierarchy, impact):
+                self.assertEqual(result['anonymous_sites'], [])
+                self.assertTrue(result['anonymous_sites_omitted'])
+                self.assertEqual(result['coverage'], 'partial')
+
+    def test_callback_through_named_reexport_tracks_edits(self):
+        root = self.left
+        target = 'target.ts::hook#function'
+        for name in ('target', 'other'):
+            (root / f'{name}.ts').write_text('export function hook() {}\n')
+        forwarder = root / 'index.ts'
+        statement = "export { hook as perform } from './target'"
+        forwarder.write_text(statement)
+        binding = "import { perform as run } from './index'"
+        with Stdio(self.binary, root) as server:
+            for direct in ('run();', ''):
+                (root / 'use.ts').write_text(
+                    binding + '\nexport function use() { ' + direct + ' listen(() => run(1)) }')
+                value = self.impact(server, root, target)
+                self.assertEqual(len(value['callers']), int(bool(direct)))
+                row, = value['anonymous_sites']
+                check_endpoint(row['call_site'], root, 'use.ts', b'run(1)')
+                check_endpoint(row['import'], root, 'use.ts', binding.encode())
+                check_endpoint(row['reexport'], root, 'index.ts', statement.encode())
+            forwarder.write_text(statement.replace('target', 'other'))
+            self.assertEqual(self.impact(server, root, target)['anonymous_sites'], [])
+
     def test_whole_callback_rows_at_escaped_bounds(self):
         root = self.left
         target = 'main.ts::chosen#function'
