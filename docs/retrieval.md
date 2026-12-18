@@ -74,9 +74,10 @@ and `budget_truncated` to `true`, and omits the repeated import inside
 the return coordinates cover only the quoted statement. If the compact response
 also exceeds the budget, the response is unresolved with `budget_truncated: true`.
 The budget includes JSON escaping and the content envelope. Retry with a larger
-budget on the same connection to recover the evidence. Automatic search
-continuations remain behind the `ASTROGRAPH_CONTROL_SOURCE=1` experiment flag;
-explicit import lookup requires no flag.
+budget on the same connection to recover the evidence. MCP search suggests source-backed
+next calls automatically when they fit alongside the evidence. Both CLI and MCP
+can suggest repeating a complete filtered miss without the filter. The caller
+decides whether to take the suggested action.
 
 When you know the file and lines, call
 `read_source({"path":"src/search.rs","start_line":20,"end_line":28})` in a current

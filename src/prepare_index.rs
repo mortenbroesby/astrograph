@@ -5,12 +5,37 @@ use std::path::Path;
 pub(crate) const MAX_ENTRIES: usize = 4096;
 const MAX_BYTES: usize = 8 * 1024 * 1024;
 
-pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
-    run_with_batch_hook(root, |_| {})
+pub(crate) struct Automatic {
+    checkout: repository_inventory::PreparedRoot,
+    generation: repository_inventory::Generation,
 }
 
-fn run_with_batch_hook(
+impl Automatic {
+    // Bind to the request's checkout, not whatever occupies the path at flush.
+    pub(crate) fn capture(root: &Path) -> Option<Self> {
+        if !index::enabled() {
+            return None;
+        }
+        let checkout = repository_inventory::capture(root)?;
+        let generation = repository_inventory::due_generation(&checkout)?;
+        Some(Self {
+            checkout,
+            generation,
+        })
+    }
+
+    pub(crate) fn run(self, root: &Path) {
+        let _ = prepare(root, Some(self), |_| {});
+    }
+}
+
+pub(crate) fn run(root: &Path) -> Result<serde_json::Value, String> {
+    prepare(root, None, |_| {})
+}
+
+fn prepare(
     root: &Path,
+    automatic: Option<Automatic>,
     mut before_batch: impl FnMut(bool),
 ) -> Result<serde_json::Value, String> {
     if !index::enabled() {
@@ -18,18 +43,33 @@ fn run_with_batch_hook(
             json!({"status":"unavailable","source_coverage":"partial","relationships":{"status":"unavailable"},"reason":"cache disabled","reused":0,"written":0,"unprepared":0}),
         );
     }
-    let Some(_coordination) = index::declaration_writer(root, std::time::Duration::from_secs(3))
-    else {
+    let wait = if automatic.is_some() {
+        std::time::Duration::ZERO
+    } else {
+        std::time::Duration::from_secs(3)
+    };
+    let Some(_coordination) = index::declaration_writer(root, wait) else {
         return Ok(
             json!({"status":"unavailable","source_coverage":"partial","relationships":{"status":"unavailable"},"reason":"preparation coordination unavailable","reused":0,"written":0,"unprepared":0}),
         );
     };
     let setup = || {
         let captured = repository_inventory::capture(root);
-        let generation = match &captured {
-            Some(captured) => repository_inventory::generation_for(captured),
-            None => repository_inventory::generation(root),
-        }?;
+        let generation = if let Some(request) = automatic {
+            // Recheck under the writer lock so concurrent cold clients coalesce.
+            if captured.as_ref() != Some(&request.checkout)
+                || repository_inventory::due_generation(&request.checkout)
+                    != Some(request.generation)
+            {
+                return None;
+            }
+            request.generation
+        } else {
+            match &captured {
+                Some(captured) => repository_inventory::generation_for(captured),
+                None => repository_inventory::generation(root),
+            }?
+        };
         let _ = index::recycle(root, generation);
         let db = index::Index::declarations(root, true, generation)?;
         Some((captured, generation, db))
@@ -223,6 +263,34 @@ mod tests {
     use super::*;
 
     #[test]
+    fn delayed_automatic_work_rejects_reset_or_replaced_checkout() {
+        crate::test_cache::isolated(|dir| {
+            let root = dir.join("delayed");
+            std::fs::create_dir(&root).unwrap();
+            let root = root.canonicalize().unwrap();
+            let before_reset = Automatic::capture(&root).unwrap();
+            assert_eq!(run(&root).unwrap()["inventory"], "recorded");
+            assert_eq!(repository_inventory::reset(&root)["status"], "reset");
+            before_reset.run(&root);
+            assert!(repository_inventory::list(None)["roots"][0]["relationships"].is_null());
+
+            let before_move = Automatic::capture(&root).unwrap();
+            std::fs::rename(&root, dir.join("old")).unwrap();
+            std::fs::create_dir(&root).unwrap();
+            before_move.run(&root);
+            assert_eq!(
+                repository_inventory::list(None)["roots"][0]["selectable"],
+                false
+            );
+            Automatic::capture(&root).unwrap().run(&root);
+            assert_eq!(
+                repository_inventory::list(None)["roots"][0]["selectable"],
+                true
+            );
+        });
+    }
+
+    #[test]
     fn reset_between_batches_stops_and_accounts_for_pending_duplicates_and_tail() {
         crate::test_cache::isolated(|dir| {
             let root = dir.join("checkout");
@@ -259,7 +327,7 @@ mod tests {
                 .unwrap();
             }
             let mut batches = 0;
-            let result = run_with_batch_hook(&root, |_| {
+            let result = prepare(&root, None, |_| {
                 batches += 1;
                 if batches == 2 {
                     assert_eq!(repository_inventory::reset(&root)["status"], "reset");
@@ -289,7 +357,7 @@ mod tests {
                 .unwrap();
             }
             let mut batches = 0;
-            let result = run_with_batch_hook(&final_root, |_| {
+            let result = prepare(&final_root, None, |_| {
                 batches += 1;
                 if batches == 2 {
                     assert_eq!(repository_inventory::reset(&final_root)["status"], "reset");
@@ -316,7 +384,7 @@ mod tests {
                 .unwrap();
             }
             let mut batches = 0;
-            let result = run_with_batch_hook(&unchanged, |_| {
+            let result = prepare(&unchanged, None, |_| {
                 batches += 1;
                 if batches == 2 {
                     assert_eq!(repository_inventory::reset(&sibling)["status"], "reset");
@@ -341,7 +409,7 @@ mod tests {
                 std::fs::write(overflow.join(format!("{i:02}.ts")), source).unwrap();
             }
             let mut saw_overflow = false;
-            let result = run_with_batch_hook(&overflow, |is_overflow| {
+            let result = prepare(&overflow, None, |is_overflow| {
                 saw_overflow = is_overflow;
                 assert_eq!(repository_inventory::reset(&overflow)["status"], "reset");
             })
@@ -361,7 +429,7 @@ mod tests {
             .unwrap();
             let inventory = root.parent().unwrap().join("cache/inventory-v1.sqlite3");
             let saved = inventory.with_extension("saved");
-            let result = run_with_batch_hook(&unavailable, |_| {
+            let result = prepare(&unavailable, None, |_| {
                 std::fs::rename(&inventory, &saved).unwrap();
                 std::fs::create_dir(&inventory).unwrap();
             })

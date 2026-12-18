@@ -426,6 +426,7 @@ mod warmup_batch_tests {
 
 #[derive(Default)]
 pub(crate) struct Warmup {
+    pub(crate) automatic: Option<crate::prepare_index::Automatic>,
     sources: Vec<PendingSource>,
     bytes: usize,
     worker: Option<std::thread::JoinHandle<()>>,
@@ -460,91 +461,109 @@ impl Warmup {
     }
 
     pub(crate) fn after_flush(&mut self, root: &Path) {
-        if self.sources.is_empty() {
+        let automatic = self.automatic.take();
+        if (self.sources.is_empty() && automatic.is_none())
+            || self
+                .worker
+                .as_ref()
+                .is_some_and(|worker| !worker.is_finished())
+        {
             return;
         }
         let sources = std::mem::take(&mut self.sources);
         self.bytes = 0;
-        let Some(generation) = self.generation.take() else {
-            return;
-        };
+        let generation = self.generation.take();
         let captured_root = self.captured_root.take();
         let root = root.to_owned();
         self.worker = std::thread::Builder::new()
             .name("index-warmup".into())
             .spawn(move || {
-                // Check before opening a writable index, which can create its schema.
-                let mut superseded = || {
-                    captured_root.as_ref().is_some_and(|captured| {
-                        crate::repository_inventory::superseded(captured, generation)
-                    })
-                };
-                if superseded() {
-                    return;
+                // Yield the query writer before attempting broader preparation.
+                if let Some(generation) = generation
+                    && !sources.is_empty()
+                {
+                    Self::refill(&root, sources, generation, captured_root);
                 }
-                // Each flushed search has one mode and one bounded batch.
-                let _writer;
-                let index = match sources.first() {
-                    Some(PendingSource::Lexical(_)) => {
-                        crate::index::Index::lexical(&root, true, generation)
-                    }
-                    Some(PendingSource::Declaration { .. } | PendingSource::Extracted { .. }) => {
-                        // A speculative batch must yield immediately to an active writer.
-                        let Some(writer) =
-                            crate::index::declaration_writer(&root, std::time::Duration::ZERO)
-                        else {
-                            return;
-                        };
-                        _writer = writer;
-                        crate::index::Index::declarations(&root, true, generation)
-                    }
-                    None => return,
-                };
-                let Some(mut index) = index else { return };
-                let mut batch = WarmupBatch::default();
-                let mut slept_ms = 0;
-                if !run_warmup_entries(sources, &mut superseded, |entry, superseded| {
-                    let row = match entry {
-                        PendingSource::Lexical(source) => {
-                            let key = index.key(&source);
-                            crate::index::PreparedRow::new(key, &FilePostings::build(&source))
-                        }
-                        PendingSource::Extracted {
-                            source,
-                            syntax,
-                            records,
-                        } => crate::index::PreparedRow::new(
-                            index.declaration_key(syntax, &source),
-                            &records,
-                        ),
-                        PendingSource::Declaration { source, syntax } => {
-                            index.stage_warmup(&source, syntax)
-                        }
-                    };
-                    if let Some(row) = row
-                        && !batch.push(row, &mut |rows| {
-                            if superseded() {
-                                return false;
-                            }
-                            index.write_warmup_batch(rows, &mut slept_ms);
-                            true
-                        })
-                    {
-                        return false;
-                    }
-                    true
-                }) {
-                    return;
+                if let Some(automatic) = automatic {
+                    automatic.run(&root);
                 }
-                batch.flush(&mut |rows| {
+            })
+            .ok();
+    }
+
+    fn refill(
+        root: &Path,
+        sources: Vec<PendingSource>,
+        generation: crate::repository_inventory::Generation,
+        captured_root: Option<crate::repository_inventory::PreparedRoot>,
+    ) {
+        // Check before opening a writable index, which can create its schema.
+        let mut superseded = || {
+            captured_root.as_ref().is_some_and(|captured| {
+                crate::repository_inventory::superseded(captured, generation)
+            })
+        };
+        if superseded() {
+            return;
+        }
+        // Each flushed search has one mode and one bounded batch.
+        let _writer;
+        let index = match sources.first() {
+            Some(PendingSource::Lexical(_)) => crate::index::Index::lexical(root, true, generation),
+            Some(PendingSource::Declaration { .. } | PendingSource::Extracted { .. }) => {
+                // A speculative batch must yield immediately to an active writer.
+                let Some(writer) =
+                    crate::index::declaration_writer(root, std::time::Duration::ZERO)
+                else {
+                    return;
+                };
+                _writer = writer;
+                crate::index::Index::declarations(root, true, generation)
+            }
+            None => return,
+        };
+        let Some(mut index) = index else { return };
+        let mut batch = WarmupBatch::default();
+        let mut slept_ms = 0;
+        if !run_warmup_entries(sources, &mut superseded, |entry, superseded| {
+            let row = match entry {
+                PendingSource::Lexical(source) => {
+                    let key = index.key(&source);
+                    crate::index::PreparedRow::new(key, &FilePostings::build(&source))
+                }
+                PendingSource::Extracted {
+                    source,
+                    syntax,
+                    records,
+                } => {
+                    crate::index::PreparedRow::new(index.declaration_key(syntax, &source), &records)
+                }
+                PendingSource::Declaration { source, syntax } => {
+                    index.stage_warmup(&source, syntax)
+                }
+            };
+            if let Some(row) = row
+                && !batch.push(row, &mut |rows| {
                     if superseded() {
                         return false;
                     }
                     index.write_warmup_batch(rows, &mut slept_ms);
                     true
-                });
-            })
-            .ok();
+                })
+            {
+                return false;
+            }
+            true
+        }) {
+            return;
+        }
+        batch.flush(&mut |rows| {
+            if superseded() {
+                return false;
+            }
+            index.write_warmup_batch(rows, &mut slept_ms);
+            true
+        });
     }
 
     pub(crate) fn finish(self) {

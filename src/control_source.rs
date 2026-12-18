@@ -13,10 +13,6 @@ use serde_json::{Value, json};
 use std::{ops::Range, path::Path};
 use tree_sitter::Node;
 
-pub(crate) fn enabled() -> bool {
-    std::env::var_os("ASTROGRAPH_CONTROL_SOURCE").is_some_and(|v| v == "1")
-}
-
 fn call(name: &str, arguments: Value) -> Value {
     json!({"name":name,"arguments":arguments})
 }
@@ -526,6 +522,9 @@ pub(crate) fn actions(root: &Path, hit: &search::Hit, occurrences: bool) -> Vec<
         return Vec::new();
     }
     if !occurrences {
+        if !source.contains("onClick") {
+            return Vec::new();
+        }
         return vec![
             json!({"reason":"Find UI click handlers in this source file", "call":call("search_code",json!({"query":"onClick","mode":"occurrences","path":hit.path,"limit":10}))}),
         ];

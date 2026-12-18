@@ -29,7 +29,7 @@ pub(crate) struct Generation {
 }
 
 const CREATE_RECEIPTS: &str = "CREATE TABLE IF NOT EXISTS relationship_receipts (
-        root TEXT PRIMARY KEY, identity TEXT NOT NULL, receipt TEXT NOT NULL
+        root TEXT PRIMARY KEY, identity TEXT NOT NULL, receipt TEXT NOT NULL, prepared_at INTEGER
      ) WITHOUT ROWID";
 
 const CREATE_GENERATIONS: &str = "CREATE TABLE IF NOT EXISTS checkout_generations (
@@ -252,6 +252,27 @@ impl RelationshipReceipt {
     }
 }
 
+// A short cooldown bounds repeated preparation, including clipped roots.
+// Only scheduling consults this time. Reads still validate current source.
+// Reset and re-registration both delete the corresponding receipt.
+pub(crate) fn due_generation(captured: &PreparedRoot) -> Option<Generation> {
+    let Some(db) = index::read_checkout_inventory(Path::new(&captured.root)).ok()? else {
+        return Some(Generation::default());
+    };
+    let recent = db
+        .query_row(
+            "SELECT prepared_at BETWEEN unixepoch()-300 AND unixepoch()
+         FROM relationship_receipts WHERE root=?1 AND identity=?2",
+            params![captured.root, captured.identity],
+            |row| row.get::<_, bool>(0),
+        )
+        .unwrap_or(false);
+    if recent {
+        return None;
+    }
+    generation_in(&db, captured).ok()
+}
+
 pub(crate) fn record_relationships(
     captured: &PreparedRoot,
     generation: Generation,
@@ -269,9 +290,18 @@ pub(crate) fn record_relationships(
     {
         return;
     }
+    if !tx
+        .column_exists(None, "relationship_receipts", "prepared_at")
+        .unwrap_or(false)
+        && tx
+            .execute_batch("ALTER TABLE relationship_receipts ADD COLUMN prepared_at INTEGER")
+            .is_err()
+    {
+        return;
+    }
     let result = tx.execute(
-        "INSERT OR REPLACE INTO relationship_receipts (root, identity, receipt)
-         SELECT root, identity, ?3 FROM prepared_roots WHERE root=?1 AND identity=?2",
+        "INSERT OR REPLACE INTO relationship_receipts (root, identity, receipt, prepared_at)
+         SELECT root, identity, ?3, unixepoch() FROM prepared_roots WHERE root=?1 AND identity=?2",
         params![captured.root, captured.identity, receipt.to_string()],
     );
     if matches!(result, Ok(1)) {
