@@ -44,7 +44,7 @@ class Continuation(unittest.TestCase):
                                 server.result('search_code', dict(args, limit=limit))
                             error = caught.exception.args[0]['error']
                             self.assertEqual(error['code'], -32602)
-                            self.assertEqual(error['message'], retry if opt == '1' and type(limit) is int and limit > 10 else stock)
+                            self.assertEqual(error['message'], retry if type(limit) is int and limit > 10 else stock)
                     for mode in (None, 'lexical', 'declarations', 'selections', 'unknown'):
                         other = {'query':'onClick', 'limit':20}
                         if mode is not None:
@@ -546,7 +546,7 @@ class Continuation(unittest.TestCase):
                         self.assertEqual('verified_handlers' in result, mutation in controls)
                         self.assertLessEqual(len(json.dumps(wire, ensure_ascii=False,
                                                            separators=(',', ':')).encode()), 4000)
-                        # Search's opt-in evidence retains its existing source-use semantics.
+                        # Search evidence retains its existing source-use semantics.
                         search = search_server.result('search_code', dict(
                             query='onClick', mode='occurrences', path='panel.tsx'))
                         self.assertTrue(any('local_binding' in action for action in
@@ -1003,7 +1003,7 @@ class Continuation(unittest.TestCase):
             query={'query':'onClick','mode':'occurrences','path':'panel.tsx'}
             with Stdio(BINARY,folder,dict(os.environ,ASTROGRAPH_CONTROL_SOURCE='0')) as server:
                 stock=server.result('search_code',query)
-                self.assertNotIn('continuations',stock['structuredContent'])
+                self.assertTrue(stock['structuredContent']['continuations'])
             with Stdio(BINARY,folder,dict(os.environ,ASTROGRAPH_CONTROL_SOURCE='1')) as server:
                 for fmt in ('json','compact','auto'):
                     result=server.result('search_code',dict(query,format=fmt))
@@ -1043,6 +1043,9 @@ class Continuation(unittest.TestCase):
                     query = {'query': 'Switch', 'format': fmt, 'limit': limit}
                     with Stdio(BINARY, folder, dict(os.environ, ASTROGRAPH_CONTROL_SOURCE='0')) as stock:
                         ordinary = stock.result('search_code', query)
+                    # Derive the exact size of the source rows without optional metadata.
+                    ordinary['structuredContent'].pop('continuations', None)
+                    ordinary['structuredContent'].pop('continuations_omitted', None)
                     size = len(json.dumps(ordinary, ensure_ascii=False, separators=(',', ':')).encode())
                     with Stdio(BINARY, folder, dict(os.environ, ASTROGRAPH_CONTROL_SOURCE='1')) as prototype:
                         # The optional marker itself must fit; it cannot evict a hit.

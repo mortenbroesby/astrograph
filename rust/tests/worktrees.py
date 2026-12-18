@@ -54,6 +54,140 @@ def searches(binary, checkout, query, limits):
             for result in search_results(binary, checkout, query, limits)]
 
 
+class ZeroConfigTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name) / "checkout"
+        self.root.mkdir()
+        self.write_fixture()
+        self.cache = self.root.with_name("cache")
+        self.env = dict(os.environ, ASTROGRAPH_CACHE_DIR=str(self.cache), ASTROGRAPH_INDEX_STATS="1")
+        for key in ("ASTROGRAPH_NO_CACHE", "ASTROGRAPH_CONTROL_SOURCE"):
+            self.env.pop(key, None)
+
+    def write_fixture(self):
+        (self.root / "price.ts").write_text("export function price() { return 7; }")
+        (self.root / "cart.ts").write_text("import {price} from './price'; price();")
+        # A disjoint import is eligible for a shared exclusion. Matching imports stay live.
+        (self.root / "tax.ts").write_text("export function tax() { return 2; }")
+        (self.root / "other.ts").write_text("import {tax} from './tax'; tax();")
+
+    def cli(self, *args):
+        result = subprocess.run([self.binary, *args, "--root", self.root], env=self.env,
+                                capture_output=True, check=True, timeout=15, text=True)
+        self.stats = result.stderr
+        return json.loads(result.stdout)
+
+    def roots(self):
+        return self.cli("list-prepared")["roots"]
+
+    def restart(self):
+        receipt, = self.roots()
+        self.assertTrue(receipt["selectable"])
+        self.assertTrue(self.cli("search", "price", "--mode", "declarations")["hits"])
+        self.assertIn("parsed=0 reused=4", self.stats)
+        refs = self.cli("find-references", "price.ts", "price")
+        self.assertEqual([r["site"]["path"] for r in refs["references"]], ["cart.ts"])
+        if os.name == "posix":
+            self.assertRegex(self.stats, r"shared_hits=[1-9]")
+        self.assertEqual(self.roots(), [receipt])
+        (self.root / "cart.ts").write_text("import {other} from './other'; other();")
+        self.assertEqual(self.cli("find-references", "price.ts", "price")["references"], [])
+        self.assertEqual(self.cli("prepare-index")["written"], 1)
+
+    def test_cli_first_retrieval_registers_checkout(self):
+        self.assertTrue(self.cli("search", "price")["hits"])
+        self.assertTrue(self.cli("search", "price")["hits"])
+        self.assertIn("scanned=0 reused=4", self.stats)
+        self.restart()
+
+    def test_mcp_first_retrieval_without_search_batch(self):
+        with Stdio(self.binary, self.root, self.env) as server:
+            server.result("find_declaration", dict(path="price.ts", name="price"))
+        self.restart()
+
+    def test_partial_cooldown_and_expiry(self):
+        large = self.root / "large.ts"
+        large.write_bytes(b"x" * (512 * 1024 + 1))
+        self.cli("search", "price")
+        receipt, = self.roots()
+        self.assertEqual(receipt["status"], "partial")
+        large.unlink()
+        self.cli("search", "price")
+        self.assertEqual(self.roots(), [receipt])
+        with closing(sqlite3.connect(self.cache / "inventory-v1.sqlite3")) as inventory:
+            inventory.execute("UPDATE relationship_receipts SET prepared_at=0")
+            inventory.commit()
+        self.cli("search", "price")
+        self.assertEqual(self.roots()[0]["status"], "complete")
+
+    def test_protocol_errors_and_bypass_do_not_prepare(self):
+        with Stdio(self.binary, self.root, self.env) as server:
+            server.process.stdin.write(json.dumps(dict(jsonrpc="2.0", id=2, method="tools/list")) + "\n")
+            server.process.stdin.flush()
+            self.assertIn("tools", json.loads(server.process.stdout.readline())["result"])
+            with self.assertRaises(ValueError) as error:
+                server.result("search_code", dict(query="price", mode="occurrences", path="price.ts", limit=11))
+            self.assertIn("retry search_code with limit=10", str(error.exception))
+        self.assertEqual(self.roots(), [])
+        self.env["ASTROGRAPH_NO_CACHE"] = "1"
+        self.assertTrue(self.cli("search", "price")["hits"])
+        self.assertFalse(self.cache.exists())
+
+    def test_storage_retry_reset_and_replacement(self):
+        self.cache.write_text("unavailable")
+        self.assertTrue(self.cli("search", "price")["hits"])
+        self.assertEqual(self.cache.read_text(), "unavailable")
+        self.cache.unlink()
+        self.assertTrue(self.cli("search", "price")["hits"])
+        self.assertEqual(self.cli("reset-index")["status"], "reset")
+        self.assertIsNone(self.roots()[0]["relationships"])
+        self.cli("search", "price")
+        self.assertIsNotNone(self.roots()[0]["relationships"])
+        self.root.rename(self.root.with_name("old"))
+        self.root.mkdir()
+        self.assertFalse(self.roots()[0]["selectable"])
+        self.write_fixture()
+        self.cli("search", "price")
+        self.assertTrue(self.roots()[0]["selectable"])
+
+    @unittest.skipUnless(os.name == "posix", "uses POSIX advisory locking")
+    def test_busy_writer_yields_and_retries(self):
+        import fcntl
+        self.cache.mkdir(mode=0o700)
+        with (self.cache / "prepare.lock").open("w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            # Exclude process startup. A blocking explicit writer waits three seconds.
+            with Stdio(self.binary, self.root, self.env) as server:
+                start = time.monotonic()
+                reply = server.result("search_code", dict(query="price"))
+                self.assertTrue(reply["structuredContent"]["hits"])
+            self.assertLess(time.monotonic() - start, 2)
+            self.assertTrue(self.cli("search", "price")["hits"])
+            self.assertEqual(self.roots(), [])
+        self.cli("search", "price")
+        self.assertTrue(self.roots()[0]["selectable"])
+
+    def test_default_guidance_keeps_fitting_evidence(self):
+        args = dict(query="absent", include="price.ts", max_result_bytes=4000)
+        with Stdio(self.binary, self.root, self.env) as server:
+            miss = server.result("search_code", args)["structuredContent"]
+            self.assertEqual(self.cli("search", "absent", "--include", "price.ts", "--max-result-bytes", "4000"),
+                             server.result("search_code", dict(args, mode="lexical"))["structuredContent"])
+            long_miss = self.cli("search", "å" * 300, "--include", "price.ts", "--max-result-bytes", "320")
+            self.assertNotIn("continuations", long_miss)
+            action, = miss["continuations"]
+            self.assertNotIn("include", action["call"]["arguments"])
+            (self.root / "panel.tsx").write_text("export function Panel(){return <button>Switch</button>}")
+            full = server.result("search_code", dict(query="Switch"))
+            guidance = full["structuredContent"].pop("continuations")
+            self.assertEqual(guidance[0]["call"]["arguments"]["path"], "panel.tsx")
+            size = len(json.dumps(full, separators=(",", ":")).encode())
+            tight = server.result("search_code", dict(query="Switch", max_result_bytes=size))
+            self.assertEqual(tight, full)
+
+
 class DirectCliTests(unittest.TestCase):
     def test_public_retrieval_arguments(self):
         verify_native_cli(Path(sys.argv[1]).resolve())
@@ -3083,12 +3217,11 @@ class WorktreeSearchTests(unittest.TestCase):
                     self.assertEqual(miss["structuredContent"]["match_count"], 0)
                     if budget == 4000:
                         self.assertIn("omit include", json.dumps(miss))
-                        if control:
-                            action, = miss["structuredContent"]["continuations"]
-                            self.assertEqual(action["call"]["arguments"]["query"], "Absent")
-                            self.assertEqual(action["call"]["arguments"]["limit"], 3)
-                            self.assertEqual(action["call"]["arguments"]["max_result_bytes"], budget)
-                            self.assertNotIn("include", action["call"]["arguments"])
+                        action, = miss["structuredContent"]["continuations"]
+                        self.assertEqual(action["call"]["arguments"]["query"], "Absent")
+                        self.assertEqual(action["call"]["arguments"]["limit"], 3)
+                        self.assertEqual(action["call"]["arguments"]["max_result_bytes"], budget)
+                        self.assertNotIn("include", action["call"]["arguments"])
             broken.write_text("class Broken { void RepairMe( { }")
 
     def test_declaration_limits_and_read_denial(self):
@@ -4567,6 +4700,7 @@ from test_verified_call_path import VerifiedCallPathTests
 from test_verified_call_impact import VerifiedCallImpactTests
 
 if __name__ == "__main__":
+    ZeroConfigTests.binary = Path(sys.argv[1]).resolve()
     RetrievalEvidenceTests.binary = Path(sys.argv[1]).resolve()
     OverloadTests.binary = Path(sys.argv[1]).resolve()
     DottedImportTests.binary = Path(sys.argv[1]).resolve()

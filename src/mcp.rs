@@ -253,10 +253,7 @@ impl Session {
                     None => 5,
                     Some(n) => match n.as_u64() {
                         Some(i @ 1..=10) => i as usize,
-                        Some(11..)
-                            if args["mode"] == "occurrences"
-                                && crate::control_source::enabled() =>
-                        {
+                        Some(11..) if args["mode"] == "occurrences" => {
                             return Err(invalid(
                                 "limit must be an integer from 1 to 10; retry search_code with limit=10 and all other arguments unchanged",
                             ));
@@ -323,43 +320,28 @@ impl Session {
                 };
                 match result {
                     Ok(result) => {
-                        let continuations = if crate::control_source::enabled() {
-                            result
-                                .hits
-                                .iter()
-                                .map(|hit| {
-                                    crate::control_source::actions(
-                                        root,
-                                        hit,
-                                        args["mode"] == "occurrences",
-                                    )
-                                })
-                                .collect()
-                        } else {
-                            Vec::new()
-                        };
-                        let retry = (crate::control_source::enabled()
-                            && response::filtered_complete_miss(&result, include.is_some()))
-                        .then(|| crate::control_source::retry(args));
-                        if crate::control_source::enabled() {
-                            response::continued_search_result(
-                                result,
-                                max_result_bytes,
-                                store,
-                                format,
-                                include.is_some(),
-                                &continuations,
-                                retry.as_ref(),
-                            )
-                        } else {
-                            response::search_result(
-                                result,
-                                max_result_bytes,
-                                store,
-                                format,
-                                include.is_some(),
-                            )
-                        }
+                        let continuations: Vec<_> = result
+                            .hits
+                            .iter()
+                            .map(|hit| {
+                                crate::control_source::actions(
+                                    root,
+                                    hit,
+                                    args["mode"] == "occurrences",
+                                )
+                            })
+                            .collect();
+                        let retry = response::filtered_complete_miss(&result, include.is_some())
+                            .then(|| crate::control_source::retry(args));
+                        response::continued_search_result(
+                            result,
+                            max_result_bytes,
+                            store,
+                            format,
+                            include.is_some(),
+                            &continuations,
+                            retry.as_ref(),
+                        )
                     }
                     Err(e) => response::discovery_error(&e, max_result_bytes),
                 }
@@ -417,9 +399,14 @@ impl ServerHandler for Adapter {
             .session
             .lock()
             .map_err(|_| ErrorData::internal_error("session unavailable", None))?;
+        let pending = crate::prepare_index::Automatic::capture(&self.root);
         let result = session.call(&self.root, &request.name, &args)?;
+        let successful = result["isError"] != true;
         let result = serde_json::from_value(result)
             .map_err(|e| ErrorData::internal_error(e.to_string(), None))?;
+        if successful {
+            session.warmup.automatic = pending;
+        }
         Ok(CallToolResponse::Complete(result))
     }
 }

@@ -13,10 +13,6 @@ use serde_json::{Value, json};
 use std::{ops::Range, path::Path};
 use tree_sitter::Node;
 
-pub(crate) fn enabled() -> bool {
-    std::env::var_os("ASTROGRAPH_CONTROL_SOURCE").is_some_and(|v| v == "1")
-}
-
 fn call(name: &str, arguments: Value) -> Value {
     json!({"name":name,"arguments":arguments})
 }
