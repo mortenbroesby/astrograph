@@ -611,17 +611,15 @@ fn bound_impact(mut value: Value, budget: usize, mcp: bool, unlimited: bool) -> 
     if value["coverage"] == "partial" {
         value["next_step"] = json!(crate::semantic_references::PARTIAL_GUIDANCE);
     }
-    let full = render(&value);
-    if full.to_string().len() <= budget {
-        return full;
+    if crate::response::rendered_len(&value, mcp) <= budget {
+        return render(&value);
     }
 
     if value["coverage"] == "partial" {
         value["next_step"] = json!("Use search --include and inspect bindings.");
         // Shorter guidance can fit without omitting any evidence.
-        let shorter = render(&value);
-        if shorter.to_string().len() <= budget {
-            return shorter;
+        if crate::response::rendered_len(&value, mcp) <= budget {
+            return render(&value);
         }
     } else {
         partial(&mut value, "complete impact routes exceed response budget");
@@ -641,7 +639,7 @@ fn bound_impact(mut value: Value, budget: usize, mcp: bool, unlimited: bool) -> 
         value["anonymous_sites_omitted"] = json!(true);
     }
     value["budget_truncated"] = json!(true);
-    let mut used = render(&value).to_string().len();
+    let mut used = crate::response::rendered_len(&value, mcp);
     if used > budget {
         // Preserve the cause of incomplete analysis independently of output omission.
         let mut compact = json!({
@@ -657,7 +655,7 @@ fn bound_impact(mut value: Value, budget: usize, mcp: bool, unlimited: bool) -> 
             // Keep the cause and an actionable command even at the 320-byte
             // minimum. Only the redundant wording around the cause can shrink.
             compact["next_step"] = json!("search --include");
-            if render(&compact).to_string().len() > budget
+            if crate::response::rendered_len(&compact, mcp) > budget
                 && let Some(cause) = value["reason"]
                     .as_str()
                     .and_then(|r| r.strip_prefix("caller analysis exceeds "))

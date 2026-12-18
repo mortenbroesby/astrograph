@@ -32,10 +32,52 @@ pub(crate) fn test_parse_count(path: &Path) -> usize {
     TEST_PARSE_COUNTS.with(|counts| counts.borrow().get(path).copied().unwrap_or_default())
 }
 
+// Invocation sites arrive in source order. Keep the furthest start and its
+// one-based line. Nested boundaries and earlier imports never move it back.
+pub(crate) struct EndpointLookup<'a> {
+    path: &'a Path,
+    source: &'a str,
+    offset: usize,
+    line: usize,
+}
+
+impl<'a> EndpointLookup<'a> {
+    pub(crate) fn new(path: &'a Path, source: &'a str) -> Self {
+        Self {
+            path,
+            source,
+            offset: 0,
+            line: 1,
+        }
+    }
+
+    fn coordinates(&mut self, span: ByteSpan) -> Value {
+        let start = span.start as usize;
+        let newlines =
+            |from, to| memchr::memchr_iter(b'\n', &self.source.as_bytes()[from..to]).count();
+        let first = if start >= self.offset {
+            self.line += newlines(self.offset, start);
+            self.offset = start;
+            self.line
+        } else if start < self.offset - start {
+            1 + newlines(0, start)
+        } else {
+            self.line - newlines(start, self.offset)
+        };
+        let last = first + newlines(start, span.end as usize);
+        json!({"path":self.path,"start_line":first,"end_line":last,
+            "start_byte":span.start,"end_byte":span.end})
+    }
+
+    pub(crate) fn endpoint(&mut self, span: ByteSpan) -> Value {
+        let mut result = self.coordinates(span);
+        result["excerpt"] = json!(span.source_text(self.source));
+        result
+    }
+}
+
 pub(crate) fn endpoint(path: &Path, source: &str, span: ByteSpan) -> Value {
-    let mut result = coordinates(path, source, span);
-    result["excerpt"] = json!(span.source_text(source));
-    result
+    EndpointLookup::new(path, source).endpoint(span)
 }
 
 pub(crate) fn endpoint_range(
@@ -64,14 +106,6 @@ pub(crate) fn source_identity(root: &Path, path: &Path, source: &str) -> String 
         hash.update(bytes);
     }
     hash.finalize().to_hex().to_string()
-}
-
-fn coordinates(path: &Path, source: &str, span: ByteSpan) -> Value {
-    let newlines = |s: &str| s.bytes().filter(|&b| b == b'\n').count();
-    let first = 1 + newlines(&source[..span.start as usize]);
-    let last = first + newlines(span.source_text(source));
-    json!({"path":path,"start_line":first,"end_line":last,
-        "start_byte":span.start,"end_byte":span.end})
 }
 
 pub(crate) fn target_path(importer: &Path, specifier: &str) -> Option<PathBuf> {
@@ -701,7 +735,7 @@ pub(crate) fn resolve_member(
                 span.end,
                 source_identity(root, destination, target)
             );
-            let mut target = coordinates(destination, target, span);
+            let mut target = EndpointLookup::new(destination, target).coordinates(span);
             if symbol_id.len() <= 1024 {
                 target["symbol_id"] = json!(symbol_id);
             }
@@ -716,6 +750,35 @@ pub(crate) fn resolve_member(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cached_endpoints_preserve_bytes_and_lines() {
+        let source = "é\r\nalpha\nβ\r\nend";
+        let path = std::path::Path::new("first.ts");
+        let mut lookup = super::EndpointLookup::new(path, source);
+        for (start, end, first, last, excerpt) in [
+            (10, 14, 3, 4, "β\r\n"),
+            (9, 10, 2, 3, "\n"),
+            (4, 14, 2, 4, "alpha\nβ\r\n"),
+            (4, 9, 2, 2, "alpha"),
+            (3, 4, 1, 2, "\n"),
+            (14, 17, 4, 4, "end"),
+        ] {
+            let value = lookup.endpoint(super::ByteSpan::new(start, end));
+            assert_eq!(value["path"], "first.ts");
+            assert_eq!(value["start_line"], first);
+            assert_eq!(value["end_line"], last);
+            assert_eq!(value["start_byte"], start);
+            assert_eq!(value["end_byte"], end);
+            assert_eq!(value["excerpt"], excerpt);
+        }
+        let mut other = super::EndpointLookup::new(std::path::Path::new("other.ts"), "ø\nZ");
+        let value = other.endpoint(super::ByteSpan::new(3, 4));
+        assert_eq!(value["path"], "other.ts");
+        assert_eq!(value["start_line"], 2);
+        assert_eq!(value["excerpt"], "Z");
+    }
+
     #[test]
     fn parses_implicit_ambient_exports_in_declaration_files() {
         let source = "export const target: number;";

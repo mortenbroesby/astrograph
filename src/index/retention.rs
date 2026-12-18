@@ -16,7 +16,7 @@ pub(super) fn pin(dir: &Path, create: bool) -> Option<fs::File> {
         use std::os::unix::fs::OpenOptionsExt;
         options
             .mode(0o600)
-            .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
+            .custom_flags(crate::index::NOFOLLOW_NONBLOCK);
     }
     let path = dir.join("private.lock");
     #[cfg(unix)]

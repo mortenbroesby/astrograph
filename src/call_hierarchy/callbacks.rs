@@ -42,6 +42,7 @@ pub(super) fn collect(
         .decoded_name
         .as_deref()
         .unwrap_or_else(|| selected.spelling.source_text(source));
+    let mut lookup: Option<(&Path, local_import::EndpointLookup)> = None;
     for site in &candidates.sites {
         let importer = site.importer.as_ref();
         let file = &files[importer];
@@ -85,15 +86,24 @@ pub(super) fn collect(
             evidence.omitted = true;
             return Ok(evidence);
         }
+        if lookup.as_ref().is_some_and(|(path, _)| *path != importer) {
+            lookup = None;
+        }
+        let (_, lookup) = lookup.get_or_insert_with(|| {
+            (
+                importer,
+                local_import::EndpointLookup::new(importer, &file.source),
+            )
+        });
         let mut row = json!({
-            "call_site": local_import::endpoint(importer, &file.source, site.call),
-            "callback": local_import::endpoint(importer, &file.source, site.boundary),
+            "call_site": lookup.endpoint(site.call),
+            "callback": lookup.endpoint(site.boundary),
         });
         if let Some((package, span)) = package {
             row["package_export"] = package.evidence(span);
         }
         if let Some(((module, span), import)) = forwarded {
-            row["import"] = local_import::endpoint(importer, &file.source, import);
+            row["import"] = lookup.endpoint(import);
             row["reexport"] = local_import::endpoint(module, &files[module.as_ref()].source, *span);
         }
         evidence.rows.push(row);
@@ -118,11 +128,7 @@ pub(super) fn prefix(rows: Vec<Value>, used: &mut usize, limit: usize, mcp: bool
 impl Evidence {
     pub(super) fn add_to_hierarchy(self, value: &mut Value) -> Result<(), &'static str> {
         const LIMIT: usize = 1024 * 1024;
-        let size = |v: &Value| {
-            json!({"content":[{"type":"text","text":v.to_string()}]})
-                .to_string()
-                .len()
-        };
+        let size = |v: &Value| crate::response::rendered_len(v, true);
         value["anonymous_sites"] = json!([]);
         value["anonymous_sites_omitted"] = json!(self.omitted);
         if self.omitted {

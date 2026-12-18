@@ -106,7 +106,7 @@ fn bounded_with_metadata(
     #[cfg(unix)]
     {
         use std::os::unix::fs::OpenOptionsExt;
-        options.custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
+        options.custom_flags(crate::index::NOFOLLOW_NONBLOCK);
     }
     let stream = options
         .open(path)

@@ -49,7 +49,7 @@ dependencies = [
  "globset",
  "heck",
  "ignore",
- "libc",
+ "memchr",
  "proptest",
  "protobuf",
  "rmcp",
