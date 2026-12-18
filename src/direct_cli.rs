@@ -259,8 +259,10 @@ pub(super) fn run(command: &str, args: &[OsString]) -> Result<(), String> {
                     args["max_result_bytes"] = bytes.into();
                 }
                 result["continuations"] = serde_json::json!([crate::control_source::retry(&args)]);
-                if !response::fits(&result, budget) {
-                    result.as_object_mut().unwrap().remove("continuations");
+                if !response::fits(&result, budget)
+                    && let Some(fields) = result.as_object_mut()
+                {
+                    fields.remove("continuations");
                 }
             }
             result

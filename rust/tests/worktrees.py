@@ -180,6 +180,9 @@ class ZeroConfigTests(unittest.TestCase):
             action, = miss["continuations"]
             self.assertNotIn("include", action["call"]["arguments"])
             (self.root / "panel.tsx").write_text("export function Panel(){return <button>Switch</button>}")
+            plain = server.result("search_code", dict(query="Switch"))
+            self.assertNotIn("continuations", plain["structuredContent"])
+            (self.root / "panel.tsx").write_text("export function Panel(){return <button onClick={() => true}>Switch</button>}")
             full = server.result("search_code", dict(query="Switch"))
             guidance = full["structuredContent"].pop("continuations")
             self.assertEqual(guidance[0]["call"]["arguments"]["path"], "panel.tsx")
