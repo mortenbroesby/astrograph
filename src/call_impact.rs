@@ -20,6 +20,23 @@ pub(crate) fn lookup_with_session(
     mcp: bool,
     session: Option<&mut Session>,
 ) -> Result<Value, String> {
+    lookup_with_visit_allowance(
+        root,
+        args,
+        mcp,
+        session,
+        #[cfg(test)]
+        None,
+    )
+}
+
+fn lookup_with_visit_allowance(
+    root: &Path,
+    args: &Value,
+    mcp: bool,
+    session: Option<&mut Session>,
+    #[cfg(test)] visit_allowance: Option<usize>,
+) -> Result<Value, String> {
     let object = args.as_object().ok_or("expected arguments object")?;
     if object.keys().any(|k| {
         ![
@@ -89,10 +106,15 @@ pub(crate) fn lookup_with_session(
     if unlimited {
         query.budget.visits = None;
     }
+    #[cfg(test)]
+    if let Some(visits) = visit_allowance.filter(|_| !unlimited) {
+        query.budget.visits = Some(visits);
+    }
     query.budget.follow_packages = true;
     // Resolve the target before unrelated files can consume the shared budget.
     let mut package_proofs = BTreeMap::new();
     let selected = query.selection(target, ImportMode::Impact)?;
+    let stopped_on_target = query.budget.stopped.is_some();
     if let Some(selected) = selected {
         let index = validated_routes(&mut query, &selected, depth, session);
         value = collect_routes(&query, selected, depth, &index, &mut package_proofs);
@@ -104,6 +126,11 @@ pub(crate) fn lookup_with_session(
     }
     if let Some(reason) = query.budget.stopped {
         partial(&mut value, reason);
+        value["stopped_at"] = json!(if stopped_on_target {
+            "target"
+        } else {
+            "callers"
+        });
     } else if !query.unavailable.is_empty() || unrepresentable > 0 {
         partial(
             &mut value,
@@ -534,22 +561,35 @@ fn bound_impact(mut value: Value, budget: usize, mcp: bool, unlimited: bool) -> 
         return full;
     }
 
+    if value["coverage"] == "partial" {
+        value["next_step"] = json!("Use search --include and inspect bindings.");
+        // Shorter guidance can fit without omitting any evidence.
+        let shorter = render(&value);
+        if shorter.to_string().len() <= budget {
+            return shorter;
+        }
+    } else {
+        partial(&mut value, "complete impact routes exceed response budget");
+        value["next_step"] = json!(crate::semantic_references::BUDGET_GUIDANCE);
+    }
     let rows = std::mem::take(
         value["callers"]
             .as_array_mut()
             .expect("impact callers array"),
     );
-    partial(&mut value, "complete impact routes exceed response budget");
     value["budget_truncated"] = json!(true);
-    value["next_step"] = json!(crate::semantic_references::BUDGET_GUIDANCE);
     let mut used = render(&value).to_string().len();
     if used > budget {
-        // Minimal bounded envelope still explicitly reports omitted routes.
-        return render(
-            &json!({"status":"incomplete", "coverage":"partial", "callers":[], "budget_truncated":true,
-            "reason":"impact routes exceed result budget", "next_step":crate::semantic_references::BUDGET_GUIDANCE,
-            "unlimited_ast_visits":unlimited}),
-        );
+        // Preserve the cause of incomplete analysis independently of output omission.
+        let mut compact = json!({
+            "status":"incomplete", "coverage":"partial", "callers":[],
+            "budget_truncated":true, "unlimited_ast_visits":unlimited,
+            "reason":value["reason"], "next_step":value["next_step"]
+        });
+        if let Some(phase) = value.get("stopped_at") {
+            compact["stopped_at"] = phase.clone();
+        }
+        return render(&compact);
     }
     let mut prefix = Vec::new();
     for row in rows {
@@ -561,4 +601,135 @@ fn bound_impact(mut value: Value, budget: usize, mcp: bool, unlimited: bool) -> 
     }
     value["callers"] = Value::Array(prefix);
     render(&value)
+}
+
+#[cfg(test)]
+mod diagnostics_tests {
+    use super::*;
+
+    #[test]
+    fn interruption_survives_response_omission() {
+        for mcp in [false, true] {
+            let mut value = empty(1);
+            partial(&mut value, "caller analysis exceeds AST visit budget");
+            value["callers"] = json!([{"route": "\\\"".repeat(500)}]);
+            let rendered = bound_impact(value, 320, mcp, false);
+            let decoded = if mcp {
+                serde_json::from_str::<Value>(rendered["content"][0]["text"].as_str().unwrap())
+                    .unwrap()
+            } else {
+                rendered.clone()
+            };
+            assert!(rendered.to_string().len() <= 320);
+            assert!(decoded.to_string().contains("AST visit budget"));
+            assert_eq!(decoded["budget_truncated"], true);
+        }
+    }
+
+    #[test]
+    fn normal_lookup_distinguishes_visit_cutoffs() {
+        let fixture = tempfile::tempdir().unwrap();
+        let canonical = fixture.path().canonicalize().unwrap();
+        let root = canonical.as_path();
+        std::fs::write(
+            root.join("a.ts"),
+            "export function target() {}\nexport function caller() { target() }\nexport function uncalled() {}\n",
+        )
+        .unwrap();
+        std::fs::write(
+            root.join("z.ts"),
+            format!("function noise() {{ {} }}\n", "noise(); ".repeat(60)),
+        )
+        .unwrap();
+        let args = json!({"repo":root.to_str().unwrap(), "symbol_id":"a.ts::target#function", "max_depth":1});
+        for mcp in [false, true] {
+            let decode = |v: Value| {
+                if mcp {
+                    serde_json::from_str::<Value>(v["content"][0]["text"].as_str().unwrap())
+                        .unwrap()
+                } else {
+                    v
+                }
+            };
+            let uncalled_args = json!({"repo":root.to_str().unwrap(), "symbol_id":"a.ts::uncalled#function", "max_depth":1});
+            let uncalled = decode(
+                lookup_with_visit_allowance(root, &uncalled_args, mcp, None, Some(100_000))
+                    .unwrap(),
+            );
+            assert_eq!(uncalled["status"], "complete");
+            assert_eq!(uncalled["coverage"], "supported_subset");
+            assert_eq!(uncalled["callers"], json!([]));
+            let complete =
+                decode(lookup_with_visit_allowance(root, &args, mcp, None, Some(100_000)).unwrap());
+            assert_eq!(complete["callers"][0]["caller_id"], "a.ts::caller#function");
+            assert_eq!(complete["status"], "complete");
+            let hop = &complete["callers"][0]["path"][0];
+            assert_eq!(hop["source_id"], "a.ts::caller#function");
+            assert_eq!(hop["destination_id"], args["symbol_id"]);
+            assert_eq!(
+                hop["call_site"],
+                json!({
+                    "path":"a.ts","start_byte":55,"end_byte":63,"start_line":2,
+                    "end_line":2,"excerpt":"target()"
+                })
+            );
+            let mut empty = false;
+            let mut retained = None;
+            for visits in 1..1000 {
+                let value = decode(
+                    lookup_with_visit_allowance(root, &args, mcp, None, Some(visits)).unwrap(),
+                );
+                if value["reason"]
+                    .as_str()
+                    .is_some_and(|r| r.contains("AST visit budget"))
+                {
+                    assert_eq!(value["status"], "incomplete");
+                    assert_eq!(value["coverage"], "partial");
+                    assert!(value["next_step"].as_str().unwrap().contains("--include"));
+                    if value["callers"] == json!([]) {
+                        assert_eq!(value["stopped_at"], "target");
+                        empty = true;
+                    }
+                    if value["callers"] == complete["callers"] {
+                        assert_eq!(value["stopped_at"], "callers");
+                        retained = Some(value);
+                    }
+                }
+                if empty && retained.is_some() {
+                    break;
+                }
+            }
+            assert!(
+                empty && retained.is_some(),
+                "empty={empty}, retained={retained:?}"
+            );
+            for source in [complete.clone(), retained.unwrap()] {
+                let mut first_fit = None;
+                for budget in 320..=source.to_string().len() * 3 {
+                    let rendered = bound_impact(source.clone(), budget, mcp, false);
+                    assert!(rendered.to_string().len() <= budget);
+                    let value = decode(rendered);
+                    assert!(
+                        value["callers"] == json!([]) || value["callers"] == complete["callers"]
+                    );
+                    assert_eq!(value["stopped_at"], source["stopped_at"]);
+                    if source["coverage"] == "partial" {
+                        assert!(
+                            value["reason"]
+                                .as_str()
+                                .unwrap()
+                                .contains("AST visit budget")
+                        );
+                    }
+                    if value["callers"] == complete["callers"] {
+                        assert!(value.get("budget_truncated").is_none());
+                        first_fit = Some(budget);
+                        break;
+                    }
+                    assert_eq!(value["budget_truncated"], true);
+                }
+                assert!(first_fit.is_some());
+            }
+        }
+    }
 }
