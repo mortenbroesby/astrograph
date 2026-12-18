@@ -225,7 +225,8 @@ fn shared_cache_reuses_source_without_registerable_git_metadata()
 fn lists_a_prepared_checkout_after_a_fresh_process() -> Result<(), Box<dyn std::error::Error>> {
     let fixture = tempfile::tempdir()?;
     let tmp = fixture.path();
-    let root = tmp.join("repo");
+    // Keep the serialized root large enough to exceed the 320-byte result budget, even under /tmp.
+    let root = tmp.join("checkout-long-enough-to-exceed-the-small-result-budget");
     let cache = tmp.join("cache");
     fs::create_dir_all(&root)?;
     fs::create_dir(&cache)?;
