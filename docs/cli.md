@@ -265,7 +265,13 @@ MCP `find_call_impact` takes `repo`, `symbol_id`, optional `max_depth` (1–2,
 default 2), and optional `max_result_bytes` (minimum 320, default 16384, hard
 maximum 1 MiB). Both adapters share the live hierarchy analyzer and snapshots.
 
-If the result reports AST visit exhaustion, retry with
+An empty caller list with `incomplete` status cannot establish absence.
+When analysis stops early, `stopped_at` identifies inspection of the selected
+file (`target`) or discovery of its callers (`callers`). Check the retained
+routes, then search likely directories with `search --include` and inspect
+the bindings. Depth one still requires caller discovery.
+
+For an explicit one-off retry after AST visit exhaustion, use
 `astrograph find-call-impact 'src/pay.ts::charge#function' --unlimited-ast-visits`
 or set MCP `unlimited_ast_visits` to `true`. This removes the four million visit
 cap for one request and can increase CPU time. Omission or `false` keeps the
@@ -288,8 +294,9 @@ bounded search reports `supported_subset`, including an empty caller list.
 Shared analysis bounds apply once per request. Source evidence is limited to
 256 KiB across routes. Analysis limits retain verified routes from the available
 snapshots. Response limits omit whole routes from the end and set
-`budget_truncated`. Concurrent source changes discard all routes and require a
-retry. Open evidence with `read-source` or MCP `read_source`.
+`budget_truncated`. An interrupted analysis retains its `reason` even when
+output is also omitted. Concurrent source changes discard all routes and
+require a retry. Open evidence with `read-source` or MCP `read_source`.
 
 ### File and directory outlines
 

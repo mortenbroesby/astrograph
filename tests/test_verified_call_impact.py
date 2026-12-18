@@ -173,6 +173,17 @@ class VerifiedCallImpactTests(unittest.TestCase):
             self.assertEqual(value['coverage'], 'partial')
             self.assertIn('importer configuration budget', value['reason'])
             self.assertIn('--include', value['next_step'])
+            self.assertEqual(value['stopped_at'], 'callers')
+            wire = server.result('find_call_impact', dict(
+                repo=str(self.left), symbol_id='hook.ts::hook#function', max_result_bytes=320))
+            self.assertLessEqual(encoded(wire), 320)
+            compact = json.loads(wire['content'][0]['text'])
+            self.assertEqual(compact, self.cli(self.left, 'hook.ts::hook#function', max_result_bytes=320))
+            self.assertEqual(compact['reason'], value['reason'])
+            self.assertEqual(compact['stopped_at'], 'callers')
+            self.assertTrue(compact['budget_truncated'])
+            self.assertEqual(compact['callers'], [])
+            self.assertIn('--include', compact['next_step'])
 
     def cli(self, root, target, **options):
         command = [self.binary, 'find-call-impact', target, '--root', root]
@@ -363,6 +374,7 @@ class VerifiedCallImpactTests(unittest.TestCase):
                     if len(value['callers']) < 2:
                         self.assertEqual(value['coverage'], 'partial')
                         self.assertTrue(value['budget_truncated'])
+                        self.assertNotIn('stopped_at', value)
                         self.assertIn('--include', value['next_step'])
                         self.assertIn('inspect', value['next_step'].lower())
                         self.assertIn('max_result_bytes', value['next_step'])
