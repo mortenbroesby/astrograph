@@ -751,6 +751,10 @@
       "openspec/changes/explain-incomplete-call-impact/design.md",
       "openspec/changes/explain-incomplete-call-impact/tasks.md"
     ],
+    "merged_replay": {
+      "checklist": "openspec/changes/explain-incomplete-call-impact/tasks.md",
+      "section": "merged-replay"
+    },
     "write_roots": [
       "src/call_impact.rs",
       "src/call_impact/diagnostics.rs",
