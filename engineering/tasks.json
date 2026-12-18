@@ -817,5 +817,65 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 3600
+  },
+  {
+    "id": "verify-hierarchy-lookup-stages",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Complete PR #936 on current main. Preserve the two-file hierarchy refactor from 0b9f66aab9cf4d675fc87686f631f9fa76d10db3 and make the predecessor and candidate live-edit comparison independently reproducible in hosted CI. Reuse the reviewed implementation and preserve the original PR.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Verified calls and semantic references under #886",
+      "observed_gap": "Local provenance and the running-session edit were not independently reproducible for every review of #936. Its exhausted recovery cannot incorporate the new main.",
+      "developer_benefit": "Keep direct, outgoing and reference evidence reviewable and reject an edited ambiguous declaration in a running MCP session.",
+      "priority": "Owner-requested integration of #936."
+    },
+    "acceptance": [
+      {
+        "id": "structure",
+        "criterion": "Make lookup_mode_with_budget a short coordinator. Parse once into a typed request with an explicit mode, scan once into owned results, resolve one borrowed target, dispatch to distinct caller, callee and reference builders. Keep the shared scan independent of JSON output and the builders independent of discovery. Avoid cloning source maps or reparsing to cross stages. Keep existing API, tests and dependencies."
+      },
+      {
+        "id": "scope",
+        "criterion": "Preserve validation order and messages, exact digest selections only for callees, target-first traversal, forwarding prepass and shared budget accounting, cache lifetime, stopped and skipped coverage, ambiguous target rejection, freshness checks and all byte limits. Keep direct, package, forwarded and anonymous evidence and deterministic order unchanged."
+      },
+      {
+        "id": "parity",
+        "criterion": "Add test_hierarchy_live_edit_parity to tests/test_call_hierarchy.py. On the same public synthetic fixture, assert the sole MCP caller, exact CLI direct-callees and find-references evidence and successful CLI exits, then append a nested duplicate and assert the identical ambiguity error using the same running MCP client. The test must pass unchanged in controller-matched hosted verify logs for a test-only ancestor on the integration base and the refactored candidate. Keep cargo test --locked and the full hosted product gate green. No new public fields."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "structure": "candidate",
+        "scope": "candidate",
+        "parity": "candidate"
+      },
+      "action": {
+        "step": "Inspect the two controller-matched verify job logs and their commits. The baseline adds only the regression to the integration base. The final candidate retains that test unchanged and applies the reviewed Rust refactor. Both jobs run engineering/gate.py on their own clean checkout. Check the named test result and the exact candidate rust job for cargo test --locked. The coordinator stages the test-only commit and hosted run before applying the existing refactor and submitting the candidate.",
+        "expected": "Both verify logs show the same named test passing with the fixture a.ts exporting work and b.ts importing work inside run. Preserve one caller, one call, one reference and exact current evidence. Compare observed baseline and final JSON and exit statuses locally as supplemental evidence."
+      },
+      "counterexample": {
+        "step": "Inspect the test and both hosted logs for the repeated get_call_hierarchy request after appending function outer() { function work() {} } to a.ts, without replacing the MCP client. Review the existing ambiguity, forwarding, byte and excessive site controls.",
+        "expected": "Both versions return selected function is absent or ambiguous after the edit. The hosted logs and the unchanged assertions are the required proof of the writable live edit. No writable local verifier replay is required."
+      }
+    },
+    "specs": [
+      "openspec/specs/semantic-references/spec.md",
+      "openspec/specs/verified-call-path/spec.md",
+      "openspec/specs/verified-call-impact/spec.md"
+    ],
+    "write_roots": [
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/results.rs",
+      "tests/test_call_hierarchy.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800,
+    "supersedes": {
+      "task": "separate-hierarchy-lookup-stages",
+      "claim": "967778b070bf477f8b4d439507910287",
+      "candidate": "0b9f66aab9cf4d675fc87686f631f9fa76d10db3",
+      "pr": 936
+    }
   }
 ]
