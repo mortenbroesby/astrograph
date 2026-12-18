@@ -122,12 +122,20 @@ fn bound(mut value: Value, budget: usize, mcp: bool, js_ts: bool) -> Value {
     // When the selected declaration or metadata cannot fit, keep the explicit
     // partial result. Do not retain coordinates with a shortened excerpt.
     if render(&value).to_string().len() > budget {
+        let scan_reason = value["coverage_reason"].take();
+        let omitted = value["diagnostic_paths_omitted"] == true;
         value = json!({"status":"resolved", "coverage":"partial", "references":[],
             "reference_count":0, "references_omitted":true, "budget_truncated":true,
             "reason":"reference evidence exceeds result budget; retry with a larger max_result_bytes"});
         if js_ts {
-            value["reason"] = json!("result budget exceeded");
-            value["next_step"] = json!(BUDGET_GUIDANCE);
+            value["reason"] = scan_reason;
+            value["next_step"] = json!("Raise max_result_bytes or inspect search --include");
+            if crate::response::rendered_len(&value, mcp) > budget {
+                value["next_step"] = json!("search --include");
+            }
+            if omitted {
+                call_hierarchy::coverage::mark_compact_omission(&mut value, budget, mcp);
+            }
         }
     }
     let mut prefix = Vec::new();

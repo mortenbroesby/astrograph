@@ -674,6 +674,9 @@ fn bound_impact(mut value: Value, budget: usize, mcp: bool, unlimited: bool) -> 
                 compact["reason"] = json!(cause);
             }
         }
+        if value["diagnostic_paths_omitted"] == true {
+            coverage::mark_compact_omission(&mut compact, budget, mcp);
+        }
         return render(&compact);
     }
     value["callers"] = Value::Array(callbacks::prefix(rows, &mut used, budget, mcp));

@@ -39,6 +39,9 @@ class CallerCoverageTests(unittest.TestCase):
     def query(self, method, *cli, **args):
         reply = self.client.call(method, repo=str(self.root), **args)
         self.assertIn('result', reply)
+        if 'max_result_bytes' in args:
+            size = len(json.dumps(reply['result'], separators=(',', ':'), ensure_ascii=False).encode())
+            self.assertLessEqual(size, args['max_result_bytes'])
         value = json.loads(reply['result']['content'][0]['text'])
         if cli:
             command = [self.binary, method.replace('_', '-'), *cli, '--root', self.root]
@@ -63,6 +66,10 @@ class CallerCoverageTests(unittest.TestCase):
         for index in range(2000):
             (self.root / f'noise{index:04}.ts').write_text('export {}\n')
         self.partial(self.results(), '2000')
+        compact = self.query('find_references', TARGET, 'price', '--max-result-bytes', '320',
+                             symbol_id=SYMBOL, max_result_bytes=320)
+        self.partial([compact], '2000')
+        self.assertTrue(compact['budget_truncated'])
         for path in self.root.glob('noise*.ts'):
             path.unlink()
         for index in range(33):
@@ -139,3 +146,6 @@ class CallerCoverageTests(unittest.TestCase):
             self.assertTrue(value['diagnostic_paths_omitted'])
             self.assertEqual(len(value[key]), 1)
             self.assertEqual(value['skipped_files'], [])
+            compact = self.query(method, symbol_id=SYMBOL, max_result_bytes=320)
+            self.assertTrue(compact['budget_truncated'])
+            self.assertTrue(compact['diagnostic_paths_omitted'])

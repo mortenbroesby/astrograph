@@ -35,3 +35,20 @@ pub(crate) fn omit_examples(value: &mut Value) {
         }
     }
 }
+
+// Compact results already carry budget_truncated. Keep the more specific
+// marker whenever it fits alongside the original cause and required fields.
+pub(crate) fn mark_compact_omission(value: &mut Value, budget: usize, mcp: bool) {
+    value["diagnostic_paths_omitted"] = json!(true);
+    if crate::response::rendered_len(value, mcp) > budget {
+        let original = value["next_step"].take();
+        value["next_step"] = json!("search --include");
+        if crate::response::rendered_len(value, mcp) > budget {
+            value
+                .as_object_mut()
+                .unwrap()
+                .remove("diagnostic_paths_omitted");
+            value["next_step"] = original;
+        }
+    }
+}
