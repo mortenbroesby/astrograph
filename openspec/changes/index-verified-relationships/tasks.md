@@ -113,12 +113,14 @@ This covers declaration preparation. The [mixed reader comparison](../../../benc
 
 ## 5. Show invocation sites inside callbacks
 
-- [ ] 5.1 Add anonymous boundary and optional lexical context to typed site evidence. Check argument, JSX, object property, nested callback, shadowing, value-only and alias cases. Verify no invented named edge or impact route.
-- [ ] 5.2 Verify all fourteen invocation sites on Frontend Lab, including the six test uses. Preserve the three independently confirmed direct named sites. Verify CLI and MCP where available, exact response bounds and explicit omissions.
+- [x] 5.1 Add anonymous boundary and optional lexical context to typed site evidence. Check argument, JSX, object property, nested callback, shadowing, value-only and alias cases. Verify no invented named edge or impact route.
+- [x] 5.2 Verify all fourteen invocation sites on Frontend Lab, including the six test uses. Preserve the three independently confirmed direct named sites. Verify CLI and MCP where available, exact response bounds and explicit omissions.
 
 ## Callback replay
 
-- [ ] 5.3 The [#918 delivery owner](https://github.com/mortenbroesby/astrograph/issues/918) builds the integrated squash with `cargo build --release --locked` and runs `ASTROGRAPH_FRONTEND_LAB_REPO="$LAB" python3 -B rust/tests/worktrees.py target/release/astrograph -v SemanticReferencesTests.test_frontend_lab_workspace_references_live_and_prepared`. Set `LAB` to a local repository containing the [pinned public commit](../../../benchmarks/frontend-lab/README.md). Require all [fourteen exact invocation sites](../../../comparisons/jcodemunch/frontend-lab.md#five-questions) live and prepared, including six test uses. Only navigate, createDemo and Selection supply direct named calls. Verify the eleven anonymous sites separately in MCP incoming hierarchy and CLI/MCP depth-one impact. Record results and remaining partial coverage on #918.
+- [x] 5.3 The [#918 delivery owner](https://github.com/mortenbroesby/astrograph/issues/918) builds the integrated squash with `cargo build --release --locked` and runs `ASTROGRAPH_FRONTEND_LAB_REPO="$LAB" python3 -B rust/tests/worktrees.py target/release/astrograph -v SemanticReferencesTests.test_frontend_lab_workspace_references_live_and_prepared`. Set `LAB` to a local repository containing the [pinned public commit](../../../benchmarks/frontend-lab/README.md). Require all [fourteen exact invocation sites](../../../comparisons/jcodemunch/frontend-lab.md#five-questions) live and prepared, including six test uses. Only navigate, createDemo and Selection supply direct named calls. Verify the eleven anonymous sites separately in MCP incoming hierarchy and CLI/MCP depth-one impact. Record results and remaining partial coverage on #918.
+
+[The merged #933 replay](https://github.com/mortenbroesby/astrograph/issues/918#issuecomment-7840013406) at `dcf3f676` recovered eleven anonymous sites and the three direct named calls across incoming MCP hierarchy and CLI/MCP depth-one impact, live and prepared. All fourteen invocation locations matched, including six test uses. Impact coverage remained partial on all five queries. Callback boundaries supply source context only. The merged pressure replay also preserved the visit cutoff, recovery and 2,001-file controls.
 
 ## 6. Decide whether to retain the refactor
 
