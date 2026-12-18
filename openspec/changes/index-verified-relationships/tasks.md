@@ -106,8 +106,10 @@ This covers declaration preparation. The [mixed reader comparison](../../../benc
 
 ## 4. Resolve the real workspace
 
-- [ ] 4.1 Verify literal .ts and .tsx exports in source-only and installed workspaces. Reject competing packages, unsupported conditions, unsafe links, ambiguous paths and stale configuration through retarget and restart tests.
-- [ ] 4.2 Share workspace proof across references, incoming and outgoing calls and impact. Recover both missing focusKey identifiers and all fourteen use lines with zero unrelated references. Keep calls inside anonymous callbacks separate from named edges.
+- [x] 4.1 Verify literal .ts and .tsx exports in source-only and installed workspaces. Reject competing packages, unsupported conditions, unsafe links, ambiguous paths and stale configuration through retarget and restart tests.
+- [x] 4.2 Share workspace proof across references, incoming and outgoing calls and impact. Recover both missing focusKey identifiers and all fourteen use lines with zero unrelated references. Keep calls inside anonymous callbacks separate from named edges.
+
+[The merged #911 replay](https://github.com/mortenbroesby/astrograph/issues/899#issuecomment-7825519264) recovered both Canvas TV uses of `focusKey`. All five Frontend Lab queries together returned 14/14 expected references live and after preparation, with no extras. Coverage remained partial. Anonymous invocations do not establish named caller edges.
 
 ## 5. Show invocation sites inside callbacks
 
