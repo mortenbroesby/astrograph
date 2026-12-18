@@ -117,7 +117,37 @@ fn lookup_with_visit_allowance(
     let stopped_on_target = query.budget.stopped.is_some();
     if let Some(selected) = selected {
         let index = validated_routes(&mut query, &selected, depth, session);
-        value = collect_routes(&query, selected, depth, &index, &mut package_proofs);
+        let mut source_bytes = 0;
+        value = routes_with_size(
+            &query,
+            selected.clone(),
+            depth,
+            &index,
+            &mut package_proofs,
+            &mut source_bytes,
+        );
+        let function = query.files[&selected.path]
+            .functions
+            .iter()
+            .find(|f| f.span.start == selected.start && f.span.end == selected.end)
+            .expect("selected function");
+        let sites = callbacks::collect(
+            root,
+            &query.files,
+            &selected.path,
+            function,
+            &mut query.budget,
+            0,
+            source_bytes,
+        )?;
+        if sites.omitted && value["coverage"] != "partial" {
+            partial(
+                &mut value,
+                "some callback evidence is unavailable or exceeds source limits",
+            );
+        }
+        value["anonymous_sites"] = Value::Array(sites.rows);
+        value["anonymous_sites_omitted"] = json!(sites.omitted);
     } else {
         partial(
             &mut value,
@@ -428,15 +458,29 @@ fn validated_routes(
     index
 }
 
-fn collect_routes<'a>(
-    query: &'a Query<'_>,
+fn collect_routes(
+    query: &Query<'_>,
     selected: Key,
     depth: usize,
     index: &ReverseIndex,
     package_proofs: &mut BTreeMap<
         *const local_import::PackageTarget,
-        &'a local_import::PackageTarget,
+        Rc<local_import::PackageTarget>,
     >,
+) -> Value {
+    routes_with_size(query, selected, depth, index, package_proofs, &mut 0)
+}
+
+fn routes_with_size(
+    query: &Query<'_>,
+    selected: Key,
+    depth: usize,
+    index: &ReverseIndex,
+    package_proofs: &mut BTreeMap<
+        *const local_import::PackageTarget,
+        Rc<local_import::PackageTarget>,
+    >,
+    source_bytes: &mut usize,
 ) -> Value {
     let mut value = empty(depth);
     let unresolved = index.unresolved;
@@ -445,8 +489,8 @@ fn collect_routes<'a>(
         partial(&mut value, "unsupported or unavailable call relationships");
     }
     value["unresolved_relationships"] = json!(unresolved);
-    let mut source_bytes = (selected.end - selected.start) as usize;
-    if source_bytes > 256 * 1024 {
+    *source_bytes = (selected.end - selected.start) as usize;
+    if *source_bytes > 256 * 1024 {
         partial(&mut value, "impact source evidence exceeds 256 KiB");
         return value;
     }
@@ -486,7 +530,7 @@ fn collect_routes<'a>(
                 let package = file.edges[edge_index]
                     .target
                     .as_ref()
-                    .and_then(|target| target.package.as_deref());
+                    .and_then(|target| target.package.as_ref());
                 route_bytes += (source.end - source.start) as usize
                     + (destination.end - destination.start) as usize
                     + call.size() as usize;
@@ -500,7 +544,7 @@ fn collect_routes<'a>(
                 if let Some((_, span, import)) = forwarded {
                     route_bytes += span.size() as usize + import.size() as usize;
                 }
-                if source_bytes + route_bytes > 256 * 1024 {
+                if *source_bytes + route_bytes > 256 * 1024 {
                     partial(&mut value, "impact source evidence exceeds 256 KiB");
                     value["callers"] = json!(routes);
                     return value;
@@ -514,13 +558,13 @@ fn collect_routes<'a>(
                         local_import::endpoint(module, &query.files[module.as_ref()].source, span);
                 }
                 if let Some(package) = package {
-                    package_proofs.insert(std::ptr::from_ref(package), package);
+                    package_proofs.insert(Rc::as_ptr(package), Rc::clone(package));
                     hop["package_export"] = package.evidence(package.export_span);
                 }
                 route.push(hop);
                 cursor = parent;
             }
-            source_bytes += route_bytes;
+            *source_bytes += route_bytes;
             routes.push(
                 json!({"caller_id":query.id(&nodes[next].key), "status":"verified",
                 "hop_count":route.len(), "path":route}),
@@ -543,7 +587,7 @@ fn bound_impact(mut value: Value, budget: usize, mcp: bool, unlimited: bool) -> 
         format!(
             "Shared hierarchy bounds: 512 KiB per file, 2000 eligible files, 16 MiB source, {visits}, 16384 candidate edges, 1 MiB labels, 16 importer config directories, 32768 import directory entries, 64 workspace export lookups"
         ),
-        "256 KiB combined route source evidence; default 16384 serialized bytes, hard maximum 1 MiB including MCP escaping; limits omit whole routes",
+        "256 KiB combined route and callback evidence; default 16384 serialized bytes, hard maximum 1 MiB including MCP escaping; limits omit whole routes or anonymous sites",
         "Exact live snapshots reused per request and rechecked before publication; unsupported or unavailable relationships make coverage partial",
     ]);
     let render = |v: &Value| {
@@ -577,6 +621,14 @@ fn bound_impact(mut value: Value, budget: usize, mcp: bool, unlimited: bool) -> 
             .as_array_mut()
             .expect("impact callers array"),
     );
+    let sites = value
+        .get_mut("anonymous_sites")
+        .and_then(Value::as_array_mut)
+        .map(std::mem::take)
+        .unwrap_or_default();
+    if !sites.is_empty() {
+        value["anonymous_sites_omitted"] = json!(true);
+    }
     value["budget_truncated"] = json!(true);
     let mut used = render(&value).to_string().len();
     if used > budget {
@@ -589,17 +641,19 @@ fn bound_impact(mut value: Value, budget: usize, mcp: bool, unlimited: bool) -> 
         if let Some(phase) = value.get("stopped_at") {
             compact["stopped_at"] = phase.clone();
         }
+        if value["anonymous_sites_omitted"] == true {
+            compact["anonymous_sites_omitted"] = json!(true);
+            compact["next_step"] = json!("Inspect with search --include.");
+            if render(&compact).to_string().len() > budget {
+                compact["next_step"] = json!("Inspect.");
+            }
+        }
         return render(&compact);
     }
-    let mut prefix = Vec::new();
-    for row in rows {
-        used += crate::response::outline_row_bytes(&row, mcp) + usize::from(!prefix.is_empty());
-        if used > budget {
-            break;
-        }
-        prefix.push(row);
+    value["callers"] = Value::Array(callbacks::prefix(rows, &mut used, budget, mcp));
+    if !sites.is_empty() {
+        value["anonymous_sites"] = Value::Array(callbacks::prefix(sites, &mut used, budget, mcp));
     }
-    value["callers"] = Value::Array(prefix);
     render(&value)
 }
 
@@ -623,6 +677,23 @@ mod diagnostics_tests {
             assert!(rendered.to_string().len() <= 320);
             assert!(decoded.to_string().contains("AST visit budget"));
             assert_eq!(decoded["budget_truncated"], true);
+        }
+    }
+
+    #[test]
+    fn compact_callback_omission_preserves_stopped_phase() {
+        for reason in [CONFIG_LIMIT, "caller analysis exceeds AST visit budget"] {
+            let mut value = empty(1);
+            partial(&mut value, reason);
+            value["stopped_at"] = json!("callers");
+            value["anonymous_sites"] = json!([{"callback":"x".repeat(500)}]);
+            let rendered = bound_impact(value, 320, true, false);
+            assert!(rendered.to_string().len() <= 320);
+            let decoded: Value =
+                serde_json::from_str(rendered["content"][0]["text"].as_str().unwrap()).unwrap();
+            assert_eq!(decoded["reason"], reason);
+            assert_eq!(decoded["stopped_at"], "callers");
+            assert_eq!(decoded["anonymous_sites_omitted"], true);
         }
     }
 

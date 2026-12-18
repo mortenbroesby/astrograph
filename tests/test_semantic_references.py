@@ -26,6 +26,22 @@ class SemanticReferencesTests(unittest.TestCase):
     setUpClass = classmethod(outline.FileOutlineTests.setUpClass.__func__)
     setUp = outline.FileOutlineTests.setUp
     # Reuse only linked-checkout setup, not the outline test cases.
+    def test_anonymous_invocation_is_not_a_named_caller(self):
+        root = self.left
+        (root / 'target.ts').write_text('export function chosen() {}\n')
+        (root / 'use.ts').write_text(
+            "import { chosen } from './target'\n"
+            'export function outer() { chosen(); schedule(() => chosen(1)) }\n')
+        with Stdio(self.binary, root) as server:
+            result = server.call('get_call_hierarchy', dict(
+                repo=str(root), symbol_id='target.ts::chosen#function'))
+        self.assertEqual([row['id'] for row in result['callers']],
+                         ['use.ts::outer#function'])
+        self.assertEqual(len(result['callers'][0]['call_sites']), 1)
+        site, = result['anonymous_sites']
+        check_endpoint(site['call_site'], root, 'use.ts', b'chosen(1)')
+        check_endpoint(site['callback'], root, 'use.ts', b'() => chosen(1)')
+
     def cli_refs(self, path='target.ts', name='chosen', root=None, **args):
         command = [self.binary, 'find-references', path, name, '--root', root or self.left]
         for key, value in args.items():
@@ -381,6 +397,58 @@ class SemanticReferencesTests(unittest.TestCase):
                                 self.assertEqual(site, dict(path=site['path'], start_byte=start,
                                     end_byte=start + len(name.encode()), start_line=line,
                                     end_line=line, excerpt=name))
+
+                            self.check_lab_invocations(root, env, path, name, sites)
+
+    def check_lab_invocations(self, root, env, path, name, sites):
+        target = f'{path}::{name}#function'
+        args = dict(repo=str(root), symbol_id=target)
+        with Stdio(self.binary, root, env) as server:
+            hierarchy = server.call('get_call_hierarchy', args)
+            impact = server.call('find_call_impact', args | dict(max_depth=1))
+        cli = subprocess.check_output(
+            [self.binary, 'find-call-impact', target, '--root', root, '--max-depth', '1'],
+            env=env, timeout=60, stderr=subprocess.PIPE)
+        self.assertEqual(json.loads(cli), impact)
+        self.assertFalse(impact['anonymous_sites_omitted'])
+        self.assertFalse(hierarchy['anonymous_sites_omitted'])
+        self.assertEqual(hierarchy['anonymous_sites'], impact['anonymous_sites'])
+        named = {'subtitleNavigation': ('navigate', 34), 'validateName': ('createDemo', 36),
+                 'playbackHint': ('Selection', 183)}
+        owner, direct_line = named.get(name, (None, None))
+        direct = []
+        calls = []
+        for ref in sites:
+            data = (root / ref['path']).read_bytes()
+            start = ref['start_byte']
+            if name == 'createWalkthrough':
+                terminator = b'    });' if ref['path'].endswith('use-walkthrough.ts') else b'\n  );'
+                end = data.index(terminator, start) + len(terminator) - 1
+            else:
+                end = data.index(b')', start) + 1
+            snippet = data[start:end]
+            call = ref | dict(end_byte=end, end_line=ref['start_line'] + snippet.count(b'\n'),
+                              excerpt=snippet.decode())
+            if ref['start_line'] == direct_line:
+                direct.append((f"{ref['path']}::{owner}#function", call))
+            else:
+                calls.append(call)
+        self.assertEqual(len(direct), int(owner is not None))
+        self.assertEqual([(r['id'], c) for r in hierarchy['callers'] for c in r['call_sites']],
+                         direct)
+        self.assertEqual([(r['caller_id'], r['path'][0]['call_site']) for r in impact['callers']],
+                         direct)
+        rows = hierarchy['anonymous_sites']
+        self.assertCountEqual([row['call_site'] for row in rows], calls)
+        for row in rows:
+            boundary, call = row['callback'], row['call_site']
+            self.assertEqual(boundary['path'], call['path'])
+            self.assertLess(boundary['start_byte'], call['start_byte'])
+            self.assertGreaterEqual(boundary['end_byte'], call['end_byte'])
+            data = (root / boundary['path']).read_bytes()
+            self.assertEqual(data[boundary['start_byte']:boundary['end_byte']].decode(),
+                             boundary['excerpt'])
+            self.assertIn('=>', boundary['excerpt'])
 
     def test_literal_typescript_workspace_consumers(self):
         root = self.left

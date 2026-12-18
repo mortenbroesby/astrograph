@@ -238,15 +238,9 @@ fn add_import(
     // declaration. Keep unrelated imports from using its configuration budget.
     // Workspace lookups already ignore imports without named values. For
     // relative imports, keep unsupported forms on the existing validation path.
-    let selected = if workspace_import {
-        file.reference_name
-            .or(budget.incoming_package_name.as_deref())
-    } else {
-        file.reference_name
-    };
-    if (workspace_import || !named.is_empty())
-        && let Some(selected) = selected
-        && named.iter().all(|binding| {
+    let selected = file.reference_name.or(budget.incoming_name.as_deref());
+    let unrelated = selected.is_some_and(|selected| {
+        named.iter().all(|binding| {
             binding
                 .child_by_field_name("name")
                 .filter(|name| workspace_import || name.kind() == "identifier")
@@ -259,7 +253,11 @@ fn add_import(
                                 .is_some_and(|hops| hops.candidate(file.path, &specifier, &name)))
                 })
         })
-    {
+    });
+    // Relative hierarchy candidates still count toward directory and edge
+    // limits. A different exported name cannot be published for this query,
+    // so only matching candidates need an importer configuration decision.
+    if unrelated && (workspace_import || (file.reference_name.is_some() && !named.is_empty())) {
         return Ok(true);
     }
     if named.is_empty() {
@@ -283,7 +281,10 @@ fn add_import(
         };
         (destination, None)
     } else {
-        if file.imports != ImportMode::Impact && !budget.config_allows(file.root, file.path)? {
+        if !unrelated
+            && file.imports != ImportMode::Impact
+            && !budget.config_allows(file.root, file.path)?
+        {
             return Ok(false);
         }
         if workspace_import
@@ -447,12 +448,17 @@ fn propagate_aliases(
     Ok(())
 }
 
+enum Boundary {
+    Named(Caller),
+    Anonymous(ByteSpan),
+}
+
 fn caller(
     call: Node<'_>,
     source: &str,
     index: &BindingIndex<'_, '_>,
     budget: &mut ScanBudget,
-) -> Result<Option<Caller>, &'static str> {
+) -> Result<Option<Boundary>, &'static str> {
     for node in std::iter::successors(call.parent(), Node::parent) {
         budget.visit(1)?;
         match node.kind() {
@@ -491,9 +497,12 @@ fn caller(
                         };
                         source.get(binding.byte_range()).map(Into::into)
                     });
-                return Ok(name.map(|name| Caller {
-                    name: name.into_owned(),
-                    span: span(node),
+                return Ok(Some(match name {
+                    Some(name) => Boundary::Named(Caller {
+                        name: name.into_owned(),
+                        span: span(node),
+                    }),
+                    None => Boundary::Anonymous(span(node)),
                 }));
             }
             _ => {}
@@ -621,6 +630,7 @@ pub(super) fn scan(
                         source,
                         functions: Vec::new(),
                         edges: Vec::new(),
+                        callbacks: Vec::new(),
                         references: Vec::new(),
                         unresolved_imports,
                     }));
@@ -684,6 +694,7 @@ pub(super) fn scan(
             source,
             functions: Vec::new(),
             edges: Vec::new(),
+            callbacks: Vec::new(),
             references: Vec::new(),
             unresolved_imports,
         }));
@@ -769,6 +780,7 @@ pub(super) fn scan(
 
     let mut references = Vec::new();
     let mut edges = Vec::new();
+    let mut callbacks = Vec::new();
     if let Some((selected_path, selection_name, _)) = reference_selection {
         let selected_name = if path == selected_path {
             functions
@@ -852,13 +864,23 @@ pub(super) fn scan(
                 continue;
             }
             let result = caller(node, &source, &index, budget).and_then(|found| {
-                if let Some(caller) = found {
+                if let Some(Boundary::Named(caller)) = found {
                     budget.retain_edge(&caller.name)?;
                     edges.push(Edge {
                         caller,
                         call: span(node),
                         role: call_role(node),
                         target: target.map(Rc::clone),
+                    });
+                } else if let Some(Boundary::Anonymous(boundary)) = found
+                    && let Some(target) = target
+                    && (matches!(demand, Demand::Callers { .. }) || imports == ImportMode::Impact)
+                {
+                    budget.retain_edge("")?;
+                    callbacks.push(super::callbacks::Site {
+                        boundary,
+                        call: span(node),
+                        target: Rc::clone(target),
                     });
                 }
                 Ok(())
@@ -881,6 +903,7 @@ pub(super) fn scan(
         source,
         functions,
         edges,
+        callbacks,
         references,
         unresolved_imports,
     }))
