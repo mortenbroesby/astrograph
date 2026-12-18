@@ -8,6 +8,7 @@ use std::{
 };
 
 pub(crate) mod changes;
+pub(crate) mod coverage;
 #[path = "verified_call_path.rs"]
 pub(crate) mod verified_call_path;
 
@@ -18,7 +19,7 @@ const LIMITS: &[&str] = &[
     "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
     "Depth one only; ignore rules, 512 KiB per file, 2000 eligible files and 16 MiB total source",
     "At most 1000 call sites, 256 KiB combined call expression bytes and 1 MiB JSON result; oversized results error",
-    "Partial coverage when analysis reaches its scan budget: 4 million AST visits, 16 importer directories requiring config validation, 32,768 directory entries for import uniqueness, 16,384 candidate edges, 1 MiB of retained caller labels, or 1,024 bytes per caller label",
+    "Partial coverage when analysis reaches its scan budget: 16 million AST visits, 16 importer directories requiring config validation, 32,768 directory entries for import uniqueness, 16,384 candidate edges, 1 MiB of retained caller labels, or 1,024 bytes per caller label",
     "Files are read live and rechecked before publication; concurrent edits can require a retry",
 ];
 
@@ -339,7 +340,7 @@ fn repository_matches(root: &Path, repo: &str) -> bool {
 }
 
 pub(crate) fn lookup(root: &Path, args: &Value) -> Result<Value, String> {
-    lookup_mode_with_budget(root, args, ScanBudget::new(), false, None)
+    lookup_mode_with_budget(root, args, ScanBudget::public(), false, None)
 }
 
 pub(crate) fn reference_lookup(
@@ -348,13 +349,13 @@ pub(crate) fn reference_lookup(
     session: Option<&mut exclusions::Session>,
 ) -> Result<Value, String> {
     if !crate::index::enabled() {
-        return lookup_mode_with_budget(root, args, ScanBudget::new(), true, None);
+        return lookup_mode_with_budget(root, args, ScanBudget::public(), true, None);
     }
     let mut local = exclusions::Session::default();
     let cache = session.unwrap_or(&mut local);
     cache.refresh(root);
     cache.shared_hits = 0;
-    let result = lookup_mode_with_budget(root, args, ScanBudget::new(), true, Some(cache));
+    let result = lookup_mode_with_budget(root, args, ScanBudget::public(), true, Some(cache));
     if std::env::var_os("ASTROGRAPH_INDEX_STATS").as_deref() == Some(std::ffi::OsStr::new("1")) {
         eprintln!("astrograph references shared_hits={}", cache.shared_hits);
     }
@@ -362,6 +363,13 @@ pub(crate) fn reference_lookup(
 }
 
 impl ScanBudget {
+    fn public() -> Self {
+        Self {
+            visits: Some(16_000_000),
+            ..Self::new()
+        }
+    }
+
     fn new() -> Self {
         Self {
             visits: Some(4_000_000),
@@ -567,9 +575,8 @@ fn scan_lookup(
     let mut paths = walker::discover(root).map_err(|e| format!("discover caller sources: {e}"))?;
     paths.retain(|p| source_extension(p));
     paths.sort();
-    if paths.len() > 2000 {
-        return fail("caller scope exceeds 2000 eligible files");
-    }
+    let mut scope_limit =
+        (paths.len() > 2000).then_some("caller scope exceeds 2000 eligible files");
     let mut files = BTreeMap::new();
     let mut skipped = Vec::new();
     let unrepresentable_paths = retain_json_paths(&mut paths);
@@ -591,13 +598,17 @@ fn scan_lookup(
     let mut reference_sources = BTreeMap::new();
     let mut hop_limit = None;
     let mut hops = reexports::Hops::default();
-    if references {
-        for path in &paths {
+    let file_limit = scope_limit.is_some();
+    let mut source_cutoff = None;
+    if references && !file_limit {
+        for path in scan_order.clone() {
             if let Some(source) = search::read_source(root, path) {
-                total += source.len();
-                if total > 16 * 1024 * 1024 {
-                    return fail("caller scope exceeds 16 MiB of source");
+                if total + source.len() > 16 * 1024 * 1024 {
+                    scope_limit = Some("caller scope exceeds 16 MiB of source");
+                    source_cutoff = Some(path);
+                    break;
                 }
+                total += source.len();
                 reference_sources.insert(path.clone(), source);
             }
         }
@@ -611,10 +622,13 @@ fn scan_lookup(
         );
     }
     for path in scan_order {
+        if (file_limit && path != target_path) || Some(path) == source_cutoff {
+            break;
+        }
         if outgoing && path != target_path && !outgoing_paths.contains(path.as_path()) {
             continue;
         }
-        let source = if references {
+        let source = if references && !file_limit {
             reference_sources.remove(path)
         } else {
             outgoing_sources
@@ -631,11 +645,12 @@ fn scan_lookup(
         {
             return fail("stale declaration selection; reopen current source evidence");
         }
-        if !references {
+        if !references || file_limit {
             total += source.len();
         }
         if total > 16 * 1024 * 1024 {
-            return fail("caller scope exceeds 16 MiB of source");
+            scope_limit = Some("caller scope exceeds 16 MiB of source");
+            break;
         }
         let demand = if references {
             Demand::References(
@@ -684,6 +699,7 @@ fn scan_lookup(
                     }
                 }
                 if outgoing
+                    && !file_limit
                     && path == target_path
                     && let Some(selected) = request.unique_function(&file)
                 {
@@ -784,7 +800,7 @@ fn scan_lookup(
             break;
         }
     }
-    budget.stopped = budget.stopped.or(hop_limit);
+    budget.stopped = budget.stopped.or(hop_limit).or(scope_limit);
     Ok(LookupScan {
         terminal_trees,
         files,
@@ -851,6 +867,18 @@ fn lookup_mode_with_budget(
 mod tests {
     use super::*;
     use std::{ffi::OsString, os::unix::ffi::OsStringExt};
+
+    #[test]
+    fn public_visit_default_preserves_other_scan_policies() {
+        let mut budget = ScanBudget::public();
+        assert!(budget.visit(4_000_001).is_ok());
+        assert!(budget.visit(11_999_999).is_ok());
+        assert_eq!(
+            budget.visit(1),
+            Err("caller analysis exceeds AST visit budget")
+        );
+        assert_eq!(ScanBudget::new().visits, Some(4_000_000));
+    }
 
     #[test]
     fn explicit_relative_symlink_is_not_a_destination() -> std::io::Result<()> {
@@ -1245,7 +1273,11 @@ fn extensionless_checks_share_a_directory_budget() -> Result<(), Box<dyn std::er
         assert_eq!(complete["caller_count"], 2);
         std::fs::write(root.join("a/hit.json"), "{}")?;
         let refreshed = lookup_with_budget(&root, &args, budget(20))?;
-        assert_eq!(refreshed["coverage"], "supported_subset");
+        assert_eq!(refreshed["coverage"], "partial");
+        assert_eq!(
+            refreshed["unresolved_import_files"],
+            json!(["first.ts", "second.ts"])
+        );
         assert_eq!(refreshed["caller_count"], 0);
         Ok(())
     })();

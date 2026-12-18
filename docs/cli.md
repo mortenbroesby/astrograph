@@ -280,6 +280,17 @@ source allowance with named evidence. Hierarchy shares 1,000 sites across both
 kinds and measures its 1 MiB limit after MCP escaping. Impact includes up to
 1,000 anonymous sites. A compact, truncated reply can omit the collection.
 
+JS/TS caller hierarchy, references and impact each allow 16 million AST
+visits by default. If discovery exceeds 2,000 eligible files
+or 16 MiB of source, a valid selection returns partial coverage.
+Check `coverage`, `reason` (or `coverage_reason`) and `next_step` before
+treating an empty result as evidence. When known, `skipped_files` and
+`unresolved_import_files` identify files to inspect, including consumers
+above 512 KiB. Each list shows up to 32 relative paths and 4 KiB of path
+bytes. `diagnostic_paths_omitted` flags examples dropped to preserve space
+for verified evidence. References can skip bindings proven unrelated to
+the selected name. Correct the import or reduce the file size and retry.
+
 An empty caller list with `incomplete` status cannot establish absence.
 When analysis stops early, `stopped_at` identifies inspection of the selected
 file (`target`) or discovery of its callers (`callers`). Check the retained
@@ -288,7 +299,7 @@ the bindings. Depth one still requires caller discovery.
 
 For an explicit one-off retry after AST visit exhaustion, use
 `astrograph find-call-impact 'src/pay.ts::charge#function' --unlimited-ast-visits`
-or set MCP `unlimited_ast_visits` to `true`. This removes the four million visit
+or set MCP `unlimited_ast_visits` to `true`. This removes the 16 million visit
 cap for one request and can increase CPU time. Omission or `false` keeps the
 default. File, byte, edge, resolution, depth and response limits still apply.
 
