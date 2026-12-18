@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -295,6 +296,214 @@ class SemanticReferencesTests(unittest.TestCase):
                 self.assertEqual([(row['site']['path'], row['site']['excerpt'])
                                   for row in value['references']],
                                  [('z-selected.ts', 'needed'), ('zz-importer.ts', 'local')])
+
+    def test_unrelated_package_imports_leave_caller_budget_for_local_edges(self):
+        root = self.left
+        (root / 'package.json').write_text('{"workspaces":["kit"],"dependencies":{"kit":"*"}}')
+        (root / 'kit').mkdir()
+        (root / 'kit/package.json').write_text(
+            '{"name":"kit","exports":{"./hook":"./hook.ts"}}')
+        (root / 'kit/hook.ts').write_text('export function hook() {}')
+        (root / 'a.ts').write_text(''.join(
+            f"import {{x{i}}} from 'external/noise{i}'; function other{i}() {{x{i}()}}\n"
+            for i in range(65)))
+        (root / 'z.ts').write_text(
+            "import {hook as run} from 'kit/hook'; export function real() {run()}\n"
+            "import {hook} from './kit/hook'; export function local() {hook()}\n")
+        with Stdio(self.binary, root) as server:
+            callers = server.call('get_call_hierarchy', dict(
+                repo=str(root), symbol_id='kit/hook.ts::hook#function'))
+            self.assertEqual([row['name'] for row in callers['callers']], ['real', 'local'])
+            self.assertEqual(callers['coverage'], 'supported_subset')
+
+    # The hosted Rust job builds the PR head and already exercises this public
+    # corpus. Local runs remain offline and can supply the pinned Git objects.
+    if os.environ.get('GITHUB_JOB') == 'rust' or os.environ.get('ASTROGRAPH_FRONTEND_LAB_REPO'):
+        def test_frontend_lab_workspace_references_live_and_prepared(self):
+            import full_corpus
+
+            questions = Path(full_corpus.__file__).parent / 'frontend-lab/questions.json'
+            label = json.loads(questions.read_text())[0]
+            self.assertEqual(label['revision'], '1f7ac856af8054cdc1fedd9a9d54637fb2415771')
+            kit = 'gallery/demo-kit/'
+            tv = 'demos/canvas-tv/'
+            gen = 'turbo/generators/'
+            labels = [
+                (kit + 'focus.ts', 'focusKey', [
+                    (tv + 'remote-pad.tsx', 15), (tv + 'use-presentation-handoff.ts', 35),
+                    (kit + 'focus.test.ts', 7)]),
+                (kit + 'walkthrough.ts', 'createWalkthrough', [
+                    (kit + 'use-walkthrough.ts', 17),
+                    *((kit + 'walkthrough.test.ts', n) for n in (8, 32, 72, 99, 121))]),
+                (tv + 'navigation.ts', 'subtitleNavigation', [(tv + 'navigation.ts', 34)]),
+                (gen + 'create-demo.mjs', 'validateName', [
+                    (gen + 'config.js', 12), (gen + 'create-demo.mjs', 36)]),
+                (tv + 'navigation.ts', 'playbackHint', [
+                    (tv + 'index.tsx', 183), (tv + 'phone-remote.tsx', 55)]),
+            ]
+            with tempfile.TemporaryDirectory() as tmp:
+                run = Path(tmp).resolve()
+                if local := os.environ.get('ASTROGRAPH_FRONTEND_LAB_REPO'):
+                    repo = Path(local).resolve()
+                else:
+                    repo = run / 'repo'
+                    subprocess.run(['git', 'init', '-q', repo], check=True)
+                    subprocess.run(['git', '-C', repo, 'fetch', '-q', '--depth=1',
+                                    'https://github.com/mortenbroesby/frontend-lab.git',
+                                    label['revision']], check=True, timeout=60)
+                root = full_corpus.extract_corpus(label, run, repo)
+                env = dict(os.environ, HOME=str(run), ASTROGRAPH_CACHE_DIR=str(run / 'cache'),
+                           ASTROGRAPH_INDEX_STATS='1', ASTROGRAPH_NO_CACHE='1')
+                for mode in ('live', 'prepared'):
+                    if mode == 'prepared':
+                        env['ASTROGRAPH_NO_CACHE'] = '0'
+                        receipt = subprocess.check_output(
+                            [self.binary, 'prepare-index', '--root', root], env=env, timeout=90)
+                        self.assertGreater(json.loads(receipt)['relationships']['written'], 0)
+                    for path, name, expected in labels:
+                        with self.subTest(mode=mode, symbol=name):
+                            reply = subprocess.run(
+                                [self.binary, 'find-references', path, name, '--root', root],
+                                check=True, capture_output=True, env=env, timeout=60)
+                            if mode == 'prepared':
+                                self.assertRegex(reply.stderr, rb'shared_hits=[1-9][0-9]*')
+                            sites = [row['site'] for row in json.loads(reply.stdout)['references']]
+                            self.assertCountEqual([(s['path'], s['start_line']) for s in sites],
+                                                  expected)
+                            for site in sites:
+                                data = (root / site['path']).read_bytes()
+                                lines = data.splitlines(keepends=True)
+                                line = site['start_line']
+                                matches = list(re.finditer(
+                                    rb'\b' + re.escape(name.encode()) + rb'\s*\(', lines[line - 1]))
+                                self.assertEqual(len(matches), 1)
+                                start = sum(map(len, lines[:line - 1])) + matches[0].start()
+                                self.assertEqual(site, dict(path=site['path'], start_byte=start,
+                                    end_byte=start + len(name.encode()), start_line=line,
+                                    end_line=line, excerpt=name))
+
+    def test_literal_typescript_workspace_consumers(self):
+        root = self.left
+        kit = root / 'packages/kit'
+        app = root / 'app'
+        kit.mkdir(parents=True)
+        app.mkdir()
+        (root / 'package.json').write_text('{"workspaces":["app","packages/*"]}')
+        owner = app / 'package.json'
+        dependency = '{"name":"app","dependencies":{"@lab/kit":"*"}}'
+        owner.write_text(dependency)
+        manifest = kit / 'package.json'
+
+        def export(target):
+            manifest.write_text(json.dumps(dict(name='@lab/kit', version='1.0.0',
+                                                exports={'./focus': target})))
+
+        for ext in ('ts', 'tsx'):
+            (kit / f'focus.{ext}').write_text('export function focusKey() {}\n')
+        (app / 'use.ts').write_bytes(
+            "import { focusKey } from '@lab/kit/focus'\r\n"
+            "export function use() { /* café */ focusKey() }\r\n"
+            "queueMicrotask(() => focusKey())\r\n".encode())
+        link = root / 'node_modules/@lab/kit'
+        link.parent.mkdir(parents=True)
+        export('./focus.ts')
+        subprocess.run([self.binary, 'prepare-index', '--root', root],
+                       check=True, stdout=subprocess.DEVNULL)
+
+        def verify(server, ext, proof):
+            path = f'packages/kit/focus.{ext}'
+            args = dict(repo=str(root), symbol_id=path + '::focusKey#function')
+            refs = server.call('find_references', args)
+            self.assertEqual(refs, self.cli_refs(path, 'focusKey'))
+            rows = refs['references']
+            self.assertEqual([row['site']['start_line'] for row in rows], [2, 3] if proof else [])
+            for row in rows:
+                site = row['site']
+                self.assertEqual(site['path'], 'app/use.ts')
+                source = (root / site['path']).read_bytes()
+                self.assertEqual(source[site['start_byte']:site['end_byte']], b'focusKey')
+                self.assertEqual(row['package_export']['resolution'], proof)
+            callers = server.call('get_call_hierarchy', args)
+            self.assertEqual([c['name'] for c in callers['callers']], ['use'] if proof else [])
+            impact = server.call('find_call_impact', args)
+            self.assertEqual([c['caller_id'] for c in impact['callers']],
+                             ['app/use.ts::use#function'] if proof else [])
+            outgoing = server.call('get_call_hierarchy', dict(
+                repo=str(root), symbol_id='app/use.ts::use#function', direction='callees'))
+            if proof:
+                self.assertEqual(outgoing['callees'][0]['package_export']['resolution'], proof)
+                self.assertEqual(callers['callers'][0]['call_sites'][0]['package_export']['resolution'],
+                                 proof)
+                self.assertEqual(impact['callers'][0]['path'][0]['package_export']['resolution'],
+                                 proof)
+                self.assertEqual(outgoing, json.loads(subprocess.check_output(
+                    [self.binary, 'direct-callees', 'app/use.ts::use#function', '--root', root])))
+                self.assertEqual(impact, json.loads(subprocess.check_output(
+                    [self.binary, 'find-call-impact', args['symbol_id'], '--root', root])))
+            elif ext == 'tsx':
+                self.assertEqual(refs['coverage'], 'partial')
+                self.assertIn('app/use.ts', refs['unresolved_import_files'])
+                self.assertEqual(outgoing['callees'][0]['status'], 'unresolved')
+            else:
+                # The import was verified against the new .tsx destination.
+                self.assertEqual(refs['coverage'], 'supported_subset')
+
+        with Stdio(self.binary, root) as server:
+            verify(server, 'ts', 'source_workspace')
+            link.symlink_to(kit, target_is_directory=True)
+            verify(server, 'ts', 'installed_workspace')
+            export('./focus.tsx')
+            verify(server, 'ts', None)
+            verify(server, 'tsx', 'installed_workspace')
+        with Stdio(self.binary, root) as server:
+            verify(server, 'ts', None)
+            verify(server, 'tsx', 'installed_workspace')
+            (app / 'decoy.ts').write_text('export function focusKey() {}\n')
+            config = app / 'tsconfig.json'
+
+            def configure(**options):
+                config.write_text(json.dumps(dict(compilerOptions=dict(
+                    moduleResolution='bundler', **options))))
+
+            configure(paths={'@lab/kit/focus': ['./decoy.ts']})
+            verify(server, 'tsx', None)
+            configure(paths={'@lab/other/*': ['./decoy.ts']})
+            verify(server, 'tsx', 'installed_workspace')
+            link.unlink()
+            configure(paths={'@lab/*': ['./decoy.ts']})
+            verify(server, 'tsx', None)
+            configure(resolvePackageJsonExports=False)
+            verify(server, 'tsx', None)
+            configure()
+            verify(server, 'tsx', 'source_workspace')
+            export({'import': './focus.tsx'})
+            verify(server, 'tsx', None)
+            export('./focus.tsx')
+            owner.write_text('{"name":"app"}')
+            verify(server, 'tsx', None)
+            owner.write_text(json.dumps(dict(json.loads(dependency),
+                                             optionalDependencies={'@lab/kit': '2.0.0'})))
+            verify(server, 'tsx', None)
+            owner.write_text(dependency)
+            export('../kit/focus.tsx')
+            verify(server, 'tsx', None)
+            export('./focus.tsx')
+            link.symlink_to(kit, target_is_directory=True)
+            closer = app / 'node_modules/@lab/kit'
+            closer.mkdir(parents=True)
+            verify(server, 'tsx', None)
+            closer.rmdir()
+            link.unlink()
+            link.mkdir()
+            verify(server, 'tsx', None)
+            link.rmdir()
+            link.symlink_to(self.right, target_is_directory=True)
+            verify(server, 'tsx', None)
+            link.unlink()
+            duplicate = kit.with_name('duplicate')
+            duplicate.mkdir()
+            (duplicate / 'package.json').write_bytes(manifest.read_bytes())
+            verify(server, 'tsx', None)
 
     def test_workspace_imports_without_named_values_keep_reference_coverage(self):
         (self.left / 'target.ts').write_text('export function chosen() {}\n')
