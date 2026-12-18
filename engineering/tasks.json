@@ -765,5 +765,77 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 2700
+  },
+  {
+    "id": "zero-config-retrieval",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Start local preparation and offer bounded MCP continuations on ordinary use without setup for #921.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Zero-configuration indexing and search guidance",
+      "observed_gap": "A second agent cannot reuse JS/TS relationship snapshots until explicit preparation, and automatic search suggestions need an experiment switch.",
+      "developer_benefit": "Get a live result first and reuse verified evidence on restart without setup.",
+      "priority": "P1 owner-requested first-use behavior under #921."
+    },
+    "acceptance": [
+      {
+        "id": "first-use",
+        "criterion": "Add public CLI and MCP regressions first. Without prepare-index or feature flags, the first successful source result is delivered before bounded preparation, normal shutdown finishes accepted work and fresh clients see the checkout registered, declaration reuse and nonzero shared JS/TS reference hits on Unix. Retain ordinary lexical refill. Avoid repeating a full preparation on every command or quick restart, including partial roots. Keep explicit refresh."
+      },
+      {
+        "id": "safety",
+        "criterion": "Reuse private storage, current identity, reset generation and writer coordination. No setup on handshake, tool listing, management commands, undelivered results or scan-only use. Test busy or unavailable storage with later retry, edits, reset and replacement isolation. No detached process, new dependency or change to query budgets. Preserve bounded live results when storage fails."
+      },
+      {
+        "id": "continuations",
+        "criterion": "Remove ASTROGRAPH_CONTROL_SOURCE gating. Offer applicable MCP actions, filtered complete-miss guidance and valid occurrence retry by default. Preserve argument validation, no false suggestions on partial evidence, exact hit prefix and byte limits. Verify unset and stale legacy values agree. Update user guidance for default behavior, local storage of checkout paths and optional refresh. No Unlimited Budget work."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "first-use": "candidate",
+        "safety": "candidate",
+        "continuations": "candidate"
+      },
+      "action": {
+        "step": "Review the exact candidate diff and hosted rust job log for cargo build --locked and python3 -X utf8 rust/tests/worktrees.py target/debug/astrograph -v including ZeroConfigTests for all three criteria. Locally also run PYTHONPATH=tests:benchmarks python3 -B -m unittest -v test_control_source_continuation.",
+        "expected": "Fresh CLI and MCP clients reuse verified evidence after ordinary retrieval. Unconfigured search offers applicable bounded continuations."
+      },
+      "counterexample": {
+        "step": "Check the hosted ZeroConfigTests log and matching candidate assertions for scan-only, busy storage, changed files, bounded guidance and invalid retries. Inspect the budget, shadowing and filtered miss tests in test_control_source_continuation.",
+        "expected": "No stale evidence or cache writes on bypass, no false continuation or loss of fitting source. Recovery needs no manual preparation."
+      }
+    },
+    "specs": [
+      "engineering/backlog/921.md",
+      "openspec/changes/zero-config-retrieval/tasks.md",
+      "openspec/changes/zero-config-retrieval/design.md",
+      "openspec/changes/zero-config-retrieval/specs/local-index/spec.md",
+      "openspec/changes/zero-config-retrieval/specs/search-result-budget/spec.md"
+    ],
+    "write_roots": [
+      "src/mcp.rs",
+      "src/direct_cli.rs",
+      "src/control_source.rs",
+      "src/response.rs",
+      "src/search.rs",
+      "src/prepare_index.rs",
+      "src/repository_inventory.rs",
+      "src/index.rs",
+      "src/call_hierarchy/exclusions/shared.rs",
+      "tests/test_control_source_continuation.py",
+      "rust/tests/worktrees.py",
+      "rust/tests/cache.rs",
+      "docs/local-index.md",
+      "docs/retrieval.md",
+      "README.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 3600,
+    "merged_replay": {
+      "checklist": "openspec/changes/zero-config-retrieval/tasks.md",
+      "section": "merged-replay"
+    }
   }
 ]
