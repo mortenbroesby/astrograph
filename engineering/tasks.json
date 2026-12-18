@@ -992,5 +992,58 @@
       "checklist": "openspec/changes/complete-typescript-caller-coverage/tasks.md",
       "section": "merged-replay"
     }
+  },
+  {
+    "id": "nextest-945",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Give Astrograph developers an opt-in isolated Rust test run with measured concurrency under #945.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Rust verification under #233 and #945",
+      "observed_gap": "Developers cannot compare process isolation with the existing locked test run at matched coverage.",
+      "developer_benefit": "Reproduce isolated failures locally and on CI while preserving ordinary verification.",
+      "priority": "Owner-requested tooling follow-up #945."
+    },
+    "acceptance": [
+      {
+        "id": "parity",
+        "criterion": "Provide pinned local and CI nextest instructions and an opt-in run. Compare identical locked Rust targets and test identities including ignored status on one revision. Preserve cargo test, applicable doctests, non-Rust checks and controller evidence."
+      },
+      {
+        "id": "measure",
+        "criterion": "Record repeated paired warm timings at two or more concurrency levels, tool versions, host, revision and chosen concurrency. Keep the route optional even on a slowdown."
+      },
+      {
+        "id": "failure",
+        "criterion": "Demonstrate a failing test returns nonzero with its name and diagnostic visible. Reject empty or mismatched coverage."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "parity": "candidate",
+        "measure": "candidate",
+        "failure": "candidate"
+      },
+      "action": {
+        "step": "Inspect the scoped diff and recorded paired results. Check the exact-head engineering.yml rust job log including branch-opted comparison steps for matching selection, successful tests and unchanged gates.",
+        "expected": "Both routes pass on the same inventory. Timings support the documented optional configuration."
+      },
+      "counterexample": {
+        "step": "Inspect the candidate engineering.yml rust job log for a disposable intentional failure and negative inventory controls.",
+        "expected": "The original nonzero status, failing test and diagnostic are reported and missing or empty selections fail."
+      }
+    },
+    "specs": [
+      "docs/rust-verification.md",
+      "engineering/backlog/233.md"
+    ],
+    "write_roots": [
+      "engineering/nextest/",
+      ".github/workflows/engineering.yml",
+      "docs/nextest.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 3600
   }
 ]
