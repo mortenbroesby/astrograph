@@ -40,8 +40,11 @@ def challenge(hit, label):
 
 
 def replay(binary, root, cache):
-    def cli(*args):
-        return json.loads(subprocess.check_output([binary, *args, "--root", root]))
+    def cli(*args, cache_dir=None):
+        env = os.environ.copy()
+        if cache_dir is not None:
+            env["ASTROGRAPH_CACHE_DIR"] = str(cache_dir)
+        return json.loads(subprocess.check_output([binary, *args, "--root", root], env=env))
 
     for name in ("tree-sitter-javascript.dylib", "grammars/tree-sitter-c-sharp.dylib",
                  "queries/highlights.scm", "node_modules/tree-sitter-typescript/package.json"):
@@ -76,8 +79,9 @@ def replay(binary, root, cache):
                 challenge(hit, label)
             print(path, hit["start_byte"], hit["end_byte"], hit.get("parent"))
 
+        preparation_cache = cache.parent / "preparation-cache"
         for written, reused in ((len(expected), 0), (0, len(expected))):
-            receipt = cli("prepare-index")
+            receipt = cli("prepare-index", cache_dir=preparation_cache)
             assert receipt["status"] == "complete" and receipt["unprepared"] == 0, receipt
             assert (receipt["written"], receipt["reused"]) == (written, reused), receipt
             print("Prepared", written, "reused", reused)
