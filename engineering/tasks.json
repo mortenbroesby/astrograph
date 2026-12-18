@@ -1045,5 +1045,66 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 3600
+  },
+  {
+    "id": "cargo-fuzz-947",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Exercise production configuration and range logic under bounded cargo-fuzz runs for #947.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Rust verification tooling #947",
+      "observed_gap": "No replayable mutation corpus covers the configuration decision and line to byte conversion.",
+      "developer_benefit": "Reproduce a minimized crash against production code without a user checkout.",
+      "priority": "Owner requested tooling work under #947."
+    },
+    "acceptance": [
+      {
+        "id": "config",
+        "criterion": "Use the production strict JSON configuration decision with bounded in-memory reads, original valid and malformed seeds and assertions against false admission and blanket rejection. Preserve resolution semantics including extends and workspace checks. No JSONC."
+      },
+      {
+        "id": "range",
+        "criterion": "Exercise production line selection with an independent byte oracle for inclusive lines, exact half-open excerpts, invalid and excessive requests and complete-line retries. Seed Unicode, CRLF and the 4096-byte boundary."
+      },
+      {
+        "id": "replay",
+        "criterion": "Isolate pinned nightly and locked fuzz dependencies from stable Cargo. Document and run bounded seeded smoke and artifact replay. Prove a disposable byte-coordinate mutation fails on a retained input and the unchanged candidate passes. Keep stable checks green."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "config": "candidate",
+        "range": "candidate",
+        "replay": "candidate"
+      },
+      "action": {
+        "step": "Compare production helpers with the pinned base and inspect target oracles and seeds. Check controller-matched engineering job logs for rust and fuzz on pull_request.head.sha, including bash fuzz/smoke.sh and bash fuzz/negative.sh, plus verify results.",
+        "expected": "Both real targets finish the fixed run budget on original seeds, stable checks pass and normal manifests and toolchain stay unchanged."
+      },
+      "counterexample": {
+        "step": "Inspect the same hosted job running bash fuzz/negative.sh against a disposable candidate copy. Trace the shifted byte endpoint, identical Unicode input and captured assertion through failing and clean replay.",
+        "expected": "The range oracle rejects the shifted endpoint specifically and accepts the original. Build failure or unrelated crash cannot satisfy the control."
+      }
+    },
+    "specs": [
+      "docs/rust-verification.md",
+      "docs/development.md",
+      "openspec/changes/verify-rust-fuzz-targets/tasks.md"
+    ],
+    "write_roots": [
+      "fuzz/",
+      "src/local_import.rs",
+      "src/local_import/config.rs",
+      "src/source_range.rs",
+      "src/source_range/selection.rs",
+      ".github/workflows/engineering.yml"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 3600,
+    "merged_replay": {
+      "checklist": "openspec/changes/verify-rust-fuzz-targets/tasks.md",
+      "section": "merged-replay"
+    }
   }
 ]
