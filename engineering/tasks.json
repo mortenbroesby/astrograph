@@ -877,5 +877,52 @@
       "candidate": "0b9f66aab9cf4d675fc87686f631f9fa76d10db3",
       "pr": 936
     }
+  },
+  {
+    "id": "upgrade-serde-json-941",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Upgrade serde_json to 1.0.157 for the December security fixes under #941.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Rust dependency maintenance under #941",
+      "observed_gap": "The lock selects 1.0.154 and the manifest permits older versions affected by RustSec 2026-0649, 0650 and 0659.",
+      "developer_benefit": "Keep locked builds on a patched JSON parser and exclude affected versions during resolution.",
+      "priority": "Owner-approved security follow-up to #937. Leave #233 policy and release work separate."
+    },
+    "acceptance": [
+      {
+        "id": "dependency",
+        "criterion": "Raise the direct serde_json requirement to 1.0.157 with standard Cargo compatibility. Lock only serde_json at 1.0.157 with crates.io SHA-256 debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc. Preserve features and every other package."
+      },
+      {
+        "id": "wire",
+        "criterion": "Pass locked Rust tests and existing CLI and MCP escaped-response boundary tests on the candidate. Keep product code and public controls unchanged."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "dependency": "candidate",
+        "wire": "candidate"
+      },
+      "action": {
+        "step": "Inspect the base-to-head Cargo diff and parse both locks. Check the hosted Rust job for the exact checkout, locked build and tests including counted_json_matches_wire_with_unicode_and_escapes.",
+        "expected": "Only the direct minimum and one package version and checksum change. The locked build and wire oracle pass."
+      },
+      "counterexample": {
+        "step": "Compare the prior locked 1.0.154 to the new minimum. Inspect the hosted Rust job and test_whole_callback_rows_at_escaped_bounds source for the one-byte-short case.",
+        "expected": "The prior version falls below the requirement. Both CLI and MCP retain whole rows at the escaped boundary and omit rather than split over-limit rows."
+      }
+    },
+    "specs": [
+      "docs/development.md",
+      "docs/rust-verification.md"
+    ],
+    "write_roots": [
+      "Cargo.toml",
+      "Cargo.lock"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 3600
   }
 ]
