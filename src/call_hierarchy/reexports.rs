@@ -247,10 +247,9 @@ impl Hops {
     }
 
     fn matches(base: &Path, accepts: impl Fn(&Path) -> bool) -> bool {
-        if base.extension().is_some() {
-            accepts(base)
-        } else {
-            accepts(&base.with_extension("ts")) || accepts(&base.with_extension("tsx"))
+        match local_import::inferred_candidates(base) {
+            Some([ts, tsx]) => accepts(&ts) || accepts(&tsx),
+            None => accepts(base),
         }
     }
 

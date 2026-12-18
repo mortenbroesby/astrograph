@@ -1470,11 +1470,11 @@ class WorktreeSearchTests(unittest.TestCase):
             for row in query(server):
                 self.assertEqual(row["destination"], expected)
 
-            # Browsing uses the written suffix. Calls can append to a dotted stem.
+            # A dotted stem resolves consistently for browsing and calls.
             select("./widget.part")
             expected = write_target("widget.part.ts", 5)
             imported, call = query(server)
-            self.assertEqual(imported["status"], "unresolved")
+            self.assertEqual(imported["destination"], expected)
             self.assertEqual(call["destination"], expected)
 
             select("./widget.part.ts")
@@ -4559,6 +4559,7 @@ sys.stdin.readline()
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
 from retrieval_evidence import RetrievalEvidenceTests
 from test_overloads import OverloadTests
+from test_dotted_imports import DottedImportTests
 from test_file_outline import FileOutlineTests
 from test_directory_outline import DirectoryOutlineTests
 from test_semantic_references import SemanticReferencesTests
@@ -4568,6 +4569,7 @@ from test_verified_call_impact import VerifiedCallImpactTests
 if __name__ == "__main__":
     RetrievalEvidenceTests.binary = Path(sys.argv[1]).resolve()
     OverloadTests.binary = Path(sys.argv[1]).resolve()
+    DottedImportTests.binary = Path(sys.argv[1]).resolve()
     FileOutlineTests.binary = Path(sys.argv[1]).resolve()
     DirectoryOutlineTests.binary = FileOutlineTests.binary
     SemanticReferencesTests.binary = FileOutlineTests.binary

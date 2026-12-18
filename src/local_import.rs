@@ -96,6 +96,22 @@ pub(crate) fn target_path(importer: &Path, specifier: &str) -> Option<PathBuf> {
     Some(path)
 }
 
+// A dot can be part of the stem (hook.service). An explicit JS/TS
+// suffix must never be extended again, e.g. hook.js -> hook.js.ts.
+fn inferred_module(base: &Path) -> bool {
+    base.extension().is_none() || crate::declarations::Dialect::from_path(base).is_none()
+}
+
+fn append_suffix(base: &Path, suffix: &str) -> PathBuf {
+    let mut name = base.as_os_str().to_owned();
+    name.push(suffix);
+    PathBuf::from(name)
+}
+
+pub(crate) fn inferred_candidates(base: &Path) -> Option<[PathBuf; 2]> {
+    inferred_module(base).then(|| [".ts", ".tsx"].map(|suffix| append_suffix(base, suffix)))
+}
+
 // Resolve only direct local file candidates. An existing ignored or symlinked
 // candidate still makes the destination ambiguous.
 pub(crate) fn resolve_module_file(
@@ -107,15 +123,23 @@ pub(crate) fn resolve_module_file(
     if !config_allows_lookup(root, importer) {
         return None;
     }
+    let Some(paths) = inferred_candidates(&base) else {
+        return unique_candidate(root, [base], eligible);
+    };
+    let target = unique_candidate(root, paths, eligible)?;
+    // Only expand a dotted stem when the literal file and alternative
+    // runtime or declaration targets are demonstrably absent.
     if base.extension().is_some() {
-        unique_candidate(root, [base], eligible)
-    } else {
-        unique_candidate(
-            root,
-            [base.with_extension("ts"), base.with_extension("tsx")],
-            eligible,
-        )
+        for suffix in [
+            "", ".js", ".jsx", ".mjs", ".cjs", ".mts", ".cts", ".d.ts", ".d.mts", ".d.cts",
+        ] {
+            match root.join(append_suffix(&base, suffix)).symlink_metadata() {
+                Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+                _ => return None,
+            }
+        }
     }
+    Some(target)
 }
 
 // Count filesystem entries before filtering. Even an ignored or symlinked
@@ -183,12 +207,12 @@ pub(crate) fn named_reexport(
         return Ok(None);
     };
     let base = target_path(module, &link.specifier).ok_or(())?;
-    let extensionless = base.extension().is_none();
+    let inferred = inferred_module(&base);
     let path = resolve_module_file(root, module, base, eligible).ok_or(())?;
     if path == module
         || crate::declarations::source_type(&path)
             .is_none_or(|syntax| syntax.is_typescript_definition())
-        || (extensionless && !unique(&path))
+        || (inferred && !unique(&path))
     {
         return Err(());
     }
@@ -555,7 +579,7 @@ pub(crate) fn resolve_member(
     else {
         return Ok(unresolved());
     };
-    let extensionless = base.extension().is_none();
+    let inferred = inferred_module(&base);
     let Some(destination) = resolve_module_file(root, path, base, |p| paths.iter().any(|q| q == p))
     else {
         return Ok(unresolved());
@@ -567,7 +591,7 @@ pub(crate) fn resolve_member(
     if use_site.is_some()
         && (crate::declarations::source_type(destination)
             .is_some_and(|syntax| syntax.is_typescript_definition())
-            || (extensionless && !has_unique_filename(&root.join(destination))))
+            || (inferred && !has_unique_filename(&root.join(destination))))
     {
         return Ok(unresolved());
     }
@@ -597,9 +621,7 @@ pub(crate) fn resolve_member(
             if type_only
                 || path == destination
                 || hop.path == path
-                || (use_site.is_none()
-                    && extensionless
-                    && !unique_reexport_source(destination)) =>
+                || (use_site.is_none() && inferred && !unique_reexport_source(destination)) =>
         {
             return Ok(unresolved());
         }
