@@ -958,11 +958,11 @@
         "failure": "candidate"
       },
       "action": {
-        "step": "Inspect the scoped diff and recorded paired results. Check the exact-head comparison workflow log and existing engineering jobs for matching selection, successful tests and unchanged gates.",
+        "step": "Inspect the scoped diff and recorded paired results. Check the exact-head engineering.yml rust job log including branch-opted comparison steps for matching selection, successful tests and unchanged gates.",
         "expected": "Both routes pass on the same inventory. Timings support the documented optional configuration."
       },
       "counterexample": {
-        "step": "Inspect the candidate workflow log for a disposable intentional failure and negative inventory controls.",
+        "step": "Inspect the candidate engineering.yml rust job log for a disposable intentional failure and negative inventory controls.",
         "expected": "The original nonzero status, failing test and diagnostic are reported and missing or empty selections fail."
       }
     },
@@ -972,7 +972,7 @@
     ],
     "write_roots": [
       "engineering/nextest/",
-      ".github/workflows/nextest.yml",
+      ".github/workflows/engineering.yml",
       "docs/nextest.md"
     ],
     "max_attempts": 3,
