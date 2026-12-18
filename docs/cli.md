@@ -125,8 +125,23 @@ row contains an exact identifier `site`, `kind` (`local` or `imported`), and an
 open the site with the range reader. Shadowed names, properties, declarations
 and uses of separate aliases do not count. An alias initializer can count. Reads
 and writes refer to the same lexical binding when its function value changes. A
-literal installed local workspace export also includes exact manifest
+literal local workspace export also includes exact manifest
 `package_export` evidence on imported rows.
+
+In a current source build, TypeScript workspace references, incoming calls,
+outgoing calls and impact report `package_export.resolution`. A
+`source_workspace` result follows a declared dependency without an installation.
+An `installed_workspace` result also verifies the installed link to that member.
+Neither proves a runtime loader can execute TypeScript. The importer must be
+the root package or a workspace member with a `dependencies` entry of `*` or
+`workspace:*`. The root workspace array can list literal directories and
+trailing `/*` patterns (128 patterns and 128 expanded directory entries).
+A same-name optional dependency prevents verification. The package name
+must be unique and the subpath must export a literal
+`.ts` or `.tsx` source file. Conditional exports, competing installations
+and unsafe links leave the import unresolved. When a TypeScript importer has
+a tsconfig, it must use bundler resolution (explicitly or via `module: preserve`).
+Matching `paths` aliases, `baseUrl` or disabled package exports prevent verification.
 
 Coverage is `supported_subset` or `partial`, never a claim about all runtime
 uses. `skipped_files`, `unresolved_import_files`, `coverage_reason` and
@@ -261,7 +276,7 @@ breadth-first order. Ties follow caller path, declaration span and call offset
 while walking upstream. Each caller retains one shortest complete route.
 
 Every hop includes exact current caller declaration, call site and destination
-declaration. A hop through a verified literal installed local workspace export
+declaration. A hop through a verified literal local workspace export
 also includes exact `package_export` manifest evidence. Impact supports JS/TS
 named functions, direct identifier calls, immutable aliases, direct relative
 named imports and verified workspace exports. It also follows one explicit
