@@ -725,10 +725,8 @@ mod tests {
 
     #[test]
     fn follows_asset_declarations_only_for_import_navigation() -> io::Result<()> {
-        let root =
-            std::env::temp_dir().join(format!("astrograph-asset-import-{}", std::process::id()));
-        std::fs::create_dir(&root)?;
-        let root = root.canonicalize()?;
+        let fixture = tempfile::tempdir()?;
+        let root = fixture.path().canonicalize()?;
         std::fs::create_dir(root.join(".git"))?;
         let path = Path::new("Control.ts");
         std::fs::write(
@@ -741,7 +739,7 @@ mod tests {
         )?;
         let import = follow(&root, path, "flip")?;
         let runtime = follow_at(&root, path, "flip", Some(2))?;
-        std::fs::remove_dir_all(&root)?;
+        fixture.close()?;
         assert_eq!(import["destination"]["path"], "types.d.css.ts");
         assert_eq!(import["destination"]["excerpt"], "flip: () => void");
         assert_eq!(runtime["status"], "unresolved");
@@ -750,10 +748,8 @@ mod tests {
 
     #[test]
     fn follows_handler_at_use_after_retarget() -> io::Result<()> {
-        let root =
-            std::env::temp_dir().join(format!("astrograph-handler-use-{}", std::process::id()));
-        std::fs::create_dir(&root)?;
-        let root = root.canonicalize()?;
+        let fixture = tempfile::tempdir()?;
+        let root = fixture.path().canonicalize()?;
         std::fs::create_dir(root.join(".git"))?;
         let path = Path::new("Control.tsx");
         for (module, value) in [("before", "false"), ("after", "true")] {
@@ -814,6 +810,6 @@ mod tests {
                 );
             }
         }
-        std::fs::remove_dir_all(root)
+        fixture.close()
     }
 }

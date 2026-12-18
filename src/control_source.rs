@@ -593,10 +593,8 @@ mod tests {
 
     #[test]
     fn reuses_the_caller_tree_for_each_verified_connection() -> std::io::Result<()> {
-        let root =
-            std::env::temp_dir().join(format!("astrograph-caller-tree-{}", std::process::id()));
-        std::fs::create_dir(&root)?;
-        let root = root.canonicalize()?;
+        let fixture = tempfile::tempdir()?;
+        let root = fixture.path().canonicalize()?;
         std::fs::create_dir(root.join(".git"))?;
         let path = Path::new("caller-tree-panel.tsx");
         let source = "import { controls } from './active';\nfunction Panel() { const ui = controls();\nreturn <>\n<button onClick={() => ui.act('pause')}>Pause</button>\n<button onClick={() => ui.act('restart')}>Restart</button>\n</>; }\n";
@@ -611,18 +609,14 @@ mod tests {
 
         assert_eq!(connections.len(), 2);
         assert_eq!(local_import::test_parse_count(path), 1);
-        std::fs::remove_dir_all(root)?;
+        fixture.close()?;
         Ok(())
     }
 
     #[test]
     fn range_connection_rejects_stale_snapshot() -> std::io::Result<()> {
-        let root = std::env::temp_dir().join(format!(
-            "astrograph-stale-handler-range-{}",
-            std::process::id()
-        ));
-        std::fs::create_dir(&root)?;
-        let root = root.canonicalize()?;
+        let fixture = tempfile::tempdir()?;
+        let root = fixture.path().canonicalize()?;
         std::fs::create_dir(root.join(".git"))?;
         let path = Path::new("panel.tsx");
         let source = "import { controls } from './active';\nfunction Panel() { const ui = controls();\nreturn <button onClick={() => ui.act()}/>; }\n";
@@ -642,7 +636,7 @@ mod tests {
             range_connections(&root, path, &edited, 0..edited.len()).len(),
             1
         );
-        std::fs::remove_dir_all(root)?;
+        fixture.close()?;
         Ok(())
     }
 }

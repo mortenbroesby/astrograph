@@ -1809,22 +1809,12 @@ mod tests {
     }
 
     use super::{PYTHON_PARSE_COUNT, search};
-    use std::{cell::Cell, fs, io, path::PathBuf};
-
-    struct FixtureDirectory(PathBuf);
-
-    impl Drop for FixtureDirectory {
-        fn drop(&mut self) {
-            let _ = fs::remove_dir_all(&self.0);
-        }
-    }
+    use std::{cell::Cell, fs, io};
 
     #[test]
     fn exact_code_expression_breaks_a_lexical_tie() -> io::Result<()> {
-        let root = std::env::temp_dir().join(format!("astrograph-ranking-{}", std::process::id()));
-        fs::create_dir(&root)?;
-        let fixture = FixtureDirectory(root);
-        let root = fixture.0.canonicalize()?;
+        let fixture = tempfile::tempdir()?;
+        let root = fixture.path().canonicalize()?;
         fs::write(root.join("a.ts"), "map get item 0")?;
         fs::write(root.join("z.ts"), "map.get(item[0])")?;
 
@@ -1844,11 +1834,8 @@ mod tests {
 
     #[test]
     fn implementation_lookup_keeps_test_evidence_available() -> io::Result<()> {
-        let root =
-            std::env::temp_dir().join(format!("astrograph-path-role-{}", std::process::id()));
-        fs::create_dir(&root)?;
-        let fixture = FixtureDirectory(root);
-        let root = fixture.0.canonicalize()?;
+        let fixture = tempfile::tempdir()?;
+        let root = fixture.path().canonicalize()?;
         fs::create_dir(root.join("tests"))?;
         fs::write(root.join("tests/cache.ts"), "cache cache cache eviction")?;
         fs::write(root.join("store.ts"), "eviction cache")?;
@@ -1866,11 +1853,8 @@ mod tests {
 
     #[test]
     fn exact_definition_returns_its_bounded_implementation() -> io::Result<()> {
-        let root =
-            std::env::temp_dir().join(format!("astrograph-definition-{}", std::process::id()));
-        fs::create_dir(&root)?;
-        let fixture = FixtureDirectory(root);
-        let root = fixture.0.canonicalize()?;
+        let fixture = tempfile::tempdir()?;
+        let root = fixture.path().canonicalize()?;
         let source = format!(
             "# café\r\nasync def fold(\r\n    value,\r\n):\r\n{}    return value\r\n\r\ndef after(): pass\r\n",
             "    # implementation\r\n".repeat(18)
@@ -2037,13 +2021,8 @@ mod tests {
     #[test]
     fn python_excerpt_decisions_parse_one_verified_snapshot() -> io::Result<()> {
         PYTHON_PARSE_COUNT.with(|count| count.set(0));
-        let root = std::env::temp_dir().join(format!(
-            "astrograph-python-parse-count-{}",
-            std::process::id()
-        ));
-        fs::create_dir(&root)?;
-        let fixture = FixtureDirectory(root);
-        let root = fixture.0.canonicalize()?;
+        let fixture = tempfile::tempdir()?;
+        let root = fixture.path().canonicalize()?;
         fs::write(
             root.join("dispatch.py"),
             concat!(
@@ -2113,10 +2092,8 @@ mod tests {
 
     #[test]
     fn reported_lines_reproduce_the_ranked_excerpt() -> io::Result<()> {
-        let root = std::env::temp_dir().join(format!("astrograph-ranges-{}", std::process::id()));
-        fs::create_dir(&root)?;
-        let fixture = FixtureDirectory(root);
-        let root = fixture.0.canonicalize()?;
+        let fixture = tempfile::tempdir()?;
+        let root = fixture.path().canonicalize()?;
         let path = root.join("sample.ts");
         for newline in ["\n", "\r\n"] {
             for final_terminator in ["", newline] {

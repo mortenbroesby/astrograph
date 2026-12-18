@@ -338,10 +338,8 @@ mod tests {
     use super::*;
     #[test]
     fn finds_unused_named_import_and_rejects_decoy() -> Result<(), Box<dyn std::error::Error>> {
-        let root = std::env::temp_dir().join(format!(
-            "astrograph-module-importers-{}",
-            std::process::id()
-        ));
+        let fixture = tempfile::tempdir()?;
+        let root = fixture.path();
         std::fs::create_dir_all(root.join("billing"))?;
         std::fs::create_dir_all(root.join("clients"))?;
         std::fs::create_dir_all(root.join("examples"))?;
@@ -381,7 +379,7 @@ mod tests {
             false,
         )?;
         assert_eq!(value["importer_count"], 1);
-        std::fs::remove_dir_all(root)?;
+        fixture.close()?;
         Ok(())
     }
 }

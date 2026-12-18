@@ -227,8 +227,8 @@ mod tests {
     #[test]
     fn private_reset_recovery() {
         let Ok(mode) = env::var(CHILD) else {
-            let path = env::temp_dir().join(format!("astrograph-reclaim-{}", std::process::id()));
-            fs::create_dir(&path).unwrap();
+            let fixture = tempfile::tempdir().unwrap();
+            let path = fixture.path();
             let output = child(&path.canonicalize().unwrap(), "exercise")
                 .output()
                 .unwrap();
@@ -237,7 +237,7 @@ mod tests {
                     && String::from_utf8_lossy(&output.stdout).contains("1 passed"),
                 "{output:?}"
             );
-            fs::remove_dir_all(path).unwrap();
+            fixture.close().unwrap();
             return;
         };
         let dir = PathBuf::from(env::var_os("HOME").unwrap());

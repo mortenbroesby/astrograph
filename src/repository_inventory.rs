@@ -568,9 +568,8 @@ mod tests {
 
     #[test]
     fn registration_rejects_replacement_after_capture() -> std::io::Result<()> {
-        let temp =
-            std::env::temp_dir().join(format!("astrograph-inventory-swap-{}", std::process::id()));
-        fs::create_dir(&temp)?;
+        let fixture = tempfile::tempdir()?;
+        let temp = fixture.path();
         let root = temp.join("checkout");
         fs::create_dir(&root)?;
         let captured = capture(&root).expect("capture original directory");
@@ -587,7 +586,7 @@ mod tests {
                 generation: Generation::default(),
             },
         );
-        fs::remove_dir_all(&temp)?;
+        fixture.close()?;
         assert!(!recorded);
         Ok(())
     }

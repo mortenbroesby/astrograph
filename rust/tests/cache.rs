@@ -77,7 +77,8 @@ fn reset(root: &Path, cache: &Path, enabled: bool) -> Result<Value, Box<dyn std:
 
 #[test]
 fn resets_one_prepared_checkout_scope() -> Result<(), Box<dyn std::error::Error>> {
-    let tmp = std::env::temp_dir().join(format!("astrograph-reset-test-{}", std::process::id()));
+    let fixture = tempfile::tempdir()?;
+    let tmp = fixture.path();
     let root = tmp.join("repo");
     let cache = tmp.join("cache");
     fs::create_dir_all(&root)?;
@@ -119,15 +120,15 @@ fn resets_one_prepared_checkout_scope() -> Result<(), Box<dyn std::error::Error>
     assert_eq!(rebuilt["written"], 1);
     assert_eq!(rebuilt["reused"], 0);
 
-    fs::remove_dir_all(tmp)?;
+    fixture.close()?;
     Ok(())
 }
 
 #[test]
 fn resets_isolate_generations_and_keep_the_sibling_warm() -> Result<(), Box<dyn std::error::Error>>
 {
-    let tmp =
-        std::env::temp_dir().join(format!("astrograph-reset-siblings-{}", std::process::id()));
+    let fixture = tempfile::tempdir()?;
+    let tmp = fixture.path();
     let left = tmp.join("left");
     let right = tmp.join("right");
     let cache = tmp.join("cache");
@@ -185,7 +186,7 @@ fn resets_isolate_generations_and_keep_the_sibling_warm() -> Result<(), Box<dyn 
     assert_eq!(independently_rebuilt["written"], 2);
     assert_eq!(independently_rebuilt["reused"], 0);
 
-    fs::remove_dir_all(tmp)?;
+    fixture.close()?;
     Ok(())
 }
 
@@ -193,10 +194,8 @@ fn resets_isolate_generations_and_keep_the_sibling_warm() -> Result<(), Box<dyn 
 #[test]
 fn shared_cache_reuses_source_without_registerable_git_metadata()
 -> Result<(), Box<dyn std::error::Error>> {
-    let tmp = std::env::temp_dir().join(format!(
-        "astrograph-reset-unregistered-{}",
-        std::process::id()
-    ));
+    let fixture = tempfile::tempdir()?;
+    let tmp = fixture.path();
     let root = tmp.join("repo");
     let cache = tmp.join("cache");
     fs::create_dir_all(&root)?;
@@ -218,15 +217,16 @@ fn shared_cache_reuses_source_without_registerable_git_metadata()
         let (_, warm) = search(&root, Some(&cache), "price", mode)?;
         assert!(warm.contains("reused=1"), "{warm}");
     }
-    fs::remove_dir_all(tmp)?;
+    fixture.close()?;
     Ok(())
 }
 
 #[test]
 fn lists_a_prepared_checkout_after_a_fresh_process() -> Result<(), Box<dyn std::error::Error>> {
-    let tmp =
-        std::env::temp_dir().join(format!("astrograph-inventory-test-{}", std::process::id()));
-    let root = tmp.join("repo");
+    let fixture = tempfile::tempdir()?;
+    let tmp = fixture.path();
+    // Keep the serialized root large enough to exceed the 320-byte result budget, even under /tmp.
+    let root = tmp.join("checkout-long-enough-to-exceed-the-small-result-budget");
     let cache = tmp.join("cache");
     fs::create_dir_all(&root)?;
     fs::create_dir(&cache)?;
@@ -237,7 +237,7 @@ fn lists_a_prepared_checkout_after_a_fresh_process() -> Result<(), Box<dyn std::
 
     let empty = Command::new(env!("CARGO_BIN_EXE_astrograph"))
         .args(["list-prepared"])
-        .current_dir(&tmp)
+        .current_dir(tmp)
         .env("ASTROGRAPH_NO_CACHE", "0")
         .env("ASTROGRAPH_CACHE_DIR", &cache)
         .output()?;
@@ -273,7 +273,7 @@ fn lists_a_prepared_checkout_after_a_fresh_process() -> Result<(), Box<dyn std::
     assert_eq!(small["omitted_at_least"], 1);
     let listed = Command::new(env!("CARGO_BIN_EXE_astrograph"))
         .args(["list-prepared", "--max-result-bytes", "512"])
-        .current_dir(&tmp)
+        .current_dir(tmp)
         .env("ASTROGRAPH_NO_CACHE", "0")
         .env("ASTROGRAPH_CACHE_DIR", &cache)
         .output()?;
@@ -341,13 +341,14 @@ fn lists_a_prepared_checkout_after_a_fresh_process() -> Result<(), Box<dyn std::
     assert_eq!(disabled["status"], "unavailable");
     assert_eq!(disabled["reason"], "cache disabled");
 
-    fs::remove_dir_all(tmp)?;
+    fixture.close()?;
     Ok(())
 }
 
 #[test]
 fn relationship_receipts_are_isolated_and_fail_closed() -> Result<(), Box<dyn std::error::Error>> {
-    let tmp = std::env::temp_dir().join(format!("astrograph-receipts-{}", std::process::id()));
+    let fixture = tempfile::tempdir()?;
+    let tmp = fixture.path();
     let left = tmp.join("left");
     let right = tmp.join("right");
     let cache = tmp.join("cache");
@@ -396,14 +397,15 @@ fn relationship_receipts_are_isolated_and_fail_closed() -> Result<(), Box<dyn st
     assert_eq!(reset(&right, &cache, true)?["status"], "reset");
     assert!(list()?["roots"][1]["relationships"].is_null());
     drop(db);
-    fs::remove_dir_all(tmp)?;
+    fixture.close()?;
     Ok(())
 }
 
 #[test]
 fn explicit_preparation_warms_a_fresh_declaration_lookup() -> Result<(), Box<dyn std::error::Error>>
 {
-    let tmp = std::env::temp_dir().join(format!("astrograph-prepare-test-{}", std::process::id()));
+    let fixture = tempfile::tempdir()?;
+    let tmp = fixture.path();
     let root = tmp.join("repo");
     let cache = tmp.join("cache");
     fs::create_dir_all(&root)?;
@@ -452,13 +454,14 @@ fn explicit_preparation_warms_a_fresh_declaration_lookup() -> Result<(), Box<dyn
     let listed: Value = serde_json::from_slice(&listed.stdout)?;
     assert_eq!(listed["roots"][0]["status"], "partial");
 
-    fs::remove_dir_all(tmp)?;
+    fixture.close()?;
     Ok(())
 }
 
 #[test]
 fn fresh_server_reuses_current_declarations() -> Result<(), Box<dyn std::error::Error>> {
-    let tmp = std::env::temp_dir().join(format!("astrograph-cache-test-{}", std::process::id()));
+    let fixture = tempfile::tempdir()?;
+    let tmp = fixture.path();
     let root = tmp.join("repo");
     let cache = tmp.join("cache");
     fs::create_dir_all(&root).unwrap();
@@ -505,17 +508,15 @@ fn fresh_server_reuses_current_declarations() -> Result<(), Box<dyn std::error::
     assert_eq!(fallback, baseline);
     assert!(stats.contains("parsed=2 reused=0"));
     drop(db);
-    fs::remove_dir_all(tmp)?;
+    fixture.close()?;
     Ok(())
 }
 
 #[test]
 fn fresh_server_reuses_python_declarations_for_exact_and_ranked_searches()
 -> Result<(), Box<dyn std::error::Error>> {
-    let tmp = std::env::temp_dir().join(format!(
-        "astrograph-python-cache-test-{}",
-        std::process::id()
-    ));
+    let fixture = tempfile::tempdir()?;
+    let tmp = fixture.path();
     let root = tmp.join("repo");
     let cache = tmp.join("cache");
     fs::create_dir_all(&root)?;
@@ -550,14 +551,15 @@ fn fresh_server_reuses_python_declarations_for_exact_and_ranked_searches()
         );
     }
 
-    fs::remove_dir_all(tmp)?;
+    fixture.close()?;
     Ok(())
 }
 
 #[test]
 fn declaration_cache_respects_module_and_definition_modes() -> Result<(), Box<dyn std::error::Error>>
 {
-    let tmp = std::env::temp_dir().join(format!("astrograph-module-cache-{}", std::process::id()));
+    let fixture = tempfile::tempdir()?;
+    let tmp = fixture.path();
     let root = tmp.join("repo");
     let cache = tmp.join("cache");
     fs::create_dir_all(&root)?;
@@ -583,14 +585,15 @@ fn declaration_cache_respects_module_and_definition_modes() -> Result<(), Box<dy
     let (warm, stats) = search(&root, Some(&cache), "candidate", "declarations")?;
     assert_eq!(warm, baseline);
     assert!(stats.contains("parsed=0 reused=4"), "{stats}");
-    fs::remove_dir_all(tmp)?;
+    fixture.close()?;
     Ok(())
 }
 
 #[test]
 fn lexical_statistics_follow_live_membership_across_restarts()
 -> Result<(), Box<dyn std::error::Error>> {
-    let tmp = std::env::temp_dir().join(format!("astrograph-lexical-test-{}", std::process::id()));
+    let fixture = tempfile::tempdir()?;
+    let tmp = fixture.path();
     let root = tmp.join("repo");
     let cache = tmp.join("cache");
     fs::create_dir_all(&root)?;
@@ -614,14 +617,15 @@ fn lexical_statistics_follow_live_membership_across_restarts()
         assert_eq!(actual, baseline);
         assert!(stats.contains(expected), "{phase}: {stats}");
     }
-    fs::remove_dir_all(tmp)?;
+    fixture.close()?;
     Ok(())
 }
 
 #[cfg(unix)]
 #[test]
 fn undelivered_response_does_not_create_index() -> Result<(), Box<dyn std::error::Error>> {
-    let tmp = std::env::temp_dir().join(format!("astrograph-failed-flush-{}", std::process::id()));
+    let fixture = tempfile::tempdir()?;
+    let tmp = fixture.path();
     let root = tmp.join("repo");
     let cache = tmp.join("cache");
     fs::create_dir_all(&root)?;
@@ -656,26 +660,23 @@ fn undelivered_response_does_not_create_index() -> Result<(), Box<dyn std::error
     assert!(cache.join("declarations-v1.sqlite3").is_file());
     search(&root, Some(&cache), "Price", "lexical")?;
     assert!(cache.join("lexical-v1.sqlite3").is_file());
-    fs::remove_dir_all(tmp)?;
+    fixture.close()?;
     Ok(())
 }
 
 #[test]
 fn prepared_csharp_records_preserve_exact_and_ranked_owners()
 -> Result<(), Box<dyn std::error::Error>> {
-    let tmp = std::env::temp_dir().join(format!(
-        "astrograph-csharp-projection-cache-{}",
-        std::process::id()
-    ));
-    let root = tmp.join("repo");
-    let cache = tmp.join("cache");
-    let mut builder = fs::DirBuilder::new();
+    let mut builder = tempfile::Builder::new();
     #[cfg(unix)]
     {
-        use std::os::unix::fs::DirBuilderExt;
-        builder.mode(0o700);
+        use std::os::unix::fs::PermissionsExt;
+        builder.permissions(fs::Permissions::from_mode(0o700));
     }
-    builder.create(&tmp)?;
+    let fixture = builder.tempdir()?;
+    let tmp = fixture.path();
+    let root = tmp.join("repo");
+    let cache = tmp.join("cache");
     fs::create_dir(&root)?;
     fs::write(
         root.join("labels.cs"),
@@ -698,6 +699,6 @@ fn prepared_csharp_records_preserve_exact_and_ranked_owners()
             .collect::<Result<Vec<_>, _>>()?;
         assert_eq!(owners, ["First", "First", "Second"]);
     }
-    fs::remove_dir_all(tmp)?;
+    fixture.close()?;
     Ok(())
 }
