@@ -837,5 +837,51 @@
       "checklist": "openspec/changes/zero-config-retrieval/tasks.md",
       "section": "merged-replay"
     }
+  },
+  {
+    "id": "isolate-installed-preparation",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Keep the installed declaration check cold even when ordinary lookup prepares a checkout automatically for #921.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Zero-configuration indexing under #921",
+      "observed_gap": "The installed test uses a single cache for lookup and explicit preparation. Ordinary first use in #924 leaves eight warm declarations before its cold assertion.",
+      "developer_benefit": "Keep independent native proof of cold writes and warm reuse without making users run setup.",
+      "priority": "P1 prerequisite for #924 on both native architectures."
+    },
+    "acceptance": [
+      {
+        "id": "cold",
+        "criterion": "In the installed-binary replay use a fresh, isolated private cache for the two explicit preparation runs, independent of all earlier source lookups. Keep both runs on the same cache and retain exact counts of eight written and zero reused, then zero written and eight reused. Do not change runtime code, CI or bypass caching."
+      },
+      {
+        "id": "controls",
+        "criterion": "Preserve all installed CLI/MCP declaration coordinates, wrong-owner and shifted-byte rejection, malformed source and readback controls. Require both native jobs on the candidate."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "cold": "candidate",
+        "controls": "candidate"
+      },
+      "action": {
+        "step": "Inspect the candidate diff and both hosted Native declaration evidence job logs for python3 -B rust/tests/installed_declarations.py run against the installed exact-head binary in the offline sandbox.",
+        "expected": "On x86_64 and arm64 the same explicit cache reports Prepared 8 reused 0 then Prepared 0 reused 8. Both jobs succeed."
+      },
+      "counterexample": {
+        "step": "Check the fresh cache path cannot be populated by earlier CLI or MCP reads. Inspect the hosted logs for Rejected incorrect parent, Rejected incorrect start_byte and Malformed source unresolved, plain text readable.",
+        "expected": "Neither automatic first use nor the new cache isolation masks a negative control."
+      }
+    },
+    "specs": [
+      "engineering/backlog/921.md",
+      "openspec/changes/zero-config-retrieval/design.md"
+    ],
+    "write_roots": [
+      "rust/tests/installed_declarations.py"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
