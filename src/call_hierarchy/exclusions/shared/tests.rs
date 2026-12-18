@@ -963,3 +963,44 @@ fn packed_snapshot_exact_fit_and_one_byte_short() {
         assert!(pack_snapshot(&data, hit_only - 1, false).is_none());
     });
 }
+
+#[test]
+fn existing_v1_key_survives_reads_and_preparation() {
+    crate::test_cache::isolated(|home| {
+        let root = home.join("root");
+        let cache = home.join("cache");
+        let keys = home.join(".astrograph-auth");
+        for path in [&root, &cache, &keys] {
+            fs::create_dir(path).unwrap();
+            fs::set_permissions(path, fs::Permissions::from_mode(0o700)).unwrap();
+        }
+        let path = keys.join("v1");
+        let bytes = [0x81; 32];
+        fs::write(&path, bytes).unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).unwrap();
+        assert_eq!(auth::key(&root, &cache, false), Some(bytes));
+        assert_eq!(auth::key(&root, &cache, true), Some(bytes));
+        assert_eq!(fs::read(path).unwrap(), bytes);
+    });
+}
+
+#[test]
+fn publication_stays_in_the_opened_directory() {
+    crate::test_cache::isolated(|home| {
+        let cache = home.join("cache");
+        fs::create_dir(&cache).unwrap();
+        fs::set_permissions(&cache, fs::Permissions::from_mode(0o700)).unwrap();
+        let dir = auth::cache(&cache, true).unwrap();
+        let path = cache.join("references-v1");
+        let original = cache.join("original");
+        fs::rename(&path, &original).unwrap();
+        fs::create_dir(&path).unwrap();
+        fs::write(path.join("pending"), b"unrelated").unwrap();
+        auth::pending(&dir).unwrap().write_all(b"snapshot").unwrap();
+        assert!(auth::pending(&dir).is_none());
+        auth::commit(&dir, c"0").unwrap();
+        assert_eq!(fs::read(original.join("0")).unwrap(), b"snapshot");
+        assert_eq!(fs::read(path.join("pending")).unwrap(), b"unrelated");
+        assert!(!path.join("0").exists());
+    });
+}

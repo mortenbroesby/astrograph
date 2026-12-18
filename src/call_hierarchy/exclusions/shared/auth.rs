@@ -1,57 +1,47 @@
 //! All filenames are fixed, single components relative to a validated directory.
 //! A replaced cache path must never redirect a reader's recency update.
+use rustix::fs::{self as unix, AtFlags, Mode, OFlags};
 use std::{
     ffi::CStr,
-    fs::{self, File, OpenOptions},
-    io::{self, ErrorKind, Read, Write},
-    os::{
-        fd::{AsRawFd, FromRawFd},
-        unix::fs::{MetadataExt, OpenOptionsExt},
-    },
+    fs::{self, File},
+    io::{Read, Write},
+    os::unix::fs::MetadataExt,
     path::{Path, PathBuf},
 };
 
 fn owned(m: &fs::Metadata) -> bool {
-    // SAFETY: geteuid has no arguments and reads the effective user ID.
-    m.uid() == unsafe { libc::geteuid() }
+    m.uid() == rustix::process::geteuid().as_raw()
 }
 
-fn open_at(parent: &File, name: &CStr, flags: i32) -> io::Result<File> {
-    // SAFETY: parent is live, name is NUL terminated, and the mode argument
-    // uses the promoted integer type expected by variadic openat.
-    let fd = unsafe {
-        libc::openat(
-            parent.as_raw_fd(),
-            name.as_ptr(),
-            flags | libc::O_NONBLOCK | libc::O_NOFOLLOW | libc::O_CLOEXEC,
-            0o600 as libc::c_uint,
-        )
-    };
-    if fd < 0 {
-        return Err(io::Error::last_os_error());
-    }
-    // SAFETY: successful openat returned a new descriptor owned only here.
-    Ok(unsafe { File::from_raw_fd(fd) })
+fn open_at(parent: &File, name: &CStr, flags: OFlags) -> rustix::io::Result<File> {
+    unix::openat(
+        parent,
+        name,
+        flags | OFlags::NONBLOCK | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+        Mode::RUSR | Mode::WUSR,
+    )
+    .map(File::from)
 }
 
 fn directory(path: &Path, name: &CStr, create: bool, home: bool) -> Option<File> {
-    let base = OpenOptions::new()
-        .read(true)
-        .custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW)
-        .open(path)
-        .ok()?;
+    let base = unix::open(
+        path,
+        OFlags::RDONLY | OFlags::DIRECTORY | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+        Mode::empty(),
+    )
+    .map(File::from)
+    .ok()?;
     let m = base.metadata().ok()?;
     if !owned(&m) || m.mode() & (if home { 0o022 } else { 0o077 }) != 0 {
         return None;
     }
-    // SAFETY: name is a single NUL-terminated component under the live parent.
     if create
-        && unsafe { libc::mkdirat(base.as_raw_fd(), name.as_ptr(), 0o700) } != 0
-        && io::Error::last_os_error().kind() != ErrorKind::AlreadyExists
+        && let Err(e) = unix::mkdirat(&base, name, Mode::RWXU)
+        && e != rustix::io::Errno::EXIST
     {
         return None;
     }
-    let dir = open_at(&base, name, libc::O_RDONLY | libc::O_DIRECTORY).ok()?;
+    let dir = open_at(&base, name, OFlags::RDONLY | OFlags::DIRECTORY).ok()?;
     let m = dir.metadata().ok()?;
     (owned(&m) && m.mode() & 0o777 == 0o700).then_some(dir)
 }
@@ -67,9 +57,9 @@ pub(super) fn open(dir: &File, name: &CStr, create: bool) -> Option<File> {
         dir,
         name,
         if create {
-            libc::O_RDWR | libc::O_CREAT
+            OFlags::RDWR | OFlags::CREATE
         } else {
-            libc::O_RDONLY
+            OFlags::RDONLY
         },
     )
     .ok()?;
@@ -77,33 +67,28 @@ pub(super) fn open(dir: &File, name: &CStr, create: bool) -> Option<File> {
     Some(f)
 }
 pub(super) fn exists(dir: &File, name: &CStr) -> Option<bool> {
-    match open_at(dir, name, libc::O_RDONLY) {
+    match open_at(dir, name, OFlags::RDONLY) {
         Ok(f) => {
             valid(&f)?;
             Some(true)
         }
-        Err(e) if e.kind() == ErrorKind::NotFound => Some(false),
+        Err(rustix::io::Errno::NOENT) => Some(false),
         Err(_) => None,
     }
 }
 pub(super) fn discard(dir: &File) {
-    // SAFETY: unlinkat removes only the directory entry, never a link target.
-    unsafe {
-        libc::unlinkat(dir.as_raw_fd(), c"pending".as_ptr(), 0);
-    }
+    let _ = unix::unlinkat(dir, c"pending", AtFlags::empty());
 }
 pub(super) fn pending(dir: &File) -> Option<File> {
     open_at(
         dir,
         c"pending",
-        libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL,
+        OFlags::WRONLY | OFlags::CREATE | OFlags::EXCL,
     )
     .ok()
 }
 pub(super) fn commit(dir: &File, name: &CStr) -> Option<()> {
-    let fd = dir.as_raw_fd();
-    // SAFETY: both names are NUL-terminated and relative to this live descriptor.
-    (unsafe { libc::renameat(fd, c"pending".as_ptr(), fd, name.as_ptr()) } == 0).then_some(())
+    unix::renameat(dir, c"pending", dir, name).ok()
 }
 
 pub(super) fn key(root: &Path, cache: &Path, create: bool) -> Option<[u8; 32]> {
@@ -139,10 +124,7 @@ pub(super) fn key(root: &Path, cache: &Path, create: bool) -> Option<[u8; 32]> {
     }
     discard(&dir);
     let mut bytes = [0; 32];
-    File::open("/dev/urandom")
-        .ok()?
-        .read_exact(&mut bytes)
-        .ok()?;
+    getrandom::fill(&mut bytes).ok()?;
     let mut f = pending(&dir)?;
     f.write_all(&bytes).ok()?;
     f.sync_all().ok()?;

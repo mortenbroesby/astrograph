@@ -89,8 +89,7 @@ pub(crate) fn cache_directory(root: Option<&Path>, write: bool) -> Option<PathBu
     #[cfg(unix)]
     if env::var_os("ASTROGRAPH_CACHE_DIR").is_none() {
         let leaf = resolved.symlink_metadata().ok()?;
-        // SAFETY: geteuid takes no arguments and reads the process credentials.
-        let uid = unsafe { libc::geteuid() };
+        let uid = rustix::process::geteuid().as_raw();
         if !leaf.is_dir() || leaf.uid() != uid || leaf.mode() & 0o077 != 0 {
             return None;
         }
