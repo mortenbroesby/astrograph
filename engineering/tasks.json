@@ -1045,5 +1045,66 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 3600
+  },
+  {
+    "id": "guard-direct-cli-parsing-946",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Catch reintroduced handwritten retrieval flag parsing with ast-grep under #946.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Maintain the shared clap parser delivered by #484 and #486",
+      "observed_gap": "Both the original parser and the later spelling guard advanced raw args and classified dash prefixes, risking literal and checkout arguments.",
+      "developer_benefit": "Authors adding retrieval commands see targeted feedback before a second parser changes accepted inputs.",
+      "priority": "Owner-requested Rust tooling follow-up #946."
+    },
+    "acceptance": [
+      {
+        "id": "rules",
+        "criterion": "In src/direct_cli.rs functions taking args: &[OsString], flag args.next() and starts_with dash literal tests using two error-level Rust ast-grep rules. Exercise multiline consumption, char and string prefixes, ordinary helpers, unrelated prefixes and valid clap forwarding with positive, negative and exception fixtures. Avoid generic Clippy checks."
+      },
+      {
+        "id": "check",
+        "criterion": "Document and run one pinned @ast-grep/cli 0.51.4 command for fixtures and production scan. Run it on PR changes to the adapter, tooling or its workflow. Keep other gates and product code unchanged. Document syntax limits and historical replay."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "rules": "candidate",
+        "check": "candidate"
+      },
+      "action": {
+        "step": "Run the cached ast-grep binary directly for read-only fixture tests and scan on the exact candidate. Inspect the scoped workflow and command.",
+        "expected": "Fixtures pass. No findings on the current adapter. Both rules run in CI."
+      },
+      "counterexample": {
+        "step": "Pipe git show REV:src/direct_cli.rs for 40fae9d66d6e3a6cf3649d44385e598af7696dc6 and 3f85626d5f74c2cd38d88cf8959709a4b0240564 to scan --stdin --rule per rule.",
+        "expected": "Error status with two iterator findings in each and one then two prefix findings. Unrelated iterators and ordinary prefixes pass."
+      }
+    },
+    "specs": [
+      "openspec/specs/direct-cli-retrieval/spec.md",
+      "docs/rust-verification.md"
+    ],
+    "write_roots": [
+      "engineering/ast-grep/",
+      ".github/workflows/ast-grep.yml"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 3600,
+    "prerequisites": {
+      "implementer": {
+        "executables": [
+          "ast-grep",
+          "git"
+        ]
+      },
+      "verifier": {
+        "executables": [
+          "ast-grep",
+          "git"
+        ]
+      }
+    }
   }
 ]
