@@ -705,5 +705,127 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "use-safe-snapshot-operations",
+    "status": "approved",
+    "depends_on": [
+      "isolate-cache-child-tests"
+    ],
+    "goal": "Replace handwritten unsafe Unix calls in cache ownership checks and authenticated snapshot operations with rustix and use getrandom for the private key.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Native cache regression coverage under #229",
+      "observed_gap": "Cache authentication manually manages raw descriptors, variadic libc calls and OS randomness.",
+      "developer_benefit": "Keep snapshot publication anchored to validated directories with less unsafe code to audit.",
+      "priority": "Owner-approved cache maintenance."
+    },
+    "acceptance": [
+      {
+        "id": "operations",
+        "criterion": "Use safe descriptor-relative operations and effective UID access. Preserve nonblocking, no-follow, close-on-exec, exclusive pending creation, locking, sync and rename behavior. Remove handwritten unsafe blocks from both implementation files."
+      },
+      {
+        "id": "key",
+        "criterion": "Keep private 32-byte keys compatible, including existing keys. Use fallible OS randomness. Preserve root and cache separation, mode, owner, file type and link checks, and live fallback on failure."
+      },
+      {
+        "id": "verification",
+        "criterion": "Review Unix features, maintenance, licenses, advisories, lockfile changes and Rust 1.90 compatibility. Cover a fixed existing key, unsafe paths and directory replacement. Run locked Rust checks and record the measured diff."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "operations": "candidate",
+        "key": "candidate",
+        "verification": "candidate"
+      },
+      "action": {
+        "step": "Review the pinned diff and dependency evidence. Check snapshot and cache tests in the hosted rust job at the candidate SHA.",
+        "expected": "Existing keys retain their bytes. New keys are private and reusable. Snapshot pin, recovery and invalidation tests pass."
+      },
+      "counterexample": {
+        "step": "Replace a cache directory after opening it and attempt publication with the original handle. Exercise a symlink or hard link as a key.",
+        "expected": "Publication stays in the original directory. Unsafe key access fails without altering the target."
+      }
+    },
+    "specs": [
+      "docs/local-index.md"
+    ],
+    "write_roots": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "src/index.rs",
+      "src/call_hierarchy/exclusions/shared/auth.rs",
+      "src/call_hierarchy/exclusions/shared/tests.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
+  },
+  {
+    "id": "use-owned-rust-test-fixtures",
+    "status": "approved",
+    "depends_on": [
+      "use-safe-snapshot-operations"
+    ],
+    "goal": "Replace remaining PID-based Rust test directories and SQLite paths with parent-owned tempfile fixtures.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Native cache regression coverage under #229",
+      "observed_gap": "Temporary names and cleanup are repeated across unit and integration tests. Early returns can leave stale paths for subsequent runs.",
+      "developer_benefit": "Keep concurrent tests independent and preserve deliberate filesystem failure and recovery cases.",
+      "priority": "Owner-approved cache maintenance."
+    },
+    "acceptance": [
+      {
+        "id": "ownership",
+        "criterion": "Migrate ordinary Rust fixtures in the reserved files to tempfile. Preserve private modes, canonical paths, explicit cleanup error checks and lifetimes through child exit. Keep intentional intermediate removals, exclusive creation tests and metadata probes."
+      },
+      {
+        "id": "coverage",
+        "criterion": "Change only tests and test helpers. Preserve assertions, process-death and reset protocols, and SQLite contention. Remove the bespoke search fixture guard. Record remaining exceptions and measured diff."
+      },
+      {
+        "id": "verification",
+        "criterion": "Run formatting, locked all-target Clippy and cargo test --locked under Rust 1.90. Check the cache and CLI integration targets and the unit tests."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "ownership": "candidate",
+        "coverage": "candidate",
+        "verification": "candidate"
+      },
+      "action": {
+        "step": "Inspect the scoped test-only diff and hosted rust job at the candidate SHA, including unit, cache and CLI test results.",
+        "expected": "Original scenarios still execute with unique temporary roots and no runtime changes."
+      },
+      "counterexample": {
+        "step": "Trace inventory removal and stale writer recovery plus lexical process death through the migrated fixtures.",
+        "expected": "Deliberate removal still happens before the recovery assertion. The parent keeps the fixture alive through child exit."
+      }
+    },
+    "specs": [
+      "engineering/backlog/229.md"
+    ],
+    "write_roots": [
+      "rust/tests/cache.rs",
+      "rust/tests/cli.rs",
+      "src/call_hierarchy.rs",
+      "src/call_hierarchy/exclusions.rs",
+      "src/compiler_references.rs",
+      "src/control_source.rs",
+      "src/declarations.rs",
+      "src/index.rs",
+      "src/index/retention.rs",
+      "src/local_import.rs",
+      "src/module_importers.rs",
+      "src/repository_inventory.rs",
+      "src/search.rs",
+      "src/source_range.rs",
+      "src/walker.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 1800
   }
 ]
