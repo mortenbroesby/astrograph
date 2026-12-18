@@ -414,7 +414,7 @@ fn direct_commands_return_live_bounded_evidence() -> Result<(), Box<dyn std::err
         fs::create_dir(&checkout)?;
         fs::write(checkout.join("known.rs"), "fn unique_needle() {}\n")?;
         let output = Command::new(env!("CARGO_BIN_EXE_astrograph"))
-            .current_dir(&root)
+            .current_dir(root)
             .args(["search", "unique_needle", "--root"])
             .arg(&checkout)
             .output()?;
