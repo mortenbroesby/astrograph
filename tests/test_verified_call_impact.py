@@ -354,6 +354,27 @@ class VerifiedCallImpactTests(unittest.TestCase):
                 self.assertTrue(all(r['hop_count'] == 1 for r in
                     self.impact(server, root, 'end.ts::end#function')['callers']))
 
+    def test_shorter_guidance_alone_does_not_report_omission(self):
+        target = 'a.ts::end#function'
+        (self.left / 'bad.ts').write_bytes(b'\xff')
+        with Stdio(self.binary, self.left) as server:
+            for caller in ('', 'function use() { end() }'):
+                (self.left / 'a.ts').write_text('function end() {}\n' + caller + '\n')
+                args = dict(repo=str(self.left), symbol_id=target)
+                wire = server.result('find_call_impact', args)
+                full = self.cli(self.left, target)
+                self.assertEqual(full, json.loads(wire['content'][0]['text']))
+                self.assertEqual(full['coverage'], 'partial')
+                self.assertEqual(len(full['callers']), int(bool(caller)))
+                limit = encoded(wire) - 1
+                short = server.result('find_call_impact', args | dict(max_result_bytes=limit))
+                self.assertLessEqual(encoded(short), limit)
+                for answer in (json.loads(short['content'][0]['text']),
+                               self.cli(self.left, target, max_result_bytes=encoded(full) - 1)):
+                    self.assertNotIn('budget_truncated', answer)
+                    self.assertIn('--include', answer['next_step'])
+                    self.assertEqual(answer, full | dict(next_step=answer['next_step']))
+
     def test_partial_analysis_and_whole_routes_at_response_bounds(self):
         (self.left / 'main.ts').write_text('function start() { mid(); }\nfunction mid() { end(); }\nfunction end() {}\n')
         target = 'main.ts::end#function'

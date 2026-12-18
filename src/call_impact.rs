@@ -561,17 +561,22 @@ fn bound_impact(mut value: Value, budget: usize, mcp: bool, unlimited: bool) -> 
         return full;
     }
 
+    if value["coverage"] == "partial" {
+        value["next_step"] = json!("Use search --include and inspect bindings.");
+        // Shorter guidance can fit without omitting any evidence.
+        let shorter = render(&value);
+        if shorter.to_string().len() <= budget {
+            return shorter;
+        }
+    } else {
+        partial(&mut value, "complete impact routes exceed response budget");
+        value["next_step"] = json!(crate::semantic_references::BUDGET_GUIDANCE);
+    }
     let rows = std::mem::take(
         value["callers"]
             .as_array_mut()
             .expect("impact callers array"),
     );
-    if value["coverage"] == "partial" {
-        value["next_step"] = json!("Use search --include and inspect bindings.");
-    } else {
-        partial(&mut value, "complete impact routes exceed response budget");
-        value["next_step"] = json!(crate::semantic_references::BUDGET_GUIDANCE);
-    }
     value["budget_truncated"] = json!(true);
     let mut used = render(&value).to_string().len();
     if used > budget {
@@ -717,6 +722,7 @@ mod diagnostics_tests {
                         );
                     }
                     if value["callers"] == complete["callers"] {
+                        assert!(value.get("budget_truncated").is_none());
                         first_fit = Some(budget);
                         break;
                     }
