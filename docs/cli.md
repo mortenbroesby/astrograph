@@ -265,6 +265,21 @@ MCP `find_call_impact` takes `repo`, `symbol_id`, optional `max_depth` (1–2,
 default 2), and optional `max_result_bytes` (minimum 320, default 16384, hard
 maximum 1 MiB). Both adapters share the live hierarchy analyzer and snapshots.
 
+For example, in `function setup() { pay(); onClick(() => pay()) }`, the first
+call supplies a named route from `setup`. The second appears separately in
+`anonymous_sites` on both impact adapters and incoming MCP `get_call_hierarchy`.
+Each row has a `call_site` and the nearest `callback`, with checkout-relative
+paths, byte spans, lines and source excerpts. These sites cover the selected
+function itself, even at depth two. They supply no evidence that a handler
+ran or that its enclosing function called the target. Passing `pay` as a
+value can still appear in references.
+
+Named evidence takes priority. Check `anonymous_sites_omitted` for missing
+whole sites and `coverage` for incomplete analysis. Sites share the 256 KiB
+source allowance with named evidence. Hierarchy shares 1,000 sites across both
+kinds and measures its 1 MiB limit after MCP escaping. Impact includes up to
+1,000 anonymous sites. A compact, truncated reply can omit the collection.
+
 An empty caller list with `incomplete` status cannot establish absence.
 When analysis stops early, `stopped_at` identifies inspection of the selected
 file (`target`) or discovery of its callers (`callers`). Check the retained

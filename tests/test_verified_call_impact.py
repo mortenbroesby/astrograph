@@ -201,6 +201,132 @@ class VerifiedCallImpactTests(unittest.TestCase):
         self.assertEqual(value, self.cli(root, target, **options))
         return value
 
+    def test_callback_boundaries_are_not_impact_hops(self):
+        root = self.left
+        target = 'target.ts::chosen#function'
+        args = dict(repo=str(root), symbol_id=target)
+        (root / 'target.ts').write_text('export function chosen() {}\n')
+        (root / 'second.ts').write_text('export function chosen() {}\n')
+        use = root / 'use.tsx'
+        source = """import { chosen as run } from './target'
+const alias = run
+export function outer() {
+    run(0)
+    schedule(() => schedule(() => alias(1)))
+    const opts = { handle: function () { run(2) } }
+    schedule((run) => run(3))
+    schedule(() => consume(run))
+    return <Button onClick={() => run(4)} />
+}
+"""
+        use.write_text(source)
+        with Stdio(self.binary, root) as server:
+            for direct in (True, False):
+                hierarchy = server.call('get_call_hierarchy', args)
+                impact = self.impact(server, root, target)
+                self.assertEqual([r['caller_id'] for r in impact['callers']],
+                                 ['use.tsx::outer#function'] if direct else [])
+                self.assertEqual(hierarchy['caller_count'], int(direct))
+                self.assertEqual(hierarchy['anonymous_sites'], impact['anonymous_sites'])
+                expected = [(b'alias(1)', b'() => alias(1)'),
+                            (b'run(2)', b'function () { run(2) }'),
+                            (b'run(4)', b'() => run(4)')]
+                for site, (call, boundary) in zip(impact['anonymous_sites'], expected, strict=True):
+                    check_endpoint(site['call_site'], root, 'use.tsx', call)
+                    check_endpoint(site['callback'], root, 'use.tsx', boundary)
+                outgoing = server.call('get_call_hierarchy', dict(
+                    repo=str(root), symbol_id='use.tsx::outer#function', direction='callees'))
+                self.assertEqual([c['call_site']['excerpt'] for c in outgoing['callees']
+                                  if c['status'] == 'resolved'], ['run(0)'] if direct else [])
+                source = source.replace('run(0)', '')
+                use.write_text(source)
+            use.write_text(source.replace('./target', './second'))
+            self.assertEqual(server.call('get_call_hierarchy', args)['anonymous_sites'], [])
+            self.assertEqual(self.impact(server, root, target)['anonymous_sites'], [])
+
+    def test_callback_pressure_preserves_named_edges(self):
+        target = 'target.ts::hook#function'
+        (self.left / 'target.ts').write_text(
+            'export function hook() {}\nfunction unrelated() {}\n'
+            'const o = { handler: () => {' + 'unrelated();' * 16384 +
+            '} }\nexport function real() { hook() }')
+        with Stdio(self.binary, self.left) as server:
+            hierarchy = server.call('get_call_hierarchy', dict(repo=str(self.left), symbol_id=target))
+            impact = self.impact(server, self.left, target)
+            self.assertEqual([r['name'] for r in hierarchy['callers']], ['real'])
+            self.assertEqual([r['caller_id'] for r in impact['callers']], ['target.ts::real#function'])
+            for result in (hierarchy, impact):
+                self.assertEqual(result['anonymous_sites'], [])
+                self.assertTrue(result['anonymous_sites_omitted'])
+                self.assertEqual(result['coverage'], 'partial')
+
+    def test_callback_through_named_reexport_tracks_edits(self):
+        root = self.left
+        target = 'target.ts::hook#function'
+        for name in ('target', 'other'):
+            (root / f'{name}.ts').write_text('export function hook() {}\n')
+        forwarder = root / 'index.ts'
+        statement = "export { hook as perform } from './target'"
+        forwarder.write_text(statement)
+        binding = "import { perform as run } from './index'"
+        with Stdio(self.binary, root) as server:
+            for direct in ('run();', ''):
+                (root / 'use.ts').write_text(
+                    binding + '\nexport function use() { ' + direct + ' listen(() => run(1)) }')
+                value = self.impact(server, root, target)
+                self.assertEqual(len(value['callers']), int(bool(direct)))
+                row, = value['anonymous_sites']
+                check_endpoint(row['call_site'], root, 'use.ts', b'run(1)')
+                check_endpoint(row['import'], root, 'use.ts', binding.encode())
+                check_endpoint(row['reexport'], root, 'index.ts', statement.encode())
+            forwarder.write_text(statement.replace('target', 'other'))
+            self.assertEqual(self.impact(server, root, target)['anonymous_sites'], [])
+
+    def test_whole_callback_rows_at_escaped_bounds(self):
+        root = self.left
+        target = 'main.ts::chosen#function'
+        args = dict(repo=str(root), symbol_id=target)
+        path = root / 'main.ts'
+        header = 'function chosen() {}\nfunction direct() { chosen() }\n'
+        path.write_text(header + 'const o = { handler: () => chosen("' + 'x' * 600 + '") }\n')
+        with Stdio(self.binary, root) as server:
+            full = self.impact(server, root, target)
+            self.assertEqual(len(full['anonymous_sites']), 1)
+            for mcp in (True, False):
+                exact = encoded(server.result('find_call_impact', args)) if mcp else encoded(full)
+                for limit in (exact, exact - 1, 320):
+                    if mcp:
+                        wire = server.result('find_call_impact', args | dict(max_result_bytes=limit))
+                        self.assertLessEqual(encoded(wire), limit)
+                        value = json.loads(wire['content'][0]['text'])
+                    else:
+                        value = self.cli(root, target, max_result_bytes=limit)
+                    if limit == exact:
+                        self.assertEqual(value, full)
+                    else:
+                        self.assertTrue(value['budget_truncated'])
+                        self.assertTrue(value['anonymous_sites_omitted'])
+                        self.assertEqual(value.get('anonymous_sites', []), [])
+                        if limit > 320:
+                            self.assertEqual(value['callers'], full['callers'])
+            path.write_text(header + 'schedule(() => chosen())\n' * 1001)
+            many = server.call('get_call_hierarchy', args)
+            self.assertEqual(len(many['anonymous_sites']), 999)
+            self.assertTrue(many['anonymous_sites_omitted'])
+            self.assertEqual(many['caller_count'], 1)
+            path.write_text(header + "schedule(() => chosen('" + '"' * 131000 + "'))\n")
+            wire = server.result('get_call_hierarchy', args)
+            self.assertLessEqual(encoded(wire), 1048576)
+            value = json.loads(wire['content'][0]['text'])
+            self.assertEqual(len(value['anonymous_sites']), 0)
+            self.assertTrue(value['anonymous_sites_omitted'])
+            self.assertEqual(value['coverage'], 'partial')
+            path.write_text(header + 'schedule(() => chosen("' + 'x' * 140000 + '"))\n')
+            for value in (server.call('get_call_hierarchy', args), self.impact(server, root, target)):
+                self.assertEqual(len(value['anonymous_sites']), 0)
+                self.assertTrue(value['anonymous_sites_omitted'])
+                self.assertEqual(len(value['callers']), 1)
+
     def test_pinned_pilot_before_after_and_shift(self):
         base = Path(__file__).resolve().parents[1] / 'benchmarks/jcodemunch-matched/edit-chain'
         pilot = runpy.run_path(str(base / 'replay.py'))

@@ -12,7 +12,7 @@ pub(crate) mod changes;
 pub(crate) mod verified_call_path;
 
 const LIMITS: &[&str] = &[
-    "Unwritten JS/TS named function bindings (excluding shared parameters with mapped arguments); named callers, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
+    "Unwritten JS/TS named function bindings (excluding shared parameters with mapped arguments); named callers, separate anonymous invocation sites, direct identifier calls and immutable const aliases only (up to 32 alias propagation rounds)",
     "Direct relative named imports of directly exported functions; verified literal local workspace exports; callees can follow one explicit relative TypeScript named re-export; no default or namespace imports",
     "Deferred instance-field values have no supported named caller; namespace members are not module exports; explicit JS imports from TypeScript with competing typed sources and extensionless imports with competing declaration files are unresolved",
     "No member, dynamic, callback or CommonJS dispatch; eval/with-containing files are skipped; no runtime execution proof",
@@ -130,6 +130,7 @@ const CONFIG_LIMIT: &str = "caller analysis exceeds importer configuration budge
 struct ScanBudget {
     visits: Option<usize>,
     edges: usize,
+    callbacks: callbacks::Candidates,
     label_bytes: usize,
     max_label: usize,
     config_by_directory: BTreeMap<PathBuf, bool>,
@@ -139,7 +140,7 @@ struct ScanBudget {
     directory_entries_left: usize,
     stopped: Option<&'static str>,
     follow_packages: bool,
-    incoming_package_name: Option<String>,
+    incoming_name: Option<String>,
     package_imports: usize,
     impact_package_cutoff: Option<(PathBuf, usize)>,
 }
@@ -199,6 +200,11 @@ impl ScanBudget {
             .label_bytes
             .checked_sub(name.len())
             .ok_or("caller analysis exceeds retained label budget")?;
+        // Named edges have priority within the shared candidate cap.
+        if self.callbacks.sites.len() > edges {
+            self.callbacks.sites.pop();
+            self.callbacks.omitted = true;
+        }
         self.edges = edges;
         self.label_bytes = label_bytes;
         Ok(())
@@ -302,6 +308,7 @@ fn analyze(
 }
 
 mod analysis;
+mod callbacks;
 pub(crate) mod exclusions;
 mod reexports;
 mod structure;
@@ -366,7 +373,8 @@ impl ScanBudget {
             directory_entries_left: 32_768,
             stopped: None,
             follow_packages: false,
-            incoming_package_name: None,
+            incoming_name: None,
+            callbacks: callbacks::Candidates::default(),
             package_imports: 0,
             impact_package_cutoff: None,
         }
@@ -483,8 +491,8 @@ fn lookup_mode_with_budget(
             target_path.extension().and_then(|ext| ext.to_str()),
             Some("ts" | "tsx")
         ) && local_import::PackageTarget::has_workspaces(root));
-    if !outgoing && !references && budget.follow_packages {
-        budget.incoming_package_name = Some(name.to_owned());
+    if !outgoing && !references {
+        budget.incoming_name = Some(name.to_owned());
     }
     let mut paths = walker::discover(root).map_err(|e| format!("discover caller sources: {e}"))?;
     paths.retain(|p| source_extension(p));
@@ -581,14 +589,14 @@ fn lookup_mode_with_budget(
             session.as_deref_mut(),
         ) {
             Ok(Some(file)) => {
-                if (references || budget.incoming_package_name.is_some()) && path == target_path {
+                if (references || budget.incoming_name.is_some()) && path == target_path {
                     reference_name = file
                         .functions
                         .iter()
                         .find(|function| function.has_name(&file.source, name))
                         .and_then(|function| function.decoded_name.clone());
                     if !references && reference_name.is_some() {
-                        budget.incoming_package_name = reference_name.take();
+                        budget.incoming_name = reference_name.take();
                     }
                 }
                 if outgoing && path == target_path {
@@ -968,6 +976,15 @@ fn lookup_mode_with_budget(
             }
         }
     }
+    let sites = callbacks::collect(
+        root,
+        &files,
+        target_path,
+        target,
+        &mut budget,
+        site_count,
+        site_bytes,
+    )?;
     if !sources_current(root, &files) {
         return fail("source changed during caller lookup; retry");
     }
@@ -984,9 +1001,7 @@ fn lookup_mode_with_budget(
     if unrepresentable_paths > 0 {
         value["skipped_non_utf8_paths"] = json!(unrepresentable_paths);
     }
-    if value.to_string().len() > 1024 * 1024 {
-        return fail("caller JSON result exceeds 1 MiB");
-    }
+    sites.add_to_hierarchy(&mut value)?;
     Ok(value)
 }
 
@@ -1025,7 +1040,8 @@ mod tests {
             directory_entries_left: 32_768,
             stopped: None,
             follow_packages: false,
-            incoming_package_name: None,
+            incoming_name: None,
+            callbacks: callbacks::Candidates::default(),
             package_imports: 0,
             impact_package_cutoff: None,
         };
@@ -1066,7 +1082,8 @@ mod tests {
             directory_entries_left: 32_768,
             stopped: None,
             follow_packages: false,
-            incoming_package_name: None,
+            incoming_name: None,
+            callbacks: callbacks::Candidates::default(),
             package_imports: 0,
             impact_package_cutoff: None,
         };
@@ -1177,7 +1194,8 @@ mod tests {
             directory_entries_left: 32_768,
             stopped: None,
             follow_packages: false,
-            incoming_package_name: None,
+            incoming_name: None,
+            callbacks: callbacks::Candidates::default(),
             package_imports: 0,
             impact_package_cutoff: None,
         };
@@ -1297,7 +1315,8 @@ mod tests {
                 directory_entries_left: 32_768,
                 stopped: None,
                 follow_packages: false,
-                incoming_package_name: None,
+                incoming_name: None,
+                callbacks: callbacks::Candidates::default(),
                 package_imports: 0,
                 impact_package_cutoff: None,
             },
@@ -1354,7 +1373,8 @@ fn extensionless_checks_share_a_directory_budget() -> Result<(), Box<dyn std::er
             directory_entries_left,
             stopped: None,
             follow_packages: false,
-            incoming_package_name: None,
+            incoming_name: None,
+            callbacks: callbacks::Candidates::default(),
             package_imports: 0,
             impact_package_cutoff: None,
         };
