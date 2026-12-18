@@ -238,8 +238,14 @@ fn add_import(
     // declaration. Keep unrelated imports from using its configuration budget.
     // Workspace lookups already ignore imports without named values. For
     // relative imports, keep unsupported forms on the existing validation path.
+    let selected = if workspace_import {
+        file.reference_name
+            .or(budget.incoming_package_name.as_deref())
+    } else {
+        file.reference_name
+    };
     if (workspace_import || !named.is_empty())
-        && let Some(selected) = file.reference_name
+        && let Some(selected) = selected
         && named.iter().all(|binding| {
             binding
                 .child_by_field_name("name")

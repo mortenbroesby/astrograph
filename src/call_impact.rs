@@ -488,11 +488,7 @@ fn collect_routes<'a>(
                 }
                 if let Some(package) = package {
                     package_proofs.insert(std::ptr::from_ref(package), package);
-                    hop["package_export"] = local_import::endpoint(
-                        &package.manifest,
-                        &package.manifest_source,
-                        package.export_span,
-                    );
+                    hop["package_export"] = package.evidence(package.export_span);
                 }
                 route.push(hop);
                 cursor = parent;
