@@ -757,5 +757,65 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "reuse-source-and-response-primitives",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Reduce repeated line scans and temporary JSON allocations in bounded source evidence and finish the Unix rustix migration under #937. Preserve public behavior.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Source evidence maintenance under #937",
+      "observed_gap": "Each callback endpoint recounts its source prefix. Repeated size checks allocate temporary strings. Three direct libc uses duplicate Unix flags.",
+      "developer_benefit": "Keep source locations and byte bounds exact while reducing repeated work and dependency maintenance.",
+      "priority": "Owner-selected Rust maintenance following the #933 callback replay. Keep the #936 lookup split independent."
+    },
+    "acceptance": [
+      {
+        "id": "coordinates",
+        "criterion": "Use the locked memchr version to share line lookup across repeated callback endpoints for one immutable importer at a time. Avoid a full line table for a single call. Bound memory, preserve the current newline convention, exact half-open byte spans, original excerpts and path identity. Test UTF-8, CRLF, newline boundaries, nested or out-of-order spans and switching files. Leave named edges, source checks, limits and index behavior unchanged."
+      },
+      {
+        "id": "sizing",
+        "criterion": "Use serde_json with a counting writer for the shared response fits check and complete serialized values in impact sizing. Avoid allocating strings solely for those counts. Keep actual wire encoding, escaping, output order, whole rows and omissions unchanged. Compare against serialization for Unicode and escapes, including exact-fit and one-byte-short CLI and MCP checks."
+      },
+      {
+        "id": "flags",
+        "criterion": "Use the existing Unix rustix dependency for the no-follow and nonblocking flags at the three current libc sites. Remove direct libc, preserve platform guards, opening modes and permissions and avoid unrelated lockfile churn. Verify symlink and nonregular-file controls."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "coordinates": "candidate",
+        "sizing": "candidate",
+        "flags": "candidate"
+      },
+      "action": {
+        "step": "Inspect the exact changes and hosted Rust and verify logs. Check cargo test --locked and the #933 pinned live and prepared replay in the Rust job. Compare the candidate and base binaries on an identical repeated-callback fixture, including raw CLI and MCP result bytes. Record elapsed time and peak memory as observations on #937.",
+        "expected": "Identical locations, excerpts, caller evidence, response limits and omissions. No duplicate package version or additional unsafe operations."
+      },
+      "counterexample": {
+        "step": "Probe a second source with different UTF-8 and CRLF offsets, reduce the response limit by one byte and compare exact outputs. Check a disposable shifted-coordinate binary fails the independent range assertion. Check file flags against previous platform values or equivalent filesystem tests.",
+        "expected": "No stale line reuse or changed omission semantics. The incorrect coordinate is rejected. Unix safety controls are retained."
+      }
+    },
+    "specs": [
+      "openspec/specs/source-range/spec.md",
+      "openspec/specs/verified-call-impact/spec.md",
+      "docs/rust-verification.md"
+    ],
+    "write_roots": [
+      "Cargo.toml",
+      "Cargo.lock",
+      "src/local_import.rs",
+      "src/call_hierarchy/callbacks.rs",
+      "src/response.rs",
+      "src/call_impact.rs",
+      "src/compiler_references.rs",
+      "src/index.rs",
+      "src/index/retention.rs"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 3600
   }
 ]
