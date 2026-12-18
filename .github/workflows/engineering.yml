@@ -46,7 +46,7 @@ jobs:
           fi
   rust:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: ${{ startsWith(github.head_ref, 'codex/nextest-') && 30 || 10 }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -93,6 +93,15 @@ jobs:
             npm install --prefix "$client" --ignore-scripts --no-audit --no-fund --no-save @openai/codex@0.162.1
             python3 -B tests/test_codex_launcher.py --live target/debug/astrograph "$client/node_modules/.bin/codex"
           fi
+      - name: Compare optional nextest route
+        if: startsWith(github.head_ref, 'codex/nextest-')
+        shell: bash
+        run: |
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/nextest.tar.gz" https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-0.9.154/cargo-nextest-0.9.154-x86_64-unknown-linux-gnu.tar.gz
+          echo "4168dffaa1d41dd9490c7027e4f59fe654d0a139cebcc96bf418d42c7c4b0e31  $RUNNER_TEMP/nextest.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/nextest.tar.gz" -C "$RUNNER_TEMP" cargo-nextest
+          export PATH="$RUNNER_TEMP:$PATH"
+          python3 -B engineering/nextest/compare.py
   native_evidence_scope:
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -926,74 +926,6 @@
     "attempt_seconds": 3600
   },
   {
-    "id": "complete-typescript-caller-coverage",
-    "status": "approved",
-    "depends_on": [],
-    "goal": "Finish #891 public acceptance. Prefer a slower verified answer on valid JS/TS caller requests. Implement the pinned OpenSpec on CLI and MCP without a new option. Retain all security and independent resource bounds.",
-    "alignment": {
-      "kind": "product",
-      "milestone": "P1 #891 practical TypeScript change impact",
-      "observed_gap": "The four million visit cutoff interrupts known routes. With a caller one byte over 512 KiB, hierarchy reports supported_subset and impact cannot identify the skipped file. References and hierarchy error on large scopes.",
-      "developer_benefit": "Agents get more verified results by default and can distinguish empty results from incomplete discovery across a monorepo.",
-      "priority": "Owner-requested completion of #891."
-    },
-    "acceptance": [
-      {
-        "id": "work",
-        "criterion": "Use a shared bounded 16 million AST visit default for public JS/TS reference, hierarchy and impact discovery. Keep unrelated operations, explicit unlimited impact behavior, hard file/source bounds, shared accounting, current-source revalidation, ambiguity and path safety. Update public limits and docs. Exercise the larger default and real exhaustion with a deterministic small injected budget or scaled fixture."
-      },
-      {
-        "id": "coverage",
-        "criterion": "Follow the pinned delta. Mark skipped and unresolved imports partial in hierarchy, references and impact. Include bounded, deterministic relative path evidence for skipped and unresolved import files where known and actionable guidance, without losing verified rows to verbose diagnostics. File-count and total-source limits on valid supported targets must yield machine-readable partial responses instead of scope errors. Keep invalid and ambiguous selections rejected and preserve minimum response bounds."
-      },
-      {
-        "id": "fixture",
-        "criterion": "Add hosted public regression tests for mixed workspace overloads, direct and forwarded calls, references, impact and path, live recovery, skipped and unresolved files, and empty complete vs partial results. Prove 512 KiB and one byte over, file count and source limits. Preserve #735 early and late caller controls and explicit retry checks, adapting expected completion for the new default. Run cargo test --locked and hosted verification."
-      }
-    ],
-    "candidate_evidence": {
-      "proof_sources": {
-        "work": "candidate",
-        "coverage": "candidate",
-        "fixture": "candidate"
-      },
-      "action": {
-        "step": "Inspect the candidate and controller-matched verify and Rust job logs. Run hosted tests/test_caller_coverage.py through engineering/gate.py against the built binary and cargo test --locked for budget boundaries.",
-        "expected": "The unchanged public commands return exact current sites, report skips and recover on edit. Logs identify the new tests and existing caller, reference, impact and path checks passing."
-      },
-      "counterexample": {
-        "step": "Inspect test assertions and hosted results for removing the single extra byte from a skipped caller and for a missing import. Check the forced cutoff control and the empty complete control.",
-        "expected": "False complete coverage, stale evidence, a fabricated relationship or a missing verified caller fails the appropriate test. The separate large pressure replay belongs to merged verification."
-      }
-    },
-    "specs": [
-      "openspec/changes/complete-typescript-caller-coverage/specs/verified-call-impact/spec.md",
-      "openspec/changes/complete-typescript-caller-coverage/tasks.md",
-      "openspec/changes/complete-typescript-caller-coverage/design.md"
-    ],
-    "write_roots": [
-      "src/call_hierarchy.rs",
-      "src/call_hierarchy/results.rs",
-      "src/call_hierarchy/analysis.rs",
-      "src/call_impact.rs",
-      "src/verified_call_path.rs",
-      "src/semantic_references.rs",
-      "src/call_hierarchy/coverage.rs",
-      "tests/test_caller_coverage.py",
-      "tests/test_call_hierarchy.py",
-      "tests/test_semantic_references.py",
-      "tests/test_verified_call_impact.py",
-      "rust/tests/call_impact_pressure.py",
-      "docs/cli.md"
-    ],
-    "max_attempts": 3,
-    "attempt_seconds": 2400,
-    "merged_replay": {
-      "checklist": "openspec/changes/complete-typescript-caller-coverage/tasks.md",
-      "section": "merged-replay"
-    }
-  },
-  {
     "id": "nextest-945",
     "status": "approved",
     "depends_on": [],
@@ -1105,6 +1037,67 @@
           "git"
         ]
       }
+    }
+  },
+  {
+    "id": "cargo-fuzz-947",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Exercise production configuration and range logic under bounded cargo-fuzz runs for #947.",
+    "alignment": {
+      "kind": "engineering",
+      "milestone": "Rust verification tooling #947",
+      "observed_gap": "No replayable mutation corpus covers the configuration decision and line to byte conversion.",
+      "developer_benefit": "Reproduce a minimized crash against production code without a user checkout.",
+      "priority": "Owner requested tooling work under #947."
+    },
+    "acceptance": [
+      {
+        "id": "config",
+        "criterion": "Use the production strict JSON configuration decision with bounded in-memory reads, original valid and malformed seeds and assertions against false admission and blanket rejection. Preserve resolution semantics including extends and workspace checks. No JSONC."
+      },
+      {
+        "id": "range",
+        "criterion": "Exercise production line selection with an independent byte oracle for inclusive lines, exact half-open excerpts, invalid and excessive requests and complete-line retries. Seed Unicode, CRLF and the 4096-byte boundary."
+      },
+      {
+        "id": "replay",
+        "criterion": "Isolate pinned nightly and locked fuzz dependencies from stable Cargo. Document and run bounded seeded smoke and artifact replay. Prove a disposable byte-coordinate mutation fails on a retained input and the unchanged candidate passes. Keep stable checks green."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "config": "candidate",
+        "range": "candidate",
+        "replay": "candidate"
+      },
+      "action": {
+        "step": "Compare production helpers with the pinned base and inspect target oracles and seeds. Check controller-matched engineering job logs for rust and fuzz on pull_request.head.sha, including bash fuzz/smoke.sh and bash fuzz/negative.sh, plus verify results.",
+        "expected": "Both real targets finish the fixed run budget on original seeds, stable checks pass and normal manifests and toolchain stay unchanged."
+      },
+      "counterexample": {
+        "step": "Inspect the same hosted job running bash fuzz/negative.sh against a disposable candidate copy. Trace the shifted byte endpoint, identical Unicode input and captured assertion through failing and clean replay.",
+        "expected": "The range oracle rejects the shifted endpoint specifically and accepts the original. Build failure or unrelated crash cannot satisfy the control."
+      }
+    },
+    "specs": [
+      "docs/rust-verification.md",
+      "docs/development.md",
+      "openspec/changes/verify-rust-fuzz-targets/tasks.md"
+    ],
+    "write_roots": [
+      "fuzz/",
+      "src/local_import.rs",
+      "src/local_import/config.rs",
+      "src/source_range.rs",
+      "src/source_range/selection.rs",
+      ".github/workflows/engineering.yml"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 3600,
+    "merged_replay": {
+      "checklist": "openspec/changes/verify-rust-fuzz-targets/tasks.md",
+      "section": "merged-replay"
     }
   }
 ]
