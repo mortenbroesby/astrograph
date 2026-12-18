@@ -10720,5 +10720,68 @@
     ],
     "max_attempts": 3,
     "attempt_seconds": 1800
+  },
+  {
+    "id": "explain-incomplete-call-impact",
+    "status": "approved",
+    "depends_on": [],
+    "goal": "Help a developer distinguish an uncalled TypeScript target from an interrupted caller search under #891 and #918.",
+    "alignment": {
+      "kind": "product",
+      "milestone": "Verified TypeScript change impact, #891",
+      "observed_gap": "Formatting an oversized impact response replaces the analysis stop reason. An empty partial answer can hide a known caller.",
+      "developer_benefit": "Recognize unfinished caller discovery and inspect the remaining scope without tuning limits.",
+      "priority": "P1 follow-up to #897 requested under #918."
+    },
+    "acceptance": [
+      {
+        "id": "absence",
+        "criterion": "Use public synthetic TypeScript and a small internal test-only visit allowance through the normal lookup. On CLI and decoded MCP renderings distinguish complete supported_subset with no callers from incomplete partial before a known caller. On the identical input sufficient visits must recover that exact caller. No new public budget option."
+      },
+      {
+        "id": "retention",
+        "criterion": "A visit cutoff after a verified local call retains its exact route with incomplete partial coverage. Identify unfinished analysis or scope and give an actionable narrowing step without requiring limit adjustments. Preserve current-source revalidation, existing #735 pressure controls and default limits. Never retry automatically."
+      },
+      {
+        "id": "bounds",
+        "criterion": "Through both renderings distinguish visit interruption from output truncation, including simultaneous cutoffs and output-only controls. Respect minimum 320 bytes, escaping and exact boundaries. Never clip a route. Verify actual CLI and MCP wiring in product tests. Document the result and next step."
+      }
+    ],
+    "candidate_evidence": {
+      "proof_sources": {
+        "absence": "candidate",
+        "retention": "candidate",
+        "bounds": "candidate"
+      },
+      "action": {
+        "step": "Run cargo test --locked and cargo build --locked then python3 -X utf8 rust/tests/worktrees.py target/debug/astrograph -v VerifiedCallImpactTests. Inspect both rendered outputs for the three synthetic cases.",
+        "expected": "Complete empty, incomplete empty and incomplete retained caller are distinguishable. The sufficient-visit control finds the known caller with exact source evidence."
+      },
+      "counterexample": {
+        "step": "Force response omission alone and together with interrupted analysis at 320 bytes and exact route boundaries in the Rust tests. Compare CLI and decoded MCP and rerun the existing freshness and per-request tests.",
+        "expected": "Each cause remains detectable independently. Both encoded outputs fit, omit only whole routes and retain per-request policy without publishing stale routes."
+      }
+    },
+    "specs": [
+      "engineering/backlog/891.md",
+      "openspec/specs/verified-call-impact/spec.md",
+      "openspec/changes/explain-incomplete-call-impact/specs/verified-call-impact/spec.md",
+      "openspec/changes/explain-incomplete-call-impact/design.md",
+      "openspec/changes/explain-incomplete-call-impact/tasks.md"
+    ],
+    "merged_replay": {
+      "checklist": "openspec/changes/explain-incomplete-call-impact/tasks.md",
+      "section": "merged-replay"
+    },
+    "write_roots": [
+      "src/call_impact.rs",
+      "src/call_impact/diagnostics.rs",
+      "src/call_hierarchy.rs",
+      "tests/test_verified_call_impact.py",
+      "rust/tests/call_impact_pressure.py",
+      "docs/cli.md"
+    ],
+    "max_attempts": 3,
+    "attempt_seconds": 2700
   }
 ]
