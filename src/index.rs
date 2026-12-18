@@ -664,10 +664,8 @@ mod preparation_batch_tests {
             warmup.finish();
             return;
         }
-        let dir =
-            env::temp_dir().join(format!("astrograph-refill-recovery-{}", std::process::id()));
-        fs::create_dir(&dir).unwrap();
-        let dir = dir.canonicalize().unwrap();
+        let fixture = tempfile::tempdir().unwrap();
+        let dir = fixture.path().canonicalize().unwrap();
         let child = |mode: &str, root: &str| {
             std::process::Command::new(env::current_exe().unwrap())
                 .arg("--exact").arg("index::preparation_batch_tests::lexical_process_death_and_private_refill_recover")
@@ -679,7 +677,7 @@ mod preparation_batch_tests {
         // Isolate environment-dependent setup as well as both writers from the test harness.
         let mut setup = child("setup", "a");
         assert!(setup.wait().unwrap().success());
-        fs::remove_dir_all(&dir).unwrap();
+        fixture.close().unwrap();
     }
 
     #[test]
@@ -772,10 +770,8 @@ mod preparation_batch_tests {
 
     #[test]
     fn warmup_busy_budget_and_recovery() {
-        let path = std::env::temp_dir().join(format!(
-            "astrograph-warmup-busy-{}.sqlite",
-            std::process::id()
-        ));
+        let fixture = tempfile::tempdir().unwrap();
+        let path = fixture.path().join("busy.sqlite");
         std::fs::File::create_new(&path).unwrap();
         let db = Connection::open(&path).unwrap();
         db.busy_timeout(Duration::ZERO).unwrap();
@@ -812,7 +808,7 @@ mod preparation_batch_tests {
         assert!(index.write_warmup_batch(&[row()], &mut slept));
         drop(index);
         drop(reader);
-        std::fs::remove_file(path).unwrap();
+        fixture.close().unwrap();
     }
 
     #[test]
@@ -867,10 +863,8 @@ mod preparation_batch_tests {
 
     #[test]
     fn preparation_busy_budget_is_bounded_and_rolls_back() {
-        let path = std::env::temp_dir().join(format!(
-            "astrograph-busy-bound-{}.sqlite",
-            std::process::id()
-        ));
+        let fixture = tempfile::tempdir().unwrap();
+        let path = fixture.path().join("busy.sqlite");
         std::fs::File::create_new(&path).unwrap();
         let db = Connection::open(&path).unwrap();
         db.busy_timeout(Duration::ZERO).unwrap();
@@ -905,6 +899,6 @@ mod preparation_batch_tests {
         assert!(index.write_preparation_batch(&[row()], &mut sleep_ms));
         drop(index);
         drop(reader);
-        let _ = std::fs::remove_file(path);
+        fixture.close().unwrap();
     }
 }

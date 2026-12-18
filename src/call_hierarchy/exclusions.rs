@@ -238,10 +238,8 @@ mod tests {
 
     #[test]
     fn reference_session_reuse() -> Result<(), Box<dyn std::error::Error>> {
-        let root =
-            std::env::temp_dir().join(format!("astrograph-exclusions-{}", std::process::id()));
-        fs::create_dir(&root)?;
-        let root = root.canonicalize()?;
+        let fixture = tempfile::tempdir()?;
+        let root = fixture.path().canonicalize()?;
         fs::write(
             root.join("core.ts"),
             "export function alpha() {}\nexport function bravo() {}\nexport function gamma() {}",
@@ -339,7 +337,7 @@ mod tests {
             run("gamma", Some(&mut cache), full)?,
             run("gamma", None, full)?
         );
-        fs::remove_dir_all(root)?;
+        fixture.close()?;
         Ok(())
     }
     #[test]

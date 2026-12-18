@@ -133,9 +133,8 @@ mod tests {
 
     #[test]
     fn applies_per_directory_ignore_rules() -> io::Result<()> {
-        let root = std::env::temp_dir().join(format!("astrograph-walker-{}", std::process::id()));
-        fs::create_dir(&root)?;
-        let root = root.canonicalize()?;
+        let fixture = tempfile::tempdir()?;
+        let root = fixture.path().canonicalize()?;
         fs::create_dir(root.join(".git"))?;
         fs::create_dir(root.join("app"))?;
         fs::write(root.join(".gitignore"), "*.tmp\n")?;
@@ -151,7 +150,7 @@ mod tests {
             fs::write(root.join(file), "")?;
         }
         let found = discover(&root)?;
-        fs::remove_dir_all(&root)?;
+        fixture.close()?;
         assert_eq!(found, [PathBuf::from("app/view.tsx")]);
         assert!(discover(&root).is_err());
         Ok(())

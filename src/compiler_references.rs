@@ -631,14 +631,8 @@ mod tests {
 
     #[test]
     fn current_compiler_reference_requires_exact_snapshot_and_utf16_bytes() {
-        let area = std::env::temp_dir().join(format!(
-            "astrograph-compiler-{}-{}",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        ));
+        let fixture = tempfile::tempdir().unwrap();
+        let area = fixture.path();
         let root = area.join("checkout");
         fs::create_dir_all(&root).unwrap();
         let root = root.canonicalize().unwrap();
@@ -785,6 +779,6 @@ mod tests {
         fs::write(&external, "<Project >").unwrap();
         assert!(!unchanged(&before, &stamp(&external).unwrap()));
         assert_eq!(lookup()["reason"], "prepared external build input is stale");
-        fs::remove_dir_all(area).unwrap();
+        fixture.close().unwrap();
     }
 }

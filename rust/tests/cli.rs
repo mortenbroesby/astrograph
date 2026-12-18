@@ -63,8 +63,8 @@ fn searches_live_files_through_stdio() -> Result<(), Box<dyn std::error::Error>>
     use std::fs;
     use std::io::{BufRead, BufReader, Write};
     use std::process::Stdio;
-    let root = std::env::temp_dir().join(format!("astrograph-cli-{}", std::process::id()));
-    fs::create_dir(&root)?;
+    let fixture = tempfile::tempdir()?;
+    let root = fixture.path();
     fs::create_dir(root.join(".git"))?;
     fs::write(root.join(".gitignore"), "ignored.ts\n")?;
     for name in ["a.tsx", "b.cs", ".hidden.ts", "ignored.ts", "notes.txt"] {
@@ -75,7 +75,7 @@ fn searches_live_files_through_stdio() -> Result<(), Box<dyn std::error::Error>>
     fs::write(root.join("large.js"), "priceCalculator\n".repeat(40_000))?;
     let mut child = Command::new(env!("CARGO_BIN_EXE_astrograph"))
         .args(["serve", "--root"])
-        .arg(&root)
+        .arg(root)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()?;
@@ -142,7 +142,7 @@ fn searches_live_files_through_stdio() -> Result<(), Box<dyn std::error::Error>>
     assert_eq!(invalid["error"]["code"], -32602);
     drop(input);
     assert!(child.wait()?.success());
-    fs::remove_dir_all(root)?;
+    fixture.close()?;
     Ok(())
 }
 
@@ -183,8 +183,8 @@ fn follow_import(
 
 #[test]
 fn follows_named_import_through_stdio() -> Result<(), Box<dyn std::error::Error>> {
-    let root = std::env::temp_dir().join(format!("astrograph-import-{}", std::process::id()));
-    std::fs::create_dir_all(&root)?;
+    let fixture = tempfile::tempdir()?;
+    let root = fixture.path();
     std::fs::create_dir(root.join(".git"))?;
     std::fs::write(
         root.join("view.tsx"),
@@ -198,7 +198,7 @@ fn follows_named_import_through_stdio() -> Result<(), Box<dyn std::error::Error>
         root.join("wrong.ts"),
         "export function target() { return 0; }\n",
     )?;
-    let result = follow_import(&root, "view.tsx", "local")?;
+    let result = follow_import(root, "view.tsx", "local")?;
     assert_eq!(result["status"], "resolved");
     assert_eq!(result["kind"], "import");
     for endpoint in [&result["import"], &result["destination"]] {
@@ -211,30 +211,32 @@ fn follows_named_import_through_stdio() -> Result<(), Box<dyn std::error::Error>
         );
     }
     assert_eq!(result["destination"]["path"], "right.ts");
-    std::fs::remove_dir_all(root)?;
+    fixture.close()?;
     Ok(())
 }
 
 #[test]
 fn ignored_module_prevents_confirmation_of_its_same_name_sibling()
 -> Result<(), Box<dyn std::error::Error>> {
-    let root = std::env::temp_dir().join(format!("astrograph-shadow-{}", std::process::id()));
+    let fixture = tempfile::tempdir()?;
+    let root = fixture.path();
     std::fs::create_dir_all(root.join(".git"))?;
     std::fs::write(root.join(".gitignore"), "game.ts\n")?;
     std::fs::write(root.join("ui.ts"), "import { target } from './game';")?;
     for module in ["game.ts", "game.tsx"] {
         std::fs::write(root.join(module), "export function target() {}")?;
     }
-    let result = follow_import(&root, "ui.ts", "target")?;
+    let result = follow_import(root, "ui.ts", "target")?;
     assert_eq!(result["status"], "unresolved");
     assert!(result.get("destination").is_none());
-    std::fs::remove_dir_all(root)?;
+    fixture.close()?;
     Ok(())
 }
 
 #[test]
 fn declines_ambiguous_paths_and_configured_suffixes() -> Result<(), Box<dyn std::error::Error>> {
-    let root = std::env::temp_dir().join(format!("astrograph-resolution-{}", std::process::id()));
+    let fixture = tempfile::tempdir()?;
+    let root = fixture.path();
     std::fs::create_dir_all(root.join(".git"))?;
     std::fs::create_dir_all(root.join("game"))?;
     std::fs::write(root.join("game.ts"), "export function target() {}")?;
@@ -245,13 +247,13 @@ fn declines_ambiguous_paths_and_configured_suffixes() -> Result<(), Box<dyn std:
             root.join("ui.ts"),
             format!("import {{ target }} from '{specifier}';"),
         )?;
-        let result = follow_import(&root, "ui.ts", "target")?;
+        let result = follow_import(root, "ui.ts", "target")?;
         assert_eq!(result["status"], "unresolved", "{specifier}: {result}");
         assert_eq!(result["import"]["path"], "ui.ts");
     }
     std::fs::write(root.join("ui.ts"), "import { target } from './game';")?;
     assert_eq!(
-        follow_import(&root, "ui.ts", "target")?["status"],
+        follow_import(root, "ui.ts", "target")?["status"],
         "resolved"
     );
     for suffixes in [r#"[".native", ""]"#, r#"[".native"]"#] {
@@ -259,7 +261,7 @@ fn declines_ambiguous_paths_and_configured_suffixes() -> Result<(), Box<dyn std:
             root.join("tsconfig.json"),
             format!(r#"{{"compilerOptions":{{"moduleSuffixes":{suffixes}}}}}"#),
         )?;
-        let direct = follow_import(&root, "ui.ts", "target")?;
+        let direct = follow_import(root, "ui.ts", "target")?;
         assert_eq!(direct["status"], "unresolved", "{suffixes}: {direct}");
         assert_eq!(direct["import"]["path"], "ui.ts");
         std::fs::write(
@@ -267,7 +269,7 @@ fn declines_ambiguous_paths_and_configured_suffixes() -> Result<(), Box<dyn std:
             format!(r#"{{"compilerOptions":{{"moduleSuffixes":{suffixes}}}}}"#),
         )?;
         std::fs::write(root.join("tsconfig.json"), r#"{"extends":"./base.json"}"#)?;
-        let result = follow_import(&root, "ui.ts", "target")?;
+        let result = follow_import(root, "ui.ts", "target")?;
         assert_eq!(result["status"], "unresolved", "{suffixes}: {result}");
         assert_eq!(result["import"]["path"], "ui.ts");
     }
@@ -276,7 +278,7 @@ fn declines_ambiguous_paths_and_configured_suffixes() -> Result<(), Box<dyn std:
         r#"{"compilerOptions":{"moduleResolution":"Bundler"}}"#,
     )?;
     assert_eq!(
-        follow_import(&root, "ui.ts", "target")?["status"],
+        follow_import(root, "ui.ts", "target")?["status"],
         "resolved"
     );
     for base in [
@@ -287,12 +289,12 @@ fn declines_ambiguous_paths_and_configured_suffixes() -> Result<(), Box<dyn std:
     ] {
         std::fs::write(root.join("base.json"), base)?;
         assert_eq!(
-            follow_import(&root, "ui.ts", "target")?["status"],
+            follow_import(root, "ui.ts", "target")?["status"],
             "unresolved",
             "{base}"
         );
     }
-    std::fs::remove_dir_all(root)?;
+    fixture.close()?;
     Ok(())
 }
 
@@ -300,7 +302,8 @@ fn declines_ambiguous_paths_and_configured_suffixes() -> Result<(), Box<dyn std:
 fn direct_commands_return_live_bounded_evidence() -> Result<(), Box<dyn std::error::Error>> {
     use serde_json::Value;
     use std::fs;
-    let root = std::env::temp_dir().join(format!("astrograph-direct-{}", std::process::id()));
+    let fixture = tempfile::tempdir()?;
+    let root = fixture.path();
     fs::create_dir_all(root.join(".git"))?;
     let source = "// café\r\nimport { calculate as total } from './math';\r\ntotal();\r\n";
     fs::write(root.join("view.ts"), source)?;
@@ -310,7 +313,7 @@ fn direct_commands_return_live_bounded_evidence() -> Result<(), Box<dyn std::err
     )?;
     let run = |args: &[&str]| -> Result<Value, Box<dyn std::error::Error>> {
         let output = Command::new(env!("CARGO_BIN_EXE_astrograph"))
-            .current_dir(&root)
+            .current_dir(root)
             .args(args)
             .output()?;
         assert!(
@@ -381,7 +384,7 @@ fn direct_commands_return_live_bounded_evidence() -> Result<(), Box<dyn std::err
     let explicit = Command::new(env!("CARGO_BIN_EXE_astrograph"))
         .current_dir(elsewhere)
         .args(["search", "changed_symbol", "--root"])
-        .arg(&root)
+        .arg(root)
         .output()?;
     assert!(explicit.status.success());
     let explicit_result: Value = serde_json::from_slice(&explicit.stdout)?;
@@ -396,7 +399,7 @@ fn direct_commands_return_live_bounded_evidence() -> Result<(), Box<dyn std::err
         vec!["search", "x", "--max-result-bytes", "319"],
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_astrograph"))
-            .current_dir(&root)
+            .current_dir(root)
             .args(args)
             .output()?;
         assert!(!output.status.success(), "{output:?}");
@@ -419,6 +422,6 @@ fn direct_commands_return_live_bounded_evidence() -> Result<(), Box<dyn std::err
         let result: Value = serde_json::from_slice(&output.stdout)?;
         assert_eq!(result["hits"][0]["path"], "known.rs");
     }
-    fs::remove_dir_all(root)?;
+    fixture.close()?;
     Ok(())
 }

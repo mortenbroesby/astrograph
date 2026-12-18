@@ -703,9 +703,8 @@ mod tests {
 
     #[test]
     fn generated_bindings_recover_the_exact_live_bytes() -> Result<(), Box<dyn std::error::Error>> {
-        let directory =
-            std::env::temp_dir().join(format!("astrograph-bindings-{}", std::process::id()));
-        fs::create_dir(&directory)?;
+        let fixture = tempfile::tempdir()?;
+        let directory = fixture.path();
         let root = directory.canonicalize()?;
         let cases = (1usize..15, "[a-z]{1,10}", prop::bool::ANY, prop::bool::ANY);
         let result = TestRunner::new(Config {
@@ -739,7 +738,7 @@ mod tests {
             prop_assert_eq!((hit.first, hit.last), (padding + 1, padding + 3));
             Ok(())
         });
-        fs::remove_dir_all(directory)?;
+        fixture.close()?;
         result?;
         Ok(())
     }

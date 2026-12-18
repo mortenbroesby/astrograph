@@ -997,18 +997,17 @@ mod tests {
 
     #[test]
     fn explicit_relative_symlink_is_not_a_destination() -> std::io::Result<()> {
-        let root =
-            std::env::temp_dir().join(format!("astrograph-candidate-link-{}", std::process::id()));
-        std::fs::create_dir(&root)?;
+        let fixture = tempfile::tempdir()?;
+        let root = fixture.path();
         std::os::unix::fs::symlink("missing.ts", root.join("link.ts"))?;
         // Simulate an eligible file replaced by a link after discovery.
         let result = import_path(
-            &root,
+            root,
             Path::new("entry.ts"),
             "./link.ts",
             &["link.ts".into()],
         );
-        std::fs::remove_dir_all(root)?;
+        fixture.close()?;
         assert!(result.is_none());
         Ok(())
     }
@@ -1109,9 +1108,8 @@ mod tests {
     #[test]
     fn shared_relationship_work_follows_the_requested_direction()
     -> Result<(), Box<dyn std::error::Error>> {
-        let root = std::env::temp_dir().join(format!("astrograph-shared-{}", std::process::id()));
-        std::fs::create_dir(&root)?;
-        let root = root.canonicalize()?;
+        let fixture = tempfile::tempdir()?;
+        let root = fixture.path().canonicalize()?;
         std::fs::write(root.join("target.ts"), "export function chosen() {}\n")?;
         std::fs::write(
             root.join("z-use.ts"),
@@ -1153,16 +1151,14 @@ mod tests {
             result["callees"][0]["destination"]["excerpt"],
             "function chosen() {}"
         );
-        std::fs::remove_dir_all(root)?;
+        fixture.close()?;
         Ok(())
     }
 
     #[test]
     fn small_scan_budgets_are_shared_across_files() -> Result<(), Box<dyn std::error::Error>> {
-        let root =
-            std::env::temp_dir().join(format!("astrograph-caller-budget-{}", std::process::id()));
-        std::fs::create_dir(&root)?;
-        let root = root.canonicalize()?;
+        let fixture = tempfile::tempdir()?;
+        let root = fixture.path().canonicalize()?;
         let source = "export function hit() {}\nfunction one() { hit(); }\n";
         std::fs::write(root.join("z.ts"), source)?;
         std::fs::write(
@@ -1263,17 +1259,15 @@ mod tests {
             }
         }
         assert_eq!(lookup(&root, &args)?["caller_count"], 2);
-        std::fs::remove_dir_all(root)?;
+        fixture.close()?;
         Ok(())
     }
 
     #[test]
     fn config_budget_charges_each_importer_directory_once() -> Result<(), Box<dyn std::error::Error>>
     {
-        let root =
-            std::env::temp_dir().join(format!("astrograph-caller-config-{}", std::process::id()));
-        std::fs::create_dir(&root)?;
-        let root = root.canonicalize()?;
+        let fixture = tempfile::tempdir()?;
+        let root = fixture.path().canonicalize()?;
         std::fs::create_dir(root.join("child"))?;
         std::fs::write(root.join("z.ts"), "export function hit() {}\n")?;
         std::fs::write(
@@ -1315,7 +1309,7 @@ mod tests {
         );
         assert_eq!(partial["caller_count"], 2);
         assert_eq!(lookup(&root, &args)?["caller_count"], 3);
-        std::fs::remove_dir_all(root)?;
+        fixture.close()?;
         Ok(())
     }
 
@@ -1331,12 +1325,8 @@ mod tests {
 }
 #[test]
 fn extensionless_checks_share_a_directory_budget() -> Result<(), Box<dyn std::error::Error>> {
-    let root = std::env::temp_dir().join(format!(
-        "astrograph-caller-uniqueness-{}",
-        std::process::id()
-    ));
-    std::fs::create_dir(&root)?;
-    let root = root.canonicalize()?;
+    let fixture = tempfile::tempdir()?;
+    let root = fixture.path().canonicalize()?;
     let result = (|| {
         std::fs::create_dir(root.join("a"))?;
         std::fs::write(root.join("a/hit.ts"), "export function hit() {}")?;
@@ -1397,6 +1387,6 @@ fn extensionless_checks_share_a_directory_budget() -> Result<(), Box<dyn std::er
         assert_eq!(refreshed["caller_count"], 0);
         Ok(())
     })();
-    std::fs::remove_dir_all(&root)?;
+    fixture.close()?;
     result
 }

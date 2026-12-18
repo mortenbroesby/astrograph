@@ -93,11 +93,8 @@ mod tests {
 
     #[test]
     fn oversized_base_does_not_parse_optional_relationships() -> std::io::Result<()> {
-        let root = std::env::temp_dir().join(format!(
-            "astrograph-source-range-budget-{}",
-            std::process::id()
-        ));
-        std::fs::create_dir(&root)?;
+        let fixture = tempfile::tempdir()?;
+        let root = fixture.path();
         std::fs::create_dir(root.join(".git"))?;
         let root = root.canonicalize()?;
         let path = Path::new("panel.tsx");
@@ -128,7 +125,7 @@ mod tests {
         });
         assert_eq!(value["status"], "current");
         assert_eq!(crate::local_import::test_parse_count(path), 0);
-        std::fs::remove_dir_all(root)?;
+        fixture.close()?;
         Ok(())
     }
 }
